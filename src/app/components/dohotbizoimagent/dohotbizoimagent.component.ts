@@ -1,0 +1,205 @@
+
+import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { StoreService } from 'src/app/services/store.service';
+import { Router } from "@angular/router"
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { DOCUMENT } from '@angular/common';
+import { decompress } from 'lz-string';
+
+@Component({
+  selector: 'app-dohotbizoimagent',
+  templateUrl: './dohotbizoimagent.component.html',
+  styleUrls: ['./dohotbizoimagent.component.css']
+})
+export class DohotbizoimagentComponent implements OnInit {
+
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+
+  toogleInput = false;
+  showFilterPopup = false;
+  searchActive = false;
+
+  public form: FormGroup
+  public AllProducts
+  public AllProductsSearch
+  public Bizoim = []
+
+  public BizoimCompany
+
+  public toogleInputNew = false
+  public ShowCompanys = null
+  public HasMultipleCompanys
+  reportSearch = null
+
+  //=====================================================================================================================================================================================================================================================================>
+  //=====================================================================================================================================================================================================================================================================>
+
+  ngOnInit(): void {
+
+    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+    if (this._ss.CustomerInformation === null) {
+      if (localStorage.getItem("CustomerInformation") !== null) {
+        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
+        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
+      }
+    }
+    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+    this.HasMultipleCompanys = localStorage.getItem("HasMultipleCompanys")
+
+    if (this.HasMultipleCompanys === "2") {
+
+      if (localStorage.getItem("ShowCompanys") !== null) {
+
+        this.ShowCompanys = localStorage.getItem('ShowCompanys')
+        this.ShowCompanys = JSON.parse(this.ShowCompanys)
+
+      } else {
+        this._ss.GetComppanys().subscribe(
+          res => {
+            this.ShowCompanys = res
+            this.ShowCompanys = this.ShowCompanys.recordset
+            localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys))
+
+          }
+        )
+      }
+
+    }
+
+    window.scrollTo(0, 0);
+
+    this.form = this._fb.group({
+      Company: ["", Validators.required],
+
+    }
+    )
+
+    if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+
+      this._ss.UserNameConnected = localStorage.getItem('UserName')
+      this._ss.AgentIdConnected = localStorage.getItem('AgentId')
+
+      this._ss.GetBizoim().subscribe(
+        res => {
+
+          this.BizoimCompany = res
+          this.BizoimCompany = this.BizoimCompany.recordset
+
+          for (let x = 0; x < this.BizoimCompany.length; x++) {
+            if (this.BizoimCompany[x].cm === 1) {
+              this.Bizoim.push(this.BizoimCompany[x])
+            }
+          }
+
+
+        }
+      )
+
+    } else {
+      this.router.navigate(['login'])
+    }
+
+    if (localStorage.getItem('AllProducts') !== null) {
+
+      this.AllProducts = decompress(localStorage.getItem('AllProducts'))
+      this.AllProducts = JSON.parse(this.AllProducts)
+      this.AllProductsSearch = this.AllProducts
+    } else {
+      this.router.navigate(['clients'])
+    }
+
+
+
+  }
+
+  //=====================================================================================================================================================================================================================================================================>
+  //=====================================================================================================================================================================================================================================================================>
+  public AH = false
+  public TYA = false
+  public lYA = false
+
+  public SortAhoz() {
+
+    if (this.AH === false) {
+      this.Bizoim.sort(function (a, b) {
+        return b.Ahuz - a.Ahuz;
+      });
+
+      this.AH = true
+
+    } else {
+
+      this.Bizoim.sort(function (a, b) {
+        return a.Ahuz - b.Ahuz;
+      });
+
+      this.AH = false
+
+    }
+
+  }
+
+  public SortThisYear() {
+
+    if (this.TYA === false) {
+      this.Bizoim.sort(function (a, b) {
+        return b.Tot - a.Tot;
+      });
+
+      this.TYA = true
+
+    } else {
+
+      this.Bizoim.sort(function (a, b) {
+        return a.Tot - b.Tot;
+      });
+
+      this.TYA = false
+
+    }
+
+  }
+
+  public SortLastYear() {
+
+    if (this.lYA === false) {
+      this.Bizoim.sort(function (a, b) {
+        return b.Ltot - a.Ltot;
+      });
+
+      this.lYA = true
+
+    } else {
+
+      this.Bizoim.sort(function (a, b) {
+        return a.Ltot - b.Ltot;
+      });
+
+      this.lYA = false
+
+    }
+
+  }
+
+
+  public BackToDohotBizoim() {
+    this.router.navigate(['dohotbizoim'])
+  }
+
+
+  public ChangeCompany() {
+
+    this.Bizoim = []
+
+    for (let x = 0; x < this.BizoimCompany.length; x++) {
+      if (this.BizoimCompany[x].cm === JSON.parse(this.form.controls['Company'].value)) {
+        this.Bizoim.push(this.BizoimCompany[x])
+      }
+    }
+  }
+  //=====================================================================================================================================================================================================================================================================>
+  //=====================================================================================================================================================================================================================================================================>
+}
+//=====================================================================================================================================================================================================================================================================>
+//=====================================================================================================================================================================================================================================================================>

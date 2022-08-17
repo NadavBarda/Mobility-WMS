@@ -1,0 +1,462 @@
+import { Component, OnInit, Inject } from '@angular/core';
+import { StoreService } from 'src/app/services/store.service';
+import { Router } from "@angular/router"
+import { FormBuilder } from '@angular/forms';
+import { DOCUMENT } from '@angular/common';
+import { decompress } from 'lz-string';
+
+@Component({
+  selector: 'app-dailyreporteach',
+  templateUrl: './dailyreporteach.component.html',
+  styleUrls: ['./dailyreporteach.component.css']
+})
+export class DailyreporteachComponent implements OnInit {
+
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+
+  public TeudotDetailsEach = this._ss.TeudotDetailsEach
+
+  public AllOrder = []
+
+  public PopDuplicate = false
+
+  public ConfirmPop = false
+
+  shouldHearotPopupShow = false
+
+  ngOnInit(): void {
+
+    window.scrollTo(0, 0);
+
+    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+    if (this._ss.CustomerInformation === null) {
+      if (localStorage.getItem("CustomerInformation") !== null) {
+        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
+        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
+      }
+    }
+    console.log(this.TeudotDetailsEach)
+    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+    // if(this._ss.TeudotDetails === null || this._ss.Teudot === null){
+    //   this.router.navigate(['home'])
+    // }
+    const [{TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4}] = this.TeudotDetailsEach
+    this.remarksArr = [TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4]
+  }
+
+  public BackToClientTeudot() {
+    this.router.navigate(['dailyreport'])
+  }
+
+  isRemarkPopupOpen = false
+  remarksArr = []
+  handleRemarksPopupChangeDisplay(val:boolean){
+    this.isRemarkPopupOpen = val
+    // if (val){
+    //   const [{TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4}] = this.TeudotDetailsEach
+    //   this.remarksArr = [TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4]
+    // } else {
+    // this.remarksArr = []
+    // }
+    // this.isRemarkPopupOpen = true;
+
+  }
+
+
+
+  createPdfInServer(){
+    const {TeudaSupplyDate,TeudaNum,TeudaTotalSum,TeudaType:DocType} = this.TeudotDetailsEach[0]
+    const body = {TeudaSupplyDate,TeudaNum,TeudaTotalSum,DocType,
+      itemsArray:this.TeudotDetailsEach.map(teuda=>({
+        ProductId:teuda.ProductId,
+        ProductName:teuda.ProductName,
+        TeudaQuantity:teuda.TeudaQuantity,
+        TeudaPackQuantity:teuda.TeudaPackQuantity,
+        TeudaItemNetPrice:teuda.TeudaItemNetPrice,
+        TeudaItemDiscount:teuda.TeudaItemDiscount || 0,
+        TeudaTotalRow:teuda.TeudaTotalRow
+      }))
+    }
+    this._ss.createPDFInIndex(body).subscribe((res:any)=>{
+      if (!res.err) {alert('קובץ PDF נוצר בהצלחה!')}
+      else {alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...')}
+    },
+    err=>{
+      alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...')
+    })
+  }
+
+  //==========================================================================================================================================================>
+  //==========================================================================================================================================================>
+
+  public AskDuplicate() {
+    // alert("מצטערים, אין אפשרות לשכפל את התעודה כרגע")
+    this.PopDuplicate = true
+  }
+
+  public NoDuplicate() {
+
+    this.PopDuplicate = false
+
+  }
+
+  public DuplicateOrder(Type) {
+
+    // alert("מצטערים, אין אפשרות לשכפל את התעודה כרגע")
+
+    this.AllOrder = []
+
+    for (let x = 0; x < this._ss.TeudotDetailsEach.length; x++) {
+
+      this.AllOrder.push({
+        Stock: this._ss.TeudotDetailsEach[x].Stock,
+        ProductId: this._ss.TeudotDetailsEach[x].ProductId,
+        Product_Name: this._ss.TeudotDetailsEach[x].Product_Name,
+        Price: this._ss.TeudotDetailsEach[x].Price,
+        PermPrice: this._ss.TeudotDetailsEach[x].PermPrice,
+        ItemPack: this._ss.TeudotDetailsEach[x].ItemPack,
+        TeudaQuantity: this._ss.TeudotDetailsEach[x].TeudaQuantity,
+        TeudaPackQuantity: this._ss.TeudotDetailsEach[x].TeudaPackQuantity,
+        TeudaBonusQuantity: this._ss.TeudotDetailsEach[x].TeudaBonusQuantity,
+        YehidotPrice: 0,
+        ArizotPrice: 0,
+        ItemBarcode: this._ss.TeudotDetailsEach[x].ItemBarcode,
+        TeudaItemRemark: this._ss.TeudotDetailsEach[x].TeudaItemRemark,
+        TeudaRemark: "תעודה משוכפלת",
+        ChangePrice: this._ss.TeudotDetailsEach[x].ChangePrice,
+        ChangeDiscount: this._ss.TeudotDetailsEach[x].ChangeDiscount,
+        ItemPicName: this._ss.TeudotDetailsEach[x].ItemPicName,
+        BD: this._ss.TeudotDetailsEach[x].BD,
+        BP: this._ss.TeudotDetailsEach[x].BP,
+        BM: this._ss.TeudotDetailsEach[x].BM,
+        BS: this._ss.TeudotDetailsEach[x].BS,
+        MinPrice: this._ss.TeudotDetailsEach[x].MinPrice,
+        qt: this._ss.TeudotDetailsEach[x].qt,
+        PKD: this._ss.TeudotDetailsEach[x].PKD,
+        CPP: this._ss.TeudotDetailsEach[x].CPP,
+        Ptve: this._ss.VersionNumber,
+        Duplicate: "false",
+        DuplicateOrder: "true",
+        IfChangePriceOrDisc: this._ss.TeudotDetailsEach[x].IfChangePriceOrDisc,
+        PriceInInput: this._ss.TeudotDetailsEach[x].Price,
+      })
+
+      // Stock:Stock,
+      // ProductId:ProductId,
+      // Product_Name:Product_Name,
+      // Price:DocNetPrice,
+      // PermPrice:Price,
+      // ItemPack:ItemPack,
+      // TeudaQuantity:0,
+      // TeudaPackQuantity:0,
+      // TeudaBonusQuantity:0,
+      // YehidotPrice:0,
+      // ArizotPrice:0,
+      // ItemBarcode:ItemBarcode,
+      // TeudaItemRemark:"",
+      // TeudaRemark:"",
+      // ChangePrice:DocNetPrice,
+      // ChangeDiscount:0,
+      // ItemPicName:ItemPicName,
+      // BD:BD,
+      // BP:BP,
+      // BM:BM,
+      // MinPrice:MinPrice,
+      // qt:qt,
+      // BS:BS,
+      // Ptve:this._ss.VersionNumber,
+      // Duplicate:"false",
+      // DuplicateOrder:"false",
+      // IfChangePriceOrDisc:1,
+      // PriceInInput:DocNetPrice,
+
+    }
+
+    localStorage.setItem("AllOrder" + this.TeudotDetailsEach[0].Client_Id + Type + this._ss.CompanyNumForDuplicate, JSON.stringify(this.AllOrder))
+
+    this.ConfirmPop = true
+    this.PopDuplicate = false
+
+
+  }
+
+  public Exit() {
+
+    this.ConfirmPop = false
+
+  }
+
+  public WatchOrderDuplicate() {
+
+    this.router.navigate(['clients'])
+
+  }
+
+  getRemarkHeader(i:number){
+    switch (i) {
+      case 0:
+        return 'הערה ראשית'
+      case 1:
+        return 'הערה 1'
+      case 2:
+        return 'הערה 2'
+      case 3:
+        return 'הערה 3'
+      case 4:
+        return 'הערה 4'
+
+      default:
+        return 'הערה 5'
+    }
+  }
+
+  shouldOtherRemarksButtonShow(){
+    return
+  }
+
+  // @ViewChild('toPrint', { static: true }) content: ElementRef;
+
+  // public SavePDF(): void {
+  //   const doc = new jsPDF();
+  //   // console.log(doc.getFontList())
+  //   doc.text("Hello!", 10, 10);
+
+  //   doc.setFont('P5sMzZCDf9_T_10bxCF8jA');
+
+
+  // doc.addFont('https://fonts.gstatic.com/s/arimo/v27/P5sMzZCDf9_T_10XxCF8jA.woff2', 'Arimo', 'normal', '500')
+  // doc.setFont('Arimo')
+
+  // doc.setFont('Arial')
+
+  // doc.setR2L(true)
+
+  // doc.text("שלום!", 10, 20);
+  // doc.text("World!", 10, 30);
+  // doc.save("a4.pdf");
+  // const content:HTMLElement = this.content.nativeElement
+  // content.style.display = 'block'
+  // setTimeout(() => {
+
+  // doc.html(content,{callback:()=>{
+  //   // content.style.display = 'hidden'
+  //   doc
+  //   doc.save('a4.pdf')
+  // },  autoPaging: 'text',x:0,y:0})
+
+  // },0)
+
+  //     // const DATA = this.content.nativeElement;
+  //     // html2canvas(DATA).then(canvas => {
+  //     //   const FILEURI = canvas.toDataURL()
+  //     //   const doc: jsPDF = new jsPDF();
+  //     //   doc.addImage(FILEURI, 'PNG', 0, 0, 820,3058.1875 )
+  //     //   doc.save()
+
+  //     // })
+  //     // doc.html(DATA, {
+
+  //     //    callback: (doc) => {
+  //     //      doc.output("dataurlnewwindow");
+  //     //    }
+  //     // });
+
+
+  //     const content = this.content.nativeElement;
+  //     // const doc = new jsPDF({orientation:'p',unit:'px',format:'a4',hotfixes:['px_scaling']});
+  //     // doc.html(content,{callback: function (doc) {
+  //     //   doc.save();
+  //     // }, x:0,y:0,width:400,windowWidth:820});
+
+  //     // doc.save('test.pdf');
+
+  //     // const options = {background: "white", height: this.content.nativeElement.clientHeight, width: this.content.nativeElement.clientWidth};
+
+  //     html2canvas(this.content.nativeElement,{}).then((canvas) => {
+
+  //       //Initialize JSPDF
+  //       let doc = new jsPDF();
+  //     //   //Converting canvas to Image
+  //     //   canvas.toBlob(function(blob) {
+  //     //     saveAs(blob, 'my_image.jpg');
+  //     //   });
+  //     let imgData = canvas.toDataURL();
+
+  //     // this.saveAs(imgData, 'file-name.png');
+  //     //Add image Canvas to PDF
+  //     doc.addImage(imgData, 'PNG', 0, 0,800,3500);
+
+  //     let pdfOutput = doc.output();
+  //     // using ArrayBuffer will allow you to put image inside PDF
+  //     let buffer = new ArrayBuffer(pdfOutput.length);
+  //     let array = new Uint8Array(buffer);
+  //     for (let i = 0; i < pdfOutput.length; i++) {
+  //         array[i] = pdfOutput.charCodeAt(i);
+  //     }
+
+  //     // //Name of pdf
+  //     const fileName = "example.pdf";
+
+  //     // // Make file
+  //     doc.save(fileName);
+
+  //     });
+  //   }
+
+  //  public generatePdf(){
+  //     setTimeout(() => {
+
+  //     const content = this.content.nativeElement;
+
+  //     html2canvas(content,{
+  //               onclone: function(){
+  //                 content.style.display = 'block';
+  //               },scale: 2}).then(canvas => {
+
+  //           //detect browser
+  //           // let browserName = this.browserName;
+
+  //           const paddingTop = 12;
+  //           const imgWidth = 210;
+  //           const pageHeight = 297;
+  //           const imgHeight = canvas.height * 210 / canvas.width;
+  //           let heightLeft = imgHeight;
+  //           const pdf = new jsPDF('p', 'mm', 'a4');
+  //           let position = paddingTop;
+
+  //           const canvas4pdf = canvas.toDataURL("image/png");
+
+  //           pdf.addImage(canvas4pdf , 'PNG', 0, position, imgWidth, imgHeight);
+  //           heightLeft -= pageHeight;
+
+  //           while(heightLeft > 1){
+  //             position = heightLeft - imgHeight + paddingTop;
+  //             pdf.addPage();
+  //             pdf.addImage(canvas4pdf , 'PNG', 0, position, imgWidth, imgHeight);
+  //             heightLeft -= pageHeight;
+  //           }
+
+  //           // pdf.setProperties({title:this.titleCaseWord(this.formType)});
+
+
+  //           // if(browserName=='chrome'){
+  //             //require blob for chrome view
+  //             pdf.save()
+  //           // }else{
+  //           //   pdf.output('dataurlnewwindow');
+  //           // }
+  //     })
+  //   }, 0)
+
+  // }
+
+  // public async printPDFWithPdfme() {
+  //   const url = 'https://pdf-lib.js.org/assets/ubuntu/Ubuntu-R.ttf'
+  //   const fontBytes = await fetch(url).then(res => res.arrayBuffer())
+
+  //   const pdfDoc = await PDFDocument.create()
+
+  //   // pdfDoc.registerFontkit(fontkit)
+  //   const customFont = await pdfDoc.embedFont(fontBytes)
+
+  //   const page = pdfDoc.addPage()
+
+  //   const text = 'This is text in an embedded font!'
+  //   const textSize = 35
+  //   const textWidth = customFont.widthOfTextAtSize(text, textSize)
+  //   const textHeight = customFont.heightAtSize(textSize)
+
+  //   page.drawText(text, {
+  //     x: 40,
+  //     y: 450,
+  //     size: textSize,
+  //     font: customFont,
+  //     color: rgb(0, 0.53, 0.71),
+  //   })
+  //   page.drawRectangle({
+  //     x: 40,
+  //     y: 450,
+  //     width: textWidth,
+  //     height: textHeight,
+  //     borderColor: rgb(1, 0, 0),
+  //     borderWidth: 1.5,
+  //   })
+
+  //   const pdfBytes = await pdfDoc.save()
+
+  //   const blob = new Blob([pdfBytes.buffer], { type: 'application/pdf' });
+  //   window.open(URL.createObjectURL(blob));
+  //   //   const font:Font = {
+  //   //     Arimo: {
+  //   //       data: await fetch('assets/fonts/Arimo.ttf').then((res) => res.arrayBuffer()),
+  //   //       fallback:true
+  //   //     }
+  //   //   }
+  //   //   const options = {
+  //   //     marginHorizontal:10,
+  //   //     marginVertical:10
+  //   //   }
+  //   //   const template: Template = {
+  //   //     basePdf: BLANK_PDF,
+
+  //   //     schemas: [
+  //   //       {
+  //   //         a: {
+  //   //           type: 'text',
+  //   //           position: { x: 150 - options.marginHorizontal, y: 0 + options.marginVertical },
+  //   //           width: 30,
+  //   //           height: 10,
+  //   //           alignment:'right'
+  //   //         },
+  //   //         b: {
+  //   //           type: 'text',
+  //   //           position: { x: 150 - options.marginHorizontal, y: 10  + options.marginVertical},
+  //   //           width: 10,
+  //   //           height: 10,
+  //   //         },
+  //   //         c: {
+  //   //           type: 'text',
+  //   //           position: { x: 150 - options.marginHorizontal, y: 20 + options.marginVertical },
+  //   //           width: 10,
+  //   //           height: 10,
+  //   //         },
+  //   //       },
+  //   //     ],
+  //   //   };
+  //   //   const inputs = [{ a: 'מוביליטי', b: 'ב', c: 'ג' }];
+
+  //   // generate({ template, inputs,options:{font} }).then((pdf) => {
+  //   //   console.log(pdf);
+
+  //   //   //Browser
+  //   //    const blob = new Blob([pdf.buffer], { type: 'application/pdf' });
+  //   //    window.open(URL.createObjectURL(blob));
+  //   //    return pdf
+  //   // })
+  // }
+  //==========================================================================================================================================================>
+
+  //==========================================================================================================================================================>
+
+  burgerMenu = false;
+  burgerMenuNoScroll = false;
+  headerRelative = false;
+
+  showHideMenu(value: boolean): void {
+    this.burgerMenu = value;
+
+    if (value) {
+      this.headerRelative = value;
+      this.burgerMenuNoScroll = value;
+    } else {
+      setTimeout(() => {
+        this.headerRelative = value;
+        this.burgerMenuNoScroll = value;
+      }, 1000);
+    }
+  }
+
+  //==========================================================================================================================================================>
+}
+//==========================================================================================================================================================>

@@ -1,0 +1,217 @@
+/* client info for all client profile page */
+.client-info {
+    background-color: #F3F3F3;
+  }
+
+  .client-info .content {
+    padding: 15px 20px;
+  }
+
+  .client-info__title {
+    color: #000000;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: 0;
+    text-align: right;
+  }
+
+  .client-info__title_margin {
+    margin-bottom: 5px;
+  }
+
+  .client-info__number {
+    order: 2;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 16px;
+    letter-spacing: 0;
+    text-align: right;
+  }
+  /* end client info for all client profile page */
+
+  /* start client order page styles */
+  .client-order {
+    direction: rtl;
+    background-color: #F3F3F3;
+  }
+
+  .client-order__item {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 20px;
+    padding: 20px;
+    background-color: #FFFFFF;
+  }
+
+  .client-order__item-status {
+    position: absolute;
+    top: 21px;
+    left: 20px;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 14px;
+    letter-spacing: 0;
+  }
+
+  .client-order__item-status:after {
+    content: '';
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 5px;
+    border-radius: 50px;
+    background-color: #E8E8E8;
+  }
+
+  .client-order__item-status_green {
+    color: #38D88B;
+  }
+
+  .client-order__item-status_green:after {
+    background-color: #38D88B;
+  }
+
+  .client-order__item-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+  }
+
+  .client-order__item-row_summ {
+    margin-bottom: 0;
+    padding-top: 10px;
+    border-top: 1px solid #E8E8E8;
+  }
+
+  .client-order__item-row_summ .client-order__item-title {
+    display: block;
+  }
+
+  .client-order__item-col {
+    width: 30%;
+    padding-left: 20px;
+  }
+
+  .client-order__item-col:last-child {
+    width: 33.7%;
+    padding-left: 0;
+  }
+
+  .client-order__item-col_border {
+    margin-left: 20px;
+    border-left: 1px solid #E8E8E8;
+  }
+
+  .client-order__item-name {
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 16px;
+    letter-spacing: 0;
+  }
+
+  .client-order__item-name_bold {
+    margin-left: 5px;
+    font-weight: 700;
+  }
+
+  .client-order__item-title {
+    margin-left: 5px;
+    color: #858585;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 14px;
+    letter-spacing: 0;
+  }
+
+  .client-order__item-text {
+    margin-left: 5px;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 16px;
+    letter-spacing: 0;
+  }
+
+  .client-order__item-text_bold {
+    font-weight: 700;
+  }
+
+  .client-order__item-text_big {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 18px;
+  }
+
+  .client-order__item-text_price:after {
+    content: '₪';
+    display: inline-block;
+    margin-right: 5px;
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .client-order__item-button {
+    width: 100%;
+    max-width: 117px;
+    min-height: 32px;
+    border: none;
+    border-radius: 40px;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 12px;
+    letter-spacing: 0;
+    background-color: #E8E8E8;
+  }
+  /* end client order page styles */
+
+  /* styles for tablet */
+  @media (min-width: 670px) {
+    .client-info__title {
+      font-size: 20px;
+      line-height: 20px;
+    }
+
+    .client-info__number {
+      font-size: 16px;
+      line-height: 18px;
+    }
+
+    .client-order__item-name {
+      font-size: 18px;
+      line-height: 18px;
+    }
+
+    .client-order__item-title {
+      font-size: 16px;
+      line-height: 16px;
+    }
+
+    .client-order__item-text {
+      font-size: 16px;
+      line-height: 16px;
+    }
+
+    .client-order__item-status {
+      font-size: 14px;
+      line-height: 14px;
+    }
+
+    .client-order__item-status:after {
+      width: 10px;
+      height: 10px;
+    }
+
+    .client-order__item-button {
+      max-width: 140px;
+      min-height: 40px;
+      font-size: 16px;
+    }
+  }
+  /* end styles for tablet */

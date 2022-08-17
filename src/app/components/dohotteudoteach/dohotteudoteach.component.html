@@ -1,0 +1,262 @@
+<div class="main-wrapper">
+  <div class="main-content">
+
+
+    <!-- global markup for header -->
+    <header class="header">
+      <div class="content">
+        <div class="header__block row">
+          <div class="header__arrow col image" (click)="BackToClientTeudot()">
+            <img src="/assets/images/header/back-arrow.svg" alt="arrow"><span
+              style="color:white;font-size: 18px;">חזרה</span>
+          </div>
+          <div class="header__title col">
+            פירוט תעודה
+          </div>
+          <div class="header__burger col image">
+            <!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- start markup for client profile order page -->
+    <!-- <section class="client-details" style="margin-top: 100px;">
+<div class="content">
+  <div class="row">
+
+    <div class="client-details__block" *ngFor="let eceo of TeudotDetailsEach">
+      <div class="row">
+        <h2 class="client__product-title">
+          {{eceo.DocItemName}}
+
+        </h2>
+      </div>
+      <div class="client__product-block-row client__product-block-row_border row">
+        <div class="client__product-block-col client__product-block-col_image image">
+          <img src="assets/{{eceo.DocItemCode}}.jpg" class="ItemPic" onerror="this.onerror=null; this.src='/assets/images/no-product-icon.svg'" alt="photo">
+        </div>
+        <div class="client__product-block-col client__product-block-col_text">
+
+          <div class="row">
+            <div class="client__product-block-text client__product-block-text_gray">קוד פריט:</div>
+            <div class="client__product-block-text">{{eceo.DocItemCode}}</div>
+          </div>
+        </div>
+        <div class="client__product-block-col client__product-block-col_number client__product-block-col_border">
+          <div class="row">
+            <h3 class="client__product-block-text client__product-block-text_gray">יחידות</h3>
+            <div class="client__product-block-text">{{eceo.DocQuantity}}</div>
+          </div>
+        </div>
+        <div class="client__product-block-col client__product-block-col_number">
+          <div class="row">
+            <h3 class="client__product-block-text client__product-block-text_gray">אריזות</h3>
+            <div class="client__product-block-text">{{eceo.DocPackQuantity}}</div>
+          </div>
+        </div>
+      </div>
+      <div class="client__product-block-row row">
+        <div class="client__product-block-box">
+          <div class="client__product-block-box-title">מחיר יחידה</div>
+          <div class="client__product-block-box-price client__product-block-box-price_small">{{eceo.DocPrice | number:'1.0-2':'en-US'}}</div>
+        </div>
+        <div class="client__product-block-box">
+          <div class="client__product-block-box-title"> מחיר מעודכן</div>
+          <div class="client__product-block-box-price client__product-block-box-price_green client__product-block-box-price_small">{{eceo.DocPrice | number:'1.0-2':'en-US'}}</div>
+        </div>
+        <div class="client__product-block-box">
+          <div class="client__product-block-box-title"> הנחה %</div>
+          <div class="client__product-block-box-text">0</div>
+        </div>
+        <div class="client__product-block-box">
+          <div class="client__product-block-box-title">סה"כ</div>
+          <div class="client__product-block-box-price client__product-block-box-price_green">{{eceo.DocTotalRow | number:'1.0-2':'en-US'}}</div>
+        </div>
+      </div>
+      <div class="client__product-block-row client__product-block-row_margin">
+        <div class="client__product-block-icon image">
+          <img src="/assets/images/basket/bonus-icon.svg" alt="photo">
+        </div>
+        <div class="client__product-block-title">בונוס יחידות 0</div>
+      </div>
+      <div class="client__product-block-row">
+        <div class="client__product-block-icon image">
+          <img src="/assets/images/basket/chat-icon.svg" alt="photo">
+        </div>
+        <div class="client__product-block-title"></div>
+      </div>
+    </div>
+
+
+  </div>
+</div>
+</section> -->
+    <!-- end markup for client profile order page -->
+    <!-- <div class="client-details__action row" (click)="AskDuplicate()"  >
+      <button class="client-details__block-button" style="color: white; background-color: #38D88B;">שכפל תעודה</button>
+    </div> -->
+    <section class="report-table" style="margin-top: 70px;">
+      <div class="content">
+
+        <div class="report-table__row report-table__row_between">
+
+        </div>
+
+        <div class="report-table__row report-table__row_full-width" style="margin-right: 0px;">
+          <table class="report-table__table" cellspacing="0">
+            <thead class="report-table__table-head">
+              <tr>
+                <th class="report-table__table-head-name" style="width: 150px;">קוד פריט</th>
+                <th class="report-table__table-head-name" style="width: 250px;">שם פריט</th>
+
+                <th class="report-table__table-head-name" style="width: 150px;">יחידות</th>
+                <th class="report-table__table-head-name" style="width: 150px;">אריזות</th>
+                <th class="report-table__table-head-name" style="width: 150px;">מחיר יחידה</th>
+                <th class="report-table__table-head-name" style="width: 150px;">סכום</th>
+
+              </tr>
+            </thead>
+            <tbody class="report-table__table-body">
+
+              <tr *ngFor="let eceo of TeudotDetailsEach">
+                <td class="report-table__table-body-name" style="width: 150px;">{{eceo.DocItemCode}}</td>
+                <td class="report-table__table-body-name" style="width: 250px;">{{eceo.DocItemName}}</td>
+
+                <td class="report-table__table-body-name" style="width: 150px;">{{eceo.DocQuantity}}</td>
+                <td class="report-table__table-body-name" style="width: 150px;">{{eceo.DocPackQuantity}}</td>
+                <td class="report-table__table-body-name" style="width: 150px;">{{eceo.DocPrice |
+                  number:'1.0-2':'en-US'}}</td>
+                <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{eceo.DocTotalRow |
+                  number:'1.0-2':'en-US'}}</td>
+
+              </tr>
+
+            </tbody>
+          </table>
+
+
+        </div>
+      </div>
+    </section>
+
+    <!-- markup for popup -->
+    <div class="popup" *ngIf="PopDuplicate === true">
+      <div class="overlay"></div>
+      <div class="order-cart__popup popup__content">
+        <div class="popup__close" (click)="NoDuplicate()"></div>
+        <div class="order-cart__popup-image image">
+          <img src="/assets/images/basket/cancel-icon.gif" alt="photo">
+        </div>
+        <h2 class="order-cart__popup-title"> לשכפל את התעודה ?</h2>
+        <div class="order-cart__popup-block row">
+          <button class="order-cart__popup-button order-cart__popup-button_send" (click)="NoDuplicate()">
+            לא, חזור
+          </button>
+          <button class="order-cart__popup-button" (click)="DuplicateOrder()">
+            כן, שכפל
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- end markup for popup -->
+
+    <!-- markup for popup -->
+    <div class="popup" *ngIf="ConfirmPop === true">
+      <div class="overlay"></div>
+      <div class="order-cart__popup popup__content">
+        <div class="popup__close" (click)="Exit()"></div>
+        <div class="order-cart__popup-image image">
+          <img src="/assets/images/basket/cancel-icon.gif" alt="photo">
+        </div>
+        <h2 class="order-cart__popup-title"> תעודה שוכפלה בהצלחה</h2>
+        <div class="order-cart__popup-block row">
+          <button class="order-cart__popup-button order-cart__popup-button_send" (click)="Exit()">
+            חזור
+          </button>
+
+          <button class="order-cart__popup-button" (click)="WatchOrderDuplicate()">
+            צפה בתעודה
+          </button>
+
+
+        </div>
+      </div>
+    </div>
+    <!-- end markup for popup -->
+
+
+  </div>
+  <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
+    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
+    <div class="main-menu__content">
+      <div class="main-menu__row main-menu__logo">
+        <div class="main-menu__logo-image image">
+          <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
+            crossorigin="anonymous" alt="mobility" class="company-logo__image"
+            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
+        </div>
+        <div class="main-menu__logo-col">
+          <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>
+          <div class="main-menu__logo-col-descrip">{{this._ss.AgentIdConnected}}</div>
+        </div>
+      </div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-person.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">לקוחות</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-statistic.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דוחות</div>
+        </div>
+      </div>
+      <div class="main-menu__border"></div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-marker.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">תכנון יומי (18/20)</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-calendar.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דו"ח יומי</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-star.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דו"ח מוצרים שכיחים</div>
+        </div>
+      </div>
+      <div class="main-menu__border"></div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-info.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">עזרה והדרכה</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-send.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">יצירת קשר</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-settings.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">הגדרות</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

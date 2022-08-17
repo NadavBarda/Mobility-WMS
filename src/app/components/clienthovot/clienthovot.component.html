@@ -1,0 +1,269 @@
+<div class="main-wrapper">
+  <div class="main-content" [ngClass]="{
+        'main-content_active': burgerMenu,
+        'main-content_no-scroll': burgerMenuNoScroll
+      }">
+    <!-- global markup for header -->
+    <header class="header">
+      <div class="content">
+        <div class="header__block row">
+          <div class="header__arrow col image" (click)="BackToClientCard()">
+            <img src="/assets/images/header/back-arrow.svg" alt="arrow"><span
+              style="color:white;font-size: 18px;">חזרה</span>
+          </div>
+          <div class="header__title col">
+            חובות
+          </div>
+          <div class="header__burger col image">
+            <!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- start markup for client profile page -->
+    <!-- client info for all client profile page -->
+    <section class="client-info" style="margin-top: 100px;">
+      <div class="content">
+        <div class="row">
+          <div class="client-info__title col">
+            {{this.OneClientInfo.Client_Name}}
+          </div>
+        </div>
+        <div class="client-info__block row">
+          <div class="client-info__number col">
+            {{this.OneClientInfo.ClientId}}
+          </div>
+          <div class="client-info__date col">
+            <span class="client-info__date-text">תנאי אשראי</span>
+            {{this.OneClientInfo.PTN}}
+          </div>
+        </div>
+        <div class="row">
+          <div class="client-info__certificate col">
+            <span dir="ltr"> {{this.TotalSumDebtChecked | number:'1.0-2':'en-US'}}</span>
+            <span class="client-info__certificate-text"> :סך התעודות שסומנו</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- end of client info for all client profile page -->
+
+    <h2 *ngIf="LoadingHov === true" style="text-align: center;"> טוען תעודה {{this.ChosenTeuda}} אנא המתן !</h2>
+
+    <!-- second screen client indebtedness -->
+    <section class="client-indebt" *ngIf="windowWidth < 670 && this.LoadingHov === false">
+      <div class="content">
+        <div class="client-indebt__block row">
+          <!-- <div class="client-indebt__button client-indebt__button_active"  (click)="SendToEmailAsk()">
+          <span class="client-indebt__button-text client-indebt__button-text_message">בצע קבלה</span>
+        </div> -->
+          <!-- <div
+          class="client-indebt__button"
+          (click)="SendToEmailAsk()"
+        >
+          <span class="client-indebt__button-text client-indebt__button-text_email" >שלח תעודות לאימייל</span>
+        </div> -->
+          <div class="client-indebt__button client-indebt__button_active" (click)="AllDebt()">
+            <span class="client-indebt__button-text client-indebt__button-text_message">כל התעודות</span>
+          </div>
+          <div class="client-indebt__button">
+            <form [formGroup]="form" (change)="DateChange()" style="font-size: 20px;">
+              <input type="date" formControlName="Date" style="height: 20px;font-size: 18px;" />
+            </form>
+          </div>
+        </div>
+
+        <div class="client-indebt__table client-indebt__table_title row">
+          <div class="client-indebt__table-check-box col" style="font-size: 17px;font-weight: 600;">סמן</div>
+          <div class="client-indebt__table-date col" style="font-size: 17px;font-weight: 600;">פרעון</div>
+          <div class="client-indebt__table-certificate col" style="font-size: 17px;font-weight: 600;">תאריך </div>
+          <div class="client-indebt__table-debt col" style="font-size: 17px;font-weight: 600;">חוב</div>
+          <div class="client-indebt__table-number col" style="font-size: 17px;font-weight: 600;">מספר</div>
+        </div>
+
+        <div class="client-indebt__table client-indebt__table_margin-top row" *ngFor="let ocid of OneClientInfoDebt">
+          <div class="client-indebt__table-check-box col">
+            <!-- <label class="custom-checkbox"> -->
+            <input type="checkbox" (click)="DebtChecked(ocid.rownum,ocid.DebtDocOpenToPay)" id="check{{ocid.rownum}}"
+              style="width: 12px;height: 12px;">
+            <!-- <span class="custom-checkbox__checkmark" ></span>
+          </label> -->
+          </div>
+          <div class="client-indebt__table-date col" style="font-size: 17px;font-weight: 550;">
+            {{ocid.DebtDocToPayDate.toString().slice(8,10)}}-{{ocid.DebtDocToPayDate.toString().slice(5,7)}}-{{ocid.DebtDocToPayDate.toString().slice(0,4)}}
+          </div>
+          <div class="client-indebt__table-certificate col" (click)="MoveToHovEach(ocid.DebtDocNum)"
+            style="font-size: 17px;font-weight: 550;">
+            {{ocid.DebtDocCreateDate.toString().slice(8,10)}}-{{ocid.DebtDocCreateDate.toString().slice(5,7)}}-{{ocid.DebtDocCreateDate.toString().slice(0,4)}}
+          </div>
+          <div class="client-indebt__table-debt client-indebt__table-debt_red col"
+            (click)="MoveToHovEach(ocid.DebtDocNum)" id="hov{{ocid.rownum}}" style="font-size: 17px;font-weight: 550;">
+            {{ocid.DebtDocOpenToPay | number:'1.0-2':'en-US'}}</div>
+          <div class="client-indebt__table-number col" (click)="MoveToHovEach(ocid.DebtDocNum)"
+            style="font-size: 17px;font-weight: 550;">{{ocid.DebtDocNum}}</div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="client-indebt" *ngIf="windowWidth > 670  && this.LoadingHov === false">
+      <div class="content">
+        <div class="client-indebt__block row">
+          <!-- <div class="client-indebt__button client-indebt__button_active"  (click)="SendToEmailAsk()">
+          <span class="client-indebt__button-text client-indebt__button-text_message">בצע קבלה</span>
+        </div> -->
+          <!-- <div
+          class="client-indebt__button"
+          (click)="SendToEmailAsk()"
+        >
+          <span class="client-indebt__button-text client-indebt__button-text_email" >שלח תעודות לאימייל</span>
+        </div> -->
+          <div class="client-indebt__button client-indebt__button_active" (click)="AllDebt()">
+            <span class="client-indebt__button-text client-indebt__button-text_message">כל התעודות</span>
+          </div>
+          <!-- <div
+        class="client-indebt__button"
+        (click)="SendToEmailAsk()"
+      >
+        <span class="client-indebt__button-text client-indebt__button-text_email" >שלח תעודות לאימייל</span>
+      </div> -->
+
+          <div class="client-indebt__button">
+            <form [formGroup]="form" (change)="DateChange()" style="font-size: 20px;">
+              <input type="date" formControlName="Date" style="height: 20px;font-size: 18px;" />
+            </form>
+          </div>
+
+        </div>
+
+        <div class="client-indebt__table client-indebt__table_title row">
+          <div class="client-indebt__table-check-box col">סמן</div>
+          <div class="client-indebt__table-date col"> פרעון</div>
+          <div class="client-indebt__table-certificate col">תאריך </div>
+          <div class="client-indebt__table-debt col">חוב</div>
+          <div class="client-indebt__table-number col">מספר</div>
+        </div>
+
+        <div class="client-indebt__table client-indebt__table_margin-top row" *ngFor="let ocid of OneClientInfoDebt">
+          <div class="client-indebt__table-check-box col">
+            <!-- <label class="custom-checkbox"> -->
+            <input type="checkbox" (click)="DebtChecked(ocid.rownum,ocid.DebtDocOpenToPay)" id="check{{ocid.rownum}}"
+              style="width: 20px;height: 20px;">
+            <!-- <span class="custom-checkbox__checkmark" ></span>
+        </label> -->
+          </div>
+          <div class="client-indebt__table-date col" style="font-size: 20px;">
+            {{ocid.DebtDocToPayDate.toString().slice(8,10)}}-{{ocid.DebtDocToPayDate.toString().slice(5,7)}}-{{ocid.DebtDocToPayDate.toString().slice(0,4)}}
+          </div>
+          <div class="client-indebt__table-certificate col" (click)="MoveToHovEach(ocid.DebtDocNum)"
+            style="font-size: 20px;">
+            {{ocid.DebtDocCreateDate.toString().slice(8,10)}}-{{ocid.DebtDocCreateDate.toString().slice(5,7)}}-{{ocid.DebtDocCreateDate.toString().slice(0,4)}}
+          </div>
+          <div class="client-indebt__table-debt client-indebt__table-debt_red col"
+            (click)="MoveToHovEach(ocid.DebtDocNum)" id="hov{{ocid.rownum}}" style="font-size: 20px;">
+            {{ocid.DebtDocOpenToPay | number:'1.0-2':'en-US'}}</div>
+          <div class="client-indebt__table-number col" (click)="MoveToHovEach(ocid.DebtDocNum)"
+            style="font-size: 20px;">{{ocid.DebtDocNum}}</div>
+        </div>
+
+      </div>
+    </section>
+    <!-- end second screen client indebtedness -->
+
+    <!-- markup for popup -->
+    <div class="popup" *ngIf="showPopup === true">
+      <div class="overlay"></div>
+      <div class="client-profile__popup popup__content">
+        <div class="popup__close" (click)="ClosePopUpSend()"></div>
+        <h2 class="client-profile__popup-title">שלח מסמכים מסומנים למייל הלקוח</h2>
+        <div class="client-profile__popup-block">
+          <input class="client-profile__popup-input" type="email" value="someone@mobility-ltd.com">
+        </div>
+        <div class="client-profile__popup-block">
+          <button class="client-profile__popup-button client-profile__popup-button_send" (click)="ClosePopUpSend()">
+            שלח
+          </button>
+          <button class="client-profile__popup-button" (click)="ClosePopUpSend()">
+            בטל
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- end markup for popup -->
+
+
+  </div>
+  <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
+    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
+    <div class="main-menu__content">
+      <div class="main-menu__row main-menu__logo">
+        <div class="main-menu__logo-image image">
+          <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
+            crossorigin="anonymous" alt="mobility" class="company-logo__image"
+            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
+        </div>
+        <div class="main-menu__logo-col">
+          <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>
+          <div class="main-menu__logo-col-descrip">{{this._ss.AgentIdConnected}}</div>
+        </div>
+      </div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-person.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">לקוחות</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-statistic.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דוחות</div>
+        </div>
+      </div>
+      <div class="main-menu__border"></div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-marker.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">תכנון יומי (18/20)</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-calendar.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דו"ח יומי</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-star.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דו"ח מוצרים שכיחים</div>
+        </div>
+      </div>
+      <div class="main-menu__border"></div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-info.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">עזרה והדרכה</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-send.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">יצירת קשר</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-settings.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">הגדרות</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

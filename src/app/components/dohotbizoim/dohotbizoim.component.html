@@ -1,0 +1,153 @@
+<div class="main-wrapper">
+  <div class="main-content" [ngClass]="{
+      'main-content_active': burgerMenu,
+      'main-content_no-scroll': burgerMenuNoScroll
+    }">
+
+    <!-- global markup for header -->
+    <header class="header header_white">
+      <div class="content">
+        <div class="header__block row">
+          <div class="header__arrow col image" (click)="BackToDohot()">
+            <img src="/assets/images/header/back-arrow-black.svg" alt="arrow"><span
+              style="color:black;font-size: 18px;">חזרה</span>
+          </div>
+          <div class="header__title col">
+            ביצועים
+          </div>
+          <div class="header__burger col image" (click)="showHideMenu(true)">
+            <img src="/assets/images/header/burger-red.svg" alt="burger">
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- start content of report page -->
+    <section class="report-dashboard">
+      <div class="container">
+        <div class="report-dashboard__row row">
+          <div class="report-dashboard__item report-dashboard__item_products col" (click)="MoveToDohotBizoimAgent()">
+            <div class="report-dashboard__item-photo image">
+              <img src="/assets/images/report/customers-icon.svg" alt="photo">
+            </div>
+            <span class="report-dashboard__item-text">ביצועים סוכן</span>
+          </div>
+
+          <div class="report-dashboard__item report-dashboard__item_products col" (click)="MoveToDohotBizoimLekohot()">
+            <div class="report-dashboard__item-photo image">
+              <img src="/assets/images/report/customers-icon.svg" alt="photo">
+            </div>
+            <span class="report-dashboard__item-text">ביצועים לקוחות חודש</span>
+          </div>
+
+          <div class="report-dashboard__item report-dashboard__item_products col"
+            (click)="MoveToDohotBizoimLekohotYear()">
+            <div class="report-dashboard__item-photo image">
+              <img src="/assets/images/report/customers-icon.svg" alt="photo">
+            </div>
+            <span class="report-dashboard__item-text"> ביצועים לקוחות שנה</span>
+          </div>
+
+          <div class="report-dashboard__item report-dashboard__item_products col" (click)="MoveToDohotBizoimgvia()">
+            <div class="report-dashboard__item-photo image">
+              <img src="/assets/images/report/customers-icon.svg" alt="photo">
+            </div>
+            <span class="report-dashboard__item-text">ביצועים גבייה</span>
+          </div>
+
+          <div class="report-dashboard__item report-dashboard__item_products col" (click)="MoveToDohotBizoimAzmanot()">
+            <div class="report-dashboard__item-photo image">
+              <img src="/assets/images/report/customers-icon.svg" alt="photo">
+            </div>
+            <span class="report-dashboard__item-text">ביצועים הזמנות</span>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+    <!-- end content of report page -->
+  </div>
+
+  <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
+    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
+    <div class="main-menu__content">
+      <div class="main-menu__row main-menu__logo">
+        <div class="main-menu__logo-image image">
+          <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
+            crossorigin="anonymous" alt="mobility" class="company-logo__image"
+            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
+        </div>
+        <div class="main-menu__logo-col">
+          <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>
+          <div class="main-menu__logo-col-descrip">{{this._ss.AgentIdConnected}}</div>
+        </div>
+      </div>
+      <div class="main-menu__row">
+        <div class="main-menu__col" (click)="MoveToClients()">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-person.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">לקוחות</div>
+        </div>
+        <!-- <div class="main-menu__col">
+        <div class="main-menu__col-icon image">
+          <img src="/assets/images/burger/icon-statistic.svg" alt="icon">
+        </div>
+        <div class="main-menu__col-title">דוחות</div>
+      </div> -->
+      </div>
+      <div class="main-menu__border"></div>
+      <div class="main-menu__row">
+        <div class="main-menu__col" (click)="BackToHome()">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/arrow-back.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דף הבית</div>
+        </div>
+      </div>
+      <!-- <div class="main-menu__row">
+      <div class="main-menu__col">
+        <div class="main-menu__col-icon image">
+          <img src="/assets/images/burger/icon-marker.svg" alt="icon">
+        </div>
+        <div class="main-menu__col-title">תכנון יומי (18/20)</div>
+      </div>
+      <div class="main-menu__col">
+        <div class="main-menu__col-icon image">
+          <img src="/assets/images/burger/icon-calendar.svg" alt="icon">
+        </div>
+        <div class="main-menu__col-title">דו"ח יומי</div>
+      </div>
+      <div class="main-menu__col">
+        <div class="main-menu__col-icon image">
+          <img src="/assets/images/burger/icon-star.svg" alt="icon">
+        </div>
+        <div class="main-menu__col-title">דו"ח מוצרים שכיחים</div>
+      </div>
+    </div> -->
+      <!-- <div class="main-menu__border"></div>
+    <div class="main-menu__row">
+      <div class="main-menu__col">
+        <div class="main-menu__col-icon image">
+          <img src="/assets/images/burger/icon-info.svg" alt="icon">
+        </div>
+        <div class="main-menu__col-title">עזרה והדרכה</div>
+      </div>
+      <div class="main-menu__col">
+        <div class="main-menu__col-icon image">
+          <img src="/assets/images/burger/icon-send.svg" alt="icon">
+        </div>
+        <div class="main-menu__col-title">יצירת קשר</div>
+      </div>
+      <div class="main-menu__col">
+        <div class="main-menu__col-icon image">
+          <img src="/assets/images/burger/icon-settings.svg" alt="icon">
+        </div>
+        <div class="main-menu__col-title">הגדרות</div>
+      </div>
+    </div> -->
+    </div>
+  </div>
+
+</div>

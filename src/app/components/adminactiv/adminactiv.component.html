@@ -1,0 +1,378 @@
+<div class="main-wrapper">
+  <div class="main-content" [ngClass]="{
+        'main-content_active': burgerMenu,
+        'main-content_no-scroll': burgerMenuNoScroll
+      }">
+    <!-- global markup for header -->
+    <header class="header">
+      <div class="content">
+        <div class="header__block row">
+          <div class="header__arrow col image" (click)="BackToAdmin()">
+            <img src="/assets/images/header/back-arrow.svg" alt="arrow"><span
+              style="color:white;font-size: 18px;">חזרה</span>
+          </div>
+
+          <div class="header__title col">
+            ביקורים
+          </div>
+          <div class="header__burger col image">
+            <!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
+          </div>
+        </div>
+      </div>
+
+      <div class="report-table__row">
+        <div style="width: 99%; margin: auto;">
+
+          <table style="width: 99%;margin: auto; ">
+
+            <tr>
+              <!-- <th>
+                  <div (click)="FilterSearches()" >אישור</div>
+                  <button (click)="FilterSearches()" style="height: 30px;font-size: 20px;" >אישור </button>
+                </th> -->
+              <th>
+                <form [formGroup]="form" (change)="AgentReports()">
+                  <div style="margin-bottom: 5px;">בחר סוכן</div>
+                  <select formControlName="Agent" style="height: 30px;">
+                    <option value="all"> הכל</option>
+                    <option *ngFor="let a of Agents" value="{{a.AgentID}}"> {{a.AgentID}} - {{a.UserName}} </option>
+                  </select>
+                </form>
+              </th>
+              <th>
+                <form [formGroup]="form" (change)="NameReports()">
+                  <div style="margin-bottom: 5px;">בחר לקוח</div>
+                  <select formControlName="Name" style="height: 30px;">
+                    <option value="all"> הכל</option>
+                    <option *ngFor="let raa of Names" value="{{raa.ClientID}}"> {{raa.Client_Name}}</option>
+                  </select>
+                </form>
+              </th>
+              <th>
+                <form [formGroup]="form" (change)="DateReports()">
+                  <div style="margin-bottom: 5px;">בחר תאריך</div>
+                  <select formControlName="Date" style="height: 30px;">
+                    <option value="all"> הכל</option>
+                    <option *ngFor="let raa of Dates" value="{{raa.CreateDate}}">
+                      {{raa.CreateDate.toString().slice(8,10)}}.{{raa.CreateDate.toString().slice(5,7)}}.{{raa.CreateDate.toString().slice(0,4)}}
+                    </option>
+                  </select>
+                </form>
+              </th>
+
+            </tr>
+
+          </table>
+
+        </div>
+        <!-- <div class="header__search header__search_small" style="width: 99%;margin: auto;margin-top: 10px;">
+            <form [formGroup]="form" (keyup)="SearchClient()"  >
+            <input class="header__search-input" type="text" placeholder="חפש לקוח" formControlName="ClientSearch" style="text-align: center;">
+          </form>
+            <button class="header__clear-icon" (click)="SearchClear()"></button>
+          </div> -->
+      </div>
+
+      <!-- <hr style="margin-top: 10px;"> -->
+
+    </header>
+
+    <!-- shop return activity markup -->
+    <section class="shop-activity" style="margin-top: 100px;" *ngIf="this._ss.CustomerInformation.CustChange1 !== '1'">
+
+      <div class="content">
+        <div class="shop-activity__products" *ngIf="showActivityProducts">
+          <div class="shop-activity__item" *ngFor="let raa of AllClients">
+            <div class="shop-activity__item-row shop-activity__item-row_gray row">
+              <div class="shop-activity__item-title">לקוח:</div>
+              <div class="shop-activity__item-text shop-activity__item-text_bold">{{raa.Client_Name}}</div>
+            </div>
+            <div class="shop-activity__item-row shop-activity__item-row_gray row">
+              <div class="shop-activity__item-title">סוכן:</div>
+              <div class="shop-activity__item-text shop-activity__item-text_bold">{{raa.AgentID}}</div>
+            </div>
+            <div class="shop-activity__item-row shop-activity__item-row_double row">
+              <div class="shop-activity__item-col">
+                <div class="shop-activity__item-title">קוד לקוח:</div>
+                <div class="shop-activity__item-text">{{raa.ClientID}}</div>
+              </div>
+
+            </div>
+            <div class="shop-activity__item-row shop-activity__item-row_double row">
+
+              <div class="shop-activity__item-col">
+                <div class="shop-activity__item-title">תאריך :</div>
+                <div class="shop-activity__item-text" dir="ltr">
+                  {{raa.CreateDate.toString().slice(8,10)}}.{{raa.CreateDate.toString().slice(5,7)}}.{{raa.CreateDate.toString().slice(0,4)}}
+                </div>
+              </div>
+              <div class="shop-activity__item-col">
+                <div class="shop-activity__item-title">שעה :</div>
+                <div class="shop-activity__item-text">{{raa.CreateDate.toString().slice(11,19)}}</div>
+              </div>
+
+            </div>
+            <!-- <div class="shop-activity__item-row row">
+              <div class="shop-activity__item-title">נושא:</div>
+              <div class="shop-activity__item-text">אי מכירה</div>
+            </div> -->
+            <div class="shop-activity__item-row row">
+              <div class="shop-activity__item-title">סיכום ביקור:</div>
+              <div class="shop-activity__item-text">{{raa.ResDesc}}</div>
+            </div>
+            <div class="shop-activity__item-row row">
+              <div class="shop-activity__item-title">פירוט:</div>
+              <div class="shop-activity__item-text">{{raa.Remark}}</div>
+            </div>
+
+          </div>
+
+        </div>
+        <div class="shop-activity__product-summ" *ngIf="!showActivityProducts">
+          <div class="shop-activity__item">
+            <div class="shop-activity__item-row shop-activity__item-row_gray row">
+              <div class="shop-activity__item-title">לקוח:</div>
+              <div class="shop-activity__item-text shop-activity__item-text_bold">סטופמרקט אשדוד</div>
+            </div>
+            <div class="shop-activity__item-row shop-activity__item-row_double row">
+              <div class="shop-activity__item-col">
+                <div class="shop-activity__item-title">קוד לקוח:</div>
+                <div class="shop-activity__item-text">56789</div>
+              </div>
+              <div class="shop-activity__item-col">
+                <div class="shop-activity__item-title">שעת ביקור:</div>
+                <div class="shop-activity__item-text">17/08/2020 13:00</div>
+              </div>
+            </div>
+            <div class="shop-activity__item-row row">
+              <div class="shop-activity__item-title">נושא:</div>
+              <select class="shop-activity__item-select">
+                <option value="item1">אי מכירה</option>
+                <option value="item2">item2</option>
+                <option value="item3">item3</option>
+              </select>
+            </div>
+            <div class="shop-activity__item-row row">
+              <div class="shop-activity__item-title">פירוט:</div>
+              <textarea class="shop-activity__item-textarea" placeholder="ספרו לנו עוד"></textarea>
+            </div>
+            <div class="shop-activity__item-row row">
+              <div class="shop-activity__item-title">סיבת אי מכירה:</div>
+              <select class="shop-activity__item-select">
+                <option value="item1">אין מוצרים במלאי</option>
+                <option value="item2">item2</option>
+                <option value="item3">item3</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- end shop return activity markup -->
+
+    <!-- shop return activity markup -->
+    <section class="shop-activity" style="margin-top: 100px;" *ngIf="this._ss.CustomerInformation.CustChange1 === '1'">
+
+      <div class="content">
+        <div class="shop-activity__products" *ngIf="showActivityProducts">
+          <div class="shop-activity__item" *ngFor="let raa of AllClients">
+            <div class="shop-activity__item-row shop-activity__item-row_gray row">
+              <div class="shop-activity__item-title">לקוח:</div>
+              <div class="shop-activity__item-text shop-activity__item-text_bold">{{raa.ClientName}}</div>
+            </div>
+            <div class="shop-activity__item-row shop-activity__item-row_gray row">
+              <div class="shop-activity__item-title">סוכן:</div>
+              <div class="shop-activity__item-text shop-activity__item-text_bold">{{raa.AgentID}}</div>
+
+            </div>
+            <div class="shop-activity__item-row shop-activity__item-row_gray row">
+              <div class="shop-activity__item-title">כניסה</div>
+              <div class="shop-activity__item-text shop-activity__item-text_bold">
+                {{raa.string.Enter.toString().slice(11,19)}}</div>
+            </div>
+            <div class="shop-activity__item-row shop-activity__item-row_gray row">
+              <div class="shop-activity__item-title">יציאה</div>
+              <div class="shop-activity__item-text shop-activity__item-text_bold">
+                {{raa.string.Exit.toString().slice(12,20)}}</div>
+            </div>
+
+            <div class="shop-activity__item-row shop-activity__item-row_double row">
+              <div class="shop-activity__item-col">
+                <div class="shop-activity__item-title">קוד לקוח:</div>
+                <div class="shop-activity__item-text">{{raa.ClientID}}</div>
+              </div>
+
+            </div>
+            <div class="shop-activity__item-row shop-activity__item-row_double row">
+
+              <div class="shop-activity__item-col">
+                <div class="shop-activity__item-title">תאריך :</div>
+                <div class="shop-activity__item-text" dir="ltr">
+                  {{raa.CreateDate.toString().slice(8,10)}}.{{raa.CreateDate.toString().slice(5,7)}}.{{raa.CreateDate.toString().slice(0,4)}}
+                </div>
+              </div>
+              <!-- <div class="shop-activity__item-col">
+                  <div class="shop-activity__item-title">שעה :</div>
+                  <div class="shop-activity__item-text">{{raa.CreateDate.toString().slice(11,19)}}</div>
+                </div> -->
+
+            </div>
+            <!-- <div class="shop-activity__item-row row">
+                <div class="shop-activity__item-title">נושא:</div>
+                <div class="shop-activity__item-text">אי מכירה</div>
+              </div> -->
+            <div class="shop-activity__item-row row">
+              <div class="shop-activity__item-title">סיכום ביקור:</div>
+              <div class="shop-activity__item-text">{{raa.ResDesc}}</div>
+            </div>
+            <div class="shop-activity__item-row row">
+              <div class="shop-activity__item-title">פירוט:</div>
+              <div class="shop-activity__item-text">{{raa.Remark}}</div>
+            </div>
+
+          </div>
+
+        </div>
+        <div class="shop-activity__product-summ" *ngIf="!showActivityProducts">
+          <div class="shop-activity__item">
+            <div class="shop-activity__item-row shop-activity__item-row_gray row">
+              <div class="shop-activity__item-title">לקוח:</div>
+              <div class="shop-activity__item-text shop-activity__item-text_bold">סטופמרקט אשדוד</div>
+            </div>
+            <div class="shop-activity__item-row shop-activity__item-row_double row">
+              <div class="shop-activity__item-col">
+                <div class="shop-activity__item-title">קוד לקוח:</div>
+                <div class="shop-activity__item-text">56789</div>
+              </div>
+              <div class="shop-activity__item-col">
+                <div class="shop-activity__item-title">שעת ביקור:</div>
+                <div class="shop-activity__item-text">17/08/2020 13:00</div>
+              </div>
+            </div>
+            <div class="shop-activity__item-row row">
+              <div class="shop-activity__item-title">נושא:</div>
+              <select class="shop-activity__item-select">
+                <option value="item1">אי מכירה</option>
+                <option value="item2">item2</option>
+                <option value="item3">item3</option>
+              </select>
+            </div>
+            <div class="shop-activity__item-row row">
+              <div class="shop-activity__item-title">פירוט:</div>
+              <textarea class="shop-activity__item-textarea" placeholder="ספרו לנו עוד"></textarea>
+            </div>
+            <div class="shop-activity__item-row row">
+              <div class="shop-activity__item-title">סיבת אי מכירה:</div>
+              <select class="shop-activity__item-select">
+                <option value="item1">אין מוצרים במלאי</option>
+                <option value="item2">item2</option>
+                <option value="item3">item3</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- end shop return activity markup -->
+
+
+
+  </div>
+
+  <!-- main menu markup -->
+  <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
+    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
+    <div class="main-menu__content">
+      <div class="main-menu__row main-menu__logo">
+        <div class="main-menu__logo-image image">
+          <img src="/assets/images/burger/menu-logo.svg" alt="photo">
+        </div>
+        <div class="main-menu__logo-col">
+          <div class="main-menu__logo-col-title">ריטה</div>
+          <div class="main-menu__logo-col-descrip">מספר סוכן:<span
+              class="main-menu__logo-col-descrip-bold">123456</span></div>
+        </div>
+      </div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-person.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">לקוחות</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-statistic.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דוחות</div>
+        </div>
+      </div>
+      <div class="main-menu__border"></div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-marker.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">תכנון יומי (18/20)</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-calendar.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דו"ח יומי</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-star.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דו"ח מוצרים שכיחים</div>
+        </div>
+      </div>
+      <div class="main-menu__border"></div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-info.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">עזרה והדרכה</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-send.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">יצירת קשר</div>
+        </div>
+        <div class="main-menu__col" (click)="showHideLogoutPopup(true)">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-settings.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">הגדרות</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- end main menu markup -->
+</div>
+
+<!-- markup for logout popup -->
+<div class="popup" *ngIf="showLogoutPopup">
+  <div class="overlay"></div>
+  <div class="popup__content popup__content_logout">
+    <div class="popup__close" (click)="showHideLogoutPopup(false)"></div>
+    <div class="popup__content-image image">
+      <img src="/assets/images/logout.gif" alt="photo">
+    </div>
+    <h2 class="popup__content-title">ברצונך להתנתק?</h2>
+    <div class="popup__content-description">כל התעודות הפתוחות יימחקו</div>
+    <div class="popup__content-block popup__content-block_center">
+      <button class="popup__content-button" (click)="showHideLogoutPopup(false)">
+        כן, התנתק
+      </button>
+      <button class="popup__content-button popup__content-button_red" (click)="showHideLogoutPopup(false)">
+        לא, חזור
+      </button>
+    </div>
+  </div>
+</div>
+<!-- end markup for logout popup -->

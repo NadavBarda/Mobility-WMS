@@ -1,0 +1,401 @@
+<div class="main-wrapper">
+  <div class="main-content" [ngClass]="{
+      'main-content_active': burgerMenu,
+      'main-content_no-scroll': burgerMenuNoScroll
+    }">
+    <!-- global markup for header -->
+    <header class="header">
+      <div class="content">
+        <div class="header__block row">
+          <div class="header__arrow col image" (click)="BackToClients()">
+            <img src="/assets/images/header/back-arrow.svg" alt="arrow"><span
+              style="color:white;font-size: 18px;">חזרה</span>
+          </div>
+          <div class="header__title col">
+            כרטיס לקוח
+          </div>
+          <div class="header__burger col image">
+            <!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- start markup for client profile page -->
+    <!-- client info for all client profile page -->
+    <section class="client-info" style="margin-top: 100px;">
+      <div class="content">
+        <div class="row">
+          <div class="client-info__title col">
+            {{this.OneClientInfo.Client_Name}}
+          </div>
+        </div>
+        <div class="client-info__block row">
+          <div class="client-info__number col">
+            {{this.OneClientInfo.ClientId}}
+          </div>
+          <!-- <div class="client-info__date col">
+         <span class="client-info__date-text">תאריך משוקלל:</span>
+         25/03/2021
+       </div> -->
+        </div>
+        <!-- <div class="row">
+       <div class="client-info__certificate col">
+         <span class="client-info__certificate-text">סך התעודות שסומנו:</span>
+         2019.4
+       </div>
+     </div> -->
+      </div>
+    </section>
+    <!-- end of client info for all client profile page -->
+
+    <!-- first screen client profile-->
+    <section *ngIf="!showDebtTable && !showReports" class="client-profile">
+      <div class="contnet">
+        <div class="client-profile__block row">
+          <div class="client-profile__button col" [ngClass]="{'client-profile__button_active':  isShopActive}"
+            (click)="MoveToProductsAzmana()"
+            *ngIf="this._ss.OneClientInfo.DocType === 11 || this._ss.OneClientInfo.AO === 1">
+            <div class="client-profile__button-image client-profile__button-image_big image">
+              <img src="/assets/images/client-profile/shop.svg" alt="image">
+            </div>
+            <span class="client-profile__button-text">הזמנה</span>
+          </div>
+          <div class="client-profile__button col" [ngClass]="{'client-profile__button_active':  isRevertActive}"
+            (click)="MoveToProductsAhzara()"
+            *ngIf="Admin !=='b2b' && this._ss.OneClientInfo.DocType !== 0 && this._ss.OneClientInfo.AM !== 1 && this._ss.OneClientInfo.AO !== 1">
+            <div class="client-profile__button-image image">
+              <img src="/assets/images/client-profile/revert.svg" alt="image">
+            </div>
+            <span class="client-profile__button-text">החזרה</span>
+          </div>
+          <div class="client-profile__button col" [ngClass]="{'client-profile__button_active':  isRefreshActive}"
+            (click)="MoveToClientActiv()" *ngIf="Admin !== 'b2b'">
+            <div class="client-profile__button-image image">
+              <img src="/assets/images/client-profile/refresh.svg" alt="image">
+            </div>
+            <span class="client-profile__button-text">ביקורים</span>
+          </div>
+        </div>
+        <div class="client-profile__block row" (click)=" ShowContacts = true ">
+          <div class="client-profile__image image col">
+            <img src="/assets/images/client-profile/people-icon.svg" alt="image">
+          </div>
+          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">איש קשר</div>
+          <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.CE3}}
+          </div>
+          <div class="client-profile__icon image col"></div>
+        </div>
+        <div class="client-profile__block row">
+          <div class="client-profile__image image col">
+            <img src="/assets/images/client-profile/phone-icon.svg" alt="image">
+          </div>
+          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">טלפון</div>
+          <div class="client-profile__value client-profile__value_phone col">
+            <a href="tel:{{this.OneClientInfo.Phone}}"
+              style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.Phone}}</a>
+          </div>
+          <div class="client-profile__icon client-profile__icon_big image col">
+            <a href="https://wa.me/{{this.OneClientInfo.Phone | unformatPhoneNumber}}">
+              <img src="/assets/images/client-profile/whatsapp-icon.svg" alt="image">
+            </a>
+          </div>
+        </div>
+        <!-- <div class="client-profile__block row">
+          <div class="client-profile__image image col">
+            <img src="/assets/images/client-profile/email2.svg" alt="image">
+          </div>
+          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">אימייל</div>
+          <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.CustEMail}}
+          </div>
+        </div> -->
+        <div class="client-profile__block row" (click)="MoveToClientHovot()" *ngIf="LoadingHovot === true">
+          <div class="client-profile__image image col">
+            <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
+          </div>
+          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">חובות</div>
+          <div class="client-profile__value client-profile__value_debt col" dir="ltr"
+            style="font-size: 19px;font-weight: 600;">
+            {{this.OneClientInfo.COD | number:'1.0-2':'en-US'}}
+          </div>
+          <div class="client-profile__icon client-profile__icon_arrow-left image col">
+            <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
+          </div>
+        </div>
+        <div class="client-profile__block row" *ngIf="Admin !== 'b2b'">
+          <div class="client-profile__image image col">
+            <img src="/assets/images/client-profile/credit-icon.svg" alt="image">
+          </div>
+          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">אשראי</div>
+          <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.CMC}}
+          </div>
+          <div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
+            <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
+          </div>
+        </div>
+        <div class="client-profile__block row" *ngIf="Admin !== 'b2b'">
+          <div class="client-profile__image image col">
+            <img src="/assets/images/client-profile/credit-icon.svg" alt="image">
+          </div>
+          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">תנאי אשראי</div>
+          <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.PTN}}
+          </div>
+          <div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
+            <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
+          </div>
+        </div>
+        <div class="client-profile__block row" (click)="MoveToClientTeudot()" *ngIf="Admin !== 'b2b'">
+          <div class="client-profile__image image col">
+            <img src="/assets/images/client-profile/documents-icon.svg" alt="image">
+          </div>
+          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">תעודות</div>
+          <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;">
+            {{this.TeudotPerClient.length}}</div>
+          <div class="client-profile__icon client-profile__icon_arrow-left image col">
+            <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
+          </div>
+        </div>
+        <div class="client-profile__block row" (click)="MoveMismachim()" *ngIf="Admin !== 'b2b'">
+          <div class="client-profile__image image col">
+            <img src="/assets/images/client-profile/documents-icon.svg" alt="image">
+          </div>
+          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">מסמכים</div>
+          <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;"></div>
+          <div class="client-profile__icon client-profile__icon_arrow-left image col">
+            <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
+          </div>
+        </div>
+        <div class="client-profile__block row" (click)="MoveNewBizoim()" *ngIf="Admin !== 'b2b'">
+          <div class="client-profile__image image col">
+            <img src="/assets/images/client-profile/documents-icon.svg" alt="image">
+          </div>
+          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">ביצועים</div>
+          <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;"></div>
+          <div class="client-profile__icon client-profile__icon_arrow-left image col">
+            <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
+          </div>
+        </div>
+        <div class="client-profile__block row">
+          <div class="client-profile__image image col">
+            <img src="/assets/images/client-profile/adress-icon.svg" alt="image">
+          </div>
+          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">כתובת</div>
+          <div class="client-profile__value col"> <a
+              href="https://waze.com/ul?q={{addressToShow}}"
+              target="_blank" rel="noopener noreferrer"
+              style="font-size: 19px;font-weight: 600;">{{addressToShow}}</a>
+          </div>
+          <div class="client-profile__icon image col">
+            <img src="/assets/images/client-profile/simple-icons_waze.svg" alt="image">
+          </div>
+        </div>
+        <div class="client-profile__block row" *ngIf="Admin !== 'b2b'">
+          <div class="client-profile__image image col">
+            <img src="/assets/images/client-profile/comment-icon.svg" alt="image">
+          </div>
+          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">הערות</div>
+          <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.Hearot}}
+          </div>
+          <div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
+            <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
+          </div>
+        </div>
+        <div>
+          <div class="client-profile__block client-profile__block-rejected row"
+            [ngClass]="{'client-profile__block-rejected_active': showRejectBlock}" (click)="showHideReject()"
+            *ngIf="Admin !== 'b2b'">
+            <div class="client-profile__image image col">
+              <img src="/assets/images/client-profile/rejected-icon.svg" alt="image">
+            </div>
+            <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">צ'קים דחויים</div>
+            <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.COC |
+              number:'1.0-2':'en-US'}}</div>
+            <div class="client-profile__icon client-profile__icon_arrow image col">
+              <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
+            </div>
+          </div>
+          <div class="client-profile__rejected-hide row" *ngIf="showRejectBlock">
+            <div class="client-profile__rejected-table row">
+              <div class="client-profile__rejected-table-title client-profile__rejected-table-date col"
+                style="font-size: 16px;font-weight: 500;">תאריך</div>
+              <div class="client-profile__rejected-table-title client-profile__rejected-table-sum col"
+                style="font-size: 16px;font-weight: 500;">סכום</div>
+              <div class="client-profile__rejected-table-title client-profile__rejected-table-number col"
+                style="font-size: 16px;font-weight: 500;"> צ'ק</div>
+              <div class="client-profile__rejected-table-title client-profile__rejected-table-number col"
+                style="font-size: 16px;font-weight: 500;"> בנק</div>
+            </div>
+            <div class="client-profile__rejected-table client-profile__rejected-table_padding-top row"
+              *ngFor="let cs of ChecksShow">
+              <div class="client-profile__rejected-table-text client-profile__rejected-table-date col"
+                style="font-size: 16px;font-weight: 500;">{{cs.PayDate}}</div>
+              <div class="client-profile__rejected-table-text client-profile__rejected-table-sum col"
+                style="font-size: 16px;font-weight: 500;">{{cs.Amount}}</div>
+              <div class="client-profile__rejected-table-text client-profile__rejected-table-number col"
+                style="font-size: 16px;font-weight: 500;">{{cs.CheckNum}}</div>
+              <div class="client-profile__rejected-table-text client-profile__rejected-table-number col"
+                style="font-size: 16px;font-weight: 500;">{{cs.BankNum}}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- end first screen client profile-->
+
+
+
+
+
+
+
+  </div>
+  <!-- <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
+    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
+    <div class="main-menu__content">
+      <div class="main-menu__row main-menu__logo">
+        <div class="main-menu__logo-image image">
+          <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
+            crossorigin="anonymous" alt="mobility" class="company-logo__image"
+            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
+        </div>
+        <div class="main-menu__logo-col">
+          <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>
+          <div class="main-menu__logo-col-descrip">{{this._ss.AgentIdConnected}}</div>
+        </div>
+      </div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-person.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">לקוחות</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-statistic.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דוחות</div>
+        </div>
+      </div>
+      <div class="main-menu__border"></div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-marker.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">תכנון יומי (18/20)</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-calendar.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דו"ח יומי</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-star.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דו"ח מוצרים שכיחים</div>
+        </div>
+      </div>
+      <div class="main-menu__border"></div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-info.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">עזרה והדרכה</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-send.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">יצירת קשר</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-settings.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">הגדרות</div>
+        </div>
+      </div>
+    </div>
+  </div> -->
+</div>
+
+<!-- markup for popup -->
+<div class="popup" *ngIf="showPopup">
+  <div class="overlay"></div>
+  <div class="client-profile__popup popup__content">
+    <div class="popup__close" (click)="showHidePopup(false)"></div>
+    <h2 class="client-profile__popup-title">שלח מסמכים מסומנים למייל הלקוח</h2>
+    <div class="client-profile__popup-block">
+      <input class="client-profile__popup-input" type="email" value="someone@mobility-ltd.com">
+    </div>
+    <div class="client-profile__popup-block">
+      <button class="client-profile__popup-button client-profile__popup-button_send" (click)="showHidePopup(false)">
+        שלח
+      </button>
+      <button class="client-profile__popup-button" (click)="showHidePopup(false)">
+        בטל
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="popup" *ngIf=" ShowContacts === true ">
+  <div class="overlay"></div>
+  <div class="client-profile__popup popup__content">
+    <div class="popup__close" (click)=" ShowContacts = false "></div>
+    <h2 class="client-profile__popup-title">פרטים נוספים לאיש קשר</h2>
+    <h2 class="client-profile__popup-title">{{this._ss.OneClientInfo.CE1}}</h2>
+    <h2 class="client-profile__popup-title">{{this._ss.OneClientInfo.CE2}}</h2>
+    <h2 class="client-profile__popup-title">{{this._ss.OneClientInfo.CE3}}</h2>
+    <h2 class="client-profile__popup-title">{{this._ss.OneClientInfo.CE4}}</h2>
+    <h2 class="client-profile__popup-title">{{this._ss.OneClientInfo.CE5}}</h2>
+    <!-- <div class="client-profile__popup-block" style="margin: auto;">
+     <table style="direction: rtl;">
+       <th>{{this._ss.OneClientInfo.CE1}}</th>
+       <th>{{this._ss.OneClientInfo.CE2}}</th>
+       <th>{{this._ss.OneClientInfo.CE3}}</th>
+       <th>{{this._ss.OneClientInfo.CE4}}</th>
+       <th>{{this._ss.OneClientInfo.CE5}}</th>
+     </table>
+    </div> -->
+    <div class="client-profile__popup-block">
+
+      <button class="client-profile__popup-button " (click)=" ShowContacts = false "
+        style="margin: auto;background-color: red;">
+        סגור
+      </button>
+    </div>
+  </div>
+</div>
+<!-- end markup for popup -->
+<!-- markup for attention popup -->
+<!-- <div
+  class="popup"
+  *ngIf="showAttentionPopup"
+>
+  <div class="overlay"></div>
+  <div class="client-profile__popup client-profile__popup_attention popup__content">
+    <div
+      class="popup__close"
+      (click)="showHideAttentionPopup(false)"
+    ></div>
+    <div class="client-profile__popup-image image">
+      <img src="/assets/images/client-profile/person.svg" alt="photo">
+    </div>
+    <h2 class="client-profile__popup-title">title</h2>
+    <div class="client-profile__popup-description">subscribe</div>
+    <div class="client-profile__popup-block client-profile__popup-block_center">
+      <button
+        class="client-profile__popup-button client-profile__popup-button_send"
+        (click)="showHideAttentionPopup(false)"
+      >
+        ok
+      </button>
+    </div>
+  </div>
+</div> -->
+<!-- end markup for attention popup -->

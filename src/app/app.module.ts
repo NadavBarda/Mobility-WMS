@@ -1,0 +1,149 @@
+import { BrowserModule } from '@angular/platform-browser';
+import { NgModule } from '@angular/core';
+import { HttpClientModule } from '@angular/common/http';
+import { AppRoutingModule } from './app-routing.module';
+import { AppComponent } from './app.component';
+import { LoginComponent } from './components/login/login.component';
+import { HomeComponent } from './components/home/home.component';
+import { ClientcardComponent } from './components/clientcard/clientcard.component';
+import { ClientsComponent } from './components/clients/clients.component';
+import { ClienthovotComponent } from './components/clienthovot/clienthovot.component';
+import { ClientteudotComponent } from './components/clientteudot/clientteudot.component';
+import { ProductsComponent } from './components/products/products.component';
+import { TeudaComponent } from './components/teuda/teuda.component';
+import { ClientteudoteachComponent } from './components/clientteudoteach/clientteudoteach.component';
+import { ClienthovoteachComponent } from './components/clienthovoteach/clienthovoteach.component';
+import {FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { DohotComponent } from './components/dohot/dohot.component';
+import { MobilitydashbordComponent } from './components/mobilitydashbord/mobilitydashbord.component';
+import { DailyreportComponent } from './components/dailyreport/dailyreport.component';
+import { DailyreporteachComponent } from './components/dailyreporteach/dailyreporteach.component';
+import { DohotteudotComponent } from './components/dohotteudot/dohotteudot.component';
+import { DohotteudoteachComponent } from './components/dohotteudoteach/dohotteudoteach.component';
+import { DohotmotzarimComponent } from './components/dohotmotzarim/dohotmotzarim.component';
+import { DohotmotzarimmlayComponent } from './components/dohotmotzarimmlay/dohotmotzarimmlay.component';
+import { DohotlekohotComponent } from './components/dohotlekohot/dohotlekohot.component';
+import { DohotlekohothovotComponent } from './components/dohotlekohothovot/dohotlekohothovot.component';
+import { GraphComponent } from './components/graph/graph.component';
+import { DohotbizoimComponent } from './components/dohotbizoim/dohotbizoim.component';
+import { DohotbizoimagentComponent } from './components/dohotbizoimagent/dohotbizoimagent.component';
+import { DohotbizoimlekohotComponent } from './components/dohotbizoimlekohot/dohotbizoimlekohot.component';
+import { AdminComponent } from './components/admin/admin.component';
+import { AdminbizoateudotComponent } from './components/adminbizoateudot/adminbizoateudot.component';
+import { AdminbizoahevraComponent } from './components/adminbizoahevra/adminbizoahevra.component';
+import { DohbakaraComponent } from './components/dohbakara/dohbakara.component';
+import { DohmechiraComponent } from './components/dohmechira/dohmechira.component';
+import { DohotbizoimgviaComponent } from './components/dohotbizoimgvia/dohotbizoimgvia.component';
+import { DohotbizoimazmanotComponent } from './components/dohotbizoimazmanot/dohotbizoimazmanot.component';
+import { AdminbizoaazmanotComponent } from './components/adminbizoaazmanot/adminbizoaazmanot.component';
+import { AdmindohotproductsComponent } from './components/admindohotproducts/admindohotproducts.component';
+import { AdmincakeComponent } from './components/admincake/admincake.component';
+import { ClientactivComponent } from './components/clientactiv/clientactiv.component';
+import { AdminactivComponent } from './components/adminactiv/adminactiv.component';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import {ScrollingModule} from '@angular/cdk/scrolling';
+import { DohotlekohotbydateComponent } from './components/dohotlekohotbydate/dohotlekohotbydate.component';
+import { BizoimlekohotyearComponent } from './components/bizoimlekohotyear/bizoimlekohotyear.component';
+import { MismachimComponent } from './components/mismachim/mismachim.component';
+import { MismachimeachComponent } from './components/mismachimeach/mismachimeach.component';
+import { DohotdinamicagentComponent } from './components/dohotdinamicagent/dohotdinamicagent.component';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import { PrivacyComponent } from './components/privacy/privacy.component';
+import { Clientactiv2Component } from './components/clientactiv2/clientactiv2.component';
+import { DohotmotzarimreverseComponent } from './components/dohotmotzarimreverse/dohotmotzarimreverse.component';
+import { Clientactiv3Component } from './components/clientactiv3/clientactiv3.component';
+import { UnformatPhoneNumberPipe } from './Pipes/unformat-phone-number.pipe';
+import { FallbacksrcDirective } from './Directives/img-fallback.directive';
+import { AdminGoalsComponent } from './components/admin-goals/admin-goals.component';
+import { AdminGoalsClientsComponent } from './components/admin-goals-clients/admin-goals-clients.component';
+import { ServiceWorkerModule } from '@angular/service-worker';
+import { environment } from '../environments/environment';
+import {MatFormFieldModule} from '@angular/material/form-field'
+import {MatSelectModule} from '@angular/material/select';
+import {MatIconModule} from '@angular/material/icon';
+// import {MatCheckboxModule} from '@angular/material/checkbox';
+import { BarcodeReaderComponent } from './components/barcode-reader/barcode-reader.component';
+// import PdfJsViewerModule from 'ng2-pdfjs-viewer'
+
+
+@NgModule({
+  declarations: [
+    AppComponent,
+    LoginComponent,
+    HomeComponent,
+    ClientcardComponent,
+    ClientsComponent,
+    ClienthovotComponent,
+    ClientteudotComponent,
+    ProductsComponent,
+    TeudaComponent,
+    ClientteudoteachComponent,
+    ClienthovoteachComponent,
+    DohotComponent,
+    MobilitydashbordComponent,
+    DailyreportComponent,
+    DailyreporteachComponent,
+    DohotteudotComponent,
+    DohotteudoteachComponent,
+    DohotmotzarimComponent,
+    DohotmotzarimmlayComponent,
+    DohotlekohotComponent,
+    DohotlekohothovotComponent,
+    GraphComponent,
+    DohotbizoimComponent,
+    DohotbizoimagentComponent,
+    DohotbizoimlekohotComponent,
+    AdminComponent,
+    AdminbizoateudotComponent,
+    AdminbizoahevraComponent,
+    DohbakaraComponent,
+    DohmechiraComponent,
+    DohotbizoimgviaComponent,
+    DohotbizoimazmanotComponent,
+    AdminbizoaazmanotComponent,
+    AdmindohotproductsComponent,
+    AdmincakeComponent,
+    ClientactivComponent,
+    AdminactivComponent,
+    DohotlekohotbydateComponent,
+    BizoimlekohotyearComponent,
+    MismachimComponent,
+    MismachimeachComponent,
+    DohotdinamicagentComponent,
+    PrivacyComponent,
+    Clientactiv2Component,
+    DohotmotzarimreverseComponent,
+    Clientactiv3Component,
+    UnformatPhoneNumberPipe,
+    FallbacksrcDirective,
+    AdminGoalsComponent,
+    AdminGoalsClientsComponent,
+    BarcodeReaderComponent
+
+
+  ],
+  imports: [
+    BrowserModule,
+    AppRoutingModule,
+    HttpClientModule,
+    FormsModule,
+    ReactiveFormsModule,
+    BrowserAnimationsModule,
+    ScrollingModule,
+    MatProgressSpinnerModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    // MatCheckboxModule,
+    // PdfJsViewerModule,
+    ServiceWorkerModule.register('ngsw-worker.js', {
+      enabled: environment.production,
+      // Register the ServiceWorker as soon as the application is stable
+      // or after 30 seconds (whichever comes first).
+      registrationStrategy: 'registerWhenStable:30000'
+    }),
+    MatIconModule,
+  ],
+  providers: [],
+  bootstrap: [AppComponent]
+})
+export class AppModule { }

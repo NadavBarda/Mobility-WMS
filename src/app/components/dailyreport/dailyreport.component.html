@@ -1,0 +1,226 @@
+<div class="main-wrapper">
+  <div class="main-content" [ngClass]="{
+        'main-content_active': burgerMenu,
+        'main-content_no-scroll': burgerMenuNoScroll
+      }">
+
+    <!-- global markup for header -->
+    <header class="header">
+      <div class="content">
+        <div class="header__block row">
+          <div class="header__arrow col image" (click)="BackToHome()">
+            <img src="/assets/images/header/back-arrow.svg" alt="arrow"><span
+              style="color:white;font-size: 18px;">חזרה</span>
+          </div>
+          <div class="header__title col">
+            דו"ח יומי
+          </div>
+          <div class="header__burger col image">
+            <!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- start markup for client profile page -->
+    <!-- client info for all client profile page -->
+    <section class="client-info" style="margin-top: 100px;">
+      <div class="content">
+        <div class="row">
+          <div class="client-info__title col">
+            {{this._ss.UserNameConnected}}
+          </div>
+        </div>
+        <div class="client-info__block row">
+          <div class="client-info__number col">
+            {{this._ss.AgentIdConnected}}
+          </div>
+          <!-- <div class="client-info__date col">
+         <span class="client-info__date-text">תאריך משוקלל:</span>
+         25/03/2021
+       </div> -->
+        </div>
+        <div class="client-info__block row">
+          <div class="client-info__number col">
+            בחר תאריך
+            <form [formGroup]="form" (change)="DateChange()" style="font-size: 20px;">
+              <input type="date" formControlName="Date" style="height: 20px;font-size: 18px;" />
+            </form>
+          </div>
+
+        </div>
+        <div class="row" (click)="AskRefresh()">
+          <div class="client-info__certificate col">
+            <h3 class="client-info__certificate-text"><u>עדכן דו"ח יומי</u></h3>
+            <h4 class="client-info__certificate-text"> סה"כ : {{this.TotalDay | number:'1.0-2':'en-US'}}</h4>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- start markup for client profile order page -->
+    <section class="client-order" *ngIf="Loading === false">
+      <div class="content">
+        <div class="client-order__item row" *ngFor="let t of Teudot">
+          <div class="client-order__item-status client-order__item-status_green" id="Status{{t.TeudaNum}}"
+            *ngIf="t.Status === 1">טופל</div>
+          <div class="client-order__item-status client-order__item-status_blue" *ngIf="t.Status === 0">בטיפול</div>
+          <!-- <div class="client-order__item-status client-order__item-status_green">בטיפול</div> -->
+          <div class="client-order__item-row row">
+            <span class="client-order__item-name client-order__item-name_bold">לקוח -</span>
+            <span class="client-order__item-name">{{t.Client_Name}}</span>
+          </div>
+          <div class="client-order__item-row row">
+            <span class="client-order__item-name client-order__item-name_bold">אסמכתא</span>
+            <span class="client-order__item-name">{{t.TuedaErpDocNum}}#</span>
+          </div>
+          <div class="client-order__item-row row">
+            <span class="client-order__item-title">תאריך:</span>
+            <span class="client-order__item-text client-order__item-text_bold"
+              dir="rtl">{{t.TeudaDate.toString().slice(8,10)}}-{{t.TeudaDate.toString().slice(5,7)}}-{{t.TeudaDate.toString().slice(0,4)}}</span>
+            <span class="client-order__item-text"></span>
+          </div>
+          <div class="client-order__item-row row">
+            <span class="client-order__item-title">הערה:</span>
+            <span class="client-order__item-text client-order__item-text_bold" dir="rtl">{{t.TeudaRemark}}</span>
+            <span class="client-order__item-text"></span>
+          </div>
+          <div class="client-order__item-row client-order__item-row_summ row">
+            <div class="client-order__item-col client-order__item-col_border col">
+              <span class="client-order__item-title">סכום:</span>
+              <span
+                class="client-order__item-text client-order__item-text_big client-order__item-text_price">{{t.TeudaTotalSum
+                | number:'1.0-2':'en-US'}}</span>
+            </div>
+            <div class="client-order__item-col col">
+              <span class="client-order__item-title">מספר שורות:</span>
+              <span class="client-order__item-text client-order__item-text_big">{{t.TotalLines}}</span>
+            </div>
+            <div class="client-order__item-col col">
+              <button class="client-order__item-button" (click)="MoveToTeudaEach(t.TeudaNum,t.Status,t.Company)"
+                *ngIf="Loading===false">הצג תעודה</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+    <!-- end markup for client profile order page -->
+
+    <!-- end markup for client profile order page -->
+    <div class="order-process__row order-process__row_success" *ngIf="Loading === true">
+      <div class="row">
+        <h2 class="order-process__title">מעדכן דו"ח יומי </h2>
+      </div>
+      <div class="row">
+
+      </div>
+      <div class="row">
+        <div class="order-process__image image">
+          <img src="/assets/images/basket/process/success.gif" alt="photo">
+        </div>
+      </div>
+      <div class="row">
+
+      </div>
+      <!-- <div class="row">
+  <div class="order-process__text">הצג את {{this._ss.DocTypeName}}</div>
+</div> -->
+    </div>
+
+    <!-- markup for popup -->
+    <div class="popup" *ngIf="UpdateSystem === true">
+      <div class="overlay"></div>
+      <div class="order-cart__popup popup__content">
+        <div class="popup__close" (click)="NoUpdate()"></div>
+        <div class="order-cart__popup-image image">
+          <img src="/assets/images/basket/cancel-icon.gif" alt="photo">
+        </div>
+        <h2 class="order-cart__popup-title"> לעדכן תעודות ?</h2>
+        <div class="order-cart__popup-block row">
+          <button class="order-cart__popup-button order-cart__popup-button_send" (click)="NoUpdate()">
+            לא, חזור
+          </button>
+          <button class="order-cart__popup-button" (click)="Refresh()">
+            כן, עדכן
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- end markup for popup -->
+
+
+  </div>
+  <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
+    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
+    <div class="main-menu__content">
+      <div class="main-menu__row main-menu__logo">
+        <div class="main-menu__logo-image image">
+          <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
+            crossorigin="anonymous" alt="mobility" class="company-logo__image"
+            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
+        </div>
+        <div class="main-menu__logo-col">
+          <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>
+          <div class="main-menu__logo-col-descrip">{{this._ss.AgentIdConnected}}</div>
+        </div>
+      </div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-person.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">לקוחות</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-statistic.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דוחות</div>
+        </div>
+      </div>
+      <div class="main-menu__border"></div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-marker.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">תכנון יומי (18/20)</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-calendar.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דו"ח יומי</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-star.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דו"ח מוצרים שכיחים</div>
+        </div>
+      </div>
+      <div class="main-menu__border"></div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-info.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">עזרה והדרכה</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-send.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">יצירת קשר</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-settings.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">הגדרות</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

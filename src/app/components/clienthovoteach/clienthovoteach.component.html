@@ -1,0 +1,258 @@
+<div class="main-wrapper">
+  <div class="main-content" [ngClass]="{
+        'main-content_active': burgerMenu,
+        'main-content_no-scroll': burgerMenuNoScroll
+      }">
+    <!-- global markup for header -->
+    <header class="header">
+      <div class="content">
+        <div class="header__block row">
+          <div class="header__arrow col image" (click)="BackToClientHovot()">
+            <img src="/assets/images/header/back-arrow.svg" alt="arrow"><span
+              style="color:white;font-size: 18px;">חזרה</span>
+          </div>
+          <div class="header__title col">
+            פירוט חוב
+          </div>
+          <div class="header__burger col image">
+            <!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- start markup for client profile page -->
+    <!-- client info for all client profile page -->
+    <section class="client-info" style="margin-top: 100px;">
+      <div class="content">
+        <div class="row">
+          <div class="client-info__title col">
+            {{this._ss.OneClientInfo.Client_Name}}
+          </div>
+        </div>
+        <div class="client-info__block row">
+          <div class="client-info__number col">
+            {{this._ss.OneClientInfo.ClientId}}
+          </div>
+          <!-- <div class="client-info__date col">
+         <span class="client-info__date-text">תאריך משוקלל:</span>
+         25/03/2021
+       </div> -->
+        </div>
+        <!-- <div class="row">
+       <div class="client-info__certificate col">
+         <span class="client-info__certificate-text">סך התעודות שסומנו:</span>
+         2019.4
+       </div>
+     </div> -->
+      </div>
+    </section>
+    <!-- end of client info for all client profile page -->
+
+    <!-- start markup for client profile order page -->
+    <section class="client-details">
+      <div class="content">
+        <div class="row">
+          <div class="client-details__item row">
+            <!-- <div class="client-details__item-status client-details__item-status_blue">סופק</div> -->
+            <div class="client-details__item-row client-details__item-row_margin row">
+              <span class="client-details__item-name client-details__item-name_bold"
+                style="font-size: 17px;font-weight: 550;">אסמכתא</span>
+              <span class="client-details__item-name"
+                style="font-size: 17px;font-weight: 550;">{{this.EachClientEachHov[0].DocDocNum}}#</span>
+            </div>
+            <div class="client-details__item-row row">
+              <span class="client-details__item-title" style="font-size: 17px;font-weight: 550;">תאריך אספקה:</span>
+              <span class="client-details__item-text client-details__item-text_bold" dir="rtl"
+                style="font-size: 17px;font-weight: 550;">{{this.EachClientEachHov[0].DocSupplyDate.toString().slice(8,10)}}-{{this.EachClientEachHov[0].DocSupplyDate.toString().slice(5,7)}}-{{this.EachClientEachHov[0].DocSupplyDate.toString().slice(0,4)}}</span>
+              <span class="client-details__item-text" style="font-size: 17px;font-weight: 550;">7:00-19:00</span>
+            </div>
+            <div class="client-details__item-row row">
+              <span class="client-details__item-title" style="font-size: 17px;font-weight: 550;">תאריך הזמנה:</span>
+              <span class="client-details__item-text client-details__item-text_bold" dir="rtl"
+                style="font-size: 17px;font-weight: 550;">{{this.EachClientEachHov[0].DocCreateDate.toString().slice(8,10)}}-{{this.EachClientEachHov[0].DocCreateDate.toString().slice(5,7)}}-{{this.EachClientEachHov[0].DocCreateDate.toString().slice(0,4)}}</span>
+            </div>
+            <div class="client-details__item-row client-details__item-row_margin row">
+              <span class="client-details__item-title" style="font-size: 17px;font-weight: 550;">כתובת:</span>
+              <span class="client-details__item-text client-details__item-text_bold"
+                style="font-size: 17px;font-weight: 550;">{{this._ss.OneClientInfo.Address}},{{this._ss.OneClientInfo.CustCity}}</span>
+            </div>
+            <div class="client-details__item-row client-details__item-row_summ row">
+              <div class="client-details__item-col client-details__item-col_border col">
+                <span class="client-details__item-title" style="font-size: 17px;font-weight: 550;">סכום:</span>
+                <span class="client-details__item-text client-details__item-text_big client-details__item-text_price"
+                  style="font-size: 19px;font-weight: 600;">{{this.EachClientEachHov[0].DocTotalSumVat |
+                  number:'1.0-2':'en-US'}}</span>
+              </div>
+              <div class="client-details__item-col col">
+                <span class="client-details__item-title" style="font-size: 17px;font-weight: 550;">מספר שורות:</span>
+                <span class="client-details__item-text client-details__item-text_big"
+                  style="font-size: 17px;font-weight: 550;">{{this.EachClientEachHov.length}}</span>
+              </div>
+            </div>
+          </div>
+          <div class="client-details__block" *ngFor="let eceo of EachClientEachHov">
+            <div class="row">
+              <div class="client__product-title" style="font-size: 17px;font-weight: 550;">
+
+                {{eceo.DocItemName}}
+                <span class="client__product-title-brackets" style="font-size: 14px;font-weight: 550;"
+                  *ngIf="this._ss.SeeArizot === true">{{eceo.DocPackQuantity}} באריזה</span>
+              </div>
+            </div>
+            <div class="client__product-block-row client__product-block-row_border row">
+              <div class="client__product-block-col client__product-block-col_image image">
+                <img src="{{this._ss.CustomerInformation.CustImageDomain}}/{{eceo.DocItemCode}}.jpg" class="ItemPic"
+                  onerror="this.onerror=null; this.src='/assets/images/no-product-icon.svg'" alt="photo">
+              </div>
+              <div class="client__product-block-col client__product-block-col_text">
+                <div class="row">
+                  <div class="client__product-block-text client__product-block-text_gray"
+                    style="font-size: 17px;font-weight: 550;">ברקוד:</div>
+                  <div class="client__product-block-text">לא קיים</div>
+                </div>
+                <div class="row">
+                  <div class="client__product-block-text client__product-block-text_gray"
+                    style="font-size: 17px;font-weight: 550;">קוד פריט:</div>
+                  <div class="client__product-block-text" style="font-size: 17px;font-weight: 550;">{{eceo.DocItemCode}}
+                  </div>
+                </div>
+              </div>
+              <div class="client__product-block-col client__product-block-col_number client__product-block-col_border">
+                <div class="row">
+                  <h3 class="client__product-block-text client__product-block-text_gray"
+                    style="font-size: 17px;font-weight: 550;">יחידות</h3>
+                  <div class="client__product-block-text" style="font-size: 17px;font-weight: 550;">{{eceo.DocQuantity}}
+                  </div>
+                </div>
+              </div>
+              <div class="client__product-block-col client__product-block-col_number"
+                *ngIf="this._ss.SeeArizot === true">
+                <div class="row">
+                  <h3 class="client__product-block-text client__product-block-text_gray"
+                    style="font-size: 17px;font-weight: 550;">אריזות</h3>
+                  <div class="client__product-block-text" style="font-size: 17px;font-weight: 550;">
+                    {{eceo.DocPackQuantity}}</div>
+                </div>
+              </div>
+            </div>
+            <div class="client__product-block-row row">
+              <div class="client__product-block-box">
+                <div class="client__product-block-box-title" style="font-size: 17px;font-weight: 550;">מחיר יחידה</div>
+                <div class="client__product-block-box-price client__product-block-box-price_small"
+                  style="font-size: 17px;font-weight: 550;">{{eceo.DocPrice | number:'1.0-2':'en-US'}}</div>
+              </div>
+              <div class="client__product-block-box">
+                <div class="client__product-block-box-title" style="font-size: 17px;font-weight: 550;"> מחיר מעודכן
+                </div>
+                <div
+                  class="client__product-block-box-price client__product-block-box-price_green client__product-block-box-price_small"
+                  style="font-size: 17px;font-weight: 550;">{{eceo.DocPrice | number:'1.0-2':'en-US'}}</div>
+              </div>
+              <div class="client__product-block-box">
+                <div class="client__product-block-box-title" style="font-size: 17px;font-weight: 550;"> הנחה %</div>
+                <div class="client__product-block-box-text" style="font-size: 17px;font-weight: 550;">{{eceo.DocDiscount
+                  | number:'1.0-2':'en-US'}}</div>
+              </div>
+              <div class="client__product-block-box">
+                <div class="client__product-block-box-title" style="font-size: 17px;font-weight: 550;">סה"כ</div>
+                <div class="client__product-block-box-price client__product-block-box-price_green"
+                  style="font-size: 17px;font-weight: 550;" style="font-size: 17px;font-weight: 550;">{{eceo.DocTotalRow
+                  | number:'1.0-2':'en-US'}}</div>
+              </div>
+            </div>
+            <!-- <div class="client__product-block-row client__product-block-row_margin" *ngIf="Admin !== 'b2b'">
+        <div class="client__product-block-icon image">
+          <img src="/assets/images/basket/bonus-icon.svg" alt="photo">
+        </div>
+        <div class="client__product-block-title"style="font-size: 17px;font-weight: 550;">בונוס יחידות 0</div>
+      </div> -->
+            <div class="client__product-block-row">
+              <div class="client__product-block-icon image">
+                <img src="/assets/images/basket/chat-icon.svg" alt="photo">
+              </div>
+              <div class="client__product-block-title">{{eceo.DocRemark}}</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+    <!-- end markup for client profile order page -->
+
+
+
+  </div>
+  <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
+    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
+    <div class="main-menu__content">
+      <div class="main-menu__row main-menu__logo">
+        <div class="main-menu__logo-image image">
+          <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
+            crossorigin="anonymous" alt="mobility" class="company-logo__image"
+            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
+        </div>
+        <div class="main-menu__logo-col">
+          <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>
+          <div class="main-menu__logo-col-descrip">{{this._ss.AgentIdConnected}}</div>
+        </div>
+      </div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-person.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">לקוחות</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-statistic.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דוחות</div>
+        </div>
+      </div>
+      <div class="main-menu__border"></div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-marker.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">תכנון יומי (18/20)</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-calendar.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דו"ח יומי</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-star.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">דו"ח מוצרים שכיחים</div>
+        </div>
+      </div>
+      <div class="main-menu__border"></div>
+      <div class="main-menu__row">
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-info.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">עזרה והדרכה</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-send.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">יצירת קשר</div>
+        </div>
+        <div class="main-menu__col">
+          <div class="main-menu__col-icon image">
+            <img src="/assets/images/burger/icon-settings.svg" alt="icon">
+          </div>
+          <div class="main-menu__col-title">הגדרות</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

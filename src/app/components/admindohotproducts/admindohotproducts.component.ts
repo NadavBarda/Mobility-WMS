@@ -1,0 +1,307 @@
+import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { StoreService } from 'src/app/services/store.service';
+import { Router } from "@angular/router"
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { DOCUMENT } from '@angular/common';
+import { decompress } from 'lz-string';
+
+@Component({
+  selector: 'app-admindohotproducts',
+  templateUrl: './admindohotproducts.component.html',
+  styleUrls: ['./admindohotproducts.component.css']
+})
+export class AdmindohotproductsComponent implements OnInit {
+
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+
+  public form: FormGroup
+
+  public AllProducts
+  public AllProductsSearch
+
+  public AllClients
+  public AllClientsSearch
+
+  public First = true
+  public Second = false
+  public Third = false
+  public Fourth = false
+  public ProductIdChoosen
+  public ProductNameChoosen
+  public ClientNameChoosen
+
+  public ProductTeuda
+  //==============================================================================================================================================>
+  ngOnInit(): void {
+
+    window.scrollTo(0, 0);
+
+    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+    if (this._ss.CustomerInformation === null) {
+      if (localStorage.getItem("CustomerInformation") !== null) {
+        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
+        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
+      }
+    }
+    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+    this.form = this._fb.group({
+      ClientSearch: ["", Validators.required],
+      ProductSearch: ["", Validators.required],
+    }
+    )
+
+    if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+
+      this._ss.UserNameConnected = localStorage.getItem('UserName')
+      this._ss.AgentIdConnected = localStorage.getItem('AgentId')
+      this._ss.GetAdminProducts().subscribe(
+        res => {
+
+          this.AllProducts = res
+          this.AllProducts = this.AllProducts.recordset
+          this.AllProductsSearch = this.AllProducts
+
+        }
+      )
+    } else {
+
+      this.router.navigate(['login'])
+
+    }
+
+  }
+  //==============================================================================================================================================>
+  public BackToAdmin() {
+
+    if (this.First === true) {
+      this.router.navigate(['admin'])
+    }
+
+    if (this.Second === true) {
+      this.First = true
+      this.Second = false
+
+    }
+
+    if (this.Third === true) {
+      this.Second = true
+      this.Third = false
+
+    }
+
+  }
+
+  //==============================================================================================================================================>
+  public GetNumPfTimeAllClientsPerProduct(ProductId, Product_Name) {
+
+    this.ProductIdChoosen = ProductId
+    this.ProductNameChoosen = Product_Name
+
+    this.AllClients = []
+
+    this.First = false
+    this.Second = true
+
+    this._ss.GetNumPfTimeAllClientsPerProductService(ProductId).subscribe(
+      res => {
+
+        this.AllClients = res
+        this.AllClients = this.AllClients.recordset
+        this.AllClientsSearch = this.AllClients
+
+      }
+    )
+
+  }
+
+  public GetProductTeuda(ClientId, Client_Name) {
+
+    this.ClientNameChoosen = Client_Name
+
+    this.ProductTeuda = []
+
+    this.Second = false
+    this.Third = true
+
+    this._ss.GetProductTeudaService(this.ProductIdChoosen, ClientId).subscribe(
+      res => {
+
+        this.ProductTeuda = res
+        this.ProductTeuda = this.ProductTeuda.recordset
+
+      }
+    )
+
+  }
+  //==============================================================================================================================================>
+  //==============================================================================================================================================>
+  //==============================================================================================================================================>
+  //=====================================================================================================================================================================================================================================================================>
+  //=====================================================================================================================================================================================================================================================================>
+  public ClearClientSearch() {
+    window.scrollTo(0, 0);
+
+    this.AllClients = []
+
+    this.form.reset()
+    for (let x = 0; x < this.AllClientsSearch.length; x++) {
+
+      this.AllClients.push(this.AllClientsSearch[x])
+
+
+    }
+
+  }
+
+  //=====================================================================================================================================================================================================================================================================>
+  //=====================================================================================================================================================================================================================================================================>
+
+  public SearchClient() {
+    window.scrollTo(0, 0);
+    this.AllClients = []
+
+    window.scrollTo(0, 0);
+
+
+    if (this.form.controls['ClientSearch'].value === "" || this.form.controls['ClientSearch'].value.length === 0) {
+      for (let x = 0; x < this.AllClientsSearch.length; x++) {
+        if (this.AllClients.length < 100) {
+          this.AllClients.push(this.AllClientsSearch[x])
+        }
+      }
+    }
+    if (this.form.controls['ClientSearch'].value.length === 1) {
+      for (let x = 0; x < this.AllClientsSearch.length; x++) {
+        if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1) ||
+          this.AllClientsSearch[x].ClientId.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1)
+        ) {
+          this.AllClients.push(this.AllClientsSearch[x])
+        }
+      }
+    }
+    if (this.form.controls['ClientSearch'].value.length === 2) {
+      for (let x = 0; x < this.AllClientsSearch.length; x++) {
+        if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2) ||
+          this.AllClientsSearch[x].ClientId.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2)
+        ) {
+          this.AllClients.push(this.AllClientsSearch[x])
+        }
+      }
+    }
+    if (this.form.controls['ClientSearch'].value.length > 2) {
+      for (let x = 0; x < this.AllClientsSearch.length; x++) {
+        for (let z = 0; z < 50; z++) {
+          if (this.AllClientsSearch[x].Client_Name.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) === this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length) ||
+            this.AllClientsSearch[x].ClientId.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) === this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length)
+          ) {
+            let data = this.AllClients.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
+            if (data === undefined) {
+              this.AllClients.push(this.AllClientsSearch[x])
+            }
+
+          }
+        }
+      }
+    }
+
+  }
+  //=====================================================================================================================================================================================================================================================================>
+  //=====================================================================================================================================================================================================================================================================>
+  public ClearProductsSearch() {
+    window.scrollTo(0, 0);
+    this.AllProducts = []
+
+    this.form.reset()
+
+    for (let x = 0; x < this.AllProductsSearch.length; x++) {
+      this.AllProducts.push(this.AllProductsSearch[x])
+      if (this.AllProducts.length === 200) {
+        break;
+      }
+    }
+
+  }
+  //==========================================================================================================================================================>
+  public SearchProducts() {
+
+
+    if (this.form.controls['ProductSearch'].value === null) {
+
+    } else {
+
+
+      window.scrollTo(0, 0);
+
+
+
+      this.AllProducts = []
+
+
+      if (this.form.controls['ProductSearch'].value === "" || this.form.controls['ProductSearch'].value.length === 0) {
+
+        for (let x = 0; x < this.AllProductsSearch.length; x++) {
+          this.AllProducts.push(this.AllProductsSearch[x])
+          if (this.AllProducts.length === 100) {
+            break;
+          }
+        }
+
+
+      }
+      if (this.form.controls['ProductSearch'].value.length === 1) {
+        for (let x = 0; x < this.AllProductsSearch.length; x++) {
+          if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 1) === this.form.controls['ProductSearch'].value.toString().slice(0, 1) ||
+            this.AllProductsSearch[x].ProductId.toString().slice(0, 1) === this.form.controls['ProductSearch'].value.toString().slice(0, 1)
+
+          ) {
+            this.AllProducts.push(this.AllProductsSearch[x])
+            if (this.AllProducts.length === 20) {
+              break;
+            }
+          }
+        }
+      }
+      if (this.form.controls['ProductSearch'].value.length === 2) {
+        for (let x = 0; x < this.AllProductsSearch.length; x++) {
+          if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 2) === this.form.controls['ProductSearch'].value.toString().slice(0, 2) ||
+            this.AllProductsSearch[x].ProductId.toString().slice(0, 2) === this.form.controls['ProductSearch'].value.toString().slice(0, 2)
+
+          ) {
+            this.AllProducts.push(this.AllProductsSearch[x])
+            if (this.AllProducts.length === 20) {
+              break;
+            }
+          }
+        }
+      }
+      if (this.form.controls['ProductSearch'].value.length > 2) {
+        for (let x = 0; x < this.AllProductsSearch.length; x++) {
+          for (let z = 0; z < 50; z++) {
+            if (this.AllProductsSearch[x].Product_Name.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
+              this.AllProductsSearch[x].ProductId.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
+              this.AllProductsSearch[x].ItemBarcode.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length)
+            ) {
+              let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[x].ProductId);
+              if (data === undefined) {
+                this.AllProducts.push(this.AllProductsSearch[x])
+              }
+
+            }
+          }
+        }
+      }
+      if (this.AllProducts.length === 0) {
+
+      }
+    }
+
+  }
+
+  //-------------------->
+  //==============================================================================================================================================>
+  //==============================================================================================================================================>
+  //==============================================================================================================================================>
+
+
+}

@@ -1,0 +1,237 @@
+<div class="page">
+
+  <div class="page-background">
+    <img src="/assets/images/logo.svg" alt="mobility" class="logo" />
+    <form [formGroup]="form" (ngSubmit)="Login()" *ngIf="showLoginForm" class="auth__form-base">
+      <fieldset class="auth__form">
+        <div class="auth__avatar image">
+          <!--          <img alt="user" src="/assets/images/persona.svg" />-->
+        </div>
+        <div class="auth__form-controls">
+          <div class="auth__form-block">
+            <label class="form-control__label" for="username"> מספר חברה </label>
+            <div class="form-control__input form-control__input--error">
+              <input (keyup)="KeyUpCustomerNumber()" formControlName="CustomerNumber" id="customernumber" type="text"
+                class="form-control form-control--error" autocomplete="off" />
+              <div class="form-control__input--error-info" *ngIf="CompanyNotFilled === true"></div>
+              <div class="form-control__validation-message form-control__validation-message--error"
+                *ngIf="CompanyNotFilled === true">
+                <span>יש להזין מספר חברה </span>
+              </div>
+            </div>
+          </div>
+          <div class="auth__form-block">
+            <label class="form-control__label" for="username"> מספר סוכן </label>
+            <div class="form-control__input form-control__input--error">
+              <input (keyup)="KeyUpAgentId()" formControlName="AgentId" id="agentid" type="text"
+                class="form-control form-control--error" autocomplete="off" />
+              <div class="form-control__input--error-info" *ngIf="AgentIdNotFilled === true"></div>
+              <div class="form-control__validation-message form-control__validation-message--error"
+                *ngIf="AgentIdNotFilled === true">
+                <span>יש להזין מספר סוכן </span>
+              </div>
+            </div>
+          </div>
+          <div class="auth__form-block">
+            <label class="form-control__label" for="password"> סיסמה </label>
+            <div class="form-control__input form-control__input--error">
+              <input (keyup)="KeyUpPassword()" formControlName="Password" id="password" type="password"
+                class="form-control form-control--error" autocomplete="off" />
+              <div class="form-control__input--error-info" *ngIf="PasswordNotFilled === true"></div>
+              <div class="form-control__validation-message form-control__validation-message--error"
+                *ngIf="PasswordNotFilled === true">
+                <span> יש להזין סיסמה </span>
+              </div>
+              <div class="form-control__validation-message form-control__validation-message--error"
+                *ngIf="WrongPassOrName === true">
+                <span> שם משתמש או סיסמא אינם נכונים </span>
+              </div>
+              <div class="form-control__validation-message form-control__validation-message--error"
+                *ngIf="AlreadyLogged === true">
+                <span>אופס..! יש כבר סוכן מחובר </span>
+              </div>
+              <div class="form-control__validation-message form-control__validation-message--error"
+                *ngIf="ServerProblem === true">
+                <span>מצטערים ישנה תקלה בשרת.</span>
+              </div>
+            </div>
+          </div>
+          <p class="auth__navigation">
+            <a (click)="showHideBlock(blockType.CallBlock)"> שכחתי שם משתמש/סיסמה</a>
+          </p>
+        </div>
+        <div *ngIf="Loading === true">טוען... אנא המתן</div>
+        <div class="auth__actions" *ngIf="Loading === false">
+          <button type="submit" class="submit-button">
+            <img src="/assets/images/logout.svg" alt="''" class="submit-button__icon" />
+            <span class="submit-button__text"> כניסה </span>
+          </button>
+          <span style="margin-top: 10px;font-size: 14px;font-weight: 400;"> <b>{{this._ss.VersionNumber}}</b></span>
+          <br>
+          <span style="margin-top: 10px;font-size: 14px;font-weight: 400;" (click)="MoveToPrivacy()"> <b><u>Privacy
+                Policy - תנאי שימוש</u></b></span>
+        </div>
+      </fieldset>
+      <div class="additional-controls">
+        <div class="call-control" (click)="showHideBlock(blockType.HelpForm)">
+          <span class="call-control__text"> קריאת שירות </span>
+          <img width="auto" height="16px" src="/assets/images/bell.svg" alt="''" class="call-control__icon" />
+        </div>
+      </div>
+    </form>
+    <form *ngIf="showHelpForm" class="auth__form-help">
+      <fieldset class="auth__form">
+        <div class="auth__form-close" (click)="showHideBlock(blockType.LoginForm)"></div>
+        <h2 class="auth__form-title">
+          <span class="auth__form-title-block">שאלה, בעיה, בקשה..? אנחנו</span>
+          <span class="auth__form-title-block">!תמיד לשירותכם</span>
+        </h2>
+        <h3 class="auth__form-sub-title">(: תשאירו פרטים ואנחנו נשמח לעזור</h3>
+        <div class="auth__form-controls">
+          <div class="auth__form-block">
+            <label class="form-control__label form-control__label_big" for="help-field1">*שם:</label>
+            <div class="form-control__input form-control__input--error">
+              <input id="help-field1" type="text" class="form-control" autocomplete="off" />
+              <!-- <input
+                  id="help-field1"
+                  type="text"
+                  class="form-control form-control--error"
+                  autocomplete="off"
+                /> -->
+              <!-- <div class="form-control__input--error-info"></div>
+                <div class="form-control__validation-message form-control__validation-message--error">
+                  <span> יש להזין שם משתמש </span>
+                </div> -->
+            </div>
+          </div>
+          <div class="auth__form-block">
+            <label class="form-control__label form-control__label_big" for="help-field2">*טלפון:</label>
+            <div class="form-control__input">
+              <input id="help-field2" type="text" class="form-control" autocomplete="off" />
+            </div>
+          </div>
+          <div class="auth__form-block">
+            <label class="form-control__label form-control__label_big" for="help-field3">אימייל:</label>
+            <div class="form-control__input">
+              <input id="help-field3" type="text" class="form-control" autocomplete="off" />
+            </div>
+          </div>
+          <div class="auth__form-block">
+            <label class="form-control__label form-control__label_big" for="help-field4">שם החברה:</label>
+            <div class="form-control__input">
+              <input id="help-field4" type="text" class="form-control" autocomplete="off" />
+            </div>
+          </div>
+          <div class="auth__form-block">
+            <label class="form-control__label form-control__label_big" for="help-field5">כיצד נוכל לעזור:</label>
+            <div class="form-control__input">
+              <select id="help-field5" class="form-control form-control_select">
+                <option value="item1">בעיית תקשורת</option>
+                <option value="item2">נתונים לא נכונים</option>
+                <option value="item3">חסר לי משהו</option>
+              </select>
+            </div>
+          </div>
+          <div class="auth__form-block">
+            <div class="form-control__input">
+              <textarea id="help-field6" class="form-control form-control__textarea"
+                placeholder="ספרו לנו עוד"></textarea>
+            </div>
+          </div>
+          <!-- <div class="auth__form-block auth__form-block_margin">
+              <div class="auth__form-text-red">בקשתך לא נשלחה עקב בעיית תקשורת. אנא נסה שוב.</div>
+            </div> -->
+        </div>
+        <div class="auth__actions">
+          <button type="submit" class="submit-button" (click)="showHideBlock(blockType.SuccessBlock)">
+            <span class="submit-button__text submit-button__text_without-img">שלח</span>
+          </button>
+        </div>
+        <div class="auth__actions">
+          <div class="auth__form-text-cancel" (click)="showHideBlock(blockType.LoginForm)">
+            ביטול
+          </div>
+        </div>
+      </fieldset>
+    </form>
+    <div class="auth__help" *ngIf="showSuccessBlock">
+      <h2 class="auth__help-title">תודה שפנית אלינו, נחזור אליך בהקדם!</h2>
+      <div class="auth__help-image image">
+        <img src="/assets/images/auth/plane-icon.gif" alt="photo">
+      </div>
+      <div class="auth__help-cancel" (click)="showHideBlock(blockType.LoginForm)">סגור</div>
+    </div>
+    <div class="auth__help" *ngIf="showCallBlock">
+      <h2 class="auth__help-title">צור קשר עם חברת מוביליטי</h2>
+      <div class="auth__help-descrip">050-3899773</div>
+      <div class="auth__help-image auth__help-image_small image">
+        <img src="/assets/images/auth/call-icon.gif" alt="photo">
+      </div>
+      <div class="auth__help-image auth__help-image_small image">
+        <a href="https://wa.me/{{050-3899773}}">
+          <img src="/assets/images/client-profile/whatsapp-icon.svg" alt="image">
+        </a>
+      </div>
+
+      <a href="tel:{{050-3899773}}"> <button class="auth__help-button">חייג עכשיו</button></a>
+
+      <div class="auth__help-cancel" (click)="showHideBlock(blockType.LoginForm)">סגור</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= -->
+<div class="popup" *ngIf="Privacy === true" style="z-index: 1999;">
+  <div class="overlay"></div>
+  <div class="product-detail-add__popup popup__content">
+    <!-- <div
+                 class="popup__close"
+                 (click)="Privacy = false"
+               ></div> -->
+
+    <div style="text-align: center; width: 99%;margin: auto;font-size: 15px;color: blue;font-weight: 500px;">Privacy
+      Policy - תנאי שימוש</div>
+    <div style="text-align: center; width: 99%;margin: auto; font-size: 15px;"> office@mobility-ltd.com - 050-3899773
+    </div>
+
+    <div dir="rtl" class="div3" style="margin-top: 10px;">
+      תנאי שימוש באפליקציית מוביליטי, כדי לאבטח את המשתמש שלך, מוביליטי לעולם לא תבקש את פרטיך האישיים, פרטי ההתחברות
+      מסופקים אך ורק על ידי חברת מוביליטי, אנא אל תחלוק את פרטי ההתחברות הניתנים לך, מוביליטי רשאית לעדכן את תנאי
+      השימוש, אנא וודא שאתה בודק את תנאי השימוש מפעם לפעם, אם הנך חושב ששימוש באפליקציית מוביליטי פוגע באחד מתנאי השימוש
+      אנא צור איתנו קשר בפרטים למעלה.
+      <div class="product-detail-add__popup-row" style="width: 100px;margin: auto;margin-top: 10px;">
+
+        <button class="popup-button" (click)="Privacy = false" style="background-color: #38D88B;width: 100px;">
+          מאשר
+        </button>
+
+      </div>
+    </div>
+
+    <div class="div3">
+
+      This privacy policy sets out how mobility uses and protects any information on this website. mobility is committed
+      to ensuring that your privacy is protected. mobility does not required any information from our users,login
+      information is provided only by mobility, mobility will never ask you to insert any personal information, then you
+      can be assured that it will only be used in accordance with this privacy statement. mobility may change this
+      policy from time to time by updating this page. You should check this page from time to time to ensure that you
+      are happy with any changes.
+      If you believe that any information we are holding on you is incorrect or incomplete, please write to or email us
+      as soon as possible, at the above address. We will promptly correct any information found to be incorrect.
+
+      <div class="product-detail-add__popup-row" style="width: 100px;margin: auto;margin-top: 10px;">
+
+
+        <button class="popup-button" (click)="Privacy = false" style="background-color: #38D88B;width: 100px;">
+          Confirm
+        </button>
+
+      </div>
+    </div>
+
+
+
+
+  </div>
+</div>
+<!-- ========================= -->
