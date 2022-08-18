@@ -1,8 +1,6 @@
 name: 'Test Merge'
 
 on:
-  schedule:
-    - cron:  '0 11 * * *'
   'workflow_dispatch':
 
 jobs:
@@ -17,8 +15,8 @@ jobs:
     - name: Nightly Merge
       uses: robotology/gh-action-nightly-merge@v1.3.3
       with:
-        stable_branch: 'develop'
-        development_branch: 'test'
+        stable_branch: 'test'
+        development_branch: 'develop'
         allow_ff: false
       env:
         GITHUB_TOKEN: ${{ secrets.TOKEN }}
