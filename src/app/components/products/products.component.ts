@@ -4,7 +4,7 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { compress, decompress } from 'lz-string';
+import { decompress } from 'lz-string';
 import { Subscription, Observable, fromEvent } from 'rxjs';
 
 
