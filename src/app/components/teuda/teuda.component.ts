@@ -3,6 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
+import { fromEvent, Observable, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-teuda',
@@ -97,7 +98,10 @@ export class TeudaComponent implements OnInit {
 
     console.log(this.Date);
 
-    this.Mode = navigator.onLine
+
+    // this.Mode = navigator.onLine
+
+    setTimeout(() => { this._ss.isOnline = navigator.onLine }, 1000)
 
     this.Date.setHours(this.Date.getHours() + 3);
 
@@ -229,7 +233,7 @@ export class TeudaComponent implements OnInit {
 
         if (localStorage.getItem("SelectHearot") === null) {
           this._ss.SelectHearot().subscribe({
-            next:res => {
+            next: res => {
 
               this.SelectHearotRes = res
               this.SelectHearotRes = this.SelectHearotRes.recordset
@@ -246,9 +250,10 @@ export class TeudaComponent implements OnInit {
               localStorage.setItem("SelectHearot", JSON.stringify(this.SelectHearotRes))
 
               this.SupplyAddressSelect()
-            }, error:err => {
+            }, error: err => {
               this.SupplyAddressSelect()
-            }}
+            }
+          }
           )
         } else {
           this.SupplyAddressSelect()
@@ -276,7 +281,7 @@ export class TeudaComponent implements OnInit {
 
   //==========================================================================================================================================================>
 
-  changeSupplyTeuda(e:Event){
+  changeSupplyTeuda(e: Event) {
     if (e.target instanceof HTMLInputElement) {
       this.SupplyDateTeuda = e.target.value
 
@@ -1538,7 +1543,7 @@ export class TeudaComponent implements OnInit {
 
             }
 
-            if (this._ss.DocType === '17'){
+            if (this._ss.DocType === '17') {
               this.OrderStatusNumberSend = "0"
             }
 

@@ -82,10 +82,10 @@
             class="product-detail__wrapper__send-changes-block__buttons product-detail__wrapper__send-changes-block__buttons__send"
             *ngIf="!shouldShowTeudaAlreadyChangedPopup" (click)="ChangeTeudaStatusAfterFinishEditting()">אשר
             תעודה</button>
-          <!-- <button
+          <button
             class="product-detail__wrapper__send-changes-block__buttons product-detail__wrapper__send-changes-block__buttons__date"
             *ngIf="!shouldShowTeudaAlreadyChangedPopup && _ss.CustomerInformation?.EditDate === 1"
-            (click)="handleSupplyDateEditPopupOpen()">תאריך אספקה</button> -->
+            (click)="handleSupplyDateEditPopupOpen()">תאריך אספקה</button>
           <button
             class="product-detail__wrapper__send-changes-block__buttons product-detail__wrapper__send-changes-block__buttons__delete"
             *ngIf="!shouldShowTeudaAlreadyChangedPopup" (click)="teudaDeletePopupConfirmation = true">מחק תעודה</button>

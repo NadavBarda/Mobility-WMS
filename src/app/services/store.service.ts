@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
+import { Observable, Subscriber, Subscription } from 'rxjs';
 // import { catchError, timeout } from 'rxjs/operators';
 // import { of } from 'rxjs';
 
@@ -130,6 +131,12 @@ export class StoreService {
   //TODO Find out if Webview support window object
   private environmentApiUrl = window && window?.location && window.location?.href && window.location.href.split(':')[0] == 'http' ? environment.HTTP.api_url : environment.HTTPS.api_url
 
+  isOnline = true
+  onlineObs$:Observable<Event>
+  // onlineSub = new Subscription()
+
+  offlineObs$:Observable<Event>
+  connectionChangeSub$ = new Subscription()
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>

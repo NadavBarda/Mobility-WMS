@@ -251,7 +251,7 @@
       letter-spacing: 0;
       cursor: pointer;
 
-      &:before {
+      &::before {
         content: "";
         display: inline-block;
         width: 16px;
@@ -264,6 +264,10 @@
         background-repeat: no-repeat;
         background-size: 12px;
         background-position: center;
+      }
+
+      &.active::before{
+        background-color:red
       }
 
       &-row {
@@ -388,6 +392,11 @@
           &_active {
             input {
               border-color: #38d88b;
+            }
+          }
+          &.bonus-input{
+            input {
+              border: 3px solid red
             }
           }
 
