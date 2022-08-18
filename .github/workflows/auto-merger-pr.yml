@@ -17,3 +17,4 @@ jobs:
           automerge_fail_label: 'merge-schedule-failed'
         env:
           GITHUB_TOKEN:  ${{ secrets.TOKEN }}
+          
