@@ -748,9 +748,9 @@ tbody{
 
 .active-sort{
   position: absolute;
-  left: 0;
+  right: 0;
   top: 50%;
-  transform: translate(-100%,-50%);
+  transform: translate(50%,-50%);
 }
 
 .report-table-popup__box.widen{

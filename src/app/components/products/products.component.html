@@ -42,8 +42,7 @@
 
           <div class="header__search header__search_small" *ngIf="this._ss.SearchStyle === 1 ">
             <form [formGroup]="form" (keyup)="SearchProducts()">
-              <input class="header__search-input"
-                [type]="determineInputType()"
+              <input class="header__search-input" [type]="determineInputType()"
                 [placeholder]="this.ChoosenSection + ' חיפוש'" formControlName="ProductSearch"
                 style="text-align: center;font-size: 17px;font-weight: 600;" dir="rtl" id="productsearch"
                 autocomplete="off">
@@ -276,8 +275,8 @@
             <div class="product-detail__wrapper" *ngFor="let ap of testpop; let i = index">
 
               <div class="product-detail__item">
-                <div class="order-product__item-present" *ngIf="ap.present && ap.present.icon && Admin !== 'b2b'"
-                  style="font-size: 25px;margin-top: 15px;">
+                <div class="order-product__item-present" [ngClass]="{'active':ap.TeudaBonusQuantity}"
+                  *ngIf="ap.present && ap.present.icon && Admin !== 'b2b'" style="font-size: 25px;margin-top: 15px;">
                   +<span [attr.id]="'Bonus'+ap.ProductId">{{ap.TeudaBonusQuantity}}</span>
                 </div>
                 <div class="order-product__item-corner"
@@ -516,7 +515,7 @@
                       <div class="order-product__item-present-block-title"
                         style="font-size:15px;color: black;font-weight: bold;">בונוס </div>
                       <div
-                        class="order-product__item-present-block-input order-product__item-present-block-input_active">
+                        class="order-product__item-present-block-input order-product__item-present-block-input_active bonus-input">
                         <form [formGroup]="form"
                           (keyup)="Bonus(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
                           <input type="number" placeholder="{{ap.TeudaBonusQuantity}}" formControlName="Bonus"
@@ -646,8 +645,8 @@
             <div class="product-detail__wrapper" *ngFor="let ap of testpop; let i = index">
 
               <div class="product-detail__item">
-                <div class="order-product__item-present" *ngIf="ap.present && ap.present.icon && Admin !== 'b2b'"
-                  style="font-size: 25px;margin-top: 15px;">
+                <div class="order-product__item-present" [ngClass]="{'active':ap.TeudaBonusQuantity}"
+                  *ngIf="ap.present && ap.present.icon && Admin !== 'b2b'" style="font-size: 25px;margin-top: 15px;">
                   +<span id="Bonus{{ap.ProductId}}">{{ap.TeudaBonusQuantity}} </span>
                 </div>
                 <div class="order-product__item-corner"
@@ -905,7 +904,7 @@
                       <div class="product-detail__item-price-block-title"
                         style="color: black;font-weight: bold;font-size: 20px;">בונוס </div>
                       <div
-                        class="order-product__item-present-block-input order-product__item-present-block-input_active">
+                        class="order-product__item-present-block-input order-product__item-present-block-input_active bonus-input">
                         <form [formGroup]="form"
                           (keyup)="Bonus(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
                           <input type="number" placeholder="{{ap.TeudaBonusQuantity}}" formControlName="Bonus"
@@ -1372,11 +1371,12 @@
         <!--========================================================================================================================================================================================-->
         <cdk-virtual-scroll-viewport itemSize="644" class="example-viewport"
           *ngIf="productType === viewTypes.Big && windowWidth < 768">
-          <div class="order-product order-product_big" *ngIf="productType === viewTypes.Big" [style]="filterSortActive ? 'top:237px':''">
+          <div class="order-product order-product_big" *ngIf="productType === viewTypes.Big"
+            [style]="filterSortActive ? 'top:237px':''">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
               style="touch-action: manipulation;height: 644px;" [attr.id]="'Product'+product.ProductId">
 
-              <div class="order-product__item-present"
+              <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                 *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
                 +<span [attr.id]="'Bonus'+product.ProductId">{{product.TeudaBonusQuantity}}</span>
               </div>
@@ -1571,7 +1571,8 @@
                   </div>
                   <div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
                     <div class="order-product__item-present-block-title">בונוס </div>
-                    <div class="order-product__item-present-block-input order-product__item-present-block-input_active">
+                    <div
+                      class="order-product__item-present-block-input order-product__item-present-block-input_active bonus-input">
                       <form [formGroup]="form"
                         (keyup)="Bonus(product.Stock,product.ProductId,product.Product_Name,product.Price,product.ItemPack,product.ItemBarcode,product.MinPrice,product.NetPrice,product.ItemPicName,product.BD,product.BP,product.BM,product.qt,product.BS)"
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
@@ -1620,12 +1621,13 @@
         </cdk-virtual-scroll-viewport>
 
         <cdk-virtual-scroll-viewport [itemSize]="_ss.CustomerInformation.SeeProductName !== '1' ? 644 : 604"
-          class="example-viewport" *ngIf="productType === viewTypes.Big && windowWidth >= 768" [style]="filterSortActive ? 'top:285px':''">
+          class="example-viewport" *ngIf="productType === viewTypes.Big && windowWidth >= 768"
+          [style]="filterSortActive ? 'top:285px':''">
           <div class="order-product order-product_big" *ngIf="productType === viewTypes.Big">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
               style="touch-action: manipulation;" id="Product{{product.ProductId}}">
 
-              <div class="order-product__item-present"
+              <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                 *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
                 +<span id="Bonus{{product.ProductId}}">{{product.TeudaBonusQuantity}}</span>
               </div>
@@ -1823,7 +1825,8 @@
                   </div>
                   <div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
                     <div class="order-product__item-present-block-title">בונוס </div>
-                    <div class="order-product__item-present-block-input order-product__item-present-block-input_active">
+                    <div
+                      class="order-product__item-present-block-input order-product__item-present-block-input_active bonus-input">
                       <form [formGroup]="form"
                         (keyup)="Bonus(product.Stock,product.ProductId,product.Product_Name,product.Price,product.ItemPack,product.ItemBarcode,product.MinPrice,product.NetPrice,product.ItemPicName,product.BD,product.BP,product.BM,product.qt,product.BS)"
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
@@ -1883,7 +1886,7 @@
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
               style="touch-action: manipulation;height: 470px;" id="Product{{product.ProductId}}">
 
-              <div class="order-product__item-present"
+              <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                 *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
                 +<span id="Bonus{{product.ProductId}}">{{product.TeudaBonusQuantity}} </span>
               </div>
@@ -2107,7 +2110,8 @@
                   </div>
                   <div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
                     <div class="order-product__item-present-block-title">בונוס </div>
-                    <div class="order-product__item-present-block-input order-product__item-present-block-input_active">
+                    <div
+                      class="order-product__item-present-block-input order-product__item-present-block-input_active bonus-input">
                       <form [formGroup]="form"
                         (keyup)="Bonus(product.Stock,product.ProductId,product.Product_Name,product.Price,product.ItemPack,product.ItemBarcode,product.MinPrice,product.NetPrice,product.ItemPicName,product.BD,product.BP,product.BM,product.qt,product.BS)"
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
@@ -2160,7 +2164,7 @@
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
               style="touch-action: manipulation;height: 470px;" id="Product{{product.ProductId}}">
 
-              <div class="order-product__item-present"
+              <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                 *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
                 +<span id="Bonus{{product.ProductId}}">{{product.TeudaBonusQuantity}} </span>
               </div>
@@ -2384,7 +2388,8 @@
                   </div>
                   <div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
                     <div class="order-product__item-present-block-title">בונוס </div>
-                    <div class="order-product__item-present-block-input order-product__item-present-block-input_active">
+                    <div
+                      class="order-product__item-present-block-input order-product__item-present-block-input_active bonus-input">
                       <form [formGroup]="form"
                         (keyup)="Bonus(product.Stock,product.ProductId,product.Product_Name,product.Price,product.ItemPack,product.ItemBarcode,product.MinPrice,product.NetPrice,product.ItemPicName,product.BD,product.BP,product.BM,product.qt,product.BS)"
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
@@ -2440,7 +2445,7 @@
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
               style="touch-action: manipulation;height: 310px;" id="Product{{product.ProductId}}">
 
-              <div class="order-product__item-present"
+              <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                 *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
                 +<span id="Bonus{{product.ProductId}}">{{product.TeudaBonusQuantity}} </span>
               </div>
@@ -2554,7 +2559,7 @@
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
               style="touch-action: manipulation;height: 310px;" id="Product{{product.ProductId}}">
 
-              <div class="order-product__item-present"
+              <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                 *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
                 +<span id="Bonus{{product.ProductId}}">{{product.TeudaBonusQuantity}} </span>
               </div>
@@ -2667,7 +2672,7 @@
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
               style="touch-action: manipulation;height: 250px;" id="Product{{product.ProductId}}">
 
-              <div class="order-product__item-present"
+              <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                 *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
                 +<span id="Bonus{{product.ProductId}}">{{product.TeudaBonusQuantity}} </span>
               </div>
@@ -2766,12 +2771,13 @@
         <!--========================================================================================================================================================================================-->
         <!--========================================================================================================================================================================================-->
         <cdk-virtual-scroll-viewport itemSize="300" class="example-viewport"
-          *ngIf="productType === viewTypes.Inline && windowWidth < 768 && SeeImagesGeneral === 0" [style]="filterSortBlock ? 'top:237px':''">
+          *ngIf="productType === viewTypes.Inline && windowWidth < 768 && SeeImagesGeneral === 0"
+          [style]="filterSortBlock ? 'top:237px':''">
           <div class="order-product order-product_inline" *ngIf="productType === viewTypes.Inline && windowWidth < 768">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
               style="touch-action: manipulation;" id="Product{{product.ProductId}}">
 
-              <div class="order-product__item-present"
+              <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                 *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
                 +<span id="Bonus{{product.ProductId}}">{{product.TeudaBonusQuantity}} </span>
               </div>
@@ -2985,7 +2991,8 @@
                   </div>
                   <div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
                     <div class="order-product__item-present-block-title">בונוס </div>
-                    <div class="order-product__item-present-block-input order-product__item-present-block-input_active">
+                    <div
+                      class="order-product__item-present-block-input order-product__item-present-block-input_active bonus-input">
                       <form [formGroup]="form"
                         (keyup)="Bonus(product.Stock,product.ProductId,product.Product_Name,product.Price,product.ItemPack,product.ItemBarcode,product.MinPrice,product.NetPrice,product.ItemPicName,product.BD,product.BP,product.BM,product.qt,product.BS)"
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
@@ -3034,12 +3041,13 @@
 
 
         <cdk-virtual-scroll-viewport itemSize="250" class="example-viewport"
-          *ngIf="productType === viewTypes.Inline && windowWidth < 768 && SeeImagesGeneral === 1" [style]="filterSortBlock ? 'top:237px':''">
+          *ngIf="productType === viewTypes.Inline && windowWidth < 768 && SeeImagesGeneral === 1"
+          [style]="filterSortBlock ? 'top:237px':''">
           <div class="order-product order-product_inline" *ngIf="productType === viewTypes.Inline && windowWidth < 768">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
               style="touch-action: manipulation;" id="Product{{product.ProductId}}">
 
-              <div class="order-product__item-present"
+              <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                 *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
                 +<span id="Bonus{{product.ProductId}}">{{product.TeudaBonusQuantity}} </span>
               </div>
@@ -3243,7 +3251,8 @@
                   </div>
                   <div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
                     <div class="order-product__item-present-block-title">בונוס </div>
-                    <div class="order-product__item-present-block-input order-product__item-present-block-input_active">
+                    <div
+                      class="order-product__item-present-block-input order-product__item-present-block-input_active bonus-input">
                       <form [formGroup]="form"
                         (keyup)="Bonus(product.Stock,product.ProductId,product.Product_Name,product.Price,product.ItemPack,product.ItemBarcode,product.MinPrice,product.NetPrice,product.ItemPicName,product.BD,product.BP,product.BM,product.qt,product.BS)"
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
@@ -3298,7 +3307,7 @@
             <div class="order-product__item" id="{{'product-present-' + i}}"
               *cdkVirtualFor="let product of AllProducts; let i = index" style="touch-action: manipulation;"
               id="Product{{product.ProductId}}">
-              <div class="order-product__item-present"
+              <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                 *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
                 +<span id="Bonus{{product.ProductId}}">{{product.TeudaBonusQuantity}} </span>
               </div>
@@ -3510,7 +3519,8 @@
                   </div>
                   <div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
                     <div class="order-product__item-present-block-title">בונוס </div>
-                    <div class="order-product__item-present-block-input order-product__item-present-block-input_active">
+                    <div
+                      class="order-product__item-present-block-input order-product__item-present-block-input_active bonus-input">
                       <form [formGroup]="form"
                         (keyup)="Bonus(product.Stock,product.ProductId,product.Product_Name,product.Price,product.ItemPack,product.ItemBarcode,product.MinPrice,product.NetPrice,product.ItemPicName,product.BD,product.BP,product.BM,product.qt,product.BS)"
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">

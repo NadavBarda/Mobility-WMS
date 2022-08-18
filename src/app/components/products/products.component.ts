@@ -3293,62 +3293,34 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
         if (data === undefined) {
 
-          if (BS === 1 && Stock <= 0) {
+          if ((BS === 1 || BS === 5 || (BS === 3&& this._ss.BlockMlayParam3 === true)) && Stock <= 0) {
 
             this.StockAlert = true
 
           }
 
-          if (BS === 3 && Stock <= 0 && this._ss.BlockMlayParam3 === true) {
+          if ((BS === 2 ||BS === 4) && Stock <= 0) {
 
             this.StockAlert = true
 
-          }
+          }else {
 
-          if (BS === 5 && Stock <= 0) {
-
-            this.StockAlert = true
-
-          }
-
-          if (BS === 2 && Stock <= 0) {
-
-            this.StockAlert = true
-
-          } else if (BS === 4 && Stock <= 0) {
-
-            this.StockAlert = true
-
-          } else {
-
-            this.AllOrder.push({
-              Stock: Stock,
-              ProductId: ProductId,
-              Product_Name: Product_Name,
-              Price: DocNetPrice,
-              PermPrice: Price,
-              ItemPack: ItemPack,
+            this.AllOrder.push({ Stock, ProductId, Product_Name, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemBarcode,
               TeudaQuantity: 0,
               TeudaPackQuantity: 0,
               TeudaBonusQuantity: 0,
               YehidotPrice: 0,
               ArizotPrice: 0,
-              ItemBarcode: ItemBarcode,
               TeudaItemRemark: "",
               TeudaRemark: "",
-              ChangePrice: DocNetPrice,
               ChangeDiscount: 0,
-              ItemPicName: ItemPicName,
-              BD: BD,
-              BP: BP,
-              BM: BM,
-              MinPrice: MinPrice,
-              qt: qt,
-              BS: BS,
               Ptve: this._ss.VersionNumber,
               Duplicate: "false",
               DuplicateOrder: "false",
               IfChangePriceOrDisc: 1,
+              ChangePrice: DocNetPrice,
+              Price: DocNetPrice,
+              PermPrice: Price,
               PriceInInput: DocNetPrice,
             })
 
