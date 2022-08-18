@@ -64,6 +64,8 @@ import {MatIconModule} from '@angular/material/icon';
 // import {MatCheckboxModule} from '@angular/material/checkbox';
 import { BarcodeReaderComponent } from './components/barcode-reader/barcode-reader.component';
 // import PdfJsViewerModule from 'ng2-pdfjs-viewer'
+import {MatButtonModule} from '@angular/material/button';
+
 
 
 @NgModule({
@@ -134,6 +136,7 @@ import { BarcodeReaderComponent } from './components/barcode-reader/barcode-read
     MatFormFieldModule,
     MatSelectModule,
     // MatCheckboxModule,
+    MatButtonModule,
     // PdfJsViewerModule,
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: environment.production,

@@ -31,6 +31,25 @@ export class DohotbizoimazmanotComponent implements OnInit {
   windowWidth: number;
   movingOffset = { x: 0, y: 0 };
 
+  monthsArrWithValues = [
+    "ינואר",
+    "פברואר",
+    "מרץ",
+    "אפריל",
+    "מאי",
+    "יוני",
+    "יולי",
+    "אוגוסט",
+    "ספטמבר",
+    "אוקטובר",
+    "נובמבר",
+    "דצמבר"
+]
+
+monthArrWithExistingMonths = new Array(12)
+
+showFilterPopup = false
+
   ngOnInit(): void {
 
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -57,8 +76,16 @@ export class DohotbizoimazmanotComponent implements OnInit {
         this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgent.recordset
         this.AllOrdersBitzoimPerAgentSave = this.AllOrdersBitzoimPerAgent
 
+        console.log(res)
+
         for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
           this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum
+
+          if (this.AllOrdersBitzoimPerAgent[x].TeudaDate){
+
+            const monthOfOrder = new Date(this.AllOrdersBitzoimPerAgent[x].TeudaDate).getMonth()
+            this.monthArrWithExistingMonths[monthOfOrder] = true
+          }
         }
 
       }
@@ -67,7 +94,7 @@ export class DohotbizoimazmanotComponent implements OnInit {
     window.scrollTo(0, 0);
 
     this.form = this._fb.group({
-      Month: ["", Validators.required],
+      Month: [[]],
     })
 
   }
@@ -119,26 +146,42 @@ export class DohotbizoimazmanotComponent implements OnInit {
   public ChangeMonth() {
 
     window.scrollTo(0, 0);
-    this.AllOrdersBitzoimPerAgent = []
+    // this.AllOrdersBitzoimPerAgent = []
     this.ArrayChecked = []
     this.TotalArrayChecked = 0
     this.TotalArray = 0
 
     setTimeout(() => {
 
-      for (let x = 0; x < this.AllOrdersBitzoimPerAgentSave.length; x++) {
 
-        if (this.AllOrdersBitzoimPerAgentSave[x].TeudaShowDate.toString().slice(3, 5) === this.form.controls['Month'].value) {
 
-          this.AllOrdersBitzoimPerAgent.push(this.AllOrdersBitzoimPerAgentSave[x])
-        }
+
+      console.log(this.form.controls['Month'].value)
+
+      if (this.form.controls['Month'].value.length){
+
+
+        this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(order=>this.form.controls['Month'].value.includes(new Date(order.TeudaDate).getMonth()))
+      } else {
+        this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave
       }
-
       for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
         this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum
       }
+    }, 100)
 
-    }, 100);
+    // setTimeout(() => {
+
+    //   for (let x = 0; x < this.AllOrdersBitzoimPerAgentSave.length; x++) {
+
+    //     if (this.AllOrdersBitzoimPerAgentSave[x].TeudaShowDate.toString().slice(3, 5) === this.form.controls['Month'].value) {
+
+    //       this.AllOrdersBitzoimPerAgent.push(this.AllOrdersBitzoimPerAgentSave[x])
+    //     }
+    //   }
+
+
+    // }, 100);
 
 
   }
@@ -183,19 +226,30 @@ export class DohotbizoimazmanotComponent implements OnInit {
 
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
+  resetSort(){
+    this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave
+    this.form.controls['Month'].setValue([])
+    this.showHideFilterPopup(false)
+  }
 
-    if (value) {
-      this.headerAbsolute = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerAbsolute = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
+  //=====================================================================================================================================================================================================================================================================>
+  // showHideMenu(value: boolean): void {
+  //   this.burgerMenu = value;
+
+  //   if (value) {
+  //     this.headerAbsolute = value;
+  //     this.burgerMenuNoScroll = value;
+  //   } else {
+  //     setTimeout(() => {
+  //       this.headerAbsolute = value;
+  //       this.burgerMenuNoScroll = value;
+  //     }, 1000);
+  //   }
+  // }
+
+
+  showHideFilterPopup(val:boolean):void{
+    this.showFilterPopup = val
   }
 
   showHideLogoutPopup(value: boolean): void {
