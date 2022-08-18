@@ -101,7 +101,7 @@ export class TeudaComponent implements OnInit {
 
     // this.Mode = navigator.onLine
 
-    setTimeout(() => { this._ss.isOnline = navigator.onLine }, 1000)
+    setTimeout(() => { this.Mode = navigator.onLine }, 1000)
 
     this.Date.setHours(this.Date.getHours() + 3);
 

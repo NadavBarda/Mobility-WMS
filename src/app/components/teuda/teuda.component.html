@@ -61,7 +61,7 @@
       <div class="content">
         <div class="order-cart-gray__row row">
           <div class="order-cart-gray__title">{{this._ss.DocTypeName}} - <span
-            [ngStyle]="{color: _ss.isOnline ? 'green':'red'}">{{_ss.isOnline ? 'ONLINE':'OFFLINE'}}</span></div>
+            [ngStyle]="{color: Mode ? 'green':'red'}">{{Mode ? 'ONLINE':'OFFLINE'}}</span></div>
           <div class="order-cart-gray__descrip">{{this._ss.OneClientInfo.Client_Name}}</div>
         </div>
         <div class="order-cart-gray__row row">
@@ -89,7 +89,7 @@
         </div>
         <div class="order-cart-gray__row order-cart-gray__row_button row">
           <button class="order-cart-gray__block-button order-cart-gray__block-button_green"
-            (click)="SendTeudaFunction()" *ngIf="_ss.isOnline">
+            (click)="SendTeudaFunction()" *ngIf="Mode">
             שלח {{this._ss.DocTypeName}}
           </button>
           <button class="order-cart-gray__block-button order-cart-gray__block-button_gray"
@@ -509,9 +509,9 @@
               <input class="order-step__block-row-input" type="text">
             </div>
             <div class="full-width-and-center">
-              <button class="order-cart-gray__block-button order-cart-gray__block-button_gray" (click)="SaveTeudaFunction()" *ngIf="!_ss.isOnline">שמור</button>
+              <button class="order-cart-gray__block-button order-cart-gray__block-button_gray" (click)="SaveTeudaFunction()" *ngIf="!Mode">שמור</button>
             </div>
-            <button class="order-step__block-button order-step__block-button_green" *ngIf="_ss.isOnline" (click)="SendTeudaFunction()">שלח
+            <button class="order-step__block-button order-step__block-button_green" *ngIf="Mode" (click)="SendTeudaFunction()">שלח
               {{this._ss.DocTypeName}}</button>
           </div>
         </div>

@@ -17,12 +17,12 @@ export class AppComponent {
       this._title.setTitle(environment.production ? 'Mobility' : 'Localhost')
     }
 
-    this._ss.onlineObs$ = fromEvent(window, 'online')
-    this._ss.offlineObs$ = fromEvent(window, 'offline')
+    // this._ss.onlineObs$ = fromEvent(window, 'online')
+    // this._ss.offlineObs$ = fromEvent(window, 'offline')
 
-    this._ss.connectionChangeSub$ = merge(this._ss.onlineObs$,this._ss.offlineObs$).subscribe(e=>{
-      this._ss.isOnline = e.type == 'online' ? true : false;
-    })
+    // this._ss.connectionChangeSub$ = merge(this._ss.onlineObs$,this._ss.offlineObs$).subscribe(e=>{
+    //   this._ss.isOnline = e.type == 'online' ? true : false;
+    // })
 
 
   }
