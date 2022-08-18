@@ -95,7 +95,9 @@ export class ClienthovotComponent implements OnInit {
   //==========================================================================================================================================================>
   public ChosenTeuda = null
 
-  public MoveToHovEach(DocNum) {
+  public MoveToHovEach(DocNum, i) {
+
+    this._ss.currentlyChosenDebt = this._ss.OneClientInfoDebt[i]
 
     this.LoadingHov = true
 

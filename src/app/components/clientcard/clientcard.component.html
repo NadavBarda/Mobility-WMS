@@ -101,7 +101,7 @@
             </a>
           </div>
         </div>
-        <div class="client-profile__block row">
+        <div class="client-profile__block row" *ngIf="this.OneClientInfo?.CustEMail">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/email.svg" alt="image">
           </div>

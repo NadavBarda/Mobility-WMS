@@ -4771,10 +4771,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
         if (productInExistingOrder.TeudaQuantity === 0
           && productInExistingOrder.TeudaPackQuantity === 0) {
+            if (this._ss.CustomerInformation.CustChange6 == '1' && productInExistingOrder.TeudaBonusQuantity > 0){
 
-          const productInAllProducts = this.AllProducts.find(ob => ob.ProductId === ProductId);
+            } else {
 
-          if (productInAllProducts) {
+
+              const productInAllProducts = this.AllProducts.find(ob => ob.ProductId === ProductId);
+
+              if (productInAllProducts) {
 
             const product = productInAllProducts
 
@@ -4819,14 +4823,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
             for (const string of localStorageArrToCheck) {
 
-              if (localStorage.getItem(string + lsIdentifier) !== null) {
-                localStorage.removeItem(string + lsIdentifier)
-              }
+              localStorage.removeItem(string + lsIdentifier)
 
             }
 
             this.TotalSumOAllOrder = 0
             this.FormReset()
+          }
           }
         }
 

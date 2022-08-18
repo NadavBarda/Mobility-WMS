@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-clienthovoteach',
@@ -10,7 +11,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 })
 export class ClienthovoteachComponent implements OnInit {
 
-  constructor(public _ss:StoreService,public router:Router,public _fb:FormBuilder) { }
+  constructor(public _ss:StoreService,public router:Router,public _fb:FormBuilder, public _location:Location) { }
 
   public form:FormGroup
   public EachClientEachHov = this._ss.EachClientEachHov
@@ -33,6 +34,8 @@ export class ClienthovoteachComponent implements OnInit {
       this.router.navigate(['clients'])
     }
 
+    console.log(this._ss.OneClientInfoDebt)
+
     this.form = this._fb.group({
       Client_Name:["",Validators.required],
       Product_Name:["",Validators.required],
@@ -50,17 +53,18 @@ export class ClienthovoteachComponent implements OnInit {
       AspakaDateForOrder:["",Validators.required],
       bonus:["",Validators.required],
       MahlakotType:["",Validators.required],
-  
-    }      
+
+    }
   )
-   
+
   }
 
 //==========================================================================================================================================================>
 //NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS
 
 public BackToClientHovot(){
-  this.router.navigate(['clienthovot'])
+  // this.router.navigate(['clienthovot'])
+  this._location.back()
 }
 //==========================================================================================================================================================>
 //==========================================================================================================================================================>

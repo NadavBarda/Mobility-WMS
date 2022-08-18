@@ -82,7 +82,7 @@
           <div class="client-indebt__table-number col" style="font-size: 17px;font-weight: 600;">מספר</div>
         </div>
 
-        <div class="client-indebt__table client-indebt__table_margin-top row" *ngFor="let ocid of OneClientInfoDebt">
+        <div class="client-indebt__table client-indebt__table_margin-top row" *ngFor="let ocid of OneClientInfoDebt; let i = index">
           <div class="client-indebt__table-check-box col">
             <!-- <label class="custom-checkbox"> -->
             <input type="checkbox" (click)="DebtChecked(ocid.rownum,ocid.DebtDocOpenToPay)" id="check{{ocid.rownum}}"
@@ -93,14 +93,14 @@
           <div class="client-indebt__table-date col" style="font-size: 17px;font-weight: 550;">
             {{ocid.DebtDocToPayDate.toString().slice(8,10)}}-{{ocid.DebtDocToPayDate.toString().slice(5,7)}}-{{ocid.DebtDocToPayDate.toString().slice(0,4)}}
           </div>
-          <div class="client-indebt__table-certificate col" (click)="MoveToHovEach(ocid.DebtDocNum)"
+          <div class="client-indebt__table-certificate col" (click)="MoveToHovEach(ocid.DebtDocNum, i)"
             style="font-size: 17px;font-weight: 550;">
             {{ocid.DebtDocCreateDate.toString().slice(8,10)}}-{{ocid.DebtDocCreateDate.toString().slice(5,7)}}-{{ocid.DebtDocCreateDate.toString().slice(0,4)}}
           </div>
           <div class="client-indebt__table-debt client-indebt__table-debt_red col"
-            (click)="MoveToHovEach(ocid.DebtDocNum)" id="hov{{ocid.rownum}}" style="font-size: 17px;font-weight: 550;">
+            (click)="MoveToHovEach(ocid.DebtDocNum,i)" id="hov{{ocid.rownum}}" style="font-size: 17px;font-weight: 550;">
             {{ocid.DebtDocOpenToPay | number:'1.0-2':'en-US'}}</div>
-          <div class="client-indebt__table-number col" (click)="MoveToHovEach(ocid.DebtDocNum)"
+          <div class="client-indebt__table-number col" (click)="MoveToHovEach(ocid.DebtDocNum, i)"
             style="font-size: 17px;font-weight: 550;">{{ocid.DebtDocNum}}</div>
         </div>
 
@@ -145,7 +145,7 @@
           <div class="client-indebt__table-number col">מספר</div>
         </div>
 
-        <div class="client-indebt__table client-indebt__table_margin-top row" *ngFor="let ocid of OneClientInfoDebt">
+        <div class="client-indebt__table client-indebt__table_margin-top row" *ngFor="let ocid of OneClientInfoDebt; let i = index">
           <div class="client-indebt__table-check-box col">
             <!-- <label class="custom-checkbox"> -->
             <input type="checkbox" (click)="DebtChecked(ocid.rownum,ocid.DebtDocOpenToPay)" id="check{{ocid.rownum}}"
@@ -156,14 +156,14 @@
           <div class="client-indebt__table-date col" style="font-size: 20px;">
             {{ocid.DebtDocToPayDate.toString().slice(8,10)}}-{{ocid.DebtDocToPayDate.toString().slice(5,7)}}-{{ocid.DebtDocToPayDate.toString().slice(0,4)}}
           </div>
-          <div class="client-indebt__table-certificate col" (click)="MoveToHovEach(ocid.DebtDocNum)"
+          <div class="client-indebt__table-certificate col" (click)="MoveToHovEach(ocid.DebtDocNum, i)"
             style="font-size: 20px;">
             {{ocid.DebtDocCreateDate.toString().slice(8,10)}}-{{ocid.DebtDocCreateDate.toString().slice(5,7)}}-{{ocid.DebtDocCreateDate.toString().slice(0,4)}}
           </div>
           <div class="client-indebt__table-debt client-indebt__table-debt_red col"
-            (click)="MoveToHovEach(ocid.DebtDocNum)" id="hov{{ocid.rownum}}" style="font-size: 20px;">
+            (click)="MoveToHovEach(ocid.DebtDocNum,i)" id="hov{{ocid.rownum}}" style="font-size: 20px;">
             {{ocid.DebtDocOpenToPay | number:'1.0-2':'en-US'}}</div>
-          <div class="client-indebt__table-number col" (click)="MoveToHovEach(ocid.DebtDocNum)"
+          <div class="client-indebt__table-number col" (click)="MoveToHovEach(ocid.DebtDocNum, i)"
             style="font-size: 20px;">{{ocid.DebtDocNum}}</div>
         </div>
 

@@ -155,27 +155,27 @@
           <table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false">
             <thead class="report-table__table-head">
               <tr>
-                <th class="report-table__table-head-name" style="width: 2rem;">קוד לקוח</th>
-                <th class="report-table__table-head-name" style="width: 7rem;">שם לקוח</th>
+                <th class="report-table__table-head-name" style="width: 120px;">קוד לקוח</th>
+                <th class="report-table__table-head-name" style="width: 280px;">שם לקוח</th>
 
-                <th class="report-table__table-head-name" style="width: 2rem;">תאריך</th>
-                <th class="report-table__table-head-name" style="width: 2rem;">סוג תעודה</th>
-                <th class="report-table__table-head-name" style="width: 2rem;">סכום</th>
-                <th class="report-table__table-head-name" style="width: 2rem;">הערה</th>
-                <th class="report-table__table-head-name" style="width: 2rem;">מס תעודה</th>
+                <th class="report-table__table-head-name" style="width: 120px;">תאריך</th>
+                <th class="report-table__table-head-name" style="width: 120px;">סוג תעודה</th>
+                <th class="report-table__table-head-name" style="width: 120px;">סכום</th>
+                <th class="report-table__table-head-name" style="width: 120px;">הערה</th>
+                <th class="report-table__table-head-name" style="width: 120px;">מס תעודה</th>
 
               </tr>
             </thead>
             <tbody class="report-table__table-body">
 
               <tr *ngFor="let ata of AllClients" (click)="TeudaClicked(ata.DocDocNum,ata.Company)">
-                <td class="report-table__table-body-name" style="width: 2rem;">{{ata.DocCustCode}}</td>
-                <td class="report-table__table-body-name" style="width: 7rem;">{{ata.Client_Name}}</td>
-                <td class="report-table__table-body-name" style="width: 2rem;">{{ata.DocCreateDate}}</td>
-                <td class="report-table__table-body-name" style="width: 2rem;">{{ata.DocTypeName}}</td>
-                <td class="report-table__table-body-name" style="width: 2rem;" dir="ltr">{{ata.DocTotalSum}}</td>
-                <td class="report-table__table-body-name" style="width: 2rem;" dir="ltr">{{ata.DocRemark}}</td>
-                <td class="report-table__table-body-name" style="width: 2rem;">{{ata.DocDocNum}}</td>
+                <td class="report-table__table-body-name">{{ata.DocCustCode}}</td>
+                <td class="report-table__table-body-name">{{ata.Client_Name}}</td>
+                <td class="report-table__table-body-name">{{ata.DocCreateDate}}</td>
+                <td class="report-table__table-body-name">{{ata.DocTypeName}}</td>
+                <td class="report-table__table-body-name" dir="ltr">{{ata.DocTotalSum}}</td>
+                <td class="report-table__table-body-name" dir="ltr">{{ata.DocRemark}}</td>
+                <td class="report-table__table-body-name">{{ata.DocDocNum}}</td>
 
               </tr>
 

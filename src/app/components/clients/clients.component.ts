@@ -468,7 +468,7 @@ export class ClientsComponent implements OnInit {
 
             //TODO Fix text written backwards to direction:rtl;
 
-            this.Status = "...מעדכן מוצרים"
+            this.Status = "מעדכן מוצרים..."
             this._ss.GetAllProducts().subscribe({
               next:res => {
 
@@ -480,7 +480,7 @@ export class ClientsComponent implements OnInit {
                 localStorage.setItem("lastupdate", JSON.stringify(this.Date.toISOString()))
                 localStorage.setItem("refresh", JSON.stringify(this.Date.toISOString()))
 
-                this.Status = "...מעדכן סוגי תעודות"
+                this.Status = "מעדכן סוגי תעודות..."
                 this._ss.GetDoTypePerClientAll().subscribe({
                   next:res => {
 
@@ -495,7 +495,7 @@ export class ClientsComponent implements OnInit {
                     localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
 
 
-                    this.Status = "...מעדכן פרטים נוספים "
+                    this.Status = "מעדכן פרטים נוספים..."
                     this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe(
                       res => {
 
@@ -509,7 +509,7 @@ export class ClientsComponent implements OnInit {
                           localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
                         }
 
-                        this.Status = "...מעדכן מחירונים "
+                        this.Status = "מעדכן מחירונים..."
                         this._ss.GetPricesNew().subscribe(
                           res => {
 
@@ -519,7 +519,7 @@ export class ClientsComponent implements OnInit {
                             localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(this._ss.Mehironim)));
 
 
-                            this.Status = "...מעדכן מגוונים "
+                            this.Status = "מעדכן מגוונים..."
                             this._ss.GetMigvanFilterNew().subscribe(
                               res => {
 
@@ -528,7 +528,7 @@ export class ClientsComponent implements OnInit {
 
                                 localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(this._ss.FilterMigvan)));
 
-                                this.Status = "...מעדכן מסלולים "
+                                this.Status = "מעדכן מסלולים..."
                                 this._ss.GetMaslol().subscribe(
                                   res => {
 
@@ -538,7 +538,7 @@ export class ClientsComponent implements OnInit {
 
                                     localStorage.setItem('Maslul', compress(JSON.stringify(this.Maslul)));
 
-                                    this.Status = "...מעדכן הנחות"
+                                    this.Status = "מעדכן הנחות..."
                                     this._ss.GetGroupDiscounts().subscribe({
                                       next:(res:any) => {
 
@@ -568,13 +568,13 @@ export class ClientsComponent implements OnInit {
 
                                                   localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
 
-                                                    this.Status = "...מייד מסיימים"
+                                                    this.Status = "מייד מסיימים..."
                                                     setTimeout(() => {
                                                       window.location.reload()
                                                     }, 2000);
 
                                                 }, error:err => {
-                                                  this.Status = "...מייד מסיימים"
+                                                  this.Status = "מייד מסיימים..."
                                                   setTimeout(() => {
                                                     window.location.reload()
                                                   }, 2000);
@@ -582,7 +582,7 @@ export class ClientsComponent implements OnInit {
                                               )
 
                                             }, error:err => {
-                                              this.Status = "...מייד מסיימים"
+                                              this.Status = "מייד מסיימים..."
                                               setTimeout(() => {
                                                 window.location.reload()
                                               }, 2000);
@@ -590,7 +590,7 @@ export class ClientsComponent implements OnInit {
                                           )
 
                                       }, error:err => {
-                                        this.Status = "...מייד מסיימים"
+                                        this.Status = "מייד מסיימים..."
                                         setTimeout(() => {
                                           window.location.reload()
                                         }, 2000);
@@ -598,7 +598,7 @@ export class ClientsComponent implements OnInit {
                                     )
 
                                   }, err => {
-                                    this.Status = "...מייד מסיימים"
+                                    this.Status = "מייד מסיימים..."
                                     setTimeout(() => {
                                       window.location.reload()
                                     }, 2000);
@@ -606,7 +606,7 @@ export class ClientsComponent implements OnInit {
                                 )
 
                               }, err => {
-                                this.Status = "...מייד מסיימים"
+                                this.Status = "מייד מסיימים..."
                                 setTimeout(() => {
                                   window.location.reload()
                                 }, 2000);
@@ -615,7 +615,7 @@ export class ClientsComponent implements OnInit {
                             )
 
                           }, err => {
-                            this.Status = "...מייד מסיימים"
+                            this.Status = "מייד מסיימים..."
                             setTimeout(() => {
                               window.location.reload()
                             }, 2000);
@@ -624,7 +624,7 @@ export class ClientsComponent implements OnInit {
                         )
 
                       }, err => {
-                        this.Status = "...מייד מסיימים"
+                        this.Status = "מייד מסיימים..."
                         setTimeout(() => {
                           window.location.reload()
                         }, 2000);
@@ -633,7 +633,7 @@ export class ClientsComponent implements OnInit {
                     )
 
                   }, error:err => {
-                    this.Status = "...מייד מסיימים"
+                    this.Status = "מייד מסיימים..."
                     setTimeout(() => {
                       window.location.reload()
                     }, 2000);
@@ -654,7 +654,7 @@ export class ClientsComponent implements OnInit {
             localStorage.removeItem('FinishBikor')
             localStorage.removeItem('LocalSaveTrucksSent')
 
-            this.Status = "...מעדכן מוצרים"
+            this.Status = "מעדכן מוצרים..."
 
             setTimeout(() => {
               this._ss.GetAllProducts().subscribe(
@@ -667,7 +667,7 @@ export class ClientsComponent implements OnInit {
                   localStorage.setItem("lastupdate", JSON.stringify(this.Date.toISOString()))
                   localStorage.setItem("refresh", JSON.stringify(this.Date.toISOString()))
 
-                  this.Status = "...מעדכן חובות לקוחות"
+                  this.Status = "מעדכן חובות לקוחות..."
                   this._ss.GetAllClientsInfoDebt().subscribe(
                     res => {
 
@@ -676,7 +676,7 @@ export class ClientsComponent implements OnInit {
 
                       localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));
 
-                      this.Status = "...מעדכן מוצרי לקוחות"
+                      this.Status = "מעדכן מוצרי לקוחות..."
                       this._ss.GetAllPricesAll().subscribe(
                         res => {
 
@@ -685,7 +685,7 @@ export class ClientsComponent implements OnInit {
 
                           localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
 
-                          this.Status = "...מעדכן מחירים"
+                          this.Status = "מעדכן מחירים..."
 
                           this._ss.GetAllProductsandpricesnew().subscribe(
                             res => {
@@ -695,7 +695,7 @@ export class ClientsComponent implements OnInit {
 
                               localStorage.setItem('AllProductsPricess', compress(JSON.stringify(this.AllProductsPricess)));
 
-                              this.Status = "...מעדכן שריונים"
+                              this.Status = "מעדכן שריונים..."
                               this._ss.GetAllPricesShirionAll().subscribe(
                                 res => {
 
@@ -705,7 +705,7 @@ export class ClientsComponent implements OnInit {
                                   localStorage.setItem('ShirionProducts', compress(JSON.stringify(this.ShirionProducts)));
 
 
-                                  this.Status = "...מעדכן סוגי תעודות"
+                                  this.Status = "מעדכן סוגי תעודות..."
                                   this._ss.GetDoTypePerClientAll().subscribe(
                                     res => {
 
@@ -720,7 +720,7 @@ export class ClientsComponent implements OnInit {
                                       localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
 
 
-                                      this.Status = "...מעדכן מחירונים "
+                                      this.Status = "מעדכן מחירונים..."
                                       this._ss.GetPricesNew().subscribe(
                                         res => {
 
@@ -729,7 +729,7 @@ export class ClientsComponent implements OnInit {
 
                                           localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(this._ss.Mehironim)));
 
-                                          this.Status = "...מעדכן מגוונים "
+                                          this.Status = "מעדכן מגוונים..."
                                           this._ss.GetMigvanFilterNew().subscribe(
                                             res => {
 
@@ -738,7 +738,7 @@ export class ClientsComponent implements OnInit {
 
                                               localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(this._ss.FilterMigvan)));
 
-                                              this.Status = "...מעדכן מסלולים "
+                                              this.Status = "מעדכן מסלולים..."
                                               this._ss.GetMaslol().subscribe(
                                                 res => {
 
@@ -748,7 +748,7 @@ export class ClientsComponent implements OnInit {
 
                                                   localStorage.setItem('Maslul', compress(JSON.stringify(this.Maslul)));
 
-                                                  this.Status = "...מעדכן הנחות"
+                                                  this.Status = "מעדכן הנחות..."
                                                   this._ss.GetGroupDiscounts().subscribe({
                                                     next:(res:any) => {
 
@@ -778,13 +778,13 @@ export class ClientsComponent implements OnInit {
 
                                                               localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
 
-                                                                this.Status = "...מייד מסיימים"
+                                                                this.Status = "מייד מסיימים..."
                                                                 setTimeout(() => {
                                                                   window.location.reload()
                                                                 }, 2000);
 
                                                             }, error:err => {
-                                                              this.Status = "...מייד מסיימים"
+                                                              this.Status = "מייד מסיימים..."
                                                               setTimeout(() => {
                                                                 window.location.reload()
                                                               }, 2000);
@@ -792,7 +792,7 @@ export class ClientsComponent implements OnInit {
                                                           )
 
                                                         }, error:err => {
-                                                          this.Status = "...מייד מסיימים"
+                                                          this.Status = "מייד מסיימים..."
                                                           setTimeout(() => {
                                                             window.location.reload()
                                                           }, 2000);
@@ -800,7 +800,7 @@ export class ClientsComponent implements OnInit {
                                                       )
 
                                                     }, error:err => {
-                                                      this.Status = "...מייד מסיימים"
+                                                      this.Status = "מייד מסיימים..."
                                                       setTimeout(() => {
                                                         window.location.reload()
                                                       }, 2000);
@@ -808,7 +808,7 @@ export class ClientsComponent implements OnInit {
                                                   )
 
                                                 }, err => {
-                                                  this.Status = "...מייד מסיימים"
+                                                  this.Status = "מייד מסיימים..."
                                                   setTimeout(() => {
                                                     window.location.reload()
                                                   }, 2000);
@@ -816,14 +816,14 @@ export class ClientsComponent implements OnInit {
                                               )
 
                                             }, err => {
-                                              this.Status = "...מייד מסיימים"
+                                              this.Status = "מייד מסיימים..."
                                               setTimeout(() => {
                                                 window.location.reload()
                                               }, 2000);
                                             }
                                           )
                                         }, err => {
-                                          this.Status = "...מייד מסיימים"
+                                          this.Status = "מייד מסיימים..."
                                           setTimeout(() => {
                                             window.location.reload()
                                           }, 2000);
@@ -831,7 +831,7 @@ export class ClientsComponent implements OnInit {
                                       )
 
                                     }, err => {
-                                      this.Status = "...מייד מסיימים"
+                                      this.Status = "מייד מסיימים..."
                                       setTimeout(() => {
                                         window.location.reload()
                                       }, 2000);
@@ -839,21 +839,21 @@ export class ClientsComponent implements OnInit {
 
                                   )
                                 }, err => {
-                                  this.Status = "...מייד מסיימים"
+                                  this.Status = "מייד מסיימים..."
                                   setTimeout(() => {
                                     window.location.reload()
                                   }, 2000);
                                 }
                               )
                             }, err => {
-                              this.Status = "...מייד מסיימים"
+                              this.Status = "מייד מסיימים..."
                               setTimeout(() => {
                                 window.location.reload()
                               }, 2000);
                             }
                           )
                         }, err => {
-                          this.Status = "...מייד מסיימים"
+                          this.Status = "מייד מסיימים..."
                           setTimeout(() => {
                             window.location.reload()
                           }, 2000);
@@ -862,7 +862,7 @@ export class ClientsComponent implements OnInit {
 
 
                     }, err => {
-                      this.Status = "...מייד מסיימים"
+                      this.Status = "מייד מסיימים..."
                       setTimeout(() => {
                         window.location.reload()
                       }, 2000);
