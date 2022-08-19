@@ -6,14 +6,13 @@ on:
       - edited
       - synchronize
   schedule:
-    - cron: 0 20 * * *
+    - cron: 0 21 * * *
 jobs:
   merge_schedule:
     runs-on: ubuntu-latest
     steps:
       - uses: gr2m/merge-schedule-action@v2
         with:
-          require_statuses_success: 'true'
           automerge_fail_label: 'merge-schedule-failed'
         env:
           GITHUB_TOKEN:  ${{ secrets.TOKEN }}
