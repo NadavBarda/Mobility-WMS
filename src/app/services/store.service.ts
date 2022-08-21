@@ -1,9 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
-import { Observable, Subscriber, Subscription } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
+import { SQLResponse } from '../Interfaces/sqlresponse';
+import { CustomerInformationMobility } from '../Interfaces/customer-information-mobility';
 // import { catchError, timeout } from 'rxjs/operators';
 // import { of } from 'rxjs';
+
+export type SQLError = "ConnectionError" | "RequestError"
 
 
 @Injectable({
@@ -189,7 +193,7 @@ export class StoreService {
   public GetCustInfo(CustomerNumber) {
 
     //AWS MOBILITYONCHANGESSERVER
-    return this.http.get(this.environmentApiUrl + '/mobility/custinfo/' + CustomerNumber)
+    return this.http.get<SQLResponse<CustomerInformationMobility> | SQLError>(this.environmentApiUrl + '/mobility/custinfo/' + CustomerNumber)
 
     //
     // return this.http.get("https://webclient.mobilityltd.net:3000"+'/mobility/custinfo/'+CustomerNumber)

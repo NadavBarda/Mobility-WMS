@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit, HostListener, Inject, ViewChild, ElementRef } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -12,7 +12,7 @@ import { compress, decompress } from 'lz-string';
 })
 export class DohotbizoimazmanotComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
   public form: FormGroup
   public AllOrdersBitzoimPerAgent
@@ -30,6 +30,13 @@ export class DohotbizoimazmanotComponent implements OnInit {
   today = new Date();
   windowWidth: number;
   movingOffset = { x: 0, y: 0 };
+
+  LoadingSeeTeuda = false
+  SeeTeudaLoaded = false
+
+  selectedTeudaToOpenPopup = null
+
+  document = document
 
   monthsArrWithValues = [
     "ינואר",
@@ -191,37 +198,87 @@ showFilterPopup = false
   public TeudotEach
   public TeudotEachString
   public Last = false
+  @ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>
 
-  public seeTeuda(TeudaNum) {
 
-    window.scrollTo(0, 0);
-    this.Loading = true
-    this.Main = false
+  // public seeTeuda(TeudaNum) {
+
+  //   window.scrollTo(0, 0);
+  //   this.Loading = true
+  //   this.Main = false
+  //   this._ss.GetTeudotFirst(TeudaNum).subscribe(
+  //     res => {
+
+  //       this.TeudotTableEach = res
+  //       this.TeudotTableEach = this.TeudotTableEach.recordset
+
+  //       setTimeout(() => {
+  //         if (this.TeudotTableEach.length === 0) {
+  //           this._ss.GetTeudotEach(TeudaNum).subscribe(
+  //             res => {
+  //               this.TeudotEach = res
+  //               this.TeudotEach = this.TeudotEach.recordset
+  //               this.TeudotEachString = this.TeudotEach[0].DATAString
+  //               this.TeudotEach = JSON.parse(this.TeudotEach[0].DATAString)
+
+  //               this.Each = true
+  //               this.Loading = false
+  //             }
+  //           )
+  //         } else {
+  //           this.Last = true
+  //           this.Loading = false
+  //         }
+  //       }, 200);
+  //     }, err => { alert("שגיאת שרת") }
+  //   )
+
+  // }
+
+  public seeTeuda(TeudaNum, index) {
+
+    console.log(this.AllOrdersBitzoimPerAgent);
+    console.log(index);
+
+    this.selectedTeudaToOpenPopup = this.AllOrdersBitzoimPerAgent[index]
+    console.log(this.selectedTeudaToOpenPopup);
+    this.LoadingSeeTeuda = true
     this._ss.GetTeudotFirst(TeudaNum).subscribe(
-      res => {
+      (res: any) => {
 
-        this.TeudotTableEach = res
-        this.TeudotTableEach = this.TeudotTableEach.recordset
+
+        this.TeudotTableEach = res.recordset
 
         setTimeout(() => {
-          if (this.TeudotTableEach.length === 0) {
+          if (!this.TeudotTableEach.length) {
             this._ss.GetTeudotEach(TeudaNum).subscribe(
-              res => {
-                this.TeudotEach = res
-                this.TeudotEach = this.TeudotEach.recordset
+              (res: any) => {
+
+
+                this.TeudotEach = res.recordset
                 this.TeudotEachString = this.TeudotEach[0].DATAString
                 this.TeudotEach = JSON.parse(this.TeudotEach[0].DATAString)
 
-                this.Each = true
-                this.Loading = false
-              }
+                this.SeeTeudaLoaded = true
+                this.LoadingSeeTeuda = false
+                setTimeout(() => {
+
+                  this.rightSideOfTeudaProducts.nativeElement.scrollIntoView()
+                }, 10)
+
+              },
+              err => { alert("שגיאת שרת, אנא נסו שנית"); this.LoadingSeeTeuda = false; this.document.body.classList.remove('no-scroll') }
             )
           } else {
-            this.Last = true
-            this.Loading = false
+            this.SeeTeudaLoaded = true
+            this.LoadingSeeTeuda = false
+            setTimeout(() => {
+
+              this.rightSideOfTeudaProducts.nativeElement.scrollIntoView()
+            }, 10)
           }
         }, 200);
-      }, err => { alert("שגיאת שרת") }
+      }, err => { alert("שגיאת שרת, אנא נסו שנית"); this.LoadingSeeTeuda = false; this.document.body.classList.remove('no-scroll') }
     )
 
   }

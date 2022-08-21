@@ -93,18 +93,18 @@
                 </thead>
                 <tbody class="report-table__table-body">
 
-                  <tr *ngFor="let t of AllOrdersBitzoimPerAgent">
+                  <tr *ngFor="let t of AllOrdersBitzoimPerAgent; let i = index">
 
                     <td class="report-table__table-body-name" *ngIf="t.TeudaNewNum.length <1 " style="color:red"
-                      (click)="seeTeuda(t.TeudaNum)">{{t.TeudaNum.toString().slice(7,13)}}</td>
+                      (click)="seeTeuda(t.TeudaNum, i);document.body.classList.add('no-scroll');">{{t.TeudaNum.toString().slice(7,13)}}</td>
                     <td class="report-table__table-body-name" *ngIf="t.TeudaNewNum.length >1 " style="color:#38D88B"
-                      (click)="seeTeuda(t.TeudaNum)">{{t.TeudaNewNum}}</td>
+                      (click)="seeTeuda(t.TeudaNum, i);document.body.classList.add('no-scroll');">{{t.TeudaNewNum}}</td>
                     <td class="report-table__table-body-name">{{t.Client_Name}}</td>
 
                     <td class="report-table__table-body-quantity" dir="ltr">{{t.TeudaTotalSum | number:'1.0-2':'en-US'}}
                     </td>
                     <td class="report-table__table-body-quantity">
-                      {{t.TeudaShowDate.toString().slice(0,2)}}.{{t.TeudaShowDate.toString().slice(3,5)}}.{{t.TeudaShowDate.toString().slice(6,10)}}
+                      {{t.TeudaDate | date : 'dd.MM.yyyy'}}
                     </td>
                     <td class="report-table__table-body-quantity">{{t.TeudaShowTime }}</td>
                     <td class="report-table__table-body-quantity">{{t.TotalLines }}</td>
@@ -351,78 +351,61 @@
       </div> -->
     </div>
   </div>
+</div>
+</div>
+</div>
+</div>
 
-  <!-- main menu markup -->
-  <!-- <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
-    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
-    <div class="main-menu__content">
-      <div class="main-menu__row main-menu__logo">
-        <div class="main-menu__logo-image image">
-          <img src="/assets/images/burger/menu-logo.svg" alt="photo">
-        </div>
-        <div class="main-menu__logo-col">
-          <div class="main-menu__logo-col-title">ריטה</div>
-          <div class="main-menu__logo-col-descrip">מספר סוכן:<span
-              class="main-menu__logo-col-descrip-bold">123456</span></div>
-        </div>
-      </div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-person.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">לקוחות</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-statistic.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דוחות</div>
-        </div>
-      </div>
-      <div class="main-menu__border"></div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-marker.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">תכנון יומי (18/20)</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-calendar.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דו"ח יומי</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-star.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דו"ח מוצרים שכיחים</div>
-        </div>
-      </div>
-      <div class="main-menu__border"></div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-info.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">עזרה והדרכה</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-send.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">יצירת קשר</div>
-        </div>
-        <div class="main-menu__col" (click)="showHideLogoutPopup(true)">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-settings.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">הגדרות</div>
-        </div>
+<div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 555;">
+  <div class="overlay"></div>
+  <div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
+    {{selectedTeudaToOpenPopup?.Client_Name}}
+  </div>
+  <div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark">
+    <span style="font-weight: 700;">הערת תעודה:</span> {{selectedTeudaToOpenPopup?.TeudaRemark}}
+  </div>
+  <div class="product-detail-popup popup__content">
+    <div class="popup__close"
+      (click)="SeeTeudaLoaded = false;LoadingSeeTeuda=false;TeudotTableEach = [];TeudotEach=[];document.body.classList.remove('no-scroll')"
+      style="width: 30px;height: 30px;background-color: black;" *ngIf="!LoadingSeeTeuda"></div>
+    <div class="product-detail__wrapper">
+
+      <table *ngIf="SeeTeudaLoaded">
+        <tr>
+          <th #teudotTableNames> שם פריט</th>
+          <th> קוד פריט</th>
+          <th> יחידות</th>
+          <th> אריזות</th>
+          <th> בונוס</th>
+          <th> מחיר </th>
+          <th> הנחה</th>
+          <th> מחיר נטו</th>
+          <th> מחיר סופי</th>
+          <th> הערה</th>
+        </tr>
+        <tr *ngFor="let pte of (TeudotTableEach.length ? TeudotTableEach : TeudotEach)">
+          <td>{{pte.ProductName}}</td>
+          <td>{{pte.ProductId}}</td>
+          <td>{{pte.TeudaQuantity}}</td>
+          <td>{{pte.TeudaPackQuantity}}</td>
+          <td>{{pte.TeudaBonusQuantity}}</td>
+          <td>{{pte.TeudaPrice}}</td>
+          <td>{{pte.TeudaItemDiscount}}</td>
+          <td>{{pte.TeudaItemNetPrice | number: '1.0-2'}}</td>
+          <td>{{pte.TeudaTotalRow | number: '1.0-2'}}</td>
+          <td>{{pte.TeudaItemRemark}}</td>
+
+        </tr>
+      </table>
+      <div class="product-detail__wrapper__already-sent" *ngIf="LoadingSeeTeuda">טוען תעודה, אנא המתינו...
+        <mat-spinner diameter="50" color="warn"></mat-spinner>
+
       </div>
     </div>
-  </div> -->
-  <!-- end main menu markup -->
+    <!-- <button class="product-detail__wrapper__send-changes-button" *ngIf="SeeTeudaLoaded" (click)="this.SeeTeudaLoaded = false;this.LoadingSeeTeuda = false;this.document.body.classList.remove('no-scroll');TeudotTableEach = [];TeudotEach=[]">אוקי</button> -->
+
+
+
+
+  </div>
 </div>
