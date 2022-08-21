@@ -38,10 +38,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 "V612 - Can enter cart if offline but can't send. Agent can watch all remarks in daily report. Products page adjusts if sort row is visible.",
 "V612.2 - Added animation for sort/filter drawers in clients page",
 "V612.7 - Fix agent performance table. Change header to drawer in performance orders. Added debt remark.",
-"V612.8 - Bonus input border red only when bonus active."
+"V612.8 - Bonus input border red only when bonus active.",
+"V613 - Added total Obligo used in clientcard."
 ]
 
-  public DateUpdateCommet = "18.08.22"
+  public DateUpdateCommet = "21.08.22"
   public TimeUpdateCommet = "23:00"
 
   public form: FormGroup

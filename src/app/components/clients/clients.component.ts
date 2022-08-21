@@ -466,8 +466,6 @@ export class ClientsComponent implements OnInit {
 
           if (this.ManualUpdate !== "false") {
 
-            //TODO Fix text written backwards to direction:rtl;
-
             this.Status = "מעדכן מוצרים..."
             this._ss.GetAllProducts().subscribe({
               next:res => {

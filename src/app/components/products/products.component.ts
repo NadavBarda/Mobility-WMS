@@ -525,7 +525,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
               ///////////////////////////////////////////////////////////
               // console.log(window && window?.navigator && window.navigator['connection'] && window.navigator['connection']['downlink'] ? window.navigator['connection']['downlink'] : 'no downlink or connection variables');
 
-              if (this.online === true) {
+              if (this.online === true && this._ss.CustomerInformation?.CustChange1 != 1) {
 
                 if (this._ss.DocType === 88) {
                   this.ExtraInfoClient = true
@@ -686,6 +686,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                   this._ss.GetAllPrices().subscribe({
                     next: (res: any) => {
+
+                      console.log(res)
 
                       this.Mode = true
 
@@ -1286,7 +1288,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               } else {
 
-                this.Mode = false
+                this.Mode = this.online
+
                 if (this._ss.DocType === 88) {
 
                   if (localStorage.getItem('ShirionProducts') !== null) {
