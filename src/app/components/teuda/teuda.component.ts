@@ -1577,7 +1577,7 @@ export class TeudaComponent implements OnInit {
 
             const {TeudaNum} = isTeudaNumAlreadyExisting[0]
 
-            this.AllOrder = this.AllOrder.map(ord=>ord.TeudaNum = TeudaNum)
+            this.AllOrder = this.AllOrder.map(ord=>({...ord,TeudaNum}))
 
             this.NewCart = TeudaNum
 
