@@ -43,8 +43,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 "V613.2 - Added remark and changed style at client-debt screen"
 ]
 
-  public DateUpdateCommet = "21.08.22"
-  public TimeUpdateCommet = "23:00"
+  public DateUpdateCommet = "22.08.22"
+  public TimeUpdateCommet = "23:20"
 
   public form: FormGroup
   public Teudot

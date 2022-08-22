@@ -48,6 +48,7 @@ import { TeudaComponent } from './components/teuda/teuda.component';
 import { AdminGoalsComponent } from './components/admin-goals/admin-goals.component';
 import { AdminGoalsClientsComponent } from './components/admin-goals-clients/admin-goals-clients.component';
 import { BarcodeReaderComponent } from './components/barcode-reader/barcode-reader.component';
+import { DohotbizoimyaadimComponent } from './components/dohotbizoimyaadim/dohotbizoimyaadim.component';
 
 
 const routes: Routes = [
@@ -102,6 +103,7 @@ const routes: Routes = [
   { path: "privacy", component: PrivacyComponent },
   { path: "dohotmotzarimreverse", component: DohotmotzarimreverseComponent },
   { path: 'barcode-reader', component: BarcodeReaderComponent },
+  { path: 'dohotbizoimyaadim', component: DohotbizoimyaadimComponent },
   { path: "**", redirectTo: "" }
 
 ];

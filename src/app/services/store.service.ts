@@ -4,10 +4,9 @@ import { environment } from '../../environments/environment';
 import { Observable, Subscription } from 'rxjs';
 import { SQLResponse } from '../Interfaces/sqlresponse';
 import { CustomerInformationMobility } from '../Interfaces/customer-information-mobility';
+import { SQLError } from '../Interfaces/sqlerror';
 // import { catchError, timeout } from 'rxjs/operators';
 // import { of } from 'rxjs';
-
-export type SQLError = "ConnectionError" | "RequestError"
 
 
 @Injectable({
@@ -555,6 +554,10 @@ export class StoreService {
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimlekohotyear' + '/' + this.AgentIdConnected)
 
+  }
+
+  getBizoimYaadim(cm = 1){
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/goals-agent-yaadim/' + this.AgentIdConnected+'/'+cm)
   }
 
 
