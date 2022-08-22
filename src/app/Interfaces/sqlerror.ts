@@ -1,0 +1,1 @@
+export type SQLError = "ConnectionError" | "RequestError"

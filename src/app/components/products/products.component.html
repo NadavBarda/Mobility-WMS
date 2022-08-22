@@ -613,6 +613,18 @@
                         <div class="product-detail__item-more-block-title"> שם סינון</div>
                         <div class="product-detail__item-more-block-text">{{ap.ItemExtra1}} </div>
                       </div>
+                      <div class="product-detail__item-more-block-row row" *ngIf="ap.ItemExtra2">
+                        <div class="product-detail__item-more-block-text">{{ap.ItemExtra2}} </div>
+                      </div>
+                      <div class="product-detail__item-more-block-row row" *ngIf="ap.ItemExtra3">
+                        <div class="product-detail__item-more-block-text">{{ap.ItemExtra3}} </div>
+                      </div>
+                      <div class="product-detail__item-more-block-row row" *ngIf="ap.ItemExtra4">
+                        <div class="product-detail__item-more-block-text">{{ap.ItemExtra4}} </div>
+                      </div>
+                      <div class="product-detail__item-more-block-row row" *ngIf="ap.ItemExtra5">
+                        <div class="product-detail__item-more-block-text">{{ap.ItemExtra5}} </div>
+                      </div>
 
                       <div class="product-detail__item-more-block-row row" *ngFor="let cp of CommentsProduct">
 
@@ -758,12 +770,7 @@
                               placeholder="{{ap.TeudaQuantity}}" id="Yehidot{{ap.ProductId}}" formControlName="Yehidot"
                               (keyup.enter)="showHideProductDetailPopup(false)"
                               style="font-size:21px;color: black;font-weight: bold;border: #38D88B solid 1px;width: 70px;height: 30px;"
-                              *ngIf="ap.qt  === 0 || ap.qt  === 3">
-                            <input class="order-product__item-info-count-box" type="number" min="0"
-                              placeholder="{{ap.TeudaQuantity}}" id="Yehidot{{ap.ProductId}}" formControlName="Yehidot"
-                              (keyup.enter)="showHideProductDetailPopup(false)"
-                              style="font-size:21px;color: black;font-weight: bold;border: #38D88B solid 1px;width: 70px;height: 30px;"
-                              *ngIf="ap.qt  === 1 || ap.qt  === 2" [attr.disabled]="true">
+                              [attr.disabled]="ap.qt  === 1 || ap.qt  === 2 ? true : null">
                           </form>
                         </div>
                       </div>
@@ -916,7 +923,7 @@
                         </form>
                       </div>
                     </div>
-                    <div class="product-detail__item-price-block" *ngIf="this._ss.SeeTotalPrice != 1">
+                    <div class="product-detail__item-price-block  text-align-center" *ngIf="this._ss.SeeTotalPrice != 1">
                       <div class="product-detail__item-price-block-title"
                         style="font-size: 20px;color: black;font-weight: bold;">סכום שורה</div>
                       <div class="product-detail__item-price-blockr" id="RowPrice{{ap.ProductId}}"
@@ -1007,6 +1014,18 @@
                         <div class="product-detail__item-more-block-title" style="font-size: 20px;"> שם סינון</div>
                         <div class="product-detail__item-more-block-text" style="font-size: 20px;">{{ap.ItemExtra1}}
                         </div>
+                      </div>
+                      <div class="product-detail__item-more-block-row row" *ngIf="ap.ItemExtra2">
+                        <div class="product-detail__item-more-block-text">{{ap.ItemExtra2}} </div>
+                      </div>
+                      <div class="product-detail__item-more-block-row row" *ngIf="ap.ItemExtra3">
+                        <div class="product-detail__item-more-block-text">{{ap.ItemExtra3}} </div>
+                      </div>
+                      <div class="product-detail__item-more-block-row row" *ngIf="ap.ItemExtra4">
+                        <div class="product-detail__item-more-block-text">{{ap.ItemExtra4}} </div>
+                      </div>
+                      <div class="product-detail__item-more-block-row row" *ngIf="ap.ItemExtra5">
+                        <div class="product-detail__item-more-block-text">{{ap.ItemExtra5}} </div>
                       </div>
 
                       <div class="product-detail__item-more-block-row row" *ngFor="let cp of CommentsProduct">
