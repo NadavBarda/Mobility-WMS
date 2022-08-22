@@ -1454,7 +1454,7 @@ export class TeudaComponent implements OnInit {
             this.AllOrder[x].TeudaItemNetPrice = this.AllOrder[x].Price
 
             this.AllOrder[x].TeudaItemProfit = ((this.AllOrder[x].Price - this.AllOrder[x].CPP) / (this.AllOrder[x].Price)) * 100
-            this.AllOrder[x].TeudaItemProfit = this.AllOrder[x].TeudaItemProfit > 1000 ? 1000 : this.AllOrder[x].TeudaItemProfit
+            this.AllOrder[x].TeudaItemProfit = Math.min(this.AllOrder[x].TeudaItemProfit, 1000)
 
             this.AllOrder[x].TeudaItemDiscount = 0
             this.AllOrder[x].TeudaItemRemark = this.AllOrder[x].TeudaItemRemark
@@ -1551,75 +1551,20 @@ export class TeudaComponent implements OnInit {
 
           //remove alt letters
           for (let x = 0; x < this.AllOrder.length; x++) {
-            for (let y = 0; y < this.AllOrder[x].TeudaRemark.length; y++) {
-              if (this.AllOrder[x].TeudaRemark.toString().slice(y, y + 1) === "," || this.AllOrder[x].TeudaRemark.toString().slice(y, y + 1) === "&") {
-                this.AllOrder[x].TeudaRemark = this.AllOrder[x].TeudaRemark.slice(0, y) + this.AllOrder[x].TeudaRemark.slice(y + 1, this.AllOrder[x].TeudaRemark.length);
+            if (this.AllOrder[x].TeudaRemark) this.AllOrder[x].TeudaRemark = this.AllOrder[x].TeudaRemark.replace(/[%,&"\/\\]/g, "")
+            if (this.AllOrder[x].TeudaItemRemark) this.AllOrder[x].TeudaItemRemark = this.AllOrder[x].TeudaItemRemark.replace(/[%,&"\/\\]/g, "")
+            if (this.AllOrder[x].Client_Name) this.AllOrder[x].Client_Name = this.AllOrder[x].Client_Name.replace(/[%,&"\/\\]/g, "")
+            if (this.AllOrder[x].Product_Name) this.AllOrder[x].Product_Name = this.AllOrder[x].Product_Name.replace(/[%,&"\/\\]/g, "")
+            if (this.AllOrder[x].TeudaDeliveryAddr) this.AllOrder[x].TeudaDeliveryAddr = this.AllOrder[x].TeudaDeliveryAddr.replace(/[%,&"\/\\]/g, "")
+            if (this.AllOrder[x].TeudaDeliveryCity) this.AllOrder[x].TeudaDeliveryCity = this.AllOrder[x].TeudaDeliveryCity.replace(/[%,&"\/\\]/g, "")
 
-              }
-
-            }
-
-          }
-
-          for (let x = 0; x < this.AllOrder.length; x++) {
-            for (let y = 0; y < this.AllOrder[x].TeudaItemRemark.length; y++) {
-              if (this.AllOrder[x].TeudaItemRemark.toString().slice(y, y + 1) === "," || this.AllOrder[x].TeudaItemRemark.toString().slice(y, y + 1) === "&") {
-                this.AllOrder[x].TeudaItemRemark = this.AllOrder[x].TeudaItemRemark.slice(0, y) + this.AllOrder[x].TeudaItemRemark.slice(y + 1, this.AllOrder[x].TeudaItemRemark.length);
-
-              }
-
-            }
-
-          }
-
-          for (let x = 0; x < this.AllOrder.length; x++) {
-            for (let y = 0; y < this.AllOrder[x].Client_Name.length; y++) {
-              if (this.AllOrder[x].Client_Name.toString().slice(y, y + 1) === "," || this.AllOrder[x].Client_Name.toString().slice(y, y + 1) === "&") {
-                this.AllOrder[x].Client_Name = this.AllOrder[x].Client_Name.slice(0, y) + this.AllOrder[x].Client_Name.slice(y + 1, this.AllOrder[x].Client_Name.length);
-
-              }
-
-            }
-
-          }
-
-          for (let x = 0; x < this.AllOrder.length; x++) {
-            for (let y = 0; y < this.AllOrder[x].Product_Name.length; y++) {
-              if (this.AllOrder[x].Product_Name.toString().slice(y, y + 1) === "," || this.AllOrder[x].Product_Name.toString().slice(y, y + 1) === "&") {
-                this.AllOrder[x].Product_Name = this.AllOrder[x].Product_Name.slice(0, y) + this.AllOrder[x].Product_Name.slice(y + 1, this.AllOrder[x].Product_Name.length);
-
-              }
-
-            }
-
-          }
-
-          for (let x = 0; x < this.AllOrder.length; x++) {
-            for (let y = 0; y < this.AllOrder[x].TeudaDeliveryAddr.length; y++) {
-              if (this.AllOrder[x].TeudaDeliveryAddr.toString().slice(y, y + 1) === "," || this.AllOrder[x].TeudaDeliveryAddr.toString().slice(y, y + 1) === "&") {
-                this.AllOrder[x].TeudaDeliveryAddr = this.AllOrder[x].TeudaDeliveryAddr.slice(0, y) + this.AllOrder[x].TeudaDeliveryAddr.slice(y + 1, this.AllOrder[x].TeudaDeliveryAddr.length);
-
-              }
-
-            }
-
-          }
-
-          for (let x = 0; x < this.AllOrder.length; x++) {
-            for (let y = 0; y < this.AllOrder[x].TeudaDeliveryCity.length; y++) {
-              if (this.AllOrder[x].TeudaDeliveryCity.toString().slice(y, y + 1) === "," || this.AllOrder[x].TeudaDeliveryCity.toString().slice(y, y + 1) === "&") {
-                this.AllOrder[x].TeudaDeliveryCity = this.AllOrder[x].TeudaDeliveryCity.slice(0, y) + this.AllOrder[x].TeudaDeliveryCity.slice(y + 1, this.AllOrder[x].TeudaDeliveryCity.length);
-
-              }
-
-            }
 
           }
 
           //--------------------------------------------------->
 
-          let date = new Date();
-
+          const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord=>ord.TeudaNum)
+          //TODO refactor this after V613.2
           let intDate = +new Date();
 
           this.NewCart = JSON.stringify(intDate)
@@ -1628,8 +1573,20 @@ export class TeudaComponent implements OnInit {
 
           this.OrderInProgressLine = "מספר תעודה" + this.NewCart + "אנא המתן"
 
-          for (let x = 0; x < this.AllOrder.length; x++) {
-            this.AllOrder[x].TeudaNum = this.NewCart
+          if (isTeudaNumAlreadyExisting.length){
+
+            const {TeudaNum} = isTeudaNumAlreadyExisting[0]
+
+            this.AllOrder = this.AllOrder.map(ord=>ord.TeudaNum = TeudaNum)
+
+            this.NewCart = TeudaNum
+
+          } else {
+
+            for (let x = 0; x < this.AllOrder.length; x++) {
+              this.AllOrder[x].TeudaNum = this.NewCart
+            }
+
           }
 
           console.log(this.AllOrder);

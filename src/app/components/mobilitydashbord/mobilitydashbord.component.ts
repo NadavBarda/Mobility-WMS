@@ -39,7 +39,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 "V612.2 - Added animation for sort/filter drawers in clients page",
 "V612.7 - Fix agent performance table. Change header to drawer in performance orders. Added debt remark.",
 "V612.8 - Bonus input border red only when bonus active.",
-"V613 - Added total Obligo used in clientcard."
+"V613 - Added total Obligo used in clientcard.",
+"V613.2 - Added remark and changed style at client-debt screen"
 ]
 
   public DateUpdateCommet = "21.08.22"

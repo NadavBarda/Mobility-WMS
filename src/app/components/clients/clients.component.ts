@@ -3535,7 +3535,9 @@ export class ClientsComponent implements OnInit {
 
       //--------------------------------------------------->
 
-      let date = new Date();
+      const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord=>ord.TeudaNum)
+
+      //TODO refactor this after V613.2
 
       let intDate = +new Date();
 
@@ -3545,9 +3547,22 @@ export class ClientsComponent implements OnInit {
 
       this.OrderInProgressLine = "מספר תעודה" + this.NewCart + "אנא המתן"
 
-      for (let x = 0; x < this.AllOrder.length; x++) {
-        this.AllOrder[x].TeudaNum = this.NewCart
+      if (isTeudaNumAlreadyExisting.length){
+
+        const {TeudaNum} = isTeudaNumAlreadyExisting[0]
+
+        this.AllOrder = this.AllOrder.map(ord=>ord.TeudaNum = TeudaNum)
+
+        this.NewCart = TeudaNum
+
+      } else {
+
+        for (let x = 0; x < this.AllOrder.length; x++) {
+          this.AllOrder[x].TeudaNum = this.NewCart
+        }
+
       }
+
       this._ss.AllOrderString({
         DATAString: JSON.stringify(
           this.AllOrder),

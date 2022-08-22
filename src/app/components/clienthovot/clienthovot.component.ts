@@ -22,18 +22,19 @@ export class ClienthovotComponent implements OnInit {
   public windowWidth
 
   public LoadingHov = false
-  public Admin
+  // public Admin
 
 
   ngOnInit(): void {
 
     window.scrollTo(0, 0);
 
-    if (localStorage.getItem("Admin") !== null) {
-      this.Admin = localStorage.getItem("Admin")
-    }
+    // if (localStorage.getItem("Admin") !== null) {
+    //   this.Admin = localStorage.getItem("Admin")
+    // }
 
     this.windowWidth = window.innerWidth;
+
     if (this._ss.OneClientInfo === null) {
       this.router.navigate(['clients'])
     }

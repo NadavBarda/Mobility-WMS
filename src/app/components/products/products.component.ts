@@ -1859,9 +1859,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     let data = this.AllOrder.find(ob => ob.ProductId === ProductID);
 
-    if (data === undefined) {
-
-    } else {
+    if (data) {
       this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].TeudaPackQuantity * UnitPerPack
       this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].Price
       localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
@@ -1910,9 +1908,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       let data = this.AllOrder.find(ob => ob.ProductId === ProductID);
 
-      if (data === undefined) {
-
-      } else {
+      if (data)  {
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].TeudaPackQuantity * this.form.controls['ItemPackInput'].value
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].Price
         localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
@@ -1951,9 +1947,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       let data = this.AllOrder.find(ob => ob.ProductId === ProductID);
 
-      if (data === undefined) {
-
-      } else {
+      if (data) {
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].TeudaPackQuantity * 1
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].Price
         localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
@@ -2938,7 +2932,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-    if (data !== undefined) {
+    if (data) {
       setTimeout(() => {
         document.getElementById("ChangePrice" + ProductId).setAttribute("placeholder", data.ChangePrice)
         document.getElementById("ChangeDiscount" + ProductId).setAttribute("placeholder", data.ChangeDiscount)
@@ -3327,6 +3321,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
               PriceInInput: DocNetPrice,
             })
 
+            this.handleTeudaNum()
+
             this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
             this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
@@ -3531,6 +3527,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       })
 
+      this.handleTeudaNum()
+
       // Stock:Stock,
       // ProductId:ProductId,
       // Product_Name:Product_Name,
@@ -3660,6 +3658,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
             IfChangePriceOrDisc: 1,
             PriceInInput: MinPrice,
           })
+
+          this.handleTeudaNum()
 
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -3831,6 +3831,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
             PriceInInput: Price,
 
           })
+
+          this.handleTeudaNum()
 
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -4019,6 +4021,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
             IfChangePriceOrDisc: 1,
             PriceInInput: this.form.controls['ChangePrice'].value,
           })
+
+          this.handleTeudaNum()
 
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -4224,6 +4228,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
             PriceInInput: Price,
           })
 
+          this.handleTeudaNum()
+
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
@@ -4389,6 +4395,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
               PriceInInput: Price,
             })
 
+            this.handleTeudaNum()
+
             this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
             this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
@@ -4527,6 +4535,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
           PriceInInput: Price,
         })
 
+        this.handleTeudaNum()
+
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
@@ -4605,6 +4615,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
           PermPrice: Price,
           PriceInInput: Price,
         })
+
+        this.handleTeudaNum()
 
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -4705,6 +4717,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
             PriceInInput: Price,
             PermPrice: Price,
           })
+
+          this.handleTeudaNum()
 
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -4896,6 +4910,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
             PermPrice: Price,
             PriceInInput: Price,
           })
+
+          this.handleTeudaNum()
 
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -5107,6 +5123,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
             YehidotPrice: Price * yehidotInput.value,
           })
 
+          this.handleTeudaNum()
+
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
@@ -5260,6 +5278,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
           TeudaPackQuantity: ArizotInput.value,
           ArizotPrice: this.HelpPriceArizot * ArizotInput.value,
         })
+
+        this.handleTeudaNum()
 
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -6680,7 +6700,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
     } else {
       color = ap.NumOfTimes ? 'blue' : (ap.IC || null);
       // Override color if sql says. Blue meaning any color other than red
-      if (this._ss.CustomerInformation.BlueOrRed == '1' && ap.IC == 'red') color = "red"
+      // Editted for zanlacolyahin - want purple
+      if (this._ss.CustomerInformation.BlueOrRed == '1' && (ap.IC == 'red' || ap.IC == 'purple')) color = ap.IC
     }
 
     return { 'border-color': color }
@@ -6753,6 +6774,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
     const inputNumeric = this._ss.CustomerInformation?.InputBarcodeNumeric
 
     return (searchOpt.value == 'Barcode' && (inputNumeric == '1' || inputNumeric == '3')) || (searchOpt.value == 'Code' && (inputNumeric == '2' || inputNumeric == '3')) ? 'number' : 'text'
+  }
+
+  handleTeudaNum(){
+    const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord=>ord?.TeudaNum)
+
+    if (isTeudaNumAlreadyExisting.length){
+      this.AllOrder[this.AllOrder.length - 1].TeudaNum = isTeudaNumAlreadyExisting[0].TeudaNum
+    } else {
+      const TeudaNum= new Date().getTime() + "000" + this._ss.AgentIdConnected
+      this.AllOrder.forEach(ord=>{ord.TeudaNum = TeudaNum})
+    }
   }
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
