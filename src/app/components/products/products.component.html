@@ -1180,50 +1180,84 @@
         <!--========================================================================================================================================================================================-->
 
         <!-- start markup for product detail add popup -->
-        <div class="popup" *ngIf="DohotParitPop === true" style="z-index: 999;">
-          <div class="overlay"></div>
-          <div class="product-detail-add__popup popup__content">
-            <div class="popup__close" (click)="DohotParit(undefined)" style="margin-top: 50px;background-color: black;">
-            </div>
-            <div class="product-detail__wrapper">
-              <div class="product-detail__item">
+          <!-- <div class="popup" *ngIf="DohotParitPop === true" style="z-index: 999;">
+            <div class="overlay"></div>
+            <div class="product-detail-add__popup popup__content">
+              <div class="popup__close" (click)="DohotParit(undefined)" style="margin-top: 50px;background-color: black;">
+              </div>
+              <div class="product-detail__wrapper">
+                <div class="product-detail__item">
 
-                <div class="product-detail-add__popup-row">
-                  <h2 class="product-detail-add__popup-title">דוחות לפריט</h2>
-                </div>
+                  <div class="product-detail-add__popup-row">
+                    <h2 class="product-detail-add__popup-title">דוחות לפריט</h2>
+                  </div>
 
-                <table style="text-align: center;width: 99%;margin: auto;">
-                  <tr>
+                  <table style="text-align: center;width: 99%;margin: auto;">
+                    <tr>
 
-                    <th>תעודה</th>
-                    <th>תאריך</th>
-                    <th>סוג תעודה</th>
-                    <th>סכום שורה</th>
+                      <th>תעודה</th>
+                      <th>תאריך</th>
+                      <th>סוג תעודה</th>
+                      <th>סכום שורה</th>
 
-                  </tr>
-                  <tr *ngFor="let hp of HistoryaParitVar" (click)="HeshbonitClick(hp.DocDocNum,hp.Company)">
-                    <td>{{hp.DocDocNum}}</td>
-                    <td dir="rtl">
-                      {{hp.DocCreateDate.toString().slice(8,10)}}-{{hp.DocCreateDate.toString().slice(5,7)}}-{{hp.DocCreateDate.toString().slice(0,4)}}
-                    </td>
-                    <td>{{hp.DocTypeName}}</td>
-                    <td>{{hp.DocTotalRow}}</td>
-                  </tr>
-                </table>
+                    </tr>
+                    <tr *ngFor="let hp of HistoryaParitVar" (click)="HeshbonitClick(hp.DocDocNum,hp.Company)">
+                      <td>{{hp.DocDocNum}}</td>
+                      <td dir="rtl">
+                        {{hp.DocCreateDate.toString().slice(8,10)}}-{{hp.DocCreateDate.toString().slice(5,7)}}-{{hp.DocCreateDate.toString().slice(0,4)}}
+                      </td>
+                      <td>{{hp.DocTypeName}}</td>
+                      <td>{{hp.DocTotalRow}}</td>
+                    </tr>
+                  </table>
 
-                <div class="product-detail-add__popup-row">
-                  <button class="product-detail-add__popup-button" (click)="DohotParit(undefined)">
-                    חזור
-                  </button>
+                  <div class="product-detail-add__popup-row">
+                    <button class="product-detail-add__popup-button" (click)="DohotParit(undefined)">
+                      חזור
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
+          </div> -->
         <!-- end markup for product detail add popup -->
 
+        <div class="popup" *ngIf="DohotParitPop === true" style="z-index: 555;">
+          <div class="overlay"></div>
+          <div class="product-detail__title">דו"ח פריט</div>
+          <div class="product-detail-popup popup__content">
+            <div class="popup__close" (click)="DohotParit(undefined)" style="width: 30px;height: 30px;background-color: black;"></div>
+            <div class="product-detail__wrapper2">
+
+              <table *ngIf="HistoryaParitVar?.length">
+                <tr>
+                  <th #historyaTableStart style="width:60px">תעודה</th>
+                  <th style="width:100px">תאריך</th>
+                  <th style="width:60px">סוג תעודה</th>
+                  <th style="width:50px">סכום שורה</th>
+                </tr>
+                <tr *ngFor="let hp of HistoryaParitVar" (click)="HeshbonitClick(hp.DocDocNum,hp.Company)">
+                  <td>{{hp.DocDocNum}}</td>
+                  <td>{{hp.DocCreateDate | date : 'dd-MM-yyyy'}}</td>
+                  <td>{{hp.DocTypeName}}</td>
+                  <td>{{hp.DocTotalRow| currency : 'ILS':'symbol':'1.0-2'}}</td>
+
+                </tr>
+              </table>
+              <div class="product-detail__wrapper2__loading" *ngIf="!HistoryaParitVar?.length">טוען דו"ח פריט, אנא המתינו...
+                <mat-spinner diameter="50" color="warn"></mat-spinner>
+
+              </div>
+            </div>
+
+
+
+
+          </div>
+        </div>
+
         <!-- start markup for product detail add popup -->
-        <div class="popup" *ngIf="HistoryaParitPop === true" style="z-index: 999;">
+        <!-- <div class="popup" *ngIf="HistoryaParitPop === true" style="z-index: 999;">
           <div class="overlay"></div>
           <div class="product-detail-add__popup popup__content">
             <div class="popup__close" (click)="HistoryaParit(undefined)"
@@ -1267,8 +1301,46 @@
               </div>
             </div>
           </div>
-        </div>
+        </div> -->
         <!-- end markup for product detail add popup -->
+
+        <div class="popup" *ngIf="HistoryaParitPop === true" style="z-index: 555;">
+          <div class="overlay"></div>
+          <div class="product-detail__title">היסטוריה לפריט</div>
+          <div class="product-detail-popup popup__content">
+            <div class="popup__close" (click)="HistoryaParit(undefined)" style="width: 30px;height: 30px;background-color: black;"></div>
+            <div class="product-detail__wrapper2">
+
+              <table *ngIf="HistoryaParitVar?.length">
+                <tr>
+                  <th #historyaTableStart style="width:75px"> תעודה</th>
+                  <th style="width:100px"> תאריך</th>
+                  <th style="width:60px"> יחידות</th>
+                  <th style="width:60px"> אריזות</th>
+                  <th style="width:50px"> מחיר </th>
+                  <th style="width:50px"> הנחה</th>
+                </tr>
+                <tr *ngFor="let hp of HistoryaParitVar" (click)="HeshbonitClick(hp.DocDocNum,hp.Company)">
+                  <td>{{hp.DocDocNum}}</td>
+                  <td>{{hp.DocCreateDate | date : 'dd-MM-yyyy'}}</td>
+                  <td>{{hp.DocQuantity}}</td>
+                  <td>{{hp.DocPackQuantity}}</td>
+                  <td>{{hp.DocPrice | currency : 'ILS':'symbol':'1.0-2'}}</td>
+                  <td>{{hp.DocDiscount}}%</td>
+
+                </tr>
+              </table>
+              <div class="product-detail__wrapper2__loading" *ngIf="!HistoryaParitVar?.length">טוען היסטוריה, אנא המתינו...
+                <mat-spinner diameter="50" color="warn"></mat-spinner>
+
+              </div>
+            </div>
+
+
+
+
+          </div>
+        </div>
 
         <!-- start markup for product detail add popup -->
         <div class="popup" *ngIf="showAddPopup" style="z-index: 999;">

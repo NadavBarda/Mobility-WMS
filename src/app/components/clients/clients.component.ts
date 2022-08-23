@@ -3539,13 +3539,15 @@ export class ClientsComponent implements OnInit {
 
       //TODO refactor this after V613.2
 
-      let intDate = +new Date();
+      // let intDate = +new Date();
 
-      this.NewCart = JSON.stringify(intDate)
+      this.NewCart = new Date().getTime()
 
       this.NewCart = this.NewCart + "000" + this._ss.AgentIdConnected
 
       this.OrderInProgressLine = "מספר תעודה" + this.NewCart + "אנא המתן"
+
+      console.log(isTeudaNumAlreadyExisting)
 
       if (isTeudaNumAlreadyExisting.length){
 
@@ -4094,18 +4096,35 @@ export class ClientsComponent implements OnInit {
 
       //--------------------------------------------------->
 
-      let date = new Date();
 
-      let intDate = +new Date();
+      const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord=>ord.TeudaNum)
 
-      this.NewCart = JSON.stringify(intDate)
+      //TODO refactor this after V613.2
 
-      this.NewCart = this.NewCart + "000" + this._ss.AgentIdConnected
+      // let intDate = +new Date();
+
+      this.NewCart = new Date().getTime() + "000" + this._ss.AgentIdConnected
+
+      // this.NewCart = this.NewCart + "000" + this._ss.AgentIdConnected
 
       this.OrderInProgressLine = "מספר תעודה" + this.NewCart + "אנא המתן"
 
-      for (let x = 0; x < this.AllOrder.length; x++) {
-        this.AllOrder[x].TeudaNum = this.NewCart
+      console.log(isTeudaNumAlreadyExisting)
+
+      if (isTeudaNumAlreadyExisting.length){
+
+        const {TeudaNum} = isTeudaNumAlreadyExisting[0]
+
+        this.AllOrder = this.AllOrder.map(ord=>({...ord,TeudaNum}))
+
+        this.NewCart = TeudaNum
+
+      } else {
+
+        for (let x = 0; x < this.AllOrder.length; x++) {
+          this.AllOrder[x].TeudaNum = this.NewCart
+        }
+
       }
       this._ss.AllOrderString({
         DATAString: JSON.stringify(
