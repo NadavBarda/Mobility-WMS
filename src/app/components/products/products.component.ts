@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, Inject, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, HostListener, Inject, ViewChild, OnDestroy, ElementRef } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -6586,6 +6586,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
             this.HistoryaParitVar = res
             this.HistoryaParitVar = this.HistoryaParitVar.recordset
 
+            // setTimeout(() => {
+
+            //   this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView()
+            // }, 10)
+
           }, error: err => {
 
           }
@@ -6600,6 +6605,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
   }
 
+  @ViewChild('historyaTableStart') rightSideOfTableHistoriyaOrDohot: ElementRef<HTMLTableCellElement>
+
   public HistoryaParitVar = null
   public HistoryaParit(ProductId) {
 
@@ -6610,8 +6617,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
         this._ss.GetAllHistoryaParitClientService(ProductId).subscribe({
           next: res => {
 
+
             this.HistoryaParitVar = res
             this.HistoryaParitVar = this.HistoryaParitVar.recordset
+            setTimeout(() => {
+
+              this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView()
+            }, 10)
 
           }, error: err => {
 
@@ -6619,6 +6631,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
         }
         )
 
+      } else {
+        setTimeout(() => {
+
+          this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView()
+        }, 10)
       }
 
       this.HistoryaParitPop = true

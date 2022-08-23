@@ -3,10 +3,9 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
-import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { compress, decompress } from 'lz-string';
-import jspdf from 'jspdf';
-import html2canvas from 'html2canvas';
+import {  decompress } from 'lz-string';
+// import jspdf from 'jspdf';
+// import html2canvas from 'html2canvas';
 import { fromEvent, Observable, Subscription } from 'rxjs';
 
 @Component({
@@ -878,69 +877,69 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   public PdfName
   public DownLoadPdf = false
-  public CreatePdf() {
+  // public CreatePdf() {
 
-    let data = document.getElementById('divId');
-    html2canvas(data).then(canvas => {
-      const contentDataURL = canvas.toDataURL('image/png')
-      let pdf = new jspdf('l', 'cm', 'a4'); //Generates PDF in landscape mode
-      // let pdf = new jspdf('p', 'cm', 'a4'); Generates PDF in portrait mode
-      pdf.addImage(contentDataURL, 'PNG', 0, 0, 29.7, 21.0);
-      pdf.save(this.PdfName);
-    })
-    this.DownLoadPdf = false
+  //   let data = document.getElementById('divId');
+  //   html2canvas(data).then(canvas => {
+  //     const contentDataURL = canvas.toDataURL('image/png')
+  //     let pdf = new jspdf('l', 'cm', 'a4'); //Generates PDF in landscape mode
+  //     // let pdf = new jspdf('p', 'cm', 'a4'); Generates PDF in portrait mode
+  //     pdf.addImage(contentDataURL, 'PNG', 0, 0, 29.7, 21.0);
+  //     pdf.save(this.PdfName);
+  //   })
+  //   this.DownLoadPdf = false
 
-    setTimeout(() => {
-      this.Back()
-    }, 1000);
+  //   setTimeout(() => {
+  //     this.Back()
+  //   }, 1000);
 
-  }
+  // }
 
-  public seeTeudaPdf(TeudaNum, TeudaNewNum, Client_Name) {
+  // public seeTeudaPdf(TeudaNum, TeudaNewNum, Client_Name) {
 
-    this.DownLoadPdf = true
+  //   this.DownLoadPdf = true
 
-    window.scrollTo(0, 0);
-    this.Loading = true
-    this.Main = false
-    this._ss.GetTeudotFirst(TeudaNum).subscribe(
-      res => {
+  //   window.scrollTo(0, 0);
+  //   this.Loading = true
+  //   this.Main = false
+  //   this._ss.GetTeudotFirst(TeudaNum).subscribe(
+  //     res => {
 
-        this.TeudotTableEach = res
-        this.TeudotTableEach = this.TeudotTableEach.recordset
+  //       this.TeudotTableEach = res
+  //       this.TeudotTableEach = this.TeudotTableEach.recordset
 
-        setTimeout(() => {
-          if (this.TeudotTableEach.length === 0) {
-            this._ss.GetTeudotEach(TeudaNum).subscribe(
-              res => {
-                this.TeudotEach = res
-                this.TeudotEach = this.TeudotEach.recordset
-                this.TeudotEachString = this.TeudotEach[0].DATAString
-                this.TeudotEach = JSON.parse(this.TeudotEach[0].DATAString)
+  //       setTimeout(() => {
+  //         if (this.TeudotTableEach.length === 0) {
+  //           this._ss.GetTeudotEach(TeudaNum).subscribe(
+  //             res => {
+  //               this.TeudotEach = res
+  //               this.TeudotEach = this.TeudotEach.recordset
+  //               this.TeudotEachString = this.TeudotEach[0].DATAString
+  //               this.TeudotEach = JSON.parse(this.TeudotEach[0].DATAString)
 
-                this.Each = true
-                this.Loading = false
-                this.PdfName = TeudaNum
-                setTimeout(() => {
-                  this.CreatePdf()
-                }, 1000);
+  //               this.Each = true
+  //               this.Loading = false
+  //               this.PdfName = TeudaNum
+  //               setTimeout(() => {
+  //                 this.CreatePdf()
+  //               }, 1000);
 
-              }
-            )
-          } else {
+  //             }
+  //           )
+  //         } else {
 
-            this.Last = true
-            this.Loading = false
-            this.PdfName = TeudaNewNum
-            setTimeout(() => {
-              this.CreatePdf()
-            }, 1000);
-          }
-        }, 200);
-      }, err => { alert("שגיאת שרת") }
-    )
+  //           this.Last = true
+  //           this.Loading = false
+  //           this.PdfName = TeudaNewNum
+  //           setTimeout(() => {
+  //             this.CreatePdf()
+  //           }, 1000);
+  //         }
+  //       }, 200);
+  //     }, err => { alert("שגיאת שרת") }
+  //   )
 
-  }
+  // }
 
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>

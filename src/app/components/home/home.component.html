@@ -73,7 +73,7 @@
             </div>
           </div>
 
-          <div class="developer-buttons" *ngIf="document.location.origin.match('localhost') || _ss.CustomerInformation.CustNum == '20090.3'">
+          <div class="developer-buttons" *ngIf="document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd') || _ss.CustomerInformation.CustNum == '20090.3'">
             <button (click)="changeAdminStatus(Admin == 'true' ? 'false' :'true')">{{(Admin == "true" ? 'Remove':'Make'
               )+ ' Admin'}}</button>
               <button (click)="deleteAndReload()">Delete localStorage and refresh</button>
