@@ -89,8 +89,8 @@
         <tbody class="report-table__table-body">
 
           <tr *ngFor="let ap of AllProducts">
-            <td class="report-table__table-body-name">
-              {{ap.Product_Name}}</td>
+            <td class="report-table__table-body-name" *ngIf="this._ss.CustomerInformation.CustExtra5 !== '1' ">{{ap.Product_Name}}</td>
+            <td class="report-table__table-body-name" *ngIf="this._ss.CustomerInformation.CustExtra5 === '1' ">{{ap.Product_NameD}}</td>
             <td class="report-table__table-body-quantity" dir="ltr">{{ap.Stock| number:'1.0-2':'en-US'}}</td>
             <td class="report-table__table-body-quantity" dir="ltr">{{ap.Price| number:'1.0-2':'en-US'}}</td>
             <td class="report-table__table-body-code">{{ap.ProductId}}</td>

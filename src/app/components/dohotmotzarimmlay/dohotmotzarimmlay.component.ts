@@ -79,36 +79,33 @@ export class DohotmotzarimmlayComponent implements OnInit {
       this.AllProducts = JSON.parse(this.AllProducts)
 
       for (let z = 0; z < this.AllProducts.length; z++) {
-        this.AllProducts[z].Product_Name = this.AllProducts[z].Product_Name.toLowerCase()
-        this.AllProducts[z].ProductId = this.AllProducts[z].ProductId.toLowerCase()
-
-        if (this._ss.CustomerInformation.CustExtra5 === "1") {
-          // Replace for tires (20020)
-          this.AllProducts[z].Product_Name = this.AllProducts[z].Product_Name.replace(/\/|[\dr\d]/gi,"")
-        }
+        let str = this.AllProducts[z].Product_Name
+        let strid = this.AllProducts[z].ProductId
+        this.AllProducts[z].Product_Name = str.toString().toLowerCase()
+        this.AllProducts[z].ProductId = strid.toString().toLowerCase()
 
       }
 
 
       ///// Take Of / And r For Tires Up/////
-      // if (this._ss.CustomerInformation.CustExtra5 === "1") {
-      //   for (let x = 0; x < this.AllProducts.length; x++) {
-      //     this.AllProducts[x].Product_NameD = this.AllProducts[x].Product_Name
-      //     for (let y = 0; y < this.AllProducts[x].Product_Name.length; y++) {
-      //       if (this.AllProducts[x].Product_Name.toString().slice(y, y + 1) === "/") {
-      //         this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.slice(0, y) + this.AllProducts[x].Product_Name.slice(y + 1, this.AllProducts[x].Product_Name.length);
-      //       }
-      //     }
-      //   }
-      //   for (let x = 0; x < this.AllProducts.length; x++) {
-      //     for (let y = 0; y < this.AllProducts[x].Product_Name.length; y++) {
-      //       if (this.AllProducts[x].Product_Name.toString().slice(y, y + 1) === "r") {
-      //         this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.slice(0, y) + this.AllProducts[x].Product_Name.slice(y + 1, this.AllProducts[x].Product_Name.length);
+      if (this._ss.CustomerInformation.CustExtra5 === "1") {
+        for (let x = 0; x < this.AllProducts.length; x++) {
+          this.AllProducts[x].Product_NameD = this.AllProducts[x].Product_Name
+          for (let y = 0; y < this.AllProducts[x].Product_Name.length; y++) {
+            if (this.AllProducts[x].Product_Name.toString().slice(y, y + 1) === "/") {
+              this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.slice(0, y) + this.AllProducts[x].Product_Name.slice(y + 1, this.AllProducts[x].Product_Name.length);
+            }
+          }
+        }
+        for (let x = 0; x < this.AllProducts.length; x++) {
+          for (let y = 0; y < this.AllProducts[x].Product_Name.length; y++) {
+            if (this.AllProducts[x].Product_Name.toString().slice(y, y + 1) === "r") {
+              this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.slice(0, y) + this.AllProducts[x].Product_Name.slice(y + 1, this.AllProducts[x].Product_Name.length);
 
-      //       }
-      //     }
-      //   }
-      // }
+            }
+          }
+        }
+      }
       ///// Take Of / And r For Tires Down/////
 
       this._ss.RefreshMlayServiceDefault1().subscribe(
