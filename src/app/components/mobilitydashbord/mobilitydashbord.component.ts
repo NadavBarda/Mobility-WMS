@@ -3,7 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
-import {  decompress } from 'lz-string';
+import { decompress } from 'lz-string';
 // import jspdf from 'jspdf';
 // import html2canvas from 'html2canvas';
 import { fromEvent, Observable, Subscription } from 'rxjs';
@@ -29,20 +29,21 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
     "V609.6 - Unchecking sort option shows all products",
     "V609.7 - Slight optimizations",
     "V609.9 - Can choose initial search sort. Small fixes.",
-  "V610 - Admin client performance add goals",
-"V610.5 - Teuda pages render faster",
-"V611 - Admin Bizoa teuda refactored, improved all teudot startup speed",
-"V611.5 - Cleaned some unused CSS. Can move product barcode. Can hide price and quantities. Add Email to clientcard. Search can be numeric if search is on barcode",
-"V611.8 - Client sort by city improved. Inline products aren't hidden when departments filter is active.",
-"V612 - Can enter cart if offline but can't send. Agent can watch all remarks in daily report. Products page adjusts if sort row is visible.",
-"V612.2 - Added animation for sort/filter drawers in clients page",
-"V612.7 - Fix agent performance table. Change header to drawer in performance orders. Added debt remark.",
-"V612.8 - Bonus input border red only when bonus active.",
-"V613 - Added total Obligo used in clientcard.",
-"V613.2 - Added remark and changed style at client-debt screen"
-]
+    "V610 - Admin client performance add goals",
+    "V610.5 - Teuda pages render faster",
+    "V611 - Admin Bizoa teuda refactored, improved all teudot startup speed",
+    "V611.5 - Cleaned some unused CSS. Can move product barcode. Can hide price and quantities. Add Email to clientcard. Search can be numeric if search is on barcode",
+    "V611.8 - Client sort by city improved. Inline products aren't hidden when departments filter is active.",
+    "V612 - Can enter cart if offline but can't send. Agent can watch all remarks in daily report. Products page adjusts if sort row is visible.",
+    "V612.2 - Added animation for sort/filter drawers in clients page",
+    "V612.7 - Fix agent performance table. Change header to drawer in performance orders. Added debt remark.",
+    "V612.8 - Bonus input border red only when bonus active.",
+    "V613 - Added total Obligo used in clientcard.",
+    "V613.2 - Added remark and changed style at client-debt screen",
+    "V612.3 - Change table style for product history and report at products page. Fix teudanum not constant when starting new order. Fix '/' and 'r' filter in motzarimmlay page."
+  ]
 
-  public DateUpdateCommet = "22.08.22"
+  public DateUpdateCommet = "23.08.22"
   public TimeUpdateCommet = "23:20"
 
   public form: FormGroup
@@ -480,16 +481,16 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   shouldSupplyDateEditPopupShow = false;
 
-  supplyDate:Date
-  supplyDateOriginal:Date
+  supplyDate: Date
+  supplyDateOriginal: Date
 
-  supplyDateForm:FormGroup
+  supplyDateForm: FormGroup
 
-  teudaCreateDate:Date
+  teudaCreateDate: Date
 
   dateEdittedSuccessfullyMsg = null
 
-  handleSupplyDateEditPopupOpen(){
+  handleSupplyDateEditPopupOpen() {
     this.shouldSupplyDateEditPopupShow = true
     this.supplyDate = this.ProductsToEdit[0].TeudaSupplyDate
     this.supplyDateOriginal = this.ProductsToEdit[0].TeudaSupplyDateOriginal
@@ -503,26 +504,26 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
     function dateValidator(c: AbstractControl): { [key: string]: boolean } | null {
       const twoYearsFromToday = new Date(new Date().valueOf() + (1000 * 60 * 60 * 24 * 730))
       if (c.pristine) {
-          return null;
+        return null;
       }
       const value = new Date(c.value)
       if (value < new Date(createDate) || value > twoYearsFromToday) {
-          return { 'illegal': true };
+        return { 'illegal': true };
       }
       return null;
     }
     this.supplyDateForm = this._fb.group({
-      TeudaSupplyDate:[this.supplyDate, [Validators.required,dateValidator]]
+      TeudaSupplyDate: [this.supplyDate, [Validators.required, dateValidator]]
     })
 
-    this.supplyDateForm.valueChanges.subscribe(val=>{
+    this.supplyDateForm.valueChanges.subscribe(val => {
       console.log(val)
       if (val.TeudaSupplyDate != this.supplyDateOriginal) this.shouldShowButtonRow = true
       this.dateEdittedSuccessfullyMsg = null
     })
   }
 
-  handleSupplyDateEditSubmit(){
+  handleSupplyDateEditSubmit() {
 
     const TeudaSupplyDate = new Date(this.supplyDateForm.value.TeudaSupplyDate).toISOString()
 
@@ -530,51 +531,51 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
     console.log(this.TDataOneStringChangeStatusTeudaNum)
 
-    const body = {TeudaSupplyDate,TeudaNum:this.TeudaNumToEdit}
+    const body = { TeudaSupplyDate, TeudaNum: this.TeudaNumToEdit }
 
-    this._ss.changeSupplyDateTeudaTable(body).subscribe((res:any)=>{
-      if (res == 'RequestError'){
+    this._ss.changeSupplyDateTeudaTable(body).subscribe((res: any) => {
+      if (res == 'RequestError') {
         alert('ישנה תקלה בשרת, אנא נסו שנית מאוחר יותר')
       } else {
 
         const jsond = JSON.parse(res)
-        if (!jsond?.rowsAffected[0]){
+        if (!jsond?.rowsAffected[0]) {
           alert('ישנה תקלה בשרת, אנא נסו שנית מאוחר יותר')
-        } else{
+        } else {
           this.shouldShowButtonRow = false
           this.shouldAllowClosingPopup = false
           this.dateEdittedSuccessfullyMsg = 'נתונים עודכנו בהצלחה!'
           // body.TeudaNum = this.TDataOneStringChangeStatusTeudaNum
-      //   this._ss.changeSupplyDateTDataOneString(body).subscribe((res:any)=>{
-      //     if (res == "RequestError"){throw new Error("");}else {
+          //   this._ss.changeSupplyDateTDataOneString(body).subscribe((res:any)=>{
+          //     if (res == "RequestError"){throw new Error("");}else {
 
-      //       const jsond = JSON.parse(res)
-      //       if (!jsond?.rowsAffected[0]){
-      //         alert('ישנה תקלה בשרת, אנא נסו שנית מאוחר יותר')
-      //       } else {
-      //         for (const prd of this.ProductsToEdit) {
-      //           prd.TeudaSupplyDate = prd.TeudaSupplyDateOriginal = TeudaSupplyDate
-      //         }
-      //       }
-      //     }},
-      //   err=>{
-      //     this._ss.changeSupplyDateTDataOneString(body).subscribe((res:any)=>{
-      //       if (!res?.rowsAffected[0]){
-      //         alert('ישנה תקלה בשרת, אנא נסו שנית מאוחר יותר')
-      //       } else {
-      //         this.shouldShowButtonRow = false
-      //       this.shouldAllowClosingPopup = false
-      //       this.dateEdittedSuccessfullyMsg = 'נתונים עודכנו בהצלחה!'
-      //       for (const prd of this.ProductsToEdit) {
-      //         prd.TeudaSupplyDate = prd.TeudaSupplyDateOriginal = TeudaSupplyDate
-      //     }
-      //   }}, err=>{
-      //     alert('ישנה תקלה בשרת, אנא נסו שנית מאוחר יותר')
-      //   })
-      // })
+          //       const jsond = JSON.parse(res)
+          //       if (!jsond?.rowsAffected[0]){
+          //         alert('ישנה תקלה בשרת, אנא נסו שנית מאוחר יותר')
+          //       } else {
+          //         for (const prd of this.ProductsToEdit) {
+          //           prd.TeudaSupplyDate = prd.TeudaSupplyDateOriginal = TeudaSupplyDate
+          //         }
+          //       }
+          //     }},
+          //   err=>{
+          //     this._ss.changeSupplyDateTDataOneString(body).subscribe((res:any)=>{
+          //       if (!res?.rowsAffected[0]){
+          //         alert('ישנה תקלה בשרת, אנא נסו שנית מאוחר יותר')
+          //       } else {
+          //         this.shouldShowButtonRow = false
+          //       this.shouldAllowClosingPopup = false
+          //       this.dateEdittedSuccessfullyMsg = 'נתונים עודכנו בהצלחה!'
+          //       for (const prd of this.ProductsToEdit) {
+          //         prd.TeudaSupplyDate = prd.TeudaSupplyDateOriginal = TeudaSupplyDate
+          //     }
+          //   }}, err=>{
+          //     alert('ישנה תקלה בשרת, אנא נסו שנית מאוחר יותר')
+          //   })
+          // })
+        }
       }
-    }
-    },err=>{
+    }, err => {
       alert('תקלה בעת העברת נתונים. אנא וודאו שהנכם מחוברים לאינטרנט')
     })
 
