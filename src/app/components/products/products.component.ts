@@ -451,13 +451,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               for (const product of this.AllProducts) {
                 product.TeudaTotalRow =
-                  product.TeudaQuantity =
-                  product.TeudaPackQuantity =
-                  product.TeudaBonusQuantity = 0
+                product.TeudaQuantity =
+                product.TeudaPackQuantity =
+                product.TeudaBonusQuantity = 0
                 product.ChangePrice = product.Price
                 product.ChangeDiscount = product.discount
-                product.NetPrice = product.NetPrice
-                // TODO Figure out what the fuck is the point of this line
+                product.NetPrice = product.NetPrice // TODO Figure out what the fuck is the point of this line
 
               }
 
@@ -1100,6 +1099,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
                         //   price.it = price.toString().toLowerCase()
                         // }
 
+
+                        // * Moved loop content to filter
                         const relevantPrices = this._ss.AllProductsPricess.filter(prdprice => {
                           prdprice.it = prdprice.it.toString().toLowerCase();
                           return prdprice.ClientId == this._ss.OneClientInfo.ClientId
