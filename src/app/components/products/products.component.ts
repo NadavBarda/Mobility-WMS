@@ -1,11 +1,11 @@
-import { Component, OnInit, HostListener, Inject, ViewChild, OnDestroy, ElementRef } from '@angular/core';
+import { Component, OnInit, HostListener, ViewChild, OnDestroy, ElementRef } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { decompress } from 'lz-string';
 import { Subscription, Observable, fromEvent } from 'rxjs';
+import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 
 
 @Component({
@@ -15,7 +15,7 @@ import { Subscription, Observable, fromEvent } from 'rxjs';
 })
 export class ProductsComponent implements OnInit, OnDestroy {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
   public form: FormGroup
   public AllProductsSearch = []
@@ -99,7 +99,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   public IgnorMinPrice
 
-  filteredGroupDiscountsOnlyIfPinkOrBlue = []
+  // filteredGroupDiscountsOnlyIfPinkOrBlue = []
+
+  allGroupDiscounts:AllGroupDiscounts[] = []
 
   windowVisibilityObservable$: Observable<Event>
   windowVisibilitySubscription$: Subscription = new Subscription()
@@ -293,6 +295,46 @@ export class ProductsComponent implements OnInit, OnDestroy {
               this.AllOrder = this.AllOrderSwitch = JSON.parse(isAnOrder)
             }
 
+            if (!this._ss.allGroupDiscounts.length){
+
+              const fromLS = localStorage.getItem("allGroupDiscounts")
+
+              if (fromLS){
+
+
+                this._ss.allGroupDiscounts = this.allGroupDiscounts = JSON.parse(decompress(fromLS))
+                console.log({groupDiscounts:this.allGroupDiscounts})
+
+                this.handleGroupDiscountsFilter()
+
+              } else {
+
+                this._ss.GetGroupDiscounts().subscribe({
+                  next:res=>{
+
+                    if (typeof res == 'string' || !res.recordset.length ){
+
+                      console.log({res,msg:"getgroupdiscounts failed"})
+
+                    } else {
+
+                      this._ss.allGroupDiscounts = this.allGroupDiscounts = res.recordset
+                      localStorage.setItem("allGroupDiscounts", compress(JSON.stringify(this.allGroupDiscounts)))
+
+                      this.handleGroupDiscountsFilter()
+                    }
+                    }, error:err=>{
+
+                      console.log({msg:"groupdiscounts error",err})
+
+                    }})
+              }
+
+            } else {
+              this.allGroupDiscounts = this._ss.allGroupDiscounts
+              this.handleGroupDiscountsFilter()
+            }
+
             if (localStorage.getItem('HasMainGroup') !== null) {
               this.HasMainGroup = localStorage.getItem('HasMainGroup')
               if (this.HasMainGroup === "1") {
@@ -409,13 +451,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               for (const product of this.AllProducts) {
                 product.TeudaTotalRow =
-                  product.TeudaQuantity =
-                  product.TeudaPackQuantity =
-                  product.TeudaBonusQuantity = 0
+                product.TeudaQuantity =
+                product.TeudaPackQuantity =
+                product.TeudaBonusQuantity = 0
                 product.ChangePrice = product.Price
                 product.ChangeDiscount = product.discount
-                product.NetPrice = product.NetPrice
-                // TODO Figure out what the fuck is the point of this line
+                product.NetPrice = product.NetPrice // TODO Figure out what the fuck is the point of this line
 
               }
 
@@ -438,7 +479,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
             } else {
 
-              console.log(this._ss.ProductCompany)
+              console.log({_ssProductCompany:this._ss.ProductCompany})
 
               this.AllProductsSearch = []
               for (let x = 0; x < this._ss.ProductCompany.length; x++) {
@@ -469,6 +510,37 @@ export class ProductsComponent implements OnInit, OnDestroy {
               ///////////////////////////////////////////////////////////
               ///////////////////////////////////////////////////////////
 
+              if (this._ss.CustomerInformation.CustChange8 == '1' && !this._ss.allGroupDiscounts.length){
+                const response = confirm('חלה תקלה בעת חישוב הנחות קבוצתיות, האם לנסות שוב?')
+
+                if (response){
+                  this._ss.GetGroupDiscounts().subscribe({
+                    next:res=>{
+
+                      if (typeof res == 'string' || !res.recordset.length ){
+
+                        console.log({res,msg:"getgroupdiscounts failed"})
+                        alert('לא ניתן לקבל הנחות קבוצתיות בגלל שגיאת שרת')
+
+                      } else {
+
+                        this._ss.allGroupDiscounts = this.allGroupDiscounts = res.recordset
+                        localStorage.setItem("allGroupDiscounts", compress(JSON.stringify(this.allGroupDiscounts)))
+
+                        document.location.reload()
+                      }
+                      }, error:err=>{
+
+                        console.log({msg:"groupdiscounts error",err})
+
+                        alert('לא ניתן לקבל הנחות קבוצתיות')
+
+                      }})
+                }
+              }
+
+              // this.handleGroupDiscountsFilter()
+
               for (let x = 0; x < this._ss.Mehironim.length; x++) {
 
                 if (this._ss.OneClientInfo.CPL === this._ss.Mehironim[x].pl && this._ss.OneClientInfo.company === this._ss.Mehironim[x].cm) {
@@ -477,12 +549,31 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 }
               }
 
-              console.log(this.FilterMehironim)
+              console.log({FilterMehironim:this.FilterMehironim})
 
-              console.log(this.AllProductsSearch)
+              console.log({AllProductsSearch:this.AllProductsSearch})
               for (const mehiron of this.FilterMehironim) {
+
                 const product = this.AllProductsSearch.find(ob => ob.ProductId === mehiron.it);
+
                 if (product) {
+
+                  //select distinct  pp1.productid,isnull(vc.price,pr.prc) itm ,isnull(vc.discount,isnull(vv.dsc,pr.dsc)) as dsc from products pp1
+                //  left outer join V_AllProducts2Comp vc on pp1.productid = vc.productid and vc.agentid = 98 and clientid = '13' and vc.company = 1
+               //  left outer join   [dbo].[V_CustGroupDiscount] vv on  pp1.ItemDiscountGroupID = vv.gr and vv.ag = 98 and clientid = '13' and vv.cm = 1
+              //    inner join v_prices pr on pp1.productid  = pr.it and pr.pl = isnull(vv.pl,'1') and pr.ag = 98  and pr.cm = 1
+
+                  // const groupDiscount = this.allGroupDiscounts.find(group=>group.gr == product.IDGR)
+
+                  // if (groupDiscount && groupDiscount.pl == mehiron.pl){
+
+                  //     product.discount = groupDiscount.dsc
+                  //   } else {
+
+                  //     product.discount = mehiron.dsc
+                  //   }
+
+
                   product.ShowPrice = mehiron.prc
                   product.Price = mehiron.prc
                   product.NetPrice = mehiron.prc
@@ -1008,6 +1099,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
                         //   price.it = price.toString().toLowerCase()
                         // }
 
+
+                        // * Moved loop content to filter
                         const relevantPrices = this._ss.AllProductsPricess.filter(prdprice => {
                           prdprice.it = prdprice.it.toString().toLowerCase();
                           return prdprice.ClientId == this._ss.OneClientInfo.ClientId
@@ -3004,7 +3097,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
       //MIVZA
 
       // for (const order of this.AllOrder) {
-      console.log({ AllOrder: this.AllOrder, discounts: this.filteredGroupDiscountsOnlyIfPinkOrBlue })
+      console.log({ AllOrder: this.AllOrder })
       // }
 
       for (let x = 0; x < this.AllOrder.length; x++) {
@@ -3925,13 +4018,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
     if (MinPrice > this.form.controls['ChangePrice'].value && BM === 1 && this.form.controls['ChangePrice'].value !== null && this.form.controls['ChangePrice'].value.length !== 0 && this.form.controls['ChangePrice'].value !== 0 && this.form.controls['ChangePrice'].value !== "" && this.form.controls['ChangePrice'].value !== undefined && this.form.controls['ChangePrice'].value !== "" && this._ss.CheckMinPrice !== 1) {
 
       this.MinAlertChangePrice = true
-      if (this.document.getElementById("ChangePrice" + ProductId) !== null) {
+      if (document.getElementById("ChangePrice" + ProductId) !== null) {
         document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
       }
 
     } else if (MinPrice > this.form.controls['ChangePrice'].value && BM === 3 && this.form.controls['ChangePrice'].value !== null && this.form.controls['ChangePrice'].value.length !== 0 && this.form.controls['ChangePrice'].value !== 0 && this.form.controls['ChangePrice'].value !== "" && this.form.controls['ChangePrice'].value !== undefined && this.form.controls['ChangePrice'].value !== "" && this._ss.CheckMinPrice !== 1) {
       this.MinAlertChangePrice = true
-      if (this.document.getElementById("ChangePrice" + ProductId) !== null) {
+      if (document.getElementById("ChangePrice" + ProductId) !== null) {
         document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
       }
 
@@ -3940,23 +4033,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.MinAlertChangePrice = false
       this.MinAlertChangeDiscount = false
 
-      if (this.document.getElementById("ChangePrice" + ProductId) !== null) {
+      if (document.getElementById("ChangePrice" + ProductId) !== null) {
         document.getElementById("ChangePrice" + ProductId).style.borderColor = "#38D88B"
       }
-      if (this.document.getElementById("ChangeDiscount" + ProductId) !== null) {
+      if (document.getElementById("ChangeDiscount" + ProductId) !== null) {
         document.getElementById("ChangeDiscount" + ProductId).style.borderColor = "#38D88B"
       }
 
       if (MinPrice > this.form.controls['ChangePrice'].value && BM === 2) {
         this.MinAlertChangePrice = true
-        if (this.document.getElementById("ChangePrice" + ProductId) !== null) {
+        if (document.getElementById("ChangePrice" + ProductId) !== null) {
           document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
         }
       }
 
       if (MinPrice > this.form.controls['ChangePrice'].value && BM === 4) {
         this.MinAlertChangePrice = true
-        if (this.document.getElementById("ChangePrice" + ProductId) !== null) {
+        if (document.getElementById("ChangePrice" + ProductId) !== null) {
           document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
         }
       }
@@ -4142,13 +4235,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
     if (MinPrice > this.HelpCantChange && BM === 1 && this._ss.CheckMinPrice !== 1) {
 
       this.MinAlertChangeDiscount = true
-      if (this.document.getElementById("ChangeDiscount" + ProductId) !== null) {
+      if (document.getElementById("ChangeDiscount" + ProductId) !== null) {
         document.getElementById("ChangeDiscount" + ProductId).style.borderColor = "red"
       }
 
     } else if (MinPrice > this.HelpCantChange && BM === 3 && this._ss.CheckMinPrice !== 1) {
       this.MinAlertChangePrice = true
-      if (this.document.getElementById("ChangePrice" + ProductId) !== null) {
+      if (document.getElementById("ChangePrice" + ProductId) !== null) {
         document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
       }
 
@@ -4157,16 +4250,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.MinAlertChangeDiscount = false
       this.MinAlertChangePrice = false
 
-      if (this.document.getElementById("ChangeDiscount" + ProductId) !== null) {
+      if (document.getElementById("ChangeDiscount" + ProductId) !== null) {
         document.getElementById("ChangeDiscount" + ProductId).style.borderColor = "#38D88B"
       }
-      if (this.document.getElementById("ChangePrice" + ProductId) !== null) {
+      if (document.getElementById("ChangePrice" + ProductId) !== null) {
         document.getElementById("ChangePrice" + ProductId).style.borderColor = "#38D88B"
       }
 
       if (MinPrice > this.HelpCantChange && (BM === 2 || BM === 4)) {
         this.MinAlertChangePrice = true
-        if (this.document.getElementById("ChangePrice" + ProductId) !== null) {
+        if (document.getElementById("ChangePrice" + ProductId) !== null) {
           document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
         }
       }
@@ -6324,6 +6417,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     //-------------------->
   }
+
+  handleGroupDiscountsFilter(){
+    this.allGroupDiscounts = this.allGroupDiscounts.filter(grp=>grp.cl == this._ss.OneClientInfo.ClientId)
+    console.log({groupDiscountsAfterFilter:this.allGroupDiscounts})
+  }
+
   //==========================================================================================================================================================>
   //SEARCH SECTION // DOWN
   //=====================================================================================================================================================================================================================================================================>
@@ -6489,7 +6588,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     //TODO Needs to be rewritten as unclosured dependency to affect
     if (key == 'forget') {
-      this.document.querySelectorAll('ItemExtra1').forEach((el: HTMLDivElement) => {
+      document.querySelectorAll('ItemExtra1').forEach((el: HTMLDivElement) => {
         el.style.backgroundColor = 'white'
       })
     }
@@ -6501,9 +6600,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   addRemoveBodyClass(value: boolean): void {
     if (value) {
-      this.document.body.classList.add('no-scroll');
+      document.body.classList.add('no-scroll');
     } else {
-      this.document.body.classList.remove('no-scroll');
+      document.body.classList.remove('no-scroll');
     }
   }
 

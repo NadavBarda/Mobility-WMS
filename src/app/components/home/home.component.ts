@@ -12,7 +12,7 @@ import { NgUpdateService } from 'src/app/services/ng-update.service';
 })
 export class HomeComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _update: NgUpdateService) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _update: NgUpdateService, public _router:Router) { }
 
   public form: FormGroup
 
@@ -67,7 +67,7 @@ export class HomeComponent implements OnInit {
   ngOnInit(): void {
 
     //TODO Check if webview supports
-    if (!(window && window?.location && window.location?.href && window.location.href.split(':')[0] == 'http')) this._update.checkNewVersion()
+    if (!(location && window.location?.href && window.location.href.split(':')[0] == 'http')) this._update.checkNewVersion()
 
     this._ss.CompanyName = null
     this._ss.CompanyNum = null
@@ -103,6 +103,12 @@ export class HomeComponent implements OnInit {
     }
 
     this.online = window.navigator.onLine;
+
+    if (this.CustomerInformation?.CustNum == '19998' || this._ss.CustomerInformation?.CustNum == '19998'){
+      localStorage.clear()
+      alert('חברה חסומה')
+      location.reload()
+    }
 
     if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
       this._ss.UserNameConnected = localStorage.getItem('UserName')

@@ -40,10 +40,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
     "V612.8 - Bonus input border red only when bonus active.",
     "V613 - Added total Obligo used in clientcard.",
     "V613.2 - Added remark and changed style at client-debt screen",
-    "V612.3 - Change table style for product history and report at products page. Fix teudanum not constant when starting new order. Fix '/' and 'r' filter in motzarimmlay page."
+    "V613.3 - Change table style for product history and report at products page. Fix teudanum not constant when starting new order. Fix '/' and 'r' filter in motzarimmlay page.",
+    "V613.5 - Fixed font in clienthovot. Added client blocking."
   ]
 
-  public DateUpdateCommet = "23.08.22"
+  public DateUpdateCommet = "24.08.22"
   public TimeUpdateCommet = "23:20"
 
   public form: FormGroup
