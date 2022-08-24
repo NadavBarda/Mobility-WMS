@@ -44,7 +44,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
     "V613.4 - Fixed font in clienthovot"
   ]
 
-  public DateUpdateCommet = "23.08.22"
+  public DateUpdateCommet = "24.08.22"
   public TimeUpdateCommet = "23:20"
 
   public form: FormGroup
