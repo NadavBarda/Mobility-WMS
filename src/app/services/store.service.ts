@@ -5,6 +5,7 @@ import { Observable, Subscription } from 'rxjs';
 import { SQLResponse } from '../Interfaces/sqlresponse';
 import { CustomerInformationMobility } from '../Interfaces/customer-information-mobility';
 import { SQLError } from '../Interfaces/sqlerror';
+import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 // import { catchError, timeout } from 'rxjs/operators';
 // import { of } from 'rxjs';
 
@@ -67,7 +68,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V613.3"
+  public VersionNumber = "V613.4"
 
   public SaveTeudotDohot = null
 
@@ -928,7 +929,7 @@ export class StoreService {
 
   public GetGroupDiscounts() {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/allGroupDiscountsWithDiscount/' + this.AgentIdConnected)
+    return this.http.get<SQLResponse<AllGroupDiscounts>|SQLError>(this.CustomerInformation.CustServer + '/mobil/user/allGroupDiscountsWithDiscount/' + this.AgentIdConnected)
 
   }
 
