@@ -531,19 +531,24 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               this.handleGroupDiscountsClientAndCompanyFilter()
 
-              const relevantProductIDGR = [
-                ...new Set([
-                ...this.AllProductsSearch.map((prd)=>(prd.IDGR)),
-                ...this.allGroupDiscounts.map((grp)=>(grp.gr))
-              ])
-              ]
+              let relevantProductIDGR = []
 
-              const relevantDiscounts = this.allGroupDiscounts.filter(grp=>relevantProductIDGR.includes(grp.gr))
+              if (this.allGroupDiscounts.length){
+
+                relevantProductIDGR = [
+                  ...new Set([
+                    ...this.AllProductsSearch.map((prd)=>(prd.IDGR)),
+                    ...this.allGroupDiscounts.map((grp)=>(grp.gr))
+                  ])
+                ]
+
+              }
+                const relevantDiscounts = this.allGroupDiscounts.filter(grp=>relevantProductIDGR.includes(grp.gr))
 
 
-              const relevantPriceLists = [...new Set(relevantDiscounts.map(grp=>grp.pl))]
+                const relevantPriceLists = [...new Set(relevantDiscounts.map(grp=>grp.pl))]
 
-              console.log({relevantProductIDGR,relevantPriceLists})
+                console.log({relevantPriceLists})
 
               for (let x = 0; x < this._ss.Mehironim.length; x++) {
 
