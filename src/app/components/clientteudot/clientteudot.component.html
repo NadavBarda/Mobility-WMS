@@ -62,7 +62,7 @@
           <div class="client-order__item-row row">
             <span class="client-order__item-title">תאריך:</span>
             <span class="client-order__item-text client-order__item-text_bold"
-              dir="rtl">{{aodc.TeudaCreateDate.toString().slice(8,10)}}-{{aodc.TeudaCreateDate.toString().slice(5,7)}}-{{aodc.TeudaCreateDate.toString().slice(0,4)}}</span>
+              dir="rtl">{{aodc.TeudaCreateDate | date:'dd-MM-yyyy'}}</span>
             <span class="client-order__item-text"></span>
           </div>
           <div class="client-order__item-row client-order__item-row_summ row">

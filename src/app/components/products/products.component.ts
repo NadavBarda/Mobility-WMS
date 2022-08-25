@@ -3,7 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { compress, decompress } from 'lz-string';
+import { decompress } from 'lz-string';
 import { Subscription, Observable, fromEvent } from 'rxjs';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 
@@ -305,7 +305,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 this._ss.allGroupDiscounts = this.allGroupDiscounts = JSON.parse(decompress(fromLS))
                 console.log({groupDiscounts:this.allGroupDiscounts})
 
-                this.handleGroupDiscountsFilter()
+                this.handleGroupDiscountsClientAndCompanyFilter()
 
               } else {
 
@@ -319,9 +319,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
                     } else {
 
                       this._ss.allGroupDiscounts = this.allGroupDiscounts = res.recordset
-                      localStorage.setItem("allGroupDiscounts", compress(JSON.stringify(this.allGroupDiscounts)))
+                      // localStorage.setItem("allGroupDiscounts", compress(JSON.stringify(this.allGroupDiscounts)))
 
-                      this.handleGroupDiscountsFilter()
+                      this.handleGroupDiscountsClientAndCompanyFilter()
                     }
                     }, error:err=>{
 
@@ -332,7 +332,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
             } else {
               this.allGroupDiscounts = this._ss.allGroupDiscounts
-              this.handleGroupDiscountsFilter()
+              this.handleGroupDiscountsClientAndCompanyFilter()
             }
 
             if (localStorage.getItem('HasMainGroup') !== null) {
@@ -525,7 +525,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                       } else {
 
                         this._ss.allGroupDiscounts = this.allGroupDiscounts = res.recordset
-                        localStorage.setItem("allGroupDiscounts", compress(JSON.stringify(this.allGroupDiscounts)))
+                        // localStorage.setItem("allGroupDiscounts", compress(JSON.stringify(this.allGroupDiscounts)))
 
                         document.location.reload()
                       }
@@ -539,9 +539,32 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 }
               }
 
-              // this.handleGroupDiscountsFilter()
+              this.handleGroupDiscountsClientAndCompanyFilter()
+
+              const relevantProductIDGR = [
+                ...new Set([
+                ...this.AllProductsSearch.map((prd)=>(prd.IDGR)),
+                ...this.allGroupDiscounts.map((grp)=>(grp.gr))
+              ])
+              ]
+
+              const relevantDiscounts = this.allGroupDiscounts.filter(grp=>relevantProductIDGR.includes(grp.gr))
+
+
+              const relevantPriceLists = [...new Set(relevantDiscounts.map(grp=>grp.pl))]
+
+              console.log({relevantProductIDGR,relevantPriceLists})
 
               for (let x = 0; x < this._ss.Mehironim.length; x++) {
+
+                const shouldGetPriceListAndDiscountFromGroupDiscounts = relevantPriceLists.includes(this._ss.Mehironim[x].pl)
+
+                if (shouldGetPriceListAndDiscountFromGroupDiscounts){
+
+                  this.FilterMehironim.push({...this._ss.Mehironim[x],groupDiscount:relevantDiscounts})
+
+                  continue;
+                }
 
                 if (this._ss.OneClientInfo.CPL === this._ss.Mehironim[x].pl && this._ss.OneClientInfo.company === this._ss.Mehironim[x].cm) {
                   this._ss.Mehironim[x].it = this._ss.Mehironim[x].it.toLowerCase()
@@ -552,26 +575,24 @@ export class ProductsComponent implements OnInit, OnDestroy {
               console.log({FilterMehironim:this.FilterMehironim})
 
               console.log({AllProductsSearch:this.AllProductsSearch})
+
               for (const mehiron of this.FilterMehironim) {
 
                 const product = this.AllProductsSearch.find(ob => ob.ProductId === mehiron.it);
 
                 if (product) {
 
-                  //select distinct  pp1.productid,isnull(vc.price,pr.prc) itm ,isnull(vc.discount,isnull(vv.dsc,pr.dsc)) as dsc from products pp1
-                //  left outer join V_AllProducts2Comp vc on pp1.productid = vc.productid and vc.agentid = 98 and clientid = '13' and vc.company = 1
-               //  left outer join   [dbo].[V_CustGroupDiscount] vv on  pp1.ItemDiscountGroupID = vv.gr and vv.ag = 98 and clientid = '13' and vv.cm = 1
-              //    inner join v_prices pr on pp1.productid  = pr.it and pr.pl = isnull(vv.pl,'1') and pr.ag = 98  and pr.cm = 1
+              //select distinct products.productid,isnull(V_AllProducts2Comp.price,v_prices.prc) itm ,
+              //isnull(V_AllProducts2Comp.discount,isnull(V_CustGroupDiscount.dsc,v_prices.dsc)) as dsc from products
 
-                  // const groupDiscount = this.allGroupDiscounts.find(group=>group.gr == product.IDGR)
+              //left outer join V_AllProducts2Comp on products.productid = V_AllProducts2Comp.productid
+              //and V_AllProducts2Comp.agentid = 98 and clientid = '13' and V_AllProducts2Comp.company = 1
 
-                  // if (groupDiscount && groupDiscount.pl == mehiron.pl){
+              //left outer join [dbo].[V_CustGroupDiscount] on products.ItemDiscountGroupID = V_CustGroupDiscount.gr
+              //and V_CustGroupDiscount.ag = 98 and clientid = '13' and V_CustGroupDiscount.cm = 1
 
-                  //     product.discount = groupDiscount.dsc
-                  //   } else {
-
-                  //     product.discount = mehiron.dsc
-                  //   }
+              //inner join v_prices on products.productid = v_prices.it
+              //and v_prices.pl = isnull(V_CustGroupDiscount.pl,CPL) and v_prices.ag = 98  and v_prices.cm = 1
 
 
                   product.ShowPrice = mehiron.prc
@@ -580,6 +601,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
                   product.MinPrice = mehiron.mn
                   product.discount = mehiron.dsc
                   product.CPP = mehiron.prof
+
+                  if (mehiron.groupDiscount) {
+                    const isSameIDGRGroupDiscount = mehiron.groupDiscount.find(group=>group.gr == product.IDGR)
+                      if (isSameIDGRGroupDiscount) product.discount = isSameIDGRGroupDiscount.dsc
+                  }
                 }
               }
 
@@ -815,6 +841,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                       this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs
 
+
+                      //TODO refactor this
                       for (let x = 0; x < this._ss.SpecPriceSs.length; x++) {
                         for (let y = 0; y < this.AllProductsSearch.length; y++) {
                           if (this._ss.SpecPriceSs[x].ProductId === this.AllProductsSearch[y].ProductId) {
@@ -3415,6 +3443,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
             })
 
             this.handleTeudaNum()
+            this.handleTeudaCreateDate()
 
             this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
             this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -3621,6 +3650,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
       })
 
       this.handleTeudaNum()
+      this.handleTeudaCreateDate()
 
       // Stock:Stock,
       // ProductId:ProductId,
@@ -3753,6 +3783,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           })
 
           this.handleTeudaNum()
+          this.handleTeudaCreateDate()
 
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -3926,6 +3957,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           })
 
           this.handleTeudaNum()
+          this.handleTeudaCreateDate()
 
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -4116,6 +4148,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           })
 
           this.handleTeudaNum()
+          this.handleTeudaCreateDate()
 
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -4322,6 +4355,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           })
 
           this.handleTeudaNum()
+          this.handleTeudaCreateDate()
 
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -4489,6 +4523,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
             })
 
             this.handleTeudaNum()
+            this.handleTeudaCreateDate()
 
             this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
             this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -4629,6 +4664,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
         })
 
         this.handleTeudaNum()
+        this.handleTeudaCreateDate()
 
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -4710,6 +4746,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
         })
 
         this.handleTeudaNum()
+        this.handleTeudaCreateDate()
 
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -4812,6 +4849,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           })
 
           this.handleTeudaNum()
+          this.handleTeudaCreateDate()
 
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -5005,6 +5043,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           })
 
           this.handleTeudaNum()
+          this.handleTeudaCreateDate()
 
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -5217,6 +5256,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           })
 
           this.handleTeudaNum()
+          this.handleTeudaCreateDate()
 
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -5373,6 +5413,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
         })
 
         this.handleTeudaNum()
+        this.handleTeudaCreateDate()
 
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
@@ -6418,8 +6459,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
     //-------------------->
   }
 
-  handleGroupDiscountsFilter(){
-    this.allGroupDiscounts = this.allGroupDiscounts.filter(grp=>grp.cl == this._ss.OneClientInfo.ClientId)
+  handleGroupDiscountsClientAndCompanyFilter(){
+    this.allGroupDiscounts = this.allGroupDiscounts.filter(grp=>grp.cl == this._ss.OneClientInfo.ClientId && grp.cm == (this._ss.OneClientInfo.company || 1))
     console.log({groupDiscountsAfterFilter:this.allGroupDiscounts})
   }
 
@@ -6893,13 +6934,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   handleTeudaNum(){
-    const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord=>ord?.TeudaNum)
 
-    if (isTeudaNumAlreadyExisting.length){
-      this.AllOrder[this.AllOrder.length - 1].TeudaNum = isTeudaNumAlreadyExisting[0].TeudaNum
+    //TODO refactor after 613.3
+    const isTeudaNumAlreadyExisting = this.AllOrder.find(ord=>ord?.TeudaNum)
+
+    if (isTeudaNumAlreadyExisting){
+      this.AllOrder[this.AllOrder.length - 1].TeudaNum = isTeudaNumAlreadyExisting.TeudaNum
     } else {
       const TeudaNum= new Date().getTime() + "000" + this._ss.AgentIdConnected
       this.AllOrder.forEach(ord=>{ord.TeudaNum = TeudaNum})
+    }
+  }
+
+  handleTeudaCreateDate(){
+    //TODO refactor after 613.3
+    const isCreateDateAlreadyExisting = this.AllOrder.find(ord=>ord?.TeudaCreateDate)
+
+    if (isCreateDateAlreadyExisting){
+      this.AllOrder[this.AllOrder.length - 1].TeudaCreateDate = isCreateDateAlreadyExisting.TeudaCreateDate
+    } else {
+      const TeudaCreateDate= new Date().toISOString()
+      this.AllOrder.forEach(ord=>{ord.TeudaCreateDate = TeudaCreateDate})
+
     }
   }
   //=====================================================================================================================================================================================================================================================================>
