@@ -295,7 +295,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
               this.AllOrder = this.AllOrderSwitch = JSON.parse(isAnOrder)
             }
 
-            if (!this._ss.allGroupDiscounts.length){
+            if (!this._ss.allGroupDiscounts.length && this._ss.CustomerInformation.CustChange8 == '1'){
 
               const fromLS = localStorage.getItem("allGroupDiscounts")
 
