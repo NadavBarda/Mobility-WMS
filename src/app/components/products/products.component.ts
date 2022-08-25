@@ -295,45 +295,45 @@ export class ProductsComponent implements OnInit, OnDestroy {
               this.AllOrder = this.AllOrderSwitch = JSON.parse(isAnOrder)
             }
 
-            if (!this._ss.allGroupDiscounts.length){
+            // if (!this._ss.allGroupDiscounts.length){
 
-              const fromLS = localStorage.getItem("allGroupDiscounts")
+            //   const fromLS = localStorage.getItem("allGroupDiscounts")
 
-              if (fromLS){
+            //   if (fromLS){
 
 
-                this._ss.allGroupDiscounts = this.allGroupDiscounts = JSON.parse(decompress(fromLS))
-                console.log({groupDiscounts:this.allGroupDiscounts})
+            //     this._ss.allGroupDiscounts = this.allGroupDiscounts = JSON.parse(decompress(fromLS))
+            //     console.log({groupDiscounts:this.allGroupDiscounts})
 
-                this.handleGroupDiscountsClientAndCompanyFilter()
+            //     this.handleGroupDiscountsClientAndCompanyFilter()
 
-              } else {
+            //   } else {
 
-                this._ss.GetGroupDiscounts().subscribe({
-                  next:res=>{
+            //     this._ss.GetGroupDiscounts().subscribe({
+            //       next:res=>{
 
-                    if (typeof res == 'string' || !res.recordset.length ){
+            //         if (typeof res == 'string' || !res.recordset.length ){
 
-                      console.log({res,msg:"getgroupdiscounts failed"})
+            //           console.log({res,msg:"getgroupdiscounts failed"})
 
-                    } else {
+            //         } else {
 
-                      this._ss.allGroupDiscounts = this.allGroupDiscounts = res.recordset
-                      // localStorage.setItem("allGroupDiscounts", compress(JSON.stringify(this.allGroupDiscounts)))
+            //           this._ss.allGroupDiscounts = this.allGroupDiscounts = res.recordset
+            //           // localStorage.setItem("allGroupDiscounts", compress(JSON.stringify(this.allGroupDiscounts)))
 
-                      this.handleGroupDiscountsClientAndCompanyFilter()
-                    }
-                    }, error:err=>{
+            //           this.handleGroupDiscountsClientAndCompanyFilter()
+            //         }
+            //         }, error:err=>{
 
-                      console.log({msg:"groupdiscounts error",err})
+            //           console.log({msg:"groupdiscounts error",err})
 
-                    }})
-              }
+            //         }})
+            //   }
 
-            } else {
-              this.allGroupDiscounts = this._ss.allGroupDiscounts
-              this.handleGroupDiscountsClientAndCompanyFilter()
-            }
+            // } else {
+            //   this.allGroupDiscounts = this._ss.allGroupDiscounts
+            //   this.handleGroupDiscountsClientAndCompanyFilter()
+            // }
 
             if (localStorage.getItem('HasMainGroup') !== null) {
               this.HasMainGroup = localStorage.getItem('HasMainGroup')
@@ -539,32 +539,32 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 }
               }
 
-              this.handleGroupDiscountsClientAndCompanyFilter()
+              // this.handleGroupDiscountsClientAndCompanyFilter()
 
-              const relevantProductIDGR = [
-                ...new Set([
-                ...this.AllProductsSearch.map((prd)=>(prd.IDGR)),
-                ...this.allGroupDiscounts.map((grp)=>(grp.gr))
-              ])
-              ]
+              // const relevantProductIDGR = [
+              //   ...new Set([
+              //   ...this.AllProductsSearch.map((prd)=>(prd.IDGR)),
+              //   ...this.allGroupDiscounts.map((grp)=>(grp.gr))
+              // ])
+              // ]
 
-              const relevantDiscounts = this.allGroupDiscounts.filter(grp=>relevantProductIDGR.includes(grp.gr))
+              // const relevantDiscounts = this.allGroupDiscounts.filter(grp=>relevantProductIDGR.includes(grp.gr))
 
 
-              const relevantPriceLists = [...new Set(relevantDiscounts.map(grp=>grp.pl))]
+              // const relevantPriceLists = [...new Set(relevantDiscounts.map(grp=>grp.pl))]
 
-              console.log({relevantProductIDGR,relevantPriceLists})
+              // console.log({relevantProductIDGR,relevantPriceLists})
 
               for (let x = 0; x < this._ss.Mehironim.length; x++) {
 
-                const shouldGetPriceListAndDiscountFromGroupDiscounts = relevantPriceLists.includes(this._ss.Mehironim[x].pl)
+                // const shouldGetPriceListAndDiscountFromGroupDiscounts = relevantPriceLists.includes(this._ss.Mehironim[x].pl)
 
-                if (shouldGetPriceListAndDiscountFromGroupDiscounts){
+                // if (shouldGetPriceListAndDiscountFromGroupDiscounts){
 
-                  this.FilterMehironim.push({...this._ss.Mehironim[x],groupDiscount:relevantDiscounts})
+                //   this.FilterMehironim.push({...this._ss.Mehironim[x],groupDiscount:relevantDiscounts})
 
-                  continue;
-                }
+                //   continue;
+                // }
 
                 if (this._ss.OneClientInfo.CPL === this._ss.Mehironim[x].pl && this._ss.OneClientInfo.company === this._ss.Mehironim[x].cm) {
                   this._ss.Mehironim[x].it = this._ss.Mehironim[x].it.toLowerCase()
