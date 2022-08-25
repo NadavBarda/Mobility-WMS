@@ -859,7 +859,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                         }
                       }
-                      
 
                       if (this._ss.OneClientInfo.Cm !== "0") {
 
