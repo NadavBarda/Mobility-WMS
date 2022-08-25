@@ -295,7 +295,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
               this.AllOrder = this.AllOrderSwitch = JSON.parse(isAnOrder)
             }
 
-            if (!this._ss.allGroupDiscounts.length && this._ss.CustomerInformation.CustChange8 == '1'){
+            if (!this._ss.allGroupDiscounts.length){
 
               const fromLS = localStorage.getItem("allGroupDiscounts")
 
@@ -833,6 +833,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
                       }
 
                       this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs
+
+                      console.log({_ssSpecPriceSs:this._ss.SpecPriceSs})
 
 
                       //TODO refactor this

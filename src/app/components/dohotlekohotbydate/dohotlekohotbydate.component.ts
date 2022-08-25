@@ -5,6 +5,7 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { compress, decompress } from 'lz-string';
+// import { read, utils, writeFile } from 'xlsx';
 
 @Component({
   selector: 'app-dohotlekohotbydate',
@@ -355,5 +356,13 @@ export class DohotlekohotbydateComponent implements OnInit {
 
   }
   //==========================================================================================================================================================>
+
+
+  // getExcelReport() {
+  //   const table = document.getElementById("one-client-hovot-table");
+  //   const wb = utils.table_to_book(table);
+
+  //   writeFile(wb, "SheetJSTable.xlsx");
+  // }
 
 }
