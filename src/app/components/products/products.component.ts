@@ -834,7 +834,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                       this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs
 
-                      console.log({_ssSpecPriceSs:this._ss.SpecPriceSs})
+                      console.log({_ssSpecPriceSs:this._ss.SpecPriceSs,AllProductsSearch:this.AllProductsSearch})
 
 
                       //TODO refactor this
