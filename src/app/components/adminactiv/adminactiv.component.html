@@ -55,7 +55,7 @@
                   <select formControlName="Date" style="height: 30px;">
                     <option value="all"> הכל</option>
                     <option *ngFor="let raa of Dates" value="{{raa.CreateDate}}">
-                      {{raa.CreateDate.toString().slice(8,10)}}.{{raa.CreateDate.toString().slice(5,7)}}.{{raa.CreateDate.toString().slice(0,4)}}
+                      {{raa.CreateDate | date:'dd.MM.yyyy'}}
                     </option>
                   </select>
                 </form>
@@ -104,7 +104,7 @@
               <div class="shop-activity__item-col">
                 <div class="shop-activity__item-title">תאריך :</div>
                 <div class="shop-activity__item-text" dir="ltr">
-                  {{raa.CreateDate.toString().slice(8,10)}}.{{raa.CreateDate.toString().slice(5,7)}}.{{raa.CreateDate.toString().slice(0,4)}}
+                  {{raa.CreateDate | date:'dd.MM.yyyy'}}
                 </div>
               </div>
               <div class="shop-activity__item-col">
@@ -209,7 +209,7 @@
               <div class="shop-activity__item-col">
                 <div class="shop-activity__item-title">תאריך :</div>
                 <div class="shop-activity__item-text" dir="ltr">
-                  {{raa.CreateDate.toString().slice(8,10)}}.{{raa.CreateDate.toString().slice(5,7)}}.{{raa.CreateDate.toString().slice(0,4)}}
+                  {{raa.CreateDate | date:'dd.MM.yyyy'}}
                 </div>
               </div>
               <!-- <div class="shop-activity__item-col">

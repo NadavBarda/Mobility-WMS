@@ -41,10 +41,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
     "V613 - Added total Obligo used in clientcard.",
     "V613.2 - Added remark and changed style at client-debt screen",
     "V613.3 - Change table style for product history and report at products page. Fix teudanum not constant when starting new order. Fix '/' and 'r' filter in motzarimmlay page.",
-    "V613.5 - Fixed font in clienthovot. Added client blocking."
+    "V613.5 - Fixed font in clienthovot. Added client blocking.",
+    "V613.8 - Implemented Group Discounts."
   ]
 
-  public DateUpdateCommet = "24.08.22"
+  public DateUpdateCommet = "25.08.22"
   public TimeUpdateCommet = "23:20"
 
   public form: FormGroup

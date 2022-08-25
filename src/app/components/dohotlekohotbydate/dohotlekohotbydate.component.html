@@ -105,9 +105,12 @@
       </table>
     </div>
 
+    <!-- <button class="download-excel" (click)="getExcelReport()"><img src="assets/images/excel-download.png" alt="download excel"></button> -->
+
     <div class="report-table__row report-table__row_full-width" *ngIf="Second === true">
 
-      <table class="report-table__table" cellspacing="0">
+
+      <table class="report-table__table" cellspacing="0" id="one-client-hovot-table">
         <thead class="report-table__table-head">
           <tr>
             <th class="report-table__table-head-name">תקופה</th>

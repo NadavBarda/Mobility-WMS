@@ -607,3 +607,13 @@
     }
     /* end style for popup search */
   }
+
+  .download-excel{
+    background: #ffc4c4;
+    border: unset;
+    height: 4rem;
+    width: 7rem;
+    border-radius: 25px;
+    margin: 1rem;
+    box-shadow: 0px 0px 9px 1px #ff3f3f;
+  }

@@ -103,6 +103,9 @@ export class TeudaComponent implements OnInit {
 
     setTimeout(() => { this.Mode = navigator.onLine }, 1000)
 
+
+    //TODO
+    //? Check why this is here. Was date pipe not known to developer?
     this.Date.setHours(this.Date.getHours() + 3);
 
     console.log(this.Date);
@@ -1441,7 +1444,10 @@ export class TeudaComponent implements OnInit {
 
             this.AllOrder[x].TeudaType = this._ss.DocType
             this.AllOrder[x].Client_Id = this._ss.OneClientInfo.ClientId
+            
+        //TODO refactor after figuring out why are 3 hours being added to date ??
             this.AllOrder[x].TeudaCreateDate = this.Date
+            // this.AllOrder[x].TeudaCreateDate = this.AllOrder[x].TeudaCreateDate ?? this.Date
 
             // this.AllOrder[x].ProductId =  this.AllOrder[x].ProductIdNoChange
             this.AllOrder[x].TeudaLineNum = x + 1

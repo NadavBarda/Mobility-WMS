@@ -3379,7 +3379,9 @@ export class ClientsComponent implements OnInit {
 
         this.AllOrder[x].TeudaType = this._ss.DocType
         this.AllOrder[x].Client_Id = this._ss.OneClientInfo.ClientId
+        //TODO refactor after figuring out why are 3 hours being added to date ??
         this.AllOrder[x].TeudaCreateDate = this.Date
+        // this.AllOrder[x].TeudaCreateDate = this.AllOrder[x].TeudaCreateDate ?? this.Date
         // this.AllOrder[x].ProductId =  this.AllOrder[x].ProductIdNoChange
         this.AllOrder[x].TeudaLineNum = x + 1
         this.AllOrder[x].ProductName = this.AllOrder[x].Product_Name
@@ -3940,7 +3942,9 @@ export class ClientsComponent implements OnInit {
 
         this.AllOrder[x].TeudaType = this._ss.DocType
         this.AllOrder[x].Client_Id = this._ss.OneClientInfo.ClientId
+        //TODO refactor after figuring out why are 3 hours being added to date ??
         this.AllOrder[x].TeudaCreateDate = this.Date
+        // this.AllOrder[x].TeudaCreateDate = this.AllOrder[x].TeudaCreateDate ?? this.Date
         // this.AllOrder[x].ProductId =  this.AllOrder[x].ProductIdNoChange
         this.AllOrder[x].TeudaLineNum = x + 1
         this.AllOrder[x].ProductName = this.AllOrder[x].Product_Name
