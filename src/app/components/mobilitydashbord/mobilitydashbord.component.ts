@@ -545,7 +545,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
           alert('ישנה תקלה בשרת, אנא נסו שנית מאוחר יותר')
         } else {
           this.shouldShowButtonRow = false
-          this.shouldAllowClosingPopup = false
+          // this.shouldAllowClosingPopup = false
           this.dateEdittedSuccessfullyMsg = 'נתונים עודכנו בהצלחה!'
           // body.TeudaNum = this.TDataOneStringChangeStatusTeudaNum
           //   this._ss.changeSupplyDateTDataOneString(body).subscribe((res:any)=>{
