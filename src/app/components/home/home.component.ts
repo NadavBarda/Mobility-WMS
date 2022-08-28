@@ -351,9 +351,25 @@ export class HomeComponent implements OnInit {
 
     if (this.form.controls['ChangeCustNumCode'].value === '8491') {
 
+      // if secret pattern inputted🎮
+      if (this.numberOfTimesPressed > 7){
+        this.showHideMenu(false)
+
       this.Loading = true
 
-      this._ss.GetCustInfo(this.form.controls['ChangeCustNum'].value).subscribe(
+      this.DisCode = false
+
+      localStorage.clear()
+      setTimeout(() => {
+        window.location.reload();
+      }, 2500);
+
+      } else {
+
+
+        this.Loading = true
+
+        this._ss.GetCustInfo(this.form.controls['ChangeCustNum'].value).subscribe(
         res => {
 
           this.Loading = false
@@ -380,7 +396,8 @@ export class HomeComponent implements OnInit {
           alert("ישנה תקלה בשרת")
         }
 
-      )
+        )
+      }
 
     } else {
       alert("קוד או מספר חברה לא תקין")
@@ -657,6 +674,17 @@ export class HomeComponent implements OnInit {
 
   public NoUpdate() {
     this.UpdateSystem = false
+  }
+
+
+  numberOfTimesPressed = 0;
+  handleSecretDisconnect(){
+    if (this.numberOfTimesPressed < 6){
+      this.numberOfTimesPressed++
+    } else {
+      this.DisCode = true
+    }
+
   }
   //==========================================================================================================================================================>
   burgerMenu = false;

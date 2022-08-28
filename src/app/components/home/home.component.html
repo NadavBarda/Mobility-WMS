@@ -11,7 +11,7 @@
           </div>
           <a class="nav-button__link" (click)="DisconnectAndMoveToLogin()"> התנתק </a> -->
         </div>
-        <div class="logo">
+        <div class="logo" (click)="handleSecretDisconnect()">
           <img src="/assets/images/logo.svg" alt="mobility">
         </div>
         <div class="header-burger image" (click)="showHideMenu(true)">
@@ -77,7 +77,7 @@
             <button (click)="changeAdminStatus(Admin == 'true' ? 'false' :'true')">{{(Admin == "true" ? 'Remove':'Make'
               )+ ' Admin'}}</button>
               <button (click)="deleteAndReload()">Delete localStorage and refresh</button>
-            <button (click)="router.navigate(['barcode-reader'])">Go To Pdf View</button>
+            <!-- <button (click)="router.navigate(['barcode-reader'])">Go To Pdf View</button> -->
           </div>
         </div>
 
@@ -239,7 +239,7 @@
           </div>
         </div>
         <div class="main-menu__border"></div>
-        <div class="main-menu__col" (click)="DisCode = true" style="margin-top: 25px;">
+        <div class="main-menu__col" (click)="DisconnectAndMoveToLogin()" style="margin-top: 25px;">
           <div class="main-menu__col-title">התנתקות</div>
         </div>
         <div class="main-menu__border"></div>

@@ -9,10 +9,10 @@
 
   .client-info__title {
     color: #000000;
-    font-size: 16px;
+    font-size: 20px;
     font-style: normal;
     font-weight: 700;
-    line-height: 16px;
+    line-height: 20px;
     letter-spacing: 0;
     text-align: right;
   }
@@ -23,7 +23,7 @@
 
   .client-info__number {
     order: 2;
-    font-size: 14px;
+    font-size: 16px;
     font-style: normal;
     font-weight: 400;
     line-height: 16px;
@@ -50,7 +50,7 @@
     position: absolute;
     top: 21px;
     left: 20px;
-    font-size: 12px;
+    font-size: 14px;
     font-style: normal;
     font-weight: 700;
     line-height: 14px;
@@ -113,13 +113,14 @@
   .client-details__item-col_border {
     margin-left: 20px;
     border-left: 1px solid #E8E8E8;
+    width: 50%;
   }
 
   .client-details__item-name {
-    font-size: 16px;
+    font-size: 18px;
     font-style: normal;
     font-weight: 400;
-    line-height: 16px;
+    line-height: 18px;
     letter-spacing: 0;
   }
 
@@ -130,7 +131,7 @@
 
   .client-details__item-title {
     color: #858585;
-    font-size: 12px;
+    font-size: 14px;
     font-style: normal;
     font-weight: 400;
     line-height: 14px;
@@ -139,9 +140,9 @@
 
   .client-details__item-text {
     margin-right: 5px;
-    font-size: 12px;
+    font-size: 14px;
     font-style: normal;
-    font-weight: 400;
+    font-weight: 500;
     line-height: 16px;
     letter-spacing: 0;
   }
@@ -151,7 +152,7 @@
   }
 
   .client-details__item-text_big {
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 700;
     line-height: 18px;
   }
@@ -160,7 +161,7 @@
     content: '₪';
     display: inline-block;
     margin-right: 5px;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 400;
   }
 
@@ -174,7 +175,7 @@
   .client__product-title {
     width: 100%;
     padding-left: 35px;
-    font-size: 12px;
+    font-size: 14px;
     font-style: normal;
     font-weight: 700;
     line-height: 16px;
@@ -233,10 +234,10 @@
 
   .client__product-block-text {
     display: inline-block;
-    font-size: 12px;
+    font-size: 14px;
     font-style: normal;
-    font-weight: 400;
-    line-height: 12px;
+    font-weight: 600;
+    line-height: 14px;
     letter-spacing: 0
   }
 
@@ -274,6 +275,16 @@
     width: 25%;
     padding-right: 10px;
     border-left: 1px solid #E8E8E8;
+    flex-direction: column;
+    justify-content: space-between;
+    display: flex;
+  }
+
+  .client__product-block-box.discount{
+    width: 18%;
+  }
+  .client__product-block-box.total{
+    width: 32%;
   }
 
   .client__product-block-box:first-child {
@@ -288,20 +299,20 @@
     width: 100%;
     margin-bottom: 3px;
     color: #858585;
-    font-size: 12px;
+    font-size: 14px;
     font-style: normal;
     font-weight: 400;
-    line-height: 12px;
+    line-height: 14px;
     letter-spacing: 0;
   }
 
   .client__product-block-box-price {
     width: 100%;
     padding-top: 3px;
-    font-size: 16px;
+    font-size: 20px;
     font-style: normal;
     font-weight: 700;
-    line-height: 12px;
+    line-height: 20px;
     letter-spacing: 0;
   }
 
@@ -310,7 +321,7 @@
     display: inline-block;
     margin-right: 5px;
     vertical-align: middle;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 400;
   }
 
@@ -319,19 +330,19 @@
   }
 
   .client__product-block-box-price_small {
-    font-size: 12px;
+    font-size: 16px;
   }
 
   .client__product-block-box-price_small:after {
-    font-size: 10px;
+    font-size: 14px;
   }
 
   .client__product-block-box-text {
     padding-top: 3px;
-    font-size: 12px;
+    font-size: 14px;
     font-style: normal;
     font-weight: 400;
-    line-height: 12px;
+    line-height: 14px;
     letter-spacing: 0;
   }
 
@@ -342,10 +353,10 @@
 
   .client__product-block-title {
     max-width: 280px;
-    font-size: 12px;
+    font-size: 14px;
     font-style: normal;
     font-weight: 400;
-    line-height: 12px;
+    line-height: 14px;
     letter-spacing: 0;
   }
 
@@ -383,7 +394,7 @@
     border-radius: 40px;
     box-shadow: 1px 4px 14px #C7C7C7;
     color: #FFFFFF;
-    font-size: 14px;
+    font-size: 16px;
     font-style: normal;
     font-weight: 700;
     line-height: 23px;
@@ -409,8 +420,8 @@
   /* styles for tablet */
   @media (min-width: 690px) {
     .client-info__title {
-      font-size: 20px;
-      line-height: 20px;
+      font-size: 24px;
+      line-height: 24px;
     }
 
     .client-info__title_margin {
@@ -418,28 +429,28 @@
     }
 
     .client-info__number {
-      font-size: 16px;
-      line-height: 18px;
-    }
-
-    .client-details__item-name {
       font-size: 18px;
       line-height: 18px;
     }
 
+    .client-details__item-name {
+      font-size: 20px;
+      line-height: 20px;
+    }
+
     .client-details__item-title {
-      font-size: 16px;
-      line-height: 16px;
+      font-size: 18px;
+      line-height: 18px;
     }
 
     .client-details__item-text {
-      font-size: 16px;
-      line-height: 16px;
+      font-size: 18px;
+      line-height: 18px;
     }
 
     .client-details__item-status {
-      font-size: 14px;
-      line-height: 14px;
+      font-size: 16px;
+      line-height: 16px;
     }
 
     .client-details__item-status:after {
@@ -448,8 +459,8 @@
     }
 
     .client__product-title {
-      font-size: 16px;
-      line-height: 16px;
+      font-size: 18px;
+      line-height: 18px;
     }
 
     .client__product-block-col_image {
@@ -462,8 +473,8 @@
     }
 
     .client__product-block-text {
-      font-size: 16px;
-      line-height: 16px;
+      font-size: 18px;
+      line-height: 18px;
     }
 
     .client__product-block-box {
@@ -471,33 +482,37 @@
     }
 
     .client__product-block-box-title {
-      font-size: 16px;
-      line-height: 16px;
+      font-size: 18px;
+      line-height: 18px;
     }
 
     .client__product-block-box-price {
-      font-size: 18px;
+      font-size: 20px;
     }
 
     .client__product-block-box-price:after {
-      font-size: 14px;
+      font-size: 16px;
     }
 
     .client__product-block-box-price_small,
     .client__product-block-box-text {
-      font-size: 16px;
+      font-size: 18px;
     }
 
     .client__product-block-box-price_small:after {
-      font-size: 12px;
+      font-size: 14px;
     }
 
     .client-details__block-button {
-      font-size: 18px;
+      font-size: 20px;
     }
 
     .client__product-block-col_text .row {
       margin-bottom: 5px;
+    }
+
+    .client-details__item-col_border{
+      width: 40%;
     }
   }
   /* end styles for tablet */
