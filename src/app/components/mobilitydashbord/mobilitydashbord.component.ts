@@ -42,10 +42,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
     "V613.2 - Added remark and changed style at client-debt screen",
     "V613.3 - Change table style for product history and report at products page. Fix teudanum not constant when starting new order. Fix '/' and 'r' filter in motzarimmlay page.",
     "V613.5 - Fixed font in clienthovot. Added client blocking.",
-    "V613.8 - Implemented Group Discounts."
+    "V613.8 - Implemented Group Discounts.",
+    "V613.9 - Trucknum minimum length is 6. mismachimeach font expanded and boldened"
   ]
 
-  public DateUpdateCommet = "25.08.22"
+  public DateUpdateCommet = "28.08.22"
   public TimeUpdateCommet = "23:20"
 
   public form: FormGroup
@@ -126,8 +127,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
         Day: ["", Validators.required],
         AgentChosen: ["", Validators.required],
         Status: ["", Validators.required],
-        Truck: ["", Validators.required],
-        TruckAll: ["", Validators.required],
+        Truck: ["", [Validators.required,Validators.minLength(6)]],
+        TruckAll: ["", [Validators.required,Validators.minLength(6)]],
         TeudaQuantity: [0, [Validators.required, Validators.min(0)]],
         TeudaPackQuantity: [0, [Validators.required, Validators.min(0)]],
         TeudaBonusQuantity: [0, [Validators.required, Validators.min(0)]],
@@ -147,9 +148,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
         (res: any) => {
 
           console.log(res);
-
           this.Teudot = res.recordset
-          // .map(teuda=>teuda)
+          // Makes teudot that haven't received a number yet appear before other ones. Editting query in index.js of all customers too much hassle as of 28/08/22.
           .sort((a,b)=>{
             if (a.TeudaNewNum + a.TeudaNum > b.TeudaNewNum + b.TeudaNum) {
               return -1;
@@ -157,7 +157,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
             if (a.TeudaNewNum + a.TeudaNum < b.TeudaNewNum + b.TeudaNum) {
               return 1;
             }
-            // a must be equal to b
+
             return 0;
           })
 

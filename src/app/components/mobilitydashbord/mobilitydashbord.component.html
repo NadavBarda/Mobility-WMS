@@ -945,7 +945,7 @@
       <div>
         <button class="product-detail-add__popup-button" (click)="SubmitTruck()" (keyup.enter)="SubmitTruck()"
           style="background-color: #38D88B;margin: auto;height: 30px;width: 60px;"
-          *ngIf="ShowConformButtonTruck === true">
+          *ngIf="ShowConformButtonTruck === true && form.controls['Truck'].valid">
           אישור
         </button>
         <!-- <button
@@ -989,7 +989,7 @@
       <div>
         <button class="product-detail-add__popup-button" (click)="SubmitTruckAll()" (keyup.enter)="SubmitTruckAll()"
           style="background-color: #38D88B;margin: auto;height: 30px;width: 60px;"
-          *ngIf="ShowConformButtonTruckAll === true">
+          *ngIf="ShowConformButtonTruckAll === true && form.controls['TruckAll'].valid">
           אישור
         </button>
         <!-- <button
