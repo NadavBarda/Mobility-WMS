@@ -24,6 +24,8 @@ export class ClienthovotComponent implements OnInit {
   public LoadingHov = false
   // public Admin
 
+  longestTeudaNum = 0
+
 
   ngOnInit(): void {
 
@@ -66,6 +68,8 @@ export class ClienthovotComponent implements OnInit {
     for (let x = 0; x < this._ss.OneClientInfoDebt.length; x++) {
       this._ss.OneClientInfoDebt[x].rownum = x + 1
     }
+
+    this.longestTeudaNum = Math.max(...this.OneClientInfoDebt.map(debt=>debt.DebtDocNum.length))
 
     // if(this._ss.OneClientInfoDebt === null){
     //   this.Loading1 = true

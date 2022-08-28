@@ -149,11 +149,11 @@ DocTypeName: "חשבונית מס זיכוי" -->
                   class="client__product-block-box-price client__product-block-box-price_green client__product-block-box-price_small">
                   {{eceo.DocPrice | number:'1.0-2':'en-US'}}</div>
               </div>
-              <div class="client__product-block-box">
-                <div class="client__product-block-box-title"> הנחה %</div>
-                <div class="client__product-block-box-text">{{eceo.DocDiscount | number:'1.0-2':'en-US'}}</div>
+              <div class="client__product-block-box discount">
+                <div class="client__product-block-box-title">הנחה</div>
+                <div class="client__product-block-box-text">{{(eceo.DocDiscount | number:'1.0-2':'en-US') + (eceo.DocDiscount > 0 ? ' %': '')}}</div>
               </div>
-              <div class="client__product-block-box">
+              <div class="client__product-block-box total">
                 <div class="client__product-block-box-title">סה"כ</div>
                 <div class="client__product-block-box-price client__product-block-box-price_green">{{eceo.DocTotalRow |
                   number:'1.0-2':'en-US'}}</div>
