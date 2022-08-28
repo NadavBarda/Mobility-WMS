@@ -149,6 +149,20 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
           console.log(res);
 
           this.Teudot = res.recordset
+          // .map(teuda=>teuda)
+          .sort((a,b)=>{
+            if (a.TeudaNewNum + a.TeudaNum > b.TeudaNewNum + b.TeudaNum) {
+              return -1;
+            }
+            if (a.TeudaNewNum + a.TeudaNum < b.TeudaNewNum + b.TeudaNum) {
+              return 1;
+            }
+            // a must be equal to b
+            return 0;
+          })
+
+
+
           for (let x = 0; x < this.Teudot.length; x++) {
             if (this.Teudot[x].TeudaType === 11 || this.Teudot[x].TeudaType === 170 || this.Teudot[x].TeudaType === 171 || this.Teudot[x].TeudaType === 172) {
               this.Teudot[x].TeudaTypeName = "הזמנה"
