@@ -6,8 +6,11 @@ import { SQLResponse } from '../Interfaces/sqlresponse';
 import { CustomerInformationMobility } from '../Interfaces/customer-information-mobility';
 import { SQLError } from '../Interfaces/sqlerror';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
+import { AllProducts } from '../Interfaces/all-products';
 // import { catchError, timeout } from 'rxjs/operators';
 // import { of } from 'rxjs';
+
+export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
 
 @Injectable({
@@ -192,7 +195,7 @@ export class StoreService {
 
   public GetCustInfo(CustomerNumber) {
 
-    return this.http.get<SQLResponse<CustomerInformationMobility> | SQLError>(this.environmentApiUrl + '/mobility/custinfo/' + CustomerNumber)
+    return this.http.get<ResponseFromExpress<CustomerInformationMobility>>(this.environmentApiUrl + '/mobility/custinfo/' + CustomerNumber)
 
     //
     // return this.http.get("https://webclient.mobilityltd.net:3000"+'/mobility/custinfo/'+CustomerNumber)
@@ -245,7 +248,7 @@ export class StoreService {
   //GetAllProducts (5) ---> (מוצרים לפתיחה על הדף)
 
   public GetAllProducts() {
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/allproducts/' + this.AgentIdConnected)
+    return this.http.get<ResponseFromExpress<AllProducts>>(this.CustomerInformation.CustServer + '/mobil/user/allproducts/' + this.AgentIdConnected)
   }
 
   public GetAllProductsandpricesnew() {

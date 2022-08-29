@@ -5835,8 +5835,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
           if (this.form.controls['ProductSearch'].value.length > 2) {
             for (let x = 0; x < this.AllProductsSearch.length; x++) {
               for (let z = 0; z < 50; z++) {
-                if (this.AllProductsSearch[x].Product_Name.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
-                  this.AllProductsSearch[x].Product_NameFilterd.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length)
+                if (this.AllProductsSearch[x].Product_Name.toString()
+                    .slice(z, this.form.controls['ProductSearch'].value.length + z) ===
+                    this.form.controls['ProductSearch'].value.toString()
+                    ||
+                  this.AllProductsSearch[x].Product_NameFilterd.toString()
+                    .slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value
+                    .toString().slice(0, this.form.controls['ProductSearch'].value.length)
                 ) {
                   let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[x].ProductId);
                   if (data === undefined) {
