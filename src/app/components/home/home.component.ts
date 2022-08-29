@@ -351,22 +351,6 @@ export class HomeComponent implements OnInit {
 
     if (this.form.controls['ChangeCustNumCode'].value === '8491') {
 
-      // if secret pattern inputted🎮
-      if (this.numberOfTimesPressed > 7){
-        this.showHideMenu(false)
-
-      this.Loading = true
-
-      this.DisCode = false
-
-      localStorage.clear()
-      setTimeout(() => {
-        window.location.reload();
-      }, 2500);
-
-      } else {
-
-
         this.Loading = true
 
         this._ss.GetCustInfo(this.form.controls['ChangeCustNum'].value).subscribe(
@@ -397,7 +381,7 @@ export class HomeComponent implements OnInit {
         }
 
         )
-      }
+
 
     } else {
       alert("קוד או מספר חברה לא תקין")
@@ -482,18 +466,65 @@ export class HomeComponent implements OnInit {
 
   public DisCodeFun() {
 
-    if (this.form.controls['DisCodeForm'].value === '8491') {
-
-      this.showHideMenu(false)
-
-      this.Loading = true
-
-      this.DisCode = false
-
+    if (this.numberOfTimesPressed > 6){
       localStorage.clear()
       setTimeout(() => {
         window.location.reload();
-      }, 2500);
+      }, 1000);
+      return
+    }
+
+    if (this.form.controls['DisCodeForm'].value === '8491') {
+
+      this.Loading = true
+      this.DisCode = false
+
+    if (this.online === true) {
+
+      this.LoggoutPop = true
+
+      this._ss.UpdateUserLogged({ AgentID: this._ss.AgentIdConnected }).subscribe({
+        next:res => {
+
+        this._ss.loginServiceDisconnected(this._ss.AgentIdConnected).subscribe(
+          (res:any) => {
+
+            this.HelpDisconnect = res.recordset
+            // this.HelpDisconnect = this.HelpDisconnect.recordset
+
+            if (this.HelpDisconnect.length === 0 || this.HelpDisconnect === null || this.HelpDisconnect === undefined || this.HelpDisconnect[0].Logged === "1" || res === "RequestError" || res === "ConnectionError") {
+              alert("אין אפשרות להתנתק, ישנה תקלה בשרת")
+              this.Loading = false
+              this.LoggoutPop = false
+              this.DisconnectPop = false
+            } else {
+
+              localStorage.clear()
+              setTimeout(() => {
+                window.location.reload();
+              }, 2500);
+
+            }
+          }
+        )
+
+
+      }
+    ,
+      error:err => {
+        alert("אין אפשרות להתנתק, ישנה תקלה בשרת")
+        this.Loading = false
+        this.LoggoutPop = false
+        this.DisconnectPop = false
+      }
+    })
+
+    } else {
+      this.Loading = false
+      this.LoggoutPop = false
+      alert("אין חיבור לרשת בכדי להתנתק")
+      this.DisconnectPop = false
+    }
 
     }
 
