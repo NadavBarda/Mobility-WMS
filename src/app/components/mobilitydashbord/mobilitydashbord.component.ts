@@ -44,7 +44,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
     "V613.5 - Fixed font in clienthovot. Added client blocking.",
     "V613.8 - Implemented Group Discounts.",
     "V613.9 - Trucknum minimum length is 6. mismachimeach font expanded and boldened",
-    "V614 - Disconnection reworked. Clients page polish."
+    "V614.1 - Disconnection reworked. Clients page polish. Stock sort fixed."
   ]
 
   public DateUpdateCommet = "30.08.22"

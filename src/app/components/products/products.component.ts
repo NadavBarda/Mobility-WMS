@@ -2671,21 +2671,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this.FormReset()
 
-    if (this.MlayReg === false) {
+    // Assign variable so sort can get closured value
+      const mlayReg = this.MlayReg
 
-      this.AllProductsSearch.sort(function (a, b) {
-        return b.Stock - a.Stock;
+    // Don't mutate original Array with .sort()
+      this.AllProducts = this.AllProductsSearch.map(ob=>ob).sort(function (a, b) {
+        return mlayReg ? b.Stock - a.Stock : b.Stock + a.Stock
       });
-      this.MlayReg = true
-    } else {
-      this.AllProductsSearch.sort(function (a, b) {
-        return a.Stock - b.Stock;
-      });
-      this.MlayReg = false
-    }
+
+      this.MlayReg = !this.MlayReg
+
 
     setTimeout(() => {
-      this.AllProducts = this.AllProductsSearch
+      // this.AllProducts = this.AllProductsSearch
       this.ExtraInfoClient = false
       this.GeneralFunction()
     }, 500);
@@ -6018,8 +6016,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
                   if (arrSearch.length === 2) {
 
                     let data = arrProduct.find(ob => ob === arrSearch[0]);
-                    // let data2 = arrProduct.find(ob => ob.match(this.helpSearch(arrSearch[1])));
                     let data2 = arrProduct.find(ob => ob === arrSearch[1]);
+                    // let data = arrProduct.find(ob => ob.match(this.helpSearch(arrSearch[0])));
+                    // let data2 = arrProduct.find(ob => ob.match(this.helpSearch(arrSearch[1])));
 
                     if (data !== undefined && data2 !== undefined) {
 

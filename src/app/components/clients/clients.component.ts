@@ -1076,7 +1076,7 @@ export class ClientsComponent implements OnInit {
 
   openSelect(index: number) {
 
-    this.show[index] = true;
+    this.show[index] = !this.show[index]
 
   }
 
