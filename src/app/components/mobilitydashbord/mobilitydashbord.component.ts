@@ -43,10 +43,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
     "V613.3 - Change table style for product history and report at products page. Fix teudanum not constant when starting new order. Fix '/' and 'r' filter in motzarimmlay page.",
     "V613.5 - Fixed font in clienthovot. Added client blocking.",
     "V613.8 - Implemented Group Discounts.",
-    "V613.9 - Trucknum minimum length is 6. mismachimeach font expanded and boldened"
+    "V613.9 - Trucknum minimum length is 6. mismachimeach font expanded and boldened",
+    "V614.2 - Disconnection reworked. Clients page polish. Stock sort fixed. Made search case-insensitive."
   ]
 
-  public DateUpdateCommet = "28.08.22"
+  public DateUpdateCommet = "30.08.22"
   public TimeUpdateCommet = "23:20"
 
   public form: FormGroup
@@ -148,18 +149,22 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
         (res: any) => {
 
           console.log(res);
-          this.Teudot = res.recordset
-          // Makes teudot that haven't received a number yet appear before other ones. Editting query in index.js of all customers too much hassle as of 28/08/22.
-          .sort((a,b)=>{
-            if (a.TeudaNewNum + a.TeudaNum > b.TeudaNewNum + b.TeudaNum) {
-              return -1;
-            }
-            if (a.TeudaNewNum + a.TeudaNum < b.TeudaNewNum + b.TeudaNum) {
-              return 1;
-            }
+          //Respect query order in index.js
+          if (this._ss.CustomerInformation?.OrderByInDashboard == '1'){
+            this.Teudot = res.recordset
+          } else {
 
-            return 0;
-          })
+            this.Teudot = res.recordset
+            .sort((a,b)=>{
+              if (a.TeudaDate > b.TeudaDate) {
+                return -1;
+              }
+              if (a.TeudaDate < b.TeudaDate) {
+                return 1;
+              }
+              return 0;
+            })
+        }
 
 
 

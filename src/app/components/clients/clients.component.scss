@@ -172,10 +172,10 @@
 
   &-chat {
     position: absolute;
-    top: -24px;
-    right: 85px;
-    width: 15px;
-    height: 14px;
+    top: 1%;
+    right: 1%;
+    width: 20px;
+    height: 19px;
     background-image: url("/assets/images/shop-return/chat-icon.svg");
     background-repeat: no-repeat;
     background-size: cover;
@@ -213,6 +213,11 @@
     line-height: 16px;
     letter-spacing: 0;
     text-align: center;
+    direction: rtl;
+
+    &strong{
+      font-size: 20px;
+    }
   }
 
   &-basket {
@@ -627,8 +632,8 @@
     }
 
     &-chat {
-      right: 50%;
-      transform: translateX(75px);
+      width: 32px;
+      height: 30px;
     }
 
     &-basket {

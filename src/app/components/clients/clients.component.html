@@ -131,11 +131,13 @@
 
                   <!--            <div class="shop__card-title-info"></div>-->
                 </div>
-                <div class="shop__card-number">{{ac.ClientId}}</div>
+                <div class="shop__card-number"><strong>{{ac.ClientId}}</strong> - {{ac.Address && ac.CustCity
+                  ? ac.Address + ', ' + ac.CustCity
+                  : ac.Address + ac.CustCity}}</div>
               </div>
+              <div class="shop__card-chat" (click)="openSelect(i)"
+                *ngIf="ac.Hearot !== null && ac.Hearot.length !== 0"></div>
               <div class="shop__card-block">
-                <div class="shop__card-chat" (click)="openSelect(i)"
-                  *ngIf="ac.Hearot !== null && ac.Hearot.length !== 0"></div>
                 <div class="shop__card-basket shop__card-basket_refresh"
                   *ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1" (click)="MoveToProductsAhzara(ac.ClientId)">
                 </div>
@@ -181,7 +183,7 @@
         </div>
 
         <div class="shop__cards row" *ngIf="Admin !== 'b2b' && this.windowWidth < 768">
-          <cdk-virtual-scroll-viewport itemSize="170" class="example-viewport" style="top: 155px;">
+          <cdk-virtual-scroll-viewport itemSize="151" class="example-viewport" style="top: 155px;">
             <div class="shop__card" *cdkVirtualFor="let ac of AllClients;index as i;">
               <hr style="width: 90%;margin: auto;background-color: #38D88B;height: 5px;position: relative;bottom: 19px"
                 *ngIf="ac.Azmana === true && ac.Ahzara === false">
@@ -215,11 +217,13 @@
                     *ngIf="ac.Knisa === 'true' && ac.Exit === 'true'" style="color: red;">{{ac.Client_Name}}</div>
 
                 </div>
-                <div class="shop__card-number">{{ac.ClientId}}</div>
+                <div class="shop__card-number"><strong>{{ac.ClientId}}</strong> - {{ac.Address && ac.CustCity
+                  ? ac.Address + ', ' + ac.CustCity
+                  : ac.Address + ac.CustCity}}</div>
               </div>
+              <div class="shop__card-chat" (click)="openSelect(i)"
+                *ngIf="ac.Hearot !== null && ac.Hearot.length !== 0"></div>
               <div class="shop__card-block">
-                <div class="shop__card-chat" (click)="openSelect(i)"
-                  *ngIf="ac.Hearot !== null && ac.Hearot.length !== 0"></div>
                 <div class="shop__card-basket shop__card-basket_refresh"
                   *ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1" (click)="MoveToProductsAhzara(ac.ClientId)">
                 </div>

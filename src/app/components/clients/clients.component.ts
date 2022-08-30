@@ -121,12 +121,12 @@ export class ClientsComponent implements OnInit {
       this.online = window.navigator.onLine;
       this.windowWidth = window.innerWidth;
 
-      if (this._ss.CustomerInformation?.CustNum == '19998'){
-        localStorage.clear()
-        alert('חברה חסומה')
-        this.router.navigate(['login'])
-        location.reload()
-      }
+      // if (this._ss.CustomerInformation?.CustNum == '19998'){
+      //   localStorage.clear()
+      //   alert('חברה חסומה')
+      //   this.router.navigate(['login'])
+      //   location.reload()
+      // }
 
       if (localStorage.getItem("work") !== null) {
         this.WorkOnLineShow = false
@@ -358,8 +358,6 @@ export class ClientsComponent implements OnInit {
 
             for (let x = 0; x < this._ss.AllClientsHold.length; x++) {
 
-
-
               for (let y = 0; y < this.PendingBikor.length; y++) {
                 if (this.PendingBikor[y].Knisa === this._ss.AllClientsHold[x].ClientId) {
                   this._ss.AllClientsHold[x].Knisa = "true"
@@ -425,6 +423,8 @@ export class ClientsComponent implements OnInit {
             //   }
             // }
           }
+
+          console.log(this.AllClientsSearch)
 
 
           this.CustCitySearch = this.CustCity = [...this.cityHolderSet]
@@ -1076,7 +1076,7 @@ export class ClientsComponent implements OnInit {
 
   openSelect(index: number) {
 
-    this.show[index] = true;
+    this.show[index] = !this.show[index]
 
   }
 

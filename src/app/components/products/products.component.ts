@@ -2671,21 +2671,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this.FormReset()
 
-    if (this.MlayReg === false) {
+    // Assign variable so sort can get closured value
+      const mlayReg = this.MlayReg
 
-      this.AllProductsSearch.sort(function (a, b) {
-        return b.Stock - a.Stock;
+    // Don't mutate original Array with .sort()
+      this.AllProducts = this.AllProductsSearch.map(ob=>ob).sort(function (a, b) {
+        return mlayReg ? b.Stock - a.Stock : b.Stock + a.Stock
       });
-      this.MlayReg = true
-    } else {
-      this.AllProductsSearch.sort(function (a, b) {
-        return a.Stock - b.Stock;
-      });
-      this.MlayReg = false
-    }
+
+      this.MlayReg = !this.MlayReg
+
 
     setTimeout(() => {
-      this.AllProducts = this.AllProductsSearch
+      // this.AllProducts = this.AllProductsSearch
       this.ExtraInfoClient = false
       this.GeneralFunction()
     }, 500);
@@ -3127,7 +3125,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
       //MIVZA
 
       // for (const order of this.AllOrder) {
-      console.log({ AllOrder: this.AllOrder })
+      // console.log({ AllOrder: this.AllOrder })
       // }
 
       for (let x = 0; x < this.AllOrder.length; x++) {
@@ -5771,6 +5769,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
   //==========================================================================================================================================================>
   //SEARCH ALL PRODUCTS // UP
   //==========================================================================================================================================================>
+
+  //Search start of word if less than 2 chars, or the exact string if more.
   public SearchProducts() {
     this.virtualScroll.scrollToIndex(0);
 
@@ -5808,7 +5808,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
             // for (let x = 0; x < this.AllProductsSearch.length; x++) {
             //   this.AllProducts.push(this.AllProductsSearch[x])
-
             // }
             this.onepush = true
             this.SearchErrorPop = false
@@ -5816,7 +5815,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           }
           if (this.form.controls['ProductSearch'].value.length === 1) {
             for (let x = 0; x < this.AllProductsSearch.length; x++) {
-              if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 1) === this.form.controls['ProductSearch'].value.toString().slice(0, 1)
+              if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 1).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 1).toLowerCase()
               ) {
                 this.AllProducts.push(this.AllProductsSearch[x])
 
@@ -5825,7 +5824,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           }
           if (this.form.controls['ProductSearch'].value.length === 2) {
             for (let x = 0; x < this.AllProductsSearch.length; x++) {
-              if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 2) === this.form.controls['ProductSearch'].value.toString().slice(0, 2)
+              if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 2).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 2).toLowerCase()
               ) {
                 this.AllProducts.push(this.AllProductsSearch[x])
 
@@ -5836,12 +5835,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
             for (let x = 0; x < this.AllProductsSearch.length; x++) {
               for (let z = 0; z < 50; z++) {
                 if (this.AllProductsSearch[x].Product_Name.toString()
-                    .slice(z, this.form.controls['ProductSearch'].value.length + z) ===
-                    this.form.controls['ProductSearch'].value.toString()
+                    .slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() ===
+                    this.form.controls['ProductSearch'].value.toString().toLowerCase()
                     ||
                   this.AllProductsSearch[x].Product_NameFilterd.toString()
-                    .slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value
-                    .toString().slice(0, this.form.controls['ProductSearch'].value.length)
+                    .slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() ===
+                    this.form.controls['ProductSearch'].value.toString().toLowerCase()
                 ) {
                   let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[x].ProductId);
                   if (data === undefined) {
@@ -5873,7 +5872,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           if (this.form.controls['ProductSearch'].value.length === 1) {
             for (let x = 0; x < this.AllProductsSearch.length; x++) {
               if (
-                this.AllProductsSearch[x].ProductId.toString().slice(0, 1) === this.form.controls['ProductSearch'].value.toString().slice(0, 1)
+                this.AllProductsSearch[x].ProductId.toString().slice(0, 1).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 1).toLowerCase()
               ) {
                 this.AllProducts.push(this.AllProductsSearch[x])
 
@@ -5883,7 +5882,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           if (this.form.controls['ProductSearch'].value.length === 2) {
             for (let x = 0; x < this.AllProductsSearch.length; x++) {
               if (
-                this.AllProductsSearch[x].ProductId.toString().slice(0, 2) === this.form.controls['ProductSearch'].value.toString().slice(0, 2)
+                this.AllProductsSearch[x].ProductId.toString().slice(0, 2).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 2).toLowerCase()
               ) {
                 this.AllProducts.push(this.AllProductsSearch[x])
 
@@ -5893,7 +5892,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           if (this.form.controls['ProductSearch'].value.length > 2) {
             for (let x = 0; x < this.AllProductsSearch.length; x++) {
               for (let z = 0; z < 50; z++) {
-                if (this.AllProductsSearch[x].ProductId.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length)
+                if (this.AllProductsSearch[x].ProductId.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length).toLowerCase()
                 ) {
                   let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[x].ProductId);
                   if (data === undefined) {
@@ -5931,7 +5930,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           if (this.form.controls['ProductSearch'].value.length > 2) {
             for (let x = 0; x < this.AllProductsSearch.length; x++) {
               for (let z = 0; z < 50; z++) {
-                if (this.AllProductsSearch[x].ItemBarcode.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length)
+                if (this.AllProductsSearch[x].ItemBarcode.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase()=== this.form.controls['ProductSearch'].value.toString().toLowerCase()
                 ) {
                   let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[x].ProductId);
                   if (data === undefined) {
@@ -5962,9 +5961,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
           }
           if (this.form.controls['ProductSearch'].value.length === 1) {
             for (let x = 0; x < this.AllProductsSearch.length; x++) {
-              if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 1) === this.form.controls['ProductSearch'].value.toString().slice(0, 1) ||
-                this.AllProductsSearch[x].ProductId.toString().slice(0, 1) === this.form.controls['ProductSearch'].value.toString().slice(0, 1) ||
-                this.AllProductsSearch[x].ItemExtra1.toString().slice(0, 1) === this.form.controls['ProductSearch'].value.toString().slice(0, 1)
+              if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 1).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 1).toLowerCase() ||
+                this.AllProductsSearch[x].ProductId.toString().slice(0, 1).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 1).toLowerCase() ||
+                this.AllProductsSearch[x].ItemExtra1.toString().slice(0, 1).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 1).toLowerCase()
               ) {
                 this.AllProducts.push(this.AllProductsSearch[x])
 
@@ -5973,9 +5972,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
           }
           if (this.form.controls['ProductSearch'].value.length === 2) {
             for (let x = 0; x < this.AllProductsSearch.length; x++) {
-              if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 2) === this.form.controls['ProductSearch'].value.toString().slice(0, 2) ||
-                this.AllProductsSearch[x].ProductId.toString().slice(0, 2) === this.form.controls['ProductSearch'].value.toString().slice(0, 2) ||
-                this.AllProductsSearch[x].ItemExtra1.toString().slice(0, 2) === this.form.controls['ProductSearch'].value.toString().slice(0, 2)
+              if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 2).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 2).toLowerCase() ||
+                this.AllProductsSearch[x].ProductId.toString().slice(0, 2).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 2).toLowerCase() ||
+                this.AllProductsSearch[x].ItemExtra1.toString().slice(0, 2).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 2).toLowerCase()
               ) {
                 this.AllProducts.push(this.AllProductsSearch[x])
 
@@ -5983,14 +5982,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
             }
           }
 
+
+
           if (this.form.controls['ProductSearch'].value.length > 2) {
+              // if (this.form.controls['ProductSearch'].value && !this.form.controls['ProductSearch'].value.match(/\s/)){
             for (let x = 0; x < this.AllProductsSearch.length; x++) {
               for (let z = 0; z < 50; z++) {
-                if (this.AllProductsSearch[x].Product_Name.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
-                  this.AllProductsSearch[x].ProductId.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
-                  this.AllProductsSearch[x].ItemBarcode.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
-                  this.AllProductsSearch[x].Product_NameFilterd.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
-                  this.AllProductsSearch[x].ItemExtra1.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length)
+                if (this.AllProductsSearch[x].Product_Name.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
+                this.AllProductsSearch[x].ProductId.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
+                  this.AllProductsSearch[x].ItemBarcode.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
+                  this.AllProductsSearch[x].Product_NameFilterd.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
+                  this.AllProductsSearch[x].ItemExtra1.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase()
                 ) {
                   let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[x].ProductId);
                   if (data === undefined) {
@@ -6000,24 +6002,36 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 }
               }
             }
-          }
+          // }
 
+          }
 
 
 
           if (this.form.controls['ProductSearch'].value.length > 4) {
             for (let z = 0; z < this.AllProductsSearch.length; z++) {
 
-              let arrSearch = this.form.controls['ProductSearch'].value.split(' ');
-              let arrProduct = this.AllProductsSearch[z].Product_Name.split(' ');
+              let arrSearch = this.form.controls['ProductSearch'].value.toLowerCase().split(' ');
+              let arrProduct = this.AllProductsSearch[z].Product_Name.toLowerCase().split(' ');
               for (let x = 0; x < arrProduct.length; x++) {
                 for (let y = 0; y < arrSearch.length; y++) {
 
 
                   if (arrSearch.length === 2) {
 
+                    // console.log('matching regex')
+
+                    // const regexp1 = new RegExp(arrSearch[0],'i')
+                    // const regexp2 = new RegExp(arrSearch[1],'i')
+
+                    // const joinedArr = arrProduct.join('')
+
                     let data = arrProduct.find(ob => ob === arrSearch[0]);
                     let data2 = arrProduct.find(ob => ob === arrSearch[1]);
+                    // let data = regexp1.test(joinedArr)
+                    // let data2 = regexp2.test(joinedArr)
+                    // let data = arrProduct.find(ob => ob.match(this.helpSearch(arrSearch[0])));
+                    // let data2 = arrProduct.find(ob => ob.match(this.helpSearch(arrSearch[1])));
 
                     if (data !== undefined && data2 !== undefined) {
 
@@ -6117,9 +6131,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
       }
       if (this.form.controls['ProductSearch'].value.length === 1) {
         for (let x = 0; x < this.SaveSectionSearch.length; x++) {
-          if (this.SaveSectionSearch[x].Product_Name.toString().slice(0, 1) === this.form.controls['ProductSearch'].value.toString().slice(0, 1) ||
-            this.SaveSectionSearch[x].ProductId.toString().slice(0, 1) === this.form.controls['ProductSearch'].value.toString().slice(0, 1) ||
-            this.SaveSectionSearch[x].ItemBarcode.toString().slice(0, 1) === this.form.controls['ProductSearch'].value.toString().slice(0, 1)
+          if (this.SaveSectionSearch[x].Product_Name.toString().slice(0, 1).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 1).toLowerCase() ||
+            this.SaveSectionSearch[x].ProductId.toString().slice(0, 1).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 1).toLowerCase() ||
+            this.SaveSectionSearch[x].ItemBarcode.toString().slice(0, 1).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 1).toLowerCase()
           ) {
             this.AllProducts.push(this.SaveSectionSearch[x])
 
@@ -6128,9 +6142,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
       }
       if (this.form.controls['ProductSearch'].value.length === 2) {
         for (let x = 0; x < this.SaveSectionSearch.length; x++) {
-          if (this.SaveSectionSearch[x].Product_Name.toString().slice(0, 2) === this.form.controls['ProductSearch'].value.toString().slice(0, 2) ||
-            this.SaveSectionSearch[x].ProductId.toString().slice(0, 2) === this.form.controls['ProductSearch'].value.toString().slice(0, 2) ||
-            this.SaveSectionSearch[x].ItemBarcode.toString().slice(0, 2) === this.form.controls['ProductSearch'].value.toString().slice(0, 2)
+          if (this.SaveSectionSearch[x].Product_Name.toString().slice(0, 2).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 2).toLowerCase() ||
+            this.SaveSectionSearch[x].ProductId.toString().slice(0, 2).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 2).toLowerCase() ||
+            this.SaveSectionSearch[x].ItemBarcode.toString().slice(0, 2).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 2).toLowerCase()
           ) {
             this.AllProducts.push(this.SaveSectionSearch[x])
 
@@ -6140,11 +6154,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
       if (this.form.controls['ProductSearch'].value.length > 2) {
         for (let x = 0; x < this.SaveSectionSearch.length; x++) {
           for (let z = 0; z < 50; z++) {
-            if (this.SaveSectionSearch[x].Product_Name.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
-              this.SaveSectionSearch[x].ProductId.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
-              this.SaveSectionSearch[x].ItemBarcode.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
-              this.SaveSectionSearch[x].Product_NameFilterd.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
-              this.SaveSectionSearch[x].ItemExtra1.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length)
+            if (this.SaveSectionSearch[x].Product_Name.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
+              this.SaveSectionSearch[x].ProductId.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
+              this.SaveSectionSearch[x].ItemBarcode.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
+              this.SaveSectionSearch[x].Product_NameFilterd.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
+              this.SaveSectionSearch[x].ItemExtra1.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase()
             ) {
               let data = this.AllProducts.find(ob => ob.ProductId === this.SaveSectionSearch[x].ProductId);
               if (data === undefined) {
@@ -6159,16 +6173,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
       if (this.form.controls['ProductSearch'].value.length > 4) {
         for (let z = 0; z < this.SaveSectionSearch.length; z++) {
 
-          let arrSearch = this.form.controls['ProductSearch'].value.split(' ');
-          let arrProduct = this.SaveSectionSearch[z].Product_Name.split(' ');
+          let arrSearch:string[] = this.form.controls['ProductSearch'].value.toLowerCase().split(' ');
+          let arrProduct:string[] = this.SaveSectionSearch[z].Product_Name.toLowerCase().split(' ');
           for (let x = 0; x < arrProduct.length; x++) {
             for (let y = 0; y < arrSearch.length; y++) {
 
 
               if (arrSearch.length === 2) {
 
-                let data = arrProduct.find(ob => ob === arrSearch[0]);
-                let data2 = arrProduct.find(ob => ob === arrSearch[1]);
+                let data = arrProduct.find((ob) => ob === arrSearch[0]);
+                let data2 = arrProduct.find((ob) => ob === arrSearch[1]);
+                // let data = arrProduct.find((ob) => ob.match(this.helpSearch(arrSearch[0])));
+                // let data2 = arrProduct.find((ob) => ob.match(this.helpSearch(arrSearch[1])));
 
                 if (data !== undefined && data2 !== undefined) {
 
@@ -6234,6 +6250,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
 
 
+  }
+
+  helpSearch(string:string){
+    return this._ss.padTroublesomeCharacterWithSlash(string)
   }
   //==========================================================================================================================================================>
   //SEARCH PRODUCTS IN SPECIFIC SECTION// DOWN
