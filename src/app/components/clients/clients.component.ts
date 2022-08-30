@@ -121,12 +121,12 @@ export class ClientsComponent implements OnInit {
       this.online = window.navigator.onLine;
       this.windowWidth = window.innerWidth;
 
-      if (this._ss.CustomerInformation?.CustNum == '19998'){
-        localStorage.clear()
-        alert('חברה חסומה')
-        this.router.navigate(['login'])
-        location.reload()
-      }
+      // if (this._ss.CustomerInformation?.CustNum == '19998'){
+      //   localStorage.clear()
+      //   alert('חברה חסומה')
+      //   this.router.navigate(['login'])
+      //   location.reload()
+      // }
 
       if (localStorage.getItem("work") !== null) {
         this.WorkOnLineShow = false

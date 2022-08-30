@@ -104,11 +104,11 @@ export class HomeComponent implements OnInit {
 
     this.online = window.navigator.onLine;
 
-    if (this.CustomerInformation?.CustNum == '19998' || this._ss.CustomerInformation?.CustNum == '19998'){
-      localStorage.clear()
-      alert('חברה חסומה')
-      location.reload()
-    }
+    // if (this.CustomerInformation?.CustNum == '19998' || this._ss.CustomerInformation?.CustNum == '19998'){
+    //   localStorage.clear()
+    //   alert('חברה חסומה')
+    //   location.reload()
+    // }
 
     if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
       this._ss.UserNameConnected = localStorage.getItem('UserName')
