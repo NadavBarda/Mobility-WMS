@@ -71,7 +71,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V613.9"
+  public VersionNumber = "V614"
 
   public SaveTeudotDohot = null
 
@@ -178,7 +178,9 @@ export class StoreService {
   }
 
 
-
+  padTroublesomeCharacterWithSlash(string:string){
+    return string.replaceAll('\\','\\\\').replaceAll('\*','\\\*').replaceAll('\+','\\\+').replaceAll('\)','\\\)').replaceAll('\(','\\\(')
+  }
 
 
 

@@ -358,8 +358,6 @@ export class ClientsComponent implements OnInit {
 
             for (let x = 0; x < this._ss.AllClientsHold.length; x++) {
 
-
-
               for (let y = 0; y < this.PendingBikor.length; y++) {
                 if (this.PendingBikor[y].Knisa === this._ss.AllClientsHold[x].ClientId) {
                   this._ss.AllClientsHold[x].Knisa = "true"
@@ -425,6 +423,8 @@ export class ClientsComponent implements OnInit {
             //   }
             // }
           }
+
+          console.log(this.AllClientsSearch)
 
 
           this.CustCitySearch = this.CustCity = [...this.cityHolderSet]
