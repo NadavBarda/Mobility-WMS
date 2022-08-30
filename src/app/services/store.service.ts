@@ -71,7 +71,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V614.1"
+  public VersionNumber = "V614.2"
 
   public SaveTeudotDohot = null
 
@@ -133,16 +133,16 @@ export class StoreService {
   public ParamBitzoimClientCard = null
   public allGroupDiscounts = []
 
-  adminBizoaSearchArrays:{DocArr?:string[],AgentArray?:string[]} = {}
+  adminBizoaSearchArrays: { DocArr?: string[], AgentArray?: string[] } = {}
 
   //TODO Find out if Webview support window object
   private environmentApiUrl = window && window?.location && window.location?.href && window.location.href.split(':')[0] == 'http' ? environment.HTTP.api_url : environment.HTTPS.api_url
 
   isOnline = true
-  onlineObs$:Observable<Event>
+  onlineObs$: Observable<Event>
   // onlineSub = new Subscription()
 
-  offlineObs$:Observable<Event>
+  offlineObs$: Observable<Event>
   connectionChangeSub$ = new Subscription()
 
   currentlyChosenDebt
@@ -178,8 +178,8 @@ export class StoreService {
   }
 
 
-  padTroublesomeCharacterWithSlash(string:string){
-    return string.replaceAll('\\','\\\\').replaceAll('\*','\\\*').replaceAll('\+','\\\+').replaceAll('\)','\\\)').replaceAll('\(','\\\(')
+  padTroublesomeCharacterWithSlash(string: string) {
+    return string.replaceAll('\\', '\\\\').replaceAll('\*', '\\\*').replaceAll('\+', '\\\+').replaceAll('\)', '\\\)').replaceAll('\(', '\\\(')
   }
 
 
@@ -528,7 +528,7 @@ export class StoreService {
 
   }
 
-  getBizoimOfAgent(ag){
+  getBizoimOfAgent(ag) {
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimmonths/' + ag)
   }
@@ -549,8 +549,8 @@ export class StoreService {
 
   }
 
-  getBizoimYaadim(cm = 1){
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/goals-agent-yaadim/' + this.AgentIdConnected+'/'+cm)
+  getBizoimYaadim(cm = 1) {
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/goals-agent-yaadim/' + this.AgentIdConnected + '/' + cm)
   }
 
 
@@ -598,7 +598,7 @@ export class StoreService {
   //==============================================================================================================================================>
   //Historya Agent teuda(35) ---> (היסטוריה סוכן תעודה)
 
-  public GetOneTeudaAgentNew(DocDocNum, Company,AgentId = this.AgentIdConnected) {
+  public GetOneTeudaAgentNew(DocDocNum, Company, AgentId = this.AgentIdConnected) {
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/teudahistory' + '/' + DocDocNum + '/' + Company + '/' + AgentId)
 
@@ -884,7 +884,7 @@ export class StoreService {
   //==============================================================================================================================================>
   //heara select for teuda (63) ---> ( סלקט בערה לתעודה)
 
-  public SelectHearot(company=this.OneClientInfo.company) {
+  public SelectHearot(company = this.OneClientInfo.company) {
 
 
 
@@ -921,13 +921,13 @@ export class StoreService {
 
   public GetGroupDiscounts() {
 
-    return this.http.get<SQLResponse<AllGroupDiscounts>|SQLError>(this.CustomerInformation.CustServer + '/mobil/user/allGroupDiscountsWithDiscount/' + this.AgentIdConnected)
+    return this.http.get<SQLResponse<AllGroupDiscounts> | SQLError>(this.CustomerInformation.CustServer + '/mobil/user/allGroupDiscountsWithDiscount/' + this.AgentIdConnected)
 
   }
 
-getDiscountedItemsOnEntryToProducts(){
-  return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/allProductstoDiscounts/${this.OneClientInfo.ClientId}/${this.AgentIdConnected}/${this.OneClientInfo.company}`)
-}
+  getDiscountedItemsOnEntryToProducts() {
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/allProductstoDiscounts/${this.OneClientInfo.ClientId}/${this.AgentIdConnected}/${this.OneClientInfo.company}`)
+  }
 
   //==============================================================================================================================================>
   //Truck To Teuda(67) ---> (שיוך משאית לתעודה)
@@ -972,22 +972,22 @@ getDiscountedItemsOnEntryToProducts(){
   }
 
 
-  createPDFInIndex(body){
-    return this.http.post(`${this.CustomerInformation.CustServer}/mobil/download-pdf`,body, {
+  createPDFInIndex(body) {
+    return this.http.post(`${this.CustomerInformation.CustServer}/mobil/download-pdf`, body, {
       headers: { 'Content-type': 'application/json' },
       responseType: "text"
     })
   }
 
-  changeSupplyDateTeudaTable(body){
-    return this.http.patch(`${this.CustomerInformation.CustServer}/mobil/changeTeudaSupplyDateTeudaTable`,body, {
+  changeSupplyDateTeudaTable(body) {
+    return this.http.patch(`${this.CustomerInformation.CustServer}/mobil/changeTeudaSupplyDateTeudaTable`, body, {
       headers: { 'Content-type': 'application/json' },
       responseType: "text"
     })
   }
 
-  changeSupplyDateTDataOneString(body){
-    return this.http.patch(`${this.CustomerInformation.CustServer}/mobil/changeTeudaSupplyDateTDataOneStringTable`,body, {
+  changeSupplyDateTDataOneString(body) {
+    return this.http.patch(`${this.CustomerInformation.CustServer}/mobil/changeTeudaSupplyDateTDataOneStringTable`, body, {
       headers: { 'Content-type': 'application/json' },
       responseType: "text"
     })
