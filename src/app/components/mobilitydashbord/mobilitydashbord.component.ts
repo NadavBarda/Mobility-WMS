@@ -1,8 +1,7 @@
-import { Component, OnInit, Inject, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
 // import jspdf from 'jspdf';
 // import html2canvas from 'html2canvas';
@@ -15,40 +14,40 @@ import { fromEvent, Observable, Subscription } from 'rxjs';
 })
 export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) public document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
-  versionHistoryNotes = [
-    "V607 - Improved offline products wait times",
-    "V607.2 - Can delete item in teuda edit",
-    "V607.5 - Added goals edit per agent for admin",
-    "V607.8 - Bug fixes.",
-    "V607.9 - General optimizations.",
-    "V608 - Discount disappearing when changing quantities fixed. Added supply date in Teuda page.",
-    "V609 - Offline behaviour improved. App performance increased. Images save, and fetch new if changed.",
-    "V609.3 - Can edit supply date in dashboard",
-    "V609.6 - Unchecking sort option shows all products",
-    "V609.7 - Slight optimizations",
-    "V609.9 - Can choose initial search sort. Small fixes.",
-    "V610 - Admin client performance add goals",
-    "V610.5 - Teuda pages render faster",
-    "V611 - Admin Bizoa teuda refactored, improved all teudot startup speed",
-    "V611.5 - Cleaned some unused CSS. Can move product barcode. Can hide price and quantities. Add Email to clientcard. Search can be numeric if search is on barcode",
-    "V611.8 - Client sort by city improved. Inline products aren't hidden when departments filter is active.",
-    "V612 - Can enter cart if offline but can't send. Agent can watch all remarks in daily report. Products page adjusts if sort row is visible.",
-    "V612.2 - Added animation for sort/filter drawers in clients page",
-    "V612.7 - Fix agent performance table. Change header to drawer in performance orders. Added debt remark.",
-    "V612.8 - Bonus input border red only when bonus active.",
-    "V613 - Added total Obligo used in clientcard.",
-    "V613.2 - Added remark and changed style at client-debt screen",
-    "V613.3 - Change table style for product history and report at products page. Fix teudanum not constant when starting new order. Fix '/' and 'r' filter in motzarimmlay page.",
-    "V613.5 - Fixed font in clienthovot. Added client blocking.",
-    "V613.8 - Implemented Group Discounts.",
-    "V613.9 - Trucknum minimum length is 6. mismachimeach font expanded and boldened",
-    "V614.2 - Disconnection reworked. Clients page polish. Stock sort fixed. Made search case-insensitive."
-  ]
+  // versionHistoryNotes = [
+  //   "V607 - Improved offline products wait times",
+  //   "V607.2 - Can delete item in teuda edit",
+  //   "V607.5 - Added goals edit per agent for admin",
+  //   "V607.8 - Bug fixes.",
+  //   "V607.9 - General optimizations.",
+  //   "V608 - Discount disappearing when changing quantities fixed. Added supply date in Teuda page.",
+  //   "V609 - Offline behaviour improved. App performance increased. Images save, and fetch new if changed.",
+  //   "V609.3 - Can edit supply date in dashboard",
+  //   "V609.6 - Unchecking sort option shows all products",
+  //   "V609.7 - Slight optimizations",
+  //   "V609.9 - Can choose initial search sort. Small fixes.",
+  //   "V610 - Admin client performance add goals",
+  //   "V610.5 - Teuda pages render faster",
+  //   "V611 - Admin Bizoa teuda refactored, improved all teudot startup speed",
+  //   "V611.5 - Cleaned some unused CSS. Can move product barcode. Can hide price and quantities. Add Email to clientcard. Search can be numeric if search is on barcode",
+  //   "V611.8 - Client sort by city improved. Inline products aren't hidden when departments filter is active.",
+  //   "V612 - Can enter cart if offline but can't send. Agent can watch all remarks in daily report. Products page adjusts if sort row is visible.",
+  //   "V612.2 - Added animation for sort/filter drawers in clients page",
+  //   "V612.7 - Fix agent performance table. Change header to drawer in performance orders. Added debt remark.",
+  //   "V612.8 - Bonus input border red only when bonus active.",
+  //   "V613 - Added total Obligo used in clientcard.",
+  //   "V613.2 - Added remark and changed style at client-debt screen",
+  //   "V613.3 - Change table style for product history and report at products page. Fix teudanum not constant when starting new order. Fix '/' and 'r' filter in motzarimmlay page.",
+  //   "V613.5 - Fixed font in clienthovot. Added client blocking.",
+  //   "V613.8 - Implemented Group Discounts.",
+  //   "V613.9 - Trucknum minimum length is 6. mismachimeach font expanded and boldened",
+  //   "V614.2 - Disconnection reworked. Clients page polish. Stock sort fixed. Made search case-insensitive."
+  // ]
 
-  public DateUpdateCommet = "30.08.22"
-  public TimeUpdateCommet = "23:20"
+  // public DateUpdateCommet = "30.08.22"
+  // public TimeUpdateCommet = "23:20"
 
   public form: FormGroup
   public Teudot
@@ -83,6 +82,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
   today = new Date();
   windowWidth: number;
   movingOffset = { x: 0, y: 0 };
+  document=document
 
   resizeObservable$: Observable<Event>
   resizeSubscription$: Subscription = new Subscription()

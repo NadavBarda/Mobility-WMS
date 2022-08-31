@@ -72,6 +72,12 @@
             </div>
             <span class="report-dashboard__item-text">ביקורים</span>
           </div>
+          <div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['admin-users'])">
+            <div class="report-dashboard__item-photo image">
+              <img src="/assets/images/report/performence-icon.svg" alt="photo">
+            </div>
+            <span class="report-dashboard__item-text">ניהול סוכנים</span>
+          </div>
 
           <div class="report-dashboard__item report-dashboard__item_performence col"
             *ngIf="this._ss.CustomerInformation.CustChange3 == '1'" (click)="router.navigate(['admin-goals'])">

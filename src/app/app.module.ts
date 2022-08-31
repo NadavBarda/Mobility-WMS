@@ -66,6 +66,7 @@ import { BarcodeReaderComponent } from './components/barcode-reader/barcode-read
 // import PdfJsViewerModule from 'ng2-pdfjs-viewer'
 import {MatButtonModule} from '@angular/material/button';
 import { DohotbizoimyaadimComponent } from './components/dohotbizoimyaadim/dohotbizoimyaadim.component';
+import { AdminUsersComponent } from './components/admin-users/admin-users.component';
 
 
 
@@ -122,7 +123,8 @@ import { DohotbizoimyaadimComponent } from './components/dohotbizoimyaadim/dohot
     AdminGoalsComponent,
     AdminGoalsClientsComponent,
     BarcodeReaderComponent,
-    DohotbizoimyaadimComponent
+    DohotbizoimyaadimComponent,
+    AdminUsersComponent
 
 
   ],
