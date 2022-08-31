@@ -49,6 +49,7 @@ import { AdminGoalsComponent } from './components/admin-goals/admin-goals.compon
 import { AdminGoalsClientsComponent } from './components/admin-goals-clients/admin-goals-clients.component';
 import { BarcodeReaderComponent } from './components/barcode-reader/barcode-reader.component';
 import { DohotbizoimyaadimComponent } from './components/dohotbizoimyaadim/dohotbizoimyaadim.component';
+import { AdminUsersComponent } from './components/admin-users/admin-users.component';
 
 
 const routes: Routes = [
@@ -104,6 +105,7 @@ const routes: Routes = [
   { path: "dohotmotzarimreverse", component: DohotmotzarimreverseComponent },
   { path: 'barcode-reader', component: BarcodeReaderComponent },
   { path: 'dohotbizoimyaadim', component: DohotbizoimyaadimComponent },
+  { path: 'admin-users', component: AdminUsersComponent },
   { path: "**", redirectTo: "" }
 
 ];
