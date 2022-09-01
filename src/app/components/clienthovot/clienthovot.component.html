@@ -54,7 +54,7 @@
           <section class="report-table" *ngIf="this.LoadingHov === false">
             <div class="content">
 
-              <div class="report-table__row report-table__row_between no-space" style="margin-top:50px;">
+              <div class="report-table__row report-table__row_between align-start flex-column" style="gap:1rem">
 
 
 
@@ -68,7 +68,7 @@
         >
           <span class="client-indebt__button-text client-indebt__button-text_email" >שלח תעודות לאימייל</span>
         </div> -->
-          <div class="client-indebt__button client-indebt__button_active" (click)="AllDebt()">
+          <div class="client-indebt__button client-indebt__button_active" (click)="AllDebt()" style="margin:0 0.7rem;">
             <span class="client-indebt__button-text client-indebt__button-text_message">כל התעודות</span>
           </div>
           <!-- <div
@@ -77,13 +77,28 @@
       >
         <span class="client-indebt__button-text client-indebt__button-text_email" >שלח תעודות לאימייל</span>
       </div> -->
+      <div class="flex" style="gap:1rem">
 
-          <div class="client-indebt__button">
-            <form [formGroup]="form" (change)="DateChange()" style="font-size: 20px;">
-              <input type="date" formControlName="Date" style="height: 20px;font-size: 18px;" />
-            </form>
-          </div>
 
+        <label for="Date" class="client-info__number col justify-align-center" style="order:0; margin-right:0.7rem">יצירה:</label>
+        <div class="client-indebt__button">
+          <form [formGroup]="form" (change)="DateChange()" style="font-size: 20px;">
+            <input type="date" formControlName="Date" id="Date" style="height: 20px;font-size: 18px;" />
+          </form>
+        </div>
+
+      </div>
+      <div class="flex" style="gap:1rem">
+      <label for="Month" class="client-info__number col justify-align-center" style="order:0; margin-right:0.7rem">חודש פרעון:</label>
+      <div class="client-indebt__button">
+        <form [formGroup]="form" style="font-size: 20px;">
+
+          <select formControlName="Month" id="Month">
+            <option *ngFor="let month of Months;let i = index" [value]="i">{{month}}</option>
+          </select>
+        </form>
+      </div>
+      </div>
         </div>
 
 
