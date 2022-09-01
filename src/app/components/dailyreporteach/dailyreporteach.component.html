@@ -87,7 +87,8 @@
                 <span class="client-details__item-title"> הערה ראשית:</span>
                 <span
                   class="client-details__item-text client-details__item-text_big">{{this.TeudotDetailsEach[0].TeudaRemark}}</span>
-                <button class="client-details__item-col-button client-order__item-button" (click)="handleRemarksPopupChangeDisplay(true)" *ngIf="remarksArr.length">צפייה
+                <button class="client-details__item-col-button client-order__item-button"
+                  (click)="handleRemarksPopupChangeDisplay(true)" *ngIf="areThereAnyRemarksAtAll()">צפייה
                   בכל ההערות</button>
               </div>
             </div>
@@ -162,119 +163,7 @@
               <div class="client__product-block-title">{{eceo.TeudaItemRemark}}</div>
             </div>
           </div>
-          <!-- <div class="client-details__block">
-        <div class="row">
-          <h2 class="client__product-title">
-            מעדן סויה GO עשרים גרם חלבון בטעם <br>תות
-            <span class="client__product-title-brackets">4 באריזה</span>
-          </h2>
-        </div>
-        <div class="client__product-block-row client__product-block-row_border row">
-          <div class="client__product-block-col client__product-block-col_image image">
-            <img src="/assets/images/order/no-product-icon.svg" alt="photo">
-          </div>
-          <div class="client__product-block-col client__product-block-col_text">
-            <div class="row">
-              <div class="client__product-block-text client__product-block-text_gray">ברקוד:</div>
-              <div class="client__product-block-text">72900024751</div>
-            </div>
-            <div class="row">
-              <div class="client__product-block-text client__product-block-text_gray">קוד פריט:</div>
-              <div class="client__product-block-text">0608</div>
-            </div>
-          </div>
-          <div class="client__product-block-col client__product-block-col_number client__product-block-col_border">
-            <div class="row">
-              <h3 class="client__product-block-text client__product-block-text_gray">יחידות</h3>
-              <div class="client__product-block-text">4</div>
-            </div>
-          </div>
-          <div class="client__product-block-col client__product-block-col_number">
-            <div class="row">
-              <h3 class="client__product-block-text client__product-block-text_gray">אריזות</h3>
-              <div class="client__product-block-text">0</div>
-            </div>
-          </div>
-        </div>
-        <div class="client__product-block-row row">
-          <div class="client__product-block-box">
-            <div class="client__product-block-box-title">מחיר יחידה</div>
-            <div class="client__product-block-box-price client__product-block-box-price_small">1.30</div>
-          </div>
-          <div class="client__product-block-box">
-            <div class="client__product-block-box-title">עדכן מחיר</div>
-            <div class="client__product-block-box-price client__product-block-box-price_small">1.25</div>
-          </div>
-          <div class="client__product-block-box">
-            <div class="client__product-block-box-title">עדכן הנחה</div>
-            <div class="client__product-block-box-text">0</div>
-          </div>
-          <div class="client__product-block-box">
-            <div class="client__product-block-box-title">סה"כ</div>
-            <div class="client__product-block-box-price">5.00</div>
-          </div>
-        </div>
-        <div class="client__product-block-row">
-          <div class="client__product-block-icon image">
-            <img src="/assets/images/basket/chat-icon.svg" alt="photo">
-          </div>
-          <div class="client__product-block-title">אין לספק סחורה ללא אישור מוטי</div>
-        </div>
-      </div> -->
-          <!-- <div class="client-details__block">
-        <div class="row">
-          <h2 class="client__product-title">
-            מעדן סויה GO עשרים גרם חלבון בטעם <br>תות
-            <span class="client__product-title-brackets">4 באריזה</span>
-          </h2>
-        </div>
-        <div class="client__product-block-row client__product-block-row_border row">
-          <div class="client__product-block-col client__product-block-col_image image">
-            <img src="/assets/images/basket/product-photo.png" alt="photo">
-          </div>
-          <div class="client__product-block-col client__product-block-col_text">
-            <div class="row">
-              <div class="client__product-block-text client__product-block-text_gray">ברקוד:</div>
-              <div class="client__product-block-text">72900024751</div>
-            </div>
-            <div class="row">
-              <div class="client__product-block-text client__product-block-text_gray">קוד פריט:</div>
-              <div class="client__product-block-text">0608</div>
-            </div>
-          </div>
-          <div class="client__product-block-col client__product-block-col_number client__product-block-col_border">
-            <div class="row">
-              <h3 class="client__product-block-text client__product-block-text_gray">יחידות</h3>
-              <div class="client__product-block-text">4</div>
-            </div>
-          </div>
-          <div class="client__product-block-col client__product-block-col_number">
-            <div class="row">
-              <h3 class="client__product-block-text client__product-block-text_gray">אריזות</h3>
-              <div class="client__product-block-text">0</div>
-            </div>
-          </div>
-        </div>
-        <div class="client__product-block-row row">
-          <div class="client__product-block-box">
-            <div class="client__product-block-box-title">מחיר יחידה</div>
-            <div class="client__product-block-box-price client__product-block-box-price_small">1.30</div>
-          </div>
-          <div class="client__product-block-box">
-            <div class="client__product-block-box-title">עדכן מחיר</div>
-            <div class="client__product-block-box-price client__product-block-box-price_small">1.25</div>
-          </div>
-          <div class="client__product-block-box">
-            <div class="client__product-block-box-title">עדכן הנחה</div>
-            <div class="client__product-block-box-text">0</div>
-          </div>
-          <div class="client__product-block-box">
-            <div class="client__product-block-box-title">סה"כ</div>
-            <div class="client__product-block-box-price">5.00</div>
-          </div>
-        </div>
-      </div> -->
-          <div class="client-details__action row" (click)="AskDuplicate()">
+          <div class="client-details__action row" (click)="PopDuplicate = true">
             <button class="client-details__block-button" style="color: white; background-color: #38D88B;">שכפל
               תעודה</button>
           </div>
@@ -315,24 +204,24 @@
     <div class="popup" *ngIf="PopDuplicate === true">
       <div class="overlay"></div>
       <div class="order-cart__popup popup__content">
-        <div class="popup__close" (click)="NoDuplicate()"></div>
+        <div class="popup__close" (click)="PopDuplicate = false"></div>
         <div class="order-cart__popup-image image">
           <img src="/assets/images/basket/cancel-icon.gif" alt="photo">
         </div>
         <h2 class="order-cart__popup-title"> לשכפל את התעודה ?</h2>
         <div class="order-cart__popup-block row">
-          <button class="order-cart__popup-button" (click)="DuplicateOrder(11)">
+          <button class="order-cart__popup-button" (click)="DuplicateOrder(11)" *ngIf="agentInfo.ordon">
             הזמנה
           </button>
-          <button class="order-cart__popup-button" style="background-color: red;" (click)="DuplicateOrder(74)">
+          <button class="order-cart__popup-button" style="background-color: red;" (click)="DuplicateOrder(74)" *ngIf="agentInfo.reton">
             החזרה
           </button>
-          <button class="order-cart__popup-button" style="background-color: blue;" (click)="DuplicateOrder(7)">
+          <button class="order-cart__popup-button" style="background-color: blue;" (click)="DuplicateOrder(7)" *ngIf="agentInfo.hazaon">
             ה.מחיר
           </button>
-          <button class="order-cart__popup-button">
+          <!-- <button class="order-cart__popup-button">
             ה.משריון
-          </button>
+          </button> -->
         </div>
       </div>
     </div>
@@ -364,7 +253,7 @@
 
 
   </div>
-  <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
+  <!-- <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
     <div class="main-menu__close" (click)="showHideMenu(false)"></div>
     <div class="main-menu__content">
       <div class="main-menu__row main-menu__logo">
@@ -435,5 +324,5 @@
         </div>
       </div>
     </div>
-  </div>
+  </div> -->
 </div>

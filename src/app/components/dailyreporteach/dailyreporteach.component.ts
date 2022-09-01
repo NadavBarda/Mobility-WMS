@@ -1,9 +1,9 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormBuilder } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
+import { LoginResponse } from 'src/app/Interfaces/login-response';
 
 @Component({
   selector: 'app-dailyreporteach',
@@ -12,9 +12,9 @@ import { decompress } from 'lz-string';
 })
 export class DailyreporteachComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
-  public TeudotDetailsEach = this._ss.TeudotDetailsEach
+  public TeudotDetailsEach = this._ss.TeudotDetailsEach || []
 
   public AllOrder = []
 
@@ -23,6 +23,8 @@ export class DailyreporteachComponent implements OnInit {
   public ConfirmPop = false
 
   shouldHearotPopupShow = false
+
+  agentInfo:LoginResponse = {}
 
   ngOnInit(): void {
 
@@ -35,14 +37,22 @@ export class DailyreporteachComponent implements OnInit {
         this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
       }
     }
-    console.log(this.TeudotDetailsEach)
+
+    this.agentInfo.ordon = Number(localStorage.getItem('ordon'))
+    this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'))
+    this.agentInfo.reton = Number(localStorage.getItem('reton'))
+
+
+    console.log({TeudotDetailsEach:this.TeudotDetailsEach})
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-    // if(this._ss.TeudotDetails === null || this._ss.Teudot === null){
-    //   this.router.navigate(['home'])
-    // }
+    if(!this._ss.TeudotDetailsEach){
+      this.router.navigate(['dailyreport'])
+      return
+    }
     const [{TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4}] = this.TeudotDetailsEach
     this.remarksArr = [TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4]
+    console.log(this.remarksArr)
   }
 
   public BackToClientTeudot() {
@@ -61,6 +71,11 @@ export class DailyreporteachComponent implements OnInit {
     // }
     // this.isRemarkPopupOpen = true;
 
+  }
+
+  //can't have .filter in ngif in template
+  areThereAnyRemarksAtAll(){
+    return this.remarksArr.filter(rmrk=>rmrk).length
   }
 
 
@@ -89,6 +104,10 @@ export class DailyreporteachComponent implements OnInit {
 
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
+
+  openDuplicatePopup(bool:boolean){
+    this.PopDuplicate = bool
+  }
 
   public AskDuplicate() {
     // alert("מצטערים, אין אפשרות לשכפל את התעודה כרגע")
