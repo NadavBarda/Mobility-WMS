@@ -80,6 +80,16 @@ a {
   display: flex;
 }
 
+.flex-column{
+  flex-direction:column;
+}
+
+.justify-align-center{
+  display: flex;
+  justify-content:center;
+  align-items:center;
+}
+
 /* main-wrapper style */
 .main-wrapper {
   position: relative;

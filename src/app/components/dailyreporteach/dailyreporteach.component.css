@@ -667,7 +667,7 @@
     .order-cart__popup-block {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
+      justify-content: space-around;
       margin-bottom: 40px;
     }
 

@@ -129,10 +129,7 @@ export class ClientcardComponent implements OnInit {
             }
          )
         }else{
-      console.log({OneClientInfoDebt:this._ss.OneClientInfoDebt})
-      console.log({AllOrdersDetailsClient:this._ss.AllOrdersDetailsClient})
 
-          console.log('last one')
           if(this._ss.AllOrdersDetailsClient !== null && this._ss.AllOrdersDetailsClient !== undefined && this._ss.AllOrdersDetailsClient.length!==0){
           for(let x =0;x<this._ss.AllOrdersDetailsClient.length;x++){
             if(this._ss.AllOrdersDetailsClient[x].Client_Id === this._ss.OneClientInfo.ClientId){

@@ -833,3 +833,7 @@
     padding: 1rem;
     gap: 1rem;
   }
+
+  .align-start{
+    align-items: flex-start;
+  }
