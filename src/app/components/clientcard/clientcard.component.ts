@@ -106,6 +106,10 @@ export class ClientcardComponent implements OnInit {
       }
 
     }
+      if (this._ss.CustomerInformation?.CustGetInfoWhenEnter !== '1'){
+
+
+
         if(this._ss.AllOrdersDetailsClient === null){
         this._ss.GetAllTeudot().subscribe(
           res=>{
@@ -142,7 +146,7 @@ export class ClientcardComponent implements OnInit {
         }
           this._ss.TeudotPerClient = this.TeudotPerClient
         }
-   }
+   }}
 
 }
 

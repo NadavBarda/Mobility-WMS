@@ -50,8 +50,9 @@
     </section>
     <!-- end of client info for all client profile page -->
     <!-- start markup for client profile order page -->
-    <section class="client-order">
-      <div class="content">
+    <section class="client-order" >
+      <h1 style="direction: rtl;" *ngIf="isLoading">טוען...</h1>
+      <div class="content"*ngIf="!isLoading">
         <div class="client-order__item row" *ngFor="let aodc of TeudotPerClient">
           <div class="client-order__item-status client-order__item-status_green">טופל</div>
           <!-- <div class="client-order__item-status client-order__item-status_green">בטיפול</div> -->
@@ -89,7 +90,7 @@
 
 
   </div>
-  <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
+  <!-- <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
     <div class="main-menu__close" (click)="showHideMenu(false)"></div>
     <div class="main-menu__content">
       <div class="main-menu__row main-menu__logo">
@@ -160,5 +161,5 @@
         </div>
       </div>
     </div>
-  </div>
+  </div> -->
 </div>

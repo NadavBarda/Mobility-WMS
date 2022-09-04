@@ -164,7 +164,8 @@
           </div>
           <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">תעודות</div>
           <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;">
-            {{this.TeudotPerClient.length&&this.TeudotPerClient.length}}</div>
+            {{this._ss.CustomerInformation?.CustGetInfoWhenEnter !== '1' ? this.TeudotPerClient.length:''}}
+          </div>
           <div class="client-profile__icon client-profile__icon_arrow-left image col">
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
           </div>
