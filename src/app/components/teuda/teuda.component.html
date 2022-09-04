@@ -443,7 +443,7 @@
             <form [formGroup]="form" (keyup)="HearaForOrder1()">
               <div class="order-step__block-row">
                 <div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !==null">
-                  {{this._ss.HearotHeadForTeuda[0].NewHeadLine}}</div>
+                  {{this._ss.HearotHeadForTeuda[0]?.NewHeadLine}}</div>
                 <div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda ===null">הערה 1</div>
                 <input class="order-step__block-row-input" type="text" formControlName="HearaForOrder1"
                   placeholder="{{this._ss.HearaNewOrder1}}" maxlength="99">
@@ -465,7 +465,7 @@
               *ngIf="this._ss.CustomerInformation.CustChangeCss5 !== '1'">
               <div class="order-step__block-row">
                 <div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !==null">
-                  {{this._ss.HearotHeadForTeuda[1].NewHeadLine}}</div>
+                  {{this._ss.HearotHeadForTeuda[1]?.NewHeadLine}}</div>
                 <div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda ===null">הערה 2</div>
                 <input class="order-step__block-row-input" type="text" formControlName="HearaForOrder2"
                   placeholder="{{this._ss.HearaNewOrder2}}" maxlength="99">
@@ -474,7 +474,7 @@
             <form [formGroup]="form" (keyup)="HearaForOrder3()">
               <div class="order-step__block-row">
                 <div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !==null">
-                  {{this._ss.HearotHeadForTeuda[2].NewHeadLine}}</div>
+                  {{this._ss.HearotHeadForTeuda[2]?.NewHeadLine}}</div>
                 <div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda ===null">הערה 3</div>
                 <input class="order-step__block-row-input" type="text" formControlName="HearaForOrder3"
                   placeholder="{{this._ss.HearaNewOrder3}}" maxlength="99">
@@ -483,7 +483,7 @@
             <form [formGroup]="form" (keyup)="HearaForOrder4()">
               <div class="order-step__block-row">
                 <div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !==null">
-                  {{this._ss.HearotHeadForTeuda[3].NewHeadLine}}</div>
+                  {{this._ss.HearotHeadForTeuda[3]?.NewHeadLine}}</div>
                 <div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda ===null">הערה 4</div>
                 <input class="order-step__block-row-input" type="text" formControlName="HearaForOrder4"
                   placeholder="{{this._ss.HearaNewOrder4}}" maxlength="99">
@@ -732,7 +732,7 @@
     </div>
     <!-- end markup for popup -->
   </div>
-  <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
+  <!-- <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
     <div class="main-menu__close" (click)="showHideMenu(false)"></div>
     <div class="main-menu__content">
       <div class="main-menu__row main-menu__logo">
@@ -809,5 +809,5 @@
         </div>
       </div>
     </div>
-  </div>
+  </div> -->
 </div>

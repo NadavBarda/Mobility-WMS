@@ -2675,11 +2675,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
       const mlayReg = this.MlayReg
 
     // Don't mutate original Array with .sort()
-      this.AllProducts = this.AllProductsSearch.map(ob=>ob).sort(function (a, b) {
-        return mlayReg ? b.Stock - a.Stock : b.Stock + a.Stock
-      });
+    this.AllProducts = [...this.AllProductsSearch].sort(function (a, b) {
+      return mlayReg ? a.Stock - b.Stock : b.Stock - a.Stock
+    });
 
-      this.MlayReg = !this.MlayReg
+    this.MlayReg = !this.MlayReg
+
 
 
     setTimeout(() => {

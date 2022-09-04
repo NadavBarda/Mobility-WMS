@@ -13,6 +13,10 @@ import { AllProducts } from '../Interfaces/all-products';
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
 
+//? Don't want to use encodeURI(), looks ugly and harder to debug after. Might have to use eventually if no choice - instead of manually adding all possibilities...
+const formatStringWithEncodedSlashes = (str: string) => str.replace(/\//g, '%2F').replace(/\\/g, '%5C')
+
+
 @Injectable({
   providedIn: 'root'
 })
@@ -71,7 +75,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V614.6"
+  public VersionNumber = "V614.8"
 
   public SaveTeudotDohot = null
 
@@ -181,13 +185,6 @@ export class StoreService {
   padTroublesomeCharacterWithSlash(string: string) {
     return string.replaceAll('\\', '\\\\').replaceAll('\*', '\\\*').replaceAll('\+', '\\\+').replaceAll('\)', '\\\)').replaceAll('\(', '\\\(')
   }
-
-
-
-
-
-
-
 
 
 
@@ -408,13 +405,17 @@ export class StoreService {
 
   //comments(20) ---> (הערות)
 
-  public GetHearotPerProduct(id) {
+  public GetHearotPerProduct(id: string) {
+
+    id = formatStringWithEncodedSlashes(id)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/productcomments/' + id + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
 
   }
 
   public GetHearotPerProductClients(id) {
+
+    id = formatStringWithEncodedSlashes(id)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/productcommentsclients/' + id + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + this.OneClientInfo.ClientId)
 

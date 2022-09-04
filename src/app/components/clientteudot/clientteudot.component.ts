@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 
 @Component({
   selector: 'app-clientteudot',
@@ -10,13 +9,13 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 })
 export class ClientteudotComponent implements OnInit {
 
-  constructor(public _ss:StoreService,public router:Router,public _fb:FormBuilder) { }
-
-  public form:FormGroup
+  constructor(public _ss:StoreService,public router:Router) { }
 
   public AllOrdersDetailsClient = this._ss.AllOrdersDetailsClient
   public TeudotPerClient = this._ss.TeudotPerClient
   public EachClientEachOrder = []
+  ForLenghtError
+  isLoading = this._ss.CustomerInformation?.CustGetInfoWhenEnter == '1'
 
   ngOnInit(): void {
 
@@ -26,33 +25,54 @@ export class ClientteudotComponent implements OnInit {
       this.router.navigate(['clients'])
     }
 
-    this.form = this._fb.group({
-      Client_Name:["",Validators.required],
-      Product_Name:["",Validators.required],
-      Amount:["",Validators.required],
-      Arizot:["",Validators.required],
-      OrderBy:["",Validators.required],
-      OrderByProducts:["",Validators.required],
-      HearaForOrder:["",Validators.required],
-      Anaha:["",Validators.required],
-      Ahozim:["",Validators.required],
-      TotalPrecentAllOrderSum:["",Validators.required],
-      OrderType:["",Validators.required],
-      OrderTypeBack:["",Validators.required],
-      HearaForOrderProduct:["",Validators.required],
-      AspakaDateForOrder:["",Validators.required],
-      bonus:["",Validators.required],
-      MahlakotType:["",Validators.required],
-  
-    }      
-  )
-  
-  }
+    if (this._ss.CustomerInformation?.CustGetInfoWhenEnter == '1'){
 
-//==========================================================================================================================================================>
-//NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS
 
-public BackToClientCard(){
+      if(this._ss.AllOrdersDetailsClient === null){
+      this._ss.GetAllTeudot().subscribe(
+        res=>{
+
+          this.ForLenghtError = res
+          this._ss.AllOrdersDetailsClient = this.ForLenghtError.recordset
+          if(this._ss.AllOrdersDetailsClient !== null && this._ss.AllOrdersDetailsClient !== undefined && this._ss.AllOrdersDetailsClient.length!==0){
+          for(let x =0;x<this._ss.AllOrdersDetailsClient.length;x++){
+            if(this._ss.AllOrdersDetailsClient[x].Client_Id === this._ss.OneClientInfo.ClientId){
+              let data = this.TeudotPerClient.find(ob =>ob.TeudaNum === this._ss.AllOrdersDetailsClient[x].TeudaNum);
+              if(data ===undefined){
+              this.TeudotPerClient.push(this._ss.AllOrdersDetailsClient[x])
+              }
+            }
+          }
+        }
+        this.isLoading = false
+        this._ss.TeudotPerClient = this.TeudotPerClient
+      },err=>{
+        // alert( "ישנה תקלה בשרת, לא התקבלו תעודות לקוח");
+        // this.router.navigate(['clients'])
+      }
+      )
+    }else{
+
+      if(this._ss.AllOrdersDetailsClient !== null && this._ss.AllOrdersDetailsClient !== undefined && this._ss.AllOrdersDetailsClient.length!==0){
+        for(let x =0;x<this._ss.AllOrdersDetailsClient.length;x++){
+          if(this._ss.AllOrdersDetailsClient[x].Client_Id === this._ss.OneClientInfo.ClientId){
+            let data = this.TeudotPerClient.find(ob =>ob.TeudaNum === this._ss.AllOrdersDetailsClient[x].TeudaNum);
+            if(data ===undefined){
+              this.TeudotPerClient.push(this._ss.AllOrdersDetailsClient[x])
+            }
+          }
+        }
+      }
+        this._ss.TeudotPerClient = this.TeudotPerClient
+      }
+    }
+
+    }
+
+    //==========================================================================================================================================================>
+    //NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS
+
+    public BackToClientCard(){
   this.router.navigate(['clientcard'])
 }
 
@@ -63,7 +83,7 @@ for(let x=0;x<this.AllOrdersDetailsClient.length;x++){
   this.EachClientEachOrder.push(this.AllOrdersDetailsClient[x])
 }
 
- 
+
   this._ss.EachClientEachOrder = this.EachClientEachOrder
   this.router.navigate(['clientteudoteach'])
 
