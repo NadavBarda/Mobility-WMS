@@ -85,7 +85,7 @@
         <div class="order-gray__row row">
           <div class="order-gray__title order-gray__title_bold">{{this._ss.DocTypeName}} - <span
               [ngStyle]="{color: Mode ? 'green':'red'}">{{Mode ? 'ONLINE':'OFFLINE'}}</span></div>
-          <div class="order-gray__title">{{this._ss.OneClientInfo.Client_Name}}</div>
+          <div class="order-gray__title">{{this._ss.OneClientInfo?.Client_Name}}</div>
         </div>
       </div>
     </section>
@@ -1552,6 +1552,8 @@
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_divider"
+                [ngClass]="{'justify-align-center':(''+product.Stock).length < 5}"
+                [style.padding]="(''+product.Stock).length < 5 ? '0px':null"
                   (click)="openSelectMlay(i)" *ngIf="ShowMlay[i] === true  && product.BS === 3">
                   <div class="order-product__item-count-info" style="background-color: yellow;"
                     *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
@@ -1566,6 +1568,8 @@
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_divider"
+                [ngClass]="{'justify-align-center':(''+product.Stock).length < 5}"
+                [style.padding]="(''+product.Stock).length < 5 ? '0px':null"
                   *ngIf="product.BS === 0 || product.BS === 1">
                   <div class="order-product__item-count-info" style="background-color: yellow;"
                     *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
@@ -1805,6 +1809,8 @@
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_divider"
+                [ngClass]="{'justify-align-center':(''+product.Stock).length < 5}"
+                [style.padding]="(''+product.Stock).length < 5 ? '0px':null"
                   (click)="openSelectMlay(i)" *ngIf="ShowMlay[i] === true  && product.BS === 3">
                   <div class="order-product__item-count-info" style="background-color: yellow;"
                     *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
@@ -1818,7 +1824,9 @@
                     style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
                 </div>
 
-                <div class="order-product__item-info-count order-product__item-info-count_divider"
+                <div class="order-product__item-info-count order-product__item-info-count_divider "
+                [ngClass]="{'justify-align-center':(''+product.Stock).length < 5}"
+                [style.padding]="(''+product.Stock).length < 5 ? '0px':null"
                   *ngIf="product.BS === 0 || product.BS === 1">
                   <div class="order-product__item-count-info" style="background-color: yellow;"
                     *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
@@ -2051,7 +2059,7 @@
                   </div>
                 </div>
 
-                <div class="order-product__item-count order-product__item-count_margin" (click)="openSelectMlay(i)"
+                <div class="order-product__item-count order-product__item-count_margin justify-align-center" (click)="openSelectMlay(i)"
                   *ngIf="ShowMlay[i] === true  && product.BS === 3">
                   <div class="order-product__item-count margin-bottom">
                     <div class="order-product__item-count-info" style="background-color: yellow;"
@@ -2074,7 +2082,7 @@
                   </div>
                 </div>
 
-                <div class="order-product__item-count order-product__item-count_margin"
+                <div class="order-product__item-count order-product__item-count_margin justify-align-center"
                   *ngIf="product.BS === 0 || product.BS === 1">
                   <div class="order-product__item-count margin-bottom">
                     <div class="order-product__item-count-info" style="background-color: yellow;"
@@ -2337,7 +2345,7 @@
                   </div>
                 </div>
 
-                <div class="order-product__item-count order-product__item-count_margin  flex-column"
+                <div class="order-product__item-count order-product__item-count_margin  flex-column justify-align-center"
                   (click)="openSelectMlay(i)" *ngIf="ShowMlay[i] === true  && product.BS === 3">
                   <div class="order-product__item-count  margin-bottom">
                     <div class="order-product__item-count-info" style="background-color: yellow;"
@@ -3715,7 +3723,7 @@
     <div class="main-menu__content">
       <div class="main-menu__row main-menu__logo">
         <div class="main-menu__logo-image image">
-          <img src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin="anonymous"
+          <img src="{{this._ss.CustomerInformation?.CustImageDomain}}/companylogo.jpg" crossorigin="anonymous"
             alt="mobility" crossorigin="anonymous" fallbackSrc="/assets/images/logo.svg">
         </div>
         <div class="main-menu__logo-col">
