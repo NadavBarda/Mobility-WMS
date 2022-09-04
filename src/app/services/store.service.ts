@@ -12,6 +12,8 @@ import { AllProducts } from '../Interfaces/all-products';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
+const formatStringWithEncodedSlashes = (str:string) => str.replaceAll(/\//,'%2F').replaceAll(/\\/,'%5C')
+
 
 @Injectable({
   providedIn: 'root'
@@ -411,13 +413,15 @@ export class StoreService {
 
   public GetHearotPerProduct(id:string) {
 
-    id = id.replaceAll(/\//,'%2F').replaceAll(/\\/,'%5C')
+    id = formatStringWithEncodedSlashes(id)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/productcomments/' + id + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
 
   }
 
   public GetHearotPerProductClients(id) {
+    
+    id = formatStringWithEncodedSlashes(id)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/productcommentsclients/' + id + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + this.OneClientInfo.ClientId)
 
