@@ -71,7 +71,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V614.6"
+  public VersionNumber = "V614.7"
 
   public SaveTeudotDohot = null
 
@@ -182,6 +182,7 @@ export class StoreService {
     return string.replaceAll('\\', '\\\\').replaceAll('\*', '\\\*').replaceAll('\+', '\\\+').replaceAll('\)', '\\\)').replaceAll('\(', '\\\(')
   }
 
+  encodeString(str:string){return str.replaceAll(/\//,'%2F').replaceAll(/\\/,'%5C')}
 
 
 
@@ -408,7 +409,9 @@ export class StoreService {
 
   //comments(20) ---> (הערות)
 
-  public GetHearotPerProduct(id) {
+  public GetHearotPerProduct(id:string) {
+
+    id = id.replaceAll(/\//,'%2F').replaceAll(/\\/,'%5C')
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/productcomments/' + id + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
 
