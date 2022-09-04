@@ -1505,9 +1505,11 @@
               <div class="order-product__item-block">
                 <div class="order-product__item-info">
                   <div class="order-product__item-info-wrapper"
-                    *ngIf="this._ss.CustNum !== '10391' && this._ss.CustNum !== '10263'&&  this._ss.CustomerInformation.SeeBarcode !== '1'">
-                    <div class="order-product__item-info-title">ברקוד:</div>
-                    <div class="order-product__item-info-number">{{product.ItemBarcode}}</div>
+                    *ngIf="this._ss.CustNum !== '10391' && this._ss.CustNum !== '10263'&& this._ss.CustomerInformation.SeeBarcode !== '1'">
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">ברקוד:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">{{product.ItemBarcode}}</div>
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'" >מחירון:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'">{{product.ShowPrice | currency:'ILS':'symbol':'1.0-2'}}</div>
                   </div>
                   <div class="order-product__item-info-wrapper"
                     *ngIf="this._ss.CustNum === '10391' || this._ss.CustNum === '10263'">
@@ -1756,8 +1758,10 @@
                 <div class="order-product__item-info">
                   <div class="order-product__item-info-wrapper"
                     *ngIf="this._ss.CustNum !== '10391' && this._ss.CustNum !== '10263'&&  this._ss.CustomerInformation.SeeBarcode !== '1'">
-                    <div class="order-product__item-info-title">ברקוד:</div>
-                    <div class="order-product__item-info-number">{{product.ItemBarcode}}</div>
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">ברקוד:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">{{product.ItemBarcode}}</div>
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'" >מחירון:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'">{{product.ShowPrice | currency:'ILS':'symbol':'1.0-2'}}</div>
                   </div>
                   <div class="order-product__item-info-wrapper"
                     *ngIf="this._ss.CustNum === '10391' || this._ss.CustNum === '10263'">
@@ -2025,8 +2029,10 @@
                   <div class="order-product__item-count-number">{{product.DocCreateDateDisplay}}</div>
                 </div>
                 <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeBarcode !== '1'">
-                  <div class="order-product__item-count-text">ברקוד:</div>
-                  <div class="order-product__item-count-number">{{product.ItemBarcode}}</div>
+                  <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">ברקוד:</div>
+                  <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">{{product.ItemBarcode}}</div>
+                  <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'" >מחירון:</div>
+                  <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'">{{product.ShowPrice | currency:'ILS':'symbol':'1.0-2'}}</div>
                 </div>
               </div>
 
@@ -2038,8 +2044,10 @@
                   </div>
                   <div class="order-product__item-count"
                     *ngIf="_ss.CustomerInformation.SeeBarcode !== '1' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
-                    <div class="order-product__item-count-text">ברקוד:</div>
-                    <div class="order-product__item-count-number">{{product.ItemBarcode}}</div>
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">ברקוד:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">{{product.ItemBarcode}}</div>
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'" >מחירון:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'">{{product.ShowPrice | currency:'ILS':'symbol':'1.0-2'}}</div>
                   </div>
                 </div>
 
@@ -2059,8 +2067,10 @@
                   </div>
                   <div class="order-product__item-count"
                     *ngIf="_ss.CustomerInformation.SeeBarcode !== '1' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
-                    <div class="order-product__item-count-text">ברקוד:</div>
-                    <div class="order-product__item-count-number">{{product.ItemBarcode}}</div>
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">ברקוד:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">{{product.ItemBarcode}}</div>
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'" >מחירון:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'">{{product.ShowPrice | currency:'ILS':'symbol':'1.0-2'}}</div>
                   </div>
                 </div>
 
@@ -2080,8 +2090,10 @@
                   </div>
                   <div class="order-product__item-count"
                     *ngIf="_ss.CustomerInformation.SeeBarcode !== '1' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
-                    <div class="order-product__item-count-text">ברקוד:</div>
-                    <div class="order-product__item-count-number">{{product.ItemBarcode}}</div>
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">ברקוד:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">{{product.ItemBarcode}}</div>
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'" >מחירון:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'">{{product.ShowPrice | currency:'ILS':'symbol':'1.0-2'}}</div>
                   </div>
                 </div>
 
@@ -2303,8 +2315,10 @@
                   <div class="order-product__item-count-number">{{product.DocCreateDateDisplay}}</div>
                 </div>
                 <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeBarcode !== '1'">
-                  <div class="order-product__item-count-text">ברקוד:</div>
-                  <div class="order-product__item-count-number">{{product.ItemBarcode}}</div>
+                  <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">ברקוד:</div>
+                  <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">{{product.ItemBarcode}}</div>
+                  <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'" >מחירון:</div>
+                  <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'">{{product.ShowPrice | currency:'ILS':'symbol':'1.0-2'}}</div>
                 </div>
               </div>
 
@@ -2316,8 +2330,10 @@
                   </div>
                   <div class="order-product__item-count"
                     *ngIf="_ss.CustomerInformation.SeeBarcode !== '1' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
-                    <div class="order-product__item-count-text">ברקוד:</div>
-                    <div class="order-product__item-count-number">{{product.ItemBarcode}}</div>
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">ברקוד:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">{{product.ItemBarcode}}</div>
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'" >מחירון:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'">{{product.ShowPrice | currency:'ILS':'symbol':'1.0-2'}}</div>
                   </div>
                 </div>
 
@@ -2337,8 +2353,10 @@
                   </div>
                   <div class="order-product__item-count"
                     *ngIf="_ss.CustomerInformation.SeeBarcode !== '1' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
-                    <div class="order-product__item-count-text">ברקוד:</div>
-                    <div class="order-product__item-count-number">{{product.ItemBarcode}}</div>
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">ברקוד:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">{{product.ItemBarcode}}</div>
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'" >מחירון:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'">{{product.ShowPrice | currency:'ILS':'symbol':'1.0-2'}}</div>
                   </div>
                 </div>
 
@@ -2358,8 +2376,10 @@
                   </div>
                   <div class="order-product__item-count"
                     *ngIf="_ss.CustomerInformation.SeeBarcode !== '1' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
-                    <div class="order-product__item-count-text">ברקוד:</div>
-                    <div class="order-product__item-count-number">{{product.ItemBarcode}}</div>
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">ברקוד:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">{{product.ItemBarcode}}</div>
+                    <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'" >מחירון:</div>
+                    <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'">{{product.ShowPrice | currency:'ILS':'symbol':'1.0-2'}}</div>
                   </div>
                 </div>
 
@@ -2575,8 +2595,10 @@
                 </div>
                 <div class="order-product__item-count"
                   *ngIf="this._ss.CustNum !== '10259' && this._ss.CustNum !== '10391' && this._ss.CustNum !== '10265' && this._ss.CustNum !== '10263'&&  this._ss.CustomerInformation.SeeBarcode !== '1'">
-                  <div class="order-product__item-count-text">ברקוד:</div>
-                  <div class="order-product__item-count-number">{{product.ItemBarcode}}</div>
+                  <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">ברקוד:</div>
+                  <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">{{product.ItemBarcode}}</div>
+                  <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'" >מחירון:</div>
+                  <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'">{{product.ShowPrice | currency:'ILS':'symbol':'1.0-2'}}</div>
                 </div>
                 <div class="order-product__item-count"
                   *ngIf="this._ss.CustNum === '10391' || this._ss.CustNum === '10263'">
@@ -2689,8 +2711,10 @@
                 </div>
                 <div class="order-product__item-count"
                   *ngIf="this._ss.CustNum !== '10259' && this._ss.CustNum !== '10391' && this._ss.CustNum !== '10263'&&  this._ss.CustomerInformation.SeeBarcode !== '1'">
-                  <div class="order-product__item-count-text">ברקוד:</div>
-                  <div class="order-product__item-count-number">{{product.ItemBarcode}}</div>
+                  <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">ברקוד:</div>
+                  <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode !== '2'">{{product.ItemBarcode}}</div>
+                  <div class="order-product__item-info-title" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'" >מחירון:</div>
+                  <div class="order-product__item-info-number" *ngIf="this._ss.CustomerInformation.SeeBarcode === '2'">{{product.ShowPrice | currency:'ILS':'symbol':'1.0-2'}}</div>
                 </div>
                 <div class="order-product__item-count"
                   *ngIf="this._ss.CustNum === '10391' || this._ss.CustNum === '10263'">
