@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, ViewChild, OnDestroy, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, ElementRef } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -2450,6 +2450,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     console.log(this.AllOrder)
 
     this._ss.BackToProductsFromTeuda = this.AllProducts
+    this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch
     this.ShowMainTeudaIcon = false
 
     // this.online = window.navigator.onLine;
@@ -5531,11 +5532,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
   public testpopsmall = []
   public MoveToProductCardSmall(ProductId) {
 
@@ -6557,7 +6553,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   defaultPositionY = 0;
   offsetTop = null;
 
-  @HostListener('window:scroll', ['$event']) onScrollEvent(): void {
+  // @HostListener('window:scroll', ['$event']) onScrollEvent(): void {
     // const currentPositionY = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
     // const deltaY = this.defaultPositionY - currentPositionY;
 
@@ -6569,7 +6565,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     // if (window.pageYOffset === 0) {
     //   this.scrollType = this.scrollTypes.Up;
     // }
-  }
+  // }
 
   mouseWheelFunc(event): string {
     const delta = Math.max(-1, Math.min(1, (event.wheelDelta || -event.detail)));
@@ -6947,7 +6943,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
     if (this._ss.CustomerInformation.SeeBarcode === '1' && this._ss.CustomerInformation.SeeProductId === '1' && this._ss.CustomerInformation.SeeProductName != '1') {
       obj['width'] = '250px'
       obj['height'] = '250px'
+
+      if (this._ss.CustomerInformation.ShowProduct === '4'){
+        obj['width'] = '290px'
+        obj['height'] = '300px'
+      }
     }
+
 
     return obj
 

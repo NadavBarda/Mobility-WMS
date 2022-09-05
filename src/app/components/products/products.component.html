@@ -2316,7 +2316,7 @@
                 </div>
               </div>
               <div class="order-product__item-block"
-                *ngIf="_ss.CustomerInformation.SeeBarcode !== '1' && _ss.CustomerInformation?.ShowProduct !== '2' && _ss.CustomerInformation?.ShowProduct !== '3'">
+                *ngIf="_ss.CustomerInformation.SeeBarcode !== '1' && _ss.CustomerInformation?.ShowProduct !== '2' && _ss.CustomerInformation?.ShowProduct !== '3'||(this._ss.CustNum === '10391' || this._ss.CustNum === '10263')">
                 <div class="order-product__item-count"
                   *ngIf="this._ss.CustNum === '10391' || this._ss.CustNum === '10263'">
                   <div class="order-product__item-count-text">ת אחרון:</div>
@@ -2400,7 +2400,7 @@
                     {{product.NetPrice | number:'1.0-2':'en-US'}}</div>
                 </div>
               </div>
-              <div class="order-product__item-block">
+              <div class="order-product__item-block" *ngIf="_ss.CustomerInformation.ShowProduct !== '4'">
                 <div class="order-product__item-info-count order-product__item-info-count_big"
                   *ngIf="this._ss.SeeArizot === true">
                   <h3 class="order-product__item-info-count-title">אריזות</h3>
