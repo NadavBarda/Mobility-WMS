@@ -94,6 +94,11 @@ export class TeudaComponent implements OnInit {
 
   Mode = true
 
+  teudanumToDisplay = ''
+
+  requestErrorAndAllOrderLength = 'קיימת בעיה בשליחת ' +this._ss.DocTypeName+'. תעודתך נשמרה ותוכל לנסות לשלוח אותה שוב במועד מאוחר יותר.'
+  requestDelayedButMaybePassed = this._ss.DocTypeName +' מספר '+this.teudanumToDisplay + ' מתעכבת בשליחה אך ייתכן שעברה בהצלחה. מומלץ לברר במערכת לגבי מצבה.'
+
   ngOnInit(): void {
 
     console.log(this.Date);
@@ -106,6 +111,7 @@ export class TeudaComponent implements OnInit {
 
     //TODO
     //? Check why this is here. Was date pipe not known to developer?
+    //! Is necessary for db and following systems that are fed by it
     this.Date.setHours(this.Date.getHours() + 3);
 
     console.log(this.Date);
@@ -224,9 +230,47 @@ export class TeudaComponent implements OnInit {
 
         console.log(this.AllOrder);
 
-        this.AllProductsSearch = this.AllOrder
+        this.AllProductsSearch = this.AllProducts = this.AllOrder
 
-        this.AllProducts = this.AllOrder
+        // TODO test the teuda check before production
+        if (this._ss.CustomerInformation?.CheckStockBeforeSend === '1') {
+
+          // For replication of teudot through teudoteach.
+        if (this._ss.allProductsSearchForTeudaCheck) {
+          // object instead of array for faster checking. always choose object if main goal is to find something.
+            const productsObj = this._ss.allProductsSearchForTeudaCheck.reduce((prev, curr) => {
+              prev[curr.ProductId] = curr
+              return prev
+            }, {})
+
+            // console.log({search:this._ss.allProductsSearchForTeudaCheck,allprd:this.AllProducts,productsObj,prdobjlen:Object.keys(productsObj).length})
+
+            for (const prd of this.AllProducts) {
+
+              const prdCheck = productsObj[prd.ProductId]
+              if (!prdCheck) {
+                alert('פריט ' + prd.ProductId + ' אינו זמין יותר, אנא תקן את ההזמנה ונסה לשלוח שוב.')
+                this.router.navigate(['products'])
+                return
+              }
+                // 0 if falsy. 0 also falsy, but returns 0
+              const itemTotalAmount = ((prdCheck.TeudaPackQuantity||0 + prdCheck.TeudaBonusPackQuantity||0) * prdCheck.ItemPack) + prdCheck.TeudaQuantity + prdCheck.TeudaBonusQuantity
+
+              if (prdCheck.Stock < itemTotalAmount) {
+                alert('פריט ' + prd.ProductId + ' חורג מהמלאי הזמין, אנא תקנו פריט זה לפני שליחת התעודה.')
+                this.router.navigate(['products'])
+                return
+              }
+              }
+
+            } else {
+              alert('לא ניתן לוודא מלאי או תקינות הזמנה, אנא נסו שנית')
+              this.router.navigate(['products'])
+              return
+            }
+          }
+
+
 
         for (let x = 0; x < this.AllProducts.length; x++) {
           this.TotalArizot += this.AllProducts[x].TeudaPackQuantity
@@ -271,8 +315,9 @@ export class TeudaComponent implements OnInit {
               this.SelectHearotRes2.push(this.SelectHearotRes[x])
             }
           }
-
         }
+
+
 
       } else {
         this.router.navigate(['products'])
@@ -1432,7 +1477,7 @@ export class TeudaComponent implements OnInit {
             }
 
 
-          }, 30000);
+          }, 45000);
 
           //--------------------------------------------------->
           for (let x = 0; x < this.AllOrder.length; x++) {
@@ -1444,8 +1489,8 @@ export class TeudaComponent implements OnInit {
 
             this.AllOrder[x].TeudaType = this._ss.DocType
             this.AllOrder[x].Client_Id = this._ss.OneClientInfo.ClientId
-            
-        //TODO refactor after figuring out why are 3 hours being added to date ??
+
+            //TODO refactor after figuring out why are 3 hours being added to date ??
             this.AllOrder[x].TeudaCreateDate = this.Date
             // this.AllOrder[x].TeudaCreateDate = this.AllOrder[x].TeudaCreateDate ?? this.Date
 
@@ -1569,7 +1614,7 @@ export class TeudaComponent implements OnInit {
 
           //--------------------------------------------------->
 
-          const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord=>ord.TeudaNum)
+          const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord => ord.TeudaNum)
           //TODO refactor this after V613.2
           let intDate = +new Date();
 
@@ -1579,11 +1624,11 @@ export class TeudaComponent implements OnInit {
 
           this.OrderInProgressLine = "מספר תעודה" + this.NewCart + "אנא המתן"
 
-          if (isTeudaNumAlreadyExisting.length){
+          if (isTeudaNumAlreadyExisting.length) {
 
-            const {TeudaNum} = isTeudaNumAlreadyExisting[0]
+            const { TeudaNum } = isTeudaNumAlreadyExisting[0]
 
-            this.AllOrder = this.AllOrder.map(ord=>({...ord,TeudaNum}))
+            this.AllOrder = this.AllOrder.map(ord => ({ ...ord, TeudaNum }))
 
             this.NewCart = TeudaNum
 
@@ -1594,6 +1639,8 @@ export class TeudaComponent implements OnInit {
             }
 
           }
+
+          this.teudanumToDisplay = this.NewCart
 
           console.log(this.AllOrder);
 

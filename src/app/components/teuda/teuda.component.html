@@ -590,8 +590,7 @@
             <h2 class="order-process__title">...אופס</h2>
           </div>
           <div class="row">
-            <div class="order-process__descrip">קיימת בעיה בשליחת {{this._ss.DocTypeName}}. תעודתך נשמרה ותוכל לנסות
-              לשלוח אותה שוב במועד מאוחר יותר.</div>
+            <div class="order-process__descrip">{{AllOrder.length ? requestErrorAndAllOrderLength:requestDelayedButMaybePassed}}</div>
           </div>
           <div class="row">
             <div class="order-process__image image">
