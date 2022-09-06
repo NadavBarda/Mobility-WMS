@@ -6941,6 +6941,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
       obj['height'] = '200px'
     }
 
+    if (this._ss.CustomerInformation.ShowProduct === '5'){
+      obj['width'] = '290px'
+      obj['height'] = '215px'
+    }
+
     if (this._ss.CustomerInformation.SeeBarcode === '1' && this._ss.CustomerInformation.SeeProductId === '1' && this._ss.CustomerInformation.SeeProductName != '1') {
       obj['width'] = '250px'
       obj['height'] = '250px'
