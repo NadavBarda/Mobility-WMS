@@ -556,6 +556,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 if (shouldGetPriceListAndDiscountFromGroupDiscounts){
 
+                  this._ss.Mehironim[x].it = this._ss.Mehironim[x].it.toLowerCase()
                   this.FilterMehironim.push({...this._ss.Mehironim[x],groupDiscount:relevantDiscounts})
 
                   continue;

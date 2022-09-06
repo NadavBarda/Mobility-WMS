@@ -1,9 +1,5 @@
 <div class="main-wrapper">
-  <div class="main-content" [ngClass]="{
-        'main-content_active': burgerMenu,
-        'main-content_no-scroll': burgerMenuNoScroll
-      }">
-
+  <div class="main-content">
 
     <!-- global markup for header -->
     <header class="header">
@@ -31,7 +27,7 @@
             {{this._ss.OneClientInfo.Client_Name}}
           </div>
         </div>
-        <div class="row">
+        <div class="row" style="margin-bottom: 0.5rem;">
           <div class="client-info__number col">
             {{this._ss.OneClientInfo.ClientId}}
           </div>
@@ -48,33 +44,41 @@
             <div class="client-details__item-status client-details__item-status_green">סופק</div>
             <div class="client-details__item-row client-details__item-row_margin row">
               <span class="client-details__item-name client-details__item-name_bold">אסמכתא</span>
-              <span class="client-details__item-name">{{this.EachClientEachOrder[0].TeudaNum}}#</span>
+              <span class="client-details__item-name" dir="ltr">{{this.EachClientEachOrder[0].TeudaNum}} #</span>
             </div>
             <div class="client-details__item-row row">
               <span class="client-details__item-title">תאריך אספקה:</span>
-              <span class="client-details__item-text client-details__item-text_bold" dir="rtl"></span>
+              <span class="client-details__item-text client-details__item-text_bold">{{this.EachClientEachOrder[0].TeudaSupplyDate | date:'dd-MM-yyyy'}}</span>
               <span class="client-details__item-text">7:00-19:00</span>
             </div>
             <div class="client-details__item-row row">
               <span class="client-details__item-title">תאריך הזמנה:</span>
               <span class="client-details__item-text client-details__item-text_bold"
-                dir="rtl">{{this.EachClientEachOrder[0].TeudaCreateDate}}</span>
+                >{{this.EachClientEachOrder[0].TeudaCreateDate | date:'dd-MM-yyyy'}}</span>
             </div>
             <div class="client-details__item-row client-details__item-row_margin row">
               <span class="client-details__item-title">כתובת:</span>
               <span
-                class="client-details__item-text client-details__item-text_bold">{{this._ss.OneClientInfo.Address}},{{this._ss.OneClientInfo.CustCity}}</span>
+                class="client-details__item-text client-details__item-text_bold">{{addressToDisplay}}</span>
             </div>
             <div class="client-details__item-row client-details__item-row_summ row">
               <div class="client-details__item-col client-details__item-col_border col">
                 <span class="client-details__item-title">סכום:</span>
                 <span
-                  class="client-details__item-text client-details__item-text_big client-details__item-text_price">{{this.EachClientEachOrder[0].TeudaTotalSum}}</span>
+                  class="client-details__item-text client-details__item-text_big client-details__item-text_price">{{this.EachClientEachOrder[0].TeudaTotalSum | number:'1.0-2':'en-US'}}</span>
               </div>
               <div class="client-details__item-col col">
                 <span class="client-details__item-title">מספר שורות:</span>
                 <span
                   class="client-details__item-text client-details__item-text_big">{{this.EachClientEachOrder[0].TotalLines}}</span>
+              </div>
+              <div class="client-details__item-col col">
+                <span class="client-details__item-title"> הערה ראשית:</span>
+                <span
+                  class="client-details__item-text client-details__item-text_big">{{this.EachClientEachOrder[0].TeudaRemark}}</span>
+                <button class="client-details__item-col-button client-order__item-button"
+                  (click)="handleRemarksPopupChangeDisplay(true)" *ngIf="areThereAnyRemarksAtAll()">צפייה
+                  בכל ההערות</button>
               </div>
             </div>
           </div>
@@ -150,7 +154,7 @@
           </div>
 
           <div class="client-details__action row">
-            <button class="client-details__block-button">שכפל הזמנה</button>
+            <!-- <button class="client-details__block-button">שכפל הזמנה</button> -->
           </div>
         </div>
       </div>
@@ -158,79 +162,34 @@
     <!-- end markup for client profile order page -->
 
 
+        <!-- start Hearot popup -->
+
+        <div class="popup" *ngIf="isRemarkPopupOpen == true">
+          <div class="overlay"></div>
+          <div class="order-cart__popup popup__content">
+            <div class="popup__close" (click)="handleRemarksPopupChangeDisplay(false)"></div>
+            <div class="order-cart__popup-image image">
+              <img src="/assets/images/basket/cancel-icon.gif" alt="photo">
+            </div>
+            <h2 class="order-cart__popup-title">הערות</h2>
+            <div class="order-cart__popup-block-wrapper">
+
+              <div class="order-cart__popup-block column" *ngFor="let remark of remarksArr;let i = index">
+                <h3 class="remark_title">
+                  {{getRemarkHeader(i)}}
+                </h3>
+                <div class="client-details__item-name margin-bottom">
+                  {{remark}}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- end Hearot popup -->
 
 
-  </div>
-  <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
-    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
-    <div class="main-menu__content">
-      <div class="main-menu__row main-menu__logo">
-        <div class="main-menu__logo-image image">
-          <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
-            crossorigin="anonymous" alt="mobility" class="company-logo__image"
-            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
-        </div>
-        <div class="main-menu__logo-col">
-          <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>
-          <div class="main-menu__logo-col-descrip">{{this._ss.AgentIdConnected}}</div>
-        </div>
-      </div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-person.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">לקוחות</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-statistic.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דוחות</div>
-        </div>
-      </div>
-      <div class="main-menu__border"></div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-marker.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">תכנון יומי (18/20)</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-calendar.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דו"ח יומי</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-star.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דו"ח מוצרים שכיחים</div>
-        </div>
-      </div>
-      <div class="main-menu__border"></div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-info.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">עזרה והדרכה</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-send.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">יצירת קשר</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-settings.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">הגדרות</div>
-        </div>
-      </div>
-    </div>
+
+
   </div>
 </div>

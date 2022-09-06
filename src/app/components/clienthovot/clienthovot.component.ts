@@ -177,9 +177,10 @@ export class ClienthovotComponent implements OnInit {
 
     this.TotalSumDebtChecked = this.OneClientInfoDebt.reduce((prev,curr)=>prev+curr.DebtDocOpenToPay,0)
 
+    this.DebtArray = []
 
     this.form.reset()
-    document.querySelectorAll('input[type="checkbox"]').forEach((chkbx:HTMLInputElement)=>chkbx.indeterminate = true)
+    document.querySelectorAll('input[type="checkbox"]').forEach((chkbx:HTMLInputElement)=>{chkbx.checked = false;chkbx.indeterminate = true})
 
 
   }
@@ -195,8 +196,6 @@ export class ClienthovotComponent implements OnInit {
 
       this.DebtArray.splice(this.DebtArray.indexOf(this.DebtArray.find(ob => ob.DebtDocNum === DebtDocNum)), 1);
 
-      // document.getElementById('hov' + DebtDocNum).style.color = "black"
-
       this.TotalSumDebtChecked = 0
       for (let x = 0; x < this.DebtArray.length; x++) {
         this.TotalSumDebtChecked += this.DebtArray[x].DebtDocOpenToPay
@@ -204,8 +203,6 @@ export class ClienthovotComponent implements OnInit {
 
     } else {
       this.TotalSumDebtChecked = 0
-
-      // document.getElementById('hov' + DebtDocNum).style.color = DebtDocOpenToPay > 0 ? "#F65944" :  '#38D88B'
 
       this.DebtArray.push({ DebtDocNum: DebtDocNum, DebtDocOpenToPay: DebtDocOpenToPay })
       for (let x = 0; x < this.DebtArray.length; x++) {
