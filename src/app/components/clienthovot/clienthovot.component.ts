@@ -1,7 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import {  FormBuilder } from '@angular/forms';
+import { OneClientInfoDebt } from 'src/app/Interfaces/one-client-info-debt';
+
+interface OCIDWithRowNum extends OneClientInfoDebt{
+  rownum?:number
+}
 
 @Component({
   selector: 'app-clienthovot',
@@ -12,10 +17,15 @@ export class ClienthovotComponent implements OnInit {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
-  public form: FormGroup
+  form = this._fb.group({
+    CreateMonth: [null],
+    DueMonth: [null],
+
+  })
+
   public showPopup = false
   public OneClientInfo = this._ss.OneClientInfo
-  public OneClientInfoDebt = this._ss.OneClientInfoDebt
+  public OneClientInfoDebt:OCIDWithRowNum[] = this._ss.OneClientInfoDebt
   public DebtArray = []
   public TotalSumDebtChecked = 0
   public Loading1 = false
@@ -38,41 +48,54 @@ export class ClienthovotComponent implements OnInit {
       this.router.navigate(['clients'])
     }
 
-    this.form = this._fb.group({
-      Date: ["", Validators.required],
-      Month: [""]
 
-    }
-    )
 
     this._ss.AutoMoveHovot = 0
 
     for (let x = 0; x < this._ss.OneClientInfoDebt.length; x++) {
+      this.TotalSumDebtChecked += this._ss.OneClientInfoDebt[x].DebtDocOpenToPay
       this._ss.OneClientInfoDebt[x].rownum = x + 1
     }
 
     // Adjust column width by longest num
     this.longestTeudaNum = Math.max(...this.OneClientInfoDebt.map(debt => debt.DebtDocNum.length))
 
-    this.form.controls['Month'].valueChanges.subscribe(val => {
-      if (val){
+    this.form.controls['DueMonth'].valueChanges.subscribe((val:string|null) => {
+      if ( val ){
+        this.form.controls['CreateMonth'].reset()
+        // for (const debt of this.DebtArray){
+        //   document.getElementById('hov' + debt.DebtDocNum).style.color = "black"
+        // }
 
-        for (const debt of this.DebtArray){
-          document.getElementById('hov' + debt.DebtDocNum).style.color = "black"
-        }
-
-        document.querySelectorAll('input[type="checkbox"]').forEach((chkbx:HTMLInputElement)=>chkbx.checked = false)
+        document.querySelectorAll('input[type="checkbox"]').forEach((chkbx:HTMLInputElement)=>{chkbx.checked = false;chkbx.indeterminate = true})
 
         this.DebtArray = []
 
-        this.TotalSumDebtChecked = 0
 
-        this.OneClientInfoDebt = []
+        this.OneClientInfoDebt = this._ss.OneClientInfoDebt.filter(debt => new Date(debt.DebtDocToPayDate).getMonth() === +val)
 
-        this.OneClientInfoDebt = this._ss.OneClientInfoDebt.filter(debt => new Date(debt.DebtDocCreateDate).getMonth() == val)
-      }
+        this.TotalSumDebtChecked = this.OneClientInfoDebt.reduce((prev,curr)=>prev+curr.DebtDocOpenToPay,0)
+      }})
 
-      })
+    this.form.controls['CreateMonth'].valueChanges.subscribe((val:string|null) => {
+      if ( val ){
+        this.form.controls['DueMonth'].reset()
+
+        // for (const debt of this.DebtArray){
+        //   document.getElementById('hov' + debt.DebtDocNum).style.color = "black"
+        // }
+
+        document.querySelectorAll('input[type="checkbox"]').forEach((chkbx:HTMLInputElement)=>{chkbx.checked = false;chkbx.indeterminate = true})
+
+        this.DebtArray = []
+
+        this.OneClientInfoDebt = this._ss.OneClientInfoDebt.filter(debt => new Date(debt.DebtDocCreateDate).getMonth() === +val)
+
+        this.TotalSumDebtChecked = this.OneClientInfoDebt.reduce((prev,curr)=>prev+curr.DebtDocOpenToPay,0)
+      }})
+
+
+
   }
 
 
@@ -121,37 +144,42 @@ export class ClienthovotComponent implements OnInit {
 
   }
 
-  public DateChange() {
+  // public DateChange() {
 
-    this.DebtArray = []
+  //   this.DebtArray = []
 
-    this.OneClientInfoDebt = []
+  //   this.OneClientInfoDebt = []
 
-    this.TotalSumDebtChecked = 0
+  //   this.TotalSumDebtChecked = 0
 
-    console.log({ dateInput: this.form.controls['Date'].value })
-
-
-    setTimeout(() => {
-
-      for (let x = 0; x < this._ss.OneClientInfoDebt.length; x++) {
-        if (this.form.controls['Date'].value === this._ss.OneClientInfoDebt[x].DebtDocCreateDate.toString().slice(0, 10)) {
-          this.OneClientInfoDebt.push(this._ss.OneClientInfoDebt[x])
-
-        }
-
-      }
-
-    }, 100);
+  //   console.log({ dateInput: this.form.controls['Date'].value })
 
 
+  //   setTimeout(() => {
 
-  }
+  //     for (let x = 0; x < this._ss.OneClientInfoDebt.length; x++) {
+  //       if (this.form.controls['Date'].value === this._ss.OneClientInfoDebt[x].DebtDocCreateDate.toString().slice(0, 10)) {
+  //         this.OneClientInfoDebt.push(this._ss.OneClientInfoDebt[x])
+
+  //       }
+
+  //     }
+
+  //   }, 100);
+
+
+
+  // }
 
   public AllDebt() {
 
     this.OneClientInfoDebt = this._ss.OneClientInfoDebt
+
+    this.TotalSumDebtChecked = this.OneClientInfoDebt.reduce((prev,curr)=>prev+curr.DebtDocOpenToPay,0)
+
+
     this.form.reset()
+    document.querySelectorAll('input[type="checkbox"]').forEach((chkbx:HTMLInputElement)=>chkbx.indeterminate = true)
 
 
   }
@@ -159,13 +187,15 @@ export class ClienthovotComponent implements OnInit {
 
   public DebtChecked(DebtDocNum, DebtDocOpenToPay) {
 
+    document.querySelectorAll('input[type="checkbox"]').forEach((chkbx:HTMLInputElement)=>chkbx.indeterminate = false)
+
     let data = this.DebtArray.find(ob => ob.DebtDocNum === DebtDocNum);
 
     if (data !== undefined) {
 
       this.DebtArray.splice(this.DebtArray.indexOf(this.DebtArray.find(ob => ob.DebtDocNum === DebtDocNum)), 1);
 
-      document.getElementById('hov' + DebtDocNum).style.color = "black"
+      // document.getElementById('hov' + DebtDocNum).style.color = "black"
 
       this.TotalSumDebtChecked = 0
       for (let x = 0; x < this.DebtArray.length; x++) {
@@ -174,7 +204,8 @@ export class ClienthovotComponent implements OnInit {
 
     } else {
       this.TotalSumDebtChecked = 0
-      document.getElementById('hov' + DebtDocNum).style.color = "#F65944"
+
+      // document.getElementById('hov' + DebtDocNum).style.color = DebtDocOpenToPay > 0 ? "#F65944" :  '#38D88B'
 
       this.DebtArray.push({ DebtDocNum: DebtDocNum, DebtDocOpenToPay: DebtDocOpenToPay })
       for (let x = 0; x < this.DebtArray.length; x++) {
