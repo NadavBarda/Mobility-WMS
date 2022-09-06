@@ -2023,8 +2023,8 @@
                 <div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId,$event)"
                   *ngIf="product.qt  === 0 || product.qt  === 2">{{product.ItemPack}} באריזה</div>
               </h2>
-              <div class="order-product__item-block">
-                <div class="order-product__item-count" *ngIf="this._ss.CustomerInformation.SeeProductId !== '1'">
+              <div class="order-product__item-block" *ngIf="this._ss.CustomerInformation.SeeProductId !== '1' && this._ss.CustomerInformation.ShowProduct !== '5'">
+                <div class="order-product__item-count">
                   <div class="order-product__item-count-text">קוד:</div>
                   <div class="order-product__item-count-number">{{product.ProductId}}</div>
                 </div>
@@ -2106,12 +2106,16 @@
                 </div>
 
 
-                <div class="order-product__item-price" (click)="showPresentContent(i)">
+                <div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="this._ss.CustomerInformation.ShowProduct !== '5'">
                   <div class="order-product__item-price-title">מחיר יחידה</div>
                   <div class="order-product__item-price-number" *ngIf="product.NetPrice !== product.ShowPrice"
                     style="color: #38D88B;">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
                   <div class="order-product__item-price-number" *ngIf="product.NetPrice === product.ShowPrice">
                     {{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                </div>
+                <div class="order-product__item-count" *ngIf="this._ss.CustomerInformation.ShowProduct === '5'">
+                  <div class="order-product__item-count-text">קוד:</div>
+                  <div class="order-product__item-count-number">{{product.ProductId}}</div>
                 </div>
               </div>
               <div class="order-product__item-block">
@@ -2309,7 +2313,7 @@
                 <div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId,$event)"
                   *ngIf="product.qt  === 0 || product.qt  === 2">{{product.ItemPack}} באריזה</div>
               </h2>
-              <div class="order-product__item-block" *ngIf="this._ss.CustomerInformation.SeeProductId !== '1'">
+              <div class="order-product__item-block" *ngIf="this._ss.CustomerInformation.SeeProductId !== '1' && this._ss.CustomerInformation.ShowProduct !== '5'">
                 <div class="order-product__item-count">
                   <div class="order-product__item-count-text">קוד:</div>
                   <div class="order-product__item-count-number">{{product.ProductId}}</div>
@@ -2392,12 +2396,16 @@
                 </div>
 
 
-                <div class="order-product__item-price" (click)="showPresentContent(i)">
+                <div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="this._ss.CustomerInformation.ShowProduct !== '5'">
                   <div class="order-product__item-price-title">מחיר יחידה</div>
                   <div class="order-product__item-price-number" *ngIf="product.NetPrice !== product.ShowPrice"
                     style="color: #38D88B;">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
                   <div class="order-product__item-price-number" *ngIf="product.NetPrice === product.ShowPrice">
                     {{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                </div>
+                <div class="order-product__item-count" *ngIf="this._ss.CustomerInformation.ShowProduct === '5'">
+                  <div class="order-product__item-count-text">קוד:</div>
+                  <div class="order-product__item-count-number">{{product.ProductId}}</div>
                 </div>
               </div>
               <div class="order-product__item-block" *ngIf="_ss.CustomerInformation.ShowProduct !== '4'">

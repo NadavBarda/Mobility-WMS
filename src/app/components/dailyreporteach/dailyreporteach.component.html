@@ -1,8 +1,5 @@
 <div class="main-wrapper">
-  <div class="main-content" [ngClass]="{
-        'main-content_active': burgerMenu,
-        'main-content_no-scroll': burgerMenuNoScroll
-      }">
+  <div class="main-content">
 
 
     <!-- global markup for header -->
@@ -59,18 +56,18 @@
             <div class="client-details__item-row row">
               <span class="client-details__item-title">תאריך אספקה:</span>
               <span class="client-details__item-text client-details__item-text_bold"
-                dir="rtl">{{this.TeudotDetailsEach[0].TeudaSupplyDate.toString().slice(8,10)}}-{{this.TeudotDetailsEach[0].TeudaSupplyDate.toString().slice(5,7)}}-{{this.TeudotDetailsEach[0].TeudaSupplyDate.toString().slice(0,4)}}</span>
+                >{{this.TeudotDetailsEach[0].TeudaSupplyDate | date:'dd-MM-yyyy'}}</span>
               <span class="client-details__item-text">7:00-19:00</span>
             </div>
             <div class="client-details__item-row row">
               <span class="client-details__item-title">תאריך הזמנה:</span>
               <span class="client-details__item-text client-details__item-text_bold"
-                dir="rtl">{{this.TeudotDetailsEach[0].TeudaCreateDate.toString().slice(8,10)}}-{{this.TeudotDetailsEach[0].TeudaCreateDate.toString().slice(5,7)}}-{{this.TeudotDetailsEach[0].TeudaCreateDate.toString().slice(0,4)}}</span>
+                >{{this.TeudotDetailsEach[0].TeudaCreateDate | date:'dd-MM-yyyy'}}</span>
             </div>
-            <div class="client-details__item-row client-details__item-row_margin row">
+            <!-- <div class="client-details__item-row client-details__item-row_margin row">
               <span class="client-details__item-title">כתובת:</span>
-              <span class="client-details__item-text client-details__item-text_bold"></span>
-            </div>
+              <span class="client-details__item-text client-details__item-text_bold">{{addressToDisplay}}</span>
+            </div> -->
             <div class="client-details__item-row client-details__item-row_summ row">
               <div class="client-details__item-col client-details__item-col_border col">
                 <span class="client-details__item-title">סכום:</span>
@@ -253,76 +250,4 @@
 
 
   </div>
-  <!-- <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
-    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
-    <div class="main-menu__content">
-      <div class="main-menu__row main-menu__logo">
-        <div class="main-menu__logo-image image">
-          <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
-            crossorigin="anonymous" alt="mobility" class="company-logo__image"
-            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
-        </div>
-        <div class="main-menu__logo-col">
-          <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>
-          <div class="main-menu__logo-col-descrip">{{this._ss.AgentIdConnected}}</div>
-        </div>
-      </div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-person.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">לקוחות</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-statistic.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דוחות</div>
-        </div>
-      </div>
-      <div class="main-menu__border"></div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-marker.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">תכנון יומי (18/20)</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-calendar.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דו"ח יומי</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-star.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דו"ח מוצרים שכיחים</div>
-        </div>
-      </div>
-      <div class="main-menu__border"></div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-info.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">עזרה והדרכה</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-send.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">יצירת קשר</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-settings.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">הגדרות</div>
-        </div>
-      </div>
-    </div>
-  </div> -->
 </div>

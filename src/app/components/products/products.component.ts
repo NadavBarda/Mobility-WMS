@@ -556,6 +556,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 if (shouldGetPriceListAndDiscountFromGroupDiscounts){
 
+                  this._ss.Mehironim[x].it = this._ss.Mehironim[x].it.toLowerCase()
                   this.FilterMehironim.push({...this._ss.Mehironim[x],groupDiscount:relevantDiscounts})
 
                   continue;
@@ -6938,6 +6939,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
     if (this._ss.CustomerInformation?.ShowProduct === '2' || this._ss.CustomerInformation?.ShowProduct === '3') {
       obj['width'] = '200px'
       obj['height'] = '200px'
+    }
+
+    if (this._ss.CustomerInformation.ShowProduct === '5'){
+      obj['width'] = '290px'
+      obj['height'] = '215px'
     }
 
     if (this._ss.CustomerInformation.SeeBarcode === '1' && this._ss.CustomerInformation.SeeProductId === '1' && this._ss.CustomerInformation.SeeProductName != '1') {

@@ -14,8 +14,15 @@ export class ClientteudoteachComponent implements OnInit {
 
   constructor(public _ss:StoreService,public router:Router,public _fb:FormBuilder, @Inject(DOCUMENT) private document: Document){}
 
-  public form:FormGroup
+
   public EachClientEachOrder = this._ss.EachClientEachOrder
+  addressToDisplay = this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
+                      ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
+                      : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || 'לא קיימת'
+                      // If both undefined for some reason
+
+  isRemarkPopupOpen = false
+  remarksArr = []
 
   ngOnInit(): void {
 
@@ -33,28 +40,40 @@ export class ClientteudoteachComponent implements OnInit {
     if(this._ss.OneClientInfo === null){
       this.router.navigate(['clients'])
     }
-    this.form = this._fb.group({
-      Client_Name:["",Validators.required],
-      Product_Name:["",Validators.required],
-      Amount:["",Validators.required],
-      Arizot:["",Validators.required],
-      OrderBy:["",Validators.required],
-      OrderByProducts:["",Validators.required],
-      HearaForOrder:["",Validators.required],
-      Anaha:["",Validators.required],
-      Ahozim:["",Validators.required],
-      TotalPrecentAllOrderSum:["",Validators.required],
-      OrderType:["",Validators.required],
-      OrderTypeBack:["",Validators.required],
-      HearaForOrderProduct:["",Validators.required],
-      AspakaDateForOrder:["",Validators.required],
-      bonus:["",Validators.required],
-      MahlakotType:["",Validators.required],
 
-    }
-   )
+
+    const [{TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4,TeudaRemark5}] = this.EachClientEachOrder
+    this.remarksArr = [TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4,TeudaRemark5]
 
   }
+
+  //can't have .filter in ngif in template
+  areThereAnyRemarksAtAll(){
+    return this.remarksArr.filter(rmrk=>rmrk).length
+  }
+
+  getRemarkHeader(i:number){
+    switch (i) {
+      case 0:
+        return 'הערה ראשית'
+      case 1:
+        return 'הערה 1'
+      case 2:
+        return 'הערה 2'
+      case 3:
+        return 'הערה 3'
+      case 4:
+        return 'הערה 4'
+
+      default:
+        return 'הערה 5'
+    }
+  }
+
+  handleRemarksPopupChangeDisplay(val:boolean){
+    this.isRemarkPopupOpen = val
+  }
+
 
 //==========================================================================================================================================================>
 //NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS

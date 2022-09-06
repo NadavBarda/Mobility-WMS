@@ -78,27 +78,31 @@
         <span class="client-indebt__button-text client-indebt__button-text_email" >שלח תעודות לאימייל</span>
       </div> -->
       <div class="flex" style="gap:1rem">
+      <div class="flex" style="gap:1rem">
 
 
-        <label for="Date" class="client-info__number col justify-align-center" style="order:0; margin-right:0.7rem">יצירה:</label>
+        <label for="CreateMonth" class="client-info__number col justify-align-center" style="order:0; margin-right:0.7rem">יצירה:</label>
         <div class="client-indebt__button">
-          <form [formGroup]="form" (change)="DateChange()" style="font-size: 20px;">
-            <input type="date" formControlName="Date" id="Date" style="height: 20px;font-size: 18px;" />
+          <form [formGroup]="form" style="font-size: 20px;">
+            <select formControlName="CreateMonth" id="CreateMonth">
+              <option *ngFor="let month of Months;let i = index" [value]="i">{{month}}</option>
+            </select>
           </form>
         </div>
 
       </div>
       <div class="flex" style="gap:1rem">
-      <label for="Month" class="client-info__number col justify-align-center" style="order:0; margin-right:0.7rem">חודש פרעון:</label>
+      <label for="DueMonth" class="client-info__number col justify-align-center" style="order:0; margin-right:0.7rem">פרעון:</label>
       <div class="client-indebt__button">
         <form [formGroup]="form" style="font-size: 20px;">
 
-          <select formControlName="Month" id="Month">
+          <select formControlName="DueMonth" id="DueMonth">
             <option *ngFor="let month of Months;let i = index" [value]="i">{{month}}</option>
           </select>
         </form>
       </div>
-      </div>
+    </div>
+  </div>
         </div>
 
 
@@ -119,10 +123,10 @@
 
               <tr  *ngFor="let ocid of OneClientInfoDebt; let i = index">
 
-                <td class="report-table__table-body-name"><input type="checkbox" (click)="DebtChecked(ocid.rownum,ocid.DebtDocOpenToPay)" id="check{{ocid.rownum}}" style="width: 20px;height: 20px;"></td>
-                <!-- <td class="report-table__table-body-name"><input type="checkbox" (click)="DebtChecked(ocid.rownum,ocid.DebtDocOpenToPay)" id="check{{ocid.rownum}}" style="width: 20px;height: 20px;" [indeterminate]="true"></td> -->
+                <!-- <td class="report-table__table-body-name"><input type="checkbox" (click)="DebtChecked(ocid.rownum,ocid.DebtDocOpenToPay)" id="check{{ocid.rownum}}" style="width: 20px;height: 20px;"></td> -->
+                <td class="report-table__table-body-name"><input type="checkbox" (click)="DebtChecked(ocid.rownum,ocid.DebtDocOpenToPay)" id="check{{ocid.rownum}}" style="width: 20px;height: 20px;" [indeterminate]="true"></td>
                 <td class="report-table__table-body-name" (click)="MoveToHovEach(ocid.DebtDocNum, i)">{{ocid.DebtDocNum}}</td>
-                <td class="report-table__table-body-name" id="hov{{ocid.rownum}}" >{{ocid.DebtDocOpenToPay | currency:'ILS':'symbol':'1.0-2'}}</td>
+                <td class="report-table__table-body-name" [style.color]="ocid.DebtDocOpenToPay > 0 ? 'black':'#F65944'" id="hov{{ocid.rownum}}" >{{ocid.DebtDocOpenToPay | currency:'ILS':'symbol':'1.0-2'}}</td>
 
                 <td class="report-table__table-body-name" (click)="MoveToHovEach(ocid.DebtDocNum, i)">{{ ocid.DebtDocCreateDate| date:'dd-MM-YYYY'}}</td>
                 <td class="report-table__table-body-name">{{ocid.DebtDocToPayDate| date:'dd-MM-YYYY'}}</td>

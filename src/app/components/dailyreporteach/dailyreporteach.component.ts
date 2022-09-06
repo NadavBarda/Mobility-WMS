@@ -26,11 +26,14 @@ export class DailyreporteachComponent implements OnInit {
 
   agentInfo:LoginResponse = {}
 
+  // addressToDisplay = this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
+  // ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
+  // : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || 'לא קיימת'
+
   ngOnInit(): void {
 
     window.scrollTo(0, 0);
 
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
     if (this._ss.CustomerInformation === null) {
       if (localStorage.getItem("CustomerInformation") !== null) {
         this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
@@ -44,7 +47,6 @@ export class DailyreporteachComponent implements OnInit {
 
 
     console.log({TeudotDetailsEach:this.TeudotDetailsEach})
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
     if(!this._ss.TeudotDetailsEach){
       this.router.navigate(['dailyreport'])
@@ -53,7 +55,9 @@ export class DailyreporteachComponent implements OnInit {
     const [{TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4}] = this.TeudotDetailsEach
     this.remarksArr = [TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4]
     console.log(this.remarksArr)
+
   }
+
 
   public BackToClientTeudot() {
     this.router.navigate(['dailyreport'])
@@ -63,13 +67,6 @@ export class DailyreporteachComponent implements OnInit {
   remarksArr = []
   handleRemarksPopupChangeDisplay(val:boolean){
     this.isRemarkPopupOpen = val
-    // if (val){
-    //   const [{TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4}] = this.TeudotDetailsEach
-    //   this.remarksArr = [TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4]
-    // } else {
-    // this.remarksArr = []
-    // }
-    // this.isRemarkPopupOpen = true;
 
   }
 
@@ -77,7 +74,6 @@ export class DailyreporteachComponent implements OnInit {
   areThereAnyRemarksAtAll(){
     return this.remarksArr.filter(rmrk=>rmrk).length
   }
-
 
 
   createPdfInServer(){
@@ -102,15 +98,12 @@ export class DailyreporteachComponent implements OnInit {
     })
   }
 
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
 
   openDuplicatePopup(bool:boolean){
     this.PopDuplicate = bool
   }
 
   public AskDuplicate() {
-    // alert("מצטערים, אין אפשרות לשכפל את התעודה כרגע")
     this.PopDuplicate = true
   }
 
@@ -121,8 +114,6 @@ export class DailyreporteachComponent implements OnInit {
   }
 
   public DuplicateOrder(Type) {
-
-    // alert("מצטערים, אין אפשרות לשכפל את התעודה כרגע")
 
     this.AllOrder = []
 
@@ -160,35 +151,6 @@ export class DailyreporteachComponent implements OnInit {
         IfChangePriceOrDisc: this._ss.TeudotDetailsEach[x].IfChangePriceOrDisc,
         PriceInInput: this._ss.TeudotDetailsEach[x].Price,
       })
-
-      // Stock:Stock,
-      // ProductId:ProductId,
-      // Product_Name:Product_Name,
-      // Price:DocNetPrice,
-      // PermPrice:Price,
-      // ItemPack:ItemPack,
-      // TeudaQuantity:0,
-      // TeudaPackQuantity:0,
-      // TeudaBonusQuantity:0,
-      // YehidotPrice:0,
-      // ArizotPrice:0,
-      // ItemBarcode:ItemBarcode,
-      // TeudaItemRemark:"",
-      // TeudaRemark:"",
-      // ChangePrice:DocNetPrice,
-      // ChangeDiscount:0,
-      // ItemPicName:ItemPicName,
-      // BD:BD,
-      // BP:BP,
-      // BM:BM,
-      // MinPrice:MinPrice,
-      // qt:qt,
-      // BS:BS,
-      // Ptve:this._ss.VersionNumber,
-      // Duplicate:"false",
-      // DuplicateOrder:"false",
-      // IfChangePriceOrDisc:1,
-      // PriceInInput:DocNetPrice,
 
     }
 
@@ -228,10 +190,6 @@ export class DailyreporteachComponent implements OnInit {
       default:
         return 'הערה 5'
     }
-  }
-
-  shouldOtherRemarksButtonShow(){
-    return
   }
 
   // @ViewChild('toPrint', { static: true }) content: ElementRef;
@@ -454,28 +412,6 @@ export class DailyreporteachComponent implements OnInit {
   //   //    return pdf
   //   // })
   // }
-  //==========================================================================================================================================================>
 
-  //==========================================================================================================================================================>
-
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerRelative = false;
-
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
-
-    if (value) {
-      this.headerRelative = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerRelative = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
-  }
-
-  //==========================================================================================================================================================>
 }
-//==========================================================================================================================================================>
+

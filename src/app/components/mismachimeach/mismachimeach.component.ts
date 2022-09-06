@@ -13,6 +13,10 @@ export class MismachimeachComponent implements OnInit {
   constructor(public _ss:StoreService,public router:Router,public _fb:FormBuilder) { }
 
   public EachClientEachOrder
+  addressToDisplay = this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
+  ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
+  : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || ''
+  // If both undefined for some reason
 
   ngOnInit(): void {
 
@@ -25,7 +29,7 @@ export class MismachimeachComponent implements OnInit {
 
           this.EachClientEachOrder = res
           this.EachClientEachOrder = this.EachClientEachOrder.recordset
-  
+
         }
       )
 

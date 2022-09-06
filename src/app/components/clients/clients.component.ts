@@ -1559,15 +1559,6 @@ export class ClientsComponent implements OnInit {
 
     this.shopFilterPop = false
 
-    // setTimeout(() => {
-    //   if(document.getElementById("Client"+this._ss.ClientForRETURN)!==null&&document.getElementById("Client"+this._ss.ClientForRETURN)!==undefined){
-    //     var elmnt = document.getElementById("Client"+this._ss.ClientForRETURN);
-    //     elmnt.scrollIntoView({block: "center"});
-    //   }
-    // }, 10);
-
-    // this.GeneralFunction()
-
   }
 
   public MoveToProductsOrderType(DocType, DocName, DocTypeShrion, NoObligoCheck, CheckMinPrice, MustCustRem1, MustCustRem2, MustCustRem3, MustCustRem4) {
