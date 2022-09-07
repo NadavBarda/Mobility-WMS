@@ -34,7 +34,7 @@ export class DohotteudoteachComponent implements OnInit {
 
     window.scrollTo(0, 0);
 
-    if (this._ss.CustomerInformation.DisplayAddVAT === '1'){
+    if (this._ss.CustomerInformation.DisplayWithVat  === '1'){
 
       if (!this._ss.valueAddedTax){
 

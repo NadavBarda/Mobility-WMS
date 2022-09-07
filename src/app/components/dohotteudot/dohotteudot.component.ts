@@ -66,7 +66,7 @@ export class DohotteudotComponent implements OnInit {
       this.router.navigate(['login'])
     }
 
-    if (this._ss.CustomerInformation.DisplayAddVAT === '1'){
+    if (this._ss.CustomerInformation.DisplayWithVat  === '1'){
 
       // is 0
       if (!this._ss.valueAddedTax){
@@ -99,7 +99,7 @@ export class DohotteudotComponent implements OnInit {
               this.Doc.push({ DocTypeName: this.AllClientsSearch[x].DocTypeName })
             }
 
-            if (this._ss.CustomerInformation.DisplayAddVAT === '1'){
+            if (this._ss.CustomerInformation.DisplayWithVat  === '1'){
 
               this.AllClientsSearch[x].DocTotalSum = this.AllClientsSearch[x].DocTotalSum * (1 + this._ss.valueAddedTax/100)
 
@@ -473,7 +473,7 @@ export class DohotteudotComponent implements OnInit {
         this._ss.TeudotDetailsEach = res
         this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset
 
-        if (this._ss.CustomerInformation.DisplayAddVAT === '1'){
+        if (this._ss.CustomerInformation.DisplayWithVat  === '1'){
 
           this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.map(td=>({...td,DocPrice:td.DocPrice * (1 + (this.custVAT/100)),DocTotalRow:td.DocTotalRow * (1 + (this.custVAT/100))}))
 
