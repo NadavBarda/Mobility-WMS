@@ -76,7 +76,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V615"
+  public VersionNumber = "V615.3"
 
   public SaveTeudotDohot = null
 
@@ -137,6 +137,8 @@ export class StoreService {
 
   public ParamBitzoimClientCard = null
   public allGroupDiscounts = []
+
+  valueAddedTax = 0
 
   adminBizoaSearchArrays: { DocArr?: string[], AgentArray?: string[] } = {}
 

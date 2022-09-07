@@ -1,8 +1,7 @@
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
+import { FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 
 @Component({
@@ -13,9 +12,15 @@ import { compress, decompress } from 'lz-string';
 export class DohotteudotComponent implements OnInit {
 
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
-  public form: FormGroup
+   form = this._fb.group({
+    Date: ["", Validators.required],
+    ClientSearch: ["", Validators.required],
+    FromDate: ["", Validators.required],
+    ToDate: ["", Validators.required],
+    DocType: ["", Validators.required],
+  })
 
   public AllClients = []
 
@@ -35,6 +40,12 @@ export class DohotteudotComponent implements OnInit {
 
   reportSearch= null
 
+  longestClientName
+
+  widthForClientName
+
+  custVAT = this._ss.valueAddedTax
+
 
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
@@ -42,16 +53,6 @@ export class DohotteudotComponent implements OnInit {
   ngOnInit(): void {
 
     this._ss.CompanyNumForDuplicate = null
-
-    this.form = this._fb.group({
-      Date: ["", Validators.required],
-      ClientSearch: ["", Validators.required],
-      FromDate: ["", Validators.required],
-      ToDate: ["", Validators.required],
-      DocType: ["", Validators.required],
-    })
-
-
 
     window.scrollTo(0, 0);
 
@@ -65,6 +66,16 @@ export class DohotteudotComponent implements OnInit {
       this.router.navigate(['login'])
     }
 
+    if (this._ss.CustomerInformation.DisplayWithVat  === '1'){
+
+      // is 0
+      if (!this._ss.valueAddedTax){
+
+        this._ss.valueAddedTax = (JSON.parse(decompress(localStorage.getItem('AllClients'))))[0].CustVat
+      }
+
+    }
+
     if (this._ss.SaveTeudotDohot === null) {
       this._ss.GetAllTeudotAgentNew().subscribe(
         res => {
@@ -72,6 +83,9 @@ export class DohotteudotComponent implements OnInit {
           this.Loading = false
 
           this.AllClientsSearch = res
+          console.log(res);
+          console.log(this._ss.CustomerInformation);
+
           this.AllClientsSearch = this.AllClientsSearch.recordset
           this._ss.SaveTeudotDohot = this.AllClientsSearch
 
@@ -85,14 +99,28 @@ export class DohotteudotComponent implements OnInit {
               this.Doc.push({ DocTypeName: this.AllClientsSearch[x].DocTypeName })
             }
 
+            if (this._ss.CustomerInformation.DisplayWithVat  === '1'){
+
+              this.AllClientsSearch[x].DocTotalSum = this.AllClientsSearch[x].DocTotalSum * (1 + this._ss.valueAddedTax/100)
+
+              }
+
+            if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - 2629800000)) {
+
+              this.AllClients.push(this.AllClientsSearch[x])
+            }
 
           }
 
-          for (let x = 0; x < this.AllClientsSearch.length; x++) {
-            if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - 2629800000)) this.AllClients.push(this.AllClientsSearch[x])
-            // this.AllClients.push(this.AllClientsSearch[x])
+          // for (let x = 0; x < this.AllClientsSearch.length; x++) {
 
-          }
+          //  this.AllClients.push(this.AllClientsSearch[x])
+
+          // }
+
+          this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length))
+          this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 8 : this.longestClientName * 5.7)
+          console.log(this.longestClientName);
         }
       )
     } else {
@@ -103,11 +131,25 @@ export class DohotteudotComponent implements OnInit {
         this.AllClientsSearch = this._ss.SaveTeudotDohot
 
         for (let x = 0; x < this.AllClientsSearch.length; x++) {
-          if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - 2629800000)) this.AllClients.push(this.AllClientsSearch[x])
+          if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - 2629800000)){
+
+            // if (this._ss.CustomerInformation.DisplayAddVAT === '1'){
+
+            //   this.AllClientsSearch[x].DocTotalSum = this.AllClientsSearch[x].DocTotalSum * (1 + this._ss.valueAddedTax/100)
+
+            //   }
+
+            this.AllClients.push(this.AllClientsSearch[x])
+
+          }
           // this.AllClients.push(this.AllClientsSearch[x])
 
 
         }
+
+        this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length))
+        this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 7 : this.longestClientName * 5.2)
+        console.log(this.longestClientName);
 
         this.LoadingBack = false
 
@@ -115,6 +157,8 @@ export class DohotteudotComponent implements OnInit {
 
 
     }
+
+
 
   }
 
@@ -429,6 +473,12 @@ export class DohotteudotComponent implements OnInit {
         this._ss.TeudotDetailsEach = res
         this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset
 
+        if (this._ss.CustomerInformation.DisplayWithVat  === '1'){
+
+          this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.map(td=>({...td,DocPrice:td.DocPrice * (1 + (this.custVAT/100)),DocTotalRow:td.DocTotalRow * (1 + (this.custVAT/100))}))
+
+          }
+
         this.router.navigate(['dohotteudoteach'])
       }
 
@@ -450,10 +500,10 @@ export class DohotteudotComponent implements OnInit {
     this.HelpAllClients = []
     this.AllClients = []
 
-    for (let x = 0; x < this.AllClientsSearch.length; x++) {
-      if (this.AllClients.length < 300) {
+    for (let x = 0; x < 300; x++) {
+      // if (this.AllClients.length < 300) {
         this.AllClients.push(this.AllClientsSearch[x])
-      }
+      // }
 
     }
 
