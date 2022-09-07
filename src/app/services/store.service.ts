@@ -138,6 +138,8 @@ export class StoreService {
   public ParamBitzoimClientCard = null
   public allGroupDiscounts = []
 
+  valueAddedTax = 0
+
   adminBizoaSearchArrays: { DocArr?: string[], AgentArray?: string[] } = {}
 
   //TODO Find out if Webview support window object

@@ -1,8 +1,7 @@
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
+import {  FormBuilder } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 
 @Component({
@@ -12,7 +11,7 @@ import { compress, decompress } from 'lz-string';
 })
 export class DohotteudoteachComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
   public TeudotDetailsEach = []
 
@@ -21,6 +20,9 @@ export class DohotteudoteachComponent implements OnInit {
   public PopDuplicate = false
 
   public ConfirmPop = false
+
+  custVAT = this._ss.valueAddedTax
+
 
   ngOnInit(): void {
 
@@ -31,6 +33,15 @@ export class DohotteudoteachComponent implements OnInit {
     }
 
     window.scrollTo(0, 0);
+
+    if (this._ss.CustomerInformation.DisplayAddVAT === '1'){
+
+      if (!this._ss.valueAddedTax){
+
+        this._ss.valueAddedTax = (JSON.parse(decompress(localStorage.getItem('AllClients'))))[0].CustVat
+      }
+
+    }
 
   }
 
