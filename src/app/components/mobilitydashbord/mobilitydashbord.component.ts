@@ -147,222 +147,38 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
       window.scrollTo(0, 0);
 
-      // if (this._ss.CustomerInformation.Submanagers == '1'){
-      if (true){
-        this._ss.getAdminAgents().subscribe({
-          next:res=>{
+      if (this._ss.CustomerInformation.Submanagers == '1'){
+        
+        if (!this._ss.agentsOfSubmanager.length){
 
-            if (typeof res == 'string'){
-              alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית')
-              return
-            }
+          this._ss.getAdminAgents().subscribe({
+            next:res=>{
 
-            this.agentsToGet = res.recordset.map(obj=>obj.Agent)
-            this.agentsToGet.push(this._ss.AgentIdConnected)
-
-            //TODO refactor this eventually
-
-            this._ss.GetTeudotDashbord(this.agentsToGet).subscribe(
-              (res: any) => {
-
-                console.log(res);
-                //Respect query order in index.js
-                if (this._ss.CustomerInformation?.OrderByInDashboard == '1'){
-                  this.Teudot = res.recordset
-                } else {
-
-                  this.Teudot = res.recordset
-                  .sort((a,b)=>{
-                    if (a.TeudaDate > b.TeudaDate) {
-                      return -1;
-                    }
-                    if (a.TeudaDate < b.TeudaDate) {
-                      return 1;
-                    }
-                    return 0;
-                  })
+              if (typeof res == 'string'){
+                alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית')
+                return
               }
 
+              this.agentsToGet = res.recordset.map(obj=>obj.Agent)
+              this.agentsToGet.push(this._ss.AgentIdConnected)
+
+              this.getAllTeudot()
 
 
-                for (let x = 0; x < this.Teudot.length; x++) {
-                  if (this.Teudot[x].TeudaType === 11 || this.Teudot[x].TeudaType === 170 || this.Teudot[x].TeudaType === 171 || this.Teudot[x].TeudaType === 172) {
-                    this.Teudot[x].TeudaTypeName = "הזמנה"
-                  }
-                  if (this.Teudot[x].TeudaType === 74) {
-                    this.Teudot[x].TeudaTypeName = "ת. החזרה"
-                  }
-                  if (this.Teudot[x].TeudaType === 7) {
-                    this.Teudot[x].TeudaTypeName = "הצעת מחיר"
-                  }
-                  if (this.Teudot[x].TeudaType === 88) {
-                    this.Teudot[x].TeudaTypeName = "הזמנה משריון"
-                  }
-                  if (this.Teudot[x].TeudaType === 17) {
-                    this.Teudot[x].TeudaTypeName = "הזמנת רכש"
-                  }
+            },
+            error(err) {
+              alert("שגיאת שרת")
+            },
+          })
 
-                  if (this.SeeTrucks === '1') {
-                    for (let y = 0; y < this.LocalSaveTrucksSent.length; y++) {
-                      if (this.Teudot[x].TeudaNum === this.LocalSaveTrucksSent[y].TeudaNum) {
-                        if (this.Teudot[x].TruckNum === '') {
-                          this.Teudot[x].TruckNum = this.LocalSaveTrucksSent[y].TruckNum
-                        }
-                      }
-                    }
-                  }
-
-                }
-                this.AllTeudotReset = this.Teudot
-
-                for (let x = 0; x < this.Teudot.length; x++) {
-                  this.TotalArray += this.Teudot[x].TeudaTotalSum
-                }
-
-                if (this._ss.CustomerInformation.CustNum === '10052') {
-                  console.log(this.Teudot);
-
-                  this._ss.AgentsForAdmin().subscribe(
-                    res => {
-                      console.log(res);
-
-                      this.AgentsForAdminArray = res
-                      this.AgentsForAdminArray = this.AgentsForAdminArray.recordset
-                      for (let x = 0; x < this.Teudot.length; x++) {
-                        for (let y = 0; y < this.AgentsForAdminArray.length; y++) {
-                          if (this.AgentsForAdminArray[y].ag === this.Teudot[x].AgentID) {
-                            this.FilterTeudot.push(this.Teudot[x].Agent)
-                          }
-                        }
-                      }
-                      this.Teudot = this.FilterTeudot
-                      this.AllTeudotReset = this.FilterTeudot
-                      this.TotalArray = 0
-                      for (let x = 0; x < this.Teudot.length; x++) {
-                        this.TotalArray += this.Teudot[x].TeudaTotalSum
-                      }
-                      console.log(this.Teudot);
-
-
-                    }
-                  )
-                }
-
-                this._ss.GetAllAgents().subscribe(
-                  res => {
-                    this.Agents = res
-                    this.Agents = this.Agents.recordset
-                    this.Loading = false
-                  }
-                )
-              }, err => { alert("שגיאת שרת") }
-            )
-
-
-          },
-          error(err) {
-            alert("שגיאת שרת")
-          },
-        })
-      } else {
-
-
-
-      this._ss.GetTeudotDashbord().subscribe(
-        (res: any) => {
-
-          console.log(res);
-          //Respect query order in index.js
-          if (this._ss.CustomerInformation?.OrderByInDashboard == '1'){
-            this.Teudot = res.recordset
-          } else {
-
-            this.Teudot = res.recordset
-            .sort((a,b)=>{
-              if (a.TeudaDate > b.TeudaDate) {
-                return -1;
-              }
-              if (a.TeudaDate < b.TeudaDate) {
-                return 1;
-              }
-              return 0;
-            })
+        } else {
+          this.agentsToGet = this._ss.agentsOfSubmanager
+          this.getAllTeudot()
         }
 
+      } else {
 
-
-          for (let x = 0; x < this.Teudot.length; x++) {
-            if (this.Teudot[x].TeudaType === 11 || this.Teudot[x].TeudaType === 170 || this.Teudot[x].TeudaType === 171 || this.Teudot[x].TeudaType === 172) {
-              this.Teudot[x].TeudaTypeName = "הזמנה"
-            }
-            if (this.Teudot[x].TeudaType === 74) {
-              this.Teudot[x].TeudaTypeName = "ת. החזרה"
-            }
-            if (this.Teudot[x].TeudaType === 7) {
-              this.Teudot[x].TeudaTypeName = "הצעת מחיר"
-            }
-            if (this.Teudot[x].TeudaType === 88) {
-              this.Teudot[x].TeudaTypeName = "הזמנה משריון"
-            }
-            if (this.Teudot[x].TeudaType === 17) {
-              this.Teudot[x].TeudaTypeName = "הזמנת רכש"
-            }
-
-            if (this.SeeTrucks === '1') {
-              for (let y = 0; y < this.LocalSaveTrucksSent.length; y++) {
-                if (this.Teudot[x].TeudaNum === this.LocalSaveTrucksSent[y].TeudaNum) {
-                  if (this.Teudot[x].TruckNum === '') {
-                    this.Teudot[x].TruckNum = this.LocalSaveTrucksSent[y].TruckNum
-                  }
-                }
-              }
-            }
-
-          }
-          this.AllTeudotReset = this.Teudot
-
-          for (let x = 0; x < this.Teudot.length; x++) {
-            this.TotalArray += this.Teudot[x].TeudaTotalSum
-          }
-
-          if (this._ss.CustomerInformation.CustNum === '10052') {
-            console.log(this.Teudot);
-
-            this._ss.AgentsForAdmin().subscribe(
-              res => {
-                console.log(res);
-
-                this.AgentsForAdminArray = res
-                this.AgentsForAdminArray = this.AgentsForAdminArray.recordset
-                for (let x = 0; x < this.Teudot.length; x++) {
-                  for (let y = 0; y < this.AgentsForAdminArray.length; y++) {
-                    if (this.AgentsForAdminArray[y].ag === this.Teudot[x].AgentID) {
-                      this.FilterTeudot.push(this.Teudot[x].Agent)
-                    }
-                  }
-                }
-                this.Teudot = this.FilterTeudot
-                this.AllTeudotReset = this.FilterTeudot
-                this.TotalArray = 0
-                for (let x = 0; x < this.Teudot.length; x++) {
-                  this.TotalArray += this.Teudot[x].TeudaTotalSum
-                }
-                console.log(this.Teudot);
-
-
-              }
-            )
-          }
-
-          this._ss.GetAllAgents().subscribe(
-            res => {
-              this.Agents = res
-              this.Agents = this.Agents.recordset
-              this.Loading = false
-            }
-          )
-        }, err => { alert("שגיאת שרת") }
-      )
+      this.getAllTeudot()
     }}
 
 
@@ -374,6 +190,106 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
+
+
+  getAllTeudot(){
+    this._ss.GetTeudotDashbord(this.agentsToGet).subscribe(
+      (res: any) => {
+
+        console.log(res);
+        //Respect query order in index.js
+        if (this._ss.CustomerInformation?.OrderByInDashboard == '1'){
+          this.Teudot = res.recordset
+        } else {
+
+          this.Teudot = res.recordset
+          .sort((a,b)=>{
+            if (a.TeudaDate > b.TeudaDate) {
+              return -1;
+            }
+            if (a.TeudaDate < b.TeudaDate) {
+              return 1;
+            }
+            return 0;
+          })
+      }
+
+
+
+        for (let x = 0; x < this.Teudot.length; x++) {
+          if (this.Teudot[x].TeudaType === 11 || this.Teudot[x].TeudaType === 170 || this.Teudot[x].TeudaType === 171 || this.Teudot[x].TeudaType === 172) {
+            this.Teudot[x].TeudaTypeName = "הזמנה"
+          }
+          if (this.Teudot[x].TeudaType === 74) {
+            this.Teudot[x].TeudaTypeName = "ת. החזרה"
+          }
+          if (this.Teudot[x].TeudaType === 7) {
+            this.Teudot[x].TeudaTypeName = "הצעת מחיר"
+          }
+          if (this.Teudot[x].TeudaType === 88) {
+            this.Teudot[x].TeudaTypeName = "הזמנה משריון"
+          }
+          if (this.Teudot[x].TeudaType === 17) {
+            this.Teudot[x].TeudaTypeName = "הזמנת רכש"
+          }
+
+          if (this.SeeTrucks === '1') {
+            for (let y = 0; y < this.LocalSaveTrucksSent.length; y++) {
+              if (this.Teudot[x].TeudaNum === this.LocalSaveTrucksSent[y].TeudaNum) {
+                if (this.Teudot[x].TruckNum === '') {
+                  this.Teudot[x].TruckNum = this.LocalSaveTrucksSent[y].TruckNum
+                }
+              }
+            }
+          }
+
+        }
+        this.AllTeudotReset = this.Teudot
+
+        for (let x = 0; x < this.Teudot.length; x++) {
+          this.TotalArray += this.Teudot[x].TeudaTotalSum
+        }
+
+        if (this._ss.CustomerInformation.CustNum === '10052') {
+          console.log(this.Teudot);
+
+          this._ss.AgentsForAdmin().subscribe(
+            res => {
+              console.log(res);
+
+              this.AgentsForAdminArray = res
+              this.AgentsForAdminArray = this.AgentsForAdminArray.recordset
+              for (let x = 0; x < this.Teudot.length; x++) {
+                for (let y = 0; y < this.AgentsForAdminArray.length; y++) {
+                  if (this.AgentsForAdminArray[y].ag === this.Teudot[x].AgentID) {
+                    this.FilterTeudot.push(this.Teudot[x].Agent)
+                  }
+                }
+              }
+              this.Teudot = this.FilterTeudot
+              this.AllTeudotReset = this.FilterTeudot
+              this.TotalArray = 0
+              for (let x = 0; x < this.Teudot.length; x++) {
+                this.TotalArray += this.Teudot[x].TeudaTotalSum
+              }
+              console.log(this.Teudot);
+
+
+            }
+          )
+        }
+
+        this._ss.GetAllAgents().subscribe(
+          res => {
+            this.Agents = res
+            this.Agents = this.Agents.recordset
+            this.Loading = false
+          }
+        )
+      }, err => { alert("שגיאת שרת") }
+    )
+  }
+
 
   public ChooseTruckPopAll = false
   public TeudaNumChoosenAll
