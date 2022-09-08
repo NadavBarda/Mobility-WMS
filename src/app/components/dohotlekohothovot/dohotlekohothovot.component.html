@@ -85,7 +85,7 @@
             <th class="report-table__table-head-name" (click)="SortName()">שם לקוח</th>
             <th class="report-table__table-head-code" (click)="SortId()">קוד לקוח</th>
             <th class="report-table__table-head-quantity" (click)="SortMlay()">חוב</th>
-            <th class="report-table__table-head-quantity">חברה</th>
+            <th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys > 1">חברה</th>
 
           </tr>
         </thead>
@@ -97,7 +97,7 @@
             <td class="report-table__table-body-name">{{ac.Client_Name}}</td>
             <td class="report-table__table-body-code">{{ac.ClientId}}</td>
             <td class="report-table__table-body-quantity" dir="ltr">{{ac.COD | number:'1.0-2':'en-US'}}</td>
-            <td class="report-table__table-body-code">{{ac.company}}</td>
+            <td class="report-table__table-body-code" *ngIf="HasMultipleCompanys > 1">{{ac.company}}</td>
 
           </tr>
 
@@ -109,7 +109,7 @@
 <!-- end report table markup -->
 
 <!-- markup for sort popup -->
-<div class="popup" *ngIf="showFilterPopup">
+<!-- <div class="popup" *ngIf="showFilterPopup">
   <div class="overlay"></div>
   <div class="report-table-popup report-table-popup_sort popup__content">
     <div class="popup__close" (click)="showHideFilterPopup(false)"></div>
@@ -188,5 +188,5 @@
       </div>
     </div>
   </div>
-</div>
+</div> -->
 <!-- end markup for sort popup -->

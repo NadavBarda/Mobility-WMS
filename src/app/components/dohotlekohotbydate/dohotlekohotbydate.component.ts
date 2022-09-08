@@ -17,7 +17,7 @@ export class DohotlekohotbydateComponent implements OnInit {
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
 
   toogleInput = false;
-  showFilterPopup = false;
+  // showFilterPopup = false;
   searchActive = false;
 
   public form: FormGroup
@@ -193,10 +193,6 @@ export class DohotlekohotbydateComponent implements OnInit {
 
   }
 
-  public GetHovotClientSecond() {
-
-  }
-
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
@@ -264,32 +260,32 @@ export class DohotlekohotbydateComponent implements OnInit {
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
-  showHideFilterPopup(value): void {
-    this.showFilterPopup = value;
-  }
+  // showHideFilterPopup(value): void {
+  //   this.showFilterPopup = value;
+  // }
 
   searchFocus(value): void {
     this.searchActive = value;
   }
 
 
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerRelative = false;
+  // burgerMenu = false;
+  // burgerMenuNoScroll = false;
+  // headerRelative = false;
 
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
+  // showHideMenu(value: boolean): void {
+  //   this.burgerMenu = value;
 
-    if (value) {
-      this.headerRelative = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerRelative = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
-  }
+  //   if (value) {
+  //     this.headerRelative = value;
+  //     this.burgerMenuNoScroll = value;
+  //   } else {
+  //     setTimeout(() => {
+  //       this.headerRelative = value;
+  //       this.burgerMenuNoScroll = value;
+  //     }, 1000);
+  //   }
+  // }
 
 
   public SearchClear() {

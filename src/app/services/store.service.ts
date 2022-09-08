@@ -8,6 +8,7 @@ import { SQLError } from '../Interfaces/sqlerror';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { AllProducts } from '../Interfaces/all-products';
 import { MlayRes } from '../Interfaces/mlay-res';
+import { Submanagers } from '../Interfaces/submanagers';
 // import { catchError, timeout } from 'rxjs/operators';
 // import { of } from 'rxjs';
 
@@ -1024,8 +1025,21 @@ export class StoreService {
   //==============================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
   //DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
-  public GetTeudotDashbord() {
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord')
+  public GetTeudotDashbord(agents = []) {
+
+    let addendum = ''
+
+    for (const agnt of agents) {
+      if (addendum) addendum += '&'
+      addendum += `agents=${agnt}`
+    }
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord/?'+addendum)
+
+  }
+
+  getAdminAgents(){
+    return this.http.get<ResponseFromExpress<Submanagers>>(this.CustomerInformation.CustServer+'/mobil/get-TAdminAgents/?admin='+this.AgentIdConnected)
   }
 
   public GetTeudotEach(TeudaNum) {
