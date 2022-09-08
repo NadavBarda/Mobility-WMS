@@ -77,7 +77,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V615.6"
+  public VersionNumber = "V615.7"
 
   public SaveTeudotDohot = null
 
@@ -1052,8 +1052,16 @@ export class StoreService {
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/dash/' + TeudaNum)
   }
 
-  public GetAllAgents() {
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/all')
+  public GetAllAgents(agents=[]) {
+
+    let addendum = ''
+
+    for (const agnt of agents) {
+      if (addendum) addendum += '&'
+      addendum += `agents=${agnt}`
+    }
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/all?'+addendum)
   }
 
   public GetProductsToEditTeuda(value) {

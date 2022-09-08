@@ -1,5 +1,5 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { fromEvent, Observable, Subscription } from 'rxjs';
@@ -18,28 +18,16 @@ export class AdminUsersComponent implements OnInit,OnDestroy {
 
   constructor(public _ss:StoreService,public router: Router, public _fb:FormBuilder) { }
 
-  public form: FormGroup
   public Teudot
   public AllTeudotReset
-  public TeudotEach
-  public TeudotEachString
-  public Main = true
-  public Each = false
-  public Last = false
-
-  public LoadingSeeTeuda = false
-  public SeeTeudaLoaded = false
 
   public TeudotTableEach
   public LoaingConfirm = false
   public TotalArrayChecked = 0
   public TotalArray = 0
-  public ArrayChecked = []
   public HasMultipleCompanys
   public SeeTrucks = '0'
   public Admin
-  public LocalSaveTrucksSent = []
-  public LocalSaveTrucksSentHelp
 
   public AgentsForAdminArray
   public FilterTeudot = []
@@ -86,31 +74,7 @@ export class AdminUsersComponent implements OnInit,OnDestroy {
         this._ss.CustNum = localStorage.getItem("CustNum")
       }
 
-      if (this._ss.CustomerInformation.CustNum === '11111' || this._ss.CustNum === '11111') {
-        this.SeeTrucks = '1'
-      }
-
-      if (localStorage.getItem('LocalSaveTrucksSent') !== null) {
-        this.LocalSaveTrucksSentHelp = localStorage.getItem('LocalSaveTrucksSent')
-        this.LocalSaveTrucksSentHelp = JSON.parse(this.LocalSaveTrucksSentHelp)
-        this.LocalSaveTrucksSent = this.LocalSaveTrucksSentHelp
-      }
-
       this.HasMultipleCompanys = localStorage.getItem("HasMultipleCompanys")
-
-      this.form = this._fb.group({
-        Month: ["", Validators.required],
-        Day: ["", Validators.required],
-        AgentChosen: ["", Validators.required],
-        Status: ["", Validators.required],
-        Truck: ["", [Validators.required,Validators.minLength(6)]],
-        TruckAll: ["", [Validators.required,Validators.minLength(6)]],
-        TeudaQuantity: [0, [Validators.required, Validators.min(0)]],
-        TeudaPackQuantity: [0, [Validators.required, Validators.min(0)]],
-        TeudaBonusQuantity: [0, [Validators.required, Validators.min(0)]],
-        TeudaItemDiscount: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
-        TeudaPrice: [0, [Validators.required, Validators.min(0)]],
-      })
 
       this.windowWidth = window.innerWidth
       this.resizeObservable$ = fromEvent(window, 'resize')
@@ -122,14 +86,40 @@ export class AdminUsersComponent implements OnInit,OnDestroy {
 
       if (this._ss.CustomerInformation?.CustNum != '10052'){
 
-        this._ss.GetAllAgents().subscribe(
-          res => {
-            this.Agents = res
-            this.Agents = this.Agents.recordset
-            setTimeout(() => { this.rightSideOfTable.nativeElement.scrollIntoView() }, 10)
-            this.Loading = false
+        if (this._ss.CustomerInformation.Submanagers == '1'){
+
+          if (!this._ss.agentsOfSubmanager.length){
+
+            this._ss.getAdminAgents().subscribe({
+              next:res=>{
+
+                if (typeof res == 'string'){
+                  alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית')
+                  return
+                }
+
+                this.agentsToGet = res.recordset.map(obj=>obj.Agent)
+                this.agentsToGet.push(this._ss.AgentIdConnected)
+
+                this.getAllAgents()
+
+
+              },
+              error(err) {
+                alert("שגיאת שרת")
+              },
+            })
+
+          } else {
+            this.agentsToGet = this._ss.agentsOfSubmanager
+            this.getAllAgents()
+
           }
-        )
+
+        } else {
+          this.getAllAgents()
+      }
+
       } else {
 
 
@@ -237,6 +227,17 @@ export class AdminUsersComponent implements OnInit,OnDestroy {
       }, err => { alert("שגיאת שרת") }
     )
 
+  }
+
+  getAllAgents(){
+    this._ss.GetAllAgents(this.agentsToGet).subscribe(
+      res => {
+        this.Agents = res
+        this.Agents = this.Agents.recordset
+        setTimeout(() => { this.rightSideOfTable.nativeElement.scrollIntoView() }, 10)
+        this.Loading = false
+      }
+    )
   }
 
 }
