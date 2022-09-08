@@ -162,7 +162,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
             //TODO refactor this eventually
 
-            this._ss.GetTeudotDashbord().subscribe(
+            this._ss.GetTeudotDashbord(this.agentsToGet).subscribe(
               (res: any) => {
 
                 console.log(res);
