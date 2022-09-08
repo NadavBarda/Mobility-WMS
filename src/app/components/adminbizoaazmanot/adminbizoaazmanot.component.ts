@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit, Inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -21,6 +21,10 @@ export class AdminbizoaazmanotComponent implements OnInit {
   public form: FormGroup
   public TodayDate = new Date()
 
+  shouldShowCompanies:number = 0
+
+  agentsToGet = []
+
   //==============================================================================================================================================>
 
   ngOnInit(): void {
@@ -42,24 +46,41 @@ export class AdminbizoaazmanotComponent implements OnInit {
 
       this._ss.UserNameConnected = localStorage.getItem('UserName')
       this._ss.AgentIdConnected = localStorage.getItem('AgentId')
-      this._ss.GetAgentsList().subscribe(
-        res => {
 
-          this.AdminSeeAgents = res
-          this.AdminSeeAgents = this.AdminSeeAgents.recordset
-          this.AdminSeeAgentsMain = this.AdminSeeAgents
+      if (this._ss.CustomerInformation.Submanagers == '1'){
 
-          for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
-            if (this.AdminSeeAgentsMain[x].td.toString().slice(0, 10) === this.TodayDate.toString().slice(0, 10)) {
-              this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x])
-              this.Total += this.AdminSeeAgentsMain[x].sum1
+        if (!this._ss.agentsOfSubmanager.length){
 
-            }
+          this._ss.getAdminAgents().subscribe({
+            next:res=>{
 
-          }
+              if (typeof res == 'string'){
+                alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית')
+                return
+              }
+
+              this.agentsToGet = res.recordset.map(obj=>obj.Agent)
+              this.agentsToGet.push(this._ss.AgentIdConnected)
+
+              this.getAgentList()
+
+
+            },
+            error(err) {
+              alert("שגיאת שרת")
+            },
+          })
+
+        } else {
+          this.agentsToGet = this._ss.agentsOfSubmanager
+          this.getAgentList()
 
         }
-      )
+
+      } else {
+        this.getAgentList()
+    }
+
     } else {
 
       this.router.navigate(['login'])
@@ -156,11 +177,34 @@ export class AdminbizoaazmanotComponent implements OnInit {
     )
 
   }
-  //==============================================================================================================================================>
-  //==============================================================================================================================================>
-  //==============================================================================================================================================>
-  //==============================================================================================================================================>
-  //==============================================================================================================================================>
-  //==============================================================================================================================================>
+
+  getAgentList(){
+    this._ss.GetAgentsList(this.agentsToGet).subscribe(
+      res => {
+
+        this.AdminSeeAgents = res
+        this.AdminSeeAgents = this.AdminSeeAgents.recordset
+        this.AdminSeeAgentsMain = this.AdminSeeAgents
+
+        const companiesSet:Set<number> = new Set()
+
+        for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
+
+          // Boy do I love Set. Much faster than .filter
+          companiesSet.add(this.AdminSeeAgentsMain[x].cm)
+
+          if (this.AdminSeeAgentsMain[x].td.toString().slice(0, 10) === this.TodayDate.toString().slice(0, 10)) {
+            this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x])
+            this.Total += this.AdminSeeAgentsMain[x].sum1
+
+          }
+
+        }
+
+        this.shouldShowCompanies = [...companiesSet].length
+
+      }
+    )
+  }
 
 }

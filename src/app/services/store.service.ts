@@ -8,6 +8,7 @@ import { SQLError } from '../Interfaces/sqlerror';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { AllProducts } from '../Interfaces/all-products';
 import { MlayRes } from '../Interfaces/mlay-res';
+import { Submanagers } from '../Interfaces/submanagers';
 // import { catchError, timeout } from 'rxjs/operators';
 // import { of } from 'rxjs';
 
@@ -76,7 +77,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V615.3"
+  public VersionNumber = "V615.7"
 
   public SaveTeudotDohot = null
 
@@ -141,6 +142,8 @@ export class StoreService {
   valueAddedTax = 0
 
   adminBizoaSearchArrays: { DocArr?: string[], AgentArray?: string[] } = {}
+
+  agentsOfSubmanager = []
 
   //TODO Find out if Webview support window object
   private environmentApiUrl = window && window?.location && window.location?.href && window.location.href.split(':')[0] == 'http' ? environment.HTTP.api_url : environment.HTTPS.api_url
@@ -755,9 +758,16 @@ export class StoreService {
   //==============================================================================================================================================>
   //ADMIN see agents per days  (48) ---> (הזמנות סוכן מנהל)
 
-  public GetAgentsList() {
+  public GetAgentsList(agents = []) {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/adminseetotalagentsperday')
+    let addendum = ''
+
+    for (const agnt of agents) {
+      if (addendum) addendum += '&'
+      addendum += `agents=${agnt}`
+    }
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/adminseetotalagentsperday?'+addendum)
 
   }
   //==============================================================================================================================================>
@@ -1024,8 +1034,21 @@ export class StoreService {
   //==============================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
   //DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
-  public GetTeudotDashbord() {
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord')
+  public GetTeudotDashbord(agents = []) {
+
+    let addendum = ''
+
+    for (const agnt of agents) {
+      if (addendum) addendum += '&'
+      addendum += `agents=${agnt}`
+    }
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord/?'+addendum)
+
+  }
+
+  getAdminAgents(){
+    return this.http.get<ResponseFromExpress<Submanagers>>(this.CustomerInformation.CustServer+'/mobil/get-TAdminAgents/?admin='+this.AgentIdConnected)
   }
 
   public GetTeudotEach(TeudaNum) {
@@ -1036,8 +1059,16 @@ export class StoreService {
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/dash/' + TeudaNum)
   }
 
-  public GetAllAgents() {
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/all')
+  public GetAllAgents(agents=[]) {
+
+    let addendum = ''
+
+    for (const agnt of agents) {
+      if (addendum) addendum += '&'
+      addendum += `agents=${agnt}`
+    }
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/all?'+addendum)
   }
 
   public GetProductsToEditTeuda(value) {

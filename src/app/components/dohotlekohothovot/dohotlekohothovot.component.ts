@@ -1,5 +1,5 @@
 
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit, Inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -16,7 +16,7 @@ export class DohotlekohothovotComponent implements OnInit {
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
 
   toogleInput = false;
-  showFilterPopup = false;
+  // showFilterPopup = false;
   searchActive = false;
 
   public form: FormGroup
@@ -80,14 +80,6 @@ export class DohotlekohothovotComponent implements OnInit {
 
     this.form = this._fb.group({
       ClientSearch: ["", Validators.required],
-      SectionSearch: ["", Validators.required],
-      Yehidot: ["", Validators.required],
-      Arizot: ["", Validators.required],
-      ChangePrice: ["", Validators.required],
-      ChangeDiscount: ["", Validators.required],
-      HearaForProduct: ["", Validators.required],
-      Bonus: ["", Validators.required],
-      BonusArizot: ["", Validators.required],
       Company: ["", Validators.required],
 
     }
@@ -106,8 +98,7 @@ export class DohotlekohothovotComponent implements OnInit {
 
       this.AllClients = decompress(localStorage.getItem('AllClients'))
       this.AllClients = JSON.parse(this.AllClients)
-      this.AllClientsSearch = this.AllClients
-      this.MainAc = this.AllClients
+      this.AllClientsSearch = this.MainAc = this.AllClients = this.AllClients.filter(clt=>clt.COD != 0)
 
       setTimeout(() => {
 
@@ -129,15 +120,15 @@ export class DohotlekohothovotComponent implements OnInit {
   //=====================================================================================================================================================================================================================================================================>
   public ChangeCompany() {
     window.scrollTo(0, 0);
-    this.AllClients = []
     this.AllClientsSearch = []
 
     for (let x = 0; x < this.MainAc.length; x++) {
       if (this.MainAc[x].company === JSON.parse(this.form.controls['Company'].value)) {
-        this.AllClients.push(this.MainAc[x])
+        // this.AllClients.push(this.MainAc[x])
         this.AllClientsSearch.push(this.MainAc[x])
       }
     }
+    this.AllClients = this.AllClientsSearch
   }
 
   public BackToDohot() {
@@ -188,12 +179,12 @@ export class DohotlekohothovotComponent implements OnInit {
     this.NameOne = false
 
     if (this.MlayOne === false) {
-      this.AllClients.sort(function (a, b) {
+      this.AllClients = [...this.AllClients].sort(function (a, b) {
         return a.COD - b.COD;
       });
       this.MlayOne = true
     } else {
-      this.AllClients.sort(function (a, b) {
+      this.AllClients = [...this.AllClients].sort(function (a, b) {
         return b.COD - a.COD;
       });
       this.MlayOne = false
@@ -207,12 +198,12 @@ export class DohotlekohothovotComponent implements OnInit {
     this.IdOne = false
 
     if (this.NameOne === false) {
-      this.AllClients.sort(function (a, b) {
+      this.AllClients = [...this.AllClients].sort(function (a, b) {
         return a.Client_Name - b.Client_Name;
       });
       this.NameOne = true
     } else {
-      this.AllClients.sort(function (a, b) {
+      this.AllClients = [...this.AllClients].sort(function (a, b) {
         return b.Client_Name - a.Client_Name;
       });
       this.NameOne = false
@@ -226,12 +217,12 @@ export class DohotlekohothovotComponent implements OnInit {
     this.NameOne = false
 
     if (this.IdOne === false) {
-      this.AllClients.sort(function (a, b) {
+      this.AllClients = [...this.AllClients].sort(function (a, b) {
         return a.ClientId - b.ClientId;
       });
       this.IdOne = true
     } else {
-      this.AllClients.sort(function (a, b) {
+      this.AllClients = [...this.AllClients].sort(function (a, b) {
         return b.ClientId - a.ClientId;
       });
       this.IdOne = false
@@ -242,10 +233,6 @@ export class DohotlekohothovotComponent implements OnInit {
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
-  showHideFilterPopup(value): void {
-    this.showFilterPopup = value;
-  }
-
   searchFocus(value): void {
     this.searchActive = value;
   }
@@ -255,29 +242,15 @@ export class DohotlekohothovotComponent implements OnInit {
   burgerMenuNoScroll = false;
   headerRelative = false;
 
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
-
-    if (value) {
-      this.headerRelative = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerRelative = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
-  }
-
 
   public SearchClear() {
 
-    this.AllClients = []
+    this.AllClients = this.AllClientsSearch
 
-    for (let x = 0; x < this.AllClientsSearch.length; x++) {
-      this.AllClients.push(this.AllClientsSearch[x])
+    // for (let x = 0; x < this.AllClientsSearch.length; x++) {
+    //   this.AllClients.push(this.AllClientsSearch[x])
 
-    }
+    // }
     this.toogleInputNew = false
     this.form.reset()
 
