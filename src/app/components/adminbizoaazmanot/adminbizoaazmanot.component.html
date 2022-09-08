@@ -43,7 +43,7 @@
             <th class="report-table__table-head-quantity">קוד סוכן</th>
             <th class="report-table__table-head-quantity">סה"כ יומי</th>
             <th class="report-table__table-head-quantity">תאריך</th>
-            <th class="report-table__table-head-quantity">חברה</th>
+            <th class="report-table__table-head-quantity" *ngIf="shouldShowCompanies>1">חברה</th>
           </tr>
         </thead>
         <tbody class="report-table__table-body">
@@ -53,7 +53,7 @@
             <td class="report-table__table-body-quantity">{{asa.sum1 | number:'1.0-2':'en-US'}}</td>
             <td class="report-table__table-body-quantity">
               {{asa.td.toString().slice(8,10)}}.{{asa.td.toString().slice(5,7)}}.{{asa.td.toString().slice(0,4)}}</td>
-            <td class="report-table__table-body-quantity">{{asa.cm}}</td>
+            <td class="report-table__table-body-quantity" *ngIf="shouldShowCompanies>1">{{asa.cm}}</td>
           </tr>
         </tbody>
       </table>

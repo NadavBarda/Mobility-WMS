@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit, Inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -20,6 +20,8 @@ export class AdminbizoaazmanotComponent implements OnInit {
   public AdminSeeAgentsMain
   public form: FormGroup
   public TodayDate = new Date()
+
+  shouldShowCompanies:number = 0
 
   //==============================================================================================================================================>
 
@@ -49,7 +51,13 @@ export class AdminbizoaazmanotComponent implements OnInit {
           this.AdminSeeAgents = this.AdminSeeAgents.recordset
           this.AdminSeeAgentsMain = this.AdminSeeAgents
 
+          const companiesSet:Set<number> = new Set()
+
           for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
+
+            // Boy do I love Set. Much faster than .filter
+            companiesSet.add(this.AdminSeeAgentsMain[x].cm)
+
             if (this.AdminSeeAgentsMain[x].td.toString().slice(0, 10) === this.TodayDate.toString().slice(0, 10)) {
               this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x])
               this.Total += this.AdminSeeAgentsMain[x].sum1
@@ -57,6 +65,8 @@ export class AdminbizoaazmanotComponent implements OnInit {
             }
 
           }
+
+          this.shouldShowCompanies = [...companiesSet].length
 
         }
       )

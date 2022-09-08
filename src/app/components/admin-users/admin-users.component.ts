@@ -56,6 +56,8 @@ export class AdminUsersComponent implements OnInit,OnDestroy {
   resizeObservable$: Observable<Event>
   resizeSubscription$: Subscription = new Subscription()
 
+  agentsToGet = []
+
   @ViewChild('tableRight') rightSideOfTable: ElementRef<HTMLTableCellElement>
 
 
@@ -134,25 +136,7 @@ export class AdminUsersComponent implements OnInit,OnDestroy {
       this._ss.GetTeudotDashbord().subscribe(
         (res: any) => {
 
-          console.log(res);
-          //Respect query order in index.js
-          if (this._ss.CustomerInformation?.OrderByInDashboard == '1'){
             this.Teudot = res.recordset
-          } else {
-
-            this.Teudot = res.recordset
-            .sort((a,b)=>{
-              if (a.TeudaDate > b.TeudaDate) {
-                return -1;
-              }
-              if (a.TeudaDate < b.TeudaDate) {
-                return 1;
-              }
-              return 0;
-            })
-        }
-
-
 
           for (let x = 0; x < this.Teudot.length; x++) {
 
@@ -175,7 +159,7 @@ export class AdminUsersComponent implements OnInit,OnDestroy {
             }
 
           }
-          
+
           this.AllTeudotReset = this.Teudot
 
           for (let x = 0; x < this.Teudot.length; x++) {
