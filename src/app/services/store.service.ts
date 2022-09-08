@@ -758,9 +758,16 @@ export class StoreService {
   //==============================================================================================================================================>
   //ADMIN see agents per days  (48) ---> (הזמנות סוכן מנהל)
 
-  public GetAgentsList() {
+  public GetAgentsList(agents = []) {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/adminseetotalagentsperday')
+    let addendum = ''
+
+    for (const agnt of agents) {
+      if (addendum) addendum += '&'
+      addendum += `agents=${agnt}`
+    }
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/adminseetotalagentsperday?'+addendum)
 
   }
   //==============================================================================================================================================>
