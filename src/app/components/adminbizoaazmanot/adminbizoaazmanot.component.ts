@@ -179,7 +179,7 @@ export class AdminbizoaazmanotComponent implements OnInit {
   }
 
   getAgentList(){
-    this._ss.GetAgentsList().subscribe(
+    this._ss.GetAgentsList(this.agentsToGet).subscribe(
       res => {
 
         this.AdminSeeAgents = res
