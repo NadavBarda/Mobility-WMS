@@ -52,6 +52,8 @@ export class AdminbizoateudotComponent implements OnInit {
 
   minDate = new Date()
 
+  agentsToGet = []
+
 
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
@@ -90,6 +92,74 @@ export class AdminbizoateudotComponent implements OnInit {
       this.router.navigate(['login'])
     }
 
+    if (this._ss.CustomerInformation.Submanagers == '1'){
+
+      if (!this._ss.agentsOfSubmanager.length){
+
+        this._ss.getAdminAgents().subscribe({
+          next:res=>{
+
+            if (typeof res == 'string'){
+              alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית')
+              return
+            }
+
+            this.agentsToGet = res.recordset.map(obj=>obj.Agent)
+            this.agentsToGet.push(this._ss.AgentIdConnected)
+
+            this.getAllTeudot()
+
+
+          },
+          error(err) {
+            alert("שגיאת שרת")
+          },
+        })
+
+      } else {
+        this.agentsToGet = this._ss.agentsOfSubmanager
+        this.getAllTeudot()
+      }
+
+    } else {
+
+    this.getAllTeudot()
+  }
+
+    // this.form.controls['Agent'].valueChanges.subscribe(val => {
+
+    //   console.log(val)
+    // })
+    // this.form.controls['DocType'].valueChanges.subscribe(val => {
+
+    //   console.log(val)
+    // })
+    this.form.controls['Page'].valueChanges.subscribe(val => {
+      this.numOfItemsPerPage = Number(val)
+      this.currentPage = Math.ceil(this.AllClients.length / val) < this.currentPage ? Math.ceil(this.AllClients.length / val) : this.currentPage
+    })
+    this.form.controls['FromDate'].valueChanges.subscribe(val => {
+      this.form.controls['ToDate'].reset()
+
+      this.minDate = new Date(val)
+
+    })
+    // this.form.controls['ToDate'].valueChanges.subscribe(val => {
+
+    //   if(!this.form.controls['FromDate'].value || new Date(this.form.controls['FromDate'].value).getTime() > new Date(val).getTime()){
+    //     alert("ערך 'מתאריך' אינו תקין")
+    //     this.form.controls['ToDate'].reset()
+    //   }
+    //   console.log(val)
+    // })
+
+
+
+  }
+
+  //==========================================================================================================================================================>
+
+  getAllTeudot(){
     if (this._ss.SaveTeudotDohot === null) {
       this._ss.GetAllTeudotAdmin(this._ss.AdminCompanyTeudot).subscribe(
         res => {
@@ -192,39 +262,7 @@ export class AdminbizoateudotComponent implements OnInit {
 
 
     }
-
-    // this.form.controls['Agent'].valueChanges.subscribe(val => {
-
-    //   console.log(val)
-    // })
-    // this.form.controls['DocType'].valueChanges.subscribe(val => {
-
-    //   console.log(val)
-    // })
-    this.form.controls['Page'].valueChanges.subscribe(val => {
-      this.numOfItemsPerPage = Number(val)
-      this.currentPage = Math.ceil(this.AllClients.length / val) < this.currentPage ? Math.ceil(this.AllClients.length / val) : this.currentPage
-    })
-    this.form.controls['FromDate'].valueChanges.subscribe(val => {
-      this.form.controls['ToDate'].reset()
-
-      this.minDate = new Date(val)
-
-    })
-    // this.form.controls['ToDate'].valueChanges.subscribe(val => {
-
-    //   if(!this.form.controls['FromDate'].value || new Date(this.form.controls['FromDate'].value).getTime() > new Date(val).getTime()){
-    //     alert("ערך 'מתאריך' אינו תקין")
-    //     this.form.controls['ToDate'].reset()
-    //   }
-    //   console.log(val)
-    // })
-
-
-
   }
-
-  //==========================================================================================================================================================>
 
   dateInvalid = false
 

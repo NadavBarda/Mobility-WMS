@@ -706,7 +706,7 @@ export class StoreService {
   //==============================================================================================================================================>
   //Historya Agent (43) ---> (היסטוריה סוכן)
 
-  public GetAllTeudotAdmin(Company) {
+  public GetAllTeudotAdmin(Company, agents = []) {
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory' + '/' + Company)
 
@@ -760,12 +760,7 @@ export class StoreService {
 
   public GetAgentsList(agents = []) {
 
-    let addendum = ''
-
-    for (const agnt of agents) {
-      if (addendum) addendum += '&'
-      addendum += `agents=${agnt}`
-    }
+    const addendum = handleAddendum(agents)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/adminseetotalagentsperday?'+addendum)
 
@@ -1036,12 +1031,7 @@ export class StoreService {
   //DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
   public GetTeudotDashbord(agents = []) {
 
-    let addendum = ''
-
-    for (const agnt of agents) {
-      if (addendum) addendum += '&'
-      addendum += `agents=${agnt}`
-    }
+    const addendum = handleAddendum(agents)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord/?'+addendum)
 
@@ -1061,12 +1051,7 @@ export class StoreService {
 
   public GetAllAgents(agents=[]) {
 
-    let addendum = ''
-
-    for (const agnt of agents) {
-      if (addendum) addendum += '&'
-      addendum += `agents=${agnt}`
-    }
+    const addendum = handleAddendum(agents)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/all?'+addendum)
   }
@@ -1110,4 +1095,15 @@ export class StoreService {
   // public GetCustInfo(CustomerNumber){
   //   return this.http.get("http://Mobilityonchangesserver-env.eba-qyxv3pby.us-east-2.elasticbeanstalk.com"+'/mobility/custinfo/'+CustomerNumber)
   //  }
+}
+
+function handleAddendum(agents){
+  let addendum = ''
+
+  for (const agnt of agents) {
+    if (addendum) addendum += '&'
+    addendum += `agents=${agnt}`
+  }
+
+  return addendum
 }
