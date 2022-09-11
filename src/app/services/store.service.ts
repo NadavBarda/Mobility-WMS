@@ -708,7 +708,9 @@ export class StoreService {
 
   public GetAllTeudotAdmin(Company, agents = []) {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory' + '/' + Company)
+    const addendum = handleAddendum(agents)
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory' + '/' + Company + '/?'+addendum)
 
   }
 
