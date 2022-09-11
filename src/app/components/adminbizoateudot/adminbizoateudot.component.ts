@@ -822,6 +822,8 @@ export class AdminbizoateudotComponent implements OnInit {
 
     this.AllClients = []
 
+    this.currentPage = 1
+
     // const val = this.form.controls['ClientSearch'].value.replace(/\*/,`\*`)
     // const pattern = new RegExp(val,'gi')
 
