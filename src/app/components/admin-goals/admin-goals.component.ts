@@ -47,6 +47,14 @@ export class AdminGoalsComponent implements OnInit {
       }
     }
 
+    if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+
+      this._ss.UserNameConnected = localStorage.getItem('UserName')
+      this._ss.AgentIdConnected = localStorage.getItem('AgentId')
+    } else {
+      this.router.navigate(['login'])
+    }
+
     this.windowWidth = window.innerWidth
     this.resizeObservable$ = fromEvent(window, 'resize')
     this.resizeSubscription$ = this.resizeObservable$.subscribe((evt: any) => {

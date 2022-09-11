@@ -59,6 +59,14 @@ export class AdminUsersComponent implements OnInit,OnDestroy {
         this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
       }
     }
+
+    if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+
+      this._ss.UserNameConnected = localStorage.getItem('UserName')
+      this._ss.AgentIdConnected = localStorage.getItem('AgentId')
+    } else {
+      this.router.navigate(['login'])
+    }
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
     if (localStorage.getItem("Admin") !== null) {
