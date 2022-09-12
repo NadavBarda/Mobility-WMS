@@ -1109,11 +1109,7 @@ tr:nth-child(even) {
 
 tr>th{
   background-color: white;
-  display: flex;
-  flex-direction: column;
   min-height: 5rem;
-  justify-content: space-evenly;
-  align-items: center;
 }
 
 th>input::placeholder{

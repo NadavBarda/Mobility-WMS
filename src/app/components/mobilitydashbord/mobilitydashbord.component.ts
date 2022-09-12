@@ -5,7 +5,7 @@ import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/fo
 import { decompress } from 'lz-string';
 // import jspdf from 'jspdf';
 // import html2canvas from 'html2canvas';
-import { fromEvent, Observable, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, fromEvent, Observable, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-mobilitydashbord',
@@ -198,7 +198,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       this.getAllTeudot()
     }
 
-    this.searchForm.controls['Client_Name'].valueChanges.subscribe(val=>{
+    this.searchForm.controls['Client_Name'].valueChanges.pipe(debounceTime(300),distinctUntilChanged()).subscribe(val=>{
       setTimeout(() => {
 
         this.tableDivToScroll.nativeElement.scrollBy({left:2000})

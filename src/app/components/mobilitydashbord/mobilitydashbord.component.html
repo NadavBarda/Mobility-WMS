@@ -534,16 +534,16 @@
 
 
         <div class="dashboard-tables__wrapper">
-          <form [formGroup]="searchForm">
           <div class="dashboard-tables__row dashboard-tables__row_scroll">
 
 
-          <table style="font-size: 17px; position: sticky;top: 70px;z-index: 999;"
+            <table style="font-size: 17px; position: fixed;top: 70px;z-index: 999;"
             [ngStyle]="{'z-index':EditTrueFalse || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup || teudaDeletePopupConfirmation ? '99' : '999'}" cellSpace="0">
             <thead class="report-table__table-head">
 
 
-            <tr style="display:flex">
+
+              <tr>
               <!-- <th style="background-color: white;"> <b>סה"כ</b></th>
               <th style="background-color: white;"> <b>סומנו</b></th>
              <th style="background-color: white;">  <b>סדר סוכנים</b></th>
@@ -555,7 +555,10 @@
               <th class="report-table__table-head-quantity"
                 *ngIf="this._ss.CustomerInformation.EditTeuda === '1'">ערוך תעודה</th>
               <th class="report-table__table-head-code" style="padding:0">
+                <form [formGroup]="searchForm">
                 <input type="text" formControlName="Client_Name" id="" placeholder="שם לקוח" style="width:75px">
+          </form>
+
             </th>
               <th class="report-table__table-head-quantity" style="position:relative">סוכן
                 <!-- <div><select name="" id=""><option value="">1</option>
@@ -671,7 +674,6 @@
         <!-- <div class="flex justify-align-center" style="margin-top:1em">
           <button>חפש</button>
         </div> -->
-      </form>
 
 
 
