@@ -330,6 +330,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
   //   this.searchForm.value
   // }
 
+  resetForm(){
+    this.searchForm.reset()
+    console.log(this.searchForm.value);
+  }
+
 
   public ChooseTruckPopAll = false
   public TeudaNumChoosenAll
