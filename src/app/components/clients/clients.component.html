@@ -136,7 +136,7 @@
                   : ac.Address + ac.CustCity}}</div>
               </div>
               <div class="shop__card-chat" (click)="openSelect(i)"
-                *ngIf="ac.Hearot !== null && ac.Hearot.length !== 0"></div>
+                *ngIf="ac.Hearot && ac.Hearot.replaceAll(' ','').length"></div>
               <div class="shop__card-block">
                 <div class="shop__card-basket shop__card-basket_refresh"
                   *ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1" (click)="MoveToProductsAhzara(ac.ClientId)">
@@ -222,7 +222,7 @@
                   : ac.Address + ac.CustCity}}</div>
               </div>
               <div class="shop__card-chat" (click)="openSelect(i)"
-                *ngIf="ac.Hearot !== null && ac.Hearot.length !== 0"></div>
+                *ngIf="ac.Hearot && ac.Hearot.replaceAll(' ','').length"></div>
               <div class="shop__card-block">
                 <div class="shop__card-basket shop__card-basket_refresh"
                   *ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1" (click)="MoveToProductsAhzara(ac.ClientId)">
