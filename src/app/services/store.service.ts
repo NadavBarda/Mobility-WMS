@@ -77,7 +77,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V615.7"
+  public VersionNumber = "V616"
 
   public SaveTeudotDohot = null
 
@@ -669,19 +669,21 @@ export class StoreService {
   //Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin
   //admin get sales all agents(40) ---> ( מנהל מכירות כל הסוכנים)
 
-  public AdminAgentsSales() {
+  public AdminAgentsSales(agents = []) {
 
+    const addendum = handleAddendum(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssales')
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssales?'+addendum)
 
   }
 
   //admin get sales all agents Second(41) ---> ( מנהל מכירות כל הסוכנים)
 
-  public AdminAgentsSalesSecond(company) {
+  public AdminAgentsSalesSecond(company, agents = []) {
 
+    const addendum = handleAddendum(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssalessecond/' + company)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssalessecond/' + company + '?'+addendum)
 
   }
 
@@ -706,9 +708,11 @@ export class StoreService {
   //==============================================================================================================================================>
   //Historya Agent (43) ---> (היסטוריה סוכן)
 
-  public GetAllTeudotAdmin(Company) {
+  public GetAllTeudotAdmin(Company, agents = []) {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory' + '/' + Company)
+    const addendum = handleAddendum(agents)
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory' + '/' + Company + '/?'+addendum)
 
   }
 
@@ -760,12 +764,7 @@ export class StoreService {
 
   public GetAgentsList(agents = []) {
 
-    let addendum = ''
-
-    for (const agnt of agents) {
-      if (addendum) addendum += '&'
-      addendum += `agents=${agnt}`
-    }
+    const addendum = handleAddendum(agents)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/adminseetotalagentsperday?'+addendum)
 
@@ -997,8 +996,11 @@ export class StoreService {
 
   }
 
-  public getGoals() {
-    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/admin-goals`)
+  public getGoals(agents = []) {
+
+    const addendum = handleAddendum(agents)
+
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/admin-goals?`+addendum)
   }
 
 
@@ -1036,12 +1038,7 @@ export class StoreService {
   //DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
   public GetTeudotDashbord(agents = []) {
 
-    let addendum = ''
-
-    for (const agnt of agents) {
-      if (addendum) addendum += '&'
-      addendum += `agents=${agnt}`
-    }
+    const addendum = handleAddendum(agents)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord/?'+addendum)
 
@@ -1061,12 +1058,7 @@ export class StoreService {
 
   public GetAllAgents(agents=[]) {
 
-    let addendum = ''
-
-    for (const agnt of agents) {
-      if (addendum) addendum += '&'
-      addendum += `agents=${agnt}`
-    }
+    const addendum = handleAddendum(agents)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/all?'+addendum)
   }
@@ -1110,4 +1102,15 @@ export class StoreService {
   // public GetCustInfo(CustomerNumber){
   //   return this.http.get("http://Mobilityonchangesserver-env.eba-qyxv3pby.us-east-2.elasticbeanstalk.com"+'/mobility/custinfo/'+CustomerNumber)
   //  }
+}
+
+function handleAddendum(agents){
+  let addendum = ''
+
+  for (const agnt of agents) {
+    if (addendum) addendum += '&'
+    addendum += `agents=${agnt}`
+  }
+
+  return addendum
 }

@@ -5,7 +5,7 @@ import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/fo
 import { decompress } from 'lz-string';
 // import jspdf from 'jspdf';
 // import html2canvas from 'html2canvas';
-import { fromEvent, Observable, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, fromEvent, Observable, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-mobilitydashbord',
@@ -50,7 +50,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
   // public TimeUpdateCommet = "23:20"
 
   public form: FormGroup
+  searchForm = this._fb.group({
+    Client_Name:[""],
+  })
   public Teudot
+  teudotOriginalResponse
   public AllTeudotReset
   public TeudotEach
   public TeudotEachString
@@ -89,6 +93,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   agentsToGet = []
 
+  allTeudotAgents = []
+
+  @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
+
+
   ngOnInit(): void {
 
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -97,6 +106,14 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
         this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
         this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
       }
+    }
+
+    if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+
+      this._ss.UserNameConnected = localStorage.getItem('UserName')
+      this._ss.AgentIdConnected = localStorage.getItem('AgentId')
+    } else {
+      this.router.navigate(['login'])
     }
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
@@ -148,7 +165,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       window.scrollTo(0, 0);
 
       if (this._ss.CustomerInformation.Submanagers == '1'){
-        
+
         if (!this._ss.agentsOfSubmanager.length){
 
           this._ss.getAdminAgents().subscribe({
@@ -179,7 +196,24 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       } else {
 
       this.getAllTeudot()
-    }}
+    }
+
+    this.searchForm.controls['Client_Name'].valueChanges.pipe(debounceTime(300),distinctUntilChanged()).subscribe(val=>{
+      setTimeout(() => {
+
+        this.tableDivToScroll.nativeElement.scrollBy({left:2000})
+
+      }, 0);
+
+      if (val){
+        this.Teudot = this.teudotOriginalResponse.filter(td=> new RegExp(val,'g').test(td.Client_Name))
+        return
+      }
+
+      this.Teudot = this.teudotOriginalResponse
+
+    })
+  }
 
 
   }
@@ -199,10 +233,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
         console.log(res);
         //Respect query order in index.js
         if (this._ss.CustomerInformation?.OrderByInDashboard == '1'){
-          this.Teudot = res.recordset
+          this.Teudot = this.teudotOriginalResponse = res.recordset
         } else {
 
-          this.Teudot = res.recordset
+          this.Teudot  = this.teudotOriginalResponse = res.recordset
           .sort((a,b)=>{
             if (a.TeudaDate > b.TeudaDate) {
               return -1;
@@ -278,16 +312,27 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
             }
           )
         }
-
-        this._ss.GetAllAgents().subscribe(
-          res => {
-            this.Agents = res
-            this.Agents = this.Agents.recordset
-            this.Loading = false
-          }
-        )
       }, err => { alert("שגיאת שרת") }
     )
+  }
+
+  // attachSubscribersValueChanges(){
+  //   this.searchForm.controls['Client_Name'].valueChanges.subscribe(val=>{
+
+  //     if (val){
+
+  //     }
+
+  //   })
+  // }
+
+  // handleSearch(){
+  //   this.searchForm.value
+  // }
+
+  resetForm(){
+    this.searchForm.reset()
+    console.log(this.searchForm.value);
   }
 
 
