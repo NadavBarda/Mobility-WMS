@@ -286,14 +286,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
             }
           )
         }
-
-        this._ss.GetAllAgents().subscribe(
-          res => {
-            this.Agents = res
-            this.Agents = this.Agents.recordset
-            this.Loading = false
-          }
-        )
       }, err => { alert("שגיאת שרת") }
     )
   }
