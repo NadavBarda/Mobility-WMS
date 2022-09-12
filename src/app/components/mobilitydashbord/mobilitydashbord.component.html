@@ -534,7 +534,7 @@
 
 
         <div class="dashboard-tables__wrapper">
-          <div class="dashboard-tables__row dashboard-tables__row_scroll">
+          <!-- <div class="dashboard-tables__row dashboard-tables__row_scroll">
 
 
             <table style="font-size: 17px; position: fixed;top: 70px;z-index: 999;"
@@ -543,7 +543,7 @@
 
 
 
-              <tr>
+              <tr> -->
               <!-- <th style="background-color: white;"> <b>סה"כ</b></th>
               <th style="background-color: white;"> <b>סומנו</b></th>
              <th style="background-color: white;">  <b>סדר סוכנים</b></th>
@@ -551,7 +551,7 @@
               <th style="background-color: white;width: 80px;"> <b>בחר חודש </b></th>
               <th style="background-color: white;width: 80px;"> <b>בחר יום </b></th>
               <th style="background-color: white;width: 50px;"> <b>בחר סוכן </b></th> -->
-              <th class="report-table__table-head-name">תעודה</th>
+              <!-- <th class="report-table__table-head-name">תעודה</th>
               <th class="report-table__table-head-quantity"
                 *ngIf="this._ss.CustomerInformation.EditTeuda === '1'">ערוך תעודה</th>
               <th class="report-table__table-head-code" style="padding:0">
@@ -561,9 +561,9 @@
 
             </th>
               <th class="report-table__table-head-quantity" style="position:relative">סוכן
-                <!-- <div><select name="" id=""><option value="">1</option>
+                 <div><select name="" id=""><option value="">1</option>
                 <option value="">2</option>
-                <option value="">3</option></select></div> -->
+                <option value="">3</option></select></div>
               </th>
 
               <th class="report-table__table-head-quantity">סכום</th>
@@ -585,7 +585,7 @@
                   (click)="ChooseTruckPopAll = true">בחר משאית</button> </th>
               <th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1'"> סמן</th>
 
-            </tr>
+            </tr> -->
             <!-- <tr>
               <td> <b>{{this.TotalArray | number:'1.0-2':'en-US'}}</b></td>
               <td><b>{{this.TotalArrayChecked | number:'1.0-2':'en-US'}}</b> </td>
@@ -665,11 +665,11 @@
               </td>
 
 
-            </tr> -->
+            </tr>
           </thead>
 
           </table>
-        </div>
+        </div>-->
 
         <!-- <div class="flex justify-align-center" style="margin-top:1em">
           <button>חפש</button>
@@ -682,13 +682,15 @@
           <div class="dashboard-tables__row dashboard-tables__row_scroll" #tableDivToScroll>
             <b>
               <table class="report-table__table" cellspacing="0">
-                <!-- <thead class="report-table__table-head">
+                <thead class="report-table__table-head">
                   <tr>
 
                     <th class="report-table__table-head-name">תעודה</th>
                     <th class="report-table__table-head-quantity"
                       *ngIf="this._ss.CustomerInformation.EditTeuda === '1'">ערוך תעודה</th>
-                    <th class="report-table__table-head-code">שם לקוח</th>
+                    <th class="report-table__table-head-code"><form [formGroup]="searchForm">
+                      <input type="text" formControlName="Client_Name" id="" placeholder="שם לקוח" style="width:75px">
+                </form></th>
                     <th class="report-table__table-head-quantity">סוכן</th>
                     <th class="report-table__table-head-quantity">סכום</th>
 
@@ -711,7 +713,7 @@
 
 
                   </tr>
-                </thead> -->
+                </thead>
                 <tbody class="report-table__table-body">
 
                   <tr *ngFor="let t of Teudot; let index = index">
