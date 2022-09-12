@@ -34,6 +34,8 @@ export class AdminGoalsComponent implements OnInit {
   isSendingInfo = false
   infoSendingMessage = "מעדכן"
 
+  agentsToGet = []
+
   Months = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]
 
   ngOnInit(): void {
@@ -61,9 +63,43 @@ export class AdminGoalsComponent implements OnInit {
       this.windowWidth = evt.currentTarget.innerWidth;
     })
 
+    if (this._ss.CustomerInformation.Submanagers == '1'){
 
-    this.getGoalsAndUpdate()
+      if (!this._ss.agentsOfSubmanager.length){
+
+        this._ss.getAdminAgents().subscribe({
+          next:res=>{
+
+            if (typeof res == 'string'){
+              alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית')
+              return
+            }
+
+            this.agentsToGet = res.recordset.map(obj=>obj.Agent)
+            this.agentsToGet.push(this._ss.AgentIdConnected)
+
+            this.getGoalsAndUpdate()
+
+
+          },
+          error(err) {
+            alert("שגיאת שרת")
+          },
+        })
+
+      } else {
+        this.agentsToGet = this._ss.agentsOfSubmanager
+        this.getGoalsAndUpdate()
+
+    }} else {
+
+      this.getGoalsAndUpdate()
   }
+
+
+
+
+}
 
   handleEditButton(agentCode) {
     this.document.body.classList.add('no-scroll')
@@ -212,7 +248,7 @@ export class AdminGoalsComponent implements OnInit {
   }
 
   getGoalsAndUpdate() {
-    this._ss.getGoals().subscribe({next:(res: any) => {
+    this._ss.getGoals(this.agentsToGet).subscribe({next:(res: any) => {
       console.log(res.recordset)
       this.goalsArrayResponse = res.recordset
       this.goalsArrayDisplay =
