@@ -669,19 +669,21 @@ export class StoreService {
   //Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin
   //admin get sales all agents(40) ---> ( מנהל מכירות כל הסוכנים)
 
-  public AdminAgentsSales() {
+  public AdminAgentsSales(agents = []) {
 
+    const addendum = handleAddendum(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssales')
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssales?'+addendum)
 
   }
 
   //admin get sales all agents Second(41) ---> ( מנהל מכירות כל הסוכנים)
 
-  public AdminAgentsSalesSecond(company) {
+  public AdminAgentsSalesSecond(company, agents = []) {
 
+    const addendum = handleAddendum(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssalessecond/' + company)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssalessecond/' + company + '?'+addendum)
 
   }
 
@@ -994,8 +996,11 @@ export class StoreService {
 
   }
 
-  public getGoals() {
-    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/admin-goals`)
+  public getGoals(agents = []) {
+
+    const addendum = handleAddendum(agents)
+
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/admin-goals?`+addendum)
   }
 
 

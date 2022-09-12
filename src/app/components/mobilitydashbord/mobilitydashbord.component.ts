@@ -50,7 +50,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
   // public TimeUpdateCommet = "23:20"
 
   public form: FormGroup
+  searchForm = this._fb.group({
+    Client_Name:[""],
+  })
   public Teudot
+  teudotOriginalResponse
   public AllTeudotReset
   public TeudotEach
   public TeudotEachString
@@ -88,6 +92,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
   resizeSubscription$: Subscription = new Subscription()
 
   agentsToGet = []
+
+  allTeudotAgents = []
+
+  @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
+
 
   ngOnInit(): void {
 
@@ -187,7 +196,24 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       } else {
 
       this.getAllTeudot()
-    }}
+    }
+
+    this.searchForm.controls['Client_Name'].valueChanges.subscribe(val=>{
+      setTimeout(() => {
+
+        this.tableDivToScroll.nativeElement.scrollBy({left:2000})
+
+      }, 0);
+
+      if (val){
+        this.Teudot = this.teudotOriginalResponse.filter(td=> new RegExp(val,'g').test(td.Client_Name))
+        return
+      }
+
+      this.Teudot = this.teudotOriginalResponse
+
+    })
+  }
 
 
   }
@@ -207,10 +233,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
         console.log(res);
         //Respect query order in index.js
         if (this._ss.CustomerInformation?.OrderByInDashboard == '1'){
-          this.Teudot = res.recordset
+          this.Teudot = this.teudotOriginalResponse = res.recordset
         } else {
 
-          this.Teudot = res.recordset
+          this.Teudot  = this.teudotOriginalResponse = res.recordset
           .sort((a,b)=>{
             if (a.TeudaDate > b.TeudaDate) {
               return -1;
@@ -289,6 +315,20 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       }, err => { alert("שגיאת שרת") }
     )
   }
+
+  // attachSubscribersValueChanges(){
+  //   this.searchForm.controls['Client_Name'].valueChanges.subscribe(val=>{
+
+  //     if (val){
+
+  //     }
+
+  //   })
+  // }
+
+  // handleSearch(){
+  //   this.searchForm.value
+  // }
 
 
   public ChooseTruckPopAll = false

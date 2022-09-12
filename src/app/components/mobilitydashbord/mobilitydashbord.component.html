@@ -534,25 +534,59 @@
 
 
         <div class="dashboard-tables__wrapper">
+          <form [formGroup]="searchForm">
+          <div class="dashboard-tables__row dashboard-tables__row_scroll">
+
 
           <table style="font-size: 17px; position: sticky;top: 70px;z-index: 999;"
-            [ngStyle]="{'z-index':EditTrueFalse || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup || teudaDeletePopupConfirmation ? '99' : '999'}">
+            [ngStyle]="{'z-index':EditTrueFalse || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup || teudaDeletePopupConfirmation ? '99' : '999'}" cellSpace="0">
+            <thead class="report-table__table-head">
 
-            <tr>
-              <th style="background-color: white;"> <b>סה"כ</b></th>
+
+            <tr style="display:flex">
+              <!-- <th style="background-color: white;"> <b>סה"כ</b></th>
               <th style="background-color: white;"> <b>סומנו</b></th>
-              <!-- <th style="background-color: white;">  <b>סדר סוכנים</b></th> -->
+             <th style="background-color: white;">  <b>סדר סוכנים</b></th>
               <th style="background-color: white;width: 80px;"> <b>בחר סטטוס </b></th>
               <th style="background-color: white;width: 80px;"> <b>בחר חודש </b></th>
               <th style="background-color: white;width: 80px;"> <b>בחר יום </b></th>
-              <th style="background-color: white;width: 50px;"> <b>בחר סוכן </b></th>
+              <th style="background-color: white;width: 50px;"> <b>בחר סוכן </b></th> -->
+              <th class="report-table__table-head-name">תעודה</th>
+              <th class="report-table__table-head-quantity"
+                *ngIf="this._ss.CustomerInformation.EditTeuda === '1'">ערוך תעודה</th>
+              <th class="report-table__table-head-code" style="padding:0">
+                <input type="text" formControlName="Client_Name" id="" placeholder="שם לקוח" style="width:75px">
+            </th>
+              <th class="report-table__table-head-quantity" style="position:relative">סוכן
+                <!-- <div><select name="" id=""><option value="">1</option>
+                <option value="">2</option>
+                <option value="">3</option></select></div> -->
+              </th>
+
+              <th class="report-table__table-head-quantity">סכום</th>
+
+              <th class="report-table__table-head-quantity">תאריך</th>
+              <th class="report-table__table-head-quantity">שעה</th>
+              <th class="report-table__table-head-quantity">שורות</th>
+              <th class="report-table__table-head-quantity">סוג תעודה</th>
+              <th class="report-table__table-head-quantity">סטטוס</th>
+              <th class="report-table__table-head-quantity"
+                *ngIf="this._ss.CustomerInformation.CustChange2 === '1' ">עיר</th>
+              <th class="report-table__table-head-quantity"
+                *ngIf="this._ss.CustomerInformation.CustChange2 === '1' ">ת.אספקה</th>
+              <th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys === '2'">חברה</th>
+              <th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'">משאית</th>
+              <th class="report-table__table-head-quantity">ERP סטטוס</th>
+
+              <th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'"> <button
+                  (click)="ChooseTruckPopAll = true">בחר משאית</button> </th>
+              <th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1'"> סמן</th>
 
             </tr>
-
-            <tr>
+            <!-- <tr>
               <td> <b>{{this.TotalArray | number:'1.0-2':'en-US'}}</b></td>
               <td><b>{{this.TotalArrayChecked | number:'1.0-2':'en-US'}}</b> </td>
-              <!-- <td (click)="ShortAgentOrders()"><u><b>סדר</b></u></td> -->
+               <td (click)="ShortAgentOrders()"><u><b>סדר</b></u></td>
               <td style="width: 50px;">
                 <form [formGroup]="form" (change)="StatusChoosen()">
                   <select formControlName="Status" style="width: 50px;height: 35px;">
@@ -628,17 +662,25 @@
               </td>
 
 
-            </tr>
+            </tr> -->
+          </thead>
+
           </table>
+        </div>
+
+        <!-- <div class="flex justify-align-center" style="margin-top:1em">
+          <button>חפש</button>
+        </div> -->
+      </form>
 
 
 
           <br>
           <br>
-          <div class="dashboard-tables__row dashboard-tables__row_scroll">
+          <div class="dashboard-tables__row dashboard-tables__row_scroll" #tableDivToScroll>
             <b>
               <table class="report-table__table" cellspacing="0">
-                <thead class="report-table__table-head">
+                <!-- <thead class="report-table__table-head">
                   <tr>
 
                     <th class="report-table__table-head-name">תעודה</th>
@@ -660,14 +702,14 @@
                     <th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys === '2'">חברה</th>
                     <th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'">משאית</th>
                     <th class="report-table__table-head-quantity">ERP סטטוס</th>
-                    <!-- <th class="report-table__table-head-quantity" > הורד קובץ</th> -->
+
                     <th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'"> <button
                         (click)="ChooseTruckPopAll = true">בחר משאית</button> </th>
                     <th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1'"> סמן</th>
-                    <!-- <th class="report-table__table-head-quantity">אשר לביצוע</th> -->
+
 
                   </tr>
-                </thead>
+                </thead> -->
                 <tbody class="report-table__table-body">
 
                   <tr *ngFor="let t of Teudot; let index = index">

@@ -1,8 +1,7 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
 
 @Component({
@@ -12,7 +11,7 @@ import { decompress } from 'lz-string';
 })
 export class AdminbizoahevraComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
   public form: FormGroup
   public AllClientsSearch
@@ -32,6 +31,8 @@ export class AdminbizoahevraComponent implements OnInit {
   year = (new Date()).getFullYear()
 
   agentResponseWithGoals = []
+
+  agentsToGet=[]
 
   //==============================================================================================================================================>
 
@@ -84,96 +85,43 @@ export class AdminbizoahevraComponent implements OnInit {
     }
     )
 
-    if (this._ss.CustomerInformation.CustChange3 == '1'){
-        this._ss.getGoals().subscribe({next:(res: any) => {
-          console.log(res.recordset)
-          this.AgentsSalesAllSecond = res.recordset.reduce((prev,curr)=>{
-            const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode)
-            if (agent) {
-              agent.currentYearGoal += curr.Year == this.year ? (curr.Yaad2 || curr.Yaad) : null
-              agent.previousYearGoal += curr.Year == this.year ? null : (curr.Yaad2 || curr.Yaad)
-              agent.total += curr.Tot || 0
-              agent.lastYearTotal += curr.Ltot || 0
-            } else {
-              prev.push({
-                AgentCode: curr.AgentCode,
-                AgentName: curr.AgentName,
-                currentYearGoal: curr.Year == this.year ? (curr.Yaad2 || curr.Yaad) : 0,
-                previousYearGoal: curr.Year == this.year ? 0 : (curr.Yaad2 || curr.Yaad),
-                total: curr.Tot || 0,
-                lastYearTotal: curr.Ltot || 0
-              })
-            }
-            return prev
-          }, [])
+    if (this._ss.CustomerInformation.Submanagers == '1'){
 
-        this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.map(gl => {
-          if (gl.total && gl.currentYearGoal) {
-            gl.advancementPercentage = (gl.total / gl.currentYearGoal) * 100
-          }
-          if (gl.total && gl.lastYearTotal) {
-            gl.growthPercentage = (gl.total / gl.lastYearTotal) * 100
-          }
-          return gl
+      if (!this._ss.agentsOfSubmanager.length){
+
+        this._ss.getAdminAgents().subscribe({
+          next:res=>{
+
+            if (typeof res == 'string'){
+              alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית')
+              return
+            }
+
+            this.agentsToGet = res.recordset.map(obj=>obj.Agent)
+            this.agentsToGet.push(this._ss.AgentIdConnected)
+
+            this.getFirstPage()
+
+
+
+          },
+          error(err) {
+            alert("שגיאת שרת")
+          },
         })
 
-          this.AgentsSalesAll = res.recordset.reduce((prev,curr)=>{
+      } else {
+        this.agentsToGet = this._ss.agentsOfSubmanager
+        this.getFirstPage()
 
-            if (prev.length) {
-              prev[0].tot += curr.Tot;
-              prev[0].ltot += curr.Ltot;
-              // += false -> 0
-              prev[0].currentYearGoal += this.year == curr.Year && curr.Yaad2 || curr.Yaad || 0;
-            } else {
-              prev.push({
-                tot:curr.Tot || 0,
-                ltot:curr.Ltot || 0,
-                currentYearGoal:curr.Yaad2 || curr.Yaad || 0,
-                cm:1
-              })
-            }
-
-            return prev
-
-          },[])
-
-          this.agentResponseWithGoals = res.recordset
-
-          this.AgentsSalesAll = this.AgentsSalesAll.map(obj=>({...obj,ahuz:(obj.tot/obj.ltot)*100,advancementPercentage:(obj.tot/obj.currentYearGoal)* 100}))
-
-
-        }, error:err => {
-          alert('שגיאת תקשורת, אנא נסה שנית מאוחר יותר.')
-        }})
-
+      }
 
     } else {
 
+      this.getFirstPage()
 
-      this._ss.AdminAgentsSales().subscribe({
-        next:res => {
+  }
 
-          this.AgentsSalesAll = res
-          this.AgentsSalesAll = this.AgentsSalesAll.recordset
-
-          if (this.HasMultipleCompanys === "2") {
-
-          for (let x = 0; x < this.AgentsSalesAll.length; x++) {
-            for (let y = 0; y < this.ShowCompanys.length; y++) {
-              if (this.AgentsSalesAll[x].cm === this.ShowCompanys[y].Company) {
-                this.AgentsSalesAll[x].CompanyName = this.ShowCompanys[y].CompanyName
-              }
-            }
-
-          }
-
-        }
-
-      }, error:err => {
-        alert("ישנה תקלה בשרת")
-      }}
-    )
-    }
 
 
   }
@@ -206,6 +154,99 @@ export class AdminbizoahevraComponent implements OnInit {
 
   }
 
+  getFirstPage(){
+    if (this._ss.CustomerInformation.CustChange3 == '1'){
+      this._ss.getGoals(this.agentsToGet).subscribe({next:(res: any) => {
+        console.log(res.recordset)
+        this.AgentsSalesAllSecond = res.recordset.reduce((prev,curr)=>{
+          const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode)
+          if (agent) {
+            agent.currentYearGoal += curr.Year == this.year ? (curr.Yaad2 || curr.Yaad) : null
+            agent.previousYearGoal += curr.Year == this.year ? null : (curr.Yaad2 || curr.Yaad)
+            agent.total += curr.Tot || 0
+            agent.lastYearTotal += curr.Ltot || 0
+          } else {
+            prev.push({
+              AgentCode: curr.AgentCode,
+              AgentName: curr.AgentName,
+              currentYearGoal: curr.Year == this.year ? (curr.Yaad2 || curr.Yaad) : 0,
+              previousYearGoal: curr.Year == this.year ? 0 : (curr.Yaad2 || curr.Yaad),
+              total: curr.Tot || 0,
+              lastYearTotal: curr.Ltot || 0
+            })
+          }
+          return prev
+        }, [])
+
+      this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.map(gl => {
+        if (gl.total && gl.currentYearGoal) {
+          gl.advancementPercentage = (gl.total / gl.currentYearGoal) * 100
+        }
+        if (gl.total && gl.lastYearTotal) {
+          gl.growthPercentage = (gl.total / gl.lastYearTotal) * 100
+        }
+        return gl
+      })
+
+        this.AgentsSalesAll = res.recordset.reduce((prev,curr)=>{
+
+          if (prev.length) {
+            prev[0].tot += curr.Tot;
+            prev[0].ltot += curr.Ltot;
+            // += false -> 0
+            prev[0].currentYearGoal += this.year == curr.Year && curr.Yaad2 || curr.Yaad || 0;
+          } else {
+            prev.push({
+              tot:curr.Tot || 0,
+              ltot:curr.Ltot || 0,
+              currentYearGoal:curr.Yaad2 || curr.Yaad || 0,
+              cm:1
+            })
+          }
+
+          return prev
+
+        },[])
+
+        this.agentResponseWithGoals = res.recordset
+
+        this.AgentsSalesAll = this.AgentsSalesAll.map(obj=>({...obj,ahuz:(obj.tot/obj.ltot)*100,advancementPercentage:(obj.tot/obj.currentYearGoal)* 100}))
+
+
+      }, error:err => {
+        alert('שגיאת תקשורת, אנא נסה שנית מאוחר יותר.')
+      }})
+
+
+  } else {
+
+
+    this._ss.AdminAgentsSales(this.agentsToGet).subscribe({
+      next:res => {
+
+        this.AgentsSalesAll = res
+        this.AgentsSalesAll = this.AgentsSalesAll.recordset
+
+        if (this.HasMultipleCompanys === "2") {
+
+        for (let x = 0; x < this.AgentsSalesAll.length; x++) {
+          for (let y = 0; y < this.ShowCompanys.length; y++) {
+            if (this.AgentsSalesAll[x].cm === this.ShowCompanys[y].Company) {
+              this.AgentsSalesAll[x].CompanyName = this.ShowCompanys[y].CompanyName
+            }
+          }
+
+        }
+
+      }
+
+    }, error:err => {
+      alert("ישנה תקלה בשרת")
+    }}
+  )
+  }
+  }
+
 
 
   //==============================================================================================================================================>
@@ -217,7 +258,7 @@ export class AdminbizoahevraComponent implements OnInit {
     if (this._ss.CustomerInformation.CustChange3 !== '1'){
 
 
-      this._ss.AdminAgentsSalesSecond(company).subscribe(
+      this._ss.AdminAgentsSalesSecond(company, this.agentsToGet).subscribe(
         res => {
 
           this.AgentsSalesAllSecond = res

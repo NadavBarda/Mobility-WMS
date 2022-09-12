@@ -1006,6 +1006,9 @@
       }
     }
   }
+  tr>th{
+    min-width: 96px;
+  }
 }
 
 // end respons for tablet
@@ -1097,11 +1100,24 @@ th {
   border: 1px solid #dddddd;
   text-align: center;
   padding: 8px;
-  width: 100px;
+  min-width: 80px;
 }
 
 tr:nth-child(even) {
   background-color: #dddddd;
+}
+
+tr>th{
+  background-color: white;
+  display: flex;
+  flex-direction: column;
+  min-height: 5rem;
+  justify-content: space-evenly;
+  align-items: center;
+}
+
+th>input::placeholder{
+  font-weight: 800;
 }
 
 /* popup styles */
