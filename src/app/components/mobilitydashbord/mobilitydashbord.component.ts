@@ -168,9 +168,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
         Search:[""],
         FromDate: ["", Validators.required],
         ToDate: ["", [Validators.required, Validators.min(this.minDate.getTime())]],
-        DocType: [[]],
-        Agent: [[]],
-        Status: [[]],
+        DocType: [null],
+        Agent: [null],
+        Status: [null],
       })
 
       this.windowWidth = window.innerWidth
@@ -229,7 +229,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       this.form.controls['FromDate'].reset()
       this.form.controls['ToDate'].reset()
 
+
       if (val){
+
 
         this.Teudot = this.teudotOriginalResponse.filter(td=> new RegExp(val,'g').test(td.Client_Name+td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')))
 
@@ -386,7 +388,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   handleAdvancedSearch(){
 
-    this.form.controls['Search'].setValue('')
+    // Make search input text disappear without triggering valueChanges()
+    (this.document.querySelector('#search-Input') as HTMLInputElement).value = ''
 
     this.TotalArray = 0
     this.TotalArrayChecked = 0
@@ -397,7 +400,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       console.log({FromDate, ToDate, DocType,Agent,Status,});
       console.log({docarr:this.DocArr});
 
-      this.Teudot = [...this.teudotOriginalResponse]
+      this.Teudot = this.teudotOriginalResponse
 
       const day = 1000 * 60 * 60 * 24
 

@@ -28,7 +28,7 @@
             <img src="/assets/images/header-search.svg" alt="search">
           </button> -->
           <form [formGroup]="form">
-            <input class="header__search-input" type="text" [placeholder]="windowWidth > 768 ? 'חפש לפי לקוח/תעודה/ERP' : 'חפש'" formControlName="Search"
+            <input class="header__search-input" type="text" [placeholder]="windowWidth > 768 ? 'חפש לפי לקוח/תעודה/ERP' : 'חפש'" formControlName="Search" id="search-Input"
               style="text-align: center;direction: rtl;">
           </form>
           <button class="header__clear-icon" (click)="SearchClear()"></button>
