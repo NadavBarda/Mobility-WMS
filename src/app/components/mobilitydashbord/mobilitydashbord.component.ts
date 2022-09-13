@@ -407,15 +407,15 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       }
 
       if (DocType){
-        this.Teudot = this.Teudot.filter(td=>this.DocArr.includes(td.TeudaTypeName))
+        this.Teudot = this.Teudot.filter(td=>DocType.includes(td.TeudaTypeName))
       }
 
       if (Agent){
-        this.Teudot = this.Teudot.filter(td=>this.AgentArray.includes(td.AgentID))
+        this.Teudot = this.Teudot.filter(td=>Agent.includes(td.AgentID))
       }
 
       if (Status){
-        this.Teudot = this.Teudot.filter(td=>this.statusArray.includes(td.Status))
+        this.Teudot = this.Teudot.filter(td=>Status.includes(td.Status))
       }
 
       this.showFilterPopup = false
