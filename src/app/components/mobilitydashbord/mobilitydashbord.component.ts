@@ -239,7 +239,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
         return
       }
 
-      this.clearEverything()
+      this.Teudot = this.teudotOriginalResponse
 
     })
 
@@ -386,7 +386,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   handleAdvancedSearch(){
 
-    this.form.controls['Search'].reset()
+    this.form.controls['Search'].setValue('')
 
     this.TotalArray = 0
     this.TotalArrayChecked = 0
