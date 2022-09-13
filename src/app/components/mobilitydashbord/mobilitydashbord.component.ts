@@ -223,13 +223,13 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       this.ArrayChecked = []
       this.Teudot = []
 
+      this.form.controls['Status'].reset()
+      this.form.controls['DocType'].reset()
+      this.form.controls['Agent'].reset()
+      this.form.controls['FromDate'].reset()
+      this.form.controls['ToDate'].reset()
 
       if (val){
-        this.form.controls['Status'].reset()
-        this.form.controls['DocType'].reset()
-        this.form.controls['Agent'].reset()
-        this.form.controls['FromDate'].reset()
-        this.form.controls['ToDate'].reset()
 
         this.Teudot = this.teudotOriginalResponse.filter(td=> new RegExp(val,'g').test(td.Client_Name+td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')))
 
@@ -386,6 +386,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   handleAdvancedSearch(){
 
+    this.form.controls['Search'].reset()
+
     this.TotalArray = 0
     this.TotalArrayChecked = 0
     this.ArrayChecked = []
@@ -433,6 +435,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       this.form.controls['Search'].reset()
 
     } else {
+
+      this.form.controls['Status'].reset()
+      this.form.controls['DocType'].reset()
+      this.form.controls['Agent'].reset()
+      this.form.controls['FromDate'].reset()
+      this.form.controls['ToDate'].reset()
 
       this.clearEverything()
 

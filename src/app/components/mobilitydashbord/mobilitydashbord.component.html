@@ -703,7 +703,7 @@
                     </td>
                     <td class="report-table__table-body-name">{{t.Client_Name}}</td>
                     <td class="report-table__table-body-quantity">{{t.AgentID }}</td>
-                    <td class="report-table__table-body-quantity" dir="ltr">{{t.TeudaTotalSum | number:'1.0-2':'en-US'}}
+                    <td class="report-table__table-body-quantity" dir="ltr">{{t.TeudaTotalSum | currency:'ILS':'symbol':'1.0-2'}}
                     </td>
                     <td class="report-table__table-body-quantity">
                       {{t.TeudaShowDate.toString().slice(0,2)}}.{{t.TeudaShowDate.toString().slice(3,5)}}.{{t.TeudaShowDate.toString().slice(6,10)}}
@@ -1178,7 +1178,7 @@
             </div>
             <div style="float: right;">
               <form [formGroup]="form" style="width: 150px">
-                <mat-form-field color="warn" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6);">
+                <mat-form-field color="warn" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6);font-size: 22px;">
                   <mat-select formControlName="DocType" multiple>
                     <mat-option *ngFor="let d of DocArr" value="{{d}}">{{d}}</mat-option>
                   </mat-select>
@@ -1193,7 +1193,7 @@
         </div>
         <div style="float: right;">
           <form [formGroup]="form" style="width: 150px;">
-            <mat-form-field color="warn" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6);">
+            <mat-form-field color="warn" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6);font-size: 22px;">
               <mat-select formControlName="Agent" multiple>
                 <mat-option *ngFor="let a of AgentArray" [value]="a">{{a}}</mat-option>
               </mat-select>
@@ -1207,7 +1207,7 @@
         </div>
         <div style="float: right;">
           <form [formGroup]="form" style="width: 150px;">
-            <mat-form-field color="warn" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6);">
+            <mat-form-field color="warn" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6);font-size: 22px;">
               <mat-select formControlName="Status" multiple>
                 <mat-option *ngFor="let s of statusArray" [value]="s">{{s}}</mat-option>
               </mat-select>
