@@ -405,6 +405,7 @@ export class TeudaComponent implements OnInit {
     if (this._ss.DocType === 74 || this._ss.DocType === 7) {
       //מה קורה בתוך ההתניה
     } else {
+      // CustOpenDebt + CustOpenChecks + sumallorder < CustMaxCredit || blockcustobligo ?
       if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
 
       } else {

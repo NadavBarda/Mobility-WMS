@@ -50,9 +50,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
   // public TimeUpdateCommet = "23:20"
 
   public form: FormGroup
-  searchForm = this._fb.group({
-    Client_Name:[""],
-  })
   public Teudot
   teudotOriginalResponse
   public AllTeudotReset
@@ -95,7 +92,22 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   allTeudotAgents = []
 
-  @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
+  LoadingBack = false;
+
+  showFilterPopup = false;
+
+  minDate = new Date()
+
+   Doc: Set<string> = new Set()
+  DocArr = []
+
+   AgentSet: Set<string> = new Set()
+  AgentArray = []
+
+   statusSet: Set<string> = new Set()
+  statusArray = []
+
+  // @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
 
   ngOnInit(): void {
@@ -146,7 +158,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
         Month: ["", Validators.required],
         Day: ["", Validators.required],
         AgentChosen: ["", Validators.required],
-        Status: ["", Validators.required],
         Truck: ["", [Validators.required,Validators.minLength(6)]],
         TruckAll: ["", [Validators.required,Validators.minLength(6)]],
         TeudaQuantity: [0, [Validators.required, Validators.min(0)]],
@@ -154,6 +165,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
         TeudaBonusQuantity: [0, [Validators.required, Validators.min(0)]],
         TeudaItemDiscount: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
         TeudaPrice: [0, [Validators.required, Validators.min(0)]],
+        Search:[""],
+        FromDate: ["", Validators.required],
+        ToDate: ["", [Validators.required, Validators.min(this.minDate.getTime())]],
+        DocType: [null],
+        Agent: [null],
+        Status: [null],
       })
 
       this.windowWidth = window.innerWidth
@@ -198,19 +215,40 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       this.getAllTeudot()
     }
 
-    this.searchForm.controls['Client_Name'].valueChanges.pipe(debounceTime(300),distinctUntilChanged()).subscribe(val=>{
-      setTimeout(() => {
+    this.form.controls['Search'].valueChanges.pipe(debounceTime(300),distinctUntilChanged()).subscribe(val=>{
 
-        this.tableDivToScroll.nativeElement.scrollBy({left:2000})
 
-      }, 0);
+      this.TotalArray = 0
+      this.TotalArrayChecked = 0
+      this.ArrayChecked = []
+      this.Teudot = []
+
+      this.form.controls['Status'].reset()
+      this.form.controls['DocType'].reset()
+      this.form.controls['Agent'].reset()
+      this.form.controls['FromDate'].reset()
+      this.form.controls['ToDate'].reset()
+
 
       if (val){
-        this.Teudot = this.teudotOriginalResponse.filter(td=> new RegExp(val,'g').test(td.Client_Name))
+
+
+        this.Teudot = this.teudotOriginalResponse.filter(td=> new RegExp(val,'g').test(td.Client_Name+td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')))
+
+        for (let x = 0; x < this.Teudot.length; x++) {
+          this.TotalArray += this.Teudot[x].TeudaTotalSum
+        }
         return
       }
 
       this.Teudot = this.teudotOriginalResponse
+
+    })
+
+    this.form.controls['FromDate'].valueChanges.subscribe(val => {
+      this.form.controls['ToDate'].reset()
+
+      this.minDate = new Date(val)
 
     })
   }
@@ -277,7 +315,16 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
             }
           }
 
+          this.Doc.add(this.Teudot[x].TeudaTypeName)
+          this.AgentSet.add(this.Teudot[x].AgentID)
+          this.statusSet.add(this.Teudot[x].Status)
+
         }
+
+        this.DocArr = [...this.Doc]
+        this.AgentArray = [...this.AgentSet]
+        this.statusArray = [...this.statusSet]
+
         this.AllTeudotReset = this.Teudot
 
         for (let x = 0; x < this.Teudot.length; x++) {
@@ -316,23 +363,109 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
     )
   }
 
-  // attachSubscribersValueChanges(){
-  //   this.searchForm.controls['Client_Name'].valueChanges.subscribe(val=>{
+  dateInvalid = false
 
-  //     if (val){
+  handleDateChange(val) {
 
-  //     }
+    console.log(val)
+    if (val == 'from') {
+      this.dateInvalid = this.form.controls['FromDate'].invalid || this.form.controls['ToDate'].invalid
+      console.log({ dateInvalid: this.dateInvalid, from: this.form.controls['FromDate'].invalid, to: this.form.controls['ToDate'].invalid })
 
-  //   })
-  // }
+    } else {
 
-  // handleSearch(){
-  //   this.searchForm.value
-  // }
+      if (!this.form.controls['FromDate'].value || new Date(this.form.controls['FromDate'].value).getTime() > new Date(this.form.controls['ToDate'].value).getTime()) {
 
-  resetForm(){
-    this.searchForm.reset()
-    console.log(this.searchForm.value);
+        const msg = !this.form.controls['FromDate'].value ? "ערך 'מתאריך' אינו תקין" : "ערך 'עד תאריך' אינו יכול להיות קטן מערך 'מתאריך'"
+        alert(msg)
+        this.dateInvalid = true
+        this.form.controls['ToDate'].reset()
+      } else {
+        this.dateInvalid = false
+      }
+    }
+  }
+
+  handleAdvancedSearch(){
+
+    // Make search input text disappear without triggering valueChanges()
+    (this.document.querySelector('#search-Input') as HTMLInputElement).value = ''
+
+    this.TotalArray = 0
+    this.TotalArrayChecked = 0
+    this.ArrayChecked = []
+
+      const {FromDate, ToDate, DocType,Agent,Status,} = this.form.value
+
+      console.log({FromDate, ToDate, DocType,Agent,Status,});
+      console.log({docarr:this.DocArr});
+
+      this.Teudot = this.teudotOriginalResponse
+
+      const day = 1000 * 60 * 60 * 24
+
+      //Can't submit without both, but whatever
+      if (FromDate && ToDate){
+        this.Teudot = this.Teudot.filter(td=>new Date(td.TeudaDate).getTime() >= new Date(FromDate).getTime() && new Date(td.TeudaDate).getTime() <= (new Date(ToDate).getTime() + day))
+      }
+
+      if (DocType){
+        this.Teudot = this.Teudot.filter(td=>DocType.includes(td.TeudaTypeName))
+      }
+
+      if (Agent){
+        this.Teudot = this.Teudot.filter(td=>Agent.includes(td.AgentID))
+      }
+
+      if (Status){
+        this.Teudot = this.Teudot.filter(td=>Status.includes(td.Status))
+      }
+
+      this.showFilterPopup = false
+
+      for (let x = 0; x < this.Teudot.length; x++) {
+        this.TotalArray += this.Teudot[x].TeudaTotalSum
+      }
+
+      this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx=>(chckbx as HTMLInputElement).checked = false)
+
+  }
+
+  SearchClear(){
+
+    if (this.form.controls['Search'].value){
+
+      this.form.controls['Search'].reset()
+
+    } else {
+
+      this.form.controls['Status'].reset()
+      this.form.controls['DocType'].reset()
+      this.form.controls['Agent'].reset()
+      this.form.controls['FromDate'].reset()
+      this.form.controls['ToDate'].reset()
+
+      this.clearEverything()
+
+    }
+
+
+  }
+
+  clearEverything(){
+    this.TotalArray = 0
+    this.TotalArrayChecked = 0
+    this.ArrayChecked = []
+    this.Teudot = []
+
+
+    this.Teudot = this.teudotOriginalResponse
+
+    for (let x = 0; x < this.Teudot.length; x++) {
+      this.TotalArray += this.Teudot[x].TeudaTotalSum
+    }
+
+    this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx=>(chckbx as HTMLInputElement).checked = false)
   }
 
 

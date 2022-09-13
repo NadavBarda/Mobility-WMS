@@ -30,6 +30,7 @@ export class AdminbizoateudotComponent implements OnInit {
 
   public Loading = true
 
+  //TODO Change these to Set()
   public Doc: Map<string, string> = new Map()
   DocArr = []
 
