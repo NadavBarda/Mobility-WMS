@@ -22,6 +22,20 @@
 
         </div>
       </div>
+      <div class="report-table__row">
+        <div class="header__search header__search_small" style="width: 99%;margin: auto;margin-top: 10px;">
+          <!-- <button class="header__search-icon image" style="position: absolute;top: 50%;left: 5%;">
+            <img src="/assets/images/header-search.svg" alt="search">
+          </button> -->
+          <form [formGroup]="form">
+            <input class="header__search-input" type="text" [placeholder]="windowWidth > 768 ? 'חפש לפי לקוח/תעודה/ERP' : 'חפש'" formControlName="Search"
+              style="text-align: center;direction: rtl;">
+          </form>
+          <button class="header__clear-icon" (click)="SearchClear()"></button>
+        </div>
+      </div>
+
+      <h2 style="text-align: center;" *ngIf="LoadingBack === true">טוען אנא המתן </h2>
     </header>
 
     <!-- markup for product detail popup -->
@@ -535,25 +549,27 @@
 
         <div class="dashboard-tables__wrapper">
 
-          <table style="font-size: 17px; position: sticky;top: 70px;z-index: 999;"
+          <table style="font-size: 17px; position: sticky;top: 130px;z-index: 999;"
             [ngStyle]="{'z-index':EditTrueFalse || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup || teudaDeletePopupConfirmation ? '99' : '999'}">
 
             <tr>
-              <th style="background-color: white;"> <b>סה"כ</b></th>
-              <th style="background-color: white;"> <b>סומנו</b></th>
+              <th style="background-color: white;width:150px"> <b>סה"כ</b></th>
+              <th style="background-color: white;width:150px"> <b>סומנו</b></th>
               <!-- <th style="background-color: white;">  <b>סדר סוכנים</b></th> -->
-              <th style="background-color: white;width: 80px;"> <b>בחר סטטוס </b></th>
+              <th style="background-color: white;width:150px"> <b>סינון מתקדם</b></th>
+              <!-- <th style="background-color: white;width: 80px;"> <b>בחר סטטוס </b></th>
               <th style="background-color: white;width: 80px;"> <b>בחר חודש </b></th>
               <th style="background-color: white;width: 80px;"> <b>בחר יום </b></th>
-              <th style="background-color: white;width: 50px;"> <b>בחר סוכן </b></th>
+              <th style="background-color: white;width: 50px;"> <b>בחר סוכן </b></th> -->
 
             </tr>
 
             <tr>
               <td> <b>{{this.TotalArray | number:'1.0-2':'en-US'}}</b></td>
               <td><b>{{this.TotalArrayChecked | number:'1.0-2':'en-US'}}</b> </td>
+              <td class="justify-align-center"><div class="report-table__button" (click)="showFilterPopup = true"></div></td>
               <!-- <td (click)="ShortAgentOrders()"><u><b>סדר</b></u></td> -->
-              <td style="width: 50px;">
+              <!-- <td style="width: 50px;">
                 <form [formGroup]="form" (change)="StatusChoosen()">
                   <select formControlName="Status" style="width: 50px;height: 35px;">
                     <option value="0">0</option>
@@ -625,7 +641,7 @@
                     <option *ngFor="let a of Agents" value="{{a.AgentID}}">{{a.AgentID}}-{{a.UserName}}</option>
                   </select>
                 </form>
-              </td>
+              </td> -->
 
 
             </tr>
@@ -633,6 +649,8 @@
 
 
 
+          <br>
+          <br>
           <br>
           <br>
           <div class="dashboard-tables__row dashboard-tables__row_scroll">
@@ -1117,3 +1135,91 @@
 
   <!-- end main menu markup -->
 </div>
+
+<!-- start sort popup -->
+<div class="popup" *ngIf="showFilterPopup">
+  <div class="overlay"></div>
+  <div class="popup__close" (click)="showFilterPopup = false" style="top:2em;z-index:1002;box-shadow: inset 0px 0px 2px, 0 0 3px 2px;" [style.left]="windowWidth > 768 ? '43%' :'2em'"></div>
+  <div class="report-table-popup report-table-popup_sort popup__content" style="overflow-y: scroll;">
+    <div class="report-table-popup__header">
+      <div class="report-table-popup__header-title" >
+        סינון מתקדם
+      </div>
+    </div>
+    <div class="report-table-popup__wrapper" >
+      <div class="report-table-popup__content">
+        <div
+          class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding">
+        </div>
+        <div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
+          <div class="report-table-popup__box">
+            <span class="report-table-popup__content-title">בחירת תקופה</span>
+            <div class="report-table-popup__row report-table-popup__row_padding-bottom">
+              <label class="report-table-popup__label">
+                <div class="report-table-popup__label-title report-table-popup__label-title_gray">מתאריך</div>
+                <form [formGroup]="form" >
+                  <input type="date" formControlName="FromDate" (change)="handleDateChange('from')">
+                </form>
+              </label>
+            </div>
+            <div class="report-table-popup__row report-table-popup__row_padding-bottom">
+              <label class="report-table-popup__label">
+                <div class="report-table-popup__label-title report-table-popup__label-title_gray">עד תאריך</div>
+                <form [formGroup]="form">
+                  <input type="date" formControlName="ToDate" (change)="handleDateChange('to')">
+                </form>
+              </label>
+            </div>
+            </div>
+            <div class="report-table-popup__box">
+              <div
+              class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+              <span class="report-table-popup__content-title">סוג תעודה</span>
+            </div>
+            <div style="float: right;">
+              <form [formGroup]="form" style="width: 150px">
+                <mat-form-field color="warn" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6);">
+                  <mat-select formControlName="DocType" multiple>
+                    <mat-option *ngFor="let d of DocArr" value="{{d}}">{{d}}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </form>
+            </div>
+            </div>
+
+          <div class="report-table-popup__box">
+        <div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+          <span class="report-table-popup__content-title"> סוכנים</span>
+        </div>
+        <div style="float: right;">
+          <form [formGroup]="form" style="width: 150px;">
+            <mat-form-field color="warn" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6);">
+              <mat-select formControlName="Agent" multiple>
+                <mat-option *ngFor="let a of AgentArray" [value]="a">{{a}}</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </form>
+        </div>
+        </div>
+          <div class="report-table-popup__box">
+        <div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+          <span class="report-table-popup__content-title">סטטוס</span>
+        </div>
+        <div style="float: right;">
+          <form [formGroup]="form" style="width: 150px;">
+            <mat-form-field color="warn" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6);">
+              <mat-select formControlName="Status" multiple>
+                <mat-option *ngFor="let s of statusArray" [value]="s">{{s}}</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </form>
+        </div>
+        </div>
+      </div>
+      <div class="report-table-popup__button-wrapper" >
+        <button class="report-table-popup__button" [attr.disabled]="dateInvalid ? true : null" [ngClass]="{'darken' : dateInvalid}" (click)="handleAdvancedSearch()">הצג תוצאות</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- end sort popup -->

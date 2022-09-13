@@ -200,8 +200,8 @@
 
             <td class="report-table__table-body-name" style="width: 150px;">{{a.mm}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{a.tot | currency:'ILS':'symbol':'1.0-2'}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{a.ltot | currency:'ILS':'symbol':'1.0-2'}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{(a.ahuz | number:'1.0-2':'en-US')+'%'}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;">{{a.ltot | currency:'ILS':'symbol':'1.0-2'}}</td>
             <td class="report-table__table-body-name" style="width: 150px;" *ngIf="HasMultipleCompanys ===2">{{a.cm}}
             </td>
 
