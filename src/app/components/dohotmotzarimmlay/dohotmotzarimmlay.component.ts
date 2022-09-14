@@ -35,6 +35,8 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
   reportSearch = null
 
+  longestNameLength = 0
+
   ngOnInit(): void {
 
     window.scrollTo(0, 0);
@@ -83,6 +85,10 @@ export class DohotmotzarimmlayComponent implements OnInit {
         let strid = this.AllProducts[z].ProductId
         this.AllProducts[z].Product_Name = str.toString().toLowerCase()
         this.AllProducts[z].ProductId = strid.toString().toLowerCase()
+
+        this.longestNameLength = Math.max(this.longestNameLength,this.AllProducts[z].Product_Name.length)
+
+        // if (this.AllProducts[z].Product_Name.length > this.longestNameLength) this.longestNameLength = this.AllProducts[z].Product_Name.length
 
       }
 
@@ -219,31 +225,9 @@ export class DohotmotzarimmlayComponent implements OnInit {
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
-  showHideFilterPopup(value): void {
-    this.showFilterPopup = value;
-  }
 
   searchFocus(value): void {
     this.searchActive = value;
-  }
-
-
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerRelative = false;
-
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
-
-    if (value) {
-      this.headerRelative = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerRelative = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
   }
 
 

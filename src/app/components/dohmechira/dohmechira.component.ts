@@ -31,6 +31,8 @@ export class DohmechiraComponent implements OnInit {
   public Second = false
 
   reportSearch = null
+  HasMultipleCompanys
+  ShowCompanys
 
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
@@ -81,6 +83,29 @@ export class DohmechiraComponent implements OnInit {
     this.AllClientsSearch = JSON.parse(this.AllClientsSearch)
 
     this.AllClients = this.AllClientsSearch
+
+    this.HasMultipleCompanys = localStorage.getItem("HasMultipleCompanys")
+
+    if (this.HasMultipleCompanys === "2") {
+
+      if (localStorage.getItem("ShowCompanys") !== null) {
+
+        this.ShowCompanys = localStorage.getItem('ShowCompanys')
+        this.ShowCompanys = JSON.parse(this.ShowCompanys)
+
+      } else {
+        this._ss.GetComppanys().subscribe(
+          res => {
+
+            this.ShowCompanys = res
+            this.ShowCompanys = this.ShowCompanys.recordset
+            localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys))
+
+          }
+        )
+      }
+
+    }
 
 
   }
