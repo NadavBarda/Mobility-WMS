@@ -1,11 +1,12 @@
 
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
 import { FormControl } from '@angular/forms';
+import { Subject, takeUntil } from 'rxjs';
 
 
 @Component({
@@ -13,10 +14,10 @@ import { FormControl } from '@angular/forms';
   templateUrl: './adminbizoateudot.component.html',
   styleUrls: ['./adminbizoateudot.component.css']
 })
-export class AdminbizoateudotComponent implements OnInit {
+export class AdminbizoateudotComponent implements OnInit,OnDestroy {
 
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
   public form: FormGroup
 
@@ -54,6 +55,8 @@ export class AdminbizoateudotComponent implements OnInit {
   minDate = new Date()
 
   agentsToGet = []
+
+  destroy$:Subject<void> = new Subject()
 
 
   //==========================================================================================================================================================>
@@ -127,34 +130,16 @@ export class AdminbizoateudotComponent implements OnInit {
     this.getAllTeudot()
   }
 
-    // this.form.controls['Agent'].valueChanges.subscribe(val => {
-
-    //   console.log(val)
-    // })
-    // this.form.controls['DocType'].valueChanges.subscribe(val => {
-
-    //   console.log(val)
-    // })
-    this.form.controls['Page'].valueChanges.subscribe(val => {
+    this.form.controls['Page'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
       this.numOfItemsPerPage = Number(val)
       this.currentPage = Math.ceil(this.AllClients.length / val) < this.currentPage ? Math.ceil(this.AllClients.length / val) : this.currentPage
     })
-    this.form.controls['FromDate'].valueChanges.subscribe(val => {
+    this.form.controls['FromDate'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
       this.form.controls['ToDate'].reset()
 
       this.minDate = new Date(val)
 
     })
-    // this.form.controls['ToDate'].valueChanges.subscribe(val => {
-
-    //   if(!this.form.controls['FromDate'].value || new Date(this.form.controls['FromDate'].value).getTime() > new Date(val).getTime()){
-    //     alert("ערך 'מתאריך' אינו תקין")
-    //     this.form.controls['ToDate'].reset()
-    //   }
-    //   console.log(val)
-    // })
-
-
 
   }
 
@@ -181,18 +166,9 @@ export class AdminbizoateudotComponent implements OnInit {
             // if (this.Doc instanceof Map)
             this.Doc.set(this.AllClientsSearch[x].DocTypeName, this.AllClientsSearch[x].DocTypeName)
 
-            // let data = this.Doc.find(ob => ob.DocTypeName === this.AllClientsSearch[x].DocTypeName);
-
-            // if (data === undefined) {
-            //   this.Doc.push({ DocTypeName: this.AllClientsSearch[x].DocTypeName })
-            // }
 
             this.AgentMap.set(this.AllClientsSearch[x].AgentId, this.AllClientsSearch[x].AgentId)
-            // let data1 = this.AgentArray.find(ob => ob.Agent === this.AllClientsSearch[x].AgentId);
 
-            // if (data1 === undefined) {
-            //   this.AgentArray.push({ Agent: this.AllClientsSearch[x].AgentId })
-            // }
 
 
           }
@@ -209,17 +185,7 @@ export class AdminbizoateudotComponent implements OnInit {
             AgentArray: this.AgentArray
           }
 
-          // for (const client of this.AllClientsSearch) {
-          //   if (new Date(client.dtorder).getTime() > (new Date().getTime() - 2629800000)) this.AllClients.push(client)
-          // }
-
           this.AllClients = this.AllClientsSearch
-
-          // for (let x = 0; x < this.AllClientsSearch.length; x++) {
-
-          //   this.AllClients.push(this.AllClientsSearch[x])
-
-          // }
 
         }
       )
@@ -230,16 +196,6 @@ export class AdminbizoateudotComponent implements OnInit {
 
       this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot
 
-      // for (const client of this.AllClientsSearch) {
-      //   if (new Date(client.dtorder).getTime() > (new Date().getTime() - this.monthInMS)) this.AllClients.push(client)
-      // }
-
-      // for (let x = 0; x < this.AllClientsSearch.length; x++) {
-
-      //   this.AllClients.push(this.AllClientsSearch[x])
-
-
-      // }
 
       if (this._ss.adminBizoaSearchArrays?.DocArr.length && this._ss.adminBizoaSearchArrays?.AgentArray.length) {
         this.AgentArray = this._ss.adminBizoaSearchArrays.AgentArray
@@ -258,9 +214,6 @@ export class AdminbizoateudotComponent implements OnInit {
       }
 
       this.LoadingBack = false
-
-
-
 
     }
   }
@@ -291,40 +244,6 @@ export class AdminbizoateudotComponent implements OnInit {
 
   changeDateSort(val) {
 
-    // switch (val) {
-    //   case "0":
-    //     this.dateSortArr = this.dateSortArr.map(() => false)
-    //     this.dateSortArr[+val] = true
-    //     break;
-
-    //   case "1":
-    //     this.dateSortArr = this.dateSortArr.map(() => false)
-    //     this.dateSortArr[+val] = true
-    //     break;
-
-    //   case "2":
-    //     this.dateSortArr = this.dateSortArr.map(() => false)
-    //     this.dateSortArr[+val] = true
-    //     break;
-
-    //   case "3":
-    //     this.dateSortArr = this.dateSortArr.map(() => false)
-    //     this.dateSortArr[+val] = true
-    //     break;
-
-    //   case "4":
-    //     this.dateSortArr = this.dateSortArr.map(() => false)
-    //     this.dateSortArr[+val] = true
-    //     break;
-
-    //   case "5":
-    //     this.dateSortArr = this.dateSortArr.map(() => false)
-    //     break;
-
-    //   default:
-    //     break;
-    // }
-
     this.dateSortArr = this.dateSortArr.map((bool,i) => val==i)
     this.dateInvalid = false
 
@@ -343,113 +262,12 @@ export class AdminbizoateudotComponent implements OnInit {
     }
   }
 
-  // public AllTeudot() {
-
-  //   this.LoadingBack = true
-
-  //   this.AllClients = []
-
-  //   for (let x = 0; x < this.AllClientsSearch.length; x++) {
-
-  //     this.AllClients.push(this.AllClientsSearch[x])
-
-  //   }
-  //   this.AgentFilter = this.AllClients
-  //   this.LoadingBack = false
+  ngOnDestroy(): void {
+      this.destroy$.next()
+      this.destroy$.complete()
+  }
 
 
-
-  // }
-
-  // public TopTwenty() {
-
-  //   this.AllClients = []
-  //   //FIXME Why the fuck are you running on the entire thing if you're only saving 20 ?????
-  //   for (let x = 0; x < this.AllClientsSearch.length; x++) {
-
-  //     if (this.AllClients.length < 20) {
-
-  //       this.AllClients.push(this.AllClientsSearch[x])
-
-  //     }
-
-  //   }
-
-  //   this.AgentFilter = this.AllClients
-
-  // }
-
-  // public DateUpdate = new Date()
-
-  // public ThisMonth() {
-
-  //   this.DateUpdate = new Date()
-
-  //   this.LoadingBack = true
-
-  //   this.AllClients = []
-
-  //   setTimeout(() => {
-
-  //     for (let x = 0; x < this.AllClientsSearch.length; x++) {
-
-  //       if (this.AllClientsSearch[x].DocCreateDate.toString().slice(3, 5) === this.DateUpdate.toISOString().toString().slice(5, 7)) {
-
-  //         this.AllClients.push(this.AllClientsSearch[x])
-
-  //       }
-
-  //     }
-  //     this.AgentFilter = this.AllClients
-  //     this.LoadingBack = false
-
-  //   }, 1000);
-
-
-  // }
-
-  // public LastMonth() {
-
-  //   this.DateUpdate.setMonth(this.DateUpdate.getMonth() - 1);
-
-  //   this.LoadingBack = true
-
-  //   this.AllClients = []
-
-  //   setTimeout(() => {
-
-  //     for (let x = 0; x < this.AllClientsSearch.length; x++) {
-
-  //       if (this.AllClientsSearch[x].DocCreateDate.toString().slice(3, 5) === this.DateUpdate.toISOString().toString().slice(5, 7)) {
-
-  //         this.AllClients.push(this.AllClientsSearch[x])
-
-  //       }
-
-  //     }
-  //     this.AgentFilter = this.AllClients
-  //     this.LoadingBack = false
-
-  //   }, 1000);
-
-  // }
-
-  // public ThirtyDays() {
-
-  //   this.LoadingBack = true
-
-  //   this.AllClients = []
-
-  //   const todayInMS = new Date().getTime()
-
-  //   for (const client of this.AllClientsSearch) {
-  //     if (new Date(client.dtorder).getTime() > (todayInMS - this.monthInMS) && new Date(client.dtorder).getTime() < todayInMS) this.AllClients.push(client)
-  //   }
-
-  //   this.AgentFilter = this.AllClients
-  //   this.LoadingBack = false
-
-  // }
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>

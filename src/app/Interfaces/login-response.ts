@@ -1,25 +1,26 @@
- interface Login {
+interface Login {
     UserId: number;
-        UserName: string;
-        Password: string;
-        Admin: string;
-        Logged: string;
-        AgentID: string;
-        AgentPassword: string;
-        AgentEmail: string;
-        CustNum: string;
-        AgentPhoneMobile: string;
-        AgentExtra1: string;
-        AgentExtra2: string;
-        AgentWarehouse: string;
-        HasMainGroup: number;
-        AddProduct: number;
-        IsHistFirst: number;
-        ordon: number;
-        hazaon: number;
-        reton: number;
-        ShowProfit: number;
-        IgnorMinPrice: number;
+    UserName: string;
+    Password: string;
+    Admin: string;
+    Logged: string;
+    AgentID: string;
+    AgentPassword: string;
+    AgentEmail: string;
+    CustNum: string;
+    AgentPhoneMobile: string;
+    AgentExtra1: string;
+    AgentExtra2: string;
+    AgentWarehouse: string;
+    HasMainGroup: number;
+    AddProduct: number;
+    IsHistFirst: number;
+    ordon: number;
+    hazaon: number;
+    reton: number;
+    ShowProfit: number;
+    IgnorMinPrice: number;
+    SuperUser: number;
 }
 
 export type LoginResponse = Partial<Login>

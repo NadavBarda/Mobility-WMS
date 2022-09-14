@@ -23,6 +23,8 @@ export class DohotteudoteachComponent implements OnInit {
 
   custVAT = this._ss.valueAddedTax
 
+  shouldColorRedAndBolden
+
 
   ngOnInit(): void {
 
@@ -30,6 +32,7 @@ export class DohotteudoteachComponent implements OnInit {
       this.router.navigate(['dohotteudot'])
     } else {
       this.TeudotDetailsEach = this._ss.TeudotDetailsEach
+      this.shouldColorRedAndBolden = this.TeudotDetailsEach[0].DocDocType == '3' || this.TeudotDetailsEach[0].DocDocType == '5'
     }
 
     window.scrollTo(0, 0);

@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit,OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import {  FormBuilder } from '@angular/forms';
 import { OneClientInfoDebt } from 'src/app/Interfaces/one-client-info-debt';
+import { Subject, takeUntil } from 'rxjs';
 
 interface OCIDWithRowNum extends OneClientInfoDebt{
   rownum?:number
@@ -13,7 +14,7 @@ interface OCIDWithRowNum extends OneClientInfoDebt{
   templateUrl: './clienthovot.component.html',
   styleUrls: ['./clienthovot.component.css']
 })
-export class ClienthovotComponent implements OnInit {
+export class ClienthovotComponent implements OnInit,OnDestroy {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
@@ -36,6 +37,8 @@ export class ClienthovotComponent implements OnInit {
   longestTeudaNum = 0
 
   Months = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]
+
+  destroy$ = new Subject<void>()
 
 
   ngOnInit(): void {
@@ -60,7 +63,7 @@ export class ClienthovotComponent implements OnInit {
     // Adjust column width by longest num
     this.longestTeudaNum = Math.max(...this.OneClientInfoDebt.map(debt => debt.DebtDocNum.length))
 
-    this.form.controls['DueMonth'].valueChanges.subscribe((val:string|null) => {
+    this.form.controls['DueMonth'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val:string|null) => {
       if ( val ){
         this.form.controls['CreateMonth'].reset()
         // for (const debt of this.DebtArray){
@@ -77,7 +80,7 @@ export class ClienthovotComponent implements OnInit {
         this.TotalSumDebtChecked = this.OneClientInfoDebt.reduce((prev,curr)=>prev+curr.DebtDocOpenToPay,0)
       }})
 
-    this.form.controls['CreateMonth'].valueChanges.subscribe((val:string|null) => {
+    this.form.controls['CreateMonth'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val:string|null) => {
       if ( val ){
         this.form.controls['DueMonth'].reset()
 
@@ -96,6 +99,11 @@ export class ClienthovotComponent implements OnInit {
 
 
 
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next()
+    this.destroy$.complete()
   }
 
 
@@ -143,33 +151,6 @@ export class ClienthovotComponent implements OnInit {
     this.showPopup = true
 
   }
-
-  // public DateChange() {
-
-  //   this.DebtArray = []
-
-  //   this.OneClientInfoDebt = []
-
-  //   this.TotalSumDebtChecked = 0
-
-  //   console.log({ dateInput: this.form.controls['Date'].value })
-
-
-  //   setTimeout(() => {
-
-  //     for (let x = 0; x < this._ss.OneClientInfoDebt.length; x++) {
-  //       if (this.form.controls['Date'].value === this._ss.OneClientInfoDebt[x].DebtDocCreateDate.toString().slice(0, 10)) {
-  //         this.OneClientInfoDebt.push(this._ss.OneClientInfoDebt[x])
-
-  //       }
-
-  //     }
-
-  //   }, 100);
-
-
-
-  // }
 
   public AllDebt() {
 

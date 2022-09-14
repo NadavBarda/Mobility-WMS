@@ -89,7 +89,6 @@
               'ILS':'symbol':'1.0-2'}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{(a.ahuz | number:'1.0-2':'en-US') + '%'}}
             </td>
-            <!-- <td class="report-table__table-body-name"style="width: 150px;">{{a.cm | number:'1.0-2':'en-US'}}</td> -->
             <td class="report-table__table-body-name" style="width: 150px;" *ngIf="HasMultipleCompanys ==='2'">{{a.cm}}
             </td>
             <td class="report-table__table-body-name" style="width: 150px;" *ngIf="HasMultipleCompanys ==='2'">
@@ -210,13 +209,6 @@
         </tbody>
         <tbody class="report-table__table-body" *ngIf="_ss.CustomerInformation.CustChange3 == '1'">
           <tr *ngFor="let a of AgentsSalesAllThird"  (click)="FourthPageAdminAgentsSales(a.MM,a.YY,a.ag,1)">
-            <!--  (click)="FourthPageAdminAgentsSales(a.mm,a.YY,a.ag,a.cm)" -->
-            <!-- <td class="report-table__table-body-name">{{a.Month}}</td>
-            <td class="report-table__table-body-name">{{((a.Yaad2 || a.Yaad) | currency:'ILS') || 'אין נתון עדיין'}}</td>
-            <td class="report-table__table-body-name">{{(a.total | currency:'ILS') || 'אין נתון עדיין'}}</td>
-            <td class="report-table__table-body-name">{{(((a.total / (a.Yaad2 || a.Yaad)) * 100) | number:'1.0-2') || 0) + '%'}}</td>
-            <td class="report-table__table-body-name">{{(a.lastYearTotal | currency:'ILS') || 'אין נתון עדיין'}}</td>
-            <td class="report-table__table-body-name">{{((a.growthPercentage | number:'1.0-2') || 0)+'%'}}</td> -->
 
             <td class="report-table__table-body-name" style="width: 100px;">{{a.MM}}-{{a.YY}}</td>
             <td class="report-table__table-body-name" style="width: 100px;" dir="ltr">{{a.Tot | currency:'ILS':'symbol':'1.0-2'}}
@@ -240,18 +232,6 @@
 <!-- end report table markup -->
 
 <!-- start report table markup -->
-<!-- <table dir="rtl" *ngFor="let da of DayArray">
-                  <tr>
-                    <th>
-                       חודש
-                    </th>
-                  </tr>
-                  <tr>
-                    <td>
-                      {{da.mm}}
-                    </td>
-                  </tr>
-                </table> -->
 
 <section class="report-table" *ngIf="Fourth ===true">
 
@@ -317,13 +297,6 @@
   <div class="report-table-popup report-table-popup_sort popup__content">
     <div class="popup__close" (click)="showHideFilterPopup(false)"></div>
     <div class="report-table-popup__header" [ngClass]="{'report-table-popup__header_active': searchActive}">
-      <!-- <div class="report-table-popup__header-search">
-        <input type="text" class="report-table-popup__header-input" placeholder="חפש שם או קוד..."
-          [ngClass]="{'report-table-popup__header-input_active': reportSearch.value !== ''}"
-          [formControl]="reportSearch" (focus)="searchFocus(true)">
-        <button class="report-table-popup__header-search-clear" *ngIf="reportSearch.value !== ''"></button>
-        <button class="report-table-popup__header-search-button" *ngIf="searchActive"></button>
-      </div> -->
       <div class="report-table-popup__header-title" *ngIf="!searchActive">
         חיפוש מתקדם
       </div>
@@ -367,27 +340,6 @@
         <div class="report-table-popup__row">
           <div class="report-table-popup__search-button" (click)="searchFocus(false)">סנן</div>
         </div>
-        <!-- <div class="report-table-popup__wrapper" *ngIf="reportSearch.value === ''">
-          <div class="report-table-popup__row report-table-popup__row_space-between">
-            <span class="report-table-popup__search-title">חיפושים אחרונים</span>
-            <span class="report-table-popup__search-clear">נקה</span>
-          </div>
-          <div class="report-table-popup__row">
-            <span class="report-table-popup__search-result">חלב</span>
-          </div>
-          <div class="report-table-popup__row">
-            <span class="report-table-popup__search-result">משקה חלב</span>
-          </div>
-          <div class="report-table-popup__row">
-            <span class="report-table-popup__search-result">קוטג' בקטנה </span>
-          </div>
-        </div> -->
-        <!-- <div class="report-table-popup__wrapper" *ngIf="reportSearch.value !== ''">
-          <div class="report-table-popup__row">
-            <span class="report-table-popup__search-result">משקה <span
-                class="report-table-popup__search-result-highlight">חלב</span> בטעם אייס קפה 340 מ"ל</span>
-          </div>
-        </div> -->
       </div>
     </div>
   </div>
