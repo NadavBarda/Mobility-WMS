@@ -233,7 +233,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       if (val){
 
 
-        this.Teudot = this.teudotOriginalResponse.filter(td=> new RegExp(val,'g').test(td.Client_Name+td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')))
+        this.Teudot = this.teudotOriginalResponse.filter(td=> new RegExp(val.toLowerCase(),'g').test((td.Client_Name+td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')).toLowerCase()))
 
         for (let x = 0; x < this.Teudot.length; x++) {
           this.TotalArray += this.Teudot[x].TeudaTotalSum
@@ -242,6 +242,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       }
 
       this.Teudot = this.teudotOriginalResponse
+
+      for (let x = 0; x < this.Teudot.length; x++) {
+        this.TotalArray += this.Teudot[x].TeudaTotalSum
+      }
+
+      this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx=>(chckbx as HTMLInputElement).checked = false)
 
     })
 

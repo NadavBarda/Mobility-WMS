@@ -77,7 +77,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V616.4"
+  public VersionNumber = "V616.6"
 
   public SaveTeudotDohot = null
 
@@ -671,9 +671,9 @@ export class StoreService {
 
   public AdminAgentsSales(agents = []) {
 
-    const addendum = handleAddendum(agents)
+    const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssales?'+addendum)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssales?'+agentsToQuery)
 
   }
 
@@ -681,9 +681,9 @@ export class StoreService {
 
   public AdminAgentsSalesSecond(company, agents = []) {
 
-    const addendum = handleAddendum(agents)
+    const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssalessecond/' + company + '?'+addendum)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssalessecond/' + company + '?'+agentsToQuery)
 
   }
 
@@ -710,9 +710,9 @@ export class StoreService {
 
   public GetAllTeudotAdmin(Company, agents = []) {
 
-    const addendum = handleAddendum(agents)
+    const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory' + '/' + Company + '/?'+addendum)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory' + '/' + Company + '/?'+agentsToQuery)
 
   }
 
@@ -764,9 +764,9 @@ export class StoreService {
 
   public GetAgentsList(agents = []) {
 
-    const addendum = handleAddendum(agents)
+    const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/adminseetotalagentsperday?'+addendum)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/adminseetotalagentsperday?'+agentsToQuery)
 
   }
   //==============================================================================================================================================>
@@ -788,20 +788,25 @@ export class StoreService {
   //==============================================================================================================================================>
   //ADMIN get products (51) ---> (מנהל - מוצרים)
 
-  public GetAdminProducts() {
+  public GetAdminProducts(agents = []) {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/admingetproducts')
+    const agentsToQuery = addAgentsQuery(agents)
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/admingetproducts?'+agentsToQuery)
 
   }
 
   //==============================================================================================================================================>
   //ADMIN get numoftimes product - clients (52) ---> ( מנהל - מוצרים - לקוחות)
 
-  public GetNumPfTimeAllClientsPerProductService(ProductId) {
+  public GetNumPfTimeAllClientsPerProductService(ProductId,agents = []) {
+
+    const agentsToQuery = addAgentsQuery(agents)
+
 
     ProductId = formatStringWithEncodedSlashes(ProductId)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/productnumoftimeclients' + '/' + ProductId)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/productnumoftimeclients' + '/' + ProductId +'?'+agentsToQuery)
 
   }
   //==============================================================================================================================================>
@@ -998,9 +1003,9 @@ export class StoreService {
 
   public getGoals(agents = []) {
 
-    const addendum = handleAddendum(agents)
+    const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/admin-goals?`+addendum)
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/admin-goals?`+agentsToQuery)
   }
 
 
@@ -1038,9 +1043,9 @@ export class StoreService {
   //DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
   public GetTeudotDashbord(agents = []) {
 
-    const addendum = handleAddendum(agents)
+    const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord/?'+addendum)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord/?'+agentsToQuery)
 
   }
 
@@ -1058,9 +1063,9 @@ export class StoreService {
 
   public GetAllAgents(agents=[]) {
 
-    const addendum = handleAddendum(agents)
+    const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/all?'+addendum)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/all?'+agentsToQuery)
   }
 
   public GetProductsToEditTeuda(value) {
@@ -1104,7 +1109,7 @@ export class StoreService {
   //  }
 }
 
-function handleAddendum(agents){
+function addAgentsQuery(agents){
   let addendum = ''
 
   for (const agnt of agents) {
