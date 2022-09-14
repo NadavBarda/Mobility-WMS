@@ -309,7 +309,7 @@
                         <div class="product-detail__item-info-title"
                           style="font-size: 15px;font-weight: bold;" [style.color]="_ss.CustomerInformation?.SeeBarcode === '2'  ? 'blue' : 'black'"> {{_ss.CustomerInformation?.SeeBarcode === '2' ? ap.RE.split(':')[0]:'ברקוד:'}}</div>
                         <div class="product-detail__item-info-number"
-                          style="font-size:15px;font-weight: bold;"  [style.color]="_ss.CustomerInformation?.SeeBarcode === '2' ? 'blue' : 'black'">{{_ss.CustomerInformation?.SeeBarcode === '2' ? ap.RE.split(':')[0] +'' : ap.ItemBarcode.length>10 ?
+                          style="font-size:15px;font-weight: bold;"  [style.color]="_ss.CustomerInformation?.SeeBarcode === '2' ? 'blue' : 'black'">{{_ss.CustomerInformation?.SeeBarcode === '2' ? ap.RE.split(':')[1] +'' : ap.ItemBarcode.length>10 ?
                           ap.ItemBarcode.substring(5):ap.ItemBarcode}}</div>
                       </div>
 
@@ -691,7 +691,7 @@
                         <div class="product-detail__item-info-title"
                           style="font-size: 15px;font-weight: bold;" [style.color]="_ss.CustomerInformation?.SeeBarcode === '2'  ? 'blue' : 'black'"> {{_ss.CustomerInformation?.SeeBarcode === '2' ? ap.RE.split(':')[0]:'ברקוד:'}}</div>
                         <div class="product-detail__item-info-number"
-                          style="font-size:15px;font-weight: bold;"  [style.color]="_ss.CustomerInformation?.SeeBarcode === '2' ? 'blue' : 'black'">{{_ss.CustomerInformation?.SeeBarcode === '2' ? ap.RE.split(':')[0] +'' : ap.ItemBarcode.length>10 ?
+                          style="font-size:15px;font-weight: bold;"  [style.color]="_ss.CustomerInformation?.SeeBarcode === '2' ? 'blue' : 'black'">{{_ss.CustomerInformation?.SeeBarcode === '2' ? ap.RE.split(':')[1] +'' : ap.ItemBarcode.length>10 ?
                           ap.ItemBarcode.substring(5):ap.ItemBarcode}}</div>
                       </div>
 
