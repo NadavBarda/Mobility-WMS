@@ -61,7 +61,7 @@
             <th class="report-table__table-head-name" style="width: 150px;" (click)="SortLastYear()"> מכירות אשתקד</th>
             <th class="report-table__table-head-name" style="width: 150px;" (click)="SortAhoz()">קצב התקדמות באחוזים
             </th>
-            <th class="report-table__table-head-name" style="width: 150px;">חברה</th>
+            <th class="report-table__table-head-name" style="width: 150px;" *ngIf="HasMultipleCompanys > 1">חברה</th>
 
           </tr>
         </thead>
@@ -80,7 +80,7 @@
             <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.ahuz |
               number:'1.0-2':'en-US'}}
             </td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{b.cm}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;"  *ngIf="HasMultipleCompanys > 1">{{b.cm}}</td>
 
           </tr>
 

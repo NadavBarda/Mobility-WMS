@@ -31,6 +31,8 @@ export class AdmindohotproductsComponent implements OnInit {
   public ClientNameChoosen
 
   public ProductTeuda
+
+  agentsToGet = []
   //==============================================================================================================================================>
   ngOnInit(): void {
 
@@ -55,20 +57,50 @@ export class AdmindohotproductsComponent implements OnInit {
 
       this._ss.UserNameConnected = localStorage.getItem('UserName')
       this._ss.AgentIdConnected = localStorage.getItem('AgentId')
-      this._ss.GetAdminProducts().subscribe(
-        res => {
 
-          this.AllProducts = res
-          this.AllProducts = this.AllProducts.recordset
-          this.AllProductsSearch = this.AllProducts
 
-        }
-      )
+      if (this._ss.CustomerInformation.Submanagers == '1'){
+
+        if (!this._ss.agentsOfSubmanager.length){
+
+          this._ss.getAdminAgents().subscribe({
+            next:res=>{
+
+              if (typeof res == 'string'){
+                alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית')
+                return
+              }
+
+              this.agentsToGet = res.recordset.map(obj=>obj.Agent)
+              this.agentsToGet.push(this._ss.AgentIdConnected)
+
+              this.getAdminProducts()
+
+
+            },
+            error(err) {
+              alert("שגיאת שרת")
+            },
+          })
+
+        } else {
+          this.agentsToGet = this._ss.agentsOfSubmanager
+          this.getAdminProducts()
+
+      }} else {
+
+        this.getAdminProducts()
+    }
+
+
+
+
     } else {
 
       this.router.navigate(['login'])
-
+      return
     }
+
 
   }
   //==============================================================================================================================================>
@@ -93,6 +125,19 @@ export class AdmindohotproductsComponent implements OnInit {
   }
 
   //==============================================================================================================================================>
+
+  getAdminProducts(){
+    this._ss.GetAdminProducts(this.agentsToGet).subscribe(
+      res => {
+
+        this.AllProducts = res
+        this.AllProducts = this.AllProducts.recordset
+        this.AllProductsSearch = this.AllProducts
+
+      }
+    )
+  }
+
   public GetNumPfTimeAllClientsPerProduct(ProductId, Product_Name) {
 
     this.ProductIdChoosen = ProductId
@@ -103,7 +148,7 @@ export class AdmindohotproductsComponent implements OnInit {
     this.First = false
     this.Second = true
 
-    this._ss.GetNumPfTimeAllClientsPerProductService(ProductId).subscribe(
+    this._ss.GetNumPfTimeAllClientsPerProductService(ProductId, this.agentsToGet).subscribe(
       res => {
 
         this.AllClients = res

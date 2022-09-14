@@ -1,17 +1,17 @@
-import { Component, OnInit, HostListener, Inject, ViewChild } from '@angular/core';
+import { Component, OnInit, HostListener, OnDestroy, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-clients',
   templateUrl: './clients.component.html',
   styleUrls: ['./clients.component.scss']
 })
-export class ClientsComponent implements OnInit {
+export class ClientsComponent implements OnInit,OnDestroy {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
@@ -92,7 +92,7 @@ export class ClientsComponent implements OnInit {
 
   shouldClearCitySortButtonAppear = false;
 
-
+  destroy$ = new Subject<void>()
 
   @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
@@ -433,7 +433,7 @@ export class ClientsComponent implements OnInit {
           // this.CustCitySearch = this.CustCity
           //
 
-          this.form.controls['CitySearch'].valueChanges.pipe(debounceTime(100), distinctUntilChanged()).subscribe(val=>{
+          this.form.controls['CitySearch'].valueChanges.pipe(debounceTime(100), distinctUntilChanged(),takeUntil(this.destroy$)).subscribe(val=>{
             this.CustCity = val
             ? this.CustCitySearch.filter(city=>city.toLowerCase().includes(val.toLowerCase()))
             :[...this.CustCitySearch].sort((a)=>(this.CityCheckedArray.map(c=>c.City).includes(a) ? -1 : 1))
@@ -933,6 +933,10 @@ export class ClientsComponent implements OnInit {
   }
   // ! ONINIT ENDS
 
+  ngOnDestroy(): void {
+    this.destroy$.next()
+    this.destroy$.complete()
+  }
   //==========================================================================================================================================================>
   public Sapakim() {
 

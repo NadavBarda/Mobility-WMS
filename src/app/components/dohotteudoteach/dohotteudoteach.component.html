@@ -125,10 +125,10 @@
 
                 <td class="report-table__table-body-name" style="width: 150px;">{{eceo.DocQuantity}}</td>
                 <td class="report-table__table-body-name" style="width: 150px;">{{eceo.DocPackQuantity}}</td>
-                <td class="report-table__table-body-name" style="width: 150px;">{{eceo.DocPrice |
+                <td class="report-table__table-body-name" style="width: 150px;" [style.fontWeight]="shouldColorRedAndBolden ? '600' : null" [style.color]="shouldColorRedAndBolden ? 'red' : null">{{eceo.DocPrice |
                   currency:'ILS':'symbol':'1.0-2'}}</td>
-                <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{eceo.DocTotalRow |
-                  number:'1.0-2':'en-US'}}</td>
+                <td class="report-table__table-body-name" style="width: 150px;" [style.fontWeight]="shouldColorRedAndBolden ? '600' : null" [style.color]="shouldColorRedAndBolden ? 'red' : null" dir="ltr">{{eceo.DocTotalRow |
+                  currency:'ILS':'symbol':'1.0-2'}}</td>
 
               </tr>
 
@@ -184,79 +184,5 @@
       </div>
     </div>
     <!-- end markup for popup -->
-
-
-  </div>
-  <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
-    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
-    <div class="main-menu__content">
-      <div class="main-menu__row main-menu__logo">
-        <div class="main-menu__logo-image image">
-          <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
-            crossorigin="anonymous" alt="mobility" class="company-logo__image"
-            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
-        </div>
-        <div class="main-menu__logo-col">
-          <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>
-          <div class="main-menu__logo-col-descrip">{{this._ss.AgentIdConnected}}</div>
-        </div>
-      </div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-person.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">לקוחות</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-statistic.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דוחות</div>
-        </div>
-      </div>
-      <div class="main-menu__border"></div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-marker.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">תכנון יומי (18/20)</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-calendar.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דו"ח יומי</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-star.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דו"ח מוצרים שכיחים</div>
-        </div>
-      </div>
-      <div class="main-menu__border"></div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-info.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">עזרה והדרכה</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-send.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">יצירת קשר</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-settings.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">הגדרות</div>
-        </div>
-      </div>
-    </div>
   </div>
 </div>

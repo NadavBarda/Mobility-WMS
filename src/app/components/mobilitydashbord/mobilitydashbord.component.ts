@@ -5,7 +5,7 @@ import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/fo
 import { decompress } from 'lz-string';
 // import jspdf from 'jspdf';
 // import html2canvas from 'html2canvas';
-import { debounceTime, distinctUntilChanged, fromEvent, Observable, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-mobilitydashbord',
@@ -85,9 +85,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
   movingOffset = { x: 0, y: 0 };
   document=document
 
-  resizeObservable$: Observable<Event>
-  resizeSubscription$: Subscription = new Subscription()
-
   agentsToGet = []
 
   allTeudotAgents = []
@@ -106,6 +103,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
    statusSet: Set<string> = new Set()
   statusArray = []
+
+  destroy$: Subject<void> = new Subject();
 
   // @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
@@ -174,8 +173,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       })
 
       this.windowWidth = window.innerWidth
-      this.resizeObservable$ = fromEvent(window, 'resize')
-      this.resizeSubscription$ = this.resizeObservable$.subscribe((evt: any) => {
+      fromEvent(window, 'resize').pipe(takeUntil(this.destroy$)).subscribe((evt: any) => {
         this.windowWidth = evt.currentTarget.innerWidth;
       })
 
@@ -215,7 +213,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       this.getAllTeudot()
     }
 
-    this.form.controls['Search'].valueChanges.pipe(debounceTime(300),distinctUntilChanged()).subscribe(val=>{
+    this.form.controls['Search'].valueChanges.pipe(debounceTime(300),distinctUntilChanged(),takeUntil(this.destroy$)).subscribe(val=>{
 
 
       this.TotalArray = 0
@@ -233,7 +231,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       if (val){
 
 
-        this.Teudot = this.teudotOriginalResponse.filter(td=> new RegExp(val,'g').test(td.Client_Name+td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')))
+        this.Teudot = this.teudotOriginalResponse.filter(td=> new RegExp(val.toLowerCase(),'g').test((td.Client_Name+td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')).toLowerCase()))
 
         for (let x = 0; x < this.Teudot.length; x++) {
           this.TotalArray += this.Teudot[x].TeudaTotalSum
@@ -243,9 +241,15 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
       this.Teudot = this.teudotOriginalResponse
 
+      for (let x = 0; x < this.Teudot.length; x++) {
+        this.TotalArray += this.Teudot[x].TeudaTotalSum
+      }
+
+      this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx=>(chckbx as HTMLInputElement).checked = false)
+
     })
 
-    this.form.controls['FromDate'].valueChanges.subscribe(val => {
+    this.form.controls['FromDate'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
       this.form.controls['ToDate'].reset()
 
       this.minDate = new Date(val)
@@ -257,7 +261,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.resizeSubscription$.unsubscribe()
+    this.destroy$.next()
+    this.destroy$.complete()
   }
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
@@ -451,6 +456,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 
   }
+
+  //TODO refactor into two different methods
 
   clearEverything(){
     this.TotalArray = 0
@@ -655,7 +662,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
     this.form.setValue({ ...this.form.value, TeudaPackQuantity: this.selectedProductToEdit.TeudaPackQuantity, TeudaQuantity: this.selectedProductToEdit.TeudaQuantity, TeudaPrice: this.selectedProductToEdit.TeudaPrice, TeudaItemDiscount: this.selectedProductToEdit.TeudaItemDiscount, TeudaBonusQuantity: this.selectedProductToEdit.TeudaBonusQuantity })
 
-    this.form.valueChanges.subscribe(val => {
+    this.form.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
       if (val.TeudaPackQuantity != this.selectedProductToEdit.TeudaPackQuantity || val.TeudaQuantity != this.selectedProductToEdit.TeudaQuantity || val.TeudaPrice != this.selectedProductToEdit.TeudaPrice || val.TeudaItemDiscount != this.selectedProductToEdit.TeudaItemDiscount || val.TeudaBonusQuantity != this.selectedProductToEdit.TeudaBonusQuantity) { this.shouldShowButtonRow = true } else { this.shouldShowButtonRow = false }
       this.sendEditedProductStatus = null
     })
@@ -754,7 +761,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       TeudaSupplyDate: [this.supplyDate, [Validators.required, dateValidator]]
     })
 
-    this.supplyDateForm.valueChanges.subscribe(val => {
+    this.supplyDateForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
       console.log(val)
       if (val.TeudaSupplyDate != this.supplyDateOriginal) this.shouldShowButtonRow = true
       this.dateEdittedSuccessfullyMsg = null
