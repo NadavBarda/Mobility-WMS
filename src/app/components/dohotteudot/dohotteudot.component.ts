@@ -52,6 +52,13 @@ export class DohotteudotComponent implements OnInit {
 
   ngOnInit(): void {
 
+    if (this._ss.CustomerInformation === null) {
+      if (localStorage.getItem("CustomerInformation") !== null) {
+        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
+        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
+      }
+    }
+
     this._ss.CompanyNumForDuplicate = null
 
     window.scrollTo(0, 0);

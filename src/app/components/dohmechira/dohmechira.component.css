@@ -114,10 +114,10 @@
   .report-table__table td {
     height: 36px;
     padding: 0 10px;
-    font-size: 18px;
+    font-size: 20px;
     font-style: normal;
     font-weight: 500;
-    line-height: 22px;
+    line-height: 28px;
     letter-spacing: 0;
     text-align: right;
   }
@@ -516,8 +516,8 @@
 
     .report-table__table th,
     .report-table__table td {
-      font-size: 20px;
-      line-height: 20px;
+      font-size: 28px;
+      line-height: 38px;
     }
 
     .report-table-popup__header-search {

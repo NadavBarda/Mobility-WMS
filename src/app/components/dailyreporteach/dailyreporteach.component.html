@@ -92,7 +92,7 @@
                 <span
                   class="client-details__item-text client-details__item-text_big">{{this.TeudotDetailsEach[0].TeudaRemark}}</span>
                 <button class="client-details__item-col-button client-order__item-button"
-                  (click)="handleRemarksPopupChangeDisplay(true)" *ngIf="areThereAnyRemarksAtAll()">צפייה
+                  (click)="handleRemarksPopupChangeDisplay(true)" *ngIf="anyRemarksAtAll">צפייה
                   בכל ההערות</button>
               </div>
             </div>
@@ -178,7 +178,7 @@
 
     <!-- start Hearot popup -->
 
-    <div class="popup" *ngIf="isRemarkPopupOpen == true">
+    <div class="popup" *ngIf="isRemarkPopupOpen">
       <div class="overlay"></div>
       <div class="order-cart__popup popup__content">
         <div class="popup__close" (click)="handleRemarksPopupChangeDisplay(false)"></div>
@@ -189,10 +189,10 @@
         <div class="order-cart__popup-block-wrapper">
 
           <div class="order-cart__popup-block column" *ngFor="let remark of remarksArr;let i = index">
-            <h3 class="remark_title">
-              {{getRemarkHeader(i)}}
+            <h3 class="remark_title" *ngIf="remark">
+              {{i | getRemarkHeader}}
             </h3>
-            <div class="client-details__item-name margin-bottom">
+            <div class="client-details__item-name margin-bottom" *ngIf="remark">
               {{remark}}
             </div>
           </div>
@@ -205,7 +205,7 @@
 
 
     <!-- markup for popup -->
-    <div class="popup" *ngIf="PopDuplicate === true">
+    <div class="popup" *ngIf="PopDuplicate">
       <div class="overlay"></div>
       <div class="order-cart__popup popup__content">
         <div class="popup__close" (click)="PopDuplicate = false"></div>

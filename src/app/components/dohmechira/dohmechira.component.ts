@@ -34,6 +34,8 @@ export class DohmechiraComponent implements OnInit {
   HasMultipleCompanys
   ShowCompanys
 
+  sortArr = [true,false,false,false]
+
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
@@ -112,6 +114,45 @@ export class DohmechiraComponent implements OnInit {
 
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
+
+
+  sortString(valueToSortBy:string,arrayToSort:string){
+    let bool
+    let i
+
+    switch (valueToSortBy) {
+      case 'Client_Name':
+        i = 0
+        break;
+      case 'ClientId':
+        i = 1
+        break;
+      case 'ProductId':
+        i = 2
+        break;
+      case 'Product_Name':
+        i = 3
+        break;
+
+      default:
+        console.log('I should never return');
+        return
+    }
+    bool = this.sortArr[i]
+    this.sortArr = this.sortArr.map(_=>false)
+
+    this.sortArr[0] = bool
+
+
+    if (bool) {
+      this[arrayToSort].sort((a,b)=>new Intl.Collator('he').compare(b[valueToSortBy],a[valueToSortBy]));
+    } else {
+      this[arrayToSort].sort((a,b)=>new Intl.Collator('he').compare(a[valueToSortBy],b[valueToSortBy]));
+    }
+
+    this.sortArr[i] = !bool
+
+  }
 
   public MoveToDohotMotzarim() {
     window.scrollTo(0, 0);

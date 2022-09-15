@@ -68,6 +68,7 @@ import {MatButtonModule} from '@angular/material/button';
 import { DohotbizoimyaadimComponent } from './components/dohotbizoimyaadim/dohotbizoimyaadim.component';
 import { AdminUsersComponent } from './components/admin-users/admin-users.component';
 import { GetBorderColorDirective } from './Directives/get-border-color.directive';
+import { GetRemarkHeaderPipe } from './Pipes/get-remark-header.pipe';
 
 
 
@@ -126,7 +127,8 @@ import { GetBorderColorDirective } from './Directives/get-border-color.directive
     BarcodeReaderComponent,
     DohotbizoimyaadimComponent,
     AdminUsersComponent,
-    GetBorderColorDirective
+    GetBorderColorDirective,
+    GetRemarkHeaderPipe
 
 
   ],

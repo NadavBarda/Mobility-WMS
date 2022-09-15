@@ -1399,3 +1399,15 @@ a {
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+.sortable-clickable{
+  cursor: pointer;
+  transition:all .2s;
+}
+
+.sortable-clickable:hover{
+  box-shadow: 0 0 7px 4px black;
+}
+.sortable-clickable:active{
+  box-shadow: 0 0 4px 2px black;
+}

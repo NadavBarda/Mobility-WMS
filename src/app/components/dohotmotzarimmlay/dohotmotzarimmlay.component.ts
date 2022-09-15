@@ -1,9 +1,8 @@
 
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
 import { compress, decompress } from 'lz-string';
 
 @Component({
@@ -13,7 +12,7 @@ import { compress, decompress } from 'lz-string';
 })
 export class DohotmotzarimmlayComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
   toogleInput = false;
   showFilterPopup = false;
@@ -26,6 +25,7 @@ export class DohotmotzarimmlayComponent implements OnInit {
   public MlayOne = true
   public IdOne = false
   public NameOne = false
+  public PriceOne = false
 
   public toogleInputNew = false
 
@@ -35,7 +35,9 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
   reportSearch = null
 
-  longestNameLength = 0
+  longestName = 0
+
+  windowWidth = document.body.clientWidth
 
   ngOnInit(): void {
 
@@ -86,9 +88,9 @@ export class DohotmotzarimmlayComponent implements OnInit {
         this.AllProducts[z].Product_Name = str.toString().toLowerCase()
         this.AllProducts[z].ProductId = strid.toString().toLowerCase()
 
-        this.longestNameLength = Math.max(this.longestNameLength,this.AllProducts[z].Product_Name.length)
+        this.longestName = Math.max(this.longestName,this.AllProducts[z].Product_Name.length)
 
-        // if (this.AllProducts[z].Product_Name.length > this.longestNameLength) this.longestNameLength = this.AllProducts[z].Product_Name.length
+        // if (this.AllProducts[z].Product_Name.length > this.longestName) this.longestName = this.AllProducts[z].Product_Name.length
 
       }
 
@@ -169,6 +171,8 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
     this.IdOne = false
     this.NameOne = false
+    this.PriceOne = false
+
 
     if (this.MlayOne === false) {
       this.AllProducts.sort(function (a, b) {
@@ -188,18 +192,16 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
     this.MlayOne = false
     this.IdOne = false
+    this.PriceOne = false
+
 
     if (this.NameOne === false) {
-      this.AllProducts.sort(function (a, b) {
-        return a.Product_Name - b.Product_Name;
-      });
-      this.NameOne = true
+      this.AllProducts.sort((a,b)=>new Intl.Collator('he').compare(  a.Product_Name,b.Product_Name));
     } else {
-      this.AllProducts.sort(function (a, b) {
-        return b.Product_Name - a.Product_Name;
-      });
-      this.NameOne = false
+      this.AllProducts.sort((a,b)=>new Intl.Collator('he').compare(  b.Product_Name,a.Product_Name));
     }
+
+    this.NameOne = !this.NameOne
 
   }
 
@@ -207,19 +209,38 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
     this.MlayOne = false
     this.NameOne = false
+    this.PriceOne = false
+
 
     if (this.IdOne === false) {
-      this.AllProducts.sort(function (a, b) {
-        return a.ProductId - b.ProductId;
-      });
-      this.IdOne = true
+      this.AllProducts.sort((a,b)=>new Intl.Collator('he').compare(a.ProductId,b.ProductId));
     } else {
-      this.AllProducts.sort(function (a, b) {
-        return b.ProductId - a.ProductId;
-      });
-      this.IdOne = false
+      this.AllProducts.sort((a,b)=>new Intl.Collator('he').compare(b.ProductId,a.ProductId));
     }
 
+    this.IdOne = !this.IdOne
+
+  }
+
+  sortPrice(){
+
+    this.IdOne = false
+    this.NameOne = false
+    this.MlayOne = false
+
+
+    if (this.PriceOne === false) {
+      this.AllProducts.sort(function (a, b) {
+        return a.Price - b.Price;
+      });
+
+    } else {
+      this.AllProducts.sort(function (a, b) {
+        return b.Price - a.Price;
+      });
+    }
+
+    this.PriceOne = !this.PriceOne
   }
 
   //=====================================================================================================================================================================================================================================================================>

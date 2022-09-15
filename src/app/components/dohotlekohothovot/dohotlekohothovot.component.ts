@@ -13,7 +13,7 @@ import { compress, decompress } from 'lz-string';
 })
 export class DohotlekohothovotComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
   toogleInput = false;
   // showFilterPopup = false;
@@ -36,6 +36,12 @@ export class DohotlekohothovotComponent implements OnInit {
   public OneBack
 
   reportSearch = null
+
+  longestName = 0
+
+
+
+  windowWidth = document.body.clientWidth
 
   ngOnInit(): void {
 
@@ -98,7 +104,17 @@ export class DohotlekohothovotComponent implements OnInit {
 
       this.AllClients = decompress(localStorage.getItem('AllClients'))
       this.AllClients = JSON.parse(this.AllClients)
-      this.AllClientsSearch = this.MainAc = this.AllClients = this.AllClients.filter(clt=>clt.COD != 0)
+      this.AllClientsSearch = this.MainAc = this.AllClients = this.AllClients
+      .filter(clt=>{
+                if ( clt.COD != 0){
+                  // Hijack loop
+                  this.longestName = Math.max(this.longestName, clt.Client_Name.length)
+                  return true
+                }
+                return false
+              })
+
+      console.log(this.AllClients);
 
       setTimeout(() => {
 
@@ -198,16 +214,12 @@ export class DohotlekohothovotComponent implements OnInit {
     this.IdOne = false
 
     if (this.NameOne === false) {
-      this.AllClients = [...this.AllClients].sort(function (a, b) {
-        return a.Client_Name - b.Client_Name;
-      });
-      this.NameOne = true
+      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(  a.Client_Name,b.Client_Name));
     } else {
-      this.AllClients = [...this.AllClients].sort(function (a, b) {
-        return b.Client_Name - a.Client_Name;
-      });
-      this.NameOne = false
+      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(  b.Client_Name,a.Client_Name));
     }
+
+    this.NameOne = !this.NameOne
 
   }
 
@@ -217,17 +229,14 @@ export class DohotlekohothovotComponent implements OnInit {
     this.NameOne = false
 
     if (this.IdOne === false) {
-      this.AllClients = [...this.AllClients].sort(function (a, b) {
-        return a.ClientId - b.ClientId;
-      });
-      this.IdOne = true
+      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(a.ClientId,b.ClientId));
+
     } else {
-      this.AllClients = [...this.AllClients].sort(function (a, b) {
-        return b.ClientId - a.ClientId;
-      });
-      this.IdOne = false
+      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(b.ClientId,a.ClientId));
+
     }
 
+    this.IdOne = !this.IdOne
   }
 
   //=====================================================================================================================================================================================================================================================================>

@@ -1695,11 +1695,9 @@ export class ClientsComponent implements OnInit,OnDestroy {
             this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave)
 
             for (let x = 0; x < this.AllDocTypesSave.length; x++) {
-
               if (this.AllDocTypesSave[x].Company === company && this.AllDocTypesSave[x].ClientID === ClientId) {
                 this.DocTypePerClient.push(this.AllDocTypesSave[x])
               }
-
             }
 
             this.OpenTeudaType(ClientId)
