@@ -1,8 +1,7 @@
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
 
 @Component({
@@ -12,7 +11,7 @@ import { decompress } from 'lz-string';
 })
 export class AdmindohotproductsComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
   public form: FormGroup
 
@@ -33,6 +32,8 @@ export class AdmindohotproductsComponent implements OnInit {
   public ProductTeuda
 
   agentsToGet = []
+
+  longestName = 0
   //==============================================================================================================================================>
   ngOnInit(): void {
 
@@ -130,12 +131,53 @@ export class AdmindohotproductsComponent implements OnInit {
     this._ss.GetAdminProducts(this.agentsToGet).subscribe(
       res => {
 
+
         this.AllProducts = res
         this.AllProducts = this.AllProducts.recordset
         this.AllProductsSearch = this.AllProducts
 
+        this.longestName = Math.max(this.longestName,...this.AllProducts.map(prd=>prd.Product_Name.length))
+        console.log(this.longestName);
+
       }
     )
+  }
+
+  sortArr = [true, false, false]
+
+  sortString(valueToSortBy:string,arrayToSort:string){
+    let bool
+    let i
+
+    switch (valueToSortBy) {
+      case 'ProductId':
+        i = 0
+        break;
+      case 'Product_Name':
+        i = 1
+        break;
+      case 'ItemBarcode':
+        i = 2
+        break;
+
+      default:
+        console.log('I should never return');
+        return
+    }
+    bool = this.sortArr[i]
+    this.sortArr = this.sortArr.map(_=>false)
+
+    this.sortArr[0] = bool
+
+
+    if (bool) {
+      this[arrayToSort].sort((a,b)=>new Intl.Collator('he').compare(b[valueToSortBy],a[valueToSortBy]));
+    } else {
+      this[arrayToSort].sort((a,b)=>new Intl.Collator('he').compare(a[valueToSortBy],b[valueToSortBy]));
+    }
+
+    this.sortArr[i] = !bool
+
   }
 
   public GetNumPfTimeAllClientsPerProduct(ProductId, Product_Name) {
@@ -193,7 +235,7 @@ export class AdmindohotproductsComponent implements OnInit {
     for (let x = 0; x < this.AllClientsSearch.length; x++) {
 
       this.AllClients.push(this.AllClientsSearch[x])
-
+      this.longestName = Math.max(this.longestName, this.AllClientsSearch[x].Client_Name.length)
 
     }
 
@@ -203,52 +245,72 @@ export class AdmindohotproductsComponent implements OnInit {
   //=====================================================================================================================================================================================================================================================================>
 
   public SearchClient() {
+
     window.scrollTo(0, 0);
+
     this.AllClients = []
 
-    window.scrollTo(0, 0);
+    if (this.form.controls['ClientSearch'].value){
+
+      const pattern = new RegExp(this.form.controls['ClientSearch'].value.replace(/[\/\\*+-?,]/g, ''), 'i')
+
+      console.log(pattern);
+
+      for (const client of this.AllClientsSearch) {
+
+        if (String(client.Client_Name + client.ClienId).search(pattern)) {
+          this.AllClients.push(client)
+          this.longestName = Math.max(this.longestName, client.Client_Name.length)
+        }
+
+      }
 
 
-    if (this.form.controls['ClientSearch'].value === "" || this.form.controls['ClientSearch'].value.length === 0) {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        if (this.AllClients.length < 100) {
-          this.AllClients.push(this.AllClientsSearch[x])
-        }
-      }
+    } else {
+      this.AllClients = this.AllClientsSearch
     }
-    if (this.form.controls['ClientSearch'].value.length === 1) {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1) ||
-          this.AllClientsSearch[x].ClientId.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1)
-        ) {
-          this.AllClients.push(this.AllClientsSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ClientSearch'].value.length === 2) {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2) ||
-          this.AllClientsSearch[x].ClientId.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2)
-        ) {
-          this.AllClients.push(this.AllClientsSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ClientSearch'].value.length > 2) {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        for (let z = 0; z < 50; z++) {
-          if (this.AllClientsSearch[x].Client_Name.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) === this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length) ||
-            this.AllClientsSearch[x].ClientId.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) === this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length)
-          ) {
-            let data = this.AllClients.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
-            if (data === undefined) {
-              this.AllClients.push(this.AllClientsSearch[x])
-            }
 
-          }
-        }
-      }
-    }
+
+    // if (this.form.controls['ClientSearch'].value === "" || this.form.controls['ClientSearch'].value.length === 0) {
+    //   for (let x = 0; x < this.AllClientsSearch.length; x++) {
+    //     if (this.AllClients.length < 100) {
+    //       this.AllClients.push(this.AllClientsSearch[x])
+    //     }
+    //   }
+    // }
+    // if (this.form.controls['ClientSearch'].value.length === 1) {
+    //   for (let x = 0; x < this.AllClientsSearch.length; x++) {
+    //     if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1) ||
+    //       this.AllClientsSearch[x].ClientId.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1)
+    //     ) {
+    //       this.AllClients.push(this.AllClientsSearch[x])
+    //     }
+    //   }
+    // }
+    // if (this.form.controls['ClientSearch'].value.length === 2) {
+    //   for (let x = 0; x < this.AllClientsSearch.length; x++) {
+    //     if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2) ||
+    //       this.AllClientsSearch[x].ClientId.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2)
+    //     ) {
+    //       this.AllClients.push(this.AllClientsSearch[x])
+    //     }
+    //   }
+    // }
+    // if (this.form.controls['ClientSearch'].value.length > 2) {
+    //   for (let x = 0; x < this.AllClientsSearch.length; x++) {
+    //     for (let z = 0; z < 50; z++) {
+    //       if (this.AllClientsSearch[x].Client_Name.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) === this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length) ||
+    //         this.AllClientsSearch[x].ClientId.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) === this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length)
+    //       ) {
+    //         let data = this.AllClients.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
+    //         if (data === undefined) {
+    //           this.AllClients.push(this.AllClientsSearch[x])
+    //         }
+
+    //       }
+    //     }
+    //   }
+    // }
 
   }
   //=====================================================================================================================================================================================================================================================================>

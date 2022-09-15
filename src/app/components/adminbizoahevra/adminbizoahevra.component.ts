@@ -34,6 +34,8 @@ export class AdminbizoahevraComponent implements OnInit {
 
   agentsToGet=[]
 
+  agentsFromV_Users
+
   //==============================================================================================================================================>
 
   ngOnInit(): void {
@@ -155,6 +157,14 @@ export class AdminbizoahevraComponent implements OnInit {
   }
 
   getFirstPage(){
+    this._ss.GetAllAgents().subscribe(res=>{
+      if (typeof res == 'string'){
+        console.log("Couldn't get agents");
+        return
+      }
+
+      this.agentsFromV_Users = res.recordset
+    })
     if (this._ss.CustomerInformation.CustChange3 == '1'){
       this._ss.getGoals(this.agentsToGet).subscribe({next:(res: any) => {
         console.log(res.recordset)
@@ -263,6 +273,24 @@ export class AdminbizoahevraComponent implements OnInit {
 
           this.AgentsSalesAllSecond = res
           this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.recordset
+
+          this._ss.GetAllAgents().subscribe({next:res=>{
+            if (typeof res == 'string'){
+              console.log("Couldn't get agents");
+              return
+            }
+
+            this.agentsFromV_Users = res.recordset
+            
+            if (this.agentsFromV_Users && this.agentsFromV_Users.length){
+              this.AgentsSalesAllSecond.map(agent=>({...agent,agn:this.agentsFromV_Users.find(user=>user.AgentID == agent.ag)}))
+              console.log(this.AgentsSalesAllSecond);
+            }
+
+          }, error:err=>{
+            console.log("Couldn't get agents");
+          }})
+
 
         }, err => {
           alert("ישנה תקלה בשרת")
@@ -558,7 +586,7 @@ export class AdminbizoahevraComponent implements OnInit {
 
   public SearchClient() {
 
-    const pattern = new RegExp(this.form.controls['ClientSearch'].value, 'ig')
+    const pattern = new RegExp(this.form.controls['ClientSearch'].value.replace(/[\/*+-?,]/g, ''), 'i')
 
     this.AgentsSalesAllFourth = this.AllClientsSearch.filter(client=>client.Client_Name.toString().match(pattern)?.length)
 

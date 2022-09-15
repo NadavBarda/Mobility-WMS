@@ -879,6 +879,10 @@
     margin-right: 12px
 }
 
+.table__head  :not(.sortable-clickable)::before{
+    display: none;
+}
+
 @media(min-width: 768px) {
     .dashboard-tables__row_toogle {
         padding: 15px 32px

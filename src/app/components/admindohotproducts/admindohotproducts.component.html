@@ -53,9 +53,9 @@
         <thead class="report-table__table-head">
           <tr>
 
-            <th class="report-table__table-head-name" style="width: 150px;">מס מוצר</th>
-            <th class="report-table__table-head-name" style="width: 150px;">שם מוצר</th>
-            <th class="report-table__table-head-name" style="width: 150px;">ברקוד</th>
+            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('ProductId','AllProducts')" style="width: 150px;">מס מוצר</th>
+            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('Product_Name','AllProducts')" style="width: 250px;">שם מוצר</th>
+            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('ItemBarcode','AllProducts')" style="width: 150px;">ברקוד</th>
 
           </tr>
         </thead>
