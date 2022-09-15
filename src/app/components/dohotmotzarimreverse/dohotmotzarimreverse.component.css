@@ -340,10 +340,6 @@
     letter-spacing: 0;
   }
 
-  .report-table-popup__label_all {
-
-  }
-
   .report-table-popup__label_all .report-table-popup__label-title {
     position: absolute;
     top: -20px;
@@ -393,9 +389,6 @@
   }
 
   /* style for popup search */
-  .report-table-popup__search-content {
-
-  }
 
   .report-table-popup__search-content .report-table-popup__row {
     padding: 10px 20px;
