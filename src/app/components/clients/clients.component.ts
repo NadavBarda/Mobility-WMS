@@ -3387,7 +3387,6 @@ export class ClientsComponent implements OnInit,OnDestroy {
         this.AllOrder[x].TeudaItemProfit = 0
         this.AllOrder[x].TeudaItemDiscount = 0
         this.AllOrder[x].TeudaItemRemark = this.AllOrder[x].TeudaItemRemark
-        this.AllOrder[x].TeudaRemark = this.HearaNewOrder.replace(/[%,"\/\\]/g, "")
         this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].YehidotPrice + this.AllOrder[x].ArizotPrice
         this.AllOrder[x].TeudaTotalSumBrouto = 0
         this.AllOrder[x].TeudaTotalSumBeforeVat = 0
@@ -3410,11 +3409,12 @@ export class ClientsComponent implements OnInit,OnDestroy {
         this.AllOrder[x].TeudaNumDupFrom = ""
         this.AllOrder[x].TuedaErpDocNum = ""
         this.AllOrder[x].TeuddaErpErrMessage = ""
-        this.AllOrder[x].TeudaRemark1 = this._ss.HearaNewOrder1.replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark2 = this._ss.HearaNewOrder2.replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark3 = this._ss.HearaNewOrder3.replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark4 = this._ss.HearaNewOrder4.replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark5 = ""
+        this.AllOrder[x].TeudaRemark = this.AllOrder[x].TeudaRemark || this.HearaNewOrder.replace(/[%,&"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark1 = this.AllOrder[x].TeudaRemark1 || this._ss.HearaNewOrder1.replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark2 = this.AllOrder[x].TeudaRemark2 || this._ss.HearaNewOrder2.replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark3 = this.AllOrder[x].TeudaRemark3 || this._ss.HearaNewOrder3.replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark4 = this.AllOrder[x].TeudaRemark4 || this._ss.HearaNewOrder4.replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark5 = this.AllOrder[x].TeudaRemark5 || ""
         this.AllOrder[x].TeudaDeliveryAddr = this._ss.OneClientInfo.Address
         this.AllOrder[x].TeudaDeliveryCity = this._ss.OneClientInfo.CustCity
         this.AllOrder[x].TeudaRef = ""
@@ -3471,17 +3471,6 @@ export class ClientsComponent implements OnInit,OnDestroy {
       }
 
       //remove alt letters
-      for (let x = 0; x < this.AllOrder.length; x++) {
-        for (let y = 0; y < this.AllOrder[x].TeudaRemark.length; y++) {
-          if (this.AllOrder[x].TeudaRemark.toString().slice(y, y + 1) === "," || this.AllOrder[x].TeudaRemark.toString().slice(y, y + 1) === "&") {
-            this.AllOrder[x].TeudaRemark = this.AllOrder[x].TeudaRemark.slice(0, y) + this.AllOrder[x].TeudaRemark.slice(y + 1, this.AllOrder[x].TeudaRemark.length);
-
-          }
-
-        }
-
-      }
-
       for (let x = 0; x < this.AllOrder.length; x++) {
         for (let y = 0; y < this.AllOrder[x].TeudaItemRemark.length; y++) {
           if (this.AllOrder[x].TeudaItemRemark.toString().slice(y, y + 1) === "," || this.AllOrder[x].TeudaItemRemark.toString().slice(y, y + 1) === "&") {
@@ -3578,7 +3567,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
         Client_Name: this._ss.OneClientInfo.Client_Name,
         TeudaTotalSum: this.TotalSumOAllOrder,
         TotalLines: this.AllOrder.length,
-        TeudaRemark: this.HearaNewOrder.replace(/[%,"\/\\]/g, ""),
+        TeudaRemark: this.HearaNewOrder.replace(/[%,"&\/\\]/g, ""),
         Company: this._ss.OneClientInfo.company,
         Status: this.OrderStatusNumberSend
       }).subscribe(
@@ -3950,7 +3939,6 @@ export class ClientsComponent implements OnInit,OnDestroy {
         this.AllOrder[x].TeudaItemProfit = 0
         this.AllOrder[x].TeudaItemDiscount = 0
         this.AllOrder[x].TeudaItemRemark = this.AllOrder[x].TeudaItemRemark
-        this.AllOrder[x].TeudaRemark = this.HearaNewOrder.replace(/[%,"\/\\]/g, "")
         this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].YehidotPrice + this.AllOrder[x].ArizotPrice
         this.AllOrder[x].TeudaTotalSumBrouto = 0
         this.AllOrder[x].TeudaTotalSumBeforeVat = 0
@@ -3973,11 +3961,12 @@ export class ClientsComponent implements OnInit,OnDestroy {
         this.AllOrder[x].TeudaNumDupFrom = ""
         this.AllOrder[x].TuedaErpDocNum = ""
         this.AllOrder[x].TeuddaErpErrMessage = ""
-        this.AllOrder[x].TeudaRemark1 = this._ss.HearaNewOrder1.replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark2 = this._ss.HearaNewOrder2.replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark3 = this._ss.HearaNewOrder3.replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark4 = this._ss.HearaNewOrder4.replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark5 = ""
+        this.AllOrder[x].TeudaRemark = this.AllOrder[x].TeudaRemark || this.HearaNewOrder.replace(/[%,&"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark1 = this.AllOrder[x].TeudaRemark1 || this._ss.HearaNewOrder1.replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark2 = this.AllOrder[x].TeudaRemark2 || this._ss.HearaNewOrder2.replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark3 = this.AllOrder[x].TeudaRemark3 || this._ss.HearaNewOrder3.replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark4 = this.AllOrder[x].TeudaRemark4 || this._ss.HearaNewOrder4.replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark5 = this.AllOrder[x].TeudaRemark5 || ""
         this.AllOrder[x].TeudaDeliveryAddr = this._ss.OneClientInfo.Address
         this.AllOrder[x].TeudaDeliveryCity = this._ss.OneClientInfo.CustCity
         this.AllOrder[x].TeudaRef = ""
@@ -4034,17 +4023,6 @@ export class ClientsComponent implements OnInit,OnDestroy {
       }
 
       //remove alt letters
-      for (let x = 0; x < this.AllOrder.length; x++) {
-        for (let y = 0; y < this.AllOrder[x].TeudaRemark.length; y++) {
-          if (this.AllOrder[x].TeudaRemark.toString().slice(y, y + 1) === "," || this.AllOrder[x].TeudaRemark.toString().slice(y, y + 1) === "&") {
-            this.AllOrder[x].TeudaRemark = this.AllOrder[x].TeudaRemark.slice(0, y) + this.AllOrder[x].TeudaRemark.slice(y + 1, this.AllOrder[x].TeudaRemark.length);
-
-          }
-
-        }
-
-      }
-
       for (let x = 0; x < this.AllOrder.length; x++) {
         for (let y = 0; y < this.AllOrder[x].TeudaItemRemark.length; y++) {
           if (this.AllOrder[x].TeudaItemRemark.toString().slice(y, y + 1) === "," || this.AllOrder[x].TeudaItemRemark.toString().slice(y, y + 1) === "&") {
@@ -4141,7 +4119,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
         Client_Name: this._ss.OneClientInfo.Client_Name,
         TeudaTotalSum: this.TotalSumOAllOrder,
         TotalLines: this.AllOrder.length,
-        TeudaRemark: this.HearaNewOrder.replace(/[%,"\/\\]/g, ""),
+        TeudaRemark: this.HearaNewOrder.replace(/[%,&"\/\\]/g, ""),
         Company: this._ss.OneClientInfo.company,
         Status: this.OrderStatusNumberSend
       }).subscribe(
