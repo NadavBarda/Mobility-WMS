@@ -281,9 +281,9 @@ export class AdminbizoahevraComponent implements OnInit {
             }
 
             this.agentsFromV_Users = res.recordset
-            
+
             if (this.agentsFromV_Users && this.agentsFromV_Users.length){
-              this.AgentsSalesAllSecond.map(agent=>({...agent,agn:this.agentsFromV_Users.find(user=>user.AgentID == agent.ag)}))
+              this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.map(agent=>({...agent,agn:this.agentsFromV_Users.find(user=>user.AgentID == agent.ag)}))
               console.log(this.AgentsSalesAllSecond);
             }
 

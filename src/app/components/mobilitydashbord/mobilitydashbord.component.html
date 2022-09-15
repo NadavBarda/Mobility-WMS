@@ -11,7 +11,7 @@
             <img src="/assets/images/header/back-arrow.svg" alt="arrow">
           </div>
           <div class="header__title col">
-            תמונת מצב - {{this._ss.CustomerInformation.CustName}}
+            תמונת מצב - {{_ss.CustomerInformation.CustName}}
           </div>
           <div class="header__burger col image" (click)="Restart()" style="text-decoration: underline;">
             <b>
@@ -106,7 +106,7 @@
           <button
             class="product-detail__wrapper__send-changes-block__buttons product-detail__wrapper__send-changes-block__buttons__send"
             *ngIf="shouldShowTeudaAlreadyChangedPopup"
-            (click)="this.shouldShowTeudaAlreadyChangedPopup = false;shouldAllowClosingPopup=true;EditTrueFalse = false;document.body.classList.remove('no-scroll')">סגור</button>
+            (click)="shouldShowTeudaAlreadyChangedPopup = false;shouldAllowClosingPopup=true;EditTrueFalse = false;document.body.classList.remove('no-scroll')">סגור</button>
         </div>
 
 
@@ -193,7 +193,7 @@
       <div class="overlay"></div>
       <div class="product-detail-popup popup__content">
         <div class="popup__close"
-          (click)="teudaDeletePopupConfirmation=false;messageToShowAfterDelete = 'מחיקת תעודה הינה בלתי הפיכה. להמשיך?';this.document.body.classList.remove('no-scroll');"
+          (click)="teudaDeletePopupConfirmation=false;messageToShowAfterDelete = 'מחיקת תעודה הינה בלתי הפיכה. להמשיך?';document.body.classList.remove('no-scroll');"
           style="width: 30px;height: 30px;background-color: black;"></div>
         <div class="product-detail__wrapper">
 
@@ -222,7 +222,7 @@
 
     <!-- start markup for edit teuda product popup -->
 
-    <div class="popup" *ngIf="this.selectedProductToEdit" style="z-index: 556;">
+    <div class="popup" *ngIf="selectedProductToEdit" style="z-index: 556;">
       <div class="overlay"></div>
       <div class="product-detail-popup popup__content">
         <div class="product-detail__wrapper wrapper2">
@@ -232,7 +232,7 @@
               style="width: 30px;height: 30px;background-color: black; position: fixed;"></div>
             <form [formGroup]="form">
               <h2 class="product-detail__item-title" style="margin:0">
-                עריכה של {{this.selectedProductToEdit.ProductName}}
+                עריכה של {{selectedProductToEdit.ProductName}}
               </h2>
 
               <div class="teuda-edit__section" style="margin: 0;">
@@ -370,7 +370,7 @@
     <!-- end markup for edit teuda product popup -->
 
     <!-- markup for see teuda after teuda num press-->
-    <div class="popup" *ngIf="this.LoadingSeeTeuda || this.SeeTeudaLoaded" style="z-index: 555;">
+    <div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 555;">
       <div class="overlay"></div>
       <div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
         {{selectedTeudaToOpenPopup?.Client_Name}}
@@ -380,7 +380,7 @@
       </div>
       <div class="product-detail-popup popup__content">
         <div class="popup__close"
-          (click)="this.SeeTeudaLoaded = false;LoadingSeeTeuda=false;TeudotTableEach = [];TeudotEach=[];this.document.body.classList.remove('no-scroll')"
+          (click)="SeeTeudaLoaded = false;LoadingSeeTeuda=false;TeudotTableEach = [];TeudotEach=[];document.body.classList.remove('no-scroll')"
           style="width: 30px;height: 30px;background-color: black;" *ngIf="!LoadingSeeTeuda"></div>
         <div class="product-detail__wrapper">
 
@@ -416,7 +416,7 @@
 
           </div>
         </div>
-        <!-- <button class="product-detail__wrapper__send-changes-button" *ngIf="SeeTeudaLoaded" (click)="this.SeeTeudaLoaded = false;this.LoadingSeeTeuda = false;this.document.body.classList.remove('no-scroll');TeudotTableEach = [];TeudotEach=[]">אוקי</button> -->
+        <!-- <button class="product-detail__wrapper__send-changes-button" *ngIf="SeeTeudaLoaded" (click)="SeeTeudaLoaded = false;LoadingSeeTeuda = false;document.body.classList.remove('no-scroll');TeudotTableEach = [];TeudotEach=[]">אוקי</button> -->
 
 
 
@@ -431,8 +431,8 @@
 
     <div *ngIf="Last===true" style="margin-top: 100px;margin-right: 20px;" dir="rtl">
 
-      <!-- <h3 style="text-align: center;font-weight: 600;"> הערה ראשית: {{this.TeudotTableEach[0].TeudaRemark}}</h3>
-  <h3 style="text-align: center;font-weight: 600;">  לקוח: {{this.TeudotTableEach[0].Client_Name}}</h3> -->
+      <!-- <h3 style="text-align: center;font-weight: 600;"> הערה ראשית: {{TeudotTableEach[0].TeudaRemark}}</h3>
+  <h3 style="text-align: center;font-weight: 600;">  לקוח: {{TeudotTableEach[0].Client_Name}}</h3> -->
 
       <div class="dashboard-tables__row dashboard-tables__row_scroll">
         <table class="report-table__table" cellspacing="0" id="divId">
@@ -476,8 +476,8 @@
 
     <div *ngIf="Each===true" style="margin-top: 100px;margin-right: 20px;" dir="rtl">
 
-      <!-- <h3 style="text-align: center;font-weight: 600;"> הערה ראשית: {{this.TeudotEach[0].TeudaRemark}}</h3>
-  <h3 style="text-align: center;font-weight: 600;">  לקוח: {{this.TeudotEach[0].Client_Name}}</h3> -->
+      <!-- <h3 style="text-align: center;font-weight: 600;"> הערה ראשית: {{TeudotEach[0].TeudaRemark}}</h3>
+  <h3 style="text-align: center;font-weight: 600;">  לקוח: {{TeudotEach[0].Client_Name}}</h3> -->
 
       <div class="dashboard-tables__row dashboard-tables__row_scroll">
         <table class="report-table__table" cellspacing="0" id="divId">
@@ -561,9 +561,9 @@
             </tr>
 
             <tr>
-              <td> <b>{{this.TotalArray | number:'1.0-2':'en-US'}}</b></td>
-              <td><b>{{this.TotalArrayChecked | number:'1.0-2':'en-US'}}</b> </td>
-              <td><b>{{this.ArrayChecked.length}}</b> </td>
+              <td> <b>{{TotalArray | number:'1.0-2':'en-US'}}</b></td>
+              <td><b>{{TotalArrayChecked | number:'1.0-2':'en-US'}}</b> </td>
+              <td><b>{{ArrayChecked.length}}</b> </td>
               <td class="justify-align-center"><div class="report-table__button" (click)="showFilterPopup = true"></div></td>
 
             </tr>
@@ -583,7 +583,7 @@
 
                     <th class="report-table__table-head-name">תעודה</th>
                     <th class="report-table__table-head-quantity"
-                      *ngIf="this._ss.CustomerInformation.EditTeuda === '1'">ערוך תעודה</th>
+                      *ngIf="_ss.CustomerInformation.EditTeuda === '1'">ערוך תעודה</th>
                     <th class="report-table__table-head-code">שם לקוח</th>
                     <th class="report-table__table-head-quantity">סוכן</th>
                     <th class="report-table__table-head-quantity">סכום</th>
@@ -594,9 +594,9 @@
                     <th class="report-table__table-head-quantity">סוג תעודה</th>
                     <th class="report-table__table-head-quantity">סטטוס</th>
                     <th class="report-table__table-head-quantity"
-                      *ngIf="this._ss.CustomerInformation.CustChange2 === '1' ">עיר</th>
+                      *ngIf="_ss.CustomerInformation.CustChange2 === '1' ">עיר</th>
                     <th class="report-table__table-head-quantity"
-                      *ngIf="this._ss.CustomerInformation.CustChange2 === '1' ">ת.אספקה</th>
+                      *ngIf="_ss.CustomerInformation.CustChange2 === '1' ">ת.אספקה</th>
                     <th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys === '2'">חברה</th>
                     <th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'">משאית</th>
                     <th class="report-table__table-head-quantity">ERP סטטוס</th>
@@ -613,13 +613,13 @@
                   <tr *ngFor="let t of Teudot; let index = index">
                     <td class="report-table__table-body-name-clickable" *ngIf="t.TeudaNewNum.length <1"
                       style="color:red"
-                      (click)="this.document.body.classList.add('no-scroll');seeTeuda(t.TeudaNum,index)">
+                      (click)="document.body.classList.add('no-scroll');seeTeuda(t.TeudaNum,index)">
                       {{t.TeudaNum.toString().slice(7,13)}}</td>
                     <td class="report-table__table-body-name-clickable" *ngIf="t.TeudaNewNum.length >1"
                       style="color:#38D88B"
                       (click)="seeTeuda(t.TeudaNum,index);document.body.classList.add('no-scroll');">{{t.TeudaNewNum}}
                     </td>
-                    <td class="report-table__table-body-name" *ngIf="this._ss.CustomerInformation.EditTeuda === '1'">
+                    <td class="report-table__table-body-name" *ngIf="_ss.CustomerInformation.EditTeuda === '1'">
                       <button (click)="EditTeuda(t.TeudaNewNum,t.TeudaNum,index)"
                         *ngIf="t.TeudaStatus && t.TeudaStatus !== 1 && t.TeudaStatus !== 0 && t.TeudaStatus !== 3"><span>ערוך</span></button>
                     </td>
@@ -635,9 +635,9 @@
                     <td class="report-table__table-body-quantity">{{t.TeudaTypeName }}</td>
                     <td class="report-table__table-body-quantity">{{t.TeudaStatus || t.Status}}</td>
                     <td class="report-table__table-body-quantity"
-                      *ngIf="this._ss.CustomerInformation.CustChange2 === '1'">{{t.TeudaDeliveryCity}}</td>
+                      *ngIf="_ss.CustomerInformation.CustChange2 === '1'">{{t.TeudaDeliveryCity}}</td>
                     <td class="report-table__table-body-quantity"
-                      *ngIf="this._ss.CustomerInformation.CustChange2 === '1'">
+                      *ngIf="_ss.CustomerInformation.CustChange2 === '1'">
                       {{(t.SupplyDate ? t.SupplyDate : t.TeudaSupplyDate) | date : 'dd.MM.yyyy'}}
                     </td>
                     <td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys === '2'">{{t.Company}}</td>
@@ -683,7 +683,7 @@
 
                     <th class="report-table__table-head-name">תעודה</th>
                     <th class="report-table__table-head-quantity"
-                      *ngIf="this._ss.CustomerInformation.EditTeuda === '1'">ערוך תעודה</th>
+                      *ngIf="_ss.CustomerInformation.EditTeuda === '1'">ערוך תעודה</th>
                     <th class="report-table__table-head-code"><form [formGroup]="searchForm">
                       <input type="text" formControlName="Client_Name" id="" placeholder="שם לקוח" style="width:75px">
                 </form></th>
@@ -696,9 +696,9 @@
                     <th class="report-table__table-head-quantity">סוג תעודה</th>
                     <th class="report-table__table-head-quantity">סטטוס</th>
                     <th class="report-table__table-head-quantity"
-                      *ngIf="this._ss.CustomerInformation.CustChange2 === '1' ">עיר</th>
+                      *ngIf="_ss.CustomerInformation.CustChange2 === '1' ">עיר</th>
                     <th class="report-table__table-head-quantity"
-                      *ngIf="this._ss.CustomerInformation.CustChange2 === '1' ">ת.אספקה</th>
+                      *ngIf="_ss.CustomerInformation.CustChange2 === '1' ">ת.אספקה</th>
                     <th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys === '2'">חברה</th>
                     <th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'">משאית</th>
                     <th class="report-table__table-head-quantity">ERP סטטוס</th>
@@ -715,13 +715,13 @@
                   <tr *ngFor="let t of Teudot; let index = index">
                     <td class="report-table__table-body-name-clickable" *ngIf="t.TeudaNewNum.length <1"
                       style="color:red"
-                      (click)="this.document.body.classList.add('no-scroll');seeTeuda(t.TeudaNum,index)">
+                      (click)="document.body.classList.add('no-scroll');seeTeuda(t.TeudaNum,index)">
                       {{t.TeudaNum.toString().slice(7,13)}}</td>
                     <td class="report-table__table-body-name-clickable" *ngIf="t.TeudaNewNum.length >1"
                       style="color:#38D88B"
                       (click)="seeTeuda(t.TeudaNum,index);document.body.classList.add('no-scroll');">{{t.TeudaNewNum}}
                     </td>
-                    <td class="report-table__table-body-name" *ngIf="this._ss.CustomerInformation.EditTeuda === '1'">
+                    <td class="report-table__table-body-name" *ngIf="_ss.CustomerInformation.EditTeuda === '1'">
                       <button (click)="EditTeuda(t.TeudaNewNum,t.TeudaNum,index)"
                         *ngIf="t.TeudaStatus && t.TeudaStatus !== 1 && t.TeudaStatus !== 0 && t.TeudaStatus !== 3"><span>ערוך</span></button>
                     </td>
@@ -737,9 +737,9 @@
                     <td class="report-table__table-body-quantity">{{t.TeudaTypeName }}</td>
                     <td class="report-table__table-body-quantity">{{t.TeudaStatus || t.Status}}</td>
                     <td class="report-table__table-body-quantity"
-                      *ngIf="this._ss.CustomerInformation.CustChange2 === '1'">{{t.TeudaDeliveryCity}}</td>
+                      *ngIf="_ss.CustomerInformation.CustChange2 === '1'">{{t.TeudaDeliveryCity}}</td>
                     <td class="report-table__table-body-quantity"
-                      *ngIf="this._ss.CustomerInformation.CustChange2 === '1'">
+                      *ngIf="_ss.CustomerInformation.CustChange2 === '1'">
                       {{(t.SupplyDate ? t.SupplyDate : t.TeudaSupplyDate) | date : 'dd.MM.yyyy'}}
                     </td>
                     <td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys === '2'">{{t.Company}}</td>
@@ -830,7 +830,7 @@
                 <tr class="dashboard-tables__table-big-row dashboard-tables__table-big-row_active">
 
                   <td class="dashboard-tables__table-big-column_date table__head-column" style="width: 100%;"><b> תאריך
-                      - {{this.DateUpdateCommet}} שעה - {{this.TimeUpdateCommet}} גרסא - {{this._ss.VersionNumber}}</b>
+                      - {{DateUpdateCommet}} שעה - {{TimeUpdateCommet}} גרסא - {{_ss.VersionNumber}}</b>
                   </td>
 
 
@@ -869,7 +869,7 @@
           <tbody id="second-table" class="table__body">
             <tr class="dashboard-tables__table-big-row dashboard-tables__table-big-row_active">
               <td class="dashboard-tables__table-big-column_name table__head-column" style="height: 100%;">
-                {{this.TeudotEachString}}</td>
+                {{TeudotEachString}}</td>
 
 
 
@@ -886,7 +886,7 @@
     <!-- <div *ngIf="Each===true" style="width: 99%;margin:auto" style="margin-top:100px;">
 
 
-  <div>{{this.TeudotEachString}}</div>
+  <div>{{TeudotEachString}}</div>
 
 </div> -->
     <!--  end dashboard-tables markup  -->
@@ -981,7 +981,7 @@
       </form>
 
       <h4 style="text-align: center;color: green;" *ngIf="ConfirmTruckPop === true"> בוצע שיוך משאית לתעודה
-        {{this.TeudaNumChoosen}}</h4>
+        {{TeudaNumChoosen}}</h4>
       <h4 style="text-align: center;color: red;" *ngIf="ErrorTruckPop === true"> ישנה תקלה,אנא נסה שנית</h4>
 
       <div>
