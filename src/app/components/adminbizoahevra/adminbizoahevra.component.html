@@ -132,7 +132,7 @@
         </thead>
         <tbody class="report-table__table-body" *ngIf="_ss.CustomerInformation.CustChange3 != '1'">
 
-          <tr *ngFor="let a of AgentsSalesAllSecond" (click)="ThirdPageAdminAgentsSales(a.ag,a.cm)">
+          <tr *ngFor="let a of AgentsSalesAllSecond" (click)="ThirdPageAdminAgentsSales(a.ag,a.cm,a.agn)">
             <td class="report-table__table-body-name" style="width: 150px;" *ngIf="HasMultipleCompanys ===2">{{a.cm}}
             </td>
             <td class="report-table__table-body-name" style="width: 150px;">{{a.ag}}</td>

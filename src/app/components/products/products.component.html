@@ -654,7 +654,7 @@
           <div class="product-detail-popup popup__content">
             <div class="popup__close" (click)="showHideProductDetailPopup(false)"
               style="width: 30px;height: 30px;background-color: black;"></div>
-            <div class="product-detail__wrapper" *ngFor="let ap of testpop; let i = index">
+            <div class="product-detail__wrapper" *ngFor="let ap of testpop; let i = index" #mainap>
 
               <div class="product-detail__item">
                 <!-- <div class="order-product__item-present" [ngClass]="{'active':ap.TeudaBonusQuantity}"

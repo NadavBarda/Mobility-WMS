@@ -110,16 +110,14 @@
     background-color: #E8E8E8;
   }
 
-  .report-table__table tr {}
-
   .report-table__table th,
   .report-table__table td {
     height: 36px;
     padding: 0 10px;
-    font-size: 12px;
+    font-size: 20px;
     font-style: normal;
-    font-weight: 400;
-    line-height: 12px;
+    font-weight: 500;
+    line-height: 28px;
     letter-spacing: 0;
     text-align: right;
   }
@@ -518,7 +516,8 @@
 
     .report-table__table th,
     .report-table__table td {
-      font-size: 16px;
+      font-size: 28px;
+      line-height: 38px;
     }
 
     .report-table-popup__header-search {

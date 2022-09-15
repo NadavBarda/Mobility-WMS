@@ -429,6 +429,14 @@ export class TeudaComponent implements OnInit {
       this.AllOrder[x].CPPTotalRow = ((this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack) + this.AllOrder[x].TeudaQuantity) * this.AllOrder[x].CPP
       this.AllOrderProfit = this.AllOrderProfit + this.AllOrder[x].CPPTotalRow
 
+      if (this._ss.CustomerInformation.CopyRemark === '1'){
+        this.HearaNewOrder = this.AllOrder[x].TeudaRemark
+        this._ss.HearaNewOrder1 = this.AllOrder[x].TeudaRemark1
+        this._ss.HearaNewOrder2 = this.AllOrder[x].TeudaRemark2
+        this._ss.HearaNewOrder3 = this.AllOrder[x].TeudaRemark3
+        this._ss.HearaNewOrder4 = this.AllOrder[x].TeudaRemark4
+      }
+
     }
 
     if (this.TotalSumOAllOrderProfit === 0) {
@@ -1537,7 +1545,7 @@ export class TeudaComponent implements OnInit {
             this.AllOrder[x].TeudaRemark2 = this._ss.HearaNewOrder2.replace(/[%,"\/\\]/g, "")
             this.AllOrder[x].TeudaRemark3 = this._ss.HearaNewOrder3.replace(/[%,\/"\\]/g, "")
             this.AllOrder[x].TeudaRemark4 = this._ss.HearaNewOrder4.replace(/[%,\/"\\]/g, "")
-            this.AllOrder[x].TeudaRemark5 = ""
+            this.AllOrder[x].TeudaRemark5 = this.AllOrder[x].TeudaRemark5 || '' // For CopyRemark == 1
             this.AllOrder[x].TeudaDeliveryAddr = this._ss.OneClientInfo.Address
             this.AllOrder[x].TeudaDeliveryCity = this._ss.OneClientInfo.CustCity
             this.AllOrder[x].TeudaRef = ""

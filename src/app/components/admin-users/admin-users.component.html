@@ -25,10 +25,10 @@
     <table class="dashboard-tables__table-big table" cellspacing="0" cellpadding="0" >
       <thead class="table__head">
         <tr>
-          <th class="dashboard-tables__table-big-column_name table__head-column" #tableRight>שם סוכן</th>
-          <th class="dashboard-tables__table-big-column_name table__head-column">קוד סוכן</th>
-          <th class="dashboard-tables__table-big-column_name table__head-column">סטטוס</th>
-          <th class="dashboard-tables__table-big-column_name table__head-column">מנהל</th>
+          <th class="dashboard-tables__table-big-column_name table__head-column sortable-clickable" (click)="sort('UserName','Agents')" #tableRight>שם סוכן</th>
+          <th class="dashboard-tables__table-big-column_name table__head-column sortable-clickable" (click)="sort('AgentID','Agents', true)">קוד סוכן</th>
+          <th class="dashboard-tables__table-big-column_name table__head-column sortable-clickable" (click)="sort('Logged','Agents')">סטטוס</th>
+          <th class="dashboard-tables__table-big-column_name table__head-column sortable-clickable" (click)="sort('Admin','Agents')">מנהל</th>
           <th class="dashboard-tables__table-big-column_name table__head-column">נתק סוכן</th>
           <th class="dashboard-tables__table-big-column_name table__head-column">הגדר מנהל </th>
           <th class="dashboard-tables__table-big-column_name table__head-column"> בטל מנהל</th>

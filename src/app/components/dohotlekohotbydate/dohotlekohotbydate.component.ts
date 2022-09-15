@@ -1,9 +1,8 @@
 
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
 import { compress, decompress } from 'lz-string';
 // import { read, utils, writeFile } from 'xlsx';
 
@@ -14,10 +13,9 @@ import { compress, decompress } from 'lz-string';
 })
 export class DohotlekohotbydateComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
   toogleInput = false;
-  // showFilterPopup = false;
   searchActive = false;
 
   public form: FormGroup
@@ -43,6 +41,10 @@ export class DohotlekohotbydateComponent implements OnInit {
   public Loading = false
 
   reportSearch = null
+
+  longestName = 0
+
+  windowWidth = document.body.clientWidth
 
   ngOnInit(): void {
 
@@ -116,6 +118,7 @@ export class DohotlekohotbydateComponent implements OnInit {
       for (let x = 0; x < this.AllClientsSearch.length; x++) {
         if (this.AllClientsSearch[x].COD !== 0) {
           this.AllClients.push(this.AllClientsSearch[x])
+          this.longestName = Math.max(this.longestName,this.AllClientsSearch[x].Client_Name.length)
         }
       }
 
@@ -200,7 +203,7 @@ export class DohotlekohotbydateComponent implements OnInit {
   public IdOne = false
   public NameOne = false
 
-  public SortMlay() {
+  public SortDebt() {
 
     this.IdOne = false
     this.NameOne = false
@@ -225,16 +228,12 @@ export class DohotlekohotbydateComponent implements OnInit {
     this.IdOne = false
 
     if (this.NameOne === false) {
-      this.AllClients.sort(function (a, b) {
-        return a.Client_Name - b.Client_Name;
-      });
-      this.NameOne = true
+      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(  a.Client_Name,b.Client_Name));
     } else {
-      this.AllClients.sort(function (a, b) {
-        return b.Client_Name - a.Client_Name;
-      });
-      this.NameOne = false
+      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(  b.Client_Name,a.Client_Name));
     }
+
+    this.NameOne = !this.NameOne
 
   }
 
@@ -243,49 +242,23 @@ export class DohotlekohotbydateComponent implements OnInit {
     this.MlayOne = false
     this.NameOne = false
 
+
     if (this.IdOne === false) {
-      this.AllClients.sort(function (a, b) {
-        return a.ClientId - b.ClientId;
-      });
-      this.IdOne = true
+      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(a.ClientId,b.ClientId));
     } else {
-      this.AllClients.sort(function (a, b) {
-        return b.ClientId - a.ClientId;
-      });
-      this.IdOne = false
+      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(b.ClientId,a.ClientId));
     }
+
+    this.IdOne = !this.IdOne
 
   }
 
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
-
-  // showHideFilterPopup(value): void {
-  //   this.showFilterPopup = value;
-  // }
 
   searchFocus(value): void {
     this.searchActive = value;
   }
-
-
-  // burgerMenu = false;
-  // burgerMenuNoScroll = false;
-  // headerRelative = false;
-
-  // showHideMenu(value: boolean): void {
-  //   this.burgerMenu = value;
-
-  //   if (value) {
-  //     this.headerRelative = value;
-  //     this.burgerMenuNoScroll = value;
-  //   } else {
-  //     setTimeout(() => {
-  //       this.headerRelative = value;
-  //       this.burgerMenuNoScroll = value;
-  //     }, 1000);
-  //   }
-  // }
 
 
   public SearchClear() {

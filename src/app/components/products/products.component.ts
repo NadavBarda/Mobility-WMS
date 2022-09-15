@@ -138,18 +138,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       if (localStorage.getItem("Updating") === null) {
 
-        //   if (navigator.geolocation) {
-        //     navigator.geolocation.getCurrentPosition((position)=>{
-        //       this.long =  "" + position.coords.longitude + "";
-        //       this.alt ="" + position.coords.latitude + "";
-        //       console.log( position.coords.longitude);
-        //       console.log( position.coords.latitude);
-
-        //     });
-        // } else {
-        //    console.log("No support for geolocation")
-        // }
-
         if (this._ss.OneClientInfo === null) {
           this.router.navigate(['clients'])
         } else {
@@ -160,6 +148,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
             alert("לקוח חסום")
             this.router.navigate(['clients'])
           } else {
+
+            if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC  < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
+
+            } else {
+
+              if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
+                alert("התראה: חריגת אובליגו ")
+              }
+
+              if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
+                alert(" חסימה עקב חריגת אובליגו ")
+                this.router.navigate(['products'])
+              }
+            }
             // console.log(performance.now())
             // if (navigator.onLine){
             //   this._ss.getDiscountedItemsOnEntryToProducts().subscribe({

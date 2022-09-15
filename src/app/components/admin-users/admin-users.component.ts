@@ -10,13 +10,13 @@ import { StoreService } from 'src/app/services/store.service';
   templateUrl: './admin-users.component.html',
   styleUrls: ['./admin-users.component.css']
 })
-export class AdminUsersComponent implements OnInit,OnDestroy {
+export class AdminUsersComponent implements OnInit, OnDestroy {
 
   Agents
   Loading = true
-  history=history
+  history = history
 
-  constructor(public _ss:StoreService,public router: Router, public _fb:FormBuilder) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
   public Teudot
   public AllTeudotReset
@@ -39,7 +39,7 @@ export class AdminUsersComponent implements OnInit,OnDestroy {
   today = new Date();
   windowWidth: number;
   movingOffset = { x: 0, y: 0 };
-  document=document
+  document = document
 
   resizeObservable$: Observable<Event>
   resizeSubscription$: Subscription = new Subscription()
@@ -92,21 +92,21 @@ export class AdminUsersComponent implements OnInit,OnDestroy {
 
       window.scrollTo(0, 0);
 
-      if (this._ss.CustomerInformation?.CustNum != '10052'){
+      if (this._ss.CustomerInformation?.CustNum != '10052') {
 
-        if (this._ss.CustomerInformation.Submanagers == '1'){
+        if (this._ss.CustomerInformation.Submanagers == '1') {
 
-          if (!this._ss.agentsOfSubmanager.length){
+          if (!this._ss.agentsOfSubmanager.length) {
 
             this._ss.getAdminAgents().subscribe({
-              next:res=>{
+              next: res => {
 
-                if (typeof res == 'string'){
+                if (typeof res == 'string') {
                   alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית')
                   return
                 }
 
-                this.agentsToGet = res.recordset.map(obj=>obj.Agent)
+                this.agentsToGet = res.recordset.map(obj => obj.Agent)
                 this.agentsToGet.push(this._ss.AgentIdConnected)
 
                 this.getAllAgents()
@@ -126,76 +126,76 @@ export class AdminUsersComponent implements OnInit,OnDestroy {
 
         } else {
           this.getAllAgents()
-      }
+        }
 
       } else {
 
 
-      this._ss.GetTeudotDashbord().subscribe(
-        (res: any) => {
+        this._ss.GetTeudotDashbord().subscribe(
+          (res: any) => {
 
             this.Teudot = res.recordset
 
-          for (let x = 0; x < this.Teudot.length; x++) {
+            for (let x = 0; x < this.Teudot.length; x++) {
 
-            const {TeudaType} = this.Teudot[x]
+              const { TeudaType } = this.Teudot[x]
 
-            if (TeudaType === 11 || TeudaType === 170 || TeudaType === 171 || TeudaType === 172) {
-              this.Teudot[x].TeudaTypeName = "הזמנה"
+              if (TeudaType === 11 || TeudaType === 170 || TeudaType === 171 || TeudaType === 172) {
+                this.Teudot[x].TeudaTypeName = "הזמנה"
+              }
+              if (TeudaType === 74) {
+                this.Teudot[x].TeudaTypeName = "ת. החזרה"
+              }
+              if (TeudaType === 7) {
+                this.Teudot[x].TeudaTypeName = "הצעת מחיר"
+              }
+              if (TeudaType === 88) {
+                this.Teudot[x].TeudaTypeName = "הזמנה משריון"
+              }
+              if (TeudaType === 17) {
+                this.Teudot[x].TeudaTypeName = "הזמנת רכש"
+              }
+
             }
-            if (TeudaType === 74) {
-              this.Teudot[x].TeudaTypeName = "ת. החזרה"
-            }
-            if (TeudaType === 7) {
-              this.Teudot[x].TeudaTypeName = "הצעת מחיר"
-            }
-            if (TeudaType === 88) {
-              this.Teudot[x].TeudaTypeName = "הזמנה משריון"
-            }
-            if (TeudaType === 17) {
-              this.Teudot[x].TeudaTypeName = "הזמנת רכש"
+
+            this.AllTeudotReset = this.Teudot
+
+            for (let x = 0; x < this.Teudot.length; x++) {
+              this.TotalArray += this.Teudot[x].TeudaTotalSum
             }
 
-          }
+            if (this._ss.CustomerInformation.CustNum === '10052') {
+              console.log(this.Teudot);
 
-          this.AllTeudotReset = this.Teudot
+              this._ss.AgentsForAdmin().subscribe(
+                res => {
+                  console.log(res);
 
-          for (let x = 0; x < this.Teudot.length; x++) {
-            this.TotalArray += this.Teudot[x].TeudaTotalSum
-          }
-
-          if (this._ss.CustomerInformation.CustNum === '10052') {
-            console.log(this.Teudot);
-
-            this._ss.AgentsForAdmin().subscribe(
-              res => {
-                console.log(res);
-
-                this.AgentsForAdminArray = res
-                this.AgentsForAdminArray = this.AgentsForAdminArray.recordset
-                for (let x = 0; x < this.Teudot.length; x++) {
-                  for (let y = 0; y < this.AgentsForAdminArray.length; y++) {
-                    if (this.AgentsForAdminArray[y].ag === this.Teudot[x].AgentID) {
-                      this.FilterTeudot.push(this.Teudot[x].Agent)
+                  this.AgentsForAdminArray = res
+                  this.AgentsForAdminArray = this.AgentsForAdminArray.recordset
+                  for (let x = 0; x < this.Teudot.length; x++) {
+                    for (let y = 0; y < this.AgentsForAdminArray.length; y++) {
+                      if (this.AgentsForAdminArray[y].ag === this.Teudot[x].AgentID) {
+                        this.FilterTeudot.push(this.Teudot[x].Agent)
+                      }
                     }
                   }
-                }
-                this.Teudot = this.FilterTeudot
-                this.AllTeudotReset = this.FilterTeudot
-                this.TotalArray = 0
-                for (let x = 0; x < this.Teudot.length; x++) {
-                  this.TotalArray += this.Teudot[x].TeudaTotalSum
-                }
-                console.log(this.Teudot);
+                  this.Teudot = this.FilterTeudot
+                  this.AllTeudotReset = this.FilterTeudot
+                  this.TotalArray = 0
+                  for (let x = 0; x < this.Teudot.length; x++) {
+                    this.TotalArray += this.Teudot[x].TeudaTotalSum
+                  }
+                  console.log(this.Teudot);
 
 
-              }
-            )
-          }
-        }, err => { alert("שגיאת שרת") }
-      )
+                }
+              )
+            }
+          }, err => { alert("שגיאת שרת") }
+        )
+      }
     }
-  }
 
 
   }
@@ -204,6 +204,56 @@ export class AdminUsersComponent implements OnInit,OnDestroy {
     this.resizeSubscription$.unsubscribe()
   }
 
+  sortArr = [false, false, false, false]
+
+  sort(valueToSortBy: string, arrayToSort: string, numberInstead = false) {
+    let bool
+    let i
+
+    switch (valueToSortBy) {
+      case 'UserName':
+        i = 0
+        break;
+      case 'AgentID':
+        i = 1
+        break;
+      case 'Logged':
+        i = 2
+        break;
+      case 'Admin':
+        i = 3
+        break;
+
+      default:
+        console.log('I should never return');
+        return
+    }
+    bool = this.sortArr[i]
+    this.sortArr = this.sortArr.map(_ => false)
+
+    this.sortArr[0] = bool
+
+    if (numberInstead){
+
+      if (bool){
+        this[arrayToSort].sort((a,b)=> +a[valueToSortBy] - +b[valueToSortBy] )
+      } else {
+        this[arrayToSort].sort((a,b)=> +b[valueToSortBy] - +a[valueToSortBy] )
+      }
+    }
+
+    if (!numberInstead){
+
+      if (bool) {
+        this[arrayToSort].sort((a, b) => new Intl.Collator('he').compare(b[valueToSortBy], a[valueToSortBy]));
+      } else {
+        this[arrayToSort].sort((a, b) => new Intl.Collator('he').compare(a[valueToSortBy], b[valueToSortBy]));
+      }
+    }
+
+    this.sortArr[i] = !bool
+
+  }
 
 
   AdminAgentLoggout(AgentID) {
@@ -215,7 +265,7 @@ export class AdminUsersComponent implements OnInit,OnDestroy {
     )
   }
 
-   AdminAgent(AgentID) {
+  AdminAgent(AgentID) {
     this.Loading = true
     this._ss.UpdateAdminOn({ AgentID: AgentID }).subscribe(
       res => {
@@ -237,7 +287,7 @@ export class AdminUsersComponent implements OnInit,OnDestroy {
 
   }
 
-  getAllAgents(){
+  getAllAgents() {
     this._ss.GetAllAgents(this.agentsToGet).subscribe(
       res => {
         this.Agents = res

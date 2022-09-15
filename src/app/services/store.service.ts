@@ -9,6 +9,7 @@ import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { AllProducts } from '../Interfaces/all-products';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { Submanagers } from '../Interfaces/submanagers';
+import { Users } from '../Interfaces/users';
 // import { catchError, timeout } from 'rxjs/operators';
 // import { of } from 'rxjs';
 
@@ -77,7 +78,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V616.7"
+  public VersionNumber = "V617.2"
 
   public SaveTeudotDohot = null
 
@@ -1065,7 +1066,7 @@ export class StoreService {
 
     const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/all?'+agentsToQuery)
+    return this.http.get<ResponseFromExpress<Users>>(this.CustomerInformation.CustServer + '/mobil/user/all?'+agentsToQuery)
   }
 
   public GetProductsToEditTeuda(value) {

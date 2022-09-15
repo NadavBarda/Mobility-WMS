@@ -651,6 +651,7 @@
   .report-table__table th,
   .report-table__table td {
     font-size: 16px;
+    line-height: 22px;
   }
 
   .report-table-popup__header-search {

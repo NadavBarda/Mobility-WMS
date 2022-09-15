@@ -5,6 +5,49 @@ import { FormBuilder } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { LoginResponse } from 'src/app/Interfaces/login-response';
 
+export interface OneAllOrder{
+  Stock: number;
+  ProductId: string;
+  Product_Name: string;
+  Price: number;
+  ItemBarcode: string;
+  ItemPack: number;
+  ItemPicName: string;
+  BD: number;
+  BP: number;
+  BM: number;
+  MinPrice: number;
+  qt: number;
+  BS: number;
+  ArizotPrice: number;
+  ChangePrice: number;
+  TeudaQuantity: number;
+  ChangeDiscount: number;
+  TeudaPackQuantity: number;
+  TeudaBonusQuantity: number;
+  IfChangePriceOrDisc: number;
+  TeudaBonusPackQuantity?: number;
+  TeudaRemark?: string;
+  TeudaRemark1?: string;
+  TeudaRemark2?: string;
+  TeudaRemark3?: string;
+  TeudaRemark4?: string;
+  TeudaRemark5?: string;
+  Duplicate: string;
+  TeudaItemRemark: string;
+  DuplicateOrder: string;
+  Ptve: string;
+  YehidotPrice: number;
+  PriceInInput: number;
+  PermPrice: number;
+  TeudaNum: string;
+  TeudaCreateDate?: Date;
+  PKD: number;
+  CPP: number;
+  StatusInsertItem?: string;
+  TeudaTotalRow?: number;
+}
+
 @Component({
   selector: 'app-dailyreporteach',
   templateUrl: './dailyreporteach.component.html',
@@ -25,6 +68,8 @@ export class DailyreporteachComponent implements OnInit {
   shouldHearotPopupShow = false
 
   agentInfo:LoginResponse = {}
+
+  anyRemarksAtAll = false
 
   // addressToDisplay = this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
   // ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
@@ -52,9 +97,9 @@ export class DailyreporteachComponent implements OnInit {
       this.router.navigate(['dailyreport'])
       return
     }
-    const [{TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4}] = this.TeudotDetailsEach
-    this.remarksArr = [TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4]
-    console.log(this.remarksArr)
+    const [{TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4,TeudaRemark5}] = this.TeudotDetailsEach
+    this.remarksArr = [TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4,TeudaRemark5]
+    this.anyRemarksAtAll = this.remarksArr.filter(rmrk=>rmrk).length > 0
 
   }
 
@@ -69,12 +114,6 @@ export class DailyreporteachComponent implements OnInit {
     this.isRemarkPopupOpen = val
 
   }
-
-  //can't have .filter in ngif in template
-  areThereAnyRemarksAtAll(){
-    return this.remarksArr.filter(rmrk=>rmrk).length
-  }
-
 
   createPdfInServer(){
     const {TeudaSupplyDate,TeudaNum,TeudaTotalSum,TeudaType:DocType} = this.TeudotDetailsEach[0]
@@ -119,7 +158,7 @@ export class DailyreporteachComponent implements OnInit {
 
     for (let x = 0; x < this._ss.TeudotDetailsEach.length; x++) {
 
-      this.AllOrder.push({
+      const order:OneAllOrder = {
         Stock: this._ss.TeudotDetailsEach[x].Stock,
         ProductId: this._ss.TeudotDetailsEach[x].ProductId,
         Product_Name: this._ss.TeudotDetailsEach[x].Product_Name,
@@ -150,7 +189,20 @@ export class DailyreporteachComponent implements OnInit {
         DuplicateOrder: "true",
         IfChangePriceOrDisc: this._ss.TeudotDetailsEach[x].IfChangePriceOrDisc,
         PriceInInput: this._ss.TeudotDetailsEach[x].Price,
-      })
+        TeudaNum:new Date().getTime() + "000" + this._ss.AgentIdConnected
+      }
+
+      if (this._ss.CustomerInformation.CopyRemark === '1'){
+        order.TeudaRemark = this._ss.TeudotDetailsEach[x].TeudaRemark
+        order.TeudaRemark1 = this._ss.TeudotDetailsEach[x].TeudaRemark1
+        order.TeudaRemark2 = this._ss.TeudotDetailsEach[x].TeudaRemark2
+        order.TeudaRemark3 = this._ss.TeudotDetailsEach[x].TeudaRemark3
+        order.TeudaRemark4 = this._ss.TeudotDetailsEach[x].TeudaRemark4
+        order.TeudaRemark5 = this._ss.TeudotDetailsEach[x].TeudaTotalSum
+      }
+
+
+      this.AllOrder.push(order)
 
     }
 
