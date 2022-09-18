@@ -53,7 +53,7 @@
         </thead>
         <tbody class="report-table__table-body">
 
-          <tr *ngFor="let ac of AllClients" (click)="GetClientsPricess(ac.ClientId,ac.company,ac.Client_Name)">
+          <tr *ngFor="let ac of AllClients;trackBy:trackByFnClient" (click)="GetClientsPricess(ac.ClientId,ac.company,ac.Client_Name)">
 
             <td class="report-table__table-body-name" style="width: 150px;">{{ac.ClientId}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{ac.Client_Name}}</td>
@@ -92,7 +92,7 @@
         </thead>
         <tbody class="report-table__table-body">
 
-          <tr *ngFor="let ap of AllProducts">
+          <tr *ngFor="let ap of AllProducts;trackBy:trackByFnProduct">
 
             <td class="report-table__table-body-name" style="width: 150px;">{{ap.ProductId}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{ap.Product_Name}}</td>

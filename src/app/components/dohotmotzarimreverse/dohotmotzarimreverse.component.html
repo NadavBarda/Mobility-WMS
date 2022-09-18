@@ -46,15 +46,15 @@
       <table class="report-table__table" cellspacing="0">
         <thead class="report-table__table-head">
           <tr>
-            <th class="report-table__table-head-name" style="width: 150px;">שם מוצר</th>
-            <th class="report-table__table-head-name" style="width: 150px;">מס מוצר</th>
+            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('Product_Name','AllProducts')" style="width: 150px;">שם מוצר</th>
+            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('ProductId','AllProducts')" style="width: 150px;">מס מוצר</th>
 
 
           </tr>
         </thead>
         <tbody class="report-table__table-body">
 
-          <tr *ngFor="let ap of AllProducts" (click)="GetProductNums(ap.ProductId,ap.Product_Name)">
+          <tr *ngFor="let ap of AllProducts;trackBy:trackByFnProduct" (click)="GetProductNums(ap.ProductId,ap.Product_Name)">
 
 
             <td class="report-table__table-body-name" style="width: 150px;">{{ap.Product_Name}}</td>
@@ -82,15 +82,15 @@
         <thead class="report-table__table-head">
           <tr>
 
-            <th class="report-table__table-head-name" style="width: 150px;">קוד לקוח</th>
-            <th class="report-table__table-head-name" style="width: 250px;">שם לקוח</th>
-            <th class="report-table__table-head-name" style="width: 150px;">מס פעמים שנקנה</th>
+            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('ClientId','AllClients')" style="width: 150px;">קוד לקוח</th>
+            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('Client_Name','AllClients')" style="width: 250px;">שם לקוח</th>
+            <th class="report-table__table-head-name sortable-clickable" (click)="SortNumOfTimes()" style="width: 150px;">מס פעמים שנקנה</th>
 
           </tr>
         </thead>
         <tbody class="report-table__table-body">
 
-          <tr *ngFor="let ac of AllClients">
+          <tr *ngFor="let ac of AllClients;trackBy:trackByFnClient">
 
             <td class="report-table__table-body-name" style="width: 150px;">{{ac.ClientId}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{ac.Client_Name}}</td>

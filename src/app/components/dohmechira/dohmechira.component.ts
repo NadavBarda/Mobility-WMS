@@ -207,14 +207,21 @@ export class DohmechiraComponent implements OnInit {
   }
 
 
-  public NumOfUp = false
-  public NumOfDown = true
+  public NumOfUp = true
   public SortNumOfTimes() {
-    window.scrollTo(0, 0);
 
-    this.AllProducts.sort(function (a, b) {
-      return b.NumOfTimes - a.NumOfTimes;
-    });
+    // Better to do comparison one time instead of every time inside sort
+    if (this.NumOfUp){
+      this.AllProducts.sort(function (a, b) {
+        return b.NumOfTimes - a.NumOfTimes;
+      });
+    } else {
+      this.AllProducts.sort(function (a, b) {
+        return a.NumOfTimes - b.NumOfTimes;
+      });
+    }
+
+    this.NumOfUp = !this.NumOfUp
 
   }
 
@@ -337,6 +344,16 @@ export class DohmechiraComponent implements OnInit {
     }
 
   }
+
+  trackByFnClient(ac) {
+    return ac.ClientId
+  }
+
+  trackByFnProduct(ap) {
+    return ap.ProductId
+  }
+
+
   //==========================================================================================================================================================>
   public SearchProducts() {
 
