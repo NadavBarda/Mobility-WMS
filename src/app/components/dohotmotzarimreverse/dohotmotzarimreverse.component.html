@@ -46,8 +46,8 @@
       <table class="report-table__table" cellspacing="0">
         <thead class="report-table__table-head">
           <tr>
-            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('Product_Name','AllProducts')" style="width: 150px;">שם מוצר</th>
-            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('ProductId','AllProducts')" style="width: 150px;">מס מוצר</th>
+            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('Product_Name','AllProducts')" style="width: 220px;">שם מוצר</th>
+            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('ProductId','AllProducts')" style="width: 120px;">מס מוצר</th>
 
 
           </tr>
@@ -57,8 +57,8 @@
           <tr *ngFor="let ap of AllProducts;trackBy:trackByFnProduct" (click)="GetProductNums(ap.ProductId,ap.Product_Name)">
 
 
-            <td class="report-table__table-body-name" style="width: 150px;">{{ap.Product_Name}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{ap.ProductId}}</td>
+            <td class="report-table__table-body-name">{{ap.Product_Name}}</td>
+            <td class="report-table__table-body-name">{{ap.ProductId}}</td>
 
           </tr>
 
@@ -79,17 +79,20 @@
     <h2 style="text-align: center;font-size: x-large;">{{this.ChoosenProduct}}</h2>
     <h3 *ngIf="!AllClients.length" style="font-size:large;text-align: center;">{{loading ? 'טוען...' : 'אין נתונים להציג'}}</h3>
     <div class="report-table__row report-table__row_full-width" *ngIf="AllClients.length">
-      <div><form>
+      <!-- <div><form>
         <input type="date" name="" id="">
         <input type="date" name="" id="">
-      </form></div>
+      </form></div> -->
       <table class="report-table__table" cellspacing="0">
         <thead class="report-table__table-head">
           <tr>
 
-            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('ClientId','AllClients')" style="width: 150px;">קוד לקוח</th>
             <th class="report-table__table-head-name sortable-clickable" (click)="sortString('Client_Name','AllClients')" style="width: 250px;">שם לקוח</th>
+            <th class="report-table__table-head-name" *ngIf="hasUpdatedChart" style="width: 150px;">עלות מצטברת</th>
+            <th class="report-table__table-head-name" *ngIf="hasUpdatedChart" style="width: 150px;">סה"כ כמויות</th>
             <th class="report-table__table-head-name sortable-clickable" (click)="SortNumOfTimes()" style="width: 150px;">מס פעמים שנקנה</th>
+
+            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('ClientId','AllClients')" style="width: 150px;">קוד לקוח</th>
 
           </tr>
         </thead>
@@ -97,10 +100,11 @@
 
           <tr *ngFor="let ac of AllClients;trackBy:trackByFnClient">
 
-            <td class="report-table__table-body-name" style="width: 150px;">{{ac.ClientId}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{ac.Client_Name}}</td>
+            <td class="report-table__table-body-name" *ngIf="hasUpdatedChart" style="width: 150px;direction: ltr;">{{ac.sumtotalrows | currency:'ILS':'symbol':'1.0-2'}}</td>
+            <td class="report-table__table-body-name" *ngIf="hasUpdatedChart" style="width: 150px;direction: ltr;">{{ac.sumqty | number}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{ac.NumOfTimes}}</td>
-
+            <td class="report-table__table-body-name" style="width: 150px;">{{ac.ClientId}}</td>
           </tr>
 
         </tbody>

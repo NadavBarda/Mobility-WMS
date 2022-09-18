@@ -115,6 +115,7 @@ export class DohotmotzarimreverseComponent implements OnInit,AfterViewChecked {
 
   public ChoosenProduct = ""
   loading = false
+  hasUpdatedChart = false
 
   public GetProductNums(id, Product_Name) {
 
@@ -127,11 +128,44 @@ export class DohotmotzarimreverseComponent implements OnInit,AfterViewChecked {
     this.Second = true
     this.First = false
 
-    // console.log(this.scrollY);
-    this._ss.getCustItemSales(id).subscribe(res=>{
-      console.log(res);
-    })
 
+    // console.log(this.scrollY);
+    this._ss.getCustItemSales(id).subscribe({next:res=>{
+
+      // if (typeof res != 'string'){
+      //   const obj = res.recordset.reduce((prev,curr)=>{
+      //     prev[curr.DocCustCode] = curr
+      //     return prev
+      //   },{})
+      //   const reducedArr = Object.values(obj)
+      //   console.log({reducedArr,length:Object.keys(obj).length});
+      //   this.AllClients = Object.values(obj)
+      // }
+
+      console.log({res});
+
+      if (typeof res !== 'string'){
+        this.hasUpdatedChart = true
+        this.AllClients = res.recordset
+        this.loading = false
+
+        return
+      }
+
+      this.getFromProductNumOldMethod(id)
+
+    },
+  error:err=>{
+    console.log(err);
+    this.getFromProductNumOldMethod(id)
+  }})
+
+
+
+  }
+
+  getFromProductNumOldMethod(id){
+    this.hasUpdatedChart = false
     this._ss.GetProductNumPerClients(id).subscribe({
 
 
@@ -154,9 +188,9 @@ export class DohotmotzarimreverseComponent implements OnInit,AfterViewChecked {
     error:err=>{
       console.log(err);
       this.loading = false
+      alert('לא ניתן להביא נתונים')
     }}
-            )
-
+  )
   }
 
 

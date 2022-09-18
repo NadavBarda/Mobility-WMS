@@ -4,16 +4,19 @@ import { environment } from '../../environments/environment';
 import { Observable, Subscription } from 'rxjs';
 import { SQLResponse } from '../Interfaces/sqlresponse';
 import { CustomerInformationMobility } from '../Interfaces/customer-information-mobility';
-import { SQLError } from '../Interfaces/sqlerror';
+import { SQLError, SQLErrorObject } from '../Interfaces/sqlerror';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { AllProducts } from '../Interfaces/all-products';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { Submanagers } from '../Interfaces/submanagers';
 import { Users } from '../Interfaces/users';
+import { CustItemSales } from '../Interfaces/cust-item-sales';
 // import { catchError, timeout } from 'rxjs/operators';
 // import { of } from 'rxjs';
 
-export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
+type ResponseFromExpress<T> = SQLResponse<T> | SQLError
+
+type LeanResponseFromExpress<T> = T[] | SQLErrorObject | SQLError | string
 
 
 //? Don't want to use encodeURI(), looks ugly and harder to debug after. Might have to use eventually if no choice - instead of manually adding all possibilities...
@@ -78,7 +81,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V617.3"
+  public VersionNumber = "V617.5"
 
   public SaveTeudotDohot = null
 
@@ -409,8 +412,17 @@ export class StoreService {
     ProductId = formatStringWithEncodedSlashes(ProductId)
 
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/vcustitemsales/' +ProductId+'/'+ this.AgentIdConnected + '/' + company)
+    return this.http.get<ResponseFromExpress<CustItemSales>>(this.CustomerInformation.CustServer + '/mobil/vcustitemsales-customers/' +ProductId+'/'+ this.AgentIdConnected + '/' + company)
     // http://localhost:1000/mobil/vcustitemsales/98/1
+
+  }
+  getCustItemSalesProducts(ClientId,company = 1){
+
+    ClientId = formatStringWithEncodedSlashes(ClientId)
+
+
+    return this.http.get<ResponseFromExpress<CustItemSales>>(this.CustomerInformation.CustServer + '/mobil/vcustitemsales-products/' +ClientId+'/'+ this.AgentIdConnected + '/' + company)
+
 
   }
 
