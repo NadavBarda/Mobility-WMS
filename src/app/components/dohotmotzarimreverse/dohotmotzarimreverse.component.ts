@@ -38,10 +38,6 @@ export class DohotmotzarimreverseComponent implements OnInit,AfterViewChecked {
   ngOnInit(): void {
     window.scrollTo(0, 0);
 
-    // this._ss.getCustItemSales().subscribe(res=>{
-    //   console.log(res);
-    // })
-
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
     if (this._ss.CustomerInformation === null) {
       if (localStorage.getItem("CustomerInformation") !== null) {
@@ -118,20 +114,28 @@ export class DohotmotzarimreverseComponent implements OnInit,AfterViewChecked {
   //=====================================================================================================================================================================================================================================================================>
 
   public ChoosenProduct = ""
+  loading = false
 
   public GetProductNums(id, Product_Name) {
 
     // this.location.go('dohotmotzarimreverse')
+    this.loading = true
     this.scrollY = window.scrollY
     // window.scrollTo(0, 0);
     this.ChoosenProduct = Product_Name
+    this.AllClients = []
     this.Second = true
     this.First = false
 
     // console.log(this.scrollY);
+    this._ss.getCustItemSales(id).subscribe(res=>{
+      console.log(res);
+    })
 
-    this._ss.GetProductNumPerClients(id).subscribe(
-      res => {
+    this._ss.GetProductNumPerClients(id).subscribe({
+
+
+      next:res => {
         console.log(res);
 
         this.AllClients = res
@@ -144,9 +148,14 @@ export class DohotmotzarimreverseComponent implements OnInit,AfterViewChecked {
             }
           }
         }
+        this.loading = false
 
-      }
-    )
+      },
+    error:err=>{
+      console.log(err);
+      this.loading = false
+    }}
+            )
 
   }
 

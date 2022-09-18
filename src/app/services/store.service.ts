@@ -404,9 +404,12 @@ export class StoreService {
 
   }
 
-  getCustItemSales(company = 1){
+  getCustItemSales(ProductId,company = 1){
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/vcustitemsales/' + this.AgentIdConnected + '/' + company)
+    ProductId = formatStringWithEncodedSlashes(ProductId)
+
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/vcustitemsales/' +ProductId+'/'+ this.AgentIdConnected + '/' + company)
     // http://localhost:1000/mobil/vcustitemsales/98/1
 
   }
