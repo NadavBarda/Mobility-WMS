@@ -41,7 +41,7 @@
         <thead class="report-table__table-head">
 
           <tr style="z-index: 1099;">
-            <th class="report-table__table-head-name sortable-clickable" (click)="SortName()"  [style.width.px]="longestName > 24 ? windowWidth > 768 ? longestName * 9 : longestName * 6 : null">שם פריט</th>
+            <th class="report-table__table-head-name sortable-clickable" (click)="SortName()"  [style.width.px]="nameLengthAverage > 24 ? windowWidth > 768 ? nameLengthAverage * 12 : nameLengthAverage * 10 : null">שם פריט</th>
             <th class="report-table__table-head-quantity sortable-clickable" style="width:180px" (click)="SortMlay()">מלאי</th>
             <th class="report-table__table-head-quantity sortable-clickable" style="width:130px" (click)="sortPrice()">מחיר</th>
             <th class="report-table__table-head-code sortable-clickable" (click)="SortId()">קוד פריט</th>
@@ -51,7 +51,7 @@
         <!-- <cdk-virtual-scroll-viewport itemSize="35" class="example-viewport" > -->
         <tbody class="report-table__table-body">
 
-          <tr *ngFor="let ap of AllProducts">
+          <tr *ngFor="let ap of AllProducts;trackBy:trackByFnProduct">
             <td class="report-table__table-body-name"*ngIf="this._ss.CustomerInformation.CustExtra5 !== '1' ">{{ap.Product_Name}}</td>
             <td class="report-table__table-body-name" *ngIf="this._ss.CustomerInformation.CustExtra5 === '1' ">{{ap.Product_NameD}}</td>
             <td class="report-table__table-body-quantity" dir="ltr">{{ap.Stock| number:'1.0-2':'en-US'}}</td>

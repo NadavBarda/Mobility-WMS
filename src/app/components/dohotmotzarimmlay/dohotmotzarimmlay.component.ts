@@ -35,7 +35,7 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
   reportSearch = null
 
-  longestName = 0
+  nameLengthAverage = 0
 
   windowWidth = document.body.clientWidth
 
@@ -82,17 +82,21 @@ export class DohotmotzarimmlayComponent implements OnInit {
       this.AllProducts = decompress(localStorage.getItem('AllProducts'))
       this.AllProducts = JSON.parse(this.AllProducts)
 
+      console.log(this.AllProducts);
+
       for (let z = 0; z < this.AllProducts.length; z++) {
         let str = this.AllProducts[z].Product_Name
         let strid = this.AllProducts[z].ProductId
         this.AllProducts[z].Product_Name = str.toString().toLowerCase()
         this.AllProducts[z].ProductId = strid.toString().toLowerCase()
 
-        this.longestName = Math.max(this.longestName,this.AllProducts[z].Product_Name.length)
+        this.nameLengthAverage += this.AllProducts[z].Product_Name.length
 
-        // if (this.AllProducts[z].Product_Name.length > this.longestName) this.longestName = this.AllProducts[z].Product_Name.length
+        // if (this.AllProducts[z].Product_Name.length > this.nameLengthAverage) this.nameLengthAverage = this.AllProducts[z].Product_Name.length
 
       }
+
+      this.nameLengthAverage = Math.ceil( this.nameLengthAverage/this.AllProducts.length)
 
 
       ///// Take Of / And r For Tires Up/////
@@ -154,6 +158,10 @@ export class DohotmotzarimmlayComponent implements OnInit {
       this.router.navigate(['clients'])
     }
 
+  }
+
+  trackByFnProduct(ap) {
+    return ap.ProductId
   }
 
 

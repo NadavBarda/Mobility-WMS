@@ -1,18 +1,18 @@
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit,AfterViewChecked } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
 import { compress, decompress } from 'lz-string';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-dohotmotzarimreverse',
   templateUrl: './dohotmotzarimreverse.component.html',
   styleUrls: ['./dohotmotzarimreverse.component.css']
 })
-export class DohotmotzarimreverseComponent implements OnInit {
+export class DohotmotzarimreverseComponent implements OnInit,AfterViewChecked {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private location:Location) { }
 
   public form: FormGroup
 
@@ -29,6 +29,8 @@ export class DohotmotzarimreverseComponent implements OnInit {
   public First = true
 
   public Second = false
+
+  scrollY = 0
 
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
@@ -86,11 +88,16 @@ export class DohotmotzarimreverseComponent implements OnInit {
 
   }
 
+  ngAfterViewChecked(){
+
+      if (!this.Second && this.scrollY) scrollTo({top:this.scrollY,behavior:'auto'})
+
+  }
+
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
   public MoveToDohotMotzarim() {
-    window.scrollTo(0, 0);
     if (this.Second === true) {
 
       this.Second = false
@@ -107,16 +114,62 @@ export class DohotmotzarimreverseComponent implements OnInit {
   //=====================================================================================================================================================================================================================================================================>
 
   public ChoosenProduct = ""
+  loading = false
+  hasUpdatedChart = false
 
   public GetProductNums(id, Product_Name) {
 
-    window.scrollTo(0, 0);
+    // this.location.go('dohotmotzarimreverse')
+    this.loading = true
+    this.scrollY = window.scrollY
+    // window.scrollTo(0, 0);
     this.ChoosenProduct = Product_Name
+    this.AllClients = []
     this.Second = true
     this.First = false
 
-    this._ss.GetProductNumPerClients(id).subscribe(
-      res => {
+
+    // console.log(this.scrollY);
+    this._ss.getCustItemSales(id).subscribe({next:res=>{
+
+      // if (typeof res != 'string'){
+      //   const obj = res.recordset.reduce((prev,curr)=>{
+      //     prev[curr.DocCustCode] = curr
+      //     return prev
+      //   },{})
+      //   const reducedArr = Object.values(obj)
+      //   console.log({reducedArr,length:Object.keys(obj).length});
+      //   this.AllClients = Object.values(obj)
+      // }
+
+      console.log({res});
+
+      if (typeof res !== 'string'){
+        this.hasUpdatedChart = true
+        this.AllClients = res.recordset
+        this.loading = false
+
+        return
+      }
+
+      this.getFromProductNumOldMethod(id)
+
+    },
+  error:err=>{
+    console.log(err);
+    this.getFromProductNumOldMethod(id)
+  }})
+
+
+
+  }
+
+  getFromProductNumOldMethod(id){
+    this.hasUpdatedChart = false
+    this._ss.GetProductNumPerClients(id).subscribe({
+
+
+      next:res => {
         console.log(res);
 
         this.AllClients = res
@@ -129,10 +182,15 @@ export class DohotmotzarimreverseComponent implements OnInit {
             }
           }
         }
+        this.loading = false
 
-      }
-    )
-
+      },
+    error:err=>{
+      console.log(err);
+      this.loading = false
+      alert('לא ניתן להביא נתונים')
+    }}
+  )
   }
 
 
@@ -169,16 +227,75 @@ export class DohotmotzarimreverseComponent implements OnInit {
   }
 
 
-  public NumOfUp = false
-  public NumOfDown = true
+  public NumOfUp = true
   public SortNumOfTimes() {
-    window.scrollTo(0, 0);
 
-    this.AllProducts.sort(function (a, b) {
-      return b.NumOfTimes - a.NumOfTimes;
-    });
+    // Better to do comparison one time instead of every time inside sort
+    if (this.NumOfUp){
+      this.AllClients.sort(function (a, b) {
+        return b.NumOfTimes - a.NumOfTimes;
+      });
+    } else {
+      this.AllClients.sort(function (a, b) {
+        return a.NumOfTimes - b.NumOfTimes;
+      });
+    }
+
+    this.NumOfUp = !this.NumOfUp
 
   }
+
+  sortArr = [true,false,false,false]
+
+  sortString(valueToSortBy:string,arrayToSort:string){
+    let bool
+    let i
+
+    switch (valueToSortBy) {
+      case 'Client_Name':
+        i = 0
+        break;
+      case 'ClientId':
+        i = 1
+        break;
+      case 'ProductId':
+        i = 2
+        break;
+      case 'Product_Name':
+        i = 3
+        break;
+
+      default:
+        console.log('I should never return');
+        return
+    }
+    bool = this.sortArr[i]
+    this.sortArr = this.sortArr.map(_=>false)
+
+    this.sortArr[0] = bool
+
+
+    if (bool) {
+      this[arrayToSort].sort((a,b)=>new Intl.Collator('he').compare(b[valueToSortBy],a[valueToSortBy]));
+    } else {
+      this[arrayToSort].sort((a,b)=>new Intl.Collator('he').compare(a[valueToSortBy],b[valueToSortBy]));
+    }
+
+    this.sortArr[i] = !bool
+
+  }
+
+
+  trackByFnClient(ac) {
+    return ac.ClientId
+  }
+
+  trackByFnProduct(ap) {
+    return ap.ProductId
+  }
+
+
+
 
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>

@@ -3135,6 +3135,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       for (let x = 0; x < this.AllOrder.length; x++) {
 
+
         if (this._ss.MivzaA !== null) {
 
           console.log("is MivzaA")
@@ -3147,6 +3148,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 if (this._ss.OneClientInfo.HM === 1) {
                   this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
+                  // const from = Math.floor( (this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)  / this._ss.MivzaA[y].BonusGet)
+                  // this.AllOrder[x].TeudaBonusQuantity = Math.floor( (this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)  / this._ss.MivzaA[y].FromQty) * this._ss.MivzaA[y].BonusGet
                 }
 
                 this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet

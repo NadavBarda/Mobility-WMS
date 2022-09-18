@@ -110,6 +110,8 @@ export class DohmechiraComponent implements OnInit {
     }
 
 
+
+
   }
 
   //=====================================================================================================================================================================================================================================================================>
@@ -163,6 +165,8 @@ export class DohmechiraComponent implements OnInit {
       this.AllProducts = []
       this.ChoosenClient = ""
 
+
+
       this.AllClients = this.AllClientsSearch
 
     } else {
@@ -175,15 +179,68 @@ export class DohmechiraComponent implements OnInit {
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
   public ChoosenClient = ""
+  loading = false
+  hasUpdatedChart = false
+  scrollY = 0
 
   public GetClientsPricess(ClientId, company, Client_Name) {
     window.scrollTo(0, 0);
+    this.AllProducts = []
     this.ChoosenClient = Client_Name
     this.Second = true
     this.First = false
+    this.loading = true
+    this.scrollY = window.scrollY
 
+    this._ss.getCustItemSalesProducts(ClientId,company).subscribe({
+      next:res=>{
+
+        console.log(res)
+
+        if (typeof res !== 'string'){
+          this.loading = false
+          this.hasUpdatedChart = true
+          this.ProductsNumOfTimes = [...res.recordset]
+
+          for (let x = 0; x < this.AllProductsSearch.length; x++) {
+            // this.AllProductsSearch[x] = {...this.AllProductsSearch[x],sumqty:0,sumtotalrows:0}
+            this.AllProductsSearch[x].sumqty = 0
+            this.AllProductsSearch[x].sumtotalrows = 0
+
+            for (let y = 0; y < this.ProductsNumOfTimes.length; y++) {
+
+              if (this.AllProductsSearch[x].ProductId === this.ProductsNumOfTimes[y].ProductId) {
+
+                this.AllProductsSearch[x] = {...this.ProductsNumOfTimes[y]}
+
+                // Make loop go faster weeee
+                this.ProductsNumOfTimes.splice(y, 1)
+
+              }
+
+            }
+          }
+
+        this.AllProducts = this.AllProductsSearch
+
+
+          return
+        }
+
+        this.getProductsOldMethod(ClientId,company)
+
+    },
+  error(err) {
+    this.getProductsOldMethod(ClientId,company)
+
+  },})
+
+
+  }
+
+  getProductsOldMethod(ClientId, company){
     this._ss.GetAllPricesDohot(ClientId, company).subscribe(
-      res => {
+     {next:res => {
 
         this.ProductsNumOfTimes = res
         this.ProductsNumOfTimes = this.ProductsNumOfTimes.recordset
@@ -200,21 +257,35 @@ export class DohmechiraComponent implements OnInit {
           }
         }
 
+        this.loading = false
+        this.hasUpdatedChart = false
+
 
         this.AllProducts = this.AllProductsSearch
 
-      })
+      },
+    error(err) {
+        alert('לא ניתן להביא נתונים בגלל תקלה בשרת')
+        console.log(err);
+    },})
   }
 
 
-  public NumOfUp = false
-  public NumOfDown = true
+  public NumOfUp = true
   public SortNumOfTimes() {
-    window.scrollTo(0, 0);
 
-    this.AllProducts.sort(function (a, b) {
-      return b.NumOfTimes - a.NumOfTimes;
-    });
+    // Better to do comparison one time instead of every time inside sort
+    if (this.NumOfUp){
+      this.AllProducts.sort(function (a, b) {
+        return b.NumOfTimes - a.NumOfTimes;
+      });
+    } else {
+      this.AllProducts.sort(function (a, b) {
+        return a.NumOfTimes - b.NumOfTimes;
+      });
+    }
+
+    this.NumOfUp = !this.NumOfUp
 
   }
 
@@ -337,6 +408,16 @@ export class DohmechiraComponent implements OnInit {
     }
 
   }
+
+  trackByFnClient(ac) {
+    return ac.ClientId
+  }
+
+  trackByFnProduct(ap) {
+    return ap.ProductId
+  }
+
+
   //==========================================================================================================================================================>
   public SearchProducts() {
 
