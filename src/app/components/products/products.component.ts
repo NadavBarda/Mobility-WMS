@@ -4055,14 +4055,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-    if (MinPrice > this.form.controls['ChangePrice'].value && BM === 1 && this.form.controls['ChangePrice'].value !== null && this.form.controls['ChangePrice'].value.length !== 0 && this.form.controls['ChangePrice'].value !== 0 && this.form.controls['ChangePrice'].value !== "" && this.form.controls['ChangePrice'].value !== undefined && this.form.controls['ChangePrice'].value !== "" && this._ss.CheckMinPrice !== 1) {
+    if (MinPrice > this.form.controls['ChangePrice'].value && (BM === 1 || BM === 3) && this.form.controls['ChangePrice'].value && this._ss.CheckMinPrice !== 1) {
 
-      this.MinAlertChangePrice = true
-      if (document.getElementById("ChangePrice" + ProductId) !== null) {
-        document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
-      }
-
-    } else if (MinPrice > this.form.controls['ChangePrice'].value && BM === 3 && this.form.controls['ChangePrice'].value !== null && this.form.controls['ChangePrice'].value.length !== 0 && this.form.controls['ChangePrice'].value !== 0 && this.form.controls['ChangePrice'].value !== "" && this.form.controls['ChangePrice'].value !== undefined && this.form.controls['ChangePrice'].value !== "" && this._ss.CheckMinPrice !== 1) {
       this.MinAlertChangePrice = true
       if (document.getElementById("ChangePrice" + ProductId) !== null) {
         document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
@@ -4080,14 +4074,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
         document.getElementById("ChangeDiscount" + ProductId).style.borderColor = "#38D88B"
       }
 
-      if (MinPrice > this.form.controls['ChangePrice'].value && BM === 2) {
-        this.MinAlertChangePrice = true
-        if (document.getElementById("ChangePrice" + ProductId) !== null) {
-          document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
-        }
-      }
-
-      if (MinPrice > this.form.controls['ChangePrice'].value && BM === 4) {
+      if (MinPrice > this.form.controls['ChangePrice'].value && (BM === 2 || BM === 4)) {
         this.MinAlertChangePrice = true
         if (document.getElementById("ChangePrice" + ProductId) !== null) {
           document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"

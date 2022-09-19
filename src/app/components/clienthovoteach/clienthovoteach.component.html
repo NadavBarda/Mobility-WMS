@@ -1,8 +1,5 @@
 <div class="main-wrapper">
-  <div class="main-content" [ngClass]="{
-        'main-content_active': burgerMenu,
-        'main-content_no-scroll': burgerMenuNoScroll
-      }">
+  <div class="main-content">
     <!-- global markup for header -->
     <header class="header">
       <div class="content">
@@ -34,17 +31,7 @@
           <div class="client-info__number col">
             {{this._ss.OneClientInfo.ClientId}}
           </div>
-          <!-- <div class="client-info__date col">
-         <span class="client-info__date-text">תאריך משוקלל:</span>
-         25/03/2021
-       </div> -->
         </div>
-        <!-- <div class="row">
-       <div class="client-info__certificate col">
-         <span class="client-info__certificate-text">סך התעודות שסומנו:</span>
-         2019.4
-       </div>
-     </div> -->
       </div>
     </section>
     <!-- end of client info for all client profile page -->
@@ -188,7 +175,7 @@
 
 
   </div>
-  <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
+  <!-- <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
     <div class="main-menu__close" (click)="showHideMenu(false)"></div>
     <div class="main-menu__content">
       <div class="main-menu__row main-menu__logo">
@@ -259,5 +246,5 @@
         </div>
       </div>
     </div>
-  </div>
+  </div> -->
 </div>

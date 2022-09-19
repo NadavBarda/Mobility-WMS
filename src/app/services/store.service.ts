@@ -9,7 +9,7 @@ import { SQLErrorObject } from '../Interfaces/sqlerror';
 
 type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
-type LeanResponseFromExpress<T> = T[] | SQLErrorObject | SQLError | string
+// type LeanResponseFromExpress<T> = T[] | SQLErrorObject | SQLError | string
 
 
 //? Don't want to use encodeURI(), looks ugly and harder to debug after. Might have to use eventually if no choice - instead of manually adding all possibilities...
