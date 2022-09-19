@@ -102,13 +102,13 @@
             </a>
           </div>
         </div>
-        <div class="client-profile__block row" *ngIf="this.OneClientInfo?.CustEMail">
+        <div class="client-profile__block row" *ngIf="this.OneClientInfo.CustEMail || this.OneClientInfo.CustEmail">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/email.svg" alt="image">
           </div>
           <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">אימייל</div>
           <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;">
-            {{this.OneClientInfo.CustEMail}}
+            {{this.OneClientInfo.CustEMail || this.OneClientInfo.CustEmail}}
           </div>
         </div>
         <div class="client-profile__block row" (click)="MoveToClientHovot()" *ngIf="LoadingHovot === true">

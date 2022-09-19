@@ -2,21 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { Observable, Subscription } from 'rxjs';
-import { SQLResponse } from '../Interfaces/sqlresponse';
-import { CustomerInformationMobility } from '../Interfaces/customer-information-mobility';
-import { SQLError, SQLErrorObject } from '../Interfaces/sqlerror';
-import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
-import { AllProducts } from '../Interfaces/all-products';
-import { MlayRes } from '../Interfaces/mlay-res';
-import { Submanagers } from '../Interfaces/submanagers';
-import { Users } from '../Interfaces/users';
-import { CustItemSales } from '../Interfaces/cust-item-sales';
+import { AllProducts , AllGroupDiscounts , CustItemSales , CustomerInformationMobility , MlayRes , SQLError , SQLResponse , Submanagers , Users } from '../Interfaces/map-all-interfaces';
+import { SQLErrorObject } from '../Interfaces/sqlerror';
 // import { catchError, timeout } from 'rxjs/operators';
 // import { of } from 'rxjs';
 
 type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
-type LeanResponseFromExpress<T> = T[] | SQLErrorObject | SQLError | string
+// type LeanResponseFromExpress<T> = T[] | SQLErrorObject | SQLError | string
 
 
 //? Don't want to use encodeURI(), looks ugly and harder to debug after. Might have to use eventually if no choice - instead of manually adding all possibilities...
@@ -81,7 +74,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V617.5"
+  public VersionNumber = "V617.7"
 
   public SaveTeudotDohot = null
 
@@ -1037,6 +1030,16 @@ export class StoreService {
       headers: { 'Content-type': 'application/json' },
       responseType: "text"
     })
+  }
+
+  getPDFToDownload(body) {
+    return this.http.post<Blob>(`${this.CustomerInformation.CustServer}/send-download-pdf-test`, body, {
+      // headers: { 'Content-type': 'application/json' }
+    })
+  }
+
+  checkIfPDFExistInServer(filename){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/does-pdf-exist/`+filename)
   }
 
   changeSupplyDateTeudaTable(body) {

@@ -166,10 +166,7 @@
 <!-- start report table markup -->
 <section class="report-table" *ngIf="Third ===true">
   <div class="content" style="position: relative;">
-    <div style="position: absolute;    top: 2rem;
-    /* text-align: center; */
-    left: 50%;
-    transform: translateX(-50%);font-weight: 700;font-size: x-large;">סוכן מס' {{selectedAgent + (agentName.length ? ', ' + agentName : '')}}</div>
+    <div class="agent-title">סוכן מס' {{selectedAgent + (agentName.length ? ', ' + agentName : '')}}</div>
 
     <div class="report-table__row report-table__row_between" style="margin-top:50px;">
 

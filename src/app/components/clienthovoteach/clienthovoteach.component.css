@@ -621,3 +621,11 @@
   }
 }
 /* end styles for tablet */
+
+.row-title{
+  display: flex;
+    direction: rtl;
+}
+.row-title>*{
+  flex: 1;
+}

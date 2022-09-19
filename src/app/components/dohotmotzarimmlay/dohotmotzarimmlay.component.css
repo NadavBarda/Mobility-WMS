@@ -124,10 +124,10 @@
   .report-table__table td {
     height: 36px;
     padding: 0 10px;
-    font-size: 19px;
+    font-size: 17px;
     font-style: normal;
     font-weight: 500;
-    line-height: 28px;
+    line-height: 25px;
     letter-spacing: 0;
     text-align: right;
   }
