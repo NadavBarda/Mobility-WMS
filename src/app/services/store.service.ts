@@ -2,15 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { Observable, Subscription } from 'rxjs';
-import { SQLResponse } from '../Interfaces/sqlresponse';
-import { CustomerInformationMobility } from '../Interfaces/customer-information-mobility';
-import { SQLError, SQLErrorObject } from '../Interfaces/sqlerror';
-import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
-import { AllProducts } from '../Interfaces/all-products';
-import { MlayRes } from '../Interfaces/mlay-res';
-import { Submanagers } from '../Interfaces/submanagers';
-import { Users } from '../Interfaces/users';
-import { CustItemSales } from '../Interfaces/cust-item-sales';
+import { AllProducts , AllGroupDiscounts , CustItemSales , CustomerInformationMobility , MlayRes , SQLError , SQLResponse , Submanagers , Users } from '../Interfaces/map-all-interfaces';
+import { SQLErrorObject } from '../Interfaces/sqlerror';
 // import { catchError, timeout } from 'rxjs/operators';
 // import { of } from 'rxjs';
 
