@@ -464,6 +464,17 @@
 /* end style for popup search */
 /* end popup sort style */
 
+.agent-title{
+  position: absolute;
+  top: 10vh;
+  text-align: center;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 700;
+  font-size: 19px;
+  width: 100%;
+}
+
 /* responsive styles */
 @media (min-width: 768px) {
   .report-table__type {
@@ -606,4 +617,8 @@
     line-height: 22px;
   }
   /* end style for popup search */
+  .agent-title{
+    top: 2rem;font-size: x-large;
+  }
 }
+

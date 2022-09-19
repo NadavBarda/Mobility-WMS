@@ -22,14 +22,17 @@
     <!-- client info for all client profile page -->
     <section class="client-info" style="margin-top: 100px;">
       <div class="content">
-        <div class="row">
-          <div class="client-info__title col">
-            {{this._ss.OneClientInfo.Client_Name}}
+        <div class="row-title">
+          <div class="row-title-right">
+            <div class="client-info__title col">
+              {{this._ss.OneClientInfo.Client_Name}}
+            </div>
+            <div class="client-info__number col">
+              {{this._ss.OneClientInfo.ClientId}}
+            </div>
           </div>
-        </div>
-        <div class="client-info__block row">
-          <div class="client-info__number col">
-            {{this._ss.OneClientInfo.ClientId}}
+          <div class="row-title-left justify-align-center" *ngIf="doesPDFExistInServer">
+            <a [href]="_ss.CustomerInformation.CustServer+'/pdf-download-link/'+pdfFilepath" [download]="EachClientEachHov[0].DocPicName+'.pdf'">PDF</a>
           </div>
         </div>
       </div>
