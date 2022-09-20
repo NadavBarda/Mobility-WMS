@@ -272,7 +272,8 @@ export class BizoimlekohotyearComponent implements OnInit {
 
 
     if (this.FirstPage === true) {
-      this.router.navigate(['dohotbizoim'])
+      // this.router.navigate(['dohotbizoim'])
+      window.history.back()
     }
 
     if (this.SecondPage === true) {

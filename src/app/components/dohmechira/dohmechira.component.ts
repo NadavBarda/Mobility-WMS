@@ -36,6 +36,8 @@ export class DohmechiraComponent implements OnInit {
 
   sortArr = [true,false,false,false]
 
+  longestClientId = 0
+
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
@@ -85,6 +87,8 @@ export class DohmechiraComponent implements OnInit {
     this.AllClientsSearch = JSON.parse(this.AllClientsSearch)
 
     this.AllClients = this.AllClientsSearch
+
+    this.longestClientId = Math.max(this.longestClientId, ...this.AllClients.map(cl=>cl.ClientId.length))
 
     this.HasMultipleCompanys = localStorage.getItem("HasMultipleCompanys")
 
@@ -265,8 +269,10 @@ export class DohmechiraComponent implements OnInit {
 
       },
       error:(err) => {
-        alert('לא ניתן להביא נתונים בגלל תקלה בשרת')
+        alert('לא ניתן להביא נתונים')
         console.log(err);
+        this.loading = false
+        this.hasUpdatedChart = false
     },})
   }
 

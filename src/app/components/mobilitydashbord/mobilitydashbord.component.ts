@@ -411,7 +411,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       //Can't submit without both, but whatever
       if (FromDate && ToDate){
 
-        const dateToSearch = this._ss.CustomerInformation.CustChange2 === '1' ? 'TeudaSupplyDate' : 'TeudaDate'
+        // Changed from TeudaSupplyDate
+        const dateToSearch = this._ss.CustomerInformation.CustChange2 === '1' ? 'SupplyDate' : 'TeudaDate'
 
         this.Teudot = this.Teudot.filter(td=>new Date(td[dateToSearch]).getTime() >= new Date(FromDate).getTime() && new Date(td[dateToSearch]).getTime() <= (new Date(ToDate).getTime() + day))
       }

@@ -41,8 +41,14 @@
         <thead class="report-table__table-head">
 
           <tr style="z-index: 1099;">
-            <th class="report-table__table-head-name sortable-clickable" (click)="SortName()"  [style.width.px]="nameLengthAverage > 24 ? windowWidth > 768 ? nameLengthAverage * 12 : nameLengthAverage * 10 : null">שם פריט</th>
-            <th class="report-table__table-head-quantity sortable-clickable" style="width:180px" (click)="SortMlay()">מלאי</th>
+            <th class="report-table__table-head-name sortable-clickable" (click)="SortName()"  [style.width.px]="
+            windowWidth > 768
+            ? nameLengthAverage > 24
+            ? nameLengthAverage * 12
+            : null
+            : 160
+            ">שם פריט</th>
+            <th class="report-table__table-head-quantity sortable-clickable" [style.width.px]="windowWidth > 768 ? 180 :110" style="width:180px" (click)="SortMlay()">מלאי</th>
             <th class="report-table__table-head-quantity sortable-clickable" style="width:130px" (click)="sortPrice()">מחיר</th>
             <th class="report-table__table-head-code sortable-clickable" (click)="SortId()">קוד פריט</th>
 

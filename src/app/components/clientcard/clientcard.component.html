@@ -203,6 +203,14 @@
             <img src="/assets/images/client-profile/simple-icons_waze.svg" alt="image">
           </div>
         </div>
+        <div class="client-profile__block row" *ngFor="let ce of custExtraArray">
+          <div class="client-profile__image image col">
+            <img src="/assets/images/client-profile/comment-icon.svg" alt="image">
+          </div>
+          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">פרטים נוספים</div>
+          <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;">{{ce}}</div>
+          <div class="client-profile__icon image col"></div>
+        </div>
         <div class="client-profile__block row" *ngIf="Admin !== 'b2b'">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/comment-icon.svg" alt="image">
