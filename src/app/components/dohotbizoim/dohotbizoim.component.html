@@ -61,7 +61,8 @@
             </div>
             <span class="report-dashboard__item-text">ביצועים הזמנות</span>
           </div>
-          <div class="report-dashboard__item report-dashboard__item_products col" (click)="router.navigate(['dohotbizoimyaadim'])" *ngIf="_ss.CustomerInformation.CustChange7 == '1'">
+          <div class="report-dashboard__item report-dashboard__item_products col"
+            (click)="router.navigate(['dohotbizoimyaadim'])" *ngIf="_ss.CustomerInformation.CustChange7 == '1'">
             <div class="report-dashboard__item-photo image">
               <img src="/assets/images/report/customers-icon.svg" alt="photo">
             </div>
@@ -82,7 +83,7 @@
         <div class="main-menu__logo-image image">
           <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
             crossorigin="anonymous" alt="mobility" class="company-logo__image"
-            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
+            onerror="this.onerror=null; this.src='/assets/images/logo_ShanaTova.svg'">
         </div>
         <div class="main-menu__logo-col">
           <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>

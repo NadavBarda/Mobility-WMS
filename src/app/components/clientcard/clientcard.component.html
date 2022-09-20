@@ -97,7 +97,7 @@
           </div>
           <div class="client-profile__icon client-profile__icon_big image col">
             <a href="https://wa.me/{{this.OneClientInfo.Phone | unformatPhoneNumber}}" target="_blank"
-            rel="noopener noreferrer" >
+              rel="noopener noreferrer">
               <img src="/assets/images/client-profile/whatsapp-icon.svg" alt="image">
             </a>
           </div>
@@ -117,8 +117,8 @@
           </div>
           <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">חובות</div>
           <div class="client-profile__value client-profile__value_debt col" dir="ltr"
-            style="font-size: 19px;font-weight: 600;"
-            [style.fontWeight]="OneClientInfo.COD < 0 ? '700':null" [style.color]="OneClientInfo.COD < 0 ? 'red':null">
+            style="font-size: 19px;font-weight: 600;" [style.fontWeight]="OneClientInfo.COD < 0 ? '700':null"
+            [style.color]="OneClientInfo.COD < 0 ? 'red':null">
             {{this.OneClientInfo.COD | currency:'ILS':'symbol':'1.0-2'}}
           </div>
           <div class="client-profile__icon client-profile__icon_arrow-left image col">
@@ -142,7 +142,8 @@
             <img src="/assets/images/client-profile/credit-icon.svg" alt="image">
           </div>
           <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">אשראי</div>
-          <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.CMC| currency:'ILS':'symbol':'1.0-2'}}
+          <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.CMC|
+            currency:'ILS':'symbol':'1.0-2'}}
           </div>
           <div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
@@ -230,7 +231,8 @@
               <img src="/assets/images/client-profile/rejected-icon.svg" alt="image">
             </div>
             <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">צ'קים דחויים</div>
-            <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.COC | currency:'ILS':'symbol':'1.0-2'}}</div>
+            <div class="client-profile__value col" style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.COC |
+              currency:'ILS':'symbol':'1.0-2'}}</div>
             <div class="client-profile__icon client-profile__icon_arrow image col">
               <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
             </div>
@@ -277,7 +279,7 @@
         <div class="main-menu__logo-image image">
           <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
             crossorigin="anonymous" alt="mobility" class="company-logo__image"
-            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
+            onerror="this.onerror=null; this.src='/assets/images/logo_ShanaTova.svg'">
         </div>
         <div class="main-menu__logo-col">
           <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>

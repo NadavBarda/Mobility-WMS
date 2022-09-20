@@ -61,7 +61,7 @@
       <div class="content">
         <div class="order-cart-gray__row row">
           <div class="order-cart-gray__title">{{this._ss.DocTypeName}} - <span
-            [ngStyle]="{color: Mode ? 'green':'red'}">{{Mode ? 'ONLINE':'OFFLINE'}}</span></div>
+              [ngStyle]="{color: Mode ? 'green':'red'}">{{Mode ? 'ONLINE':'OFFLINE'}}</span></div>
           <div class="order-cart-gray__descrip">{{this._ss.OneClientInfo.Client_Name}}</div>
         </div>
         <div class="order-cart-gray__row row">
@@ -82,7 +82,9 @@
 
           <div class="order-cart-gray__block order-cart-gray__block_double">
             <div class="order-cart-gray__block-title">תאריך אספקה</div>
-            <input type="date" class="order-cart-gray__block-number" style="background: unset;border:unset;user-select: none;" [value]="SupplyDateTeuda" onkeydown="return false" (change)="changeSupplyTeuda($event)">
+            <input type="date" class="order-cart-gray__block-number"
+              style="background: unset;border:unset;user-select: none;" [value]="SupplyDateTeuda"
+              onkeydown="return false" (change)="changeSupplyTeuda($event)">
             <!-- <div class="order-cart-gray__block-number">{{this.SupplyDateTeuda | date : 'd/M/yy' : 'gmt+3'}}</div> -->
           </div>
 
@@ -133,7 +135,7 @@
                 <div class="order-step__product-block-row">
                   <div class="order-step__product-block-col order-step__product-block-col_image image">
                     <img src="{{this._ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
-                      onerror="this.onerror=null; this.src='/assets/images/logo.svg'" alt="photo">
+                      onerror="this.onerror=null; this.src='/assets/images/logo_ShanaTova.svg'" alt="photo">
                   </div>
                   <div class="order-step__product-block-col order-step__product-block-col_text">
                     <div class="row">
@@ -509,9 +511,11 @@
               <input class="order-step__block-row-input" type="text">
             </div>
             <div class="full-width-and-center">
-              <button class="order-cart-gray__block-button order-cart-gray__block-button_gray" (click)="SaveTeudaFunction()" *ngIf="!Mode">שמור</button>
+              <button class="order-cart-gray__block-button order-cart-gray__block-button_gray"
+                (click)="SaveTeudaFunction()" *ngIf="!Mode">שמור</button>
             </div>
-            <button class="order-step__block-button order-step__block-button_green" *ngIf="Mode" (click)="SendTeudaFunction()">שלח
+            <button class="order-step__block-button order-step__block-button_green" *ngIf="Mode"
+              (click)="SendTeudaFunction()">שלח
               {{this._ss.DocTypeName}}</button>
           </div>
         </div>
@@ -590,7 +594,8 @@
             <h2 class="order-process__title">...אופס</h2>
           </div>
           <div class="row">
-            <div class="order-process__descrip">{{AllOrder.length ? requestErrorAndAllOrderLength:requestDelayedButMaybePassed}}</div>
+            <div class="order-process__descrip">{{AllOrder.length ?
+              requestErrorAndAllOrderLength:requestDelayedButMaybePassed}}</div>
           </div>
           <div class="row">
             <div class="order-process__image image">
@@ -738,7 +743,7 @@
         <div class="main-menu__logo-image image">
           <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
             crossorigin="anonymous" alt="mobility" class="company-logo__image"
-            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
+            onerror="this.onerror=null; this.src='/assets/images/logo_ShanaTova.svg'">
         </div>
         <div class="main-menu__logo-col">
           <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>

@@ -50,9 +50,9 @@
     </section>
     <!-- end of client info for all client profile page -->
     <!-- start markup for client profile order page -->
-    <section class="client-order" >
+    <section class="client-order">
       <h1 style="direction: rtl;" *ngIf="isLoading">טוען...</h1>
-      <div class="content"*ngIf="!isLoading">
+      <div class="content" *ngIf="!isLoading">
         <div class="client-order__item row" *ngFor="let aodc of TeudotPerClient">
           <div class="client-order__item-status client-order__item-status_green">טופל</div>
           <!-- <div class="client-order__item-status client-order__item-status_green">בטיפול</div> -->
@@ -62,8 +62,8 @@
           </div>
           <div class="client-order__item-row row">
             <span class="client-order__item-title">תאריך:</span>
-            <span class="client-order__item-text client-order__item-text_bold"
-              dir="rtl">{{aodc.TeudaCreateDate | date:'dd-MM-yyyy'}}</span>
+            <span class="client-order__item-text client-order__item-text_bold" dir="rtl">{{aodc.TeudaCreateDate |
+              date:'dd-MM-yyyy'}}</span>
             <span class="client-order__item-text"></span>
           </div>
           <div class="client-order__item-row client-order__item-row_summ row">
@@ -97,7 +97,7 @@
         <div class="main-menu__logo-image image">
           <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
             crossorigin="anonymous" alt="mobility" class="company-logo__image"
-            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
+            onerror="this.onerror=null; this.src='/assets/images/logo_ShanaTova.svg'">
         </div>
         <div class="main-menu__logo-col">
           <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>

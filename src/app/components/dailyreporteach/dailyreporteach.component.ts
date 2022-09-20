@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormBuilder } from '@angular/forms';
-import { decompress } from 'lz-string';
+import { compress, decompress } from 'lz-string';
 import { LoginResponse } from 'src/app/Interfaces/login-response';
 
 export interface OneAllOrder{
@@ -32,7 +32,7 @@ export interface OneAllOrder{
   TeudaRemark2?: string;
   TeudaRemark3?: string;
   TeudaRemark4?: string;
-  TeudaRemark5?: string;
+  TeudaRemark5?: string|number;
   Duplicate: string;
   TeudaItemRemark: string;
   DuplicateOrder: string;
@@ -71,6 +71,12 @@ export class DailyreporteachComponent implements OnInit {
 
   anyRemarksAtAll = false
 
+  clientAllDocTypes
+
+  DocTypePerClient = []
+
+  AllDocTypesSave
+
   // addressToDisplay = this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
   // ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
   // : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || 'לא קיימת'
@@ -90,16 +96,40 @@ export class DailyreporteachComponent implements OnInit {
     this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'))
     this.agentInfo.reton = Number(localStorage.getItem('reton'))
 
+    if (localStorage.getItem('AllDocTypesSave') !== null) {
+      this.DocTypePerClient = []
+      this.AllDocTypesSave = decompress(localStorage.getItem('AllDocTypesSave'))
+      this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave)
 
-    console.log({TeudotDetailsEach:this.TeudotDetailsEach})
+      const {Client_Id,TeudaCompany:company} = this.TeudotDetailsEach[0]
 
-    if(!this._ss.TeudotDetailsEach){
-      this.router.navigate(['dailyreport'])
-      return
+      for (let x = 0; x < this.AllDocTypesSave.length; x++) {
+        if (this.AllDocTypesSave[x].Company == company && this.AllDocTypesSave[x].ClientID == Client_Id) {
+          this.DocTypePerClient.push(this.AllDocTypesSave[x])
+        }
+      }
     }
+
+          if(!this._ss.TeudotDetailsEach){
+            this.router.navigate(['dailyreport'])
+            return
+          }
+
+
+    console.log({TeudotDetailsEach:this.TeudotDetailsEach,DocTypePerClient:this.DocTypePerClient})
+
+    const allDocTypeLS = localStorage.getItem('AllDocTypesSave')
+
+    if (allDocTypeLS){
+      this.clientAllDocTypes = JSON.parse( decompress(localStorage.getItem('AllDocTypesSave')))
+      console.log(this.clientAllDocTypes);
+    }
+
+
     const [{TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4,TeudaRemark5}] = this.TeudotDetailsEach
     this.remarksArr = [TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4,TeudaRemark5]
     this.anyRemarksAtAll = this.remarksArr.filter(rmrk=>rmrk).length > 0
+
 
   }
 
@@ -199,6 +229,10 @@ export class DailyreporteachComponent implements OnInit {
         order.TeudaRemark3 = this._ss.TeudotDetailsEach[x].TeudaRemark3
         order.TeudaRemark4 = this._ss.TeudotDetailsEach[x].TeudaRemark4
         order.TeudaRemark5 = this._ss.TeudotDetailsEach[x].TeudaTotalSum
+
+        if (this._ss.CustomerInformation.CustNum == '61'){
+          order.TeudaRemark5 = +order.TeudaRemark5 / 0.7
+        }
       }
 
 
@@ -207,6 +241,8 @@ export class DailyreporteachComponent implements OnInit {
     }
 
     localStorage.setItem("AllOrder" + this.TeudotDetailsEach[0].Client_Id + Type + this._ss.CompanyNumForDuplicate, JSON.stringify(this.AllOrder))
+
+    '7 11  חברה 61'
 
     this.ConfirmPop = true
     this.PopDuplicate = false
