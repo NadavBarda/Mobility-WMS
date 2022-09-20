@@ -198,7 +198,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 
             },
-            error(err) {
+            error:(err) =>  {
               alert("שגיאת שרת")
             },
           })

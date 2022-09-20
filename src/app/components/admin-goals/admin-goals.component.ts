@@ -82,7 +82,7 @@ export class AdminGoalsComponent implements OnInit {
 
 
           },
-          error(err) {
+          error:(err) => {
             alert("שגיאת שרת")
           },
         })

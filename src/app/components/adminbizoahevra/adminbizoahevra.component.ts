@@ -107,7 +107,7 @@ export class AdminbizoahevraComponent implements OnInit {
 
 
           },
-          error(err) {
+          error:(err) =>  {
             alert("שגיאת שרת")
           },
         })

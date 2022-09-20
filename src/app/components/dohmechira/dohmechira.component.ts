@@ -230,7 +230,7 @@ export class DohmechiraComponent implements OnInit {
         this.getProductsOldMethod(ClientId,company)
 
     },
-  error(err) {
+  error:(err) => {
     this.getProductsOldMethod(ClientId,company)
 
   },})
@@ -264,7 +264,7 @@ export class DohmechiraComponent implements OnInit {
         this.AllProducts = this.AllProductsSearch
 
       },
-    error(err) {
+      error:(err) => {
         alert('לא ניתן להביא נתונים בגלל תקלה בשרת')
         console.log(err);
     },})

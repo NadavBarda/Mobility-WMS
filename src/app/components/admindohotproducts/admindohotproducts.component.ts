@@ -79,7 +79,7 @@ export class AdmindohotproductsComponent implements OnInit {
 
 
             },
-            error(err) {
+            error:(err) =>  {
               alert("שגיאת שרת")
             },
           })
