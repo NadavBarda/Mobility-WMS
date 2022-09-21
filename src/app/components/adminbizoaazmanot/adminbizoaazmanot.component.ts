@@ -74,7 +74,7 @@ export class AdminbizoaazmanotComponent implements OnInit {
 
 
             },
-            error(err) {
+            error:(err) =>  {
               alert("שגיאת שרת")
             },
           })

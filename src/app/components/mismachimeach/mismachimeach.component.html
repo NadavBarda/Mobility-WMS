@@ -74,7 +74,8 @@ DocTypeName: "חשבונית מס זיכוי" -->
             <div class="client-details__item-row row">
               <span class="client-details__item-title">תאריך אספקה:</span>
               <span class="client-details__item-text client-details__item-text_bold"></span>
-              <span class="client-details__item-text">{{this.EachClientEachOrder[0].DocSupplyDate | date:'dd-MM-yyyy'}}</span>
+              <span class="client-details__item-text">{{this.EachClientEachOrder[0].DocSupplyDate |
+                date:'dd-MM-yyyy'}}</span>
             </div>
             <div class="client-details__item-row row">
               <span class="client-details__item-title">תאריך הזמנה:</span>
@@ -83,14 +84,14 @@ DocTypeName: "חשבונית מס זיכוי" -->
             </div>
             <div class="client-details__item-row client-details__item-row_margin row">
               <span class="client-details__item-title">כתובת:</span>
-              <span
-                class="client-details__item-text client-details__item-text_bold">{{addressToDisplay}}</span>
+              <span class="client-details__item-text client-details__item-text_bold">{{addressToDisplay}}</span>
             </div>
             <div class="client-details__item-row client-details__item-row_summ row" style="gap:0.4em">
               <div class="client-details__item-col col">
                 <span class="client-details__item-title">סכום:</span>
                 <span
-                  class="client-details__item-text client-details__item-text_big client-details__item-text_price">{{this.EachClientEachOrder[0].DocTotalSum  | number:'1.0-2':'en-US'}}</span>
+                  class="client-details__item-text client-details__item-text_big client-details__item-text_price">{{this.EachClientEachOrder[0].DocTotalSum
+                  | number:'1.0-2':'en-US'}}</span>
               </div>
               <div class="client-details__item-col col">
                 <span class="client-details__item-title">סכום כולל מע"מ:</span>
@@ -153,7 +154,8 @@ DocTypeName: "חשבונית מס זיכוי" -->
               </div>
               <div class="client__product-block-box discount">
                 <div class="client__product-block-box-title">הנחה</div>
-                <div class="client__product-block-box-text">{{(eceo.DocDiscount | number:'1.0-2':'en-US') + (eceo.DocDiscount > 0 ? ' %': '')}}</div>
+                <div class="client__product-block-box-text">{{(eceo.DocDiscount | number:'1.0-2':'en-US') +
+                  (eceo.DocDiscount > 0 ? ' %': '')}}</div>
               </div>
               <div class="client__product-block-box total">
                 <div class="client__product-block-box-title">סה"כ</div>
@@ -194,7 +196,7 @@ DocTypeName: "חשבונית מס זיכוי" -->
         <div class="main-menu__logo-image image">
           <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
             crossorigin="anonymous" alt="mobility" class="company-logo__image"
-            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
+            onerror="this.onerror=null; this.src='/assets/images/logo_ShanaTova.svg'">
         </div>
         <div class="main-menu__logo-col">
           <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>

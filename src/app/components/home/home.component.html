@@ -12,7 +12,7 @@
           <a class="nav-button__link" (click)="DisconnectAndMoveToLogin()"> התנתק </a> -->
         </div>
         <div class="logo" (click)="handleSecretDisconnect()">
-          <img src="/assets/images/logo.svg" alt="mobility">
+          <img src="/assets/images/logo_ShanaTova.svg" alt="mobility">
         </div>
         <div class="header-burger image" (click)="showHideMenu(true)">
           <img src="/assets/images/header/burger-red.svg" alt="photo">
@@ -25,7 +25,7 @@
           <div class="company-logo">
             <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
               crossorigin="anonymous" alt="mobility" class="company-logo__image"
-              onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
+              onerror="this.onerror=null; this.src='/assets/images/logo_ShanaTova.svg'">
           </div>
           <div class="content__header__date" dir="rtl">{{(datedate &&
             this.datedate.toString().slice(8,10)+'-'+this.datedate.toString().slice(5,7)+'-'+this.datedate.toString().slice(0,4))
@@ -73,10 +73,11 @@
             </div>
           </div>
 
-          <div class="developer-buttons" *ngIf="document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd') || _ss.CustomerInformation.CustNum == '20090.3'">
+          <div class="developer-buttons"
+            *ngIf="document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd') || _ss.CustomerInformation.CustNum == '20090.3'">
             <button (click)="changeAdminStatus(Admin == 'true' ? 'false' :'true')">{{(Admin == "true" ? 'Remove':'Make'
               )+ ' Admin'}}</button>
-              <button (click)="deleteAndReload()">Delete localStorage and refresh</button>
+            <button (click)="deleteAndReload()">Delete localStorage and refresh</button>
             <!-- <button (click)="router.navigate(['barcode-reader'])">Go To Pdf View</button> -->
           </div>
         </div>
@@ -173,7 +174,7 @@
       <div class="main-menu__row main-menu__logo">
         <div class="main-menu__logo-image image">
           <img src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin="anonymous"
-            alt="mobility" onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
+            alt="mobility" onerror="this.onerror=null; this.src='/assets/images/logo_ShanaTova.svg'">
         </div>
         <div class="main-menu__logo-col">
           <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>

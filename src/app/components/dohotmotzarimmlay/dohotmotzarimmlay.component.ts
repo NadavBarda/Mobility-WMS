@@ -37,7 +37,7 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
   nameLengthAverage = 0
 
-  windowWidth = document.body.clientWidth
+  windowWidth = window.innerWidth
 
   ngOnInit(): void {
 

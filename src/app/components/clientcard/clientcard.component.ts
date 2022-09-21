@@ -24,6 +24,7 @@ export class ClientcardComponent implements OnInit {
   public online
   public ShowContacts = false
   addressToShow
+  custExtraArray = []
 
   ngOnInit(): void {
 
@@ -62,6 +63,8 @@ export class ClientcardComponent implements OnInit {
   }else{
 
     this.addressToShow = this.OneClientInfo.CE5 == "AA" ? this.OneClientInfo.CE1 : `${this.OneClientInfo.Address}, ${this.OneClientInfo.CustCity}`
+
+    this.custExtraArray = [this.OneClientInfo.CE1,this.OneClientInfo.CE2,this.OneClientInfo.CE3,this.OneClientInfo.CE4,this.OneClientInfo.CE5].filter(ce=>ce)
 
     if(this._ss.OneClientInfoDebt === null){
 
@@ -106,7 +109,7 @@ export class ClientcardComponent implements OnInit {
       }
 
     }
-      if (this._ss.CustomerInformation?.CustGetInfoWhenEnter !== '1'){
+      if (this._ss.CustomerInformation.CustGetInfoWhenEnter !== '1'){
 
 
 

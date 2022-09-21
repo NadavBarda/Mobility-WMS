@@ -87,10 +87,10 @@
             </thead>
             <tbody class="report-table__table-body">
 
-              <tr *ngFor="let ata of AllClients" (click)="TeudaClicked(ata.DocDocNum,ata.Company)">
+              <tr *ngFor="let ata of AllClients;trackBy:trackByFnClient" (click)="TeudaClicked(ata.DocDocNum,ata.Company)">
                 <td class="report-table__table-body-name">{{ata.DocCustCode}}</td>
                 <td class="report-table__table-body-name">{{ata.Client_Name}}</td>
-                <td class="report-table__table-body-name" [style.color]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? 'red' : null" [style.fontWeight]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? '600' : null" dir="ltr">{{ata.DocTotalSum | currency:'ILS':'symbol':'1.0-2'}}</td>
+                <td class="report-table__table-body-name" [style.color]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? 'red' : null" [style.fontWeight]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? '900' : null" dir="ltr">{{ata.DocTotalSum | currency:'ILS':'symbol':'1.0-2'}}</td>
                 <td class="report-table__table-body-name">{{ata.DocCreateDate}}</td>
                 <td class="report-table__table-body-name">{{ata.DocTypeName}}</td>
                 <td class="report-table__table-body-name" dir="ltr">{{ata.DocRemark}}</td>

@@ -32,7 +32,8 @@
             </div>
           </div>
           <div class="row-title-left justify-align-center" *ngIf="doesPDFExistInServer">
-            <a [href]="_ss.CustomerInformation.CustServer+'/pdf-download-link/'+pdfFilepath" [download]="EachClientEachHov[0].DocPicName+'.pdf'">PDF</a>
+            <a [href]="_ss.CustomerInformation.CustServer+'/pdf-download-link/'+pdfFilepath"
+              [download]="EachClientEachHov[0].DocPicName+'.pdf'">PDF</a>
           </div>
         </div>
       </div>
@@ -185,7 +186,7 @@
         <div class="main-menu__logo-image image">
           <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
             crossorigin="anonymous" alt="mobility" class="company-logo__image"
-            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
+            onerror="this.onerror=null; this.src='/assets/images/logo_ShanaTova.svg'">
         </div>
         <div class="main-menu__logo-col">
           <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>

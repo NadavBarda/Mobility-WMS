@@ -6884,7 +6884,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   public getSmallOver768CardStyleIfNoDetails(value: string) {
     // Customer 10123.1
-    const areAllDetailsHidden = this._ss.CustomerInformation.SeeProductName === '1' && this._ss.CustomerInformation.SeeBarcode === '1' && this._ss.CustomerInformation.SeeProductId === '1'
+    const areAllDetailsHidden = this._ss.CustomerInformation.SeeProductName === '1' && (this._ss.CustomerInformation.SeeBarcode === '1'||this._ss.CustomerInformation.SeeBarcode === '4') && this._ss.CustomerInformation.SeeProductId === '1'
 
     if (value === 'image') {
       const obj = {
@@ -6918,7 +6918,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
   public getMediumOver768CardStyleIfNoDetails() {
     // Customer 10123.1
-    const areAllDetailsHidden = this._ss.CustomerInformation.SeeProductName === '1' && this._ss.CustomerInformation.SeeBarcode === '1' && this._ss.CustomerInformation.SeeProductId === '1'
+    const areAllDetailsHidden = this._ss.CustomerInformation.SeeProductName === '1' && (this._ss.CustomerInformation.SeeBarcode === '1'||this._ss.CustomerInformation.SeeBarcode === '4') && this._ss.CustomerInformation.SeeProductId === '1'
 
     const obj = {
       'max-width': areAllDetailsHidden ? '300px' : null,

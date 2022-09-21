@@ -427,7 +427,7 @@
                 <input class="header__search-input" type="text" placeholder="חפש עיר" formControlName="CitySearch" style="text-align: center;" dir="rtl">
               </form>
             </div> -->
-          <div class="order-popup__header-title" >בחר</div>
+          <div class="order-popup__header-title">בחר</div>
 
         </div>
         <div class="order-popup__content">
@@ -558,7 +558,8 @@
         <div class="order-popup__header">
           <div class="order-popup__header-search">
             <form [formGroup]="form" class="city-search-input">
-              <img src="/assets/images/header/clear-icon.svg" alt="search" class="city-search-clear-button" *ngIf="shouldClearCitySortButtonAppear" (click)="ClearClientSearch()">
+              <img src="/assets/images/header/clear-icon.svg" alt="search" class="city-search-clear-button"
+                *ngIf="shouldClearCitySortButtonAppear" (click)="ClearClientSearch()">
               <input class="header__search-input" type="text" placeholder="חפש עיר" formControlName="CitySearch"
                 style="text-align: center;" dir="rtl">
             </form>
@@ -570,7 +571,7 @@
 
           <div class="order-popup__row" *ngFor="let city of CustCity" style="margin-top: 25px;">
 
-            <div class="order-popup__row-first"(click)="CityChecked(city)">
+            <div class="order-popup__row-first" (click)="CityChecked(city)">
 
               <div class="city-check" id="{{city}}"></div>
               <div class="order-popup__content-title"> {{city}}</div>
@@ -598,7 +599,7 @@
       <div class="main-menu__row main-menu__logo">
         <div class="main-menu__logo-image image">
           <img src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin="anonymous"
-            alt="mobility" onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
+            alt="mobility" onerror="this.onerror=null; this.src='/assets/images/logo_ShanaTova.svg'">
         </div>
         <div class="main-menu__logo-col">
           <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>

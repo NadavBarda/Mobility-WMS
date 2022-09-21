@@ -9,11 +9,11 @@ export class FallbacksrcDirective {
     @Attribute('fallbackSrc') public fallbackSrc: string,
     private renderer: Renderer2,
     private el: ElementRef
-  ) {}
+  ) { }
 
   @HostListener('error') onError() {
-    if (window.navigator.onLine){
-      if (!this.el.nativeElement['src'].includes('logo.svg')){
+    if (window.navigator.onLine) {
+      if (!this.el.nativeElement['src'].includes('logo_ShanaTova.svg')) {
         this.renderer.setAttribute(this.el.nativeElement, 'src', this.fallbackSrc);
       }
     }

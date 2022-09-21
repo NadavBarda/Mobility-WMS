@@ -166,6 +166,13 @@ export class BizoimlekohotyearComponent implements OnInit {
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
+
+  changeMode(makeActiveElm:HTMLDivElement, disableActive:HTMLDivElement){
+
+    disableActive.classList.remove('active')
+    makeActiveElm.classList.add('active')
+  }
+
   public AH = false
   public TYA = false
   public lYA = false
@@ -272,7 +279,8 @@ export class BizoimlekohotyearComponent implements OnInit {
 
 
     if (this.FirstPage === true) {
-      this.router.navigate(['dohotbizoim'])
+      // this.router.navigate(['dohotbizoim'])
+      window.history.back()
     }
 
     if (this.SecondPage === true) {

@@ -46,6 +46,8 @@ export class DohotteudotComponent implements OnInit {
 
   custVAT = this._ss.valueAddedTax
 
+  MONTH_IN_MS = 1000 * 60 * 60 * 24 * 31 //  2629800000
+
 
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
@@ -83,6 +85,8 @@ export class DohotteudotComponent implements OnInit {
 
     }
 
+    // const MONTH_IN_MS = 1000 * 60 * 60 * 24 * 31 //  2629800000
+
     if (this._ss.SaveTeudotDohot === null) {
       this._ss.GetAllTeudotAgentNew().subscribe(
         res => {
@@ -112,7 +116,7 @@ export class DohotteudotComponent implements OnInit {
 
               }
 
-            if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - 2629800000)) {
+            if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - this.MONTH_IN_MS)) {
 
               this.AllClients.push(this.AllClientsSearch[x])
             }
@@ -138,7 +142,7 @@ export class DohotteudotComponent implements OnInit {
         this.AllClientsSearch = this._ss.SaveTeudotDohot
 
         for (let x = 0; x < this.AllClientsSearch.length; x++) {
-          if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - 2629800000)){
+          if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - this.MONTH_IN_MS)){
 
             // if (this._ss.CustomerInformation.DisplayAddVAT === '1'){
 
@@ -181,7 +185,10 @@ export class DohotteudotComponent implements OnInit {
 
       for (let x = 0; x < this.AllClientsSearch.length; x++) {
 
-        this.AllClients.push(this.AllClientsSearch[x])
+        if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - this.MONTH_IN_MS)) {
+
+          this.AllClients.push(this.AllClientsSearch[x])
+        }
 
       }
 
@@ -263,8 +270,22 @@ export class DohotteudotComponent implements OnInit {
   }
 
   public ThirtyDays() {
-    alert("יעלה בקרוב")
 
+    this.AllClients = this.AllClientsSearch.filter(cls=>new Date(cls.dtorder).getTime() > (new Date().getTime() - this.MONTH_IN_MS))
+
+  //   for (let x = 0; x < this.AllClientsSearch.length; x++) {
+
+  //     if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - this.MONTH_IN_MS)) {
+
+  //       this.AllClients.push(this.AllClientsSearch[x])
+  //     }
+
+  // }
+
+  }
+
+  trackByFnClient(ac) {
+    return ac.ClientId
   }
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>

@@ -74,7 +74,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V617.7"
+  public VersionNumber = "V618.2"
 
   public SaveTeudotDohot = null
 
@@ -619,7 +619,7 @@ export class StoreService {
 
     ClientId = formatStringWithEncodedSlashes(ClientId)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/agenthistoryclient' + '/' + this.AgentIdConnected + '/' + ClientId)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/agenthistoryclient' + '/' + this.AgentIdConnected + '/' + ClientId+(this.CompanyNum ? '?cm='+this.CompanyNum:''))
 
   }
 

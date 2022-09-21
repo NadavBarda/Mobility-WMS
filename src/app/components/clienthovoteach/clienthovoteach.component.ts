@@ -113,7 +113,7 @@ async downloadPDF(){
 
   //   console.log('all ok');
 
-  // },error(err) {
+  // },error:(err) => {
   //     console.log(err);
   // },})
 

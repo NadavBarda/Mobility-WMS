@@ -18,7 +18,15 @@ export class ClientsComponent implements OnInit,OnDestroy {
   public form: FormGroup
   public AllClients = []
   public AllClientsSearch
-  public DocsType = [{ "DocType": 11, "DocTypeName": "הזמנה", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 1, "DocVS": 0 }, { "DocType": 1, "DocTypeName": "חשבונית", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 1 }, { "DocType": 3, "DocTypeName": "חשבונית זיכוי", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 1 }, { "DocType": 4, "DocTypeName": "ת.משלוח", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 1 }, { "DocType": 5, "DocTypeName": "ת.החזרה", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 1 }, { "DocType": 7, "DocTypeName": "הצעת מחיר", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 1, "DocVS": 0 }, { "DocType": 74, "DocTypeName": "החזרה על תנאי", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 1, "DocVS": 0 }, { "DocType": 22, "DocTypeName": "הזמנה B2B", "DocParams": 0, "DocAllowB2B": 1, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 0 }]
+  public DocsType = [
+    { "DocType": 11, "DocTypeName": "הזמנה", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 1, "DocVS": 0 },
+    { "DocType": 1, "DocTypeName": "חשבונית", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 1 },
+    { "DocType": 3, "DocTypeName": "חשבונית זיכוי", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 1 },
+    { "DocType": 4, "DocTypeName": "ת.משלוח", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 1 },
+    { "DocType": 5, "DocTypeName": "ת.החזרה", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 1 },
+    { "DocType": 7, "DocTypeName": "הצעת מחיר", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 1, "DocVS": 0 },
+    { "DocType": 74, "DocTypeName": "החזרה על תנאי", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 1, "DocVS": 0 },
+    { "DocType": 22, "DocTypeName": "הזמנה B2B", "DocParams": 0, "DocAllowB2B": 1, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 0 }]
   public AllProducts
   public Loading = false
   public Date = new Date()
@@ -175,6 +183,15 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
           }
 
+        }
+
+        const docTypeFromLS = localStorage.getItem('AllDocTypesSave')
+
+        if (docTypeFromLS){
+          this.AllDocTypesSave = decompress(docTypeFromLS)
+          this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave)
+
+          console.log(this.AllDocTypesSave.find(dc=>dc.DocType == '170'));
         }
 
         if (localStorage.getItem("Admin") !== null) {
