@@ -214,8 +214,11 @@ export class DohotlekohotbydateComponent implements OnInit {
 
   public OneClientHovot
   OneClientHovotLdt
+  clientName = ''
 
-  public GetHovotClient(company, ClientId) {
+  public GetHovotClient(company, ClientId,Client_Name) {
+
+    this.clientName = Client_Name
 
     const relevantClient = this.hovotMappedByClientID[ClientId]
 

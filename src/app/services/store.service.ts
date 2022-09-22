@@ -1024,6 +1024,13 @@ export class StoreService {
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/get-count-per-client-products/' + this.AgentIdConnected)
   }
 
+  getSecondPageOfDohMechira(ClientId){
+
+    ClientId = formatStringWithEncodedSlashes(ClientId)
+
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-sum-quantity-per-client-products-client/${this.AgentIdConnected}/${ClientId}`)
+  }
+
 
   public getGoals(agents = []) {
 

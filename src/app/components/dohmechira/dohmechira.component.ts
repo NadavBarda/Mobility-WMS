@@ -142,9 +142,10 @@ export class DohmechiraComponent implements OnInit {
           return prev
         },{})
 
-        console.log(obj);
-
-        this.AllClientsSearch = this.AllClients = this.AllClientsSearch.map(cls=>({...cls,numOfProductsPurchased:obj[cls.ClientId]?.products||0}))
+        this.AllClientsSearch = this.AllClients = this.AllClientsSearch.map(cls=>(
+          {...cls,
+            numOfProductsPurchased:obj[cls.ClientId]?.products||0}
+          ))
     }
 
 
@@ -269,48 +270,67 @@ export class DohmechiraComponent implements OnInit {
     this.loading = true
     this.scrollY = window.scrollY
 
-    this._ss.getCustItemSalesProducts(ClientId,company).subscribe({
-      next:res=>{
+    if (!this.hasTDashKabalaQueries){
 
-        console.log(res)
+      this.getProductsOldMethod(ClientId,company)
 
-        if (typeof res !== 'string'){
-          this.loading = false
-          this.hasUpdatedChart = true
-          this.ProductsNumOfTimes = [...res.recordset]
+    } else {
 
-          for (let x = 0; x < this.AllProductsSearch.length; x++) {
-            // this.AllProductsSearch[x] = {...this.AllProductsSearch[x],sumqty:0,sumtotalrows:0}
-            this.AllProductsSearch[x].sumqty = 0
-            this.AllProductsSearch[x].sumtotalrows = 0
+    this._ss.getSecondPageOfDohMechira(ClientId).subscribe({
+      next:(res:any)=>{
 
-            for (let y = 0; y < this.ProductsNumOfTimes.length; y++) {
+      if (res.recordset.length){
+        this.AllProductsSearch = this.AllProducts = res.recordset
+        this.loading = false;
+        return
+      }
+    }
+  }
+    )
+    }
 
-              if (this.AllProductsSearch[x].ProductId === this.ProductsNumOfTimes[y].ProductId) {
+  //   this._ss.getCustItemSalesProducts(ClientId,company).subscribe({
+  //     next:res=>{
 
-                this.AllProductsSearch[x] = {...this.ProductsNumOfTimes[y]}
+  //       console.log(res)
 
-                // Make loop go faster weeee
-                this.ProductsNumOfTimes.splice(y, 1)
+  //       if (typeof res !== 'string'){
+  //         this.loading = false
+  //         this.hasUpdatedChart = true
+  //         this.ProductsNumOfTimes = [...res.recordset]
 
-              }
+  //         for (let x = 0; x < this.AllProductsSearch.length; x++) {
+  //           // this.AllProductsSearch[x] = {...this.AllProductsSearch[x],sumqty:0,sumtotalrows:0}
+  //           this.AllProductsSearch[x].sumqty = 0
+  //           this.AllProductsSearch[x].sumtotalrows = 0
 
-            }
-          }
+  //           for (let y = 0; y < this.ProductsNumOfTimes.length; y++) {
 
-        this.AllProducts = this.AllProductsSearch
+  //             if (this.AllProductsSearch[x].ProductId === this.ProductsNumOfTimes[y].ProductId) {
+
+  //               this.AllProductsSearch[x] = {...this.ProductsNumOfTimes[y]}
+
+  //               // Make loop go faster weeee
+  //               this.ProductsNumOfTimes.splice(y, 1)
+
+  //             }
+
+  //           }
+  //         }
+
+  //       this.AllProducts = this.AllProductsSearch
 
 
-          return
-        }
+  //         return
+  //       }
 
-        this.getProductsOldMethod(ClientId,company)
+  //       this.getProductsOldMethod(ClientId,company)
 
-    },
-  error:(err) => {
-    this.getProductsOldMethod(ClientId,company)
+  //   },
+  // error:(err) => {
+  //   this.getProductsOldMethod(ClientId,company)
 
-  },})
+  // },})
 
 
   }
