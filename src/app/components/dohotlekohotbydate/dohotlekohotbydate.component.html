@@ -56,7 +56,7 @@
           <tr>
             <th class="report-table__table-head-name sortable-clickable" [style.width.px]="longestName > 24 ? windowWidth > 768 ? longestName * 11 : longestName * 8 : null" style="cursor:pointer" (click)="sortString('Client_Name','AllClients')">שם לקוח</th>
             <th class="report-table__table-head-code sortable-clickable"  (click)="sortString('ClientId','AllClients')">קוד לקוח</th>
-            <th class="report-table__table-head-quantity sortable-clickable" (click)="SortDebt()">חוב</th>
+            <th class="report-table__table-head-quantity sortable-clickable" (click)="sortNumber('COD','AllClients')">חוב</th>
             <th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys > 1">חברה</th>
 
           </tr>
@@ -94,8 +94,8 @@
       <table class="report-table__table" cellspacing="0" id="one-client-hovot-table">
         <thead class="report-table__table-head">
           <tr>
-            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('yymm',displayByLastDateOrCreateDate ? 'OneClientHovot':'OneClientHovotLdt')">תקופה</th>
-            <th class="report-table__table-head-code sortable-clickable">סה"כ</th>
+            <th class="report-table__table-head-name sortable-clickable" (click)="sortNumber('yymm',displayByLastDateOrCreateDate ? 'OneClientHovot':'OneClientHovotLdt')">תקופה</th>
+            <th class="report-table__table-head-code sortable-clickable" (click)="sortNumber('tot',displayByLastDateOrCreateDate ? 'OneClientHovot':'OneClientHovotLdt')">סה"כ</th>
 
           </tr>
         </thead>

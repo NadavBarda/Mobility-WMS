@@ -238,7 +238,8 @@ export class DohotlekohotbydateComponent implements OnInit {
     console.log({obj});
 
     this.OneClientHovotLdt = Object.entries(obj).map((entry:any)=>({yymm:entry[0],tot:entry[1].tot}))
-    console.log(this.OneClientHovotLdt);
+
+    this.sortNumber('yymm','OneClientHovotLdt')
 
     this.First = false
     this.Second = true
@@ -302,9 +303,6 @@ export class DohotlekohotbydateComponent implements OnInit {
       case 'yymm':
         i = 2
         break;
-      case 'Product_Name':
-        i = 3
-        break;
 
       default:
         console.log('I should never return');
@@ -324,6 +322,42 @@ export class DohotlekohotbydateComponent implements OnInit {
 
     this.sortArr[i] = !bool
 
+  }
+
+  sortArrNumber = [true, false, false]
+
+  sortNumber(valueToSortBy:string,arrayToSort:string){
+    let bool
+    let i
+
+    switch (valueToSortBy) {
+      case 'COD':
+        i = 0
+        break;
+      case 'yymm':
+        i = 1
+        break;
+      case 'tot':
+        i = 2
+        break;
+
+      default:
+        console.log('I should never return');
+        return
+    }
+    bool = this.sortArr[i]
+    this.sortArr = this.sortArr.map(_=>false)
+
+    this.sortArr[0] = bool
+
+
+    if (bool) {
+      this[arrayToSort].sort((a,b)=>(+String(b[valueToSortBy]).replace(/-/g,'') - +String(a[valueToSortBy]).replace(/-/g,'')));
+    } else {
+      this[arrayToSort].sort((a,b)=>(+String(a[valueToSortBy]).replace(/-/g,'') - +String(b[valueToSortBy]).replace(/-/g,'')));
+    }
+
+    this.sortArr[i] = !bool
   }
 
   //=====================================================================================================================================================================================================================================================================>

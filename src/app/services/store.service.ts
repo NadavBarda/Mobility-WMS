@@ -1019,6 +1019,12 @@ export class StoreService {
 
   }
 
+
+  getNumOfProductsPurchasedWithClient(){
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/get-count-per-client-products/' + this.AgentIdConnected)
+  }
+
+
   public getGoals(agents = []) {
 
     const agentsToQuery = addAgentsQuery(agents)

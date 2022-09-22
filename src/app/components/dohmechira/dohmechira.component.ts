@@ -38,6 +38,8 @@ export class DohmechiraComponent implements OnInit {
 
   longestClientId = 0
 
+  hasTDashKabalaQueries = false;
+
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
@@ -115,6 +117,41 @@ export class DohmechiraComponent implements OnInit {
 
 
 
+    this._ss.getNumOfProductsPurchasedWithClient().subscribe({
+      next:(res:any)=>{
+
+        if (typeof res === 'string'){
+          console.log('no tdashkabala');
+          return
+        }
+
+        this.hasTDashKabalaQueries = true;
+
+        const obj = res.recordset.reduce((prev,curr)=>{
+
+          const {ClientID,products} = curr
+
+
+            prev[ClientID] = {}
+            prev[ClientID].products = products
+
+
+          // prev[ClientID].products += products
+
+
+          return prev
+        },{})
+
+        console.log(obj);
+
+        this.AllClientsSearch = this.AllClients = this.AllClientsSearch.map(cls=>({...cls,numOfProductsPurchased:obj[cls.ClientId]?.products||0}))
+    }
+
+
+  })
+
+
+
 
   }
 
@@ -158,6 +195,42 @@ export class DohmechiraComponent implements OnInit {
 
     this.sortArr[i] = !bool
 
+  }
+
+  sortArrNumber = [true, false, false]
+
+  sortNumber(valueToSortBy:string,arrayToSort:string){
+    let bool
+    let i
+
+    switch (valueToSortBy) {
+      case 'numOfProductsPurchased':
+        i = 0
+        break;
+      case 'yymm':
+        i = 1
+        break;
+      case 'tot':
+        i = 2
+        break;
+
+      default:
+        console.log('I should never return');
+        return
+    }
+    bool = this.sortArr[i]
+    this.sortArr = this.sortArr.map(_=>false)
+
+    this.sortArr[0] = bool
+
+
+    if (bool) {
+      this[arrayToSort].sort((a,b)=>(+String(b[valueToSortBy]).replace(/-/g,'') - +String(a[valueToSortBy]).replace(/-/g,'')));
+    } else {
+      this[arrayToSort].sort((a,b)=>(+String(a[valueToSortBy]).replace(/-/g,'') - +String(b[valueToSortBy]).replace(/-/g,'')));
+    }
+
+    this.sortArr[i] = !bool
   }
 
   public MoveToDohotMotzarim() {

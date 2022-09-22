@@ -47,6 +47,7 @@
 
             <th class="report-table__table-head-name sortable-clickable" [style.width.px]="longestClientId * 11" (click)="sortString('ClientId','AllClients')">קוד לקוח</th>
             <th class="report-table__table-head-name sortable-clickable" style="width: 250px;" (click)="sortString('Client_Name','AllClients')">שם לקוח</th>
+            <th class="report-table__table-head-name sortable-clickable" style="width: 150px;" (click)="sortNumber('numOfProductsPurchased','AllClients')" *ngIf="hasTDashKabalaQueries">מספר פריטים שנקנו</th>
             <th class="report-table__table-head-name" style="width: 150px;" *ngIf="HasMultipleCompanys > 2">חברה</th>
 
           </tr>
@@ -57,6 +58,7 @@
 
             <td class="report-table__table-body-name" >{{ac.ClientId}}</td>
             <td class="report-table__table-body-name">{{ac.Client_Name}}</td>
+            <td class="report-table__table-body-name" *ngIf="hasTDashKabalaQueries">{{ac.numOfProductsPurchased}}</td>
             <td class="report-table__table-body-name" *ngIf="HasMultipleCompanys > 2">{{ac.company}}</td>
 
           </tr>
