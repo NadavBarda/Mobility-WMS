@@ -221,8 +221,8 @@ export class DohotlekohotbydateComponent implements OnInit {
 
     const obj = relevantClient.reduce((prev,curr)=>{
 
-      const year = (new Date(curr.DebtDocToPayDate)).getFullYear()
-      const month =(new Date(curr.DebtDocToPayDate)).getMonth() + 1
+      const year = (new Date(curr.DebtDocCreateDate)).getFullYear()
+      const month =(new Date(curr.DebtDocCreateDate)).getMonth() + 1
 
       if (!prev[year+'-'+month]){
         prev[year+'-'+month] = {}
@@ -286,34 +286,43 @@ export class DohotlekohotbydateComponent implements OnInit {
 
   }
 
-  public SortName() {
+  sortArr = [true, false, false]
 
-    this.MlayOne = false
-    this.IdOne = false
+  sortString(valueToSortBy:string,arrayToSort:string){
+    let bool
+    let i
 
-    if (this.NameOne === false) {
-      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(  a.Client_Name,b.Client_Name));
+    switch (valueToSortBy) {
+      case 'Client_Name':
+        i = 0
+        break;
+      case 'ClientId':
+        i = 1
+        break;
+      case 'yymm':
+        i = 2
+        break;
+      case 'Product_Name':
+        i = 3
+        break;
+
+      default:
+        console.log('I should never return');
+        return
+    }
+    bool = this.sortArr[i]
+    this.sortArr = this.sortArr.map(_=>false)
+
+    this.sortArr[0] = bool
+
+
+    if (bool) {
+      this[arrayToSort].sort((a,b)=>new Intl.Collator('he').compare(b[valueToSortBy],a[valueToSortBy]));
     } else {
-      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(  b.Client_Name,a.Client_Name));
+      this[arrayToSort].sort((a,b)=>new Intl.Collator('he').compare(a[valueToSortBy],b[valueToSortBy]));
     }
 
-    this.NameOne = !this.NameOne
-
-  }
-
-  public SortId() {
-
-    this.MlayOne = false
-    this.NameOne = false
-
-
-    if (this.IdOne === false) {
-      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(a.ClientId,b.ClientId));
-    } else {
-      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(b.ClientId,a.ClientId));
-    }
-
-    this.IdOne = !this.IdOne
+    this.sortArr[i] = !bool
 
   }
 
