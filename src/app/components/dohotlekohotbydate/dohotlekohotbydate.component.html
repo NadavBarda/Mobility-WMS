@@ -54,16 +54,16 @@
       <table class="report-table__table" cellspacing="0">
         <thead class="report-table__table-head">
           <tr>
-            <th class="report-table__table-head-name sortable-clickable" [style.width.px]="longestName > 24 ? windowWidth > 768 ? longestName * 11 : longestName * 8 : null" style="cursor:pointer" (click)="SortName()">שם לקוח</th>
-            <th class="report-table__table-head-code sortable-clickable" (click)="SortId()">קוד לקוח</th>
-            <th class="report-table__table-head-quantity sortable-clickable" (click)="SortDebt()">חוב</th>
+            <th class="report-table__table-head-name sortable-clickable" [style.width.px]="longestName > 24 ? windowWidth > 768 ? longestName * 11 : longestName * 8 : null" style="cursor:pointer" (click)="sortString('Client_Name','AllClients')">שם לקוח</th>
+            <th class="report-table__table-head-code sortable-clickable"  (click)="sortString('ClientId','AllClients')">קוד לקוח</th>
+            <th class="report-table__table-head-quantity sortable-clickable" (click)="sortNumber('COD','AllClients')">חוב</th>
             <th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys > 1">חברה</th>
 
           </tr>
         </thead>
         <tbody class="report-table__table-body">
 
-          <tr *ngFor="let ac of AllClients" (click)="GetHovotClient(ac.company,ac.ClientId)" id="Client{{ac.ClientId}}">
+          <tr *ngFor="let ac of AllClients" (click)="GetHovotClient(ac.company,ac.ClientId,ac.Client_Name)" id="Client{{ac.ClientId}}">
 
             <td class="report-table__table-body-name">{{ac.Client_Name}}</td>
             <td class="report-table__table-body-code">{{ac.ClientId}}</td>
@@ -78,22 +78,34 @@
 
     <!-- <button class="download-excel" (click)="getExcelReport()"><img src="assets/images/excel-download.png" alt="download excel"></button> -->
 
-    <div class="report-table__row report-table__row_full-width" *ngIf="Second === true">
+    <h3 style="text-align:center;">{{clientName}}</h3>
 
+    <div class="header__block" style="margin:1em;">
+
+
+      <div class="report-table__button sortable-clickable active" (click)="changeMode($event.target)" *ngIf="Second === true" [ngClass]="{'report-table__button_active': searchActive }">
+        לפי חודש פירעון
+      </div>
+      <div class="report-table__button sortable-clickable"  (click)="changeMode($event.target)" *ngIf="Second === true" [ngClass]="{'report-table__button_active': searchActive }">
+        לפי חודש יצירה
+      </div>
+    </div>
+
+    <div class="report-table__row report-table__row_full-width" *ngIf="Second === true">
 
       <table class="report-table__table" cellspacing="0" id="one-client-hovot-table">
         <thead class="report-table__table-head">
           <tr>
-            <th class="report-table__table-head-name">תקופה</th>
-            <th class="report-table__table-head-code">סה"כ</th>
+            <th class="report-table__table-head-name sortable-clickable" (click)="sortNumber('yymm',displayByLastDateOrCreateDate ? 'OneClientHovot':'OneClientHovotLdt')">תקופה</th>
+            <th class="report-table__table-head-code sortable-clickable" (click)="sortNumber('tot',displayByLastDateOrCreateDate ? 'OneClientHovot':'OneClientHovotLdt')">סה"כ</th>
 
           </tr>
         </thead>
         <tbody class="report-table__table-body">
 
-          <tr *ngFor="let ac of OneClientHovot">
+          <tr *ngFor="let ac of displayByLastDateOrCreateDate ? OneClientHovot: OneClientHovotLdt">
 
-            <td class="report-table__table-body-name">{{ac.yymm}}</td>
+            <td class="report-table__table-body-name" >{{ac.yymm}}</td>
             <td class="report-table__table-body-code" [style.fontWeight]="ac.tot < 0 ? '700':null" [style.color]="ac.tot < 0 ? 'red':null" dir="ltr">{{ac.tot | currency:'ILS':'symbol':'1.0-2'}}</td>
 
           </tr>

@@ -1405,7 +1405,8 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   transition:all .2s;
 }
 
-.sortable-clickable:hover{
+.sortable-clickable:hover,
+.sortable-clickable.active{
   box-shadow: 0 0 7px 4px black;
 }
 .sortable-clickable:active{

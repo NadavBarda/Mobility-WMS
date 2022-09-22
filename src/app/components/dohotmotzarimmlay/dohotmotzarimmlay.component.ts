@@ -103,20 +103,21 @@ export class DohotmotzarimmlayComponent implements OnInit {
       if (this._ss.CustomerInformation.CustExtra5 === "1") {
         for (let x = 0; x < this.AllProducts.length; x++) {
           this.AllProducts[x].Product_NameD = this.AllProducts[x].Product_Name
-          for (let y = 0; y < this.AllProducts[x].Product_Name.length; y++) {
-            if (this.AllProducts[x].Product_Name.toString().slice(y, y + 1) === "/") {
-              this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.slice(0, y) + this.AllProducts[x].Product_Name.slice(y + 1, this.AllProducts[x].Product_Name.length);
-            }
-          }
+          this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.replace(/[/xr-]/gi,'')
+          // for (let y = 0; y < this.AllProducts[x].Product_Name.length; y++) {
+          //   if (this.AllProducts[x].Product_Name.toString().slice(y, y + 1) === "/") {
+          //     this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.slice(0, y) + this.AllProducts[x].Product_Name.slice(y + 1, this.AllProducts[x].Product_Name.length);
+          //   }
+          // }
         }
-        for (let x = 0; x < this.AllProducts.length; x++) {
-          for (let y = 0; y < this.AllProducts[x].Product_Name.length; y++) {
-            if (this.AllProducts[x].Product_Name.toString().slice(y, y + 1) === "r") {
-              this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.slice(0, y) + this.AllProducts[x].Product_Name.slice(y + 1, this.AllProducts[x].Product_Name.length);
+        // for (let x = 0; x < this.AllProducts.length; x++) {
+        //   for (let y = 0; y < this.AllProducts[x].Product_Name.length; y++) {
+        //     if (this.AllProducts[x].Product_Name.toString().slice(y, y + 1) === "r") {
+        //       this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.slice(0, y) + this.AllProducts[x].Product_Name.slice(y + 1, this.AllProducts[x].Product_Name.length);
 
-            }
-          }
-        }
+        //     }
+        //   }
+        // }
       }
       ///// Take Of / And r For Tires Down/////
 

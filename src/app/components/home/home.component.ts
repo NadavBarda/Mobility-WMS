@@ -671,6 +671,7 @@ export class HomeComponent implements OnInit {
       this.Loading = true
       this.router.navigate(['dohot'])
     } else {
+      this._ss.isMovingToDohot = true;
       this.MoveToClients()
     }
 

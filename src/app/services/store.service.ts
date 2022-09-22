@@ -74,7 +74,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V618.2"
+  public VersionNumber = "V618.4"
 
   public SaveTeudotDohot = null
 
@@ -141,6 +141,8 @@ export class StoreService {
   adminBizoaSearchArrays: { DocArr?: string[], AgentArray?: string[] } = {}
 
   agentsOfSubmanager = []
+
+  isMovingToDohot = false;
 
   //TODO Find out if Webview support window object
   private environmentApiUrl = window && window?.location && window.location?.href && window.location.href.split(':')[0] == 'http' ? environment.HTTP.api_url : environment.HTTPS.api_url
@@ -1016,6 +1018,19 @@ export class StoreService {
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/agentsforadmin/' + this.AgentIdConnected)
 
   }
+
+
+  getNumOfProductsPurchasedWithClient(){
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/get-count-per-client-products/' + this.AgentIdConnected)
+  }
+
+  getSecondPageOfDohMechira(ClientId){
+
+    ClientId = formatStringWithEncodedSlashes(ClientId)
+
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-sum-quantity-per-client-products-client/${this.AgentIdConnected}/${ClientId}`)
+  }
+
 
   public getGoals(agents = []) {
 

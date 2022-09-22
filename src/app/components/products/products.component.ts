@@ -645,7 +645,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
               ///////////////////////////////////////////////////////////
               // console.log(window && window?.navigator && window.navigator['connection'] && window.navigator['connection']['downlink'] ? window.navigator['connection']['downlink'] : 'no downlink or connection variables');
 
-              if (this.online === true && this._ss.CustomerInformation?.CustChange1 != 1) {
+              if (this.online === true && this._ss.CustomerInformation?.SkipRequest != 1) {
 
                 if (this._ss.DocType === 88) {
                   this.ExtraInfoClient = true

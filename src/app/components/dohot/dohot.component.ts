@@ -22,6 +22,8 @@ export class DohotComponent implements OnInit {
 
   ngOnInit(): void {
 
+    if (this._ss.isMovingToDohot)this._ss.isMovingToDohot = false
+
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
     if (this._ss.CustomerInformation === null) {
       if (localStorage.getItem("CustomerInformation") !== null) {

@@ -190,8 +190,6 @@ export class ClientsComponent implements OnInit,OnDestroy {
         if (docTypeFromLS){
           this.AllDocTypesSave = decompress(docTypeFromLS)
           this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave)
-
-          console.log(this.AllDocTypesSave.find(dc=>dc.DocType == '170'));
         }
 
         if (localStorage.getItem("Admin") !== null) {
@@ -594,12 +592,20 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
                                                     this.Status = "מייד מסיימים..."
                                                     setTimeout(() => {
+                                                      if (this._ss.isMovingToDohot){
+                                                        this.router.navigate(['dohot'])
+                                                        return
+                                                      }
                                                       window.location.reload()
                                                     }, 2000);
 
                                                 }, error:err => {
                                                   this.Status = "מייד מסיימים..."
                                                   setTimeout(() => {
+                                                    if (this._ss.isMovingToDohot){
+                                                      this.router.navigate(['dohot'])
+                                                      return
+                                                    }
                                                     window.location.reload()
                                                   }, 2000);
                                                 }}
@@ -608,6 +614,10 @@ export class ClientsComponent implements OnInit,OnDestroy {
                                             }, error:err => {
                                               this.Status = "מייד מסיימים..."
                                               setTimeout(() => {
+                                                if (this._ss.isMovingToDohot){
+                                                  this.router.navigate(['dohot'])
+                                                  return
+                                                }
                                                 window.location.reload()
                                               }, 2000);
                                             }}
@@ -616,6 +626,10 @@ export class ClientsComponent implements OnInit,OnDestroy {
                                       }, error:err => {
                                         this.Status = "מייד מסיימים..."
                                         setTimeout(() => {
+                                          if (this._ss.isMovingToDohot){
+                                            this.router.navigate(['dohot'])
+                                            return
+                                          }
                                           window.location.reload()
                                         }, 2000);
                                       }}
@@ -624,7 +638,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                                   }, err => {
                                     this.Status = "מייד מסיימים..."
                                     setTimeout(() => {
-                                      window.location.reload()
+                                      if (this._ss.isMovingToDohot){
+                                        this.router.navigate(['dohot'])
+                                        return
+                                      }
+                                       window.location.reload()
                                     }, 2000);
                                   }
                                 )
@@ -632,7 +650,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                               }, err => {
                                 this.Status = "מייד מסיימים..."
                                 setTimeout(() => {
-                                  window.location.reload()
+                                  if (this._ss.isMovingToDohot){
+                                    this.router.navigate(['dohot'])
+                                    return
+                                  }
+                                   window.location.reload()
                                 }, 2000);
                               }
 
@@ -641,7 +663,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                           }, err => {
                             this.Status = "מייד מסיימים..."
                             setTimeout(() => {
-                              window.location.reload()
+                              if (this._ss.isMovingToDohot){
+                                this.router.navigate(['dohot'])
+                                return
+                              }
+                               window.location.reload()
                             }, 2000);
                           }
 
@@ -650,7 +676,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                       }, err => {
                         this.Status = "מייד מסיימים..."
                         setTimeout(() => {
-                          window.location.reload()
+                          if (this._ss.isMovingToDohot){
+                            this.router.navigate(['dohot'])
+                            return
+                          }
+                           window.location.reload()
                         }, 2000);
                       }
 
@@ -659,7 +689,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                   }, error:err => {
                     this.Status = "מייד מסיימים..."
                     setTimeout(() => {
-                      window.location.reload()
+                      if (this._ss.isMovingToDohot){
+                        this.router.navigate(['dohot'])
+                        return
+                      }
+                       window.location.reload()
                     }, 2000);
                   }}
                 )
@@ -667,7 +701,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
               }, error:err => {
                 alert("תקלה בשרת, לא עודכנו מוצרים חדשים");
                 setTimeout(() => {
-                  window.location.reload()
+                  if (this._ss.isMovingToDohot){
+                    this.router.navigate(['dohot'])
+                    return
+                  }
+                   window.location.reload()
                 }, 2000);
               }}
             )
@@ -804,13 +842,21 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
                                                                 this.Status = "מייד מסיימים..."
                                                                 setTimeout(() => {
-                                                                  window.location.reload()
+                                                                  if (this._ss.isMovingToDohot){
+                                                                    this.router.navigate(['dohot'])
+                                                                    return
+                                                                  }
+                                                                   window.location.reload()
                                                                 }, 2000);
 
                                                             }, error:err => {
                                                               this.Status = "מייד מסיימים..."
                                                               setTimeout(() => {
-                                                                window.location.reload()
+                                                                if (this._ss.isMovingToDohot){
+                                                                  this.router.navigate(['dohot'])
+                                                                  return
+                                                                }
+                                                                 window.location.reload()
                                                               }, 2000);
                                                             }}
                                                           )
@@ -818,6 +864,10 @@ export class ClientsComponent implements OnInit,OnDestroy {
                                                         }, error:err => {
                                                           this.Status = "מייד מסיימים..."
                                                           setTimeout(() => {
+                                                            if (this._ss.isMovingToDohot){
+                                                              this.router.navigate(['dohot'])
+                                                              return
+                                                            }
                                                             window.location.reload()
                                                           }, 2000);
                                                         }}
@@ -826,7 +876,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                                                     }, error:err => {
                                                       this.Status = "מייד מסיימים..."
                                                       setTimeout(() => {
-                                                        window.location.reload()
+                                                        if (this._ss.isMovingToDohot){
+                                                          this.router.navigate(['dohot'])
+                                                          return
+                                                        }
+                                                         window.location.reload()
                                                       }, 2000);
                                                     }}
                                                   )
@@ -834,6 +888,10 @@ export class ClientsComponent implements OnInit,OnDestroy {
                                                 }, err => {
                                                   this.Status = "מייד מסיימים..."
                                                   setTimeout(() => {
+                                                    if (this._ss.isMovingToDohot){
+                                                      this.router.navigate(['dohot'])
+                                                      return
+                                                    }
                                                     window.location.reload()
                                                   }, 2000);
                                                 }
@@ -842,14 +900,22 @@ export class ClientsComponent implements OnInit,OnDestroy {
                                             }, err => {
                                               this.Status = "מייד מסיימים..."
                                               setTimeout(() => {
-                                                window.location.reload()
+                                                if (this._ss.isMovingToDohot){
+                                                  this.router.navigate(['dohot'])
+                                                  return
+                                                }
+                                                 window.location.reload()
                                               }, 2000);
                                             }
                                           )
                                         }, err => {
                                           this.Status = "מייד מסיימים..."
                                           setTimeout(() => {
-                                            window.location.reload()
+                                            if (this._ss.isMovingToDohot){
+                                              this.router.navigate(['dohot'])
+                                              return
+                                            }
+                                             window.location.reload()
                                           }, 2000);
                                         }
                                       )
@@ -857,7 +923,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                                     }, err => {
                                       this.Status = "מייד מסיימים..."
                                       setTimeout(() => {
-                                        window.location.reload()
+                                        if (this._ss.isMovingToDohot){
+                                          this.router.navigate(['dohot'])
+                                          return
+                                        }
+                                         window.location.reload()
                                       }, 2000);
                                     }
 
@@ -865,13 +935,21 @@ export class ClientsComponent implements OnInit,OnDestroy {
                                 }, err => {
                                   this.Status = "מייד מסיימים..."
                                   setTimeout(() => {
-                                    window.location.reload()
+                                    if (this._ss.isMovingToDohot){
+                                      this.router.navigate(['dohot'])
+                                      return
+                                    }
+                                     window.location.reload()
                                   }, 2000);
                                 }
                               )
                             }, err => {
                               this.Status = "מייד מסיימים..."
                               setTimeout(() => {
+                                if (this._ss.isMovingToDohot){
+                                  this.router.navigate(['dohot'])
+                                  return
+                                }
                                 window.location.reload()
                               }, 2000);
                             }
@@ -879,7 +957,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                         }, err => {
                           this.Status = "מייד מסיימים..."
                           setTimeout(() => {
-                            window.location.reload()
+                            if (this._ss.isMovingToDohot){
+                              this.router.navigate(['dohot'])
+                              return
+                            }
+                             window.location.reload()
                           }, 2000);
                         }
                       )
@@ -888,7 +970,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                     }, err => {
                       this.Status = "מייד מסיימים..."
                       setTimeout(() => {
-                        window.location.reload()
+                        if (this._ss.isMovingToDohot){
+                          this.router.navigate(['dohot'])
+                          return
+                        }
+                         window.location.reload()
                       }, 2000);
                     }
                   )
@@ -896,7 +982,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                 }, err => {
                   alert("תקלה בשרת, לא עודכנו מוצרים חדשים");
                   setTimeout(() => {
-                    window.location.reload()
+                    if (this._ss.isMovingToDohot){
+                      this.router.navigate(['dohot'])
+                      return
+                    }
+                     window.location.reload()
                   }, 2000);
                 }
               )
