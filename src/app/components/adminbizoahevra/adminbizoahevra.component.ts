@@ -282,6 +282,8 @@ export class AdminbizoahevraComponent implements OnInit {
 
             this.agentsFromV_Users = res.recordset
 
+            // This is broken on localhost 30000. Names shouldn't appear! Don't bother Fixing!!
+
             if (this.agentsFromV_Users && this.agentsFromV_Users.length){
               this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.map(agent=>({...agent,agn:this.agentsFromV_Users.find(user=>user.AgentID == agent.ag).UserName}))
               console.log(this.AgentsSalesAllSecond);

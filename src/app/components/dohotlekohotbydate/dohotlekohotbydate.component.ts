@@ -4,6 +4,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
+import { HovotHeaders } from 'src/app/Interfaces/hovot-headers';
 // import { read, utils, writeFile } from 'xlsx';
 
 @Component({
@@ -45,6 +46,8 @@ export class DohotlekohotbydateComponent implements OnInit {
   longestName = 0
 
   windowWidth = document.body.clientWidth
+
+  hovotMappedByClientID:{[key:string]:HovotHeaders[]} = {}
 
   ngOnInit(): void {
 
@@ -110,10 +113,34 @@ export class DohotlekohotbydateComponent implements OnInit {
       this.router.navigate(['login'])
     }
 
-    if (localStorage.getItem('AllClients') !== null) {
+    const allClientsLS = localStorage.getItem('AllClients')
+    const allHovotLS = localStorage.getItem('AllHovotHeaders')
 
-      this.AllClientsSearch = decompress(localStorage.getItem('AllClients'))
+    console.log({allHovot:JSON.parse(decompress(allHovotLS)),allClients:JSON.parse(decompress(allClientsLS))});
+
+
+
+    if (allClientsLS) {
+
+      this.AllClientsSearch = decompress(allClientsLS)
       this.AllClientsSearch = JSON.parse(this.AllClientsSearch)
+
+      if (allHovotLS){
+        const hovot:HovotHeaders[] = JSON.parse(decompress(allHovotLS))
+        for (const i in hovot) {
+
+          const clientHov = this.hovotMappedByClientID[hovot[i].DebtCustCode]
+
+          if (!clientHov){
+            this.hovotMappedByClientID[hovot[i].DebtCustCode] = []
+          }
+
+          this.hovotMappedByClientID[hovot[i].DebtCustCode].push(hovot[i])
+
+        }
+
+        console.log({hovotMapped:this.hovotMappedByClientID});
+      }
 
       for (let x = 0; x < this.AllClientsSearch.length; x++) {
         if (this.AllClientsSearch[x].COD !== 0) {
@@ -139,6 +166,19 @@ export class DohotlekohotbydateComponent implements OnInit {
     } else {
       this.router.navigate(['login'])
     }
+
+  }
+
+  displayByLastDateOrCreateDate = true
+
+  changeMode(makeActiveElement:EventTarget){
+
+    document.querySelectorAll('.report-table__button').forEach(div=>div.classList.remove('active'))
+
+    if(makeActiveElement instanceof HTMLDivElement) makeActiveElement.classList.add('active')
+
+    this.displayByLastDateOrCreateDate = !this.displayByLastDateOrCreateDate
+
 
   }
 
@@ -173,8 +213,32 @@ export class DohotlekohotbydateComponent implements OnInit {
   }
 
   public OneClientHovot
+  OneClientHovotLdt
 
   public GetHovotClient(company, ClientId) {
+
+    const relevantClient = this.hovotMappedByClientID[ClientId]
+
+    const obj = relevantClient.reduce((prev,curr)=>{
+
+      const year = (new Date(curr.DebtDocToPayDate)).getFullYear()
+      const month =(new Date(curr.DebtDocToPayDate)).getMonth() + 1
+
+      if (!prev[year+'-'+month]){
+        prev[year+'-'+month] = {}
+        prev[year+'-'+month].tot = 0
+      }
+
+      prev[year+'-'+month].tot += curr.DebtDocOpenToPay
+
+
+      return prev
+    },{})
+
+    console.log({obj});
+
+    this.OneClientHovotLdt = Object.entries(obj).map((entry:any)=>({yymm:entry[0],tot:entry[1].tot}))
+    console.log(this.OneClientHovotLdt);
 
     this.First = false
     this.Second = true

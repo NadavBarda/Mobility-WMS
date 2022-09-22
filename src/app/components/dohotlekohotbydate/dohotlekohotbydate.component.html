@@ -78,8 +78,18 @@
 
     <!-- <button class="download-excel" (click)="getExcelReport()"><img src="assets/images/excel-download.png" alt="download excel"></button> -->
 
-    <div class="report-table__row report-table__row_full-width" *ngIf="Second === true">
+    <div class="header__block" style="margin:1em;">
 
+
+      <div class="report-table__button sortable-clickable active"  (click)="changeMode($event.target)" *ngIf="Second === true" [ngClass]="{'report-table__button_active': searchActive }">
+        לפי חודש יצירה
+      </div>
+      <div class="report-table__button sortable-clickable" (click)="changeMode($event.target)" *ngIf="Second === true" [ngClass]="{'report-table__button_active': searchActive }">
+        לפי חודש פירעון
+      </div>
+    </div>
+
+    <div class="report-table__row report-table__row_full-width" *ngIf="Second === true">
 
       <table class="report-table__table" cellspacing="0" id="one-client-hovot-table">
         <thead class="report-table__table-head">
@@ -91,7 +101,7 @@
         </thead>
         <tbody class="report-table__table-body">
 
-          <tr *ngFor="let ac of OneClientHovot">
+          <tr *ngFor="let ac of displayByLastDateOrCreateDate ? OneClientHovot: OneClientHovotLdt">
 
             <td class="report-table__table-body-name">{{ac.yymm}}</td>
             <td class="report-table__table-body-code" [style.fontWeight]="ac.tot < 0 ? '700':null" [style.color]="ac.tot < 0 ? 'red':null" dir="ltr">{{ac.tot | currency:'ILS':'symbol':'1.0-2'}}</td>

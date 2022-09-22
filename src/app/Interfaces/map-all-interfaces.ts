@@ -9,14 +9,19 @@ import { SQLError } from "./sqlerror";
 import { SQLResponse } from "./sqlresponse";
 import { Submanagers } from "./submanagers";
 import { Users } from "./users";
+import { HovotHeaders } from "./hovot-headers";
+
+
 
 export {
+
     AllProducts
     , AllGroupDiscounts
     , CustItemSales
     , CustomerInformationMobility
     , LoginResponse
     , MlayRes
+    , HovotHeaders
     , OneClientInfoDebt
     , SQLError
     , SQLResponse
