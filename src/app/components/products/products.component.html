@@ -4118,6 +4118,17 @@
       </div>
       <div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
 
+        <div class="order-popup__row-first" (click)="Shchichim(2)">
+          <div class="order-popup__content-image image">
+            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo">
+          </div>
+          <div class="order-popup__content-title"> נקנו לאחרונה - א'-ב'</div>
+          <!-- <div class="order-popup__content-number"></div> -->
+          <div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+        </div>
+      </div>
+      <div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
+
         <div class="order-popup__row-first" (click)="InOrderProducts()">
           <div class="order-popup__content-image image">
             <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo">

@@ -69,6 +69,7 @@ import { DohotbizoimyaadimComponent } from './components/dohotbizoimyaadim/dohot
 import { AdminUsersComponent } from './components/admin-users/admin-users.component';
 import { GetBorderColorDirective } from './Directives/get-border-color.directive';
 import { GetRemarkHeaderPipe } from './Pipes/get-remark-header.pipe';
+import { DohotAgentCategoriesPerformanceComponent } from './components/dohot-agent-categories-performance/dohot-agent-categories-performance.component';
 
 
 
@@ -128,7 +129,8 @@ import { GetRemarkHeaderPipe } from './Pipes/get-remark-header.pipe';
     DohotbizoimyaadimComponent,
     AdminUsersComponent,
     GetBorderColorDirective,
-    GetRemarkHeaderPipe
+    GetRemarkHeaderPipe,
+    DohotAgentCategoriesPerformanceComponent
 
 
   ],

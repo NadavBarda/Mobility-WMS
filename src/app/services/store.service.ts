@@ -74,7 +74,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V618.4"
+  public VersionNumber = "V618.7"
 
   public SaveTeudotDohot = null
 
@@ -1029,6 +1029,11 @@ export class StoreService {
     ClientId = formatStringWithEncodedSlashes(ClientId)
 
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-sum-quantity-per-client-products-client/${this.AgentIdConnected}/${ClientId}`)
+  }
+
+  getDohotAgentCategoriesPerformance(){
+
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/dohot-agent-categories-performance/${this.AgentIdConnected}/${this.CompanyNum || 1}`)
   }
 
 
