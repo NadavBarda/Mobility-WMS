@@ -54,6 +54,8 @@ export class BizoimlekohotyearComponent implements OnInit {
   public Loading = false
 
   public LastPage2 = false
+
+  currentClientNameAndID
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
   ngOnInit(): void {
@@ -138,8 +140,8 @@ export class BizoimlekohotyearComponent implements OnInit {
             if (data !== undefined) {
               console.log(data);
 
-              this.MoveToDohotBizoimLekohotEachYear(data.cl, data.ag, data.cm, data.Yy1)
-
+              this.MoveToDohotBizoimLekohotEachYear({ClientId:data.cl, AgentId:data.ag, Company:data.cm, Year:data.Yy1,Client_Name:data.Client_Name})
+              //{ClientId, AgentId, Company, Year,Client_Name}
             }
           }
 
@@ -327,7 +329,10 @@ export class BizoimlekohotyearComponent implements OnInit {
 
 
   //THIS IS IN THE SAME PAGE NOT IN NEW PAGE
-  public MoveToDohotBizoimLekohotEachYear(ClientId, AgentId, Company, Year) {
+  public MoveToDohotBizoimLekohotEachYear({ClientId, AgentId, Company, Year,Client_Name}) {
+    //cl,b.ag,b.cm,b.Yy1
+
+    this.currentClientNameAndID = `${ClientId}${Client_Name ? ' - '+Client_Name:''}`
 
     this.Loading = true
     this.FirstPage = false

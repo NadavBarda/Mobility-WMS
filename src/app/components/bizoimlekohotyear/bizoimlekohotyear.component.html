@@ -74,19 +74,24 @@
         </thead>
         <tbody class="report-table__table-body">
 
-          <tr *ngFor="let b of Bizoim" (click)="MoveToDohotBizoimLekohotEachYear(b.cl,b.ag,b.cm,b.Yy1)">
+          <tr *ngFor="let b of Bizoim"
+            (click)="MoveToDohotBizoimLekohotEachYear({ClientId:b.cl,AgentId:b.ag,Company:b.cm,Year:b.Yy1,Client_Name:b.cn})">
+            <!-- ClientId, AgentId, Company, Year,Client_Name -->
 
             <td class="report-table__table-body-name" style="width: 150px;">{{b.Yy1}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{b.cl}}</td>
             <td class="report-table__table-body-name" style="width: 250px;">{{b.cn}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Tot | currency:'ILS':'symbol':'1.0-2'}}
+            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Tot |
+              currency:'ILS':'symbol':'1.0-2'}}
             </td>
-            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Ltot  | currency:'ILS':'symbol':'1.0-2'}}
+            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Ltot |
+              currency:'ILS':'symbol':'1.0-2'}}
             </td>
             <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.ahuz ? (b.ahuz |
-              number:'1.0-2':'en-US') + '%' : ''}}
+              number:'1.0-2':'en-US') + '%' : b.ahuz}}
             </td>
-            <td class="report-table__table-body-name" style="width: 150px;"  *ngIf="HasMultipleCompanys > 1">{{b.cm}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;" *ngIf="HasMultipleCompanys > 1">{{b.cm}}
+            </td>
 
           </tr>
 
@@ -103,8 +108,8 @@
 <section class="report-table" *ngIf="SecondPage===true">
   <div class="content">
 
-    <div class="report-table__row report-table__row_between" style="margin-top:100px;">
-
+    <div class="report-table__row report-table__row_between" style="margin-top:100px;text-align: center;">
+      {{currentClientNameAndID}}
     </div>
 
     <div class="report-table__row report-table__row_full-width" style="margin-right: 0px;">
@@ -113,13 +118,13 @@
           <tr>
 
             <th class="report-table__table-head-name" style="width: 150px;">חודש</th>
-            <th class="report-table__table-head-name" style="width: 150px;">קוד לקוח</th>
-            <th class="report-table__table-head-name" style="width: 250px;">שם לקוח</th>
+            <!-- <th class="report-table__table-head-name" style="width: 150px;">קוד לקוח</th>
+            <th class="report-table__table-head-name" style="width: 250px;">שם לקוח</th> -->
             <th class="report-table__table-head-name" style="width: 150px;" (click)="SortThisYear()">מכירות השנה</th>
-            <th class="report-table__table-head-name" style="width: 150px;" (click)="SortLastYear()"> מכירות אשתקד</th>
+            <th class="report-table__table-head-name" style="width: 150px;" (click)="SortLastYear()">מכירות אשתקד</th>
             <th class="report-table__table-head-name" style="width: 150px;" (click)="SortAhoz()">קצב התקדמות באחוזים
             </th>
-            <th class="report-table__table-head-name" style="width: 150px;">חברה</th>
+            <th class="report-table__table-head-name" style="width: 150px;" *ngIf="HasMultipleCompanys > 1">חברה</th>
 
           </tr>
         </thead>
@@ -128,17 +133,19 @@
           <tr *ngFor="let b of BizoimEach" (click)="MoveToDohotBizoimLekohotEach(b.cl,b.cm,b.Mm1,b.Yy1)">
 
             <td class="report-table__table-body-name" style="width: 150px;">{{b.Mm1}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{b.cl}}</td>
-            <td class="report-table__table-body-name" style="width: 250px;">{{b.cn}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Tot | number:'1.0-2':'en-US'}}
+            <!-- <td class="report-table__table-body-name" style="width: 150px;">{{b.cl}}</td>
+            <td class="report-table__table-body-name" style="width: 250px;">{{b.cn}}</td> -->
+            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Tot |
+              currency:'ILS':'symbol':'1.0-2'}}
             </td>
             <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Ltot |
-              number:'1.0-2':'en-US'}}
+              currency:'ILS':'symbol':'1.0-2'}}
             </td>
-            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.ahuz |
-              number:'1.0-2':'en-US'}}
+            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.ahuz ? (b.ahuz |
+              number:'1.0-2':'en-US') + '%' : b.ahuz}}
             </td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{b.cm}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;" *ngIf="HasMultipleCompanys > 1">{{b.cm}}
+            </td>
 
           </tr>
 
@@ -174,9 +181,10 @@
 
           <tr *ngFor="let b of BizoimEach2" (click)="OneTeuda(b.dn)">
 
-            <td class="report-table__table-body-name" style="width: 150px;">{{b.dd}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{b.dn}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.tsum}}</td>
+            <td class="report-table__table-body-name">{{b.dd}}</td>
+            <td class="report-table__table-body-name">{{b.dn}}</td>
+            <td class="report-table__table-body-name" dir="ltr">{{b.tsum |
+              currency:'ILS':'symbol':'1.0-2'}}</td>
 
           </tr>
 
@@ -212,11 +220,13 @@
 
           <tr *ngFor="let b of OneTeudaInfo">
 
-            <td class="report-table__table-body-name" style="width: 150px;">{{b.pr}}</td>
-            <td class="report-table__table-body-name" style="width: 250px;">{{b.pn}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{b.prc}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{b.qu}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{b.ds}}</td>
+            <td class="report-table__table-body-name">{{b.pr}}</td>
+            <td class="report-table__table-body-name">{{b.pn}}</td>
+            <td class="report-table__table-body-name">{{b.prc |
+              currency:'ILS':'symbol':'1.0-2'}}</td>
+            <td class="report-table__table-body-name">{{b.qu}}</td>
+            <td class="report-table__table-body-name">{{b.ds ? (b.ds |
+              number:'1.0-2':'en-US') + '%' : b.ds}}</td>
 
           </tr>
 
