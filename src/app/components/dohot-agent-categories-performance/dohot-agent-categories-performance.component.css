@@ -117,8 +117,6 @@
     background-color: #E8E8E8;
   }
 
-  .report-table__table tr {}
-
   .report-table__table th,
   .report-table__table td {
     height: 36px;
@@ -350,8 +348,6 @@
     letter-spacing: 0;
   }
 
-  .report-table-popup__label_all {}
-
   .report-table-popup__label_all .report-table-popup__label-title {
     position: absolute;
     top: -20px;
@@ -401,7 +397,6 @@
   }
 
   /* style for popup search */
-  .report-table-popup__search-content {}
 
   .report-table-popup__search-content .report-table-popup__row {
     padding: 10px 20px;

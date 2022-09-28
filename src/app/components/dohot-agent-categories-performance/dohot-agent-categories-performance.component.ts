@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, Inject, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -10,7 +10,7 @@ import { Subject, takeUntil } from 'rxjs';
   templateUrl: './dohot-agent-categories-performance.component.html',
   styleUrls: ['./dohot-agent-categories-performance.component.css']
 })
-export class DohotAgentCategoriesPerformanceComponent implements OnInit {
+export class DohotAgentCategoriesPerformanceComponent implements OnInit,OnDestroy {
 
 
 
@@ -190,6 +190,11 @@ export class DohotAgentCategoriesPerformanceComponent implements OnInit {
       this.router.navigate(['clients'])
     }
 
+  }
+
+  ngOnDestroy(): void {
+      this.destroy$.next()
+      this.destroy$.complete()
   }
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
