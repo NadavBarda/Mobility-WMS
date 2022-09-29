@@ -11,7 +11,7 @@ import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
   templateUrl: './clients.component.html',
   styleUrls: ['./clients.component.scss']
 })
-export class ClientsComponent implements OnInit,OnDestroy {
+export class ClientsComponent implements OnInit, OnDestroy {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
@@ -187,7 +187,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
         const docTypeFromLS = localStorage.getItem('AllDocTypesSave')
 
-        if (docTypeFromLS){
+        if (docTypeFromLS) {
           this.AllDocTypesSave = decompress(docTypeFromLS)
           this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave)
         }
@@ -428,7 +428,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
           //
           for (let x = 0; x < this.AllClientsSearch.length; x++) {
-            if (this.AllClientsSearch[x].CustCity){
+            if (this.AllClientsSearch[x].CustCity) {
               this.cityHolderSet.add(this.AllClientsSearch[x].CustCity)
             }
             // if (this.AllClientsSearch[x].CustCity !== null) {
@@ -448,10 +448,10 @@ export class ClientsComponent implements OnInit,OnDestroy {
           // this.CustCitySearch = this.CustCity
           //
 
-          this.form.controls['CitySearch'].valueChanges.pipe(debounceTime(100), distinctUntilChanged(),takeUntil(this.destroy$)).subscribe(val=>{
+          this.form.controls['CitySearch'].valueChanges.pipe(debounceTime(100), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
             this.CustCity = val
-            ? this.CustCitySearch.filter(city=>city.toLowerCase().includes(val.toLowerCase()))
-            :[...this.CustCitySearch].sort((a)=>(this.CityCheckedArray.map(c=>c.City).includes(a) ? -1 : 1))
+              ? this.CustCitySearch.filter(city => city.toLowerCase().includes(val.toLowerCase()))
+              : [...this.CustCitySearch].sort((a) => (this.CityCheckedArray.map(c => c.City).includes(a) ? -1 : 1))
 
             // console.log(this.CityCheckedArray)
             // this.shouldClearCitySortButtonAppear = Boolean(val)
@@ -492,7 +492,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
             this.Status = "מעדכן מוצרים..."
             this._ss.GetAllProducts().subscribe({
-              next:res => {
+              next: res => {
 
                 // this.Status = "...מייד מסיימים"
                 this.AllProducts = res
@@ -504,7 +504,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
                 this.Status = "מעדכן סוגי תעודות..."
                 this._ss.GetDoTypePerClientAll().subscribe({
-                  next:res => {
+                  next: res => {
 
                     this.DocTypePerClient = []
                     this.AllDocTypesSave = res
@@ -562,7 +562,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
                                     this.Status = "מעדכן הנחות..."
                                     this._ss.GetGroupDiscounts().subscribe({
-                                      next:(res:any) => {
+                                      next: (res: any) => {
 
                                         this._ss.allGroupDiscounts = []
                                         this._ss.allGroupDiscounts = res.recordset
@@ -570,79 +570,82 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
                                         localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(this._ss.allGroupDiscounts)));
 
-                                          this.Status = "מעדכן הערות..."
-                                          this._ss.GetHearotForTeuda().subscribe({
-                                            next:(res:any) => {
+                                        this.Status = "מעדכן הערות..."
+                                        this._ss.GetHearotForTeuda().subscribe({
+                                          next: (res: any) => {
 
-                                              this._ss.HearotHeadForTeuda = []
-                                              this._ss.HearotHeadForTeuda = res.recordset
-
-
-                                              localStorage.setItem('hearot', JSON.stringify(this._ss.HearotHeadForTeuda));
-
-                                              this.Status = "מעדכן הערות..."
-                                              this._ss.SelectHearot(this._ss.CompanyNum).subscribe({
-                                                next:(res:any) => {
-
-                                                  this._ss.selectHearotForTeuda = []
-                                                  this._ss.selectHearotForTeuda = res.recordset
+                                            this._ss.HearotHeadForTeuda = []
+                                            this._ss.HearotHeadForTeuda = res.recordset
 
 
-                                                  localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
+                                            localStorage.setItem('hearot', JSON.stringify(this._ss.HearotHeadForTeuda));
 
-                                                    this.Status = "מייד מסיימים..."
-                                                    setTimeout(() => {
-                                                      if (this._ss.isMovingToDohot){
-                                                        this.router.navigate(['dohot'])
-                                                        return
-                                                      }
-                                                      window.location.reload()
-                                                    }, 2000);
+                                            this.Status = "מעדכן הערות..."
+                                            this._ss.SelectHearot(this._ss.CompanyNum).subscribe({
+                                              next: (res: any) => {
 
-                                                }, error:err => {
-                                                  this.Status = "מייד מסיימים..."
-                                                  setTimeout(() => {
-                                                    if (this._ss.isMovingToDohot){
-                                                      this.router.navigate(['dohot'])
-                                                      return
-                                                    }
-                                                    window.location.reload()
-                                                  }, 2000);
-                                                }}
-                                              )
+                                                this._ss.selectHearotForTeuda = []
+                                                this._ss.selectHearotForTeuda = res.recordset
 
-                                            }, error:err => {
-                                              this.Status = "מייד מסיימים..."
-                                              setTimeout(() => {
-                                                if (this._ss.isMovingToDohot){
-                                                  this.router.navigate(['dohot'])
-                                                  return
-                                                }
-                                                window.location.reload()
-                                              }, 2000);
-                                            }}
-                                          )
 
-                                      }, error:err => {
+                                                localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
+
+                                                this.Status = "מייד מסיימים..."
+                                                setTimeout(() => {
+                                                  if (this._ss.isMovingToDohot) {
+                                                    this.router.navigate(['dohot'])
+                                                    return
+                                                  }
+                                                  window.location.reload()
+                                                }, 2000);
+
+                                              }, error: err => {
+                                                this.Status = "מייד מסיימים..."
+                                                setTimeout(() => {
+                                                  if (this._ss.isMovingToDohot) {
+                                                    this.router.navigate(['dohot'])
+                                                    return
+                                                  }
+                                                  window.location.reload()
+                                                }, 2000);
+                                              }
+                                            }
+                                            )
+
+                                          }, error: err => {
+                                            this.Status = "מייד מסיימים..."
+                                            setTimeout(() => {
+                                              if (this._ss.isMovingToDohot) {
+                                                this.router.navigate(['dohot'])
+                                                return
+                                              }
+                                              window.location.reload()
+                                            }, 2000);
+                                          }
+                                        }
+                                        )
+
+                                      }, error: err => {
                                         this.Status = "מייד מסיימים..."
                                         setTimeout(() => {
-                                          if (this._ss.isMovingToDohot){
+                                          if (this._ss.isMovingToDohot) {
                                             this.router.navigate(['dohot'])
                                             return
                                           }
                                           window.location.reload()
                                         }, 2000);
-                                      }}
+                                      }
+                                    }
                                     )
 
                                   }, err => {
                                     this.Status = "מייד מסיימים..."
                                     setTimeout(() => {
-                                      if (this._ss.isMovingToDohot){
+                                      if (this._ss.isMovingToDohot) {
                                         this.router.navigate(['dohot'])
                                         return
                                       }
-                                       window.location.reload()
+                                      window.location.reload()
                                     }, 2000);
                                   }
                                 )
@@ -650,11 +653,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                               }, err => {
                                 this.Status = "מייד מסיימים..."
                                 setTimeout(() => {
-                                  if (this._ss.isMovingToDohot){
+                                  if (this._ss.isMovingToDohot) {
                                     this.router.navigate(['dohot'])
                                     return
                                   }
-                                   window.location.reload()
+                                  window.location.reload()
                                 }, 2000);
                               }
 
@@ -663,11 +666,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                           }, err => {
                             this.Status = "מייד מסיימים..."
                             setTimeout(() => {
-                              if (this._ss.isMovingToDohot){
+                              if (this._ss.isMovingToDohot) {
                                 this.router.navigate(['dohot'])
                                 return
                               }
-                               window.location.reload()
+                              window.location.reload()
                             }, 2000);
                           }
 
@@ -676,38 +679,40 @@ export class ClientsComponent implements OnInit,OnDestroy {
                       }, err => {
                         this.Status = "מייד מסיימים..."
                         setTimeout(() => {
-                          if (this._ss.isMovingToDohot){
+                          if (this._ss.isMovingToDohot) {
                             this.router.navigate(['dohot'])
                             return
                           }
-                           window.location.reload()
+                          window.location.reload()
                         }, 2000);
                       }
 
                     )
 
-                  }, error:err => {
+                  }, error: err => {
                     this.Status = "מייד מסיימים..."
                     setTimeout(() => {
-                      if (this._ss.isMovingToDohot){
+                      if (this._ss.isMovingToDohot) {
                         this.router.navigate(['dohot'])
                         return
                       }
-                       window.location.reload()
+                      window.location.reload()
                     }, 2000);
-                  }}
+                  }
+                }
                 )
 
-              }, error:err => {
+              }, error: err => {
                 alert("תקלה בשרת, לא עודכנו מוצרים חדשים");
                 setTimeout(() => {
-                  if (this._ss.isMovingToDohot){
+                  if (this._ss.isMovingToDohot) {
                     this.router.navigate(['dohot'])
                     return
                   }
-                   window.location.reload()
+                  window.location.reload()
                 }, 2000);
-              }}
+              }
+            }
             )
 
           } else {
@@ -812,7 +817,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
                                                   this.Status = "מעדכן הנחות..."
                                                   this._ss.GetGroupDiscounts().subscribe({
-                                                    next:(res:any) => {
+                                                    next: (res: any) => {
 
                                                       this._ss.allGroupDiscounts = []
                                                       this._ss.allGroupDiscounts = res.recordset
@@ -822,7 +827,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
                                                       this.Status = "מעדכן הערות..."
                                                       this._ss.GetHearotForTeuda().subscribe({
-                                                        next:(res:any) => {
+                                                        next: (res: any) => {
 
                                                           this._ss.HearotHeadForTeuda = []
                                                           this._ss.HearotHeadForTeuda = res.recordset
@@ -832,7 +837,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
                                                           this.Status = "מעדכן הערות..."
                                                           this._ss.SelectHearot(this._ss.CompanyNum).subscribe({
-                                                            next:(res:any) => {
+                                                            next: (res: any) => {
 
                                                               this._ss.selectHearotForTeuda = []
                                                               this._ss.selectHearotForTeuda = res.recordset
@@ -840,55 +845,58 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
                                                               localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
 
-                                                                this.Status = "מייד מסיימים..."
-                                                                setTimeout(() => {
-                                                                  if (this._ss.isMovingToDohot){
-                                                                    this.router.navigate(['dohot'])
-                                                                    return
-                                                                  }
-                                                                   window.location.reload()
-                                                                }, 2000);
-
-                                                            }, error:err => {
                                                               this.Status = "מייד מסיימים..."
                                                               setTimeout(() => {
-                                                                if (this._ss.isMovingToDohot){
+                                                                if (this._ss.isMovingToDohot) {
                                                                   this.router.navigate(['dohot'])
                                                                   return
                                                                 }
-                                                                 window.location.reload()
+                                                                window.location.reload()
                                                               }, 2000);
-                                                            }}
+
+                                                            }, error: err => {
+                                                              this.Status = "מייד מסיימים..."
+                                                              setTimeout(() => {
+                                                                if (this._ss.isMovingToDohot) {
+                                                                  this.router.navigate(['dohot'])
+                                                                  return
+                                                                }
+                                                                window.location.reload()
+                                                              }, 2000);
+                                                            }
+                                                          }
                                                           )
 
-                                                        }, error:err => {
+                                                        }, error: err => {
                                                           this.Status = "מייד מסיימים..."
                                                           setTimeout(() => {
-                                                            if (this._ss.isMovingToDohot){
+                                                            if (this._ss.isMovingToDohot) {
                                                               this.router.navigate(['dohot'])
                                                               return
                                                             }
                                                             window.location.reload()
                                                           }, 2000);
-                                                        }}
+                                                        }
+                                                      }
                                                       )
 
-                                                    }, error:err => {
+                                                    }, error: err => {
                                                       this.Status = "מייד מסיימים..."
                                                       setTimeout(() => {
-                                                        if (this._ss.isMovingToDohot){
+                                                        if (this._ss.isMovingToDohot) {
                                                           this.router.navigate(['dohot'])
                                                           return
                                                         }
-                                                         window.location.reload()
+                                                        window.location.reload()
                                                       }, 2000);
-                                                    }}
+                                                    }
+                                                  }
                                                   )
 
                                                 }, err => {
                                                   this.Status = "מייד מסיימים..."
                                                   setTimeout(() => {
-                                                    if (this._ss.isMovingToDohot){
+                                                    if (this._ss.isMovingToDohot) {
                                                       this.router.navigate(['dohot'])
                                                       return
                                                     }
@@ -900,22 +908,22 @@ export class ClientsComponent implements OnInit,OnDestroy {
                                             }, err => {
                                               this.Status = "מייד מסיימים..."
                                               setTimeout(() => {
-                                                if (this._ss.isMovingToDohot){
+                                                if (this._ss.isMovingToDohot) {
                                                   this.router.navigate(['dohot'])
                                                   return
                                                 }
-                                                 window.location.reload()
+                                                window.location.reload()
                                               }, 2000);
                                             }
                                           )
                                         }, err => {
                                           this.Status = "מייד מסיימים..."
                                           setTimeout(() => {
-                                            if (this._ss.isMovingToDohot){
+                                            if (this._ss.isMovingToDohot) {
                                               this.router.navigate(['dohot'])
                                               return
                                             }
-                                             window.location.reload()
+                                            window.location.reload()
                                           }, 2000);
                                         }
                                       )
@@ -923,11 +931,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                                     }, err => {
                                       this.Status = "מייד מסיימים..."
                                       setTimeout(() => {
-                                        if (this._ss.isMovingToDohot){
+                                        if (this._ss.isMovingToDohot) {
                                           this.router.navigate(['dohot'])
                                           return
                                         }
-                                         window.location.reload()
+                                        window.location.reload()
                                       }, 2000);
                                     }
 
@@ -935,18 +943,18 @@ export class ClientsComponent implements OnInit,OnDestroy {
                                 }, err => {
                                   this.Status = "מייד מסיימים..."
                                   setTimeout(() => {
-                                    if (this._ss.isMovingToDohot){
+                                    if (this._ss.isMovingToDohot) {
                                       this.router.navigate(['dohot'])
                                       return
                                     }
-                                     window.location.reload()
+                                    window.location.reload()
                                   }, 2000);
                                 }
                               )
                             }, err => {
                               this.Status = "מייד מסיימים..."
                               setTimeout(() => {
-                                if (this._ss.isMovingToDohot){
+                                if (this._ss.isMovingToDohot) {
                                   this.router.navigate(['dohot'])
                                   return
                                 }
@@ -957,11 +965,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                         }, err => {
                           this.Status = "מייד מסיימים..."
                           setTimeout(() => {
-                            if (this._ss.isMovingToDohot){
+                            if (this._ss.isMovingToDohot) {
                               this.router.navigate(['dohot'])
                               return
                             }
-                             window.location.reload()
+                            window.location.reload()
                           }, 2000);
                         }
                       )
@@ -970,11 +978,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                     }, err => {
                       this.Status = "מייד מסיימים..."
                       setTimeout(() => {
-                        if (this._ss.isMovingToDohot){
+                        if (this._ss.isMovingToDohot) {
                           this.router.navigate(['dohot'])
                           return
                         }
-                         window.location.reload()
+                        window.location.reload()
                       }, 2000);
                     }
                   )
@@ -982,11 +990,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
                 }, err => {
                   alert("תקלה בשרת, לא עודכנו מוצרים חדשים");
                   setTimeout(() => {
-                    if (this._ss.isMovingToDohot){
+                    if (this._ss.isMovingToDohot) {
                       this.router.navigate(['dohot'])
                       return
                     }
-                     window.location.reload()
+                    window.location.reload()
                   }, 2000);
                 }
               )
@@ -1307,8 +1315,8 @@ export class ClientsComponent implements OnInit,OnDestroy {
     this.showSortPopupSanen = true
     setTimeout(() => {
       document.querySelector('.order-popup.order-popup_sort.popup__content').classList.add('open')
-     }, 100)
-    this.CustCity = [...this.CustCitySearch].sort((a)=>(this.CityCheckedArray.map(c=>c.City).includes(a) ? -1 : 1))
+    }, 100)
+    this.CustCity = [...this.CustCitySearch].sort((a) => (this.CityCheckedArray.map(c => c.City).includes(a) ? -1 : 1))
     setTimeout(() => {
 
 
@@ -1357,7 +1365,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
     setTimeout(() => {
 
-      if (!this.CityCheckedArray.length){
+      if (!this.CityCheckedArray.length) {
         this.AllClients = this.HovotOn ? this.AllClientsHelpSort : this.AllClientsSearch
         this.shouldClearCitySortButtonAppear = false
       } else {
@@ -1369,22 +1377,22 @@ export class ClientsComponent implements OnInit,OnDestroy {
         if (this.HovotOn === false) {
 
           for (let x = 0; x < this.CityCheckedArray.length; x++) {
-          for (let y = 0; y < this.AllClientsSearch.length; y++) {
-            if (this.CityCheckedArray[x].City === this.AllClientsSearch[y].CustCity) {
-              this.AllClients.push(this.AllClientsSearch[y])
+            for (let y = 0; y < this.AllClientsSearch.length; y++) {
+              if (this.CityCheckedArray[x].City === this.AllClientsSearch[y].CustCity) {
+                this.AllClients.push(this.AllClientsSearch[y])
+              }
             }
           }
-        }
 
-      } else {
+        } else {
 
-        for (let x = 0; x < this.CityCheckedArray.length; x++) {
-          for (let y = 0; y < this.AllClientsHelpSort.length; y++) {
-            if (this.CityCheckedArray[x].City === this.AllClientsHelpSort[y].CustCity) {
-              this.AllClients.push(this.AllClientsHelpSort[y])
+          for (let x = 0; x < this.CityCheckedArray.length; x++) {
+            for (let y = 0; y < this.AllClientsHelpSort.length; y++) {
+              if (this.CityCheckedArray[x].City === this.AllClientsHelpSort[y].CustCity) {
+                this.AllClients.push(this.AllClientsHelpSort[y])
+              }
             }
           }
-        }
         }
 
       }
@@ -2662,15 +2670,15 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
     localStorage.removeItem('NavigateToClientSection')
 
-    this.showSortPopupSanen && this.CityCheckedArray.forEach(ct=>{
+    this.showSortPopupSanen && this.CityCheckedArray.forEach(ct => {
 
       const element = document.getElementById(ct.City)
 
-        if (element !== null) {
+      if (element !== null) {
 
-          element.classList.remove('city-check-checked')
+        element.classList.remove('city-check-checked')
 
-        }
+      }
 
     })
 
@@ -2693,7 +2701,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
     setTimeout(() => {
 
-      if (!wasSortPopupOpenBeforeTimeout){
+      if (!wasSortPopupOpenBeforeTimeout) {
         document.getElementById('clientsearch').focus()
       }
       this.GeneralFunction()
@@ -2884,7 +2892,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
   showHideSortPopup(value: boolean): void {
 
     // this.showSortPopup = value;
-    if (value){
+    if (value) {
       setTimeout(() => {
 
         document.querySelector('.order-popup.order-popup_sort.popup__content').classList.add('open')
@@ -2897,7 +2905,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
       }, 10)
       setTimeout(() => {
         this.showSortPopup = value;
-       }, 370)
+      }, 370)
     }
 
 
@@ -3516,11 +3524,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
         this.AllOrder[x].TeudaNumDupFrom = ""
         this.AllOrder[x].TuedaErpDocNum = ""
         this.AllOrder[x].TeuddaErpErrMessage = ""
-        this.AllOrder[x].TeudaRemark = this.AllOrder[x].TeudaRemark || this.HearaNewOrder.replace(/[%,&"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark1 = this.AllOrder[x].TeudaRemark1 || this._ss.HearaNewOrder1.replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark2 = this.AllOrder[x].TeudaRemark2 || this._ss.HearaNewOrder2.replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark3 = this.AllOrder[x].TeudaRemark3 || this._ss.HearaNewOrder3.replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark4 = this.AllOrder[x].TeudaRemark4 || this._ss.HearaNewOrder4.replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark = this.AllOrder[x].TeudaRemark || (this.HearaNewOrder || "").replace(/[%,&"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark1 = this.AllOrder[x].TeudaRemark1 || (this._ss.HearaNewOrder1 || "").replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark2 = this.AllOrder[x].TeudaRemark2 || (this._ss.HearaNewOrder2 || "").replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark3 = this.AllOrder[x].TeudaRemark3 || (this._ss.HearaNewOrder3 || "").replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark4 = this.AllOrder[x].TeudaRemark4 || (this._ss.HearaNewOrder4 || "").replace(/[%,"\/\\]/g, "")
         this.AllOrder[x].TeudaRemark5 = this.AllOrder[x].TeudaRemark5 || ""
         this.AllOrder[x].TeudaDeliveryAddr = this._ss.OneClientInfo.Address
         this.AllOrder[x].TeudaDeliveryCity = this._ss.OneClientInfo.CustCity
@@ -3635,7 +3643,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
       //--------------------------------------------------->
 
-      const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord=>ord.TeudaNum)
+      const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord => ord.TeudaNum)
 
       //TODO refactor this after V613.2
 
@@ -3649,11 +3657,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
       console.log(isTeudaNumAlreadyExisting)
 
-      if (isTeudaNumAlreadyExisting.length){
+      if (isTeudaNumAlreadyExisting.length) {
 
-        const {TeudaNum} = isTeudaNumAlreadyExisting[0]
+        const { TeudaNum } = isTeudaNumAlreadyExisting[0]
 
-        this.AllOrder = this.AllOrder.map(ord=>({...ord,TeudaNum}))
+        this.AllOrder = this.AllOrder.map(ord => ({ ...ord, TeudaNum }))
 
         this.NewCart = TeudaNum
 
@@ -3674,7 +3682,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
         Client_Name: this._ss.OneClientInfo.Client_Name,
         TeudaTotalSum: this.TotalSumOAllOrder,
         TotalLines: this.AllOrder.length,
-        TeudaRemark: this.HearaNewOrder.replace(/[%,"&\/\\]/g, ""),
+        TeudaRemark: (this.HearaNewOrder || "").replace(/[%,"&\/\\]/g, ""),
         Company: this._ss.OneClientInfo.company,
         Status: this.OrderStatusNumberSend
       }).subscribe(
@@ -4068,11 +4076,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
         this.AllOrder[x].TeudaNumDupFrom = ""
         this.AllOrder[x].TuedaErpDocNum = ""
         this.AllOrder[x].TeuddaErpErrMessage = ""
-        this.AllOrder[x].TeudaRemark = this.AllOrder[x].TeudaRemark || this.HearaNewOrder.replace(/[%,&"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark1 = this.AllOrder[x].TeudaRemark1 || this._ss.HearaNewOrder1.replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark2 = this.AllOrder[x].TeudaRemark2 || this._ss.HearaNewOrder2.replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark3 = this.AllOrder[x].TeudaRemark3 || this._ss.HearaNewOrder3.replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark4 = this.AllOrder[x].TeudaRemark4 || this._ss.HearaNewOrder4.replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark = this.AllOrder[x].TeudaRemark || (this.HearaNewOrder || "").replace(/[%,&"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark1 = this.AllOrder[x].TeudaRemark1 || (this._ss.HearaNewOrder1 || "").replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark2 = this.AllOrder[x].TeudaRemark2 || (this._ss.HearaNewOrder2 || "").replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark3 = this.AllOrder[x].TeudaRemark3 || (this._ss.HearaNewOrder3 || "").replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark4 = this.AllOrder[x].TeudaRemark4 || (this._ss.HearaNewOrder4 || "").replace(/[%,"\/\\]/g, "")
         this.AllOrder[x].TeudaRemark5 = this.AllOrder[x].TeudaRemark5 || ""
         this.AllOrder[x].TeudaDeliveryAddr = this._ss.OneClientInfo.Address
         this.AllOrder[x].TeudaDeliveryCity = this._ss.OneClientInfo.CustCity
@@ -4188,7 +4196,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
       //--------------------------------------------------->
 
 
-      const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord=>ord.TeudaNum)
+      const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord => ord.TeudaNum)
 
       //TODO refactor this after V613.2
 
@@ -4202,11 +4210,11 @@ export class ClientsComponent implements OnInit,OnDestroy {
 
       console.log(isTeudaNumAlreadyExisting)
 
-      if (isTeudaNumAlreadyExisting.length){
+      if (isTeudaNumAlreadyExisting.length) {
 
-        const {TeudaNum} = isTeudaNumAlreadyExisting[0]
+        const { TeudaNum } = isTeudaNumAlreadyExisting[0]
 
-        this.AllOrder = this.AllOrder.map(ord=>({...ord,TeudaNum}))
+        this.AllOrder = this.AllOrder.map(ord => ({ ...ord, TeudaNum }))
 
         this.NewCart = TeudaNum
 
@@ -4226,7 +4234,7 @@ export class ClientsComponent implements OnInit,OnDestroy {
         Client_Name: this._ss.OneClientInfo.Client_Name,
         TeudaTotalSum: this.TotalSumOAllOrder,
         TotalLines: this.AllOrder.length,
-        TeudaRemark: this.HearaNewOrder.replace(/[%,&"\/\\]/g, ""),
+        TeudaRemark: (this.HearaNewOrder || "").replace(/[%,&"\/\\]/g, ""),
         Company: this._ss.OneClientInfo.company,
         Status: this.OrderStatusNumberSend
       }).subscribe(

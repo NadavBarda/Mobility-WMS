@@ -175,6 +175,7 @@ export class TeudaComponent implements OnInit {
         HearaForOrder2: ["", Validators.required],
         HearaForOrder3: ["", Validators.required],
         HearaForOrder4: ["", Validators.required],
+        HearaForOrder5: ["", Validators.required],
         ChangePrice: ["", Validators.required],
         ChangeDiscount: ["", Validators.required],
         TotalPrecentAllOrderSum: ["", Validators.required],
@@ -435,6 +436,7 @@ export class TeudaComponent implements OnInit {
         this._ss.HearaNewOrder2 = this.AllOrder[x].TeudaRemark2
         this._ss.HearaNewOrder3 = this.AllOrder[x].TeudaRemark3
         this._ss.HearaNewOrder4 = this.AllOrder[x].TeudaRemark4
+        this._ss.HearaNewOrder5 = this.AllOrder[x].TeudaRemark5
       }
 
     }
@@ -763,6 +765,13 @@ export class TeudaComponent implements OnInit {
     this._ss.HearaNewOrder4 = this.form.controls['HearaForOrder4'].value
 
     localStorage.setItem("HearaForOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['HearaForOrder4'].value))
+
+  }
+  public HearaForOrder5() {
+
+    this._ss.HearaNewOrder5 = this.form.controls['HearaForOrder5'].value
+
+    localStorage.setItem("HearaForOrder5" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['HearaForOrder5'].value))
 
   }
   //==========================================================================================================================================================>
