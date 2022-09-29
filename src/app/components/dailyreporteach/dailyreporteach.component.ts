@@ -5,7 +5,7 @@ import { FormBuilder } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { LoginResponse } from 'src/app/Interfaces/login-response';
 
-export interface OneAllOrder{
+export interface OneAllOrder {
   Stock: number;
   ProductId: string;
   Product_Name: string;
@@ -32,7 +32,7 @@ export interface OneAllOrder{
   TeudaRemark2?: string;
   TeudaRemark3?: string;
   TeudaRemark4?: string;
-  TeudaRemark5?: string|number;
+  TeudaRemark5?: string | number;
   Duplicate: string;
   TeudaItemRemark: string;
   DuplicateOrder: string;
@@ -67,7 +67,7 @@ export class DailyreporteachComponent implements OnInit {
 
   shouldHearotPopupShow = false
 
-  agentInfo:LoginResponse = {}
+  agentInfo: LoginResponse = {}
 
   anyRemarksAtAll = false
 
@@ -101,7 +101,7 @@ export class DailyreporteachComponent implements OnInit {
       this.AllDocTypesSave = decompress(localStorage.getItem('AllDocTypesSave'))
       this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave)
 
-      const {Client_Id,TeudaCompany:company} = this.TeudotDetailsEach[0]
+      const { Client_Id, TeudaCompany: company } = this.TeudotDetailsEach[0]
 
       for (let x = 0; x < this.AllDocTypesSave.length; x++) {
         if (this.AllDocTypesSave[x].Company == company && this.AllDocTypesSave[x].ClientID == Client_Id) {
@@ -110,25 +110,25 @@ export class DailyreporteachComponent implements OnInit {
       }
     }
 
-          if(!this._ss.TeudotDetailsEach){
-            this.router.navigate(['dailyreport'])
-            return
-          }
+    if (!this._ss.TeudotDetailsEach) {
+      this.router.navigate(['dailyreport'])
+      return
+    }
 
 
-    console.log({TeudotDetailsEach:this.TeudotDetailsEach,DocTypePerClient:this.DocTypePerClient})
+    console.log({ TeudotDetailsEach: this.TeudotDetailsEach, DocTypePerClient: this.DocTypePerClient })
 
     const allDocTypeLS = localStorage.getItem('AllDocTypesSave')
 
-    if (allDocTypeLS){
-      this.clientAllDocTypes = JSON.parse( decompress(localStorage.getItem('AllDocTypesSave')))
+    if (allDocTypeLS) {
+      this.clientAllDocTypes = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')))
       console.log(this.clientAllDocTypes);
     }
 
 
-    const [{TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4,TeudaRemark5}] = this.TeudotDetailsEach
-    this.remarksArr = [TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4,TeudaRemark5]
-    this.anyRemarksAtAll = this.remarksArr.filter(rmrk=>rmrk).length > 0
+    const [{ TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5 }] = this.TeudotDetailsEach
+    this.remarksArr = [TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5]
+    this.anyRemarksAtAll = this.remarksArr.filter(rmrk => rmrk).length > 0
 
 
   }
@@ -140,35 +140,36 @@ export class DailyreporteachComponent implements OnInit {
 
   isRemarkPopupOpen = false
   remarksArr = []
-  handleRemarksPopupChangeDisplay(val:boolean){
+  handleRemarksPopupChangeDisplay(val: boolean) {
     this.isRemarkPopupOpen = val
 
   }
 
-  createPdfInServer(){
-    const {TeudaSupplyDate,TeudaNum,TeudaTotalSum,TeudaType:DocType} = this.TeudotDetailsEach[0]
-    const body = {TeudaSupplyDate,TeudaNum,TeudaTotalSum,DocType,
-      itemsArray:this.TeudotDetailsEach.map(teuda=>({
-        ProductId:teuda.ProductId,
-        ProductName:teuda.ProductName,
-        TeudaQuantity:teuda.TeudaQuantity,
-        TeudaPackQuantity:teuda.TeudaPackQuantity,
-        TeudaItemNetPrice:teuda.TeudaItemNetPrice,
-        TeudaItemDiscount:teuda.TeudaItemDiscount || 0,
-        TeudaTotalRow:teuda.TeudaTotalRow
+  createPdfInServer() {
+    const { TeudaSupplyDate, TeudaNum, TeudaTotalSum, TeudaType: DocType } = this.TeudotDetailsEach[0]
+    const body = {
+      TeudaSupplyDate, TeudaNum, TeudaTotalSum, DocType,
+      itemsArray: this.TeudotDetailsEach.map(teuda => ({
+        ProductId: teuda.ProductId,
+        ProductName: teuda.ProductName,
+        TeudaQuantity: teuda.TeudaQuantity,
+        TeudaPackQuantity: teuda.TeudaPackQuantity,
+        TeudaItemNetPrice: teuda.TeudaItemNetPrice,
+        TeudaItemDiscount: teuda.TeudaItemDiscount || 0,
+        TeudaTotalRow: teuda.TeudaTotalRow
       }))
     }
-    this._ss.createPDFInIndex(body).subscribe((res:any)=>{
-      if (!res.err) {alert('קובץ PDF נוצר בהצלחה!')}
-      else {alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...')}
+    this._ss.createPDFInIndex(body).subscribe((res: any) => {
+      if (!res.err) { alert('קובץ PDF נוצר בהצלחה!') }
+      else { alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...') }
     },
-    err=>{
-      alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...')
-    })
+      err => {
+        alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...')
+      })
   }
 
 
-  openDuplicatePopup(bool:boolean){
+  openDuplicatePopup(bool: boolean) {
     this.PopDuplicate = bool
   }
 
@@ -188,7 +189,7 @@ export class DailyreporteachComponent implements OnInit {
 
     for (let x = 0; x < this._ss.TeudotDetailsEach.length; x++) {
 
-      const order:OneAllOrder = {
+      const order: OneAllOrder = {
         Stock: this._ss.TeudotDetailsEach[x].Stock,
         ProductId: this._ss.TeudotDetailsEach[x].ProductId,
         Product_Name: this._ss.TeudotDetailsEach[x].Product_Name,
@@ -219,10 +220,10 @@ export class DailyreporteachComponent implements OnInit {
         DuplicateOrder: "true",
         IfChangePriceOrDisc: this._ss.TeudotDetailsEach[x].IfChangePriceOrDisc,
         PriceInInput: this._ss.TeudotDetailsEach[x].Price,
-        TeudaNum:new Date().getTime() + "000" + this._ss.AgentIdConnected
+        TeudaNum: new Date().getTime() + "000" + this._ss.AgentIdConnected
       }
 
-      if (this._ss.CustomerInformation.CopyRemark === '1'){
+      if (this._ss.CustomerInformation.CopyRemark === '1') {
         order.TeudaRemark = this._ss.TeudotDetailsEach[x].TeudaRemark
         order.TeudaRemark1 = this._ss.TeudotDetailsEach[x].TeudaRemark1
         order.TeudaRemark2 = this._ss.TeudotDetailsEach[x].TeudaRemark2
@@ -230,8 +231,8 @@ export class DailyreporteachComponent implements OnInit {
         order.TeudaRemark4 = this._ss.TeudotDetailsEach[x].TeudaRemark4
         order.TeudaRemark5 = this._ss.TeudotDetailsEach[x].TeudaTotalSum
 
-        if (this._ss.CustomerInformation.CustNum == '61'){
-          order.TeudaRemark5 = +order.TeudaRemark5 / 0.7
+        if (this._ss.CustomerInformation.CustNum == '61') {
+          order.TeudaRemark5 = this._ss.roundNumberTo2Decimals(+order.TeudaRemark5 / 0.7)
         }
       }
 
@@ -241,8 +242,6 @@ export class DailyreporteachComponent implements OnInit {
     }
 
     localStorage.setItem("AllOrder" + this.TeudotDetailsEach[0].Client_Id + Type + this._ss.CompanyNumForDuplicate, JSON.stringify(this.AllOrder))
-
-    '7 11  חברה 61'
 
     this.ConfirmPop = true
     this.PopDuplicate = false
@@ -262,7 +261,7 @@ export class DailyreporteachComponent implements OnInit {
 
   }
 
-  getRemarkHeader(i:number){
+  getRemarkHeader(i: number) {
     switch (i) {
       case 0:
         return 'הערה ראשית'

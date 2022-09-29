@@ -175,6 +175,7 @@ export class TeudaComponent implements OnInit {
         HearaForOrder2: ["", Validators.required],
         HearaForOrder3: ["", Validators.required],
         HearaForOrder4: ["", Validators.required],
+        HearaForOrder5: ["", Validators.required],
         ChangePrice: ["", Validators.required],
         ChangeDiscount: ["", Validators.required],
         TotalPrecentAllOrderSum: ["", Validators.required],
@@ -435,6 +436,7 @@ export class TeudaComponent implements OnInit {
         this._ss.HearaNewOrder2 = this.AllOrder[x].TeudaRemark2
         this._ss.HearaNewOrder3 = this.AllOrder[x].TeudaRemark3
         this._ss.HearaNewOrder4 = this.AllOrder[x].TeudaRemark4
+        this._ss.HearaNewOrder5 = this.AllOrder[x].TeudaRemark5
       }
 
     }
@@ -763,6 +765,13 @@ export class TeudaComponent implements OnInit {
     this._ss.HearaNewOrder4 = this.form.controls['HearaForOrder4'].value
 
     localStorage.setItem("HearaForOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['HearaForOrder4'].value))
+
+  }
+  public HearaForOrder5() {
+
+    this._ss.HearaNewOrder5 = this.form.controls['HearaForOrder5'].value
+
+    localStorage.setItem("HearaForOrder5" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['HearaForOrder5'].value))
 
   }
   //==========================================================================================================================================================>
@@ -1518,7 +1527,7 @@ export class TeudaComponent implements OnInit {
 
             this.AllOrder[x].TeudaItemDiscount = 0
             this.AllOrder[x].TeudaItemRemark = this.AllOrder[x].TeudaItemRemark
-            this.AllOrder[x].TeudaRemark = this.HearaNewOrder.replace(/[%,"\/\\]/g, "")
+            this.AllOrder[x].TeudaRemark = (this.HearaNewOrder || "").replace(/[%,"\/\\]/g, "")
             this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].YehidotPrice + this.AllOrder[x].ArizotPrice
             this.AllOrder[x].TeudaTotalSumBrouto = 0
             this.AllOrder[x].TeudaTotalSumBeforeVat = 0
@@ -1541,10 +1550,10 @@ export class TeudaComponent implements OnInit {
             this.AllOrder[x].TeudaNumDupFrom = ""
             this.AllOrder[x].TuedaErpDocNum = ""
             this.AllOrder[x].TeuddaErpErrMessage = ""
-            this.AllOrder[x].TeudaRemark1 = this._ss.HearaNewOrder1.replace(/[%,"\/\\]/g, "")
-            this.AllOrder[x].TeudaRemark2 = this._ss.HearaNewOrder2.replace(/[%,"\/\\]/g, "")
-            this.AllOrder[x].TeudaRemark3 = this._ss.HearaNewOrder3.replace(/[%,\/"\\]/g, "")
-            this.AllOrder[x].TeudaRemark4 = this._ss.HearaNewOrder4.replace(/[%,\/"\\]/g, "")
+            this.AllOrder[x].TeudaRemark1 = (this._ss.HearaNewOrder1 || "").replace(/[%,"\/\\]/g, "")
+            this.AllOrder[x].TeudaRemark2 = (this._ss.HearaNewOrder2 || "").replace(/[%,"\/\\]/g, "")
+            this.AllOrder[x].TeudaRemark3 = (this._ss.HearaNewOrder3 || "").replace(/[%,\/"\\]/g, "")
+            this.AllOrder[x].TeudaRemark4 = (this._ss.HearaNewOrder4 || "").replace(/[%,\/"\\]/g, "")
             this.AllOrder[x].TeudaRemark5 = this.AllOrder[x].TeudaRemark5 || '' // For CopyRemark == 1
             this.AllOrder[x].TeudaDeliveryAddr = this._ss.OneClientInfo.Address
             this.AllOrder[x].TeudaDeliveryCity = this._ss.OneClientInfo.CustCity
@@ -1664,7 +1673,7 @@ export class TeudaComponent implements OnInit {
               Client_Name: this._ss.OneClientInfo.Client_Name,
               TeudaTotalSum: this.CustDiscountShow,
               TotalLines: this.AllOrder.length,
-              TeudaRemark: this.HearaNewOrder.replace(/[%,"\/\\]/g, ""),
+              TeudaRemark: (this.HearaNewOrder || "").replace(/[%,"\/\\]/g, ""),
               Company: this._ss.OneClientInfo.company,
               Status: this.OrderStatusNumberSend,
               ClientId: this._ss.OneClientInfo.ClientId,
@@ -1813,7 +1822,7 @@ export class TeudaComponent implements OnInit {
               Client_Name: this._ss.OneClientInfo.Client_Name,
               TeudaTotalSum: this.CustDiscountShow,
               TotalLines: this.AllOrder.length,
-              TeudaRemark: this.HearaNewOrder.replace(/[%",\/\\]/g, ""),
+              TeudaRemark: (this.HearaNewOrder || "").replace(/[%",\/\\]/g, ""),
               Company: this._ss.OneClientInfo.company,
               Status: this.OrderStatusNumberSend
             }).subscribe(

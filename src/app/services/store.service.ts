@@ -74,7 +74,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V618.7"
+  public VersionNumber = "V618.8"
 
   public SaveTeudotDohot = null
 
@@ -97,6 +97,7 @@ export class StoreService {
   public HearaNewOrder2 = ""
   public HearaNewOrder3 = ""
   public HearaNewOrder4 = ""
+  public HearaNewOrder5 = ""
 
   public AllSavedMahlakot = null
   public SaveMainGroups = null
@@ -179,6 +180,9 @@ export class StoreService {
     return string.replaceAll('\\', '\\\\').replaceAll('\*', '\\\*').replaceAll('\+', '\\\+').replaceAll('\)', '\\\)').replaceAll('\(', '\\\(')
   }
 
+  roundNumberTo2Decimals(num:number|string){
+    return Intl.NumberFormat("en-US", {maximumFractionDigits: 2}).format(+num)
+  }
 
 
 
