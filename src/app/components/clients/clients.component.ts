@@ -560,15 +560,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
                                     localStorage.setItem('Maslul', compress(JSON.stringify(this.Maslul)));
 
-                  this.Status = "מעדכן חובות לקוחות..."
-                  this._ss.GetAllClientsInfoDebt().subscribe(
-                    res => {
-
-                      this.AllHovotHeaders = res
-                      this.AllHovotHeaders = this.AllHovotHeaders.recordset
-
-                      localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));
-
                                     this.Status = "מעדכן הנחות..."
                                     this._ss.GetGroupDiscounts().subscribe({
                                       next: (res: any) => {
@@ -647,17 +638,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                     }
                                     )
 
-                                  }, err => {
-                                    this.Status = "מייד מסיימים..."
-                                    setTimeout(() => {
-                                      if (this._ss.isMovingToDohot) {
-                                        this.router.navigate(['dohot'])
-                                        return
-                                      }
-                                      window.location.reload()
-                                    }, 2000);
-                                  }
-                                )
                                   }, err => {
                                     this.Status = "מייד מסיימים..."
                                     setTimeout(() => {

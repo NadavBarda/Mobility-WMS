@@ -90,14 +90,17 @@ export class ClientcardComponent implements OnInit {
 
             // alert("ישנה תקלת תקשורת, לא ניתן להביא חובות");
 
-            this.LoadingHovot = true
+            this.hovotStatus = "לא ניתן להביא חובות חדשים בשל תקלת תקשורת"
+
+            // this.LoadingHovot = true
 
             if (this._ss.AutoMoveHovot === 1) {
               this.router.navigate(['clienthovot'])
             }
           }else {
-            alert("ישנה תקלת תקשורת, לא ניתן לראות חובות");
+            this.hovotStatus = "ישנה תקלת תקשורת, לא ניתן לראות חובות"
           }
+          this.LoadingHovot = true
         }, 15000);
 
         if (localStorage.getItem('AllHovotHeaders') !== null && this.online === false) {
@@ -114,6 +117,9 @@ export class ClientcardComponent implements OnInit {
 
             }
           }
+
+          this.hovotStatus = "לא ניתן להביא חובות חדשים בשל תקלת תקשורת"
+
 
           if (this._ss.AutoMoveHovot === 1) {
             this.router.navigate(['clienthovot'])
@@ -148,15 +154,16 @@ export class ClientcardComponent implements OnInit {
 
                   }
                 }
-                // alert("ישנה תקלת תקשורת, ניתן לעבוד רק עם חובות ישנים");
 
-                this.LoadingHovot = true
+                this.hovotStatus = "לא ניתן להביא חובות חדשים בשל תקלת תקשורת"
+
                 if (this._ss.AutoMoveHovot === 1) {
                   this.router.navigate(['clienthovot'])
                 }
               } else {
-                alert("ישנה תקלה בשרת, לא ניתן לראות חובות");
+                this.hovotStatus = "ישנה תקלת תקשורת, לא ניתן לראות חובות"
               }
+              this.LoadingHovot = true
               // this.router.navigate(['clients'])
             }
           )
