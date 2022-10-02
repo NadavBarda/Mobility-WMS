@@ -116,10 +116,10 @@
             <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
           </div>
           <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">חובות</div>
-          <div class="client-profile__value client-profile__value_debt col" dir="ltr"
+          <div class="client-profile__value client-profile__value_debt col"
             style="font-size: 19px;font-weight: 600;" [style.fontWeight]="OneClientInfo.COD < 0 ? '700':null"
             [style.color]="OneClientInfo.COD < 0 ? 'red':null">
-            {{this.OneClientInfo.COD | currency:'ILS':'symbol':'1.0-2'}}
+            {{(OneClientInfo.COD | currency:'ILS':'symbol':'1.0-2') + (hovotStatus ? (' - ' + hovotStatus) : '') }}
           </div>
           <div class="client-profile__icon client-profile__icon_arrow-left image col">
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">

@@ -34,7 +34,7 @@ export class DohmechiraComponent implements OnInit {
   HasMultipleCompanys
   ShowCompanys
 
-  sortArr = [true,false,false,false]
+  sortArr = [true, false, false, false]
 
   longestClientId = 0
 
@@ -90,7 +90,7 @@ export class DohmechiraComponent implements OnInit {
 
     this.AllClients = this.AllClientsSearch
 
-    this.longestClientId = Math.max(this.longestClientId, ...this.AllClients.map(cl=>cl.ClientId.length))
+    this.longestClientId = Math.max(this.longestClientId, ...this.AllClients.map(cl => cl.ClientId.length))
 
     this.HasMultipleCompanys = localStorage.getItem("HasMultipleCompanys")
 
@@ -118,38 +118,40 @@ export class DohmechiraComponent implements OnInit {
 
 
     this._ss.getNumOfProductsPurchasedWithClient().subscribe({
-      next:(res:any)=>{
+      next: (res: any) => {
 
-        if (typeof res === 'string'){
+        if (typeof res === 'string') {
           console.log('no tdashkabala');
           return
         }
 
         this.hasTDashKabalaQueries = true;
 
-        const obj = res.recordset.reduce((prev,curr)=>{
+        const obj = res.recordset.reduce((prev, curr) => {
 
-          const {ClientID,products} = curr
+          const { ClientID, products } = curr
 
 
-            prev[ClientID] = {}
-            prev[ClientID].products = products
+          prev[ClientID] = {}
+          prev[ClientID].products = products
 
 
           // prev[ClientID].products += products
 
 
           return prev
-        },{})
+        }, {})
 
-        this.AllClientsSearch = this.AllClients = this.AllClientsSearch.map(cls=>(
-          {...cls,
-            numOfProductsPurchased:obj[cls.ClientId]?.products||0}
-          ))
-    }
+        this.AllClientsSearch = this.AllClients = this.AllClientsSearch.map(cls => (
+          {
+            ...cls,
+            numOfProductsPurchased: obj[cls.ClientId]?.products || 0
+          }
+        ))
+      }
 
 
-  })
+    })
 
 
 
@@ -160,7 +162,7 @@ export class DohmechiraComponent implements OnInit {
   //=====================================================================================================================================================================================================================================================================>
 
 
-  sortString(valueToSortBy:string,arrayToSort:string){
+  sortString(valueToSortBy: string, arrayToSort: string) {
     let bool
     let i
 
@@ -183,24 +185,24 @@ export class DohmechiraComponent implements OnInit {
         return
     }
     bool = this.sortArr[i]
-    this.sortArr = this.sortArr.map(_=>false)
+    this.sortArr = this.sortArr.map(_ => false)
 
-    this.sortArr[0] = bool
+    this.sortArr[i] = bool
 
 
     if (bool) {
-      this[arrayToSort].sort((a,b)=>new Intl.Collator('he').compare(b[valueToSortBy],a[valueToSortBy]));
+      this[arrayToSort].sort((a, b) => new Intl.Collator('he').compare(b[valueToSortBy], a[valueToSortBy]));
     } else {
-      this[arrayToSort].sort((a,b)=>new Intl.Collator('he').compare(a[valueToSortBy],b[valueToSortBy]));
+      this[arrayToSort].sort((a, b) => new Intl.Collator('he').compare(a[valueToSortBy], b[valueToSortBy]));
     }
 
     this.sortArr[i] = !bool
 
   }
 
-  sortArrNumber = [true, false, false]
+  sortArrNumber = [false, false, false]
 
-  sortNumber(valueToSortBy:string,arrayToSort:string){
+  sortNumber(valueToSortBy: string, arrayToSort: string) {
     let bool
     let i
 
@@ -208,10 +210,10 @@ export class DohmechiraComponent implements OnInit {
       case 'numOfProductsPurchased':
         i = 0
         break;
-      case 'yymm':
+      case 'sumqty':
         i = 1
         break;
-      case 'tot':
+      case 'sumtotalrows':
         i = 2
         break;
 
@@ -219,19 +221,19 @@ export class DohmechiraComponent implements OnInit {
         console.log('I should never return');
         return
     }
-    bool = this.sortArr[i]
-    this.sortArr = this.sortArr.map(_=>false)
+    bool = this.sortArrNumber[i]
+    this.sortArrNumber = this.sortArrNumber.map(_ => false)
 
-    this.sortArr[0] = bool
+    this.sortArrNumber[i] = bool
 
 
-    if (bool) {
-      this[arrayToSort].sort((a,b)=>(+String(b[valueToSortBy]).replace(/-/g,'') - +String(a[valueToSortBy]).replace(/-/g,'')));
+    if (!bool) {
+      this[arrayToSort].sort((a, b) => (+String(b[valueToSortBy]).replace(/-/g, '') - +String(a[valueToSortBy]).replace(/-/g, '')));
     } else {
-      this[arrayToSort].sort((a,b)=>(+String(a[valueToSortBy]).replace(/-/g,'') - +String(b[valueToSortBy]).replace(/-/g,'')));
+      this[arrayToSort].sort((a, b) => (+String(a[valueToSortBy]).replace(/-/g, '') - +String(b[valueToSortBy]).replace(/-/g, '')));
     }
 
-    this.sortArr[i] = !bool
+    this.sortArrNumber[i] = !bool
   }
 
   public MoveToDohotMotzarim() {
@@ -270,103 +272,106 @@ export class DohmechiraComponent implements OnInit {
     this.loading = true
     this.scrollY = window.scrollY
 
-    if (!this.hasTDashKabalaQueries){
+    if (!this.hasTDashKabalaQueries) {
 
-      this.getProductsOldMethod(ClientId,company)
+      this.getProductsOldMethod(ClientId, company)
 
     } else {
 
-    this._ss.getSecondPageOfDohMechira(ClientId).subscribe({
-      next:(res:any)=>{
+      this._ss.getSecondPageOfDohMechira(ClientId).subscribe({
+        next: (res: any) => {
 
-      if (res.recordset.length){
-        this.AllProductsSearch = this.AllProducts = res.recordset
-        this.loading = false;
-        return
-      }
-    }
-  }
-    )
-    }
-
-  //   this._ss.getCustItemSalesProducts(ClientId,company).subscribe({
-  //     next:res=>{
-
-  //       console.log(res)
-
-  //       if (typeof res !== 'string'){
-  //         this.loading = false
-  //         this.hasUpdatedChart = true
-  //         this.ProductsNumOfTimes = [...res.recordset]
-
-  //         for (let x = 0; x < this.AllProductsSearch.length; x++) {
-  //           // this.AllProductsSearch[x] = {...this.AllProductsSearch[x],sumqty:0,sumtotalrows:0}
-  //           this.AllProductsSearch[x].sumqty = 0
-  //           this.AllProductsSearch[x].sumtotalrows = 0
-
-  //           for (let y = 0; y < this.ProductsNumOfTimes.length; y++) {
-
-  //             if (this.AllProductsSearch[x].ProductId === this.ProductsNumOfTimes[y].ProductId) {
-
-  //               this.AllProductsSearch[x] = {...this.ProductsNumOfTimes[y]}
-
-  //               // Make loop go faster weeee
-  //               this.ProductsNumOfTimes.splice(y, 1)
-
-  //             }
-
-  //           }
-  //         }
-
-  //       this.AllProducts = this.AllProductsSearch
-
-
-  //         return
-  //       }
-
-  //       this.getProductsOldMethod(ClientId,company)
-
-  //   },
-  // error:(err) => {
-  //   this.getProductsOldMethod(ClientId,company)
-
-  // },})
-
-
-  }
-
-  getProductsOldMethod(ClientId, company){
-    this._ss.GetAllPricesDohot(ClientId, company).subscribe(
-     {next:res => {
-
-        this.ProductsNumOfTimes = res
-        this.ProductsNumOfTimes = this.ProductsNumOfTimes.recordset
-
-
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          for (let y = 0; y < this.ProductsNumOfTimes.length; y++) {
-            if (this.AllProductsSearch[x].ProductId === this.ProductsNumOfTimes[y].ProductId) {
-
-              this.AllProductsSearch[x] = this.ProductsNumOfTimes[y]
-
-            }
-
+          this.loading = false;
+          if (res.recordset.length) {
+            this.AllProductsSearch = this.AllProducts = res.recordset
+            this.hasUpdatedChart = true;
+            return
           }
         }
+      }
+      )
+    }
 
-        this.loading = false
-        this.hasUpdatedChart = false
+    //   this._ss.getCustItemSalesProducts(ClientId,company).subscribe({
+    //     next:res=>{
+
+    //       console.log(res)
+
+    //       if (typeof res !== 'string'){
+    //         this.loading = false
+    //         this.hasUpdatedChart = true
+    //         this.ProductsNumOfTimes = [...res.recordset]
+
+    //         for (let x = 0; x < this.AllProductsSearch.length; x++) {
+    //           // this.AllProductsSearch[x] = {...this.AllProductsSearch[x],sumqty:0,sumtotalrows:0}
+    //           this.AllProductsSearch[x].sumqty = 0
+    //           this.AllProductsSearch[x].sumtotalrows = 0
+
+    //           for (let y = 0; y < this.ProductsNumOfTimes.length; y++) {
+
+    //             if (this.AllProductsSearch[x].ProductId === this.ProductsNumOfTimes[y].ProductId) {
+
+    //               this.AllProductsSearch[x] = {...this.ProductsNumOfTimes[y]}
+
+    //               // Make loop go faster weeee
+    //               this.ProductsNumOfTimes.splice(y, 1)
+
+    //             }
+
+    //           }
+    //         }
+
+    //       this.AllProducts = this.AllProductsSearch
 
 
-        this.AllProducts = this.AllProductsSearch
+    //         return
+    //       }
 
-      },
-      error:(err) => {
-        alert('לא ניתן להביא נתונים')
-        console.log(err);
-        this.loading = false
-        this.hasUpdatedChart = false
-    },})
+    //       this.getProductsOldMethod(ClientId,company)
+
+    //   },
+    // error:(err) => {
+    //   this.getProductsOldMethod(ClientId,company)
+
+    // },})
+
+
+  }
+
+  getProductsOldMethod(ClientId, company) {
+    this._ss.GetAllPricesDohot(ClientId, company).subscribe(
+      {
+        next: res => {
+
+          this.ProductsNumOfTimes = res
+          this.ProductsNumOfTimes = this.ProductsNumOfTimes.recordset
+
+
+          for (let x = 0; x < this.AllProductsSearch.length; x++) {
+            for (let y = 0; y < this.ProductsNumOfTimes.length; y++) {
+              if (this.AllProductsSearch[x].ProductId === this.ProductsNumOfTimes[y].ProductId) {
+
+                this.AllProductsSearch[x] = this.ProductsNumOfTimes[y]
+
+              }
+
+            }
+          }
+
+          this.loading = false
+          this.hasUpdatedChart = false
+
+
+          this.AllProducts = this.AllProductsSearch
+
+        },
+        error: (err) => {
+          alert('לא ניתן להביא נתונים')
+          console.log(err);
+          this.loading = false
+          this.hasUpdatedChart = false
+        },
+      })
   }
 
 
@@ -374,7 +379,7 @@ export class DohmechiraComponent implements OnInit {
   public SortNumOfTimes() {
 
     // Better to do comparison one time instead of every time inside sort
-    if (this.NumOfUp){
+    if (this.NumOfUp) {
       this.AllProducts.sort(function (a, b) {
         return b.NumOfTimes - a.NumOfTimes;
       });
