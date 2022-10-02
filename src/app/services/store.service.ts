@@ -74,7 +74,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V618.8"
+  public VersionNumber = "V619"
 
   public SaveTeudotDohot = null
 
@@ -1034,6 +1034,10 @@ export class StoreService {
 
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-sum-quantity-per-client-products-client/${this.AgentIdConnected}/${ClientId}`)
   }
+
+    getFirstPageOfDohotMotzarimReverse(){
+      return this.http.get(this.CustomerInformation.CustServer + '/mobil/get-sum-quantity-per-product/' + this.AgentIdConnected)
+    }
 
   getDohotAgentCategoriesPerformance(){
 
