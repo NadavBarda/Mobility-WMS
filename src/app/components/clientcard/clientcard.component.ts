@@ -1,16 +1,16 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
-import { delay, Subscription } from 'rxjs';
+import { Subject, Subscription, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-clientcard',
   templateUrl: './clientcard.component.html',
   styleUrls: ['./clientcard.component.css']
 })
-export class ClientcardComponent implements OnInit {
+export class ClientcardComponent implements OnInit,OnDestroy {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
@@ -30,6 +30,8 @@ export class ClientcardComponent implements OnInit {
   hovot$:Subscription
   timeoutID:number
   hovotStatus
+
+  destroy$ = new Subject<void>()
 
   ngOnInit(): void {
 
@@ -129,7 +131,7 @@ export class ClientcardComponent implements OnInit {
 
           this.LoadingHovot = false
 
-          this.hovot$ = this._ss.GetOneClientInfoDebt(this.OneClientInfo.ClientId).subscribe(
+          this.hovot$ = this._ss.GetOneClientInfoDebt(this.OneClientInfo.ClientId).pipe(takeUntil(this.destroy$)).subscribe(
             res => {
               clearTimeout(this.timeoutID)
               this._ss.OneClientInfoDebt = res
@@ -140,6 +142,7 @@ export class ClientcardComponent implements OnInit {
                 this.router.navigate(['clienthovot'])
               }
             }, err => {
+              clearTimeout(this.timeoutID)
               if (localStorage.getItem('AllHovotHeaders') !== null) {
               clearTimeout(this.timeoutID)
                 this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'))
@@ -175,7 +178,7 @@ export class ClientcardComponent implements OnInit {
 
 
         if (this._ss.AllOrdersDetailsClient === null) {
-          this._ss.GetAllTeudot().subscribe(
+          this._ss.GetAllTeudot().pipe(takeUntil(this.destroy$)).subscribe(
             res => {
 
               this.ForLenghtError = res
@@ -213,6 +216,15 @@ export class ClientcardComponent implements OnInit {
       }
     }
 
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next()
+    this.destroy$.complete()
+
+    if (typeof this.timeoutID == 'number'){
+      clearTimeout(this.timeoutID)
+    }
   }
 
   //==========================================================================================================================================================>

@@ -99,8 +99,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   public IgnorMinPrice
 
-  // filteredGroupDiscountsOnlyIfPinkOrBlue = []
-
   allGroupDiscounts: AllGroupDiscounts[] = []
 
   windowVisibilityObservable$: Observable<Event>
@@ -1825,10 +1823,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     for (let x = 0; x < this.AllProductsSearch.length; x++) {
       this.AllProductsSearch[x].Product_NameFilterd = this.AllProductsSearch[x].Product_Name.toLowerCase()
-      // this.AllProductsSearch[x].Product_NameFilterd = this.AllProductsSearch[x].Product_Name
+      this.AllProductsSearch[x].ProductIdFilterd = this.AllProductsSearch[x].ProductId
       for (let y = 0; y < this.AllProductsSearch[x].Product_NameFilterd.length; y++) {
         if (this.AllProductsSearch[x].Product_NameFilterd.toString().slice(y, y + 1) === "/" || this.AllProductsSearch[x].Product_NameFilterd.toString().slice(y, y + 1) === "r" || this.AllProductsSearch[x].Product_NameFilterd.toString().slice(y, y + 1) === "x" || this.AllProductsSearch[x].Product_NameFilterd.toString().slice(y, y + 1) === "+") {
           this.AllProductsSearch[x].Product_NameFilterd = this.AllProductsSearch[x].Product_NameFilterd.slice(0, y) + this.AllProductsSearch[x].Product_NameFilterd.slice(y + 1, this.AllProductsSearch[x].Product_NameFilterd.length);
+        }
+      }
+      for (let y = 0; y < this.AllProductsSearch[x].ProductIdFilterd.length; y++) {
+        if (this.AllProductsSearch[x].ProductIdFilterd.toString().slice(y, y + 1) === "/" || this.AllProductsSearch[x].ProductIdFilterd.toString().slice(y, y + 1) === "r" || this.AllProductsSearch[x].ProductIdFilterd.toString().slice(y, y + 1) === "x" || this.AllProductsSearch[x].ProductIdFilterd.toString().slice(y, y + 1) === "+") {
+          this.AllProductsSearch[x].ProductIdFilterd = this.AllProductsSearch[x].ProductIdFilterd.slice(0, y) + this.AllProductsSearch[x].ProductIdFilterd.slice(y + 1, this.AllProductsSearch[x].ProductIdFilterd.length);
         }
       }
     }
@@ -5887,7 +5890,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
           if (this.form.controls['ProductSearch'].value.length > 2) {
             for (let x = 0; x < this.AllProductsSearch.length; x++) {
               for (let z = 0; z < 50; z++) {
-                if (this.AllProductsSearch[x].ProductId.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length).toLowerCase()
+                if (this.AllProductsSearch[x].ProductId.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length).toLowerCase() ||
+                this.AllProductsSearch[x].ProductIdFilterd.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length).toLowerCase()
                 ) {
                   let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[x].ProductId);
                   if (data === undefined) {
@@ -5987,6 +5991,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                   this.AllProductsSearch[x].ProductId.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
                   this.AllProductsSearch[x].ItemBarcode.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
                   this.AllProductsSearch[x].Product_NameFilterd.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
+                  this.AllProductsSearch[x].ProductIdFilterd.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
                   this.AllProductsSearch[x].ItemExtra1.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase()
                 ) {
                   let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[x].ProductId);
@@ -6153,6 +6158,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
               this.SaveSectionSearch[x].ProductId.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
               this.SaveSectionSearch[x].ItemBarcode.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
               this.SaveSectionSearch[x].Product_NameFilterd.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
+              this.SaveSectionSearch[x].ProductIdFilterd.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
               this.SaveSectionSearch[x].ItemExtra1.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase()
             ) {
               let data = this.AllProducts.find(ob => ob.ProductId === this.SaveSectionSearch[x].ProductId);
