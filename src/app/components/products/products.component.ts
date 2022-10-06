@@ -2972,7 +2972,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
           });
 
           this.AllProducts = this.SaveSectionSearch
+
           localStorage.setItem('SeeDateOrNumOfTimes', 'false')
+
+          this.SearchProducts()
 
         }
 
@@ -2982,10 +2985,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       localStorage.setItem('SeeDateOrNumOfTimes', 'true')
 
+      this.SearchProducts()
+
     }
 
     if (num === 2) {
       this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a,b)=>new Intl.Collator('he').compare(a.Product_Name,b.Product_Name))
+
+      this.SearchProducts()
+
       // this[arrayToSort].sort((a,b)=>new Intl.Collator('he').compare(b[valueToSortBy],a[valueToSortBy]));
 
     }
@@ -3038,6 +3046,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.AllProducts[x].present.showContent = false
 
     }
+
+    this.SearchProducts()
+
 
     this.Groups = []
     for (let x = 0; x < this.GroupsSearch.length; x++) {
