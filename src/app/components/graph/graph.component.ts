@@ -1,9 +1,10 @@
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
-import { compress, decompress } from 'lz-string';
+import { decompress } from 'lz-string';
+import bb, { Chart, pie } from "billboard.js";
+import { forkJoin, map } from 'rxjs';
 
 @Component({
   selector: 'app-graph',
@@ -11,40 +12,294 @@ import { compress, decompress } from 'lz-string';
   styleUrls: ['./graph.component.css']
 })
 export class GraphComponent implements OnInit {
-  graphType = 'type-1';
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerAbsolute = false;
-  showLogoutPopup = false;
+  // graphType = 'type-1';
+  // burgerMenu = false;
+  // burgerMenuNoScroll = false;
+  // headerAbsolute = false;
+  // showLogoutPopup = false;
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  public AdminSeeAgents
+  public AgentPerDate
+  public AgentPerDateOne
+  public AdminSeeAgentsMain
+  public form: FormGroup
+  public TodayDate = new Date()
+
+  public Total = 0
+
+
+  shouldShowCompanies: number = 0
+
+  agentsToGet = []
+
+  loadedGraph = false
+
+  chart: Chart
+
+  windowDimensions = {
+    width:innerWidth,
+    height:innerHeight,
+  }
+
+  agentsToSuffocateServerWithQueries = new Set<string>()
+
+  monthsResData = []
+
+  currentlyDisplayedMonthAllAgents = []
+
+
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
   ngOnInit(): void {
+
+
+    if (this._ss.CustomerInformation === null) {
+      if (localStorage.getItem("CustomerInformation") !== null) {
+        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
+        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
+      }
+    }
+
+    if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+
+      this._ss.UserNameConnected = localStorage.getItem('UserName')
+      this._ss.AgentIdConnected = localStorage.getItem('AgentId')
+    } else {
+      this.router.navigate(['login'])
+    }
+
+    if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+
+      this.form = this._fb.group({
+        Date: ["", Validators.required],
+      })
+
+      this._ss.UserNameConnected = localStorage.getItem('UserName')
+      this._ss.AgentIdConnected = localStorage.getItem('AgentId')
+
+      if (this._ss.CustomerInformation.Submanagers == '1') {
+
+        if (!this._ss.agentsOfSubmanager.length) {
+
+          this._ss.getAdminAgents().subscribe({
+            next: res => {
+
+              if (typeof res == 'string') {
+                alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית')
+                return
+              }
+
+              this.agentsToGet = res.recordset.map(obj => obj.Agent)
+              this.agentsToGet.push(this._ss.AgentIdConnected)
+
+              this.getAgentList()
+
+
+            },
+            error: (err) => {
+              alert("שגיאת שרת")
+            },
+          })
+
+        } else {
+          this.agentsToGet = this._ss.agentsOfSubmanager
+          this.getAgentList()
+
+        }
+
+      } else {
+        this.getAgentList()
+      }
+
+    } else {
+
+      this.router.navigate(['login'])
+
+    }
+
+
+    // setTimeout(function () {
+    //   chart.load({
+    //     columns: [
+    //       ["setosa", 0.2, 0.2, 0.2, 0.2, 0.2, 0.4, 0.3, 0.2, 0.2, 0.1, 0.2, 0.2, 0.1, 0.1, 0.2, 0.4, 0.4, 0.3, 0.3, 0.3, 0.2, 0.4, 0.2, 0.5, 0.2, 0.2, 0.4, 0.2, 0.2, 0.2, 0.2, 0.4, 0.1, 0.2, 0.2, 0.2, 0.2, 0.1, 0.2, 0.2, 0.3, 0.3, 0.2, 0.6, 0.4, 0.3, 0.2, 0.2, 0.2, 0.2],
+    //       ["versicolor", 1.4, 1.5, 1.5, 1.3, 1.5, 1.3, 1.6, 1.0, 1.3, 1.4, 1.0, 1.5, 1.0, 1.4, 1.3, 1.4, 1.5, 1.0, 1.5, 1.1, 1.8, 1.3, 1.5, 1.2, 1.3, 1.4, 1.4, 1.7, 1.5, 1.0, 1.1, 1.0, 1.2, 1.6, 1.5, 1.6, 1.5, 1.3, 1.3, 1.3, 1.2, 1.4, 1.2, 1.0, 1.3, 1.2, 1.3, 1.3, 1.1, 1.3],
+    //       ["virginica", 2.5, 1.9, 2.1, 1.8, 2.2, 2.1, 1.7, 1.8, 1.8, 2.5, 2.0, 1.9, 2.1, 2.0, 2.4, 2.3, 1.8, 2.2, 2.3, 1.5, 2.3, 2.0, 2.0, 1.8, 2.1, 1.8, 1.8, 1.8, 2.1, 1.6, 1.9, 2.0, 2.2, 1.5, 1.4, 2.3, 2.4, 1.8, 1.8, 2.1, 2.4, 2.3, 1.9, 2.3, 2.5, 2.3, 1.9, 2.0, 2.3, 1.8],
+    //     ]
+    //   });
+    // }, 1500);
+  }
+
+  getAgentList() {
+    this._ss.GetAgentsList(this.agentsToGet).subscribe(
+      async (res: any) => {
+
+        this.AdminSeeAgents = []
+        // this.AdminSeeAgents = this.AdminSeeAgents.recordset
+        this.AdminSeeAgentsMain = res.recordset
+
+        const data = {
+          columns: [],
+          type: pie(),
+          onclick: function (d, i) {
+            console.log("onclick", d, i);
+          },
+        }
+
+        const companiesSet: Set<number> = new Set()
+        // const todayAgentsSet:Set<string> = new Set()
+
+
+        for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
+
+          // Boy do I love Set. Much faster than .filter
+          companiesSet.add(this.AdminSeeAgentsMain[x].cm)
+          this.agentsToSuffocateServerWithQueries.add(this.AdminSeeAgentsMain[x].ag)
+
+          if (this.AdminSeeAgentsMain[x].td.slice(0, 10) === this.TodayDate.toISOString().slice(0, 10)) {
+
+            this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x])
+            this.Total += this.AdminSeeAgentsMain[x].sum1
+            data.columns.push([this.AdminSeeAgentsMain[x].agn, this.AdminSeeAgentsMain[x].sum1])
+
+          }
+
+        }
+
+        this.shouldShowCompanies = [...companiesSet].length
+
+
+        const agentsArr = [...this.agentsToSuffocateServerWithQueries]
+
+        const agentsArr$ = agentsArr.map(ag=>this._ss.AdminAgentsSalesThird(ag,1))
+
+        forkJoin(agentsArr$)
+        .subscribe({next:res=>{
+          this.monthsResData = res.map((obj:{recordset:string[]})=>obj.recordset)
+          console.log({resData:this.monthsResData});
+          this.initiateCharts(data)
+        }})
+
+        // for (const i in agentsArr) {
+
+        //   this._ss.AdminAgentsSalesThird(agentsArr[i],1).subscribe({next:(res:any)=>{
+        //     this.monthsResData.push(res.recordset)
+        //     if (+i == agentsArr.length -1){
+        //       console.log({resData:this.monthsResData});
+        //       this.initiateCharts(data, {agents:agentsArr,resData:this.monthsResData})
+        //     }
+        //   }})
+
+
+        // }
+
+
+
+      }
+    )
+  }
+
+  initiateCharts(firstChartData){
+    const {height, width} = this.windowDimensions
+
+    const secondChartData  = {
+      columns: [],
+      type: pie(),
+      onclick: function (d, i) {
+        console.log("onclick", d, i);
+      },
+    }
+
+    for (const i in firstChartData.columns) {
+      // console.log(secondChartInfo);
+      secondChartData.columns.push(
+        [firstChartData.columns[i][0], this.monthsResData[i][0].tot]
+      )
+    }
+
+    this.loadedGraph = true
+
+
+    setTimeout(() => {
+
+
+      this.chart = bb.generate({
+        title:{
+          text:"מכירות יומי" + (height > width ? "\n":' - ') + new Date().toLocaleDateString()
+        },
+        data:firstChartData,
+        tooltip: {
+          format: {
+            value: function(value, ratio, id) {
+          return + Intl.NumberFormat('he-IL', { minimumFractionDigits :0,maximumFractionDigits:2 }).format(ratio * 100) + "%" + " | " + Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS',minimumFractionDigits :0,maximumFractionDigits:2 }).format(value)
+         }
+          }
+        },
+        legend: {
+          item: {
+            tile: {
+              type: "circle",
+              r: 7
+            }
+          }
+        },
+        bindto: "#pieChart",
+
+      });
+      bb.generate({
+        title:{
+          text:"מכירות חודשי - ינואר"
+        },
+        data:secondChartData,
+        tooltip: {
+          format: {
+            value: function(value, ratio, id) {
+          return + Intl.NumberFormat('he-IL', { minimumFractionDigits :0,maximumFractionDigits:2 }).format(ratio * 100) + "%" + " | " + Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS',minimumFractionDigits :0,maximumFractionDigits:2 }).format(value)
+         }
+          }
+        },
+        legend: {
+          item: {
+            tile: {
+              type: "circle",
+              r: 7
+            }
+          }
+        },
+        bindto: "#pieChart2",
+
+      });
+
+      this.chart.resize({
+        // height: height - 145
+      })
+
+    }, 100);
+
   }
 
   public BackToDohot() {
     this.router.navigate(['dohot'])
   }
 
-  selectChange(event): void {
-    this.graphType = event.target.value;
-  }
+  // selectChange(event): void {
+  //   this.graphType = event.target.value;
+  // }
 
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
+  // showHideMenu(value: boolean): void {
+  //   this.burgerMenu = value;
 
-    if (value) {
-      this.headerAbsolute = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerAbsolute = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
-  }
+  //   if (value) {
+  //     this.headerAbsolute = value;
+  //     this.burgerMenuNoScroll = value;
+  //   } else {
+  //     setTimeout(() => {
+  //       this.headerAbsolute = value;
+  //       this.burgerMenuNoScroll = value;
+  //     }, 1000);
+  //   }
+  // }
 
-  showHideLogoutPopup(value: boolean): void {
-    this.showLogoutPopup = value;
-  }
+  // showHideLogoutPopup(value: boolean): void {
+  //   this.showLogoutPopup = value;
+  // }
 }

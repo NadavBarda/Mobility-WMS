@@ -466,7 +466,7 @@
 
 .agent-title{
   position: absolute;
-  top: 10vh;
+  top: 11vh;
   text-align: center;
   left: 50%;
   transform: translateX(-50%);
@@ -618,7 +618,7 @@
   }
   /* end style for popup search */
   .agent-title{
-    top: 2rem;font-size: x-large;
+    top: 3.5rem;font-size: x-large;
   }
 }
 

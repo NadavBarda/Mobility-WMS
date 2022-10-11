@@ -1,7 +1,7 @@
 /* start report graph styles */
-.report-graph {
+/* .report-graph {
   direction: rtl;
-}
+} */
 
 .report-graph .content {
   padding: 20px 20px 35px;
@@ -462,3 +462,11 @@
   }
 }
 /* end styles for tablet */
+
+@media (max-width:768px)  {
+.report-graph{
+  padding-top: 70px;
+}
+}
+
+.bb-title { font-size: 17px; font-weight: bold; }
