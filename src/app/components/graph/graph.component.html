@@ -21,6 +21,9 @@
     <section class="report-graph">
       <div class="content">
         <h1 *ngIf="!loadedGraph" dir="rtl">טוען...</h1>
+        <form [formGroup]="dailyForm" >
+          <input type="date" formControlName="date" *ngIf="loadedGraph">
+        </form>
         <div id="pieChart" *ngIf="loadedGraph"></div>
         <div id="pieChart2" *ngIf="loadedGraph"></div>
       </div>

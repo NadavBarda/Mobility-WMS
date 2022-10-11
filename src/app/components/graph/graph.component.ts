@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import bb, { Chart, pie } from "billboard.js";
 import { forkJoin, map } from 'rxjs';
@@ -47,6 +47,9 @@ export class GraphComponent implements OnInit {
 
   currentlyDisplayedMonthAllAgents = []
 
+  dailyForm = new FormGroup({
+    date: new FormControl(new Date())
+  })
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
@@ -116,33 +119,20 @@ export class GraphComponent implements OnInit {
       this.router.navigate(['login'])
 
     }
-
-
-    // setTimeout(function () {
-    //   chart.load({
-    //     columns: [
-    //       ["setosa", 0.2, 0.2, 0.2, 0.2, 0.2, 0.4, 0.3, 0.2, 0.2, 0.1, 0.2, 0.2, 0.1, 0.1, 0.2, 0.4, 0.4, 0.3, 0.3, 0.3, 0.2, 0.4, 0.2, 0.5, 0.2, 0.2, 0.4, 0.2, 0.2, 0.2, 0.2, 0.4, 0.1, 0.2, 0.2, 0.2, 0.2, 0.1, 0.2, 0.2, 0.3, 0.3, 0.2, 0.6, 0.4, 0.3, 0.2, 0.2, 0.2, 0.2],
-    //       ["versicolor", 1.4, 1.5, 1.5, 1.3, 1.5, 1.3, 1.6, 1.0, 1.3, 1.4, 1.0, 1.5, 1.0, 1.4, 1.3, 1.4, 1.5, 1.0, 1.5, 1.1, 1.8, 1.3, 1.5, 1.2, 1.3, 1.4, 1.4, 1.7, 1.5, 1.0, 1.1, 1.0, 1.2, 1.6, 1.5, 1.6, 1.5, 1.3, 1.3, 1.3, 1.2, 1.4, 1.2, 1.0, 1.3, 1.2, 1.3, 1.3, 1.1, 1.3],
-    //       ["virginica", 2.5, 1.9, 2.1, 1.8, 2.2, 2.1, 1.7, 1.8, 1.8, 2.5, 2.0, 1.9, 2.1, 2.0, 2.4, 2.3, 1.8, 2.2, 2.3, 1.5, 2.3, 2.0, 2.0, 1.8, 2.1, 1.8, 1.8, 1.8, 2.1, 1.6, 1.9, 2.0, 2.2, 1.5, 1.4, 2.3, 2.4, 1.8, 1.8, 2.1, 2.4, 2.3, 1.9, 2.3, 2.5, 2.3, 1.9, 2.0, 2.3, 1.8],
-    //     ]
-    //   });
-    // }, 1500);
   }
 
   getAgentList() {
     this._ss.GetAgentsList(this.agentsToGet).subscribe(
       async (res: any) => {
 
+        const thisComponent = this
+
         this.AdminSeeAgents = []
-        // this.AdminSeeAgents = this.AdminSeeAgents.recordset
         this.AdminSeeAgentsMain = res.recordset
 
-        const data = {
+        const data:{columns:any[],type:"pie",onclick?:(d:any,i:any)=>void} = {
           columns: [],
           type: pie(),
-          onclick: function (d, i) {
-            console.log("onclick", d, i);
-          },
         }
 
         const companiesSet: Set<number> = new Set()
@@ -201,11 +191,17 @@ export class GraphComponent implements OnInit {
   initiateCharts(firstChartData){
     const {height, width} = this.windowDimensions
 
+    const thisComponent = this
+
     const secondChartData  = {
       columns: [],
       type: pie(),
-      onclick: function (d, i) {
+      onclick : function (d, i) {
         console.log("onclick", d, i);
+        thisComponent._ss.shouldGetToAgentBizoa = thisComponent.monthsResData[d.index][0].ag
+        console.log({agent:thisComponent._ss.shouldGetToAgentBizoa,this:this})
+    thisComponent.router.navigate(['adminbizoahevra'])
+
       },
     }
 

@@ -87,6 +87,11 @@ export class AdminbizoahevraComponent implements OnInit {
     }
     )
 
+    // if (this._ss.shouldGetToAgentBizoa){
+    //   this.ThirdPageAdminAgentsSales(this._ss.shouldGetToAgentBizoa, 1, "")
+    //   this.First = false
+    // }
+
     if (this._ss.CustomerInformation.Submanagers == '1'){
 
       if (!this._ss.agentsOfSubmanager.length){
