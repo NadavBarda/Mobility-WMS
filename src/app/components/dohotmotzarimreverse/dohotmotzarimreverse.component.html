@@ -51,8 +51,8 @@
             <th class="report-table__table-head-name sortable-clickable" (click)="sortString('ProductId','AllProducts')"
               style="width: 120px;">קוד מוצר</th>
             <th class="report-table__table-head-name sortable-clickable" (click)="sortNumber('sumqty','AllProducts')"
-              style="width: 120px;">כמות</th>
-            <th class="report-table__table-head-name sortable-clickable"
+              style="width: 120px;" *ngIf="hasTDashKabalaQueries">כמות</th>
+            <th class="report-table__table-head-name sortable-clickable" *ngIf="hasTDashKabalaQueries"
               (click)="sortNumber('sumtotalrows','AllProducts')" style="width: 150px;">סה"כ</th>
 
 
@@ -66,8 +66,8 @@
 
             <td class="report-table__table-body-name">{{ap.Product_Name}}</td>
             <td class="report-table__table-body-name">{{ap.ProductId}}</td>
-            <td class="report-table__table-body-name" dir="ltr">{{ap.sumqty}}</td>
-            <td class="report-table__table-body-name" dir="ltr">{{ap.sumtotalrows | currency:'ILS':'symbol':'1.0-2'}}
+            <td class="report-table__table-body-name"  *ngIf="hasTDashKabalaQueries" dir="ltr">{{ap.sumqty}}</td>
+            <td class="report-table__table-body-name" *ngIf="hasTDashKabalaQueries" dir="ltr">{{ap.sumtotalrows | currency:'ILS':'symbol':'1.0-2'}}
             </td>
 
           </tr>

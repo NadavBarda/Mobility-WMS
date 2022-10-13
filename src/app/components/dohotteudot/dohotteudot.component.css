@@ -740,3 +740,20 @@
   }
   /* end style for popup search */
 }
+
+.sortable-clickable{
+  cursor: pointer;
+  transition:all .2s;
+}
+
+.sortable-clickable:hover,
+.sortable-clickable.active{
+  box-shadow: 0 0 7px 4px black;
+}
+.sortable-clickable:active{
+  box-shadow: 0 0 4px 2px black;
+}
+
+.report-table__table-head  :not(.sortable-clickable)::before{
+  display: none;
+}

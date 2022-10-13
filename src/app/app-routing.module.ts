@@ -36,7 +36,7 @@ import { DohotmotzarimmlayComponent } from './components/dohotmotzarimmlay/dohot
 import { DohotmotzarimreverseComponent } from './components/dohotmotzarimreverse/dohotmotzarimreverse.component';
 import { DohotteudotComponent } from './components/dohotteudot/dohotteudot.component';
 import { DohotteudoteachComponent } from './components/dohotteudoteach/dohotteudoteach.component';
-import { GraphComponent } from './components/graph/graph.component';
+// import { GraphComponent } from './components/graph/graph.component';
 import { HomeComponent } from './components/home/home.component';
 import { LoginComponent } from './components/login/login.component';
 import { MismachimComponent } from './components/mismachim/mismachim.component';
@@ -78,7 +78,10 @@ const routes: Routes = [
   { path: "dohotlekohotbydate", component: DohotlekohotbydateComponent },
   { path: "dohotteudoteach", component: DohotteudoteachComponent },
   { path: "mobilitydashbord", component: MobilitydashbordComponent },
-  { path: "graph", component: GraphComponent },
+  {
+    path: "graph",
+    // component: GraphComponent,
+    loadChildren:() => import('./modules/graph/graph.module').then(m => m.GraphModule) },
   { path: "dohotbizoim", component: DohotbizoimComponent },
   { path: "dohotbizoimagent", component: DohotbizoimagentComponent },
   { path: "dohotbizoimlekohot", component: DohotbizoimlekohotComponent },

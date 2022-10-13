@@ -48,6 +48,15 @@ export class DohotteudotComponent implements OnInit {
 
   MONTH_IN_MS = 1000 * 60 * 60 * 24 * 31 //  2629800000
 
+  public LoadingSeeTeuda = false
+  public SeeTeudaLoaded= false
+  public selectedTeudaToOpenPopup = null;
+  public TeudotEach
+  public TeudotTableEach
+  document = document
+
+
+
 
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>

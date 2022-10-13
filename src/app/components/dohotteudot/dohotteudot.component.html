@@ -265,3 +265,57 @@
   </div>
 </div>
 <!-- end markup for sort popup -->
+
+<div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 555;">
+  <div class="overlay"></div>
+  <div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
+    {{selectedTeudaToOpenPopup?.Client_Name}}
+  </div>
+  <div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark">
+    <span style="font-weight: 700;">הערת תעודה:</span> {{selectedTeudaToOpenPopup?.TeudaRemark}}
+  </div>
+  <div class="product-detail-popup popup__content">
+    <div class="popup__close"
+      (click)="SeeTeudaLoaded = false;LoadingSeeTeuda=false;TeudotTableEach = [];TeudotEach=[];document.body.classList.remove('no-scroll')"
+      style="width: 30px;height: 30px;background-color: black;" *ngIf="!LoadingSeeTeuda"></div>
+    <div class="product-detail__wrapper">
+
+      <table *ngIf="SeeTeudaLoaded">
+        <tr>
+          <th #teudotTableNames> שם פריט</th>
+          <th> קוד פריט</th>
+          <th> יחידות</th>
+          <th> אריזות</th>
+          <th> בונוס</th>
+          <th> מחיר </th>
+          <th> הנחה</th>
+          <th> מחיר נטו</th>
+          <th> מחיר סופי</th>
+          <th> הערה</th>
+        </tr>
+        <tr *ngFor="let pte of (TeudotTableEach.length ? TeudotTableEach : TeudotEach)">
+          <td>{{pte.ProductName}}</td>
+          <td>{{pte.ProductId}}</td>
+          <td>{{pte.TeudaQuantity}}</td>
+          <td>{{pte.TeudaPackQuantity}}</td>
+          <td>{{pte.TeudaBonusQuantity}}</td>
+          <td>{{pte.TeudaPrice}}</td>
+          <td>{{pte.TeudaItemDiscount}}</td>
+          <td>{{pte.TeudaItemNetPrice | number: '1.0-2'}}</td>
+          <td>{{pte.TeudaTotalRow | number: '1.0-2'}}</td>
+          <td>{{pte.TeudaItemRemark}}</td>
+
+        </tr>
+      </table>
+      <div class="product-detail__wrapper__already-sent" *ngIf="LoadingSeeTeuda">טוען תעודה, אנא המתינו...
+        <mat-spinner diameter="50" color="warn"></mat-spinner>
+
+      </div>
+    </div>
+    <!-- <button class="product-detail__wrapper__send-changes-button" *ngIf="SeeTeudaLoaded" (click)="SeeTeudaLoaded = false;LoadingSeeTeuda = false;document.body.classList.remove('no-scroll');TeudotTableEach = [];TeudotEach=[]">אוקי</button> -->
+
+
+
+
+  </div>
+</div>

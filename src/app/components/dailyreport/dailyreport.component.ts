@@ -23,6 +23,9 @@ export class DailyreportComponent implements OnInit {
   public DateUpdate = new Date()
   public Today
 
+  allDoctypeNames = this._ss.allDoctypeNames
+  doctypeNamesShrinked = []
+
   public TotalDay = 0
 
   public Loading1 = false
@@ -56,6 +59,34 @@ export class DailyreportComponent implements OnInit {
       this.router.navigate(['login'])
     }
 
+    const doctypesFromLocalStorage = localStorage.getItem('AllDocTypesSave')
+
+    if (!this.allDoctypeNames && doctypesFromLocalStorage) {
+      this.allDoctypeNames = this._ss.allDoctypeNames =
+      JSON.parse(decompress(
+        doctypesFromLocalStorage
+        ))
+    }
+
+    const teudaNames = new Set<string>()
+
+    let len = 0
+
+    const doctypesAvailable = !!this.allDoctypeNames
+
+    if (doctypesAvailable){
+
+
+      for (const name of this.allDoctypeNames) {
+        teudaNames.add(name.DocName)
+
+        if ([...teudaNames].length > len){
+          this.doctypeNamesShrinked.push({DocName:name.DocName,DocType:name.DocType})
+          len++
+        }
+      }
+    }
+
     if (this._ss.Teudot === null) {
 
       this._ss.GetAllOrdersOneAgent().subscribe(
@@ -67,12 +98,18 @@ export class DailyreportComponent implements OnInit {
           this.Teudot = []
           this._ss.AllTeudotAgent = this.Today
 
+          const doctypes = this.doctypeNamesShrinked.map(dc=>dc.DocType)
+
+
           for (let x = 0; x < this.Today.length; x++) {
             if (this.Today[x].TeudaDate.toString().slice(0, 10) === this.DateUpdate.toISOString().toString().slice(0, 10)) {
               this.Teudot.push(this.Today[x])
+              if (doctypesAvailable && doctypes.includes(this.Today[x].TeudaType)){
+                this.Teudot[this.Teudot.length - 1].Docname = this.doctypeNamesShrinked.find(nm => this.Today[x].TeudaType === nm.DocType).DocName
+              }
             }
-            this._ss.Teudot = this.Teudot
           }
+          this._ss.Teudot = this.Teudot
 
           for (let x = 0; x < this.Teudot.length; x++) {
             this.TotalDay += this.Teudot[x].TeudaTotalSum

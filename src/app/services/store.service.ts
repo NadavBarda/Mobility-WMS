@@ -32,6 +32,8 @@ export class StoreService {
   public DocType = null
   public DocTypeShrion = null
 
+  allDoctypeNames
+
   public OneClientInfoDebt
   public AllOrdersDetailsClient = null
   public TeudaNumForSeeTeudaInner
@@ -74,7 +76,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V619.2"
+  public VersionNumber = "V619.4"
 
   public SaveTeudotDohot = null
 

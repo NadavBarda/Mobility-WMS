@@ -4,7 +4,7 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import bb, { Chart, pie } from "billboard.js";
-import { forkJoin, map } from 'rxjs';
+import { catchError, forkJoin, map, of } from 'rxjs';
 
 @Component({
   selector: 'app-graph',
@@ -160,9 +160,10 @@ export class GraphComponent implements OnInit {
 
         const agentsArr = [...this.agentsToSuffocateServerWithQueries]
 
-        const agentsArr$ = agentsArr.map(ag=>this._ss.AdminAgentsSalesThird(ag,1))
+        const agentsArr$ = agentsArr.map(ag=>this._ss.AdminAgentsSalesThird(ag,1).pipe(catchError(err=>of(err))))
 
         forkJoin(agentsArr$)
+
         .subscribe({next:res=>{
           this.monthsResData = res.map((obj:{recordset:string[]})=>obj.recordset)
           console.log({resData:this.monthsResData});
