@@ -92,10 +92,16 @@ export class DailyreporteachComponent implements OnInit {
       }
     }
 
+    if (!this._ss.TeudotDetailsEach) {
+      this.router.navigate(['dailyreport'])
+      return
+    }
+
+
     this.agentInfo.ordon = Number(localStorage.getItem('ordon'))
     this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'))
     this.agentInfo.reton = Number(localStorage.getItem('reton'))
-
+    
     if (localStorage.getItem('AllDocTypesSave') !== null) {
       this.DocTypePerClient = []
       this.AllDocTypesSave = decompress(localStorage.getItem('AllDocTypesSave'))
@@ -110,20 +116,16 @@ export class DailyreporteachComponent implements OnInit {
       }
     }
 
-    if (!this._ss.TeudotDetailsEach) {
-      this.router.navigate(['dailyreport'])
-      return
-    }
 
 
     console.log({ TeudotDetailsEach: this.TeudotDetailsEach, DocTypePerClient: this.DocTypePerClient })
 
-    const allDocTypeLS = localStorage.getItem('AllDocTypesSave')
+    // const allDocTypeLS = localStorage.getItem('AllDocTypesSave')
 
-    if (allDocTypeLS) {
-      this.clientAllDocTypes = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')))
-      console.log(this.clientAllDocTypes);
-    }
+    // if (allDocTypeLS) {
+    //   this.clientAllDocTypes = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')))
+    //   console.log(this.clientAllDocTypes);
+    // }
 
 
     const [{ TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5 }] = this.TeudotDetailsEach

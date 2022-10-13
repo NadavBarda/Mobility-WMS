@@ -74,6 +74,9 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
         }
 
         this.oldMethodWithoutTDashDocSub()
+      },error: ()=>{
+
+        this.oldMethodWithoutTDashDocSub()
       }
     })
 

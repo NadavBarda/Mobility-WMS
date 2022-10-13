@@ -508,7 +508,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
                     this.DocTypePerClient = []
                     this.AllDocTypesSave = res
-                    this.AllDocTypesSave = this.AllDocTypesSave.recordset
+                    this.AllDocTypesSave = this._ss.allDoctypeNames = this.AllDocTypesSave.recordset
 
                     for (let x = 0; x < this.AllDocTypesSave.length; x++) {
                       this.AllDocTypesSave[x].Show = 1

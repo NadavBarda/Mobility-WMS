@@ -32,6 +32,8 @@ export class StoreService {
   public DocType = null
   public DocTypeShrion = null
 
+  allDoctypeNames
+
   public OneClientInfoDebt
   public AllOrdersDetailsClient = null
   public TeudaNumForSeeTeudaInner
@@ -74,7 +76,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V619.1"
+  public VersionNumber = "V619.4"
 
   public SaveTeudotDohot = null
 
@@ -144,6 +146,8 @@ export class StoreService {
   agentsOfSubmanager = []
 
   isMovingToDohot = false;
+
+  shouldGetToAgentBizoa
 
   //TODO Find out if Webview support window object
   private environmentApiUrl = window && window?.location && window.location?.href && window.location.href.split(':')[0] == 'http' ? environment.HTTP.api_url : environment.HTTPS.api_url
