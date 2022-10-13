@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormBuilder, Validators } from '@angular/forms';
@@ -138,7 +138,7 @@ export class DohotteudotComponent implements OnInit {
 
           // }
 
-          this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length))
+          this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length),0)
           this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 8 : this.longestClientName * 5.7)
           console.log(this.longestClientName);
         }
@@ -500,23 +500,34 @@ export class DohotteudotComponent implements OnInit {
   }
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
+  @ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>
+  shouldColorRedAndBolden = false;
+
   public TeudaClicked(DocDocNum, Company) {
-    this.Loading = true
+    this.LoadingSeeTeuda = true
 
     this.HelpAllClients = []
     this._ss.GetOneTeudaAgentNew(DocDocNum, Company).subscribe(
-      res => {
+      (res:any) => {
 
-        this._ss.TeudotDetailsEach = res
-        this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset
+        this.TeudotEach = res.recordset
+        // this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset
+
+        this.SeeTeudaLoaded = true
+        this.LoadingSeeTeuda = false
+        this.selectedTeudaToOpenPopup = this.TeudotEach[0]
+        setTimeout(() => {
+
+          this.rightSideOfTeudaProducts.nativeElement.scrollIntoView()
+        }, 10)
 
         if (this._ss.CustomerInformation.DisplayWithVat  === '1'){
 
-          this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.map(td=>({...td,DocPrice:td.DocPrice * (1 + (this.custVAT/100)),DocTotalRow:td.DocTotalRow * (1 + (this.custVAT/100))}))
+          this.TeudotEach = this.TeudotEach.map(td=>({...td,DocPrice:td.DocPrice * (1 + (this.custVAT/100)),DocTotalRow:td.DocTotalRow * (1 + (this.custVAT/100))}))
 
           }
 
-        this.router.navigate(['dohotteudoteach'])
+        // this.router.navigate(['dohotteudoteach'])
       }
 
     )
@@ -545,6 +556,55 @@ export class DohotteudotComponent implements OnInit {
     }
 
     this.form.reset()
+
+  }
+
+
+  public seeTeuda(TeudaNum, index) {
+
+    // console.log(this.Teudot);
+    console.log(index);
+
+    // this.selectedTeudaToOpenPopup = this.Teudot[index]
+    console.log(this.selectedTeudaToOpenPopup);
+    this.LoadingSeeTeuda = true
+    this._ss.GetTeudotFirst(TeudaNum).subscribe(
+      (res: any) => {
+
+
+        this.TeudotTableEach = res.recordset
+
+        setTimeout(() => {
+          if (!this.TeudotTableEach.length) {
+            this._ss.GetTeudotEach(TeudaNum).subscribe(
+              (res: any) => {
+
+
+                this.TeudotEach = res.recordset
+                // this.TeudotEachString = this.TeudotEach[0].DATAString
+                this.TeudotEach = JSON.parse(this.TeudotEach[0].DATAString)
+
+                this.SeeTeudaLoaded = true
+                this.LoadingSeeTeuda = false
+                setTimeout(() => {
+
+                  this.rightSideOfTeudaProducts.nativeElement.scrollIntoView()
+                }, 10)
+
+              },
+              err => { alert("שגיאת שרת, אנא נסו שנית"); this.LoadingSeeTeuda = false; this.document.body.classList.remove('no-scroll') }
+            )
+          } else {
+            this.SeeTeudaLoaded = true
+            this.LoadingSeeTeuda = false
+            setTimeout(() => {
+
+              this.rightSideOfTeudaProducts.nativeElement.scrollIntoView()
+            }, 10)
+          }
+        }, 200);
+      }, err => { alert("שגיאת שרת, אנא נסו שנית"); this.LoadingSeeTeuda = false; this.document.body.classList.remove('no-scroll') }
+    )
 
   }
   //==========================================================================================================================================================>
