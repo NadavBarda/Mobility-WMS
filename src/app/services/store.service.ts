@@ -1058,7 +1058,7 @@ export class StoreService {
 
 
   createPDFInIndex(body) {
-    return this.http.post(`${this.CustomerInformation.CustServer}/mobil/download-pdf`, body, {
+    return this.http.post(`${this.CustomerInformation.CustServer}/mobil/pdf-template-test`, body, {
       headers: { 'Content-type': 'application/json' },
       responseType: "text"
     })

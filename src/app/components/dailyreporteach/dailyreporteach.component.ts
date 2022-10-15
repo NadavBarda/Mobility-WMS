@@ -77,11 +77,20 @@ export class DailyreporteachComponent implements OnInit {
 
   AllDocTypesSave
 
+  document = document
+
+
+
   // addressToDisplay = this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
   // ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
   // : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || 'לא קיימת'
 
   ngOnInit(): void {
+
+    if (!this._ss.valueAddedTax){
+
+      this._ss.valueAddedTax = (JSON.parse(decompress(localStorage.getItem('AllClients'))))[0].CustVat
+    }
 
     window.scrollTo(0, 0);
 
@@ -101,7 +110,7 @@ export class DailyreporteachComponent implements OnInit {
     this.agentInfo.ordon = Number(localStorage.getItem('ordon'))
     this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'))
     this.agentInfo.reton = Number(localStorage.getItem('reton'))
-    
+
     if (localStorage.getItem('AllDocTypesSave') !== null) {
       this.DocTypePerClient = []
       this.AllDocTypesSave = decompress(localStorage.getItem('AllDocTypesSave'))
@@ -148,17 +157,22 @@ export class DailyreporteachComponent implements OnInit {
   }
 
   createPdfInServer() {
-    const { TeudaSupplyDate, TeudaNum, TeudaTotalSum, TeudaType: DocType } = this.TeudotDetailsEach[0]
+    const returnWithCurrency = (number) => Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS',minimumFractionDigits :0,maximumFractionDigits:2 }).format(number)
+
+    const { TeudaSupplyDate, TeudaNum, TeudaTotalSum, TeudaType: DocType,TeudaVat,TeudaTotalSumBeforeVat,TeudaTotalSumVat,Client_Name,Client_Id,TeudaAgent } = this.TeudotDetailsEach[0]
     const body = {
-      TeudaSupplyDate, TeudaNum, TeudaTotalSum, DocType,
+      TeudaSupplyDate, TeudaNum, DocType, TeudaVat,Client_Name,Client_Id,TeudaAgent,
+      TeudaTotalSum:returnWithCurrency(TeudaTotalSum),
+      TeudaTotalSumBeforeVat:returnWithCurrency(TeudaTotalSumBeforeVat),
+      TeudaTotalSumVat:returnWithCurrency(TeudaTotalSumVat),
       itemsArray: this.TeudotDetailsEach.map(teuda => ({
-        ProductId: teuda.ProductId,
+        // ProductId: teuda.ProductId,
         ProductName: teuda.ProductName,
-        TeudaQuantity: teuda.TeudaQuantity,
+        // TeudaQuantity: teuda.TeudaQuantity,
         TeudaPackQuantity: teuda.TeudaPackQuantity,
         TeudaItemNetPrice: teuda.TeudaItemNetPrice,
         TeudaItemDiscount: teuda.TeudaItemDiscount || 0,
-        TeudaTotalRow: teuda.TeudaTotalRow
+        TeudaTotalRow: teuda.TeudaTotalRow,
       }))
     }
     this._ss.createPDFInIndex(body).subscribe((res: any) => {

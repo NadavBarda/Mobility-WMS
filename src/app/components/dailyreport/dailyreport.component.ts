@@ -102,11 +102,11 @@ export class DailyreportComponent implements OnInit {
 
 
           for (let x = 0; x < this.Today.length; x++) {
+            if (doctypesAvailable && doctypes.includes(this.Today[x].TeudaType)){
+              this.Today[x].Docname = this.doctypeNamesShrinked.find(nm => this.Today[x].TeudaType === nm.DocType).DocName
+            }
             if (this.Today[x].TeudaDate.toString().slice(0, 10) === this.DateUpdate.toISOString().toString().slice(0, 10)) {
               this.Teudot.push(this.Today[x])
-              if (doctypesAvailable && doctypes.includes(this.Today[x].TeudaType)){
-                this.Teudot[this.Teudot.length - 1].Docname = this.doctypeNamesShrinked.find(nm => this.Today[x].TeudaType === nm.DocType).DocName
-              }
             }
           }
           this._ss.Teudot = this.Teudot
