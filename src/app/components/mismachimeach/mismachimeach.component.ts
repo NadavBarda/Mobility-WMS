@@ -12,7 +12,7 @@ export class MismachimeachComponent implements OnInit {
 
   constructor(public _ss:StoreService,public router:Router,public _fb:FormBuilder) { }
 
-  public EachClientEachOrder
+  public EachClientEachOrder:any = []
   addressToDisplay = this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
   ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
   : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || ''
