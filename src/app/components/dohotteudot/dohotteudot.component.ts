@@ -14,7 +14,7 @@ export class DohotteudotComponent implements OnInit {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
-   form = this._fb.group({
+  form = this._fb.group({
     Date: ["", Validators.required],
     ClientSearch: ["", Validators.required],
     FromDate: ["", Validators.required],
@@ -38,7 +38,7 @@ export class DohotteudotComponent implements OnInit {
 
   public LoadingBack = false
 
-  reportSearch= null
+  reportSearch = null
 
   longestClientName
 
@@ -49,11 +49,12 @@ export class DohotteudotComponent implements OnInit {
   MONTH_IN_MS = 1000 * 60 * 60 * 24 * 31 //  2629800000
 
   public LoadingSeeTeuda = false
-  public SeeTeudaLoaded= false
+  public SeeTeudaLoaded = false
   public selectedTeudaToOpenPopup = null;
   public TeudotEach
   public TeudotTableEach
   document = document
+
 
 
 
@@ -84,10 +85,10 @@ export class DohotteudotComponent implements OnInit {
       this.router.navigate(['login'])
     }
 
-    if (this._ss.CustomerInformation.DisplayWithVat  === '1'){
+    if (this._ss.CustomerInformation.DisplayWithVat === '1') {
 
       // is 0
-      if (!this._ss.valueAddedTax){
+      if (!this._ss.valueAddedTax) {
 
         this._ss.valueAddedTax = (JSON.parse(decompress(localStorage.getItem('AllClients'))))[0].CustVat
       }
@@ -119,11 +120,11 @@ export class DohotteudotComponent implements OnInit {
               this.Doc.push({ DocTypeName: this.AllClientsSearch[x].DocTypeName })
             }
 
-            if (this._ss.CustomerInformation.DisplayWithVat  === '1'){
+            if (this._ss.CustomerInformation.DisplayWithVat === '1') {
 
-              this.AllClientsSearch[x].DocTotalSum = this.AllClientsSearch[x].DocTotalSum * (1 + this._ss.valueAddedTax/100)
+              this.AllClientsSearch[x].DocTotalSum = this.AllClientsSearch[x].DocTotalSum * (1 + this._ss.valueAddedTax / 100)
 
-              }
+            }
 
             if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - this.MONTH_IN_MS)) {
 
@@ -138,7 +139,7 @@ export class DohotteudotComponent implements OnInit {
 
           // }
 
-          this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length),0)
+          this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length), 0)
           this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 8 : this.longestClientName * 5.7)
           console.log(this.longestClientName);
         }
@@ -151,7 +152,7 @@ export class DohotteudotComponent implements OnInit {
         this.AllClientsSearch = this._ss.SaveTeudotDohot
 
         for (let x = 0; x < this.AllClientsSearch.length; x++) {
-          if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - this.MONTH_IN_MS)){
+          if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - this.MONTH_IN_MS)) {
 
             // if (this._ss.CustomerInformation.DisplayAddVAT === '1'){
 
@@ -280,16 +281,16 @@ export class DohotteudotComponent implements OnInit {
 
   public ThirtyDays() {
 
-    this.AllClients = this.AllClientsSearch.filter(cls=>new Date(cls.dtorder).getTime() > (new Date().getTime() - this.MONTH_IN_MS))
+    this.AllClients = this.AllClientsSearch.filter(cls => new Date(cls.dtorder).getTime() > (new Date().getTime() - this.MONTH_IN_MS))
 
-  //   for (let x = 0; x < this.AllClientsSearch.length; x++) {
+    //   for (let x = 0; x < this.AllClientsSearch.length; x++) {
 
-  //     if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - this.MONTH_IN_MS)) {
+    //     if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - this.MONTH_IN_MS)) {
 
-  //       this.AllClients.push(this.AllClientsSearch[x])
-  //     }
+    //       this.AllClients.push(this.AllClientsSearch[x])
+    //     }
 
-  // }
+    // }
 
   }
 
@@ -508,7 +509,7 @@ export class DohotteudotComponent implements OnInit {
 
     this.HelpAllClients = []
     this._ss.GetOneTeudaAgentNew(DocDocNum, Company).subscribe(
-      (res:any) => {
+      (res: any) => {
 
         this.TeudotEach = res.recordset
         // this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset
@@ -516,19 +517,22 @@ export class DohotteudotComponent implements OnInit {
         this.SeeTeudaLoaded = true
         this.LoadingSeeTeuda = false
         this.selectedTeudaToOpenPopup = this.TeudotEach[0]
+        this.shouldColorRedAndBolden = this.TeudotEach[0].DocDocType == '3' || this.TeudotEach[0].DocDocType == '5'
         setTimeout(() => {
 
           this.rightSideOfTeudaProducts.nativeElement.scrollIntoView()
         }, 10)
 
-        if (this._ss.CustomerInformation.DisplayWithVat  === '1'){
+        if (this._ss.CustomerInformation.DisplayWithVat === '1') {
 
-          this.TeudotEach = this.TeudotEach.map(td=>({...td,DocPrice:td.DocPrice * (1 + (this.custVAT/100)),DocTotalRow:td.DocTotalRow * (1 + (this.custVAT/100))}))
+          this.TeudotEach = this.TeudotEach.map(td => ({ ...td, DocPrice: td.DocPrice * (1 + (this.custVAT / 100)), DocTotalRow: td.DocTotalRow * (1 + (this.custVAT / 100)) }))
 
-          }
+        }
 
         // this.router.navigate(['dohotteudoteach'])
       }
+
+      //TODO remove unnecesary dependancies and variables from dohotteudoteach
 
     )
   }
@@ -550,7 +554,7 @@ export class DohotteudotComponent implements OnInit {
 
     for (let x = 0; x < 300; x++) {
       // if (this.AllClients.length < 300) {
-        this.AllClients.push(this.AllClientsSearch[x])
+      this.AllClients.push(this.AllClientsSearch[x])
       // }
 
     }
@@ -559,54 +563,6 @@ export class DohotteudotComponent implements OnInit {
 
   }
 
-
-  public seeTeuda(TeudaNum, index) {
-
-    // console.log(this.Teudot);
-    console.log(index);
-
-    // this.selectedTeudaToOpenPopup = this.Teudot[index]
-    console.log(this.selectedTeudaToOpenPopup);
-    this.LoadingSeeTeuda = true
-    this._ss.GetTeudotFirst(TeudaNum).subscribe(
-      (res: any) => {
-
-
-        this.TeudotTableEach = res.recordset
-
-        setTimeout(() => {
-          if (!this.TeudotTableEach.length) {
-            this._ss.GetTeudotEach(TeudaNum).subscribe(
-              (res: any) => {
-
-
-                this.TeudotEach = res.recordset
-                // this.TeudotEachString = this.TeudotEach[0].DATAString
-                this.TeudotEach = JSON.parse(this.TeudotEach[0].DATAString)
-
-                this.SeeTeudaLoaded = true
-                this.LoadingSeeTeuda = false
-                setTimeout(() => {
-
-                  this.rightSideOfTeudaProducts.nativeElement.scrollIntoView()
-                }, 10)
-
-              },
-              err => { alert("שגיאת שרת, אנא נסו שנית"); this.LoadingSeeTeuda = false; this.document.body.classList.remove('no-scroll') }
-            )
-          } else {
-            this.SeeTeudaLoaded = true
-            this.LoadingSeeTeuda = false
-            setTimeout(() => {
-
-              this.rightSideOfTeudaProducts.nativeElement.scrollIntoView()
-            }, 10)
-          }
-        }, 200);
-      }, err => { alert("שגיאת שרת, אנא נסו שנית"); this.LoadingSeeTeuda = false; this.document.body.classList.remove('no-scroll') }
-    )
-
-  }
   //==========================================================================================================================================================>
   public SearchClient() {
 

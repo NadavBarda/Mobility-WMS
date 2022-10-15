@@ -87,10 +87,14 @@
             </thead>
             <tbody class="report-table__table-body">
 
-              <tr *ngFor="let ata of AllClients;trackBy:trackByFnClient" (click)="TeudaClicked(ata.DocDocNum,ata.Company);document.body.classList.add('no-scroll');">
+              <tr *ngFor="let ata of AllClients;trackBy:trackByFnClient"
+                (click)="TeudaClicked(ata.DocDocNum,ata.Company);document.body.classList.add('no-scroll');">
                 <td class="report-table__table-body-name">{{ata.DocCustCode}}</td>
                 <td class="report-table__table-body-name">{{ata.Client_Name}}</td>
-                <td class="report-table__table-body-name" [style.color]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? 'red' : null" [style.fontWeight]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? '900' : null" dir="ltr">{{ata.DocTotalSum | currency:'ILS':'symbol':'1.0-2'}}</td>
+                <td class="report-table__table-body-name"
+                  [style.color]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? 'red' : null"
+                  [style.fontWeight]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? '900' : null"
+                  dir="ltr">{{ata.DocTotalSum | currency:'ILS':'symbol':'1.0-2'}}</td>
                 <td class="report-table__table-body-name">{{ata.DocCreateDate}}</td>
                 <td class="report-table__table-body-name">{{ata.DocTypeName}}</td>
                 <td class="report-table__table-body-name" dir="ltr">{{ata.DocRemark}}</td>
@@ -297,10 +301,14 @@
           <td>{{pte.DocItemCode}}</td>
           <td>{{pte.DocQuantity}}</td>
           <td>{{pte.DocPackQuantity}}</td>
-          <td>{{pte.DocPrice | currency:'ILS':'symbol': '1.0-2'}}</td>
+          <td [style.fontWeight]="shouldColorRedAndBolden ? '600' : null"
+            [style.color]="shouldColorRedAndBolden ? 'red' : null">{{pte.DocPrice | currency:'ILS':'symbol': '1.0-2'}}
+          </td>
           <!-- <td>{{pte.DocDiscount}}</td> -->
           <!-- <td>{{pte.TeudaItemNetPrice | number: '1.0-2'}}</td> -->
-          <td>{{pte.DocTotalRow | currency:'ILS':'symbol': '1.0-2'}}</td>
+          <td [style.fontWeight]="shouldColorRedAndBolden ? '600' : null"
+            [style.color]="shouldColorRedAndBolden ? 'red' : null">{{pte.DocTotalRow | currency:'ILS':'symbol':
+            '1.0-2'}}</td>
           <!-- <td>{{pte.DocItemRemark}}</td> -->
         </tr>
       </table>
@@ -309,10 +317,6 @@
 
       </div>
     </div>
-    <!-- <button class="product-detail__wrapper__send-changes-button" *ngIf="SeeTeudaLoaded" (click)="SeeTeudaLoaded = false;LoadingSeeTeuda = false;document.body.classList.remove('no-scroll');TeudotTableEach = [];TeudotEach=[]">אוקי</button> -->
-
-
-
 
   </div>
 </div>

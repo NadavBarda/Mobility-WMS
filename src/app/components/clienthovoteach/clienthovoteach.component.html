@@ -33,7 +33,11 @@
           </div>
           <div class="row-title-left justify-align-center" *ngIf="doesPDFExistInServer">
             <a [href]="_ss.CustomerInformation.CustServer+'/pdf-download-link/'+pdfFilepath"
-              [download]="EachClientEachHov[0].DocPicName+'.pdf'">PDF</a>
+              [download]="EachClientEachHov[0].DocPicName+'.pdf'"><button style="margin-left:1em" color="warn"  mat-mini-fab>
+                <mat-icon>
+                  picture_as_pdf
+                  </mat-icon>
+              </button>לחץ כדי להוריד</a>
           </div>
         </div>
       </div>
