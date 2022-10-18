@@ -51,10 +51,21 @@ export class GraphComponent implements OnInit {
     date: new FormControl(new Date())
   })
 
+  monthForm = new FormGroup(
+    {
+      month: new FormControl(0)
+    }
+  )
+
+  history = history
+
+  monthArr = new Array(12).fill('').map((v,i)=>i)
+  monthTotal = 0
+
+
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
   ngOnInit(): void {
-
 
     if (this._ss.CustomerInformation === null) {
       if (localStorage.getItem("CustomerInformation") !== null) {
@@ -192,7 +203,7 @@ export class GraphComponent implements OnInit {
   initiateCharts(firstChartData) {
     const { height, width } = this.windowDimensions
 
-    console.log({firstChartData});
+    console.log({ firstChartData });
 
     const thisComponent = this
 
@@ -210,9 +221,12 @@ export class GraphComponent implements OnInit {
 
     for (const i in firstChartData.columns) {
       // console.log(secondChartInfo);
-      secondChartData.columns.push(
-        [firstChartData.columns[i][0], this.monthsResData[i][0].tot]
-      )
+      if (firstChartData.columns?.[i]?.[0] && this.monthsResData?.[i]?.[0]?.tot) {
+        this.monthTotal += this.monthsResData[i][0].tot
+        secondChartData.columns.push(
+          [firstChartData.columns[i][0], this.monthsResData[i][0].tot]
+        )
+      }
     }
 
     this.loadedGraph = true
@@ -223,7 +237,11 @@ export class GraphComponent implements OnInit {
 
       this.chart = bb.generate({
         title: {
-          text: "מכירות יומי" + (height > width ? "\n" : ' - ') + new Date().toLocaleDateString()
+          text: "מכירות יומי"
+          // +
+          //  ' - '
+          //   // (height > width ? "\n" : ' - ')
+          //   + new Date().toLocaleDateString()
         },
         data: firstChartData,
         tooltip: {
@@ -276,9 +294,51 @@ export class GraphComponent implements OnInit {
 
   }
 
-  public BackToDohot() {
-    this.router.navigate(['dohot'])
+  handleDayChange(e: Event) {
+
+    if (e.target instanceof HTMLInputElement) {
+      const columns = []
+      this.Total = 0
+      for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
+
+        if (this.AdminSeeAgentsMain[x].td.slice(0, 10) === e.target.value) {
+
+          this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x])
+          this.Total += this.AdminSeeAgentsMain[x].sum1
+          columns.push([this.AdminSeeAgentsMain[x].agn, this.AdminSeeAgentsMain[x].sum1])
+
+        }
+
+      }
+
+      this.chart.unload()
+
+      setTimeout(() => this.chart.load(
+        {
+
+          // title: {
+          //   text: "מכירות יומי" +
+          //   ' - '
+          //   // (height > width ? "\n" : ' - ')
+          //   + new Date(e.target.value).toLocaleDateString()
+          // },
+          columns
+
+        }), 0)
+    }
+
   }
+
+  handleMonthChange(e:Event){
+    alert('')
+    if (e.target instanceof HTMLSelectElement) {
+      console.log(e.target.value);
+    }
+  }
+
+  // public BackToDohot() {
+  //   this.router.navigate(['dohot'])
+  // }
 
   // selectChange(event): void {
   //   this.graphType = event.target.value;
