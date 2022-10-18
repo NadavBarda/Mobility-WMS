@@ -37,8 +37,8 @@ export class GraphComponent implements OnInit {
   chart: Chart
 
   windowDimensions = {
-    width:innerWidth,
-    height:innerHeight,
+    width: innerWidth,
+    height: innerHeight,
   }
 
   agentsToSuffocateServerWithQueries = new Set<string>()
@@ -130,7 +130,7 @@ export class GraphComponent implements OnInit {
         this.AdminSeeAgents = []
         this.AdminSeeAgentsMain = res.recordset
 
-        const data:{columns:any[],type:"pie",onclick?:(d:any,i:any)=>void} = {
+        const data: { columns: any[], type: "pie", onclick?: (d: any, i: any) => void } = {
           columns: [],
           type: pie(),
         }
@@ -160,15 +160,15 @@ export class GraphComponent implements OnInit {
 
         const agentsArr = [...this.agentsToSuffocateServerWithQueries]
 
-        const agentsArr$ = agentsArr.map(ag=>this._ss.AdminAgentsSalesThird(ag,1).pipe(catchError(err=>of(err))))
+        const agentsArr$ = agentsArr.map(ag => this._ss.AdminAgentsSalesThird(ag, 1).pipe(catchError(err => of([]))))
 
-        forkJoin(agentsArr$)
-
-        .subscribe({next:res=>{
-          this.monthsResData = res.map((obj:{recordset:string[]})=>obj.recordset)
-          console.log({resData:this.monthsResData});
-          this.initiateCharts(data)
-        }})
+        forkJoin(agentsArr$).subscribe({
+          next: res => {
+            this.monthsResData = res.map((obj: { recordset: string[] }) => obj.recordset)
+            console.log({ resData: this.monthsResData });
+            this.initiateCharts(data)
+          }
+        })
 
         // for (const i in agentsArr) {
 
@@ -189,21 +189,23 @@ export class GraphComponent implements OnInit {
     )
   }
 
-  initiateCharts(firstChartData){
-    const {height, width} = this.windowDimensions
+  initiateCharts(firstChartData) {
+    const { height, width } = this.windowDimensions
+
+    console.log({firstChartData});
 
     const thisComponent = this
 
-    const secondChartData  = {
+    const secondChartData = {
       columns: [],
       type: pie(),
-      onclick : function (d, i) {
-        console.log("onclick", d, i);
-        thisComponent._ss.shouldGetToAgentBizoa = thisComponent.monthsResData[d.index][0].ag
-        console.log({agent:thisComponent._ss.shouldGetToAgentBizoa,this:this})
-    thisComponent.router.navigate(['adminbizoahevra'])
+      //   onclick : function (d, i) {
+      //     console.log("onclick", d, i);
+      //     thisComponent._ss.shouldGetToAgentBizoa = thisComponent.monthsResData[d.index][0].ag
+      //     console.log({agent:thisComponent._ss.shouldGetToAgentBizoa,this:this})
+      // thisComponent.router.navigate(['adminbizoahevra'])
 
-      },
+      //   },
     }
 
     for (const i in firstChartData.columns) {
@@ -220,15 +222,15 @@ export class GraphComponent implements OnInit {
 
 
       this.chart = bb.generate({
-        title:{
-          text:"מכירות יומי" + (height > width ? "\n":' - ') + new Date().toLocaleDateString()
+        title: {
+          text: "מכירות יומי" + (height > width ? "\n" : ' - ') + new Date().toLocaleDateString()
         },
-        data:firstChartData,
+        data: firstChartData,
         tooltip: {
           format: {
-            value: function(value, ratio, id) {
-          return + Intl.NumberFormat('he-IL', { minimumFractionDigits :0,maximumFractionDigits:2 }).format(ratio * 100) + "%" + " | " + Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS',minimumFractionDigits :0,maximumFractionDigits:2 }).format(value)
-         }
+            value: function (value, ratio, id) {
+              return + Intl.NumberFormat('he-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(ratio * 100) + "%" + " | " + Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value)
+            }
           }
         },
         legend: {
@@ -243,15 +245,15 @@ export class GraphComponent implements OnInit {
 
       });
       bb.generate({
-        title:{
-          text:"מכירות חודשי - ינואר"
+        title: {
+          text: "מכירות חודשי - ינואר"
         },
-        data:secondChartData,
+        data: secondChartData,
         tooltip: {
           format: {
-            value: function(value, ratio, id) {
-          return + Intl.NumberFormat('he-IL', { minimumFractionDigits :0,maximumFractionDigits:2 }).format(ratio * 100) + "%" + " | " + Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS',minimumFractionDigits :0,maximumFractionDigits:2 }).format(value)
-         }
+            value: function (value, ratio, id) {
+              return + Intl.NumberFormat('he-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(ratio * 100) + "%" + " | " + Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value)
+            }
           }
         },
         legend: {
