@@ -4,7 +4,7 @@
     <header class="header">
       <div class="content">
         <div class="header__block row">
-          <div class="header__arrow col image" (click)="BackToDohot()">
+          <div class="header__arrow col image" (click)="history.back()">
             <img src="/assets/images/header/back-arrow.svg" alt="arrow">
           </div>
           <div class="header__title col">
@@ -21,10 +21,19 @@
     <section class="report-graph">
       <div class="content">
         <h1 *ngIf="!loadedGraph" dir="rtl">טוען...</h1>
-        <form [formGroup]="dailyForm" >
-          <input type="date" formControlName="date" *ngIf="loadedGraph">
+        <form [formGroup]="dailyForm" (change)="handleDayChange($event)" *ngIf="loadedGraph">
+          <input type="date" formControlName="date">
+          <span>תאריך: {{(dailyForm.controls.date.value | date) || 'לא נבחר תאריך'}}</span>
+          <span>סה"כ: {{Total}}</span>
         </form>
         <div id="pieChart" *ngIf="loadedGraph"></div>
+        <form [formGroup]="dailyForm" (change)="handleMonthChange($event)" *ngIf="loadedGraph">
+          <select name="month" id="month">
+            <option *ngFor="let i of monthArr" [value]="i">{{ i | returnMonthHebrew}}</option>
+          </select>
+          <span>חודש: {{monthForm.controls.month.value | returnMonthHebrew}}</span>
+          <span>סה"כ: {{monthTotal}}</span>
+        </form>
         <div id="pieChart2" *ngIf="loadedGraph"></div>
       </div>
     </section>

@@ -575,7 +575,7 @@
                       </form>
                     </div>
                   </div>
-                  <div class="product-detail__item-image image" (click)="showHideProductDetailPopup(false)"
+                  <div class="product-detail__item-image image" (click)="showHideProductDetailPopup(false)" (contextmenu)="preventContextAndDownload($event)"
                     style="height: 250px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
                       fallbackSrc="/assets/images/logo_ShanaTova.svg" alt="photo" crossorigin="anonymous"

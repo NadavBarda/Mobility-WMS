@@ -87,7 +87,7 @@ export class DailyreporteachComponent implements OnInit {
 
   ngOnInit(): void {
 
-    if (!this._ss.valueAddedTax){
+    if (!this._ss.valueAddedTax) {
 
       this._ss.valueAddedTax = (JSON.parse(decompress(localStorage.getItem('AllClients'))))[0].CustVat
     }
@@ -157,22 +157,23 @@ export class DailyreporteachComponent implements OnInit {
   }
 
   createPdfInServer() {
-    const returnWithCurrency = (number) => Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS',minimumFractionDigits :0,maximumFractionDigits:2 }).format(number)
+    const returnWithCurrency = (number) => Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(number)
 
-    const { TeudaSupplyDate, TeudaNum, TeudaTotalSum, TeudaType: DocType,TeudaVat,TeudaTotalSumBeforeVat,TeudaTotalSumVat,Client_Name,Client_Id,TeudaAgent } = this.TeudotDetailsEach[0]
+    const { TeudaSupplyDate, TeudaNum, TeudaTotalSum, TeudaType: DocType, TeudaVat, TeudaTotalSumBeforeVat, TeudaTotalSumVat, Client_Name, Client_Id, TeudaAgent,User_Name,TuedaErpDocNum,TeudaRemark } = this.TeudotDetailsEach[0]
     const body = {
-      TeudaSupplyDate, TeudaNum, DocType, TeudaVat,Client_Name,Client_Id,TeudaAgent,
-      TeudaTotalSum:returnWithCurrency(TeudaTotalSum),
-      TeudaTotalSumBeforeVat:returnWithCurrency(TeudaTotalSumBeforeVat),
-      TeudaTotalSumVat:returnWithCurrency(TeudaTotalSumVat),
+      TeudaSupplyDate, TeudaNum, DocType, TeudaVat, Client_Name, Client_Id, TeudaAgent,User_Name,TuedaErpDocNum,TeudaRemark,
+      TeudaTotalSum: returnWithCurrency(TeudaTotalSum),
+      TeudaTotalSumBeforeVat: returnWithCurrency(TeudaTotalSumBeforeVat),
+      TeudaTotalSumVat: returnWithCurrency(TeudaTotalSumVat),
       itemsArray: this.TeudotDetailsEach.map(teuda => ({
-        // ProductId: teuda.ProductId,
+        ProductId: teuda.ProductId,
         ProductName: teuda.ProductName,
-        // TeudaQuantity: teuda.TeudaQuantity,
+        TeudaQuantity: teuda.TeudaQuantity,
         TeudaPackQuantity: teuda.TeudaPackQuantity,
-        TeudaItemNetPrice: teuda.TeudaItemNetPrice,
+        TeudaItemNetPrice: returnWithCurrency(teuda.TeudaItemNetPrice),
         TeudaItemDiscount: teuda.TeudaItemDiscount || 0,
-        TeudaTotalRow: teuda.TeudaTotalRow,
+        TeudaTotalRow: returnWithCurrency(teuda.TeudaTotalRow),
+        TeudaItemRemark: teuda.TeudaItemRemark,
       }))
     }
     this._ss.createPDFInIndex(body).subscribe((res: any) => {

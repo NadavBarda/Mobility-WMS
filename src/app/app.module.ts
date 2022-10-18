@@ -70,6 +70,7 @@ import { AdminUsersComponent } from './components/admin-users/admin-users.compon
 import { GetBorderColorDirective } from './Directives/get-border-color.directive';
 import { GetRemarkHeaderPipe } from './Pipes/get-remark-header.pipe';
 import { DohotAgentCategoriesPerformanceComponent } from './components/dohot-agent-categories-performance/dohot-agent-categories-performance.component';
+import { ReturnMonthHebrewPipe } from './Pipes/return-month-hebrew.pipe';
 
 
 
@@ -130,7 +131,8 @@ import { DohotAgentCategoriesPerformanceComponent } from './components/dohot-age
     AdminUsersComponent,
     GetBorderColorDirective,
     GetRemarkHeaderPipe,
-    DohotAgentCategoriesPerformanceComponent
+    DohotAgentCategoriesPerformanceComponent,
+    ReturnMonthHebrewPipe
 
 
   ],
