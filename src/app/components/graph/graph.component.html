@@ -23,7 +23,7 @@
         <h1 *ngIf="!loadedGraph" dir="rtl">טוען...</h1>
         <div class="wrapper">
 
-          <div class="wrapper-left-chart">
+          <div class="wrapper-chart">
 
             <form [formGroup]="dailyForm" (change)="handleDayChange($event)" *ngIf="loadedGraph">
               <input type="date" formControlName="date">
@@ -32,8 +32,7 @@
             </form>
             <div id="pieChart" *ngIf="loadedGraph"></div>
           </div>
-          <div class="wrapper-right-chart">
-
+          <div class="wrapper-chart">
             <form [formGroup]="dailyForm" (change)="handleMonthChange($event)" *ngIf="loadedGraph">
               <div class="select">
                 <label for="month" style="margin:0 0.3em"><strong>חודש:</strong></label> <select name="month" id="month">
@@ -44,7 +43,13 @@
             </form>
             <div id="pieChart2" *ngIf="loadedGraph"></div>
           </div>
-      </div>
+          <div class="wrapper-chart">
+            <form *ngIf="loadedGraph">
+              <span><strong>סה"כ:</strong> {{yearTotal | currency:'ILS':'symbol':'1.0-2'}}</span>
+            </form>
+            <div id="pieChart3" *ngIf="loadedGraph"></div>
+          </div>
+        </div>
       </div>
     </section>
     <!-- end report graph markup -->
