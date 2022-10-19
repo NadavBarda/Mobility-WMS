@@ -575,16 +575,22 @@
                       </form>
                     </div>
                   </div>
-                  <div class="product-detail__item-image image" (click)="showHideProductDetailPopup(false)" (contextmenu)="preventContextAndDownload($event)"
+                  <div class="product-detail__item-image image" (click)="showHideProductDetailPopup(false)"
                     style="height: 250px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
                       fallbackSrc="/assets/images/logo_ShanaTova.svg" alt="photo" crossorigin="anonymous"
-                      style="height:100%;object-fit: contain;margin: auto;">
+                      style="height:100%;object-fit: contain;margin: auto;" #image
+                      >
                   </div>
                   <div class="product-detail__item-price-row"
                     [ngClass]="{'product-detail__item-price-row_space-between': windowWidth < 1100}"
                     *ngIf="Admin !== 'b2b'">
                     <button class="product-detail__item-button" (click)="HistoryaParit(ap.ProductId)">היסטוריה</button>
+                    <!-- <button mat-raised-button color="warn"> -->
+                      <!-- <button class="product-detail__item-button" id="anchor" (click)="handleGetDataURLForImageDownload(_ss.CustomerInformation.CustImageDomain+'/'+ap.ItemPicName+'.jpg',ap.ItemPicName)" download style="display: flex; align-items: center; justify-content: center;">
+                        הורד תמונה
+                      </button> -->
+                    <!-- </button> -->
                     <button class="product-detail__item-button" (click)="DohotParit(ap.ProductId)">דו"ח פריט</button>
                   </div>
                   <div class="product-detail__item-block row"

@@ -473,7 +473,23 @@
 
 form{
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   margin-bottom: 1em;
+  gap: 1em;
+  direction: rtl;
+}
+
+.wrapper{
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+
+.wrapper-chart{ 
+  display: flex;
+  flex-direction: column;
+  flex:1;
+  min-width: 400px;
+  align-items: center;
 }
