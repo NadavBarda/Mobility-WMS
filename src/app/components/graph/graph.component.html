@@ -21,20 +21,30 @@
     <section class="report-graph">
       <div class="content">
         <h1 *ngIf="!loadedGraph" dir="rtl">טוען...</h1>
-        <form [formGroup]="dailyForm" (change)="handleDayChange($event)" *ngIf="loadedGraph">
-          <input type="date" formControlName="date">
-          <span>תאריך: {{(dailyForm.controls.date.value | date) || 'לא נבחר תאריך'}}</span>
-          <span>סה"כ: {{Total}}</span>
-        </form>
-        <div id="pieChart" *ngIf="loadedGraph"></div>
-        <form [formGroup]="dailyForm" (change)="handleMonthChange($event)" *ngIf="loadedGraph">
-          <select name="month" id="month">
-            <option *ngFor="let i of monthArr" [value]="i">{{ i | returnMonthHebrew}}</option>
-          </select>
-          <span>חודש: {{monthForm.controls.month.value | returnMonthHebrew}}</span>
-          <span>סה"כ: {{monthTotal}}</span>
-        </form>
-        <div id="pieChart2" *ngIf="loadedGraph"></div>
+        <div class="wrapper">
+
+          <div class="wrapper-left-chart">
+
+            <form [formGroup]="dailyForm" (change)="handleDayChange($event)" *ngIf="loadedGraph">
+              <input type="date" formControlName="date">
+              <span><strong>תאריך:</strong> {{(dailyForm.controls.date.value && (dailyForm.controls.date.value | date:'dd/MM/yy')) || 'לא נבחר תאריך'}}</span>
+              <span><strong>סה"כ:</strong> {{Total | currency:'ILS':'symbol':'1.0-2'}}</span>
+            </form>
+            <div id="pieChart" *ngIf="loadedGraph"></div>
+          </div>
+          <div class="wrapper-right-chart">
+
+            <form [formGroup]="dailyForm" (change)="handleMonthChange($event)" *ngIf="loadedGraph">
+              <div class="select">
+                <label for="month" style="margin:0 0.3em"><strong>חודש:</strong></label> <select name="month" id="month">
+                  <option *ngFor="let i of monthArr" [value]="i">{{ i | returnMonthHebrew}}</option>
+                </select>
+              </div>
+              <span><strong>סה"כ:</strong> {{monthTotal | currency:'ILS':'symbol':'1.0-2'}}</span>
+            </form>
+            <div id="pieChart2" *ngIf="loadedGraph"></div>
+          </div>
+      </div>
       </div>
     </section>
     <!-- end report graph markup -->

@@ -73,6 +73,12 @@
             </div>
           </div>
 
+
+          <!-- <div class="pdf-div">
+            <button (click)="downloadImage('https://dolina.mobilityltd.net:7000/assets/44059.jpg','44059.jpg')">Download JPG</button>
+          </div> -->
+
+
           <div class="developer-buttons"
             *ngIf="document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd') || _ss.CustomerInformation.CustNum == '20090.3'">
             <button (click)="changeAdminStatus(Admin == 'true' ? 'false' :'true')">{{(Admin == "true" ? 'Remove':'Make'

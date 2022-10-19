@@ -1820,20 +1820,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
     //   product.Product_NameFilterd = product.Product_Name.replace(/[\/r]/gi,"")
     // }
 
+    const shouldSkipCharacter = (str:string) => ["/","r","x","+","-"].includes(str)
+
 
     for (let x = 0; x < this.AllProductsSearch.length; x++) {
+
       this.AllProductsSearch[x].Product_NameFilterd = this.AllProductsSearch[x].Product_Name.toLowerCase()
-      this.AllProductsSearch[x].ProductIdFilterd = this.AllProductsSearch[x].ProductId
+      this.AllProductsSearch[x].ProductIdFilterd = this.AllProductsSearch[x].ProductId.toLowerCase()
+
       for (let y = 0; y < this.AllProductsSearch[x].Product_NameFilterd.length; y++) {
-        if (this.AllProductsSearch[x].Product_NameFilterd.toString().slice(y, y + 1) === "/" || this.AllProductsSearch[x].Product_NameFilterd.toString().slice(y, y + 1) === "r" || this.AllProductsSearch[x].Product_NameFilterd.toString().slice(y, y + 1) === "x" || this.AllProductsSearch[x].Product_NameFilterd.toString().slice(y, y + 1) === "+") {
-          this.AllProductsSearch[x].Product_NameFilterd = this.AllProductsSearch[x].Product_NameFilterd.slice(0, y) + this.AllProductsSearch[x].Product_NameFilterd.slice(y + 1, this.AllProductsSearch[x].Product_NameFilterd.length);
+        if (shouldSkipCharacter(this.AllProductsSearch[x].Product_NameFilterd.toString().slice(y, y + 1))) {
+          this.AllProductsSearch[x].Product_NameFilterd =
+          this.AllProductsSearch[x].Product_NameFilterd.slice(0, y) + this.AllProductsSearch[x].Product_NameFilterd.slice(y + 1);
         }
       }
+
       for (let y = 0; y < this.AllProductsSearch[x].ProductIdFilterd.length; y++) {
-        if (this.AllProductsSearch[x].ProductIdFilterd.toString().slice(y, y + 1) === "/" || this.AllProductsSearch[x].ProductIdFilterd.toString().slice(y, y + 1) === "r" || this.AllProductsSearch[x].ProductIdFilterd.toString().slice(y, y + 1) === "x" || this.AllProductsSearch[x].ProductIdFilterd.toString().slice(y, y + 1) === "+") {
-          this.AllProductsSearch[x].ProductIdFilterd = this.AllProductsSearch[x].ProductIdFilterd.slice(0, y) + this.AllProductsSearch[x].ProductIdFilterd.slice(y + 1, this.AllProductsSearch[x].ProductIdFilterd.length);
+        if (shouldSkipCharacter(this.AllProductsSearch[x].ProductIdFilterd.toString().slice(y, y + 1))) {
+          this.AllProductsSearch[x].ProductIdFilterd =
+          this.AllProductsSearch[x].ProductIdFilterd.slice(0, y) + this.AllProductsSearch[x].ProductIdFilterd.slice(y + 1);
         }
       }
+
     }
 
   }
@@ -7021,6 +7029,31 @@ export class ProductsComponent implements OnInit, OnDestroy {
       a.click()
       document.body.removeChild(a)
     }
+  }
+
+  handleGetDataURLForImageDownload(src,filename){
+
+    const image = new Image();
+    image.crossOrigin = 'Anonymous';
+
+    image.onload = function(){
+
+      const canvas = document.createElement('canvas'),
+      context = canvas.getContext('2d');
+
+      canvas.height = this['naturalHeight'];
+      canvas.width = this['naturalWidth'];
+      context.drawImage((this as HTMLImageElement), 0, 0);
+      const dataURL = canvas.toDataURL('image/jpeg'),
+            a = document.createElement('a')
+      a.href = dataURL
+      a.download = filename+'.jpg'
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+   };
+
+   image.src = src;
   }
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>

@@ -99,11 +99,13 @@ export class DohotmotzarimmlayComponent implements OnInit {
       this.nameLengthAverage = Math.ceil( this.nameLengthAverage/this.AllProducts.length)
 
 
-      ///// Take Of / And r For Tires Up/////
+      // Take Of / And r For Tires Up //
       if (this._ss.CustomerInformation.CustExtra5 === "1") {
         for (let x = 0; x < this.AllProducts.length; x++) {
+
           this.AllProducts[x].Product_NameD = this.AllProducts[x].Product_Name
-          this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.replace(/[/xr-]/gi,'')
+          this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.replace(/[/xr\-\+]/gi,'')
+
           // for (let y = 0; y < this.AllProducts[x].Product_Name.length; y++) {
           //   if (this.AllProducts[x].Product_Name.toString().slice(y, y + 1) === "/") {
           //     this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.slice(0, y) + this.AllProducts[x].Product_Name.slice(y + 1, this.AllProducts[x].Product_Name.length);

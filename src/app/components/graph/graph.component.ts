@@ -35,6 +35,8 @@ export class GraphComponent implements OnInit {
   loadedGraph = false
 
   chart: Chart
+  chartMonthly: Chart
+  chartYearly: Chart
 
   windowDimensions = {
     width: innerWidth,
@@ -59,7 +61,7 @@ export class GraphComponent implements OnInit {
 
   history = history
 
-  monthArr = new Array(12).fill('').map((v,i)=>i)
+  monthArr = new Array(12).fill('').map((v, i) => i)
   monthTotal = 0
 
 
@@ -175,14 +177,13 @@ export class GraphComponent implements OnInit {
 
         forkJoin(agentsArr$).subscribe({
           next: res => {
-            this.monthsResData = res.map((obj: { recordset: string[] }) => obj.recordset)
+            this.monthsResData = res.map((obj: { recordset: string[] }) => obj.recordset).filter(v => v)
             console.log({ resData: this.monthsResData });
             this.initiateCharts(data)
           }
         })
 
         // for (const i in agentsArr) {
-
         //   this._ss.AdminAgentsSalesThird(agentsArr[i],1).subscribe({next:(res:any)=>{
         //     this.monthsResData.push(res.recordset)
         //     if (+i == agentsArr.length -1){
@@ -190,8 +191,6 @@ export class GraphComponent implements OnInit {
         //       this.initiateCharts(data, {agents:agentsArr,resData:this.monthsResData})
         //     }
         //   }})
-
-
         // }
 
 
@@ -262,9 +261,9 @@ export class GraphComponent implements OnInit {
         bindto: "#pieChart",
 
       });
-      bb.generate({
+      this.chartMonthly = bb.generate({
         title: {
-          text: "מכירות חודשי - ינואר"
+          text: "מכירות חודשי"
         },
         data: secondChartData,
         tooltip: {
@@ -329,10 +328,41 @@ export class GraphComponent implements OnInit {
 
   }
 
-  handleMonthChange(e:Event){
-    alert('')
+  selectedMonth = '0'
+
+  handleMonthChange(e: Event) {
+    const columns = []
+
+    this.monthTotal = 0
+
     if (e.target instanceof HTMLSelectElement) {
       console.log(e.target.value);
+      for (const i in this.monthsResData) {
+        // console.log(secondChartInfo);
+        this.selectedMonth = e.target.value
+        if (this.monthsResData[i]?.[e.target.value]?.tot) {
+          this.monthTotal += this.monthsResData[i][e.target.value].tot
+          columns.push(
+            [this.AdminSeeAgentsMain.find(resdata => resdata.ag == this.monthsResData[i][(e.target as HTMLSelectElement).value].ag).agn, this.monthsResData[i][e.target.value].tot]
+          )
+        }
+      }
+
+      this.chartMonthly.unload()
+
+      setTimeout(() => this.chartMonthly.load(
+        {
+
+          // title: {
+          //   text: "מכירות יומי" +
+          //   ' - '
+          //   // (height > width ? "\n" : ' - ')
+          //   + new Date(e.target.value).toLocaleDateString()
+          // },
+          columns
+
+        }), 0)
+
     }
   }
 

@@ -718,6 +718,31 @@ export class HomeComponent implements OnInit {
     }
 
   }
+
+
+  downloadImage(src,filename){
+    const image = new Image();
+    image.crossOrigin = 'Anonymous';
+
+    image.onload = function(){
+
+      const canvas = document.createElement('canvas'),
+      context = canvas.getContext('2d');
+
+      canvas.height = this['naturalHeight'];
+      canvas.width = this['naturalWidth'];
+      context.drawImage((this as HTMLImageElement), 0, 0);
+      const dataURL = canvas.toDataURL('image/jpeg'),
+            a = document.createElement('a')
+      a.href = dataURL
+      a.download = filename+'.jpg'
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+   };
+
+   image.src = src;
+  }
   //==========================================================================================================================================================>
   burgerMenu = false;
   burgerMenuNoScroll = false;
