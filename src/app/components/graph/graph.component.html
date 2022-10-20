@@ -33,9 +33,10 @@
             <div id="pieChart" *ngIf="loadedGraph"></div>
           </div>
           <div class="wrapper-chart">
-            <form [formGroup]="dailyForm" (change)="handleMonthChange($event)" *ngIf="loadedGraph">
+            <form [formGroup]="monthForm" (change)="handleMonthChange($event)" *ngIf="loadedGraph">
               <div class="select">
-                <label for="month" style="margin:0 0.3em"><strong>חודש:</strong></label> <select name="month" id="month">
+                <label for="month" style="margin:0 0.3em"><strong>חודש:</strong></label>
+                <select name="month" id="month" formControlName="month">
                   <option *ngFor="let i of monthArr" [value]="i">{{ i | returnMonthHebrew}}</option>
                 </select>
               </div>

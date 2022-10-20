@@ -246,7 +246,7 @@ export class DailyreporteachComponent implements OnInit {
         order.TeudaRemark2 = this._ss.TeudotDetailsEach[x].TeudaRemark2
         order.TeudaRemark3 = this._ss.TeudotDetailsEach[x].TeudaRemark3
         order.TeudaRemark4 = this._ss.TeudotDetailsEach[x].TeudaRemark4
-        order.TeudaRemark5 = this._ss.TeudotDetailsEach[x].TeudaTotalSum
+        order.TeudaRemark5 = this._ss.TeudotDetailsEach[x].TeudaTotalSumBeforeVat
 
         if (this._ss.CustomerInformation.CustNum == '61') {
           order.TeudaRemark5 = this._ss.roundNumberTo2Decimals(+order.TeudaRemark5 / 0.7)

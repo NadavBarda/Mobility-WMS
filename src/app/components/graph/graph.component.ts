@@ -51,13 +51,15 @@ export class GraphComponent implements OnInit {
 
   currentlyDisplayedMonthAllAgents = []
 
+  selectedMonth = '' + this.TodayDate.getMonth()
+
   dailyForm = new FormGroup({
     date: new FormControl(new Date())
   })
 
   monthForm = new FormGroup(
     {
-      month: new FormControl(0)
+      month: new FormControl(this.selectedMonth)
     }
   )
 
@@ -224,7 +226,7 @@ export class GraphComponent implements OnInit {
   }
 
   initiateCharts(firstChartData) {
-    const { height, width } = this.windowDimensions
+    // const { height, width } = this.windowDimensions
 
     console.log({ firstChartData });
 
@@ -247,18 +249,20 @@ export class GraphComponent implements OnInit {
       type: pie(),
     }
 
-    for (const i in firstChartData.columns) {
+    for (const i in this.monthsResData) {
       // console.log(secondChartInfo);
-      if (firstChartData.columns?.[i]?.[0] && this.monthsResData?.[i]?.[0]?.tot) {
+      if (this.monthsResData?.[i]?.[0]?.tot) {
 
         this.monthTotal += this.monthsResData[i][0].tot
 
+        const agentName = this.AdminSeeAgentsMain.find(resdata => resdata.ag == this.monthsResData[i][0].ag).agn
+
         secondChartData.columns.push(
-          [firstChartData.columns[i][0], this.monthsResData[i][0].tot]
+          [agentName, this.monthsResData[i][this.selectedMonth].tot]
         )
 
         thirdCharData.columns.push(
-          [firstChartData.columns[i][0], this.monthsResData[i].reduce((p, c) => +p + +c.tot, 0)])
+          [agentName, this.monthsResData[i].reduce((p, c) => +p + +c.tot, 0)])
 
         this.yearTotal += this.monthsResData[i].reduce((p, c) => p + c.tot, 0)
       }
@@ -296,8 +300,9 @@ export class GraphComponent implements OnInit {
         data: firstChartData,
         ...basicCurrencySetup,
         bindto: "#pieChart",
-
+        pie:{label:{show:false}}
       });
+
 
       this.chartMonthly = bb.generate({
         title: {
@@ -309,19 +314,34 @@ export class GraphComponent implements OnInit {
 
       });
 
+
+
+
       this.chartYearly = bb.generate({
         title: {
           text: "מכירות שנתי - " + this.TodayDate.getFullYear()
         },
         data: thirdCharData,
         ...basicCurrencySetup,
+        onclick:()=>this.router.navigate(['adminbizoahevra']),
         bindto: "#pieChart3",
 
       });
 
+
       // this.chart.resize({
-      // height: height - 145
+      // height: 400,
+      // width: 400,
       // })
+
+      setTimeout(() => {
+        const svgs = [...(document.querySelectorAll('svg') as unknown as HTMLElement[])]
+
+        for (const svg of svgs) {
+          svg.style.overflow = 'initial'
+        }
+
+      }, 100);
 
     }, 100);
 
@@ -344,15 +364,21 @@ export class GraphComponent implements OnInit {
 
       }
 
-      this.chart.unload()
+      this.chart.load({ columns, unload: true })
 
-      setTimeout(() => this.chart.load({ columns }), 0)
+      setTimeout(() => {
+        const svgs = [...(document.querySelectorAll('svg') as unknown as HTMLElement[])]
+
+        for (const svg of svgs) {
+          svg.style.overflow = 'initial'
+        }
+
+      }, 100);
 
     }
 
   }
 
-  selectedMonth = '0'
 
   handleMonthChange(e: Event) {
     const columns = []
@@ -375,20 +401,16 @@ export class GraphComponent implements OnInit {
         }
       }
 
-      this.chartMonthly.unload()
+      this.chartMonthly.load({ columns, unload: true })
 
-      setTimeout(() => this.chartMonthly.load(
-        {
+      setTimeout(() => {
+        const svgs = [...(document.querySelectorAll('svg') as unknown as HTMLElement[])]
 
-          // title: {
-          //   text: "מכירות יומי" +
-          //   ' - '
-          //   // (height > width ? "\n" : ' - ')
-          //   + new Date(e.target.value).toLocaleDateString()
-          // },
-          columns
+        for (const svg of svgs) {
+          svg.style.overflow = 'initial'
+        }
 
-        }), 0)
+      }, 100);
 
     }
   }

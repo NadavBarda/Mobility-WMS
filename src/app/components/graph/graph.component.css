@@ -486,7 +486,7 @@ form{
   width: 100%;
 }
 
-.wrapper-chart{ 
+.wrapper-chart{
   display: flex;
   flex-direction: column;
   flex:1;
