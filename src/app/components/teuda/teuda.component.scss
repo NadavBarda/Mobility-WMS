@@ -1219,10 +1219,15 @@
 }
 /* end styles for tablet */
 
-.full-width-and-center{
+.full-width-and-center {
   width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 1rem;
+}
+
+.red-underlined {
+  text-decoration: underline red 6px;
+  color: red;
 }

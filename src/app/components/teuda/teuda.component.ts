@@ -99,6 +99,8 @@ export class TeudaComponent implements OnInit {
   requestErrorAndAllOrderLength = 'קיימת בעיה בשליחת ' +this._ss.DocTypeName+'. תעודתך נשמרה ותוכל לנסות לשלוח אותה שוב במועד מאוחר יותר.'
   requestDelayedButMaybePassed = this._ss.DocTypeName +' מספר '+this.teudanumToDisplay + ' מתעכבת בשליחה אך ייתכן שעברה בהצלחה. מומלץ לברר במערכת לגבי מצבה.'
 
+  teudaRemark5ShowPrice
+
   ngOnInit(): void {
 
     console.log(this.Date);
@@ -114,7 +116,7 @@ export class TeudaComponent implements OnInit {
     //! Is necessary for db and following systems that are fed by it
     this.Date.setHours(this.Date.getHours() + 3);
 
-    console.log(this.Date);
+    console.log({Doctype:this._ss.DocType});
 
 
     //  if (navigator.geolocation) {
@@ -441,6 +443,8 @@ export class TeudaComponent implements OnInit {
 
     }
 
+    this.teudaRemark5ShowPrice =  this.AllOrder?.[0]?.TeudaRemark5 || ""
+
     if (this.TotalSumOAllOrderProfit === 0) {
       this.TotalSumOAllOrderProfit = 1
     }
@@ -502,6 +506,14 @@ export class TeudaComponent implements OnInit {
   }
 
   public SendTeudaFunction() {
+
+    if (this._ss.DocType == 170 && +this.TotalSumOAllOrder < +this.AllOrder[0].TeudaRemark5){
+
+      const decision = confirm('סכום התעודה אינו תואם את הסכום הנדרש. האם להמשיך בכל זאת?')
+      if (!decision) return
+
+    }
+
     this.orderProcess = true
     this.SendOrder = true
   }
@@ -512,6 +524,12 @@ export class TeudaComponent implements OnInit {
   }
 
   public SaveTeudaFunction() {
+
+    if (this._ss.DocType == 170 && +this.TotalSumOAllOrder < +this.AllOrder[0].TeudaRemark5){
+
+      const decision = confirm('סכום התעודה אינו תואם את הסכום הנדרש. האם להמשיך בכל זאת?')
+      if (!decision)return
+    }
 
     this.SaveTeudaPop = true
 
