@@ -137,7 +137,8 @@ export class AdminbizoahevraComponent implements OnInit {
   public BackToAdmin() {
 
     if (this.First === true) {
-      this.router.navigate(['admin'])
+      // this.router.navigate(['admin'])
+      history.back()
     }
 
     if (this.Second === true) {
@@ -170,9 +171,13 @@ export class AdminbizoahevraComponent implements OnInit {
 
       this.agentsFromV_Users = res.recordset
     })
+
     if (this._ss.CustomerInformation.CustChange3 == '1'){
+
       this._ss.getGoals(this.agentsToGet).subscribe({next:(res: any) => {
+
         console.log(res.recordset)
+
         this.AgentsSalesAllSecond = res.recordset.reduce((prev,curr)=>{
           const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode)
           if (agent) {

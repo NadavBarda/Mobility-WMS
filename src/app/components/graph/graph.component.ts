@@ -4,7 +4,7 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import bb, { Chart, pie } from "billboard.js";
-import { catchError, forkJoin, map, of } from 'rxjs';
+import { catchError, forkJoin, from, map, mergeMap, of, throwError, timeout, timer } from 'rxjs';
 
 @Component({
   selector: 'app-graph',
@@ -147,10 +147,7 @@ export class GraphComponent implements OnInit {
         this.AdminSeeAgents = []
         this.AdminSeeAgentsMain = res.recordset
 
-        const data: { columns: any[], type: "pie", onclick?: (d: any, i: any) => void } = {
-          columns: [],
-          type: pie(),
-        }
+        const data = this.returnChartOptionsTemplate()
 
         const companiesSet: Set<number> = new Set()
         // const todayAgentsSet:Set<string> = new Set()
@@ -179,35 +176,40 @@ export class GraphComponent implements OnInit {
 
         const agentsArr$ = agentsArr.map(ag => this._ss.AdminAgentsSalesThird(ag, 1).pipe(catchError(err => of([]))))
 
-        forkJoin(agentsArr$).subscribe({
-          next: res => {
-            this.monthsResData = res.map((obj: { recordset: string[] }) => obj.recordset).filter(v => v)
-            console.log({ resData: this.monthsResData });
-            this.initiateCharts(data)
-          }
-        })
+        // forkJoin(agentsArr$).subscribe({
+        //   next: res => {
+        //     this.monthsResData = res.map((obj: { recordset: string[] }) => obj.recordset).filter(v => v)
+        //     console.log({ resData: this.monthsResData });
+        //     this.initiateCharts(data)
+        //   }
+        // })
 
-        /*
-        const MAX_PARALLEL_QUERIES = 3;
-          let allResults = [];
-          let observables = [] // fill with observables
-          from(observables)
-            .pipe(mergeMap(observable => observable, MAX_PARALLEL_QUERIES))
-            .subscribe(
-                partialResults => {
-                    allResults = allResults.concat(partialResults);
-                },
-                err => {
-                    // handle error
-                },
-                () => {
-                    // get here when all obserable has returned
-                    allResults.forEach(result=> {
-                        // do what you want
-                    });
-                }
-            );
-        */
+        // const arr = new Array(10).fill(timer(5000))
+
+        // arr.unshift(throwError(() => { throw "Error" })
+        // .pipe(catchError(err=>of([])))
+        // )
+
+        const MAX_PARALLEL_QUERIES = 1;
+        const observables = agentsArr$
+        from(observables)
+          .pipe(mergeMap(observable => observable, MAX_PARALLEL_QUERIES))
+          .subscribe({
+
+            next: partialResults => {
+              this.monthsResData = this.monthsResData.concat(partialResults);
+              console.log("got partial");
+            },
+            complete: () => {
+
+              this.monthsResData = this.monthsResData.map((obj: { recordset: string[] }) => obj.recordset).filter(v => v)
+              console.log({ resData: this.monthsResData });
+              this.initiateCharts(data)
+
+            }
+          }
+          );
+
 
         // for (const i in agentsArr) {
         //   this._ss.AdminAgentsSalesThird(agentsArr[i],1).subscribe({next:(res:any)=>{
@@ -225,6 +227,25 @@ export class GraphComponent implements OnInit {
     )
   }
 
+  returnChartOptionsTemplate() {
+    // bb.generate({
+    //   legend:{
+    //     contents:{
+    //       template(title, color, data) {
+    //         console.log({title, color, data});
+    //         return "<span style='color:#000;padding:5px;background-color:{=COLOR}'>{=TITLE}</span>"
+    //       },
+    //     }
+    //   }
+    // })
+    return {
+      columns: [],
+      type: pie(),
+    }
+  }
+
+  columnsForLegend:{[something:string]:string[]} = {}
+
   initiateCharts(firstChartData) {
     // const { height, width } = this.windowDimensions
 
@@ -232,28 +253,15 @@ export class GraphComponent implements OnInit {
 
     const thisComponent = this
 
-    const secondChartData = {
-      columns: [],
-      type: pie(),
-      //   onclick : function (d, i) {
-      //     console.log("onclick", d, i);
-      //     thisComponent._ss.shouldGetToAgentBizoa = thisComponent.monthsResData[d.index][0].ag
-      //     console.log({agent:thisComponent._ss.shouldGetToAgentBizoa,this:this})
-      // thisComponent.router.navigate(['adminbizoahevra'])
+    const secondChartData = this.returnChartOptionsTemplate()
 
-      //   },
-    }
-
-    const thirdCharData = {
-      columns: [],
-      type: pie(),
-    }
+    const thirdCharData = this.returnChartOptionsTemplate()
 
     for (const i in this.monthsResData) {
       // console.log(secondChartInfo);
       if (this.monthsResData?.[i]?.[0]?.tot) {
 
-        this.monthTotal += this.monthsResData[i][0].tot
+        this.monthTotal += this.monthsResData[i][this.selectedMonth].tot
 
         const agentName = this.AdminSeeAgentsMain.find(resdata => resdata.ag == this.monthsResData[i][0].ag).agn
 
@@ -289,6 +297,13 @@ export class GraphComponent implements OnInit {
       },
     }
 
+    this.columnsForLegend['first'] = firstChartData.columns
+    this.columnsForLegend['second'] = secondChartData.columns
+    this.columnsForLegend['third'] = thirdCharData.columns
+
+     firstChartData.columns.sort((a,b)=>b[1] - a[1])
+     secondChartData.columns.sort((a,b)=>b[1] - a[1])
+     thirdCharData.columns.sort((a,b)=>b[1] - a[1])
 
     setTimeout(() => {
 
@@ -300,7 +315,6 @@ export class GraphComponent implements OnInit {
         data: firstChartData,
         ...basicCurrencySetup,
         bindto: "#pieChart",
-        pie:{label:{show:false}}
       });
 
 
@@ -321,9 +335,18 @@ export class GraphComponent implements OnInit {
         title: {
           text: "מכירות שנתי - " + this.TodayDate.getFullYear()
         },
-        data: thirdCharData,
+        data: {...thirdCharData,onclick : (d, element) => {
+          this._ss.openDohotThirdOnAgent = d.name
+           this.router.navigate(['adminbizoahevra'])
+
+        },},
         ...basicCurrencySetup,
-        onclick:()=>this.router.navigate(['adminbizoahevra']),
+        // onclick: e => {
+
+        //   console.log({e});
+        //   this.router.navigate(['adminbizoahevra'])
+
+        // },
         bindto: "#pieChart3",
 
       });
@@ -364,6 +387,12 @@ export class GraphComponent implements OnInit {
 
       }
 
+      this.columnsForLegend['first'] = columns
+
+
+       columns.sort((a,b)=>b[1] - a[1])
+
+
       this.chart.load({ columns, unload: true })
 
       setTimeout(() => {
@@ -400,6 +429,12 @@ export class GraphComponent implements OnInit {
           )
         }
       }
+
+
+      this.columnsForLegend['second'] = columns
+
+
+       columns.sort((a,b)=>b[1] - a[1])
 
       this.chartMonthly.load({ columns, unload: true })
 

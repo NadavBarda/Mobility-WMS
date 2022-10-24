@@ -76,7 +76,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V619.9"
+  public VersionNumber = "V620"
 
   public SaveTeudotDohot = null
 
@@ -150,7 +150,8 @@ export class StoreService {
   shouldGetToAgentBizoa
 
   //TODO Find out if Webview support window object
-  private environmentApiUrl = window && window?.location && window.location?.href && window.location.href.split(':')[0] == 'http' ? environment.HTTP.api_url : environment.HTTPS.api_url
+   environmentApiUrl = window && window?.location && window.location?.href && window.location.href.split(':')[0] == 'http' ? environment.HTTP.api_url : environment.HTTPS.api_url
+
 
   isOnline = true
   onlineObs$: Observable<Event>
@@ -162,6 +163,8 @@ export class StoreService {
   currentlyChosenDebt
 
   allProductsSearchForTeudaCheck
+
+  openDohotThirdOnAgent = ''
 
   //===========================================================================================================================================>
   //Email

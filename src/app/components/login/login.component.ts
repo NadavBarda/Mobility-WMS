@@ -3,6 +3,8 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
+import { environment } from '../../../environments/environment';
+
 
 @Component({
   selector: 'app-login',
@@ -40,7 +42,7 @@ export class LoginComponent implements OnInit {
 
     this.online = window.navigator.onLine;
 
-    this.isLocalhost = !!location.href.search('localhost')
+    this.isLocalhost = !!location?.href?.includes('localhost')
 
     window.scrollTo(0, 0);
 
@@ -124,71 +126,73 @@ export class LoginComponent implements OnInit {
 
         if (this.online === true) {
 
+          if (this.isLocalhost) this._ss.environmentApiUrl = environment.HTTPS.api_url
+
           this._ss.GetCustInfo(this.form.controls['CustomerNumber'].value).subscribe(
             res => {
 
               let overrideRes
-              if (this.form.controls['CustomerNumber'].value == '20090.3' && this.isLocalhost){
-                overrideRes = {recordset:[{
-                  "CustNum": "20090.3",
-                  "CustName": "פוגרס test",
-                  "CustServer": "https://foiegras.mobilityltd.net:6001",
-                  "CustERP": "",
-                  "CustNotes": "",
-                  "CustNotes1": "",
-                  "CustDomain": "",
-                  "CustImageDomain": "https://foiegras.mobilityltd.net:6001/assets",
-                  "CustDashbord": "",
-                  "CustVersion": "0.0",
-                  "CustAhuzAnaha": "0",
-                  "CustSeeImages": "0",
-                  "CustSeeImageGeneral": "0",
-                  "CustShowExtraHarot": "0",
-                  "CustBlockParam3": "0",
-                  "CustSeeArizot": "0",
-                  "CustSeePrice": "0",
-                  "CustChangeCss": "0",
-                  "CustChangeCss1": "0",
-                  "CustChangeCss2": "0",
-                  "CustChangeCss3": "0",
-                  "CustChangeCss4": "0",
-                  "CustChangeCss5": "0",
-                  "CustExtra": "",
-                  "CustExtra1": "",
-                  "CustExtra2": "",
-                  "CustExtra3": "",
-                  "CustExtra4": "",
-                  "CustExtra5": "",
-                  "CustIP": "0.0.0.0",
-                  "CustChange2": "1",
-                  "CustChange3": "1",
-                  "CustChange4": "1",
-                  "CustChange5": "1",
-                  "CustChange6": "0",
-                  "CustChange7": "0",
-                  "CustChange8": "0",
-                  "CustChange9": "0",
-                  "CustChange1": "0",
-                  "SeeDeliveryOptions": 0,
-                  "EditProductName": "0",
-                  "EditTeuda": "1",
-                  "SeeProductName": "0",
-                  "SeeBarcode": "1",
-                  "SeeProductId": "1",
-                  "BlueOrRed": "0",
-                  "AnyDesk": "",
-                  "HasMobilityService": 0,
-                  "EditDate": 1,
-                  "ShowProduct": "1",
-                  "InputBarcodeNumeric": "1",
-                  "SkipRequest": "0",
-                  "OrderByInDashboard": "1",
-                  "CheckStockBeforeSend": "0",
-                  "DisplayWithVat": "0",
-                  "Submanagers": "1",
-                  "CopyRemark": "0"
-                }]}
-              }
+              // if (this.form.controls['CustomerNumber'].value == '20090.3' && this.isLocalhost){
+              //   overrideRes = {recordset:[{
+              //     "CustNum": "20090.3",
+              //     "CustName": "פוגרס test",
+              //     "CustServer": "https://foiegras.mobilityltd.net:6001",
+              //     "CustERP": "",
+              //     "CustNotes": "",
+              //     "CustNotes1": "",
+              //     "CustDomain": "",
+              //     "CustImageDomain": "https://foiegras.mobilityltd.net:6001/assets",
+              //     "CustDashbord": "",
+              //     "CustVersion": "0.0",
+              //     "CustAhuzAnaha": "0",
+              //     "CustSeeImages": "0",
+              //     "CustSeeImageGeneral": "0",
+              //     "CustShowExtraHarot": "0",
+              //     "CustBlockParam3": "0",
+              //     "CustSeeArizot": "0",
+              //     "CustSeePrice": "0",
+              //     "CustChangeCss": "0",
+              //     "CustChangeCss1": "0",
+              //     "CustChangeCss2": "0",
+              //     "CustChangeCss3": "0",
+              //     "CustChangeCss4": "0",
+              //     "CustChangeCss5": "0",
+              //     "CustExtra": "",
+              //     "CustExtra1": "",
+              //     "CustExtra2": "",
+              //     "CustExtra3": "",
+              //     "CustExtra4": "",
+              //     "CustExtra5": "",
+              //     "CustIP": "0.0.0.0",
+              //     "CustChange2": "1",
+              //     "CustChange3": "1",
+              //     "CustChange4": "1",
+              //     "CustChange5": "1",
+              //     "CustChange6": "0",
+              //     "CustChange7": "0",
+              //     "CustChange8": "0",
+              //     "CustChange9": "0",
+              //     "CustChange1": "0",
+              //     "SeeDeliveryOptions": 0,
+              //     "EditProductName": "0",
+              //     "EditTeuda": "1",
+              //     "SeeProductName": "0",
+              //     "SeeBarcode": "1",
+              //     "SeeProductId": "1",
+              //     "BlueOrRed": "0",
+              //     "AnyDesk": "",
+              //     "HasMobilityService": 0,
+              //     "EditDate": 1,
+              //     "ShowProduct": "1",
+              //     "InputBarcodeNumeric": "1",
+              //     "SkipRequest": "0",
+              //     "OrderByInDashboard": "1",
+              //     "CheckStockBeforeSend": "0",
+              //     "DisplayWithVat": "0",
+              //     "Submanagers": "1",
+              //     "CopyRemark": "0"
+              //   }]}
+              // }
 
               this._ss.CustomerInformation = overrideRes || res
               this._ss.CustomerInformation = this._ss.CustomerInformation.recordset
