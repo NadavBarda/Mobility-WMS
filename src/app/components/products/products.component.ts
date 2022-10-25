@@ -451,9 +451,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               for (const product of this.AllProducts) {
                 product.TeudaTotalRow =
-                  product.TeudaQuantity =
-                  product.TeudaPackQuantity =
-                  product.TeudaBonusQuantity = 0
+                product.TeudaQuantity =
+                product.TeudaPackQuantity =
+                product.TeudaBonusQuantity = 0
                 product.ChangePrice = product.Price
                 product.ChangeDiscount = product.discount
                 product.NetPrice = product.NetPrice // TODO Figure out what the fuck is the point of this line
@@ -5755,14 +5755,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
   //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
   public AreYouSureDeletePop = false
 
   public OpenAreYouSureDeletePop() {
@@ -5772,16 +5764,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   public CloseAreYouSureDeletePop() {
     this.AreYouSureDeletePop = false
   }
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
+
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   //SEARCH ALL PRODUCTS // UP
@@ -5857,7 +5840,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                   ||
                   this.AllProductsSearch[x].Product_NameFilterd.toString()
                     .slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() ===
-                  this.form.controls['ProductSearch'].value.toString().toLowerCase()
+                  this.form.controls['ProductSearch'].value.toString()
                 ) {
                   let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[x].ProductId);
                   if (data === undefined) {
@@ -5908,9 +5891,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
           }
           if (this.form.controls['ProductSearch'].value.length > 2) {
             for (let x = 0; x < this.AllProductsSearch.length; x++) {
+              const len = this.form.controls['ProductSearch'].value.length
               for (let z = 0; z < 50; z++) {
-                if (this.AllProductsSearch[x].ProductId.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length).toLowerCase() ||
-                this.AllProductsSearch[x].ProductIdFilterd.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length).toLowerCase()
+                if (this.AllProductsSearch[x].ProductId.toString().slice(z, len + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, len).toLowerCase() ||
+                this.AllProductsSearch[x].ProductIdFilterd.toString().slice(z, len + z) === this.form.controls['ProductSearch'].value.toString().slice(0, len).toLowerCase()
                 ) {
                   let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[x].ProductId);
                   if (data === undefined) {
@@ -6774,29 +6758,37 @@ export class ProductsComponent implements OnInit, OnDestroy {
             this.HistoryaParitVar = res
             this.HistoryaParitVar = this.HistoryaParitVar.recordset
 
+      this.loadingHistoryaParit = false
+
+
             // setTimeout(() => {
 
             //   this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView()
             // }, 10)
 
           }, error: err => {
+      this.loadingHistoryaParit = false
 
           }
         }
         )
 
       }
+      this.loadingHistoryaParit = false
       this.DohotParitPop = true
     } else {
-
+      this.loadingHistoryaParit = false
       this.DohotParitPop = false
     }
   }
 
   @ViewChild('historyaTableStart') rightSideOfTableHistoriyaOrDohot: ElementRef<HTMLTableCellElement>
-
+  loadingHistoryaParit = false
+  teudaLength
   public HistoryaParitVar = null
   public HistoryaParit(ProductId) {
+
+    this.loadingHistoryaParit = true
 
 
     if (this.HistoryaParitPop === false) {
@@ -6808,18 +6800,24 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
             this.HistoryaParitVar = res
             this.HistoryaParitVar = this.HistoryaParitVar.recordset
+            this.loadingHistoryaParit = false
+
+            this.teudaLength = this.HistoryaParitVar?.[0]?.DocDocNum?.length
+
             setTimeout(() => {
 
               this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView()
             }, 10)
 
           }, error: err => {
-
+            this.HistoryaParitVar = null
+            this.loadingHistoryaParit = false
           }
-        }
-        )
+        })
 
       } else {
+        this.loadingHistoryaParit = false
+
         setTimeout(() => {
 
           this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView()
@@ -6827,9 +6825,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
       }
 
       this.HistoryaParitPop = true
+      this.loadingHistoryaParit = false
+
     } else {
 
       this.HistoryaParitPop = false
+      this.loadingHistoryaParit = false
+
     }
   }
 
@@ -6913,7 +6915,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
-  public getSmallOver768CardStyleIfNoDetails(value: string) {
+  public getSmallCardStyleIfNoDetailsOrCustInfo(value: string) {
     // Customer 10123.1
     const areAllDetailsHidden = this._ss.CustomerInformation.SeeProductName === '1' && (this._ss.CustomerInformation.SeeBarcode === '1' || this._ss.CustomerInformation.SeeBarcode === '4') && this._ss.CustomerInformation.SeeProductId === '1'
 
@@ -6925,9 +6927,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
         'height': areAllDetailsHidden ? null : '100px',
         'margin': 'auto', 'display': 'flex', 'justify-content': 'center'
       }
-      if (this._ss.CustomerInformation?.ShowProduct == '1' && this._ss.CustomerInformation.SeeProductId == '1' && this._ss.CustomerInformation.SeeBarcode == '1') {
-        obj['width'] = '150px'
-        obj['height'] = '180px'
+      if (this._ss.CustomerInformation.ShowProduct == '1') {
+        obj['width'] = '100%'
+        obj['height'] = '80%'
       }
 
       return obj

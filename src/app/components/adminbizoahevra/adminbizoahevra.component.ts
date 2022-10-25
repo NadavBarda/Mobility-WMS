@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -9,7 +9,7 @@ import { decompress } from 'lz-string';
   templateUrl: './adminbizoahevra.component.html',
   styleUrls: ['./adminbizoahevra.component.css']
 })
-export class AdminbizoahevraComponent implements OnInit {
+export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
@@ -32,7 +32,7 @@ export class AdminbizoahevraComponent implements OnInit {
 
   agentResponseWithGoals = []
 
-  agentsToGet=[]
+  agentsToGet = []
 
   agentsFromV_Users
 
@@ -87,24 +87,37 @@ export class AdminbizoahevraComponent implements OnInit {
     }
     )
 
-    // if (this._ss.shouldGetToAgentBizoa){
-    //   this.ThirdPageAdminAgentsSales(this._ss.shouldGetToAgentBizoa, 1, "")
-    //   this.First = false
-    // }
 
-    if (this._ss.CustomerInformation.Submanagers == '1'){
+    if (this._ss.openDohotThirdOnAgent) {
+      const { ag, agn } = this._ss.openDohotThirdOnAgent
+      this.First = false
+      this.ThirdPageAdminAgentsSales(ag, 1, agn)
+      return
+    }
 
-      if (!this._ss.agentsOfSubmanager.length){
+    if (this._ss.openDohotFourthOnAgent) {
+      const { ag, agn, month } = this._ss.openDohotFourthOnAgent
+      this.First = false
+      this.selectedAgent = agn
+      this.FourthPageAdminAgentsSales(+month + 1, new Date().getFullYear(), ag, 1)
+      return
+    }
+
+
+
+    if (this._ss.CustomerInformation.Submanagers == '1') {
+
+      if (!this._ss.agentsOfSubmanager.length) {
 
         this._ss.getAdminAgents().subscribe({
-          next:res=>{
+          next: res => {
 
-            if (typeof res == 'string'){
+            if (typeof res == 'string') {
               alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית')
               return
             }
 
-            this.agentsToGet = res.recordset.map(obj=>obj.Agent)
+            this.agentsToGet = res.recordset.map(obj => obj.Agent)
             this.agentsToGet.push(this._ss.AgentIdConnected)
 
             this.getFirstPage()
@@ -112,7 +125,7 @@ export class AdminbizoahevraComponent implements OnInit {
 
 
           },
-          error:(err) =>  {
+          error: (err) => {
             alert("שגיאת שרת")
           },
         })
@@ -127,10 +140,14 @@ export class AdminbizoahevraComponent implements OnInit {
 
       this.getFirstPage()
 
+    }
+
+
+
   }
 
-
-
+  ngOnDestroy(): void {
+    this._ss.openDohotThirdOnAgent = this._ss.openDohotFourthOnAgent = undefined
   }
 
   //==============================================================================================================================================>
@@ -148,12 +165,18 @@ export class AdminbizoahevraComponent implements OnInit {
     }
 
     if (this.Third === true) {
+      if (this._ss.openDohotThirdOnAgent) {
+        history.back()
+      }
       this.Second = true
       this.Third = false
 
     }
 
     if (this.Fourth === true) {
+      if (this._ss.openDohotFourthOnAgent) {
+        history.back()
+      }
       this.Third = true
       this.Fourth = false
       this.DayArray = []
@@ -162,9 +185,9 @@ export class AdminbizoahevraComponent implements OnInit {
 
   }
 
-  getFirstPage(){
-    this._ss.GetAllAgents().subscribe(res=>{
-      if (typeof res == 'string'){
+  getFirstPage() {
+    this._ss.GetAllAgents().subscribe(res => {
+      if (typeof res == 'string') {
         console.log("Couldn't get agents");
         return
       }
@@ -172,99 +195,106 @@ export class AdminbizoahevraComponent implements OnInit {
       this.agentsFromV_Users = res.recordset
     })
 
-    if (this._ss.CustomerInformation.CustChange3 == '1'){
+    if (this._ss.CustomerInformation.CustChange3 == '1') {
 
-      this._ss.getGoals(this.agentsToGet).subscribe({next:(res: any) => {
+      this._ss.getGoals(this.agentsToGet).subscribe({
+        next: (res: any) => {
 
-        console.log(res.recordset)
+          console.log(res.recordset)
 
-        this.AgentsSalesAllSecond = res.recordset.reduce((prev,curr)=>{
-          const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode)
-          if (agent) {
-            agent.currentYearGoal += curr.Year == this.year ? (curr.Yaad2 || curr.Yaad) : null
-            agent.previousYearGoal += curr.Year == this.year ? null : (curr.Yaad2 || curr.Yaad)
-            agent.total += curr.Tot || 0
-            agent.lastYearTotal += curr.Ltot || 0
-          } else {
-            prev.push({
-              AgentCode: curr.AgentCode,
-              AgentName: curr.AgentName,
-              currentYearGoal: curr.Year == this.year ? (curr.Yaad2 || curr.Yaad) : 0,
-              previousYearGoal: curr.Year == this.year ? 0 : (curr.Yaad2 || curr.Yaad),
-              total: curr.Tot || 0,
-              lastYearTotal: curr.Ltot || 0
-            })
-          }
-          return prev
-        }, [])
+          this.AgentsSalesAllSecond = res.recordset.reduce((prev, curr) => {
+            const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode)
+            if (agent) {
+              agent.currentYearGoal += curr.Year == this.year ? (curr.Yaad2 || curr.Yaad) : null
+              agent.previousYearGoal += curr.Year == this.year ? null : (curr.Yaad2 || curr.Yaad)
+              agent.total += curr.Tot || 0
+              agent.lastYearTotal += curr.Ltot || 0
+            } else {
+              prev.push({
+                AgentCode: curr.AgentCode,
+                AgentName: curr.AgentName,
+                currentYearGoal: curr.Year == this.year ? (curr.Yaad2 || curr.Yaad) : 0,
+                previousYearGoal: curr.Year == this.year ? 0 : (curr.Yaad2 || curr.Yaad),
+                total: curr.Tot || 0,
+                lastYearTotal: curr.Ltot || 0
+              })
+            }
+            return prev
+          }, [])
 
-      this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.map(gl => {
-        if (gl.total && gl.currentYearGoal) {
-          gl.advancementPercentage = (gl.total / gl.currentYearGoal) * 100
+          this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.map(gl => {
+            if (gl.total && gl.currentYearGoal) {
+              gl.advancementPercentage = (gl.total / gl.currentYearGoal) * 100
+            }
+            if (gl.total && gl.lastYearTotal) {
+              gl.growthPercentage = (gl.total / gl.lastYearTotal) * 100
+            }
+            return gl
+          })
+
+          this.AgentsSalesAll = res.recordset.reduce((prev, curr) => {
+
+            if (prev.length) {
+              prev[0].tot += curr.Tot;
+              prev[0].ltot += curr.Ltot;
+              // += false -> 0
+              prev[0].currentYearGoal += this.year == curr.Year && curr.Yaad2 || curr.Yaad || 0;
+            } else {
+              prev.push({
+                tot: curr.Tot || 0,
+                ltot: curr.Ltot || 0,
+                currentYearGoal: curr.Yaad2 || curr.Yaad || 0,
+                cm: 1
+              })
+            }
+
+            return prev
+
+          }, [])
+
+          this.agentResponseWithGoals = res.recordset
+
+          this.AgentsSalesAll = this.AgentsSalesAll.map(obj => ({
+            ...obj,
+            ahuz: (obj.tot / obj.ltot) * 100,
+            advancementPercentage: (obj.tot / obj.currentYearGoal) * 100
+          }))
+
+
+        }, error: err => {
+          alert('שגיאת תקשורת, אנא נסה שנית מאוחר יותר.')
         }
-        if (gl.total && gl.lastYearTotal) {
-          gl.growthPercentage = (gl.total / gl.lastYearTotal) * 100
-        }
-        return gl
       })
 
-        this.AgentsSalesAll = res.recordset.reduce((prev,curr)=>{
 
-          if (prev.length) {
-            prev[0].tot += curr.Tot;
-            prev[0].ltot += curr.Ltot;
-            // += false -> 0
-            prev[0].currentYearGoal += this.year == curr.Year && curr.Yaad2 || curr.Yaad || 0;
-          } else {
-            prev.push({
-              tot:curr.Tot || 0,
-              ltot:curr.Ltot || 0,
-              currentYearGoal:curr.Yaad2 || curr.Yaad || 0,
-              cm:1
-            })
-          }
-
-          return prev
-
-        },[])
-
-        this.agentResponseWithGoals = res.recordset
-
-        this.AgentsSalesAll = this.AgentsSalesAll.map(obj=>({...obj,ahuz:(obj.tot/obj.ltot)*100,advancementPercentage:(obj.tot/obj.currentYearGoal)* 100}))
+    } else {
 
 
-      }, error:err => {
-        alert('שגיאת תקשורת, אנא נסה שנית מאוחר יותר.')
-      }})
+      this._ss.AdminAgentsSales(this.agentsToGet).subscribe({
+        next: res => {
 
+          this.AgentsSalesAll = res
+          this.AgentsSalesAll = this.AgentsSalesAll.recordset
 
-  } else {
+          if (this.HasMultipleCompanys === "2") {
 
+            for (let x = 0; x < this.AgentsSalesAll.length; x++) {
+              for (let y = 0; y < this.ShowCompanys.length; y++) {
+                if (this.AgentsSalesAll[x].cm === this.ShowCompanys[y].Company) {
+                  this.AgentsSalesAll[x].CompanyName = this.ShowCompanys[y].CompanyName
+                }
+              }
 
-    this._ss.AdminAgentsSales(this.agentsToGet).subscribe({
-      next:res => {
-
-        this.AgentsSalesAll = res
-        this.AgentsSalesAll = this.AgentsSalesAll.recordset
-
-        if (this.HasMultipleCompanys === "2") {
-
-        for (let x = 0; x < this.AgentsSalesAll.length; x++) {
-          for (let y = 0; y < this.ShowCompanys.length; y++) {
-            if (this.AgentsSalesAll[x].cm === this.ShowCompanys[y].Company) {
-              this.AgentsSalesAll[x].CompanyName = this.ShowCompanys[y].CompanyName
             }
+
           }
 
+        }, error: err => {
+          alert("ישנה תקלה בשרת")
         }
-
       }
-
-    }, error:err => {
-      alert("ישנה תקלה בשרת")
-    }}
-  )
-  }
+      )
+    }
   }
 
 
@@ -275,7 +305,7 @@ export class AdminbizoahevraComponent implements OnInit {
     this.First = false
     this.Second = true
 
-    if (this._ss.CustomerInformation.CustChange3 !== '1'){
+    if (this._ss.CustomerInformation.CustChange3 !== '1') {
 
 
       this._ss.AdminAgentsSalesSecond(company, this.agentsToGet).subscribe(
@@ -284,31 +314,37 @@ export class AdminbizoahevraComponent implements OnInit {
           this.AgentsSalesAllSecond = res
           this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.recordset
 
-          this._ss.GetAllAgents().subscribe({next:res=>{
-            if (typeof res == 'string'){
+          this._ss.GetAllAgents().subscribe({
+            next: res => {
+              if (typeof res == 'string') {
+                console.log("Couldn't get agents");
+                return
+              }
+
+              this.agentsFromV_Users = res.recordset
+
+              // This is broken on localhost 30000. Names shouldn't appear! Don't bother Fixing!!
+
+              if (this.agentsFromV_Users && this.agentsFromV_Users.length) {
+                this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.map(agent => (
+                  {
+                    ...agent,
+                    agn: this.agentsFromV_Users.find(user => user.AgentID == agent.ag).UserName
+                  }))
+                console.log(this.AgentsSalesAllSecond);
+              }
+
+            }, error: err => {
               console.log("Couldn't get agents");
-              return
             }
-
-            this.agentsFromV_Users = res.recordset
-
-            // This is broken on localhost 30000. Names shouldn't appear! Don't bother Fixing!!
-
-            if (this.agentsFromV_Users && this.agentsFromV_Users.length){
-              this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.map(agent=>({...agent,agn:this.agentsFromV_Users.find(user=>user.AgentID == agent.ag).UserName}))
-              console.log(this.AgentsSalesAllSecond);
-            }
-
-          }, error:err=>{
-            console.log("Couldn't get agents");
-          }})
+          })
 
 
         }, err => {
           alert("ישנה תקלה בשרת")
         }
-        )
-      }
+      )
+    }
   }
 
   //==============================================================================================================================================>
@@ -357,7 +393,7 @@ export class AdminbizoahevraComponent implements OnInit {
   selectedAgent = null;
   agentName = '';
 
-  public ThirdPageAdminAgentsSales(ag, company,name = "") {
+  public ThirdPageAdminAgentsSales(ag, company, name = "") {
     this.AgentsSalesAllThird = []
     this.Second = false
     this.Third = true
@@ -366,7 +402,7 @@ export class AdminbizoahevraComponent implements OnInit {
 
     console.log(this.agentName)
 
-    if (this._ss.CustomerInformation.CustChange3 != '1'){
+    if (this._ss.CustomerInformation.CustChange3 != '1') {
 
       this._ss.AdminAgentsSalesThird(ag, company).subscribe(
         res => {
@@ -377,17 +413,18 @@ export class AdminbizoahevraComponent implements OnInit {
         }, err => {
           alert("ישנה תקלה בשרת")
         }
-        )
-      } else {
+      )
+    } else {
 
-        this._ss.getBizoimOfAgent(ag).subscribe({
-          next:(res:any)=>{
-            this.AgentsSalesAllThird = res.recordset
-        },error:err=>{
+      this._ss.getBizoimOfAgent(ag).subscribe({
+        next: (res: any) => {
+          this.AgentsSalesAllThird = res.recordset
+        }, error: err => {
 
-        }})
+        }
+      })
 
-      }
+    }
 
 
   }
@@ -447,6 +484,8 @@ export class AdminbizoahevraComponent implements OnInit {
   public FourthPageAdminAgentsSales(mm, YY, ag, cm) {
     this.AgentsSalesAllFourth = []
     this.DayArray = [{ ag: ag }, { mm: mm }, { YY: YY }, { cm: cm }]
+
+    console.log(this.DayArray);
 
     this.Third = false
     this.Fourth = true
@@ -600,7 +639,7 @@ export class AdminbizoahevraComponent implements OnInit {
 
     const pattern = new RegExp(this.form.controls['ClientSearch'].value.replace(/[\/*+-?,]/g, ''), 'i')
 
-    this.AgentsSalesAllFourth = this.AllClientsSearch.filter(client=>client.Client_Name.toString().match(pattern)?.length)
+    this.AgentsSalesAllFourth = this.AllClientsSearch.filter(client => client.Client_Name.toString().match(pattern)?.length)
 
 
   }

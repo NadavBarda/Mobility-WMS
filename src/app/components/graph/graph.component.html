@@ -1,4 +1,4 @@
-<div class="main-wrapper">
+<div class="main-wrapper" (click)="rotate($event, false)">
   <div class="main-content">
     <!-- global markup for header -->
     <header class="header">
@@ -26,7 +26,7 @@
           <div class="wrapper-chart">
 
             <form [formGroup]="dailyForm" (change)="handleDayChange($event)" *ngIf="loadedGraph">
-              <input type="date" formControlName="date">
+              <input type="date" formControlName="date" placeholder="בחרו יום" class="input-styled">
               <span><strong>תאריך:</strong> {{(dailyForm.controls.date.value && (dailyForm.controls.date.value | date:'dd/MM/yy')) || 'לא נבחר תאריך'}}</span>
               <span><strong>סה"כ:</strong> {{Total | currency:'ILS':'symbol':'1.0-2'}}</span>
             </form>
@@ -39,9 +39,10 @@
           </div>
           <div class="wrapper-chart">
             <form [formGroup]="monthForm" (change)="handleMonthChange($event)" *ngIf="loadedGraph">
-              <div class="select">
-                <label for="month" style="margin:0 0.3em"><strong>חודש:</strong></label>
-                <select name="month" id="month" formControlName="month">
+              <div style="position:relative">
+                <!-- <label for="month" style="margin:0 0.3em"><strong>חודש:</strong></label> -->
+                <span class="expand-icon" #expand><mat-icon>expand_more</mat-icon></span>
+                <select name="month" id="month" formControlName="month" class="input-styled select" #select (click)="rotate($event, !isRotated);">
                   <option *ngFor="let i of monthArr" [value]="i">{{ i | returnMonthHebrew}}</option>
                 </select>
               </div>
@@ -56,7 +57,7 @@
           </div>
           <div class="wrapper-chart">
             <form *ngIf="loadedGraph">
-              <span><strong>סה"כ:</strong> {{yearTotal | currency:'ILS':'symbol':'1.0-2'}}</span>
+              <span class="span-title"><strong>סה"כ:</strong> {{yearTotal | currency:'ILS':'symbol':'1.0-2'}}</span>
             </form>
             <div id="pieChart3" *ngIf="loadedGraph"></div>
             <div class="amounts-legend">

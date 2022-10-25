@@ -244,12 +244,12 @@ export class GraphComponent implements OnInit {
     }
   }
 
-  columnsForLegend:{[something:string]:string[]} = {}
+  columnsForLegend: { [something: string]: string[] } = {}
 
   initiateCharts(firstChartData) {
     // const { height, width } = this.windowDimensions
 
-    console.log({ firstChartData });
+    console.log({ firstChartData, agents: this.AdminSeeAgents });
 
     const thisComponent = this
 
@@ -301,9 +301,9 @@ export class GraphComponent implements OnInit {
     this.columnsForLegend['second'] = secondChartData.columns
     this.columnsForLegend['third'] = thirdCharData.columns
 
-     firstChartData.columns.sort((a,b)=>b[1] - a[1])
-     secondChartData.columns.sort((a,b)=>b[1] - a[1])
-     thirdCharData.columns.sort((a,b)=>b[1] - a[1])
+    firstChartData.columns.sort((a, b) => b[1] - a[1])
+    secondChartData.columns.sort((a, b) => b[1] - a[1])
+    thirdCharData.columns.sort((a, b) => b[1] - a[1])
 
     setTimeout(() => {
 
@@ -312,7 +312,15 @@ export class GraphComponent implements OnInit {
         title: {
           text: "מכירות יומי"
         },
-        data: firstChartData,
+        data: {...firstChartData,
+          onclick: (d, element) => {
+            // this._ss.openDohotFourthOnAgent = this.AdminSeeAgentsMain.find(see => see.agn == d.name)
+            // this._ss.openDohotFourthOnAgent.month = this.selectedMonth
+            // console.log(this._ss.openDohotFourthOnAgent);
+            console.log({d,element});
+            this.router.navigate(['adminbizoaazmanot'])
+
+          },},
         ...basicCurrencySetup,
         bindto: "#pieChart",
       });
@@ -322,7 +330,16 @@ export class GraphComponent implements OnInit {
         title: {
           text: "מכירות חודשי"
         },
-        data: secondChartData,
+        data: {
+          ...secondChartData,
+          onclick: (d, element) => {
+            this._ss.openDohotFourthOnAgent = this.AdminSeeAgentsMain.find(see => see.agn == d.name)
+            this._ss.openDohotFourthOnAgent.month = this.selectedMonth
+            console.log(this._ss.openDohotFourthOnAgent);
+            this.router.navigate(['adminbizoahevra'])
+
+          },
+        },
         ...basicCurrencySetup,
         bindto: "#pieChart2",
 
@@ -335,11 +352,15 @@ export class GraphComponent implements OnInit {
         title: {
           text: "מכירות שנתי - " + this.TodayDate.getFullYear()
         },
-        data: {...thirdCharData,onclick : (d, element) => {
-          this._ss.openDohotThirdOnAgent = d.name
-           this.router.navigate(['adminbizoahevra'])
+        data: {
+          ...thirdCharData,
+          onclick: (d, element) => {
+            this._ss.openDohotThirdOnAgent = this.AdminSeeAgentsMain.find(see => see.agn == d.name)
+            console.log(this._ss.openDohotThirdOnAgent);
+            this.router.navigate(['adminbizoahevra'])
 
-        },},
+          },
+        },
         ...basicCurrencySetup,
         // onclick: e => {
 
@@ -390,7 +411,7 @@ export class GraphComponent implements OnInit {
       this.columnsForLegend['first'] = columns
 
 
-       columns.sort((a,b)=>b[1] - a[1])
+      columns.sort((a, b) => b[1] - a[1])
 
 
       this.chart.load({ columns, unload: true })
@@ -434,7 +455,7 @@ export class GraphComponent implements OnInit {
       this.columnsForLegend['second'] = columns
 
 
-       columns.sort((a,b)=>b[1] - a[1])
+      columns.sort((a, b) => b[1] - a[1])
 
       this.chartMonthly.load({ columns, unload: true })
 
@@ -448,6 +469,32 @@ export class GraphComponent implements OnInit {
       }, 100);
 
     }
+
+    // document.querySelector('.expand-icon').classList.remove('expanded')
+    // console.log('removed');
+
+  }
+
+  isRotated = false
+
+  rotate(e: Event, bool: boolean) {
+
+    let method = ''
+
+    if (bool) {
+      e.stopPropagation()
+    }
+
+    method = bool ? 'add' : 'remove';
+
+    // if (e.target instanceof HTMLSelectElement){
+    //   e.target
+    // }
+
+
+    document.querySelector('.expand-icon').classList[method]('expanded')
+
+    this.isRotated = bool
   }
 
   // public BackToDohot() {
