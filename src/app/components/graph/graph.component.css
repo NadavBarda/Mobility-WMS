@@ -500,3 +500,42 @@ form{
   flex-direction: column;
   align-items: center;
 }
+
+.input-styled{
+
+  border: #f14668 1px solid;
+  padding: 0.2em;
+  height: 35px;
+  text-align: center;
+  border-radius: 5px;
+  position: relative;
+}
+
+.span-title{
+  display: flex;
+  min-height: 35px;
+  align-items: center;
+  gap:0.2em;
+}
+
+.select{
+  width: 100px;
+  appearance: none;
+  text-align: initial;
+  padding: 0.2em 0.8em 0.2em 0.4em;
+  background: none;
+}
+
+.expand-icon{
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-49%) rotate(90deg);
+  transition: all 0.1s linear;
+}
+
+.expand-icon.expanded{
+  /* transition: all 0.1s linear; */
+  transform: translate(8%,-40%) rotate(0);
+
+}

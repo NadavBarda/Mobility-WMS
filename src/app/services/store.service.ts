@@ -76,7 +76,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V620"
+  public VersionNumber = "V620.1"
 
   public SaveTeudotDohot = null
 
@@ -164,7 +164,8 @@ export class StoreService {
 
   allProductsSearchForTeudaCheck
 
-  openDohotThirdOnAgent = ''
+  openDohotThirdOnAgent
+  openDohotFourthOnAgent
 
   //===========================================================================================================================================>
   //Email
