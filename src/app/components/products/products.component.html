@@ -579,15 +579,14 @@
                     style="height: 250px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
                       fallbackSrc="/assets/images/logo_ShanaTova.svg" alt="photo" crossorigin="anonymous"
-                      style="height:100%;object-fit: contain;margin: auto;" #image
-                      >
+                      style="height:100%;object-fit: contain;margin: auto;" #image>
                   </div>
                   <div class="product-detail__item-price-row"
                     [ngClass]="{'product-detail__item-price-row_space-between': windowWidth < 1100}"
                     *ngIf="Admin !== 'b2b'">
                     <button class="product-detail__item-button" (click)="HistoryaParit(ap.ProductId)">היסטוריה</button>
                     <!-- <button mat-raised-button color="warn"> -->
-                      <!-- <button class="product-detail__item-button" id="anchor" (click)="handleGetDataURLForImageDownload(_ss.CustomerInformation.CustImageDomain+'/'+ap.ItemPicName+'.jpg',ap.ItemPicName)" download style="display: flex; align-items: center; justify-content: center;">
+                    <!-- <button class="product-detail__item-button" id="anchor" (click)="handleGetDataURLForImageDownload(_ss.CustomerInformation.CustImageDomain+'/'+ap.ItemPicName+'.jpg',ap.ItemPicName)" download style="display: flex; align-items: center; justify-content: center;">
                         הורד תמונה
                       </button> -->
                     <!-- </button> -->
@@ -1263,9 +1262,9 @@
 
                 </tr>
               </table>
-              <div class="product-detail__wrapper2__loading" *ngIf="!HistoryaParitVar?.length">טוען דו"ח פריט, אנא
-                המתינו...
-                <mat-spinner diameter="50" color="warn"></mat-spinner>
+              <div class="product-detail__wrapper2__loading" *ngIf="!HistoryaParitVar?.length">
+                {{loadingHistoryaParit ? 'טוען דו"ח פריט, אנא המתינו...' : 'אין נתונים להציג'}}
+                <mat-spinner diameter="50" color="warn" *ngIf="loadingHistoryaParit"></mat-spinner>
 
               </div>
             </div>
@@ -1334,7 +1333,7 @@
 
               <table *ngIf="HistoryaParitVar?.length">
                 <tr>
-                  <th #historyaTableStart style="width:75px"> תעודה</th>
+                  <th #historyaTableStart [ngStyle]="{'width':teudaLength && teudaLength > 6 ? (teudaLength*10)+'px':'75px'}"> תעודה</th>
                   <th style="width:100px"> תאריך</th>
                   <th style="width:60px"> יחידות</th>
                   <th style="width:60px"> אריזות</th>
@@ -1351,9 +1350,9 @@
 
                 </tr>
               </table>
-              <div class="product-detail__wrapper2__loading" *ngIf="!HistoryaParitVar?.length">טוען היסטוריה, אנא
-                המתינו...
-                <mat-spinner diameter="50" color="warn"></mat-spinner>
+              <div class="product-detail__wrapper2__loading" *ngIf="!HistoryaParitVar?.length">
+              {{loadingHistoryaParit ? 'טוען היסטוריה, אנא המתינו...' :'אין נתונים להציג'}}
+                <mat-spinner diameter="50" color="warn" *ngIf="loadingHistoryaParit"></mat-spinner>
 
               </div>
             </div>
@@ -2647,7 +2646,8 @@
           minBufferPx="{{310*2}}" maxBufferPx="{{310*2*2*2}}" [style]="filterSortActive ? 'top:237px':''">
           <div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
-              style="touch-action: manipulation;height: 310px;" id="Product{{product.ProductId}}">
+              style="touch-action: manipulation;height: 310px;" id="Product{{product.ProductId}}"
+              [ngStyle]="{'padding':_ss.CustomerInformation.ShowProduct == '1' ? '0' : null}">
 
               <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                 *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
@@ -2665,7 +2665,7 @@
 
               <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getSmallOver768CardStyleIfNoDetails('image')">
+                [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('image')">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                   crossorigin="anonymous" fallbackSrc="/assets/images/logo_ShanaTova.svg" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2673,7 +2673,7 @@
 
               <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getSmallOver768CardStyleIfNoDetails('image')">
+                [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('image')">
                 <img src="/assets/images/logo_ShanaTova.svg" class="ItemPic"
                   fallbackSrc="/assets/images/logo_ShanaTova.svg" crossorigin="anonymous" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2684,7 +2684,7 @@
                 *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
                 {{product.Product_Name.toString().slice(0,39)}}</h2>
 
-              <div [ngStyle]="getSmallOver768CardStyleIfNoDetails('info')">
+              <div [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('info')" *ngIf="_ss.CustomerInformation.ShowProduct !== '1'">
                 <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1'">
                   <div class="order-product__item-count-text">קוד:</div>
                   <div class="order-product__item-count-number">{{product.ProductId}}</div>
@@ -2769,7 +2769,8 @@
           [style]="filterSortActive ? 'top:285px':''">
           <div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
-              style="touch-action: manipulation;height: 310px;" id="Product{{product.ProductId}}">
+              style="touch-action: manipulation;height: 310px;" id="Product{{product.ProductId}}"
+              [ngStyle]="{'padding':_ss.CustomerInformation.ShowProduct == '1' ? '0' : null}">
 
               <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                 *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
@@ -2787,7 +2788,7 @@
 
               <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getSmallOver768CardStyleIfNoDetails('image')">
+                [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('image')">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                   crossorigin="anonymous" fallbackSrc="/assets/images/logo_ShanaTova.svg" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2795,7 +2796,7 @@
 
               <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getSmallOver768CardStyleIfNoDetails('image')">
+                [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('image')">
                 <img src="/assets/images/logo_ShanaTova.svg" class="ItemPic" crossorigin="anonymous" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
               </div>
@@ -2805,7 +2806,7 @@
                 *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
                 {{product.Product_Name.toString().slice(0,39)}}</h2>
 
-              <div [ngStyle]="getSmallOver768CardStyleIfNoDetails('info')">
+              <div [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('info')" *ngIf="_ss.CustomerInformation.ShowProduct !== '1'">
                 <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1'">
                   <div class="order-product__item-count-text">קוד:</div>
                   <div class="order-product__item-count-number">{{product.ProductId}}</div>
@@ -2995,7 +2996,7 @@
         <!--========================================================================================================================================================================================-->
         <!--========================================================================================================================================================================================-->
         <!--========================================================================================================================================================================================-->
-        <cdk-virtual-scroll-viewport itemSize="300" class="example-viewport"
+        <cdk-virtual-scroll-viewport itemSize="276" class="example-viewport"
           *ngIf="productType === viewTypes.Inline && windowWidth < 768 && SeeImagesGeneral === 0"
           [style]="filterSortBlock ? 'top:237px':''">
           <div class="order-product order-product_inline" *ngIf="productType === viewTypes.Inline && windowWidth < 768">
@@ -3272,7 +3273,7 @@
         </cdk-virtual-scroll-viewport>
 
 
-        <cdk-virtual-scroll-viewport itemSize="250" class="example-viewport"
+        <cdk-virtual-scroll-viewport itemSize="276" class="example-viewport"
           *ngIf="productType === viewTypes.Inline && windowWidth < 768 && SeeImagesGeneral === 1"
           [style]="filterSortBlock ? 'top:237px':''">
           <div class="order-product order-product_inline" *ngIf="productType === viewTypes.Inline && windowWidth < 768">

@@ -312,7 +312,15 @@ export class GraphComponent implements OnInit {
         title: {
           text: "מכירות יומי"
         },
-        data: firstChartData,
+        data: {...firstChartData,
+          onclick: (d, element) => {
+            // this._ss.openDohotFourthOnAgent = this.AdminSeeAgentsMain.find(see => see.agn == d.name)
+            // this._ss.openDohotFourthOnAgent.month = this.selectedMonth
+            // console.log(this._ss.openDohotFourthOnAgent);
+            console.log({d,element});
+            this.router.navigate(['adminbizoaazmanot'])
+
+          },},
         ...basicCurrencySetup,
         bindto: "#pieChart",
       });
