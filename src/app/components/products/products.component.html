@@ -281,7 +281,9 @@
                 </div> -->
                 <div class="order-product__item-corner"
                   [attr.id]="ap.TeudaPackQuantity > 0 || ap.TeudaQuantity > 0 || ap.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+ap.ProductId"
-                  [ngStyle]="getBorderColor(ap)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="ap.TeudaPackQuantity" [TeudaQuantity]="ap.TeudaQuantity" [TeudaBonusQuantity]="ap.TeudaBonusQuantity" [NumOfTimes]="ap.NumOfTimes" [IC]="ap.IC"
+                ></div>
 
                 <div class="product-detail__item-wrapper row" *ngIf="AddProductTrueOrFalse === '1'">
                   <button class="product-detail__button" (click)="showHideAddPopup(true)">
@@ -676,7 +678,9 @@
                 </div> -->
                 <div class="order-product__item-corner"
                   [attr.id]="ap.TeudaPackQuantity > 0 || ap.TeudaQuantity > 0 || ap.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+ap.ProductId"
-                  [ngStyle]="getBorderColor(ap)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="ap.TeudaPackQuantity" [TeudaQuantity]="ap.TeudaQuantity" [TeudaBonusQuantity]="ap.TeudaBonusQuantity" [NumOfTimes]="ap.NumOfTimes" [IC]="ap.IC"
+                ></div>
 
                 <div class="product-detail__item-wrapper row" *ngIf="AddProductTrueOrFalse === '1'">
                   <button class="product-detail__button" (click)="showHideAddPopup(true)">
@@ -1495,7 +1499,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -1758,7 +1764,8 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -2029,7 +2036,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -2038,7 +2047,7 @@
 
               <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getMediumOver768CardStyleIfNoDetails()">
+               appSetCardStyle size="med">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                   crossorigin="anonymous" fallbackSrc="/assets/images/logo_ShanaTova.svg" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2046,7 +2055,7 @@
 
               <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getMediumOver768CardStyleIfNoDetails()">
+               appSetCardStyle size="med">
                 <img src="/assets/images/logo_ShanaTova.svg" class="ItemPic"
                   fallbackSrc="/assets/images/logo_ShanaTova.svg" crossorigin="anonymous" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2340,7 +2349,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -2349,7 +2360,7 @@
 
               <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getMediumOver768CardStyleIfNoDetails()">
+               appSetCardStyle size="med">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                   crossorigin="anonymous" fallbackSrc="/assets/images/logo_ShanaTova.svg" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2357,7 +2368,7 @@
 
               <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getMediumOver768CardStyleIfNoDetails()">
+               appSetCardStyle size="med">
                 <img src="/assets/images/logo_ShanaTova.svg" class="ItemPic"
                   fallbackSrc="/assets/images/logo_ShanaTova.svg" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2643,7 +2654,7 @@
         <!--========================================================================================================================================================================================-->
         <cdk-virtual-scroll-viewport itemSize="{{310/2}}" class="example-viewport"
           *ngIf="productType === setProductSmallView() && windowWidth < 768 && SeeImagesGeneral === 0"
-          minBufferPx="{{310*2}}" maxBufferPx="{{310*2*2*2}}" [style]="filterSortActive ? 'top:237px':''">
+          minBufferPx="{{310*2*2}}" maxBufferPx="{{310*2*2*2*2}}" [style]="filterSortActive ? 'top:237px':''">
           <div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
               style="touch-action: manipulation;height: 310px;" id="Product{{product.ProductId}}"
@@ -2656,7 +2667,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -2665,7 +2678,7 @@
 
               <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('image')">
+                appSetCardStyle size="small" type="image">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                   crossorigin="anonymous" fallbackSrc="/assets/images/logo_ShanaTova.svg" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2673,7 +2686,7 @@
 
               <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('image')">
+                appSetCardStyle size="small" type="image">
                 <img src="/assets/images/logo_ShanaTova.svg" class="ItemPic"
                   fallbackSrc="/assets/images/logo_ShanaTova.svg" crossorigin="anonymous" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2684,7 +2697,7 @@
                 *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
                 {{product.Product_Name.toString().slice(0,39)}}</h2>
 
-              <div [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('info')" *ngIf="_ss.CustomerInformation.ShowProduct !== '1'">
+              <div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct !== '1'">
                 <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1'">
                   <div class="order-product__item-count-text">קוד:</div>
                   <div class="order-product__item-count-number">{{product.ProductId}}</div>
@@ -2765,7 +2778,7 @@
 
 
         <cdk-virtual-scroll-viewport itemSize="{{400/3}}" class="example-viewport"
-          *ngIf="productType === setProductSmallView() && windowWidth >= 768" minBufferPx="0" maxBufferPx="{{310*3*3}}"
+          *ngIf="productType === setProductSmallView() && windowWidth >= 768" minBufferPx="0" maxBufferPx="{{310*3*3*3*3}}"
           [style]="filterSortActive ? 'top:285px':''">
           <div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
@@ -2779,7 +2792,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -2788,7 +2803,7 @@
 
               <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('image')">
+                appSetCardStyle size="small" type="image">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                   crossorigin="anonymous" fallbackSrc="/assets/images/logo_ShanaTova.svg" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2796,7 +2811,7 @@
 
               <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('image')">
+                appSetCardStyle size="small" type="image">
                 <img src="/assets/images/logo_ShanaTova.svg" class="ItemPic" crossorigin="anonymous" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
               </div>
@@ -2806,7 +2821,7 @@
                 *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
                 {{product.Product_Name.toString().slice(0,39)}}</h2>
 
-              <div [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('info')" *ngIf="_ss.CustomerInformation.ShowProduct !== '1'">
+              <div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct !== '1'">
                 <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1'">
                   <div class="order-product__item-count-text">קוד:</div>
                   <div class="order-product__item-count-number">{{product.ProductId}}</div>
@@ -2887,7 +2902,7 @@
 
         <cdk-virtual-scroll-viewport itemSize="{{250/2}}" class="example-viewport"
           *ngIf="productType === setProductSmallView() && windowWidth < 768 && SeeImagesGeneral === 1"
-          minBufferPx="{{250*2}}" maxBufferPx="{{250*2*2*2}}" [style]="filterSortActive ? 'top:237px':''">
+          minBufferPx="{{330*2*2}}" maxBufferPx="{{250*2*2*2*2}}" [style]="filterSortActive ? 'top:237px':''">
           <div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
               style="touch-action: manipulation;height: 250px;" id="Product{{product.ProductId}}">
@@ -2899,7 +2914,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -3010,7 +3027,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -3287,7 +3306,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -3553,7 +3574,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">

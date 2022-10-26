@@ -3144,8 +3144,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   public GeneralFunction() {
 
-    // console.log(this._ss.MivzaA)
-
     if (this._ss.DocType === null || this._ss.DocTypeName === null || this._ss.DocType === undefined || this._ss.DocTypeName === undefined) {
       alert("ארעה שגיאה בסוג התעודה,אנא צא למסך הלקוחות ונסה שנית")
       this.router.navigate(["clients"])
@@ -6898,93 +6896,94 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.waitForSecondNumber = false;
   }
 
-  public getBorderColor(ap: any) {
+  // public getBorderColor(ap: any) {
 
-    let color;
+  //   let color;
 
-    if (ap.TeudaPackQuantity > 0 || ap.TeudaQuantity > 0 || ap.TeudaBonusQuantity > 0) {
-      color = "#38D88B"
-    } else {
-      color = ap.NumOfTimes ? 'blue' : (ap.IC || null);
-      // Override color if sql says. Blue meaning any color other than red
-      // Editted for zanlacolyahin - want purple
-      if (this._ss.CustomerInformation.BlueOrRed == '1' && (ap.IC == 'red' || ap.IC == 'purple')) color = ap.IC
-    }
+  //   if (ap.TeudaPackQuantity > 0 || ap.TeudaQuantity > 0 || ap.TeudaBonusQuantity > 0) {
+  //     color = "#38D88B"
+  //   } else {
+  //     color = ap.NumOfTimes ? 'blue' : (ap.IC || null);
+  //     // Override color if sql says. Blue meaning any color other than red
+  //     // Editted for zanlacolyahin - want purple
+  //     if (this._ss.CustomerInformation.BlueOrRed == '1' && (ap.IC == 'red' || ap.IC == 'purple')) color = ap.IC
+  //   }
 
-    return { 'border-color': color }
+  //   return { 'border-color': color }
 
-  }
+  // }
 
-  public getSmallCardStyleIfNoDetailsOrCustInfo(value: string) {
-    // Customer 10123.1
-    const areAllDetailsHidden = this._ss.CustomerInformation.SeeProductName === '1' && (this._ss.CustomerInformation.SeeBarcode === '1' || this._ss.CustomerInformation.SeeBarcode === '4') && this._ss.CustomerInformation.SeeProductId === '1'
+  // public getSmallCardStyleIfNoDetailsOrCustInfo(value: string) {
+  //   // Customer 10123.1
+  //   const areAllDetailsHidden = this._ss.CustomerInformation.SeeProductName === '1' && (this._ss.CustomerInformation.SeeBarcode === '1' || this._ss.CustomerInformation.SeeBarcode === '4') && this._ss.CustomerInformation.SeeProductId === '1'
 
-    if (value === 'image') {
-      const obj = {
-        'max-width': areAllDetailsHidden ? '200px' : null,
-        'max-height': areAllDetailsHidden ? '200px' : null,
-        'width': areAllDetailsHidden ? null : '100px',
-        'height': areAllDetailsHidden ? null : '100px',
-        'margin': 'auto', 'display': 'flex', 'justify-content': 'center'
-      }
-      if (this._ss.CustomerInformation.ShowProduct == '1') {
-        obj['width'] = '100%'
-        obj['height'] = '80%'
-      }
+  //   if (value === 'image') {
+  //     const obj = {
+  //       'max-width': areAllDetailsHidden ? '200px' : null,
+  //       'max-height': areAllDetailsHidden ? '200px' : null,
+  //       'width': areAllDetailsHidden ? null : '100px',
+  //       'height': areAllDetailsHidden ? null : '100px',
+  //       'margin': 'auto', 'display': 'flex', 'justify-content': 'center'
+  //     }
+  //     if (this._ss.CustomerInformation.ShowProduct == '1') {
+  //       obj['width'] = '100%'
+  //       obj['height'] = '80%'
+  //     }
 
-      return obj
+  //     return obj
 
-    }
+  //   }
 
-    if (value === 'info') return {
-      'top': areAllDetailsHidden ? '30px' : '10px',
-      'display': areAllDetailsHidden ? 'flex' : null,
-      'flex-direction': areAllDetailsHidden ? 'column' : null,
-      'align-items': areAllDetailsHidden ? 'center' : null,
-      'justify-content': areAllDetailsHidden ? 'center' : null,
-      'width': areAllDetailsHidden ? null : '99%',
-      'margin': areAllDetailsHidden ? null : 'auto',
-      'position': 'relative'
-    }
+  //   if (value === 'info') return {
+  //     'top': areAllDetailsHidden ? '30px' : '10px',
+  //     'display': areAllDetailsHidden ? 'flex' : null,
+  //     'flex-direction': areAllDetailsHidden ? 'column' : null,
+  //     'align-items': areAllDetailsHidden ? 'center' : null,
+  //     'justify-content': areAllDetailsHidden ? 'center' : null,
+  //     'width': areAllDetailsHidden ? null : '99%',
+  //     'margin': areAllDetailsHidden ? null : 'auto',
+  //     'position': 'relative'
+  //   }
 
-    return null
-  }
-  public getMediumOver768CardStyleIfNoDetails() {
-    // Customer 10123.1
-    const areAllDetailsHidden = this._ss.CustomerInformation.SeeProductName === '1' && (this._ss.CustomerInformation.SeeBarcode === '1' || this._ss.CustomerInformation.SeeBarcode === '4') && this._ss.CustomerInformation.SeeProductId === '1'
+  //   return null
+  // }
 
-    const obj = {
-      'max-width': areAllDetailsHidden ? '300px' : null,
-      'max-height': areAllDetailsHidden ? '300px' : null,
-      'width': areAllDetailsHidden ? null : '150px',
-      'height': areAllDetailsHidden ? null : '150px',
-      'margin': 'auto', 'display': 'flex', 'justify-content': 'center'
-    }
+  // public getMediumOver768CardStyleIfNoDetails() {
+  //   // Customer 10123.1
+  //   const areAllDetailsHidden = this._ss.CustomerInformation.SeeProductName === '1' && (this._ss.CustomerInformation.SeeBarcode === '1' || this._ss.CustomerInformation.SeeBarcode === '4') && this._ss.CustomerInformation.SeeProductId === '1'
 
-    if (this._ss.CustomerInformation?.ShowProduct === '2' || this._ss.CustomerInformation?.ShowProduct === '3') {
-      obj['width'] = '200px'
-      obj['height'] = '200px'
-    }
+  //   const obj = {
+  //     'max-width': areAllDetailsHidden ? '300px' : null,
+  //     'max-height': areAllDetailsHidden ? '300px' : null,
+  //     'width': areAllDetailsHidden ? null : '150px',
+  //     'height': areAllDetailsHidden ? null : '150px',
+  //     'margin': 'auto', 'display': 'flex', 'justify-content': 'center'
+  //   }
 
-    if (this._ss.CustomerInformation.ShowProduct === '5') {
-      obj['width'] = '290px'
-      obj['height'] = '215px'
-    }
+  //   if (this._ss.CustomerInformation?.ShowProduct === '2' || this._ss.CustomerInformation?.ShowProduct === '3') {
+  //     obj['width'] = '200px'
+  //     obj['height'] = '200px'
+  //   }
 
-    if (this._ss.CustomerInformation.SeeBarcode === '1' && this._ss.CustomerInformation.SeeProductId === '1' && this._ss.CustomerInformation.SeeProductName != '1') {
-      obj['width'] = '250px'
-      obj['height'] = '250px'
+  //   if (this._ss.CustomerInformation.ShowProduct === '5') {
+  //     obj['width'] = '290px'
+  //     obj['height'] = '215px'
+  //   }
 
-      if (this._ss.CustomerInformation.ShowProduct === '4') {
-        obj['width'] = '290px'
-        obj['height'] = '300px'
-      }
-    }
+  //   if (this._ss.CustomerInformation.SeeBarcode === '1' && this._ss.CustomerInformation.SeeProductId === '1' && this._ss.CustomerInformation.SeeProductName != '1') {
+  //     obj['width'] = '250px'
+  //     obj['height'] = '250px'
+
+  //     if (this._ss.CustomerInformation.ShowProduct === '4') {
+  //       obj['width'] = '290px'
+  //       obj['height'] = '300px'
+  //     }
+  //   }
 
 
-    return obj
+  //   return obj
 
-  }
+  // }
 
   determineInputType() {
 
@@ -7033,7 +7032,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
   }
 
-  handleGetDataURLForImageDownload(src,filename){
+  handleGetDataURLForImageDownload(src:string,filename:string,e:Event){
+
+    if (e)e.preventDefault()
 
     const image = new Image();
     image.crossOrigin = 'Anonymous';
@@ -7046,8 +7047,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
       canvas.height = this['naturalHeight'];
       canvas.width = this['naturalWidth'];
       context.drawImage((this as HTMLImageElement), 0, 0);
+
       const dataURL = canvas.toDataURL('image/jpeg'),
-            a = document.createElement('a')
+            a = document.createElement('a');
+
       a.href = dataURL
       a.download = filename+'.jpg'
       document.body.appendChild(a)
@@ -7056,6 +7059,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
    };
 
    image.src = src;
+  }
+
+  triggerDownloadWithContextMenu(e:Event){
+    console.log(e);
   }
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>

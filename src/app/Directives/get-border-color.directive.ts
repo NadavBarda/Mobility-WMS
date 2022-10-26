@@ -1,33 +1,43 @@
-import { Directive, Input, ElementRef } from '@angular/core';
+import { Directive, Input, ElementRef, OnChanges } from '@angular/core';
 import { StoreService } from '../services/store.service';
 
 @Directive({
   selector: '[appGetBorderColor]'
 })
-export class GetBorderColorDirective {
+export class GetBorderColorDirective implements OnChanges {
 
-  //  @Input() TeudaQuantity
-  @Input() appGetBorderColor
+  // @Input() appGetBorderColor
+  @Input() TeudaPackQuantity
+  @Input() TeudaQuantity
+  @Input() TeudaBonusQuantity
+  @Input() NumOfTimes
+  @Input() IC
 
-  constructor(private element: ElementRef, private _ss: StoreService) {
+  constructor(private element: ElementRef, private _ss: StoreService) { }
+
+  ngOnChanges() {
     const el: HTMLDivElement = this.element.nativeElement
-    const ap = (el as any).TeudaQuantity
-    console.log(ap)
-    if (ap) {
+
+    if (this.TeudaPackQuantity != null && this.TeudaQuantity != null && this.TeudaBonusQuantity != null && this.NumOfTimes != null && this.IC != null) {
 
       let color;
 
-      if (ap.TeudaPackQuantity > 0 || ap.TeudaQuantity > 0 || ap.TeudaBonusQuantity > 0) {
+      if (this.TeudaPackQuantity > 0 || this.TeudaQuantity > 0 || this.TeudaBonusQuantity > 0) {
         color = "#38D88B"
       } else {
-        color = ap.NumOfTimes ? 'blue' : (ap.IC || null);
+        color = this.NumOfTimes ? 'blue' : (this.IC || null);
         // Override color if sql says. Blue meaning any color other than red
         // Editted for zanlacolyahin - want purple
-        if (this._ss.CustomerInformation.BlueOrRed == '1' && (ap.IC == 'red' || ap.IC == 'purple')) color = ap.IC
+        if (this._ss.CustomerInformation.BlueOrRed == '1' && (this.IC == 'red' || this.IC == 'purple')) color = this.IC
       }
 
-      (this.element.nativeElement as HTMLDivElement).style.borderColor = color
+      if (el && el instanceof HTMLDivElement) {
 
+        el.style.borderColor = color
+      }
+
+    } else {
+      console.log("I should never show");
     }
   }
 

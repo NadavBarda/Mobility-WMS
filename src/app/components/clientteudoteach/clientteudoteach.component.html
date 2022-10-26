@@ -154,7 +154,7 @@
           </div>
 
           <div class="client-details__action row">
-            <!-- <button class="client-details__block-button">שכפל הזמנה</button> -->
+            <button class="client-details__block-button" *ngIf="canReplicateTeuda" (click)="PopDuplicate=true">שכפל הזמנה</button>
           </div>
         </div>
       </div>
@@ -189,7 +189,57 @@
         <!-- end Hearot popup -->
 
 
+    <!-- markup for popup -->
+    <div class="popup" *ngIf="PopDuplicate">
+      <div class="overlay"></div>
+      <div class="order-cart__popup popup__content">
+        <div class="popup__close" (click)="PopDuplicate = false"></div>
+        <div class="order-cart__popup-image image">
+          <img src="/assets/images/basket/cancel-icon.gif" alt="photo">
+        </div>
+        <h2 class="order-cart__popup-title"> לשכפל את התעודה ?</h2>
+        <div class="order-cart__popup-block row">
+          <button class="order-cart__popup-button" (click)="DuplicateOrder(11)" *ngIf="agentInfo.ordon">
+            הזמנה
+          </button>
+          <button class="order-cart__popup-button" style="background-color: red;" (click)="DuplicateOrder(74)" *ngIf="agentInfo.reton">
+            החזרה
+          </button>
+          <button class="order-cart__popup-button" style="background-color: blue;" (click)="DuplicateOrder(7)" *ngIf="agentInfo.hazaon">
+            {{ _ss.CustomerInformation.CustNum == '61' ? ' ה.מחיר' : 'ה.מחיר ראשוני"'}}
+          </button>
+          <button class="order-cart__popup-button" (click)="DuplicateOrder(170)" *ngIf="_ss.CustomerInformation.CustNum == '61'">
+            ה.מחיר סופית
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- end markup for popup -->
 
+
+    <!-- markup for popup -->
+    <div class="popup" *ngIf="ConfirmPop === true">
+      <div class="overlay"></div>
+      <div class="order-cart__popup popup__content">
+        <div class="popup__close" (click)="ConfirmPop = false"></div>
+        <div class="order-cart__popup-image image">
+          <img src="/assets/images/basket/cancel-icon.gif" alt="photo">
+        </div>
+        <h2 class="order-cart__popup-title"> תעודה שוכפלה בהצלחה</h2>
+        <div class="order-cart__popup-block row">
+          <button class="order-cart__popup-button order-cart__popup-button_send" (click)="ConfirmPop = false">
+            חזור
+          </button>
+
+          <button class="order-cart__popup-button" (click)="router.navigate(['clients'])">
+            צפה בתעודה
+          </button>
+
+
+        </div>
+      </div>
+    </div>
+    <!-- end markup for popup -->
 
   </div>
 </div>

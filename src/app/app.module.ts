@@ -71,6 +71,7 @@ import { GetBorderColorDirective } from './Directives/get-border-color.directive
 import { GetRemarkHeaderPipe } from './Pipes/get-remark-header.pipe';
 import { DohotAgentCategoriesPerformanceComponent } from './components/dohot-agent-categories-performance/dohot-agent-categories-performance.component';
 import { ReturnMonthHebrewPipe } from './Pipes/return-month-hebrew.pipe';
+import { SetCardStyleDirective } from './Directives/set-card-style.directive';
 
 
 
@@ -132,7 +133,8 @@ import { ReturnMonthHebrewPipe } from './Pipes/return-month-hebrew.pipe';
     GetBorderColorDirective,
     GetRemarkHeaderPipe,
     DohotAgentCategoriesPerformanceComponent,
-    ReturnMonthHebrewPipe
+    ReturnMonthHebrewPipe,
+    SetCardStyleDirective
 
 
   ],
