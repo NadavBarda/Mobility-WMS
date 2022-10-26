@@ -281,7 +281,9 @@
                 </div> -->
                 <div class="order-product__item-corner"
                   [attr.id]="ap.TeudaPackQuantity > 0 || ap.TeudaQuantity > 0 || ap.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+ap.ProductId"
-                  [ngStyle]="getBorderColor(ap)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="ap.TeudaPackQuantity" [TeudaQuantity]="ap.TeudaQuantity" [TeudaBonusQuantity]="ap.TeudaBonusQuantity" [NumOfTimes]="ap.NumOfTimes" [IC]="ap.IC"
+                ></div>
 
                 <div class="product-detail__item-wrapper row" *ngIf="AddProductTrueOrFalse === '1'">
                   <button class="product-detail__button" (click)="showHideAddPopup(true)">
@@ -676,7 +678,9 @@
                 </div> -->
                 <div class="order-product__item-corner"
                   [attr.id]="ap.TeudaPackQuantity > 0 || ap.TeudaQuantity > 0 || ap.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+ap.ProductId"
-                  [ngStyle]="getBorderColor(ap)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="ap.TeudaPackQuantity" [TeudaQuantity]="ap.TeudaQuantity" [TeudaBonusQuantity]="ap.TeudaBonusQuantity" [NumOfTimes]="ap.NumOfTimes" [IC]="ap.IC"
+                ></div>
 
                 <div class="product-detail__item-wrapper row" *ngIf="AddProductTrueOrFalse === '1'">
                   <button class="product-detail__button" (click)="showHideAddPopup(true)">
@@ -1495,7 +1499,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -1758,7 +1764,8 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -2029,7 +2036,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -2340,7 +2349,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -2656,7 +2667,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -2779,7 +2792,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -2899,7 +2914,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -3010,7 +3027,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -3287,7 +3306,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -3553,7 +3574,9 @@
 
               <div class="order-product__item-corner"
                 [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
-                [ngStyle]="getBorderColor(product)"></div>
+
+                appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity" [TeudaQuantity]="product.TeudaQuantity" [TeudaBonusQuantity]="product.TeudaBonusQuantity" [NumOfTimes]="product.NumOfTimes" [IC]="product.IC"
+                ></div>
 
               <div class="order-product__remarks"
                 *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
