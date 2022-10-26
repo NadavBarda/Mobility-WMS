@@ -17,8 +17,7 @@ export class GetBorderColorDirective implements OnChanges {
 
   ngOnChanges() {
     const el: HTMLDivElement = this.element.nativeElement
-    // const ap = (el as any).TeudaQuantity
-    console.log(this.TeudaPackQuantity)
+
     if (this.TeudaPackQuantity != null && this.TeudaQuantity != null && this.TeudaBonusQuantity != null && this.NumOfTimes != null && this.IC != null) {
 
       let color;
@@ -38,7 +37,7 @@ export class GetBorderColorDirective implements OnChanges {
       }
 
     } else {
-      console.log("Didn't get ap");
+      console.log("I should never show");
     }
   }
 

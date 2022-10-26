@@ -96,7 +96,7 @@
           </div>
         </div>
         <div class="shop__cards row" *ngIf="Admin !== 'b2b' && this.windowWidth >= 768">
-          <cdk-virtual-scroll-viewport itemSize="230" class="example-viewport">
+          <cdk-virtual-scroll-viewport itemSize="228.6" class="example-viewport">
             <div class="shop__card" *cdkVirtualFor="let ac of AllClients;index as i;">
               <hr style="width: 90%;margin: auto;background-color: #38D88B;height: 7px;position: relative;bottom: 31px"
                 *ngIf="ac.Azmana === true && ac.Ahzara === false">
@@ -183,7 +183,7 @@
         </div>
 
         <div class="shop__cards row" *ngIf="Admin !== 'b2b' && this.windowWidth < 768">
-          <cdk-virtual-scroll-viewport itemSize="151" class="example-viewport" style="top: 155px;">
+          <cdk-virtual-scroll-viewport itemSize="149" class="example-viewport" style="top: 155px;">
             <div class="shop__card" *cdkVirtualFor="let ac of AllClients;index as i;">
               <hr style="width: 90%;margin: auto;background-color: #38D88B;height: 5px;position: relative;bottom: 19px"
                 *ngIf="ac.Azmana === true && ac.Ahzara === false">

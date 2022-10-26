@@ -2047,7 +2047,7 @@
 
               <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getMediumOver768CardStyleIfNoDetails()">
+               appSetCardStyle size="med">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                   crossorigin="anonymous" fallbackSrc="/assets/images/logo_ShanaTova.svg" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2055,7 +2055,7 @@
 
               <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getMediumOver768CardStyleIfNoDetails()">
+               appSetCardStyle size="med">
                 <img src="/assets/images/logo_ShanaTova.svg" class="ItemPic"
                   fallbackSrc="/assets/images/logo_ShanaTova.svg" crossorigin="anonymous" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2360,7 +2360,7 @@
 
               <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getMediumOver768CardStyleIfNoDetails()">
+               appSetCardStyle size="med">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                   crossorigin="anonymous" fallbackSrc="/assets/images/logo_ShanaTova.svg" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2368,7 +2368,7 @@
 
               <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getMediumOver768CardStyleIfNoDetails()">
+               appSetCardStyle size="med">
                 <img src="/assets/images/logo_ShanaTova.svg" class="ItemPic"
                   fallbackSrc="/assets/images/logo_ShanaTova.svg" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2678,7 +2678,7 @@
 
               <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('image')">
+                appSetCardStyle size="small" type="image">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                   crossorigin="anonymous" fallbackSrc="/assets/images/logo_ShanaTova.svg" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2686,7 +2686,7 @@
 
               <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('image')">
+                appSetCardStyle size="small" type="image">
                 <img src="/assets/images/logo_ShanaTova.svg" class="ItemPic"
                   fallbackSrc="/assets/images/logo_ShanaTova.svg" crossorigin="anonymous" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2697,7 +2697,7 @@
                 *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
                 {{product.Product_Name.toString().slice(0,39)}}</h2>
 
-              <div [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('info')" *ngIf="_ss.CustomerInformation.ShowProduct !== '1'">
+              <div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct !== '1'">
                 <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1'">
                   <div class="order-product__item-count-text">קוד:</div>
                   <div class="order-product__item-count-number">{{product.ProductId}}</div>
@@ -2803,7 +2803,7 @@
 
               <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('image')">
+                appSetCardStyle size="small" type="image">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                   crossorigin="anonymous" fallbackSrc="/assets/images/logo_ShanaTova.svg" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
@@ -2811,7 +2811,7 @@
 
               <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('image')">
+                appSetCardStyle size="small" type="image">
                 <img src="/assets/images/logo_ShanaTova.svg" class="ItemPic" crossorigin="anonymous" alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
               </div>
@@ -2821,7 +2821,7 @@
                 *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
                 {{product.Product_Name.toString().slice(0,39)}}</h2>
 
-              <div [ngStyle]="getSmallCardStyleIfNoDetailsOrCustInfo('info')" *ngIf="_ss.CustomerInformation.ShowProduct !== '1'">
+              <div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct !== '1'">
                 <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1'">
                   <div class="order-product__item-count-text">קוד:</div>
                   <div class="order-product__item-count-number">{{product.ProductId}}</div>
