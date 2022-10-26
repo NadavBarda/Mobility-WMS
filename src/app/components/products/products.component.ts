@@ -7033,7 +7033,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
   }
 
-  handleGetDataURLForImageDownload(src,filename){
+  handleGetDataURLForImageDownload(src:string,filename:string,e:Event){
+
+    if (e)e.preventDefault()
 
     const image = new Image();
     image.crossOrigin = 'Anonymous';
@@ -7046,8 +7048,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
       canvas.height = this['naturalHeight'];
       canvas.width = this['naturalWidth'];
       context.drawImage((this as HTMLImageElement), 0, 0);
+
       const dataURL = canvas.toDataURL('image/jpeg'),
-            a = document.createElement('a')
+            a = document.createElement('a');
+
       a.href = dataURL
       a.download = filename+'.jpg'
       document.body.appendChild(a)
@@ -7056,6 +7060,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
    };
 
    image.src = src;
+  }
+
+  triggerDownloadWithContextMenu(e:Event){
+    console.log(e);
   }
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
