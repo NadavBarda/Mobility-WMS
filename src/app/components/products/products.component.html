@@ -2652,9 +2652,9 @@
         <!--========================================================================================================================================================================================-->
         <!--========================================================================================================================================================================================-->
         <!--========================================================================================================================================================================================-->
-        <cdk-virtual-scroll-viewport itemSize="{{330/2}}" class="example-viewport"
+        <cdk-virtual-scroll-viewport itemSize="{{310/2}}" class="example-viewport"
           *ngIf="productType === setProductSmallView() && windowWidth < 768 && SeeImagesGeneral === 0"
-          minBufferPx="{{330*2*2}}" maxBufferPx="{{330*2*2*2*2}}" [style]="filterSortActive ? 'top:237px':''">
+          minBufferPx="{{310*2*2}}" maxBufferPx="{{310*2*2*2*2}}" [style]="filterSortActive ? 'top:237px':''">
           <div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
               style="touch-action: manipulation;height: 310px;" id="Product{{product.ProductId}}"
@@ -2777,8 +2777,8 @@
         </cdk-virtual-scroll-viewport>
 
 
-        <cdk-virtual-scroll-viewport itemSize="{{335/3}}" class="example-viewport"
-          *ngIf="productType === setProductSmallView() && windowWidth >= 768" minBufferPx="{{335*3*3*3}}" maxBufferPx="{{335*3*3*3*3}}"
+        <cdk-virtual-scroll-viewport itemSize="{{400/3}}" class="example-viewport"
+          *ngIf="productType === setProductSmallView() && windowWidth >= 768" minBufferPx="0" maxBufferPx="{{310*3*3*3*3}}"
           [style]="filterSortActive ? 'top:285px':''">
           <div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
@@ -2900,9 +2900,9 @@
           <div style="height: 350px;"></div>
         </cdk-virtual-scroll-viewport>
 
-        <cdk-virtual-scroll-viewport itemSize="{{330/2}}" class="example-viewport"
+        <cdk-virtual-scroll-viewport itemSize="{{250/2}}" class="example-viewport"
           *ngIf="productType === setProductSmallView() && windowWidth < 768 && SeeImagesGeneral === 1"
-          minBufferPx="{{330*2*2}}" maxBufferPx="{{330*2*2*2*2}}" [style]="filterSortActive ? 'top:237px':''">
+          minBufferPx="{{330*2*2}}" maxBufferPx="{{250*2*2*2*2}}" [style]="filterSortActive ? 'top:237px':''">
           <div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
               style="touch-action: manipulation;height: 250px;" id="Product{{product.ProductId}}">
