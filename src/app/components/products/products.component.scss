@@ -2281,5 +2281,6 @@ tr:nth-child(even) {
   display: flex;
   justify-content: space-between;
   width: 100%;
+  max-width:99vw;
   gap: 1.5em;
 }

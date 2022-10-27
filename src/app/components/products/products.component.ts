@@ -597,9 +597,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                   product.ShowPrice = mehiron.prc
                   product.Price = mehiron.prc
-                  product.NetPrice = product.Price
+                  // product.NetPrice = product.Price
                   //TODO find out of this is ok
-                  // product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100)
+                  product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100)
                   product.MinPrice = mehiron.mn
                   product.discount = mehiron.dsc
                   product.CPP = mehiron.prof
