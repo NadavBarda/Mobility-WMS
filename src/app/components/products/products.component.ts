@@ -104,6 +104,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
   windowVisibilityObservable$: Observable<Event>
   windowVisibilitySubscription$: Subscription = new Subscription()
 
+  AllOrder$
+
   @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
   ngOnInit(): void {
 
