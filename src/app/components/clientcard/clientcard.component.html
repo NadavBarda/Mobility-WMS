@@ -116,9 +116,8 @@
             <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
           </div>
           <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">חובות</div>
-          <div class="client-profile__value client-profile__value_debt col"
-            style="font-size: 19px;font-weight: 600;" [style.fontWeight]="OneClientInfo.COD < 0 ? '700':null"
-            [style.color]="OneClientInfo.COD < 0 ? 'red':null">
+          <div class="client-profile__value client-profile__value_debt col" style="font-size: 19px;font-weight: 600;"
+            [style.fontWeight]="OneClientInfo.COD < 0 ? '700':null" [style.color]="OneClientInfo.COD < 0 ? 'red':null">
             {{(OneClientInfo.COD | currency:'ILS':'symbol':'1.0-2') + (hovotStatus ? (' - ' + hovotStatus) : '') }}
           </div>
           <div class="client-profile__icon client-profile__icon_arrow-left image col">
@@ -279,7 +278,7 @@
         <div class="main-menu__logo-image image">
           <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
             crossorigin="anonymous" alt="mobility" class="company-logo__image"
-            onerror="this.onerror=null; this.src='/assets/images/logo_ShanaTova.svg'">
+            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
         </div>
         <div class="main-menu__logo-col">
           <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>

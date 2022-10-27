@@ -86,12 +86,15 @@
             <input type="date" class="order-cart-gray__block-number"
               style="background: unset;border:unset;user-select: none;" [value]="SupplyDateTeuda"
               onkeydown="return false" (change)="changeSupplyTeuda($event)">
-              <!-- <div class="order-cart-gray__block-number">{{this.SupplyDateTeuda | date : 'd/M/yy' : 'gmt+3'}}</div> -->
-            </div>
-            <div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="teudaRemark5ShowPrice && _ss.DocType == 170">
-              <div class="order-cart-gray__block-title">סכום נדרש</div>
-              <div class="order-cart-gray__block-number red-underlined" [ngClass]="{'red-underlined': +TotalSumOAllOrder < +_ss.HearaNewOrder5}">{{_ss.HearaNewOrder5 | currency:'ILS':'symbol':'1.0-2'}}</div>
-            </div>
+            <!-- <div class="order-cart-gray__block-number">{{this.SupplyDateTeuda | date : 'd/M/yy' : 'gmt+3'}}</div> -->
+          </div>
+          <div class="order-cart-gray__block order-cart-gray__block_double"
+            *ngIf="teudaRemark5ShowPrice && _ss.DocType == 170">
+            <div class="order-cart-gray__block-title">סכום נדרש</div>
+            <div class="order-cart-gray__block-number red-underlined"
+              [ngClass]="{'red-underlined': +TotalSumOAllOrder < +_ss.HearaNewOrder5}">{{_ss.HearaNewOrder5 |
+              currency:'ILS':'symbol':'1.0-2'}}</div>
+          </div>
 
         </div>
         <div class="order-cart-gray__row order-cart-gray__row_button row">
@@ -140,7 +143,7 @@
                 <div class="order-step__product-block-row">
                   <div class="order-step__product-block-col order-step__product-block-col_image image">
                     <img src="{{this._ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
-                      onerror="this.onerror=null; this.src='/assets/images/logo_ShanaTova.svg'" alt="photo">
+                      onerror="this.onerror=null; this.src='/assets/images/logo.svg'" alt="photo">
                   </div>
                   <div class="order-step__product-block-col order-step__product-block-col_text">
                     <div class="row">
@@ -757,7 +760,7 @@
         <div class="main-menu__logo-image image">
           <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
             crossorigin="anonymous" alt="mobility" class="company-logo__image"
-            onerror="this.onerror=null; this.src='/assets/images/logo_ShanaTova.svg'">
+            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
         </div>
         <div class="main-menu__logo-col">
           <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>
