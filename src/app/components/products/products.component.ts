@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, ElementRef, Input } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -104,8 +104,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
   windowVisibilityObservable$: Observable<Event>
   windowVisibilitySubscription$: Subscription = new Subscription()
 
+  AllOrder$
+
   @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
   ngOnInit(): void {
+
 
     this.form = this._fb.group({
       ProductSearch: ["", Validators.required],
@@ -594,9 +597,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                   product.ShowPrice = mehiron.prc
                   product.Price = mehiron.prc
-                  product.NetPrice = product.Price
+                  // product.NetPrice = product.Price
                   //TODO find out of this is ok
-                  // product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100)
+                  product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100)
                   product.MinPrice = mehiron.mn
                   product.discount = mehiron.dsc
                   product.CPP = mehiron.prof

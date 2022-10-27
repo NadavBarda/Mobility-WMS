@@ -72,6 +72,7 @@ import { GetRemarkHeaderPipe } from './Pipes/get-remark-header.pipe';
 import { DohotAgentCategoriesPerformanceComponent } from './components/dohot-agent-categories-performance/dohot-agent-categories-performance.component';
 import { ReturnMonthHebrewPipe } from './Pipes/return-month-hebrew.pipe';
 import { SetCardStyleDirective } from './Directives/set-card-style.directive';
+import { ToMatrixPipe } from './Pipes/to-matrix.pipe';
 
 
 
@@ -134,7 +135,8 @@ import { SetCardStyleDirective } from './Directives/set-card-style.directive';
     GetRemarkHeaderPipe,
     DohotAgentCategoriesPerformanceComponent,
     ReturnMonthHebrewPipe,
-    SetCardStyleDirective
+    SetCardStyleDirective,
+    ToMatrixPipe
 
 
   ],

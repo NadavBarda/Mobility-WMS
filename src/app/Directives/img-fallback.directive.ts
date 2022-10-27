@@ -13,7 +13,7 @@ export class FallbacksrcDirective {
 
   @HostListener('error') onError() {
     if (window.navigator.onLine) {
-      if (!this.el.nativeElement['src'].includes('logo_ShanaTova.svg')) {
+      if (!this.el.nativeElement['src'].includes('logo.svg')) {
         this.renderer.setAttribute(this.el.nativeElement, 'src', this.fallbackSrc);
       }
     }

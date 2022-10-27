@@ -14,7 +14,7 @@ export class SetCardStyleDirective implements OnInit {
   constructor(private element: ElementRef, private _ss: StoreService) { }
 
   ngOnInit() {
-    
+
     // Customer 10123.1
     const areAllDetailsHidden = this._ss.CustomerInformation.SeeProductName === '1' && (this._ss.CustomerInformation.SeeBarcode === '1' || this._ss.CustomerInformation.SeeBarcode === '4') && this._ss.CustomerInformation.SeeProductId === '1'
 
@@ -28,14 +28,14 @@ export class SetCardStyleDirective implements OnInit {
 
         obj['max-width'] = areAllDetailsHidden ? '200px' : null;
         obj['max-height'] = areAllDetailsHidden ? '200px' : null,
-        obj['width'] = areAllDetailsHidden ? null : '100px',
+        // obj['width'] = areAllDetailsHidden ? null : '100%',
         obj['height'] = areAllDetailsHidden ? null : '100px',
         obj['margin'] = 'auto';
         obj['display'] = 'flex';
         obj['justify-content'] = 'center'
 
         if (this._ss.CustomerInformation.ShowProduct == '1') {
-          obj['width'] = '100%'
+          // obj['width'] = '100%'
           obj['height'] = '80%'
         }
       }
@@ -58,28 +58,28 @@ export class SetCardStyleDirective implements OnInit {
 
       obj['max-width'] = areAllDetailsHidden ? '300px' : null;
       obj['max-height'] = areAllDetailsHidden ? '300px' : null,
-      obj['width'] = areAllDetailsHidden ? null : '150px',
+      // obj['width'] = areAllDetailsHidden ? null : '150px',
       obj['height'] = areAllDetailsHidden ? null : '150px',
       obj['margin'] = 'auto';
       obj['display'] = 'flex';
       obj['justify-content'] = 'center'
 
       if (this._ss.CustomerInformation?.ShowProduct === '2' || this._ss.CustomerInformation?.ShowProduct === '3') {
-        obj['width'] = '200px'
+        // obj['width'] = '200px'
         obj['height'] = '200px'
       }
 
       if (this._ss.CustomerInformation.ShowProduct === '5') {
-        obj['width'] = '290px'
+        // obj['width'] = '290px'
         obj['height'] = '215px'
       }
 
       if (this._ss.CustomerInformation.SeeBarcode === '1' && this._ss.CustomerInformation.SeeProductId === '1' && this._ss.CustomerInformation.SeeProductName != '1') {
-        obj['width'] = '250px'
+        // obj['width'] = '250px'
         obj['height'] = '250px'
 
         if (this._ss.CustomerInformation.ShowProduct === '4') {
-          obj['width'] = '290px'
+          // obj['width'] = '290px'
           obj['height'] = '300px'
         }
       }

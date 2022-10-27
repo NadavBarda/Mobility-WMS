@@ -23,6 +23,7 @@
     "@angular/service-worker": "^14.1.0",
     "@pdfme/generator": "^1.0.14",
     "billboard.js": "^3.6.0",
+    "dexie": "^3.2.2",
     "jspdf": "^2.5.1",
     "lz-string": "^1.4.4",
     "rxjs": "~7.5.0",
