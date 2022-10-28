@@ -3165,11 +3165,42 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
         if (this._ss.MivzaA !== null) {
 
+
+          const totalQuantity = this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack
+
+
           console.log("is MivzaA")
 
           for (let y = 0; y < this._ss.MivzaA.length; y++) {
 
-            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 1 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
+            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level > 0 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
+
+              if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+
+              if (totalQuantity >= this._ss.MivzaA[y].FromQty && totalQuantity < this._ss.MivzaA[y].ToQty) {
+
+                if (this._ss.OneClientInfo.HM === 1) {
+                  this.AllOrder[x].TeudaBonusQuantity = Math.floor(totalQuantity / this._ss.MivzaA[y].FromQty) * this._ss.MivzaA[y].BonusGet
+                }
+
+                this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
+                this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
+                this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
+
+                localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
+              } else {
+
+                this.AllOrder[x].TeudaBonusQuantity = 0
+                this.AllOrder[x].Price = this.AllOrder[x].PermPrice
+                this.AllOrder[x].ChangePrice = this.AllOrder[x].PermPrice
+                this.AllOrder[x].ChangeDiscount = 0
+
+                localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+              }
+
+            }
+            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 2 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
 
               if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 
@@ -3188,9 +3219,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
               }
               else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 
-                if (this._ss.OneClientInfo.HM === 1) {
-                  this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-                }
                 this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
                 this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
                 this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
@@ -3223,102 +3251,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-              }
-              else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+              } else {
 
-                if (this._ss.OneClientInfo.HM === 1) {
-                  this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-                }
-                this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
+                this.AllOrder[x].TeudaBonusQuantity = 0
+                this.AllOrder[x].Price = this.AllOrder[x].PermPrice
+                this.AllOrder[x].ChangePrice = this.AllOrder[x].PermPrice
+                this.AllOrder[x].ChangeDiscount = 0
 
                 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
               }
 
             }
-            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 3 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
 
-              if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
-
-                if (this._ss.OneClientInfo.HM === 1) {
-                  this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-                }
-                this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
-
-                localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-              }
-              else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
-
-                if (this._ss.OneClientInfo.HM === 1) {
-                  this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-                }
-                this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
-
-                localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
-              }
-
-            }
-            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 4 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
-
-              if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
-
-                if (this._ss.OneClientInfo.HM === 1) {
-                  this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-                }
-                this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
-
-                localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-              }
-              else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
-
-                if (this._ss.OneClientInfo.HM === 1) {
-                  this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-                }
-                this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
-
-                localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
-              }
-
-            }
-            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 5 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
-
-              if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
-
-                if (this._ss.OneClientInfo.HM === 1) {
-                  this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-                }
-                this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
-
-                localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-              }
-              else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
-
-                if (this._ss.OneClientInfo.HM === 1) {
-                  this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-                }
-                this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
-
-                localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
-              }
-
-            }
           }
 
         }
@@ -3392,7 +3336,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     }
 
-  }
+  }}
 
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
@@ -6009,7 +5953,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
             // }
 
           }
-
 
 
           if (this.form.controls['ProductSearch'].value.length > 4) {
