@@ -96,7 +96,7 @@ DocTypeName: "חשבונית מס זיכוי" -->
               <div class="client-details__item-col col">
                 <span class="client-details__item-title">סכום כולל מע"מ:</span>
                 <span
-                  class="client-details__item-text client-details__item-text_big client-details__item-text_price">{{this.EachClientEachOrder[0].DocTotalSumVat}}</span>
+                  class="client-details__item-text client-details__item-text_big client-details__item-text_price">{{this.EachClientEachOrder[0].DocTotalSumVat | number:'1.0-2':'en-US'}}</span>
               </div>
               <div class="client-details__item-col col">
                 <span class="client-details__item-title">מספר שורות:</span>

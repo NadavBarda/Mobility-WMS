@@ -76,7 +76,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V620.6"
+  public VersionNumber = "V620.7"
 
   public SaveTeudotDohot = null
 
@@ -149,7 +149,9 @@ export class StoreService {
 
   shouldGetToAgentBizoa
 
-   environmentApiUrl =  window?.location?.href?.split?.(':')?.[0] == 'http' ? environment.HTTP.api_url : environment.HTTPS.api_url
+  isLocalhost = location?.href?.includes('localhost')
+
+   environmentApiUrl =  window?.location?.href?.split?.(':')?.[0] == 'http' && !this.isLocalhost ? environment.HTTP.api_url : environment.HTTPS.api_url
 
 
   isOnline = true

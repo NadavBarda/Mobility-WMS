@@ -599,8 +599,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                   product.ShowPrice = mehiron.prc
                   product.Price = mehiron.prc
-                  // product.NetPrice = product.Price
-                  //TODO find out of this is ok
                   product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100)
                   product.MinPrice = mehiron.mn
                   product.discount = mehiron.dsc
@@ -6630,6 +6628,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       this.loadingHistoryaParit = false
 
+      this.HistoryaParitVar.sort((a,b)=>new Date(a.DocCreateDate).getTime() - new Date(b.DocCreateDate).getTime())
+
+
 
             // setTimeout(() => {
 
@@ -6673,6 +6674,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
             this.loadingHistoryaParit = false
 
             this.teudaLength = this.HistoryaParitVar?.[0]?.DocDocNum?.length
+
+            this.HistoryaParitVar.sort((a,b)=>new Date(a.DocCreateDate).getTime() - new Date(b.DocCreateDate).getTime())
 
             setTimeout(() => {
 

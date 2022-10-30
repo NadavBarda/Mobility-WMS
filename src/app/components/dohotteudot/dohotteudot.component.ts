@@ -90,7 +90,7 @@ export class DohotteudotComponent implements OnInit {
       // is 0
       if (!this._ss.valueAddedTax) {
 
-        this._ss.valueAddedTax = (JSON.parse(decompress(localStorage.getItem('AllClients'))))[0].CustVat
+        this._ss.valueAddedTax = this.custVAT = (JSON.parse(decompress(localStorage.getItem('AllClients'))))[0].CustVat
       }
 
     }
@@ -514,8 +514,6 @@ export class DohotteudotComponent implements OnInit {
         this.TeudotEach = res.recordset
         // this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset
 
-        this.SeeTeudaLoaded = true
-        this.LoadingSeeTeuda = false
         this.selectedTeudaToOpenPopup = this.TeudotEach[0]
         this.shouldColorRedAndBolden = this.TeudotEach[0].DocDocType == '3' || this.TeudotEach[0].DocDocType == '5'
         setTimeout(() => {
@@ -528,6 +526,8 @@ export class DohotteudotComponent implements OnInit {
           this.TeudotEach = this.TeudotEach.map(td => ({ ...td, DocPrice: td.DocPrice * (1 + (this.custVAT / 100)), DocTotalRow: td.DocTotalRow * (1 + (this.custVAT / 100)) }))
 
         }
+        this.SeeTeudaLoaded = true
+        this.LoadingSeeTeuda = false
 
         // this.router.navigate(['dohotteudoteach'])
       }

@@ -131,12 +131,18 @@ export class HomeComponent implements OnInit {
 
       window.scrollTo(0, 0);
 
+      if (!this._ss.CustomerInformation.CustNum){
+        this.router.navigate(['login'])
+      }
+
       if (localStorage.getItem("lastupdate") !== null) {
         this.Date = localStorage.getItem("lastupdate")
         this.Date = JSON.parse(this.Date)
         this.datedate = this.Date.toString().slice(0, 10)
         this.datetime = this.Date.toString().slice(11, 20)
         if (this.Date.toString().slice(0, 10) !== this.DateUpdate.toISOString().toString().slice(0, 10)) {
+
+          this.updateCustomerInformation()
 
           this.ShowOptions = false
           this._ss.GetGroups().subscribe(
@@ -211,6 +217,9 @@ export class HomeComponent implements OnInit {
 
         }
       } else {
+
+        this.updateCustomerInformation()
+
         this.ShowOptions = false
         this._ss.GetGroups().subscribe(
           res => {
@@ -323,6 +332,19 @@ export class HomeComponent implements OnInit {
   deleteAndReload(){
     localStorage.clear()
     location.reload()
+  }
+
+  updateCustomerInformation(){
+    this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe({
+      next:(res:any)=>{
+        console.log('got custinfo');
+        const custinfo = res.recordset
+        if (custinfo?.length){
+          this._ss.CustomerInformation = custinfo[0]
+          localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
+        }
+      }
+    })
   }
 
   // public myBoolean = 1
