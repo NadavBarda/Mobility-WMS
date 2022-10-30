@@ -2050,7 +2050,7 @@
           *ngIf="productType === setProductMediumView() && AllProductsSearch.length >= 2500" minBufferPx="{{588*2*2}}"
           maxBufferPx="{{588*2*2*2}}" [style]="filterSortActive ? 'top:285px':''">
           <div class="order-product order-product_medium" *ngIf="productType === setProductMediumView()">
-            <div class="product-row" *cdkVirtualFor="let row of AllProducts | toMatrix:2; let idx = index">
+            <div class="product-row" *cdkVirtualFor="let row of AllProducts | toMatrix:2:windowWidth; let idx = index">
               <div class="order-product__item" *ngFor="let product of row; let i = index"
                 style="touch-action: manipulation;min-height: 470px; flex:1;" id="Product{{product.ProductId}}">
                 <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
@@ -2353,7 +2353,7 @@
           *ngIf="productType === setProductMediumView() && AllProductsSearch.length < 2500" minBufferPx="{{588*2}}"
           maxBufferPx="{{588*2*2*2*2}}" [style]="filterSortActive ? 'top:285px':''">
           <div class="order-product order-product_medium" *ngIf="productType === setProductMediumView()">
-            <div class="product-row" *cdkVirtualFor="let row of AllProducts|toMatrix:2; let idx = index">
+            <div class="product-row" *cdkVirtualFor="let row of AllProducts|toMatrix:2:windowWidth; let idx = index">
               <div class="order-product__item" *ngFor="let product of row; let i = index"
                 style="touch-action: manipulation;min-height: 470px;" id="Product{{product.ProductId}}">
                 <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"

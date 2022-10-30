@@ -3524,11 +3524,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
         this.AllOrder[x].TeudaNumDupFrom = ""
         this.AllOrder[x].TuedaErpDocNum = ""
         this.AllOrder[x].TeuddaErpErrMessage = ""
-        this.AllOrder[x].TeudaRemark = this.AllOrder[x].TeudaRemark || (this.HearaNewOrder || "").replace(/[%,&"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark1 = this.AllOrder[x].TeudaRemark1 || (this._ss.HearaNewOrder1 || "").replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark2 = this.AllOrder[x].TeudaRemark2 || (this._ss.HearaNewOrder2 || "").replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark3 = this.AllOrder[x].TeudaRemark3 || (this._ss.HearaNewOrder3 || "").replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark4 = this.AllOrder[x].TeudaRemark4 || (this._ss.HearaNewOrder4 || "").replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark = this.AllOrder[x].TeudaRemark || (this.HearaNewOrder || "").replace(/[%,"\/\\<>=]/g, "")
+        this.AllOrder[x].TeudaRemark1 = this.AllOrder[x].TeudaRemark1 || (this._ss.HearaNewOrder1 || "").replace(/[%,"\/\\<>=]/g, "")
+        this.AllOrder[x].TeudaRemark2 = this.AllOrder[x].TeudaRemark2 || (this._ss.HearaNewOrder2 || "").replace(/[%,"\/\\<>=]/g, "")
+        this.AllOrder[x].TeudaRemark3 = this.AllOrder[x].TeudaRemark3 || (this._ss.HearaNewOrder3 || "").replace(/[%,"\/\\<>=]/g, "")
+        this.AllOrder[x].TeudaRemark4 = this.AllOrder[x].TeudaRemark4 || (this._ss.HearaNewOrder4 || "").replace(/[%,"\/\\<>=]/g, "")
         this.AllOrder[x].TeudaRemark5 = this.AllOrder[x].TeudaRemark5 || ""
         this.AllOrder[x].TeudaDeliveryAddr = this._ss.OneClientInfo.Address
         this.AllOrder[x].TeudaDeliveryCity = this._ss.OneClientInfo.CustCity
@@ -3682,7 +3682,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
         Client_Name: this._ss.OneClientInfo.Client_Name,
         TeudaTotalSum: this.TotalSumOAllOrder,
         TotalLines: this.AllOrder.length,
-        TeudaRemark: (this.HearaNewOrder || "").replace(/[%,"&\/\\]/g, ""),
+        TeudaRemark: (this.HearaNewOrder || "").replace(/[%,"\/\\<>=]/g, ""),
         Company: this._ss.OneClientInfo.company,
         Status: this.OrderStatusNumberSend
       }).subscribe(
@@ -4076,11 +4076,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
         this.AllOrder[x].TeudaNumDupFrom = ""
         this.AllOrder[x].TuedaErpDocNum = ""
         this.AllOrder[x].TeuddaErpErrMessage = ""
-        this.AllOrder[x].TeudaRemark = this.AllOrder[x].TeudaRemark || (this.HearaNewOrder || "").replace(/[%,&"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark1 = this.AllOrder[x].TeudaRemark1 || (this._ss.HearaNewOrder1 || "").replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark2 = this.AllOrder[x].TeudaRemark2 || (this._ss.HearaNewOrder2 || "").replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark3 = this.AllOrder[x].TeudaRemark3 || (this._ss.HearaNewOrder3 || "").replace(/[%,"\/\\]/g, "")
-        this.AllOrder[x].TeudaRemark4 = this.AllOrder[x].TeudaRemark4 || (this._ss.HearaNewOrder4 || "").replace(/[%,"\/\\]/g, "")
+        this.AllOrder[x].TeudaRemark = this.AllOrder[x].TeudaRemark || (this.HearaNewOrder || "").replace(/[%,"\/\\<>=]/g, "")
+        this.AllOrder[x].TeudaRemark1 = this.AllOrder[x].TeudaRemark1 || (this._ss.HearaNewOrder1 || "").replace(/[%,"\/\\<>=]/g, "")
+        this.AllOrder[x].TeudaRemark2 = this.AllOrder[x].TeudaRemark2 || (this._ss.HearaNewOrder2 || "").replace(/[%,"\/\\<>=]/g, "")
+        this.AllOrder[x].TeudaRemark3 = this.AllOrder[x].TeudaRemark3 || (this._ss.HearaNewOrder3 || "").replace(/[%,"\/\\<>=]/g, "")
+        this.AllOrder[x].TeudaRemark4 = this.AllOrder[x].TeudaRemark4 || (this._ss.HearaNewOrder4 || "").replace(/[%,"\/\\<>=]/g, "")
         this.AllOrder[x].TeudaRemark5 = this.AllOrder[x].TeudaRemark5 || ""
         this.AllOrder[x].TeudaDeliveryAddr = this._ss.OneClientInfo.Address
         this.AllOrder[x].TeudaDeliveryCity = this._ss.OneClientInfo.CustCity
@@ -4234,7 +4234,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
         Client_Name: this._ss.OneClientInfo.Client_Name,
         TeudaTotalSum: this.TotalSumOAllOrder,
         TotalLines: this.AllOrder.length,
-        TeudaRemark: (this.HearaNewOrder || "").replace(/[%,&"\/\\]/g, ""),
+        TeudaRemark: (this.HearaNewOrder || "").replace(/[%,"\/\\<>=]/g, ""),
         Company: this._ss.OneClientInfo.company,
         Status: this.OrderStatusNumberSend
       }).subscribe(

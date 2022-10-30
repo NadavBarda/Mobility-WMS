@@ -298,45 +298,45 @@ export class ProductsComponent implements OnInit, OnDestroy {
               this.AllOrder = this.AllOrderSwitch = JSON.parse(isAnOrder)
             }
 
-            // if (!this._ss.allGroupDiscounts.length){
+            if (!this._ss.allGroupDiscounts.length){
 
-            //   const fromLS = localStorage.getItem("allGroupDiscounts")
+              const fromLS = localStorage.getItem("allGroupDiscounts")
 
-            //   if (fromLS){
+              if (fromLS){
 
 
-            //     this._ss.allGroupDiscounts = this.allGroupDiscounts = JSON.parse(decompress(fromLS))
-            //     console.log({groupDiscounts:this.allGroupDiscounts})
+                this._ss.allGroupDiscounts = this.allGroupDiscounts = JSON.parse(decompress(fromLS))
+                console.log({groupDiscounts:this.allGroupDiscounts})
 
-            //     this.handleGroupDiscountsClientAndCompanyFilter()
+                this.handleGroupDiscountsClientAndCompanyFilter()
 
-            //   } else {
+              } else {
 
-            //     this._ss.GetGroupDiscounts().subscribe({
-            //       next:res=>{
+                this._ss.GetGroupDiscounts().subscribe({
+                  next:res=>{
 
-            //         if (typeof res == 'string' || !res.recordset.length ){
+                    if (typeof res == 'string' || !res.recordset.length ){
 
-            //           console.log({res,msg:"getgroupdiscounts failed"})
+                      console.log({res,msg:"getgroupdiscounts failed"})
 
-            //         } else {
+                    } else {
 
-            //           this._ss.allGroupDiscounts = this.allGroupDiscounts = res.recordset
-            //           localStorage.setItem("allGroupDiscounts", compress(JSON.stringify(this.allGroupDiscounts)))
+                      this._ss.allGroupDiscounts = this.allGroupDiscounts = res.recordset
+                      localStorage.setItem("allGroupDiscounts", compress(JSON.stringify(this.allGroupDiscounts)))
 
-            //           this.handleGroupDiscountsClientAndCompanyFilter()
-            //         }
-            //         }, error:err=>{
+                      this.handleGroupDiscountsClientAndCompanyFilter()
+                    }
+                    }, error:err=>{
 
-            //           console.log({msg:"groupdiscounts error",err})
+                      console.log({msg:"groupdiscounts error",err})
 
-            //         }})
-            //   }
+                    }})
+              }
 
-            // } else {
-            //   this.allGroupDiscounts = this._ss.allGroupDiscounts
-            //   this.handleGroupDiscountsClientAndCompanyFilter()
-            // }
+            } else {
+              this.allGroupDiscounts = this._ss.allGroupDiscounts
+              this.handleGroupDiscountsClientAndCompanyFilter()
+            }
 
             if (localStorage.getItem('HasMainGroup') !== null) {
               this.HasMainGroup = localStorage.getItem('HasMainGroup')
@@ -582,6 +582,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 if (product) {
 
+                  if (product.passedCustGroup) continue;
+
                   //select distinct products.productid,isnull(V_AllProducts2Comp.price,v_prices.prc) itm ,
                   //isnull(V_AllProducts2Comp.discount,isnull(V_CustGroupDiscount.dsc,v_prices.dsc)) as dsc from products
 
@@ -597,8 +599,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                   product.ShowPrice = mehiron.prc
                   product.Price = mehiron.prc
-                  // product.NetPrice = product.Price
-                  //TODO find out of this is ok
                   product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100)
                   product.MinPrice = mehiron.mn
                   product.discount = mehiron.dsc
@@ -607,8 +607,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
                   if (mehiron.groupDiscount) {
                     const isSameIDGRGroupDiscount = mehiron.groupDiscount.find(group => group.gr == product.IDGR)
                     if (isSameIDGRGroupDiscount) {
-                      product.discount = isSameIDGRGroupDiscount.dsc
+                      product.ChangeDiscount = product.discount = isSameIDGRGroupDiscount.dsc
                       product.NetPrice = product.Price * ((100 - isSameIDGRGroupDiscount.dsc) / 100)
+                      product.passedCustGroup = true
+
                     }
                   }
                 }
@@ -3124,28 +3126,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.ShowMlay[index] = false;
     }
   }
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
+
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
 
   public GeneralFunction() {
+
+    // console.log(this._ss.MivzaA)
 
     if (this._ss.DocType === null || this._ss.DocTypeName === null || this._ss.DocType === undefined || this._ss.DocTypeName === undefined) {
       alert("ארעה שגיאה בסוג התעודה,אנא צא למסך הלקוחות ונסה שנית")
@@ -3157,25 +3146,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
       //MIVZA
 
       // for (const order of this.AllOrder) {
-      // console.log({ AllOrder: this.AllOrder })
+      console.log({ AllOrder: this.AllOrder })
       // }
 
       for (let x = 0; x < this.AllOrder.length; x++) {
 
+        if (this._ss.MivzaA !== null && !this.AllOrder[x].passedCustGroup) {
 
-        if (this._ss.MivzaA !== null) {
-
-
-          const totalQuantity = this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack
-
-
-          console.log("is MivzaA")
+          console.log({MivzaA:this._ss.MivzaA})
 
           for (let y = 0; y < this._ss.MivzaA.length; y++) {
 
             if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level > 0 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
 
-              if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+              const totalQuantity = this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack
 
               if (totalQuantity >= this._ss.MivzaA[y].FromQty && totalQuantity < this._ss.MivzaA[y].ToQty) {
 
@@ -3183,68 +3167,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
                   this.AllOrder[x].TeudaBonusQuantity = Math.floor(totalQuantity / this._ss.MivzaA[y].FromQty) * this._ss.MivzaA[y].BonusGet
                 }
 
-                this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
-
-                localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
-              } else {
-
-                this.AllOrder[x].TeudaBonusQuantity = 0
-                this.AllOrder[x].Price = this.AllOrder[x].PermPrice
-                this.AllOrder[x].ChangePrice = this.AllOrder[x].PermPrice
-                this.AllOrder[x].ChangeDiscount = 0
-
-                localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-              }
-
-            }
-            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 2 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
-
-              if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
-
-                if (this._ss.OneClientInfo.HM === 1) {
-                  this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-                  // const from = Math.floor( (this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)  / this._ss.MivzaA[y].BonusGet)
-                  // this.AllOrder[x].TeudaBonusQuantity = Math.floor( (this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)  / this._ss.MivzaA[y].FromQty) * this._ss.MivzaA[y].BonusGet
-                }
-
-                this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
-
-                localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
-              }
-              else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
-
-                this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-                this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
-
-                localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
-              }
-              else {
-                if (this._ss.OneClientInfo.HM === 1) {
-                  this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-                }
-                this.AllOrder[x].Price = this.AllOrder[x].PermPrice
-                this.AllOrder[x].ChangePrice = this.AllOrder[x].PermPrice
-                this.AllOrder[x].ChangeDiscount = 0
-
-                localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-              }
-
-            }
-            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 2 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
-
-              if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
-
-                if (this._ss.OneClientInfo.HM === 1) {
-                  this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-                }
                 this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
                 this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
                 this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
@@ -3298,7 +3220,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 productInOrder.TeudaBonusQuantity = this.AllOrder[x].TeudaBonusQuantity
                 productInOrder.ChangePrice = this.AllOrder[x].ChangePrice
                 productInOrder.ChangeDiscount = this.AllOrder[x].ChangeDiscount
-                productInOrder.NetPrice = this.AllOrder[x].Price
+                productInOrder.NetPrice = this.AllOrder[x].NetPrice || this.AllOrder[x].Price
+                //  * (1 - ((this.AllOrder[x].ChangeDiscount || 0)/100))
                 productInOrder.Heara = this.AllOrder[x].TeudaItemRemark
                 if (this.AllOrder[x].PriceInInput !== undefined) {
                   productInOrder.Price = this.AllOrder[x].PriceInInput
@@ -3315,7 +3238,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 productInPopup.TeudaBonusQuantity = this.AllOrder[x].TeudaBonusQuantity
                 productInPopup.ChangePrice = this.AllOrder[x].ChangePrice
                 productInPopup.ChangeDiscount = this.AllOrder[x].ChangeDiscount
-                productInPopup.NetPrice = this.AllOrder[x].Price
+                productInPopup.NetPrice = this.AllOrder[x].NetPrice || this.AllOrder[x].Price
+                //  * (1 - ((this.AllOrder[x].ChangeDiscount || 0)/100))
                 productInPopup.Heara = this.AllOrder[x].TeudaItemRemark
                 if (this.AllOrder[x].PriceInInput !== undefined) {
                   productInPopup.Price = this.AllOrder[x].PriceInInput
@@ -3336,7 +3260,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     }
 
-  }}
+  }
 
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
@@ -6704,6 +6628,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       this.loadingHistoryaParit = false
 
+      this.HistoryaParitVar.sort((a,b)=>new Date(a.DocCreateDate).getTime() - new Date(b.DocCreateDate).getTime())
+
+
 
             // setTimeout(() => {
 
@@ -6747,6 +6674,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
             this.loadingHistoryaParit = false
 
             this.teudaLength = this.HistoryaParitVar?.[0]?.DocDocNum?.length
+
+            this.HistoryaParitVar.sort((a,b)=>new Date(a.DocCreateDate).getTime() - new Date(b.DocCreateDate).getTime())
 
             setTimeout(() => {
 
