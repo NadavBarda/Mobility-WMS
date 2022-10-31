@@ -159,9 +159,9 @@ export class DailyreporteachComponent implements OnInit {
   createPdfInServer() {
     const returnWithCurrency = (number) => Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(number)
 
-    const { TeudaSupplyDate, TeudaNum, TeudaTotalSum, TeudaType: DocType, TeudaVat, TeudaTotalSumBeforeVat, TeudaTotalSumVat, Client_Name, Client_Id, TeudaAgent,User_Name,TuedaErpDocNum,TeudaRemark } = this.TeudotDetailsEach[0]
+    const { TeudaSupplyDate, TeudaNum, TeudaTotalSum, TeudaType: DocType, TeudaVat, TeudaTotalSumBeforeVat, TeudaTotalSumVat, Client_Name, Client_Id, TeudaAgent,User_Name,TuedaErpDocNum,TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4,TeudaRemark5 } = this.TeudotDetailsEach[0]
     const body = {
-      TeudaSupplyDate, TeudaNum, DocType, TeudaVat, Client_Name, Client_Id, TeudaAgent,User_Name,TuedaErpDocNum,TeudaRemark,
+      TeudaSupplyDate, TeudaNum, DocType, TeudaVat, Client_Name, Client_Id, TeudaAgent,User_Name,TuedaErpDocNum,TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4,TeudaRemark5,
       TeudaTotalSum: returnWithCurrency(TeudaTotalSum),
       TeudaTotalSumBeforeVat: returnWithCurrency(TeudaTotalSumBeforeVat),
       TeudaTotalSumVat: returnWithCurrency(TeudaTotalSumVat),

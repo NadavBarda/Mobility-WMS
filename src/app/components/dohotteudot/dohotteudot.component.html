@@ -94,7 +94,7 @@
                 <td class="report-table__table-body-name"
                   [style.color]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? 'red' : null"
                   [style.fontWeight]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? '900' : null"
-                  dir="ltr">{{ata.DocTotalSum | currency:'ILS':'symbol':'1.0-2'}}</td>
+                  dir="ltr">{{(_ss.CustomerInformation.DisplayWithVat === '2' ? ata.DocTotalSumVat : ata.DocTotalSum) | currency:'ILS':'symbol':'1.0-2'}}</td>
                 <td class="report-table__table-body-name">{{ata.DocCreateDate}}</td>
                 <td class="report-table__table-body-name">{{ata.DocTypeName}}</td>
                 <td class="report-table__table-body-name" dir="ltr">{{ata.DocRemark}}</td>

@@ -194,7 +194,36 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
   }
 
 
+  // createPdfInServer() {
+  //   const returnWithCurrency = (number) => Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(number)
 
+  //   const { PTN, Client_Name, Client_Id, TeudaAgent,AgentId,DebtDocNum } = this.OneClientInfoDebt[0]
+
+
+  //   const body = {
+  //     PTN:this.OneClientInfo.PTN, Client_Name, Client_Id, TeudaAgent,TotalSumDebtChecked:this.TotalSumDebtChecked,
+  //     TeudaTotalSum: returnWithCurrency(TeudaTotalSum),
+  //     TeudaTotalSumBeforeVat: returnWithCurrency(TeudaTotalSumBeforeVat),
+  //     TeudaTotalSumVat: returnWithCurrency(TeudaTotalSumVat),
+  //     debtArray: this.TeudotDetailsEach.map(teuda => ({
+  //       ProductId: teuda.ProductId,
+  //       ProductName: teuda.ProductName,
+  //       TeudaQuantity: teuda.TeudaQuantity,
+  //       TeudaPackQuantity: teuda.TeudaPackQuantity,
+  //       TeudaItemNetPrice: returnWithCurrency(teuda.TeudaItemNetPrice),
+  //       TeudaItemDiscount: teuda.TeudaItemDiscount || 0,
+  //       TeudaTotalRow: returnWithCurrency(teuda.TeudaTotalRow),
+  //       TeudaItemRemark: teuda.TeudaItemRemark,
+  //     }))
+  //   }
+  //   this._ss.createPDFInIndex(body).subscribe((res: any) => {
+  //     if (!res.err) { alert('קובץ PDF נוצר בהצלחה!') }
+  //     else { alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...') }
+  //   },
+  //     err => {
+  //       alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...')
+  //     })
+  // }
 
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
