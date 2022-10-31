@@ -120,12 +120,6 @@ export class DohotteudotComponent implements OnInit {
               this.Doc.push({ DocTypeName: this.AllClientsSearch[x].DocTypeName })
             }
 
-            if (this._ss.CustomerInformation.DisplayWithVat === '1') {
-
-              this.AllClientsSearch[x].DocTotalSum = this.AllClientsSearch[x].DocTotalSum * (1 + this._ss.valueAddedTax / 100)
-
-            }
-
             if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - this.MONTH_IN_MS)) {
 
               this.AllClients.push(this.AllClientsSearch[x])
@@ -154,16 +148,10 @@ export class DohotteudotComponent implements OnInit {
         for (let x = 0; x < this.AllClientsSearch.length; x++) {
           if (new Date(this.AllClientsSearch[x].dtorder).getTime() > (new Date().getTime() - this.MONTH_IN_MS)) {
 
-            // if (this._ss.CustomerInformation.DisplayAddVAT === '1'){
-
-            //   this.AllClientsSearch[x].DocTotalSum = this.AllClientsSearch[x].DocTotalSum * (1 + this._ss.valueAddedTax/100)
-
-            //   }
-
             this.AllClients.push(this.AllClientsSearch[x])
 
           }
-          // this.AllClients.push(this.AllClientsSearch[x])
+
 
 
         }
