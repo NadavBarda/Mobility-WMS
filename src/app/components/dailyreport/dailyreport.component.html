@@ -77,6 +77,12 @@
               dir="rtl">{{t.TeudaDate.toString().slice(8,10)}}-{{t.TeudaDate.toString().slice(5,7)}}-{{t.TeudaDate.toString().slice(0,4)}}</span>
             <span class="client-order__item-text"></span>
           </div>
+          <div class="client-order__item-row row">
+            <span class="client-order__item-title">שעה:</span>
+            <span class="client-order__item-text client-order__item-text_bold"
+              dir="rtl">{{t.TeudaDate | returnTimeFormatted}}</span>
+            <span class="client-order__item-text"></span>
+          </div>
           <div class="client-order__item-row row" *ngIf="t.Docname">
             <span class="client-order__item-title">סוג תעודה:</span>
             <span class="client-order__item-text client-order__item-text_bold" dir="rtl">{{t.Docname}}</span>

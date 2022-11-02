@@ -74,6 +74,7 @@ import { ReturnMonthHebrewPipe } from './Pipes/return-month-hebrew.pipe';
 import { SetCardStyleDirective } from './Directives/set-card-style.directive';
 import { ToMatrixPipe } from './Pipes/to-matrix.pipe';
 import { DetermineInputTypePipe } from './Pipes/determine-input-type.pipe';
+import { ReturnTimeFormattedPipe } from './Pipes/return-time-formatted.pipe';
 
 
 
@@ -138,7 +139,8 @@ import { DetermineInputTypePipe } from './Pipes/determine-input-type.pipe';
     ReturnMonthHebrewPipe,
     SetCardStyleDirective,
     ToMatrixPipe,
-    DetermineInputTypePipe
+    DetermineInputTypePipe,
+    ReturnTimeFormattedPipe
 
 
   ],
