@@ -42,7 +42,7 @@
 
           <div class="header__search header__search_small" *ngIf="_ss.SearchStyle === 1 ">
             <form [formGroup]="form" (keyup)="SearchProducts()">
-              <input class="header__search-input" [type]="determineInputType()"
+              <input class="header__search-input" [type]="form.controls['SearchOptions'] | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric"
                 [placeholder]="ChoosenSection + ' חיפוש'" formControlName="ProductSearch"
                 style="text-align: center;font-size: 17px;font-weight: 600;" dir="rtl" id="productsearch"
                 autocomplete="off">
@@ -60,7 +60,7 @@
               <img src="/assets/images/header-search.svg" alt="search">
             </button>
             <form [formGroup]="form" (keyup.enter)="SearchProducts()">
-              <input class="header__search-input" type="text" [placeholder]="ChoosenSection"
+              <input class="header__search-input" [type]="form.controls['SearchOptions'] | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric" [placeholder]="ChoosenSection"
                 formControlName="ProductSearch" style="text-align: center;font-size: 17px;font-weight: 600;" dir="rtl"
                 id="productsearch" autocomplete="off">
             </form>

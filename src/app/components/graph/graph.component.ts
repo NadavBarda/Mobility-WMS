@@ -259,21 +259,21 @@ export class GraphComponent implements OnInit {
 
     for (const i in this.monthsResData) {
       // console.log(secondChartInfo);
+      const agentName = this.AdminSeeAgentsMain.find(resdata => resdata.ag == this.monthsResData[i][0].ag).agn
       if (this.monthsResData?.[i]?.[0]?.tot) {
 
         this.monthTotal += this.monthsResData[i][this.selectedMonth].tot
 
-        const agentName = this.AdminSeeAgentsMain.find(resdata => resdata.ag == this.monthsResData[i][0].ag).agn
 
         secondChartData.columns.push(
           [agentName, this.monthsResData[i][this.selectedMonth].tot]
         )
 
-        thirdCharData.columns.push(
-          [agentName, this.monthsResData[i].reduce((p, c) => +p + +c.tot, 0)])
-
-        this.yearTotal += this.monthsResData[i].reduce((p, c) => p + c.tot, 0)
       }
+      thirdCharData.columns.push(
+        [agentName, this.monthsResData[i].reduce((p, c) => +p + +c.tot, 0)])
+
+      this.yearTotal += this.monthsResData[i].reduce((p, c) => p + c.tot, 0)
 
     }
 

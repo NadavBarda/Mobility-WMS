@@ -29,6 +29,8 @@ export class DailyreportComponent implements OnInit {
   public TotalDay = 0
 
   public Loading1 = false
+  Intl =  Intl
+  date = Date
 
   ngOnInit(): void {
 
@@ -40,6 +42,8 @@ export class DailyreportComponent implements OnInit {
       }
     }
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+
 
     this._ss.CompanyNumForDuplicate = null
 
