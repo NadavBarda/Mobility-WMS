@@ -76,7 +76,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V620.8"
+  public VersionNumber = "V620.9"
 
   public SaveTeudotDohot = null
 
@@ -1062,11 +1062,15 @@ export class StoreService {
   }
 
 
-  createPDFInIndex(body) {
-    return this.http.post(`${this.CustomerInformation.CustServer}/mobil/pdf-template-test`, body, {
+  createPDFInIndex(body, str='') {
+
+    const endpoint = str === 'hovot' ? 'pdf-debt-template-test':'pdf-template-test'
+
+    return this.http.post(`${this.CustomerInformation.CustServer}/mobil/${endpoint}`, body, {
       headers: { 'Content-type': 'application/json' },
       responseType: "text"
     })
+
   }
 
   getPDFToDownload(body) {

@@ -68,9 +68,15 @@
         >
           <span class="client-indebt__button-text client-indebt__button-text_email" >שלח תעודות לאימייל</span>
         </div> -->
+        <div class="flex">
+
           <div class="client-indebt__button client-indebt__button_active" (click)="AllDebt()" style="margin:0 0.7rem;">
             <span class="client-indebt__button-text client-indebt__button-text_message">כל התעודות</span>
           </div>
+          <div class="client-indebt__button client-indebt__button_active" *ngIf="_ss.CustomerInformation.CustChange4 === '1' || document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd')" (click)="AllDebt()" style="margin:0 0.7rem;" (click)="createPdfInServer()">
+            <span class="client-indebt__button-text client-indebt__button-text_message">צור קובץ PDF בשרת</span>
+          </div>
+        </div>
           <!-- <div
         class="client-indebt__button"
         (click)="SendToEmailAsk()"

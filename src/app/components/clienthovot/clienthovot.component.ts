@@ -40,6 +40,8 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
 
   destroy$ = new Subject<void>()
 
+  document = document
+
 
   ngOnInit(): void {
 
@@ -50,6 +52,8 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
     if (this._ss.OneClientInfo === null) {
       this.router.navigate(['clients'])
     }
+
+    console.log({oneClientInfo:this._ss.OneClientInfo});
 
 
 
@@ -194,36 +198,32 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
   }
 
 
-  // createPdfInServer() {
-  //   const returnWithCurrency = (number) => Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(number)
+  createPdfInServer() {
+    const returnWithCurrency = (number) => Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(number)
 
-  //   const { PTN, Client_Name, Client_Id, TeudaAgent,AgentId,DebtDocNum } = this.OneClientInfoDebt[0]
+    const {AgentId,} = this.OneClientInfoDebt[0],
+    {PTN,Address,ClientId,Client_Name, CustCity, Phone} = this.OneClientInfo
 
 
-  //   const body = {
-  //     PTN:this.OneClientInfo.PTN, Client_Name, Client_Id, TeudaAgent,TotalSumDebtChecked:this.TotalSumDebtChecked,
-  //     TeudaTotalSum: returnWithCurrency(TeudaTotalSum),
-  //     TeudaTotalSumBeforeVat: returnWithCurrency(TeudaTotalSumBeforeVat),
-  //     TeudaTotalSumVat: returnWithCurrency(TeudaTotalSumVat),
-  //     debtArray: this.TeudotDetailsEach.map(teuda => ({
-  //       ProductId: teuda.ProductId,
-  //       ProductName: teuda.ProductName,
-  //       TeudaQuantity: teuda.TeudaQuantity,
-  //       TeudaPackQuantity: teuda.TeudaPackQuantity,
-  //       TeudaItemNetPrice: returnWithCurrency(teuda.TeudaItemNetPrice),
-  //       TeudaItemDiscount: teuda.TeudaItemDiscount || 0,
-  //       TeudaTotalRow: returnWithCurrency(teuda.TeudaTotalRow),
-  //       TeudaItemRemark: teuda.TeudaItemRemark,
-  //     }))
-  //   }
-  //   this._ss.createPDFInIndex(body).subscribe((res: any) => {
-  //     if (!res.err) { alert('קובץ PDF נוצר בהצלחה!') }
-  //     else { alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...') }
-  //   },
-  //     err => {
-  //       alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...')
-  //     })
-  // }
+
+    const body = {
+      PTN, Client_Name, ClientId, AgentId,TotalSumDebtChecked:returnWithCurrency(this.TotalSumDebtChecked), Address, CustCity, Phone,
+      debtArray: this.OneClientInfoDebt.map(debt => ({
+        DebtDocNum: debt.DebtDocNum,
+        DebtDocOpenToPay: returnWithCurrency(debt.DebtDocOpenToPay),
+        DebtDocCreateDate:debt.DebtDocCreateDate,
+        DebtDocToPayDate:debt.DebtDocToPayDate,
+        DebtRemark:debt.DebtRemark
+      }))
+    }
+    this._ss.createPDFInIndex(body,'hovot').subscribe((res: any) => {
+      if (!res.err) { alert('קובץ PDF נוצר בהצלחה!') }
+      else { alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...') }
+    },
+      err => {
+        alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...')
+      })
+  }
 
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
