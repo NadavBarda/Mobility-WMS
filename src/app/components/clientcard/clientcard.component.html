@@ -4,7 +4,7 @@
       'main-content_no-scroll': burgerMenuNoScroll
     }">
     <!-- global markup for header -->
-    <header class="header">
+    <header class="header" *ngIf="isNotPartOfPopup">
       <div class="content">
         <div class="header__block row">
           <div class="header__arrow col image" (click)="BackToClients()">
@@ -23,7 +23,7 @@
 
     <!-- start markup for client profile page -->
     <!-- client info for all client profile page -->
-    <section class="client-info" style="margin-top: 100px;">
+    <section class="client-info" [ngStyle]="{'marginTop.px': isNotPartOfPopup ? 100 : null}">
       <div class="content">
         <div class="row">
           <div class="client-info__title col">
@@ -52,7 +52,7 @@
     <!-- first screen client profile-->
     <section *ngIf="!showDebtTable && !showReports" class="client-profile">
       <div class="contnet">
-        <div class="client-profile__block row">
+        <div class="client-profile__block row" *ngIf="isNotPartOfPopup">
           <div class="client-profile__button col" [ngClass]="{'client-profile__button_active':  isShopActive}"
             (click)="MoveToProductsAzmana()"
             *ngIf="this._ss.OneClientInfo.DocType === 11 || this._ss.OneClientInfo.AO === 1">

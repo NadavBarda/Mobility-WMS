@@ -14,22 +14,24 @@ export class MismachimComponent implements OnInit {
 
   public AllMismachimClient
 
+  history = history
+
   ngOnInit(): void {
 
     if(this._ss.OneClientInfo === null){
       this.router.navigate(['clients'])
     }else{
 
-      
+
     if(this._ss.AllMismachimClient === null){
 
       this._ss.GetAllTeudotAgentNewClient(this._ss.OneClientInfo.ClientId).subscribe(
         res=>{
-  
+
           this.AllMismachimClient = res
           this.AllMismachimClient = this.AllMismachimClient.recordset
           this._ss.AllMismachimClient = this.AllMismachimClient
-  
+
         }
       )
 
@@ -45,7 +47,7 @@ export class MismachimComponent implements OnInit {
   }
 
 //==========================================================================================================================================================>
-//==========================================================================================================================================================>  
+//==========================================================================================================================================================>
 
   public BackToClientCard(){
     this.router.navigate(['clientcard'])
@@ -54,9 +56,9 @@ export class MismachimComponent implements OnInit {
   public MoveToMismachimEach(DocDocNum){
 
     this._ss.TeudaNumForMismachim = DocDocNum
-     
+
       this.router.navigate(['mismachimeach'])
-    
+
     }
 
 //==========================================================================================================================================================>

@@ -17,6 +17,7 @@ export class ClienthovoteachComponent implements OnInit {
   public EachClientEachHov = this._ss.EachClientEachHov
 
   doesPDFExistInServer = false
+  pdfFolderLookup = this._ss.CustomerInformation.PDFDirectory
   pdfFilepath
 
   public Admin
@@ -40,8 +41,7 @@ export class ClienthovoteachComponent implements OnInit {
     console.log({OneClientInfoDebt:this._ss.OneClientInfoDebt})
     console.log({EachClientEachHov:this.EachClientEachHov});
 
-    this._ss.checkIfPDFExistInServer(this.EachClientEachHov[0].DocPicName).subscribe({next: (value:any)=> {
-      console.log('got next value');
+    this._ss.checkIfPDFExistInServer(this.pdfFolderLookup,this.EachClientEachHov?.[0]?.DocPicName).subscribe({next: (value:any)=> {
       this.doesPDFExistInServer = true
       this.pdfFilepath = this.formatStringWithEncodedSlashes(value.pdf)
     }})

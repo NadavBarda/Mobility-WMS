@@ -76,7 +76,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V621"
+  public VersionNumber = "V621.3"
 
   public SaveTeudotDohot = null
 
@@ -1074,13 +1074,14 @@ export class StoreService {
   }
 
   getPDFToDownload(body) {
-    return this.http.post<Blob>(`${this.CustomerInformation.CustServer}/send-download-pdf-test`, body, {
-      // headers: { 'Content-type': 'application/json' }
-    })
+    return this.http.post<Blob>(`${this.CustomerInformation.CustServer}/send-download-pdf-test`, body)
   }
 
-  checkIfPDFExistInServer(filename){
-    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/does-pdf-exist/`+filename)
+  checkIfPDFExistInServer(directory,filename){
+    return this.http.post(`${this.CustomerInformation.CustServer}/mobil/does-pdf-exist/`,{directory,filename},{
+
+    }
+    )
   }
 
   changeSupplyDateTeudaTable(body) {

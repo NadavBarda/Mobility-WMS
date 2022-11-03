@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit, Inject, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -10,7 +10,7 @@ import { decompress } from 'lz-string';
   templateUrl: './bizoimlekohotyear.component.html',
   styleUrls: ['./bizoimlekohotyear.component.css']
 })
-export class BizoimlekohotyearComponent implements OnInit {
+export class BizoimlekohotyearComponent implements OnInit,OnDestroy {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
 
@@ -162,6 +162,10 @@ export class BizoimlekohotyearComponent implements OnInit {
       this.router.navigate(['clients'])
     }
 
+  }
+
+  ngOnDestroy():void{
+    this._ss.ParamBitzoimClientCard = null
   }
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>

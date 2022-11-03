@@ -16,6 +16,7 @@ export class ClientteudotComponent implements OnInit {
   public EachClientEachOrder = []
   ForLenghtError
   isLoading = this._ss.CustomerInformation?.CustGetInfoWhenEnter == '1'
+  history = history
 
   ngOnInit(): void {
 

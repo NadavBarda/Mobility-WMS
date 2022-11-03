@@ -6,6 +6,7 @@ import { decompress } from 'lz-string';
 // import jspdf from 'jspdf';
 // import html2canvas from 'html2canvas';
 import { debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
+import { AllClients } from 'src/app/Interfaces/all-clients';
 
 @Component({
   selector: 'app-mobilitydashbord',
@@ -106,6 +107,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   destroy$: Subject<void> = new Subject();
 
+  allClients:AllClients[] = []
+
   // @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
 
@@ -143,6 +146,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
       if (this._ss.CustomerInformation.CustNum === '11111' || this._ss.CustNum === '11111') {
         this.SeeTrucks = '1'
+      }
+
+      const allClientsFromLS = localStorage.getItem('AllClients')
+
+      if (allClientsFromLS){
+        this.allClients = JSON.parse(decompress(allClientsFromLS))
       }
 
       if (localStorage.getItem('LocalSaveTrucksSent') !== null) {
@@ -262,11 +271,26 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next()
     this.destroy$.complete()
+    this.document.body.classList.remove('no-scroll')
   }
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
+  shouldClientCardPopupShow = false;
+
+  openClientCardPopup(teuda){
+
+    const client = this.allClients.find(ac=>ac.Client_Name == teuda.Client_Name);
+
+
+    if (client){
+      console.log(client);
+      this.shouldClientCardPopupShow = true;
+      this._ss.OneClientInfo = client
+    }
+
+  }
 
   getAllTeudot(){
     this._ss.GetTeudotDashbord(this.agentsToGet).subscribe(
