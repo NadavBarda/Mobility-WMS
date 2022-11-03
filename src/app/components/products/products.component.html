@@ -347,7 +347,7 @@
                       </div>
 
                       <div class="order-product__item-count order-product__item-count_margin"
-                        *ngIf="ap.BS === 0 || ap.BS === 1">
+                        *ngIf="ap.BS === 0 || ap.BS === 1 || ap.BS === 6">
                         <div class="order-product__item-count">
                           <div class="order-product__item-count-info" style="background-color: yellow;"
                             *ngIf="ap.Stock < 100 && ap.Stock > 0 ">!</div>
@@ -757,7 +757,7 @@
                       </div>
 
                       <div class="order-product__item-count order-product__item-count_margin"
-                        *ngIf="ap.BS === 0 || ap.BS === 1">
+                        *ngIf="ap.BS === 0 || ap.BS === 1 || ap.BS === 6">
                         <div class="order-product__item-count">
                           <div class="order-product__item-count-info" style="background-color: yellow;"
                             *ngIf="ap.Stock < 100 && ap.Stock > 0 ">!</div>
@@ -1627,7 +1627,7 @@
                 <div class="order-product__item-info-count order-product__item-info-count_divider"
                   [ngClass]="{'justify-align-center':(''+product.Stock).length < 5}"
                   [style.padding]="(''+product.Stock).length < 5 ? '0px':null"
-                  *ngIf="product.BS === 0 || product.BS === 1">
+                  *ngIf="product.BS === 0 || product.BS === 1 || product.BS === 6">
                   <div class="order-product__item-count-info" style="background-color: yellow;"
                     *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
                   <div class="order-product__item-count-info" style="background-color: #38D88B;"
@@ -1891,7 +1891,7 @@
                 <div class="order-product__item-info-count order-product__item-info-count_divider "
                   [ngClass]="{'justify-align-center':(''+product.Stock).length < 5}"
                   [style.padding]="(''+product.Stock).length < 5 ? '0px':null"
-                  *ngIf="product.BS === 0 || product.BS === 1">
+                  *ngIf="product.BS === 0 || product.BS === 1 || product.BS === 6">
                   <div class="order-product__item-count-info" style="background-color: yellow;"
                     *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
                   <div class="order-product__item-count-info" style="background-color: #38D88B;"
@@ -2159,7 +2159,7 @@
                     </div>
                   </div>
                   <div class="order-product__item-count order-product__item-count_margin justify-align-center"
-                    *ngIf="product.BS === 0 || product.BS === 1">
+                    *ngIf="product.BS === 0 || product.BS === 1  || product.BS === 6">
                     <div class="order-product__item-count margin-bottom">
                       <div class="order-product__item-count-info" style="background-color: yellow;"
                         *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
@@ -2463,7 +2463,7 @@
                     </div>
                   </div>
                   <div class="order-product__item-count order-product__item-count_margin  flex-column"
-                    *ngIf="product.BS === 0 || product.BS === 1">
+                    *ngIf="product.BS === 0 || product.BS === 1  || product.BS === 6">
                     <div class="order-product__item-count margin-bottom">
                       <div class="order-product__item-count-info" style="background-color: yellow;"
                         *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
@@ -2751,7 +2751,7 @@
                     </div>
                   </div>
                   <div class="order-product__item-count order-product__item-count_margin"
-                    *ngIf="product.BS === 0 || product.BS === 1">
+                    *ngIf="product.BS === 0 || product.BS === 1  || product.BS === 6">
                     <div class="order-product__item-count">
                       <div class="order-product__item-count-info" style="background-color: yellow;"
                         *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
@@ -2869,7 +2869,7 @@
                     </div>
                   </div>
                   <div class="order-product__item-count order-product__item-count_margin"
-                    *ngIf="product.BS === 0 || product.BS === 1">
+                    *ngIf="product.BS === 0 || product.BS === 1  || product.BS === 6">
                     <div class="order-product__item-count">
                       <div class="order-product__item-count-info" style="background-color: yellow;"
                         *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
@@ -2969,7 +2969,7 @@
                     </div>
                   </div>
                   <div class="order-product__item-count order-product__item-count_margin"
-                    *ngIf="product.BS === 0 || product.BS === 1">
+                    *ngIf="product.BS === 0 || product.BS === 1 || product.BS === 6">
                     <div class="order-product__item-count">
                       <div class="order-product__item-count-info" style="background-color: yellow;"
                         *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
@@ -3103,7 +3103,7 @@
                   </div>
 
                   <div class="order-product__item-count order-product__item-count_margin"
-                    *ngIf="product.BS === 0 || product.BS === 1">
+                    *ngIf="product.BS === 0 || product.BS === 1 || product.BS === 6">
                     <div class="order-product__item-count">
                       <div class="order-product__item-count-info" style="background-color: yellow;"
                         *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
@@ -3388,7 +3388,7 @@
                   </div>
 
                   <div class="order-product__item-count order-product__item-count_margin"
-                    *ngIf="product.BS === 0 || product.BS === 1">
+                    *ngIf="product.BS === 0 || product.BS === 1 || product.BS === 6">
                     <div class="order-product__item-count">
                       <div class="order-product__item-count-info" style="background-color: yellow;"
                         *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
@@ -3624,7 +3624,7 @@
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_center"
-                  *ngIf="product.BS === 0 || product.BS === 1">
+                  *ngIf="product.BS === 0 || product.BS === 1 || product.BS === 6">
                   <div class="order-product__item-count">
                     <div class="order-product__item-count-info" style="background-color: yellow;"
                       *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>

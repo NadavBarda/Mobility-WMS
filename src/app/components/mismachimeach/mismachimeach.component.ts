@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 
 @Component({
   selector: 'app-mismachimeach',
@@ -17,6 +17,8 @@ export class MismachimeachComponent implements OnInit {
   ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
   : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || ''
   // If both undefined for some reason
+
+  history = history
 
   ngOnInit(): void {
 

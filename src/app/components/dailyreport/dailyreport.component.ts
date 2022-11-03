@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -13,7 +13,7 @@ import { decompress } from 'lz-string';
 export class DailyreportComponent implements OnInit {
 
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
   public form: FormGroup
   public Teudot
@@ -29,7 +29,7 @@ export class DailyreportComponent implements OnInit {
   public TotalDay = 0
 
   public Loading1 = false
-  Intl =  Intl
+  Intl = Intl
   date = Date
 
   ngOnInit(): void {
@@ -67,8 +67,8 @@ export class DailyreportComponent implements OnInit {
 
     if (!this.allDoctypeNames && doctypesFromLocalStorage) {
       this.allDoctypeNames = this._ss.allDoctypeNames =
-      JSON.parse(decompress(
-        doctypesFromLocalStorage
+        JSON.parse(decompress(
+          doctypesFromLocalStorage
         ))
     }
 
@@ -78,14 +78,14 @@ export class DailyreportComponent implements OnInit {
 
     const doctypesAvailable = !!this.allDoctypeNames
 
-    if (doctypesAvailable){
+    if (doctypesAvailable) {
 
 
       for (const name of this.allDoctypeNames) {
         teudaNames.add(name.DocName)
 
-        if ([...teudaNames].length > len){
-          this.doctypeNamesShrinked.push({DocName:name.DocName,DocType:name.DocType})
+        if ([...teudaNames].length > len) {
+          this.doctypeNamesShrinked.push({ DocName: name.DocName, DocType: name.DocType })
           len++
         }
       }
@@ -102,11 +102,11 @@ export class DailyreportComponent implements OnInit {
           this.Teudot = []
           this._ss.AllTeudotAgent = this.Today
 
-          const doctypes = this.doctypeNamesShrinked.map(dc=>dc.DocType)
+          const doctypes = this.doctypeNamesShrinked.map(dc => dc.DocType)
 
 
           for (let x = 0; x < this.Today.length; x++) {
-            if (doctypesAvailable && doctypes.includes(this.Today[x].TeudaType)){
+            if (doctypesAvailable && doctypes.includes(this.Today[x].TeudaType)) {
               this.Today[x].Docname = this.doctypeNamesShrinked.find(nm => this.Today[x].TeudaType === nm.DocType).DocName
             }
             if (this.Today[x].TeudaDate.toString().slice(0, 10) === this.DateUpdate.toISOString().toString().slice(0, 10)) {
@@ -169,13 +169,13 @@ export class DailyreportComponent implements OnInit {
     }
 
     this._ss.GetTeudotEach(TeudaNum).subscribe(
-      res => {
+      (res: any) => {
 
         this.Changedatatest = res
         this.Changedatatest = this.Changedatatest.recordset
 
         this.Changedatatest = JSON.parse(this.Changedatatest[0].DATAString)
-        this._ss.TeudotDetailsEach = this.Changedatatest
+        this._ss.TeudotDetailsEach = this.Changedatatest.map(cds => ({ ...cds, TeudaDate: res.recordset[0].TeudaDate }))
 
         console.log(this.Changedatatest)
 
@@ -240,52 +240,6 @@ export class DailyreportComponent implements OnInit {
       this.TotalDay += this.Teudot[x].TeudaTotalSum
     }
 
-  }
-
-  //==========================================================================================================================================================>
-  show: { [key: number]: boolean } = {};
-
-  public indexClose = null
-
-  openSelect(index: number) {
-
-    if (this.indexClose !== null && this.indexClose !== index) {
-      this.show[this.indexClose] = false
-    }
-
-    if (this.show[index] === false) {
-      this.show[index] = true;
-
-    } else {
-
-      this.show[index] = false;
-
-    }
-
-    setTimeout(() => {
-
-      this.indexClose = index
-
-    }, 100);
-
-  }
-
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerRelative = false;
-
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
-
-    if (value) {
-      this.headerRelative = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerRelative = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
   }
 
 }

@@ -4,6 +4,7 @@ import { Router } from "@angular/router"
 import {  FormBuilder } from '@angular/forms';
 import { OneClientInfoDebt } from 'src/app/Interfaces/one-client-info-debt';
 import { Subject, takeUntil } from 'rxjs';
+import { decompress } from 'lz-string';
 
 interface OCIDWithRowNum extends OneClientInfoDebt{
   rownum?:number
@@ -42,6 +43,10 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
 
   document = document
 
+  history = history
+
+  AllHovotHeaders
+
 
   ngOnInit(): void {
 
@@ -53,7 +58,29 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
       this.router.navigate(['clients'])
     }
 
-    console.log({oneClientInfo:this._ss.OneClientInfo});
+    console.log({oneClientInfo:this._ss.OneClientInfo,OneClientInfoDebt:this._ss.OneClientInfoDebt});
+
+    if (!this._ss.OneClientInfoDebt?.length){
+
+
+      const hovot = localStorage.getItem('AllHovotHeaders')
+
+      if (hovot) {
+        this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'))
+        this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders)
+
+      this._ss.OneClientInfoDebt = []
+
+      for (let x = 0; x < this.AllHovotHeaders.length; x++) {
+        if (this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId && this.AllHovotHeaders[x].Company === this.OneClientInfo.company) {
+
+          this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x])
+
+        }
+      }}
+
+      this.OneClientInfoDebt = this._ss.OneClientInfoDebt
+    }
 
 
 
@@ -108,6 +135,8 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next()
     this.destroy$.complete()
+
+    this._ss.OneClientInfoDebt = null
   }
 
 

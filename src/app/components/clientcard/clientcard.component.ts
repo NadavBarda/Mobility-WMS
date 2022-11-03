@@ -26,6 +26,7 @@ export class ClientcardComponent implements OnInit,OnDestroy {
   public ShowContacts = false
   addressToShow
   custExtraArray = []
+  isNotPartOfPopup = location.pathname.includes('clientcard')
 
   hovot$:Subscription
   timeoutID:number
@@ -34,6 +35,8 @@ export class ClientcardComponent implements OnInit,OnDestroy {
   destroy$ = new Subject<void>()
 
   ngOnInit(): void {
+
+
 
     this.online = window.navigator.onLine;
 

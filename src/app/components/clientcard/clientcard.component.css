@@ -710,3 +710,10 @@
     }
   }
   /* end styles for tablet */
+
+  .main-wrapper{
+    min-height:70vh;
+    background-color: unset;
+  }
+
+  

@@ -42,6 +42,8 @@ export class ClientteudoteachComponent implements OnInit {
 
   AllDocTypesSave
 
+  history = history
+
 
   ngOnInit(): void {
 

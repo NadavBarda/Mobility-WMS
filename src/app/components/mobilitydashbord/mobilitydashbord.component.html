@@ -627,7 +627,8 @@
                       <button (click)="EditTeuda(t.TeudaNewNum,t.TeudaNum,index)"
                         *ngIf="t.TeudaStatus && t.TeudaStatus !== 1 && t.TeudaStatus !== 0 && t.TeudaStatus !== 3"><span>ערוך</span></button>
                     </td>
-                    <td class="report-table__table-body-name">{{t.Client_Name}}</td>
+
+    <td class="report-table__table-body-name" (click)="openClientCardPopup(t);document.body.classList.add('no-scroll')">{{t.Client_Name}}</td>
                     <td class="report-table__table-body-quantity">{{t.AgentID }}</td>
                     <td class="report-table__table-body-quantity" dir="ltr">{{t.TeudaTotalSum |
                       currency:'ILS':'symbol':'1.0-2'}}
@@ -1156,4 +1157,24 @@
       </div>
     </div>
   </div>
+</div>
   <!-- end sort popup -->
+
+  <!-- start clientcard popup -->
+
+  <div class="popup" *ngIf="shouldClientCardPopupShow"  style="z-index: 556;">
+    <div class="overlay"></div>
+    <div class="product-detail-popup popup__content fixed">
+      <div class="product-detail__wrapper wrapper2">
+
+        <div class="product-detail__item overflow">
+          <div class="popup__close" (click)="shouldClientCardPopupShow = false;document.body.classList.remove('no-scroll')"
+            style="width: 30px;height: 30px;background-color: black; position: fixed;"></div>
+          <app-clientcard></app-clientcard>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- end clientcard popup -->

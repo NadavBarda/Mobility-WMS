@@ -105,14 +105,14 @@ export class DohotlekohothovotComponent implements OnInit {
       this.AllClients = decompress(localStorage.getItem('AllClients'))
       this.AllClients = JSON.parse(this.AllClients)
       this.AllClientsSearch = this.MainAc = this.AllClients = this.AllClients
-      .filter(clt=>{
-                if ( clt.COD != 0){
-                  // Hijack loop
-                  this.longestName = Math.max(this.longestName, clt.Client_Name.length)
-                  return true
-                }
-                return false
-              })
+        .filter(clt => {
+          if (clt.COD != 0) {
+            // Hijack loop
+            this.longestName = Math.max(this.longestName, clt.Client_Name.length)
+            return true
+          }
+          return false
+        })
 
       console.log(this.AllClients);
 
@@ -182,6 +182,20 @@ export class DohotlekohothovotComponent implements OnInit {
 
   }
 
+  navigateToHovot(e: Event, ClientId: string, company: number) {
+    e.stopPropagation()
+
+    this._ss.OneClientInfo = this.AllClients.find(ac => ac.ClientId === ClientId && ac.company === company)
+
+    this._ss.GetOneClientInfoDebt(ClientId).subscribe(
+      (res: any) => {
+        this._ss.OneClientInfoDebt = res.recordset
+
+
+        this.router.navigate(['clienthovot'])
+      })
+  }
+
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
@@ -214,9 +228,9 @@ export class DohotlekohothovotComponent implements OnInit {
     this.IdOne = false
 
     if (this.NameOne === false) {
-      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(  a.Client_Name,b.Client_Name));
+      this.AllClients.sort((a, b) => new Intl.Collator('he').compare(a.Client_Name, b.Client_Name));
     } else {
-      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(  b.Client_Name,a.Client_Name));
+      this.AllClients.sort((a, b) => new Intl.Collator('he').compare(b.Client_Name, a.Client_Name));
     }
 
     this.NameOne = !this.NameOne
@@ -229,10 +243,10 @@ export class DohotlekohothovotComponent implements OnInit {
     this.NameOne = false
 
     if (this.IdOne === false) {
-      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(a.ClientId,b.ClientId));
+      this.AllClients.sort((a, b) => new Intl.Collator('he').compare(a.ClientId, b.ClientId));
 
     } else {
-      this.AllClients.sort((a,b)=>new Intl.Collator('he').compare(b.ClientId,a.ClientId));
+      this.AllClients.sort((a, b) => new Intl.Collator('he').compare(b.ClientId, a.ClientId));
 
     }
 
