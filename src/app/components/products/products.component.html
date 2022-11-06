@@ -302,7 +302,7 @@
                       <div class="product-detail__item-title-packaging"
                       *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{(ap.ItemPack * ap.NetPrice) | currency:'ILS':'symbol':'1.0-2'}}</div>
                       <div class="product-detail__item-title-packaging"
-                      *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{(100 - ((ap.CPP / ap.NetPrice) * 100)) | number:'1.0-2':'en-US'}}</div>
+                      *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{((100 - ((ap.CPP / ap.NetPrice) * 100)) | number:'1.0-2':'en-US')+'%'}}</div>
                   </h2>
                   <div class="product-detail__item-block">
                     <div class="product-detail__item-info">
@@ -715,7 +715,7 @@
                     <div class="product-detail__item-title-packaging"
                       *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{(ap.ItemPack * ap.NetPrice) | currency:'ILS':'symbol':'1.0-2'}}</div>
                     <div class="product-detail__item-title-packaging"
-                      *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{(100 - ((ap.CPP / ap.NetPrice) * 100)) | number:'1.0-2':'en-US'}}</div>
+                      *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{((100 - ((ap.CPP / ap.NetPrice) * 100)) | number:'1.0-2':'en-US')+'%'}}</div>
                   </h1>
                   <div class="product-detail__item-block">
                     <div class="product-detail__item-info">
