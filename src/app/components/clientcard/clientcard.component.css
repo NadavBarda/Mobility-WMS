@@ -25,6 +25,10 @@
     margin: 10px 0;
   }
 
+  .client-info__block:last-of-type{
+    margin-bottom:0
+  }
+
   .client-info__number {
     order: 2;
     font-size: 14px;
@@ -716,4 +720,3 @@
     background-color: unset;
   }
 
-  

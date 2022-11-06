@@ -290,7 +290,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 
     if (client){
-      console.log(client);
       this.shouldClientCardPopupShow = true;
       this._ss.OneClientInfo = client
 

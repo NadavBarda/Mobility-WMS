@@ -1161,6 +1161,11 @@ export class StoreService {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-onestring-table/${teudaNum}`)
   }
 
+  getObligoTeudaDashboard(){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-teudot-obligo/`)
+
+  }
+
 
   //DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
 

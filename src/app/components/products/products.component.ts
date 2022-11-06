@@ -484,7 +484,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                   this._ss.ProductCompany[x].docquantity = 0
                   let str = this._ss.ProductCompany[x].Product_Name
                   let strid = this._ss.ProductCompany[x].ProductId
-                  this._ss.ProductCompany[x].Product_Name = str.toString().toLowerCase()
+                  // this._ss.ProductCompany[x].Product_Name = str.toString().toLowerCase()
                   this._ss.ProductCompany[x].ProductId = strid.toString().toLowerCase()
                   this._ss.ProductCompany[x].present = { icon: true, showContent: false }
                   this._ss.ProductCompany[x].TeudaQuantity = 0
@@ -662,7 +662,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                         this.AllProductsSearch[z].present = { icon: true, showContent: false }
                         let str = this.AllProductsSearch[z].Product_Name
                         let strid = this.AllProductsSearch[z].ProductId
-                        this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
+                        // this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
                         this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase()
                         this.AllProductsSearch[z].TeudaQuantity = 0
                         this.AllProductsSearch[z].TeudaPackQuantity = 0
@@ -752,7 +752,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                           // this.AllProductsSearch[z].ProductIdNoChange = this.AllProductsSearch[z].ProductId
                           let str = this.AllProductsSearch[z].Product_Name
                           let strid = this.AllProductsSearch[z].ProductId
-                          this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
+                          // this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
                           this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase()
                           this.AllProductsSearch[z].TeudaQuantity = 0
                           this.AllProductsSearch[z].TeudaPackQuantity = 0
@@ -834,7 +834,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                         this._ss.SpecPriceSs[z].present = { icon: true, showContent: false }
                         let str = this._ss.SpecPriceSs[z].Product_Name
                         let strid = this._ss.SpecPriceSs[z].ProductId
-                        this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
+                        // this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
                         this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase()
                         this._ss.SpecPriceSs[z].TeudaQuantity = 0
                         this._ss.SpecPriceSs[z].TeudaPackQuantity = 0
@@ -1178,7 +1178,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                           this._ss.SpecPriceSs[z].present = { icon: true, showContent: false }
                           let str = this._ss.SpecPriceSs[z].Product_Name
                           let strid = this._ss.SpecPriceSs[z].ProductId
-                          this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
+                          // this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
                           this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase()
                           this._ss.SpecPriceSs[z].TeudaQuantity = 0
                           this._ss.SpecPriceSs[z].TeudaPackQuantity = 0
@@ -1443,7 +1443,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                       // this.AllProductsSearch[z].ProductIdNoChange = this.AllProductsSearch[z].ProductId
                       let str = this.AllProductsSearch[z].Product_Name
                       let strid = this.AllProductsSearch[z].ProductId
-                      this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
+                      // this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
                       this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase()
                       this.AllProductsSearch[z].TeudaQuantity = 0
                       this.AllProductsSearch[z].TeudaPackQuantity = 0
@@ -1539,7 +1539,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                       // this._ss.SpecPriceSs[z].ProductIdNoChange = this._ss.SpecPriceSs[z].ProductId
                       let str = this._ss.SpecPriceSs[z].Product_Name
                       let strid = this._ss.SpecPriceSs[z].ProductId
-                      this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
+                      // this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
                       this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase()
                       this._ss.SpecPriceSs[z].TeudaQuantity = 0
                       this._ss.SpecPriceSs[z].TeudaPackQuantity = 0
@@ -4067,8 +4067,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
     } else {
       this.dis = 0
     }
-
-    console.log(this.dis);
 
     let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
