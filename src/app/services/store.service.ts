@@ -76,7 +76,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V621.3"
+  public VersionNumber = "V621.4"
 
   public SaveTeudotDohot = null
 
@@ -1159,6 +1159,11 @@ export class StoreService {
   }
   public deleteTeudaFromOnestring(teudaNum) {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-onestring-table/${teudaNum}`)
+  }
+
+  getObligoTeudaDashboard(){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-teudot-obligo/`)
+
   }
 
 

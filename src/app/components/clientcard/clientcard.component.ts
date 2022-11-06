@@ -75,6 +75,8 @@ export class ClientcardComponent implements OnInit,OnDestroy {
 
       this.custExtraArray = [this.OneClientInfo.CE1, this.OneClientInfo.CE2, this.OneClientInfo.CE3, this.OneClientInfo.CE4, this.OneClientInfo.CE5].filter(ce => ce)
 
+      if (!this.isNotPartOfPopup) this.custExtraArray = []
+
       if (this._ss.OneClientInfoDebt === null) {
 
         this.timeoutID = window.setTimeout(() => {
@@ -176,7 +178,7 @@ export class ClientcardComponent implements OnInit,OnDestroy {
         }
 
       }
-      if (this._ss.CustomerInformation.CustGetInfoWhenEnter !== '1') {
+      if (this._ss.CustomerInformation.CustGetInfoWhenEnter !== '1' && this.isNotPartOfPopup) {
 
 
 

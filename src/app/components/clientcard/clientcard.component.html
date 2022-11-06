@@ -77,7 +77,7 @@
             <span class="client-profile__button-text">ביקורים</span>
           </div>
         </div>
-        <div class="client-profile__block row" (click)=" ShowContacts = true ">
+        <div class="client-profile__block row clickable" (click)=" ShowContacts = true " *ngIf="isNotPartOfPopup">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/people-icon.svg" alt="image">
           </div>
@@ -86,7 +86,7 @@
           </div>
           <div class="client-profile__icon image col"></div>
         </div>
-        <div class="client-profile__block row">
+        <div class="client-profile__block row"*ngIf="isNotPartOfPopup">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/phone-icon.svg" alt="image">
           </div>
@@ -97,6 +97,22 @@
           </div>
           <div class="client-profile__icon client-profile__icon_big image col">
             <a href="https://wa.me/{{this.OneClientInfo.Phone | unformatPhoneNumber}}" target="_blank"
+              rel="noopener noreferrer">
+              <img src="/assets/images/client-profile/whatsapp-icon.svg" alt="image">
+            </a>
+          </div>
+        </div>
+        <div class="client-profile__block row"*ngIf="isNotPartOfPopup && OneClientInfo.CustMobile">
+          <div class="client-profile__image image col">
+            <img src="/assets/images/client-profile/phone-icon.svg" alt="image">
+          </div>
+          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">נייד</div>
+          <div class="client-profile__value client-profile__value_phone col">
+            <a href="tel:{{this.OneClientInfo.CustMobile}}"
+              style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.CustMobile}}</a>
+          </div>
+          <div class="client-profile__icon client-profile__icon_big image col">
+            <a href="https://wa.me/{{this.OneClientInfo.CustMobile | unformatPhoneNumber}}" target="_blank"
               rel="noopener noreferrer">
               <img src="/assets/images/client-profile/whatsapp-icon.svg" alt="image">
             </a>
@@ -159,7 +175,7 @@
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
           </div>
         </div>
-        <div class="client-profile__block row" (click)="MoveToClientTeudot()" *ngIf="Admin !== 'b2b'">
+        <div class="client-profile__block row clickable" (click)="MoveToClientTeudot()" *ngIf="Admin !== 'b2b' && isNotPartOfPopup">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/documents-icon.svg" alt="image">
           </div>
@@ -171,7 +187,7 @@
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
           </div>
         </div>
-        <div class="client-profile__block row" (click)="MoveMismachim()" *ngIf="Admin !== 'b2b'">
+        <div class="client-profile__block row clickable" (click)="MoveMismachim()" *ngIf="Admin !== 'b2b' && isNotPartOfPopup">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/documents-icon.svg" alt="image">
           </div>
@@ -181,7 +197,7 @@
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
           </div>
         </div>
-        <div class="client-profile__block row" (click)="MoveNewBizoim()" *ngIf="Admin !== 'b2b'">
+        <div class="client-profile__block row clickable" (click)="MoveNewBizoim()" *ngIf="Admin !== 'b2b' && isNotPartOfPopup">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/documents-icon.svg" alt="image">
           </div>
@@ -191,7 +207,7 @@
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
           </div>
         </div>
-        <div class="client-profile__block row">
+        <div class="client-profile__block row" *ngIf="isNotPartOfPopup">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/adress-icon.svg" alt="image">
           </div>
@@ -271,78 +287,6 @@
 
 
   </div>
-  <!-- <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
-    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
-    <div class="main-menu__content">
-      <div class="main-menu__row main-menu__logo">
-        <div class="main-menu__logo-image image">
-          <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
-            crossorigin="anonymous" alt="mobility" class="company-logo__image"
-            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
-        </div>
-        <div class="main-menu__logo-col">
-          <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>
-          <div class="main-menu__logo-col-descrip">{{this._ss.AgentIdConnected}}</div>
-        </div>
-      </div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-person.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">לקוחות</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-statistic.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דוחות</div>
-        </div>
-      </div>
-      <div class="main-menu__border"></div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-marker.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">תכנון יומי (18/20)</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-calendar.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דו"ח יומי</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-star.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דו"ח מוצרים שכיחים</div>
-        </div>
-      </div>
-      <div class="main-menu__border"></div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-info.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">עזרה והדרכה</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-send.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">יצירת קשר</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-settings.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">הגדרות</div>
-        </div>
-      </div>
-    </div>
-  </div> -->
 </div>
 
 <!-- markup for popup -->
