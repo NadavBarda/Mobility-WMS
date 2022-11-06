@@ -109,6 +109,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   allClients:AllClients[] = []
 
+  scrollY = 0
+
   // @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
 
@@ -281,6 +283,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   openClientCardPopup(teuda){
 
+    this.scrollY = scrollY
+    document.body.classList.add('no-scroll')
+
     const client = this.allClients.find(ac=>ac.Client_Name == teuda.Client_Name);
 
 
@@ -288,6 +293,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       console.log(client);
       this.shouldClientCardPopupShow = true;
       this._ss.OneClientInfo = client
+
+      setTimeout(() => {
+        window.scrollTo({top:this.scrollY})
+      }, 0);
     }
 
   }

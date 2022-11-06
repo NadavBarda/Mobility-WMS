@@ -1413,3 +1413,7 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 .sortable-clickable:active{
   box-shadow: 0 0 4px 2px black;
 }
+
+.clickable{
+  cursor:pointer;
+}
