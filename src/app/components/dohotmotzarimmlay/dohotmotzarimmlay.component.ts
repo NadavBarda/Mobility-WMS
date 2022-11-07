@@ -17,6 +17,7 @@ export class DohotmotzarimmlayComponent implements OnInit {
   toogleInput = false;
   showFilterPopup = false;
   searchActive = false;
+  history = history
 
   public form: FormGroup
   public AllProducts
@@ -85,10 +86,10 @@ export class DohotmotzarimmlayComponent implements OnInit {
       console.log(this.AllProducts);
 
       for (let z = 0; z < this.AllProducts.length; z++) {
-        let str = this.AllProducts[z].Product_Name
-        let strid = this.AllProducts[z].ProductId
-        this.AllProducts[z].Product_Name = str.toString().toLowerCase()
-        this.AllProducts[z].ProductId = strid.toString().toLowerCase()
+        // let str = this.AllProducts[z].Product_Name
+        // let strid = this.AllProducts[z].ProductId
+        // this.AllProducts[z].Product_Name = str.toString().toLowerCase()
+        // this.AllProducts[z].ProductId = strid.toString().toLowerCase()
 
         this.nameLengthAverage += this.AllProducts[z].Product_Name.length
 
@@ -96,7 +97,7 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
       }
 
-      this.nameLengthAverage = Math.ceil( this.nameLengthAverage/this.AllProducts.length)
+      this.nameLengthAverage = Math.ceil(this.nameLengthAverage / this.AllProducts.length)
 
 
       // Take Of / And r For Tires Up //
@@ -104,7 +105,7 @@ export class DohotmotzarimmlayComponent implements OnInit {
         for (let x = 0; x < this.AllProducts.length; x++) {
 
           this.AllProducts[x].Product_NameD = this.AllProducts[x].Product_Name
-          this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.replace(/[/xr\-\+]/gi,'')
+          this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.replace(/[/xr\-\+]/gi, '')
 
           // for (let y = 0; y < this.AllProducts[x].Product_Name.length; y++) {
           //   if (this.AllProducts[x].Product_Name.toString().slice(y, y + 1) === "/") {
@@ -207,9 +208,9 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
 
     if (this.NameOne === false) {
-      this.AllProducts.sort((a,b)=>new Intl.Collator('he').compare(  a.Product_Name,b.Product_Name));
+      this.AllProducts.sort((a, b) => new Intl.Collator('he').compare(a.Product_Name, b.Product_Name));
     } else {
-      this.AllProducts.sort((a,b)=>new Intl.Collator('he').compare(  b.Product_Name,a.Product_Name));
+      this.AllProducts.sort((a, b) => new Intl.Collator('he').compare(b.Product_Name, a.Product_Name));
     }
 
     this.NameOne = !this.NameOne
@@ -224,16 +225,16 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
 
     if (this.IdOne === false) {
-      this.AllProducts.sort((a,b)=>new Intl.Collator('he').compare(a.ProductId,b.ProductId));
+      this.AllProducts.sort((a, b) => new Intl.Collator('he').compare(a.ProductId, b.ProductId));
     } else {
-      this.AllProducts.sort((a,b)=>new Intl.Collator('he').compare(b.ProductId,a.ProductId));
+      this.AllProducts.sort((a, b) => new Intl.Collator('he').compare(b.ProductId, a.ProductId));
     }
 
     this.IdOne = !this.IdOne
 
   }
 
-  sortPrice(){
+  sortPrice() {
 
     this.IdOne = false
     this.NameOne = false
@@ -292,7 +293,9 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
     this.AllProducts = []
 
-    if (this.form.controls['ProductSearch'].value === "" || this.form.controls['ProductSearch'].value.length === 0) {
+    const prodSearch = this.form.controls['ProductSearch'].value?.toLowerCase?.()
+
+    if (!prodSearch) {
 
       for (let x = 0; x < this.AllProductsSearch.length; x++) {
         if (this.AllProducts.length < 100) {
@@ -301,13 +304,12 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
       }
       this.toogleInputNew = false
-
-
     }
-    if (this.form.controls['ProductSearch'].value.length === 1) {
+
+    if (prodSearch?.length === 1) {
       for (let x = 0; x < this.AllProductsSearch.length; x++) {
-        if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 1) === this.form.controls['ProductSearch'].value.toString().slice(0, 1) ||
-          this.AllProductsSearch[x].ProductId.toString().slice(0, 1) === this.form.controls['ProductSearch'].value.toString().slice(0, 1)
+        if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 1).toLowerCase() === prodSearch.slice(0, 1) ||
+          this.AllProductsSearch[x].ProductId.toString().slice(0, 1).toLowerCase() === prodSearch.slice(0, 1)
         ) {
 
           if (this.AllProducts.length < 100) {
@@ -317,10 +319,10 @@ export class DohotmotzarimmlayComponent implements OnInit {
         }
       }
     }
-    if (this.form.controls['ProductSearch'].value.length === 2) {
+    if (prodSearch?.length === 2) {
       for (let x = 0; x < this.AllProductsSearch.length; x++) {
-        if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 2) === this.form.controls['ProductSearch'].value.toString().slice(0, 2) ||
-          this.AllProductsSearch[x].ProductId.toString().slice(0, 2) === this.form.controls['ProductSearch'].value.toString().slice(0, 2)
+        if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 2).toLowerCase() === prodSearch.slice(0, 2) ||
+          this.AllProductsSearch[x].ProductId.toString().slice(0, 2).toLowerCase() === prodSearch.slice(0, 2)
         ) {
 
           if (this.AllProducts.length < 100) {
@@ -330,30 +332,22 @@ export class DohotmotzarimmlayComponent implements OnInit {
         }
       }
     }
-    if (this.form.controls['ProductSearch'].value.length > 2) {
+    if (prodSearch?.length > 2) {
       for (let x = 0; x < this.AllProductsSearch.length; x++) {
+        if (this.AllProducts.length > 100) return
         for (let z = 0; z < 50; z++) {
-          if (this.AllProductsSearch[x].Product_Name.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
-            this.AllProductsSearch[x].ProductId.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
-            this.AllProductsSearch[x].ItemBarcode.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length)
+          if (this.AllProductsSearch[x].Product_Name.toString().slice(z, prodSearch.length + z).toLowerCase() === prodSearch.slice(0, prodSearch.length) ||
+            this.AllProductsSearch[x].ProductId.toString().slice(z, prodSearch.length + z).toLowerCase() === prodSearch.slice(0, prodSearch.length) ||
+            this.AllProductsSearch[x].ItemBarcode.toString().slice(z, prodSearch.length + z).toLowerCase() === prodSearch.slice(0, prodSearch.length)
           ) {
-            let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[x].ProductId);
-            if (data === undefined) {
-
-              if (this.AllProducts.length < 100) {
-                this.AllProducts.push(this.AllProductsSearch[x])
-              }
-            }
+            this.AllProducts.push(this.AllProductsSearch[x])
+            break;
 
           }
         }
       }
     }
-    if (this.AllProducts.length === 0) {
 
-    }
-
-    //-------------------->
   }
   //==========================================================================================================================================================>
   //SEARCH ALL PRODUCTS // DOWN

@@ -12,6 +12,8 @@ import { decompress } from 'lz-string';
 })
 export class DohotmotzarimComponent implements OnInit {
 
+  history=history
+
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
 
 

@@ -36,6 +36,8 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
 
   hasTDashKabalaQueries = false;
 
+  history = history
+
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
@@ -74,7 +76,7 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
         }
 
         this.oldMethodWithoutTDashDocSub()
-      },error: ()=>{
+      }, error: () => {
 
         this.oldMethodWithoutTDashDocSub()
       }
@@ -106,10 +108,10 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
       this.AllProductsSearch[x].DocDiscount = 0
       this.AllProductsSearch[x].docquantity = 0
       // this.AllProductsSearch[x].ProductIdNoChange = this.AllProductsSearch[x].ProductId
-      let str = this.AllProductsSearch[x].Product_Name
-      let strid = this.AllProductsSearch[x].ProductId
-      this.AllProductsSearch[x].Product_Name = str.toString().toLowerCase()
-      this.AllProductsSearch[x].ProductId = strid.toString().toLowerCase()
+      // let str = this.AllProductsSearch[x].Product_Name
+      // let strid = this.AllProductsSearch[x].ProductId
+      // this.AllProductsSearch[x].Product_Name = str.toString().toLowerCase()
+      // this.AllProductsSearch[x].ProductId = strid.toString().toLowerCase()
       this.AllProductsSearch[x].present = { icon: true, showContent: false }
 
     }
@@ -129,7 +131,7 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
       this.First = true
 
     } else {
-      this.router.navigate(['dohotmotzarim'])
+      this.history.back()
     }
 
 
@@ -481,6 +483,8 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
   //==========================================================================================================================================================>
   public SearchProducts() {
 
+    const prodSearch = this.form.controls['ProductSearch'].value?.toLowerCase?.()
+
 
     if (this.form.controls['ProductSearch'].value === null) {
 
@@ -491,7 +495,7 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
       this.AllProducts = []
 
 
-      if (this.form.controls['ProductSearch'].value === "" || this.form.controls['ProductSearch'].value.length === 0) {
+      if (prodSearch === "" || prodSearch.length === 0) {
 
         for (let x = 0; x < this.AllProductsSearch.length; x++) {
           this.AllProducts.push(this.AllProductsSearch[x])
@@ -500,11 +504,11 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
           }
         }
       }
-      if (this.form.controls['ProductSearch'].value.length === 1) {
+      if (prodSearch.length === 1) {
         for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 1) === this.form.controls['ProductSearch'].value.toString().slice(0, 1) ||
-            this.AllProductsSearch[x].ProductId.toString().slice(0, 1) === this.form.controls['ProductSearch'].value.toString().slice(0, 1) ||
-            this.AllProductsSearch[x].ItemExtra1.toString().slice(0, 1) === this.form.controls['ProductSearch'].value.toString().slice(0, 1)
+          if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 1).toLowerCase() === prodSearch.toString().slice(0, 1) ||
+            this.AllProductsSearch[x].ProductId.toString().slice(0, 1).toLowerCase() === prodSearch.toString().slice(0, 1) ||
+            this.AllProductsSearch[x].ItemExtra1.toString().slice(0, 1).toLowerCase() === prodSearch.toString().slice(0, 1)
           ) {
             this.AllProducts.push(this.AllProductsSearch[x])
             if (this.AllProducts.length === 100) {
@@ -513,11 +517,11 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
           }
         }
       }
-      if (this.form.controls['ProductSearch'].value.length === 2) {
+      if (prodSearch.length === 2) {
         for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 2) === this.form.controls['ProductSearch'].value.toString().slice(0, 2) ||
-            this.AllProductsSearch[x].ProductId.toString().slice(0, 2) === this.form.controls['ProductSearch'].value.toString().slice(0, 2) ||
-            this.AllProductsSearch[x].ItemExtra1.toString().slice(0, 2) === this.form.controls['ProductSearch'].value.toString().slice(0, 2)
+          if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 2).toLowerCase() === prodSearch.toString().slice(0, 2) ||
+            this.AllProductsSearch[x].ProductId.toString().slice(0, 2).toLowerCase() === prodSearch.toString().slice(0, 2) ||
+            this.AllProductsSearch[x].ItemExtra1.toString().slice(0, 2).toLowerCase() === prodSearch.toString().slice(0, 2)
           ) {
             this.AllProducts.push(this.AllProductsSearch[x])
             if (this.AllProducts.length === 100) {
@@ -526,20 +530,17 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
           }
         }
       }
-      if (this.form.controls['ProductSearch'].value.length > 2) {
+      if (prodSearch.length > 2) {
         for (let x = 0; x < this.AllProductsSearch.length; x++) {
           for (let z = 0; z < 50; z++) {
-            if (this.AllProductsSearch[x].Product_Name.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
-              this.AllProductsSearch[x].ProductId.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
-              this.AllProductsSearch[x].ItemBarcode.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length) ||
-              this.AllProductsSearch[x].ItemExtra1.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().slice(0, this.form.controls['ProductSearch'].value.length)
+            if (this.AllProductsSearch[x].Product_Name.toString().slice(z, prodSearch.length + z).toLowerCase() === prodSearch.toString().slice(0, prodSearch.length) ||
+              this.AllProductsSearch[x].ProductId.toString().slice(z, prodSearch.length + z).toLowerCase() === prodSearch.toString().slice(0, prodSearch.length) ||
+              this.AllProductsSearch[x].ItemBarcode.toString().slice(z, prodSearch.length + z).toLowerCase() === prodSearch.toString().slice(0, prodSearch.length) ||
+              this.AllProductsSearch[x].ItemExtra1.toString().slice(z, prodSearch.length + z).toLowerCase() === prodSearch.toString().slice(0, prodSearch.length)
 
             ) {
-              let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[x].ProductId);
-              if (data === undefined) {
-                this.AllProducts.push(this.AllProductsSearch[x])
-              }
-
+              this.AllProducts.push(this.AllProductsSearch[x])
+              break;
             }
           }
         }

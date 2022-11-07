@@ -76,7 +76,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V621.4"
+  public VersionNumber = "V621.5"
 
   public SaveTeudotDohot = null
 
@@ -1096,6 +1096,10 @@ export class StoreService {
       headers: { 'Content-type': 'application/json' },
       responseType: "text"
     })
+  }
+
+  checkIfImageExistInServer(file){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-image-download/${file}`)
   }
   //==============================================================================================================================================>
   //==============================================================================================================================================>

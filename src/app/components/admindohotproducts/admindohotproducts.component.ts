@@ -108,7 +108,7 @@ export class AdmindohotproductsComponent implements OnInit {
   public BackToAdmin() {
 
     if (this.First === true) {
-      this.router.navigate(['admin'])
+      history.back()
     }
 
     if (this.Second === true) {

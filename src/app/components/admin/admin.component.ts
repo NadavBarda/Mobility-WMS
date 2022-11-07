@@ -76,7 +76,7 @@ public BackToHome(){
 
   public BackToDohot(){
 
-    this.router.navigate(['dohot'])
+    history.back()
 
   }
 

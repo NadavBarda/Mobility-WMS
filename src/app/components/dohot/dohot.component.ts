@@ -19,6 +19,7 @@ export class DohotComponent implements OnInit {
   public AllProducts
   public Date = new Date()
   public Admin
+  history=history
 
   ngOnInit(): void {
 

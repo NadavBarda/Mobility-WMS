@@ -168,7 +168,7 @@ export class DohotbizoimgviaComponent implements OnInit {
   public BackToDohotBizoim() {
 
     if (this.First === true) {
-      this.router.navigate(['dohotbizoim'])
+      history.back()
     }
 
     if (this.Second === true) {

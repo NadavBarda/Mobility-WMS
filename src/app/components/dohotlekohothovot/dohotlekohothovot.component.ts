@@ -149,7 +149,7 @@ export class DohotlekohothovotComponent implements OnInit {
 
   public BackToDohot() {
 
-    this.router.navigate(['dohotlekohot'])
+  history.back()
 
   }
 
