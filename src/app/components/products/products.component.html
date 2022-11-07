@@ -42,7 +42,8 @@
 
           <div class="header__search header__search_small" *ngIf="_ss.SearchStyle === 1 ">
             <form [formGroup]="form" (keyup)="SearchProducts()">
-              <input class="header__search-input" [type]="form.controls['SearchOptions'] | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric"
+              <input class="header__search-input"
+                [type]="form.controls['SearchOptions'] | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric"
                 [placeholder]="ChoosenSection + ' חיפוש'" formControlName="ProductSearch"
                 style="text-align: center;font-size: 17px;font-weight: 600;" dir="rtl" id="productsearch"
                 autocomplete="off">
@@ -60,9 +61,11 @@
               <img src="/assets/images/header-search.svg" alt="search">
             </button>
             <form [formGroup]="form" (keyup.enter)="SearchProducts()">
-              <input class="header__search-input" [type]="form.controls['SearchOptions'] | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric" [placeholder]="ChoosenSection"
-                formControlName="ProductSearch" style="text-align: center;font-size: 17px;font-weight: 600;" dir="rtl"
-                id="productsearch" autocomplete="off">
+              <input class="header__search-input"
+                [type]="form.controls['SearchOptions'] | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric"
+                [placeholder]="ChoosenSection" formControlName="ProductSearch"
+                style="text-align: center;font-size: 17px;font-weight: 600;" dir="rtl" id="productsearch"
+                autocomplete="off">
             </form>
             <button class="header__clear-icon" (click)="SearchClear()"></button>
           </div>
@@ -271,7 +274,7 @@
         <div class="popup" *ngIf="showProductDetailPopup && windowWidth < 768" style="z-index: 555;">
           <div class="overlay"></div>
           <div class="product-detail-popup popup__content">
-            <div class="popup__close" (click)="showHideProductDetailPopup(false)"></div>
+            <div class="popup__close" (click)="doesImageExist='';showHideProductDetailPopup(false)"></div>
             <div class="product-detail__wrapper" *ngFor="let ap of testpop; let i = index">
 
               <div class="product-detail__item">
@@ -299,10 +302,12 @@
                     {{ap.Product_Name}}
                     <div class="product-detail__item-title-packaging" (click)="GetItemPackOptions(ap.ProductId,$event)"
                       *ngIf="ap.qt  === 0 || ap.qt  === 2">{{ap.ItemPack}} באריזה</div>
-                      <div class="product-detail__item-title-packaging"
-                      *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{(ap.ItemPack * ap.NetPrice) | currency:'ILS':'symbol':'1.0-2'}}</div>
-                      <div class="product-detail__item-title-packaging"
-                      *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{((100 - ((ap.CPP / ap.NetPrice) * 100)) | number:'1.0-2':'en-US')+'%'}}</div>
+                    <div class="product-detail__item-title-packaging"
+                      *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{(ap.ItemPack * ap.NetPrice) |
+                      currency:'ILS':'symbol':'1.0-2'}}</div>
+                    <div class="product-detail__item-title-packaging"
+                      *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{((100 - ((ap.CPP / ap.NetPrice) * 100)) |
+                      number:'1.0-2':'en-US')+'%'}}</div>
                   </h2>
                   <div class="product-detail__item-block">
                     <div class="product-detail__item-info">
@@ -376,7 +381,8 @@
                           <form [formGroup]="form" (keyup)="ArizotInput(ap)">
                             <input class="order-product__item-info-count-box" type="number" min="0"
                               [placeholder]="ap.TeudaPackQuantity" [attr.id]="'Arizot'+ap.ProductId"
-                              formControlName="Arizot" (keyup.enter)="showHideProductDetailPopup(false)"
+                              formControlName="Arizot"
+                              (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
                               [attr.disabled]="(ap.qt  === 1 || ap.qt  === 3)||null"
                               style="font-size:15px;color: black;font-weight: bold;border: #38D88B solid 1px;width: 50px;">
                           </form>
@@ -389,7 +395,8 @@
                           <form [formGroup]="form" (keyup)="YehidotInput(ap)">
                             <input class="order-product__item-info-count-box" type="number" min="0"
                               [placeholder]="ap.TeudaQuantity" [attr.id]="'Yehidot'+ap.ProductId"
-                              formControlName="Yehidot" (keyup.enter)="showHideProductDetailPopup(false)"
+                              formControlName="Yehidot"
+                              (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
                               [attr.disabled]="(ap.qt  === 1 || ap.qt  === 2)||null"
                               style="font-size:15px;color: black;font-weight: bold;border: #38D88B solid 1px;width: 50px;">
                           </form>
@@ -402,8 +409,8 @@
                           *ngIf="ap.qt  === 0 || ap.qt  === 2">
                           <form [formGroup]="form" (keyup)="ChangeKamotProductInput(ap.ProductId)">
                             באריזה:<input type="number" [placeholder]="ap.ItemPack" formControlName="ItemPackInput"
-                              (keyup.enter)="showHideProductDetailPopup(false)" style="font-size: 15px;width: 50px;"
-                              maxlength="99">
+                              (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
+                              style="font-size: 15px;width: 50px;" maxlength="99">
                           </form>
                         </div>
                       </div>
@@ -496,7 +503,7 @@
                           <input type="number" placeholder="{{ap.Price | number:'1.0-2':'en-US'}}"
                             formControlName="ChangePrice" id="ChangePrice{{ap.ProductId}}"
                             style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="ap.BP === 0"
-                            (keyup.enter)="showHideProductDetailPopup(false)">
+                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)">
                           <input type="number" placeholder="{{ap.Price | number:'1.0-2':'en-US'}}"
                             formControlName="ChangePrice" id="ChangePrice{{ap.ProductId}}"
                             style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="ap.BP === 1"
@@ -516,7 +523,7 @@
                           <input type="number" placeholder="{{ap.ChangeDiscount | number:'1.0-2':'en-US'}}"
                             formControlName="ChangeDiscount" id="ChangeDiscount{{ap.ProductId}}"
                             style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="ap.BD === 0"
-                            (keyup.enter)="showHideProductDetailPopup(false)">
+                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)">
                           <input type="number" placeholder="{{ap.ChangeDiscount | number:'1.0-2':'en-US'}}"
                             formControlName="ChangeDiscount" id="ChangeDiscount{{ap.ProductId}}"
                             style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="ap.BD === 1"
@@ -534,7 +541,7 @@
                           <input type="number" placeholder="{{ap.TeudaBonusQuantity}}" formControlName="Bonus"
                             id="Bonusqty{{ap.ProductId}}"
                             style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="ap.BB === 0"
-                            (keyup.enter)="showHideProductDetailPopup(false)">
+                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)">
                           <input type="number" placeholder="0" formControlName="Bonus" id="Bonusqty{{ap.ProductId}}"
                             style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="ap.BB === 1"
                             [attr.disabled]="true">
@@ -576,21 +583,23 @@
                       <form [formGroup]="form"
                         (keyup)="HearaProduct(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
                         <input type="text" placeholder="{{ap.Heara}}" formControlName="HearaForProduct"
-                          (keyup.enter)="showHideProductDetailPopup(false)" style="font-size: 15px;" maxlength="99">
+                          (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)" style="font-size: 15px;"
+                          maxlength="99">
                       </form>
                     </div>
                   </div>
-                  <!-- <div class="product-detail__item-image image" (click)="showHideProductDetailPopup(false)" (contextmenu)="handleGetDataURLForImageDownload('https://neptun.mobilityltd.net:1000/assets/100164.jpg',ap.ItemPicName,$event)"
+                  <!-- <div class="product-detail__item-image image" (click)="doesImageExist='';showHideProductDetailPopup(false)" (contextmenu)="handleGetDataURLForImageDownload('https://neptun.mobilityltd.net:1000/assets/100164.jpg',ap.ItemPicName,$event)"
                     style="height: 250px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
                       fallbackSrc="/assets/images/logo.svg" alt="photo" crossorigin="anonymous"
                       style="height:100%;object-fit: contain;margin: auto;" #image>
                   </div> -->
-                  <div class="product-detail__item-image image" (click)="showHideProductDetailPopup(false)"
+                  <div class="product-detail__item-image image"
+                    (click)="doesImageExist='';showHideProductDetailPopup(false)"
                     style="height: 250px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
                       fallbackSrc="/assets/images/logo.svg" alt="photo" crossorigin="anonymous"
-                      style="height:100%;object-fit: contain;margin: auto;" #image>
+                      style="height:100%;object-fit: contain;margin: auto;">
                   </div>
                   <div class="product-detail__item-price-row"
                     [ngClass]="{'product-detail__item-price-row_space-between': windowWidth < 1100}"
@@ -608,6 +617,9 @@
                       href="https://neptun.mobilityltd.net:1000/assets/100164.jpg" download="">Try to Download current Item Image without
                       proper headers</a></button> -->
                     <button class="product-detail__item-button" (click)="HistoryaParit(ap.ProductId)">היסטוריה</button>
+                    <button class="product-detail__item-button" *ngIf="doesImageExist"><a
+                        [href]="_ss.CustomerInformation.CustServer+'/mobil/download-image/'+(doesImageExist|formatStringWithEncodedSlashes)">הורד
+                        תמונה</a></button>
                     <button class="product-detail__item-button" (click)="DohotParit(ap.ProductId)">דו"ח פריט</button>
                   </div>
                   <div class="product-detail__item-block row"
@@ -631,7 +643,8 @@
                         <div class="product-detail__item-more-block-title"> מספר פעמים שנקנה</div>
                         <div class="product-detail__item-more-block-text">{{ap.NumOfTimes}} </div>
                       </div>
-                      <div class="product-detail__item-more-block-row row" *ngIf="ap.BM !== 3 && ap.BM !== 4">
+                      <div class="product-detail__item-more-block-row row"
+                        *ngIf="ap.BM !== 3 && ap.BM !== 4 && _ss.CustomerInformation.HideMinePrice === '0'">
                         <div class="product-detail__item-more-block-title"> מחיר מינימום</div>
                         <div class="product-detail__item-more-block-text">{{ap.MinPrice | number:'1.0-2':'en-US'}}
                         </div>
@@ -683,7 +696,7 @@
         <div class="popup" *ngIf="showProductDetailPopup && windowWidth >= 768" style="z-index: 555;">
           <div class="overlay"></div>
           <div class="product-detail-popup popup__content">
-            <div class="popup__close" (click)="showHideProductDetailPopup(false)"
+            <div class="popup__close" (click)="doesImageExist='';showHideProductDetailPopup(false)"
               style="width: 30px;height: 30px;background-color: black;"></div>
             <div class="product-detail__wrapper" *ngFor="let ap of testpop; let i = index" #mainap>
 
@@ -713,9 +726,11 @@
                     <div class="product-detail__item-title-packaging" (click)="GetItemPackOptions(ap.ProductId,$event)"
                       *ngIf="ap.qt  === 0 || ap.qt  === 2">{{ap.ItemPack}} באריזה</div>
                     <div class="product-detail__item-title-packaging"
-                      *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{(ap.ItemPack * ap.NetPrice) | currency:'ILS':'symbol':'1.0-2'}}</div>
+                      *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{(ap.ItemPack * ap.NetPrice) |
+                      currency:'ILS':'symbol':'1.0-2'}}</div>
                     <div class="product-detail__item-title-packaging"
-                      *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{((100 - ((ap.CPP / ap.NetPrice) * 100)) | number:'1.0-2':'en-US')+'%'}}</div>
+                      *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{((100 - ((ap.CPP / ap.NetPrice) * 100)) |
+                      number:'1.0-2':'en-US')+'%'}}</div>
                   </h1>
                   <div class="product-detail__item-block">
                     <div class="product-detail__item-info">
@@ -792,7 +807,7 @@
                             <input class="order-product__item-info-count-box" type="number" min="0"
                               placeholder="{{ap.TeudaPackQuantity}}" id="Arizot{{ap.ProductId}}"
                               formControlName="Arizot" *ngIf="ap.qt  === 0 || ap.qt  === 2"
-                              (keyup.enter)="showHideProductDetailPopup(false)"
+                              (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
                               style="font-size:23px;color: black;font-weight: bold;border: #38D88B solid 1px;width: 70px;height: 30px;">
                             <input class="order-product__item-info-count-box" type="number" min="0"
                               placeholder="{{ap.TeudaPackQuantity}}" id="Arizot{{ap.ProductId}}"
@@ -808,7 +823,7 @@
                           <form [formGroup]="form" (keyup)="YehidotInput(ap)">
                             <input class="order-product__item-info-count-box" type="number" min="0"
                               placeholder="{{ap.TeudaQuantity}}" id="Yehidot{{ap.ProductId}}" formControlName="Yehidot"
-                              (keyup.enter)="showHideProductDetailPopup(false)"
+                              (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
                               style="font-size:21px;color: black;font-weight: bold;border: #38D88B solid 1px;width: 70px;height: 30px;"
                               [attr.disabled]="ap.qt  === 1 || ap.qt  === 2 ? true : null">
                           </form>
@@ -822,8 +837,8 @@
                           <form [formGroup]="form" (keyup)="ChangeKamotProductInput(ap.ProductId)"
                             style="position: relative;right: 50px;font-size: 25px;">
                             באריזה:<input type="number" placeholder="{{ap.ItemPack}}" formControlName="ItemPackInput"
-                              (keyup.enter)="showHideProductDetailPopup(false)" style="font-size: 25px;width: 80px;"
-                              maxlength="99">
+                              (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
+                              style="font-size: 25px;width: 80px;" maxlength="99">
                           </form>
                         </div>
                       </div>
@@ -919,7 +934,7 @@
                           <input type="number" placeholder="{{ap.Price | number:'1.0-2':'en-US'}}"
                             formControlName="ChangePrice" id="ChangePrice{{ap.ProductId}}"
                             style="width: 100px !important;height: 40px;margin-left: 2px;" *ngIf="ap.BP === 0"
-                            (keyup.enter)="showHideProductDetailPopup(false)">
+                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)">
                           <input type="number" placeholder="{{ap.Price | number:'1.0-2':'en-US'}}"
                             formControlName="ChangePrice" id="ChangePrice{{ap.ProductId}}"
                             style="width: 100px ;height: 40px;margin-left: 2px;" *ngIf="ap.BP === 1"
@@ -939,7 +954,7 @@
                           <input type="number" placeholder="{{ap.ChangeDiscount | number:'1.0-2':'en-US'}}"
                             formControlName="ChangeDiscount" id="ChangeDiscount{{ap.ProductId}}"
                             style="width: 100px;height: 40px;margin-left: 2px;" *ngIf="ap.BD === 0"
-                            (keyup.enter)="showHideProductDetailPopup(false)">
+                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)">
                           <input type="number" placeholder="{{ap.ChangeDiscount | number:'1.0-2':'en-US'}}"
                             formControlName="ChangeDiscount" id="ChangeDiscount{{ap.ProductId}}"
                             style="width: 100px;height: 40px;margin-left: 2px;" *ngIf="ap.BD === 1"
@@ -956,7 +971,7 @@
                           (keyup)="Bonus(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
                           <input type="number" placeholder="{{ap.TeudaBonusQuantity}}" formControlName="Bonus"
                             id="Bonusqty{{ap.ProductId}}" style="width: 100px;height: 40px;margin-left: 2px;"
-                            *ngIf="ap.BB === 0" (keyup.enter)="showHideProductDetailPopup(false)">
+                            *ngIf="ap.BB === 0" (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)">
                           <input type="number" placeholder="0" formControlName="Bonus" id="Bonusqty{{ap.ProductId}}"
                             style="width: 100px;height: 40px;margin-left: 2px;" *ngIf="ap.BB === 1"
                             [attr.disabled]="true">
@@ -999,18 +1014,19 @@
                       <form [formGroup]="form"
                         (keyup)="HearaProduct(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
                         <input type="text" placeholder="{{ap.Heara}}" formControlName="HearaForProduct"
-                          (keyup.enter)="showHideProductDetailPopup(false)" style="font-size: 20px;height: 30px;"
-                          maxlength="99">
+                          (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
+                          style="font-size: 20px;height: 30px;" maxlength="99">
                       </form>
                     </div>
                   </div>
-                  <div class="product-detail__item-image image" (click)="showHideProductDetailPopup(false)"
+                  <div class="product-detail__item-image image"
+                    (click)="doesImageExist='';showHideProductDetailPopup(false)"
                     style="height: 350px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
                       fallbackSrc="/assets/images/logo.svg" alt="photo" crossorigin="anonymous"
                       style="height:100%;object-fit: contain;;margin: auto;">
                   </div>
-                  <!-- <div class="product-detail__item-image image" (click)="showHideProductDetailPopup(false)" (contextmenu)="handleGetDataURLForImageDownload('https://neptun.mobilityltd.net:1000/assets/100164.jpg',ap.ItemPicName,$event)"
+                  <!-- <div class="product-detail__item-image image" (click)="doesImageExist='';showHideProductDetailPopup(false)" (contextmenu)="handleGetDataURLForImageDownload('https://neptun.mobilityltd.net:1000/assets/100164.jpg',ap.ItemPicName,$event)"
                     style="height: 350px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
                       fallbackSrc="/assets/images/logo.svg" alt="photo" crossorigin="anonymous"
@@ -1054,7 +1070,8 @@
                         <div class="product-detail__item-more-block-text" style="font-size: 20px;">{{ap.NumOfTimes}}
                         </div>
                       </div>
-                      <div class="product-detail__item-more-block-row row" *ngIf="ap.BM !== 3 && ap.BM !== 4">
+                      <div class="product-detail__item-more-block-row row"
+                        *ngIf="ap.BM !== 3 && ap.BM !== 4 && _ss.CustomerInformation.HideMinePrice === '0'">
                         <div class="product-detail__item-more-block-title" style="font-size: 20px;"> מחיר מינימום</div>
                         <div class="product-detail__item-more-block-text" style="font-size: 20px;">{{ap.MinPrice |
                           number:'1.0-2':'en-US'}} </div>
@@ -1542,7 +1559,8 @@
               </div>
 
               <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
-                (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
+                (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
+                (click)="MoveToProductCard(product.ProductId,0)"
                 style="height: 300px;max-width: 90%;margin: auto;display: flex;justify-content: center;">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                   fallbackSrc="/assets/images/logo.svg" alt="photo" crossorigin="anonymous"
@@ -1602,7 +1620,8 @@
                     <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                       (click)="ArizotPlus(product)"></button>
 
-                    <div class="order-product__item-info-count-input" (click)="showHideProductDetailPopup(true)"
+                    <div class="order-product__item-info-count-input"
+                      (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                       (click)="MoveToProductCard(product.ProductId,2)" *ngIf="product.qt  === 0 || product.qt  === 2"
                       style="font-weight: 700;font-size: 20px;">{{product.TeudaPackQuantity}}</div>
                     <div class="order-product__item-info-count-input" *ngIf="product.qt  === 1 || product.qt  === 3"
@@ -1654,7 +1673,8 @@
                     <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                       (click)="YehidotPlus(product)"></button>
 
-                    <div class="order-product__item-info-count-input" (click)="showHideProductDetailPopup(true)"
+                    <div class="order-product__item-info-count-input"
+                      (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                       (click)="MoveToProductCard(product.ProductId,1)" *ngIf="product.qt  === 0 || product.qt  === 3"
                       style="font-weight: 700;font-size: 20px;">{{product.TeudaQuantity}}</div>
                     <div class="order-product__item-info-count-input" *ngIf="product.qt  === 1 || product.qt  === 2"
@@ -1806,7 +1826,8 @@
               </div>
 
               <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
-                (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
+                (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
+                (click)="MoveToProductCard(product.ProductId,0)"
                 style="height: 300px;max-width: 245px;margin: auto;display: flex;justify-content: center;">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                   crossorigin="anonymous" fallbackSrc="/assets/images/logo.svg" alt="photo"
@@ -1866,7 +1887,8 @@
                     <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                       (click)="ArizotPlus(product)"></button>
 
-                    <div class="order-product__item-info-count-input" (click)="showHideProductDetailPopup(true)"
+                    <div class="order-product__item-info-count-input"
+                      (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                       (click)="MoveToProductCard(product.ProductId,2)" *ngIf="product.qt  === 0 || product.qt  === 2"
                       style="font-weight: 700;font-size: 20px;">{{product.TeudaPackQuantity}}</div>
                     <div class="order-product__item-info-count-input" *ngIf="product.qt  === 1 || product.qt  === 3"
@@ -1918,7 +1940,8 @@
                     <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                       (click)="YehidotPlus(product)"></button>
 
-                    <div class="order-product__item-info-count-input" (click)="showHideProductDetailPopup(true)"
+                    <div class="order-product__item-info-count-input"
+                      (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                       (click)="MoveToProductCard(product.ProductId,1)" *ngIf="product.qt  === 0 || product.qt  === 3"
                       style="font-weight: 700;font-size: 20px;">{{product.TeudaQuantity}}</div>
                     <div class="order-product__item-info-count-input" *ngIf="product.qt  === 1 || product.qt  === 2"
@@ -2075,8 +2098,8 @@
                   {{product.RE}}
                 </div>
                 <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
-                  (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                  appSetCardStyle size="med">
+                  (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
+                  (click)="MoveToProductCard(product.ProductId,0)" appSetCardStyle size="med">
                   <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                     crossorigin="anonymous" fallbackSrc="/assets/images/logo.svg" alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
@@ -2140,7 +2163,8 @@
                         *ngIf="_ss.CustomerInformation.SeeBarcode === '2'">{{product.RE.split(':')[1]}}</div>
                     </div>
                   </div>
-                  <div class="order-product__item-count order-product__item-count_margin justify-align-center bigger-font"
+                  <div
+                    class="order-product__item-count order-product__item-count_margin justify-align-center bigger-font"
                     (click)="openSelectMlay((2*idx) + +i)" *ngIf="ShowMlay[(2*idx) + +i] === true  && product.BS === 3">
                     <div class="order-product__item-count margin-bottom">
                       <div class="order-product__item-count-info" style="background-color: yellow;"
@@ -2166,7 +2190,8 @@
                         *ngIf="_ss.CustomerInformation.SeeBarcode === '2'">{{product.RE.split(':')[1]}}</div>
                     </div>
                   </div>
-                  <div class="order-product__item-count order-product__item-count_margin justify-align-center bigger-font"
+                  <div
+                    class="order-product__item-count order-product__item-count_margin justify-align-center bigger-font"
                     *ngIf="product.BS === 0 || product.BS === 1  || product.BS === 6">
                     <div class="order-product__item-count margin-bottom">
                       <div class="order-product__item-count-info" style="background-color: yellow;"
@@ -2212,7 +2237,8 @@
                     <div class="order-product__item-info-count-box">
                       <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                         (click)="ArizotPlus(product)"></button>
-                      <div class="order-product__item-info-count-input" (click)="showHideProductDetailPopup(true)"
+                      <div class="order-product__item-info-count-input"
+                        (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                         (click)="MoveToProductCard(product.ProductId,2)" *ngIf="product.qt  === 0 || product.qt  === 2"
                         style="font-weight: 700;font-size: 20px;">{{product.TeudaPackQuantity}}</div>
                       <div class="order-product__item-info-count-input" *ngIf="product.qt  === 1 || product.qt  === 3"
@@ -2225,7 +2251,8 @@
                     <div class="order-product__item-info-count-box">
                       <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                         (click)="YehidotPlus(product)"></button>
-                      <div class="order-product__item-info-count-input" (click)="showHideProductDetailPopup(true)"
+                      <div class="order-product__item-info-count-input"
+                        (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                         (click)="MoveToProductCard(product.ProductId,1)" *ngIf="product.qt  === 0 || product.qt  === 3"
                         style="font-weight: 700;font-size: 20px;">{{product.TeudaQuantity}}</div>
                       <div class="order-product__item-info-count-input" *ngIf="product.qt  === 1 || product.qt  === 2"
@@ -2378,8 +2405,8 @@
                   {{product.RE}}
                 </div>
                 <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
-                  (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                  appSetCardStyle size="med">
+                  (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
+                  (click)="MoveToProductCard(product.ProductId,0)" appSetCardStyle size="med">
                   <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                     crossorigin="anonymous" fallbackSrc="/assets/images/logo.svg" alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
@@ -2516,7 +2543,8 @@
                     <div class="order-product__item-info-count-box">
                       <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                         (click)="ArizotPlus(product)"></button>
-                      <div class="order-product__item-info-count-input" (click)="showHideProductDetailPopup(true)"
+                      <div class="order-product__item-info-count-input"
+                        (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                         (click)="MoveToProductCard(product.ProductId,2)" *ngIf="product.qt  === 0 || product.qt  === 2"
                         style="font-weight: 700;font-size: 20px;">{{product.TeudaPackQuantity}}</div>
                       <div class="order-product__item-info-count-input" *ngIf="product.qt  === 1 || product.qt  === 3"
@@ -2529,7 +2557,8 @@
                     <div class="order-product__item-info-count-box">
                       <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                         (click)="YehidotPlus(product)"></button>
-                      <div class="order-product__item-info-count-input" (click)="showHideProductDetailPopup(true)"
+                      <div class="order-product__item-info-count-input"
+                        (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                         (click)="MoveToProductCard(product.ProductId,1)" *ngIf="product.qt  === 0 || product.qt  === 3"
                         style="font-weight: 700;font-size: 20px;">{{product.TeudaQuantity}}</div>
                       <div class="order-product__item-info-count-input" *ngIf="product.qt  === 1 || product.qt  === 2"
@@ -2687,8 +2716,8 @@
                   {{product.RE}}
                 </div>
                 <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
-                  (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                  appSetCardStyle size="small" type="image">
+                  (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
+                  (click)="MoveToProductCard(product.ProductId,0)" appSetCardStyle size="small" type="image">
                   <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                     crossorigin="anonymous" fallbackSrc="/assets/images/logo.svg" alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
@@ -2805,8 +2834,8 @@
                   {{product.RE}}
                 </div>
                 <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
-                  (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
-                  appSetCardStyle size="small" type="image">
+                  (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
+                  (click)="MoveToProductCard(product.ProductId,0)" appSetCardStyle size="small" type="image">
                   <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
                     crossorigin="anonymous" fallbackSrc="/assets/images/logo.svg" alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
@@ -2922,7 +2951,8 @@
                 <div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'"
                   style="width:99%;margin:auto;text-align: center">{{product.RE}}</div>
                 <h2 class="order-product__item-title" style="height: 50px;font-size: 17px"
-                  (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)">
+                  (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
+                  (click)="MoveToProductCard(product.ProductId,0)">
                   {{product.Product_Name}}</h2>
                 <div style="position: relative;top:10px;width: 99%;margin: auto;">
                   <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1'">
@@ -3077,7 +3107,8 @@
                     <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                       (click)="ArizotPlus(product)" style="position:relative; left:10px"></button>
 
-                    <div class="order-product__item-info-count-input" (click)="showHideProductDetailPopup(true)"
+                    <div class="order-product__item-info-count-input"
+                      (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                       (click)="MoveToProductCard(product.ProductId,2)" *ngIf="product.qt  === 0 || product.qt  === 2"
                       style="font-weight: 600;font-size: 18px;">{{product.TeudaPackQuantity}}</div>
                     <div class="order-product__item-info-count-input" *ngIf="product.qt  === 1 || product.qt  === 3"
@@ -3087,15 +3118,15 @@
                       style="position:relative; right:10px"></button>
                   </div>
 
-                  <div class="order-product__item-count order-product__item-count_margin bigger-font" (click)="openSelectMlay(i)"
-                    *ngIf="ShowMlay[i] !== true && product.BS === 3">
+                  <div class="order-product__item-count order-product__item-count_margin bigger-font"
+                    (click)="openSelectMlay(i)" *ngIf="ShowMlay[i] !== true && product.BS === 3">
                     <div class="order-product__item-count">
                       <div class="order-product__item-count-info">!</div>
                     </div>
                   </div>
 
-                  <div class="order-product__item-count order-product__item-count_margin bigger-font" (click)="openSelectMlay(i)"
-                    *ngIf="ShowMlay[i] === true  && product.BS === 3">
+                  <div class="order-product__item-count order-product__item-count_margin bigger-font"
+                    (click)="openSelectMlay(i)" *ngIf="ShowMlay[i] === true  && product.BS === 3">
                     <div class="order-product__item-count">
                       <div class="order-product__item-count-info" style="background-color: yellow;"
                         *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
@@ -3128,7 +3159,8 @@
 
                 </div>
 
-                <div class="order-product__item-info-count" (click)="showHideProductDetailPopup(true)"
+                <div class="order-product__item-info-count"
+                  (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                   (click)="MoveToProductCard(product.ProductId,0)" style="display: flex;justify-content: center;">
                   <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                     style="width: 100px;height: 100px;margin: auto;display: flex;justify-content: center;">
@@ -3151,7 +3183,8 @@
                     <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                       (click)="YehidotPlus(product)" style="position:relative; right:10px"></button>
 
-                    <div class="order-product__item-info-count-input" (click)="showHideProductDetailPopup(true)"
+                    <div class="order-product__item-info-count-input"
+                      (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                       (click)="MoveToProductCard(product.ProductId,1)" *ngIf="product.qt  === 0 || product.qt  === 3"
                       style="font-weight: 600;font-size: 18px;">{{product.TeudaQuantity}}</div>
                     <div class="order-product__item-info-count-input" *ngIf="product.qt  === 1 || product.qt  === 2"
@@ -3310,7 +3343,8 @@
               <div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'"
                 style="width:99%;margin:auto;text-align: center">{{product.RE}}</div>
               <h2 class="order-product__item-title" style="height: 50px;font-size: 17px"
-                (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)">
+                (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
+                (click)="MoveToProductCard(product.ProductId,0)">
                 {{product.Product_Name}}
                 <div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId,$event)"
                   *ngIf="product.qt  === 0 || product.qt  === 2">{{product.ItemPack}} באריזה</div>
@@ -3356,7 +3390,8 @@
                     <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                       (click)="ArizotPlus(product)" style="position:relative; left:10px"></button>
 
-                    <div class="order-product__item-info-count-input" (click)="showHideProductDetailPopup(true)"
+                    <div class="order-product__item-info-count-input"
+                      (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                       (click)="MoveToProductCard(product.ProductId,2)" *ngIf="product.qt  === 0 || product.qt  === 2"
                       style="font-weight: 600;font-size: 18px;">{{product.TeudaPackQuantity}}</div>
                     <div class="order-product__item-info-count-input" *ngIf="product.qt  === 1 || product.qt  === 3"
@@ -3372,15 +3407,15 @@
 
                 <div class="order-product__item-info-count" style="display: flex;justify-content: center;">
 
-                  <div class="order-product__item-count order-product__item-count_margin bigger-font" (click)="openSelectMlay(i)"
-                    *ngIf="ShowMlay[i] !== true && product.BS === 3">
+                  <div class="order-product__item-count order-product__item-count_margin bigger-font"
+                    (click)="openSelectMlay(i)" *ngIf="ShowMlay[i] !== true && product.BS === 3">
                     <div class="order-product__item-count">
                       <div class="order-product__item-count-info">!</div>
                     </div>
                   </div>
 
-                  <div class="order-product__item-count order-product__item-count_margin bigger-font" (click)="openSelectMlay(i)"
-                    *ngIf="ShowMlay[i] === true  && product.BS === 3">
+                  <div class="order-product__item-count order-product__item-count_margin bigger-font"
+                    (click)="openSelectMlay(i)" *ngIf="ShowMlay[i] === true  && product.BS === 3">
                     <div class="order-product__item-count">
                       <div class="order-product__item-count-info" style="background-color: yellow;"
                         *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
@@ -3419,7 +3454,8 @@
                     <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                       (click)="YehidotPlus(product)" style="position:relative; right:10px"></button>
 
-                    <div class="order-product__item-info-count-input" (click)="showHideProductDetailPopup(true)"
+                    <div class="order-product__item-info-count-input"
+                      (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                       (click)="MoveToProductCard(product.ProductId,1)" *ngIf="product.qt  === 0 || product.qt  === 3"
                       style="font-weight: 600;font-size: 18px;">{{product.TeudaQuantity}}</div>
                     <div class="order-product__item-info-count-input" *ngIf="product.qt  === 1 || product.qt  === 2"
@@ -3662,7 +3698,8 @@
                     <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                       (click)="ArizotPlus(product)" style="position: relative;left: 20px"></button>
 
-                    <div class="order-product__item-info-count-input" (click)="showHideProductDetailPopup(true)"
+                    <div class="order-product__item-info-count-input"
+                      (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                       (click)="MoveToProductCard(product.ProductId,2)" *ngIf="product.qt  === 0 || product.qt  === 2"
                       style="font-weight: 700;font-size: 20px;">{{product.TeudaPackQuantity}}</div>
                     <div class="order-product__item-info-count-input" *ngIf="product.qt  === 1 || product.qt  === 3"
@@ -3695,7 +3732,8 @@
                     <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                       (click)="YehidotPlus(product)" style="position: relative;right: 20px"></button>
 
-                    <div class="order-product__item-info-count-input" (click)="showHideProductDetailPopup(true)"
+                    <div class="order-product__item-info-count-input"
+                      (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                       (click)="MoveToProductCard(product.ProductId,1)" *ngIf="product.qt  === 0 || product.qt  === 3"
                       style="font-weight: 700;font-size: 20px;">{{product.TeudaQuantity}}</div>
                     <div class="order-product__item-info-count-input" *ngIf="product.qt  === 1 || product.qt  === 2"

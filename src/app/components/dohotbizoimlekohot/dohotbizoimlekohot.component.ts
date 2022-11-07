@@ -52,6 +52,8 @@ export class DohotbizoimlekohotComponent implements OnInit {
 
   reportSearch = null
 
+  history=history
+
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
   ngOnInit(): void {
@@ -259,7 +261,7 @@ export class DohotbizoimlekohotComponent implements OnInit {
       this.OneTeudaInfo = null
     } else {
       if (this.FirstPage === true) {
-        this.router.navigate(['dohotbizoim'])
+        this.history.back()
       } else {
         this.BizoimEach = null
         this.FirstPage = true

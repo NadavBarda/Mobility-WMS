@@ -12,11 +12,19 @@ export class GetBorderColorDirective implements OnChanges {
   @Input() TeudaBonusQuantity
   @Input() NumOfTimes
   @Input() IC
+  @Input() CC
 
   constructor(private element: ElementRef, private _ss: StoreService) { }
 
   ngOnChanges() {
     const el: HTMLDivElement = this.element.nativeElement
+
+    if ( this.CC != null) {
+      if (this.CC == 'orange'){
+        
+      }
+    }
+
 
     if (this.TeudaPackQuantity != null && this.TeudaQuantity != null && this.TeudaBonusQuantity != null && this.NumOfTimes != null && this.IC != null) {
 
@@ -39,6 +47,7 @@ export class GetBorderColorDirective implements OnChanges {
     } else {
       console.log("I should never show");
     }
+
   }
 
 }

@@ -111,6 +111,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   scrollY = 0
 
+  history=history
+
   // @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
 
@@ -138,7 +140,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
     }
 
-    if (this.Admin !== 'true') {
+    if (this.Admin !== 'true' && this._ss.CustomerInformation.AgentSeeDashboard !== '1') {
       this.router.navigate(['clients'])
     } else {
 
@@ -241,7 +243,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
       if (val){
 
-        this.Teudot = this.teudotOriginalResponse.filter(td=> new RegExp(val.toLowerCase().replace(/[\/*+-?,]/g,''),'g').test((td.Client_Name+td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')).toLowerCase().replace(/[\/*+-?,]/g,'')))
+        this.Teudot = this.teudotOriginalResponse.filter(td=> new RegExp(val.toLowerCase().replace(/[\/*+-?,]/g,''),'g').test((""+td.Client_Name+td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')).toLowerCase().replace(/[\/*+-?,]/g,'')))
 
         for (let x = 0; x < this.Teudot.length; x++) {
           this.TotalArray += this.Teudot[x].TeudaTotalSum

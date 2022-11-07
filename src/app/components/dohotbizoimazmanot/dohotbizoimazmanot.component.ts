@@ -117,7 +117,7 @@ showFilterPopup = false
       this.Each = false
       this.Last = false
     } else {
-      this.router.navigate(['dohotbizoim'])
+      history.back()
     }
 
   }

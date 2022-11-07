@@ -39,11 +39,8 @@ export class DohotbizoimComponent implements OnInit {
     this.router.navigate(['home'])
   }
 
-  public BackToDohot() {
+  history = history
 
-    this.router.navigate(['dohot'])
-
-  }
 
   public MoveToDohotBizoimAgent() {
 

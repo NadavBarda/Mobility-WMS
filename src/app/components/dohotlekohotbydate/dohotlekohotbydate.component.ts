@@ -201,7 +201,7 @@ export class DohotlekohotbydateComponent implements OnInit {
   public BackToDohot() {
 
     if (this.First === true) {
-      this.router.navigate(['dohotlekohot'])
+      history.back()
     }
 
     if (this.Second === true) {

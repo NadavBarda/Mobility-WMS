@@ -7,7 +7,7 @@
     <header class="header" [ngClass]="{'main-content_absolute': headerAbsolute}">
       <div class="content">
         <div class="header__block row">
-          <div class="header__arrow col image" (click)="Back()">
+          <div class="header__arrow col image" (click)="history.back()">
             <img src="/assets/images/header/back-arrow.svg" alt="arrow">
           </div>
           <div class="header__title col">
@@ -587,7 +587,7 @@
                   <tr>
 
                     <th class="report-table__table-head-name">תעודה</th>
-                    <th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.EditTeuda === '1'">ערוך
+                    <th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.EditTeuda === '1' && Admin === 'true'">ערוך
                       תעודה</th>
                     <th class="report-table__table-head-code">שם לקוח</th>
                     <th class="report-table__table-head-quantity">סוכן</th>
@@ -606,7 +606,7 @@
                     <th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'">משאית</th>
                     <th class="report-table__table-head-quantity">ERP סטטוס</th>
                     <!-- <th class="report-table__table-head-quantity" > הורד קובץ</th> -->
-                    <th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'"> <button
+                    <th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1' && Admin === 'true'"> <button
                         (click)="ChooseTruckPopAll = true">בחר משאית</button> </th>
                     <th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1'"> סמן</th>
                     <!-- <th class="report-table__table-head-quantity">אשר לביצוע</th> -->
@@ -625,7 +625,7 @@
                     </td>
                     <td class="report-table__table-body-name" *ngIf="_ss.CustomerInformation.EditTeuda === '1'">
                       <button (click)="EditTeuda(t.TeudaNewNum,t.TeudaNum,index)"
-                        *ngIf="t.TeudaStatus && t.TeudaStatus !== 1 && t.TeudaStatus !== 0 && t.TeudaStatus !== 3"><span>ערוך</span></button>
+                        *ngIf="t.TeudaStatus && t.TeudaStatus !== 1 && t.TeudaStatus !== 0 && t.TeudaStatus !== 3 && Admin === 'true'"><span>ערוך</span></button>
                     </td>
 
     <td class="report-table__table-body-name clickable" (click)="openClientCardPopup(t)">{{t.Client_Name}}</td>
@@ -647,7 +647,7 @@
                     </td>
                     <td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys === '2'">{{t.Company}}</td>
                     <td class="report-table__table-body-quantity" (click)="ChooseTruck(t.TeudaNum)"
-                      *ngIf="SeeTrucks === '1' && t.TruckNum === '' " style="color: red;">בחר משאית</td>
+                      *ngIf="SeeTrucks === '1' && t.TruckNum === '' && Admin === 'true'" style="color: red;">בחר משאית</td>
                     <td class="report-table__table-body-quantity" *ngIf="SeeTrucks === '1' && t.TruckNum !== '' "
                       style="color: green;">{{t.TruckNum}} </td>
                     <td class="report-table__table-body-quantity">{{t?.TuedaErpDocNum || t.TeudaNewNum}}</td>
@@ -667,7 +667,7 @@
                     <td class="report-table__table-body-quantity" *ngIf="SeeTrucks === '1' && t.TruckNum !== '' "
                       style="color: green;">{{t.TruckNum}} </td>
 
-                    <td class="report-table__table-body-quantity" *ngIf="t.Status===2 && LoaingConfirm === false"
+                    <td class="report-table__table-body-quantity" *ngIf="t.Status===2 && LoaingConfirm === false && Admin === 'true'"
                       (click)="AdminConfirmOrder(t.TeudaNum)">
                       <div class="dashboard-tables__table-button" style="color:#38D88B">הגדר</div>
                     </td>
@@ -875,101 +875,12 @@
             <tr class="dashboard-tables__table-big-row dashboard-tables__table-big-row_active">
               <td class="dashboard-tables__table-big-column_name table__head-column" style="height: 100%;">
                 {{TeudotEachString}}</td>
-
-
-
             </tr>
-
           </tbody>
         </table>
-
       </div>
-
     </div>
-
-
-    <!-- <div *ngIf="Each===true" style="width: 99%;margin:auto" style="margin-top:100px;">
-
-
-  <div>{{TeudotEachString}}</div>
-
-</div> -->
-    <!--  end dashboard-tables markup  -->
   </div>
-
-  <!-- main menu markup -->
-  <!-- <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
-    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
-    <div class="main-menu__content">
-      <div class="main-menu__row main-menu__logo">
-        <div class="main-menu__logo-image image">
-          <img src="/assets/images/burger/menu-logo.svg" alt="photo">
-        </div>
-        <div class="main-menu__logo-col">
-          <div class="main-menu__logo-col-title">ריטה</div>
-          <div class="main-menu__logo-col-descrip">מספר סוכן:<span
-              class="main-menu__logo-col-descrip-bold">123456</span></div>
-        </div>
-      </div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-person.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">לקוחות</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-statistic.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דוחות</div>
-        </div>
-      </div>
-      <div class="main-menu__border"></div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-marker.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">תכנון יומי (18/20)</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-calendar.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דו"ח יומי</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-star.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">דו"ח מוצרים שכיחים</div>
-        </div>
-      </div>
-      <div class="main-menu__border"></div>
-      <div class="main-menu__row">
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-info.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">עזרה והדרכה</div>
-        </div>
-        <div class="main-menu__col">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-send.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">יצירת קשר</div>
-        </div>
-        <div class="main-menu__col" (click)="showHideLogoutPopup(true)">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-settings.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">הגדרות</div>
-        </div>
-      </div>
-    </div>
-  </div> -->
-
 
   <!-- start markup for product detail add popup -->
   <div class="popup" *ngIf="ChooseTruckPop === true" style="z-index: 1999;">

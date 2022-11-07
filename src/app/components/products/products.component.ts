@@ -5654,6 +5654,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     }
 
+    if (this._ss.CustomerInformation.IsPackDefault === '1'){
+      setTimeout(() => {
+        document.getElementById("Arizot" + ProductId).focus()
+      }, 100);
+    }
+
 
 
     //PRODUCT IS IN LOWER CASE !!!!!!!!!
@@ -6599,10 +6605,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.showProductPopup = value;
   }
 
+  picname = ''
+
   showHideProductDetailPopup(value: boolean): void {
     this.addRemoveBodyClass(value);
 
     this.showProductDetailPopup = value;
+
+    if (this._ss.CustomerInformation.ShowFileDownload === '1' && value){
+      this.doesImageExistInFolder(this.picname)
+    }
+
 
     this.GeneralFunction()
     this.HistoryaParitVar = null
@@ -6964,6 +6977,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   triggerDownloadWithContextMenu(e:Event){
     console.log(e);
+  }
+
+  doesImageExist = '';
+
+  doesImageExistInFolder(picname){
+    this._ss.checkIfImageExistInServer(picname).subscribe({next:(res:{file:string})=>{
+      this.doesImageExist = res.file
+      console.log({res});
+    },error:err=>{
+      console.log(err);
+    }})
   }
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
