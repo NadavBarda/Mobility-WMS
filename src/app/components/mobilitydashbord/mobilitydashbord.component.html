@@ -615,7 +615,7 @@
                 </thead>
                 <tbody class="report-table__table-body">
 
-                  <tr *ngFor="let t of Teudot; let index = index">
+                  <tr *ngFor="let t of Teudot; let index = index" [ngStyle]="{'box-shadow':t.TeudaStatus === 2 || t.TeudaStatus === 4 || t.TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset': ''}">
                     <td class="report-table__table-body-name-clickable" *ngIf="t.TeudaNewNum.length <1"
                       style="color:red" (click)="document.body.classList.add('no-scroll');seeTeuda(t.TeudaNum,index)">
                       {{t.TeudaNum.toString().slice(7,13)}}</td>
@@ -650,7 +650,7 @@
                       *ngIf="SeeTrucks === '1' && t.TruckNum === '' && Admin === 'true'" style="color: red;">בחר משאית</td>
                     <td class="report-table__table-body-quantity" *ngIf="SeeTrucks === '1' && t.TruckNum !== '' "
                       style="color: green;">{{t.TruckNum}} </td>
-                    <td class="report-table__table-body-quantity">{{t?.TuedaErpDocNum || t.TeudaNewNum}}</td>
+                    <td class="report-table__table-body-quantity" [ngStyle]="{'color':t.TuedaErpDocNum && t.TeudaStatus === 1 ? '#36c836' : 'initial'}">{{t?.TuedaErpDocNum || t.TeudaNewNum}}</td>
                     <!-- <td class="report-table__table-body-name" *ngIf="t.TeudaNewNum.length <1 "style="color:red" ><img src="assets/pdflogo.png"(click)="seeTeudaPdf(t.TeudaNum,t.TeudaNewNum,t.Client_Name)" style="height: 50px;width: 42px;"></td>
                   <td class="report-table__table-body-name"  *ngIf="t.TeudaNewNum.length >1 "style="color:#38D88B" ><img src="assets/pdflogo.png"(click)="seeTeudaPdf(t.TeudaNum,t.TeudaNewNum,t.Client_Name)" style="height: 50px;width: 42px;"></td> -->
 

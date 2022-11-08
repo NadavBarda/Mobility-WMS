@@ -388,7 +388,7 @@
                           </form>
                         </div>
                       </div>
-                      <div class="product-detail__item-count-col">
+                      <div class="product-detail__item-count-col" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
                         <div class="product-detail__item-count-title"
                           style="font-size:15px;color: black;font-weight: bold;">יחידות</div>
                         <div class="product-detail__item-count-text">
@@ -816,7 +816,7 @@
                           </form>
                         </div>
                       </div>
-                      <div class="product-detail__item-count-col">
+                      <div class="product-detail__item-count-col" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
                         <div class="product-detail__item-count-title"
                           style="font-size:15px;color: black;font-weight: bold;">יחידות</div>
                         <div class="product-detail__item-count-text">
@@ -1667,7 +1667,7 @@
                     style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
                 </div>
 
-                <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
+                <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr"  *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
                   <h3 class="order-product__item-info-count-title">יחידות</h3>
                   <div class="order-product__item-info-count-box">
                     <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -1934,7 +1934,7 @@
                     style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
                 </div>
 
-                <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
+                <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
                   <h3 class="order-product__item-info-count-title">יחידות</h3>
                   <div class="order-product__item-info-count-box">
                     <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -2246,7 +2246,7 @@
                       <button class="order-product__item-info-count-button" (click)="ArizotMinus(product)"></button>
                     </div>
                   </div>
-                  <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
+                  <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
                     <h3 class="order-product__item-info-count-title">יחידות</h3>
                     <div class="order-product__item-info-count-box">
                       <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -2552,7 +2552,7 @@
                       <button class="order-product__item-info-count-button" (click)="ArizotMinus(product)"></button>
                     </div>
                   </div>
-                  <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
+                  <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
                     <h3 class="order-product__item-info-count-title">יחידות</h3>
                     <div class="order-product__item-info-count-box">
                       <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -3178,8 +3178,8 @@
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
-                  <h3 class="order-product__item-info-count-title">יחידות</h3>
-                  <div class="order-product__item-info-count-box" style="position:relative; left:20px">
+                  <h3 class="order-product__item-info-count-title"  *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">יחידות</h3>
+                  <div class="order-product__item-info-count-box" style="position:relative; left:20px" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
                     <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                       (click)="YehidotPlus(product)" style="position:relative; right:10px"></button>
 
@@ -3449,8 +3449,8 @@
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
-                  <h3 class="order-product__item-info-count-title">יחידות</h3>
-                  <div class="order-product__item-info-count-box" style="position:relative; left:20px">
+                  <h3 class="order-product__item-info-count-title" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">יחידות</h3>
+                  <div class="order-product__item-info-count-box" style="position:relative; left:20px" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
                     <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                       (click)="YehidotPlus(product)" style="position:relative; right:10px"></button>
 
@@ -3727,8 +3727,8 @@
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
-                  <h3 class="order-product__item-info-count-title" style="font-size: 16px;font-weight: 550;">יחידות</h3>
-                  <div class="order-product__item-info-count-box" style="position: relative;right: 30px">
+                  <h3 class="order-product__item-info-count-title" style="font-size: 16px;font-weight: 550;" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">יחידות</h3>
+                  <div class="order-product__item-info-count-box" style="position: relative;right: 30px" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
                     <button class="order-product__item-info-count-button order-product__item-info-count-button_add"
                       (click)="YehidotPlus(product)" style="position: relative;right: 20px"></button>
 

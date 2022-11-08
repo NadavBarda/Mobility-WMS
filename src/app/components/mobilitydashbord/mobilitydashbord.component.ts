@@ -243,7 +243,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
       if (val){
 
-        this.Teudot = this.teudotOriginalResponse.filter(td=> new RegExp(val.toLowerCase().replace(/[\/*+-?,]/g,''),'g').test((""+td.Client_Name+td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')).toLowerCase().replace(/[\/*+-?,]/g,'')))
+        this.Teudot = this.teudotOriginalResponse.filter(td=> new RegExp(val.toLowerCase().replace(/[\/*\+\-\?,]/g,''),'g').test((""+td.Client_Name+td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')).toLowerCase().replace(/[\/*\+\-\?,]/g,'')))
 
         for (let x = 0; x < this.Teudot.length; x++) {
           this.TotalArray += this.Teudot[x].TeudaTotalSum
@@ -286,12 +286,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
   openClientCardPopup(teuda){
 
     this.scrollY = scrollY
-    document.body.classList.add('no-scroll')
 
     const client = this.allClients.find(ac=>ac.Client_Name == teuda.Client_Name);
 
 
     if (client){
+      document.body.classList.add('no-scroll')
       this.shouldClientCardPopupShow = true;
       this._ss.OneClientInfo = client
 

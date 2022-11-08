@@ -208,6 +208,7 @@ export class DohotlekohotbydateComponent implements OnInit {
       this.Second = false
       this.First = true
       this.OneClientHovot = []
+      this.clientName = ''
     }
 
   }

@@ -221,13 +221,17 @@ export class DohotbizoimlekohotComponent implements OnInit {
 
   public ChangeMonth() {
 
-    this.Bizoim = []
+    this.Bizoim = this.BizoimSwitch.filter(bz=>bz.Mm1 === this.form.controls['Month'].value && bz.Yy1 === this.test2 && bz.cm === this.CompanyChoosen)
 
-    for (let x = 0; x < this.BizoimSwitch.length; x++) {
-      if (this.BizoimSwitch[x].Mm1 === this.form.controls['Month'].value && this.BizoimSwitch[x].Yy1 === this.test2 && this.BizoimSwitch[x].cm === this.CompanyChoosen) {
-        this.Bizoim.push(this.BizoimSwitch[x])
-      }
+    if (this.form.controls['ClientSearch'].value){
+      this.Bizoim = this.Bizoim.filter(bz=>bz.Client_Name.includes(this.form.controls['ClientSearch'].value) || bz.ClientId.includes(this.form.controls['ClientSearch'].value))
     }
+
+    // for (let x = 0; x < this.BizoimSwitch.length; x++) {
+    //   if (this.BizoimSwitch[x].Mm1 === this.form.controls['Month'].value && this.BizoimSwitch[x].Yy1 === this.test2 && this.BizoimSwitch[x].cm === this.CompanyChoosen) {
+    //     this.Bizoim.push(this.BizoimSwitch[x])
+    //   }
+    // }
 
     this.AllClientsSearch = this.Bizoim
 
@@ -341,6 +345,9 @@ export class DohotbizoimlekohotComponent implements OnInit {
           this.Bizoim.push(this.BizoimSwitch[x])
         }
 
+      }
+      if (this.form.controls['Month'].value){
+        this.Bizoim = this.BizoimSwitch.filter(bz=>bz.Mm1 === this.form.controls['Month'].value && bz.Yy1 === this.test2 && bz.cm === this.CompanyChoosen)
       }
     }
     if (this.form.controls['ClientSearch'].value.length === 1) {
