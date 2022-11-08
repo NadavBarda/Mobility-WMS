@@ -1825,7 +1825,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     //   product.Product_NameFilterd = product.Product_Name.replace(/[\/r]/gi,"")
     // }
 
-    const shouldSkipCharacter = (str:string) => ["/","r","x","+","-",'*'].includes(str)
+    const shouldSkipCharacter = (str:string) => ["/","r","x","+","-",'*','.'].includes(str)
 
 
     for (let x = 0; x < this.AllProductsSearch.length; x++) {
