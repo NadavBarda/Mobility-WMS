@@ -66,6 +66,7 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
       const hovot = localStorage.getItem('AllHovotHeaders')
 
       if (hovot) {
+        console.log('getting from localstorage');
         this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'))
         this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders)
 
@@ -136,7 +137,6 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
     this.destroy$.next()
     this.destroy$.complete()
 
-    this._ss.OneClientInfoDebt = null
   }
 
 

@@ -67,6 +67,8 @@ export class ClienthovoteachComponent implements OnInit {
     }
   )
 
+  // console.log({hovot:this._ss.OneClientInfoDebt});
+
   }
 
 //==========================================================================================================================================================>

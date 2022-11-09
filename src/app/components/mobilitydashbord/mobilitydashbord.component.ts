@@ -118,6 +118,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
 
+    this._ss.OneClientInfoDebt = null
+
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
     if (this._ss.CustomerInformation === null) {
       if (localStorage.getItem("CustomerInformation") !== null) {

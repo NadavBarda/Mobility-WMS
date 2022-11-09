@@ -577,11 +577,8 @@
 
 
           <br>
-          <br>
-          <br>
-          <br>
-          <div class="dashboard-tables__row dashboard-tables__row_scroll">
-            <b>
+          <div class="dashboard-tables__row dashboard-tables__row_scroll fixed-head">
+            <!-- <b> -->
               <table class="report-table__table" cellspacing="0">
                 <thead class="report-table__table-head">
                   <tr>
@@ -675,7 +672,7 @@
 
                 </tbody>
               </table>
-            </b>
+            <!-- </b> -->
           </div>
           <!-- <br>
           <button (click)="resetForm()">אפס</button>
@@ -1079,7 +1076,7 @@
       <div class="product-detail__wrapper wrapper2">
 
         <div class="product-detail__item overflow " style="padding:0;">
-          <div class="popup__close" (click)="shouldClientCardPopupShow = false;document.body.classList.remove('no-scroll')"
+          <div class="popup__close" (click)="_ss.OneClientInfoDebt = null;shouldClientCardPopupShow = false;document.body.classList.remove('no-scroll')"
             style="width: 30px;height: 30px;background-color: black; position: fixed;"></div>
           <app-clientcard></app-clientcard>
 
