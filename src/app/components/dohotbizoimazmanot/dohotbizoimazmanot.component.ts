@@ -1,16 +1,17 @@
-import { Component, OnInit, HostListener, Inject, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, HostListener, Inject, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { compress, decompress } from 'lz-string';
+import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-dohotbizoimazmanot',
   templateUrl: './dohotbizoimazmanot.component.html',
   styleUrls: ['./dohotbizoimazmanot.component.scss']
 })
-export class DohotbizoimazmanotComponent implements OnInit {
+export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
@@ -52,6 +53,9 @@ export class DohotbizoimazmanotComponent implements OnInit {
     "נובמבר",
     "דצמבר"
 ]
+
+destroy$: Subject<void> = new Subject();
+
 
 monthArrWithExistingMonths = new Array(12)
 
@@ -102,8 +106,48 @@ showFilterPopup = false
 
     this.form = this._fb.group({
       Month: [[]],
+      Search:[""]
     })
 
+    this.form.controls['Search'].valueChanges.pipe(debounceTime(300),distinctUntilChanged(),takeUntil(this.destroy$)).subscribe(val=>{
+
+
+      this.ArrayChecked = []
+      this.TotalArrayChecked = 0
+      this.TotalArray = 0
+
+      this.form.controls['Month'].reset()
+
+      if (val){
+
+        this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(td=> new RegExp(val.toLowerCase().replace(/[\/*\+\-\?,]/g,''),'g').test((""+td.Client_Name+td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')).toLowerCase().replace(/[\/*\+\-\?,]/g,'')))
+
+      this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx=>(chckbx as HTMLInputElement).checked = false)
+
+
+        for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
+          this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum
+        }
+        return
+      }
+
+      this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave
+
+      for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
+        this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum
+      }
+
+
+      this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx=>(chckbx as HTMLInputElement).checked = false)
+
+    })
+
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next()
+    this.destroy$.complete()
+    this.document.body.classList.remove('no-scroll')
   }
 
   //=====================================================================================================================================================================================================================================================================>
@@ -160,9 +204,6 @@ showFilterPopup = false
 
     setTimeout(() => {
 
-
-
-
       console.log(this.form.controls['Month'].value)
 
       if (this.form.controls['Month'].value.length){
@@ -177,20 +218,10 @@ showFilterPopup = false
       }
     }, 100)
 
-    // setTimeout(() => {
+  }
 
-    //   for (let x = 0; x < this.AllOrdersBitzoimPerAgentSave.length; x++) {
-
-    //     if (this.AllOrdersBitzoimPerAgentSave[x].TeudaShowDate.toString().slice(3, 5) === this.form.controls['Month'].value) {
-
-    //       this.AllOrdersBitzoimPerAgent.push(this.AllOrdersBitzoimPerAgentSave[x])
-    //     }
-    //   }
-
-
-    // }, 100);
-
-
+  SearchClear(){
+    this.form.controls['Search'].reset()
   }
   //=====================================================================================================================================================================================================================================================================>
   public Loading = false

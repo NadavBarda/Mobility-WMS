@@ -1116,10 +1116,10 @@
 }
 .fixed-head tr{
   display: block;
+  width: 100%;
 }
 
 .fixed-head tbody tr {
-  width: 100%;
 }
 .fixed-head thead th {
   position: sticky;
@@ -1167,7 +1167,7 @@ th {
   text-align: center;
   padding: 8px;
   min-width: 100px;
-  font-weight: 700;
+  // font-weight: 700;
 }
 
 tr:nth-child(even) td {

@@ -205,10 +205,13 @@ export class TeudaComponent implements OnInit {
 
       }
 
+      console.log({heara:"HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company});
+
       if (localStorage.getItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
         this.HearaNewOrder = localStorage.getItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
       }
       if (localStorage.getItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+        console.log('got heara1 from ls');
         this._ss.HearaNewOrder1 = localStorage.getItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
       }
       if (localStorage.getItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
@@ -764,35 +767,35 @@ export class TeudaComponent implements OnInit {
 
     this._ss.HearaNewOrder1 = this.form.controls['HearaForOrder1'].value
 
-    localStorage.setItem("HearaForOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['HearaForOrder1'].value))
+    localStorage.setItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['HearaForOrder1'].value))
 
   }
   public HearaForOrder2() {
 
     this._ss.HearaNewOrder2 = this.form.controls['HearaForOrder2'].value
 
-    localStorage.setItem("HearaForOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['HearaForOrder2'].value))
+    localStorage.setItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['HearaForOrder2'].value))
 
   }
   public HearaForOrder3() {
 
     this._ss.HearaNewOrder3 = this.form.controls['HearaForOrder3'].value
 
-    localStorage.setItem("HearaForOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['HearaForOrder3'].value))
+    localStorage.setItem("HearaNewOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['HearaForOrder3'].value))
 
   }
   public HearaForOrder4() {
 
     this._ss.HearaNewOrder4 = this.form.controls['HearaForOrder4'].value
 
-    localStorage.setItem("HearaForOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['HearaForOrder4'].value))
+    localStorage.setItem("HearaNewOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['HearaForOrder4'].value))
 
   }
   public HearaForOrder5() {
 
     this._ss.HearaNewOrder5 = this.form.controls['HearaForOrder5'].value
 
-    localStorage.setItem("HearaForOrder5" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['HearaForOrder5'].value))
+    localStorage.setItem("HearaNewOrder5" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['HearaForOrder5'].value))
 
   }
   //==========================================================================================================================================================>

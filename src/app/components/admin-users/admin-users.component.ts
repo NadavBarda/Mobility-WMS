@@ -92,7 +92,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
       window.scrollTo(0, 0);
 
-      if (this._ss.CustomerInformation?.CustNum != '10052') {
+      if (this._ss.CustomerInformation.CustNum !== '10052') {
 
         if (this._ss.CustomerInformation.Submanagers == '1') {
 
