@@ -94,6 +94,17 @@ export class DohotbizoimagentComponent implements OnInit {
           }
 
 
+          this.Bizoim.push({
+            MM:'ממוצע',
+            Tot:this.Bizoim.reduce((prev,curr)=>prev + +(curr.Tot||0), 0) / this.Bizoim.length,
+            Ltot:this.Bizoim.reduce((prev,curr)=>prev + +(curr.Ltot||0), 0) / this.Bizoim.length,
+            Ahuz:this.Bizoim.reduce((prev,curr)=>prev + +(curr.Ahuz||0), 0) / this.Bizoim.length,
+          })
+
+          if (this._ss.CustomerInformation.CustChange3 === '1'){
+            this.Bizoim[this.Bizoim.length - 1].Yaad2 = this.Bizoim.reduce((prev,curr)=>prev + +(curr.Yaad2||curr.Yaad||0), 0) / (this.Bizoim.length - 1)
+          }
+
         }
       )
 

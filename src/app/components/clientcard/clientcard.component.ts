@@ -235,7 +235,11 @@ export class ClientcardComponent implements OnInit,OnDestroy {
   //==========================================================================================================================================================>
   //NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS
 
-  public BackToClients() {
+  public handleBackButton() {
+
+    this._ss.OneClientInfoDebt = null;
+
+    history.back()
 
     if (this._ss.ClientFromDohot === 1) {
       this.router.navigate(['dohotlekohothovot'])

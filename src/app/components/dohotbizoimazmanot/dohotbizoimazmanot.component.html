@@ -22,41 +22,25 @@
 
         </div>
       </div>
+      <div class="report-table__row">
+        <div class="header__search header__search_small" style="width: 99%;margin: auto;margin-top: 10px;">
+          <!-- <button class="header__search-icon image" style="position: absolute;top: 50%;left: 5%;">
+            <img src="/assets/images/header-search.svg" alt="search">
+          </button> -->
+          <form [formGroup]="form">
+            <input class="header__search-input" type="text"
+              placeholder="חפש" formControlName="Search"
+              id="search-Input" style="text-align: center;direction: rtl;">
+          </form>
+          <button class="header__clear-icon" (click)="SearchClear()"></button>
+        </div>
+      </div>
     </header>
 
     <!--  dashboard-tables markup  -->
 
 
-    <section class="dashboard-tables" *ngIf="Main===true" style="margin-top: 30px;">
-
-      <!-- <table style="font-size: 17px; position: sticky;top: 70px;z-index: 999;">
-
-        <tr>
-          <th style="background-color: white;"> <b>סה"כ</b></th>
-          <th style="background-color: white;"> <b>סה"כ סומנו</b></th>
-          <th style="background-color: white;"> <b>בחר חודש </b></th>
-          <th style="background-color: white;"> <b>אפס סינון</b></th>
-        </tr>
-
-        <tr>
-          <td> {{this.TotalArray | number:'1.0-2':'en-US'}}</td>
-          <td> {{this.TotalArrayChecked | number:'1.0-2':'en-US'}}</td>
-          <td>
-            <form [formGroup]="form" >
-
-              <mat-form-field color="warn" appearance="fill" dir="rtl" style="transform: scale(0.8);">
-                <mat-select formControlName="Month" multiple>
-                  <mat-option *ngFor="let d of monthsArrWithValues;let i = index" [value]="i" [disabled]="!monthArrWithExistingMonths[i]" (onSelectionChange)="ChangeMonth()">{{d}}</mat-option>
-                </mat-select>
-              </mat-form-field>
-
-
-            </form>
-          </td>
-          <td><button mat-raised-button color="warn" (click)="resetSort()">אפס</button></td>
-        </tr>
-      </table> -->
-
+    <section class="dashboard-tables" *ngIf="Main===true" style="margin-top: 64px;">
 
       <div class="content">
         <div class="report-table__button"
@@ -219,29 +203,11 @@
       <div class="popup__close" (click)="showHideFilterPopup(false)"></div>
       <div class="report-table-popup__header">
         <div class="report-table-popup__header-search">
-          <!-- <input
-            type="text"
-            class="report-table-popup__header-input"
-            placeholder="חפש שם או קוד..."
-
-          > -->
-          <!-- <button
-            class="report-table-popup__header-search-clear"
-
-          ></button> -->
-          <!-- <button class="report-table-popup__header-search-button" *ngIf="searchActive"></button> -->
         </div>
-        <!-- <div class="report-table-popup__header-title" *ngIf="!searchActive">
-          חיפוש מתקדם
-        </div> -->
+
       </div>
       <div class="report-table-popup__wrapper">
         <div class="report-table-popup__content">
-         <!-- <label class="report-table-popup__label_all custom-checkbox">
-            <input type="checkbox">
-            <span class="custom-checkbox__checkmark"></span>
-            <div class="report-table-popup__label-title">הצג הכל</div>
-          </label> -->
           <div
             class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding">
           </div>
@@ -262,7 +228,6 @@
                 <form [formGroup]="form" >
 
                   <mat-form-field color="warn" appearance="fill" dir="rtl" style="transform: scale(0.8)translateY(10px);">
-                    <!-- <mat-label>חודשים</mat-label> -->
                     <mat-select formControlName="Month" multiple>
                       <mat-option *ngFor="let d of monthsArrWithValues;let i = index" [value]="i" [disabled]="!monthArrWithExistingMonths[i]" (onSelectionChange)="ChangeMonth()">{{d}}</mat-option>
                     </mat-select>
@@ -273,82 +238,6 @@
 
                 <button mat-raised-button color="warn" (click)="resetSort()">אפס</button>
               </div>
-
-            <!-- <div class="report-table-popup__box">
-            <div class="report-table-popup__row">
-                <label class="report-table-popup__label custom-checkbox">
-                  <input type="checkbox" (change)="toogleInputDate = !toogleInputDate" checked="checked">
-                  <span class="custom-checkbox__checkmark"></span>
-                  <div class="report-table-popup__label-title">בין תאריכים</div>
-                </label>
-                <div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding">
-                  <span class="report-table-popup__content-title">בין תאריכים</span>
-                </div>
-              </div>
-              <div class="report-table-popup__row report-table-popup__row_padding-bottom">
-                <label class="report-table-popup__label"
-                  [ngClass]="{'report-table-popup__label_disabled': toogleInputDate}">
-                  <div class="report-table-popup__label-title report-table-popup__label-title_gray">מתאריך</div>
-                  <form [formGroup]="form" (change)="FromDateFunction()">
-                    <input type="date" formControlName="FromDate">
-                  </form>
-                </label>
-              </div>
-              <div class="report-table-popup__row report-table-popup__row_padding-bottom">
-                <label class="report-table-popup__label"
-                  [ngClass]="{'report-table-popup__label_disabled': toogleInputDate}">
-                  <div class="report-table-popup__label-title report-table-popup__label-title_gray">עד תאריך</div>
-                  <form [formGroup]="form" (change)="ToDateFunction()">
-                    <input type="date" formControlName="ToDate">
-                  </form>
-                </label>
-              </div>
-            </div>
-          </div>
-          <div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-            <span class="report-table-popup__content-title">סוג תעודה</span>
-          </div>
-          <div style="float: right;">
-            <form [formGroup]="form" (change)="DocTypeSelect()" style="width: 150px;;margin-bottom: 30px;">
-              <select formControlName="DocType" style="width: 120px;height: 30px;">
-                <option *ngFor="let d of Doc" value="{{d.DocTypeName}}">{{d.DocTypeName}}</option>
-              </select>
-            </form>
-          </div>
-
-        </div>
-        <div class="report-table-popup__button-wrapper" (click)="showHideFilterPopup(false)">
-          <button class="report-table-popup__button">הצג תוצאות</button>
-        </div>
-      </div> -->
-      <!-- <div class="report-table-popup__wrapper" *ngIf="searchActive">
-        <div class="report-table-popup__search-content">
-          <div class="report-table-popup__row">
-            <div class="report-table-popup__search-button" (click)="searchFocus(false)">סנן</div>
-          </div>
-          <div class="report-table-popup__wrapper" *ngIf="reportSearch.value === ''">
-            <div class="report-table-popup__row report-table-popup__row_space-between">
-              <span class="report-table-popup__search-title">חיפושים אחרונים</span>
-              <span class="report-table-popup__search-clear">נקה</span>
-            </div>
-            <div class="report-table-popup__row">
-              <span class="report-table-popup__search-result">חלב</span>
-            </div>
-            <div class="report-table-popup__row">
-              <span class="report-table-popup__search-result">משקה חלב</span>
-            </div>
-            <div class="report-table-popup__row">
-              <span class="report-table-popup__search-result">קוטג' בקטנה </span>
-            </div>
-          </div>
-          <div class="report-table-popup__wrapper" *ngIf="reportSearch.value !== ''">
-            <div class="report-table-popup__row">
-              <span class="report-table-popup__search-result">משקה <span
-                  class="report-table-popup__search-result-highlight">חלב</span> בטעם אייס קפה 340 מ"ל</span>
-            </div>
-          </div>
-        </div>
-      </div> -->
     </div>
   </div>
 </div>

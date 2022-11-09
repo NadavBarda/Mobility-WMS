@@ -66,6 +66,7 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
       const hovot = localStorage.getItem('AllHovotHeaders')
 
       if (hovot) {
+        console.log('getting from localstorage');
         this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'))
         this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders)
 
@@ -136,13 +137,22 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
     this.destroy$.next()
     this.destroy$.complete()
 
-    this._ss.OneClientInfoDebt = null
   }
 
 
   public BackToClientCard() {
 
     this.router.navigate(['clientcard'])
+
+  }
+
+  checkAll(){
+    document.querySelectorAll('input[type="checkbox"]').forEach((chkbx:HTMLInputElement)=>{chkbx.indeterminate = false;chkbx.checked = true})
+
+    this.TotalSumDebtChecked = this.OneClientInfoDebt.reduce((prev,curr)=>prev+curr.DebtDocOpenToPay,0)
+    this.DebtArray = this.OneClientInfoDebt.map((debt,i)=>({ DebtDocNum: (+i+1), DebtDocOpenToPay: debt.DebtDocOpenToPay }))
+
+
 
   }
 
@@ -202,13 +212,17 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
 
   public DebtChecked(DebtDocNum, DebtDocOpenToPay) {
 
-    document.querySelectorAll('input[type="checkbox"]').forEach((chkbx:HTMLInputElement)=>chkbx.indeterminate = false)
+    console.log({DebtDocNum, DebtDocOpenToPay,arr:this.DebtArray});
+
+    document.querySelectorAll('input[type="checkbox"]:indeterminate').forEach((chkbx:HTMLInputElement)=>chkbx.indeterminate = false)
 
     let data = this.DebtArray.find(ob => ob.DebtDocNum === DebtDocNum);
 
     if (data !== undefined) {
 
       this.DebtArray.splice(this.DebtArray.indexOf(this.DebtArray.find(ob => ob.DebtDocNum === DebtDocNum)), 1);
+
+      console.log(this.DebtArray.indexOf(this.DebtArray.find(ob => ob.DebtDocNum === DebtDocNum)));
 
       this.TotalSumDebtChecked = 0
       for (let x = 0; x < this.DebtArray.length; x++) {
@@ -218,7 +232,7 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
     } else {
       this.TotalSumDebtChecked = 0
 
-      this.DebtArray.push({ DebtDocNum: DebtDocNum, DebtDocOpenToPay: DebtDocOpenToPay })
+      this.DebtArray.push({ DebtDocNum, DebtDocOpenToPay })
       for (let x = 0; x < this.DebtArray.length; x++) {
         this.TotalSumDebtChecked += this.DebtArray[x].DebtDocOpenToPay
       }

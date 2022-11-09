@@ -10,7 +10,7 @@ import { decompress } from 'lz-string';
   templateUrl: './bizoimlekohotyear.component.html',
   styleUrls: ['./bizoimlekohotyear.component.css']
 })
-export class BizoimlekohotyearComponent implements OnInit,OnDestroy {
+export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
 
@@ -140,7 +140,7 @@ export class BizoimlekohotyearComponent implements OnInit,OnDestroy {
             if (data !== undefined) {
               console.log(data);
 
-              this.MoveToDohotBizoimLekohotEachYear({ClientId:data.cl, AgentId:data.ag, Company:data.cm, Year:data.Yy1,Client_Name:data.Client_Name})
+              this.MoveToDohotBizoimLekohotEachYear({ ClientId: data.cl, AgentId: data.ag, Company: data.cm, Year: data.Yy1, Client_Name: data.Client_Name })
               //{ClientId, AgentId, Company, Year,Client_Name}
             }
           }
@@ -164,7 +164,7 @@ export class BizoimlekohotyearComponent implements OnInit,OnDestroy {
 
   }
 
-  ngOnDestroy():void{
+  ngOnDestroy(): void {
     this._ss.ParamBitzoimClientCard = null
   }
   //=====================================================================================================================================================================================================================================================================>
@@ -173,7 +173,7 @@ export class BizoimlekohotyearComponent implements OnInit,OnDestroy {
   //=====================================================================================================================================================================================================================================================================>
 
 
-  changeMode(makeActiveElm:HTMLDivElement, disableActive:HTMLDivElement){
+  changeMode(makeActiveElm: HTMLDivElement, disableActive: HTMLDivElement) {
 
     disableActive.classList.remove('active')
     makeActiveElm.classList.add('active')
@@ -333,10 +333,10 @@ export class BizoimlekohotyearComponent implements OnInit,OnDestroy {
 
 
   //THIS IS IN THE SAME PAGE NOT IN NEW PAGE
-  public MoveToDohotBizoimLekohotEachYear({ClientId, AgentId, Company, Year,Client_Name}) {
+  public MoveToDohotBizoimLekohotEachYear({ ClientId, AgentId, Company, Year, Client_Name }) {
     //cl,b.ag,b.cm,b.Yy1
 
-    this.currentClientNameAndID = `${ClientId}${Client_Name ? ' - '+Client_Name:''}`
+    this.currentClientNameAndID = `${ClientId}${Client_Name ? ' - ' + Client_Name : ''}`
 
     this.Loading = true
     this.FirstPage = false
@@ -376,13 +376,7 @@ export class BizoimlekohotyearComponent implements OnInit,OnDestroy {
   //=====================================================================================================================================================================================================================================================================>
   public SearchClear() {
 
-    this.Bizoim = []
-
-    for (let x = 0; x < this.BizoimSwitch.length; x++) {
-
-      this.Bizoim.push(this.BizoimSwitch[x])
-
-    }
+    this.Bizoim = this.BizoimSwitch
 
     this.form.reset()
 
@@ -393,49 +387,47 @@ export class BizoimlekohotyearComponent implements OnInit,OnDestroy {
 
   public SearchClient() {
 
+    const searchInput = this.form.controls['ClientSearch'].value?.toLowerCase?.()
+    const searchInputLength = searchInput?.length
+
     this.Bizoim = []
 
-    if (this.form.controls['ClientSearch'].value === "" || this.form.controls['ClientSearch'].value.length === 0) {
-      for (let x = 0; x < this.BizoimSwitch.length; x++) {
-
-        this.Bizoim.push(this.BizoimSwitch[x])
-
-      }
+    if (!searchInput) {
+      this.Bizoim = this.BizoimSwitch
+      return
     }
-    if (this.form.controls['ClientSearch'].value.length === 1) {
+
+
+    if (searchInputLength <= 2) {
       for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1) ||
-          this.AllClientsSearch[x].ClientId.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1)
+        if (this.AllClientsSearch[x].Client_Name.toString().slice(0, searchInputLength).toLowerCase() === searchInput ||
+          this.AllClientsSearch[x].ClientId.toString().slice(0, searchInputLength).toLowerCase() === searchInput
         ) {
           this.Bizoim.push(this.AllClientsSearch[x])
         }
       }
+      return
     }
-    if (this.form.controls['ClientSearch'].value.length === 2) {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2) ||
-          this.AllClientsSearch[x].ClientId.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2)
-        ) {
-          this.Bizoim.push(this.AllClientsSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ClientSearch'].value.length > 2) {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        for (let z = 0; z < 50; z++) {
-          if (this.AllClientsSearch[x].Client_Name.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) === this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length) ||
-            this.AllClientsSearch[x].ClientId.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) === this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length) ||
-            this.AllClientsSearch[x].CustCity.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) === this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length)
-          ) {
-            let data = this.Bizoim.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
-            if (data === undefined) {
-              this.Bizoim.push(this.AllClientsSearch[x])
-            }
 
-          }
+
+    for (let x = 0; x < this.AllClientsSearch.length; x++) {
+
+      for (let z = 0; z < 50; z++) {
+
+        const len = searchInputLength + z
+
+        if (this.AllClientsSearch[x].Client_Name.toString().slice(z, len) === searchInput){
+          this.Bizoim.push(this.AllClientsSearch[x])
+          break;
+        }
+
+        if ( this.AllClientsSearch[x].ClientId.toString().slice(z, len) === searchInput ) {
+          this.Bizoim.push(this.AllClientsSearch[x])
+          break;
         }
       }
     }
+
     //=====================================================================================================================================================================================================================================================================>
     //=====================================================================================================================================================================================================================================================================>
   }
