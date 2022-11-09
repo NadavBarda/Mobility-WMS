@@ -369,34 +369,34 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
           this.TotalArray += this.Teudot[x].TeudaTotalSum
         }
 
-        if (this._ss.CustomerInformation.CustNum === '10052') {
-          console.log(this.Teudot);
+        // if (this._ss.CustomerInformation.CustNum === '10052') {
+        //   console.log(this.Teudot);
 
-          this._ss.AgentsForAdmin().subscribe(
-            res => {
-              console.log(res);
+        //   this._ss.AgentsForAdmin().subscribe(
+        //     res => {
+        //       console.log(res);
 
-              this.AgentsForAdminArray = res
-              this.AgentsForAdminArray = this.AgentsForAdminArray.recordset
-              for (let x = 0; x < this.Teudot.length; x++) {
-                for (let y = 0; y < this.AgentsForAdminArray.length; y++) {
-                  if (this.AgentsForAdminArray[y].ag === this.Teudot[x].AgentID) {
-                    this.FilterTeudot.push(this.Teudot[x].Agent)
-                  }
-                }
-              }
-              this.Teudot = this.FilterTeudot
-              this.AllTeudotReset = this.FilterTeudot
-              this.TotalArray = 0
-              for (let x = 0; x < this.Teudot.length; x++) {
-                this.TotalArray += this.Teudot[x].TeudaTotalSum
-              }
-              console.log(this.Teudot);
+        //       this.AgentsForAdminArray = res
+        //       this.AgentsForAdminArray = this.AgentsForAdminArray.recordset
+        //       for (let x = 0; x < this.Teudot.length; x++) {
+        //         for (let y = 0; y < this.AgentsForAdminArray.length; y++) {
+        //           if (this.AgentsForAdminArray[y].ag === this.Teudot[x].AgentID) {
+        //             this.FilterTeudot.push(this.Teudot[x].Agent)
+        //           }
+        //         }
+        //       }
+        //       this.Teudot = this.FilterTeudot
+        //       this.AllTeudotReset = this.FilterTeudot
+        //       this.TotalArray = 0
+        //       for (let x = 0; x < this.Teudot.length; x++) {
+        //         this.TotalArray += this.Teudot[x].TeudaTotalSum
+        //       }
+        //       console.log(this.Teudot);
 
 
-            }
-          )
-        }
+        //     }
+        //   )
+        // }
       }, err => { alert("שגיאת שרת") }
     )
   }
