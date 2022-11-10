@@ -132,6 +132,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
     );
 
+    this._ss.BackFromClientCard = false
+
+
     if (this._ss.DocType === null || this._ss.DocTypeName === null || this._ss.DocType === undefined || this._ss.DocTypeName === undefined) {
 
       this.router.navigate(["clients"])
@@ -472,8 +475,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
             } else {
 
-              console.log({ _ssProductCompany: this._ss.ProductCompany })
-
               this.AllProductsSearch = []
               for (let x = 0; x < this._ss.ProductCompany.length; x++) {
                 if (this._ss.ProductCompany[x].company === this._ss.OneClientInfo.company) {
@@ -552,8 +553,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               const relevantPriceLists = [...new Set(relevantDiscounts.map(grp => grp.pl))]
 
-              console.log({ relevantPriceLists })
-
               for (let x = 0; x < this._ss.Mehironim.length; x++) {
 
                 const shouldGetPriceListAndDiscountFromGroupDiscounts = relevantPriceLists.includes(this._ss.Mehironim[x].pl)
@@ -571,10 +570,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
                   this.FilterMehironim.push(this._ss.Mehironim[x])
                 }
               }
-
-              console.log({ FilterMehironim: this.FilterMehironim })
-
-              console.log({ AllProductsSearch: this.AllProductsSearch })
 
               for (const mehiron of this.FilterMehironim) {
 
@@ -6400,7 +6395,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   handleGroupDiscountsClientAndCompanyFilter() {
     this.allGroupDiscounts = this.allGroupDiscounts.filter(grp => grp.cl == this._ss.OneClientInfo.ClientId && grp.cm == (this._ss.OneClientInfo.company || 1))
-    console.log({ groupDiscountsAfterFilter: this.allGroupDiscounts })
+
   }
 
   //==========================================================================================================================================================>

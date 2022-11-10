@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { fromEvent, merge } from 'rxjs';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, fromEvent, merge } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { StoreService } from './services/store.service';
 
@@ -10,12 +11,18 @@ import { StoreService } from './services/store.service';
   template: "<router-outlet></router-outlet>"
 })
 export class AppComponent {
-  constructor(private _title: Title, private _ss: StoreService) {
+  router$
+
+  constructor(private _title: Title, private _ss: StoreService, private _router:Router) {
     if (window.location.href.includes('test.')) {
       this._title.setTitle('Test Env')
     } else {
       this._title.setTitle(environment.production ? 'Mobility' : 'Localhost')
     }
+
+    this.router$ = this._router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(ev=>{
+      document.body.classList.remove('no-scroll')
+    })
 
     // this._ss.onlineObs$ = fromEvent(window, 'online')
     // this._ss.offlineObs$ = fromEvent(window, 'offline')

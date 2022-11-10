@@ -4,6 +4,7 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-bizoimlekohotyear',
@@ -56,9 +57,35 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
   public LastPage2 = false
 
   currentClientNameAndID
+
+  destroy$ = new Subject<void>()
+
+  bizoimTotal$ = new Subject<number>()
+  bizoimAverage$ = new Subject<number>()
+
+  bizoimEachTotal$ = new Subject<number>()
+  bizoimEachAverage$ = new Subject<number>()
+
+  bizoimEach2Total$ = new Subject<number>()
+  bizoimEach2Average$ = new Subject<number>()
+
+  oneTeudaInfoTotal$ = new Subject<number>()
+  oneTeudaInfoAverage$ = new Subject<number>()
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
   ngOnInit(): void {
+
+    this.bizoimTotal$.pipe(takeUntil(this.destroy$))
+    this.bizoimAverage$.pipe(takeUntil(this.destroy$))
+
+    this.bizoimEachTotal$.pipe(takeUntil(this.destroy$))
+    this.bizoimEachAverage$.pipe(takeUntil(this.destroy$))
+
+    this.bizoimEach2Total$.pipe(takeUntil(this.destroy$))
+    this.bizoimEach2Average$.pipe(takeUntil(this.destroy$))
+
+    this.oneTeudaInfoTotal$.pipe(takeUntil(this.destroy$))
+    this.oneTeudaInfoAverage$.pipe(takeUntil(this.destroy$))
 
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
     if (this._ss.CustomerInformation === null) {
@@ -133,6 +160,10 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
           this.Loading = false
 
+          setTimeout(() => {
+            this.refreshSubjects('bizoim')
+          }, 0);
+
           if (this._ss.ParamBitzoimClientCard !== null) {
             console.log(this._ss.ParamBitzoimClientCard);
 
@@ -166,11 +197,50 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this._ss.ParamBitzoimClientCard = null
+
+
+    this.destroy$.next()
+    this.destroy$.complete()
+
+
   }
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
+
+
+  refreshSubjects(mode:'bizoim'|'bizoimEach'|'bizoimEach2'|'oneTeudaInfo'){
+
+    setTimeout(() => {
+
+
+      if (mode === 'bizoim'){
+      this.bizoimTotal$.next(this.Bizoim.reduce((p,c)=> p + c.Tot,0))
+      this.bizoimAverage$.next(this.Bizoim.reduce((p,c)=> p + c.Tot,0) / this.Bizoim.length)
+      return
+    }
+
+    if (mode === 'bizoimEach'){
+      this.bizoimEachTotal$.next(this.BizoimEach.reduce((p,c)=> p + c.Tot,0))
+      this.bizoimEachAverage$.next(this.BizoimEach.reduce((p,c)=> p + c.Tot,0) / this.BizoimEach.length)
+      return
+    }
+
+    if (mode === 'bizoimEach2'){
+      this.bizoimEach2Total$.next(this.BizoimEach2.reduce((p,c)=> p + c.tsum,0))
+      this.bizoimEach2Average$.next(this.BizoimEach2.reduce((p,c)=> p + c.tsum,0) / this.BizoimEach2.length)
+      return
+    }
+
+    if (mode === 'oneTeudaInfo'){
+      this.oneTeudaInfoTotal$.next(this.OneTeudaInfo.reduce((p,c)=> p + c.prc,0))
+      this.oneTeudaInfoAverage$.next(this.OneTeudaInfo.reduce((p,c)=> p + c.prc,0) / this.OneTeudaInfo.length)
+      return
+    }
+  }, 0);
+
+  }
 
 
   changeMode(makeActiveElm: HTMLDivElement, disableActive: HTMLDivElement) {
@@ -276,6 +346,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
     }
 
     this.Bizoim = this.AllClientsSearch
+
+    this.refreshSubjects('bizoim')
   }
 
   //=====================================================================================================================================================================================================================================================================>
@@ -293,18 +365,21 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
       this.SecondPage = false
       this.FirstPage = true
       this.BizoimEach = null
+      this.refreshSubjects('bizoim')
     }
 
     if (this.ThirdPage === true) {
       this.ThirdPage = false
       this.SecondPage = true
       this.BizoimEach2 = null
+      this.refreshSubjects('bizoimEach')
     }
 
     if (this.FourthPage === true) {
       this.FourthPage = false
       this.ThirdPage = true
       this.OneTeudaInfo = null
+      this.refreshSubjects('bizoimEach2')
     }
 
 
@@ -321,6 +396,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
         this.OneTeudaInfo = res
         this.OneTeudaInfo = this.OneTeudaInfo.recordset
+
+        this.refreshSubjects('oneTeudaInfo')
 
 
       }
@@ -350,6 +427,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
         this.Loading = false
 
+        this.refreshSubjects('bizoimEach')
+
       }
     )
   }
@@ -368,6 +447,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
         this.Loading = false
 
+        this.refreshSubjects('bizoimEach2')
+
       }
     )
   }
@@ -380,6 +461,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
     this.form.reset()
 
+    this.refreshSubjects('bizoim')
+
   }
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
@@ -391,6 +474,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
     const searchInputLength = searchInput?.length
 
     this.Bizoim = []
+
+    this.refreshSubjects('bizoim')
 
     if (!searchInput) {
       this.Bizoim = this.BizoimSwitch
@@ -416,12 +501,12 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
         const len = searchInputLength + z
 
-        if (this.AllClientsSearch[x].Client_Name.toString().slice(z, len) === searchInput){
+        if (this.AllClientsSearch[x].Client_Name.toString().slice(z, len) === searchInput) {
           this.Bizoim.push(this.AllClientsSearch[x])
           break;
         }
 
-        if ( this.AllClientsSearch[x].ClientId.toString().slice(z, len) === searchInput ) {
+        if (this.AllClientsSearch[x].ClientId.toString().slice(z, len) === searchInput) {
           this.Bizoim.push(this.AllClientsSearch[x])
           break;
         }

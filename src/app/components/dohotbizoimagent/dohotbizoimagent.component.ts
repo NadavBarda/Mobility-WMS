@@ -92,18 +92,35 @@ export class DohotbizoimagentComponent implements OnInit {
               this.Bizoim.push(this.BizoimCompany[x])
             }
           }
+          // Bizoim With Only With Relevant Months
+          const biz = this.Bizoim.slice(0, new Date().getMonth()+1)
 
 
           this.Bizoim.push({
             MM:'ממוצע',
-            Tot:this.Bizoim.reduce((prev,curr)=>prev + +(curr.Tot||0), 0) / this.Bizoim.length,
-            Ltot:this.Bizoim.reduce((prev,curr)=>prev + +(curr.Ltot||0), 0) / this.Bizoim.length,
-            Ahuz:this.Bizoim.reduce((prev,curr)=>prev + +(curr.Ahuz||0), 0) / this.Bizoim.length,
+            Tot:biz.reduce((prev,curr)=>prev + +(curr.Tot||0), 0) / biz.length,
+            Ltot:biz.reduce((prev,curr)=>prev + +(curr.Ltot||0), 0) / biz.length,
+            Ahuz:biz.reduce((prev,curr)=>prev + +(curr.Ahuz||0), 0) / biz.length,
           })
 
           if (this._ss.CustomerInformation.CustChange3 === '1'){
-            this.Bizoim[this.Bizoim.length - 1].Yaad2 = this.Bizoim.reduce((prev,curr)=>prev + +(curr.Yaad2||curr.Yaad||0), 0) / (this.Bizoim.length - 1)
+            this.Bizoim[this.Bizoim.length - 1].Yaad2 = biz.reduce((prev,curr)=>prev + +(curr.Yaad2||curr.Yaad||0), 0) / (biz.length)
           }
+
+
+
+          this.Bizoim.push({
+            MM:'סה"כ',
+            Tot:biz.reduce((prev,curr)=>prev + +(curr.Tot||0), 0),
+            Ltot:biz.reduce((prev,curr)=>prev + +(curr.Ltot||0), 0),
+            Ahuz:biz.reduce((prev,curr)=>prev + +(curr.Ahuz||0), 0),
+          })
+
+          if (this._ss.CustomerInformation.CustChange3 === '1'){
+            this.Bizoim[this.Bizoim.length - 1].Yaad2 = biz.reduce((prev,curr)=>prev + +(curr.Yaad2||curr.Yaad||0), 0)
+          }
+
+
 
         }
       )

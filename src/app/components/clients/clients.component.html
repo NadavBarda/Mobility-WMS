@@ -188,11 +188,11 @@
               <hr style="width: 90%;margin: auto;background-color: #38D88B;height: 5px;position: relative;bottom: 19px"
                 *ngIf="ac.Azmana === true && ac.Ahzara === false">
               <hr style="width: 90%;margin: auto;background-color: red;height: 5px;position: relative;bottom: 19px"
-                *ngIf="ac.Ahzara === true && ac.Azmana === false">
+                *ngIf="ac.Azmana === false && ac.Ahzara === true">
               <hr style="width: 90%;margin: auto;background-color: orange;height: 5px;position: relative;bottom: 19px"
-                *ngIf="ac.Ahzara === true && ac.Azmana === true">
+                *ngIf="ac.Azmana === true && ac.Ahzara === true">
               <hr style="width: 90%;margin: auto;background-color: blue;height: 5px;position: relative;bottom: 19px"
-                *ngIf="ac.Azaha === true && ac.Azmana === false && ac.Ahzara === false">
+                *ngIf="ac.Azmana === false && ac.Ahzara === false && ac.Azaha === true">
 
               <div class="shop__card-marker" *ngIf="ac.CC === 'green'" style="background-color: green;"></div>
               <div class="shop__card-marker" *ngIf="ac.CC === 'blue'" style="background-color: blue;"></div>

@@ -769,7 +769,6 @@ tr:nth-child(even) {
       gap: 1rem;
     }
   }
-
 }
 
 @media (max-width: 768px) {
@@ -784,5 +783,24 @@ tr:nth-child(even) {
         font-size: 11px;
       }
     }
+  }
+}
+
+.fixed-header {
+  display: flex;
+  gap: 3em;
+  position: fixed;
+  width: 100%;
+  background:white;
+  justify-content: center;
+
+  & .box{
+    border-right:1px solid #ddd;padding:1em;
+  }
+
+  & .report-table__button{
+    display:inline-block;
+    margin: 1em;
+    margin-left:0;
   }
 }

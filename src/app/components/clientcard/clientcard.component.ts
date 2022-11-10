@@ -241,17 +241,16 @@ export class ClientcardComponent implements OnInit,OnDestroy {
 
     history.back()
 
-    if (this._ss.ClientFromDohot === 1) {
-      this.router.navigate(['dohotlekohothovot'])
-    } else {
+      // if (this._ss.BackFromClientCard === false) {
 
-      if (this._ss.BackFromClientCard === false) {
-        this.router.navigate(['clients'])
+      //   this.router.navigate(['clients'])
 
-      } else {
-        this.router.navigate(['products'])
-      }
-    }
+      // } else {
+
+      //   this.router.navigate(['products'])
+
+      // }
+
 
   }
 
