@@ -243,7 +243,7 @@ export class AdmincakeComponent implements OnInit {
 
   public BackToAdmin(){
 
-      this.router.navigate(['admin'])
+      history.back()
     }
 }
 

@@ -20,8 +20,12 @@ export class GetBorderColorDirective implements OnChanges {
     const el: HTMLDivElement = this.element.nativeElement
 
     if ( this.CC != null) {
+      if (!this.CC){
+
+      }
+      // TODO orange or magenta? Needs to test
       if (this.CC == 'orange'){
-        
+
       }
     }
 

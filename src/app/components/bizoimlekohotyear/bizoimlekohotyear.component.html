@@ -56,6 +56,21 @@
 
     </div>
 
+    <div class="flex-row" >
+      <div class="box">
+        <b>סה"כ</b>
+        <span>
+          {{(bizoimTotal$ | async ) | currency:'ILS':'symbol':'1.0-2'}}
+        </span>
+      </div>
+      <div class="box">
+        <b>ממוצע</b>
+        <span>
+          {{bizoimAverage$ | async | currency:'ILS':'symbol':'1.0-2'}}
+        </span>
+      </div>
+    </div>
+
     <div class="report-table__row report-table__row_full-width" style="margin-right: 0px;">
       <table class="report-table__table" cellspacing="0">
         <thead class="report-table__table-head">
@@ -112,6 +127,21 @@
       {{currentClientNameAndID}}
     </div>
 
+    <div class="flex-row" >
+      <div class="box">
+        <b>סה"כ</b>
+        <span>
+          {{(bizoimEachTotal$ | async ) | currency:'ILS':'symbol':'1.0-2'}}
+        </span>
+      </div>
+      <div class="box">
+        <b>ממוצע</b>
+        <span>
+          {{bizoimEachAverage$ | async | currency:'ILS':'symbol':'1.0-2'}}
+        </span>
+      </div>
+    </div>
+
     <div class="report-table__row report-table__row_full-width" style="margin-right: 0px;">
       <table class="report-table__table" cellspacing="0">
         <thead class="report-table__table-head">
@@ -162,8 +192,19 @@
 <section class="report-table" *ngIf="ThirdPage===true">
   <div class="content">
 
-    <div class="report-table__row report-table__row_between" style="margin-top:100px;">
-
+    <div class="flex-row m-top" >
+      <div class="box">
+        <b>סה"כ</b>
+        <span>
+          {{(bizoimEach2Total$ | async ) | currency:'ILS':'symbol':'1.0-2'}}
+        </span>
+      </div>
+      <div class="box">
+        <b>ממוצע</b>
+        <span>
+          {{bizoimEach2Average$ | async | currency:'ILS':'symbol':'1.0-2'}}
+        </span>
+      </div>
     </div>
 
     <div class="report-table__row report-table__row_full-width" style="margin-right: 0px;">
@@ -199,8 +240,19 @@
 <section class="report-table" *ngIf="FourthPage===true">
   <div class="content">
 
-    <div class="report-table__row report-table__row_between" style="margin-top:100px;">
-
+    <div class="flex-row m-top">
+      <div class="box">
+        <b>סה"כ</b>
+        <span>
+          {{(oneTeudaInfoTotal$ | async ) | currency:'ILS':'symbol':'1.0-2'}}
+        </span>
+      </div>
+      <div class="box">
+        <b>ממוצע</b>
+        <span>
+          {{oneTeudaInfoAverage$ | async | currency:'ILS':'symbol':'1.0-2'}}
+        </span>
+      </div>
     </div>
 
     <div class="report-table__row report-table__row_full-width" style="margin-right: 0px;">

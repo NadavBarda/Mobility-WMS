@@ -64,7 +64,8 @@
               *ngIf="_ss.CustomerInformation.CustChange3 == '1'">{{(b.Yaad2||b.Yaad) | currency:'ILS'}}
             </td>
             <td class="report-table__table-body-name" style="width: 100px;" dir="ltr"
-              *ngIf="_ss.CustomerInformation.CustChange3 == '1'">{{ b.Yaad2||b.Yaad ? ((b.Tot / (b.Yaad2||b.Yaad) * 100)
+              *ngIf="_ss.CustomerInformation.CustChange3 == '1'">{{
+                b.Yaad2||b.Yaad ? ((b.Tot / (b.Yaad2||b.Yaad) * 100)
               | number:'1.0-2':'en-US')+'%' : 'אין נתונים עדיין'}}
             </td>
             <td class="report-table__table-body-name" [style.fontWeight]="b.Ltot < 0 ? '700':null" [style.color]="b.Ltot < 0 ? 'red':null" dir="ltr" style="width: 100px;">{{b.Ltot | currency:'ILS'}}</td>

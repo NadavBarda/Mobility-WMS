@@ -212,7 +212,7 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
 
   public DebtChecked(DebtDocNum, DebtDocOpenToPay) {
 
-    console.log({DebtDocNum, DebtDocOpenToPay,arr:this.DebtArray});
+    // console.log({DebtDocNum, DebtDocOpenToPay,arr:this.DebtArray});
 
     document.querySelectorAll('input[type="checkbox"]:indeterminate').forEach((chkbx:HTMLInputElement)=>chkbx.indeterminate = false)
 
@@ -222,7 +222,7 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
 
       this.DebtArray.splice(this.DebtArray.indexOf(this.DebtArray.find(ob => ob.DebtDocNum === DebtDocNum)), 1);
 
-      console.log(this.DebtArray.indexOf(this.DebtArray.find(ob => ob.DebtDocNum === DebtDocNum)));
+      // console.log(this.DebtArray.indexOf(this.DebtArray.find(ob => ob.DebtDocNum === DebtDocNum)));
 
       this.TotalSumDebtChecked = 0
       for (let x = 0; x < this.DebtArray.length; x++) {

@@ -1042,6 +1042,44 @@ export class ClientsComponent implements OnInit, OnDestroy {
         }
       }
 
+      if (this.Admin === 'b2b' && this.AllClients[0].AO === 1 && this.Updating === "false"){
+
+        setTimeout(() => {
+          this.AllProducts = decompress(localStorage.getItem('AllProducts'))
+          this.AllProducts = JSON.parse(this.AllProducts)
+
+          for (let x = 0; x < this.AllProducts.length; x++) {
+            if (this.AllProducts[x].ItemExtra1 !== null) {
+              let data = this.ItemExtraOne.find(ob => ob.ItemExtra1 === this.AllProducts[x].ItemExtra1);
+              if (data === undefined && this.AllProducts[x].ItemExtra1.length > 1) {
+                this.ItemExtraOne.push(this.AllProducts[x])
+              }
+            }
+          }
+
+          this._ss.ItemExtra = this.ItemExtraOne
+
+          setTimeout(() => {
+
+                this._ss.OneClientInfo = this.AllClients[0]
+
+            this._ss.ClientForRETURN = this._ss.OneClientInfo.ClientId
+
+              this._ss.DocTypeName = "הזמנה"
+              this._ss.DocType = 11
+              this._ss.DocTypeShrion = 0
+
+
+            this._ss.AllClientsHold = this.AllClients
+            this.LoadingClient = true
+            setTimeout(() => {
+              this.router.navigate(['products'])
+            }, 100);
+          }, 100);
+        }, 10);
+
+      }
+
     }
 
     // ! ONINIT ENDS
