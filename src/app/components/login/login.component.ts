@@ -240,6 +240,7 @@ export class LoginComponent implements OnInit {
                           localStorage.setItem('AddProduct', this.VerifyUser.recordset[0].AddProduct)
                           localStorage.setItem('CustNum', this.VerifyUser.recordset[0].CustNum)
                           localStorage.setItem('IgnorMinPrice', this.VerifyUser.recordset[0].IgnorMinPrice)
+                          localStorage.setItem('Password', this.VerifyUser.recordset[0].Password)
 
 
                           this._ss.UpdateUserLoggedConnect({ AgentID: this._ss.AgentIdConnected }).subscribe(

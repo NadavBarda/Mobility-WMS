@@ -76,7 +76,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V621.8"
+  public VersionNumber = "V621.9"
 
   public SaveTeudotDohot = null
 
@@ -235,6 +235,16 @@ export class StoreService {
 
   public UpdateUserLogged(body) {
     return this.http.post(this.CustomerInformation.CustServer + '/mobil/changelogged', body, {
+      headers: { 'Content-type': 'application/json' },
+      responseType: "text"
+    })
+  }
+
+  // change password
+
+  changeAgentPassword(body){
+
+    return this.http.post(this.CustomerInformation.CustServer + '/mobil/users/change-password', body, {
       headers: { 'Content-type': 'application/json' },
       responseType: "text"
     })

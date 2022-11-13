@@ -1,5 +1,5 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { fromEvent, Observable, Subscription } from 'rxjs';
@@ -46,6 +46,10 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
   agentsToGet = []
 
+  form = this._fb.group({
+    password: ["", [Validators.required,Validators.minLength(3)]]
+  })
+
   @ViewChild('tableRight') rightSideOfTable: ElementRef<HTMLTableCellElement>
 
 
@@ -77,6 +81,8 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
     if (this.Admin !== 'true') {
       this.router.navigate(['clients'])
     } else {
+
+      this.canChangePassword()
 
       if (localStorage.getItem("CustNum") !== null) {
         this._ss.CustNum = localStorage.getItem("CustNum")
@@ -113,7 +119,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
 
               },
-              error:(err) =>  {
+              error: (err) => {
                 alert("שגיאת שרת")
               },
             })
@@ -204,6 +210,65 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
     this.resizeSubscription$.unsubscribe()
   }
 
+  isPasswordChangeEndpointAvailable = false
+  passChangePopupOpen = false
+
+
+  async canChangePassword() {
+    const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/users/change-password`, { method: "POST" })
+
+    if (res.status === 400) {
+      this.isPasswordChangeEndpointAvailable = true
+    }
+
+  }
+
+  chosenAgentName = ''
+  chosenAgentId = ''
+  changedPassword = false
+
+  handlePasswordChangePopupOpen(agent: string, name: string) {
+    this.chosenAgentName = name
+    this.chosenAgentId = agent
+
+    this.passChangePopupOpen = true
+
+  }
+
+  handlePasswordChange() {
+    const pass = this.form.controls.password.value
+
+    if (!pass || !this.chosenAgentId) return
+
+    const [AgentID, Password] = [this.chosenAgentId, pass]
+
+    this._ss.changeAgentPassword({ AgentID, Password }).subscribe({
+      next: (res: any) => {
+
+        const parsedRes = JSON.parse(res)
+
+
+        if (parsedRes.recordsets && parsedRes.rowsAffected[0] > 0) {
+          console.log('okay');
+          this.changedPassword = true
+        }
+
+      }, error: err => {
+        console.log(err);
+        alert('ישנה תקלת שרת, אנא נסו שנית מאוחר יותר')
+      }
+    })
+  }
+
+  handlePasswordChangePopupClose() {
+    this.chosenAgentName = ''
+    this.chosenAgentId = ''
+    this.changedPassword = false
+    this.passChangePopupOpen = false
+
+  }
+
+
   sortArr = [false, false, false, false]
 
   sort(valueToSortBy: string, arrayToSort: string, numberInstead = false) {
@@ -233,16 +298,16 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
     this.sortArr[0] = bool
 
-    if (numberInstead){
+    if (numberInstead) {
 
-      if (bool){
-        this[arrayToSort].sort((a,b)=> +a[valueToSortBy] - +b[valueToSortBy] )
+      if (bool) {
+        this[arrayToSort].sort((a, b) => +a[valueToSortBy] - +b[valueToSortBy])
       } else {
-        this[arrayToSort].sort((a,b)=> +b[valueToSortBy] - +a[valueToSortBy] )
+        this[arrayToSort].sort((a, b) => +b[valueToSortBy] - +a[valueToSortBy])
       }
     }
 
-    if (!numberInstead){
+    if (!numberInstead) {
 
       if (bool) {
         this[arrayToSort].sort((a, b) => new Intl.Collator('he').compare(b[valueToSortBy], a[valueToSortBy]));

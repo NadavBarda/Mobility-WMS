@@ -114,7 +114,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
 
           },
-          error:(err) =>  {
+          error: (err) => {
             alert("שגיאת שרת")
           },
         })
@@ -427,34 +427,24 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
     window.scrollTo(0, 0);
 
-    this.HelpAllClients = []
-
-    this.AllClients = []
+    this.HelpAllClients = this.AllClients = []
 
     this.currentPage = 1
 
-    // const val = this.form.controls['ClientSearch'].value.replace(/\*/,`\*`)
-    // const pattern = new RegExp(val,'gi')
+    const value = this.form.controls['ClientSearch'].value?.toLowerCase?.()
 
-    if (this.form.controls['ClientSearch'].value) {
-
-      const pattern = new RegExp(this.form.controls['ClientSearch'].value.replace(/[\/\\*+-?,]/g, ''), 'i')
-
-      console.log(pattern);
-
-      for (const client of this.AllClientsSearch) {
-
-        if (String(client.Client_Name + client.ClienId).search(pattern)) {
-          this.AllClients.push(client)
-        }
-
-      }
+    if (!value) {
+      this.AllClients = this.AllClientsSearch
 
     } else {
 
-      this.AllClients = this.AllClientsSearch
+      const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i')
 
+      this.AllClients = this.AllClientsSearch.filter(client => pattern.test(client.Client_Name || "") || pattern.test(client.ClientId || ""))
     }
+
+    this.currentPage = Math.ceil(this.AllClients.length / this.numOfItemsPerPage) < this.currentPage ? Math.ceil(this.AllClients.length / this.numOfItemsPerPage) : this.AllClients.length && !this.currentPage ? 1 : this.currentPage
+
 
   }
 

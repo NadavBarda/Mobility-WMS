@@ -44,7 +44,7 @@
             <form [formGroup]="form" (keyup)="SearchProducts()">
               <input class="header__search-input"
                 [type]="form.controls['SearchOptions'] | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric"
-                [placeholder]="ChoosenSection + ' חיפוש'" formControlName="ProductSearch"
+                [placeholder]="ChoosenSection" formControlName="ProductSearch"
                 style="text-align: center;font-size: 17px;font-weight: 600;" dir="rtl" id="productsearch"
                 autocomplete="off">
             </form>
