@@ -57,15 +57,32 @@
     <section class="report-table" *ngIf="Loading === false && LoadingBack === false" style="margin-top:40px;">
 
       <div class="content">
+        <div class="row">
 
-        <div class="report-table__button" [ngClass]="{'report-table__button_active': searchActive }"
+
+          <div class="report-table__button" [ngClass]="{'report-table__button_active': searchActive }"
           (click)="showHideFilterPopup(true)">
           חיפוש מתקדם
+        </div>
+
+        <div class="pages-div"><span class="left-arrow" (click)="changePage('+')" *ngIf="currentPage < Math.ceil(AllClients.length / (+numOfItemsPerPage || 50))"><img src="assets/images/dashboard/scroll-arrow.svg" alt=""></span>עמוד {{(!AllClients.length && '0') || currentPage}} מתוך {{Math.ceil(AllClients.length / numOfItemsPerPage )}}<span class="right-arrow" (click)="changePage('-')" *ngIf="currentPage > 1"><img src="assets/images/dashboard/scroll-arrow.svg" alt=""></span></div>
+        <div class="pagination-title">
+          <form [formGroup]="form">
+            <label for="pagination">מספר שורות לדף</label>
+            <select name="pagination" id="pagination" formControlName="Page">
+              <option [value]="50">50</option>
+              <option [value]="100">100</option>
+              <option [value]="200">200</option>
+              <option [value]="300">300</option>
+              <option [value]="500">500</option>
+            </select>
+          </form>
         </div>
 
         <div *ngIf="FilterLoading === true">
           טוען {{this.form.controls['DocType'].value}} אנא המתן
         </div>
+      </div>
 
         <div class="report-table__row report-table__row_between">
 
@@ -87,7 +104,7 @@
             </thead>
             <tbody class="report-table__table-body">
 
-              <tr *ngFor="let ata of AllClients;trackBy:trackByFnClient"
+              <tr *ngFor="let ata of AllClients.slice(((numOfItemsPerPage*currentPage) - numOfItemsPerPage),(numOfItemsPerPage*currentPage));trackBy:trackByFnClient"
                 (click)="TeudaClicked(ata.DocDocNum,ata.Company);document.body.classList.add('no-scroll');">
                 <td class="report-table__table-body-name">{{ata.DocCustCode}}</td>
                 <td class="report-table__table-body-name">{{ata.Client_Name}}</td>
@@ -116,7 +133,6 @@
         <h2 class="order-process__title">מעדכן </h2>
       </div>
       <div class="row">
-
       </div>
       <div class="row">
         <div class="order-process__image image">
@@ -124,33 +140,8 @@
         </div>
       </div>
       <div class="row">
-
-      </div>
-
-    </div>
-
-    <!-- markup for popup -->
-    <div class="popup" *ngIf="UpdateSystem === true">
-      <div class="overlay"></div>
-      <div class="order-cart__popup popup__content">
-        <div class="popup__close"></div>
-        <div class="order-cart__popup-image image">
-          <img src="/assets/images/basket/cancel-icon.gif" alt="photo">
-        </div>
-        <h2 class="order-cart__popup-title"> לעדכן תעודות ?</h2>
-        <div class="order-cart__popup-block row">
-          <button class="order-cart__popup-button order-cart__popup-button_send">
-            לא, חזור
-          </button>
-          <button class="order-cart__popup-button">
-            כן, עדכן
-          </button>
-        </div>
       </div>
     </div>
-    <!-- end markup for popup -->
-
-
   </div>
 </div>
 
@@ -159,15 +150,14 @@
   <div class="overlay"></div>
   <div class="report-table-popup report-table-popup_sort popup__content">
     <div class="popup__close" (click)="showHideFilterPopup(false)"></div>
-    <div class="report-table-popup__header" [ngClass]="{'report-table-popup__header_active': searchActive}">
+    <div class="report-table-popup__header">
       <div class="report-table-popup__header-search">
-        <button class="report-table-popup__header-search-button" *ngIf="searchActive"></button>
       </div>
-      <div class="report-table-popup__header-title" *ngIf="!searchActive">
+      <div class="report-table-popup__header-title">
         חיפוש מתקדם
       </div>
     </div>
-    <div class="report-table-popup__wrapper" *ngIf="!searchActive">
+    <div class="report-table-popup__wrapper">
       <div class="report-table-popup__content">
         <div
           class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding">
@@ -236,34 +226,6 @@
       </div>
       <div class="report-table-popup__button-wrapper" (click)="showHideFilterPopup(false)">
         <button class="report-table-popup__button">הצג תוצאות</button>
-      </div>
-    </div>
-    <div class="report-table-popup__wrapper" *ngIf="searchActive">
-      <div class="report-table-popup__search-content">
-        <div class="report-table-popup__row">
-          <div class="report-table-popup__search-button" (click)="searchFocus(false)">סנן</div>
-        </div>
-        <div class="report-table-popup__wrapper" *ngIf="reportSearch.value === ''">
-          <div class="report-table-popup__row report-table-popup__row_space-between">
-            <span class="report-table-popup__search-title">חיפושים אחרונים</span>
-            <span class="report-table-popup__search-clear">נקה</span>
-          </div>
-          <div class="report-table-popup__row">
-            <span class="report-table-popup__search-result">חלב</span>
-          </div>
-          <div class="report-table-popup__row">
-            <span class="report-table-popup__search-result">משקה חלב</span>
-          </div>
-          <div class="report-table-popup__row">
-            <span class="report-table-popup__search-result">קוטג' בקטנה </span>
-          </div>
-        </div>
-        <div class="report-table-popup__wrapper" *ngIf="reportSearch.value !== ''">
-          <div class="report-table-popup__row">
-            <span class="report-table-popup__search-result">משקה <span
-                class="report-table-popup__search-result-highlight">חלב</span> בטעם אייס קפה 340 מ"ל</span>
-          </div>
-        </div>
       </div>
     </div>
   </div>

@@ -143,6 +143,7 @@ export class HomeComponent implements OnInit {
         if (this.Date.toString().slice(0, 10) !== this.DateUpdate.toISOString().toString().slice(0, 10)) {
 
           this.updateCustomerInformation()
+          this.getUserInfo()
 
           this.ShowOptions = false
           this._ss.GetGroups().subscribe(
@@ -219,6 +220,7 @@ export class HomeComponent implements OnInit {
       } else {
 
         this.updateCustomerInformation()
+        this.getUserInfo()
 
         this.ShowOptions = false
         this._ss.GetGroups().subscribe(
@@ -347,23 +349,20 @@ export class HomeComponent implements OnInit {
     })
   }
 
-  // public myBoolean = 1
-  // @HostListener('window:beforeunload')
-  // confirmLeavingPageBeforeSaving(): boolean {
+  getUserInfo(){
+    const username = localStorage.getItem('AgentId')
+    const password = localStorage.getItem('Password')
 
-  //   return !this.myBoolean;
-  // }
+    if (username && password){
+      this._ss.loginService(username,password).subscribe({next:(res:any)=>{
+        if (res.recordset && !res.recordset.length){
+          localStorage.clear()
+          location.reload()
+        }
+      }})
+    }
+  }
 
-  // public canGoBack = 1
-  // @HostListener('window:popstate', ['$event'])
-  //   onBrowserBackBtnClose(event: Event) {
-
-  //     if (this.canGoBack) {
-  //       alert('Are you sure you want to go back and exit the review?');
-  //     }
-
-  //   }
-  //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>

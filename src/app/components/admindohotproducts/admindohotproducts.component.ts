@@ -252,7 +252,7 @@ export class AdmindohotproductsComponent implements OnInit {
 
     if (this.form.controls['ClientSearch'].value){
 
-      const pattern = new RegExp(this.form.controls['ClientSearch'].value.replace(/[\/\\*+-?,]/g, ''), 'i')
+      const pattern = new RegExp(this.form.controls['ClientSearch'].value.replace(/[\/*\+\-\?,]/g, ''), 'i')
 
       console.log(pattern);
 

@@ -13,7 +13,7 @@ interface OCIDWithRowNum extends OneClientInfoDebt{
 @Component({
   selector: 'app-clienthovot',
   templateUrl: './clienthovot.component.html',
-  styleUrls: ['./clienthovot.component.css']
+  styleUrls: ['./clienthovot.component.scss']
 })
 export class ClienthovotComponent implements OnInit,OnDestroy {
 

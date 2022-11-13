@@ -796,7 +796,7 @@
 
   .report-table__table-head-name,
   .report-table__table-body-name {
-    width: 222px;
+    width: 100%;
   }
 
   .report-table__table-head-quantity,
@@ -840,4 +840,27 @@
 
   input:indeterminate{
     box-shadow: inset 0px 0px 3px 1px lime;
+  }
+
+  tbody tr {
+    position: relative;
+    height: 8em;
+  }
+
+  .info{
+    position: absolute;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: 1em;
+    width: 100%;
+
+    &-top{
+      top:10px;
+    }
+
+    &-bottom{
+      bottom:10px;
+      font-size: smaller;
+    }
   }
