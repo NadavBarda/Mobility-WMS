@@ -788,11 +788,13 @@ tr:nth-child(even) {
 
 .fixed-header {
   display: flex;
-  gap: 3em;
+  // gap: 3em;
   position: fixed;
   width: 100%;
   background:white;
-  justify-content: center;
+  justify-content: space-evenly;
+  margin-top: 3vh;
+  max-width: 430px;
 
   & .box{
     border-right:1px solid #ddd;padding:1em;

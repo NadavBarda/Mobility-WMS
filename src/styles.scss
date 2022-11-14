@@ -85,6 +85,14 @@ a {
   flex-direction:column;
 }
 
+.flex-wrap{
+  flex-wrap:wrap;
+}
+
+.s-gap{
+  gap:1em;
+}
+
 .justify-align-center{
   display: flex;
   justify-content:center;
@@ -613,7 +621,7 @@ a {
   font-size: 22px;
   font-style: normal;
   font-weight: 700;
-  line-height: 12px;
+  line-height: 16px;
   letter-spacing: 0;
   text-align: center;
 

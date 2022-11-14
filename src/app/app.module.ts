@@ -13,7 +13,7 @@ import { ProductsComponent } from './components/products/products.component';
 import { TeudaComponent } from './components/teuda/teuda.component';
 import { ClientteudoteachComponent } from './components/clientteudoteach/clientteudoteach.component';
 import { ClienthovoteachComponent } from './components/clienthovoteach/clienthovoteach.component';
-import {FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DohotComponent } from './components/dohot/dohot.component';
 import { MobilitydashbordComponent } from './components/mobilitydashbord/mobilitydashbord.component';
 import { DailyreportComponent } from './components/dailyreport/dailyreport.component';
@@ -41,13 +41,13 @@ import { AdmincakeComponent } from './components/admincake/admincake.component';
 import { ClientactivComponent } from './components/clientactiv/clientactiv.component';
 import { AdminactivComponent } from './components/adminactiv/adminactiv.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import {ScrollingModule} from '@angular/cdk/scrolling';
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { DohotlekohotbydateComponent } from './components/dohotlekohotbydate/dohotlekohotbydate.component';
 import { BizoimlekohotyearComponent } from './components/bizoimlekohotyear/bizoimlekohotyear.component';
 import { MismachimComponent } from './components/mismachim/mismachim.component';
 import { MismachimeachComponent } from './components/mismachimeach/mismachimeach.component';
 import { DohotdinamicagentComponent } from './components/dohotdinamicagent/dohotdinamicagent.component';
-import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { PrivacyComponent } from './components/privacy/privacy.component';
 import { Clientactiv2Component } from './components/clientactiv2/clientactiv2.component';
 import { DohotmotzarimreverseComponent } from './components/dohotmotzarimreverse/dohotmotzarimreverse.component';
@@ -58,13 +58,13 @@ import { AdminGoalsComponent } from './components/admin-goals/admin-goals.compon
 import { AdminGoalsClientsComponent } from './components/admin-goals-clients/admin-goals-clients.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { environment } from '../environments/environment';
-import {MatFormFieldModule} from '@angular/material/form-field'
-import {MatSelectModule} from '@angular/material/select';
-import {MatIconModule} from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field'
+import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
 // import {MatCheckboxModule} from '@angular/material/checkbox';
 import { BarcodeReaderComponent } from './components/barcode-reader/barcode-reader.component';
 // import PdfJsViewerModule from 'ng2-pdfjs-viewer'
-import {MatButtonModule} from '@angular/material/button';
+import { MatButtonModule } from '@angular/material/button';
 import { DohotbizoimyaadimComponent } from './components/dohotbizoimyaadim/dohotbizoimyaadim.component';
 import { AdminUsersComponent } from './components/admin-users/admin-users.component';
 import { GetBorderColorDirective } from './Directives/get-border-color.directive';
@@ -76,6 +76,7 @@ import { ToMatrixPipe } from './Pipes/to-matrix.pipe';
 import { DetermineInputTypePipe } from './Pipes/determine-input-type.pipe';
 import { ReturnTimeFormattedPipe } from './Pipes/return-time-formatted.pipe';
 import { FormatStringWithEncodedSlashesPipe } from './Pipes/format-string-with-encoded-slashes.pipe';
+import { GetBackgroundDirective } from './Directives/get-background.directive';
 
 
 
@@ -142,7 +143,8 @@ import { FormatStringWithEncodedSlashesPipe } from './Pipes/format-string-with-e
     ToMatrixPipe,
     DetermineInputTypePipe,
     ReturnTimeFormattedPipe,
-    FormatStringWithEncodedSlashesPipe
+    FormatStringWithEncodedSlashesPipe,
+    GetBackgroundDirective
 
 
   ],

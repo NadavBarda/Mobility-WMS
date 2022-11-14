@@ -579,21 +579,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                   if (product.passedCustGroup) continue;
 
-                  //select distinct products.productid,isnull(V_AllProducts2Comp.price,v_prices.prc) itm ,
-                  //isnull(V_AllProducts2Comp.discount,isnull(V_CustGroupDiscount.dsc,v_prices.dsc)) as dsc from products
+                  if (this._ss.CustomerInformation.BlockCopyCustPrice !== '1'){
+                    product.ShowPrice = mehiron.prc
+                    product.Price = mehiron.prc
+                  }
 
-                  //left outer join V_AllProducts2Comp on products.productid = V_AllProducts2Comp.productid
-                  //and V_AllProducts2Comp.agentid = 98 and clientid = '13' and V_AllProducts2Comp.company = 1
-
-                  //left outer join [dbo].[V_CustGroupDiscount] on products.ItemDiscountGroupID = V_CustGroupDiscount.gr
-                  //and V_CustGroupDiscount.ag = 98 and clientid = '13' and V_CustGroupDiscount.cm = 1
-
-                  //inner join v_prices on products.productid = v_prices.it
-                  //and v_prices.pl = isnull(V_CustGroupDiscount.pl,CPL) and v_prices.ag = 98  and v_prices.cm = 1
-
-
-                  product.ShowPrice = mehiron.prc
-                  product.Price = mehiron.prc
                   product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100)
                   product.MinPrice = mehiron.mn
                   product.discount = mehiron.dsc
@@ -3418,7 +3408,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this.FormReset()
 
-    if (BD === 1 && BP === 1) {
+    if ((BD === 1 && BP === 1) || this._ss.CustomerInformation.BlockCopyCustPrice === '1') {
 
     } else {
 
@@ -3564,8 +3554,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
 
   }
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
+
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>

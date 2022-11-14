@@ -501,6 +501,10 @@ form{
   align-items: center;
 }
 
+.amounts-legend>span{
+  direction: rtl;
+}
+
 .input-styled{
 
   border: #f14668 1px solid;

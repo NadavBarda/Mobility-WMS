@@ -630,9 +630,11 @@
 
     <td class="report-table__table-body-name clickable" (click)="openClientCardPopup(t)">{{t.Client_Name}}</td>
                     <td class="report-table__table-body-quantity">{{t.AgentID }}</td>
-                    <td class="report-table__table-body-quantity" dir="ltr">{{t.TeudaTotalSum |
-                      currency:'ILS':'symbol':'1.0-2'}}
+
+                    <!-- ! Do not change number to currency. Yaron wants to keep it as number. 14/11/22 -->
+                    <td class="report-table__table-body-quantity" dir="ltr">{{t.TeudaTotalSum | number:'1.0-2'}}
                     </td>
+
                     <td class="report-table__table-body-quantity">
                       {{t.TeudaShowDate.toString().slice(0,2)}}.{{t.TeudaShowDate.toString().slice(3,5)}}.{{t.TeudaShowDate.toString().slice(6,10)}}
                     </td>
@@ -651,8 +653,6 @@
                     <td class="report-table__table-body-quantity" *ngIf="SeeTrucks === '1' && t.TruckNum !== '' "
                       style="color: green;">{{t.TruckNum}} </td>
                     <td class="report-table__table-body-quantity" [ngStyle]="{'color':t.TuedaErpDocNum && t.TeudaStatus === 1 ? '#36c836' : 'initial'}">{{t?.TuedaErpDocNum || t.TeudaNewNum}}</td>
-                    <!-- <td class="report-table__table-body-name" *ngIf="t.TeudaNewNum.length <1 "style="color:red" ><img src="assets/pdflogo.png"(click)="seeTeudaPdf(t.TeudaNum,t.TeudaNewNum,t.Client_Name)" style="height: 50px;width: 42px;"></td>
-                  <td class="report-table__table-body-name"  *ngIf="t.TeudaNewNum.length >1 "style="color:#38D88B" ><img src="assets/pdflogo.png"(click)="seeTeudaPdf(t.TeudaNum,t.TeudaNewNum,t.Client_Name)" style="height: 50px;width: 42px;"></td> -->
 
                     <td class="report-table__table-body-quantity" *ngIf="SeeTrucks !== '1'">
                       <input type="checkbox" style="height: 20px;width: 20px;"
@@ -677,183 +677,6 @@
               </table>
             </b>
           </div>
-          <!-- <br>
-          <button (click)="resetForm()">אפס</button>
-          <br>
-          <div class="dashboard-tables__row dashboard-tables__row_scroll" #tableDivToScroll>
-            <b>
-              <table class="report-table__table" cellspacing="0" style="position: relative;">
-                <thead class="report-table__table-head">
-                  <tr>
-
-                    <th class="report-table__table-head-name">תעודה</th>
-                    <th class="report-table__table-head-quantity"
-                      *ngIf="_ss.CustomerInformation.EditTeuda === '1'">ערוך תעודה</th>
-                    <th class="report-table__table-head-code"><form [formGroup]="searchForm">
-                      <input type="text" formControlName="Client_Name" id="" placeholder="שם לקוח" style="width:75px">
-                </form></th>
-                    <th class="report-table__table-head-quantity">סוכן</th>
-                    <th class="report-table__table-head-quantity">סכום</th>
-
-                    <th class="report-table__table-head-quantity">תאריך</th>
-                    <th class="report-table__table-head-quantity">שעה</th>
-                    <th class="report-table__table-head-quantity">שורות</th>
-                    <th class="report-table__table-head-quantity">סוג תעודה</th>
-                    <th class="report-table__table-head-quantity">סטטוס</th>
-                    <th class="report-table__table-head-quantity"
-                      *ngIf="_ss.CustomerInformation.CustChange2 === '1' ">עיר</th>
-                    <th class="report-table__table-head-quantity"
-                      *ngIf="_ss.CustomerInformation.CustChange2 === '1' ">ת.אספקה</th>
-                    <th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys === '2'">חברה</th>
-                    <th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'">משאית</th>
-                    <th class="report-table__table-head-quantity">ERP סטטוס</th>
-
-                    <th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'"> <button
-                        (click)="ChooseTruckPopAll = true">בחר משאית</button> </th>
-                    <th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1'"> סמן</th>
-
-
-                  </tr>
-                </thead>
-                <tbody class="report-table__table-body">
-
-                  <tr *ngFor="let t of Teudot; let index = index">
-                    <td class="report-table__table-body-name-clickable" *ngIf="t.TeudaNewNum.length <1"
-                      style="color:red"
-                      (click)="document.body.classList.add('no-scroll');seeTeuda(t.TeudaNum,index)">
-                      {{t.TeudaNum.toString().slice(7,13)}}</td>
-                    <td class="report-table__table-body-name-clickable" *ngIf="t.TeudaNewNum.length >1"
-                      style="color:#38D88B"
-                      (click)="seeTeuda(t.TeudaNum,index);document.body.classList.add('no-scroll');">{{t.TeudaNewNum}}
-                    </td>
-                    <td class="report-table__table-body-name" *ngIf="_ss.CustomerInformation.EditTeuda === '1'">
-                      <button (click)="EditTeuda(t.TeudaNewNum,t.TeudaNum,index)"
-                        *ngIf="t.TeudaStatus && t.TeudaStatus !== 1 && t.TeudaStatus !== 0 && t.TeudaStatus !== 3"><span>ערוך</span></button>
-                    </td>
-                    <td class="report-table__table-body-name">{{t.Client_Name}}</td>
-                    <td class="report-table__table-body-quantity">{{t.AgentID }}</td>
-                    <td class="report-table__table-body-quantity" dir="ltr">{{t.TeudaTotalSum | number:'1.0-2':'en-US'}}
-                    </td>
-                    <td class="report-table__table-body-quantity">
-                      {{t.TeudaShowDate.toString().slice(0,2)}}.{{t.TeudaShowDate.toString().slice(3,5)}}.{{t.TeudaShowDate.toString().slice(6,10)}}
-                    </td>
-                    <td class="report-table__table-body-quantity">{{t.TeudaShowTime}}</td>
-                    <td class="report-table__table-body-quantity">{{t.TotalLines}}</td>
-                    <td class="report-table__table-body-quantity">{{t.TeudaTypeName }}</td>
-                    <td class="report-table__table-body-quantity">{{t.TeudaStatus || t.Status}}</td>
-                    <td class="report-table__table-body-quantity"
-                      *ngIf="_ss.CustomerInformation.CustChange2 === '1'">{{t.TeudaDeliveryCity}}</td>
-                    <td class="report-table__table-body-quantity"
-                      *ngIf="_ss.CustomerInformation.CustChange2 === '1'">
-                      {{(t.SupplyDate ? t.SupplyDate : t.TeudaSupplyDate) | date : 'dd.MM.yyyy'}}
-                    </td>
-                    <td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys === '2'">{{t.Company}}</td>
-                    <td class="report-table__table-body-quantity" (click)="ChooseTruck(t.TeudaNum)"
-                      *ngIf="SeeTrucks === '1' && t.TruckNum === '' " style="color: red;">בחר משאית</td>
-                    <td class="report-table__table-body-quantity" *ngIf="SeeTrucks === '1' && t.TruckNum !== '' "
-                      style="color: green;">{{t.TruckNum}} </td>
-                    <td class="report-table__table-body-quantity">{{t?.TuedaErpDocNum || t.TeudaNewNum}}</td> -->
-          <!-- <td class="report-table__table-body-name" *ngIf="t.TeudaNewNum.length <1 "style="color:red" ><img src="assets/pdflogo.png"(click)="seeTeudaPdf(t.TeudaNum,t.TeudaNewNum,t.Client_Name)" style="height: 50px;width: 42px;"></td>
-                  <td class="report-table__table-body-name"  *ngIf="t.TeudaNewNum.length >1 "style="color:#38D88B" ><img src="assets/pdflogo.png"(click)="seeTeudaPdf(t.TeudaNum,t.TeudaNewNum,t.Client_Name)" style="height: 50px;width: 42px;"></td> -->
-
-          <!-- <td class="report-table__table-body-quantity" *ngIf="SeeTrucks !== '1'">
-                      <input type="checkbox" style="height: 20px;width: 20px;"
-                        (change)="OrderChecked(t.TeudaNum,t.TeudaTotalSum)">
-                    </td>
-
-                    <td class="report-table__table-body-quantity" *ngIf="SeeTrucks === '1' && t.TruckNum === '' ">
-                      <input type="checkbox" style="height: 20px;width: 20px;"
-                        (change)="OrderChecked(t.TeudaNum,t.TeudaTotalSum)">
-                    </td>
-
-                    <td class="report-table__table-body-quantity" *ngIf="SeeTrucks === '1' && t.TruckNum !== '' "
-                      style="color: green;">{{t.TruckNum}} </td>
-
-                    <td class="report-table__table-body-quantity" *ngIf="t.Status===2 && LoaingConfirm === false"
-                      (click)="AdminConfirmOrder(t.TeudaNum)">
-                      <div class="dashboard-tables__table-button" style="color:#38D88B">הגדר</div>
-                    </td>
-                  </tr>
-
-                </tbody>
-              </table>
-            </b>
-          </div> -->
-          <!-- <br>
-          <br> -->
-
-          <!-- <div class="dashboard-tables__row dashboard-tables__row_scroll">
-
-            <table class="dashboard-tables__table-big table" cellspacing="0" style="height: 200px;">
-              <thead class="table__head">
-                <tr>
-                  <th class="dashboard-tables__table-big-column_name table__head-column">שם סוכן</th>
-                  <th class="dashboard-tables__table-big-column_name table__head-column">קוד סוכן</th>
-                  <th class="dashboard-tables__table-big-column_name table__head-column">סטטוס</th>
-                  <th class="dashboard-tables__table-big-column_name table__head-column">מנהל</th>
-                  <th class="dashboard-tables__table-big-column_name table__head-column">נתק סוכן</th>
-                  <th class="dashboard-tables__table-big-column_name table__head-column">הגדר מנהל </th>
-                  <th class="dashboard-tables__table-big-column_name table__head-column"> בטל מנהל</th>
-                </tr>
-              </thead>
-              <tbody id="first-table" class="table__body" style="height: 200px;">
-                <tr *ngFor="let a of Agents">
-                  <td class="dashboard-tables__table-big-column_name table__head-column">{{a.UserName}}</td>
-                  <td class="dashboard-tables__table-big-column_name table__head-column">{{a.AgentID}}</td>
-                  <td class="dashboard-tables__table-big-column_name table__head-column">{{a.Logged}}</td>
-                  <td class="dashboard-tables__table-big-column_name table__head-column">{{a.Admin}}</td>
-                  <td
-                    class="dashboard-tables__table-big-column_name table__head-column dashboard-tables__table-column_button"
-                    (click)="AdminAgentLoggout(a.AgentID)" style="color: #38D88B;">
-                    <div class="dashboard-tables__table-button" style="color:red">נתק</div>
-                  </td>
-                  <td class="dashboard-tables__table-big-column_name table__head-column"
-                    (click)="AdminAgent(a.AgentID)">
-                    <div class="dashboard-tables__table-button" style="color:#38D88B">הגדר</div>
-                  </td>
-                  <td class="dashboard-tables__table-big-column_name table__head-column"
-                    (click)="AdminAgentFalse(a.AgentID)">
-                    <div class="dashboard-tables__table-button" style="color:red">בטל</div>
-                  </td>
-                </tr>
-
-              </tbody>
-            </table>
-            <h2 *ngIf="Loading===true" style="text-align: right;"> טוען...</h2>
-          </div> -->
-
-          <!-- <div class="dashboard-tables__row dashboard-tables__row_scroll">
-            <table class="dashboard-tables__table-big table" cellspacing="0">
-              <thead class="table__head">
-                <tr>
-                  <th class="dashboard-tables__table-big-column_name table__head-column" style="width: 200px;">עדכונים
-                  </th>
-
-                </tr>
-              </thead>
-              <tbody id="second-table" class="table__body">
-                <tr class="dashboard-tables__table-big-row dashboard-tables__table-big-row_active">
-
-                  <td class="dashboard-tables__table-big-column_date table__head-column" style="width: 100%;"><b> תאריך
-                      - {{DateUpdateCommet}} שעה - {{TimeUpdateCommet}} גרסא - {{_ss.VersionNumber}}</b>
-                  </td>
-
-
-                </tr>
-
-                <tr
-                  *ngFor="let comment of versionHistoryNotes.slice(versionHistoryNotes.length -6, versionHistoryNotes.length).reverse(), let i = index"
-                  class="dashboard-tables__table-big-row dashboard-tables__table-big-row_active"
-                  [ngStyle]="{'direction': i == 0 ? 'ltr':'', 'text-align': i == 0 ? 'start':''}">
-                  <td class="dashboard-tables__table-big-column_name table__head-column"
-                    style="width: 100%;direction:ltr;text-align: start;">
-                    {{comment}}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-
-          </div> -->
         </div>
       </div>
     </section>
