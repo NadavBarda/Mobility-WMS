@@ -3386,9 +3386,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 
     if (this.AllOrder.find(order => order.TeudaPackQuantity == 0 && order.TeudaQuantity == 0 && order.TeudaBonusQuantity == 0)) {
+
       alert('תעודה בוטלה, אנא וודא שבכל התעודות יש כמות')
       this.ButtonsShowSentAllTeudotOne = false
       this.CancelSendOpenTeudotOne()
+
+
+
     } else {
 
       this.TotalSumOAllOrder = 0

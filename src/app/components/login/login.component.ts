@@ -220,8 +220,10 @@ export class LoginComponent implements OnInit {
                         this._ss.AgentIdConnected = this.VerifyUser.recordset[0].AgentID
 
                         if (this.VerifyUser.recordset[0].Logged === "1" && this._ss.CustomerInformation.CustExtra4 === '1') {
+
                           this.AlreadyLogged = true
                           this.Loading = false
+                          
                         } else {
 
                           localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));

@@ -6,7 +6,6 @@ import { StoreService } from '../services/store.service';
 })
 export class GetBorderColorDirective implements OnChanges {
 
-  // @Input() appGetBorderColor
   @Input() TeudaPackQuantity
   @Input() TeudaQuantity
   @Input() TeudaBonusQuantity
@@ -20,13 +19,23 @@ export class GetBorderColorDirective implements OnChanges {
     const el: HTMLDivElement = this.element.nativeElement
 
     if ( this.CC != null) {
+
+      let color = this.CC
+
+      if (typeof this.CC === 'string') this.CC = this.CC.toLowerCase()
+
       if (!this.CC){
-
+        color = 'grey'
       }
-      // TODO orange or magenta? Needs to test
-      if (this.CC == 'orange'){
 
+      // ? orange == magenta according to original code ?
+      if (this.CC === 'orange'){
+
+        color = 'magenta'
       }
+
+      el.style.background = color
+
     }
 
 

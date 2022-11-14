@@ -4,7 +4,7 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import bb, { Chart, pie } from "billboard.js";
-import { catchError, forkJoin, from, map, mergeMap, of, throwError, timeout, timer } from 'rxjs';
+import { catchError, from, mergeMap, of } from 'rxjs';
 
 @Component({
   selector: 'app-graph',
@@ -258,8 +258,17 @@ export class GraphComponent implements OnInit {
     const thirdCharData = this.returnChartOptionsTemplate()
 
     for (const i in this.monthsResData) {
+
       // console.log(secondChartInfo);
-      const agentName = this.AdminSeeAgentsMain.find(resdata => resdata.ag == this.monthsResData[i][0].ag).agn
+
+      // const agentName = this.AdminSeeAgentsMain.find(resdata => resdata.ag == this.monthsResData[i]?.[0]?.ag)?.agn
+
+      const agent = this.AdminSeeAgentsMain.find(resdata => resdata.ag == this.monthsResData[i]?.[0]?.ag)
+
+      const agentName = (agent.ag || "") + ' - ' + (agent.agn || "")
+
+
+
       if (this.monthsResData?.[i]?.[0]?.tot) {
 
         this.monthTotal += this.monthsResData[i][this.selectedMonth].tot

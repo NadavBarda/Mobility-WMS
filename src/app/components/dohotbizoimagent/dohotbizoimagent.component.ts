@@ -1,17 +1,18 @@
 
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit, Inject,OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
+import {Subject, takeUntil,BehaviorSubject} from 'rxjs'
 
 @Component({
   selector: 'app-dohotbizoimagent',
   templateUrl: './dohotbizoimagent.component.html',
   styleUrls: ['./dohotbizoimagent.component.css']
 })
-export class DohotbizoimagentComponent implements OnInit {
+export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
 
@@ -31,6 +32,11 @@ export class DohotbizoimagentComponent implements OnInit {
   public HasMultipleCompanys
   reportSearch = null
   history=history
+
+  destroy$ = new Subject<void>()
+
+  bizoimTotal$:BehaviorSubject<number>
+  bizoimAverage$:BehaviorSubject<number>
 
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
@@ -92,33 +98,40 @@ export class DohotbizoimagentComponent implements OnInit {
               this.Bizoim.push(this.BizoimCompany[x])
             }
           }
-          // Bizoim With Only With Relevant Months
+
           const biz = this.Bizoim.slice(0, new Date().getMonth()+1)
+          this.bizoimTotal$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0))
+          this.bizoimAverage$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length)
+
+          this.bizoimTotal$.pipe(takeUntil(this.destroy$))
+          this.bizoimAverage$.pipe(takeUntil(this.destroy$))
+
+          // Bizoim With Only With Relevant Months
 
 
-          this.Bizoim.push({
-            MM:'ממוצע',
-            Tot:biz.reduce((prev,curr)=>prev + +(curr.Tot||0), 0) / biz.length,
-            Ltot:biz.reduce((prev,curr)=>prev + +(curr.Ltot||0), 0) / biz.length,
-            Ahuz:biz.reduce((prev,curr)=>prev + +(curr.Ahuz||0), 0) / biz.length,
-          })
+          // this.Bizoim.push({
+          //   MM:'ממוצע',
+          //   Tot:biz.reduce((prev,curr)=>prev + +(curr.Tot||0), 0) / biz.length,
+          //   Ltot:biz.reduce((prev,curr)=>prev + +(curr.Ltot||0), 0) / biz.length,
+          //   Ahuz:biz.reduce((prev,curr)=>prev + +(curr.Ahuz||0), 0) / biz.length,
+          // })
 
-          if (this._ss.CustomerInformation.CustChange3 === '1'){
-            this.Bizoim[this.Bizoim.length - 1].Yaad2 = biz.reduce((prev,curr)=>prev + +(curr.Yaad2||curr.Yaad||0), 0) / (biz.length)
-          }
+          // if (this._ss.CustomerInformation.CustChange3 === '1'){
+          //   this.Bizoim[this.Bizoim.length - 1].Yaad2 = biz.reduce((prev,curr)=>prev + +(curr.Yaad2||curr.Yaad||0), 0) / (biz.length)
+          // }
 
 
 
-          this.Bizoim.push({
-            MM:'סה"כ',
-            Tot:biz.reduce((prev,curr)=>prev + +(curr.Tot||0), 0),
-            Ltot:biz.reduce((prev,curr)=>prev + +(curr.Ltot||0), 0),
-            Ahuz:biz.reduce((prev,curr)=>prev + +(curr.Ahuz||0), 0),
-          })
+          // this.Bizoim.push({
+          //   MM:'סה"כ',
+          //   Tot:biz.reduce((prev,curr)=>prev + +(curr.Tot||0), 0),
+          //   Ltot:biz.reduce((prev,curr)=>prev + +(curr.Ltot||0), 0),
+          //   Ahuz:biz.reduce((prev,curr)=>prev + +(curr.Ahuz||0), 0),
+          // })
 
-          if (this._ss.CustomerInformation.CustChange3 === '1'){
-            this.Bizoim[this.Bizoim.length - 1].Yaad2 = biz.reduce((prev,curr)=>prev + +(curr.Yaad2||curr.Yaad||0), 0)
-          }
+          // if (this._ss.CustomerInformation.CustChange3 === '1'){
+          //   this.Bizoim[this.Bizoim.length - 1].Yaad2 = biz.reduce((prev,curr)=>prev + +(curr.Yaad2||curr.Yaad||0), 0)
+          // }
 
 
 
@@ -139,6 +152,12 @@ export class DohotbizoimagentComponent implements OnInit {
     }
 
 
+
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next()
+    this.destroy$.complete()
 
   }
 
@@ -221,8 +240,19 @@ export class DohotbizoimagentComponent implements OnInit {
       }
     }
   }
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
+
+
+  refreshSubjects(){
+
+    const biz = this.Bizoim.slice(0, new Date().getMonth()+1)
+
+
+    this.bizoimTotal$.next(biz.reduce((p, c) => p + c.Tot, 0))
+    this.bizoimAverage$.next(biz.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length)
+
+  }
+
+
 }
 //=====================================================================================================================================================================================================================================================================>
 //=====================================================================================================================================================================================================================================================================>

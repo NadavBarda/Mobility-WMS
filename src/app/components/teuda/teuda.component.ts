@@ -114,7 +114,7 @@ export class TeudaComponent implements OnInit {
     //TODO
     //? Check why this is here. Was date pipe not known to developer?
     //! Is necessary for db and following systems that are fed by it
-    this.Date.setHours(this.Date.getHours() + 3);
+    this.Date.setHours(this.Date.getHours() + 2);
 
     console.log({Doctype:this._ss.DocType});
 
