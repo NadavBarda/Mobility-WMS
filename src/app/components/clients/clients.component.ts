@@ -1212,7 +1212,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       for (let x = 0; x < this.AllClients.length; x++) {
 
-        if (localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "88" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "11" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "170" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "171" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "172" + this.AllClients[x].company) !== null) {
+        if (localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "88" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "11" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "170" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "171" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "172" + this.AllClients[x].company) !== null|| localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "777" + this.AllClients[x].company) !== null) {
           this.AllClients[x].Azmana = true
         }
         if (localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "7" + this.AllClients[x].company) !== null) {
@@ -1579,21 +1579,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
 
   public AskOfflineWork() {
     this.ConfirmOffline = true
@@ -1748,6 +1733,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   public Vardisplaylength170
   public Vardisplaylength171
   public Vardisplaylength172
+  Vardisplaylength777
   public VardisplaylengthHelp
   public DocTypePerClient
 
@@ -1763,6 +1749,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this.Vardisplaylength170 = []
     this.Vardisplaylength171 = []
     this.Vardisplaylength172 = []
+    this.Vardisplaylength777 = []
 
     for (let x = 0; x < this.AllClients.length; x++) {
       if (this.AllClients[x].ClientId === ClientId) {
@@ -1935,6 +1922,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
                 this.Vardisplaylength172 = JSON.parse(this.Vardisplaylength172)
                 if (document.getElementById("numofitems172") !== null) {
                   document.getElementById("numofitems172").innerHTML = "[" + this.Vardisplaylength172.length + "]"
+                }
+
+              }
+              if (localStorage.getItem("AllOrder" + ClientId + '777' + company) !== null) {
+                if (document.getElementById("doc777") !== null) {
+                  document.getElementById("doc777").style.color = "#38D88B"
+                }
+
+                this.Vardisplaylength777 = localStorage.getItem("AllOrder" + ClientId + '777' + company)
+                this.Vardisplaylength777 = JSON.parse(this.Vardisplaylength777)
+                if (document.getElementById("numofitems777") !== null) {
+                  document.getElementById("numofitems777").innerHTML = "[" + this.Vardisplaylength777.length + "]"
                 }
 
               }
