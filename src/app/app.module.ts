@@ -77,6 +77,7 @@ import { DetermineInputTypePipe } from './Pipes/determine-input-type.pipe';
 import { ReturnTimeFormattedPipe } from './Pipes/return-time-formatted.pipe';
 import { FormatStringWithEncodedSlashesPipe } from './Pipes/format-string-with-encoded-slashes.pipe';
 import { GetBackgroundDirective } from './Directives/get-background.directive';
+import { ItemExtraReportComponent } from './components/item-extra-report/item-extra-report.component';
 
 
 
@@ -144,7 +145,8 @@ import { GetBackgroundDirective } from './Directives/get-background.directive';
     DetermineInputTypePipe,
     ReturnTimeFormattedPipe,
     FormatStringWithEncodedSlashesPipe,
-    GetBackgroundDirective
+    GetBackgroundDirective,
+    ItemExtraReportComponent
 
 
   ],
