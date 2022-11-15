@@ -1,19 +1,21 @@
 
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit, HostListener, Inject,OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from "@angular/router"
+import { Router, TitleStrategy } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
+import { Location } from '@angular/common';
 import { compress, decompress } from 'lz-string';
+import { Users } from 'src/app/Interfaces/users';
+import {Subject,takeUntil,catchError,of,from,mergeMap} from 'rxjs'
 
 @Component({
   selector: 'app-dohotbizoimgvia',
   templateUrl: './dohotbizoimgvia.component.html',
   styleUrls: ['./dohotbizoimgvia.component.css']
 })
-export class DohotbizoimgviaComponent implements OnInit {
+export class DohotbizoimgviaComponent implements OnInit,OnDestroy {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location:Location) { }
 
   toogleInput = false;
   showFilterPopup = false;
@@ -35,10 +37,18 @@ export class DohotbizoimgviaComponent implements OnInit {
 
   reportSearch = null
 
+  admin = localStorage.getItem('Admin')
+
+  isInAdminPage = location.href.includes('admin')
+
+  destroy$ = new Subject<void>()
+
+  agentsForAdmin = []
+
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
 
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
     if (this._ss.CustomerInformation === null) {
@@ -79,30 +89,39 @@ export class DohotbizoimgviaComponent implements OnInit {
     }
     )
 
-    if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+    if (this.admin) this.admin = JSON.parse(this.admin)
 
-      this._ss.UserNameConnected = localStorage.getItem('UserName')
-      this._ss.AgentIdConnected = localStorage.getItem('AgentId')
-
-      this._ss.GetBizoimGvia().subscribe(
-        res => {
-
-          this.BizoimCompany = res
-          this.BizoimCompany = this.BizoimCompany.recordset
-
-          for (let x = 0; x < this.BizoimCompany.length; x++) {
-            if (this.BizoimCompany[x].cm === 1) {
-              this.Bizoim.push(this.BizoimCompany[x])
-            }
-          }
-
-
-        }
-      )
-
+    if (this.admin && this.isInAdminPage){
+      await this.handleGetAgents()
+      await this.handleGetAdminStats()
     } else {
-      this.router.navigate(['login'])
-    }
+
+
+      if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+
+        this._ss.UserNameConnected = localStorage.getItem('UserName')
+        this._ss.AgentIdConnected = localStorage.getItem('AgentId')
+
+        this._ss.GetBizoimGvia().subscribe(
+          res => {
+
+            this.BizoimCompany = res
+            this.BizoimCompany = this.BizoimCompany.recordset
+
+            for (let x = 0; x < this.BizoimCompany.length; x++) {
+              if (this.BizoimCompany[x].cm === 1) {
+                this.Bizoim.push(this.BizoimCompany[x])
+              }
+            }
+
+
+          }
+          )
+
+        } else {
+          this.router.navigate(['login'])
+        }
+      }
 
     if (localStorage.getItem('AllProducts') !== null) {
 
@@ -117,19 +136,131 @@ export class DohotbizoimgviaComponent implements OnInit {
 
   }
 
+  ngOnDestroy(): void {
+      this.destroy$.next()
+  }
+
+  async handleGetAgents(){
+    try {
+      this.agentsForAdmin = await this.getAgentsList()
+    } catch (error) {
+
+    }
+  }
+
+  gviaAdminRes = []
+
+  async handleGetAdminStats(){
+
+    const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimGviaCustomAgent(ag.AgentID).pipe(catchError(err => of({}))))
+
+    const MAX_PARALLEL_QUERIES = 1;
+        const observables = agentsArr$
+        from(observables)
+          .pipe(mergeMap(observable => observable, MAX_PARALLEL_QUERIES),takeUntil(this.destroy$))
+          .subscribe({
+
+            next: partialResults => {
+              this.gviaAdminRes = this.gviaAdminRes.concat(partialResults);
+            },
+            complete: () => {
+
+              console.log({result:this.gviaAdminRes});
+
+              this.Bizoim = this.gviaAdminRes.reduce((p,c)=>{
+
+                if (!p.length){
+                  return c.recordset
+                }
+
+                const y1 = c.recordset[0]
+                const y2 = c.recordset[1]
+
+                p[0] = {...p[0],tsum:(p?.[0]?.tsum || 0) + (+y1?.tsum || 0)}
+                p[1] = {...p[1],tsum:(p?.[1]?.tsum || 0) + (+y2?.tsum || 0)}
+
+                return p
+              },[])
+            }
+          }
+          );
+
+  }
+
+  async handleGetAdminStatsMonthly(year){
+
+    const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimGviaYearSelectedCustomAgent(year,ag.AgentID).pipe(catchError(err => of([]))))
+
+    const initialArr = new Array(12).fill({cm:1,yy1:year,Mm1:0,tsum:0,cash:0}).map((y,i)=>({...y,Mm1:(1 + +i)+""}))
+
+    const MAX_PARALLEL_QUERIES = 1;
+        const observables = agentsArr$
+        from(observables)
+          .pipe(mergeMap(observable => observable, MAX_PARALLEL_QUERIES),takeUntil(this.destroy$))
+          .subscribe({
+
+            next: partialResults => {
+              this.YearCompany = this.YearCompany.concat(partialResults);
+            },
+            complete: () => {
+
+              this.SelectedYear = this.YearCompany = this.YearCompany.reduce((p,c)=>{
+
+                const y1 = c.recordset
+
+                for (const i in y1) {
+                  const month = y1[i].Mm1
+                  let monthToUpdate = p.findIndex(pM=> +pM.Mm1 === +month)
+                  if (monthToUpdate > -1){
+                  p[monthToUpdate] = {...p[monthToUpdate],tsum:p[monthToUpdate].tsum + y1[i].tsum}
+                  }
+                }
+
+                return p
+              },initialArr)
+              console.log({result:this.YearCompany});
+            }
+          }
+          );
+
+  }
+
+
+  async getAgentsList(){
+    return await new Promise<Users[]>((resolve,rej)=>{
+
+      this._ss.GetAllAgents().pipe(takeUntil(this.destroy$)).subscribe({next:res=>{
+        if (typeof res === 'object' && res.recordset){
+          return resolve(res.recordset)
+        }
+
+        rej()
+
+      },error:err=>{
+        console.log({err});
+        rej()
+      }})
+    })
+  }
+
   //=====================================================================================================================================================================================================================================================================>
-  public YearCompany
+  public YearCompany = []
   public SelectedYear
-  public SeeOneYear(Year) {
+  async SeeOneYear(Year) {
 
     this.First = false
     this.Second = true
 
-    this._ss.GetBizoimGviaYearSelected(Year).subscribe(
-      res => {
+    if (this.admin && this.isInAdminPage){
+      this.handleGetAdminStatsMonthly(Year)
+      return
+    }
 
-        this.YearCompany = res
-        this.YearCompany = this.YearCompany.recordset
+    this._ss.GetBizoimGviaYearSelected(Year).subscribe(
+      (res:any) => {
+
+        this.YearCompany = res.recordset
+        // this.YearCompany = this.YearCompany.recordset
         this.SelectedYear = this.YearCompany
 
       }
@@ -141,6 +272,10 @@ export class DohotbizoimgviaComponent implements OnInit {
   public SelectedMonth
 
   public GetByMonth(Year, Month) {
+
+    if (this.admin && this.isInAdminPage){
+      return
+    }
 
     this.Second = false
     this.Third = true

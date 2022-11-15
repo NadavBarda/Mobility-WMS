@@ -693,16 +693,32 @@ export class StoreService {
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimgvia' + '/' + this.AgentIdConnected)
 
   }
+   GetBizoimGviaCustomAgent(agent='0') {
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimgvia' + '/' + agent)
+
+  }
 
   public GetBizoimGviaYearSelected(Year) {
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimyear' + '/' + this.AgentIdConnected + '/' + Year)
 
   }
+   GetBizoimGviaYearSelectedCustomAgent(Year,agent=0) {
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimyear' + '/' + agent + '/' + Year)
+
+  }
 
   public GetBizoimGviaYearMonthSelected(Year, Month) {
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimmonth' + '/' + this.AgentIdConnected + '/' + Year + '/' + Month)
+
+  }
+
+   GetBizoimGviaYearMonthSelectedCustomAgent(Year, Month, agent=0) {
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimmonth' + '/' + agent + '/' + Year + '/' + Month)
 
   }
 

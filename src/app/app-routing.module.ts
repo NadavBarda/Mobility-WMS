@@ -87,6 +87,7 @@ const routes: Routes = [
   { path: "dohotbizoimagent", component: DohotbizoimagentComponent },
   { path: "dohotbizoimlekohot", component: DohotbizoimlekohotComponent },
   { path: "dohotbizoimgvia", component: DohotbizoimgviaComponent },
+  { path: "dohotbizoimgvia-admin", component: DohotbizoimgviaComponent },
   { path: "mobilitydashbord", component: MobilitydashbordComponent },
   { path: "admin-goals", component: AdminGoalsComponent },
   { path: 'admin-goals-clients', component: AdminGoalsClientsComponent },

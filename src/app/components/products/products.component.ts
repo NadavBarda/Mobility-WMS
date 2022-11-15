@@ -1776,6 +1776,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.windowVisibilitySubscription$.unsubscribe()
+
+    const shouldKeepOrder = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0)
+
+    if (!shouldKeepOrder.length){
+      localStorage.removeItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+    }
+
   }
 
   //==========================================================================================================================================================>
