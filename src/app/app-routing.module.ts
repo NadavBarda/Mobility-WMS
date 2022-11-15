@@ -51,6 +51,7 @@ import { BarcodeReaderComponent } from './components/barcode-reader/barcode-read
 import { DohotbizoimyaadimComponent } from './components/dohotbizoimyaadim/dohotbizoimyaadim.component';
 import { AdminUsersComponent } from './components/admin-users/admin-users.component';
 import { DohotAgentCategoriesPerformanceComponent } from './components/dohot-agent-categories-performance/dohot-agent-categories-performance.component';
+import { ItemExtraReportComponent } from './components/item-extra-report/item-extra-report.component';
 
 
 const routes: Routes = [
@@ -111,6 +112,7 @@ const routes: Routes = [
   { path: 'dohotbizoimyaadim', component: DohotbizoimyaadimComponent },
   { path: 'admin-users', component: AdminUsersComponent },
   { path: 'dohot-agent-categories-performance', component: DohotAgentCategoriesPerformanceComponent },
+  { path: 'item-extra-report-component', component: ItemExtraReportComponent },
   { path: "**", redirectTo: "" }
 
 ];

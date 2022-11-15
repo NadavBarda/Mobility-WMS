@@ -1,17 +1,18 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import bb, { Chart, pie } from "billboard.js";
-import { catchError, from, mergeMap, of } from 'rxjs';
+import { catchError, from, mergeMap, of, Subject, takeUntil } from 'rxjs';
+import { Users } from 'src/app/Interfaces/users';
 
 @Component({
   selector: 'app-graph',
   templateUrl: './graph.component.html',
   styleUrls: ['./graph.component.css']
 })
-export class GraphComponent implements OnInit {
+export class GraphComponent implements OnInit,OnDestroy {
   // graphType = 'type-1';
   // burgerMenu = false;
   // burgerMenuNoScroll = false;
@@ -67,6 +68,12 @@ export class GraphComponent implements OnInit {
 
   monthArr = new Array(12).fill('').map((v, i) => i)
   monthTotal = 0
+
+  agentsFromV_Users:any[]
+
+  destroy$ = new Subject<void>()
+
+  timeoutID
 
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
@@ -138,8 +145,26 @@ export class GraphComponent implements OnInit {
     }
   }
 
-  getAgentList() {
-    this._ss.GetAgentsList(this.agentsToGet).subscribe(
+  ngOnDestroy(): void {
+    this.destroy$.next()
+    this.destroy$.complete()
+
+    if (this.timeoutID != null){
+      clearTimeout(this.timeoutID)
+    }
+
+    const charts = document.querySelectorAll('.bb')
+
+    charts.forEach(el=>{
+
+      if (el){
+        el.remove()
+      }
+    })  
+  }
+
+  async getAgentList() {
+    this._ss.GetAgentsList(this.agentsToGet).pipe(takeUntil(this.destroy$)).subscribe(
       async (res: any) => {
 
         const thisComponent = this
@@ -157,7 +182,7 @@ export class GraphComponent implements OnInit {
 
           // Boy do I love Set. Much faster than .filter
           companiesSet.add(this.AdminSeeAgentsMain[x].cm)
-          this.agentsToSuffocateServerWithQueries.add(this.AdminSeeAgentsMain[x].ag)
+          // this.agentsToSuffocateServerWithQueries.add(this.AdminSeeAgentsMain[x].ag)
 
           if (this.AdminSeeAgentsMain[x].td.slice(0, 10) === this.TodayDate.toISOString().slice(0, 10)) {
 
@@ -172,9 +197,18 @@ export class GraphComponent implements OnInit {
         this.shouldShowCompanies = [...companiesSet].length
 
 
-        const agentsArr = [...this.agentsToSuffocateServerWithQueries]
+        this.agentsFromV_Users = []
 
-        const agentsArr$ = agentsArr.map(ag => this._ss.AdminAgentsSalesThird(ag, 1).pipe(catchError(err => of([]))))
+         try {
+
+          this.agentsFromV_Users = await this.getAgentsList()
+         } catch (error) {
+
+         }
+        // const agentsArr = [...this.agentsToSuffocateServerWithQueries]
+
+
+        const agentsArr$ = this.agentsFromV_Users.map(ag => this._ss.AdminAgentsSalesThird(ag.AgentID, 1).pipe(catchError(err => of([]))))
 
         // forkJoin(agentsArr$).subscribe({
         //   next: res => {
@@ -193,12 +227,11 @@ export class GraphComponent implements OnInit {
         const MAX_PARALLEL_QUERIES = 1;
         const observables = agentsArr$
         from(observables)
-          .pipe(mergeMap(observable => observable, MAX_PARALLEL_QUERIES))
+          .pipe(mergeMap(observable => observable, MAX_PARALLEL_QUERIES),takeUntil(this.destroy$))
           .subscribe({
 
             next: partialResults => {
               this.monthsResData = this.monthsResData.concat(partialResults);
-              console.log("got partial");
             },
             complete: () => {
 
@@ -227,6 +260,39 @@ export class GraphComponent implements OnInit {
     )
   }
 
+  async getAgentsList(){
+    return await new Promise<Users[]>((resolve,rej)=>{
+
+      this._ss.GetAllAgents().pipe(takeUntil(this.destroy$)).subscribe({next:res=>{
+        if (typeof res === 'object' && res.recordset){
+          return resolve(res.recordset)
+        }
+
+        rej()
+
+      },error:err=>{
+        console.log({err});
+        rej()
+      }})
+    })
+  }
+  async getYearlyStats(){
+    return await new Promise<any[]>((resolve,rej)=>{
+
+      this._ss.AdminAgentsSalesSecond(1).pipe(takeUntil(this.destroy$)).subscribe({next:(res:any)=>{
+        if (typeof res === 'object' && res.recordset){
+          return resolve(res.recordset)
+        }
+
+        rej()
+
+      },error:err=>{
+
+        rej()
+      }})
+    })
+  }
+
   returnChartOptionsTemplate() {
     // bb.generate({
     //   legend:{
@@ -246,7 +312,7 @@ export class GraphComponent implements OnInit {
 
   columnsForLegend: { [something: string]: string[] } = {}
 
-  initiateCharts(firstChartData) {
+  async initiateCharts(firstChartData) {
     // const { height, width } = this.windowDimensions
 
     console.log({ firstChartData, agents: this.AdminSeeAgents });
@@ -263,13 +329,18 @@ export class GraphComponent implements OnInit {
 
       // const agentName = this.AdminSeeAgentsMain.find(resdata => resdata.ag == this.monthsResData[i]?.[0]?.ag)?.agn
 
-      const agent = this.AdminSeeAgentsMain.find(resdata => resdata.ag == this.monthsResData[i]?.[0]?.ag)
+      const agent = this.AdminSeeAgentsMain.find(resdata => this.monthsResData[i].length && resdata.ag == this.monthsResData[i]?.[0]?.ag)
 
-      const agentName = (agent.ag || "") + ' - ' + (agent.agn || "")
+      let agentName = 'ללא שם'
+
+      if (agent){
+
+         agentName = (agent?.ag || "") + ' - ' + (agent?.agn || "")
+      }
 
 
 
-      if (this.monthsResData?.[i]?.[0]?.tot) {
+      if (agent && this.monthsResData?.[i]?.[0]?.tot) {
 
         this.monthTotal += this.monthsResData[i][this.selectedMonth].tot
 
@@ -277,13 +348,26 @@ export class GraphComponent implements OnInit {
         secondChartData.columns.push(
           [agentName, this.monthsResData[i][this.selectedMonth].tot]
         )
+        }
 
-      }
+    }
+
+
+    let yearly = []
+
+    try {
+
+     yearly = await this.getYearlyStats()
+    } catch (error) {
+      console.log({error});
+    }
+
+    for (const agent of yearly) {
+      const agentUser = this.agentsFromV_Users.find(vuser=>agent.ag === vuser.AgentID)
       thirdCharData.columns.push(
-        [agentName, this.monthsResData[i].reduce((p, c) => +p + +c.tot, 0)])
+        [agentUser.AgentID + ' - ' + agentUser.UserName, agent.tot])
 
-      this.yearTotal += this.monthsResData[i].reduce((p, c) => p + c.tot, 0)
-
+        this.yearTotal += agent.tot
     }
 
     this.loadedGraph = true
@@ -314,7 +398,7 @@ export class GraphComponent implements OnInit {
     secondChartData.columns.sort((a, b) => b[1] - a[1])
     thirdCharData.columns.sort((a, b) => b[1] - a[1])
 
-    setTimeout(() => {
+    this.timeoutID = setTimeout(() => {
 
 
       this.chart = bb.generate({
@@ -323,10 +407,7 @@ export class GraphComponent implements OnInit {
         },
         data: {...firstChartData,
           onclick: (d, element) => {
-            // this._ss.openDohotFourthOnAgent = this.AdminSeeAgentsMain.find(see => see.agn == d.name)
-            // this._ss.openDohotFourthOnAgent.month = this.selectedMonth
-            // console.log(this._ss.openDohotFourthOnAgent);
-            console.log({d,element});
+
             this.router.navigate(['adminbizoaazmanot'])
 
           },},
@@ -342,7 +423,8 @@ export class GraphComponent implements OnInit {
         data: {
           ...secondChartData,
           onclick: (d, element) => {
-            this._ss.openDohotFourthOnAgent = this.AdminSeeAgentsMain.find(see => see.agn == d.name)
+            const nameArr = d.name.split(' ')
+            this._ss.openDohotFourthOnAgent = this.AdminSeeAgentsMain.find(see => see.ag == nameArr[0])
             this._ss.openDohotFourthOnAgent.month = this.selectedMonth
             console.log(this._ss.openDohotFourthOnAgent);
             this.router.navigate(['adminbizoahevra'])
@@ -364,8 +446,9 @@ export class GraphComponent implements OnInit {
         data: {
           ...thirdCharData,
           onclick: (d, element) => {
-            this._ss.openDohotThirdOnAgent = this.AdminSeeAgentsMain.find(see => see.agn == d.name)
-            console.log(this._ss.openDohotThirdOnAgent);
+            const nameArr = d.name.split(' ')
+            this._ss.openDohotThirdOnAgent = this.AdminSeeAgentsMain.find(see => see.ag == nameArr[0])
+            console.log({openDohot:this._ss.openDohotThirdOnAgent,nameArr});
             this.router.navigate(['adminbizoahevra'])
 
           },

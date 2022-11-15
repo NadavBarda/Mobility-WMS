@@ -307,7 +307,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               if (fromLS){
 
-
                 this._ss.allGroupDiscounts = this.allGroupDiscounts = JSON.parse(decompress(fromLS))
                 console.log({groupDiscounts:this.allGroupDiscounts})
 
@@ -315,7 +314,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               } else {
 
-                this._ss.GetGroupDiscounts().subscribe({
+                if (this._ss.CustomerInformation.CustChange8 == '1'){
+
+
+                  this._ss.GetGroupDiscounts().subscribe({
                   next:res=>{
 
                     if (typeof res == 'string' || !res.recordset.length ){
@@ -329,11 +331,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                       this.handleGroupDiscountsClientAndCompanyFilter()
                     }
-                    }, error:err=>{
+                  }, error:err=>{
 
-                      console.log({msg:"groupdiscounts error",err})
+                    console.log({msg:"groupdiscounts error",err})
 
-                    }})
+                  }})
+                }
               }
 
             } else {

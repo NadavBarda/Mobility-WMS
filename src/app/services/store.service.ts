@@ -1042,6 +1042,10 @@ export class StoreService {
 
   }
 
+  getItemExtraProducts(){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-product-extra-data/${this.AgentIdConnected}/${this.CompanyNum || 1}`)
+  }
+
 
   getNumOfProductsPurchasedWithClient(){
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/get-count-per-client-products/' + this.AgentIdConnected)
