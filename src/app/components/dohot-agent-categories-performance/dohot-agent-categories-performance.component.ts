@@ -374,7 +374,7 @@ export class DohotAgentCategoriesPerformanceComponent implements OnInit,OnDestro
     this.Loading = true
     this.FirstPage = false
     this.SecondPage = true
-    this._ss.EachClientDohotYear(ClientId, AgentId, Company, Year).subscribe(
+    this._ss.EachClientDohotYear(ClientId, Company, Year, AgentId).subscribe(
       res => {
 
         this.BizoimEach = res

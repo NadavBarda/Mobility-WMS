@@ -4,7 +4,8 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
-import { Subject, takeUntil } from 'rxjs';
+import { Users } from 'src/app/Interfaces/users';
+import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs'
 
 @Component({
   selector: 'app-bizoimlekohotyear',
@@ -41,8 +42,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
   public LastPage = false
 
-  public BizoimEach
-  public BizoimEach2
+  public BizoimEach = []
+  public BizoimEach2 = []
 
   public ShowCompanys
 
@@ -57,6 +58,12 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
   public LastPage2 = false
 
   currentClientNameAndID
+
+  admin = localStorage.getItem('Admin')
+
+  isInAdminPage = location.href.includes('admin')
+
+  agentsForAdmin = []
 
   destroy$ = new Subject<void>()
 
@@ -73,7 +80,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
   oneTeudaInfoAverage$ = new Subject<number>()
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
-  ngOnInit(): void {
+  async ngOnInit() {
 
     this.bizoimTotal$.pipe(takeUntil(this.destroy$))
     this.bizoimAverage$.pipe(takeUntil(this.destroy$))
@@ -126,59 +133,74 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
       Company: ["", Validators.required],
     })
 
+
+
     if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+
+      if (this.admin) this.admin = JSON.parse(this.admin)
+
       this.Loading = true
-      this._ss.UserNameConnected = localStorage.getItem('UserName')
-      this._ss.AgentIdConnected = localStorage.getItem('AgentId')
 
-      this._ss.GetBizoimLekohotYear().subscribe(
-        res => {
+      if (this.admin && this.isInAdminPage) {
 
-          this.AllClientsSearch = res
-          this.AllClientsSearch = this.AllClientsSearch.recordset
-          this.BizoimSwitch = this.AllClientsSearch
+        await this.handleGetAgents()
+        await this.handleGetAdminStats()
 
-          this.test = this.DateToday.toISOString().toString().slice(5, 7)
-          this.test2 = this.DateToday.toISOString().toString().slice(0, 4)
+      } else {
 
-          for (let x = 0; x < this.AllClientsSearch.length; x++) {
-            this.AllClientsSearch[x].Yy1 = JSON.stringify(this.AllClientsSearch[x].Yy1)
-            this.AllClientsSearch[x].Client_Name = this.AllClientsSearch[x].cn
-            this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].cl
 
-            this.Bizoim.push(this.AllClientsSearch[x])
+        this._ss.UserNameConnected = localStorage.getItem('UserName')
+        this._ss.AgentIdConnected = localStorage.getItem('AgentId')
 
-          }
+        this._ss.GetBizoimLekohotYear().subscribe(
+          res => {
 
-          this.BizoimSwitch = this.AllClientsSearch
+            this.AllClientsSearch = res
+            this.AllClientsSearch = this.AllClientsSearch.recordset
+            this.BizoimSwitch = this.AllClientsSearch
 
-          this.AllClientsSearch = this.Bizoim
+            this.test = this.DateToday.toISOString().toString().slice(5, 7)
+            this.test2 = this.DateToday.toISOString().toString().slice(0, 4)
 
-          this.Bizoim.sort(function (a, b) {
-            return b.ahuz - a.ahuz;
-          });
+            for (let x = 0; x < this.AllClientsSearch.length; x++) {
+              this.AllClientsSearch[x].Yy1 = JSON.stringify(this.AllClientsSearch[x].Yy1)
+              this.AllClientsSearch[x].Client_Name = this.AllClientsSearch[x].cn
+              this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].cl
 
-          this.Loading = false
+              this.Bizoim.push(this.AllClientsSearch[x])
 
-          setTimeout(() => {
-            this.refreshSubjects('bizoim')
-          }, 0);
-
-          if (this._ss.ParamBitzoimClientCard !== null) {
-            console.log(this._ss.ParamBitzoimClientCard);
-
-            let data = this.Bizoim.find(ob => ob.cl === this._ss.ParamBitzoimClientCard);
-            if (data !== undefined) {
-              console.log(data);
-
-              this.MoveToDohotBizoimLekohotEachYear({ ClientId: data.cl, AgentId: data.ag, Company: data.cm, Year: data.Yy1, Client_Name: data.Client_Name })
-              //{ClientId, AgentId, Company, Year,Client_Name}
             }
+
+            this.BizoimSwitch = this.AllClientsSearch
+
+            this.AllClientsSearch = this.Bizoim
+
+            this.Bizoim.sort(function (a, b) {
+              return b.ahuz - a.ahuz;
+            });
+
+            this.Loading = false
+
+            setTimeout(() => {
+              this.refreshSubjects('bizoim')
+            }, 0);
+
+            if (this._ss.ParamBitzoimClientCard !== null) {
+              console.log(this._ss.ParamBitzoimClientCard);
+
+              let data = this.Bizoim.find(ob => ob.cl === this._ss.ParamBitzoimClientCard);
+              if (data !== undefined) {
+                console.log(data);
+
+                this.MoveToDohotBizoimLekohotEachYear({ ClientId: data.cl, AgentId: data.ag, Company: data.cm, Year: data.Yy1, Client_Name: data.Client_Name })
+                //{ClientId, AgentId, Company, Year,Client_Name}
+              }
+            }
+
+
           }
-
-
-        }
-      )
+        )
+      }
 
     } else {
       this.router.navigate(['login'])
@@ -209,36 +231,220 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
+  async getAgentsList() {
+    return await new Promise<Users[]>((resolve, rej) => {
 
-  refreshSubjects(mode:'bizoim'|'bizoimEach'|'bizoimEach2'|'oneTeudaInfo'){
+      this._ss.GetAllAgents().pipe(takeUntil(this.destroy$)).subscribe({
+        next: res => {
+          if (typeof res === 'object' && res.recordset) {
+            return resolve(res.recordset)
+          }
+
+          rej()
+
+        }, error: err => {
+          console.log({ err });
+          rej()
+        }
+      })
+    })
+  }
+
+  async handleGetAgents() {
+    try {
+      this.agentsForAdmin = await this.getAgentsList()
+    } catch (error) {
+
+    }
+  }
+
+  async handleGetAdminStats() {
+
+    const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimLekohotYearCustomAgent(ag.AgentID).pipe(catchError(err => of({}))))
+
+    const MAX_PARALLEL_QUERIES = 1;
+    const observables = agentsArr$
+    from(observables)
+      .pipe(mergeMap(observable => observable, MAX_PARALLEL_QUERIES), takeUntil(this.destroy$))
+      .subscribe({
+
+        next: partialResults => {
+          this.Bizoim = this.Bizoim.concat(partialResults);
+        },
+        complete: () => {
+
+          console.log({ result: this.Bizoim });
+
+          this.Bizoim = Object.values(this.Bizoim.reduce((p, c) => {
+
+            for (const client of c.recordset) {
+              if (p[client.cl]) {
+
+                p[client.cl].Tot += +client.Tot
+                p[client.cl].Ltot += +client.Ltot
+                p[client.cl].ahuz = (client.Ltot ? client.Tot / client.Ltot : client.Tot) * 100
+
+              } else {
+                p[client.cl] = client
+                p[client.cl].Client_Name = client.cn
+                p[client.cl].ClientId = client.cl
+              }
+            }
+
+
+
+            return p
+          }, {}))
+
+          this.BizoimSwitch = this.AllClientsSearch = [...this.Bizoim]
+
+          this.Bizoim.sort(function (a, b) {
+            return b.ahuz - a.ahuz;
+          });
+
+          console.log({ bizSorted: this.Bizoim.map(bz => bz.cl).sort() });
+
+          this.Loading = false
+
+
+          setTimeout(() => {
+            this.refreshSubjects('bizoim')
+          }, 0);
+
+        }
+      }
+      );
+
+  }
+
+  async handleGetAdminStatsMonths({ ClientId, Company, Year }) {
+
+    const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.EachClientDohotYear(ClientId, Company, Year, ag.AgentID).pipe(catchError(err => of({}))))
+
+    this.BizoimEach = []
+
+    const initialArr = new Array(12).fill({ cm: Company, Yy1: Year, Mm1: 0, Tot: 0, Ltot: 0, ahuz: 0, cl: ClientId }).map((y, i) => ({ ...y, Mm1: (1 + +i > 9 ? 1 + +i : '0' + (1 + +i)) + "" }))
+
+    const MAX_PARALLEL_QUERIES = 1;
+    const observables = agentsArr$
+    from(observables)
+      .pipe(mergeMap(observable => observable, MAX_PARALLEL_QUERIES), takeUntil(this.destroy$))
+      .subscribe({
+
+        next: partialResults => {
+          this.BizoimEach = this.BizoimEach.concat(partialResults);
+        },
+        complete: () => {
+
+          console.log({ result: this.BizoimEach });
+
+          this.BizoimEach = this.BizoimEach.reduce((p, c) => {
+
+            if (c.recordset) {
+
+              const y1 = c.recordset
+
+              for (const i in y1) {
+                const month = y1[i].Mm1
+                let monthToUpdate = p.findIndex(pM => +pM.Mm1 === +month)
+                if (monthToUpdate > -1) {
+                  p[monthToUpdate] = { ...p[monthToUpdate], Tot: p[monthToUpdate].Tot + y1[i].Tot, Ltot: p[monthToUpdate].Ltot + y1[i].Ltot }
+
+                  if (p[monthToUpdate].Tot) {
+                    p[monthToUpdate].ahuz = (p[monthToUpdate].Ltot ? p[monthToUpdate].Tot / p[monthToUpdate].Ltot : p[monthToUpdate].Tot) * 100
+
+                  }
+
+                }
+              }
+            }
+
+            return p
+          }, initialArr)
+
+          this.Loading = false
+
+
+          setTimeout(() => {
+            this.refreshSubjects('bizoimEach')
+          }, 0);
+
+        }
+      }
+      );
+
+  }
+  async handleGetAdminStatsMonthsSingle({ ClientId, Company, Year, Month }) {
+
+    const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.EachClientDohot(ClientId, Company, Month,Year, ag.AgentID).pipe(catchError(err => of({}))))
+
+    this.BizoimEach2 = []
+
+    const MAX_PARALLEL_QUERIES = 1;
+    const observables = agentsArr$
+    from(observables)
+      .pipe(mergeMap(observable => observable, MAX_PARALLEL_QUERIES), takeUntil(this.destroy$))
+      .subscribe({
+
+        next: partialResults => {
+          this.BizoimEach2 = this.BizoimEach2.concat(partialResults);
+        },
+        complete: () => {
+
+          console.log({ result: this.BizoimEach2 });
+
+          this.BizoimEach2 = this.BizoimEach2.reduce((p, c) => {
+
+            if (c.recordset) {
+
+              p = [...p,...c.recordset]
+            }
+
+            return p
+          }, [])
+
+          this.Loading = false
+
+
+          setTimeout(() => {
+            this.refreshSubjects('bizoimEach2')
+          }, 0);
+
+        }
+      }
+      );
+
+  }
+
+  refreshSubjects(mode: 'bizoim' | 'bizoimEach' | 'bizoimEach2' | 'oneTeudaInfo') {
 
     setTimeout(() => {
 
 
-      if (mode === 'bizoim'){
-      this.bizoimTotal$.next(this.Bizoim.reduce((p,c)=> p + c.Tot,0))
-      this.bizoimAverage$.next(this.Bizoim.reduce((p,c)=> p + c.Tot,0) / this.Bizoim.length)
-      return
-    }
+      if (mode === 'bizoim') {
+        this.bizoimTotal$.next(this.Bizoim.reduce((p, c) => p + c.Tot, 0))
+        this.bizoimAverage$.next(this.Bizoim.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length)
+        return
+      }
 
-    if (mode === 'bizoimEach'){
-      this.bizoimEachTotal$.next(this.BizoimEach.reduce((p,c)=> p + c.Tot,0))
-      this.bizoimEachAverage$.next(this.BizoimEach.reduce((p,c)=> p + c.Tot,0) / this.BizoimEach.length)
-      return
-    }
+      if (mode === 'bizoimEach') {
+        this.bizoimEachTotal$.next(this.BizoimEach.reduce((p, c) => p + c.Tot, 0))
+        this.bizoimEachAverage$.next(this.BizoimEach.reduce((p, c) => p + c.Tot, 0) / this.BizoimEach.length)
+        return
+      }
 
-    if (mode === 'bizoimEach2'){
-      this.bizoimEach2Total$.next(this.BizoimEach2.reduce((p,c)=> p + c.tsum,0))
-      this.bizoimEach2Average$.next(this.BizoimEach2.reduce((p,c)=> p + c.tsum,0) / this.BizoimEach2.length)
-      return
-    }
+      if (mode === 'bizoimEach2') {
+        this.bizoimEach2Total$.next(this.BizoimEach2.reduce((p, c) => p + c.tsum, 0))
+        this.bizoimEach2Average$.next(this.BizoimEach2.reduce((p, c) => p + c.tsum, 0) / this.BizoimEach2.length)
+        return
+      }
 
-    if (mode === 'oneTeudaInfo'){
-      this.oneTeudaInfoTotal$.next(this.OneTeudaInfo.reduce((p,c)=> p + c.prc,0))
-      this.oneTeudaInfoAverage$.next(this.OneTeudaInfo.reduce((p,c)=> p + c.prc,0) / this.OneTeudaInfo.length)
-      return
-    }
-  }, 0);
+      if (mode === 'oneTeudaInfo') {
+        this.oneTeudaInfoTotal$.next(this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0))
+        this.oneTeudaInfoAverage$.next(this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0) / this.OneTeudaInfo.length)
+        return
+      }
+    }, 0);
 
   }
 
@@ -410,7 +616,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 
   //THIS IS IN THE SAME PAGE NOT IN NEW PAGE
-  public MoveToDohotBizoimLekohotEachYear({ ClientId, AgentId, Company, Year, Client_Name }) {
+  async MoveToDohotBizoimLekohotEachYear({ ClientId, AgentId, Company, Year, Client_Name }) {
     //cl,b.ag,b.cm,b.Yy1
 
     this.currentClientNameAndID = `${ClientId}${Client_Name ? ' - ' + Client_Name : ''}`
@@ -418,32 +624,49 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
     this.Loading = true
     this.FirstPage = false
     this.SecondPage = true
-    this._ss.EachClientDohotYear(ClientId, AgentId, Company, Year).subscribe(
-      res => {
 
-        this.BizoimEach = res
-        this.BizoimEach = this.BizoimEach.recordset
+    if (this.admin && this.isInAdminPage) {
+
+      await this.handleGetAdminStatsMonths({ ClientId, Company, Year })
+      return
+
+    }
+
+
+    this._ss.EachClientDohotYear(ClientId, Company, Year, AgentId).subscribe(
+      (res: any) => {
+
+        // this.BizoimEach = res
+        this.BizoimEach = res.recordset
 
 
         this.Loading = false
+
 
         this.refreshSubjects('bizoimEach')
 
       }
     )
+
   }
 
-  public MoveToDohotBizoimLekohotEach(ClientId, Company, Month, Year) {
+  async MoveToDohotBizoimLekohotEach(ClientId, Company, Month, Year) {
 
     this.Loading = true
     this.SecondPage = false
     this.ThirdPage = true
+
+    if (this.admin && this.isInAdminPage) {
+
+      await this.handleGetAdminStatsMonthsSingle({ ClientId, Company, Year, Month })
+      return
+
+    }
+
     this._ss.EachClientDohot(ClientId, Company, Month, Year).subscribe(
-      res => {
+      (res: any) => {
 
-        this.BizoimEach2 = res
-        this.BizoimEach2 = this.BizoimEach2.recordset
-
+        this.BizoimEach2 = res.recordset
 
         this.Loading = false
 

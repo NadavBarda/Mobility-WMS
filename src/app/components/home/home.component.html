@@ -14,9 +14,11 @@
         <div class="logo" (click)="handleSecretDisconnect()">
           <img src="/assets/images/logo.svg" alt="mobility">
         </div>
-        <div class="header-burger image" (click)="showHideMenu(true)">
+        <div class="header-burger image">
+      </div>
+        <!-- <div class="header-burger image" (click)="showHideMenu(true)">
           <img src="/assets/images/header/burger-red.svg" alt="photo">
-        </div>
+        </div> -->
       </div>
       <marquee direction="right" style="font-size: 1.7em;padding-bottom: 10px;">
         {{this._ss.CustomerInformation.CustNotes}}</marquee>
@@ -177,7 +179,7 @@
 
   <!-- main menu markup -->
   <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
-    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
+    <div class="empty-line"></div>
     <div class="main-menu__content">
       <div class="main-menu__row main-menu__logo">
         <div class="main-menu__logo-image image">
@@ -444,3 +446,14 @@
   </div>
 </div>
 <!-- ========================= -->
+
+<button class="button-one alternative-hamburger" aria-expanded="false" #btn (click)="openMenuAndAnimateButton(btn)">
+  <svg fill="var(--button-color)" class="hamburger" viewBox="0 0 100 100" width="30">
+    <rect class="line top" width="80" height="10" x="10" y="25" rx="5">
+  </rect>
+  <rect class="line middle" width="80" height="10" x="10" y="45" rx="5">
+  </rect>
+  <rect class="line bottom" width="80" height="10" x="10" y="65" rx="5">
+  </rect>
+</svg>
+</button>

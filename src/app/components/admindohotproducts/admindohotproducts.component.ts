@@ -258,7 +258,7 @@ export class AdmindohotproductsComponent implements OnInit {
 
       for (const client of this.AllClientsSearch) {
 
-        if (String(client.Client_Name + client.ClienId).search(pattern)) {
+        if (String(client.Client_Name + client.ClienId).match(pattern)) {
           this.AllClients.push(client)
           this.longestName = Math.max(this.longestName, client.Client_Name.length)
         }

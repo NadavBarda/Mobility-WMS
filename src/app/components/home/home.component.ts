@@ -764,6 +764,36 @@ export class HomeComponent implements OnInit {
 
    image.src = src;
   }
+
+
+  openMenuAndAnimateButton(btn:HTMLButtonElement){
+
+    const currentState = btn.getAttribute("data-state");
+    const isClosed = (currentState ?? 'closed') === "closed"
+
+    if (isClosed) {
+      btn.setAttribute("data-state", "opened");
+      btn.setAttribute("aria-expanded", "true");
+    } else {
+      btn.setAttribute("data-state", "closed");
+      btn.setAttribute("aria-expanded", "false");
+    }
+
+    this.burgerMenu = isClosed
+
+    if (isClosed) {
+      this.headerRelative = isClosed;
+      this.burgerMenuNoScroll = isClosed;
+    } else {
+      setTimeout(() => {
+        this.headerRelative = isClosed;
+        this.burgerMenuNoScroll = isClosed;
+      }, 1000);
+    }
+
+
+  }
+
   //==========================================================================================================================================================>
   burgerMenu = false;
   burgerMenuNoScroll = false;

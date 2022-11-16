@@ -720,3 +720,6 @@
     background-color: unset;
   }
 
+.no-padding{
+  padding:0;
+}

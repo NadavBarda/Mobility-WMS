@@ -38,6 +38,8 @@ export class AdminGoalsComponent implements OnInit {
 
   Months = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]
 
+  history=history
+
   ngOnInit(): void {
     if (this._ss.CustomerInformation === null) {
       if (localStorage.getItem("CustomerInformation") !== null) {

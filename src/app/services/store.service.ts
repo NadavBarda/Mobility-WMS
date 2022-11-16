@@ -76,7 +76,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V622.1"
+  public VersionNumber = "V622.3"
 
   public SaveTeudotDohot = null
 
@@ -167,6 +167,10 @@ export class StoreService {
 
   openDohotThirdOnAgent
   openDohotFourthOnAgent
+
+  prefersHovotFullTableDesign = false
+
+  receipts = []
 
   //===========================================================================================================================================>
   //Email
@@ -597,6 +601,13 @@ export class StoreService {
 
   }
 
+   GetBizoimLekohotYearCustomAgent(agent=0) {
+
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimlekohotyear' + '/' + agent)
+
+  }
+
   getBizoimYaadim(cm = 1) {
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/goals-agent-yaadim/' + this.AgentIdConnected + '/' + cm)
   }
@@ -605,20 +616,20 @@ export class StoreService {
   //==============================================================================================================================================>
   //get bizoim lekohot each(32) ---> ( כל אחד ביצועים לקוחות)
 
-  public EachClientDohot(ClientId, Company, Month, Year) {
+  public EachClientDohot(ClientId, Company, Month, Year, AgentId = this.AgentIdConnected) {
 
     ClientId = formatStringWithEncodedSlashes(ClientId)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimeachclient' + '/' + ClientId + '/' + this.AgentIdConnected + '/' + Company + '/' + Month + '/' + Year)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimeachclient' + '/' + ClientId + '/' + AgentId + '/' + Company + '/' + Month + '/' + Year)
 
   }
 
 
-  public EachClientDohotYear(ClientId, AgentId, Company, Year) {
+  public EachClientDohotYear(ClientId, Company, Year, AgentId = this.AgentIdConnected) {
 
     ClientId = formatStringWithEncodedSlashes(ClientId)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimeachclientyear' + '/' + ClientId + '/' + this.AgentIdConnected + '/' + Company + '/' + Year)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimeachclientyear' + '/' + ClientId + '/' + AgentId + '/' + Company + '/' + Year)
 
   }
 
@@ -1131,6 +1142,34 @@ export class StoreService {
   checkIfImageExistInServer(file){
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-image-download/${file}`)
   }
+
+  getAllReceipts(){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-all-receipts/`)
+  }
+
+  getReceiptsFiltered(ClientId:string,AgentID?:string,company?:number){
+
+    ClientId = formatStringWithEncodedSlashes(ClientId)
+
+    let queries = ''
+
+    if (AgentID || company){
+
+      queries = '?'
+
+      queries += AgentID ? `AgentID=${AgentID}` : ``
+
+      const cm = `company=${company}`
+
+      queries += company ? AgentID ? `&${cm}` : cm : ''
+    }
+
+
+
+
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-all-receipts/${ClientId}${queries}`)
+  }
+  //==============================================================================================================================================>
   //==============================================================================================================================================>
   //==============================================================================================================================================>
   //==============================================================================================================================================>
