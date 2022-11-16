@@ -40,6 +40,11 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
   windowWidth = window.innerWidth
 
+  shouldProductPopupShow
+  document = document
+
+  ItemExtraDetails = []
+
   ngOnInit(): void {
 
     window.scrollTo(0, 0);
@@ -123,6 +128,8 @@ export class DohotmotzarimmlayComponent implements OnInit {
       }
       ///// Take Of / And r For Tires Down/////
 
+      this.getItemExtras()
+
       this._ss.RefreshMlayServiceDefault1().subscribe(
         res => {
 
@@ -165,6 +172,28 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
   trackByFnProduct(ap) {
     return ap.ProductId
+  }
+
+  productToShowInPopup = []
+
+  handlePopup(ProductId:string){
+
+    // ProductId = ProductId.toLowerCase()
+
+    const comparer = ProductId.toLowerCase()
+
+    this.productToShowInPopup = this.ItemExtraDetails.filter(search=>search.ProductID.toLowerCase() === comparer).map(pop=>({...pop,ProductID : ProductId}))
+
+  }
+
+  getItemExtras(){
+    this._ss.getItemExtraProducts().subscribe({next:(res:any)=>{
+      if (res?.recordset?.length){
+        this.ItemExtraDetails = res.recordset
+      }
+    }, error:(err)=>{
+
+    }})
   }
 
 

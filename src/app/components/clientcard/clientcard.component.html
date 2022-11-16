@@ -187,6 +187,16 @@
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
           </div>
         </div>
+        <div class="client-profile__block row clickable" (click)="router.navigate(['mismachim-receipts'])" *ngIf="Admin !== 'b2b' && isNotPartOfPopup && receipts.length">
+          <div class="client-profile__image image col">
+            <img src="/assets/images/client-profile/documents-icon.svg" alt="image">
+          </div>
+        <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">קבלות</div>
+          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">{{receipts.length}}</div>
+          <div class="client-profile__icon client-profile__icon_arrow-left image col">
+            <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
+          </div>
+        </div>
         <div class="client-profile__block row clickable" (click)="MoveMismachim()" *ngIf="Admin !== 'b2b' && isNotPartOfPopup">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/documents-icon.svg" alt="image">
@@ -337,31 +347,40 @@
     </div>
   </div>
 </div>
-<!-- end markup for popup -->
-<!-- markup for attention popup -->
-<!-- <div
-  class="popup"
-  *ngIf="showAttentionPopup"
->
+
+
+
+<div class="popup" *ngIf="receiptsPopupOpen"  style="z-index: 556;">
   <div class="overlay"></div>
-  <div class="client-profile__popup client-profile__popup_attention popup__content">
-    <div
-      class="popup__close"
-      (click)="showHideAttentionPopup(false)"
-    ></div>
-    <div class="client-profile__popup-image image">
-      <img src="/assets/images/client-profile/person.svg" alt="photo">
-    </div>
-    <h2 class="client-profile__popup-title">title</h2>
-    <div class="client-profile__popup-description">subscribe</div>
-    <div class="client-profile__popup-block client-profile__popup-block_center">
-      <button
-        class="client-profile__popup-button client-profile__popup-button_send"
-        (click)="showHideAttentionPopup(false)"
-      >
-        ok
-      </button>
+  <div class="product-detail-popup popup__content no-padding">
+    <div class="product-detail__wrapper wrapper2">
+
+      <div class="product-detail__item overflow " style="padding:0;direction:rtl;">
+        <div class="popup__close" (click)="receiptsPopupOpen = false"
+          style="width: 30px;height: 30px;background-color: black; position: fixed;"></div>
+          <div class="content popup-header client-info" style="padding:1em">
+            <div class="row">
+              <div class="popup-title client-info__title col">קבלות</div>
+            </div>
+            <div class="client-info__block row">
+              <div class="client-info__number col">{{OneClientInfo.Client_Name}}</div>
+            </div>
+            <div class="client-info__block row">
+              <div class="client-info__number col">{{OneClientInfo.ClientId}}</div>
+            </div>
+          </div>
+
+
+            <!-- <div class="client-profile__block row" *ngFor="let prod of productToShowInPopup">
+              <div class="client-profile__image image col">
+                <img src="/assets/images/client-profile/comment-icon.svg" alt="image">
+              </div>
+              <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">{{prod.HeadLineStr}}</div>
+              <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">{{prod.DataLineStr}}</div>
+              <div class="client-profile__icon image col"></div>
+
+          </div> -->
+      </div>
     </div>
   </div>
-</div> -->
-<!-- end markup for attention popup -->
+</div>

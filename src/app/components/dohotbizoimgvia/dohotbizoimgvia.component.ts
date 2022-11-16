@@ -1,10 +1,10 @@
 
-import { Component, OnInit, HostListener, Inject,OnDestroy } from '@angular/core';
+import { Component, OnInit,OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router, TitleStrategy } from "@angular/router"
+import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Location } from '@angular/common';
-import { compress, decompress } from 'lz-string';
+import { decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
 import {Subject,takeUntil,catchError,of,from,mergeMap} from 'rxjs'
 
@@ -92,8 +92,10 @@ export class DohotbizoimgviaComponent implements OnInit,OnDestroy {
     if (this.admin) this.admin = JSON.parse(this.admin)
 
     if (this.admin && this.isInAdminPage){
+
       await this.handleGetAgents()
       await this.handleGetAdminStats()
+
     } else {
 
 
@@ -176,8 +178,8 @@ export class DohotbizoimgviaComponent implements OnInit,OnDestroy {
                 const y1 = c.recordset[0]
                 const y2 = c.recordset[1]
 
-                p[0] = {...p[0],tsum:(p?.[0]?.tsum || 0) + (+y1?.tsum || 0)}
-                p[1] = {...p[1],tsum:(p?.[1]?.tsum || 0) + (+y2?.tsum || 0)}
+                p[0] = {...p[0],tsum:(p?.[0]?.tsum || 0) + (+y1?.tsum || 0),cash:(p?.[0]?.cash || 0) + (+y1?.cash || 0)}
+                p[1] = {...p[1],tsum:(p?.[1]?.tsum || 0) + (+y2?.tsum || 0),cash:(p?.[0]?.cash || 0) + (+y1?.cash || 0)}
 
                 return p
               },[])
@@ -191,7 +193,7 @@ export class DohotbizoimgviaComponent implements OnInit,OnDestroy {
 
     const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimGviaYearSelectedCustomAgent(year,ag.AgentID).pipe(catchError(err => of([]))))
 
-    const initialArr = new Array(12).fill({cm:1,yy1:year,Mm1:0,tsum:0,cash:0}).map((y,i)=>({...y,Mm1:(1 + +i)+""}))
+    const initialArr = new Array(12).fill({cm:1,yy1:year,Mm1:0,tsum:0,cash:0}).map((y,i)=>({...y,Mm1:(1 + +i > 9 ? 1 + +i : '0'+(1 + +i))+""}))
 
     const MAX_PARALLEL_QUERIES = 1;
         const observables = agentsArr$
@@ -212,7 +214,7 @@ export class DohotbizoimgviaComponent implements OnInit,OnDestroy {
                   const month = y1[i].Mm1
                   let monthToUpdate = p.findIndex(pM=> +pM.Mm1 === +month)
                   if (monthToUpdate > -1){
-                  p[monthToUpdate] = {...p[monthToUpdate],tsum:p[monthToUpdate].tsum + y1[i].tsum}
+                  p[monthToUpdate] = {...p[monthToUpdate],tsum:p[monthToUpdate].tsum + y1[i].tsum,cash:p[monthToUpdate].cash + y1[i].cash}
                   }
                 }
 
@@ -243,7 +245,7 @@ export class DohotbizoimgviaComponent implements OnInit,OnDestroy {
     })
   }
 
-  //=====================================================================================================================================================================================================================================================================>
+
   public YearCompany = []
   public SelectedYear
   async SeeOneYear(Year) {
@@ -260,7 +262,6 @@ export class DohotbizoimgviaComponent implements OnInit,OnDestroy {
       (res:any) => {
 
         this.YearCompany = res.recordset
-        // this.YearCompany = this.YearCompany.recordset
         this.SelectedYear = this.YearCompany
 
       }
@@ -268,23 +269,26 @@ export class DohotbizoimgviaComponent implements OnInit,OnDestroy {
 
   }
 
-  public MonthCompany
+  public MonthCompany = []
   public SelectedMonth
 
   public GetByMonth(Year, Month) {
 
     if (this.admin && this.isInAdminPage){
-      return
-    }
+      this.handleGetAdminStatsYearMonthSelected(Year,Month)
+      this.Second = false
+      this.Third = true
 
-    this.Second = false
-    this.Third = true
+          return
+        }
 
+        this.Second = false
+        this.Third = true
     this._ss.GetBizoimGviaYearMonthSelected(Year, Month).subscribe(
-      res => {
+      (res:any) => {
 
-        this.MonthCompany = res
-        this.MonthCompany = this.MonthCompany.recordset
+        this.MonthCompany = res.recordset
+        // this.MonthCompany = this.MonthCompany
 
         for (let x = 0; x < this.MonthCompany.length; x++) {
 
@@ -299,7 +303,46 @@ export class DohotbizoimgviaComponent implements OnInit,OnDestroy {
     )
 
   }
-  //=====================================================================================================================================================================================================================================================================>
+
+  async handleGetAdminStatsYearMonthSelected(year,month){
+
+    const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimGviaYearMonthSelectedCustomAgent(year,month,ag.AgentID).pipe(catchError(err => of([]))))
+
+    this.MonthCompany = []
+
+    const MAX_PARALLEL_QUERIES = 1;
+        const observables = agentsArr$
+        from(observables)
+          .pipe(mergeMap(observable => observable, MAX_PARALLEL_QUERIES),takeUntil(this.destroy$))
+          .subscribe({
+
+            next: partialResults => {
+              this.MonthCompany = this.MonthCompany.concat(partialResults);
+            },
+            complete: () => {
+              console.log({result:this.MonthCompany});
+
+              this.MonthCompany = this.SelectedMonth = this.AllClientsSearch = this.MonthCompany.reduce((p,c)=>{
+
+                //TODO Could probably be refactored, but the bottleneck is in making too many requests
+
+               p = p.concat(c.recordset || c)
+
+                for (const entry of p) {
+                  entry.Client_Name = entry.Client_Name ?? entry.cn
+                  entry.ClientId = entry.Client_Name ?? entry.cl
+                }
+
+                return p
+
+              },[])
+              console.log({result:this.MonthCompany});
+            }
+          }
+          );
+
+  }
+
   public BackToDohotBizoim() {
 
     if (this.First === true) {
@@ -338,8 +381,7 @@ export class DohotbizoimgviaComponent implements OnInit,OnDestroy {
 
     this.AllClientsSearch = this.SelectedMonth
   }
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
+
   public SearchClear() {
 
     this.SelectedMonth = []
@@ -402,9 +444,6 @@ export class DohotbizoimgviaComponent implements OnInit,OnDestroy {
     }
 
   }
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
 }
-//=====================================================================================================================================================================================================================================================================>
-//=====================================================================================================================================================================================================================================================================>
+
 

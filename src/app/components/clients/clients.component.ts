@@ -2749,6 +2749,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this._ss.AllClientsHoldSearch = this.form.controls['ClientSearch'].value
 
+    const clientSearchValue:string = this.form.controls['ClientSearch'].value?.toLowerCase?.()
+    const clientSearchValueLength = clientSearchValue?.length
+
     this.HovotOn = false
 
     this.AllClients = []
@@ -2758,43 +2761,32 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this.SearchErrorPop = false
 
-    if (this.form.controls['ClientSearch'].value === "" || this.form.controls['ClientSearch'].value.length === 0) {
+    if (!clientSearchValue) {
       this._ss.AllClientsHoldSearch = "חיפוש"
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-
-        this.AllClients.push(this.AllClientsSearch[x])
-
-      }
+      this.AllClients = this.AllClientsSearch
     }
-    if (this.form.controls['ClientSearch'].value.length === 1) {
+
+    if (clientSearchValue && clientSearchValueLength <= 2) {
+      const len = clientSearchValueLength
       for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1) ||
-          this.AllClientsSearch[x].ClientId.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1)
+        if ((this.AllClientsSearch[x].Client_Name ?? "").toLowerCase().slice(0, len) === clientSearchValue ||
+        (this.AllClientsSearch[x].ClientId ?? "").toLowerCase().slice(0, len) === clientSearchValue
         ) {
           this.AllClients.push(this.AllClientsSearch[x])
         }
       }
     }
-    if (this.form.controls['ClientSearch'].value.length === 2) {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2) ||
-          this.AllClientsSearch[x].ClientId.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2)
-        ) {
-          this.AllClients.push(this.AllClientsSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ClientSearch'].value.length > 2) {
+    if (clientSearchValueLength > 2) {
+      const len = clientSearchValueLength
       for (let x = 0; x < this.AllClientsSearch.length; x++) {
         for (let z = 0; z < 50; z++) {
-          if (this.AllClientsSearch[x].Client_Name.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) === this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length) ||
-            this.AllClientsSearch[x].ClientId.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) === this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length) ||
-            this.AllClientsSearch[x].CustCity.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) === this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length)
+          if ((this.AllClientsSearch[x].Client_Name ?? "").toLowerCase().slice(z, len + z) === clientSearchValue ||
+          (this.AllClientsSearch[x].ClientId ?? "").toLowerCase().slice(z, len + z) === clientSearchValue ||
+          (this.AllClientsSearch[x].CustCity ?? "").toLowerCase().slice(z, len + z) === clientSearchValue
           ) {
-            let data = this.AllClients.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
-            if (data === undefined) {
-              this.AllClients.push(this.AllClientsSearch[x])
-            }
+
+            this.AllClients.push(this.AllClientsSearch[x])
+            break;
 
           }
         }
@@ -2813,18 +2805,25 @@ export class ClientsComponent implements OnInit, OnDestroy {
   public OpenOrdersClients() {
 
     this._ss.AllClientsHoldSearch = "חיפוש"
+
     window.scrollTo(0, 0);
+
     this.AllClients = []
+
     for (let x = 0; x < this.AllClientsSearch.length; x++) {
-      if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + "11" + this.AllClientsSearch[x].company) !== null ||
-        localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + "170" + this.AllClientsSearch[x].company) !== null ||
-        localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + "171" + this.AllClientsSearch[x].company) !== null ||
-        localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + "172" + this.AllClientsSearch[x].company) !== null ||
-        localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + "74" + this.AllClientsSearch[x].company) !== null ||
-        localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + "88" + this.AllClientsSearch[x].company) !== null ||
-        localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + "7" + this.AllClientsSearch[x].company) !== null) {
+
+      const {ClientId,company} = this.AllClientsSearch[x]
+
+      if (localStorage.getItem('AllOrder' + ClientId + "11" + company) !== null ||
+        localStorage.getItem('AllOrder' + ClientId + "170" + company) !== null ||
+        localStorage.getItem('AllOrder' + ClientId + "171" + company) !== null ||
+        localStorage.getItem('AllOrder' + ClientId + "172" + company) !== null ||
+        localStorage.getItem('AllOrder' + ClientId + "74" + company) !== null ||
+        localStorage.getItem('AllOrder' + ClientId + "88" + company) !== null ||
+        localStorage.getItem('AllOrder' + ClientId + "7" + company) !== null) {
         this.AllClients.push(this.AllClientsSearch[x])
       }
+
     }
 
     setTimeout(() => {
@@ -2841,12 +2840,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
   public shopFilter = false;
   public emptyResult = false;
   public delivery = false;
-
-  windowScroll = false;
-
-  @HostListener('window:scroll', ['$event']) onScrollEvent(): void {
-    this.windowScroll = window.pageYOffset !== 0 ? true : false;
-  }
 
   showHidePopup(value: boolean, type?: string): void {
     this.shopRange = false;

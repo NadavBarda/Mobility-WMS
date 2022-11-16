@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { Location } from '@angular/common';
+import { Receipt } from 'src/app/Interfaces/receipt';
 
 @Component({
   selector: 'app-mismachim',
@@ -10,83 +12,71 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 })
 export class MismachimComponent implements OnInit {
 
-  constructor(public _ss:StoreService,public router:Router,public _fb:FormBuilder) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _location: Location) { }
 
   public AllMismachimClient
 
   history = history
 
+  shouldShowReceiptsInstead = this._location.path().includes('receipts')
+
+  title = this.shouldShowReceiptsInstead ? 'קבלות' : 'תעודות ללקוח'
+
   ngOnInit(): void {
 
-    if(this._ss.OneClientInfo === null){
+    if (this._ss.OneClientInfo === null) {
       this.router.navigate(['clients'])
-    }else{
+    } else {
+
+      if (this.shouldShowReceiptsInstead) {
+        console.log(this._ss.receipts);
+        return
+      }
 
 
-    if(this._ss.AllMismachimClient === null){
+      if (this._ss.AllMismachimClient === null) {
 
-      this._ss.GetAllTeudotAgentNewClient(this._ss.OneClientInfo.ClientId).subscribe(
-        res=>{
+        this._ss.GetAllTeudotAgentNewClient(this._ss.OneClientInfo.ClientId).subscribe(
+          res => {
 
-          this.AllMismachimClient = res
-          this.AllMismachimClient = this.AllMismachimClient.recordset
-          this._ss.AllMismachimClient = this.AllMismachimClient
+            this.AllMismachimClient = res
+            this.AllMismachimClient = this.AllMismachimClient.recordset
+            this._ss.AllMismachimClient = this.AllMismachimClient
 
-        }
-      )
+          }
+        )
 
 
-    }else{
+      } else {
 
-      this.AllMismachimClient = this._ss.AllMismachimClient
-    }
+        this.AllMismachimClient = this._ss.AllMismachimClient
+      }
 
     }
 
 
   }
 
-//==========================================================================================================================================================>
-//==========================================================================================================================================================>
-
-  public BackToClientCard(){
+  public BackToClientCard() {
     this.router.navigate(['clientcard'])
   }
 
-  public MoveToMismachimEach(DocDocNum){
+  public MoveToMismachimEach(DocDocNum) {
 
     this._ss.TeudaNumForMismachim = DocDocNum
 
-      this.router.navigate(['mismachimeach'])
+    this.router.navigate(['mismachimeach'])
 
-    }
-
-//==========================================================================================================================================================>
-//==========================================================================================================================================================>
-//==========================================================================================================================================================>
-//==========================================================================================================================================================>
-//==========================================================================================================================================================>
-//==========================================================================================================================================================>
-
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerRelative = false;
-
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
-
-    if (value) {
-      this.headerRelative = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerRelative = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
   }
 
-//==========================================================================================================================================================>
-//==========================================================================================================================================================>
+  selectedReceipt:Receipt
+  isReceiptPopupOpen = false
+
+  handleReceiptPopupOpen(receipt:Receipt) {
+    this.selectedReceipt = receipt
+    this.isReceiptPopupOpen = !this.isReceiptPopupOpen
+  }
+
+
 
 }

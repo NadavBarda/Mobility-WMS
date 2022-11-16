@@ -79,6 +79,9 @@
           <div class="client-indebt__button client-indebt__button_active" (click)="checkAll()" style="margin:0 0.7rem;">
             <span class="client-indebt__button-text client-indebt__button-text_message">סמן הכל</span>
           </div>
+          <!-- <div class="client-indebt__button client-indebt__button_active" (click)="_ss.prefersHovotFullTableDesign = !_ss.prefersHovotFullTableDesign" style="margin:0 0.7rem;">
+            <span class="client-indebt__button-text client-indebt__button-text_message">החלף עיצוב</span>
+          </div> -->
         </div>
           <!-- <div
         class="client-indebt__button"
@@ -120,11 +123,11 @@
             <thead class="report-table__table-head">
               <tr>
                 <th class="report-table__table-head-name">סמן</th>
-                <!-- <th class="report-table__table-head-name" [ngStyle]="{min-width: longestTeudaNum > 9 ? longestTeudaNum * 10+ 'px':'90px'}">מספר</th> -->
+                <th class="report-table__table-head-name" [ngStyle]="{'min-width': longestTeudaNum > 9 ? longestTeudaNum * 10+ 'px':'90px'}" *ngIf="_ss.prefersHovotFullTableDesign">מספר</th>
                 <th class="report-table__table-head-name" style="min-width: 90px;">חוב</th>
                 <th class="report-table__table-head-name" style="min-width: 100px;">תאריך</th>
                 <th class="report-table__table-head-name" style="min-width: 100px;">פרעון</th>
-                <!-- <th class="report-table__table-head-name" *ngIf="_ss.CustomerInformation.CustChange3 != '2'" style="width: 150px;">הערה</th> -->
+                <th class="report-table__table-head-name" *ngIf="_ss.prefersHovotFullTableDesign && _ss.CustomerInformation.CustChange3 != '2'" style="width: 150px;">הערה</th>
 
               </tr>
             </thead>
@@ -133,17 +136,17 @@
               <tr  *ngFor="let ocid of OneClientInfoDebt; let i = index">
 
                 <td class="report-table__table-body-name"><input type="checkbox" (click)="DebtChecked(ocid.rownum,ocid.DebtDocOpenToPay)" id="check{{ocid.rownum}}" style="width: 20px;height: 20px;" [indeterminate]="true"></td>
-                <!-- <td class="report-table__table-body-name" (click)="MoveToHovEach(ocid.DebtDocNum, i)">{{ocid.DebtDocNum}}</td> -->
+                <td class="report-table__table-body-name" *ngIf="_ss.prefersHovotFullTableDesign" (click)="MoveToHovEach(ocid.DebtDocNum, i)">{{ocid.DebtDocNum}}</td>
                 <td class="report-table__table-body-name" [style.color]="ocid.DebtDocOpenToPay > 0 ? 'black':'#F65944'" id="hov{{ocid.rownum}}" >{{ocid.DebtDocOpenToPay | currency:'ILS':'symbol':'1.0-2'}}</td>
 
                 <td class="report-table__table-body-name" (click)="MoveToHovEach(ocid.DebtDocNum, i)">{{ ocid.DebtDocCreateDate| date:'dd-MM-YYYY'}}</td>
                 <td class="report-table__table-body-name">{{ocid.DebtDocToPayDate| date:'dd-MM-YYYY'}}</td>
-                <!-- <td class="report-table__table-body-name"  *ngIf="_ss.CustomerInformation.CustChange3 != '2'">{{ocid.DebtRemark}}</td> -->
+                <td class="report-table__table-body-name"  *ngIf="_ss.prefersHovotFullTableDesign &&_ss.CustomerInformation.CustChange3 != '2'">{{ocid.DebtRemark}}</td>
 
-                <div class="info info-top">
+                <div class="info info-top" *ngIf="!_ss.prefersHovotFullTableDesign">
                   <b>מספר: {{ocid.DebtDocNum}}</b>
                 </div>
-                <div class="info info-bottom">
+                <div class="info info-bottom" *ngIf="!_ss.prefersHovotFullTableDesign">
                   <b>הערה: {{ocid.DebtRemark}}</b>
 
                 </div>
