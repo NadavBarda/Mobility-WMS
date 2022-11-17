@@ -87,99 +87,10 @@
             <td class="report-table__table-body-name" [style.fontWeight]="b.Ahuz < 0 ? '700':null" [style.color]="b.Ahuz < 0 ? 'red':null"  style="width: 100px;" dir="ltr">{{(b.Ahuz | number:'1.0-2':'en-US')+'%'}}</td>
             <td class="report-table__table-body-name" style="width: 100px;" dir="ltr" *ngIf="ShowCompanys">{{b.cm}}</td>
 
-
-
           </tr>
-
         </tbody>
       </table>
-
-
-
-
     </div>
   </div>
 </section>
 <!-- end report table markup -->
-
-<!-- markup for sort popup -->
-<div class="popup" *ngIf="showFilterPopup">
-  <div class="overlay"></div>
-  <div class="report-table-popup report-table-popup_sort popup__content">
-    <div class="popup__close"></div>
-    <div class="report-table-popup__header" [ngClass]="{'report-table-popup__header_active': searchActive}">
-      <div class="report-table-popup__header-search">
-        <input type="text" class="report-table-popup__header-input" placeholder="חפש שם או קוד..."
-          [ngClass]="{'report-table-popup__header-input_active': reportSearch.value !== ''}">
-        <!-- <button class="report-table-popup__header-search-clear" *ngIf="reportSearch.value !== ''"></button> -->
-        <button class="report-table-popup__header-search-button" *ngIf="searchActive"></button>
-      </div>
-      <div class="report-table-popup__header-title" *ngIf="!searchActive">
-        חיפוש מתקדם
-      </div>
-    </div>
-    <div class="report-table-popup__wrapper" *ngIf="!searchActive">
-      <div class="report-table-popup__content">
-        <div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-          <span class="report-table-popup__content-title">הצג את העמודות הבאות</span>
-          <label class="report-table-popup__label_all custom-checkbox">
-            <input type="checkbox">
-            <span class="custom-checkbox__checkmark"></span>
-            <div class="report-table-popup__label-title">הצג הכל</div>
-          </label>
-        </div>
-        <div class="report-table-popup__row">
-          <label class="report-table-popup__label custom-checkbox">
-            <input type="checkbox" checked="checked">
-            <span class="custom-checkbox__checkmark"></span>
-            <div class="report-table-popup__label-title">מחלקות</div>
-          </label>
-        </div>
-        <div class="report-table-popup__row">
-          <label class="report-table-popup__label custom-checkbox">
-            <input type="checkbox">
-            <span class="custom-checkbox__checkmark"></span>
-            <div class="report-table-popup__label-title">מחלקות</div>
-          </label>
-        </div>
-        <div class="report-table-popup__row">
-          <label class="report-table-popup__label custom-checkbox">
-            <input type="checkbox">
-            <span class="custom-checkbox__checkmark"></span>
-            <div class="report-table-popup__label-title">מחלקות</div>
-          </label>
-        </div>
-      </div>
-      <button class="report-table-popup__button">הצג תוצאות</button>
-    </div>
-    <div class="report-table-popup__wrapper" *ngIf="searchActive">
-      <div class="report-table-popup__search-content">
-        <div class="report-table-popup__row">
-          <div class="report-table-popup__search-button">סנן</div>
-        </div>
-        <div class="report-table-popup__wrapper" *ngIf="reportSearch.value === ''">
-          <div class="report-table-popup__row report-table-popup__row_space-between">
-            <span class="report-table-popup__search-title">חיפושים אחרונים</span>
-            <span class="report-table-popup__search-clear">נקה</span>
-          </div>
-          <div class="report-table-popup__row">
-            <span class="report-table-popup__search-result">חלב</span>
-          </div>
-          <div class="report-table-popup__row">
-            <span class="report-table-popup__search-result">משקה חלב</span>
-          </div>
-          <div class="report-table-popup__row">
-            <span class="report-table-popup__search-result">קוטג' בקטנה </span>
-          </div>
-        </div>
-        <div class="report-table-popup__wrapper" *ngIf="reportSearch.value !== ''">
-          <div class="report-table-popup__row">
-            <span class="report-table-popup__search-result">משקה <span
-                class="report-table-popup__search-result-highlight">חלב</span> בטעם אייס קפה 340 מ"ל</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-<!-- end markup for sort popup -->

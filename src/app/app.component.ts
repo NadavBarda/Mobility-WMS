@@ -12,6 +12,7 @@ import { StoreService } from './services/store.service';
 })
 export class AppComponent {
   router$
+  historyChange$
 
   constructor(private _title: Title, private _ss: StoreService, private _router:Router) {
     if (window.location.href.includes('test.')) {
@@ -22,7 +23,11 @@ export class AppComponent {
 
     this.router$ = this._router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(ev=>{
       document.body.classList.remove('no-scroll')
+
+      this._ss.headerRelative = this._ss.headerAbsolute = this._ss.burgerMenuNoScroll = this._ss.burgerMenu = false
     })
+
+  //  console.log(this._router.getCurrentNavigation())
 
     // this._ss.onlineObs$ = fromEvent(window, 'online')
     // this._ss.offlineObs$ = fromEvent(window, 'offline')

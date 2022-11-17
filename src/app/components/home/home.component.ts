@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit,OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -10,7 +10,7 @@ import { NgUpdateService } from 'src/app/services/ng-update.service';
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
 })
-export class HomeComponent implements OnInit {
+export class HomeComponent implements OnInit,OnDestroy {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _update: NgUpdateService, public _router:Router) { }
 
@@ -323,6 +323,10 @@ export class HomeComponent implements OnInit {
       this.router.navigate(['login'])
     }
 
+
+  }
+
+  ngOnDestroy(): void {
 
   }
 
@@ -766,54 +770,21 @@ export class HomeComponent implements OnInit {
   }
 
 
-  openMenuAndAnimateButton(btn:HTMLButtonElement){
-
-    const currentState = btn.getAttribute("data-state");
-    const isClosed = (currentState ?? 'closed') === "closed"
-
-    if (isClosed) {
-      btn.setAttribute("data-state", "opened");
-      btn.setAttribute("aria-expanded", "true");
-    } else {
-      btn.setAttribute("data-state", "closed");
-      btn.setAttribute("aria-expanded", "false");
-    }
-
-    this.burgerMenu = isClosed
-
-    if (isClosed) {
-      this.headerRelative = isClosed;
-      this.burgerMenuNoScroll = isClosed;
-    } else {
-      setTimeout(() => {
-        this.headerRelative = isClosed;
-        this.burgerMenuNoScroll = isClosed;
-      }, 1000);
-    }
-
-
-  }
-
-  //==========================================================================================================================================================>
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerRelative = false;
-
   showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
+    this._ss.burgerMenu = value;
 
     if (value) {
-      this.headerRelative = value;
-      this.burgerMenuNoScroll = value;
+      this._ss.headerRelative = value;
+      this._ss.burgerMenuNoScroll = value;
     } else {
       setTimeout(() => {
-        this.headerRelative = value;
-        this.burgerMenuNoScroll = value;
+        this._ss.headerRelative = value;
+        this._ss.burgerMenuNoScroll = value;
       }, 1000);
     }
   }
 
-  headerAbsolute = false;
+
   showLogoutPopup = false;
 
 
@@ -821,20 +792,6 @@ export class HomeComponent implements OnInit {
   showHideLogoutPopup(value: boolean): void {
     this.showLogoutPopup = value;
   }
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
 
   //!!!!!!!!!!!!!!!!!!!
 }

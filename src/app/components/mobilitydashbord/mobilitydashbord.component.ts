@@ -78,9 +78,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
   public FilterTeudot = []
 
   showLogoutPopup = false;
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerAbsolute = false;
+
   today = new Date();
   windowWidth: number;
   movingOffset = { x: 0, y: 0 };
@@ -279,9 +277,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
     this.destroy$.complete()
     this.document.body.classList.remove('no-scroll')
   }
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
 
   shouldClientCardPopupShow = false;
 
@@ -659,23 +654,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
         }
 
-
-        // for (let i = 0; i < this.ProductsToEdit.length; i++) {
-        //   this.ProductsToEdit[i].TeudaPackQuantityOriginal = this.ProductsToEdit[i].TeudaPackQuantity
-        //   this.ProductsToEdit[i].TeudaQuantityOriginal = this.ProductsToEdit[i].TeudaQuantity
-        //   this.ProductsToEdit[i].TeudaPriceOriginal = this.ProductsToEdit[i].TeudaPrice
-        //   this.ProductsToEdit[i].TeudaBonusQuantityOriginal = this.ProductsToEdit[i].TeudaBonusQuantity
-        //   this.ProductsToEdit[i].TeudaItemDiscountOriginal = this.ProductsToEdit[i].TeudaItemDiscount
-        //   this.ProductsToEdit[i].TeudaItemNetPriceOriginal = this.ProductsToEdit[i].TeudaItemNetPrice
-        //   this.ProductsToEdit[i].TeudaTotalRowOriginal = this.ProductsToEdit[i].TeudaTotalRow
-
-        // }
         console.log(res);
         console.log('results');
-        // console.log(this.tableNames.nativeElement)
-        // this.router.navigate([],{fragment:"teudotTableNames"})
-
-
 
       }, err => {
         console.log(err);
@@ -968,10 +948,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       this.productIndex = null
   }
 
-
-
-
-  //=====================================================================================================================================================================================================================================================================>
   public ChooseTruckPop = false
   public TeudaNumChoosen
   public ConfirmTruckPop = false
@@ -1048,8 +1024,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
   public StatusChoosen() {
 
     this.Teudot = []
@@ -1080,30 +1054,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
     }
 
   }
-  //=====================================================================================================================================================================================================================================================================>
+
   public Restart() {
 
     window.location.reload()
-
-    // this.Teudot =[]
-    // this.TotalArray = 0
-    // this.TotalArrayChecked =0
-    // this.ArrayChecked = []
-
-    // this.form.controls['Month'].reset()
-    // this.form.controls['AgentChosen'].reset()
-    // this.Teudot = this.AllTeudotReset
-    // this.Main = false
-    // this.Each = false
-    // this.Last = false
-
-    // setTimeout(() => {
-
-    //   this.Main = true
-    //   for(let x =0;x<this.Teudot.length;x++){
-    //     this.TotalArray += this.Teudot[x].TeudaTotalSum
-    //   }
-    // }, 100);
 
   }
 
@@ -1156,93 +1110,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-
   public PdfName
   public DownLoadPdf = false
-  // public CreatePdf() {
-
-  //   let data = document.getElementById('divId');
-  //   html2canvas(data).then(canvas => {
-  //     const contentDataURL = canvas.toDataURL('image/png')
-  //     let pdf = new jspdf('l', 'cm', 'a4'); //Generates PDF in landscape mode
-  //     // let pdf = new jspdf('p', 'cm', 'a4'); Generates PDF in portrait mode
-  //     pdf.addImage(contentDataURL, 'PNG', 0, 0, 29.7, 21.0);
-  //     pdf.save(this.PdfName);
-  //   })
-  //   this.DownLoadPdf = false
-
-  //   setTimeout(() => {
-  //     this.Back()
-  //   }, 1000);
-
-  // }
-
-  // public seeTeudaPdf(TeudaNum, TeudaNewNum, Client_Name) {
-
-  //   this.DownLoadPdf = true
-
-  //   window.scrollTo(0, 0);
-  //   this.Loading = true
-  //   this.Main = false
-  //   this._ss.GetTeudotFirst(TeudaNum).subscribe(
-  //     res => {
-
-  //       this.TeudotTableEach = res
-  //       this.TeudotTableEach = this.TeudotTableEach.recordset
-
-  //       setTimeout(() => {
-  //         if (this.TeudotTableEach.length === 0) {
-  //           this._ss.GetTeudotEach(TeudaNum).subscribe(
-  //             res => {
-  //               this.TeudotEach = res
-  //               this.TeudotEach = this.TeudotEach.recordset
-  //               this.TeudotEachString = this.TeudotEach[0].DATAString
-  //               this.TeudotEach = JSON.parse(this.TeudotEach[0].DATAString)
-
-  //               this.Each = true
-  //               this.Loading = false
-  //               this.PdfName = TeudaNum
-  //               setTimeout(() => {
-  //                 this.CreatePdf()
-  //               }, 1000);
-
-  //             }
-  //           )
-  //         } else {
-
-  //           this.Last = true
-  //           this.Loading = false
-  //           this.PdfName = TeudaNewNum
-  //           setTimeout(() => {
-  //             this.CreatePdf()
-  //           }, 1000);
-  //         }
-  //       }, 200);
-  //     }, err => { alert("שגיאת שרת") }
-  //   )
-
-  // }
-
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
-
-    if (value) {
-      this.headerAbsolute = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerAbsolute = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
-  }
 
   showHideLogoutPopup(value: boolean): void {
     this.showLogoutPopup = value;
@@ -1331,11 +1200,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
     this.showLogoutPopup = false
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-
-
   public AdminConfirmOrder(num) {
     this.LoaingConfirm = true
     this._ss.ConfirmOrderAdmin({ num: num }).subscribe(
@@ -1361,9 +1225,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
     )
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
 
   public MonthCondition = false
   public ChangeMonth() {
@@ -1454,10 +1315,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
   }
 
-
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
   public OrderChecked(TeudaNum, TeudaTotalSum) {
 
     let data = this.ArrayChecked.find(ob => ob.TeudaNum === TeudaNum);
@@ -1482,12 +1339,5 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
     }
 
   }
-
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-
-
-
 }
 

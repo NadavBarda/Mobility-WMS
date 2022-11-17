@@ -160,9 +160,6 @@ export class DohmechiraComponent implements OnInit {
 
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-
 
   sortString(valueToSortBy: string, arrayToSort: string) {
     let bool
@@ -258,8 +255,6 @@ export class DohmechiraComponent implements OnInit {
 
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
   public ChoosenClient = ""
   loading = false
   hasUpdatedChart = false
@@ -293,51 +288,6 @@ export class DohmechiraComponent implements OnInit {
       }
       )
     }
-
-    //   this._ss.getCustItemSalesProducts(ClientId,company).subscribe({
-    //     next:res=>{
-
-    //       console.log(res)
-
-    //       if (typeof res !== 'string'){
-    //         this.loading = false
-    //         this.hasUpdatedChart = true
-    //         this.ProductsNumOfTimes = [...res.recordset]
-
-    //         for (let x = 0; x < this.AllProductsSearch.length; x++) {
-    //           // this.AllProductsSearch[x] = {...this.AllProductsSearch[x],sumqty:0,sumtotalrows:0}
-    //           this.AllProductsSearch[x].sumqty = 0
-    //           this.AllProductsSearch[x].sumtotalrows = 0
-
-    //           for (let y = 0; y < this.ProductsNumOfTimes.length; y++) {
-
-    //             if (this.AllProductsSearch[x].ProductId === this.ProductsNumOfTimes[y].ProductId) {
-
-    //               this.AllProductsSearch[x] = {...this.ProductsNumOfTimes[y]}
-
-    //               // Make loop go faster weeee
-    //               this.ProductsNumOfTimes.splice(y, 1)
-
-    //             }
-
-    //           }
-    //         }
-
-    //       this.AllProducts = this.AllProductsSearch
-
-
-    //         return
-    //       }
-
-    //       this.getProductsOldMethod(ClientId,company)
-
-    //   },
-    // error:(err) => {
-    //   this.getProductsOldMethod(ClientId,company)
-
-    // },})
-
-
   }
 
   getProductsOldMethod(ClientId, company) {
@@ -409,28 +359,6 @@ export class DohmechiraComponent implements OnInit {
     this.searchActive = value;
   }
 
-
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerRelative = false;
-
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
-
-    if (value) {
-      this.headerRelative = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerRelative = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
-  }
-
-
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
   public ClearClientSearch() {
     window.scrollTo(0, 0);
 

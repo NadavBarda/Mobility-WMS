@@ -1,4 +1,4 @@
-import { Component,OnInit,HostListener,Inject} from '@angular/core';
+import { Component, OnInit, HostListener, Inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -14,14 +14,14 @@ import { LoginResponse } from 'src/app/Interfaces/login-response';
 })
 export class ClientteudoteachComponent implements OnInit {
 
-  constructor(public _ss:StoreService,public router:Router,public _fb:FormBuilder, @Inject(DOCUMENT) private document: Document){}
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
 
 
   public EachClientEachOrder = this._ss.EachClientEachOrder
   addressToDisplay = this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
-                      ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
-                      : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || 'לא קיימת'
-                      // If both undefined for some reason
+    ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
+    : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || 'לא קיימת'
+  // If both undefined for some reason
 
   isRemarkPopupOpen = false
   remarksArr = []
@@ -49,16 +49,16 @@ export class ClientteudoteachComponent implements OnInit {
 
     window.scrollTo(0, 0);
 
-  //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-   if(this._ss.CustomerInformation === null){
-    if(localStorage.getItem("CustomerInformation") !== null){
+    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+    if (this._ss.CustomerInformation === null) {
+      if (localStorage.getItem("CustomerInformation") !== null) {
         this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
-          this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
-        }
+        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
       }
- //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+    }
+    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-    if(this._ss.OneClientInfo === null){
+    if (this._ss.OneClientInfo === null) {
       this.router.navigate(['clients'])
     }
 
@@ -86,23 +86,23 @@ export class ClientteudoteachComponent implements OnInit {
     }
 
 
-    const [{TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4,TeudaRemark5}] = this.EachClientEachOrder
-    this.remarksArr = [TeudaRemark,TeudaRemark1,TeudaRemark2,TeudaRemark3,TeudaRemark4,TeudaRemark5]
+    const [{ TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5 }] = this.EachClientEachOrder
+    this.remarksArr = [TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5]
 
-    console.log('order:',this.EachClientEachOrder);
+    console.log('order:', this.EachClientEachOrder);
 
     this._ss.GetTeudotEach(this.EachClientEachOrder[0].TeudaRef).subscribe(
-      (res:any) => {
+      (res: any) => {
 
         try {
 
 
-          const {recordset} = res
+          const { recordset } = res
 
-          if (recordset?.length){
+          if (recordset?.length) {
 
             this.canReplicateTeuda = JSON.parse(recordset[0].DATAString)
-            console.log({rep:this.canReplicateTeuda});
+            console.log({ rep: this.canReplicateTeuda });
 
           }
         } catch (error) {
@@ -117,11 +117,11 @@ export class ClientteudoteachComponent implements OnInit {
   }
 
   //can't have .filter in ngif in template
-  areThereAnyRemarksAtAll(){
-    return this.remarksArr.filter(rmrk=>rmrk).length
+  areThereAnyRemarksAtAll() {
+    return this.remarksArr.filter(rmrk => rmrk).length
   }
 
-  getRemarkHeader(i:number){
+  getRemarkHeader(i: number) {
     switch (i) {
       case 0:
         return 'הערה ראשית'
@@ -139,7 +139,7 @@ export class ClientteudoteachComponent implements OnInit {
     }
   }
 
-  handleRemarksPopupChangeDisplay(val:boolean){
+  handleRemarksPopupChangeDisplay(val: boolean) {
     this.isRemarkPopupOpen = val
   }
 
@@ -201,7 +201,7 @@ export class ClientteudoteachComponent implements OnInit {
 
     }
 
-    console.log({allorder:this.AllOrder});
+    console.log({ allorder: this.AllOrder });
 
     localStorage.setItem("AllOrder" + this.EachClientEachOrder[0].Client_Id + Type + this.EachClientEachOrder[0].TeudaCompany, JSON.stringify(this.AllOrder))
 
@@ -209,35 +209,6 @@ export class ClientteudoteachComponent implements OnInit {
     this.PopDuplicate = false
 
 
-  }
-
-
-//==========================================================================================================================================================>
-//NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS
-
-public BackToClientTeudot(){
-  this.router.navigate(['clientteudot'])
-}
-//==========================================================================================================================================================>
-//==========================================================================================================================================================>
-//==========================================================================================================================================================>
-
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerRelative = false;
-
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
-
-    if (value) {
-      this.headerRelative = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerRelative = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
   }
 
 }

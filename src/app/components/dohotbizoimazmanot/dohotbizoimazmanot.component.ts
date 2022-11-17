@@ -25,9 +25,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
   public ArrayChecked = []
 
   showLogoutPopup = false;
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerAbsolute = false;
   today = new Date();
   windowWidth: number;
   movingOffset = { x: 0, y: 0 };
@@ -232,40 +229,6 @@ showFilterPopup = false
   @ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>
 
 
-  // public seeTeuda(TeudaNum) {
-
-  //   window.scrollTo(0, 0);
-  //   this.Loading = true
-  //   this.Main = false
-  //   this._ss.GetTeudotFirst(TeudaNum).subscribe(
-  //     res => {
-
-  //       this.TeudotTableEach = res
-  //       this.TeudotTableEach = this.TeudotTableEach.recordset
-
-  //       setTimeout(() => {
-  //         if (this.TeudotTableEach.length === 0) {
-  //           this._ss.GetTeudotEach(TeudaNum).subscribe(
-  //             res => {
-  //               this.TeudotEach = res
-  //               this.TeudotEach = this.TeudotEach.recordset
-  //               this.TeudotEachString = this.TeudotEach[0].DATAString
-  //               this.TeudotEach = JSON.parse(this.TeudotEach[0].DATAString)
-
-  //               this.Each = true
-  //               this.Loading = false
-  //             }
-  //           )
-  //         } else {
-  //           this.Last = true
-  //           this.Loading = false
-  //         }
-  //       }, 200);
-  //     }, err => { alert("שגיאת שרת") }
-  //   )
-
-  // }
-
   public seeTeuda(TeudaNum, index) {
 
     console.log(this.AllOrdersBitzoimPerAgent);
@@ -320,22 +283,6 @@ showFilterPopup = false
     this.showHideFilterPopup(false)
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  // showHideMenu(value: boolean): void {
-  //   this.burgerMenu = value;
-
-  //   if (value) {
-  //     this.headerAbsolute = value;
-  //     this.burgerMenuNoScroll = value;
-  //   } else {
-  //     setTimeout(() => {
-  //       this.headerAbsolute = value;
-  //       this.burgerMenuNoScroll = value;
-  //     }, 1000);
-  //   }
-  // }
-
-
   showHideFilterPopup(val:boolean):void{
     this.showFilterPopup = val
   }
@@ -343,8 +290,5 @@ showFilterPopup = false
   showHideLogoutPopup(value: boolean): void {
     this.showLogoutPopup = value;
   }
-
-  //=====================================================================================================================================================================================================================================================================>
-
 
 }

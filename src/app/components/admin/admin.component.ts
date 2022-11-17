@@ -180,25 +180,6 @@ searchFocus(value): void {
   this.searchActive = value;
 }
 
-
-burgerMenu = false;
-burgerMenuNoScroll = false;
-headerRelative = false;
-
-showHideMenu(value: boolean): void {
-  this.burgerMenu = value;
-
-  if (value) {
-    this.headerRelative = value;
-    this.burgerMenuNoScroll = value;
-  } else {
-    setTimeout(() => {
-      this.headerRelative = value;
-      this.burgerMenuNoScroll = value;
-    }, 1000);
-  }
-}
-
 //=====================================================================================================================================================================================================================================================================>
 //=====================================================================================================================================================================================================================================================================>
 

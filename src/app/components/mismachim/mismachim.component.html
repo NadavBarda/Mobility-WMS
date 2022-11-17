@@ -101,8 +101,7 @@
           <div class="client-order__item-row client-order__item-row_summ row">
             <div class="client-order__item-col client-order__item-col_border col">
               <span class="client-order__item-title">סכום:</span>
-              <span class="client-order__item-text client-order__item-text_big client-order__item-text_price">{{rec.SuF
-                | number:'1.0-2':'en-US'}}</span>
+              <span class="client-order__item-text client-order__item-text_big client-order__item-text_price">{{rec.SuF | number:'1.0-2'}}</span>
             </div>
             <div class="client-order__item-col col">
               <span class="client-order__item-title">סוג תשלום:</span>
@@ -154,7 +153,7 @@
               <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
             </div>
             <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">בנק/סניף</div>
-            <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+            <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;direction: ltr;">
               {{selectedReceipt.BankNumber}} / {{selectedReceipt.Branch}}
             </div>
             <div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
@@ -202,9 +201,21 @@
             <div class="client-profile__image image col">
               <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
             </div>
+            <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">סכום</div>
+            <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+              {{selectedReceipt.SuF | currency:'ILS':'symbol':'1.0-2'}}
+            </div>
+            <div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
+              <!-- <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image"> -->
+            </div>
+          </div>
+          <div class="client-profile__block row">
+            <div class="client-profile__image image col">
+              <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
+            </div>
             <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">סכום הקבלה</div>
             <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
-              {{selectedReceipt.tftal}}
+              {{selectedReceipt.tftal | currency:'ILS':'symbol':'1.0-2'}}
             </div>
             <div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
               <!-- <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image"> -->

@@ -59,30 +59,6 @@
       </table>
     </div>
 
-
-    <!-- <div class="report-table__row report-table__row_full-width" *ngIf="First === true">
-        <table style="font-size: 20px;">
-            <thead>
-              <tr class="red">
-                <th>שם סוכן</th>
-                <th>קוד סוכן</th>
-                <th>סה"כ יומי</th>
-                <th>תאריך</th>
-                <th>חברה</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let asa of AdminSeeAgents" (click)="GetSpecificAgentAndDay(asa.ag,asa.td,asa.cm)">
-                <td >{{asa.agn.toString().slice(0,10)}}</td>
-                <td>{{asa.ag}}</td>
-                <td>{{asa.sum1 | number:'1.0-2':'en-US'}}</td>
-                <td>{{asa.td.toString().slice(8,10)}}.{{asa.td.toString().slice(5,7)}}</td>
-                <td>{{asa.cm}}</td>
-              </tr>
-            </tbody>
-          </table>
-      </div> -->
-
     <div class="report-table__row report-table__row_full-width" *ngIf="Second === true">
       <table class="report-table__table" cellspacing="0">
         <thead class="report-table__table-head">
@@ -105,30 +81,6 @@
         </tbody>
       </table>
     </div>
-
-
-    <!-- <div class="report-table__row report-table__row_full-width" *ngIf="Second === true">
-        <table style="font-size: 20px;">
-            <thead>
-              <tr class="red">
-                <th>שם לקוח</th>
-                <th>קוד לקוח</th>
-                <th>סה"כ תעודה</th>
-                <th>מספר תעודה</th>
-                <th>סוג תעודה</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let asa of AgentPerDate" (click)="GetOneAzmanaAgentAdmonDate(asa.tn)">
-                <td >{{asa.cn}}</td>
-                <td>{{asa.cl}}</td>
-                <td>{{asa.sum1 | number:'1.0-2':'en-US'}}</td>
-               <td>{{asa.tn}}</td>
-                <td>{{asa.dn}}</td>
-              </tr>
-            </tbody>
-          </table>
-      </div> -->
 
     <div class="report-table__row report-table__row_full-width" *ngIf="Third === true">
       <table class="report-table__table" cellspacing="0">
@@ -161,37 +113,6 @@
         </tbody>
       </table>
     </div>
-
-    <!-- <div class="report-table__row report-table__row_full-width" *ngIf="Third === true">
-        <table style="font-size: 20px;">
-            <thead>
-              <tr class="red">
-                <th>שם פריט</th>
-                <th>קוד פריט</th>
-                <th> יח</th>
-                <th> אר</th>
-                <th> כ. אר</th>
-                <th> מחיר</th>
-                <th> הנחה</th>
-                <th> בונוס</th>
-                <th>הערה </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let asa of AgentPerDateOne">
-                <td >{{asa.itn}}</td>
-                <td>{{asa.it}}</td>
-                <td>{{asa.qt}}</td>
-               <td>{{asa.pk}}</td>
-                <td>{{asa.unt}}</td>
-                <td>{{asa.prc}}</td>
-                <td>{{asa.dsc}}</td>
-                <td>{{asa.bns}}</td>
-                 <td>{{asa.rem}}</td>
-              </tr>
-            </tbody>
-          </table>
-      </div> -->
   </div>
 </section>
 <!-- end report table markup -->

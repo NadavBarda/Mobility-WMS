@@ -2358,25 +2358,7 @@ export class TeudaComponent implements OnInit {
   showHideRotatePopup(value: boolean): void {
     this.showRotatePopup = value;
   }
-
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerRelative = false;
-
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
-
-    if (value) {
-      this.headerRelative = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerRelative = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
-  }
-  //==========================================================================================================================================================>
+  
   public SearchClear() {
     this.AllProducts = this.AllOrder
     this.form.reset()

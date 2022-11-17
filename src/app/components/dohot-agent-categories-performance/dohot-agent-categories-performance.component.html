@@ -14,17 +14,6 @@
       </div>
     </div>
   </div>
-
-  <!-- <div class="report-table__row">
-      <div class="header__search header__search_small" style="width: 99%;margin: auto;margin-top: 10px;">
-        <form [formGroup]="form" (keyup)="SearchClient()">
-          <input class="header__search-input" type="text" placeholder=" חפש לקוח" formControlName="ClientSearch"
-            style="text-align: center;">
-        </form>
-        <button class="header__clear-icon" (click)="SearchClear()"></button>
-      </div>
-    </div> -->
-
 </header>
 
 
@@ -37,16 +26,6 @@
 
 
     <div class="report-table__row report-table__row_between" style="margin-top:50px;">
-
-      <!-- <div *ngIf="HasMultipleCompanys === '2'" style="margin-left: 25px;">
-
-          <form [formGroup]="form" (change)="ChangeCompany()">
-            <select formControlName="Company" style="width: 150px;height: 35px;">
-              <option *ngFor="let c of ShowCompanys" value="{{c.Company}}">{{c.CompanyName}}</option>
-            </select>
-          </form>
-
-        </div> -->
       <div style="margin-left: 25px;">
 
         <form [formGroup]="form" style="display: flex;gap: 1em;">
@@ -58,13 +37,6 @@
         </form>
 
       </div>
-
-      <!-- <div class="report-table__button active" #byYear (click)="changeMode(byYear,byMonth)">
-        לפי שנה
-      </div>
-        <div class="report-table__button"  #byMonth  (click)="changeMode(byMonth,byYear)">
-        לפי חודש
-      </div> -->
 
     </div>
 

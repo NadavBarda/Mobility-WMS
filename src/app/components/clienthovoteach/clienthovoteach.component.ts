@@ -71,12 +71,11 @@ export class ClienthovoteachComponent implements OnInit {
 
   }
 
-//==========================================================================================================================================================>
-//NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS
+
 
 public BackToClientHovot(){
   // this.router.navigate(['clienthovot'])
-  this._location.back()
+  history.back()
 }
 
 formatStringWithEncodedSlashes(str: string) {return str.replace(/\//g, '%2F').replace(/\\/g, '%5C')}
@@ -122,25 +121,4 @@ async downloadPDF(){
 
 }
 
-
-
-//==========================================================================================================================================================>
-
-  // burgerMenu = false;
-  // burgerMenuNoScroll = false;
-  // headerRelative = false;
-
-  // showHideMenu(value: boolean): void {
-  //   this.burgerMenu = value;
-
-  //   if (value) {
-  //     this.headerRelative = value;
-  //     this.burgerMenuNoScroll = value;
-  //   } else {
-  //     setTimeout(() => {
-  //       this.headerRelative = value;
-  //       this.burgerMenuNoScroll = value;
-  //     }, 1000);
-  //   }
-  // }
 }

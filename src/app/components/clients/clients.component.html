@@ -1,10 +1,10 @@
 <div class="main-wrapper">
   <div class="main-content" [ngClass]="{
-        'main-content_active': burgerMenu,
-        'main-content_no-scroll': burgerMenuNoScroll
+        'main-content_active': _ss.burgerMenu,
+        'main-content_no-scroll': _ss.burgerMenuNoScroll
       }">
     <!-- global markup for header -->
-    <header class="header header_app-shop-return" [ngClass]="{'main-content_absolute': headerAbsolute}">
+    <header class="header header_app-shop-return" [ngClass]="{'main-content_absolute': _ss.headerAbsolute}">
       <div class="content">
         <div class="header__block row">
           <div class="header__arrow col image" (click)="BackToHome()">
@@ -44,8 +44,8 @@
           <!-- option search ends click -->
 
 
-          <div class="header__burger col image" (click)="showHideMenu(true)">
-            <img src="/assets/images/header/burger.svg" alt="burger">
+          <div class="header__burger col image">
+            <!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
           </div>
         </div>
       </div>
@@ -56,7 +56,7 @@
     <section class="shop" *ngIf="Loading === false">
       <div class="content">
         <div class="shop__filters row" [ngClass]="{
-              'main-content_absolute': headerAbsolute}">
+              'main-content_absolute': !_ss.headerAbsolute}">
           <div class="filter-sort__row" (click)="MaslulPickPop = true">
             <span class="filter-sort__row-name">תכנון יומי</span>
             <div class="filter-sort__row-img image">
@@ -255,15 +255,6 @@
           </cdk-virtual-scroll-viewport>
         </div>
         <!--======================================================================================================================================================================-->
-        <!--======================================================================================================================================================================-->
-        <!--======================================================================================================================================================================-->
-        <!--======================================================================================================================================================================-->
-        <!--======================================================================================================================================================================-->
-        <!--======================================================================================================================================================================-->
-        <!--======================================================================================================================================================================-->
-        <!--======================================================================================================================================================================-->
-        <!--======================================================================================================================================================================-->
-        <!--======================================================================================================================================================================-->
         <!--===b2b start==b2b start==b2b start===============================================================================================================================================================-->
         <div class="shop__cards row" *ngIf="Admin === 'b2b'">
           <div class="shop__card" *ngFor="let ac of AllClients;index as i;">
@@ -388,11 +379,6 @@
       <div class="order-popup order-popup_sort popup__content">
         <div class="popup__close" (click)="showHideSortPopup(false)"></div>
         <div class="order-popup__header" style="flex-direction:row-reverse;">
-          <!-- <div class="order-popup__header-search">
-              <form [formGroup]="form" (keyup)="SearchCity()">
-                <input class="header__search-input" type="text" placeholder="חפש עיר" formControlName="CitySearch" style="text-align: center;" dir="rtl">
-              </form>
-            </div> -->
           <div class="order-popup__header-title">בחר</div>
 
         </div>
@@ -451,14 +437,6 @@
             </div>
           </div>
 
-          <!-- <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;">
-              <div class="order-popup__row-first" (click)="NoSapakim()">
-                <div class="order-popup__content-title"> לקוחות</div>
-
-                <div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
-              </div>
-            </div> -->
-
           <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;">
             <div class="order-popup__row-first" (click)="SentToday()">
               <div class="order-popup__content-title"> נשלחו היום </div>
@@ -482,34 +460,6 @@
               <div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
             </div>
           </div>
-
-
-
-          <!-- <div class="order-popup__row" style="margin-top: 25px;">
-              <div
-                class="order-popup__row-first"
-                [ngClass]="{'order-popup__content_active': showSortList}"
-
-              >
-                <div class="order-popup__content-title" (click)="showHideSortList()" style="font-size: larger;">בחר עיר</div>
-                <div
-                  class="order-popup__content-arrow"
-                  (click)="showHideSortList()"
-                ></div>
-              </div>
-              <div *ngIf="showSortList">
-              <div
-              class="order-popup__row-first"
-
-                *ngFor="let ix of CustCity"
-              >
-              <div class="order-popup__content-title" (click)="CustCityClicked(ix.CustCity)" (click)="showHideSortPopup(false)" style="margin-top: 15px;">{{ix.CustCity}}</div>
-              <br>
-                </div>
-              </div>
-            </div> -->
-
-          <!-- <button class="order-popup__button">הצג מוצרים [40]</button> -->
 
         </div>
       </div>
@@ -559,8 +509,8 @@
   </div>
 
   <!-- main menu markup -->
-  <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
-    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
+  <div class="main-menu" [ngClass]="{'main-menu_active': _ss.burgerMenu}">
+    <div class="empty-line"></div>
     <div class="main-menu__content">
       <div class="main-menu__row main-menu__logo">
         <div class="main-menu__logo-image image">
@@ -603,7 +553,7 @@
 
       </div>
 
-      <div class="main-menu__border"></div>
+      <!-- <div class="main-menu__border"></div>
       <div class="main-menu__col" *ngIf="this._ss.SearchStyle === 1" (click)="SearchStyleChange()">
         <div class="main-menu__col-icon image">
           <img src="/assets/images/burger/icon-settings.svg" alt="icon">
@@ -616,7 +566,7 @@
           <img src="/assets/images/burger/icon-settings.svg" alt="icon">
         </div>
         <div class="main-menu__col-title"> הגדרת חיפוש חכם</div>
-      </div>
+      </div> -->
 
       <div class="main-menu__border"></div>
       <div class="main-menu__row">
@@ -1045,3 +995,9 @@
   </div>
 </div>
 <!-- ========================= -->
+
+<app-menu-button
+[showSortPopupSanen]="showSortPopupSanen"
+[showSortPopup]="showSortPopup"
+[LoadingClient]="LoadingClient"
+></app-menu-button>

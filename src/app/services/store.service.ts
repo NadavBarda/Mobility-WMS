@@ -76,7 +76,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V622.3"
+  public VersionNumber = "V622.4"
 
   public SaveTeudotDohot = null
 
@@ -1253,6 +1253,38 @@ export class StoreService {
   // public GetCustInfo(CustomerNumber){
   //   return this.http.get("http://Mobilityonchangesserver-env.eba-qyxv3pby.us-east-2.elasticbeanstalk.com"+'/mobility/custinfo/'+CustomerNumber)
   //  }
+
+  burgerMenu = false;
+  headerRelative = false;
+  headerAbsolute = false;
+  burgerMenuNoScroll = false;
+
+  buttonWidth =  Math.min(window.innerWidth / 15, 30)
+
+  //TODO might be shorter to list the secondary color pages
+  shouldFillMainColor = ['home','dohot','admin','dohotbizoim','dohotlekohot','dohotmotzarim']
+
+  openMenuAndAnimateButton(btn:HTMLButtonElement){
+
+    const currentState = btn.getAttribute("data-state");
+    const isClosed = (currentState ?? 'closed') === "closed"
+
+    this.burgerMenu = isClosed
+
+    if (isClosed) {
+      btn.setAttribute("data-state", "opened");
+      btn.setAttribute("aria-expanded", "true");
+      this.headerRelative = this.headerAbsolute = this.burgerMenuNoScroll = isClosed;
+    } else {
+      btn.setAttribute("data-state", "closed");
+      btn.setAttribute("aria-expanded", "false");
+      setTimeout(() => {
+        this.headerRelative = this.headerAbsolute = this.burgerMenuNoScroll = isClosed;
+      }, 1000);
+    }
+
+  }
+
 }
 
 function addAgentsQuery(agents){
@@ -1265,3 +1297,5 @@ function addAgentsQuery(agents){
 
   return addendum
 }
+
+

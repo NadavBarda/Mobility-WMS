@@ -1779,7 +1779,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     const shouldKeepOrder = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0)
 
-    if (!shouldKeepOrder.length){
+    if (!shouldKeepOrder.length && this._ss.OneClientInfo){
       localStorage.removeItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
     }
 
@@ -2419,19 +2419,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
   //==========================================================================================================================================================>
-  public SearchStyleChange() {
+  // public SearchStyleChange() {
 
-    this.showHideMenu(false)
+  //   this.showHideMenu(false)
 
-    if (this._ss.SearchStyle === 0) {
-      this._ss.SearchStyle = 1
-      localStorage.setItem("SearchStyle", "1")
-    } else {
-      this._ss.SearchStyle = 0
-      localStorage.setItem("SearchStyle", "0")
-    }
+  //   if (this._ss.SearchStyle === 0) {
+  //     this._ss.SearchStyle = 1
+  //     localStorage.setItem("SearchStyle", "1")
+  //   } else {
+  //     this._ss.SearchStyle = 0
+  //     localStorage.setItem("SearchStyle", "0")
+  //   }
 
-  }
+  // }
   //==========================================================================================================================================================>
   public MoveToDohot() {
 
@@ -6453,9 +6453,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   scrollType = '';
 
 
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerAbsolute = false;
   showLogoutPopup = false;
   showAddPopup = false;
 
@@ -6616,16 +6613,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
+    this._ss.burgerMenu = value;
 
     if (value) {
-      this.headerAbsolute = value;
-      this.burgerMenuNoScroll = value;
+      this._ss.headerAbsolute = value;
+      this._ss.burgerMenuNoScroll = value;
       this.scrollType = this.scrollTypes.Up;
     } else {
       setTimeout(() => {
-        this.headerAbsolute = value;
-        this.burgerMenuNoScroll = value;
+        this._ss.headerAbsolute = value;
+        this._ss.burgerMenuNoScroll = value;
       }, 1000);
     }
   }

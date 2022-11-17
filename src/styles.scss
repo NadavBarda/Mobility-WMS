@@ -31,6 +31,11 @@ button {
 
 * {
   box-sizing: border-box;
+  --main-color: #f65944;
+  --secondary-color: #fff;
+  --transition-wait-time: .3s;
+  --transition-exit-time: .5s;
+  --button-size: 20;
 }
 
 .no-scroll {
@@ -128,7 +133,7 @@ a {
   position: relative;
   width: 100%;
   height: 100%;
-  background-color: #F65944;
+  background-color: var(--main-color, #F65944);
 }
 
 .main-content {
@@ -470,9 +475,9 @@ a {
 }
 
 .popup__content_logout .popup__content-button_red {
-  box-shadow: 1px 4px 14px 0 #F65944;
+  box-shadow: 1px 4px 14px 0 var(--main-color, #F65944);
   color: #ffffff;
-  background-color: #F65944;
+  background-color: var(--main-color, #F65944);
 }
 /* end custom style for popup */
 
@@ -565,7 +570,7 @@ a {
   left: 0;
   right: 0;
   padding: 30px 20px;
-  background-color: #F65944;
+  background-color: var(--main-color, #F65944);
   z-index: 10;
 }
 
@@ -833,7 +838,7 @@ a {
 }
 
 .filter-sort__row_active {
-  background-color: #F65944;
+  background-color: var(--main-color, #F65944);
 }
 
 .filter-sort__row_active .filter-sort__row-name {
@@ -1004,7 +1009,7 @@ a {
 }
 
 .toogle__input:checked ~ .toogle__circle {
-  background-color: #F65944;
+  background-color: var(--main-color, #F65944);
 }
 
 .toogle__input:checked ~ .toogle__circle:before {
@@ -1448,4 +1453,63 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 
 .clickable{
   cursor:pointer;
+}
+
+.hamburger-button {
+  background: transparent;
+  border: 5px solid var(--main-color, #000);
+  // border: unset;
+  border-radius: 1rem;
+  position: fixed;
+  top: 2.5%;
+  right: 4%;
+  display: flex;
+  z-index: 2;
+  transition: all .15s ease-in-out;
+  &:hover{
+  scale:1.1;
+  }
+  &.position-initial{
+    position:initial;
+  }
+}
+
+.hamburger-button .line {
+  transition:
+  y var(--transition-exit-time) ease-in var(--transition-exit-time),
+  rotate var(--transition-exit-time) ease-in,
+  opacity 0ms var(--transition-exit-time),
+  fill var(--transition-exit-time);
+  transform-origin: center;
+}
+
+.hamburger-button[aria-expanded="true"] .line {
+  transition: y var(--transition-wait-time) ease-in,
+  rotate var(--transition-wait-time) ease-in var(--transition-wait-time),
+  opacity 0ms var(--transition-wait-time),
+  fill 0ms var(--transition-wait-time);
+  fill:#fff;
+  // border: unset;
+
+}
+
+.hamburger-button[aria-expanded="true"] :is(.top, .bottom) {
+  y: 45;
+}
+
+.hamburger-button[aria-expanded="true"] .top {
+  rotate: 45deg;
+}
+
+.hamburger-button[aria-expanded="true"] .middle {
+  opacity: 0;
+}
+
+.hamburger-button[aria-expanded="true"] .bottom {
+  rotate: -45deg;
+}
+
+.empty-line{
+  margin-bottom: 45px;
+  display: block;
 }

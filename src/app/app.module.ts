@@ -78,6 +78,7 @@ import { ReturnTimeFormattedPipe } from './Pipes/return-time-formatted.pipe';
 import { FormatStringWithEncodedSlashesPipe } from './Pipes/format-string-with-encoded-slashes.pipe';
 import { GetBackgroundDirective } from './Directives/get-background.directive';
 import { ItemExtraReportComponent } from './components/item-extra-report/item-extra-report.component';
+import { MenuButtonComponent } from './components/menu-button/menu-button.component';
 
 
 
@@ -146,7 +147,8 @@ import { ItemExtraReportComponent } from './components/item-extra-report/item-ex
     ReturnTimeFormattedPipe,
     FormatStringWithEncodedSlashesPipe,
     GetBackgroundDirective,
-    ItemExtraReportComponent
+    ItemExtraReportComponent,
+    MenuButtonComponent
 
 
   ],

@@ -1,10 +1,7 @@
 <div class="main-wrapper">
-  <div class="main-content" [ngClass]="{
-      'main-content_active': burgerMenu,
-      'main-content_no-scroll': burgerMenuNoScroll
-    }">
+  <div class="main-content">
     <!-- global markup for header -->
-    <header class="header" [ngClass]="{'main-content_absolute': headerAbsolute}">
+    <header class="header">
       <div class="content">
         <div class="header__block row">
           <div class="header__arrow col image" (click)="BackToDohotBizoim()">
@@ -13,12 +10,9 @@
           <div class="header__title col">
             ביצועים הזמנות
           </div>
-          <!-- <div
-            class="header__burger col image"
-            (click)="showHideMenu(true)"
-          >
-            <img src="/assets/images/header/burger.svg" alt="burger">
-          </div> -->
+          <div class="header__burger col image">
+            <!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
+          </div>
 
         </div>
       </div>

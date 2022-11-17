@@ -190,38 +190,34 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
   refreshSubjects(mode: 'agentsSalesAll' | 'agentsSalesAllSecond' | 'agentsSalesAllThird' | 'agentsSalesAllFourth') {
 
-  
+
 
       let t = this._ss.CustomerInformation.CustChange3 == '1'
 
 
 
       if (mode === 'agentsSalesAll') {
-        const total = t ? 'tot':'Tot'
-        this.agentsSalesAllTotal$.next(this.AgentsSalesAll.reduce((p, c) => p + c[total], 0))
-        this.agentsSalesAllAverage$.next(this.AgentsSalesAll.reduce((p, c) => p + c[total], 0) / this.AgentsSalesAll.length)
+
+        this.agentsSalesAllTotal$.next(this.AgentsSalesAll.reduce((p, c) => p + c.tot ?? c.Tot, 0))
+        this.agentsSalesAllAverage$.next(this.AgentsSalesAll.reduce((p, c) => p + c.tot ?? c.Tot, 0) / this.AgentsSalesAll.length)
         return
       }
 
       if (mode === 'agentsSalesAllSecond') {
-        const total = t ? 'total':'Tot'
-        this.agentsSalesAllSecondTotal$.next(this.AgentsSalesAllSecond.reduce((p, c) => p + c[total], 0))
-        this.agentsSalesAllSecondAverage$.next(this.AgentsSalesAllSecond.reduce((p, c) => p + c[total], 0) / this.AgentsSalesAll.length)
+        this.agentsSalesAllSecondTotal$.next(this.AgentsSalesAllSecond.reduce((p, c) => p + (c.total ?? c.Tot ?? c.tot), 0))
+        this.agentsSalesAllSecondAverage$.next((this.AgentsSalesAllSecond.reduce((p, c) => p + (c.total ?? c.Tot ?? c.tot), 0)) / this.AgentsSalesAllSecond.length)
         return
       }
 
       if (mode === 'agentsSalesAllThird') {
-        const total = t ? 'Tot':'tot'
-
-        this.agentsSalesAllThirdTotal$.next(this.AgentsSalesAllThird.reduce((p, c) => p + c[total], 0))
-        this.agentsSalesAllThirdAverage$.next(this.AgentsSalesAllThird.reduce((p, c) => p + c[total], 0) / this.AgentsSalesAllThird.length)
+        this.agentsSalesAllThirdTotal$.next(this.AgentsSalesAllThird.reduce((p, c) => p + c.tot ?? c.Tot, 0))
+        this.agentsSalesAllThirdAverage$.next(this.AgentsSalesAllThird.reduce((p, c) => p + c.tot ?? c.Tot, 0) / this.AgentsSalesAllThird.length)
         return
       }
 
       if (mode === 'agentsSalesAllFourth') {
-        const total = 'tot'
-        this.agentsSalesAllFourthTotal$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + c[total], 0))
-        this.agentsSalesAllFourthAverage$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + c[total], 0) / this.AgentsSalesAllFourth.length)
+        this.agentsSalesAllFourthTotal$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + c.tot ?? c.Tot, 0))
+        this.agentsSalesAllFourthAverage$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + c.tot ?? c.Tot, 0) / this.AgentsSalesAllFourth.length)
         return
       }
 
@@ -305,8 +301,6 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
             }
             return prev
           }, [])
-
-          this.AgentsSalesAllSecond.sort((a,b)=>a.AgentCode - b.AgentCode)
 
           this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.map(gl => {
             if (gl.total && gl.currentYearGoal) {
@@ -399,7 +393,6 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
     this.First = false
     this.Second = true
 
-    this.refreshSubjects('agentsSalesAllSecond')
 
     if (this._ss.CustomerInformation.CustChange3 !== '1') {
 
@@ -410,8 +403,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
           this.AgentsSalesAllSecond = res
           this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.recordset
 
-    this.refreshSubjects('agentsSalesAllSecond')
-
+          this.AgentsSalesAllSecond.sort((a,b)=> (a.AgentCode ?? a.ag) - (b.AgentCode ?? b.ag))
 
           this._ss.GetAllAgents().subscribe({
             next: res => {
@@ -433,11 +425,15 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
                 console.log(this.AgentsSalesAllSecond);
               }
 
+              // this.AgentsSalesAllSecond.sort((a,b)=> (a.AgentCode ?? a.ag) - (b.AgentCode ?? b.ag))
+
+
             this.refreshSubjects('agentsSalesAllSecond')
 
 
-            }, error: err => {
-              console.log("Couldn't get agents");
+          }, error: err => {
+            console.log("Couldn't get agents");
+            this.refreshSubjects('agentsSalesAllSecond')
             }
           })
 
