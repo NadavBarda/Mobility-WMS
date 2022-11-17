@@ -163,21 +163,6 @@ export class ClientactivComponent implements OnInit {
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
 
-
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
-
-    if (value) {
-      this.headerAbsolute = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerAbsolute = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
-  }
-
   showHideLogoutPopup(value: boolean): void {
     this.showLogoutPopup = value;
   }

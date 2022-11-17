@@ -1,8 +1,5 @@
 <div class="main-wrapper">
-  <div class="main-content" [ngClass]="{
-      'main-content_active': burgerMenu,
-      'main-content_no-scroll': burgerMenuNoScroll
-    }">
+  <div class="main-content">
     <!-- global markup for header -->
     <header class="header" *ngIf="isNotPartOfPopup">
       <div class="content">
@@ -34,17 +31,7 @@
           <div class="client-info__number col">
             {{this.OneClientInfo.ClientId}}
           </div>
-          <!-- <div class="client-info__date col">
-         <span class="client-info__date-text">תאריך משוקלל:</span>
-         25/03/2021
-       </div> -->
         </div>
-        <!-- <div class="row">
-       <div class="client-info__certificate col">
-         <span class="client-info__certificate-text">סך התעודות שסומנו:</span>
-         2019.4
-       </div>
-     </div> -->
       </div>
     </section>
     <!-- end of client info for all client profile page -->
@@ -329,15 +316,6 @@
     <h2 class="client-profile__popup-title">{{this._ss.OneClientInfo.CE3}}</h2>
     <h2 class="client-profile__popup-title">{{this._ss.OneClientInfo.CE4}}</h2>
     <h2 class="client-profile__popup-title">{{this._ss.OneClientInfo.CE5}}</h2>
-    <!-- <div class="client-profile__popup-block" style="margin: auto;">
-     <table style="direction: rtl;">
-       <th>{{this._ss.OneClientInfo.CE1}}</th>
-       <th>{{this._ss.OneClientInfo.CE2}}</th>
-       <th>{{this._ss.OneClientInfo.CE3}}</th>
-       <th>{{this._ss.OneClientInfo.CE4}}</th>
-       <th>{{this._ss.OneClientInfo.CE5}}</th>
-     </table>
-    </div> -->
     <div class="client-profile__popup-block">
 
       <button class="client-profile__popup-button " (click)=" ShowContacts = false "
@@ -369,17 +347,6 @@
               <div class="client-info__number col">{{OneClientInfo.ClientId}}</div>
             </div>
           </div>
-
-
-            <!-- <div class="client-profile__block row" *ngFor="let prod of productToShowInPopup">
-              <div class="client-profile__image image col">
-                <img src="/assets/images/client-profile/comment-icon.svg" alt="image">
-              </div>
-              <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">{{prod.HeadLineStr}}</div>
-              <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">{{prod.DataLineStr}}</div>
-              <div class="client-profile__icon image col"></div>
-
-          </div> -->
       </div>
     </div>
   </div>

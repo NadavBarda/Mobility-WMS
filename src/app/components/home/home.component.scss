@@ -1,9 +1,3 @@
-* {
-  --button-color: #f65944;
-  --transition-wait-time: .3s;
-  --transition-exit-time: .5s;
-}
-
 .header {
   &-home {
     position: relative;
@@ -412,52 +406,3 @@
 }
 
 /* ============================================================*/
-
-.alternative-hamburger {
-  background: transparent;
-  border: 5px solid var(--button-color, #000);
-  // border: unset;
-  border-radius: 1rem;
-  position: fixed;
-  top: 2%;
-  right: 2%;
-  display: flex;
-  z-index: 9999;
-}
-
-.button-one .line {
-  transition: y var(--transition-exit-time) ease-in var(--transition-exit-time), rotate var(--transition-exit-time) ease-in, opacity 0ms var(--transition-exit-time), fill var(--transition-exit-time);
-  transform-origin: center;
-}
-
-.button-one[aria-expanded="true"] .line {
-  transition: y var(--transition-wait-time) ease-in, rotate var(--transition-wait-time) ease-in var(--transition-wait-time), opacity 0ms var(--transition-wait-time),fill 0ms var(--transition-wait-time);
-  fill:#fff;
-  border: unset;
-
-}
-
-.button-one[aria-expanded="true"] :is(.top, .bottom) {
-  y: 45;
-}
-
-.button-one[aria-expanded="true"] .top {
-  rotate: 45deg;
-}
-
-.button-one[aria-expanded="true"] .middle {
-  opacity: 0;
-}
-
-.button-one[aria-expanded="true"] .bottom {
-  rotate: -45deg;
-}
-
-.header-burger {
-  // position: relative;
-}
-
-.empty-line{
-  margin-bottom: 45px;
-  display: block;
-}

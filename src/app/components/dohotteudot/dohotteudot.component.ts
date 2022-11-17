@@ -304,15 +304,11 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
   trackByFnClient(ac) {
     return ac.ClientId
   }
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
 
   toogleInput = false;
   toogleInputDate = false;
   showFilterPopup = false;
   searchActive = false;
-  headerAbsolute = false;
   showLogoutPopup = false;
 
   showHideFilterPopup(value): void {
@@ -558,12 +554,11 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
     )
   }
-  //==========================================================================================================================================================>
+
   public BackToDohot() {
     history.back()
   }
 
-  //==========================================================================================================================================================>
   public SearchClear() {
 
     window.scrollTo(0, 0);
@@ -574,13 +569,6 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
     this.HelpAllClients = []
     this.AllClients = []
-
-    // for (let x = 0; x < 300; x++) {
-    //   // if (this.AllClients.length < 300) {
-    //   this.AllClients.push(this.AllClientsSearch[x])
-    //   // }
-
-    // }
 
     this.AllClients = this.AllClientsSearch
 
@@ -617,9 +605,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
     this.currentPage = this.AllClients.length && !this.currentPage ? 1 : this.currentPage
 
   }
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
+
   show: { [key: number]: boolean } = {};
 
   public indexClose = null
@@ -646,27 +632,4 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
     }, 100);
 
   }
-
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerRelative = false;
-
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
-
-    if (value) {
-      this.headerRelative = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerRelative = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
-  }
-
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-
 }

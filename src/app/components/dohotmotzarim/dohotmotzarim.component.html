@@ -1,7 +1,7 @@
 <div class="main-wrapper">
   <div class="main-content" [ngClass]="{
-      'main-content_active': burgerMenu,
-      'main-content_no-scroll': burgerMenuNoScroll
+      'main-content_active': _ss.burgerMenu,
+      'main-content_no-scroll': _ss.burgerMenuNoScroll
     }">
     <!-- global markup for header -->
     <header class="header header_white">
@@ -14,8 +14,8 @@
           <div class="header__title col">
             דוחות - מוצרים
           </div>
-          <div class="header__burger col image" (click)="showHideMenu(true)">
-            <img src="/assets/images/header/burger-red.svg" alt="burger">
+          <div class="header__burger col image">
+            <!-- <img src="/assets/images/header/burger-red.svg" alt="burger"> -->
           </div>
         </div>
       </div>
@@ -65,8 +65,8 @@
     </section>
     <!-- end content of report page -->
   </div>
-  <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
-    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
+  <div class="main-menu" [ngClass]="{'main-menu_active': _ss.burgerMenu}">
+    <div class="empty-line"></div>
     <div class="main-menu__content">
       <div class="main-menu__row main-menu__logo">
         <div class="main-menu__logo-image image">
@@ -86,12 +86,6 @@
           </div>
           <div class="main-menu__col-title">לקוחות</div>
         </div>
-        <!-- <div class="main-menu__col">
-      <div class="main-menu__col-icon image">
-        <img src="/assets/images/burger/icon-statistic.svg" alt="icon">
-      </div>
-      <div class="main-menu__col-title">דוחות</div>
-    </div> -->
       </div>
 
       <div class="main-menu__border"></div>
@@ -103,47 +97,8 @@
           <div class="main-menu__col-title">דף הבית</div>
         </div>
       </div>
-      <!-- <div class="main-menu__row">
-    <div class="main-menu__col">
-      <div class="main-menu__col-icon image">
-        <img src="/assets/images/burger/icon-marker.svg" alt="icon">
-      </div>
-      <div class="main-menu__col-title">תכנון יומי (18/20)</div>
-    </div>
-    <div class="main-menu__col">
-      <div class="main-menu__col-icon image">
-        <img src="/assets/images/burger/icon-calendar.svg" alt="icon">
-      </div>
-      <div class="main-menu__col-title">דו"ח יומי</div>
-    </div>
-    <div class="main-menu__col">
-      <div class="main-menu__col-icon image">
-        <img src="/assets/images/burger/icon-star.svg" alt="icon">
-      </div>
-      <div class="main-menu__col-title">דו"ח מוצרים שכיחים</div>
-    </div>
-  </div> -->
-      <!-- <div class="main-menu__border"></div>
-  <div class="main-menu__row">
-    <div class="main-menu__col">
-      <div class="main-menu__col-icon image">
-        <img src="/assets/images/burger/icon-info.svg" alt="icon">
-      </div>
-      <div class="main-menu__col-title">עזרה והדרכה</div>
-    </div>
-    <div class="main-menu__col">
-      <div class="main-menu__col-icon image">
-        <img src="/assets/images/burger/icon-send.svg" alt="icon">
-      </div>
-      <div class="main-menu__col-title">יצירת קשר</div>
-    </div>
-    <div class="main-menu__col">
-      <div class="main-menu__col-icon image">
-        <img src="/assets/images/burger/icon-settings.svg" alt="icon">
-      </div>
-      <div class="main-menu__col-title">הגדרות</div>
-    </div>
-  </div> -->
     </div>
   </div>
 </div>
+
+<app-menu-button></app-menu-button>

@@ -29,8 +29,6 @@ export class DohotbizoimComponent implements OnInit {
 
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
   public MoveToClients() {
     this.router.navigate(['clients'])
   }
@@ -66,14 +64,7 @@ export class DohotbizoimComponent implements OnInit {
     this.router.navigate(['dohotbizoimazmanot'])
 
   }
-  //------------------------------->
-  //------------------------------->
-  //------------------------------->
-  //------------------------------->
-  //------------------------------->
-  //------------------------------->
-  //------------------------------->
-  //------------------------------->
+
   toogleInput = false;
   showFilterPopup = false;
   searchActive = false;
@@ -84,25 +75,5 @@ export class DohotbizoimComponent implements OnInit {
   searchFocus(value): void {
     this.searchActive = value;
   }
-
-
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerRelative = false;
-
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
-
-    if (value) {
-      this.headerRelative = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerRelative = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
-  }
-
 
 }

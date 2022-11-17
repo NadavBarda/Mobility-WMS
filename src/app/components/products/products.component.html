@@ -1,11 +1,11 @@
 <div class="main-wrapper">
   <div class="main-content" [ngClass]="{
-      'main-content_active': burgerMenu,
-      'main-content_no-scroll': burgerMenuNoScroll
+      'main-content_active': _ss.burgerMenu,
+      'main-content_no-scroll': _ss.burgerMenuNoScroll
     }">
 
     <!-- global markup for header -->
-    <header class="order-header header" [ngClass]="{'main-content_absolute': headerAbsolute}">
+    <header class="order-header header" [ngClass]="{'main-content_absolute': _ss.headerAbsolute}">
       <div class="content">
         <div class="header__block row">
           <div class="header__box" *ngIf="_ss.OrderInProcess === false && ShowMainTeudaIcon === true">
@@ -72,8 +72,8 @@
 
           <!-- Search line option click ends  and main manu -->
 
-          <div class="header__burger col image" (click)="showHideMenu(true)">
-            <img src="/assets/images/header/burger.svg" alt="burger">
+          <div class="header__burger col image">
+            <!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
           </div>
 
         </div>
@@ -83,7 +83,7 @@
 
 
     <!-- order gray section -->
-    <section class="order-gray" [ngClass]="{'main-content_absolute': headerAbsolute}">
+    <section class="order-gray" [ngClass]="{'main-content_absolute': _ss.headerAbsolute}">
       <div class="content">
         <div class="order-gray__row row">
           <div class="order-gray__title order-gray__title_bold">{{_ss.DocTypeName}} - <span
@@ -98,7 +98,7 @@
     <!-- order filters section -->
     <section class="order-filters" [ngClass]="{
         'order-filters_border-bottom': windowScroll,
-        'main-content_absolute': headerAbsolute,
+        'main-content_absolute': _ss.headerAbsolute,
         'order-filters_hide': scrollType === scrollTypes.Down
       }">
       <div class="content">
@@ -3893,8 +3893,8 @@
   </div>
 
   <!-- main menu markup -->
-  <div class="main-menu" [ngClass]="{'main-menu_active': burgerMenu}">
-    <div class="main-menu__close" (click)="showHideMenu(false)"></div>
+  <div class="main-menu" [ngClass]="{'main-menu_active': _ss.burgerMenu}">
+    <div class="empty-line"></div>
     <div class="main-menu__content">
       <div class="main-menu__row main-menu__logo">
         <div class="main-menu__logo-image image">
@@ -3961,7 +3961,7 @@
 
       </div>
 
-      <div class="main-menu__border"></div>
+      <!-- <div class="main-menu__border"></div>
       <div class="main-menu__col" *ngIf="_ss.SearchStyle === 1" (click)="SearchStyleChange()">
         <div class="main-menu__col-icon image">
           <img src="/assets/images/burger/icon-settings.svg" alt="icon">
@@ -3974,7 +3974,7 @@
           <img src="/assets/images/burger/icon-settings.svg" alt="icon">
         </div>
         <div class="main-menu__col-title"> הגדרת חיפוש חכם</div>
-      </div>
+      </div> -->
 
       <div class="main-menu__border"></div>
       <div class="main-menu__row">
@@ -4266,30 +4266,6 @@
         </div>
       </div>
 
-      <!-- <div class="order-popup__row">
-     <div
-       class="order-popup__row-first"
-       [ngClass]="{'order-popup__content_active': showSortList}"
-
-     >
-       <div class="order-popup__content-title" (click)="showHideSortList()">אפשרויות נוספות</div>
-       <div
-         class="order-popup__content-arrow"
-         (click)="showHideSortList()"
-       ></div>
-     </div>
-     <div *ngIf="showSortList">
-     <div
-     class="order-popup__row-first"
-
-       *ngFor="let ix of ItemExtraOne"
-     >
-         <div class="order-popup__content-title" (click)="ItemExtraClicked(ix.ItemExtra1)" (click)="showHideSortPopup(false)">{{ix.ItemExtra1}}</div>
-       </div>
-     </div>
-   </div> -->
-      <!-- <button class="order-popup__button">הצג מוצרים [40]</button> -->
-
     </div>
   </div>
 </div>
@@ -4385,3 +4361,5 @@
   </div>
 </div>
 <!-- end markup for popup -->
+
+<app-menu-button [showSortPopupSanen]="showSortPopupSanen" [showSortPopup]="showSortPopup" [showDepartmentsPopup]="showDepartmentsPopup"></app-menu-button>

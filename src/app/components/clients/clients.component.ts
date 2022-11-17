@@ -1244,110 +1244,20 @@ export class ClientsComponent implements OnInit, OnDestroy {
   }
 
   //==========================================================================================================================================================>
-  public SearchStyleChange() {
+  // public SearchStyleChange() {
 
-    this.showHideMenu(false)
+  //   this.showHideMenu(false)
 
-    if (this._ss.SearchStyle === 0) {
-      this._ss.SearchStyle = 1
-      localStorage.setItem("SearchStyle", "1")
-    } else {
-      this._ss.SearchStyle = 0
-      localStorage.setItem("SearchStyle", "0")
-    }
-
-  }
-  //==========================================================================================================================================================>
-  // public SearchCity() {
-
-  //   this.CustCity = []
-
-  //   if (this.form.controls['CitySearch'].value === "" || this.form.controls['CitySearch'].value.length === 0) {
-  //     for (let x = 0; x < this.CustCitySearch.length; x++) {
-  //       if (this.CustCity.length < 1000) {
-  //         this.CustCity.push(this.CustCitySearch[x])
-  //       }
-  //     }
+  //   if (this._ss.SearchStyle === 0) {
+  //     this._ss.SearchStyle = 1
+  //     localStorage.setItem("SearchStyle", "1")
+  //   } else {
+  //     this._ss.SearchStyle = 0
+  //     localStorage.setItem("SearchStyle", "0")
   //   }
-  //   if (this.form.controls['CitySearch'].value.length === 1) {
-  //     for (let x = 0; x < this.CustCitySearch.length; x++) {
-  //       if (this.CustCitySearch[x].CustCity.toString().slice(0, 1) === this.form.controls['CitySearch'].value.toString().slice(0, 1)
-  //       ) {
-  //         this.CustCity.push(this.CustCitySearch[x])
-  //       }
-  //     }
-  //   }
-  //   if (this.form.controls['CitySearch'].value.length === 2) {
-  //     for (let x = 0; x < this.CustCitySearch.length; x++) {
-  //       if (this.CustCitySearch[x].CustCity.toString().slice(0, 2) === this.form.controls['CitySearch'].value.toString().slice(0, 2)
-  //       ) {
-  //         this.CustCity.push(this.CustCitySearch[x])
-  //       }
-  //     }
-  //   }
-  //   if (this.form.controls['CitySearch'].value.length === 3) {
-  //     for (let x = 0; x < this.CustCitySearch.length; x++) {
-  //       if (this.CustCitySearch[x].CustCity.toString().slice(0, 3) === this.form.controls['CitySearch'].value.toString().slice(0, 3)
-  //       ) {
-  //         this.CustCity.push(this.CustCitySearch[x])
-  //       }
-  //     }
-  //   }
-  //   if (this.form.controls['CitySearch'].value.length === 4) {
-  //     for (let x = 0; x < this.CustCitySearch.length; x++) {
-  //       if (this.CustCitySearch[x].CustCity.toString().slice(0, 4) === this.form.controls['CitySearch'].value.toString().slice(0, 4)
-  //       ) {
-  //         this.CustCity.push(this.CustCitySearch[x])
-  //       }
-  //     }
-  //   }
-  //   if (this.form.controls['CitySearch'].value.length === 5) {
-  //     for (let x = 0; x < this.CustCitySearch.length; x++) {
-  //       if (this.CustCitySearch[x].CustCity.toString().slice(0, 5) === this.form.controls['CitySearch'].value.toString().slice(0, 5)
-  //       ) {
-  //         this.CustCity.push(this.CustCitySearch[x])
-  //       }
-  //     }
-  //   }
-  //   if (this.form.controls['CitySearch'].value.length === 6) {
-  //     for (let x = 0; x < this.CustCitySearch.length; x++) {
-  //       if (this.CustCitySearch[x].CustCity.toString().slice(0, 6) === this.form.controls['CitySearch'].value.toString().slice(0, 6)
-  //       ) {
-  //         this.CustCity.push(this.CustCitySearch[x])
-  //       }
-  //     }
-  //   }
-  //   if (this.form.controls['CitySearch'].value.length === 7) {
-  //     for (let x = 0; x < this.CustCitySearch.length; x++) {
-  //       if (this.CustCitySearch[x].CustCity.toString().slice(0, 7) === this.form.controls['CitySearch'].value.toString().slice(0, 7)
-  //       ) {
-  //         this.CustCity.push(this.CustCitySearch[x])
-  //       }
-  //     }
-  //   }
-  //   if (this.form.controls['CitySearch'].value.length === 8) {
-  //     for (let x = 0; x < this.CustCitySearch.length; x++) {
-  //       if (this.CustCitySearch[x].CustCity.toString().slice(0, 8) === this.form.controls['CitySearch'].value.toString().slice(0, 8)
-  //       ) {
-  //         this.CustCity.push(this.CustCitySearch[x])
-  //       }
-  //     }
-  //   }
-
-  //   setTimeout(() => {
-
-  //     for (let x = 0; x < this.CityCheckedArray.length; x++) {
-  //       if (document.getElementById(this.CityCheckedArray[x].City) !== null) {
-
-  //         document.getElementById(this.CityCheckedArray[x].City).style.backgroundColor = "#38D88B";
-
-  //       }
-  //     }
-
-  //   }, 150);
 
   // }
-  //==========================================================================================================================================================>
+
   public Sanen() {
 
     this.showSortPopupSanen = true
@@ -1720,7 +1630,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this._ss.AllClientsHold = this.AllClients
 
-    this.LoadingClient = true
     setTimeout(() => {
       this.router.navigate(['products'])
     }, 100);
@@ -2861,21 +2770,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this.delivery = true;
   }
 
-
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerRelative = false;
-
   showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
+    this._ss.burgerMenu = value;
 
     if (value) {
-      this.headerAbsolute = value;
-      this.burgerMenuNoScroll = value;
+      this._ss.headerAbsolute = value;
+      this._ss.burgerMenuNoScroll = value;
     } else {
       setTimeout(() => {
-        this.headerAbsolute = value;
-        this.burgerMenuNoScroll = value;
+        this._ss.headerAbsolute = value;
+        this._ss.burgerMenuNoScroll = value;
       }, 1000);
     }
   }

@@ -378,9 +378,6 @@ export class ClientcardComponent implements OnInit,OnDestroy {
   showPopup = false;
   showReports = false;
   showAttentionPopup = false;
-  burgerMenu = false;
-  burgerMenuNoScroll = false;
-  headerRelative = false;
 
   activeProfileButton(type: string): void {
     this.isRefreshActive = false;
@@ -426,24 +423,5 @@ export class ClientcardComponent implements OnInit,OnDestroy {
     this.showAttentionPopup = value;
   }
 
-  showHideMenu(value: boolean): void {
-    this.burgerMenu = value;
-
-    if (value) {
-      this.headerRelative = value;
-      this.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this.headerRelative = value;
-        this.burgerMenuNoScroll = value;
-      }, 1000);
-    }
-  }
-
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
 
 }
-
-//==========================================================================================================================================================>
-//==========================================================================================================================================================>
