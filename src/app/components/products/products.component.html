@@ -2,7 +2,7 @@
   <div class="main-content" [ngClass]="{
       'main-content_active': _ss.burgerMenu,
       'main-content_no-scroll': _ss.burgerMenuNoScroll
-    }">
+    }" (click)="_ss.closeMenu()">
 
     <!-- global markup for header -->
     <header class="order-header header" [ngClass]="{'main-content_absolute': _ss.headerAbsolute}">
@@ -73,6 +73,7 @@
           <!-- Search line option click ends  and main manu -->
 
           <div class="header__burger col image">
+            <!-- <app-menu-button [showSortPopupSanen]="showSortPopupSanen" [showSortPopup]="showSortPopup" [showDepartmentsPopup]="showDepartmentsPopup"></app-menu-button> -->
             <!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
           </div>
 
@@ -1022,9 +1023,11 @@
                   <div class="product-detail__item-image image"
                     (click)="doesImageExist='';showHideProductDetailPopup(false)"
                     style="height: 350px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
-                    <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
+                    <a [href]="_ss.CustomerInformation.CustImageDomain + '/' + ap.ItemPicName + '.jpg'" download>
+                      <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
                       fallbackSrc="/assets/images/logo.svg" alt="photo" crossorigin="anonymous"
                       style="height:100%;object-fit: contain;;margin: auto;">
+                    </a>
                   </div>
                   <!-- <div class="product-detail__item-image image" (click)="doesImageExist='';showHideProductDetailPopup(false)" (contextmenu)="handleGetDataURLForImageDownload('https://neptun.mobilityltd.net:1000/assets/100164.jpg',ap.ItemPicName,$event)"
                     style="height: 350px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
@@ -1036,6 +1039,9 @@
                     [ngClass]="{'product-detail__item-price-row_space-between': windowWidth < 1100}"
                     *ngIf="Admin !== 'b2b'">
                     <button class="product-detail__item-button" (click)="HistoryaParit(ap.ProductId)">היסטוריה</button>
+                    <button class="product-detail__item-button" *ngIf="doesImageExist"><a
+                      [href]="_ss.CustomerInformation.CustServer+'/mobil/download-image/'+(doesImageExist|formatStringWithEncodedSlashes)">הורד
+                      תמונה</a></button>
                     <button class="product-detail__item-button" (click)="DohotParit(ap.ProductId)">דו"ח פריט</button>
                     <!-- <button class="product-detail__item-button"><a
                       href="https://foiegras.mobilityltd.net:6001/avocado-test-pdf-and-image?file=jpg">Download JPG With
@@ -3710,7 +3716,7 @@
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_image"
-                  (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)">
+                  (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)">
                   <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                     style="height: 100px;width: 100px;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg"
@@ -4362,4 +4368,11 @@
 </div>
 <!-- end markup for popup -->
 
-<app-menu-button [showSortPopupSanen]="showSortPopupSanen" [showSortPopup]="showSortPopup" [showDepartmentsPopup]="showDepartmentsPopup"></app-menu-button>
+<app-menu-button
+[showSortPopupSanen]="showSortPopupSanen"
+[showSortPopup]="showSortPopup"
+[showDepartmentsPopup]="showDepartmentsPopup"
+[OnMivza]="OnMivza"
+[ExtraInfoClient]="ExtraInfoClient"
+[ExtraMlayClient]="ExtraMlayClient"
+></app-menu-button>

@@ -1285,7 +1285,19 @@ export class StoreService {
 
   }
 
+  closeMenu(){
+    if (this.burgerMenu){
+      this.burgerMenu = !this.burgerMenu
+      const btn = document.querySelector('.hamburger-button')
+      btn.setAttribute("data-state", "closed");
+      btn.setAttribute("aria-expanded", "false");
+      setTimeout(() => {
+        this.headerRelative = this.headerAbsolute = this.burgerMenuNoScroll = false;
+      }, 1000);
+    }
+  }
 }
+
 
 function addAgentsQuery(agents){
   let addendum = ''

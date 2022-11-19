@@ -67,6 +67,9 @@
           <div class="client-indebt__button client-indebt__button_active" (click)="checkAll()" style="margin:0 0.7rem;">
             <span class="client-indebt__button-text client-indebt__button-text_message">סמן הכל</span>
           </div>
+          <div class="client-indebt__button client-indebt__button_active" (click)="_ss.prefersHovotFullTableDesign = !_ss.prefersHovotFullTableDesign" style="margin:0 0.7rem;">
+            <span class="client-indebt__button-text client-indebt__button-text_message">החלף עיצוב</span>
+          </div>
         </div>
       <div class="flex" style="gap:1rem">
       <div class="flex" style="gap:1rem">
@@ -96,22 +99,23 @@
         </div>
 
 
-        <div class="report-table__row report-table__row_full-width justify-align-center" style="margin-right: 0px;">
-          <table class="report-table__table" cellspacing="0">
+        <div class="report-table__row report-table__row_full-width" [ngClass]="{'justify-align-center': !_ss.prefersHovotFullTableDesign}" style="margin-right: 0px;">
+          <table class="report-table__table" cellspacing="0"  [ngClass]="{'max-width':!_ss.prefersHovotFullTableDesign}">
             <thead class="report-table__table-head">
               <tr>
-                <th class="report-table__table-head-name">סמן</th>
-                <th class="report-table__table-head-name" [ngStyle]="{'min-width': longestTeudaNum > 9 ? longestTeudaNum * 10+ 'px':'90px'}" *ngIf="_ss.prefersHovotFullTableDesign">מספר</th>
-                <th class="report-table__table-head-name" style="min-width: 90px;">חוב</th>
-                <th class="report-table__table-head-name" style="min-width: 100px;">תאריך</th>
-                <th class="report-table__table-head-name" style="min-width: 100px;">פרעון</th>
+                <th class="report-table__table-head-name" [ngClass]="{'full-width':!_ss.prefersHovotFullTableDesign}"
+                style="width:50px;"  >סמן</th>
+                <th class="report-table__table-head-name" [ngStyle]="{'width': longestTeudaNum > 9 ? longestTeudaNum * 10+ 'px':'90px'}" *ngIf="_ss.prefersHovotFullTableDesign">מספר</th>
+                <th class="report-table__table-head-name"  [ngClass]="{'full-width': !_ss.prefersHovotFullTableDesign}" [ngStyle]="{width:_ss.prefersHovotFullTableDesign ? '90px' : null,'min-width': _ss.prefersHovotFullTableDesign ? null : '90px'}">חוב</th>
+                <th class="report-table__table-head-name"  [ngClass]="{'full-width': !_ss.prefersHovotFullTableDesign}"  [ngStyle]="{width:_ss.prefersHovotFullTableDesign ? '100px' : null,'min-width': _ss.prefersHovotFullTableDesign ? null : '100px'}">תאריך</th>
+                <th class="report-table__table-head-name"  [ngClass]="{'full-width': !_ss.prefersHovotFullTableDesign}" [ngStyle]="{width:_ss.prefersHovotFullTableDesign ? '100px' : null,'min-width': _ss.prefersHovotFullTableDesign ? null : '100px'}">פרעון</th>
                 <th class="report-table__table-head-name" *ngIf="_ss.prefersHovotFullTableDesign && _ss.CustomerInformation.CustChange3 != '2'" style="width: 150px;">הערה</th>
 
               </tr>
             </thead>
             <tbody class="report-table__table-body">
 
-              <tr  *ngFor="let ocid of OneClientInfoDebt; let i = index">
+              <tr  *ngFor="let ocid of OneClientInfoDebt; let i = index"  [ngClass]="{'position-relative':!_ss.prefersHovotFullTableDesign}" [ngStyle]="{'height.em': _ss.prefersHovotFullTableDesign ? null : 8}">
 
                 <td class="report-table__table-body-name"><input type="checkbox" (click)="DebtChecked(ocid.rownum,ocid.DebtDocOpenToPay)" id="check{{ocid.rownum}}" style="width: 20px;height: 20px;" [indeterminate]="true"></td>
                 <td class="report-table__table-body-name" *ngIf="_ss.prefersHovotFullTableDesign" (click)="MoveToHovEach(ocid.DebtDocNum, i)">{{ocid.DebtDocNum}}</td>
