@@ -745,10 +745,14 @@
 
   .report-table__table {
     width: 100%;
-    max-width: 800px;
     margin: 0 ;
     table-layout: fixed;
+    
+    &.max-width{
+      max-width: 800px;
+    }
   }
+
   .report-table__table-head {
     background-color: #E8E8E8;
   }
@@ -764,10 +768,10 @@
     text-align: right;
   }
 
-  .report-table__table :is(th, td):first-of-type{
-    padding: 0 10px;
-    width: 11vw;
-  }
+  // .report-table__table :is(th, td):first-of-type{
+  //   padding: 0 10px;
+  //   width: 11vw;
+  // }
 
   .report-table__table th {
     height: 38px;
@@ -801,7 +805,10 @@
 
   .report-table__table-head-name,
   .report-table__table-body-name {
-    width: 100%;
+    width: 222px;
+    &.full-width{
+      width: 100%;
+    }
   }
 
   .report-table__table-head-quantity,
@@ -848,8 +855,8 @@
   }
 
   tbody tr {
-    position: relative;
-    height: 8em;
+    // position: relative;
+    // height: 8em;
   }
 
   .info{

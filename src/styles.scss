@@ -1435,9 +1435,6 @@ a {
 }
 /* end styles for tablet */
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
-
 .sortable-clickable{
   cursor: pointer;
   transition:all .2s;
@@ -1466,12 +1463,53 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   display: flex;
   z-index: 2;
   transition: all .15s ease-in-out;
+
   &:hover{
   scale:1.1;
   }
+
   &.position-initial{
     position:initial;
   }
+
+  & .line {
+    transition:
+    y var(--transition-exit-time) ease-in var(--transition-exit-time),
+    rotate var(--transition-exit-time) ease-in,
+    opacity 0ms var(--transition-exit-time),
+    fill var(--transition-exit-time);
+    transform-origin: center;
+  }
+
+  
+  &[aria-expanded="true"]{ 
+
+    & .line {
+      transition: y var(--transition-wait-time) ease-in,
+      rotate var(--transition-wait-time) ease-in var(--transition-wait-time),
+      opacity 0ms var(--transition-wait-time),
+      fill 0ms var(--transition-wait-time);
+      fill:#fff;
+    }
+
+    & :is(.top, .bottom) {
+    y: 45;
+    }
+    
+    & .top {
+    rotate: 45deg;
+    }
+
+    & .middle {
+    opacity: 0;
+    }
+
+    & .bottom {
+      rotate: -45deg;
+    }
+
+  }
+
 }
 
 @media (min-width:768px){
@@ -1481,42 +1519,11 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   }
 }
 
-.hamburger-button .line {
-  transition:
-  y var(--transition-exit-time) ease-in var(--transition-exit-time),
-  rotate var(--transition-exit-time) ease-in,
-  opacity 0ms var(--transition-exit-time),
-  fill var(--transition-exit-time);
-  transform-origin: center;
-}
-
-.hamburger-button[aria-expanded="true"] .line {
-  transition: y var(--transition-wait-time) ease-in,
-  rotate var(--transition-wait-time) ease-in var(--transition-wait-time),
-  opacity 0ms var(--transition-wait-time),
-  fill 0ms var(--transition-wait-time);
-  fill:#fff;
-  // border: unset;
-
-}
-
-.hamburger-button[aria-expanded="true"] :is(.top, .bottom) {
-  y: 45;
-}
-
-.hamburger-button[aria-expanded="true"] .top {
-  rotate: 45deg;
-}
-
-.hamburger-button[aria-expanded="true"] .middle {
-  opacity: 0;
-}
-
-.hamburger-button[aria-expanded="true"] .bottom {
-  rotate: -45deg;
-}
-
 .empty-line{
   margin-bottom: 45px;
   display: block;
+}
+
+.position-relative{
+  position: relative;
 }

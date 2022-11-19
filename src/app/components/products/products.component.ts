@@ -6603,7 +6603,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this.showProductDetailPopup = value;
 
-    if (this._ss.CustomerInformation.ShowFileDownload === '1' && value){
+    if (this._ss.CustomerInformation.ShowFileDownload === '1' && value && this.picname){
       this.doesImageExistInFolder(this.picname)
     }
 
