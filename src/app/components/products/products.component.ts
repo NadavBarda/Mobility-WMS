@@ -6613,18 +6613,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   showHideMenu(value: boolean): void {
-    this._ss.burgerMenu = value;
+    this._ss.openMenuAndAnimateButton(document.querySelector('.hamburger-button'))
+    // this._ss.burgerMenu = value;
 
-    if (value) {
-      this._ss.headerAbsolute = value;
-      this._ss.burgerMenuNoScroll = value;
-      this.scrollType = this.scrollTypes.Up;
-    } else {
-      setTimeout(() => {
-        this._ss.headerAbsolute = value;
-        this._ss.burgerMenuNoScroll = value;
-      }, 1000);
-    }
+    // if (value) {
+    //   this._ss.headerAbsolute = value;
+    //   this._ss.burgerMenuNoScroll = value;
+    //   this.scrollType = this.scrollTypes.Up;
+    // } else {
+    //   setTimeout(() => {
+    //     this._ss.headerAbsolute = value;
+    //     this._ss.burgerMenuNoScroll = value;
+    //   }, 1000);
+    // }
   }
 
   scrollTo(id: string, position?): void {

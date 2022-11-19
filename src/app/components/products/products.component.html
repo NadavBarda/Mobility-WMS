@@ -2,7 +2,7 @@
   <div class="main-content" [ngClass]="{
       'main-content_active': _ss.burgerMenu,
       'main-content_no-scroll': _ss.burgerMenuNoScroll
-    }">
+    }" (click)="_ss.closeMenu()">
 
     <!-- global markup for header -->
     <header class="order-header header" [ngClass]="{'main-content_absolute': _ss.headerAbsolute}">
@@ -73,6 +73,7 @@
           <!-- Search line option click ends  and main manu -->
 
           <div class="header__burger col image">
+            <!-- <app-menu-button [showSortPopupSanen]="showSortPopupSanen" [showSortPopup]="showSortPopup" [showDepartmentsPopup]="showDepartmentsPopup"></app-menu-button> -->
             <!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
           </div>
 
@@ -4362,4 +4363,11 @@
 </div>
 <!-- end markup for popup -->
 
-<app-menu-button [showSortPopupSanen]="showSortPopupSanen" [showSortPopup]="showSortPopup" [showDepartmentsPopup]="showDepartmentsPopup"></app-menu-button>
+<app-menu-button
+[showSortPopupSanen]="showSortPopupSanen"
+[showSortPopup]="showSortPopup"
+[showDepartmentsPopup]="showDepartmentsPopup"
+[OnMivza]="OnMivza"
+[ExtraInfoClient]="ExtraInfoClient"
+[ExtraMlayClient]="ExtraMlayClient"
+></app-menu-button>

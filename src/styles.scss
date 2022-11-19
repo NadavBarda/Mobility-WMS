@@ -1457,12 +1457,12 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 
 .hamburger-button {
   background: transparent;
-  border: 5px solid var(--main-color, #000);
-  // border: unset;
+  // border: 5px solid var(--main-color, #000);
+  border: unset;
   border-radius: 1rem;
   position: fixed;
-  top: 2.5%;
-  right: 4%;
+  top: 2vh;
+  right: 1vw;
   display: flex;
   z-index: 2;
   transition: all .15s ease-in-out;
@@ -1471,6 +1471,13 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   }
   &.position-initial{
     position:initial;
+  }
+}
+
+@media (min-width:768px){
+  .hamburger-button{
+    top:3vmin;
+    right: 2vmin;
   }
 }
 
