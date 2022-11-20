@@ -2608,7 +2608,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this.virtualScroll.scrollToIndex(0);
     this.ExtraMlayClient = true
-    this.showHideMenu(false)
+    if (this._ss.burgerMenu)this.showHideMenu(false)
 
     this.showHideSortBlock(false)
 
