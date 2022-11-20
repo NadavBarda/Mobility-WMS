@@ -1023,11 +1023,9 @@
                   <div class="product-detail__item-image image"
                     (click)="doesImageExist='';showHideProductDetailPopup(false)"
                     style="height: 350px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
-                    <a [href]="_ss.CustomerInformation.CustImageDomain + '/' + ap.ItemPicName + '.jpg'" download>
                       <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
                       fallbackSrc="/assets/images/logo.svg" alt="photo" crossorigin="anonymous"
                       style="height:100%;object-fit: contain;;margin: auto;">
-                    </a>
                   </div>
                   <!-- <div class="product-detail__item-image image" (click)="doesImageExist='';showHideProductDetailPopup(false)" (contextmenu)="handleGetDataURLForImageDownload('https://neptun.mobilityltd.net:1000/assets/100164.jpg',ap.ItemPicName,$event)"
                     style="height: 350px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
