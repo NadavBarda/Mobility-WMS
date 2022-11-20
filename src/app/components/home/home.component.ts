@@ -14,7 +14,30 @@ export class HomeComponent implements OnInit,OnDestroy {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _update: NgUpdateService, public _router:Router) { }
 
-  public form: FormGroup
+  public form = this._fb.group({
+    Client_Name: ["", Validators.required],
+    Product_Name: ["", Validators.required],
+    Amount: ["", Validators.required],
+    Arizot: ["", Validators.required],
+    OrderBy: ["", Validators.required],
+    OrderByProducts: ["", Validators.required],
+    HearaForOrder: ["", Validators.required],
+    Anaha: ["", Validators.required],
+    Ahozim: ["", Validators.required],
+    TotalPrecentAllOrderSum: ["", Validators.required],
+    OrderType: ["", Validators.required],
+    OrderTypeBack: ["", Validators.required],
+    HearaForOrderProduct: ["", Validators.required],
+    AspakaDateForOrder: ["", Validators.required],
+    bonus: ["", Validators.required],
+    MahlakotType: ["", Validators.required],
+    DisCodeForm: ["", Validators.required],
+    RefreshCodeForm: ["", Validators.required],
+    ChangeCustNum: ["", Validators.required],
+    ChangeCustNumCode: ["", Validators.required],
+
+  }
+  )
 
   public online
   public DocsType
@@ -293,31 +316,6 @@ export class HomeComponent implements OnInit,OnDestroy {
 
       }
 
-      this.form = this._fb.group({
-        Client_Name: ["", Validators.required],
-        Product_Name: ["", Validators.required],
-        Amount: ["", Validators.required],
-        Arizot: ["", Validators.required],
-        OrderBy: ["", Validators.required],
-        OrderByProducts: ["", Validators.required],
-        HearaForOrder: ["", Validators.required],
-        Anaha: ["", Validators.required],
-        Ahozim: ["", Validators.required],
-        TotalPrecentAllOrderSum: ["", Validators.required],
-        OrderType: ["", Validators.required],
-        OrderTypeBack: ["", Validators.required],
-        HearaForOrderProduct: ["", Validators.required],
-        AspakaDateForOrder: ["", Validators.required],
-        bonus: ["", Validators.required],
-        MahlakotType: ["", Validators.required],
-        DisCodeForm: ["", Validators.required],
-        RefreshCodeForm: ["", Validators.required],
-        ChangeCustNum: ["", Validators.required],
-        ChangeCustNumCode: ["", Validators.required],
-
-      }
-      )
-
     } else {
       localStorage.clear()
       this.router.navigate(['login'])
@@ -374,7 +372,15 @@ export class HomeComponent implements OnInit,OnDestroy {
 
   public ChangeCustNumFun() {
 
-    if (this.form.controls['ChangeCustNumCode'].value === '8491') {
+    const changeNumValue = this.form.controls['ChangeCustNumCode'].value
+    const customCode = this._ss.CustomerInformation.CustomLogoutCode
+
+    if (!changeNumValue || changeNumValue === '0') return
+
+
+    if ( customCode !== '0' && changeNumValue === '8491' && customCode !== '8491') return
+
+    if ( changeNumValue.toLowerCase() === (customCode || '8491')) {
 
         this.Loading = true
 
@@ -499,7 +505,15 @@ export class HomeComponent implements OnInit,OnDestroy {
       return
     }
 
-    if (this.form.controls['DisCodeForm'].value === '8491') {
+
+    const disCodeValue = this.form.controls['DisCodeForm'].value
+    const customCode = this._ss.CustomerInformation.CustomLogoutCode
+
+    if (!disCodeValue || disCodeValue === '0') return
+
+    if (customCode && customCode !== '0' && disCodeValue === '8491' && customCode !== '8491') return
+
+    if (disCodeValue.toLowerCase() === (customCode || '8491')) {
 
       this.Loading = true
       this.DisCode = false

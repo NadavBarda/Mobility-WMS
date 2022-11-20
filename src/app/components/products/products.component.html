@@ -645,7 +645,7 @@
                         <div class="product-detail__item-more-block-text">{{ap.NumOfTimes}} </div>
                       </div>
                       <div class="product-detail__item-more-block-row row"
-                        *ngIf="ap.BM !== 3 && ap.BM !== 4 && _ss.CustomerInformation.HideMinePrice === '0'">
+                        *ngIf="ap.BM !== 3 && ap.BM !== 4 && _ss.CustomerInformation.HideMinPrice === '0'">
                         <div class="product-detail__item-more-block-title"> מחיר מינימום</div>
                         <div class="product-detail__item-more-block-text">{{ap.MinPrice | number:'1.0-2':'en-US'}}
                         </div>
@@ -1075,7 +1075,7 @@
                         </div>
                       </div>
                       <div class="product-detail__item-more-block-row row"
-                        *ngIf="ap.BM !== 3 && ap.BM !== 4 && _ss.CustomerInformation.HideMinePrice === '0'">
+                        *ngIf="ap.BM !== 3 && ap.BM !== 4 && _ss.CustomerInformation.HideMinPrice === '0'">
                         <div class="product-detail__item-more-block-title" style="font-size: 20px;"> מחיר מינימום</div>
                         <div class="product-detail__item-more-block-text" style="font-size: 20px;">{{ap.MinPrice |
                           number:'1.0-2':'en-US'}} </div>

@@ -42,7 +42,7 @@ export class GetBackgroundDirective {
       let color
 
       if (this.Azmana && !this.Ahzara) {
-        color = '#38D88B'
+        color = 'var(--valid-color)'
       }
 
       if (this.Azmana && this.Ahzara) {

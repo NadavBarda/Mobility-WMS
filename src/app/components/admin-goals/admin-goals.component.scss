@@ -737,7 +737,7 @@ tr:nth-child(even) {
     }
 
     & td.value-changed {
-      color: #38d88b;
+      color: var(--valid-color);
       font-weight: 900;
     }
 
@@ -783,7 +783,7 @@ tr:nth-child(even) {
       justify-content: center;
       align-items: center;
       direction: rtl;
-      color: #38d88b;
+      color: var(--valid-color);
       font-weight: 700;
       flex-direction: column;
       gap: 1rem;
@@ -850,7 +850,7 @@ tr:nth-child(even) {
       transform: rotate(-45deg);
 
       &_green {
-        border-left-color: #38d88b;
+        border-left-color: var(--valid-color);
       }
 
       &_red {
@@ -1215,7 +1215,7 @@ tr:nth-child(even) {
   font-weight: 700;
   line-height: 44px;
   letter-spacing: 0;
-  background-color: #38d88b;
+  background-color: var(--valid-color);
   cursor: pointer;
 }
 
@@ -1247,7 +1247,7 @@ input.ng-invalid.ng-touched {
 }
 .product-detail__wrapper__send-changes-block > .span-sending {
   position: absolute;
-  color: #38d88b;
+  color: var(--valid-color);
   font-weight: 300;
   bottom: -1.5rem;
 }
