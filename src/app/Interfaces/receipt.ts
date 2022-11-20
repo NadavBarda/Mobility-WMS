@@ -7,6 +7,7 @@ export interface Receipt {
     BankNumber: string;
     Branch: string;
     BankAccNum: string;
+    DocDate: Date;
     ValueDate: Date;
     SuF: number;
     Remark: string;

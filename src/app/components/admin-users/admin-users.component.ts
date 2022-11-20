@@ -47,7 +47,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
   agentsToGet = []
 
   form = this._fb.group({
-    password: ["", [Validators.required,Validators.minLength(3)]]
+    password: ["", [Validators.required, Validators.minLength(3)]]
   })
 
   @ViewChild('tableRight') rightSideOfTable: ElementRef<HTMLTableCellElement>

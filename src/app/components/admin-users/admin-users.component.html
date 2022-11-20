@@ -46,14 +46,14 @@
           <td class="dashboard-tables__table-big-column_name table__head-column">{{a.Logged}}</td>
           <td class="dashboard-tables__table-big-column_name table__head-column">{{a.Admin}}</td>
           <td class="dashboard-tables__table-big-column_name table__head-column dashboard-tables__table-column_button"
-            (click)="AdminAgentLoggout(a.AgentID)" style="color: #38D88B;">
-            <div class="dashboard-tables__table-button" style="color:red">נתק</div>
+            (click)="AdminAgentLoggout(a.AgentID)">
+            <div class="dashboard-tables__table-button invalid-color">נתק</div>
           </td>
           <td class="dashboard-tables__table-big-column_name table__head-column" (click)="AdminAgent(a.AgentID)">
-            <div class="dashboard-tables__table-button" style="color:#38D88B">הגדר</div>
+            <div class="dashboard-tables__table-button valid-color valid-color">הגדר</div>
           </td>
           <td class="dashboard-tables__table-big-column_name table__head-column" (click)="AdminAgentFalse(a.AgentID)">
-            <div class="dashboard-tables__table-button" style="color:red">בטל</div>
+            <div class="dashboard-tables__table-button invalid-color">בטל</div>
           </td>
           <td class="dashboard-tables__table-big-column_name table__head-column"
             (click)="handlePasswordChangePopupOpen(a.AgentID , a.UserName)" *ngIf="isPasswordChangeEndpointAvailable">

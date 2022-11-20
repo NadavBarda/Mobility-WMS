@@ -19,6 +19,7 @@
 
   .report-table__row {
     display: flex;
+    flex-wrap: wrap;
   }
 
   .report-table__row_full-width {
@@ -31,6 +32,10 @@
     align-items: center;
     justify-content: space-between;
     padding-bottom: 15px;
+  }
+
+  .report-table__row_between.center{
+    justify-content: center;
   }
 
   .report-table__type {
@@ -1336,3 +1341,14 @@
   background-color: unset;
 }
 
+.flex-row{
+  width:initial;
+  min-width: 40%;
+  border-bottom: 3px solid #E8E8E8;;
+}
+
+@media (min-width:470px){
+  .flex-row:first-of-type{
+    border-left: 3px solid #E8E8E8;
+  }
+}

@@ -1,20 +1,25 @@
-import { Component, OnInit, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, AfterViewChecked, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { Location } from '@angular/common';
+import { BehaviorSubject, reduce, share, Subject, takeUntil, tap } from 'rxjs';
 
 @Component({
   selector: 'app-dohotmotzarimreverse',
   templateUrl: './dohotmotzarimreverse.component.html',
   styleUrls: ['./dohotmotzarimreverse.component.css']
 })
-export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
+export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, OnDestroy {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private location: Location) { }
 
-  public form: FormGroup
+  public form = this._fb.group({
+    ClientSearch: ["", Validators.required],
+    ProductSearch: ["", Validators.required],
+  }
+  )
 
   public ProductsNumOfTimes
 
@@ -38,11 +43,25 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
 
   history = history
 
+  destroy$ = new Subject<void>()
+
+  AllClients$ = new BehaviorSubject<any[]>([])
+  AllProducts$ = new BehaviorSubject<any[]>([])
+
+  allClientsTotal$ = new BehaviorSubject<number>(0)
+  allClientsAverage$ = new BehaviorSubject<number>(0)
+
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
   ngOnInit(): void {
     window.scrollTo(0, 0);
+
+    this.AllClients$.pipe(takeUntil(this.destroy$))
+    this.AllProducts$.pipe(takeUntil(this.destroy$))
+
+    this.allClientsTotal$.pipe(takeUntil(this.destroy$))
+    this.allClientsAverage$.pipe(takeUntil(this.destroy$))
 
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
     if (this._ss.CustomerInformation === null) {
@@ -59,18 +78,12 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
       this._ss.AgentIdConnected = localStorage.getItem('AgentId')
     }
 
-    this.form = this._fb.group({
-      ClientSearch: ["", Validators.required],
-      ProductSearch: ["", Validators.required],
-    }
-    )
-
-
     this._ss.getFirstPageOfDohotMotzarimReverse().subscribe({
       next: (res: any) => {
 
         if (res.recordset) {
           this.AllProducts = res.recordset
+          this.AllProducts$.next(this.AllProducts)
           this.hasTDashKabalaQueries = true;
           return
         }
@@ -88,10 +101,16 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
 
   }
 
+
   ngAfterViewChecked() {
 
     if (!this.Second && this.scrollY) scrollTo({ top: this.scrollY, behavior: 'auto' })
 
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next()
+    this.destroy$.complete()
   }
 
   //=====================================================================================================================================================================================================================================================================>
@@ -113,10 +132,11 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
 
     this.AllProducts = this.AllProductsSearch
 
+    this.AllProducts$.next(this.AllProducts)
+
     this.AllClientsSearch = decompress(localStorage.getItem('AllClients'))
     this.AllClientsSearch = JSON.parse(this.AllClientsSearch)
 
-    this.AllClients = this.AllClientsSearch
   }
 
   public MoveToDohotMotzarim() {
@@ -157,6 +177,8 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
         if (typeof res !== 'string') {
           this.hasUpdatedChart = true
           this.AllClients = res.recordset
+          this.AllClients$.next(this.AllClients)
+
           this.loading = false
 
           return
@@ -193,6 +215,8 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
             }
           }
         }
+        this.AllClients$.next(this.AllClients)
+
         this.loading = false
 
       },
@@ -234,6 +258,8 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
 
 
         this.AllProducts = this.AllProductsSearch
+
+        this.AllProducts$.next(this.AllProducts)
 
       })
   }
@@ -352,157 +378,128 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked {
   }
 
   public ClearClientSearch() {
+
     window.scrollTo(0, 0);
 
-    this.AllClients = []
+    this.AllClients$.next(this.AllClients)
 
     this.form.reset()
-    for (let x = 0; x < this.AllClientsSearch.length; x++) {
-
-      this.AllClients.push(this.AllClientsSearch[x])
-
-    }
 
   }
-
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
 
   public SearchClient() {
-    window.scrollTo(0, 0);
-    this.AllClients = []
 
     window.scrollTo(0, 0);
 
+    const allClients = []
+    this.AllClients$.next(allClients)
 
-    if (this.form.controls['ClientSearch'].value === "" || this.form.controls['ClientSearch'].value.length === 0) {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        if (this.AllClients.length < 100) {
-          this.AllClients.push(this.AllClientsSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ClientSearch'].value.length === 1) {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1) ||
-          this.AllClientsSearch[x].ClientId.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1)
-        ) {
-          this.AllClients.push(this.AllClientsSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ClientSearch'].value.length === 2) {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2) ||
-          this.AllClientsSearch[x].ClientId.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2)
-        ) {
-          this.AllClients.push(this.AllClientsSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ClientSearch'].value.length > 2) {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        for (let z = 0; z < 50; z++) {
-          if (this.AllClientsSearch[x].Client_Name.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) === this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length) ||
-            this.AllClientsSearch[x].ClientId.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) === this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length)
-          ) {
-            let data = this.AllClients.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
-            if (data === undefined) {
-              this.AllClients.push(this.AllClientsSearch[x])
-            }
+    const formVal: string | null = (this.form.controls['ClientSearch'].value || '').toLowerCase()
 
-          }
+    if (!formVal) {
+      this.AllClients$.next(this.AllClients)
+      return
+    }
+
+    const len = formVal.length
+
+    if (formVal.length <= 2) {
+      for (let x = 0; x < this.AllClients.length; x++) {
+
+        const { Client_Name, ClientId } = this.AllClients[x]
+
+        if ((Client_Name || "").toLowerCase().slice(0, len) === formVal || (ClientId || "").toLowerCase().slice(0, len) === formVal) {
+          allClients.push(this.AllClients[x])
         }
       }
+
+      return
     }
+
+
+    for (let x = 0; x < this.AllClients.length; x++) {
+
+      const { Client_Name, ClientId } = this.AllClients[x]
+
+      for (let z = 0; z < 50; z++) {
+        if ((Client_Name || "").toLowerCase().slice(z, formVal.length + z) === formVal ||
+          (ClientId || "").toLowerCase().slice(z, formVal.length + z) === formVal) {
+
+          allClients.push(this.AllClients[x])
+          break;
+
+
+        }
+      }
+
+    }
+
 
 
   }
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
+
   public ClearProductsSearch() {
+
     window.scrollTo(0, 0);
-    this.AllProducts = []
+
+    this.AllProducts = this.AllProductsSearch
 
     this.form.reset()
 
-    for (let x = 0; x < this.AllProductsSearch.length; x++) {
-      this.AllProducts.push(this.AllProductsSearch[x])
-      if (this.AllProducts.length === 200) {
-        break;
-      }
-    }
-
   }
-  //==========================================================================================================================================================>
+
   public SearchProducts() {
 
-    const prodSearch = this.form.controls['ProductSearch'].value?.toLowerCase?.()
+    const formVal = (this.form.controls['ProductSearch'].value || "").toLowerCase()
+    const len = formVal.length
+
+    window.scrollTo(0, 0);
+
+    this.AllProducts = []
 
 
-    if (this.form.controls['ProductSearch'].value === null) {
+    if (!formVal) {
 
-    } else {
-
-      window.scrollTo(0, 0);
-
-      this.AllProducts = []
+      this.AllProducts = this.AllProductsSearch
+      return
+    }
 
 
-      if (prodSearch === "" || prodSearch.length === 0) {
+    if (len <= 2) {
 
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
+      for (let x = 0; x < this.AllProductsSearch.length; x++) {
+
+        const { Product_Name, ProductId, ItemExtra1 } = this.AllProductsSearch[x]
+
+        if ((Product_Name || "").toLowerCase().slice(0, len) === formVal ||
+          (ProductId || "").toLowerCase().slice(0, len) === formVal ||
+          (ItemExtra1 || "").toLowerCase().slice(0, len) === formVal) {
           this.AllProducts.push(this.AllProductsSearch[x])
-          if (this.AllProducts.length === 100) {
+        }
+      }
+      return
+    }
+
+    if (len > 2) {
+      for (let x = 0; x < this.AllProductsSearch.length; x++) {
+        const { Product_Name, ProductId, ItemExtra1, ItemBarcode } = this.AllProductsSearch[x]
+
+        for (let z = 0; z < 50; z++) {
+          if ((Product_Name || "").toLowerCase().slice(z, len + z) === formVal ||
+            (ProductId || "").toLowerCase().slice(z, len + z) === formVal ||
+            (ItemBarcode || "").toLowerCase().slice(z, len + z) === formVal ||
+            (ItemExtra1 || "").toLowerCase().slice(z, len + z) === formVal) {
+
+            this.AllProducts.push(this.AllProductsSearch[x])
             break;
           }
         }
       }
-      if (prodSearch.length === 1) {
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 1).toLowerCase() === prodSearch.toString().slice(0, 1) ||
-            this.AllProductsSearch[x].ProductId.toString().slice(0, 1).toLowerCase() === prodSearch.toString().slice(0, 1) ||
-            this.AllProductsSearch[x].ItemExtra1.toString().slice(0, 1).toLowerCase() === prodSearch.toString().slice(0, 1)
-          ) {
-            this.AllProducts.push(this.AllProductsSearch[x])
-            if (this.AllProducts.length === 100) {
-              break;
-            }
-          }
-        }
-      }
-      if (prodSearch.length === 2) {
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 2).toLowerCase() === prodSearch.toString().slice(0, 2) ||
-            this.AllProductsSearch[x].ProductId.toString().slice(0, 2).toLowerCase() === prodSearch.toString().slice(0, 2) ||
-            this.AllProductsSearch[x].ItemExtra1.toString().slice(0, 2).toLowerCase() === prodSearch.toString().slice(0, 2)
-          ) {
-            this.AllProducts.push(this.AllProductsSearch[x])
-            if (this.AllProducts.length === 100) {
-              break;
-            }
-          }
-        }
-      }
-      if (prodSearch.length > 2) {
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          for (let z = 0; z < 50; z++) {
-            if (this.AllProductsSearch[x].Product_Name.toString().slice(z, prodSearch.length + z).toLowerCase() === prodSearch.toString().slice(0, prodSearch.length) ||
-              this.AllProductsSearch[x].ProductId.toString().slice(z, prodSearch.length + z).toLowerCase() === prodSearch.toString().slice(0, prodSearch.length) ||
-              this.AllProductsSearch[x].ItemBarcode.toString().slice(z, prodSearch.length + z).toLowerCase() === prodSearch.toString().slice(0, prodSearch.length) ||
-              this.AllProductsSearch[x].ItemExtra1.toString().slice(z, prodSearch.length + z).toLowerCase() === prodSearch.toString().slice(0, prodSearch.length)
-
-            ) {
-              this.AllProducts.push(this.AllProductsSearch[x])
-              break;
-            }
-          }
-        }
-      }
-      if (this.AllProducts.length === 0) {
-
-      }
     }
+
+  }
+
+  refreshSubjects(value:'AllClients'|'AllProducts'){
 
   }
 

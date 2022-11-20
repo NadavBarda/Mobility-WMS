@@ -848,21 +848,21 @@
         </div>
         <div class="product-detail-add__popup-row" *ngIf="ButtonsShowSentAllTeudot === true">
           <button class="product-detail-add__popup-button" (click)="SendOpenTeudotConfirm(0)"
-            style="background-color: #38D88B;">
+            style="background-color: var(--valid-color);box-shadow: 1px 4px 14px var(--valid-color-rgba);">
             שלח הכל
           </button>
         </div>
         <div class="product-detail-add__popup-row" *ngIf="ButtonsShowSentAllTeudot === true">
           <button class="product-detail-add__popup-button" (click)="SendOpenTeudotConfirm(11)"
-            style="background-color: rgb(142, 141, 141);">
+            style="background-color: rgb(142, 141, 141);box-shadow:unset;">
             הזמנות
           </button>
           <button class="product-detail-add__popup-button" (click)="SendOpenTeudotConfirm(74)"
-            style="background-color: rgb(142, 141, 141);;">
+            style="background-color: rgb(142, 141, 141);box-shadow:unset;">
             החזרות
           </button>
           <button class="product-detail-add__popup-button" (click)="SendOpenTeudotConfirm(7)"
-            style="background-color: rgb(142, 141, 141);;">
+            style="background-color: rgb(142, 141, 141);box-shadow:unset;">
             הצעות מחיר
           </button>
         </div>

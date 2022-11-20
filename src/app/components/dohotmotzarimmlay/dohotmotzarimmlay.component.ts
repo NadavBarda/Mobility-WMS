@@ -1,16 +1,17 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-dohotmotzarimmlay',
   templateUrl: './dohotmotzarimmlay.component.html',
   styleUrls: ['./dohotmotzarimmlay.component.css']
 })
-export class DohotmotzarimmlayComponent implements OnInit {
+export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
@@ -45,7 +46,21 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
   ItemExtraDetails = []
 
+  destroy$ = new Subject<void>()
+
+  allProductsMoneyTotal$ = new BehaviorSubject<number>(0)
+  allProductsMoneyAverage$ = new BehaviorSubject<number>(0)
+
+  allProductsStockTotal$ = new BehaviorSubject<number>(0)
+  allProductsStockAverage$ = new BehaviorSubject<number>(0)
+
   ngOnInit(): void {
+
+    this.allProductsMoneyTotal$.pipe(takeUntil(this.destroy$))
+    this.allProductsMoneyAverage$.pipe(takeUntil(this.destroy$))
+
+    this.allProductsStockTotal$.pipe(takeUntil(this.destroy$))
+    this.allProductsStockAverage$.pipe(takeUntil(this.destroy$))
 
     window.scrollTo(0, 0);
 
@@ -91,14 +106,8 @@ export class DohotmotzarimmlayComponent implements OnInit {
       console.log(this.AllProducts);
 
       for (let z = 0; z < this.AllProducts.length; z++) {
-        // let str = this.AllProducts[z].Product_Name
-        // let strid = this.AllProducts[z].ProductId
-        // this.AllProducts[z].Product_Name = str.toString().toLowerCase()
-        // this.AllProducts[z].ProductId = strid.toString().toLowerCase()
 
         this.nameLengthAverage += this.AllProducts[z].Product_Name.length
-
-        // if (this.AllProducts[z].Product_Name.length > this.nameLengthAverage) this.nameLengthAverage = this.AllProducts[z].Product_Name.length
 
       }
 
@@ -111,20 +120,9 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
           this.AllProducts[x].Product_NameD = this.AllProducts[x].Product_Name
           this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.replace(/[/xr\-\+]/gi, '')
-          // for (let y = 0; y < this.AllProducts[x].Product_Name.length; y++) {
-          //   if (this.AllProducts[x].Product_Name.toString().slice(y, y + 1) === "/") {
-          //     this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.slice(0, y) + this.AllProducts[x].Product_Name.slice(y + 1, this.AllProducts[x].Product_Name.length);
-          //   }
-          // }
-        }
-        // for (let x = 0; x < this.AllProducts.length; x++) {
-        //   for (let y = 0; y < this.AllProducts[x].Product_Name.length; y++) {
-        //     if (this.AllProducts[x].Product_Name.toString().slice(y, y + 1) === "r") {
-        //       this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.slice(0, y) + this.AllProducts[x].Product_Name.slice(y + 1, this.AllProducts[x].Product_Name.length);
 
-        //     }
-        //   }
-        // }
+        }
+
       }
       ///// Take Of / And r For Tires Down/////
 
@@ -144,6 +142,7 @@ export class DohotmotzarimmlayComponent implements OnInit {
           }
 
           this.AllProductsSearch = this.AllProducts
+          this.refreshSubjects()
 
           setTimeout(() => {
             this.SortMlay()
@@ -154,6 +153,8 @@ export class DohotmotzarimmlayComponent implements OnInit {
         }, err => {
 
           this.AllProductsSearch = this.AllProducts
+
+          this.refreshSubjects()
 
           setTimeout(() => {
             this.SortMlay()
@@ -170,42 +171,50 @@ export class DohotmotzarimmlayComponent implements OnInit {
 
   }
 
+  ngOnDestroy(): void {
+      this.destroy$.next()
+      this.destroy$.complete()
+  }
+
   trackByFnProduct(ap) {
     return ap.ProductId
   }
 
   productToShowInPopup = []
 
-  handlePopup(ProductId:string){
+  handlePopup(ProductId: string) {
 
     // ProductId = ProductId.toLowerCase()
 
     const comparer = ProductId.toLowerCase()
 
-    this.productToShowInPopup = this.ItemExtraDetails.filter(search=>search.ProductID.toLowerCase() === comparer).map(pop=>({...pop,ProductID : ProductId}))
+    this.productToShowInPopup = this.ItemExtraDetails.filter(search => search.ProductID.toLowerCase() === comparer).map(pop => ({ ...pop, ProductID: ProductId }))
 
   }
 
-  getItemExtras(){
-    this._ss.getItemExtraProducts().subscribe({next:(res:any)=>{
-      if (res?.recordset?.length){
-        this.ItemExtraDetails = res.recordset
+  getItemExtras() {
+    this._ss.getItemExtraProducts().subscribe({
+      next: (res: any) => {
+        if (res?.recordset?.length) {
+          this.ItemExtraDetails = res.recordset
+        }
+      }, error: (err) => {
+
       }
-    }, error:(err)=>{
-
-    }})
+    })
   }
 
+  refreshSubjects() {
+    this.allProductsMoneyTotal$.next(this.AllProducts.reduce((c, p) => c + +p.Price, 0))
+    this.allProductsMoneyAverage$.next(this.AllProducts.reduce((c, p) => c + +p.Price, 0) / this.AllProducts.length)
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
+    this.allProductsStockTotal$.next(this.AllProducts.reduce((c, p) => c + +p.Stock, 0))
+    this.allProductsStockAverage$.next(this.AllProducts.reduce((c, p) => c + +p.Stock, 0) / this.AllProducts.length)
+  }
 
   public BackToDohot() {
     this.router.navigate(['dohotmotzarim'])
   }
-
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
 
   public SortMlay() {
 
@@ -283,30 +292,22 @@ export class DohotmotzarimmlayComponent implements OnInit {
     this.PriceOne = !this.PriceOne
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-
 
   searchFocus(value): void {
     this.searchActive = value;
   }
 
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-
-
   public SearchClear() {
 
-    this.AllProducts = []
+    this.AllProducts = this.AllProductsSearch
 
-    for (let x = 0; x < this.AllProductsSearch.length; x++) {
 
-      this.AllProducts.push(this.AllProductsSearch[x])
-
-    }
     this.toogleInputNew = false
     this.form.reset()
+
+    this.refreshSubjects()
+
 
   }
 
@@ -362,11 +363,12 @@ export class DohotmotzarimmlayComponent implements OnInit {
     }
     if (prodSearch?.length > 2) {
       for (let x = 0; x < this.AllProductsSearch.length; x++) {
+        const { Product_Name, ProductId, ItemBarcode } = this.AllProductsSearch[x]
         if (this.AllProducts.length > 100) return
         for (let z = 0; z < 50; z++) {
-          if (this.AllProductsSearch[x].Product_Name.toString().slice(z, prodSearch.length + z).toLowerCase() === prodSearch.slice(0, prodSearch.length) ||
-            this.AllProductsSearch[x].ProductId.toString().slice(z, prodSearch.length + z).toLowerCase() === prodSearch.slice(0, prodSearch.length) ||
-            this.AllProductsSearch[x].ItemBarcode.toString().slice(z, prodSearch.length + z).toLowerCase() === prodSearch.slice(0, prodSearch.length)
+          if ((Product_Name || "").slice(z, prodSearch.length + z).toLowerCase() === prodSearch ||
+            (ProductId || "").slice(z, prodSearch.length + z).toLowerCase() === prodSearch ||
+            (ItemBarcode || "").slice(z, prodSearch.length + z).toLowerCase() === prodSearch
           ) {
             this.AllProducts.push(this.AllProductsSearch[x])
             break;
@@ -376,9 +378,9 @@ export class DohotmotzarimmlayComponent implements OnInit {
       }
     }
 
+    this.refreshSubjects()
+
+
   }
-  //==========================================================================================================================================================>
-  //SEARCH ALL PRODUCTS // DOWN
-  //==========================================================================================================================================================>
 
 }

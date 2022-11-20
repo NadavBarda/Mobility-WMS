@@ -177,6 +177,18 @@
             <div class="client-profile__image image col">
               <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
             </div>
+            <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">תאריך יצירה</div>
+            <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+              {{selectedReceipt.DocDate | date:'dd/MM/yy'}}
+            </div>
+            <div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
+              <!-- <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image"> -->
+            </div>
+          </div>
+          <div class="client-profile__block row">
+            <div class="client-profile__image image col">
+              <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
+            </div>
             <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">תאריך פרעון</div>
             <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
               {{selectedReceipt.ValueDate | date:'dd/MM/yy'}}

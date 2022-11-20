@@ -86,14 +86,24 @@
 <!-- start report table markup -->
 <section class="report-table" style="margin-top: 100px;" *ngIf="Second === true">
   <div class="content">
+    <!-- <div class="flex-row" *ngIf="AllClients.length">
+      <div class="box">
+        <b>סה"כ</b>
+        <span>
+          {{(allClientsTotal$  | async ) | number:'1.0-2'}}
+        </span>
+      </div>
+      <div class="box">
+        <b>ממוצע</b>
+        <span>
+          {{allClientsAverage$ | async | number:'1.0-2'}}
+        </span>
+      </div>
+    </div> -->
     <h2 style="text-align: center;font-size: x-large;">{{this.ChoosenProduct}}</h2>
-    <h3 *ngIf="!AllClients.length" style="font-size:large;text-align: center;">{{loading ? 'טוען...' : 'אין נתונים
-      להציג'}}</h3>
+    <h3 *ngIf="!AllClients.length" style="font-size:large;text-align: center;">{{loading ? 'טוען...' : 'אין נתונים להציג'}}</h3>
     <div class="report-table__row report-table__row_full-width" *ngIf="AllClients.length">
-      <!-- <div><form>
-        <input type="date" name="" id="">
-        <input type="date" name="" id="">
-      </form></div> -->
+
       <table class="report-table__table" cellspacing="0">
         <thead class="report-table__table-head">
           <tr>
@@ -112,7 +122,7 @@
         </thead>
         <tbody class="report-table__table-body">
 
-          <tr *ngFor="let ac of AllClients;trackBy:trackByFnClient">
+          <tr *ngFor="let ac of AllClients$ | async;trackBy:trackByFnClient">
 
             <td class="report-table__table-body-name" style="width: 150px;">{{ac.Client_Name}}</td>
             <td class="report-table__table-body-name" *ngIf="hasUpdatedChart" style="width: 150px;direction: ltr;">
