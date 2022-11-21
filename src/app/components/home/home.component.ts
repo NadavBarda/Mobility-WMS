@@ -513,7 +513,7 @@ export class HomeComponent implements OnInit,OnDestroy {
 
     if (customCode && customCode !== '0' && disCodeValue === '8491' && customCode !== '8491') return
 
-    if (disCodeValue.toLowerCase() === (customCode || '8491')) {
+    if (disCodeValue.toLowerCase() === customCode || disCodeValue.toLowerCase() === '8491') {
 
       this.Loading = true
       this.DisCode = false
@@ -576,7 +576,8 @@ export class HomeComponent implements OnInit,OnDestroy {
 
     if (this.form.controls['RefreshCodeForm'].value === '148491') {
 
-      this.showHideMenu(false)
+      if (this._ss.burgerMenu)this.showHideMenu(false)
+
 
       this.Loading = true
 
@@ -732,7 +733,7 @@ export class HomeComponent implements OnInit,OnDestroy {
   //==========================================================================================================================================================>
   public UpdateDb() {
     this.UpdateSystem = true
-    this.showHideMenu(false)
+    if (this._ss.burgerMenu)this.showHideMenu(false)
   }
 
   public YesUpdate() {
@@ -759,43 +760,45 @@ export class HomeComponent implements OnInit,OnDestroy {
   }
 
 
-  downloadImage(src,filename){
-    const image = new Image();
-    image.crossOrigin = 'Anonymous';
+  // downloadImage(src,filename){
+  //   const image = new Image();
+  //   image.crossOrigin = 'Anonymous';
 
-    image.onload = function(){
+  //   image.onload = function(){
 
-      const canvas = document.createElement('canvas'),
-      context = canvas.getContext('2d');
+  //     const canvas = document.createElement('canvas'),
+  //     context = canvas.getContext('2d');
 
-      canvas.height = this['naturalHeight'];
-      canvas.width = this['naturalWidth'];
-      context.drawImage((this as HTMLImageElement), 0, 0);
-      const dataURL = canvas.toDataURL('image/jpeg'),
-            a = document.createElement('a')
-      a.href = dataURL
-      a.download = filename+'.jpg'
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-   };
+  //     canvas.height = this['naturalHeight'];
+  //     canvas.width = this['naturalWidth'];
+  //     context.drawImage((this as HTMLImageElement), 0, 0);
+  //     const dataURL = canvas.toDataURL('image/jpeg'),
+  //           a = document.createElement('a')
+  //     a.href = dataURL
+  //     a.download = filename+'.jpg'
+  //     document.body.appendChild(a)
+  //     a.click()
+  //     document.body.removeChild(a)
+  //  };
 
-   image.src = src;
-  }
+  //  image.src = src;
+  // }
 
 
   showHideMenu(value: boolean): void {
-    this._ss.burgerMenu = value;
+    this._ss.openMenuAndAnimateButton(document.querySelector('.hamburger-button'))
 
-    if (value) {
-      this._ss.headerRelative = value;
-      this._ss.burgerMenuNoScroll = value;
-    } else {
-      setTimeout(() => {
-        this._ss.headerRelative = value;
-        this._ss.burgerMenuNoScroll = value;
-      }, 1000);
-    }
+    // this._ss.burgerMenu = value;
+
+    // if (value) {
+    //   this._ss.headerRelative = value;
+    //   this._ss.burgerMenuNoScroll = value;
+    // } else {
+    //   setTimeout(() => {
+    //     this._ss.headerRelative = value;
+    //     this._ss.burgerMenuNoScroll = value;
+    //   }, 1000);
+    // }
   }
 
 
