@@ -4,6 +4,7 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Location } from '@angular/common';
 import { Receipt } from 'src/app/Interfaces/receipt';
+import { ReceiptsService } from 'src/app/services/receipts.service';
 
 @Component({
   selector: 'app-mismachim',
@@ -12,7 +13,7 @@ import { Receipt } from 'src/app/Interfaces/receipt';
 })
 export class MismachimComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _location: Location) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _location: Location, public _receipts:ReceiptsService) { }
 
   public AllMismachimClient
 
@@ -29,7 +30,7 @@ export class MismachimComponent implements OnInit {
     } else {
 
       if (this.shouldShowReceiptsInstead) {
-        console.log(this._ss.receipts);
+        console.log(this._receipts.receipts);
         return
       }
 

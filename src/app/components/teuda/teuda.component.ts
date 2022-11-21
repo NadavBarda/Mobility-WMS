@@ -14,7 +14,6 @@ export class TeudaComponent implements OnInit {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
-  public form: FormGroup
   public AllOrder = []
   public AllOrderSwitch
   public TotalSumOAllOrder = 0
@@ -55,7 +54,7 @@ export class TeudaComponent implements OnInit {
   public OrderStatusNumberSend = "0"
   public OrderStatusNumber = "0"
 
-  public SupplyDateTeuda
+  public SupplyDateTeuda = this.Date.toISOString().toString().slice(0, 10)
 
   public SupplyAdressTeuda = ""
 
@@ -67,6 +66,35 @@ export class TeudaComponent implements OnInit {
   public AAABBB = []
 
   public Admin
+  public form = this._fb.group({
+    Yehidot: ["", Validators.required],
+    Arizot: ["", Validators.required],
+    OrderBy: ["", Validators.required],
+    OrderByProducts: ["", Validators.required],
+    HearaForOrder: ["", Validators.required],
+    HearaForOrder1: ["", Validators.required],
+    HearaForOrder2: ["", Validators.required],
+    HearaForOrder3: ["", Validators.required],
+    HearaForOrder4: ["", Validators.required],
+    HearaForOrder5: ["", Validators.required],
+    ChangePrice: ["", Validators.required],
+    ChangeDiscount: ["", Validators.required],
+    TotalPrecentAllOrderSum: ["", Validators.required],
+    HearaForOrderProduct: ["", Validators.required],
+    AspakaDateForOrder: ["", Validators.required],
+    Bonus: ["", Validators.required],
+    ProductSearch: ["", Validators.required],
+    Cd: ["", Validators.required],
+    SupplyDate: [this.SupplyDateTeuda, Validators.required],
+    HearaForOrderSelect: ["", Validators.required],
+    SupplyAdress: ["", Validators.required],
+    SelectHeara1: ["", Validators.required],
+    SelectHeara2: ["", Validators.required],
+    Email: ["", Validators.required],
+    SupplyAdressSelect: ["", Validators.required],
+
+  }
+  )
 
   public ShowProfit
 
@@ -148,7 +176,23 @@ export class TeudaComponent implements OnInit {
         this.ShowProfit = localStorage.getItem("ShowProfit")
       }
 
-      this.SupplyDateTeuda = this.Date.toISOString().toString().slice(0, 10)
+      const {AddToSupplyDate} = this._ss.CustomerInformation
+
+      if (AddToSupplyDate && !/\D/.test(AddToSupplyDate)){
+
+        const time = new Date().getHours()
+
+        let toSubtract = 0
+
+        if (time > 0 && time < 6){
+          toSubtract = 1
+        }
+
+        this.SupplyDateTeuda = new Date(this.Date.getTime() + (1000 * 60 * 60 * 24 * (AddToSupplyDate - toSubtract))).toISOString().slice(0, 10)
+
+        this.form.controls['SupplyDate'].setValue(this.SupplyDateTeuda)
+
+      }
 
       this.online = window.navigator.onLine;
 
@@ -166,36 +210,6 @@ export class TeudaComponent implements OnInit {
           this.AllClients.push(this.AllClientsHelp[x])
         }
       }
-
-      this.form = this._fb.group({
-        Yehidot: ["", Validators.required],
-        Arizot: ["", Validators.required],
-        OrderBy: ["", Validators.required],
-        OrderByProducts: ["", Validators.required],
-        HearaForOrder: ["", Validators.required],
-        HearaForOrder1: ["", Validators.required],
-        HearaForOrder2: ["", Validators.required],
-        HearaForOrder3: ["", Validators.required],
-        HearaForOrder4: ["", Validators.required],
-        HearaForOrder5: ["", Validators.required],
-        ChangePrice: ["", Validators.required],
-        ChangeDiscount: ["", Validators.required],
-        TotalPrecentAllOrderSum: ["", Validators.required],
-        HearaForOrderProduct: ["", Validators.required],
-        AspakaDateForOrder: ["", Validators.required],
-        Bonus: ["", Validators.required],
-        ProductSearch: ["", Validators.required],
-        Cd: ["", Validators.required],
-        SupplyDate: ["", Validators.required],
-        HearaForOrderSelect: ["", Validators.required],
-        SupplyAdress: ["", Validators.required],
-        SelectHeara1: ["", Validators.required],
-        SelectHeara2: ["", Validators.required],
-        Email: ["", Validators.required],
-        SupplyAdressSelect: ["", Validators.required],
-
-      }
-      )
 
       if (localStorage.getItem("OrderStatus") !== null) {
         this.OrderStatusNumber = localStorage.getItem("OrderStatus")
@@ -225,6 +239,7 @@ export class TeudaComponent implements OnInit {
       }
       if (localStorage.getItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
         this.SupplyDateTeuda = localStorage.getItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+        this.form.controls['SupplyDate'].setValue(this.SupplyDateTeuda)
       }
 
       if (localStorage.getItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
@@ -343,6 +358,8 @@ export class TeudaComponent implements OnInit {
       this.SupplyDateTeuda = e.target.value
 
     }
+
+    localStorage.setItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['SupplyDate'].value))
   }
 
 
@@ -462,6 +479,9 @@ export class TeudaComponent implements OnInit {
   //==========================================================================================================================================================>
   public SupplyDateFunction() {
     this.SupplyDateTeuda = this.form.controls['SupplyDate'].value
+
+    this.form.controls['SupplyDate'].setValue(this.SupplyDateTeuda)
+
 
     localStorage.setItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, (this.form.controls['SupplyDate'].value))
 
@@ -1011,7 +1031,7 @@ export class TeudaComponent implements OnInit {
         this.form.controls['Yehidot'].reset()
       } else {
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = this.form.controls['Yehidot'].value
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.form.controls['Yehidot'].value * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = +this.form.controls['Yehidot'].value * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
         localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
       }
@@ -1034,7 +1054,7 @@ export class TeudaComponent implements OnInit {
 
     } else {
 
-      if (BS === 1 && Stock < this.form.controls['Arizot'].value * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity) {
+      if (BS === 1 && Stock < +this.form.controls['Arizot'].value * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity) {
         this.StockAlert = true
         this.form.controls['Arizot'].reset()
         this.form.controls['Yehidot'].reset()
@@ -2001,18 +2021,18 @@ export class TeudaComponent implements OnInit {
     this.form.controls['ChangeDiscount'].reset()
 
     if (Price !== 0) {
-      this.dis = 1 - (this.form.controls['ChangePrice'].value / Price)
+      this.dis = 1 - (+this.form.controls['ChangePrice'].value / Price)
       this.dis = this.dis * 100
     } else {
       this.dis = 0
     }
 
-    if (MinPrice > this.form.controls['ChangePrice'].value && BM !== 0 && this.form.controls['ChangePrice'].value !== null && this.form.controls['ChangePrice'].value.length !== 0 && this.form.controls['ChangePrice'].value !== 0 && this.form.controls['ChangePrice'].value !== "" && this.form.controls['ChangePrice'].value !== undefined && this.form.controls['ChangePrice'].value !== "") {
+    if (MinPrice > this.form.controls['ChangePrice'].value && BM !== 0 && this.form.controls['ChangePrice'].value !== null && this.form.controls['ChangePrice'].value.length !== 0 && this.form.controls['ChangePrice'].value !== '0' && this.form.controls['ChangePrice'].value !== "" && this.form.controls['ChangePrice'].value !== undefined && this.form.controls['ChangePrice'].value !== "") {
 
     } else {
 
       if (this.form.controls['ChangePrice'].value !== null) {
-        if (this.form.controls['ChangePrice'].value.length === 0 || this.form.controls['ChangePrice'].value === 0 || this.form.controls['ChangePrice'].value === "" || this.form.controls['ChangePrice'].value === undefined || this.form.controls['ChangePrice'].value === "") {
+        if (this.form.controls['ChangePrice'].value.length === 0 || this.form.controls['ChangePrice'].value === '0' || this.form.controls['ChangePrice'].value === "" || this.form.controls['ChangePrice'].value === undefined || this.form.controls['ChangePrice'].value === "") {
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = Price
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
@@ -2087,7 +2107,7 @@ export class TeudaComponent implements OnInit {
 
   public ChangeDiscountFunction(Stock, ProductId, Product_Name, PermPrice, ItemPack, ItemBarcode, MinPrice, BM, Price, BS) {
     this.form.controls['ChangePrice'].reset()
-    this.PriceAhoz = Price * this.form.controls['ChangeDiscount'].value
+    this.PriceAhoz = Price * +this.form.controls['ChangeDiscount'].value
     this.PriceAhoz /= 100
     this.HelpCantChange = Price - this.PriceAhoz
 
@@ -2145,7 +2165,7 @@ export class TeudaComponent implements OnInit {
       } else {
 
         if (this.form.controls['ChangeDiscount'].value !== null) {
-          if (this.form.controls['ChangeDiscount'].value.length === 0 || this.form.controls['ChangeDiscount'].value === 0 || this.form.controls['ChangeDiscount'].value === "" || this.form.controls['ChangeDiscount'].value === undefined || this.form.controls['ChangeDiscount'].value === " ") {
+          if (this.form.controls['ChangeDiscount'].value.length === 0 || this.form.controls['ChangeDiscount'].value === '0' || this.form.controls['ChangeDiscount'].value === "" || this.form.controls['ChangeDiscount'].value === undefined || this.form.controls['ChangeDiscount'].value === " ") {
             if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc === 3) {
               this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 1
             } else {
@@ -2177,7 +2197,7 @@ export class TeudaComponent implements OnInit {
       }
 
       setTimeout(() => {
-        if (this.form.controls['ChangeDiscount'].value === null || this.form.controls['ChangeDiscount'].value === 0) {
+        if (this.form.controls['ChangeDiscount'].value === null || this.form.controls['ChangeDiscount'].value === '0') {
           if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc === 3) {
             this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 1
           } else {
@@ -2358,7 +2378,7 @@ export class TeudaComponent implements OnInit {
   showHideRotatePopup(value: boolean): void {
     this.showRotatePopup = value;
   }
-  
+
   public SearchClear() {
     this.AllProducts = this.AllOrder
     this.form.reset()

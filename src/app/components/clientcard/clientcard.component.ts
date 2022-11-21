@@ -4,6 +4,7 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { Subject, Subscription, takeUntil } from 'rxjs';
+import { ReceiptsService } from 'src/app/services/receipts.service';
 
 @Component({
   selector: 'app-clientcard',
@@ -12,7 +13,7 @@ import { Subject, Subscription, takeUntil } from 'rxjs';
 })
 export class ClientcardComponent implements OnInit,OnDestroy {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts:ReceiptsService) { }
 
   public form: FormGroup
   public OneClientInfo = this._ss.OneClientInfo
@@ -185,14 +186,14 @@ export class ClientcardComponent implements OnInit,OnDestroy {
 
 
 
-        this._ss.getReceiptsFiltered(this.OneClientInfo.ClientId,this._ss.AgentIdConnected,this.OneClientInfo.company).pipe(takeUntil(this.destroy$)).subscribe({next:(res:any)=>{
+        this._receipts.getReceiptsFiltered(this.OneClientInfo.ClientId,this._ss.AgentIdConnected,this.OneClientInfo.company).pipe(takeUntil(this.destroy$)).subscribe({next:(res:any)=>{
           if (typeof res === 'string'){
             console.log('receipts error');
             console.log({res});
             return
           }
 
-          this.receipts = this._ss.receipts = res.recordset
+          this.receipts = this._receipts.receipts = res.recordset
 
         }})
 
@@ -282,7 +283,7 @@ export class ClientcardComponent implements OnInit,OnDestroy {
 
   public MoveToClientActiv() {
 
-    if (this._ss.CustomerInformation.CustChange1 === '1') {
+    if (this._ss.CustomerInformation.CustChange1 === '1' || window.location.href.search('localhost')) {
       this.router.navigate(['clientactiv2'])
     } else if (this._ss.CustomerInformation.CustChange1 === '2') {
       this.router.navigate(['clientactiv3'])
