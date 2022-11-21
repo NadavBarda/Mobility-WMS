@@ -4,16 +4,14 @@ import { environment } from '../../environments/environment';
 import { Observable, Subscription } from 'rxjs';
 import { AllProducts , AllGroupDiscounts , CustItemSales , CustomerInformationMobility , MlayRes , SQLError , SQLResponse , Submanagers , Users } from '../Interfaces/map-all-interfaces';
 import { SQLErrorObject } from '../Interfaces/sqlerror';
-// import { catchError, timeout } from 'rxjs/operators';
-// import { of } from 'rxjs';
+import { catchError, timeout } from 'rxjs/operators';
+ import { of } from 'rxjs';
+import formatStringWithEncodedSlashes from '../Helpers/formatStringWithEncodedSlashes';
 
 type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
 // type LeanResponseFromExpress<T> = T[] | SQLErrorObject | SQLError | string
 
-
-//? Don't want to use encodeURI(), looks ugly and harder to debug after. Might have to use eventually if no choice - instead of manually adding all possibilities...
-const formatStringWithEncodedSlashes = (str: string) => str.replace(/\//g, '%2F').replace(/\\/g, '%5C')
 
 
 @Injectable({
@@ -170,7 +168,6 @@ export class StoreService {
 
   prefersHovotFullTableDesign = false
 
-  receipts = []
 
   //===========================================================================================================================================>
   //Email
@@ -1143,43 +1140,7 @@ export class StoreService {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-image-download/${file}`)
   }
 
-  getAllReceipts(){
-    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-all-receipts/`)
-  }
 
-  getReceiptsFiltered(ClientId:string,AgentID?:string,company?:number){
-
-    ClientId = formatStringWithEncodedSlashes(ClientId)
-
-    let queries = ''
-
-    if (AgentID || company){
-
-      queries = '?'
-
-      queries += AgentID ? `AgentID=${AgentID}` : ``
-
-      const cm = `company=${company}`
-
-      queries += company ? AgentID ? `&${cm}` : cm : ''
-    }
-
-
-
-
-    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-all-receipts/${ClientId}${queries}`)
-  }
-  //==============================================================================================================================================>
-  //==============================================================================================================================================>
-  //==============================================================================================================================================>
-  //==============================================================================================================================================>
-  //==============================================================================================================================================>
-  //==============================================================================================================================================>
-  //==============================================================================================================================================>
-  //==============================================================================================================================================>
-  //==============================================================================================================================================>
-  //==============================================================================================================================================>
-  //==============================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
   //DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
   public GetTeudotDashbord(agents = []) {
@@ -1241,12 +1202,6 @@ export class StoreService {
 
 
   //DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
-
-  // //FROM HERE DOWN/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  // //FROM HERE DOWN/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  // //FROM HERE DOWN/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  // //FROM HERE DOWN/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-  // //FROM HERE DOWN/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   // //check CustNum User (0) ---> (בדיקת מספר חברה בשרת מוביליטי)
 

@@ -61,15 +61,20 @@
           <div class="client-indebt__button client-indebt__button_active" (click)="AllDebt()" style="margin:0 0.7rem;">
             <span class="client-indebt__button-text client-indebt__button-text_message">כל התעודות</span>
           </div>
-          <div class="client-indebt__button client-indebt__button_active" *ngIf="_ss.CustomerInformation.CustChange4 === '1' || document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd')" (click)="AllDebt()" style="margin:0 0.7rem;" (click)="createPdfInServer()">
+          <!-- <div class="client-indebt__button client-indebt__button_active" *ngIf="_ss.CustomerInformation.CustChange4 === '1' || document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd')" (click)="AllDebt()" style="margin:0 0.7rem;" (click)="createPdfInServer()">
             <span class="client-indebt__button-text client-indebt__button-text_message">צור קובץ PDF בשרת</span>
-          </div>
+          </div> -->
           <div class="client-indebt__button client-indebt__button_active" (click)="checkAll()" style="margin:0 0.7rem;">
             <span class="client-indebt__button-text client-indebt__button-text_message">סמן הכל</span>
           </div>
           <div class="client-indebt__button client-indebt__button_active" (click)="_ss.prefersHovotFullTableDesign = !_ss.prefersHovotFullTableDesign" style="margin:0 0.7rem;">
             <span class="client-indebt__button-text client-indebt__button-text_message">החלף עיצוב</span>
           </div>
+          <!-- <div class="client-indebt__button client-indebt__button_active highlight"
+          *ngIf="true || _ss.CustomerInformation.CanProduceReceipts" style="margin:0 0.7rem;"
+          (click)="isNewReceiptPopupOpen = true">
+            <span class="client-indebt__button-text client-indebt__button-text_message">בצע קבלה</span>
+          </div> -->
         </div>
       <div class="flex" style="gap:1rem">
       <div class="flex" style="gap:1rem">
@@ -169,5 +174,18 @@
     <!-- end markup for popup -->
 
 
+  </div>
+</div>
+
+
+<div class="popup" *ngIf="isNewReceiptPopupOpen"  style="z-index: 556;">
+  <div class="overlay"></div>
+  <div class="product-detail-popup popup__content fixed wrapper">
+      <div class="product-detail__item">
+        <div class="popup__close" (click)="isNewReceiptPopupOpen = false;document.body.classList.remove('no-scroll')"
+          style="width: 30px;height: 30px;background-color: black; position: fixed;"></div>
+        <app-new-receipt></app-new-receipt>
+
+    </div>
   </div>
 </div>

@@ -47,6 +47,8 @@ export class ClienthovotComponent implements OnInit,OnDestroy {
 
   AllHovotHeaders
 
+  isNewReceiptPopupOpen = false
+
 
   ngOnInit(): void {
 

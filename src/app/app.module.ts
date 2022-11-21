@@ -79,6 +79,7 @@ import { FormatStringWithEncodedSlashesPipe } from './Pipes/format-string-with-e
 import { GetBackgroundDirective } from './Directives/get-background.directive';
 import { ItemExtraReportComponent } from './components/item-extra-report/item-extra-report.component';
 import { MenuButtonComponent } from './components/menu-button/menu-button.component';
+import { NewReceiptComponent } from './components/new-receipt/new-receipt.component';
 
 
 
@@ -148,7 +149,8 @@ import { MenuButtonComponent } from './components/menu-button/menu-button.compon
     FormatStringWithEncodedSlashesPipe,
     GetBackgroundDirective,
     ItemExtraReportComponent,
-    MenuButtonComponent
+    MenuButtonComponent,
+    NewReceiptComponent
 
 
   ],

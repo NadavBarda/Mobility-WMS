@@ -81,7 +81,7 @@
       </div>
 
       <div class="content" *ngIf="shouldShowReceiptsInstead">
-        <div class="client-order__item row" *ngFor="let rec of _ss.receipts">
+        <div class="client-order__item row" *ngFor="let rec of _receipts.receipts">
           <div class="client-order__item-row row">
             <span class="client-order__item-name client-order__item-name_bold">מס קבלה</span>
             <span class="client-order__item-name">{{rec.Docnumber}}#</span>

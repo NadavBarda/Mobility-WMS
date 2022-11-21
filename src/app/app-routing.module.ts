@@ -52,6 +52,7 @@ import { DohotbizoimyaadimComponent } from './components/dohotbizoimyaadim/dohot
 import { AdminUsersComponent } from './components/admin-users/admin-users.component';
 import { DohotAgentCategoriesPerformanceComponent } from './components/dohot-agent-categories-performance/dohot-agent-categories-performance.component';
 import { ItemExtraReportComponent } from './components/item-extra-report/item-extra-report.component';
+import { NewReceiptComponent } from './components/new-receipt/new-receipt.component';
 
 
 const routes: Routes = [
@@ -116,6 +117,7 @@ const routes: Routes = [
   { path: 'admin-users', component: AdminUsersComponent },
   { path: 'dohot-agent-categories-performance', component: DohotAgentCategoriesPerformanceComponent },
   { path: 'item-extra-report-component', component: ItemExtraReportComponent },
+  { path: 'new-receipt', component: NewReceiptComponent },
   { path: "**", redirectTo: "" }
 
 ];
