@@ -1344,11 +1344,11 @@
 .flex-row{
   width:initial;
   min-width: 40%;
-  border-bottom: 3px solid #E8E8E8;;
+  /* border-bottom: 3px solid #E8E8E8; */
 }
 
-@media (min-width:470px){
+/* @media (min-width:470px){
   .flex-row:first-of-type{
     border-left: 3px solid #E8E8E8;
   }
-}
+} */

@@ -34,7 +34,7 @@
       <mat-spinner style="width: 100px;margin: auto;" color="warn"></mat-spinner>
     </div>
     <div class="report-table__row report-table__row_between center" style="margin-top:100px;">
-      <div class="flex-row" *ngIf="Loading === false">
+      <!-- <div class="flex-row" *ngIf="Loading === false">
         <div class="box"><b>כספי:</b></div>
         <div class="box">
           <b>סה"כ</b>
@@ -48,7 +48,7 @@
             {{allProductsMoneyAverage$ | async | currency:'ILS':'symbol':'1.0-2'}}
           </span>
         </div>
-      </div>
+      </div> -->
       <div class="flex-row" *ngIf="Loading === false">
         <div class="box"><b>מלאי:</b></div>
         <div class="box">
