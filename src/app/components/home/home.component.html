@@ -2,7 +2,7 @@
   <div class="main-content" [ngClass]="{
         'main-content_active': _ss.burgerMenu,
         'main-content_no-scroll': _ss.burgerMenuNoScroll
-      }">
+      }" (click)="_ss.closeMenu()">
     <div class="page">
       <div class="header header-home">
         <div class="nav-button">

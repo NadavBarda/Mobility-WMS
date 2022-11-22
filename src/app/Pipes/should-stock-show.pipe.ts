@@ -1,0 +1,41 @@
+import { Pipe, PipeTransform } from '@angular/core';
+
+type BelowStock = 0 | 1 | 2 | 3 | 4 | 5 | 6
+
+@Pipe({
+  name: 'shouldStockShow'
+})
+
+export class ShouldStockShowPipe implements PipeTransform {
+
+  transform(
+    value: BelowStock, // BS
+    HideStockParameterFromCUSTOMERSDB: '0' | '1' | '2' | '3' | undefined,
+    place: 'productPopup' | 'productBrowser' | 'StockToggle1' | 'StockToggle2',
+    showMlay?: boolean): boolean {
+
+    const HideStock = HideStockParameterFromCUSTOMERSDB
+
+    // console.log(place === 'StockToggle2',HideStock,value);
+
+    if (place === 'StockToggle2' && (value === 3 || (HideStock !== '0' && HideStock !== '1' && HideStock !== '2' && value === 0))) {
+      return !!showMlay
+    }
+    if (place === 'StockToggle1' && (value === 3 || (HideStock !== '0' && HideStock !== '1' && HideStock !== '2' && value === 0))) {
+      return !showMlay
+    }
+
+
+    if (place === 'productPopup' && ((value === 1 || value === 6) || (HideStock !== '1' && HideStock !== '3' && value === 0))) {
+      return true
+    }
+
+
+    if (place === 'productBrowser' && ((value === 1 || value === 6) || (HideStock !== '1' && HideStock !== '2' && HideStock !== '3' && value === 0))) {
+      return true
+    }
+
+    return false;
+  }
+
+}

@@ -250,11 +250,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
         if (AddToSupplyDate && !/\D/.test(AddToSupplyDate)){
 
-          const time = this.Date.toISOString().slice(11,13)
-
+          const time = Intl.DateTimeFormat('en-IL',{hour: '2-digit', minute: 'numeric', second: 'numeric'}).format(new Date()).slice(0,2)
           let toSubtract = 0
 
-          if (+time > 0 && +time < 6){
+          if (+time >= 0 && +time < 6){
             toSubtract = 1
           }
 

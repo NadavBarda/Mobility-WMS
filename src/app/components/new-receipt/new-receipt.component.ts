@@ -31,4 +31,11 @@ export class NewReceiptComponent implements OnInit {
     history.back()
   }
 
+
+  showLogoutPopup = false;
+
+  showHideLogoutPopup(value: boolean): void {
+    this.showLogoutPopup = value;
+  }
+
 }

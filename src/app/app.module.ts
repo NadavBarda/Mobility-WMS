@@ -80,6 +80,7 @@ import { GetBackgroundDirective } from './Directives/get-background.directive';
 import { ItemExtraReportComponent } from './components/item-extra-report/item-extra-report.component';
 import { MenuButtonComponent } from './components/menu-button/menu-button.component';
 import { NewReceiptComponent } from './components/new-receipt/new-receipt.component';
+import { ShouldStockShowPipe } from './Pipes/should-stock-show.pipe';
 
 
 
@@ -150,7 +151,8 @@ import { NewReceiptComponent } from './components/new-receipt/new-receipt.compon
     GetBackgroundDirective,
     ItemExtraReportComponent,
     MenuButtonComponent,
-    NewReceiptComponent
+    NewReceiptComponent,
+    ShouldStockShowPipe
 
 
   ],
