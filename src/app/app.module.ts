@@ -81,6 +81,7 @@ import { ItemExtraReportComponent } from './components/item-extra-report/item-ex
 import { MenuButtonComponent } from './components/menu-button/menu-button.component';
 import { NewReceiptComponent } from './components/new-receipt/new-receipt.component';
 import { ShouldStockShowPipe } from './Pipes/should-stock-show.pipe';
+import { SetViewPipe } from './Pipes/set-view.pipe';
 
 
 
@@ -152,7 +153,8 @@ import { ShouldStockShowPipe } from './Pipes/should-stock-show.pipe';
     ItemExtraReportComponent,
     MenuButtonComponent,
     NewReceiptComponent,
-    ShouldStockShowPipe
+    ShouldStockShowPipe,
+    SetViewPipe
 
 
   ],

@@ -345,32 +345,22 @@
                         (click)="openSelectMlay(i)"
                         *ngIf="ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[i]">
                         <div class="order-product__item-count">
-                          <div class="order-product__item-count-info" style="background-color: yellow;"
-                            *ngIf="ap.Stock < 100 && ap.Stock > 0 ">!</div>
-                          <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                            *ngIf="ap.Stock > 100">!</div>
-                          <div class="order-product__item-count-info" *ngIf="ap.Stock <= 0">!</div>
+                          <div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
                           <div class="order-product__item-count-text">מלאי</div>
-                          <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                            *ngIf="ap.Stock <= 0">{{ap.Stock | number:'1.0-2':'en-US'}}</div>
-                          <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                            style="color: black;" *ngIf="ap.Stock > 0">{{ap.Stock | number:'1.0-2':'en-US'}}</div>
+                          <div class="order-product__item-count-number" dir="ltr"
+                          [ngClass]="{'order-product__item-count-number_red':ap.Stock <= 0}">
+                          {{ap.Stock | number:'1.0-2':'en-US'}}</div>
                         </div>
                       </div>
 
                       <div class="order-product__item-count order-product__item-count_margin much-bigger-font"
                         *ngIf="ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'productPopup'">
                         <div class="order-product__item-count ">
-                          <div class="order-product__item-count-info" style="background-color: yellow;"
-                            *ngIf="ap.Stock < 100 && ap.Stock > 0 ">!</div>
-                          <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                            *ngIf="ap.Stock > 100">!</div>
-                          <div class="order-product__item-count-info" *ngIf="ap.Stock <= 0">!</div>
+                          <div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
                           <div class="order-product__item-count-text">מלאי</div>
-                          <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                            *ngIf="ap.Stock <= 0">{{ap.Stock | number:'1.0-2':'en-US'}}</div>
-                          <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                            style="color: black;" *ngIf="ap.Stock > 0">{{ap.Stock | number:'1.0-2':'en-US'}}</div>
+                          <div class="order-product__item-count-number" dir="ltr"
+                          [ngClass]="{'order-product__item-count-number_red':ap.Stock <= 0}">
+                          {{ap.Stock | number:'1.0-2':'en-US'}}</div>
                         </div>
                       </div>
 
@@ -505,12 +495,9 @@
                           (keyup)="ChangePriceFunction(ap.ShowPrice,ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
                           <input type="number" placeholder="{{ap.Price | number:'1.0-2':'en-US'}}"
                             formControlName="ChangePrice" id="ChangePrice{{ap.ProductId}}"
-                            style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="ap.BP === 0"
-                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)">
-                          <input type="number" placeholder="{{ap.Price | number:'1.0-2':'en-US'}}"
-                            formControlName="ChangePrice" id="ChangePrice{{ap.ProductId}}"
-                            style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="ap.BP === 1"
-                            [attr.disabled]="true">
+                            style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
+                            [attr.disabled]="ap.BP === 1 || null">
                         </form>
                       </div>
                     </div>
@@ -525,12 +512,9 @@
                           (keyup)="ChangeDiscountFunction(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
                           <input type="number" placeholder="{{ap.ChangeDiscount | number:'1.0-2':'en-US'}}"
                             formControlName="ChangeDiscount" id="ChangeDiscount{{ap.ProductId}}"
-                            style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="ap.BD === 0"
-                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)">
-                          <input type="number" placeholder="{{ap.ChangeDiscount | number:'1.0-2':'en-US'}}"
-                            formControlName="ChangeDiscount" id="ChangeDiscount{{ap.ProductId}}"
-                            style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="ap.BD === 1"
-                            [attr.disabled]="true">
+                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
+                            style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                            [attr.disabled]="ap.BD === 1 || null">
                         </form>
                       </div>
                     </div>
@@ -541,13 +525,10 @@
                         class="order-product__item-present-block-input order-product__item-present-block-input_active">
                         <form [formGroup]="form"
                           (keyup)="Bonus(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
-                          <input type="number" placeholder="{{ap.TeudaBonusQuantity}}" formControlName="Bonus"
-                            id="Bonusqty{{ap.ProductId}}"
-                            style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="ap.BB === 0"
-                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)">
-                          <input type="number" placeholder="0" formControlName="Bonus" id="Bonusqty{{ap.ProductId}}"
-                            style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="ap.BB === 1"
-                            [attr.disabled]="true">
+                            <input type="number" placeholder="0" formControlName="Bonus" id="Bonusqty{{ap.ProductId}}"
+                            style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
+                            [attr.disabled]="ap.BB === 1 || null">
                         </form>
                       </div>
                     </div>
@@ -770,34 +751,22 @@
                         (click)="openSelectMlay(i)"
                         *ngIf="ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[i]">
                         <div class="order-product__item-count ">
-                          <div class="order-product__item-count-info" style="background-color: yellow;"
-                            *ngIf="ap.Stock < 100 && ap.Stock > 0 ">!</div>
-                          <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                            *ngIf="ap.Stock > 100">!</div>
-                          <div class="order-product__item-count-info" *ngIf="ap.Stock <= 0">!</div>
+                          <div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
                           <div class="order-product__item-count-text" style="font-size: 20px;">מלאי</div>
-                          <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                            *ngIf="ap.Stock <= 0" style="font-size: 20px;">{{ap.Stock | number:'1.0-2':'en-US'}}</div>
-                          <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                            style="color: black;" *ngIf="ap.Stock > 0" style="font-size: 20px;">{{ap.Stock |
-                            number:'1.0-2':'en-US'}}</div>
+                          <div class="order-product__item-count-number" dir="ltr"
+                          [ngClass]="{'order-product__item-count-number_red':ap.Stock <= 0}">
+                          {{ap.Stock | number:'1.0-2':'en-US'}}</div>
                         </div>
                       </div>
 
                       <div class="order-product__item-count order-product__item-count_margin much-bigger-font"
                         *ngIf="ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'productPopup'">
                         <div class="order-product__item-count">
-                          <div class="order-product__item-count-info" style="background-color: yellow;"
-                            *ngIf="ap.Stock < 100 && ap.Stock > 0 ">!</div>
-                          <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                            *ngIf="ap.Stock > 100">!</div>
-                          <div class="order-product__item-count-info" *ngIf="ap.Stock <= 0">!</div>
+                          <div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
                           <div class="order-product__item-count-text">מלאי</div>
-                          <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                            *ngIf="ap.Stock <= 0">{{ap.Stock | number:'1.0-2':'en-US'}}</div>
-                          <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                            style="color: black;" *ngIf="ap.Stock > 0">{{ap.Stock |
-                            number:'1.0-2':'en-US'}}</div>
+                          <div class="order-product__item-count-number" dir="ltr"
+                          [ngClass]="{'order-product__item-count-number_red':ap.Stock <= 0}">
+                          {{ap.Stock | number:'1.0-2':'en-US'}}</div>
                         </div>
                       </div>
 
@@ -809,15 +778,11 @@
                           style="font-size:15px;color: black;font-weight: bold;">אריזות</div>
                         <div class="product-detail__item-count-text">
                           <form [formGroup]="form" (keyup)="ArizotInput(ap)">
-                            <input class="order-product__item-info-count-box" type="number" min="0"
+                              <input class="order-product__item-info-count-box" type="number" min="0"
                               placeholder="{{ap.TeudaPackQuantity}}" id="Arizot{{ap.ProductId}}"
-                              formControlName="Arizot" *ngIf="ap.qt  === 0 || ap.qt  === 2"
                               (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
+                              formControlName="Arizot" [attr.disabled]="ap.qt  === 1 || ap.qt  === 3 || null"
                               style="font-size:23px;color: black;font-weight: bold;border: #38D88B solid 1px;width: 70px;height: 30px;">
-                            <input class="order-product__item-info-count-box" type="number" min="0"
-                              placeholder="{{ap.TeudaPackQuantity}}" id="Arizot{{ap.ProductId}}"
-                              formControlName="Arizot" *ngIf="ap.qt  === 1 || ap.qt  === 3" [attr.disabled]="true"
-                              style="font-size:21px;color: black;font-weight: bold;border: #38D88B solid 1px;width: 70px;height: 30px;">
                           </form>
                         </div>
                       </div>
@@ -829,8 +794,8 @@
                             <input class="order-product__item-info-count-box" type="number" min="0"
                               placeholder="{{ap.TeudaQuantity}}" id="Yehidot{{ap.ProductId}}" formControlName="Yehidot"
                               (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
-                              style="font-size:21px;color: black;font-weight: bold;border: #38D88B solid 1px;width: 70px;height: 30px;"
-                              [attr.disabled]="ap.qt  === 1 || ap.qt  === 2 ? true : null">
+                              style="font-size:23px;color: black;font-weight: bold;border: #38D88B solid 1px;width: 70px;height: 30px;"
+                              [attr.disabled]="ap.qt  === 1 || ap.qt  === 2 || null">
                           </form>
                         </div>
                       </div>
@@ -936,14 +901,11 @@
                         <div style="color: red;" *ngIf="MinAlertChangePrice === true">חריגה ממחיר מינימום</div>
                         <form [formGroup]="form"
                           (keyup)="ChangePriceFunction(ap.ShowPrice,ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
-                          <input type="number" placeholder="{{ap.Price | number:'1.0-2':'en-US'}}"
+                            <input type="number" placeholder="{{ap.Price | number:'1.0-2':'en-US'}}"
+                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
                             formControlName="ChangePrice" id="ChangePrice{{ap.ProductId}}"
-                            style="width: 100px !important;height: 40px;margin-left: 2px;" *ngIf="ap.BP === 0"
-                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)">
-                          <input type="number" placeholder="{{ap.Price | number:'1.0-2':'en-US'}}"
-                            formControlName="ChangePrice" id="ChangePrice{{ap.ProductId}}"
-                            style="width: 100px ;height: 40px;margin-left: 2px;" *ngIf="ap.BP === 1"
-                            [attr.disabled]="true">
+                            style="width: 100px !important;height: 40px;margin-left: 2px;"
+                            [attr.disabled]="ap.BP === 1 || null">
                         </form>
                       </div>
                     </div>
@@ -956,14 +918,11 @@
                           *ngIf="MinAlertChangeDiscount === true">חריגה ממחיר מינימום</div>
                         <form [formGroup]="form"
                           (keyup)="ChangeDiscountFunction(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
-                          <input type="number" placeholder="{{ap.ChangeDiscount | number:'1.0-2':'en-US'}}"
+                            <input type="number" placeholder="{{ap.ChangeDiscount | number:'1.0-2':'en-US'}}"
+                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
                             formControlName="ChangeDiscount" id="ChangeDiscount{{ap.ProductId}}"
-                            style="width: 100px;height: 40px;margin-left: 2px;" *ngIf="ap.BD === 0"
-                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)">
-                          <input type="number" placeholder="{{ap.ChangeDiscount | number:'1.0-2':'en-US'}}"
-                            formControlName="ChangeDiscount" id="ChangeDiscount{{ap.ProductId}}"
-                            style="width: 100px;height: 40px;margin-left: 2px;" *ngIf="ap.BD === 1"
-                            [attr.disabled]="true">
+                            style="width: 100px;height: 40px;margin-left: 2px;"
+                            [attr.disabled]="ap.BD === 1 || null">
                         </form>
                       </div>
                     </div>
@@ -974,12 +933,10 @@
                         class="order-product__item-present-block-input order-product__item-present-block-input_active">
                         <form [formGroup]="form"
                           (keyup)="Bonus(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
-                          <input type="number" placeholder="{{ap.TeudaBonusQuantity}}" formControlName="Bonus"
-                            id="Bonusqty{{ap.ProductId}}" style="width: 100px;height: 40px;margin-left: 2px;"
-                            *ngIf="ap.BB === 0" (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)">
-                          <input type="number" placeholder="0" formControlName="Bonus" id="Bonusqty{{ap.ProductId}}"
-                            style="width: 100px;height: 40px;margin-left: 2px;" *ngIf="ap.BB === 1"
-                            [attr.disabled]="true">
+                            <input type="number" placeholder="0" formControlName="Bonus" id="Bonusqty{{ap.ProductId}}"
+                            (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
+                            style="width: 100px;height: 40px;margin-left: 2px;"
+                            [attr.disabled]="ap.BB === 1 || null">
                         </form>
                       </div>
                     </div>
@@ -1441,9 +1398,7 @@
                   <h3 class="product-detail-add__popup-label-title">שם הפריט החדש</h3>
                   <input type="text" class="product-detail-add__popup-label-input" formControlName="NewProductAdd"
                     placeholder="{{ap.Product_Name}}" value="{{ap.Product_Name}}"
-                    *ngIf="_ss.CustomerInformation.EditProductName !== '1'" [attr.disabled]="true">
-                  <input type="text" class="product-detail-add__popup-label-input" formControlName="NewProductAdd"
-                    placeholder="{{ap.Product_Name}}" *ngIf="_ss.CustomerInformation.EditProductName === '1'">
+                    [attr.disabled]="_ss.CustomerInformation.EditProductName !== '1' || null">
                 </div>
               </div>
               <div class="product-detail-add__popup-row product-detail-add__popup-row_bouble">
@@ -1615,9 +1570,7 @@
                 </div>
                 <div class="order-product__item-price" (click)="showPresentContent(i)">
                   <div class="order-product__item-price-title">מחיר יחידה</div>
-                  <div class="order-product__item-price-number"
-                    [ngStyle]="{color: product.NetPrice !== product.ShowPrice ? '#38D88B':'#000'}">{{product.NetPrice |
-                    number:'1.0-2':'en-US'}}</div>
+                  <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
                 </div>
               </div>
               <div class="order-product__item-block">
@@ -1648,32 +1601,22 @@
                   [ngClass]="{'justify-align-center':(''+product.Stock).length < 5}"
                   [style.padding]="(''+product.Stock).length < 5 ? '0px':null" (click)="openSelectMlay(i)"
                   *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[i] ">
-                  <div class="order-product__item-count-info" style="background-color: yellow;"
-                    *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                  <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                    *ngIf="product.Stock > 100">!</div>
-                  <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                  <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                   <div class="order-product__item-count-text">מלאי</div>
-                  <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                    *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                  <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                    style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                  <div class="order-product__item-count-number" dir="ltr"
+                  [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                  {{product.Stock | number:'1.0-2':'en-US'}}</div>
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
                   [ngClass]="{'justify-align-center':(''+product.Stock).length < 5}"
                   [style.padding]="(''+product.Stock).length < 5 ? '0px':null"
                   *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
-                  <div class="order-product__item-count-info" style="background-color: yellow;"
-                    *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                  <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                    *ngIf="product.Stock > 100">!</div>
-                  <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                  <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                   <div class="order-product__item-count-text">מלאי</div>
-                  <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                    *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                  <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                    style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                  <div class="order-product__item-count-number" dir="ltr"
+                  [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                  {{product.Stock | number:'1.0-2':'en-US'}}</div>
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr"
@@ -1753,11 +1696,8 @@
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
                         <input type="number" placeholder="{{product.ChangeDiscount | number:'1.0-2':'en-US'}}"
                           formControlName="ChangeDiscount" id="ChangeDiscount{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BD === 0">
-                        <input type="number" placeholder="{{product.ChangeDiscount | number:'1.0-2':'en-US'}}"
-                          formControlName="ChangeDiscount" id="ChangeDiscount{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BD === 1"
-                          [attr.disabled]="true">
+                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                          [attr.disabled]="product.BD === 1 || null">
                       </form>
                     </div>
                   </div>
@@ -1768,13 +1708,11 @@
                       <form [formGroup]="form"
                         (keyup)="Bonus(product.Stock,product.ProductId,product.Product_Name,product.Price,product.ItemPack,product.ItemBarcode,product.MinPrice,product.NetPrice,product.ItemPicName,product.BD,product.BP,product.BM,product.qt,product.BS)"
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
+
                         <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
                           id="Bonusqty{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BB === 0">
-                        <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
-                          id="Bonusqty{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BB === 1"
-                          [attr.disabled]="true">
+                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                          [attr.disabled]="product.BB === 1 || null">
                       </form>
                     </div>
                   </div>
@@ -1883,10 +1821,7 @@
                 </div>
                 <div class="order-product__item-price" (click)="showPresentContent(i)">
                   <div class="order-product__item-price-title">מחיר יחידה</div>
-                  <div class="order-product__item-price-number" *ngIf="product.NetPrice !== product.ShowPrice"
-                    style="color: #38D88B;">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
-                  <div class="order-product__item-price-number" *ngIf="product.NetPrice === product.ShowPrice">
-                    {{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                  <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
                 </div>
               </div>
               <div class="order-product__item-block">
@@ -1917,32 +1852,22 @@
                   [ngClass]="{'justify-align-center':(''+product.Stock).length < 5}"
                   [style.padding]="(''+product.Stock).length < 5 ? '0px':null" (click)="openSelectMlay(i)"
                   *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[i] ">
-                  <div class="order-product__item-count-info" style="background-color: yellow;"
-                    *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                  <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                    *ngIf="product.Stock > 100">!</div>
-                  <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                  <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                   <div class="order-product__item-count-text">מלאי</div>
-                  <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                    *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                  <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                    style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                  <div class="order-product__item-count-number" dir="ltr"
+                  [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                  {{product.Stock | number:'1.0-2':'en-US'}}</div>
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
                   [ngClass]="{'justify-align-center':(''+product.Stock).length < 5}"
                   [style.padding]="(''+product.Stock).length < 5 ? '0px':null"
                   *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
-                  <div class="order-product__item-count-info" style="background-color: yellow;"
-                    *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                  <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                    *ngIf="product.Stock > 100">!</div>
-                  <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                  <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                   <div class="order-product__item-count-text">מלאי</div>
-                  <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                    *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                  <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                    style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                  <div class="order-product__item-count-number" dir="ltr"
+                  [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                  {{product.Stock | number:'1.0-2':'en-US'}}</div>
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr"
@@ -2009,11 +1934,8 @@
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
                         <input type="number" placeholder="{{product.Price | number:'1.0-2':'en-US'}}"
                           formControlName="ChangePrice" id="ChangePrice{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BP === 0">
-                        <input type="number" placeholder="{{product.Price | number:'1.0-2':'en-US'}}"
-                          formControlName="ChangePrice" id="ChangePrice{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BP === 1"
-                          [attr.disabled]="true">
+                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                          [attr.disabled]="product.BP === 1 || null">
                       </form>
                     </div>
                   </div>
@@ -2025,11 +1947,8 @@
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
                         <input type="number" placeholder="{{product.ChangeDiscount | number:'1.0-2':'en-US'}}"
                           formControlName="ChangeDiscount" id="ChangeDiscount{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BD === 0">
-                        <input type="number" placeholder="{{product.ChangeDiscount | number:'1.0-2':'en-US'}}"
-                          formControlName="ChangeDiscount" id="ChangeDiscount{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BD === 1"
-                          [attr.disabled]="true">
+                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                          [attr.disabled]="product.BD === 1 || null">
                       </form>
                     </div>
                   </div>
@@ -2042,11 +1961,8 @@
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
                         <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
                           id="Bonusqty{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BB === 0">
-                        <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
-                          id="Bonusqty{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BB === 1"
-                          [attr.disabled]="true">
+                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                          [attr.disabled]="product.BB === 1 || null">
                       </form>
                     </div>
                   </div>
@@ -2181,16 +2097,11 @@
                     (click)="openSelectMlay((2*idx) + +i)"
                     *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[(2*idx) + +i] ">
                     <div class="order-product__item-count margin-bottom">
-                      <div class="order-product__item-count-info" style="background-color: yellow;"
-                        *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                      <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                        *ngIf="product.Stock > 100">!</div>
-                      <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                     <div class="order-product__item-count"
                       *ngIf="_ss.CustomerInformation.SeeBarcode !== '1'&& _ss.CustomerInformation.SeeBarcode !== '4' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
@@ -2208,16 +2119,11 @@
                     class="order-product__item-count order-product__item-count_margin justify-align-center bigger-font"
                     *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
                     <div class="order-product__item-count margin-bottom">
-                      <div class="order-product__item-count-info" style="background-color: yellow;"
-                        *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                      <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                        *ngIf="product.Stock > 100">!</div>
-                      <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                      [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                      {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                     <div class="order-product__item-count"
                       *ngIf="_ss.CustomerInformation.SeeBarcode !== '1'&& _ss.CustomerInformation.SeeBarcode !== '4' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
@@ -2234,10 +2140,7 @@
                   <div class="order-product__item-price" (click)="showPresentContent((2*idx) + +i)"
                     *ngIf="_ss.CustomerInformation.ShowProduct !== '5'">
                     <div class="order-product__item-price-title">מחיר יחידה</div>
-                    <div class="order-product__item-price-number" *ngIf="product.NetPrice !== product.ShowPrice"
-                      style="color: #38D88B;">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
-                    <div class="order-product__item-price-number" *ngIf="product.NetPrice === product.ShowPrice">
-                      {{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                    <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
                   </div>
                   <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.ShowProduct === '5'">
                     <div class="order-product__item-count-text">קוד:</div>
@@ -2324,11 +2227,8 @@
                           (keyup.enter)="CloseKeybord(product.ProductId,i)">
                           <input type="number" placeholder="{{product.Price | number:'1.0-2':'en-US'}}"
                             formControlName="ChangePrice" id="ChangePrice{{product.ProductId}}"
-                            style="width: 55px;height: 30px;font-size: 15px;" *ngIf="product.BP === 0">
-                          <input type="number" placeholder="{{product.Price | number:'1.0-2':'en-US'}}"
-                            formControlName="ChangePrice" id="ChangePrice{{product.ProductId}}"
-                            style="width: 55px;height: 30px;font-size: 15px;" *ngIf="product.BP === 1"
-                            [attr.disabled]="true">
+                            style="width: 55px;height: 30px;font-size: 15px;"
+                            [attr.disabled]="product.BP === 1 || null">
                         </form>
                       </div>
                     </div>
@@ -2341,11 +2241,8 @@
                           (keyup.enter)="CloseKeybord(product.ProductId,i)">
                           <input type="number" placeholder="{{product.ChangeDiscount | number:'1.0-2':'en-US'}}"
                             formControlName="ChangeDiscount" id="ChangeDiscount{{product.ProductId}}"
-                            style="width: 55px;height: 30px;font-size: 15px;" *ngIf="product.BD === 0">
-                          <input type="number" placeholder="{{product.ChangeDiscount | number:'1.0-2':'en-US'}}"
-                            formControlName="ChangeDiscount" id="ChangeDiscount{{product.ProductId}}"
-                            style="width: 55px;height: 30px;font-size: 15px;" *ngIf="product.BD === 1"
-                            [attr.disabled]="true">
+                            style="width: 55px;height: 30px;font-size: 15px;"
+                            [attr.disabled]="product.BD === 1 || null">
                         </form>
                       </div>
                     </div>
@@ -2358,10 +2255,7 @@
                           (keyup.enter)="CloseKeybord(product.ProductId,(2*idx) + +i)">
                           <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
                             id="Bonusqty{{product.ProductId}}" style="width: 55px;height: 30px;font-size: 15px;"
-                            *ngIf="product.BB === 0">
-                          <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
-                            id="Bonusqty{{product.ProductId}}" style="width: 55px;height: 30px;font-size: 15px;"
-                            *ngIf="product.BB === 1" [attr.disabled]="true">
+                            [attr.disabled]="product.BB === 1 || null">
                         </form>
                       </div>
                     </div>
@@ -2491,16 +2385,11 @@
                     (click)="openSelectMlay((2*idx) + +i)"
                     *ngIf=" product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[(2*idx) + +i] ">
                     <div class="order-product__item-count  margin-bottom">
-                      <div class="order-product__item-count-info" style="background-color: yellow;"
-                        *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                      <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                        *ngIf="product.Stock > 100">!</div>
-                      <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                     <div class="order-product__item-count"
                       *ngIf="_ss.CustomerInformation.SeeBarcode !== '1'&& _ss.CustomerInformation.SeeBarcode !== '4' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
@@ -2517,16 +2406,11 @@
                   <div class="order-product__item-count order-product__item-count_margin flex-column bigger-font"
                     *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
                     <div class="order-product__item-count margin-bottom">
-                      <div class="order-product__item-count-info" style="background-color: yellow;"
-                        *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                      <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                        *ngIf="product.Stock > 100">!</div>
-                      <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                     <div class="order-product__item-count"
                       *ngIf="_ss.CustomerInformation.SeeBarcode !== '1'&& _ss.CustomerInformation.SeeBarcode !== '4' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
@@ -2543,10 +2427,7 @@
                   <div class="order-product__item-price" (click)="showPresentContent((2*idx) + +i)"
                     *ngIf="_ss.CustomerInformation.ShowProduct !== '5'">
                     <div class="order-product__item-price-title">מחיר יחידה</div>
-                    <div class="order-product__item-price-number" *ngIf="product.NetPrice !== product.ShowPrice"
-                      style="color: #38D88B;">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
-                    <div class="order-product__item-price-number" *ngIf="product.NetPrice === product.ShowPrice">
-                      {{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                    <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
                   </div>
                   <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.ShowProduct === '5'">
                     <div class="order-product__item-count-text">קוד:</div>
@@ -2633,11 +2514,8 @@
                           (keyup.enter)="CloseKeybord(product.ProductId,i)">
                           <input type="number" placeholder="{{product.Price | number:'1.0-2':'en-US'}}"
                             formControlName="ChangePrice" id="ChangePrice{{product.ProductId}}"
-                            style="width: 55px;height: 30px;font-size: 15px;" *ngIf="product.BP === 0">
-                          <input type="number" placeholder="{{product.Price | number:'1.0-2':'en-US'}}"
-                            formControlName="ChangePrice" id="ChangePrice{{product.ProductId}}"
                             style="width: 55px;height: 30px;font-size: 15px;" *ngIf="product.BP === 1"
-                            [attr.disabled]="true">
+                            [attr.disabled]="product.BP === 1 || null">
                         </form>
                       </div>
                     </div>
@@ -2650,11 +2528,8 @@
                           (keyup.enter)="CloseKeybord(product.ProductId,i)">
                           <input type="number" placeholder="{{product.ChangeDiscount | number:'1.0-2':'en-US'}}"
                             formControlName="ChangeDiscount" id="ChangeDiscount{{product.ProductId}}"
-                            style="width: 55px;height: 30px;font-size: 15px;" *ngIf="product.BD === 0">
-                          <input type="number" placeholder="{{product.ChangeDiscount | number:'1.0-2':'en-US'}}"
-                            formControlName="ChangeDiscount" id="ChangeDiscount{{product.ProductId}}"
-                            style="width: 55px;height: 30px;font-size: 15px;" *ngIf="product.BD === 1"
-                            [attr.disabled]="true">
+                            style="width: 55px;height: 30px;font-size: 15px;"
+                            [attr.disabled]="product.BD === 1 || null">
                         </form>
                       </div>
                     </div>
@@ -2667,10 +2542,7 @@
                           (keyup.enter)="CloseKeybord(product.ProductId,i)">
                           <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
                             id="Bonusqty{{product.ProductId}}" style="width: 55px;height: 30px;font-size: 15px;"
-                            *ngIf="product.BB === 0">
-                          <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
-                            id="Bonusqty{{product.ProductId}}" style="width: 55px;height: 30px;font-size: 15px;"
-                            *ngIf="product.BB === 1" [attr.disabled]="true">
+                           [attr.disabled]="product.BB === 1 || null">
                         </form>
                       </div>
                     </div>
@@ -2773,11 +2645,7 @@
                     <div class="order-product__item-count-number">{{product.DocCreateDateDisplay}}</div>
                   </div>
                   <div class="order-product__item-count">
-                    <div class="order-product__item-count-text">מחיר:</div>
-                    <div class="order-product__item-count-number" *ngIf="product.NetPrice !== product.ShowPrice"
-                      style="color: #38D88B;">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
-                    <div class="order-product__item-count-number" *ngIf="product.NetPrice === product.ShowPrice">
-                      {{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                    <div class="order-product__item-count-text">מחיר:</div>                    <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
                   </div>
                   <div class="order-product__item-count">
                     <div class="order-product__item-count-number" style="color: green;">אר
@@ -2795,31 +2663,21 @@
                     (click)="openSelectMlay((2*idx) + +i)"
                     *ngIf=" product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[(2*idx) + +i]">
                     <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" style="background-color: yellow;"
-                        *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                      <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                        *ngIf="product.Stock > 100">!</div>
-                      <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
                   <div class="order-product__item-count order-product__item-count_margin bigger-font"
                     *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
                     <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" style="background-color: yellow;"
-                        *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                      <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                        *ngIf="product.Stock > 100">!</div>
-                      <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
                 </div>
@@ -2894,10 +2752,7 @@
                   </div>
                   <div class="order-product__item-count" *ngIf="_ss.CustomerInformation?.ShowProduct != '1'">
                     <div class="order-product__item-count-text">מחיר:</div>
-                    <div class="order-product__item-count-number" *ngIf="product.NetPrice !== product.ShowPrice"
-                      style="color: #38D88B;">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
-                    <div class="order-product__item-count-number" *ngIf="product.NetPrice === product.ShowPrice">
-                      {{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                    <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
                   </div>
                   <div class="order-product__item-count" *ngIf="_ss.CustomerInformation?.ShowProduct != '1'">
                     <div class="order-product__item-count-number" style="color: green;">אר
@@ -2915,31 +2770,21 @@
                     (click)="openSelectMlay((3*idx) + +i)"
                     *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[(3*idx) + +i]">
                     <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" style="background-color: yellow;"
-                        *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                      <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                        *ngIf="product.Stock > 100">!</div>
-                      <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
                   <div class="order-product__item-count order-product__item-count_margin bigger-font"
                     *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
                     <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" style="background-color: yellow;"
-                        *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                      <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                        *ngIf="product.Stock > 100">!</div>
-                      <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
                 </div>
@@ -2997,10 +2842,7 @@
                   </div>
                   <div class="order-product__item-count">
                     <div class="order-product__item-count-text">מחיר:</div>
-                    <div class="order-product__item-count-number" *ngIf="product.NetPrice !== product.ShowPrice"
-                      style="color: #38D88B;">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
-                    <div class="order-product__item-count-number" *ngIf="product.NetPrice === product.ShowPrice">
-                      {{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                    <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
                   </div>
                   <div class="order-product__item-count">
                     <div class="order-product__item-count-number" style="color: green;">אר
@@ -3018,31 +2860,21 @@
                     (click)="openSelectMlay((2*idx) + +i)"
                     *ngIf=" product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[(2*idx) + +i]">
                     <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" style="background-color: yellow;"
-                        *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                      <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                        *ngIf="product.Stock > 100">!</div>
-                      <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
                   <div class="order-product__item-count order-product__item-count_margin bigger-font"
                     *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
                     <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" style="background-color: yellow;"
-                        *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                      <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                        *ngIf="product.Stock > 100">!</div>
-                      <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
                 </div>
@@ -3117,10 +2949,7 @@
                 </div>
                 <div class="order-product__item-price" (click)="showPresentContent(i)">
                   <div class="order-product__item-price-title">מחיר יחידה</div>
-                  <div class="order-product__item-price-number" *ngIf="product.NetPrice !== product.ShowPrice"
-                    style="color: #38D88B;">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
-                  <div class="order-product__item-price-number" *ngIf="product.NetPrice === product.ShowPrice">
-                    {{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                  <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
                 </div>
               </div>
               <div class="order-product__item-block">
@@ -3154,32 +2983,22 @@
                     (click)="openSelectMlay(i)"
                     *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[i] ">
                     <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" style="background-color: yellow;"
-                        *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                      <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                        *ngIf="product.Stock > 100">!</div>
-                      <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
 
                   <div class="order-product__item-count order-product__item-count_margin bigger-font"
                     *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
                     <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" style="background-color: yellow;"
-                        *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                      <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                        *ngIf="product.Stock > 100">!</div>
-                      <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
 
@@ -3270,11 +3089,8 @@
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
                         <input type="number" placeholder="{{product.Price | number:'1.0-2':'en-US'}}"
                           formControlName="ChangePrice" id="ChangePrice{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BP === 0">
-                        <input type="number" placeholder="{{product.Price | number:'1.0-2':'en-US'}}"
-                          formControlName="ChangePrice" id="ChangePrice{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BP === 1"
-                          [attr.disabled]="true">
+                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                          [attr.disabled]="product.BP === 1 || null">
                       </form>
                     </div>
                   </div>
@@ -3286,11 +3102,8 @@
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
                         <input type="number" placeholder="{{product.ChangeDiscount | number:'1.0-2':'en-US'}}"
                           formControlName="ChangeDiscount" id="ChangeDiscount{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BD === 0">
-                        <input type="number" placeholder="{{product.ChangeDiscount | number:'1.0-2':'en-US'}}"
-                          formControlName="ChangeDiscount" id="ChangeDiscount{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BD === 1"
-                          [attr.disabled]="true">
+                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                          [attr.disabled]="product.BD === 1 || null">
                       </form>
                     </div>
                   </div>
@@ -3303,11 +3116,8 @@
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
                         <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
                           id="Bonusqty{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BB === 0">
-                        <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
-                          id="Bonusqty{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BB === 1"
-                          [attr.disabled]="true">
+                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                          [attr.disabled]="product.BB === 1 || null">
                       </form>
                     </div>
                   </div>
@@ -3404,10 +3214,7 @@
                 </div>
                 <div class="order-product__item-price" (click)="showPresentContent(i)">
                   <div class="order-product__item-price-title">מחיר יחידה</div>
-                  <div class="order-product__item-price-number" *ngIf="product.NetPrice !== product.ShowPrice"
-                    style="color: #38D88B;">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
-                  <div class="order-product__item-price-number" *ngIf="product.NetPrice === product.ShowPrice">
-                    {{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                  <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
                 </div>
               </div>
               <div class="order-product__item-block">
@@ -3447,32 +3254,22 @@
                     (click)="openSelectMlay(i)"
                     *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[i] ">
                     <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" style="background-color: yellow;"
-                        *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                      <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                        *ngIf="product.Stock > 100">!</div>
-                      <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
 
                   <div class="order-product__item-count order-product__item-count_margin bigger-font"
                     *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
                     <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" style="background-color: yellow;"
-                        *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                      <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                        *ngIf="product.Stock > 100">!</div>
-                      <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                      <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                        style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
 
@@ -3545,11 +3342,8 @@
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
                         <input type="number" placeholder="{{product.Price | number:'1.0-2':'en-US'}}"
                           formControlName="ChangePrice" id="ChangePrice{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BP === 0">
-                        <input type="number" placeholder="{{product.Price | number:'1.0-2':'en-US'}}"
-                          formControlName="ChangePrice" id="ChangePrice{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BP === 1"
-                          [attr.disabled]="true">
+                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                          [attr.disabled]="product.BP === 1 || null">
                       </form>
                     </div>
                   </div>
@@ -3561,11 +3355,8 @@
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
                         <input type="number" placeholder="{{product.ChangeDiscount | number:'1.0-2':'en-US'}}"
                           formControlName="ChangeDiscount" id="ChangeDiscount{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BD === 0">
-                        <input type="number" placeholder="{{product.ChangeDiscount | number:'1.0-2':'en-US'}}"
-                          formControlName="ChangeDiscount" id="ChangeDiscount{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BD === 1"
-                          [attr.disabled]="true">
+                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                          [attr.disabled]="product.BD === 1 || null">
                       </form>
                     </div>
                   </div>
@@ -3578,11 +3369,8 @@
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
                         <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
                           id="Bonusqty{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BB === 0">
-                        <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
-                          id="Bonusqty{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BB === 1"
-                          [attr.disabled]="true">
+                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                          [attr.disabled]="product.BB === 1 || null">
                       </form>
                     </div>
                   </div>
@@ -3688,40 +3476,27 @@
                   (click)="openSelectMlay(i)"
                   *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[i] ">
                   <div class="order-product__item-count">
-                    <div class="order-product__item-count-info" style="background-color: yellow;"
-                      *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                    <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                      *ngIf="product.Stock > 100">!</div>
-                    <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                    <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                     <div class="order-product__item-count-text">מלאי</div>
-                    <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                      *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                    <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                      style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                    <div class="order-product__item-count-number" dir="ltr"
+                    [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                    {{product.Stock | number:'1.0-2':'en-US'}}</div>
                   </div>
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_center bigger-font"
                   *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
                   <div class="order-product__item-count">
-                    <div class="order-product__item-count-info" style="background-color: yellow;"
-                      *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-                    <div class="order-product__item-count-info" style="background-color: #38D88B;"
-                      *ngIf="product.Stock > 100">!</div>
-                    <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
+                    <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                     <div class="order-product__item-count-text">מלאי</div>
-                    <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                      *ngIf="product.Stock <= 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
-                    <div class="order-product__item-count-number order-product__item-count-number_red" dir="ltr"
-                      style="color: black;" *ngIf="product.Stock > 0">{{product.Stock | number:'1.0-2':'en-US'}}</div>
+                    <div class="order-product__item-count-number" dir="ltr"
+                    [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                    {{product.Stock | number:'1.0-2':'en-US'}}</div>
                   </div>
                 </div>
                 <div class="order-product__item-price" (click)="showPresentContent(i)">
                   <div class="order-product__item-price-title">מחיר יחידה</div>
-                  <div class="order-product__item-price-number" *ngIf="product.NetPrice !== product.ShowPrice"
-                    style="color: #38D88B;">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
-                  <div class="order-product__item-price-number" *ngIf="product.NetPrice === product.ShowPrice">
-                    {{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                  <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
                 </div>
               </div>
               <div class="order-product__item-block order-product__item-block_center">
@@ -3826,13 +3601,11 @@
                       <form [formGroup]="form"
                         (keyup)="ChangePriceFunction(product.ShowPrice,product.Stock,product.ProductId,product.Product_Name,product.Price,product.ItemPack,product.ItemBarcode,product.MinPrice,product.NetPrice,product.ItemPicName,product.BD,product.BP,product.BM,product.qt,product.BS)"
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
+
                         <input type="number" placeholder="{{product.Price | number:'1.0-2':'en-US'}}"
                           formControlName="ChangePrice" id="ChangePrice{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BP === 0">
-                        <input type="number" placeholder="{{product.Price | number:'1.0-2':'en-US'}}"
-                          formControlName="ChangePrice" id="ChangePrice{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BP === 1"
-                          [attr.disabled]="true">
+                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                          [attr.disabled]="product.BP === 1 || null">
                       </form>
                     </div>
                   </div>
@@ -3844,11 +3617,8 @@
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
                         <input type="number" placeholder="{{product.ChangeDiscount | number:'1.0-2':'en-US'}}"
                           formControlName="ChangeDiscount" id="ChangeDiscount{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BD === 0">
-                        <input type="number" placeholder="{{product.ChangeDiscount | number:'1.0-2':'en-US'}}"
-                          formControlName="ChangeDiscount" id="ChangeDiscount{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BD === 1"
-                          [attr.disabled]="true">
+                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                          [attr.disabled]="product.BD === 1 || null">
                       </form>
                     </div>
                   </div>
@@ -3861,11 +3631,8 @@
                         (keyup.enter)="CloseKeybord(product.ProductId,i)">
                         <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
                           id="Bonusqty{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BB === 0">
-                        <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
-                          id="Bonusqty{{product.ProductId}}"
-                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;" *ngIf="product.BB === 1"
-                          [attr.disabled]="true">
+                          style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
+                          [attr.disabled]="product.BB === 1 || null">
                       </form>
                     </div>
                   </div>

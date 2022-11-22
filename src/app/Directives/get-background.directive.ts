@@ -9,6 +9,7 @@ export class GetBackgroundDirective {
   @Input() Azmana
   @Input() Ahzara
   @Input() Azaha
+  @Input() Stock
 
   constructor(private element: ElementRef) { }
 
@@ -60,8 +61,25 @@ export class GetBackgroundDirective {
       el.style.background = color
     }
 
-    //  <hr style="background-color: blue;"
-    //    *ngIf="ac.Azaha === true && ac.Azmana === false && ac.Ahzara === false">
+    if (this.Stock != null) {
+        let color;
+
+        if (this.Stock >= 100){
+          color = 'var(--valid-color)'
+        }
+
+        if (this.Stock < 100 && this.Stock > 0 ){
+          color = 'yellow'
+        }
+
+        if (color) el.style.background = color
+    }
   }
 
 }
+
+//                 <div class="order-product__item-count-info" style="background-color: yellow;"
+// *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
+// <div class="order-product__item-count-info" style="background-color: #38D88B;"
+//   *ngIf="product.Stock > 100">!</div>
+// <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>
