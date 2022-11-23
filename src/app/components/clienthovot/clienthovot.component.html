@@ -124,7 +124,7 @@
 
                 <td class="report-table__table-body-name"><input type="checkbox" (click)="DebtChecked(ocid.rownum,ocid.DebtDocOpenToPay)" id="check{{ocid.rownum}}" style="width: 20px;height: 20px;" [indeterminate]="true"></td>
                 <td class="report-table__table-body-name" *ngIf="_ss.prefersHovotFullTableDesign" (click)="MoveToHovEach(ocid.DebtDocNum, i)">{{ocid.DebtDocNum}}</td>
-                <td class="report-table__table-body-name" [style.color]="ocid.DebtDocOpenToPay > 0 ? 'black':'#F65944'" id="hov{{ocid.rownum}}" >{{ocid.DebtDocOpenToPay | currency:'ILS':'symbol':'1.0-2'}}</td>
+                <td class="report-table__table-body-name" [ngClass]="{'main-color':ocid.DebtDocOpenToPay <= 0}" id="hov{{ocid.rownum}}" >{{ocid.DebtDocOpenToPay | currency:'ILS':'symbol':'1.0-2'}}</td>
 
                 <td class="report-table__table-body-name" (click)="MoveToHovEach(ocid.DebtDocNum, i)">{{ ocid.DebtDocCreateDate| date:'dd-MM-YYYY'}}</td>
                 <td class="report-table__table-body-name">{{ocid.DebtDocToPayDate| date:'dd-MM-YYYY'}}</td>

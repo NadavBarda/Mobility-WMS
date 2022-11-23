@@ -5,7 +5,7 @@
     margin-left: auto;
     margin-right: auto;
     border-radius: 20px 20px 0 0;
-    background-color: #F65944;
+    background-color: var(--main-color);
   }
 
   .report-dashboard__row {
@@ -155,7 +155,7 @@
   width: 10px;
   height: 12px;
   border-radius: 0 0 3px 3px;
-  background-color: #F65944;
+  background-color: var(--main-color);
 }
 
 .shop__card-marker_gray {
@@ -353,7 +353,7 @@
 }
 
 .shop__card-info-text_red {
-  color: #f65944;
+  color: var(--main-color);
 }
 /* end content style */
 
@@ -472,7 +472,7 @@
   cursor: pointer;
   box-shadow: 0 0 0 #000000, 0 0 0 #0d0d0d;
   /*background: #E8E8E8;*/
-  background: #F65944;
+  background: var(--main-color);
   /*border-radius: 25px;*/
   border: 0 solid #000101;
 }
@@ -493,7 +493,7 @@
 }
 .shop-range__input:focus::-webkit-slider-runnable-track {
   /*background: #E8E8E8;*/
-  background: #F65944;
+  background: var(--main-color);
 }
 .shop-range__input::-moz-range-track {
   width: 100%;
@@ -502,7 +502,7 @@
   animate: 0.2s;
   box-shadow: 0 0 0 #000000, 0 0 0 #0d0d0d;
   /*background: #E8E8E8;*/
-  background: #F65944;
+  background: var(--main-color);
   /*border-radius: 25px;*/
   border: 0 solid #000101;
 }
@@ -601,7 +601,7 @@
   font-weight: 700;
   line-height: 16px;
   letter-spacing: 0;
-  background-color: #F65944;
+  background-color: var(--main-color);
   cursor: pointer;
 }
 /* end style for range popup */
@@ -767,7 +767,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 20px;
-    background-color: #F65944;
+    background-color: var(--main-color);
   }
 
   .order-popup__header-search {
@@ -1074,7 +1074,7 @@
     line-height: 14px;
     letter-spacing: 0;
     text-align: center;
-    background-color: #F65944;
+    background-color: var(--main-color);
     cursor: pointer;
   }
   /* end popup sort style */

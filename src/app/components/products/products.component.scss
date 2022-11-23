@@ -1,3 +1,5 @@
+@import '../../../mixins';
+
 .example-viewport {
   height: 110%;
   width: 99%;
@@ -232,7 +234,7 @@
       }
 
       &_red {
-        border-left-color: #f65944;
+        border-left-color: var(--main-color);
       }
     }
 
@@ -252,8 +254,8 @@
       &::before {
         content: "";
         display: inline-block;
-        width: 16px;
-        height: 16px;
+        width: 14px;
+        height: 17px;
         margin-right: 5px;
         border-radius: 0 0 3px 3px;
         vertical-align: middle;
@@ -504,23 +506,23 @@
       &-text {
         margin-left: 5px;
         color: #858585;
-        font-size: 12px;
+        font-size: 16px;
         font-style: normal;
         font-weight: 400;
-        line-height: 12px;
+        line-height: 16px;
         letter-spacing: 0;
       }
 
       &-number {
-        font-size: 12px;
+        font-size: 16px;
         font-style: normal;
         font-weight: 700;
-        line-height: 12px;
+        line-height: 16px;
         letter-spacing: 0;
         text-align: right;
 
         &_red {
-          color: #f65944;
+          color: var(--main-color);
         }
       }
     }
@@ -630,7 +632,7 @@
           &_error {
             border-radius: 3px;
             box-shadow: 1px 1px 8px rgba(246, 89, 68, 0.35);
-            color: #f65944;
+            color: var(--main-color);
             font-size: 10px;
             text-align: center;
           }
@@ -648,7 +650,7 @@
               }
 
               &-input {
-                color: #f65944;
+                color: var(--main-color);
               }
             }
           }
@@ -661,9 +663,11 @@
           border: none;
           text-align: center;
           -moz-appearance: textfield;
+          appearance: textfield;
 
           &::-webkit-outer-spin-button,
           &::-webkit-inner-spin-button {
+            appearance: none;
             -webkit-appearance: none;
           }
         }
@@ -690,7 +694,7 @@
           }
 
           &_add {
-            background-color: #38d88b;
+            background-color: var(--valid-color);
 
             &:after {
               width: 2px;
@@ -790,7 +794,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 20px;
-  background-color: #f65944;
+  background-color: var(--main-color);
   flex-direction: row-reverse;
 }
 
@@ -1104,7 +1108,7 @@
   line-height: 14px;
   letter-spacing: 0;
   text-align: center;
-  background-color: #f65944;
+  background-color: var(--main-color);
   cursor: pointer;
 }
 /* end popup sort style */
@@ -1192,7 +1196,7 @@
       }
 
       &_red {
-        border-left-color: #f65944;
+        border-left-color: var(--main-color);
       }
     }
 
@@ -1588,7 +1592,7 @@
     font-style: normal;
     font-weight: 700;
     letter-spacing: 0;
-    background-color: #f65944;
+    background-color: var(--main-color);
     cursor: pointer;
   }
 }
@@ -1632,7 +1636,12 @@
       &-info {
         font-size: 16px;
         line-height: 16px;
+      }
 
+      &-present {
+        &::before {
+          width: 16px;
+        }
       }
 
       &-price {
@@ -1665,8 +1674,8 @@
             font-size: 16px;
           }
 
-          &.bigger-font *{
-            font-size:20px;
+          &.bigger-font * {
+            font-size: 20px;
             line-height: 20px;
           }
 
@@ -1684,15 +1693,14 @@
       &-count {
         &-text,
         &-number {
-          font-size: 16px;
-          line-height: 16px;
+          @include bigger-font
         }
-        &.much-bigger-font *{
-          font-size:26px;
+        &.much-bigger-font * {
+          font-size: 26px;
           line-height: 26px;
         }
-        &.bigger-font *{
-          font-size:20px;
+        &.bigger-font * {
+          font-size: 20px;
           line-height: 20px;
         }
 
@@ -1700,10 +1708,8 @@
           width: 21px;
           height: 21px;
           font-size: 14px;
-          line-height: 21px;
+          line-height: 20px;
         }
-
-
       }
     }
 
@@ -2167,7 +2173,7 @@
 
 .order-cart__popup-button_send {
   color: #ffffff;
-  background-color: #f65944;
+  background-color: var(--main-color);
 }
 /* end popup styles */
 tr:nth-child(even) {
@@ -2281,7 +2287,7 @@ tr:nth-child(even) {
 }
 
 .order-product__packages__inactive {
-  background: #f65944;
+  background: var(--main-color);
 }
 
 .order-product__packages__active {
@@ -2297,6 +2303,6 @@ tr:nth-child(even) {
   display: flex;
   justify-content: space-between;
   width: 100%;
-  max-width:99vw;
+  max-width: 99vw;
   gap: 1.5em;
 }

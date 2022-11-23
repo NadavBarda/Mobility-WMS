@@ -1549,3 +1549,13 @@ a {
     background:var(--invalid-color);
   }
 }
+
+.main{
+  &-color{
+    color: var(--main-color);
+  }
+
+  &-background{
+    background:var(--main-color);
+  }
+}

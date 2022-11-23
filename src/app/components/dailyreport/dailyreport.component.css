@@ -254,7 +254,7 @@
    .order-process__row_error {}
 
    .order-process__row_error .order-process__title {
-     color: #F65944;
+     color: var(--main-color);
    }
 
    .order-process__title {
@@ -297,7 +297,7 @@
      font-weight: 700;
      line-height: 44px;
      letter-spacing: 0;
-     background-color: #F65944;
+     background-color: var(--main-color);
      cursor: pointer;
    }
 
@@ -359,6 +359,6 @@
 
         .order-cart__popup-button_send {
           color: #FFFFFF;
-          background-color: #F65944;
+          background-color: var(--main-color);
         }
         /* end popup styles */

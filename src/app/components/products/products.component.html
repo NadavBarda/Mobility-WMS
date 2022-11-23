@@ -344,23 +344,23 @@
                       <div class="order-product__item-count order-product__item-count_margin much-bigger-font"
                         (click)="openSelectMlay(i)"
                         *ngIf="ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[i]">
-                        <div class="order-product__item-count">
+                        <div class="order-product__item-count bigger-font">
                           <div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
                           <div class="order-product__item-count-text">מלאי</div>
                           <div class="order-product__item-count-number" dir="ltr"
-                          [ngClass]="{'order-product__item-count-number_red':ap.Stock <= 0}">
-                          {{ap.Stock | number:'1.0-2':'en-US'}}</div>
+                            [ngClass]="{'order-product__item-count-number_red':ap.Stock <= 0}">
+                            {{ap.Stock | number:'1.0-2':'en-US'}}</div>
                         </div>
                       </div>
 
                       <div class="order-product__item-count order-product__item-count_margin much-bigger-font"
                         *ngIf="ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'productPopup'">
-                        <div class="order-product__item-count ">
+                        <div class="order-product__item-count bigger-font ">
                           <div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
                           <div class="order-product__item-count-text">מלאי</div>
                           <div class="order-product__item-count-number" dir="ltr"
-                          [ngClass]="{'order-product__item-count-number_red':ap.Stock <= 0}">
-                          {{ap.Stock | number:'1.0-2':'en-US'}}</div>
+                            [ngClass]="{'order-product__item-count-number_red':ap.Stock <= 0}">
+                            {{ap.Stock | number:'1.0-2':'en-US'}}</div>
                         </div>
                       </div>
 
@@ -525,7 +525,7 @@
                         class="order-product__item-present-block-input order-product__item-present-block-input_active">
                         <form [formGroup]="form"
                           (keyup)="Bonus(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
-                            <input type="number" placeholder="0" formControlName="Bonus" id="Bonusqty{{ap.ProductId}}"
+                          <input type="number" placeholder="0" formControlName="Bonus" id="Bonusqty{{ap.ProductId}}"
                             style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
                             (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
                             [attr.disabled]="ap.BB === 1 || null">
@@ -557,7 +557,7 @@
                   <div class="order-product__item-present-block order-product__item-present-block_big"
                     *ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263' || _ss.CustomerInformation.CustChangeCss3 === '1'">
                     <div class="order-product__item-present-block-input order-product__item-present-block-input_big"
-                      style="color: #F65944;font-size: 16px;font-weight: 550px;">
+                      style="color: var(--main-color);font-size: 16px;font-weight: 550px;">
                       תאריך אחרון שנקנה: {{ap.DocCreateDateDisplay}}
                     </div>
                   </div>
@@ -750,23 +750,23 @@
                       <div class="order-product__item-count order-product__item-count_margin much-bigger-font"
                         (click)="openSelectMlay(i)"
                         *ngIf="ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[i]">
-                        <div class="order-product__item-count ">
+                        <div class="order-product__item-count bigger-font">
                           <div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
                           <div class="order-product__item-count-text" style="font-size: 20px;">מלאי</div>
                           <div class="order-product__item-count-number" dir="ltr"
-                          [ngClass]="{'order-product__item-count-number_red':ap.Stock <= 0}">
-                          {{ap.Stock | number:'1.0-2':'en-US'}}</div>
+                            [ngClass]="{'order-product__item-count-number_red':ap.Stock <= 0}">
+                            {{ap.Stock | number:'1.0-2':'en-US'}}</div>
                         </div>
                       </div>
 
                       <div class="order-product__item-count order-product__item-count_margin much-bigger-font"
                         *ngIf="ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'productPopup'">
-                        <div class="order-product__item-count">
+                        <div class="order-product__item-count bigger-font">
                           <div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
                           <div class="order-product__item-count-text">מלאי</div>
                           <div class="order-product__item-count-number" dir="ltr"
-                          [ngClass]="{'order-product__item-count-number_red':ap.Stock <= 0}">
-                          {{ap.Stock | number:'1.0-2':'en-US'}}</div>
+                            [ngClass]="{'order-product__item-count-number_red':ap.Stock <= 0}">
+                            {{ap.Stock | number:'1.0-2':'en-US'}}</div>
                         </div>
                       </div>
 
@@ -778,7 +778,7 @@
                           style="font-size:15px;color: black;font-weight: bold;">אריזות</div>
                         <div class="product-detail__item-count-text">
                           <form [formGroup]="form" (keyup)="ArizotInput(ap)">
-                              <input class="order-product__item-info-count-box" type="number" min="0"
+                            <input class="order-product__item-info-count-box" type="number" min="0"
                               placeholder="{{ap.TeudaPackQuantity}}" id="Arizot{{ap.ProductId}}"
                               (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
                               formControlName="Arizot" [attr.disabled]="ap.qt  === 1 || ap.qt  === 3 || null"
@@ -901,7 +901,7 @@
                         <div style="color: red;" *ngIf="MinAlertChangePrice === true">חריגה ממחיר מינימום</div>
                         <form [formGroup]="form"
                           (keyup)="ChangePriceFunction(ap.ShowPrice,ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
-                            <input type="number" placeholder="{{ap.Price | number:'1.0-2':'en-US'}}"
+                          <input type="number" placeholder="{{ap.Price | number:'1.0-2':'en-US'}}"
                             (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
                             formControlName="ChangePrice" id="ChangePrice{{ap.ProductId}}"
                             style="width: 100px !important;height: 40px;margin-left: 2px;"
@@ -918,11 +918,10 @@
                           *ngIf="MinAlertChangeDiscount === true">חריגה ממחיר מינימום</div>
                         <form [formGroup]="form"
                           (keyup)="ChangeDiscountFunction(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
-                            <input type="number" placeholder="{{ap.ChangeDiscount | number:'1.0-2':'en-US'}}"
+                          <input type="number" placeholder="{{ap.ChangeDiscount | number:'1.0-2':'en-US'}}"
                             (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
                             formControlName="ChangeDiscount" id="ChangeDiscount{{ap.ProductId}}"
-                            style="width: 100px;height: 40px;margin-left: 2px;"
-                            [attr.disabled]="ap.BD === 1 || null">
+                            style="width: 100px;height: 40px;margin-left: 2px;" [attr.disabled]="ap.BD === 1 || null">
                         </form>
                       </div>
                     </div>
@@ -933,10 +932,9 @@
                         class="order-product__item-present-block-input order-product__item-present-block-input_active">
                         <form [formGroup]="form"
                           (keyup)="Bonus(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
-                            <input type="number" placeholder="0" formControlName="Bonus" id="Bonusqty{{ap.ProductId}}"
+                          <input type="number" placeholder="0" formControlName="Bonus" id="Bonusqty{{ap.ProductId}}"
                             (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
-                            style="width: 100px;height: 40px;margin-left: 2px;"
-                            [attr.disabled]="ap.BB === 1 || null">
+                            style="width: 100px;height: 40px;margin-left: 2px;" [attr.disabled]="ap.BB === 1 || null">
                         </form>
                       </div>
                     </div>
@@ -965,7 +963,7 @@
                   <div class="order-product__item-present-block order-product__item-present-block_big"
                     *ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263' || _ss.CustomerInformation.CustChangeCss3 === '1'">
                     <div class="order-product__item-present-block-input order-product__item-present-block-input_big"
-                      style="color: #F65944;font-size: 16px;font-weight: 550px;">
+                      style="color: var(--main-color);font-size: 16px;font-weight: 550px;">
                       תאריך אחרון שנקנה: {{ap.DocCreateDateDisplay}}
                     </div>
                   </div>
@@ -1570,7 +1568,9 @@
                 </div>
                 <div class="order-product__item-price" (click)="showPresentContent(i)">
                   <div class="order-product__item-price-title">מחיר יחידה</div>
-                  <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                  <div class="order-product__item-count-number"
+                    [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
+                    number:'1.0-2':'en-US'}}</div>
                 </div>
               </div>
               <div class="order-product__item-block">
@@ -1604,8 +1604,8 @@
                   <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                   <div class="order-product__item-count-text">מלאי</div>
                   <div class="order-product__item-count-number" dir="ltr"
-                  [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                  {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                    [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                    {{product.Stock | number:'1.0-2':'en-US'}}</div>
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
@@ -1615,8 +1615,8 @@
                   <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                   <div class="order-product__item-count-text">מלאי</div>
                   <div class="order-product__item-count-number" dir="ltr"
-                  [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                  {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                    [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                    {{product.Stock | number:'1.0-2':'en-US'}}</div>
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr"
@@ -1821,7 +1821,9 @@
                 </div>
                 <div class="order-product__item-price" (click)="showPresentContent(i)">
                   <div class="order-product__item-price-title">מחיר יחידה</div>
-                  <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                  <div class="order-product__item-count-number"
+                    [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
+                    number:'1.0-2':'en-US'}}</div>
                 </div>
               </div>
               <div class="order-product__item-block">
@@ -1855,8 +1857,8 @@
                   <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                   <div class="order-product__item-count-text">מלאי</div>
                   <div class="order-product__item-count-number" dir="ltr"
-                  [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                  {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                    [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                    {{product.Stock | number:'1.0-2':'en-US'}}</div>
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
@@ -1866,8 +1868,8 @@
                   <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                   <div class="order-product__item-count-text">מלאי</div>
                   <div class="order-product__item-count-number" dir="ltr"
-                  [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                  {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                    [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                    {{product.Stock | number:'1.0-2':'en-US'}}</div>
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr"
@@ -2100,8 +2102,8 @@
                       <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
                       <div class="order-product__item-count-number" dir="ltr"
-                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                     <div class="order-product__item-count"
                       *ngIf="_ss.CustomerInformation.SeeBarcode !== '1'&& _ss.CustomerInformation.SeeBarcode !== '4' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
@@ -2122,8 +2124,8 @@
                       <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
                       <div class="order-product__item-count-number" dir="ltr"
-                      [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                      {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                     <div class="order-product__item-count"
                       *ngIf="_ss.CustomerInformation.SeeBarcode !== '1'&& _ss.CustomerInformation.SeeBarcode !== '4' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
@@ -2140,7 +2142,9 @@
                   <div class="order-product__item-price" (click)="showPresentContent((2*idx) + +i)"
                     *ngIf="_ss.CustomerInformation.ShowProduct !== '5'">
                     <div class="order-product__item-price-title">מחיר יחידה</div>
-                    <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                    <div class="order-product__item-count-number"
+                      [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
+                      number:'1.0-2':'en-US'}}</div>
                   </div>
                   <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.ShowProduct === '5'">
                     <div class="order-product__item-count-text">קוד:</div>
@@ -2388,8 +2392,8 @@
                       <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
                       <div class="order-product__item-count-number" dir="ltr"
-                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                     <div class="order-product__item-count"
                       *ngIf="_ss.CustomerInformation.SeeBarcode !== '1'&& _ss.CustomerInformation.SeeBarcode !== '4' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
@@ -2409,8 +2413,8 @@
                       <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
                       <div class="order-product__item-count-number" dir="ltr"
-                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                     <div class="order-product__item-count"
                       *ngIf="_ss.CustomerInformation.SeeBarcode !== '1'&& _ss.CustomerInformation.SeeBarcode !== '4' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
@@ -2427,7 +2431,9 @@
                   <div class="order-product__item-price" (click)="showPresentContent((2*idx) + +i)"
                     *ngIf="_ss.CustomerInformation.ShowProduct !== '5'">
                     <div class="order-product__item-price-title">מחיר יחידה</div>
-                    <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                    <div class="order-product__item-count-number"
+                      [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
+                      number:'1.0-2':'en-US'}}</div>
                   </div>
                   <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.ShowProduct === '5'">
                     <div class="order-product__item-count-text">קוד:</div>
@@ -2542,7 +2548,7 @@
                           (keyup.enter)="CloseKeybord(product.ProductId,i)">
                           <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
                             id="Bonusqty{{product.ProductId}}" style="width: 55px;height: 30px;font-size: 15px;"
-                           [attr.disabled]="product.BB === 1 || null">
+                            [attr.disabled]="product.BB === 1 || null">
                         </form>
                       </div>
                     </div>
@@ -2645,7 +2651,10 @@
                     <div class="order-product__item-count-number">{{product.DocCreateDateDisplay}}</div>
                   </div>
                   <div class="order-product__item-count">
-                    <div class="order-product__item-count-text">מחיר:</div>                    <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                    <div class="order-product__item-count-text">מחיר:</div>
+                    <div class="order-product__item-count-number"
+                      [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
+                      number:'1.0-2':'en-US'}}</div>
                   </div>
                   <div class="order-product__item-count">
                     <div class="order-product__item-count-number" style="color: green;">אר
@@ -2663,21 +2672,21 @@
                     (click)="openSelectMlay((2*idx) + +i)"
                     *ngIf=" product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[(2*idx) + +i]">
                     <div class="order-product__item-count">
-<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
                       <div class="order-product__item-count-number" dir="ltr"
-                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
                   <div class="order-product__item-count order-product__item-count_margin bigger-font"
                     *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
                     <div class="order-product__item-count">
-<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
                       <div class="order-product__item-count-number" dir="ltr"
-                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
                 </div>
@@ -2752,7 +2761,9 @@
                   </div>
                   <div class="order-product__item-count" *ngIf="_ss.CustomerInformation?.ShowProduct != '1'">
                     <div class="order-product__item-count-text">מחיר:</div>
-                    <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                    <div class="order-product__item-count-number"
+                      [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
+                      number:'1.0-2':'en-US'}}</div>
                   </div>
                   <div class="order-product__item-count" *ngIf="_ss.CustomerInformation?.ShowProduct != '1'">
                     <div class="order-product__item-count-number" style="color: green;">אר
@@ -2770,21 +2781,21 @@
                     (click)="openSelectMlay((3*idx) + +i)"
                     *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[(3*idx) + +i]">
                     <div class="order-product__item-count">
-<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
                       <div class="order-product__item-count-number" dir="ltr"
-                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
                   <div class="order-product__item-count order-product__item-count_margin bigger-font"
                     *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
                     <div class="order-product__item-count">
-<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
                       <div class="order-product__item-count-number" dir="ltr"
-                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
                 </div>
@@ -2842,7 +2853,9 @@
                   </div>
                   <div class="order-product__item-count">
                     <div class="order-product__item-count-text">מחיר:</div>
-                    <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                    <div class="order-product__item-count-number"
+                      [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
+                      number:'1.0-2':'en-US'}}</div>
                   </div>
                   <div class="order-product__item-count">
                     <div class="order-product__item-count-number" style="color: green;">אר
@@ -2863,8 +2876,8 @@
                       <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
                       <div class="order-product__item-count-number" dir="ltr"
-                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
                   <div class="order-product__item-count order-product__item-count_margin bigger-font"
@@ -2873,8 +2886,8 @@
                       <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
                       <div class="order-product__item-count-number" dir="ltr"
-                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
                 </div>
@@ -2949,7 +2962,9 @@
                 </div>
                 <div class="order-product__item-price" (click)="showPresentContent(i)">
                   <div class="order-product__item-price-title">מחיר יחידה</div>
-                  <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                  <div class="order-product__item-count-number"
+                    [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
+                    number:'1.0-2':'en-US'}}</div>
                 </div>
               </div>
               <div class="order-product__item-block">
@@ -2986,8 +3001,8 @@
                       <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
                       <div class="order-product__item-count-number" dir="ltr"
-                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
 
@@ -2997,8 +3012,8 @@
                       <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
                       <div class="order-product__item-count-number" dir="ltr"
-                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
 
@@ -3023,6 +3038,7 @@
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
+                  <!-- //TODO see if ngif can be on main div or ruins layout -->
                   <h3 class="order-product__item-info-count-title"
                     *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">יחידות</h3>
                   <div class="order-product__item-info-count-box" style="position:relative; left:20px"
@@ -3214,7 +3230,9 @@
                 </div>
                 <div class="order-product__item-price" (click)="showPresentContent(i)">
                   <div class="order-product__item-price-title">מחיר יחידה</div>
-                  <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                  <div class="order-product__item-count-number"
+                    [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
+                    number:'1.0-2':'en-US'}}</div>
                 </div>
               </div>
               <div class="order-product__item-block">
@@ -3257,8 +3275,8 @@
                       <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
                       <div class="order-product__item-count-number" dir="ltr"
-                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
 
@@ -3268,8 +3286,8 @@
                       <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
                       <div class="order-product__item-count-number" dir="ltr"
-                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
 
@@ -3479,8 +3497,8 @@
                     <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                     <div class="order-product__item-count-text">מלאי</div>
                     <div class="order-product__item-count-number" dir="ltr"
-                    [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                    {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                      {{product.Stock | number:'1.0-2':'en-US'}}</div>
                   </div>
                 </div>
 
@@ -3490,13 +3508,15 @@
                     <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                     <div class="order-product__item-count-text">מלאי</div>
                     <div class="order-product__item-count-number" dir="ltr"
-                    [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                    {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                      [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                      {{product.Stock | number:'1.0-2':'en-US'}}</div>
                   </div>
                 </div>
                 <div class="order-product__item-price" (click)="showPresentContent(i)">
                   <div class="order-product__item-price-title">מחיר יחידה</div>
-                  <div class="order-product__item-count-number" [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                  <div class="order-product__item-count-number"
+                    [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
+                    number:'1.0-2':'en-US'}}</div>
                 </div>
               </div>
               <div class="order-product__item-block order-product__item-block_center">

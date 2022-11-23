@@ -294,7 +294,7 @@
 }
 
 .client__product-block-text_red {
-  color: #F65944;
+  color: var(--main-color);
   font-weight: 700;
 }
 
@@ -430,7 +430,7 @@
 }
 
 .client-product__product-block-count-row_error .client-product__product-block-count-input {
-  color: #F65944;
+  color: var(--main-color);
 }
 
 .client-product__product-block-count-input {
