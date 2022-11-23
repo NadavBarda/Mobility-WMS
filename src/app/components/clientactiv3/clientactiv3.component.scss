@@ -132,7 +132,7 @@
   font-weight: 700;
   line-height: 16px;
   letter-spacing: 0;
-  background-color: #f65944;
+  background-color: var(--main-color, #F65944);
 }
 
 .shop-activity__action-button_gray {
@@ -252,7 +252,7 @@
 
 .order-cart__popup-button_send {
   color: #ffffff;
-  background-color: #f65944;
+  background-color: var(--main-color, #F65944);
 }
 /* end popup styles */
 
@@ -326,7 +326,7 @@ tr:nth-child(even) {
       }
 
       &_red {
-        border-left-color: #f65944;
+        border-left-color: var(--main-color, #F65944);
       }
     }
 
@@ -659,7 +659,7 @@ tr:nth-child(even) {
     font-style: normal;
     font-weight: 700;
     letter-spacing: 0;
-    background-color: #f65944;
+    background-color: var(--main-color, #F65944);
     cursor: pointer;
   }
 }

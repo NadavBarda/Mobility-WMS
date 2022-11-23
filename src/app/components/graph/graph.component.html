@@ -27,13 +27,14 @@
 
             <form [formGroup]="dailyForm" (change)="handleDayChange($event)" *ngIf="loadedGraph">
               <input type="date" formControlName="date" placeholder="בחרו יום" class="input-styled">
-              <span><strong>תאריך:</strong> {{(dailyForm.controls.date.value && (dailyForm.controls.date.value | date:'dd/MM/yy')) || 'לא נבחר תאריך'}}</span>
-              <span><strong>סה"כ:</strong> {{Total | currency:'ILS':'symbol':'1.0-2'}}</span>
+              <span><strong>תאריך:</strong> {{(dailyForm.controls.date.value && (dailyForm.controls.date.value |
+                date:'dd/MM/yy')) || 'לא נבחר תאריך'}}</span>
+              <span><strong>סה"כ:</strong> {{Total | shekels}}</span>
             </form>
             <div id="pieChart" *ngIf="loadedGraph"></div>
             <div class="amounts-legend">
               <span *ngFor="let item of columnsForLegend['first']">
-               <strong>{{item[0]}}</strong> - {{item[1] | currency:'ILS':'symbol':'1.0-2'}}
+                <strong>{{item[0]}}</strong> - {{item[1] | shekels}}
               </span>
             </div>
           </div>
@@ -41,28 +42,31 @@
             <form [formGroup]="monthForm" (change)="handleMonthChange($event)" *ngIf="loadedGraph">
               <div style="position:relative">
                 <!-- <label for="month" style="margin:0 0.3em"><strong>חודש:</strong></label> -->
-                <span class="expand-icon" #expand><mat-icon>expand_more</mat-icon></span>
-                <select name="month" id="month" formControlName="month" class="input-styled select" #select (click)="rotate($event, !isRotated);">
+                <span class="expand-icon" #expand>
+                  <mat-icon>expand_more</mat-icon>
+                </span>
+                <select name="month" id="month" formControlName="month" class="input-styled select" #select
+                  (click)="rotate($event, !isRotated);">
                   <option *ngFor="let i of monthArr" [value]="i">{{ i | returnMonthHebrew}}</option>
                 </select>
               </div>
-              <span><strong>סה"כ:</strong> {{monthTotal | currency:'ILS':'symbol':'1.0-2'}}</span>
+              <span><strong>סה"כ:</strong> {{monthTotal | shekels}}</span>
             </form>
             <div id="pieChart2" *ngIf="loadedGraph"></div>
             <div class="amounts-legend">
               <span *ngFor="let item of columnsForLegend['second']">
-               <strong>{{item[0]}}</strong> - {{item[1] | currency:'ILS':'symbol':'1.0-2'}}
+                <strong>{{item[0]}}</strong> - {{item[1] | shekels}}
               </span>
             </div>
           </div>
           <div class="wrapper-chart">
             <form *ngIf="loadedGraph">
-              <span class="span-title"><strong>סה"כ:</strong> {{yearTotal | currency:'ILS':'symbol':'1.0-2'}}</span>
+              <span class="span-title"><strong>סה"כ:</strong> {{yearTotal | shekels}}</span>
             </form>
             <div id="pieChart3" *ngIf="loadedGraph"></div>
             <div class="amounts-legend">
               <span *ngFor="let item of columnsForLegend['third']">
-               <strong>{{item[0]}}</strong> - {{item[1] | currency:'ILS':'symbol':'1.0-2'}}
+                <strong>{{item[0]}}</strong> - {{item[1] | shekels}}
               </span>
             </div>
           </div>

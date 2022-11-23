@@ -65,7 +65,7 @@
  }
 
  .order-process__row_error .order-process__title {
-   color: #F65944;
+   color: var(--main-color, #F65944);
  }
 
  .order-process__title {
@@ -132,7 +132,7 @@
 
 .order-cart__popup-button_send {
   color: #FFFFFF;
-  background-color: #F65944;
+  background-color: var(--main-color, #F65944);
 }
 /* end popup styles */
 
@@ -191,7 +191,7 @@ transition: all 0.3s;
 /* TODO Check if used. Don't delete, might be active. */
 .report-table__button_active {
 color: #FFFFFF;
-background-color: #F65944;
+background-color: var(--main-color, #F65944);
 }
 
 .report-table__button_active:before {
@@ -306,7 +306,7 @@ display: flex;
 align-items: center;
 justify-content: space-between;
 padding: 20px;
-background-color: #F65944;
+background-color: var(--main-color, #F65944);
 }
 
 .report-table-popup__header-search {
@@ -343,7 +343,7 @@ width: 41px;
 height: 28px;
 border: none;
 border-radius: 14px;
-background-color: #F65944;
+background-color: var(--main-color, #F65944);
 background-image: url('/assets/images/report/report-search.svg');
 background-repeat: no-repeat;
 background-size: 15px;
@@ -485,7 +485,7 @@ font-weight: 700;
 line-height: 14px;
 letter-spacing: 0;
 text-align: center;
-background-color: #F65944;
+background-color: var(--main-color, #F65944);
 cursor: pointer;
 }
 

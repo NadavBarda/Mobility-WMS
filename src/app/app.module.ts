@@ -47,7 +47,6 @@ import { BizoimlekohotyearComponent } from './components/bizoimlekohotyear/bizoi
 import { MismachimComponent } from './components/mismachim/mismachim.component';
 import { MismachimeachComponent } from './components/mismachimeach/mismachimeach.component';
 import { DohotdinamicagentComponent } from './components/dohotdinamicagent/dohotdinamicagent.component';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { PrivacyComponent } from './components/privacy/privacy.component';
 import { Clientactiv2Component } from './components/clientactiv2/clientactiv2.component';
 import { DohotmotzarimreverseComponent } from './components/dohotmotzarimreverse/dohotmotzarimreverse.component';
@@ -58,13 +57,9 @@ import { AdminGoalsComponent } from './components/admin-goals/admin-goals.compon
 import { AdminGoalsClientsComponent } from './components/admin-goals-clients/admin-goals-clients.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { environment } from '../environments/environment';
-import { MatFormFieldModule } from '@angular/material/form-field'
-import { MatSelectModule } from '@angular/material/select';
-import { MatIconModule } from '@angular/material/icon';
 // import {MatCheckboxModule} from '@angular/material/checkbox';
 import { BarcodeReaderComponent } from './components/barcode-reader/barcode-reader.component';
 // import PdfJsViewerModule from 'ng2-pdfjs-viewer'
-import { MatButtonModule } from '@angular/material/button';
 import { DohotbizoimyaadimComponent } from './components/dohotbizoimyaadim/dohotbizoimyaadim.component';
 import { AdminUsersComponent } from './components/admin-users/admin-users.component';
 import { GetBorderColorDirective } from './Directives/get-border-color.directive';
@@ -80,6 +75,10 @@ import { GetBackgroundDirective } from './Directives/get-background.directive';
 import { ItemExtraReportComponent } from './components/item-extra-report/item-extra-report.component';
 import { MenuButtonComponent } from './components/menu-button/menu-button.component';
 import { NewReceiptComponent } from './components/new-receipt/new-receipt.component';
+import { ShouldStockShowPipe } from './Pipes/should-stock-show.pipe';
+import { SetViewPipe } from './Pipes/set-view.pipe';
+import { ShekelsPipe } from './Pipes/shekels.pipe';
+import { MaterialModule } from './modules/material/material.module';
 
 
 
@@ -150,7 +149,10 @@ import { NewReceiptComponent } from './components/new-receipt/new-receipt.compon
     GetBackgroundDirective,
     ItemExtraReportComponent,
     MenuButtonComponent,
-    NewReceiptComponent
+    NewReceiptComponent,
+    ShouldStockShowPipe,
+    SetViewPipe,
+    ShekelsPipe
 
 
   ],
@@ -162,11 +164,7 @@ import { NewReceiptComponent } from './components/new-receipt/new-receipt.compon
     ReactiveFormsModule,
     BrowserAnimationsModule,
     ScrollingModule,
-    MatProgressSpinnerModule,
-    MatFormFieldModule,
-    MatSelectModule,
     // MatCheckboxModule,
-    MatButtonModule,
     // PdfJsViewerModule,
     ServiceWorkerModule.register('ngsw-worker.js', {
       enabled: environment.production,
@@ -174,7 +172,7 @@ import { NewReceiptComponent } from './components/new-receipt/new-receipt.compon
       // or after 30 seconds (whichever comes first).
       registrationStrategy: 'registerWhenStable:30000'
     }),
-    MatIconModule,
+    MaterialModule
   ],
   providers: [],
   bootstrap: [AppComponent]

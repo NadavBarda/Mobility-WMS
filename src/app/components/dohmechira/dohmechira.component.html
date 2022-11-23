@@ -97,8 +97,11 @@
               style="width: 100px;">קוד מוצר</th>
             <th class="report-table__table-head-name sortable-clickable"
               (click)="sortString('Product_Name','AllProducts')" style="width: 200px;">שם מוצר</th>
-              <th class="report-table__table-head-name sortable-clickable" (click)="sortNumber('sumqty','AllProducts')" *ngIf="hasUpdatedChart" style="width: 100px;">כמות שנקנתה השנה</th>
-              <th class="report-table__table-head-name sortable-clickable" (click)="sortNumber('sumtotalrows','AllProducts')"  *ngIf="hasUpdatedChart" style="width: 150px;">סכום מכירה</th>
+            <th class="report-table__table-head-name sortable-clickable" (click)="sortNumber('sumqty','AllProducts')"
+              *ngIf="hasUpdatedChart" style="width: 100px;">כמות שנקנתה השנה</th>
+            <th class="report-table__table-head-name sortable-clickable"
+              (click)="sortNumber('sumtotalrows','AllProducts')" *ngIf="hasUpdatedChart" style="width: 150px;">סכום
+              מכירה</th>
             <th class="report-table__table-head-name sortable-clickable" *ngIf="!hasUpdatedChart" style="width: 150px;"
               (click)="SortNumOfTimes()">מס פעמים שנקנה
             </th>
@@ -112,39 +115,13 @@
             <td class="report-table__table-body-name">{{ap.ProductId}}</td>
             <td class="report-table__table-body-name">{{ap.Product_Name}}</td>
             <td class="report-table__table-body-name" *ngIf="hasUpdatedChart" dir="ltr">{{ap.sumqty}}</td>
-            <td class="report-table__table-body-name" *ngIf="hasUpdatedChart" dir="ltr">{{ap.sumtotalrows |
-              currency:'ILS':'symbol':'1.0-2'}}</td>
+            <td class="report-table__table-body-name" *ngIf="hasUpdatedChart" dir="ltr">{{ap.sumtotalrows | shekels}}</td>
             <td class="report-table__table-body-name" *ngIf="!hasUpdatedChart" dir="ltr">{{ap.NumOfTimes}}</td>
 
           </tr>
 
         </tbody>
       </table>
-      <!-- <table class="report-table__table" cellspacing="0" *ngIf="hasTDashKabalaQueries">
-        <thead class="report-table__table-head">
-          <tr>
-
-            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('Product_Name','AllProducts')"  style="width: 150px;">שם מוצר</th>
-            <th class="report-table__table-head-name" style="width: 110px;"></th>
-            <th class="report-table__table-head-name"style="width: 150px;">סכום כסף שנה נוכחית</th>
-            <th class="report-table__table-head-name sortable-clickable" (click)="sortString('ProductId','AllProducts')" style="width: 150px;">קוד מוצר</th>
-
-          </tr>
-        </thead>
-        <tbody class="report-table__table-body">
-
-          <tr *ngFor="let ap of AllProducts;trackBy:trackByFnProduct">
-
-            <td class="report-table__table-body-name" style="width: 150px;">{{ap.ProductName}}</td>
-            <td class="report-table__table-body-name"  dir="ltr">{{ap.Quantity | number:'1.0-2'}}</td>
-            <td class="report-table__table-body-name"  dir="ltr">{{ap.Total | currency:'ILS':'symbol':'1.0-2'}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{ap.ProductID}}</td>
-
-          </tr>
-
-        </tbody>
-      </table> -->
-
 
     </div>
   </div>

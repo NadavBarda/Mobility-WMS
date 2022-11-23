@@ -119,7 +119,7 @@
 .product-detail__wrapper__send-changes-block__buttons__delete {
     box-shadow: 1px 4px 14px rgba(246, 89, 68,
             .45);
-    background-color: #f65944;
+    background-color: var(--main-color, #F65944);
     color: #fff
 }
 
@@ -143,7 +143,7 @@
     justify-content: center;
     align-items: center;
     direction: rtl;
-    color: #f65944;
+    color: var(--main-color, #F65944);
     font-weight: 700
 }
 
@@ -199,7 +199,7 @@
 }
 
 .product-detail__item-corner_red {
-    border-left-color: #f65944
+    border-left-color: var(--main-color, #F65944);
 }
 
 .product-detail__item-title {
@@ -594,7 +594,7 @@
     border-radius: 40px;
     box-shadow: 1px 4px 14px rgba(246, 89, 68,
             .45);
-    background-color: #f65944;
+    background-color: var(--main-color, #F65944);
     color: #fff;
     font-size: 14px;
     font-style: normal;
@@ -821,7 +821,7 @@
 
 .dashboard-tables__table-big-row_error .dashboard-tables__table-big-column_diploma {
     text-decoration: underline;
-    color: #f65944;
+    color: var(--main-color, #F65944);
     font-weight: 700
 }
 
@@ -1059,7 +1059,7 @@ tr:nth-child(even) {
 
 .order-cart__popup-button_send {
     color: #fff;
-    background-color: #f65944
+    background-color: var(--main-color, #F65944);
 }
 
 .table tr{

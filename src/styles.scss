@@ -1,5 +1,15 @@
 /* You can add global styles to this file, and also import other style files */
 /* custom style for markup */
+@use '@angular/material' as mat;
+
+$custom-typography: mat.define-typography-config($font-family:'"Arimo",sans-serif');
+
+$custom-theme: mat.define-light-theme((typography: $custom-typography
+// ,color:(primary:#f65944)
+));
+
+@include mat.core($custom-typography);
+@include mat.all-component-themes($custom-theme);
 
 html, body {
   float: left;
@@ -36,7 +46,7 @@ button {
   --transition-wait-time: .3s;
   --transition-exit-time: .5s;
   --button-size: 20;
-  --valid-color: rgb(56 216 139);
+  --valid-color: #38d88b;
   --invalid-color: red;
   --valid-color-rgba: rgba(56, 216, 139, 0.45);
 }
@@ -1548,4 +1558,22 @@ a {
   &-background{
     background:var(--invalid-color);
   }
+}
+
+.main{
+  &-color{
+    color: var(--main-color);
+  }
+
+  &-background{
+    background:var(--main-color);
+  }
+}
+
+.underline{
+ border-bottom: 1px solid black
+}
+
+.fit-content{
+  height: fit-content;
 }

@@ -1,235 +1,238 @@
 /* client info for all client profile page */
 .client-info {
-    background-color: #F3F3F3;
-  }
+  background-color: #F3F3F3;
+}
 
-  .client-info .content {
-    padding: 15px 20px;
-  }
+.client-info .content {
+  padding: 15px 20px;
+}
 
+.client-info__title {
+  color: #000000;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0;
+  text-align: right;
+}
+
+.client-info__title_margin {
+  margin-bottom: 5px;
+}
+
+.client-info__number {
+  order: 2;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0;
+  text-align: right;
+}
+
+/* end client info for all client profile page */
+
+/* start client order page styles */
+.client-order {
+  direction: rtl;
+  background-color: #F3F3F3;
+}
+
+.client-order__item {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 20px;
+  padding: 20px;
+  background-color: #FFFFFF;
+}
+
+.client-order__item-status {
+  position: absolute;
+  top: 21px;
+  left: 20px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 14px;
+  letter-spacing: 0;
+}
+
+.client-order__item-status:after {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50px;
+  background-color: #E8E8E8;
+}
+
+.client-order__item-status_green {
+  color: #38D88B;
+}
+
+.client-order__item-status_green:after {
+  background-color: #38D88B;
+}
+
+.client-order__item-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+
+.client-order__item-row_summ {
+  margin-bottom: 0;
+  padding-top: 10px;
+  border-top: 1px solid #E8E8E8;
+}
+
+.client-order__item-row_summ .client-order__item-title {
+  display: block;
+}
+
+.client-order__item-col {
+  width: 30%;
+  padding-left: 10px;
+}
+
+.client-order__item-col:last-child {
+  width: 33.7%;
+  padding-left: 0;
+}
+
+.client-order__item-col_border {
+  margin-left: 20px;
+  border-left: 1px solid #E8E8E8;
+}
+
+.client-order__item-name {
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0;
+}
+
+.client-order__item-name_bold {
+  margin-left: 5px;
+  font-weight: 700;
+}
+
+.client-order__item-title {
+  margin-left: 5px;
+  color: #858585;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 14px;
+  letter-spacing: 0;
+}
+
+.client-order__item-text {
+  margin-left: 5px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0;
+}
+
+.client-order__item-text_bold {
+  font-weight: 700;
+}
+
+.client-order__item-text_big {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.client-order__item-text_price:after {
+  content: '₪';
+  display: inline-block;
+  margin-right: 5px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.client-order__item-button {
+  width: 100%;
+  max-width: 117px;
+  min-height: 32px;
+  border: none;
+  border-radius: 40px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 12px;
+  letter-spacing: 0;
+  background-color: #E8E8E8;
+}
+
+/* end client order page styles */
+
+/* styles for tablet */
+@media (min-width: 670px) {
   .client-info__title {
-    color: #000000;
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: 16px;
-    letter-spacing: 0;
-    text-align: right;
-  }
-
-  .client-info__title_margin {
-    margin-bottom: 5px;
+    font-size: 20px;
+    line-height: 20px;
   }
 
   .client-info__number {
-    order: 2;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 16px;
-    letter-spacing: 0;
-    text-align: right;
-  }
-  /* end client info for all client profile page */
-
-  /* start client order page styles */
-  .client-order {
-    direction: rtl;
-    background-color: #F3F3F3;
-  }
-
-  .client-order__item {
-    position: relative;
-    display: inline-block;
-    margin-bottom: 20px;
-    padding: 20px;
-    background-color: #FFFFFF;
-  }
-
-  .client-order__item-status {
-    position: absolute;
-    top: 21px;
-    left: 20px;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: 14px;
-    letter-spacing: 0;
-  }
-
-  .client-order__item-status:after {
-    content: '';
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    margin-right: 5px;
-    border-radius: 50px;
-    background-color: #E8E8E8;
-  }
-
-  .client-order__item-status_green {
-    color: #38D88B;
-  }
-
-  .client-order__item-status_green:after {
-    background-color: #38D88B;
-  }
-
-  .client-order__item-row {
-    display: flex;
-    flex-wrap: wrap;
-    margin-bottom: 15px;
-  }
-
-  .client-order__item-row_summ {
-    margin-bottom: 0;
-    padding-top: 10px;
-    border-top: 1px solid #E8E8E8;
-  }
-
-  .client-order__item-row_summ .client-order__item-title {
-    display: block;
-  }
-
-  .client-order__item-col {
-    width: 30%;
-    padding-left: 10px;
-  }
-
-  .client-order__item-col:last-child {
-    width: 33.7%;
-    padding-left: 0;
-  }
-
-  .client-order__item-col_border {
-    margin-left: 20px;
-    border-left: 1px solid #E8E8E8;
-  }
-
-  .client-order__item-name {
     font-size: 16px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 16px;
-    letter-spacing: 0;
-  }
-
-  .client-order__item-name_bold {
-    margin-left: 5px;
-    font-weight: 700;
-  }
-
-  .client-order__item-title {
-    margin-left: 5px;
-    color: #858585;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 14px;
-    letter-spacing: 0;
-  }
-
-  .client-order__item-text {
-    margin-left: 5px;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 16px;
-    letter-spacing: 0;
-  }
-
-  .client-order__item-text_bold {
-    font-weight: 700;
-  }
-
-  .client-order__item-text_big {
-    font-size: 16px;
-    font-weight: 700;
     line-height: 18px;
   }
 
-  .client-order__item-text_price:after {
-    content: '₪';
-    display: inline-block;
-    margin-right: 5px;
-    font-size: 12px;
-    font-weight: 400;
+  .client-order__item-name {
+    font-size: 18px;
+    line-height: 18px;
+  }
+
+  .client-order__item-title {
+    font-size: 16px;
+    line-height: 16px;
+  }
+
+  .client-order__item-text {
+    font-size: 16px;
+    line-height: 16px;
+  }
+
+  .client-order__item-status {
+    font-size: 14px;
+    line-height: 14px;
+  }
+
+  .client-order__item-status:after {
+    width: 10px;
+    height: 10px;
   }
 
   .client-order__item-button {
-    width: 100%;
-    max-width: 117px;
-    min-height: 32px;
-    border: none;
-    border-radius: 40px;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 700;
-    line-height: 12px;
-    letter-spacing: 0;
-    background-color: #E8E8E8;
+    max-width: 140px;
+    min-height: 40px;
+    font-size: 16px;
   }
-  /* end client order page styles */
+}
 
-  /* styles for tablet */
-  @media (min-width: 670px) {
-    .client-info__title {
-      font-size: 20px;
-      line-height: 20px;
-    }
+/* end styles for tablet */
 
-    .client-info__number {
-      font-size: 16px;
-      line-height: 18px;
-    }
+.product-detail__wrapper {
+  max-height: 80vh;
+  overflow: auto;
+}
 
-    .client-order__item-name {
-      font-size: 18px;
-      line-height: 18px;
-    }
+.no-padding {
+  padding: 0;
+}
 
-    .client-order__item-title {
-      font-size: 16px;
-      line-height: 16px;
-    }
+.client-info.content {
+  padding: 15px 20px;
+}
 
-    .client-order__item-text {
-      font-size: 16px;
-      line-height: 16px;
-    }
-
-    .client-order__item-status {
-      font-size: 14px;
-      line-height: 14px;
-    }
-
-    .client-order__item-status:after {
-      width: 10px;
-      height: 10px;
-    }
-
-    .client-order__item-button {
-      max-width: 140px;
-      min-height: 40px;
-      font-size: 16px;
-    }
-  }
-  /* end styles for tablet */
-
-  .product-detail__wrapper{
-    max-height: 80vh;
-    overflow: auto;
-  }
-
-  .no-padding{
-    padding: 0;
-  }
-
-  .client-info.content {
-    padding: 15px 20px;
-  }
-
-  /* start content of client profile page */
+/* start content of client profile page */
 /* client info for all client profile page */
 .client-info {
   background-color: #F3F3F3;
@@ -256,8 +259,8 @@
   margin: 10px 0;
 }
 
-.client-info__block:last-of-type{
-  margin-bottom:0
+.client-info__block:last-of-type {
+  margin-bottom: 0
 }
 
 .client-info__number {
@@ -285,7 +288,7 @@
 }
 
 .client-info__certificate {
-  color: #F65944;
+  color: var(--main-color);
   font-size: 16px;
   font-style: normal;
   font-weight: 700;
@@ -302,12 +305,11 @@
   line-height: 16px;
   letter-spacing: 0;
 }
+
 /* end client info for all client profile page */
 
 /* first screen client profile */
-.client-profile {
-
-}
+.client-profile {}
 
 .client-profile__block {
   direction: rtl;
@@ -330,7 +332,8 @@
   cursor: pointer;
 }
 
-.client-profile__button:hover, .client-profile__button_active {
+.client-profile__button:hover,
+.client-profile__button_active {
   background-color: #A5EDCB;
 }
 
@@ -465,7 +468,7 @@
   text-align: right;
 }
 
-.client-profile__rejected-table-text  {
+.client-profile__rejected-table-text {
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
@@ -486,12 +489,11 @@
   max-width: 60px;
   text-align: center;
 }
+
 /* end first screen client profile */
 
 /* second screen client indebtedness */
-.client-indebt {
-
-}
+.client-indebt {}
 
 .client-indebt__block {
   display: flex;
@@ -512,7 +514,7 @@
 
 .client-indebt__button_active {
   color: #FFFFFF;
-  background-color: #F65944;
+  background-color: var(--main-color);
 }
 
 .client-indebt__button-text {
@@ -616,13 +618,14 @@
 }
 
 .client-indebt__table .client-indebt__table-debt_red {
-  color: #F65944;
+  color: var(--main-color);
 }
 
 .client-indebt__table .client-indebt__table-number {
   width: 20.5%;
   padding-right: 0;
 }
+
 /* end second screen client indebtedness */
 
 /* start client profile reports */
@@ -691,6 +694,7 @@
   letter-spacing: 0;
   text-align: right;
 }
+
 /* end client profile reports */
 
 /* styrle for popup */
@@ -778,10 +782,11 @@
 }
 
 .client-profile__popup-button_send {
-  box-shadow: 1px 4px 14px 0 #F65944;
+  box-shadow: 1px 4px 14px 0 var(--main-color);
   color: #ffffff;
-  background-color: #F65944;
+  background-color: var(--main-color);
 }
+
 /* end styrle for popup */
 
 /* styles for tablet */
@@ -944,13 +949,14 @@
     font-size: 14px;
   }
 }
+
 /* end styles for tablet */
 
-.main-wrapper{
-  min-height:70vh;
+.main-wrapper {
+  min-height: 70vh;
   background-color: unset;
 }
 
-.no-padding{
-padding:0;
+.no-padding {
+  padding: 0;
 }

@@ -59,7 +59,7 @@
   flex-flow: column;
   height: 70%;
   position: relative;
-  background: #f65944;
+  background: var(--main-color);
   border-radius: 20px 20px 0 0;
 
   &__header {
@@ -387,7 +387,7 @@
 
 .order-cart__popup-button_send {
   color: #ffffff;
-  background-color: #f65944;
+  background-color: var(--main-color);
 }
 /* end popup styles */
 

@@ -36,10 +36,10 @@
           <tr *ngFor="let g of goalsArrayDisplay">
             <td class="report-table__table-body-name">{{g.AgentCode}}</td>
             <td class="report-table__table-body-name">{{g.AgentName}}</td>
-            <td class="report-table__table-body-name">{{(g.currentYearGoal | currency:'ILS':'symbol':'1.0-2') || 'אין נתון עדיין'}}</td>
-            <td class="report-table__table-body-name">{{(g.total | currency:'ILS':'symbol':'1.0-2') || 'אין נתון עדיין'}}</td>
+            <td class="report-table__table-body-name">{{(g.currentYearGoal| shekels) || 'אין נתון עדיין'}}</td>
+            <td class="report-table__table-body-name">{{(g.total| shekels) || 'אין נתון עדיין'}}</td>
             <td class="report-table__table-body-name">{{((g.advancementPercentage | number:'1.0-2')|| 0)+'%'}}</td>
-            <td class="report-table__table-body-name">{{(g.lastYearTotal | currency:'ILS':'symbol':'1.0-2') || 'אין נתון עדיין'}}</td>
+            <td class="report-table__table-body-name">{{(g.lastYearTotal| shekels) || 'אין נתון עדיין'}}</td>
             <td class="report-table__table-body-name">{{((g.growthPercentage | number:'1.0-2') || 0)+'%'}}</td>
             <td class="report-table__table-body-name"><button (click)="handleEditButton(g.AgentCode)">ערוך</button></td>
           </tr>
@@ -83,17 +83,17 @@
 
             <tr *ngFor="let month of Months;let i = index">
               <td>{{month}}</td>
-              <td *ngIf="selectedAgent[i].Yaad">{{selectedAgent[i].Yaad | currency:'ILS':'symbol':'1.0-2'}}</td>
+              <td *ngIf="selectedAgent[i].Yaad">{{selectedAgent[i].Yaad | shekels}}</td>
               <td *ngIf="!selectedAgent[i].Yaad"><input type="number" [formControlName]="selectedAgent[i].Month"></td>
-              <td>{{selectedAgent[i].Ltot | currency:'ILS':'symbol':'1.0-2'}}</td>
+              <td>{{selectedAgent[i].Ltot | shekels}}</td>
               <td *ngIf="!isFirstTime"><input type="number" [formControlName]="selectedAgent[i].Month"></td>
             </tr>
 
             <tr>
               <td>סה"כ</td>
-              <td class="bold">{{totalYaad | currency:'ILS':'symbol':'1.0-2'}}</td>
-              <td class="bold">{{totalLastYearSales | currency:'ILS':'symbol':'1.0-2'}}</td>
-              <td class="bold" *ngIf="!isFirstTime">{{totalYaad2 | currency:'ILS':'symbol':'1.0-2'}}</td>
+              <td class="bold">{{totalYaad | shekels}}</td>
+              <td class="bold">{{totalLastYearSales | shekels}}</td>
+              <td class="bold" *ngIf="!isFirstTime">{{totalYaad2 | shekels}}</td>
             </tr>
             <tr>
 

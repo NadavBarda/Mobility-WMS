@@ -530,7 +530,7 @@
 }
 
 .order-step__product-block-text_red {
-  color: #f65944;
+  color: var(--main-color);
   font-weight: 700;
 }
 
@@ -569,7 +569,7 @@
 
 .order-product__product-block-count-row_error
   .order-product__product-block-count-input {
-  color: #f65944;
+  color: var(--main-color);
 }
 
 .order-product__product-block-count-input {
@@ -759,7 +759,7 @@
 }
 
 .order-process__row_error .order-process__title {
-  color: #f65944;
+  color: var(--main-color);
 }
 
 .order-process__title {
@@ -802,7 +802,7 @@
   font-weight: 700;
   line-height: 44px;
   letter-spacing: 0;
-  background-color: #f65944;
+  background-color: var(--main-color);
   cursor: pointer;
 }
 
@@ -865,7 +865,7 @@
 
 .order-cart__popup-button_send {
   color: #ffffff;
-  background-color: #f65944;
+  background-color: var(--main-color);
 }
 
 .order-cart__popup-button_green {

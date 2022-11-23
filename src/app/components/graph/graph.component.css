@@ -140,7 +140,7 @@
   width: 8px;
   margin: 0 auto;
   border-radius: 5px 5px 0 0;
-  background-color: #F65944;
+  background-color: var(--main-color);
   transition: all 1s;
 }
 
@@ -338,8 +338,8 @@
   position: relative;
   height: 8px;
   border-radius: 0 5px 5px 0;
-  color: #F65944;
-  background-color: #F65944;
+  color: var(--main-color);
+  background-color: var(--main-color);
   transition: all 1s;
 }
 
@@ -372,6 +372,7 @@
 .graph__legend-popup_horizontal {
   bottom: 35px;
 }
+
 /* end report graph styles */
 
 /* styles for tablet */
@@ -461,17 +462,21 @@
     bottom: 45px;
   }
 }
+
 /* end styles for tablet */
 
-@media (max-width:768px)  {
-.report-graph{
-  padding-top: 70px;
-}
+@media (max-width:768px) {
+  .report-graph {
+    padding-top: 70px;
+  }
 }
 
-.bb-title { font-size: 17px; font-weight: bold; }
+.bb-title {
+  font-size: 17px;
+  font-weight: bold;
+}
 
-form{
+form {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -480,32 +485,32 @@ form{
   direction: rtl;
 }
 
-.wrapper{
+.wrapper {
   display: flex;
   height: 100%;
   width: 100%;
 }
 
-.wrapper-chart{
+.wrapper-chart {
   display: flex;
   flex-direction: column;
-  flex:1;
+  flex: 1;
   min-width: 400px;
   align-items: center;
 }
 
-.amounts-legend{
+.amounts-legend {
   display: flex;
   width: 100%;
   flex-direction: column;
   align-items: center;
 }
 
-.amounts-legend>span{
+.amounts-legend>span {
   direction: rtl;
 }
 
-.input-styled{
+.input-styled {
 
   border: #f14668 1px solid;
   padding: 0.2em;
@@ -515,14 +520,14 @@ form{
   position: relative;
 }
 
-.span-title{
+.span-title {
   display: flex;
   min-height: 35px;
   align-items: center;
-  gap:0.2em;
+  gap: 0.2em;
 }
 
-.select{
+.select {
   width: 100px;
   appearance: none;
   text-align: initial;
@@ -530,7 +535,7 @@ form{
   background: none;
 }
 
-.expand-icon{
+.expand-icon {
   position: absolute;
   left: 0;
   top: 50%;
@@ -538,8 +543,8 @@ form{
   transition: all 0.1s linear;
 }
 
-.expand-icon.expanded{
+.expand-icon.expanded {
   /* transition: all 0.1s linear; */
-  transform: translate(8%,-40%) rotate(0);
+  transform: translate(8%, -40%) rotate(0);
 
 }

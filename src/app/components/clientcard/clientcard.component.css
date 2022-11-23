@@ -54,7 +54,7 @@
   }
 
   .client-info__certificate {
-    color: #F65944;
+    color: var(--main-color);
     font-size: 16px;
     font-style: normal;
     font-weight: 700;
@@ -281,7 +281,7 @@
 
   .client-indebt__button_active {
     color: #FFFFFF;
-    background-color: #F65944;
+    background-color: var(--main-color);
   }
 
   .client-indebt__button-text {
@@ -385,7 +385,7 @@
   }
 
   .client-indebt__table .client-indebt__table-debt_red {
-    color: #F65944;
+    color: var(--main-color);
   }
 
   .client-indebt__table .client-indebt__table-number {
@@ -547,9 +547,9 @@
   }
 
   .client-profile__popup-button_send {
-    box-shadow: 1px 4px 14px 0 #F65944;
+    box-shadow: 1px 4px 14px 0 var(--main-color);
     color: #ffffff;
-    background-color: #F65944;
+    background-color: var(--main-color);
   }
   /* end styrle for popup */
 

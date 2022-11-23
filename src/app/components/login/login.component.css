@@ -94,7 +94,7 @@
 }
 
 .form-control__validation-message--error {
-  color: #f65944;
+  color: var(--main-color);
 }
 
 .page {
@@ -215,7 +215,7 @@
 .submit-button {
   height: 3.142em;
   width: 100%;
-  background: #f65944;
+  background: var(--main-color);
 
   box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
   border-radius: 40px;
@@ -343,7 +343,7 @@
 }
 
 .auth__form-text-red {
-  color: #F65944;
+  color: var(--main-color);
   font-size: 10px;
   font-style: normal;
   font-weight: 400;
@@ -432,6 +432,7 @@
   letter-spacing: 0;
   cursor: pointer;
 }
+
 /* end auth success styles */
 
 /* styles for tablet */
@@ -567,34 +568,35 @@
     font-size: 16px;
   }
 }
+
 /* end styles for tablet */
 
 
-    .popup-button {
-      width: 100%;
-      max-width: 130px;
-      height: 44px;
-      border: none;
-      border-radius: 40px;
-      font-size: 14px;
-      font-style: normal;
-      font-weight: 700;
-      line-height: 44px;
-      letter-spacing: 0;
-      background-color: #E8E8E8;
-      cursor: pointer;
-    }
+.popup-button {
+  width: 100%;
+  max-width: 130px;
+  height: 44px;
+  border: none;
+  border-radius: 40px;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 44px;
+  letter-spacing: 0;
+  background-color: #E8E8E8;
+  cursor: pointer;
+}
 
 
 
-    .popup-button {
-      color: #FFFFFF;
-      background-color: #38D88B;
-    }
+.popup-button {
+  color: #FFFFFF;
+  background-color: #38D88B;
+}
 
-    .div3 {
+.div3 {
 
-      width: 100%;
-      height: 250px;
-      overflow: auto;
-    }
+  width: 100%;
+  height: 250px;
+  overflow: auto;
+}

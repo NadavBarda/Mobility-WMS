@@ -50,7 +50,7 @@
 }
 
 .client-info__certificate {
-  color: #f65944;
+  color: var(--main-color);
   font-size: 16px;
   font-style: normal;
   font-weight: 700;
@@ -271,7 +271,7 @@
 
 .client-indebt__button_active {
   color: #ffffff;
-  background-color: #f65944;
+  background-color: var(--main-color);
 }
 
 .client-indebt__button-text {
@@ -535,9 +535,9 @@
 }
 
 .client-profile__popup-button_send {
-  box-shadow: 1px 4px 14px 0 #f65944;
+  box-shadow: 1px 4px 14px 0 var(--main-color);
   color: #ffffff;
-  background-color: #f65944;
+  background-color: var(--main-color);
 }
 /* end styrle for popup */
 
@@ -831,7 +831,7 @@
 }
 
 * {
-  accent-color: #f65944;
+  accent-color: var(--main-color);
 }
 
 .loading-div {

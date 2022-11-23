@@ -159,7 +159,7 @@
 
         .dashboard-tables__table-big-column_diploma {
           text-decoration: underline;
-          color: #f65944;
+          color: var(--main-color);
           font-weight: 700;
         }
       }
@@ -463,7 +463,7 @@ tr:nth-child(even) {
   align-items: center;
   justify-content: space-between;
   padding: 20px;
-  background-color: #f65944;
+  background-color: var(--main-color);
 }
 
 .report-table-popup__header-search {
@@ -500,7 +500,7 @@ tr:nth-child(even) {
   height: 28px;
   border: none;
   border-radius: 14px;
-  background-color: #f65944;
+  background-color: var(--main-color);
   background-image: url("/assets/images/report/report-search.svg");
   background-repeat: no-repeat;
   background-size: 15px;
@@ -643,7 +643,7 @@ tr:nth-child(even) {
   line-height: 14px;
   letter-spacing: 0;
   text-align: center;
-  background-color: #f65944;
+  background-color: var(--main-color);
   cursor: pointer;
 }
 
@@ -791,18 +791,19 @@ tr:nth-child(even) {
   // gap: 3em;
   position: fixed;
   width: 100%;
-  background:white;
+  background: white;
   justify-content: space-evenly;
   margin-top: 3vh;
   max-width: 430px;
 
-  & .box{
-    border-right:1px solid #ddd;padding:1em;
+  & .box {
+    border-right: 1px solid #ddd;
+    padding: 1em;
   }
 
-  & .report-table__button{
-    display:inline-block;
+  & .report-table__button {
+    display: inline-block;
     margin: 1em;
-    margin-left:0;
+    margin-left: 0;
   }
 }

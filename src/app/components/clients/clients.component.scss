@@ -60,7 +60,7 @@
     width: 10px;
     height: 12px;
     border-radius: 0 0 3px 3px;
-    background-color: #f65944;
+    background-color: var(--main-color);
 
     &:after {
       content: "";
@@ -267,7 +267,7 @@
       }
 
       &_red {
-        color: #f65944;
+        color: var(--main-color);
       }
     }
   }
@@ -393,7 +393,7 @@
       cursor: pointer;
       box-shadow: 0 0 0 #000000, 0 0 0 #0d0d0d;
       /*background: #E8E8E8;*/
-      background: #f65944;
+      background: var(--main-color);
       /*border-radius: 25px;*/
       border: 0 solid #000101;
     }
@@ -416,7 +416,7 @@
 
     &:focus::-webkit-slider-runnable-track {
       /*background: #E8E8E8;*/
-      background: #f65944;
+      background: var(--main-color);
     }
 
     &::-moz-range-track {
@@ -426,7 +426,7 @@
       animate: 0.2s;
       box-shadow: 0 0 0 #000000, 0 0 0 #0d0d0d;
       /*background: #E8E8E8;*/
-      background: #f65944;
+      background: var(--main-color);
       /*border-radius: 25px;*/
       border: 0 solid #000101;
     }
@@ -511,7 +511,7 @@
     font-weight: 700;
     line-height: 16px;
     letter-spacing: 0;
-    background-color: #f65944;
+    background-color: var(--main-color);
     cursor: pointer;
   }
 }
@@ -762,7 +762,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 20px;
-  background-color: #f65944;
+  background-color: var(--main-color);
 }
 
 .order-popup__header-search {
@@ -1070,7 +1070,7 @@
     font-style: normal;
     font-weight: 700;
     letter-spacing: 0;
-    background-color: #f65944;
+    background-color: var(--main-color);
     cursor: pointer;
   }
 }
@@ -1633,7 +1633,7 @@
 
 .order-cart__popup-button_send {
   color: #ffffff;
-  background-color: #f65944;
+  background-color: var(--main-color);
 }
 /* end popup styles */
 
@@ -1707,7 +1707,7 @@ tr:nth-child(even) {
       }
 
       &_red {
-        border-left-color: #f65944;
+        border-left-color: var(--main-color);
       }
     }
 
@@ -2040,7 +2040,7 @@ tr:nth-child(even) {
     font-style: normal;
     font-weight: 700;
     letter-spacing: 0;
-    background-color: #f65944;
+    background-color: var(--main-color);
     cursor: pointer;
   }
 }
@@ -2094,7 +2094,7 @@ tr:nth-child(even) {
 
 .order-cart__popup-button_send {
   color: #ffffff;
-  background-color: #f65944;
+  background-color: var(--main-color);
 }
 /* end popup styles */
 

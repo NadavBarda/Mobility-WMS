@@ -61,28 +61,33 @@
 
 
           <div class="report-table__button" [ngClass]="{'report-table__button_active': searchActive }"
-          (click)="showHideFilterPopup(true)">
-          חיפוש מתקדם
-        </div>
+            (click)="showHideFilterPopup(true)">
+            חיפוש מתקדם
+          </div>
 
-        <div class="pages-div"><span class="left-arrow" (click)="changePage('+')" *ngIf="currentPage < Math.ceil(AllClients.length / (+numOfItemsPerPage || 50))"><img src="assets/images/dashboard/scroll-arrow.svg" alt=""></span>עמוד {{(!AllClients.length && '0') || currentPage}} מתוך {{Math.ceil(AllClients.length / numOfItemsPerPage )}}<span class="right-arrow" (click)="changePage('-')" *ngIf="currentPage > 1"><img src="assets/images/dashboard/scroll-arrow.svg" alt=""></span></div>
-        <div class="pagination-title">
-          <form [formGroup]="form">
-            <label for="pagination">מספר שורות לדף</label>
-            <select name="pagination" id="pagination" formControlName="Page">
-              <option [value]="50">50</option>
-              <option [value]="100">100</option>
-              <option [value]="200">200</option>
-              <option [value]="300">300</option>
-              <option [value]="500">500</option>
-            </select>
-          </form>
-        </div>
+          <div class="pages-div"><span class="left-arrow" (click)="changePage('+')"
+              *ngIf="currentPage < Math.ceil(AllClients.length / (+numOfItemsPerPage || 50))"><img
+                src="assets/images/dashboard/scroll-arrow.svg" alt=""></span>עמוד {{(!AllClients.length && '0') ||
+            currentPage}} מתוך {{Math.ceil(AllClients.length / numOfItemsPerPage )}}<span class="right-arrow"
+              (click)="changePage('-')" *ngIf="currentPage > 1"><img src="assets/images/dashboard/scroll-arrow.svg"
+                alt=""></span></div>
+          <div class="pagination-title">
+            <form [formGroup]="form">
+              <label for="pagination">מספר שורות לדף</label>
+              <select name="pagination" id="pagination" formControlName="Page">
+                <option [value]="50">50</option>
+                <option [value]="100">100</option>
+                <option [value]="200">200</option>
+                <option [value]="300">300</option>
+                <option [value]="500">500</option>
+              </select>
+            </form>
+          </div>
 
-        <div *ngIf="FilterLoading === true">
-          טוען {{this.form.controls['DocType'].value}} אנא המתן
+          <div *ngIf="FilterLoading === true">
+            טוען {{this.form.controls['DocType'].value}} אנא המתן
+          </div>
         </div>
-      </div>
 
         <div class="report-table__row report-table__row_between">
 
@@ -104,14 +109,16 @@
             </thead>
             <tbody class="report-table__table-body">
 
-              <tr *ngFor="let ata of AllClients.slice(((numOfItemsPerPage*currentPage) - numOfItemsPerPage),(numOfItemsPerPage*currentPage));trackBy:trackByFnClient"
+              <tr
+                *ngFor="let ata of AllClients.slice(((numOfItemsPerPage*currentPage) - numOfItemsPerPage),(numOfItemsPerPage*currentPage));trackBy:trackByFnClient"
                 (click)="TeudaClicked(ata.DocDocNum,ata.Company);document.body.classList.add('no-scroll');">
                 <td class="report-table__table-body-name">{{ata.DocCustCode}}</td>
                 <td class="report-table__table-body-name">{{ata.Client_Name}}</td>
                 <td class="report-table__table-body-name"
                   [style.color]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? 'red' : null"
                   [style.fontWeight]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? '900' : null"
-                  dir="ltr">{{(_ss.CustomerInformation.DisplayWithVat === '2' ? ata.DocTotalSumVat : ata.DocTotalSum) | currency:'ILS':'symbol':'1.0-2'}}</td>
+                  dir="ltr">{{(_ss.CustomerInformation.DisplayWithVat === '2' ? ata.DocTotalSumVat : ata.DocTotalSum) |
+                  shekels}}</td>
                 <td class="report-table__table-body-name">{{ata.DocCreateDate}}</td>
                 <td class="report-table__table-body-name">{{ata.DocTypeName}}</td>
                 <td class="report-table__table-body-name" dir="ltr">{{ata.DocRemark}}</td>

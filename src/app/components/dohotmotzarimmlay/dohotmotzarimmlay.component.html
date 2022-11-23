@@ -39,13 +39,13 @@
         <div class="box">
           <b>סה"כ</b>
           <span>
-            {{(allProductsMoneyTotal$  | async ) | currency:'ILS':'symbol':'1.0-2'}}
+            {{(allProductsMoneyTotal$  | async ) | shekels}}
           </span>
         </div>
         <div class="box">
           <b>ממוצע</b>
           <span>
-            {{allProductsMoneyAverage$ | async | currency:'ILS':'symbol':'1.0-2'}}
+            {{allProductsMoneyAverage$ | async | shekels}}
           </span>
         </div>
       </div> -->
@@ -54,7 +54,7 @@
         <div class="box">
           <b>סה"כ</b>
           <span>
-            {{(allProductsStockTotal$  | async ) | number:'1.0-2'}}
+            {{(allProductsStockTotal$ | async ) | number:'1.0-2'}}
           </span>
         </div>
         <div class="box">
@@ -71,15 +71,17 @@
         <thead class="report-table__table-head">
 
           <tr style="z-index: 1099;">
-            <th class="report-table__table-head-name sortable-clickable" (click)="SortName()"  [style.width.px]="
+            <th class="report-table__table-head-name sortable-clickable" (click)="SortName()" [style.width.px]="
             windowWidth > 768
             ? nameLengthAverage > 24
             ? nameLengthAverage * 12
             : null
             : 160
             ">שם פריט</th>
-            <th class="report-table__table-head-quantity sortable-clickable" [style.width.px]="windowWidth > 768 ? 180 :110" style="width:180px" (click)="SortMlay()">מלאי</th>
-            <th class="report-table__table-head-quantity sortable-clickable" style="width:130px" (click)="sortPrice()">מחיר</th>
+            <th class="report-table__table-head-quantity sortable-clickable"
+              [style.width.px]="windowWidth > 768 ? 180 :110" style="width:180px" (click)="SortMlay()">מלאי</th>
+            <th class="report-table__table-head-quantity sortable-clickable" style="width:130px" (click)="sortPrice()">
+              מחיר</th>
             <th class="report-table__table-head-code sortable-clickable" (click)="SortId()">קוד פריט</th>
 
           </tr>
@@ -88,10 +90,12 @@
         <tbody class="report-table__table-body">
 
           <tr *ngFor="let ap of AllProducts;trackBy:trackByFnProduct" (click)="handlePopup(ap.ProductId)">
-            <td class="report-table__table-body-name"*ngIf="this._ss.CustomerInformation.CustExtra5 !== '1' ">{{ap.Product_Name}}</td>
-            <td class="report-table__table-body-name" *ngIf="this._ss.CustomerInformation.CustExtra5 === '1' ">{{ap.Product_NameD}}</td>
+            <td class="report-table__table-body-name" *ngIf="this._ss.CustomerInformation.CustExtra5 !== '1' ">
+              {{ap.Product_Name}}</td>
+            <td class="report-table__table-body-name" *ngIf="this._ss.CustomerInformation.CustExtra5 === '1' ">
+              {{ap.Product_NameD}}</td>
             <td class="report-table__table-body-quantity" dir="ltr">{{ap.Stock| number:'1.0-2':'en-US'}}</td>
-            <td class="report-table__table-body-quantity" dir="ltr">{{ap.Price| currency:'ILS':'symbol':'1.0-2'}}</td>
+            <td class="report-table__table-body-quantity" dir="ltr">{{ap.Price| shekels}}</td>
             <td class="report-table__table-body-code">{{ap.ProductId}}</td>
           </tr>
 
@@ -104,38 +108,39 @@
 </section>
 <!-- end report table markup -->
 
-    <!-- start product popup -->
+<!-- start product popup -->
 
-    <div class="popup" *ngIf="productToShowInPopup.length"  style="z-index: 556;">
-      <div class="overlay"></div>
-      <div class="product-detail-popup popup__content no-padding">
-        <div class="product-detail__wrapper wrapper2">
+<div class="popup" *ngIf="productToShowInPopup.length" style="z-index: 556;">
+  <div class="overlay"></div>
+  <div class="product-detail-popup popup__content no-padding">
+    <div class="product-detail__wrapper wrapper2">
 
-          <div class="product-detail__item overflow " style="padding:0;direction:rtl;">
-            <div class="popup__close" (click)="productToShowInPopup = [];"
-              style="width: 30px;height: 30px;background-color: black; position: fixed;"></div>
-              <div class="content popup-header client-info">
-                <div class="row">
-                  <div class="popup-title client-info__title col">{{productToShowInPopup[0].product_name}}</div>
-                </div>
-                <div class="client-info__block row">
-                  <div class="client-info__number col">{{productToShowInPopup[0].ProductID}}</div>
-                </div>
-              </div>
-
-
-                <div class="client-profile__block row" *ngFor="let prod of productToShowInPopup">
-                  <div class="client-profile__image image col">
-                    <img src="/assets/images/client-profile/comment-icon.svg" alt="image">
-                  </div>
-                  <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">{{prod.HeadLineStr}}</div>
-                  <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">{{prod.DataLineStr}}</div>
-                  <div class="client-profile__icon image col"></div>
-
-              </div>
+      <div class="product-detail__item overflow " style="padding:0;direction:rtl;">
+        <div class="popup__close" (click)="productToShowInPopup = [];"
+          style="width: 30px;height: 30px;background-color: black; position: fixed;"></div>
+        <div class="content popup-header client-info">
+          <div class="row">
+            <div class="popup-title client-info__title col">{{productToShowInPopup[0].product_name}}</div>
           </div>
+          <div class="client-info__block row">
+            <div class="client-info__number col">{{productToShowInPopup[0].ProductID}}</div>
+          </div>
+        </div>
+
+
+        <div class="client-profile__block row" *ngFor="let prod of productToShowInPopup">
+          <div class="client-profile__image image col">
+            <img src="/assets/images/client-profile/comment-icon.svg" alt="image">
+          </div>
+          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">{{prod.HeadLineStr}}</div>
+          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+            {{prod.DataLineStr}}</div>
+          <div class="client-profile__icon image col"></div>
+
         </div>
       </div>
     </div>
+  </div>
+</div>
 
-    <!-- end product popup -->
+<!-- end product popup -->

@@ -5,9 +5,9 @@
     margin-left: auto;
     margin-right: auto;
     border-radius: 20px 20px 0 0;
-    background-color: #F65944;
+    background-color: var(--main-color);
   }
-  
+
   .report-dashboard__row {
     display: flex;
     flex-wrap: wrap;
@@ -15,7 +15,7 @@
     justify-content: space-between;
     padding: 135px 40px 40px;
   }
-  
+
   .report-dashboard__item {
     display: flex;
     flex-wrap: wrap;
@@ -29,7 +29,7 @@
     background-color: #ffffff;
     cursor: pointer;
   }
-  
+
   .report-dashboard__item_products .report-dashboard__item-photo {
     max-width: 37px;
   }
@@ -45,11 +45,11 @@
   .report-dashboard__item_certificates .report-dashboard__item-photo {
     max-width: 35px;
   }
-  
+
   .report-dashboard__item-photo {
     margin-bottom: 12px;
   }
-  
+
   .report-dashboard__item-photo_products {
     max-width: 37px;
   }
@@ -63,7 +63,7 @@
   .report-dashboard__item-photo_certificates {
     max-width: 35px;
   }
-  
+
   .report-dashboard__item-text {
     display: block;
     width: 100%;
@@ -75,31 +75,30 @@
     text-align: center;
   }
   /* end content of report page */
-  
+
   /* styles for tablet */
   @media (min-width: 690px) {
     .report-dashboard__row {
       justify-content: center;
     }
-  
+
     .report-dashboard__item {
       width: calc(40% - 20px);
     }
-  
+
     .report-dashboard__item_products .report-dashboard__item-photo,
     .report-dashboard__item_performence .report-dashboard__item-photo,
     .report-dashboard__item_certificates .report-dashboard__item-photo{
       max-width: 55px;
     }
-  
+
     .report-dashboard__item_customers .report-dashboard__item-photo {
       max-width: 85px;
     }
-  
+
     .report-dashboard__item-text {
       font-size: 18px;
       line-height: 18px;
     }
   }
   /* end styles for tablet */
-  

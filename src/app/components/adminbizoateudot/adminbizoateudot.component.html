@@ -109,7 +109,7 @@
                 <td class="report-table__table-body-name" style="width: 150px;">{{ata.DocCreateDate}}</td>
                 <td class="report-table__table-body-name" style="width: 150px;">{{ata.DocDocNum}}</td>
                 <td class="report-table__table-body-name" style="width: 150px;">{{ata.DocTypeName}}</td>
-                <td class="report-table__table-body-name" [ngStyle]="{color:ata.DocTypeName == 'חשבונית מס זיכוי'|| ata.DocTypeName == 'החזרה' ? 'red' : null, 'font-weight':ata.DocTypeName == 'חשבונית מס זיכוי'|| ata.DocTypeName == 'החזרה' ? '600' : null}" style="width: 150px;" dir="ltr">{{ata.DocTotalSum | currency:'ILS':'symbol':'1.0-2'}}</td>
+                <td class="report-table__table-body-name" [ngStyle]="{color:ata.DocTypeName == 'חשבונית מס זיכוי'|| ata.DocTypeName == 'החזרה' ? 'red' : null, 'font-weight':ata.DocTypeName == 'חשבונית מס זיכוי'|| ata.DocTypeName == 'החזרה' ? '600' : null}" style="width: 150px;" dir="ltr">{{ata.DocTotalSum | shekels}}</td>
                 <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{ata.DocRemark}}</td>
 
               </tr>

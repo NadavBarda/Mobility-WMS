@@ -627,7 +627,7 @@
 
     .order-cart__popup-button_send {
       color: #FFFFFF;
-      background-color: #F65944;
+      background-color: var(--main-color);
     }
     /* end popup styles */
 
