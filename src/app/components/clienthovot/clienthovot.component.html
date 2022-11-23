@@ -38,7 +38,7 @@
         </div>
         <div class="row">
           <div class="client-info__certificate col">
-            <span dir="ltr"> {{this.TotalSumDebtChecked  | currency:'ILS':'symbol':'1.0-2'}}</span>
+            <span dir="ltr"> {{this.TotalSumDebtChecked  | shekels}}</span>
             <span class="client-info__certificate-text"> :סך התעודות שסומנו</span>
           </div>
         </div>
@@ -72,7 +72,7 @@
           </div>
           <!-- <div class="client-indebt__button client-indebt__button_active highlight"
           *ngIf="true || _ss.CustomerInformation.CanProduceReceipts" style="margin:0 0.7rem;"
-          (click)="isNewReceiptPopupOpen = true">
+          (click)="handleReceiptPopupOpen()">
             <span class="client-indebt__button-text client-indebt__button-text_message">בצע קבלה</span>
           </div> -->
         </div>
@@ -122,9 +122,9 @@
 
               <tr  *ngFor="let ocid of OneClientInfoDebt; let i = index"  [ngClass]="{'position-relative':!_ss.prefersHovotFullTableDesign}" [ngStyle]="{'height.em': _ss.prefersHovotFullTableDesign ? null : 8}">
 
-                <td class="report-table__table-body-name"><input type="checkbox" (click)="DebtChecked(ocid.rownum,ocid.DebtDocOpenToPay)" id="check{{ocid.rownum}}" style="width: 20px;height: 20px;" [indeterminate]="true"></td>
+                <td class="report-table__table-body-name"><input type="checkbox" (click)="DebtChecked(ocid.rownum,ocid.DebtDocOpenToPay,ocid)" id="check{{ocid.rownum}}" style="width: 20px;height: 20px;" [indeterminate]="true"></td>
                 <td class="report-table__table-body-name" *ngIf="_ss.prefersHovotFullTableDesign" (click)="MoveToHovEach(ocid.DebtDocNum, i)">{{ocid.DebtDocNum}}</td>
-                <td class="report-table__table-body-name" [ngClass]="{'main-color':ocid.DebtDocOpenToPay <= 0}" id="hov{{ocid.rownum}}" >{{ocid.DebtDocOpenToPay | currency:'ILS':'symbol':'1.0-2'}}</td>
+                <td class="report-table__table-body-name" [ngClass]="{'main-color':ocid.DebtDocOpenToPay <= 0}" id="hov{{ocid.rownum}}" >{{ocid.DebtDocOpenToPay | shekels}}</td>
 
                 <td class="report-table__table-body-name" (click)="MoveToHovEach(ocid.DebtDocNum, i)">{{ ocid.DebtDocCreateDate| date:'dd-MM-YYYY'}}</td>
                 <td class="report-table__table-body-name">{{ocid.DebtDocToPayDate| date:'dd-MM-YYYY'}}</td>
@@ -182,9 +182,9 @@
   <div class="overlay"></div>
   <div class="product-detail-popup popup__content fixed wrapper">
       <div class="product-detail__item">
-        <div class="popup__close" (click)="isNewReceiptPopupOpen = false;document.body.classList.remove('no-scroll')"
+        <div class="popup__close" (click)="closeReceiptPopup()"
           style="width: 30px;height: 30px;background-color: black; position: fixed;"></div>
-        <app-new-receipt></app-new-receipt>
+        <app-new-receipt [TotalSumDebtChecked]="TotalSumDebtChecked" [DebtArray]="DebtArray"></app-new-receipt>
 
     </div>
   </div>

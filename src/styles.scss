@@ -1,5 +1,15 @@
 /* You can add global styles to this file, and also import other style files */
 /* custom style for markup */
+@use '@angular/material' as mat;
+
+$custom-typography: mat.define-typography-config($font-family:'"Arimo",sans-serif');
+
+$custom-theme: mat.define-light-theme((typography: $custom-typography
+// ,color:(primary:#f65944)
+));
+
+@include mat.core($custom-typography);
+@include mat.all-component-themes($custom-theme);
 
 html, body {
   float: left;
@@ -1558,4 +1568,12 @@ a {
   &-background{
     background:var(--main-color);
   }
+}
+
+.underline{
+ border-bottom: 1px solid black
+}
+
+.fit-content{
+  height: fit-content;
 }

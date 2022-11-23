@@ -55,7 +55,9 @@
       <table class="report-table__table" cellspacing="0">
         <thead class="report-table__table-head">
           <tr>
-            <th class="report-table__table-head-name sortable-clickable" [style.width.px]="longestName > 24 ? windowWidth > 768 ? longestName * 11 : longestName * 8 : null" (click)="SortName()">שם לקוח</th>
+            <th class="report-table__table-head-name sortable-clickable"
+              [style.width.px]="longestName > 24 ? windowWidth > 768 ? longestName * 11 : longestName * 8 : null"
+              (click)="SortName()">שם לקוח</th>
             <th class="report-table__table-head-code sortable-clickable" (click)="SortId()">קוד לקוח</th>
             <th class="report-table__table-head-quantity sortable-clickable" (click)="SortMlay()">חוב</th>
             <th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys > 1">חברה</th>
@@ -69,7 +71,9 @@
 
             <td class="report-table__table-body-name">{{ac.Client_Name}}</td>
             <td class="report-table__table-body-code">{{ac.ClientId}}</td>
-            <td class="report-table__table-body-quantity" [style.fontWeight]="ac.COD < 0 ? '700':null" [style.color]="ac.COD < 0 ? 'red':null" dir="ltr" (click)="navigateToHovot($event,ac.ClientId,ac.company)">{{ac.COD | currency:'ILS':'symbol':'1.0-2'}}</td>
+            <td class="report-table__table-body-quantity" [style.fontWeight]="ac.COD < 0 ? '700':null"
+              [style.color]="ac.COD < 0 ? 'red':null" dir="ltr"
+              (click)="navigateToHovot($event,ac.ClientId,ac.company)">{{ac.COD | shekels}}</td>
             <td class="report-table__table-body-code" *ngIf="HasMultipleCompanys > 1">{{ac.company}}</td>
 
           </tr>

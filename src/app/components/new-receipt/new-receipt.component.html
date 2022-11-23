@@ -12,50 +12,42 @@
     </header>
 
     <!-- shop return activity markup -->
-    <section class="shop-activity">
+    <section class="shop-activity" [ngClass]="{'extra-pad-top':shouldPadTop}">
       <div class="content">
         <div class="shop-activity__product-summ">
           <div class="shop-activity__item">
             <div class="shop-activity__item-row shop-activity__item-row_gray row">
-              <div class="shop-activity__item-title">לקוח:</div>
-              <div class="shop-activity__item-text shop-activity__item-text_bold">סטופמרקט אשדוד</div>
+              <div class="shop-activity__item-title">לתשלום:</div>
+              <div class="shop-activity__item-text shop-activity__item-text_bold">{{totalLeftToPay | shekels}}</div>
             </div>
-            <div class="shop-activity__item-row shop-activity__item-row_double row">
-              <div class="shop-activity__item-col">
-                <div class="shop-activity__item-title">קוד לקוח:</div>
-                <div class="shop-activity__item-text">56789</div>
-              </div>
-              <div class="shop-activity__item-col">
-                <div class="shop-activity__item-title">שעת ביקור:</div>
-                <div class="shop-activity__item-text">17/08/2020 13:00</div>
-              </div>
+            <div class="shop-activity__item-row shop-activity__item-row_gray row">
+              <div class="shop-activity__item-title">מס קבלה:</div>
+              <div class="shop-activity__item-text shop-activity__item-text_bold">{{receiptDocNum}}</div>
             </div>
-            <div class="shop-activity__item-row row">
-              <div class="shop-activity__item-title">נושא:</div>
-              <select class="shop-activity__item-select">
-                <option value="item1">אי מכירה</option>
-                <option value="item2">item2</option>
-                <option value="item3">item3</option>
-              </select>
+            <div class="shop-activity__item-row shop-activity__item-row_double row" *ngIf="DebtArray.length">
+              <div class="shop-activity__item-title_double shop-activity__item-text_bold underline fit-content">
+                אסמכתאות:</div>
+              <div class="shop-activity__item-text_spread">{{refrenceNums}}</div>
             </div>
             <div class="shop-activity__item-row row">
-              <div class="shop-activity__item-title">פירוט:</div>
-              <textarea class="shop-activity__item-textarea" placeholder="ספרו לנו עוד"></textarea>
+              <form [formGroup]="form" dir="rtl" autocomplete="off">
+                <textarea class="shop-activity__item-textarea" formControlName="remarks" placeholder="הערות לקבלה" ></textarea>
+                <mat-form-field dir="rtl" color="warn">
+                  <mat-label dir="rtl">מזומן</mat-label>
+                  <input matInput placeholder="מזומן" type="number" formControlName="cash" dir="rtl">
+                </mat-form-field>
+              </form>
             </div>
             <div class="shop-activity__item-row row">
-              <div class="shop-activity__item-title">סיבת אי מכירה:</div>
-              <select class="shop-activity__item-select">
-                <option value="item1">אין מוצרים במלאי</option>
-                <option value="item2">item2</option>
-                <option value="item3">item3</option>
-              </select>
+              <div class="shop-activity__item-title">המחאות:</div>
+              <div class="shop-activity__item-select" *ngFor="let chq of chequesArray">{{chq}}</div>
             </div>
           </div>
           <div class="shop-activity__action">
             <button class="shop-activity__action-button shop-activity__action-button_gray">
               דיווח חדש
             </button>
-            <div class="shop-activity__action-text-button">בטל</div>
+            <div class="shop-activity__action-text-button" (click)="handleBack()">בטל</div>
           </div>
         </div>
       </div>
@@ -63,25 +55,3 @@
     <!-- end shop return activity markup -->
   </div>
 </div>
-
-<!-- markup for logout popup -->
-<div class="popup" *ngIf="showLogoutPopup">
-  <div class="overlay"></div>
-  <div class="popup__content popup__content_logout">
-    <div class="popup__close" (click)="showHideLogoutPopup(false)"></div>
-    <div class="popup__content-image image">
-      <img src="../../../assets/images/logout.gif" alt="photo">
-    </div>
-    <h2 class="popup__content-title">ברצונך להתנתק?</h2>
-    <div class="popup__content-description">כל התעודות הפתוחות יימחקו</div>
-    <div class="popup__content-block popup__content-block_center">
-      <button class="popup__content-button" (click)="showHideLogoutPopup(false)">
-        כן, התנתק
-      </button>
-      <button class="popup__content-button popup__content-button_red" (click)="showHideLogoutPopup(false)">
-        לא, חזור
-      </button>
-    </div>
-  </div>
-</div>
-<!-- end markup for logout popup -->

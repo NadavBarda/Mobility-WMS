@@ -60,13 +60,13 @@
       <div class="box">
         <b>סה"כ</b>
         <span>
-          {{(agentsSalesAllTotal$ | async ) | currency:'ILS':'symbol':'1.0-2'}}
+          {{(agentsSalesAllTotal$ | async ) | shekels}}
         </span>
       </div>
       <div class="box">
         <b>ממוצע</b>
         <span>
-          {{agentsSalesAllAverage$ | async | currency:'ILS':'symbol':'1.0-2'}}
+          {{agentsSalesAllAverage$ | async | shekels}}
         </span>
       </div>
     </div>
@@ -94,15 +94,12 @@
         <tbody class="report-table__table-body">
 
           <tr *ngFor="let a of AgentsSalesAll" (click)="SecondPageAdminAgentsSales(a.cm)">
-            <td class="report-table__table-body-name" style="width: 150px;">{{a.tot | currency :
-              'ILS':'symbol':'1.0-2'}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;">{{a.tot | shekels}}</td>
             <td class="report-table__table-body-name" style="width: 150px;"
-              *ngIf="_ss.CustomerInformation.CustChange3 == '1'">{{a.currentYearGoal | currency :
-              'ILS':'symbol':'1.0-2'}}</td>
+              *ngIf="_ss.CustomerInformation.CustChange3 == '1'">{{a.currentYearGoal | shekels}}</td>
             <td class="report-table__table-body-name" *ngIf="_ss.CustomerInformation.CustChange3 == '1'" style="width: 150px;">{{(a.advancementPercentage |
               number:'1.0-2':'en-US') + '%'}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{a.ltot | currency :
-              'ILS':'symbol':'1.0-2'}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;">{{a.ltot | shekels}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{(a.ahuz | number:'1.0-2':'en-US') + '%'}}
             </td>
             <td class="report-table__table-body-name" style="width: 150px;" *ngIf="HasMultipleCompanys ==='2'">{{a.cm}}
@@ -131,13 +128,13 @@
         <div class="box">
           <b>סה"כ</b>
           <span>
-            {{(agentsSalesAllSecondTotal$ | async ) | currency:'ILS':'symbol':'1.0-2'}}
+            {{(agentsSalesAllSecondTotal$ | async ) | shekels}}
           </span>
         </div>
         <div class="box">
           <b>ממוצע</b>
           <span>
-            {{agentsSalesAllSecondAverage$ | async | currency:'ILS':'symbol':'1.0-2'}}
+            {{agentsSalesAllSecondAverage$ | async | shekels}}
           </span>
         </div>
       </div>
@@ -178,10 +175,10 @@
           <tr *ngFor="let a of AgentsSalesAllSecond" (click)="ThirdPageAdminAgentsSales(a.AgentCode,1,a.AgentName)">
           <td class="report-table__table-body-name">{{a.AgentCode}}</td>
           <td class="report-table__table-body-name">{{a.AgentName}}</td>
-          <td class="report-table__table-body-name">{{(a.currentYearGoal | currency:'ILS':'symbol':'1.0-2') || 'אין נתון עדיין'}}</td>
-          <td class="report-table__table-body-name">{{(a.total | currency:'ILS':'symbol':'1.0-2') || 'אין נתון עדיין'}}</td>
+          <td class="report-table__table-body-name">{{(a.currentYearGoal | shekels) || 'אין נתון עדיין'}}</td>
+          <td class="report-table__table-body-name">{{(a.total | shekels) || 'אין נתון עדיין'}}</td>
           <td class="report-table__table-body-name">{{((a.advancementPercentage | number:'1.0-2')|| 0)+'%'}}</td>
-          <td class="report-table__table-body-name">{{(a.lastYearTotal | currency:'ILS':'symbol':'1.0-2') || 'אין נתון עדיין'}}</td>
+          <td class="report-table__table-body-name">{{(a.lastYearTotal | shekels) || 'אין נתון עדיין'}}</td>
           <td class="report-table__table-body-name">{{((a.growthPercentage | number:'1.0-2') || 0)+'%'}}</td>
         </tr>
         </tbody>
@@ -203,13 +200,13 @@
         <div class="box">
           <b>סה"כ</b>
           <span>
-            {{(agentsSalesAllThirdTotal$ | async ) | currency:'ILS':'symbol':'1.0-2'}}
+            {{(agentsSalesAllThirdTotal$ | async ) | shekels}}
           </span>
         </div>
         <div class="box">
           <b>ממוצע</b>
           <span>
-            {{agentsSalesAllThirdAverage$ | async | currency:'ILS':'symbol':'1.0-2'}}
+            {{agentsSalesAllThirdAverage$ | async | shekels}}
           </span>
         </div>
       </div>
@@ -238,9 +235,9 @@
           <tr *ngFor="let a of AgentsSalesAllThird" (click)="FourthPageAdminAgentsSales(a.mm,a.YY,a.ag,a.cm)">
 
             <td class="report-table__table-body-name" style="width: 150px;">{{a.mm}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{a.tot | currency:'ILS':'symbol':'1.0-2'}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;">{{a.tot | shekels}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{(a.ahuz | number:'1.0-2':'en-US')+'%'}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{a.ltot | currency:'ILS':'symbol':'1.0-2'}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;">{{a.ltot | shekels}}</td>
             <td class="report-table__table-body-name" style="width: 150px;" *ngIf="HasMultipleCompanys ===2">{{a.cm}}
             </td>
 
@@ -251,14 +248,14 @@
           <tr *ngFor="let a of AgentsSalesAllThird"  (click)="FourthPageAdminAgentsSales(a.MM,a.YY,a.ag,1)">
 
             <td class="report-table__table-body-name" style="width: 100px;">{{a.MM}}-{{a.YY}}</td>
-            <td class="report-table__table-body-name" style="width: 100px;" dir="ltr">{{a.Tot | currency:'ILS':'symbol':'1.0-2'}}
+            <td class="report-table__table-body-name" style="width: 100px;" dir="ltr">{{a.Tot | shekels}}
             </td>
-            <td class="report-table__table-body-name" style="width: 100px;" dir="ltr">{{a.Yaad2||a.Yaad ? (a.Yaad2||a.Yaad | currency:'ILS':'symbol':'1.0-2') : 'אין נתונים עדיין'}}
+            <td class="report-table__table-body-name" style="width: 100px;" dir="ltr">{{a.Yaad2||a.Yaad ? (a.Yaad2||a.Yaad | shekels) : 'אין נתונים עדיין'}}
             </td>
             <td class="report-table__table-body-name" style="width: 100px;" dir="ltr">{{ a.Yaad2||a.Yaad ? ((a.Tot / (a.Yaad2||a.Yaad) * 100)
               | number:'1.0-2':'en-US')+'%' : 'אין נתונים עדיין'}}
             </td>
-            <td class="report-table__table-body-name" style="width: 100px;" dir="ltr">{{a.Ltot | currency:'ILS':'symbol':'1.0-2'}}</td>
+            <td class="report-table__table-body-name" style="width: 100px;" dir="ltr">{{a.Ltot | shekels}}</td>
             <td class="report-table__table-body-name" style="width: 100px;" dir="ltr">{{(a.Ahuz | number:'1.0-2':'en-US')+'%'}}</td>
             <td class="report-table__table-body-name" style="width: 100px;" dir="ltr" *ngIf="ShowCompanys">{{a.cm}}</td>
         </tr>
@@ -284,13 +281,13 @@
         <div class="box">
           <b>סה"כ</b>
           <span>
-            {{(agentsSalesAllFourthTotal$ | async ) | currency:'ILS':'symbol':'1.0-2'}}
+            {{(agentsSalesAllFourthTotal$ | async ) | shekels}}
           </span>
         </div>
         <div class="box">
           <b>ממוצע</b>
           <span>
-            {{agentsSalesAllFourthAverage$ | async | currency:'ILS':'symbol':'1.0-2'}}
+            {{agentsSalesAllFourthAverage$ | async | shekels}}
           </span>
         </div>
       </div>
@@ -323,8 +320,8 @@
 
             <td class="report-table__table-body-name" style="width: 150px;">{{a.Cl}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{a.cn}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{a.tot | currency:'ILS':'symbol':'1.0-2'}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{a.ltot | currency:'ILS':'symbol':'1.0-2'}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;">{{a.tot | shekels}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;">{{a.ltot | shekels}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{a.ahuz | number:'1.0-2':'en-US'}}</td>
 
             <td class="report-table__table-body-name" style="width: 150px;" *ngIf="HasMultipleCompanys ===2">{{a.cm}}

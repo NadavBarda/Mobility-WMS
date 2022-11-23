@@ -69,11 +69,12 @@
             <img src="/assets/images/client-profile/people-icon.svg" alt="image">
           </div>
           <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">איש קשר</div>
-          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.CE3}}
+          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+            {{this.OneClientInfo.CE3}}
           </div>
           <div class="client-profile__icon image col"></div>
         </div>
-        <div class="client-profile__block row"*ngIf="isNotPartOfPopup">
+        <div class="client-profile__block row" *ngIf="isNotPartOfPopup">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/phone-icon.svg" alt="image">
           </div>
@@ -89,7 +90,7 @@
             </a>
           </div>
         </div>
-        <div class="client-profile__block row"*ngIf="isNotPartOfPopup && OneClientInfo.CustMobile">
+        <div class="client-profile__block row" *ngIf="isNotPartOfPopup && OneClientInfo.CustMobile">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/phone-icon.svg" alt="image">
           </div>
@@ -119,9 +120,10 @@
             <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
           </div>
           <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">חובות</div>
-          <div class="client-profile__value client-profile__value_debt col justify-align-center" style="font-size: 19px;font-weight: 600;"
-            [style.fontWeight]="OneClientInfo.COD < 0 ? '700':null" [style.color]="OneClientInfo.COD < 0 ? 'red':null">
-            {{(OneClientInfo.COD | currency:'ILS':'symbol':'1.0-2') + (hovotStatus ? (' - ' + hovotStatus) : '') }}
+          <div class="client-profile__value client-profile__value_debt col justify-align-center"
+            style="font-size: 19px;font-weight: 600;" [style.fontWeight]="OneClientInfo.COD < 0 ? '700':null"
+            [style.color]="OneClientInfo.COD < 0 ? 'red':null">
+            {{(OneClientInfo.COD | shekels) + (hovotStatus ? (' - ' + hovotStatus) : '') }}
           </div>
           <div class="client-profile__icon client-profile__icon_arrow-left image col">
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
@@ -132,8 +134,9 @@
             <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
           </div>
           <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">אובליגו מנוצל</div>
-          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">{{(this.OneClientInfo.COD +
-            this.OneClientInfo.COC) | currency:'ILS':'symbol':'1.0-2'}}
+          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+            {{(this.OneClientInfo.COD +
+            this.OneClientInfo.COC) | shekels}}
           </div>
           <div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
@@ -144,8 +147,8 @@
             <img src="/assets/images/client-profile/credit-icon.svg" alt="image">
           </div>
           <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">אשראי</div>
-          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.CMC|
-            currency:'ILS':'symbol':'1.0-2'}}
+          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+            {{this.OneClientInfo.CMC | shekels}}
           </div>
           <div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
@@ -156,13 +159,15 @@
             <img src="/assets/images/client-profile/credit-icon.svg" alt="image">
           </div>
           <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">תנאי אשראי</div>
-          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.PTN}}
+          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+            {{this.OneClientInfo.PTN}}
           </div>
           <div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
           </div>
         </div>
-        <div class="client-profile__block row clickable" (click)="MoveToClientTeudot()" *ngIf="Admin !== 'b2b' && isNotPartOfPopup">
+        <div class="client-profile__block row clickable" (click)="MoveToClientTeudot()"
+          *ngIf="Admin !== 'b2b' && isNotPartOfPopup">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/documents-icon.svg" alt="image">
           </div>
@@ -174,17 +179,20 @@
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
           </div>
         </div>
-        <div class="client-profile__block row clickable" (click)="router.navigate(['mismachim-receipts'])" *ngIf="Admin !== 'b2b' && isNotPartOfPopup && receipts.length">
+        <div class="client-profile__block row clickable" (click)="router.navigate(['mismachim-receipts'])"
+          *ngIf="Admin !== 'b2b' && isNotPartOfPopup && receipts.length">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/documents-icon.svg" alt="image">
           </div>
-        <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">קבלות</div>
-          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">{{receipts.length}}</div>
+          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">קבלות</div>
+          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+            {{receipts.length}}</div>
           <div class="client-profile__icon client-profile__icon_arrow-left image col">
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
           </div>
         </div>
-        <div class="client-profile__block row clickable" (click)="MoveMismachim()" *ngIf="Admin !== 'b2b' && isNotPartOfPopup">
+        <div class="client-profile__block row clickable" (click)="MoveMismachim()"
+          *ngIf="Admin !== 'b2b' && isNotPartOfPopup">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/documents-icon.svg" alt="image">
           </div>
@@ -194,7 +202,8 @@
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
           </div>
         </div>
-        <div class="client-profile__block row clickable" (click)="MoveNewBizoim()" *ngIf="Admin !== 'b2b' && isNotPartOfPopup">
+        <div class="client-profile__block row clickable" (click)="MoveNewBizoim()"
+          *ngIf="Admin !== 'b2b' && isNotPartOfPopup">
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/documents-icon.svg" alt="image">
           </div>
@@ -209,8 +218,8 @@
             <img src="/assets/images/client-profile/adress-icon.svg" alt="image">
           </div>
           <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">כתובת</div>
-          <div class="client-profile__value col justify-align-center"> <a href="https://waze.com/ul?q={{addressToShow}}" target="_blank"
-              rel="noopener noreferrer" style="font-size: 19px;font-weight: 600;">{{addressToShow}}</a>
+          <div class="client-profile__value col justify-align-center"> <a href="https://waze.com/ul?q={{addressToShow}}"
+              target="_blank" rel="noopener noreferrer" style="font-size: 19px;font-weight: 600;">{{addressToShow}}</a>
           </div>
           <div class="client-profile__icon image col">
             <img src="/assets/images/client-profile/simple-icons_waze.svg" alt="image">
@@ -221,7 +230,8 @@
             <img src="/assets/images/client-profile/comment-icon.svg" alt="image">
           </div>
           <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">פרטים נוספים</div>
-          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">{{ce}}</div>
+          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">{{ce}}
+          </div>
           <div class="client-profile__icon image col"></div>
         </div>
         <div class="client-profile__block row" *ngIf="Admin !== 'b2b'">
@@ -229,7 +239,8 @@
             <img src="/assets/images/client-profile/comment-icon.svg" alt="image">
           </div>
           <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">הערות</div>
-          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.Hearot}}
+          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+            {{this.OneClientInfo.Hearot}}
           </div>
           <div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
             <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
@@ -243,8 +254,8 @@
               <img src="/assets/images/client-profile/rejected-icon.svg" alt="image">
             </div>
             <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">צ'קים דחויים</div>
-            <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">{{this.OneClientInfo.COC |
-              currency:'ILS':'symbol':'1.0-2'}}</div>
+            <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+              {{this.OneClientInfo.COC | shekels}}</div>
             <div class="client-profile__icon client-profile__icon_arrow image col">
               <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image">
             </div>
@@ -328,7 +339,7 @@
 
 
 
-<div class="popup" *ngIf="receiptsPopupOpen"  style="z-index: 556;">
+<div class="popup" *ngIf="receiptsPopupOpen" style="z-index: 556;">
   <div class="overlay"></div>
   <div class="product-detail-popup popup__content no-padding">
     <div class="product-detail__wrapper wrapper2">
@@ -336,17 +347,17 @@
       <div class="product-detail__item overflow " style="padding:0;direction:rtl;">
         <div class="popup__close" (click)="receiptsPopupOpen = false"
           style="width: 30px;height: 30px;background-color: black; position: fixed;"></div>
-          <div class="content popup-header client-info" style="padding:1em">
-            <div class="row">
-              <div class="popup-title client-info__title col">קבלות</div>
-            </div>
-            <div class="client-info__block row">
-              <div class="client-info__number col">{{OneClientInfo.Client_Name}}</div>
-            </div>
-            <div class="client-info__block row">
-              <div class="client-info__number col">{{OneClientInfo.ClientId}}</div>
-            </div>
+        <div class="content popup-header client-info" style="padding:1em">
+          <div class="row">
+            <div class="popup-title client-info__title col">קבלות</div>
           </div>
+          <div class="client-info__block row">
+            <div class="client-info__number col">{{OneClientInfo.Client_Name}}</div>
+          </div>
+          <div class="client-info__block row">
+            <div class="client-info__number col">{{OneClientInfo.ClientId}}</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>

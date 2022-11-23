@@ -305,7 +305,7 @@
                       *ngIf="ap.qt  === 0 || ap.qt  === 2">{{ap.ItemPack}} באריזה</div>
                     <div class="product-detail__item-title-packaging"
                       *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{(ap.ItemPack * ap.NetPrice) |
-                      currency:'ILS':'symbol':'1.0-2'}}</div>
+                      shekels}}</div>
                     <div class="product-detail__item-title-packaging"
                       *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{((100 - ((ap.CPP / ap.NetPrice) * 100)) |
                       number:'1.0-2':'en-US')+'%'}}</div>
@@ -711,7 +711,7 @@
                       *ngIf="ap.qt  === 0 || ap.qt  === 2">{{ap.ItemPack}} באריזה</div>
                     <div class="product-detail__item-title-packaging"
                       *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{(ap.ItemPack * ap.NetPrice) |
-                      currency:'ILS':'symbol':'1.0-2'}}</div>
+                      shekels}}</div>
                     <div class="product-detail__item-title-packaging"
                       *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{((100 - ((ap.CPP / ap.NetPrice) * 100)) |
                       number:'1.0-2':'en-US')+'%'}}</div>

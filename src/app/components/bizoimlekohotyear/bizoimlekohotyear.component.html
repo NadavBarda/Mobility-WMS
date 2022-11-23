@@ -51,13 +51,13 @@
       <div class="box">
         <b>סה"כ</b>
         <span>
-          {{(bizoimTotal$ | async ) | currency:'ILS':'symbol':'1.0-2'}}
+          {{(bizoimTotal$ | async ) | shekels}}
         </span>
       </div>
       <div class="box">
         <b>ממוצע</b>
         <span>
-          {{bizoimAverage$ | async | currency:'ILS':'symbol':'1.0-2'}}
+          {{bizoimAverage$ | async | shekels}}
         </span>
       </div>
     </div>
@@ -87,11 +87,9 @@
             <td class="report-table__table-body-name" style="width: 150px;">{{b.Yy1}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{b.cl}}</td>
             <td class="report-table__table-body-name" style="width: 250px;">{{b.cn}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Tot |
-              currency:'ILS':'symbol':'1.0-2'}}
+            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Tot | shekels}}
             </td>
-            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Ltot |
-              currency:'ILS':'symbol':'1.0-2'}}
+            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Ltot | shekels}}
             </td>
             <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.ahuz ? (b.ahuz |
               number:'1.0-2':'en-US') + '%' : b.ahuz}}
@@ -122,13 +120,13 @@
       <div class="box">
         <b>סה"כ</b>
         <span>
-          {{(bizoimEachTotal$ | async ) | currency:'ILS':'symbol':'1.0-2'}}
+          {{(bizoimEachTotal$ | async ) | shekels}}
         </span>
       </div>
       <div class="box">
         <b>ממוצע</b>
         <span>
-          {{bizoimEachAverage$ | async | currency:'ILS':'symbol':'1.0-2'}}
+          {{bizoimEachAverage$ | async | shekels}}
         </span>
       </div>
     </div>
@@ -156,11 +154,9 @@
             <td class="report-table__table-body-name" style="width: 150px;">{{b.Mm1}}</td>
             <!-- <td class="report-table__table-body-name" style="width: 150px;">{{b.cl}}</td>
             <td class="report-table__table-body-name" style="width: 250px;">{{b.cn}}</td> -->
-            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Tot |
-              currency:'ILS':'symbol':'1.0-2'}}
+            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Tot | shekels}}
             </td>
-            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Ltot |
-              currency:'ILS':'symbol':'1.0-2'}}
+            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Ltot | shekels}}
             </td>
             <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.ahuz ? (b.ahuz |
               number:'1.0-2':'en-US') + '%' : b.ahuz}}
@@ -187,13 +183,13 @@
       <div class="box">
         <b>סה"כ</b>
         <span>
-          {{(bizoimEach2Total$ | async ) | currency:'ILS':'symbol':'1.0-2'}}
+          {{(bizoimEach2Total$ | async ) | shekels}}
         </span>
       </div>
       <div class="box">
         <b>ממוצע</b>
         <span>
-          {{bizoimEach2Average$ | async | currency:'ILS':'symbol':'1.0-2'}}
+          {{bizoimEach2Average$ | async | shekels}}
         </span>
       </div>
     </div>
@@ -215,8 +211,7 @@
 
             <td class="report-table__table-body-name">{{b.dd}}</td>
             <td class="report-table__table-body-name">{{b.dn}}</td>
-            <td class="report-table__table-body-name" dir="ltr">{{b.tsum |
-              currency:'ILS':'symbol':'1.0-2'}}</td>
+            <td class="report-table__table-body-name" dir="ltr">{{b.tsum | shekels}}</td>
 
           </tr>
 
@@ -235,13 +230,13 @@
       <div class="box">
         <b>סה"כ</b>
         <span>
-          {{(oneTeudaInfoTotal$ | async ) | currency:'ILS':'symbol':'1.0-2'}}
+          {{(oneTeudaInfoTotal$ | async ) | shekels}}
         </span>
       </div>
       <div class="box">
         <b>ממוצע</b>
         <span>
-          {{oneTeudaInfoAverage$ | async | currency:'ILS':'symbol':'1.0-2'}}
+          {{oneTeudaInfoAverage$ | async | shekels}}
         </span>
       </div>
     </div>
@@ -265,8 +260,7 @@
 
             <td class="report-table__table-body-name">{{b.pr}}</td>
             <td class="report-table__table-body-name">{{b.pn}}</td>
-            <td class="report-table__table-body-name">{{b.prc |
-              currency:'ILS':'symbol':'1.0-2'}}</td>
+            <td class="report-table__table-body-name">{{b.prc | shekels}}</td>
             <td class="report-table__table-body-name">{{b.qu}}</td>
             <td class="report-table__table-body-name">{{b.ds ? (b.ds |
               number:'1.0-2':'en-US') + '%' : b.ds}}</td>

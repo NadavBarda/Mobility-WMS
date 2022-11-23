@@ -20,7 +20,7 @@
       </div>
     </header>
 
-    
+
     <section class="report-table" style="margin-top: 70px;">
       <div class="content">
 
@@ -50,10 +50,14 @@
 
                 <td class="report-table__table-body-name" style="width: 150px;">{{eceo.DocQuantity}}</td>
                 <td class="report-table__table-body-name" style="width: 150px;">{{eceo.DocPackQuantity}}</td>
-                <td class="report-table__table-body-name" style="width: 150px;" [style.fontWeight]="shouldColorRedAndBolden ? '600' : null" [style.color]="shouldColorRedAndBolden ? 'red' : null">{{eceo.DocPrice |
-                  currency:'ILS':'symbol':'1.0-2'}}</td>
-                <td class="report-table__table-body-name" style="width: 150px;" [style.fontWeight]="shouldColorRedAndBolden ? '600' : null" [style.color]="shouldColorRedAndBolden ? 'red' : null" dir="ltr">{{eceo.DocTotalRow |
-                  currency:'ILS':'symbol':'1.0-2'}}</td>
+                <td class="report-table__table-body-name" style="width: 150px;"
+                  [style.fontWeight]="shouldColorRedAndBolden ? '600' : null"
+                  [style.color]="shouldColorRedAndBolden ? 'red' : null">{{eceo.DocPrice |
+                  shekels}}</td>
+                <td class="report-table__table-body-name" style="width: 150px;"
+                  [style.fontWeight]="shouldColorRedAndBolden ? '600' : null"
+                  [style.color]="shouldColorRedAndBolden ? 'red' : null" dir="ltr">{{eceo.DocTotalRow |
+                  shekels}}</td>
 
               </tr>
 
