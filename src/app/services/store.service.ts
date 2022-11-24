@@ -74,7 +74,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V622.7"
+  public VersionNumber = "V622.8"
 
   public SaveTeudotDohot = null
 

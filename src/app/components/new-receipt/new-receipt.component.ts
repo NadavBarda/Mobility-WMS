@@ -1,9 +1,21 @@
 import { Location } from '@angular/common';
 import { Component, OnInit, OnDestroy,Input } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import addUpArrayWithReduce from 'src/app/Helpers/addUpArrayWithReduce';
 import { StoreService } from 'src/app/services/store.service';
 import {ShekelsPipe} from '../../Pipes/shekels.pipe';
+import {ToNormalNumberPipe} from '../../Pipes/to-normal-number.pipe';
+import {Subject,takeUntil} from 'rxjs'
+
+type Cheque = {
+  bank:number;
+  branch:number;
+  account:number;
+  chequeNumber:number;
+  dueDate:Date;
+  value:number;
+}
 
 @Component({
   selector: 'app-new-receipt',
@@ -25,10 +37,10 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
   form = this._fb.group({
     remarks:'',
-    cash:'',
+    cash:['', [Validators.min(0), Validators.max(1000000)]],
   })
 
-  chequesArray = []
+  chequesArray:Cheque[] = []
 
   OneClientInfo = this._ss.OneClientInfo;
 
@@ -36,21 +48,26 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
   shouldPadTop = this.OneClientInfo.Client_Name && this.OneClientInfo.Client_Name.length > (this.windowWidth > 768 ? 27 : 18)
 
+  totalPaid = 0
+
+  destroy$ = new Subject<void>()
+
 
 
 
   ngOnInit(): void {
 
-    this.totalLeftToPay = this.TotalSumDebtChecked
+    this.totalLeftToPay = this.DebtArray.length ? this.TotalSumDebtChecked : 0
 
-    // const cashInput = this.form.controls.cash
+    this.form.controls.cash.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val=>{
 
-    // cashInput.valueChanges.subscribe(val=>{
-    //   val = ""+val
-    //   if (val && (val).search('₪') < 0){
-    //     cashInput.setValue(new ShekelsPipe().transform(val))
-    //   }
-    // })
+      const {cash} = this.form.controls
+      
+      if (cash.valid){
+        this.totalPaid = +val + addUpArrayWithReduce(this.chequesArray, 'value')
+      }
+
+    })
 
 
     if (this.DebtArray.length){
@@ -63,12 +80,21 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
       document.body.classList.remove('no-scroll')
+
+      this.destroy$.next()
+      this.destroy$.complete()
   }
 
   handleBack(){
     history.back()
   }
 
+  formatNumber(){
+    const {cash} = this.form.controls
 
+    if (cash.valid){
+      cash.setValue(new ToNormalNumberPipe().transform(cash.value))
+    }
+  }
 
 }

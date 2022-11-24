@@ -1490,11 +1490,11 @@ export class TeudaComponent implements OnInit {
 
       } else {
 
-        if (this._ss.CustNum === '10159') {
-          for (let x = 0; x < this.HearaExtra.length; x++) {
-            this.HearaNewOrder = this.HearaNewOrder + "-" + this.HearaExtra[x].HearaCommet
-          }
-        }
+        // if (this._ss.CustNum === '10159') {
+        //   for (let x = 0; x < this.HearaExtra.length; x++) {
+        //     this.HearaNewOrder = this.HearaNewOrder + "-" + this.HearaExtra[x].HearaCommet
+        //   }
+        // }
 
         if (this._ss.Heara1 === 1 && this._ss.HearaNewOrder1 === "") {
           alert("חייב להזין הערה 1 ")
