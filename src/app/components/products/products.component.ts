@@ -111,7 +111,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 async ngOnInit() {
 
-
     this.form = this._fb.group({
       ProductSearch: ["", Validators.required],
       SectionSearch: ["", Validators.required],
@@ -134,15 +133,15 @@ async ngOnInit() {
     }
     );
 
-    this._ss.BackFromClientCard = false
+         this._ss.BackFromClientCard = false
 
 
-    if (!this._ss.DocType || !this._ss.DocTypeName || localStorage.getItem("Updating") || !this._ss.OneClientInfo) {
-      this.router.navigate(["clients"])
-      return
-    }
+          if (!this._ss.DocType || !this._ss.DocTypeName || localStorage.getItem("Updating") || !this._ss.OneClientInfo) {
+            this.router.navigate(["clients"])
+            return
+          }
 
-    console.log(this._ss.OneClientInfo)
+          console.log(this._ss.OneClientInfo)
 
           if (this._ss.OneClientInfo.BCU === 1) {
             alert("לקוח חסום")
@@ -150,9 +149,7 @@ async ngOnInit() {
             return
           }
 
-            if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
-
-            } else {
+            if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC >= this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO !== 0) {
 
               if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
                 alert("התראה: חריגת אובליגו ")
@@ -180,20 +177,18 @@ async ngOnInit() {
               }
             })
 
-            if (this._ss.DocType === null) {
-              this.router.navigate(['clients'])
-            }
-
-            this.online = window.navigator.onLine;
-            this.windowWidth = window.innerWidth;
-            this.windowHeight = window.innerHeight;
+            this.online = navigator.onLine;
+            this.windowWidth = innerWidth;
+            this.windowHeight = innerHeight;
             this._ss.FromProductsToDohot = false
 
-            window.scrollTo(0, 0);
+            scrollTo(0, 0);
 
             this.FilterMigvanFilter = this._ss.FilterMigvan
 
             this._ss.FilterMigvan = []
+
+
 
             for (let x = 0; x < this.FilterMigvanFilter.length; x++) {
 
@@ -202,6 +197,7 @@ async ngOnInit() {
               }
 
             }
+
 
 
 
@@ -354,8 +350,7 @@ async ngOnInit() {
 
                 } else {
 
-                  this.Groups = this._ss.SaveMainGroups
-                  this.GroupsSearch = this._ss.SaveMainGroups
+                  this.Groups = this.GroupsSearch = this._ss.SaveMainGroups
 
                 }
 
@@ -453,6 +448,8 @@ async ngOnInit() {
 
                 this.updatingProducts = false;
               }
+
+
 
 
 
@@ -555,37 +552,6 @@ async ngOnInit() {
               }
 
 
-              ///////////////////////////////////////////////////////////
-              ///////////////////////////////////////////////////////////
-
-              // if(this._ss.CustomerInformation.CustNum === '100431' || this._ss.CustomerInformation.CustNum === '521' || this._ss.CustomerInformation.CustNum === '10043' || this._ss.CustomerInformation.CustNum === '52' || this._ss.CustomerInformation.CustNum === '10193' ){
-
-              //   for(let x =0;x<this._ss.Mehironim.length;x++){
-
-              //     if(this._ss.OneClientInfo.CPL === this._ss.Mehironim[x].pl && this._ss.OneClientInfo.company === this._ss.Mehironim[x].cm && this.testpop[0].ProductId === this._ss.Mehironim[x].it.toLowerCase() ){
-              //       this.AllProductsSearch[this.AllProductsSearch.indexOf(this.AllProductsSearch.find(ob =>ob.ProductId === this._ss.Mehironim[x].it))].ShowPrice = this._ss.Mehironim[x].prc
-              //       this.AllProductsSearch[this.AllProductsSearch.indexOf(this.AllProductsSearch.find(ob =>ob.ProductId === this._ss.Mehironim[x].it))].Price = this._ss.Mehironim[x].prc
-              //       this.AllProductsSearch[this.AllProductsSearch.indexOf(this.AllProductsSearch.find(ob =>ob.ProductId === this._ss.Mehironim[x].it))].NetPrice = this._ss.Mehironim[x].prc
-              //       this.AllProductsSearch[this.AllProductsSearch.indexOf(this.AllProductsSearch.find(ob =>ob.ProductId === this._ss.Mehironim[x].it))].MinPrice = this._ss.Mehironim[x].mn
-              //       this.AllProductsSearch[this.AllProductsSearch.indexOf(this.AllProductsSearch.find(ob =>ob.ProductId === this._ss.Mehironim[x].it))].discount = this._ss.Mehironim[x].dsc
-              //       this.AllProductsSearch[this.AllProductsSearch.indexOf(this.AllProductsSearch.find(ob =>ob.ProductId === this._ss.Mehironim[x].it))].CPP = this._ss.Mehironim[x].prof
-
-              //       this.testpop[0].ShowPrice = this._ss.Mehironim[x].prc
-              //       this.testpop[0].Price = this._ss.Mehironim[x].prc
-              //       this.testpop[0].NetPrice = this._ss.Mehironim[x].prc
-              //       this.testpop[0].MinPrice = this._ss.Mehironim[x].mn
-              //       this.testpop[0].discount = this._ss.Mehironim[x].dsc
-              //       this.testpop[0].CPP = this._ss.Mehironim[x].prof
-
-              //     }
-              //   }
-
-              // }
-
-
-              ///////////////////////////////////////////////////////////
-              ///////////////////////////////////////////////////////////
-              // console.log(window && window?.navigator && window.navigator['connection'] && window.navigator['connection']['downlink'] ? window.navigator['connection']['downlink'] : 'no downlink or connection variables');
 
               if (this.online === true && this._ss.CustomerInformation?.SkipRequest != 1) {
 
@@ -1761,29 +1727,31 @@ async ngOnInit() {
     }
   }
 
-  async getAllProductsFirst(){
-    await new Promise<void>((resolve,reject)=>{
-            this._ss.GetAllProducts().subscribe({
-              next: res => {
+  async getAllProductsFirst() {
+    await new Promise<void>((resolve, reject) => {
+      this._ss.GetAllProducts().subscribe({
+        next: res => {
 
-                if (typeof res === 'string'){
-                  return reject()
-                }
+          if (typeof res === 'string') {
+            return reject()
+          }
 
-                this.AllProducts = res.recordset
+          this.AllProducts = res.recordset
 
-                localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
+          localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
 
-                return resolve()
-    },
-    error:err=>{
-      return reject()
+          return resolve()
+        },
+        error: err => {
+          return reject()
+        }
+      }
+      )
     }
+    )
   }
-  )
-}
-)
-}
+
+
 
   public FilterProductName() {
 
