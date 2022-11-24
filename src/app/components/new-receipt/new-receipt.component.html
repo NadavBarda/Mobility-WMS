@@ -29,23 +29,36 @@
                 אסמכתאות:</div>
               <div class="shop-activity__item-text_spread">{{refrenceNums}}</div>
             </div>
-            <div class="shop-activity__item-row row">
+            <div class="shop-activity__item-row row flex">
               <form [formGroup]="form" dir="rtl" autocomplete="off">
-                <textarea class="shop-activity__item-textarea" formControlName="remarks" placeholder="הערות לקבלה" ></textarea>
+                <mat-form-field color="warn">
+                  <mat-label>הערות לקבלה</mat-label>
+                  <textarea matInput></textarea>
+                </mat-form-field>
+                <!-- <textarea matInput formControlName="remarks" placeholder="הערות לקבלה" ></textarea> -->
                 <mat-form-field dir="rtl" color="warn">
                   <mat-label dir="rtl">מזומן</mat-label>
-                  <input matInput placeholder="מזומן" type="number" formControlName="cash" dir="rtl">
+                  <input matInput placeholder="מזומן" type="number" formControlName="cash" dir="rtl" (blur)="formatNumber()">
+                  <mat-error *ngIf="form.controls.cash.invalid">סכום אינו תקין</mat-error>
                 </mat-form-field>
               </form>
             </div>
             <div class="shop-activity__item-row row">
-              <div class="shop-activity__item-title">המחאות:</div>
-              <div class="shop-activity__item-select" *ngFor="let chq of chequesArray">{{chq}}</div>
+              <div class="flex flex-wrap">
+                <div class="shop-activity__item-title">המחאות:</div>
+                <div class="shop-activity__item-select" *ngFor="let chq of chequesArray">{{chq}}</div>
+              </div>
+              <button class="product-detail__button">
+                המחאה חדשה
+              </button>
+            </div>
+            <div class="shop-activity__item-row row">
+              <div class="shop-activity__item-title">סה"כ: {{totalPaid | shekels}}</div>
             </div>
           </div>
           <div class="shop-activity__action">
-            <button class="shop-activity__action-button shop-activity__action-button_gray">
-              דיווח חדש
+            <button class="shop-activity__action-button shop-activity__action-button_gray valid-background">
+              הפק קבלה
             </button>
             <div class="shop-activity__action-text-button" (click)="handleBack()">בטל</div>
           </div>
