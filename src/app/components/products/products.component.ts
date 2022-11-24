@@ -99,6 +99,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   public IgnorMinPrice
 
+  updatingProducts = false;
+
   allGroupDiscounts: AllGroupDiscounts[] = []
 
   windowVisibilityObservable$: Observable<Event>
@@ -107,7 +109,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   AllOrder$
 
   @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
-  ngOnInit(): void {
+async ngOnInit() {
 
 
     this.form = this._fb.group({
@@ -135,23 +137,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this._ss.BackFromClientCard = false
 
 
-    if (this._ss.DocType === null || this._ss.DocTypeName === null || this._ss.DocType === undefined || this._ss.DocTypeName === undefined) {
-
+    if (!this._ss.DocType || !this._ss.DocTypeName || localStorage.getItem("Updating") || !this._ss.OneClientInfo) {
       this.router.navigate(["clients"])
-    } else {
+      return
+    }
 
-      if (localStorage.getItem("Updating") === null) {
-
-        if (this._ss.OneClientInfo === null) {
-          this.router.navigate(['clients'])
-        } else {
-
-          console.log(this._ss.OneClientInfo)
+    console.log(this._ss.OneClientInfo)
 
           if (this._ss.OneClientInfo.BCU === 1) {
             alert("לקוח חסום")
             this.router.navigate(['clients'])
-          } else {
+            return
+          }
 
             if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
 
@@ -164,7 +161,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
               if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
                 alert(" חסימה עקב חריגת אובליגו ")
                 this.router.navigate(['products'])
+                return
               }
+
             }
 
             this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange')
@@ -440,6 +439,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               ///////////////////////////////////////////////////////////
               ///////////////////////////////////////////////////////////
+
+
+              if (this._ss.CustomerInformation.RecvVproductsWhenEnter === '1'){
+                this.updatingProducts = true
+                try {
+
+                  await this.getAllProductsFirst()
+                } catch (error) {
+                  this.router.navigate(['clients'])
+                  return
+                }
+
+                this.updatingProducts = false;
+              }
+
+
+
 
               if (this._ss.CustomerInformation.CustChange8 == '1' && !this._ss.allGroupDiscounts.length) {
                 const response = confirm('חלה תקלה בעת חישוב הנחות קבוצתיות, האם לנסות שוב?')
@@ -752,9 +768,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
                       // this.AllProductsSearch = this.AllProductsSearch.recordset
                       for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
                         this._ss.SpecPriceSs[z].present = { icon: true, showContent: false }
-                        let str = this._ss.SpecPriceSs[z].Product_Name
+                        // let str = this._ss.SpecPriceSs[z].Product_Name
                         let strid = this._ss.SpecPriceSs[z].ProductId
-                        // this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
                         this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase()
                         this._ss.SpecPriceSs[z].TeudaQuantity = 0
                         this._ss.SpecPriceSs[z].TeudaPackQuantity = 0
@@ -785,7 +800,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                       if (this.AllOrder.length > 0) {
                         for (let x = 0; x < this.AllOrder.length; x++) {
                           for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-                            if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
+                            if ( this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId &&this.AllOrder[x].Price === this.AllOrder[x].PermPrice ) {
                               this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice
                               this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount
                             }
@@ -1029,9 +1044,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
                       this.ExtraInfoClient = false
 
                       for (let x = 0; x < this.AllProducts.length; x++) {
-                        this.AllProducts[x].TeudaTotalRow = 0
-                        this.AllProducts[x].TeudaQuantity = 0
-                        this.AllProducts[x].TeudaPackQuantity = 0
+                        this.AllProducts[x].TeudaTotalRow =
+                        this.AllProducts[x].TeudaQuantity =
+                        this.AllProducts[x].TeudaPackQuantity =
                         this.AllProducts[x].TeudaBonusQuantity = 0
                         this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
                         this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
@@ -1708,16 +1723,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
               }
             }
 
-          }
-
-        }
-
-      } else {
-        this.router.navigate(['clients'])
-      }
-
-    }
-
   }
 
   ngOnDestroy() {
@@ -1730,9 +1735,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
 
   }
-
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
 
 
   public isConnectionFastEnough() {
@@ -1758,6 +1760,30 @@ export class ProductsComponent implements OnInit, OnDestroy {
         return ''
     }
   }
+
+  async getAllProductsFirst(){
+    await new Promise<void>((resolve,reject)=>{
+            this._ss.GetAllProducts().subscribe({
+              next: res => {
+
+                if (typeof res === 'string'){
+                  return reject()
+                }
+
+                this.AllProducts = res.recordset
+
+                localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
+
+                return resolve()
+    },
+    error:err=>{
+      return reject()
+    }
+  }
+  )
+}
+)
+}
 
   public FilterProductName() {
 
