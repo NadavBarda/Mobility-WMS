@@ -322,3 +322,12 @@
 .valid-background{
   @include valid-background
 }
+
+.date-input{
+  padding: 0 1em 2em;
+  width: 100%;
+}
+
+.pad-top{
+  padding-top: 40px;
+}

@@ -4,9 +4,9 @@ import { Routes, RouterModule } from '@angular/router';
 import { GraphComponent } from 'src/app/components/graph/graph.component';
 
 
-const routes:Routes = [
+const routes: Routes = [
   {
-    path:'', component:GraphComponent
+    path: '', component: GraphComponent
   }
 ]
 
@@ -15,7 +15,7 @@ const routes:Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule]
 })
-export class GraphRoutingModule {}
+export class GraphRoutingModule { }
 
 
 
