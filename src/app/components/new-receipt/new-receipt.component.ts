@@ -50,6 +50,17 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
   totalPaid = 0
 
+  mainScreen = true;
+
+  chequeForm = this._fb.group({
+    bank:'',
+    branch:'',
+    accountNumber:'',
+    chequeNumber:'',
+    dueDate:'',
+    amount:'',
+  })
+
   destroy$ = new Subject<void>()
 
 
@@ -85,8 +96,19 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
       this.destroy$.complete()
   }
 
-  handleBack(){
-    history.back()
+  newCheque(val:boolean){
+    this.mainScreen = val
+  }
+
+  handleBack(val:'main'|'cheque'){
+    if (val === 'main'){
+      history.back()
+      return
+    }
+    if (val === 'cheque'){
+      this.newCheque(true)
+      return
+    }
   }
 
   formatNumber(){

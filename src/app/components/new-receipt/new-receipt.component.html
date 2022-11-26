@@ -5,7 +5,7 @@
       <div class="content">
         <div class="header__block row">
           <div class="header__title col">
-            בצע קבלה - {{OneClientInfo.Client_Name}}
+            {{mainScreen ? 'בצע קבלה - ' + OneClientInfo.Client_Name : 'המחאה חדשה'}}
           </div>
         </div>
       </div>
@@ -14,7 +14,7 @@
     <!-- shop return activity markup -->
     <section class="shop-activity" [ngClass]="{'extra-pad-top':shouldPadTop}">
       <div class="content">
-        <div class="shop-activity__product-summ">
+        <div class="shop-activity__product-summ" *ngIf="mainScreen">
           <div class="shop-activity__item">
             <div class="shop-activity__item-row shop-activity__item-row_gray row">
               <div class="shop-activity__item-title">לתשלום:</div>
@@ -50,7 +50,7 @@
               </div>
               <div class="flex justify-align-center">
 
-                <button class="product-detail__button flex justify-align-center">
+                <button class="product-detail__button flex justify-align-center" (click)="newCheque(false)">
                   המחאה חדשה
                 </button>
               </div>
@@ -63,9 +63,49 @@
             <button class="shop-activity__action-button shop-activity__action-button_gray valid-background">
               הפק קבלה
             </button>
-            <div class="shop-activity__action-text-button" (click)="handleBack()">בטל</div>
+            <div class="shop-activity__action-text-button" (click)="handleBack('main')">בטל</div>
           </div>
         </div>
+        <div class="shop-activity__product-summ pad-top" *ngIf="!mainScreen">
+          <div class="shop-activity__item">
+          <form [formGroup]="chequeForm" dir="rtl" autocomplete="off" class="flex flex-column">
+            <mat-form-field color="warn">
+              <mat-label>בנק</mat-label>
+              <input matInput placeholder="מס בנק" type="number" formControlName="bank">
+            </mat-form-field>
+            <mat-form-field color="warn">
+              <mat-label>סניף</mat-label>
+              <input matInput placeholder="סניף" type="number" formControlName="branch">
+              <!-- <mat-error *ngIf="form.controls.branch.invalid">סכום אינו תקין</mat-error> -->
+            </mat-form-field>
+            <mat-form-field color="warn">
+              <mat-label>חשבון</mat-label>
+              <input matInput placeholder="חשבון" type="number" formControlName="accountNumber">
+              <!-- <mat-error *ngIf="form.controls.branch.invalid">סכום אינו תקין</mat-error> -->
+            </mat-form-field>
+            <mat-form-field color="warn">
+              <mat-label>מספר צ'ק</mat-label>
+              <input matInput placeholder="מספר צ'ק" type="number" formControlName="chequeNumber">
+              <!-- <mat-error *ngIf="form.controls.branch.invalid">סכום אינו תקין</mat-error> -->
+            </mat-form-field>
+            <div class="date-input flex justify-align-center flex-column">
+              <label for="date">תאריך לפרעון</label>
+              <input type="date" id="date">
+            </div>
+            <mat-form-field color="warn">
+              <mat-label>סכום</mat-label>
+              <input matInput placeholder="סכום" type="number" formControlName="amount">
+              <!-- <mat-error *ngIf="form.controls.branch.invalid">סכום אינו תקין</mat-error> -->
+            </mat-form-field>
+          </form>
+          <div class="shop-activity__action">
+            <button class="shop-activity__action-button shop-activity__action-button_gray valid-background">
+              אשר המחאה
+            </button>
+            <div class="shop-activity__action-text-button" (click)="handleBack('cheque')">בטל</div>
+          </div>
+        </div>
+      </div>
       </div>
     </section>
     <!-- end shop return activity markup -->
