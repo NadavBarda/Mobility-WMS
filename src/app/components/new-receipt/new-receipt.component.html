@@ -14,6 +14,8 @@
     <!-- shop return activity markup -->
     <section class="shop-activity" [ngClass]="{'extra-pad-top':shouldPadTop}">
       <div class="content">
+
+        <!-- First Screen -->
         <div class="shop-activity__product-summ" *ngIf="mainScreen">
           <div class="shop-activity__item">
             <div class="shop-activity__item-row shop-activity__item-row_gray row">
@@ -38,15 +40,24 @@
                 <!-- <textarea matInput formControlName="remarks" placeholder="הערות לקבלה" ></textarea> -->
                 <mat-form-field color="warn">
                   <mat-label>מזומן</mat-label>
-                  <input matInput placeholder="מזומן" type="number" formControlName="cash" (blur)="formatNumber()">
+                  <input matInput placeholder="מזומן" type="number" formControlName="cash" (blur)="formatNumber('cash')">
                   <mat-error *ngIf="form.controls.cash.invalid">סכום אינו תקין</mat-error>
                 </mat-form-field>
               </form>
             </div>
             <div class="shop-activity__item-row row">
-              <div class="flex flex-wrap">
-                <div class="shop-activity__item-title">המחאות:</div>
-                <div class="shop-activity__item-select" *ngFor="let chq of chequesArray">{{chq}}</div>
+              <div class="flex flex-wrap pad-inside">
+                <div class="shop-activity__item-title justify-align-center">המחאות:</div>
+                <mat-chip-listbox dir="rtl">
+                  <mat-chip *ngFor="let chq of chequesArray; let i = index" [id]="''+i" (removed)="handleChipRemove($event)">
+                    <!-- <img matChipAvatar src="../../../assets/images/client-profile/indebtedness-icon.svg"/> -->
+                    <button matChipRemove>
+                      <mat-icon>cancel</mat-icon>
+                    </button>
+                    {{chq.chequeNumber}}</mat-chip>
+                </mat-chip-listbox>
+                <!-- <div class="shop-activity__item-title">המחאות:</div>
+                <div class="shop-activity__item-select" *ngFor="let chq of chequesArray">{{chq.amount}}</div> -->
               </div>
               <div class="flex justify-align-center">
 
@@ -60,50 +71,64 @@
             </div>
           </div>
           <div class="shop-activity__action">
-            <button class="shop-activity__action-button shop-activity__action-button_gray valid-background">
+            <button class="shop-activity__action-button shop-activity__action-button_gray" [ngClass]="{'valid-background':totalPaid > totalLeftToPay}" [attr.disabled]="totalPaid < totalLeftToPay || null">
               הפק קבלה
             </button>
             <div class="shop-activity__action-text-button" (click)="handleBack('main')">בטל</div>
           </div>
         </div>
+
+        <!-- Second Screen -->
         <div class="shop-activity__product-summ pad-top" *ngIf="!mainScreen">
           <div class="shop-activity__item">
-          <form [formGroup]="chequeForm" dir="rtl" autocomplete="off" class="flex flex-column">
-            <mat-form-field color="warn">
-              <mat-label>בנק</mat-label>
-              <input matInput placeholder="מס בנק" type="number" formControlName="bank">
+            <form [formGroup]="chequeForm" dir="rtl" autocomplete="off" class="flex flex-column" (submit)="newChequeSubmit()">
+              <mat-form-field color="warn">
+                <mat-label>בנק</mat-label>
+                <input matInput placeholder="מס בנק" type="number" formControlName="bank">
+              <mat-error *ngIf="chequeForm.controls.bank.invalid">שדה חסר או אינו תקין</mat-error>
             </mat-form-field>
             <mat-form-field color="warn">
               <mat-label>סניף</mat-label>
               <input matInput placeholder="סניף" type="number" formControlName="branch">
-              <!-- <mat-error *ngIf="form.controls.branch.invalid">סכום אינו תקין</mat-error> -->
+              <mat-error *ngIf="chequeForm.controls.branch.invalid">שדה חסר או אינו תקין</mat-error>
             </mat-form-field>
             <mat-form-field color="warn">
               <mat-label>חשבון</mat-label>
               <input matInput placeholder="חשבון" type="number" formControlName="accountNumber">
-              <!-- <mat-error *ngIf="form.controls.branch.invalid">סכום אינו תקין</mat-error> -->
+              <mat-error *ngIf="chequeForm.controls.accountNumber.invalid">שדה חסר או אינו תקין</mat-error>
             </mat-form-field>
             <mat-form-field color="warn">
               <mat-label>מספר צ'ק</mat-label>
               <input matInput placeholder="מספר צ'ק" type="number" formControlName="chequeNumber">
-              <!-- <mat-error *ngIf="form.controls.branch.invalid">סכום אינו תקין</mat-error> -->
+              <mat-error *ngIf="chequeForm.controls.chequeNumber.invalid">שדה חסר או אינו תקין</mat-error>
+              <mat-error *ngIf="chequeForm.hasError('repeating')">צ'ק זה כבר קיים</mat-error>
             </mat-form-field>
-            <div class="date-input flex justify-align-center flex-column">
-              <label for="date">תאריך לפרעון</label>
-              <input type="date" id="date">
-            </div>
+            <mat-form-field color="warn">
+              <mat-label>הערת המחאה</mat-label>
+              <input matInput placeholder="הערות" type="string" formControlName="remark">
+              <mat-error *ngIf="chequeForm.controls.remark.invalid">שדה חסר או אינו תקין</mat-error>
+            </mat-form-field>
+            <mat-form-field color="warn">
+              <mat-label>תאריך פרעון</mat-label>
+              <input readonly="true" [min]="dates.min" [max]="dates.max" matInput [matDatepicker]="picker" formControlName="dueDate" (click)="picker.open()">
+              <mat-error *ngIf="chequeForm.controls.dueDate.invalid">תאריך אינו תקין</mat-error>
+              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
             <mat-form-field color="warn">
               <mat-label>סכום</mat-label>
-              <input matInput placeholder="סכום" type="number" formControlName="amount">
-              <!-- <mat-error *ngIf="form.controls.branch.invalid">סכום אינו תקין</mat-error> -->
+              <input matInput placeholder="סכום" type="number" formControlName="amount"  (blur)="formatNumber('amount')">
+              <mat-hint>נשאר לתשלום: {{(totalLeftToPay - (+chequeForm.controls.amount.value || 0)) | shekels}}</mat-hint>
+              <mat-error *ngIf="chequeForm.controls.amount.getError('required')">שדה חסר או אינו תקין</mat-error>
+              <mat-error *ngIf="chequeForm.controls.amount.getError('min')">סכום חייב להיות מעל 0</mat-error>
             </mat-form-field>
+            <div class="shop-activity__action">
+              <button class="shop-activity__action-button shop-activity__action-button_gray" [ngClass]="{'valid-background':chequeForm.valid}" [attr.disabled]="chequeForm.invalid || null">
+                אשר המחאה
+              </button>
+              <div class="shop-activity__action-text-button" (click)="handleBack('cheque')">בטל</div>
+            </div>
           </form>
-          <div class="shop-activity__action">
-            <button class="shop-activity__action-button shop-activity__action-button_gray valid-background">
-              אשר המחאה
-            </button>
-            <div class="shop-activity__action-text-button" (click)="handleBack('cheque')">בטל</div>
-          </div>
         </div>
       </div>
       </div>

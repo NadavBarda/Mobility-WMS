@@ -177,6 +177,7 @@ import { ToNormalNumberPipe } from './Pipes/to-normal-number.pipe';
     MaterialModule
   ],
   providers: [],
+
   bootstrap: [AppComponent]
 })
 export class AppModule { }

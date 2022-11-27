@@ -199,7 +199,7 @@ export class TeudaComponent implements OnInit {
       window.scrollTo(0, 0);
 
       if (this._ss.OneClientInfo === null) {
-        this.router.navigate(['clients'])
+        this.router.navigate(['clients'], {replaceUrl:true})
       }
 
       this.AllClientsHelp = decompress(localStorage.getItem('AllClients'))
@@ -1490,11 +1490,11 @@ export class TeudaComponent implements OnInit {
 
       } else {
 
-        // if (this._ss.CustNum === '10159') {
-        //   for (let x = 0; x < this.HearaExtra.length; x++) {
-        //     this.HearaNewOrder = this.HearaNewOrder + "-" + this.HearaExtra[x].HearaCommet
-        //   }
-        // }
+        if (this._ss.CustNum === '10159') {
+          for (let x = 0; x < this.HearaExtra.length; x++) {
+            this.HearaNewOrder = this.HearaNewOrder + "-" + this.HearaExtra[x].HearaCommet
+          }
+        }
 
         if (this._ss.Heara1 === 1 && this._ss.HearaNewOrder1 === "") {
           alert("חייב להזין הערה 1 ")
