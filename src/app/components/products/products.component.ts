@@ -148,20 +148,21 @@ async ngOnInit() {
             this.router.navigate(['clients'])
             return
           }
+          if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
 
-            if ((this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC >= this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO !== 0) && this._ss.NoObligoCheck !== 1) {
+          } else {
 
-              if (this._ss.OneClientInfo.BCO === 1 ) {
-                alert("התראה: חריגת אובליגו ")
-              }
-
-              if (this._ss.OneClientInfo.BCO === 2 ) {
-                alert(" חסימה עקב חריגת אובליגו ")
-                this.router.navigate(['products'])
-                return
-              }
-
+            if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
+              alert("התראה: חריגת אובליגו ")
             }
+
+            if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
+              alert(" חסימה עקב חריגת אובליגו ")
+              this.router.navigate(['products'])
+              return
+            }
+
+          }
 
             this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange')
             this.windowVisibilitySubscription$ = this.windowVisibilityObservable$.subscribe(() => {
@@ -2312,7 +2313,7 @@ async ngOnInit() {
 
 
   }
- 
+
   public MoveToDohot() {
 
     this._ss.BackToProductsFromTeuda = this.AllProducts
