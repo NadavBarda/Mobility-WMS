@@ -1,30 +1,34 @@
 import { Location } from '@angular/common';
-import { Component, OnInit, OnDestroy,Input } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
+import { Component, OnInit, OnDestroy,Input, LOCALE_ID } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import addUpArrayWithReduce from 'src/app/Helpers/addUpArrayWithReduce';
 import { StoreService } from 'src/app/services/store.service';
 import {ShekelsPipe} from '../../Pipes/shekels.pipe';
 import {ToNormalNumberPipe} from '../../Pipes/to-normal-number.pipe';
 import {Subject,takeUntil} from 'rxjs'
+import { DateAdapter } from '@angular/material/core';
+import { MatChip, MatChipEvent } from '@angular/material/chips';
 
 type Cheque = {
   bank:number;
   branch:number;
-  account:number;
+  accountNumber:number;
   chequeNumber:number;
   dueDate:Date;
-  value:number;
+  amount:number;
 }
 
 @Component({
   selector: 'app-new-receipt',
   templateUrl: './new-receipt.component.html',
-  styleUrls: ['./new-receipt.component.scss']
+  styleUrls: ['./new-receipt.component.scss'],
+  providers:[{provide: LOCALE_ID, useValue: 'he-IL' }]
 })
 export class NewReceiptComponent implements OnInit, OnDestroy {
 
-  constructor(public _ss:StoreService, private _fb:FormBuilder, private _location:Location) { }
+  constructor(public _ss:StoreService, private _fb:FormBuilder, private _location:Location, private _date:DateAdapter<any,'he-IL'>) { }
+
 
   @Input()TotalSumDebtChecked:number
   @Input()DebtArray:any[]
@@ -52,14 +56,17 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
   mainScreen = true;
 
-  chequeForm = this._fb.group({
-    bank:'',
-    branch:'',
-    accountNumber:'',
-    chequeNumber:'',
-    dueDate:'',
-    amount:'',
-  })
+  dates = {min:new Date(), max:new Date( new Date().getTime() + (1000 * 60 * 60 * 24 * 30 * 12 * 10  ) )} // 10 years max
+
+  chequeForm = new FormGroup({
+    bank:new FormControl<number>(null,{nonNullable:true,validators:Validators.required}),
+    remark:new FormControl<string>('',{nonNullable:true}),
+    branch:new FormControl<number>(null,{nonNullable:true,validators:Validators.required}),
+    accountNumber:new FormControl<number>(null,{nonNullable:true,validators:Validators.required}),
+    chequeNumber:new FormControl<number>(null,{nonNullable:true,validators:Validators.required}),
+    dueDate:new FormControl<Date>(this.dates.min,{nonNullable:true,validators:[Validators.min(this.dates.min.getTime()),Validators.max(this.dates.max.getTime())]}),
+    amount:new FormControl<number>(null,{nonNullable:true,validators:[Validators.required, Validators.min(1), Validators.max(1000000)],
+  })})
 
   destroy$ = new Subject<void>()
 
@@ -68,24 +75,21 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
 
+    this._date.setLocale('he-IL')
+
+
     this.totalLeftToPay = this.DebtArray.length ? this.TotalSumDebtChecked : 0
 
-    this.form.controls.cash.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val=>{
+    this.form.controls.cash.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(()=>{
 
-      const {cash} = this.form.controls
-      
-      if (cash.valid){
-        this.totalPaid = +val + addUpArrayWithReduce(this.chequesArray, 'value')
-      }
+      this.renewTotals()
+
 
     })
-
 
     if (this.DebtArray.length){
       this.refrenceNums = this.DebtArray.map(deb=>deb.debtObject.DebtDocNum).join(', ') + '.'
     }
-    console.log(this.refrenceNums);
-
 
   }
 
@@ -111,12 +115,72 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
     }
   }
 
-  formatNumber(){
+  formatNumber(val:'cash'|'amount'){
     const {cash} = this.form.controls
+    const {amount} = this.chequeForm.controls
 
-    if (cash.valid){
+    if (val === 'cash' && cash.valid){
       cash.setValue(new ToNormalNumberPipe().transform(cash.value))
     }
+
+    if (val === 'amount' && amount.valid){
+      amount.setValue(+new ToNormalNumberPipe().transform(amount.value))
+    }
+  }
+
+
+
+  newChequeSubmit(){
+
+    if (this.chequeForm.valid){
+
+      if (this.chequesArray.length && !!this.chequesArray.find(chq=>{
+        return this.chequeForm.value.accountNumber === chq.accountNumber &&
+        this.chequeForm.value.bank === chq.bank &&
+        this.chequeForm.value.branch === chq.branch &&
+        this.chequeForm.value.chequeNumber === chq.chequeNumber })){
+          alert('המחאה זו כבר קיימת ברשימה')
+          return
+        }
+
+        this.chequesArray.push(this.chequeForm.value as Required<typeof this.chequeForm.value>)
+      }
+
+      this.renewTotals()
+
+
+    this.chequeForm.reset()
+
+    this.mainScreen = !this.mainScreen
+  }
+
+  handleChipRemove(ev:MatChipEvent){
+    this.chequesArray.splice(+ev.chip.id, 1)
+
+    this.renewTotals()
+  }
+
+  handleNewReceipt(){
+
+  }
+
+  renewTotals(){
+
+    const chequesTotal = addUpArrayWithReduce(this.chequesArray, 'amount')
+
+    this.totalLeftToPay = this.totalLeftToPay === 0 ? 0 : this.totalLeftToPay - chequesTotal
+
+    this.totalPaid = chequesTotal
+
+    const {cash} = this.form.controls
+
+      if (cash.valid){
+        this.totalPaid = +cash.value + chequesTotal
+        this.totalLeftToPay = this.DebtArray.length ? this.TotalSumDebtChecked - this.totalPaid : 0
+
+      }
+
+
   }
 
 }

@@ -137,7 +137,7 @@ async ngOnInit() {
 
 
           if (!this._ss.DocType || !this._ss.DocTypeName || localStorage.getItem("Updating") || !this._ss.OneClientInfo) {
-            this.router.navigate(["clients"])
+            this.router.navigate(["clients"], {skipLocationChange:true})
             return
           }
 
@@ -145,20 +145,20 @@ async ngOnInit() {
 
           if (this._ss.OneClientInfo.BCU === 1) {
             alert("לקוח חסום")
-            this.router.navigate(['clients'])
+            this.router.navigate(['clients'], {skipLocationChange:true})
             return
           }
-          if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
 
-          } else {
 
-            if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
+          if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC >= this._ss.OneClientInfo.CMC && this._ss.OneClientInfo.BCO !== 0 && this._ss.NoObligoCheck !== 1) {
+
+            if (this._ss.OneClientInfo.BCO === 1) {
               alert("התראה: חריגת אובליגו ")
             }
 
-            if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
+            if (this._ss.OneClientInfo.BCO === 2) {
               alert(" חסימה עקב חריגת אובליגו ")
-              this.router.navigate(['products'])
+              this.router.navigate(['clients'], {skipLocationChange:true})
               return
             }
 
@@ -171,10 +171,10 @@ async ngOnInit() {
                 const date = new Date().toISOString().slice(0, 10)
 
                 if (Datetwo.toString().slice(0, 10) !== date) {
-                  this.router.navigate(['home'])
+                  this.router.navigate(['home'], {skipLocationChange:true})
                 }
               } else {
-                this.router.navigate(['home'])
+                this.router.navigate(['home'], {skipLocationChange:true})
               }
             })
 
@@ -433,8 +433,6 @@ async ngOnInit() {
                 }
               }
 
-              ///////////////////////////////////////////////////////////
-              ///////////////////////////////////////////////////////////
 
 
               if (this._ss.CustomerInformation.RecvVproductsWhenEnter === '1'){
@@ -443,15 +441,12 @@ async ngOnInit() {
 
                   await this.getAllProductsFirst()
                 } catch (error) {
-                  this.router.navigate(['clients'])
+                  this.router.navigate(['clients'], {skipLocationChange:true})
                   return
                 }
 
                 this.updatingProducts = false;
               }
-
-
-
 
 
 
@@ -702,7 +697,7 @@ async ngOnInit() {
 
                       } else {
                         alert("תקלה בקבלת שריון ");
-                        this.router.navigate(['clients'])
+                        this.router.navigate(['clients'], {skipLocationChange:true})
 
                       }
                     }
@@ -718,21 +713,15 @@ async ngOnInit() {
 
                       this.Mode = true
 
-                      // this._ss.SpecPriceSs = res
                       this._ss.SpecPriceSs = res.recordset
 
-                      if (this._ss.SpecPriceSs.length !== 0) {
+                      if (this._ss.SpecPriceSs.length && this._ss.SpecPriceSs[0].ClientId !== this._ss.OneClientInfo.ClientId) {
 
-                        if (this._ss.SpecPriceSs[0].ClientId !== this._ss.OneClientInfo.ClientId) {
-
-                          alert("ארעה שגיאה ,הנך מועבר לדף לקוחות , אנא נסה שנית")
-                          this.router.navigate(['clients'])
-                        }
-
+                        alert("ארעה שגיאה ,הנך מועבר לדף לקוחות , אנא נסה שנית")
+                        this.router.navigate(['clients'], {skipLocationChange:true})
+                        return
                       }
 
-                      // this.AllProductsSearch = res
-                      // this.AllProductsSearch = this.AllProductsSearch.recordset
                       for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
                         this._ss.SpecPriceSs[z].present = { icon: true, showContent: false }
                         // let str = this._ss.SpecPriceSs[z].Product_Name
@@ -764,7 +753,7 @@ async ngOnInit() {
                         }
                       }
 
-                      if (this.AllOrder.length > 0) {
+                      if (this.AllOrder.length) {
                         for (let x = 0; x < this.AllOrder.length; x++) {
                           for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
                             if ( this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId &&this.AllOrder[x].Price === this.AllOrder[x].PermPrice ) {
@@ -988,8 +977,8 @@ async ngOnInit() {
                           if (this._ss.DocType === 74) {
                             this.AllProductsSearch[x].qt = 0
                           }
-                          this.AllProducts = this.AllProductsSearch
                         }
+                        this.AllProducts = this.AllProductsSearch
 
                         if (this.HasMahlakotMain !== 1) {
 
@@ -1388,7 +1377,7 @@ async ngOnInit() {
 
                   } else {
                     alert("תקלה בקבלת שריון ");
-                    this.router.navigate(['clients'])
+                    this.router.navigate(['clients'], {skipLocationChange:true})
 
                   }
 
