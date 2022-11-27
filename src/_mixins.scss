@@ -1,4 +1,9 @@
-@mixin bigger-font{
-    font-size: 20px;
-    line-height: 20px;
-  }
+@mixin bigger-font {
+  font-size: 20px;
+  line-height: 20px;
+}
+
+@mixin valid-background {
+  background: var(--valid-color);
+  box-shadow: 1px 4px 14px 0 var(--valid-color, #f65944);
+}
