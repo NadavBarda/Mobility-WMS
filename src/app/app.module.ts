@@ -79,6 +79,7 @@ import { ShouldStockShowPipe } from './Pipes/should-stock-show.pipe';
 import { SetViewPipe } from './Pipes/set-view.pipe';
 import { ShekelsPipe } from './Pipes/shekels.pipe';
 import { MaterialModule } from './modules/material/material.module';
+import { ToNormalNumberPipe } from './Pipes/to-normal-number.pipe';
 
 
 
@@ -152,7 +153,8 @@ import { MaterialModule } from './modules/material/material.module';
     NewReceiptComponent,
     ShouldStockShowPipe,
     SetViewPipe,
-    ShekelsPipe
+    ShekelsPipe,
+    ToNormalNumberPipe
 
 
   ],
@@ -175,6 +177,7 @@ import { MaterialModule } from './modules/material/material.module';
     MaterialModule
   ],
   providers: [],
+
   bootstrap: [AppComponent]
 })
 export class AppModule { }

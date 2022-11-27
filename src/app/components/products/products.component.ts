@@ -99,6 +99,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   public IgnorMinPrice
 
+  updatingProducts = false;
+
   allGroupDiscounts: AllGroupDiscounts[] = []
 
   windowVisibilityObservable$: Observable<Event>
@@ -107,8 +109,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   AllOrder$
 
   @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
-  ngOnInit(): void {
-
+async ngOnInit() {
 
     this.form = this._fb.group({
       ProductSearch: ["", Validators.required],
@@ -132,51 +133,36 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
     );
 
-    this._ss.BackFromClientCard = false
+         this._ss.BackFromClientCard = false
 
 
-    if (this._ss.DocType === null || this._ss.DocTypeName === null || this._ss.DocType === undefined || this._ss.DocTypeName === undefined) {
-
-      this.router.navigate(["clients"])
-    } else {
-
-      if (localStorage.getItem("Updating") === null) {
-
-        if (this._ss.OneClientInfo === null) {
-          this.router.navigate(['clients'])
-        } else {
+          if (!this._ss.DocType || !this._ss.DocTypeName || localStorage.getItem("Updating") || !this._ss.OneClientInfo) {
+            this.router.navigate(["clients"], {skipLocationChange:true})
+            return
+          }
 
           console.log(this._ss.OneClientInfo)
 
           if (this._ss.OneClientInfo.BCU === 1) {
             alert("לקוח חסום")
-            this.router.navigate(['clients'])
-          } else {
+            this.router.navigate(['clients'], {skipLocationChange:true})
+            return
+          }
 
-            if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
 
-            } else {
+          if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC >= this._ss.OneClientInfo.CMC && this._ss.OneClientInfo.BCO !== 0 && this._ss.NoObligoCheck !== 1) {
 
-              if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
-                alert("התראה: חריגת אובליגו ")
-              }
-
-              if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
-                alert(" חסימה עקב חריגת אובליגו ")
-                this.router.navigate(['products'])
-              }
+            if (this._ss.OneClientInfo.BCO === 1) {
+              alert("התראה: חריגת אובליגו ")
             }
-            // console.log(performance.now())
-            // if (navigator.onLine){
-            //   this._ss.getDiscountedItemsOnEntryToProducts().subscribe({
-            //     next:(res:any)=>{
-            //       // console.log(performance.now())
-            //       this.filteredGroupDiscountsOnlyIfPinkOrBlue = res.recordset
-            //       console.log('got discounts')
-            //     },error:err=>{
-            //       console.log(err)
-            //     }})
-            //   }
+
+            if (this._ss.OneClientInfo.BCO === 2) {
+              alert(" חסימה עקב חריגת אובליגו ")
+              this.router.navigate(['clients'], {skipLocationChange:true})
+              return
+            }
+
+          }
 
             this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange')
             this.windowVisibilitySubscription$ = this.windowVisibilityObservable$.subscribe(() => {
@@ -185,27 +171,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 const date = new Date().toISOString().slice(0, 10)
 
                 if (Datetwo.toString().slice(0, 10) !== date) {
-                  this.router.navigate(['home'])
+                  this.router.navigate(['home'], {skipLocationChange:true})
                 }
               } else {
-                this.router.navigate(['home'])
+                this.router.navigate(['home'], {skipLocationChange:true})
               }
             })
 
-            if (this._ss.DocType === null) {
-              this.router.navigate(['clients'])
-            }
-
-            this.online = window.navigator.onLine;
-            this.windowWidth = window.innerWidth;
-            this.windowHeight = window.innerHeight;
+            this.online = navigator.onLine;
+            this.windowWidth = innerWidth;
+            this.windowHeight = innerHeight;
             this._ss.FromProductsToDohot = false
 
-            window.scrollTo(0, 0);
+            scrollTo(0, 0);
 
             this.FilterMigvanFilter = this._ss.FilterMigvan
 
             this._ss.FilterMigvan = []
+
+
 
             for (let x = 0; x < this.FilterMigvanFilter.length; x++) {
 
@@ -214,6 +198,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
               }
 
             }
+
 
 
 
@@ -250,29 +235,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
             this.AddProductTrueOrFalse = localStorage.getItem("AddProduct") ?? this.AddProductTrueOrFalse;
 
-            // if (addProduct !== null) {
-            //   this.AddProductTrueOrFalse = addProduct
-            // }
-
             if (this._ss.CustomerInformation.CustNum === '10033') {
               this.AddProductTrueOrFalse = '1'
             }
 
             this.Admin = localStorage.getItem("Admin") ?? this.Admin
 
-            // if (localStorage.getItem("Admin") !== null) {
-            //   this.Admin = localStorage.getItem("Admin")
-            // }
-
             this.ShowProfit = localStorage.getItem("ShowProfit") ?? this.ShowProfit
-            // if (localStorage.getItem("ShowProfit") !== null) {
-            //   this.ShowProfit = localStorage.getItem("ShowProfit")
-            // }
 
             this.IsHistFirst = localStorage.getItem('IsHistFirst') ?? this.IsHistFirst
-            // if (localStorage.getItem('IsHistFirst') !== null) {
-            //   this.IsHistFirst = localStorage.getItem('IsHistFirst')
-            // }
 
             if (this._ss.CustomerInformation.CustExtra === '1') {
               this.IsHistFirst = '1'
@@ -280,20 +251,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
             this._ss.SeeTotalPrice = localStorage.getItem('SeeTotalPrice') ?? this._ss.SeeTotalPrice
 
-            // if (localStorage.getItem('SeeTotalPrice') !== null) {
-            //   this._ss.SeeTotalPrice = localStorage.getItem('SeeTotalPrice')
-            // }
-
             this.productType = localStorage.getItem("view") ?? this.productType
-            // if (localStorage.getItem("view") !== null) {
-            //   this.productType = localStorage.getItem("view")
-            // }
 
             this.SeeDateOrNumOfTimes = localStorage.getItem("SeeDateOrNumOfTimes") ?? this.SeeDateOrNumOfTimes
-
-            // if (localStorage.getItem("SeeDateOrNumOfTimes") !== null) {
-            //   this.SeeDateOrNumOfTimes = localStorage.getItem("SeeDateOrNumOfTimes")
-            // }
 
             const isAnOrder = localStorage.getItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
 
@@ -374,7 +334,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                         localStorage.setItem('SaveMainGroups', JSON.stringify(this._ss.SaveMainGroups))
 
-                        //
                         this._ss.SecondGroupSecond().subscribe(
                           res => {
 
@@ -384,8 +343,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                           }
                         )
-                        //
-
                       }
 
                     )
@@ -394,8 +351,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 } else {
 
-                  this.Groups = this._ss.SaveMainGroups
-                  this.GroupsSearch = this._ss.SaveMainGroups
+                  this.Groups = this.GroupsSearch = this._ss.SaveMainGroups
 
                 }
 
@@ -406,16 +362,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 this.GroupsSearch = this.Groups = this.GroupCompany.filter(gc => gc.company === this._ss.OneClientInfo.company)
 
-
-                // this.Groups = []
-                // for (let x = 0; x < this.GroupCompany.length; x++) {
-                //   if (this.GroupCompany[x].company === this._ss.OneClientInfo.company) {
-                //     this.Groups.push(this.GroupCompany[x])
-                //   }
-                // }
-
-                // this.GroupsSearch = this.Groups
-
               }
             } else {
 
@@ -424,26 +370,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               this.GroupsSearch = this.Groups = this.GroupCompany.filter(gc => gc.company === this._ss.OneClientInfo.company)
 
-              // this.Groups = []
-              // for (let x = 0; x < this.GroupCompany.length; x++) {
-              //   if (this.GroupCompany[x].company === this._ss.OneClientInfo.company) {
-              //     this.Groups.push(this.GroupCompany[x])
-              //   }
-              // }
-
-              // this.GroupsSearch = this.Groups
-
             }
 
             this.Mode = this.online
-
-            // if (this.online === true) {
-            //   this.Mode = true
-            // }
-
-            // if (this.online === false) {
-            //   this.Mode = false
-            // }
 
             if (localStorage.getItem("work") !== null) {
 
@@ -504,8 +433,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 }
               }
 
-              ///////////////////////////////////////////////////////////
-              ///////////////////////////////////////////////////////////
+
+
+              if (this._ss.CustomerInformation.RecvVproductsWhenEnter === '1'){
+                this.updatingProducts = true
+                try {
+
+                  await this.getAllProductsFirst()
+                } catch (error) {
+                  this.router.navigate(['clients'], {skipLocationChange:true})
+                  return
+                }
+
+                this.updatingProducts = false;
+              }
+
+
 
               if (this._ss.CustomerInformation.CustChange8 == '1' && !this._ss.allGroupDiscounts.length) {
                 const response = confirm('חלה תקלה בעת חישוב הנחות קבוצתיות, האם לנסות שוב?')
@@ -605,39 +548,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
               }
 
 
-              ///////////////////////////////////////////////////////////
-              ///////////////////////////////////////////////////////////
 
-              // if(this._ss.CustomerInformation.CustNum === '100431' || this._ss.CustomerInformation.CustNum === '521' || this._ss.CustomerInformation.CustNum === '10043' || this._ss.CustomerInformation.CustNum === '52' || this._ss.CustomerInformation.CustNum === '10193' ){
-
-              //   for(let x =0;x<this._ss.Mehironim.length;x++){
-
-              //     if(this._ss.OneClientInfo.CPL === this._ss.Mehironim[x].pl && this._ss.OneClientInfo.company === this._ss.Mehironim[x].cm && this.testpop[0].ProductId === this._ss.Mehironim[x].it.toLowerCase() ){
-              //       this.AllProductsSearch[this.AllProductsSearch.indexOf(this.AllProductsSearch.find(ob =>ob.ProductId === this._ss.Mehironim[x].it))].ShowPrice = this._ss.Mehironim[x].prc
-              //       this.AllProductsSearch[this.AllProductsSearch.indexOf(this.AllProductsSearch.find(ob =>ob.ProductId === this._ss.Mehironim[x].it))].Price = this._ss.Mehironim[x].prc
-              //       this.AllProductsSearch[this.AllProductsSearch.indexOf(this.AllProductsSearch.find(ob =>ob.ProductId === this._ss.Mehironim[x].it))].NetPrice = this._ss.Mehironim[x].prc
-              //       this.AllProductsSearch[this.AllProductsSearch.indexOf(this.AllProductsSearch.find(ob =>ob.ProductId === this._ss.Mehironim[x].it))].MinPrice = this._ss.Mehironim[x].mn
-              //       this.AllProductsSearch[this.AllProductsSearch.indexOf(this.AllProductsSearch.find(ob =>ob.ProductId === this._ss.Mehironim[x].it))].discount = this._ss.Mehironim[x].dsc
-              //       this.AllProductsSearch[this.AllProductsSearch.indexOf(this.AllProductsSearch.find(ob =>ob.ProductId === this._ss.Mehironim[x].it))].CPP = this._ss.Mehironim[x].prof
-
-              //       this.testpop[0].ShowPrice = this._ss.Mehironim[x].prc
-              //       this.testpop[0].Price = this._ss.Mehironim[x].prc
-              //       this.testpop[0].NetPrice = this._ss.Mehironim[x].prc
-              //       this.testpop[0].MinPrice = this._ss.Mehironim[x].mn
-              //       this.testpop[0].discount = this._ss.Mehironim[x].dsc
-              //       this.testpop[0].CPP = this._ss.Mehironim[x].prof
-
-              //     }
-              //   }
-
-              // }
-
-
-              ///////////////////////////////////////////////////////////
-              ///////////////////////////////////////////////////////////
-              // console.log(window && window?.navigator && window.navigator['connection'] && window.navigator['connection']['downlink'] ? window.navigator['connection']['downlink'] : 'no downlink or connection variables');
-
-              if (this.online === true && this._ss.CustomerInformation?.SkipRequest != 1) {
+              if (this.online === true && this._ss.CustomerInformation.SkipRequest !== '1') {
 
                 if (this._ss.DocType === 88) {
                   this.ExtraInfoClient = true
@@ -650,7 +562,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
                         this.AllProductsSearch[z].present = { icon: true, showContent: false }
                         let str = this.AllProductsSearch[z].Product_Name
                         let strid = this.AllProductsSearch[z].ProductId
-                        // this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
                         this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase()
                         this.AllProductsSearch[z].TeudaQuantity = 0
                         this.AllProductsSearch[z].TeudaPackQuantity = 0
@@ -705,9 +616,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                       for (let x = 0; x < this.AllProducts.length; x++) {
                         this.AllProducts[x].TeudaTotalRow =
-                          this.AllProducts[x].TeudaQuantity =
-                          this.AllProducts[x].TeudaPackQuantity =
-                          this.AllProducts[x].TeudaBonusQuantity = 0
+                        this.AllProducts[x].TeudaQuantity =
+                        this.AllProducts[x].TeudaPackQuantity =
+                        this.AllProducts[x].TeudaBonusQuantity = 0
                         this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
                         this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
                         this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
@@ -786,7 +697,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                       } else {
                         alert("תקלה בקבלת שריון ");
-                        this.router.navigate(['clients'])
+                        this.router.navigate(['clients'], {skipLocationChange:true})
 
                       }
                     }
@@ -794,7 +705,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 } else {
                   this.ExtraInfoClient = true
-                  // console.log(window && window?.navigator && window.navigator['connection'] && window.navigator['connection']['downlink'] ? window.navigator['connection']['downlink'] : 'no downlink or connection variables');
 
                   this._ss.GetAllPrices().subscribe({
                     next: (res: any) => {
@@ -803,26 +713,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                       this.Mode = true
 
-                      // this._ss.SpecPriceSs = res
                       this._ss.SpecPriceSs = res.recordset
 
-                      if (this._ss.SpecPriceSs.length !== 0) {
+                      if (this._ss.SpecPriceSs.length && this._ss.SpecPriceSs[0].ClientId !== this._ss.OneClientInfo.ClientId) {
 
-                        if (this._ss.SpecPriceSs[0].ClientId !== this._ss.OneClientInfo.ClientId) {
-
-                          alert("ארעה שגיאה ,הנך מועבר לדף לקוחות , אנא נסה שנית")
-                          this.router.navigate(['clients'])
-                        }
-
+                        alert("ארעה שגיאה ,הנך מועבר לדף לקוחות , אנא נסה שנית")
+                        this.router.navigate(['clients'], {skipLocationChange:true})
+                        return
                       }
 
-                      // this.AllProductsSearch = res
-                      // this.AllProductsSearch = this.AllProductsSearch.recordset
                       for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
                         this._ss.SpecPriceSs[z].present = { icon: true, showContent: false }
-                        let str = this._ss.SpecPriceSs[z].Product_Name
+                        // let str = this._ss.SpecPriceSs[z].Product_Name
                         let strid = this._ss.SpecPriceSs[z].ProductId
-                        // this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
                         this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase()
                         this._ss.SpecPriceSs[z].TeudaQuantity = 0
                         this._ss.SpecPriceSs[z].TeudaPackQuantity = 0
@@ -850,10 +753,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
                         }
                       }
 
-                      if (this.AllOrder.length > 0) {
+                      if (this.AllOrder.length) {
                         for (let x = 0; x < this.AllOrder.length; x++) {
                           for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-                            if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
+                            if ( this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId &&this.AllOrder[x].Price === this.AllOrder[x].PermPrice ) {
                               this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice
                               this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount
                             }
@@ -1074,8 +977,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
                           if (this._ss.DocType === 74) {
                             this.AllProductsSearch[x].qt = 0
                           }
-                          this.AllProducts = this.AllProductsSearch
                         }
+                        this.AllProducts = this.AllProductsSearch
 
                         if (this.HasMahlakotMain !== 1) {
 
@@ -1097,9 +1000,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
                       this.ExtraInfoClient = false
 
                       for (let x = 0; x < this.AllProducts.length; x++) {
-                        this.AllProducts[x].TeudaTotalRow = 0
-                        this.AllProducts[x].TeudaQuantity = 0
-                        this.AllProducts[x].TeudaPackQuantity = 0
+                        this.AllProducts[x].TeudaTotalRow =
+                        this.AllProducts[x].TeudaQuantity =
+                        this.AllProducts[x].TeudaPackQuantity =
                         this.AllProducts[x].TeudaBonusQuantity = 0
                         this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
                         this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
@@ -1474,13 +1377,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                   } else {
                     alert("תקלה בקבלת שריון ");
-                    this.router.navigate(['clients'])
+                    this.router.navigate(['clients'], {skipLocationChange:true})
 
                   }
 
                 } else {
 
-                  /////////
                   if (this._ss.AllProductsInfo !== null && this._ss.AllProductsPricess !== null) {
 
                     this._ss.SpecPriceSs = []
@@ -1571,7 +1473,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
                         let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
 
                         if (data === undefined && data2 !== undefined) {
-
                           this._ss.SpecPriceSs.push(data2)
                         }
 
@@ -1745,11 +1646,24 @@ export class ProductsComponent implements OnInit, OnDestroy {
                       this.FilterProductName()
                       this.GeneralFunction()
                     }, 200);
+
+                    console.log(this.AllProducts);
+
+                    this.AllProducts.sort((a,b)=>{
+                      return Intl.Collator('he').compare((a.DefaultOrderBY || ''),(b.DefaultOrderBY || ''))
+                    })
+
                   } else {
+
                     this.AllProducts = this.AllProductsSearch
+                    console.log(this.AllProducts);
 
                     this.onepush = true
                     this.ExtraInfoClient = false
+
+                    this.AllProducts.sort((a,b)=>{
+                      return Intl.Collator('he').compare((a.DefaultOrderBY || ''),(b.DefaultOrderBY || ''))
+                    })
                     setTimeout(() => {
                       this.FilterProductName()
                       this.GeneralFunction()
@@ -1759,18 +1673,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 }
 
 
+
+
+
               }
             }
-
-          }
-
-        }
-
-      } else {
-        this.router.navigate(['clients'])
-      }
-
-    }
 
   }
 
@@ -1784,9 +1691,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
 
   }
-
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
 
 
   public isConnectionFastEnough() {
@@ -1812,6 +1716,32 @@ export class ProductsComponent implements OnInit, OnDestroy {
         return ''
     }
   }
+
+  async getAllProductsFirst() {
+    await new Promise<void>((resolve, reject) => {
+      this._ss.GetAllProducts().subscribe({
+        next: res => {
+
+          if (typeof res === 'string') {
+            return reject()
+          }
+
+          this.AllProducts = res.recordset
+
+          localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
+
+          return resolve()
+        },
+        error: err => {
+          return reject()
+        }
+      }
+      )
+    }
+    )
+  }
+
+
 
   public FilterProductName() {
 
@@ -1940,10 +1870,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
     )
 
   }
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
   //==========================================================================================================================================================>
 
   public CloseProductKmotPop() {
@@ -2091,13 +2017,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
   //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
 
   public FilterGroup = []
-
 
   public FilterGroups(mg) {
 
@@ -2154,44 +2075,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     }
 
-
-
-    // this._ss.SecondGroup(mg).subscribe(
-    //   res=>{
-
-    //     this.Groups = res
-    //     this.Groups = this.Groups.recordset
-    //     this.GroupsSearch = this.Groups
-
-    //   }
-    // )
-
   }
-
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   public OpenSanen() {
 
@@ -2418,21 +2302,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
   }
-  //==========================================================================================================================================================>
-  // public SearchStyleChange() {
 
-  //   this.showHideMenu(false)
-
-  //   if (this._ss.SearchStyle === 0) {
-  //     this._ss.SearchStyle = 1
-  //     localStorage.setItem("SearchStyle", "1")
-  //   } else {
-  //     this._ss.SearchStyle = 0
-  //     localStorage.setItem("SearchStyle", "0")
-  //   }
-
-  // }
-  //==========================================================================================================================================================>
   public MoveToDohot() {
 
     this._ss.BackToProductsFromTeuda = this.AllProducts
@@ -2702,17 +2572,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this.showHideSortPopup(false, 'remember')
   }
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   public InOrderProducts() {
     this.virtualScroll.scrollToIndex(0);
@@ -3123,9 +2982,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
 
   public GeneralFunction() {
 
@@ -3134,31 +2990,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.router.navigate(["clients"])
     } else {
 
-      // console.clear()
-
       //MIVZA
 
-      // for (const order of this.AllOrder) {
-      // console.log({ AllOrder: this.AllOrder })
-      // }
-
       for (let x = 0; x < this.AllOrder.length; x++) {
+
+        const {ProductId,IfChangePriceOrDisc,TeudaQuantity,TeudaPackQuantity} = this.AllOrder[x]
 
 
         if (this._ss.MivzaA !== null && !this.AllOrder[x].passedCustGroup) {
 
-          console.log("is MivzaA")
-
           for (let y = 0; y < this._ss.MivzaA.length; y++) {
 
-            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 1 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
+            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === ProductId && this._ss.MivzaA[y].Level === 1 && IfChangePriceOrDisc === 0) {
 
-              if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+              if (TeudaQuantity >= this._ss.MivzaA[y].FromQty && TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 
                 if (this._ss.OneClientInfo.HM === 1) {
                   this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-                  // const from = Math.floor( (this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)  / this._ss.MivzaA[y].BonusGet)
-                  // this.AllOrder[x].TeudaBonusQuantity = Math.floor( (this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)  / this._ss.MivzaA[y].FromQty) * this._ss.MivzaA[y].BonusGet
+                  // const from = Math.floor( (TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)  / this._ss.MivzaA[y].BonusGet)
+                  // this.AllOrder[x].TeudaBonusQuantity = Math.floor( (TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)  / this._ss.MivzaA[y].FromQty) * this._ss.MivzaA[y].BonusGet
                 }
 
                 this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
@@ -3168,7 +3018,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
               }
-              else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+              else if (TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 
                 if (this._ss.OneClientInfo.HM === 1) {
                   this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
@@ -3192,9 +3042,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
               }
 
             }
-            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 2 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
+            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === ProductId && this._ss.MivzaA[y].Level === 2 && IfChangePriceOrDisc === 0) {
 
-              if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+              if (TeudaQuantity >= this._ss.MivzaA[y].FromQty && TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 
                 if (this._ss.OneClientInfo.HM === 1) {
                   this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
@@ -3206,7 +3056,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
               }
-              else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+              else if (TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 
                 if (this._ss.OneClientInfo.HM === 1) {
                   this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
@@ -3220,9 +3070,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
               }
 
             }
-            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 3 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
+            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === ProductId && this._ss.MivzaA[y].Level === 3 && IfChangePriceOrDisc === 0) {
 
-              if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+              if (TeudaQuantity >= this._ss.MivzaA[y].FromQty && TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 
                 if (this._ss.OneClientInfo.HM === 1) {
                   this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
@@ -3233,7 +3083,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
               }
-              else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+              else if (TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 
                 if (this._ss.OneClientInfo.HM === 1) {
                   this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
@@ -3247,9 +3097,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
           }
 
             }
-            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 4 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
+            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === ProductId && this._ss.MivzaA[y].Level === 4 && IfChangePriceOrDisc === 0) {
 
-              if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+              if (TeudaQuantity >= this._ss.MivzaA[y].FromQty && TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 
                 if (this._ss.OneClientInfo.HM === 1) {
                   this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
@@ -3260,7 +3110,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
               }
-              else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+              else if (TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 
                 if (this._ss.OneClientInfo.HM === 1) {
                   this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
@@ -3274,9 +3124,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
               }
 
             }
-            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 5 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
+            if (this._ss.MivzaA[y].ItemCode.toLowerCase() === ProductId && this._ss.MivzaA[y].Level === 5 && IfChangePriceOrDisc === 0) {
 
-              if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+              if (TeudaQuantity >= this._ss.MivzaA[y].FromQty && TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 
                 if (this._ss.OneClientInfo.HM === 1) {
                   this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
@@ -3287,7 +3137,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
               }
-              else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+              else if (TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 
                 if (this._ss.OneClientInfo.HM === 1) {
                   this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
@@ -3315,10 +3165,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
             this.AllOrder[x].ArizotPrice = this.AllOrder[x].Price * (this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)
             this.AllOrder[x].YehidotPrice = this.AllOrder[x].Price * this.AllOrder[x].TeudaQuantity
-            this.TotalSumOAllOrder += this.AllOrder[x].YehidotPrice
-            this.TotalSumOAllOrder += this.AllOrder[x].ArizotPrice
             this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].ArizotPrice + this.AllOrder[x].YehidotPrice
-
+            this.TotalSumOAllOrder += this.AllOrder[x].TeudaTotalRow
           }
 
           localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
@@ -3365,27 +3213,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
             }
-
-            // localStorage.setItem("AllProducts", compress(JSON.stringify(this.AllProducts)))
-          }, 100);
-
-
+          }, 0);
         }
-
-      }, 100);
-
+      }, 0);
     }
-
   }
 
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   public DeleteTeudaProducts() {
 
@@ -3409,10 +3242,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }, 100);
 
   }
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   public Mehiron({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ShowPrice: DocNetPrice, ItemPicName, BD, BP, BM, qt, BS }) {
 
@@ -3564,9 +3393,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
 
   }
-
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   public AddedSuccess = false
   public CloseAddedSuccess() {
@@ -3577,7 +3403,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.form.controls['NewProductAddKamot'].reset()
     this.form.controls['NewProductAddHeara'].reset()
   }
-  //==========================================================================================================================================================>
   //==========================================================================================================================================================>
 
   public AddAhuz = 0
@@ -3724,11 +3549,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
-
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   public ChangePriceClickLastPriceFunctionMinPrice(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, DocNetPrice, NetPrice, ItemPicName, BD, BP, BM, qt, BS) {
 
@@ -3770,30 +3590,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
         } else {
 
-          this.AllOrder.push({
-            Stock: Stock,
-            ProductId: ProductId,
-            Product_Name: Product_Name,
+          this.AllOrder.push({ Stock, ProductId, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS, Product_Name, ItemPack,
             Price: MinPrice,
             PermPrice: Price,
-            ItemPack: ItemPack,
             TeudaQuantity: 0,
             TeudaPackQuantity: 0,
             TeudaBonusQuantity: 0,
             YehidotPrice: 0,
             ArizotPrice: 0,
-            ItemBarcode: ItemBarcode,
             TeudaItemRemark: "",
             TeudaRemark: "",
             ChangePrice: MinPrice,
             ChangeDiscount: 0,
-            ItemPicName: ItemPicName,
-            BD: BD,
-            BP: BP,
-            BM: BM,
-            MinPrice: MinPrice,
-            qt: qt,
-            BS: BS,
             Ptve: this._ss.VersionNumber,
             Duplicate: "false",
             DuplicateOrder: "false",
@@ -3902,11 +3710,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
       }, 250);
     }
   }
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
+
   public LastAmount(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, NetPrice, ItemPicName, BD, BP, docquantity, BM, qt, BS) {
 
     if (qt === 0 || qt === 3) {
