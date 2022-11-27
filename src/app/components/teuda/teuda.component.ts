@@ -199,7 +199,7 @@ export class TeudaComponent implements OnInit {
       window.scrollTo(0, 0);
 
       if (this._ss.OneClientInfo === null) {
-        this.router.navigate(['clients'], {replaceUrl:true})
+        this.router.navigate(['clients'])
       }
 
       this.AllClientsHelp = decompress(localStorage.getItem('AllClients'))

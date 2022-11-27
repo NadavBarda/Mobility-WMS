@@ -2,7 +2,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
-import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { FormControl } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
@@ -18,6 +18,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
+  public form: FormGroup
 
   public AllClients = []
 
@@ -56,17 +57,6 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
   destroy$: Subject<void> = new Subject()
 
-  agentControl = new FormControl<string[]>([])
-  docTypeControl = new FormControl<string[]>([])
-
-  public form = this._fb.group({
-    ClientSearch: ["", Validators.required],
-    FromDate: ["", Validators.required],
-    ToDate: ["", [Validators.required, Validators.min(this.minDate.getTime())]],
-    DocType: this.docTypeControl,
-    Agent: this.agentControl,
-    Page: this.numOfItemsPerPage
-  })
 
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
@@ -84,8 +74,14 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
     this._ss.CompanyNumForDuplicate = null
 
-    // this.form.controls.Agent.setValue([])
-    // this.form.controls.DocType.setValue([])
+    this.form = this._fb.group({
+      ClientSearch: ["", Validators.required],
+      FromDate: ["", Validators.required],
+      ToDate: ["", [Validators.required, Validators.min(this.minDate.getTime())]],
+      DocType: [[]],
+      Agent: [[]],
+      Page: [this.numOfItemsPerPage]
+    })
 
     window.scrollTo(0, 0);
 
@@ -182,8 +178,6 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
           for (const val of this.AgentMap.values()) {
             this.AgentArray.push(val)
           }
-
-          this.AgentArray.sort((a,b)=>a - b)
 
           this._ss.adminBizoaSearchArrays = {
             DocArr: this.DocArr,
@@ -298,8 +292,8 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
     this.FilterLoading = true
     this.currentPage = 1
 
-    const agentArr = this.form.controls['Agent'].value
-    const docArr = this.form.controls['DocType'].value
+    const agentArr: string[] = this.form.controls['Agent'].value
+    const docArr: string[] = this.form.controls['DocType'].value
     const dateFilter = this.dateSortArr.findIndex(d => d)
 
     console.log({ agentArr, docArr, dateFilter })
@@ -322,10 +316,10 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
         searcher = this.AllClientsSearch.slice(0, 20)
         break;
       case 2:
-        searcher = this.AllClientsSearch.filter(client => new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() >= startOfMonth.getTime())
+        searcher = this.AllClientsSearch.filter(client => new Date(client.DocCreateDate).getTime() > startOfMonth.getTime())
         break;
       case 3:
-        searcher = this.AllClientsSearch.filter(client => new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() >= pastMonth.getTime() && new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() < startOfMonth.getTime())
+        searcher = this.AllClientsSearch.filter(client => new Date(client.DocCreateDate).getTime() > pastMonth.getTime() && new Date(client.DocCreateDate).getTime() < startOfMonth.getTime())
         break;
       case 4:
         searcher = this.AllClientsSearch.filter(client => new Date(client.dtorder).getTime() > (today.getTime() - this.monthInMS) && new Date(client.dtorder).getTime() < today.getTime())
@@ -412,8 +406,6 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
     this.form.reset()
     this.form.controls['Page'].setValue(numOfItems)
-    this.form.controls.Agent.setValue([])
-    this.form.controls.DocType.setValue([])
     this.currentPage = 1
 
     this.HelpAllClients = []

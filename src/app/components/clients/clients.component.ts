@@ -599,8 +599,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                 this.Status = "מייד מסיימים..."
                                                 setTimeout(() => {
                                                   if (this._ss.isMovingToDohot) {
-                                                    console.log('object');
-                                                    this.router.navigate(['dohot'],{replaceUrl:true})
+                                                    this.router.navigate(['dohot'])
                                                     return
                                                   }
                                                   window.location.reload()
@@ -610,7 +609,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                 this.Status = "מייד מסיימים..."
                                                 setTimeout(() => {
                                                   if (this._ss.isMovingToDohot) {
-                                                    this.router.navigate(['dohot'],{replaceUrl:true})
+                                                    this.router.navigate(['dohot'])
                                                     return
                                                   }
                                                   window.location.reload()
@@ -623,7 +622,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                             this.Status = "מייד מסיימים..."
                                             setTimeout(() => {
                                               if (this._ss.isMovingToDohot) {
-                                                this.router.navigate(['dohot'],{replaceUrl:true})
+                                                this.router.navigate(['dohot'])
                                                 return
                                               }
                                               window.location.reload()
@@ -636,7 +635,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                         this.Status = "מייד מסיימים..."
                                         setTimeout(() => {
                                           if (this._ss.isMovingToDohot) {
-                                            this.router.navigate(['dohot'],{replaceUrl:true})
+                                            this.router.navigate(['dohot'])
                                             return
                                           }
                                           window.location.reload()
@@ -649,7 +648,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                     this.Status = "מייד מסיימים..."
                                     setTimeout(() => {
                                       if (this._ss.isMovingToDohot) {
-                                        this.router.navigate(['dohot'],{replaceUrl:true})
+                                        this.router.navigate(['dohot'])
                                         return
                                       }
                                       window.location.reload()
@@ -661,7 +660,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                 this.Status = "מייד מסיימים..."
                                 setTimeout(() => {
                                   if (this._ss.isMovingToDohot) {
-                                    this.router.navigate(['dohot'],{replaceUrl:true})
+                                    this.router.navigate(['dohot'])
                                     return
                                   }
                                   window.location.reload()
@@ -674,7 +673,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                             this.Status = "מייד מסיימים..."
                             setTimeout(() => {
                               if (this._ss.isMovingToDohot) {
-                                this.router.navigate(['dohot'],{replaceUrl:true})
+                                this.router.navigate(['dohot'])
                                 return
                               }
                               window.location.reload()
@@ -687,7 +686,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                         this.Status = "מייד מסיימים..."
                         setTimeout(() => {
                           if (this._ss.isMovingToDohot) {
-                            this.router.navigate(['dohot'],{replaceUrl:true})
+                            this.router.navigate(['dohot'])
                             return
                           }
                           window.location.reload()
@@ -700,7 +699,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                     this.Status = "מייד מסיימים..."
                     setTimeout(() => {
                       if (this._ss.isMovingToDohot) {
-                        this.router.navigate(['dohot'],{replaceUrl:true})
+                        this.router.navigate(['dohot'])
                         return
                       }
                       window.location.reload()
@@ -713,7 +712,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                 alert("תקלה בשרת, לא עודכנו מוצרים חדשים");
                 setTimeout(() => {
                   if (this._ss.isMovingToDohot) {
-                    this.router.navigate(['dohot'],{replaceUrl:true})
+                    this.router.navigate(['dohot'])
                     return
                   }
                   window.location.reload()
@@ -855,7 +854,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                               this.Status = "מייד מסיימים..."
                                                               setTimeout(() => {
                                                                 if (this._ss.isMovingToDohot) {
-                                                                  this.router.navigate(['dohot'],{replaceUrl:true})
+                                                                  this.router.navigate(['dohot'])
                                                                   return
                                                                 }
                                                                 window.location.reload()
@@ -865,7 +864,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                               this.Status = "מייד מסיימים..."
                                                               setTimeout(() => {
                                                                 if (this._ss.isMovingToDohot) {
-                                                                  this.router.navigate(['dohot'],{replaceUrl:true})
+                                                                  this.router.navigate(['dohot'])
                                                                   return
                                                                 }
                                                                 window.location.reload()
@@ -878,7 +877,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                           this.Status = "מייד מסיימים..."
                                                           setTimeout(() => {
                                                             if (this._ss.isMovingToDohot) {
-                                                              this.router.navigate(['dohot'],{replaceUrl:true})
+                                                              this.router.navigate(['dohot'])
                                                               return
                                                             }
                                                             window.location.reload()
@@ -891,7 +890,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                       this.Status = "מייד מסיימים..."
                                                       setTimeout(() => {
                                                         if (this._ss.isMovingToDohot) {
-                                                          this.router.navigate(['dohot'],{replaceUrl:true})
+                                                          this.router.navigate(['dohot'])
                                                           return
                                                         }
                                                         window.location.reload()
@@ -904,7 +903,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                   this.Status = "מייד מסיימים..."
                                                   setTimeout(() => {
                                                     if (this._ss.isMovingToDohot) {
-                                                      this.router.navigate(['dohot'],{replaceUrl:true})
+                                                      this.router.navigate(['dohot'])
                                                       return
                                                     }
                                                     window.location.reload()
@@ -916,7 +915,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                               this.Status = "מייד מסיימים..."
                                               setTimeout(() => {
                                                 if (this._ss.isMovingToDohot) {
-                                                  this.router.navigate(['dohot'],{replaceUrl:true})
+                                                  this.router.navigate(['dohot'])
                                                   return
                                                 }
                                                 window.location.reload()
@@ -927,7 +926,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                           this.Status = "מייד מסיימים..."
                                           setTimeout(() => {
                                             if (this._ss.isMovingToDohot) {
-                                              this.router.navigate(['dohot'],{replaceUrl:true})
+                                              this.router.navigate(['dohot'])
                                               return
                                             }
                                             window.location.reload()
@@ -939,7 +938,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                       this.Status = "מייד מסיימים..."
                                       setTimeout(() => {
                                         if (this._ss.isMovingToDohot) {
-                                          this.router.navigate(['dohot'],{replaceUrl:true})
+                                          this.router.navigate(['dohot'])
                                           return
                                         }
                                         window.location.reload()
@@ -951,7 +950,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                   this.Status = "מייד מסיימים..."
                                   setTimeout(() => {
                                     if (this._ss.isMovingToDohot) {
-                                      this.router.navigate(['dohot'],{replaceUrl:true})
+                                      this.router.navigate(['dohot'])
                                       return
                                     }
                                     window.location.reload()
@@ -962,7 +961,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                               this.Status = "מייד מסיימים..."
                               setTimeout(() => {
                                 if (this._ss.isMovingToDohot) {
-                                  this.router.navigate(['dohot'],{replaceUrl:true})
+                                  this.router.navigate(['dohot'])
                                   return
                                 }
                                 window.location.reload()
@@ -973,7 +972,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                           this.Status = "מייד מסיימים..."
                           setTimeout(() => {
                             if (this._ss.isMovingToDohot) {
-                              this.router.navigate(['dohot'],{replaceUrl:true})
+                              this.router.navigate(['dohot'])
                               return
                             }
                             window.location.reload()
@@ -986,7 +985,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                       this.Status = "מייד מסיימים..."
                       setTimeout(() => {
                         if (this._ss.isMovingToDohot) {
-                          this.router.navigate(['dohot'],{replaceUrl:true})
+                          this.router.navigate(['dohot'])
                           return
                         }
                         window.location.reload()
@@ -998,7 +997,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                   alert("תקלה בשרת, לא עודכנו מוצרים חדשים");
                   setTimeout(() => {
                     if (this._ss.isMovingToDohot) {
-                      this.router.navigate(['dohot'],{replaceUrl:true})
+                      this.router.navigate(['dohot'])
                       return
                     }
                     window.location.reload()
@@ -1202,7 +1201,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   public MoveToDohot() {
 
-    this.router.navigate(['dohot'],{replaceUrl:true})
+    this.router.navigate(['dohot'])
 
   }
 

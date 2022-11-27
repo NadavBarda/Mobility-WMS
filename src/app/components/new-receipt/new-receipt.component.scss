@@ -1,5 +1,3 @@
-@import '../../../mixins';
-
 .main-wrapper {
   min-height: 70vh;
   background-color: unset;
@@ -59,7 +57,6 @@
         display: flex;
         gap: 6px;
         max-height: 7em;
-        padding: 15px;
 
         & .shop-activity {
           &__item {
@@ -73,7 +70,6 @@
               &_spread {
                 flex: 4;
                 overflow-y: auto;
-                text-align: center;
               }
             }
             &-title {
@@ -158,7 +154,6 @@
           border: none;
           display: flex;
           align-items: center;
-          justify-content: space-evenly;
         }
       }
     }
@@ -193,7 +188,7 @@
 
     &-text {
       &-button {
-        // margin-right: 70px;
+        margin-right: 70px;
         color: #484848;
         font-size: 14px;
         font-style: normal;
@@ -259,7 +254,6 @@
     padding-top: 78px;
   }
 
-
   .shop-activity__item-row_double .shop-activity__item-text,
   .shop-activity__item-row_double .shop-activity__item-title,
   .shop-activity__item-row_gray .shop-activity__item-text,
@@ -270,69 +264,11 @@
 }
 /* end styles for tablet */
 
-// form {
-//   & textarea {
-//     &::placeholder {
-//       font-weight: 700;
-//       color: var(--main-color);
-//     }
-//   }
-// }
-
-.product-detail {
-  &__button {
-
-    border: 3px solid #e8e8e8;
-    border-radius: 50px;
-    font-size: 14px;
-    background-color: transparent;
-    cursor: pointer;
-    direction: ltr;
-    gap: 6px;
-    min-width: 33%;
-    aspect-ratio: 33/8;
-    font-weight: 700;
-
-
-    &:after {
-    content: "";
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    background-image: url("/assets/images/pluss-icon.svg");
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center;
+form {
+  & textarea {
+    &::placeholder {
+      font-weight: 700;
+      color: var(--main-color);
     }
   }
-}
-
-@media (min-width:768px){
-  .product-detail {
-    &__button {
-      font-size: 20px;
-
-      &:after {
-        width: 16px;
-        height: 16px;
-      }
-    }
-  }
-}
-
-.valid-background{
-  @include valid-background
-}
-
-.date-input{
-  padding: 0 1em 2em;
-  width: 100%;
-}
-
-.pad-top{
-  padding-top: 40px;
-}
-
-.pad-inside > *{
-  padding: 10px;
 }
