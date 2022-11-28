@@ -104,6 +104,17 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
     this.mainScreen = val
   }
 
+  fillInputWithRest(val:'cash'|'amount'){
+    if (val === 'cash'){
+      const {cash} = this.form.controls
+      cash.setValue(((+cash.value || 0) +  +this.totalLeftToPay) + "")
+    }
+    if (val === 'amount'){
+      const {amount} = this.chequeForm.controls
+      amount.setValue( this.totalLeftToPay)
+    }
+  }
+
   handleBack(val:'main'|'cheque'){
     if (val === 'main'){
       history.back()
