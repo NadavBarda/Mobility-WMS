@@ -1,5 +1,5 @@
 {
-  "name": "client",
+  "name": "mobility-client",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
