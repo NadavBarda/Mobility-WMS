@@ -6,6 +6,7 @@ import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
 import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs'
+import formatStringWithEncodedSlashes from 'src/app/Helpers/formatStringWithEncodedSlashes';
 
 @Component({
   selector: 'app-bizoimlekohotyear',
@@ -78,8 +79,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
   oneTeudaInfoTotal$ = new Subject<number>()
   oneTeudaInfoAverage$ = new Subject<number>()
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
+
   async ngOnInit() {
 
     this.bizoimTotal$.pipe(takeUntil(this.destroy$))
@@ -193,7 +193,6 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
                 console.log(data);
 
                 this.MoveToDohotBizoimLekohotEachYear({ ClientId: data.cl, AgentId: data.ag, Company: data.cm, Year: data.Yy1, Client_Name: data.Client_Name })
-                //{ClientId, AgentId, Company, Year,Client_Name}
               }
             }
 
@@ -226,10 +225,6 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 
   }
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
 
   async getAgentsList() {
     return await new Promise<Users[]>((resolve, rej) => {
@@ -278,20 +273,12 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
           this.Bizoim = Object.values(this.Bizoim.reduce((p, c) => {
 
             for (const client of c.recordset) {
-              if (p[client.cl]) {
-
-                p[client.cl].Tot += +client.Tot
-                p[client.cl].Ltot += +client.Ltot
-                p[client.cl].ahuz = (client.Ltot ? client.Tot / client.Ltot : client.Tot) * 100
-
-              } else {
+              if (!p[client.cl]) {            
                 p[client.cl] = client
                 p[client.cl].Client_Name = client.cn
                 p[client.cl].ClientId = client.cl
               }
             }
-
-
 
             return p
           }, {}))
@@ -307,9 +294,9 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
           this.Loading = false
 
 
-          setTimeout(() => {
+          // setTimeout(() => {
             this.refreshSubjects('bizoim')
-          }, 0);
+          // }, 0);
 
         }
       }
@@ -319,100 +306,50 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
   async handleGetAdminStatsMonths({ ClientId, Company, Year }) {
 
-    const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.EachClientDohotYear(ClientId, Company, Year, ag.AgentID).pipe(catchError(err => of({}))))
+    ClientId = formatStringWithEncodedSlashes(ClientId)
 
     this.BizoimEach = []
 
-    const initialArr = new Array(12).fill({ cm: Company, Yy1: Year, Mm1: 0, Tot: 0, Ltot: 0, ahuz: 0, cl: ClientId }).map((y, i) => ({ ...y, Mm1: (1 + +i > 9 ? 1 + +i : '0' + (1 + +i)) + "" }))
+    for (const agent of this.agentsForAdmin) {
 
-    const MAX_PARALLEL_QUERIES = 1;
-    const observables = agentsArr$
-    from(observables)
-      .pipe(mergeMap(observable => observable, MAX_PARALLEL_QUERIES), takeUntil(this.destroy$))
-      .subscribe({
+      const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/user/bizoimeachclientyear/${ClientId}/${agent.AgentID}/${Company}/${Year}`)
 
-        next: partialResults => {
-          this.BizoimEach = this.BizoimEach.concat(partialResults);
-        },
-        complete: () => {
+      const body = await res.json()
 
-          console.log({ result: this.BizoimEach });
-
-          this.BizoimEach = this.BizoimEach.reduce((p, c) => {
-
-            if (c.recordset) {
-
-              const y1 = c.recordset
-
-              for (const i in y1) {
-                const month = y1[i].Mm1
-                let monthToUpdate = p.findIndex(pM => +pM.Mm1 === +month)
-                if (monthToUpdate > -1) {
-                  p[monthToUpdate] = { ...p[monthToUpdate], Tot: p[monthToUpdate].Tot + y1[i].Tot, Ltot: p[monthToUpdate].Ltot + y1[i].Ltot }
-
-                  if (p[monthToUpdate].Tot) {
-                    p[monthToUpdate].ahuz = (p[monthToUpdate].Ltot ? p[monthToUpdate].Tot / p[monthToUpdate].Ltot : p[monthToUpdate].Tot) * 100
-
-                  }
-
-                }
-              }
-            }
-
-            return p
-          }, initialArr)
-
-          this.Loading = false
-
-
-          setTimeout(() => {
-            this.refreshSubjects('bizoimEach')
-          }, 0);
-
-        }
+      if (body.recordset?.length){
+        this.BizoimEach = body.recordset
+        
+        this.refreshSubjects('bizoimEach')     
+        return
       }
-      );
+    }
 
   }
   async handleGetAdminStatsMonthsSingle({ ClientId, Company, Year, Month }) {
 
-    const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.EachClientDohot(ClientId, Company, Month,Year, ag.AgentID).pipe(catchError(err => of({}))))
-
+    ClientId = formatStringWithEncodedSlashes(ClientId)
+    
     this.BizoimEach2 = []
 
-    const MAX_PARALLEL_QUERIES = 1;
-    const observables = agentsArr$
-    from(observables)
-      .pipe(mergeMap(observable => observable, MAX_PARALLEL_QUERIES), takeUntil(this.destroy$))
-      .subscribe({
+    for (const agent of this.agentsForAdmin) {
 
-        next: partialResults => {
-          this.BizoimEach2 = this.BizoimEach2.concat(partialResults);
-        },
-        complete: () => {
+      const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/user/bizoimeachclient/${ClientId}/${agent.AgentID}/${Company}/${Month}/${Year}`)
 
-          console.log({ result: this.BizoimEach2 });
+      const body = await res.json()
 
-          this.BizoimEach2 = this.BizoimEach2.reduce((p, c) => {
+      if (body.recordset?.length){
+        this.BizoimEach2 = body.recordset
+        
+        this.refreshSubjects('bizoimEach2')
+        
+        console.log(this.BizoimEach2);
 
-            if (c.recordset) {
-
-              p = [...p,...c.recordset]
-            }
-
-            return p
-          }, [])
-
-          this.Loading = false
-
-
-          setTimeout(() => {
-            this.refreshSubjects('bizoimEach2')
-          }, 0);
-
-        }
+        this.BizoimEach2.sort((a,b)=>new Date(a.dd.split('-').reverse().join('-')).getTime() - new Date(b.dd.split('-').reverse().join('-')).getTime() )
+        return
       }
-      );
+
+      
+    }
 
   }
 
@@ -556,8 +493,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
     this.refreshSubjects('bizoim')
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
+
+
 
   public BackToDohotBizoim() {
 
@@ -590,8 +527,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 
   }
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
+
+
   public OneTeuda(number) {
 
     this.ThirdPage = false
@@ -611,8 +548,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
+
+
 
 
   //THIS IS IN THE SAME PAGE NOT IN NEW PAGE
@@ -677,7 +614,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
   }
 
 
-  //=====================================================================================================================================================================================================================================================================>
+
   public SearchClear() {
 
     this.Bizoim = this.BizoimSwitch
@@ -687,8 +624,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
     this.refreshSubjects('bizoim')
 
   }
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
+
+
 
 
   public SearchClient() {
@@ -736,8 +673,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
       }
     }
 
-    //=====================================================================================================================================================================================================================================================================>
-    //=====================================================================================================================================================================================================================================================================>
+
+
   }
 
 }

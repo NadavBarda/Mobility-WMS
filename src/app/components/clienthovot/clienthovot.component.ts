@@ -7,6 +7,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { decompress } from 'lz-string';
 import reduceToNumber from 'src/app/Helpers/addUpArrayWithReduce';
 import { Location } from '@angular/common';
+import { ReceiptsService } from 'src/app/services/receipts.service';
 
 
 interface OCIDWithRowNum extends OneClientInfoDebt {
@@ -20,7 +21,7 @@ interface OCIDWithRowNum extends OneClientInfoDebt {
 })
 export class ClienthovotComponent implements OnInit, OnDestroy {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder,private _location:Location) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder,private _location:Location, public _receipt:ReceiptsService) { }
 
   form = this._fb.group({
     CreateMonth: [null],
@@ -174,6 +175,12 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
   }
 
   closeReceiptPopup(){
+
+    // if (this._receipt.isWritingNewReceipt || this._receipt.chequesArray.length){
+      const decision = confirm('האם אתה בטוח שתרצה לצאת? הפרטים שהוכנסו לא יישמרו')
+      if (!decision) return
+    // }
+
     this.isNewReceiptPopupOpen = false
     document.body.classList.remove('no-scroll');
   }

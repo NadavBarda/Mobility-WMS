@@ -3,6 +3,14 @@ import { Injectable } from '@angular/core';
 import formatStringWithEncodedSlashes from '../Helpers/formatStringWithEncodedSlashes';
 import { StoreService } from './store.service';
 
+export type Cheque = {
+  bank: number;
+  branch: number;
+  accountNumber: number;
+  chequeNumber: number;
+  dueDate: Date;
+  amount: number;
+};
 @Injectable({
   providedIn: 'root'
 })
@@ -10,6 +18,9 @@ export class ReceiptsService {
 
   receipts = []
 
+  isWritingNewReceipt = false;
+
+  chequesArray: Cheque[] = [];
 
   constructor(private _http:HttpClient, private _ss:StoreService) { }
 

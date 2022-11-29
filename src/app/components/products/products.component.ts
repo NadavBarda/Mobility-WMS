@@ -1748,11 +1748,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
                       this.FilterProductName()
                       this.GeneralFunction()
                     }, 200);
+
+
+                    this.AllProducts.sort((a,b)=>{
+                      return Intl.Collator('he').compare((a.DefaultOrderBY || ''),(b.DefaultOrderBY || ''))
+                    })
+
                   } else {
                     this.AllProducts = this.AllProductsSearch
 
                     this.onepush = true
                     this.ExtraInfoClient = false
+
+                    
+                    this.AllProducts.sort((a,b)=>{
+                      return Intl.Collator('he').compare((a.DefaultOrderBY || ''),(b.DefaultOrderBY || ''))
+                    })
+                    
                     setTimeout(() => {
                       this.FilterProductName()
                       this.GeneralFunction()

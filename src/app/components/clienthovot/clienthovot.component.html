@@ -182,7 +182,7 @@
   <div class="overlay"></div>
   <div class="product-detail-popup popup__content fixed wrapper">
       <div class="product-detail__item">
-        <div class="popup__close" (click)="closeReceiptPopup()"
+        <div class="popup__close" (click)="closeReceiptPopup()" *ngIf="!_receipt.isWritingNewReceipt"
           style="width: 30px;height: 30px;background-color: black; position: fixed;"></div>
         <app-new-receipt [TotalSumDebtChecked]="TotalSumDebtChecked" [DebtArray]="DebtArray"></app-new-receipt>
 

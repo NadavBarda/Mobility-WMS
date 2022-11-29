@@ -53,6 +53,7 @@ import { AdminUsersComponent } from './components/admin-users/admin-users.compon
 import { DohotAgentCategoriesPerformanceComponent } from './components/dohot-agent-categories-performance/dohot-agent-categories-performance.component';
 import { ItemExtraReportComponent } from './components/item-extra-report/item-extra-report.component';
 import { NewReceiptComponent } from './components/new-receipt/new-receipt.component';
+import { IsReceiptNotSavedGuard } from './Guards/is-receipt-not-saved.guard';
 
 
 const routes: Routes = [
@@ -67,7 +68,9 @@ const routes: Routes = [
   { path: "products", component: ProductsComponent },
   { path: "clientteudot", component: ClientteudotComponent },
   { path: "clientteudoteach", component: ClientteudoteachComponent },
-  { path: "clienthovot", component: ClienthovotComponent },
+  { path: "clienthovot", component: ClienthovotComponent, 
+  // canDeactivate:[IsReceiptNotSavedGuard]
+ },
   { path: "clienthovoteach", component: ClienthovoteachComponent },
   { path: "dohot", component: DohotComponent },
   { path: "dailyreport", component: DailyreportComponent },
