@@ -53,7 +53,7 @@
               <div class="flex flex-wrap pad-inside">
                 <div class="shop-activity__item-title justify-align-center">המחאות:</div>
                 <mat-chip-list dir="rtl">
-                  <mat-chip *ngFor="let chq of chequesArray; let i = index" (removed)="handleChipRemove(i)">
+                  <mat-chip *ngFor="let chq of _receipt.chequesArray; let i = index" (removed)="handleChipRemove(i)" (click)="chipClicked(i)">
                     {{chq.chequeNumber}}
                     <button matChipRemove>
                       <mat-icon>cancel</mat-icon>

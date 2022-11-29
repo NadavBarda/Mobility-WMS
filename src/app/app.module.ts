@@ -80,6 +80,7 @@ import { SetViewPipe } from './Pipes/set-view.pipe';
 import { ShekelsPipe } from './Pipes/shekels.pipe';
 import { MaterialModule } from './modules/material/material.module';
 import { ToNormalNumberPipe } from './Pipes/to-normal-number.pipe';
+import { HelpFormComponent } from './components/help-form/help-form.component';
 
 
 
@@ -154,7 +155,8 @@ import { ToNormalNumberPipe } from './Pipes/to-normal-number.pipe';
     ShouldStockShowPipe,
     SetViewPipe,
     ShekelsPipe,
-    ToNormalNumberPipe
+    ToNormalNumberPipe,
+    HelpFormComponent
 
 
   ],

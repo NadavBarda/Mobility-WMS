@@ -1,0 +1,75 @@
+<div class="page">
+
+    <div class="page-background">
+      <img src="/assets/images/logo.svg" alt="mobility" class="logo" />
+      <form class="auth__form-help">
+        <fieldset class="auth__form">
+          <div class="auth__form-close"></div>
+          <h2 class="auth__form-title">
+            <span class="auth__form-title-block">שאלה, בעיה, בקשה..? אנחנו</span>
+            <span class="auth__form-title-block">!תמיד לשירותכם</span>
+          </h2>
+          <h3 class="auth__form-sub-title">(: תשאירו פרטים ואנחנו נשמח לעזור</h3>
+          <div class="auth__form-controls">
+            <div class="auth__form-block">
+              <label class="form-control__label form-control__label_big" for="help-field1">*שם:</label>
+              <div class="form-control__input form-control__input--error">
+                <input id="help-field1" type="text" class="form-control" autocomplete="off" />
+              </div>
+            </div>
+            <div class="auth__form-block">
+              <label class="form-control__label form-control__label_big" for="help-field2">*טלפון:</label>
+              <div class="form-control__input">
+                <input id="help-field2" type="text" class="form-control" autocomplete="off" />
+              </div>
+            </div>
+            <div class="auth__form-block">
+              <label class="form-control__label form-control__label_big" for="help-field3">אימייל:</label>
+              <div class="form-control__input">
+                <input id="help-field3" type="text" class="form-control" autocomplete="off" />
+              </div>
+            </div>
+            <div class="auth__form-block">
+              <label class="form-control__label form-control__label_big" for="help-field4">שם החברה:</label>
+              <div class="form-control__input">
+                <input id="help-field4" type="text" class="form-control" autocomplete="off" />
+              </div>
+            </div>
+            <div class="auth__form-block">
+              <label class="form-control__label form-control__label_big" for="help-field5">כיצד נוכל לעזור:</label>
+              <div class="form-control__input">
+                <select id="help-field5" class="form-control form-control_select">
+                  <option value="item1">בעיית תקשורת</option>
+                  <option value="item2">נתונים לא נכונים</option>
+                  <option value="item3">חסר לי משהו</option>
+                </select>
+              </div>
+            </div>
+            <div class="auth__form-block">
+              <div class="form-control__input">
+                <textarea id="help-field6" class="form-control form-control__textarea"
+                  placeholder="ספרו לנו עוד"></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="auth__actions">
+            <button type="submit" class="submit-button">
+              <span class="submit-button__text submit-button__text_without-img">שלח</span>
+            </button>
+          </div>
+          <div class="auth__actions">
+            <div class="auth__form-text-cancel">
+              ביטול
+            </div>
+          </div>
+        </fieldset>
+      </form>
+      <!-- <div class="auth__help" *ngIf="showSuccessBlock">
+        <h2 class="auth__help-title">תודה שפנית אלינו, נחזור אליך בהקדם!</h2>
+        <div class="auth__help-image image">
+          <img src="/assets/images/auth/plane-icon.gif" alt="photo">
+        </div>
+        <div class="auth__help-cancel" (click)="showHideBlock(blockType.LoginForm)">סגור</div>
+      </div> -->
+    </div>
+</div>
