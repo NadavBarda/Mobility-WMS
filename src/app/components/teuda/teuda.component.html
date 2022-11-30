@@ -288,7 +288,7 @@
             <div class="order-step__block-row">
               <div class="order-step__block-row-double"
                 *ngIf="Admin !== 'b2b' && this._ss.CustomerInformation.CustExtra3 === '1'">
-                <div class="order-step__block-row-title">הנחה</div>
+                <div class="order-step__block-row-title">הנחה כללית</div>
                 <form [formGroup]="form" (keyup)="GeneraldiscountClient()">
                   <input class="order-step__block-row-input order-step__block-row-input_small" type="number"
                     formControlName="Cd" placeholder="{{this._ss.OneClientInfo.CustDiscount}}">
