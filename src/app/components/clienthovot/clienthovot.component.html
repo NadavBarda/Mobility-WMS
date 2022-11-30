@@ -109,7 +109,7 @@
             <thead class="report-table__table-head">
               <tr>
                 <th class="report-table__table-head-name" [ngClass]="{'full-width':!_ss.prefersHovotFullTableDesign}"
-                style="width:50px;"  >סמן</th>
+                style="width:50px;">סמן</th>
                 <th class="report-table__table-head-name" [ngStyle]="{'width': longestTeudaNum > 9 ? longestTeudaNum * 10+ 'px':'90px'}" *ngIf="_ss.prefersHovotFullTableDesign">מספר</th>
                 <th class="report-table__table-head-name"  [ngClass]="{'full-width': !_ss.prefersHovotFullTableDesign}" [ngStyle]="{width:_ss.prefersHovotFullTableDesign ? '90px' : null,'min-width': _ss.prefersHovotFullTableDesign ? null : '90px'}">חוב</th>
                 <th class="report-table__table-head-name"  [ngClass]="{'full-width': !_ss.prefersHovotFullTableDesign}"  [ngStyle]="{width:_ss.prefersHovotFullTableDesign ? '100px' : null,'min-width': _ss.prefersHovotFullTableDesign ? null : '100px'}">תאריך</th>

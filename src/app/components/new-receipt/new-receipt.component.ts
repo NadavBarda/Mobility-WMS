@@ -32,7 +32,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
     private _location: Location,
     private _date: DateAdapter<any, 'he-IL'>,
     public _receipt: ReceiptsService
-  ) {}
+  ) { }
 
   @Input() TotalSumDebtChecked: number;
   @Input() DebtArray: any[];
@@ -131,7 +131,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
   newCheque(val: boolean) {
     this.mainScreen = val;
     // this._receipt.isWritingNewReceipt = true;
-    
+
   }
 
   fillInputWithRest(val: 'cash' | 'amount') {
@@ -204,7 +204,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
     this.renewTotals();
   }
 
-  handleNewReceipt() {}
+  handleNewReceipt() { }
 
   renewTotals() {
     const chequesTotal = addUpArrayWithReduce(this._receipt.chequesArray, 'amount');
@@ -224,16 +224,16 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
     }
   }
 
-  chipClicked(index:number){
+  chipClicked(index: number) {
     const receipt = this._receipt.chequesArray[index]
     console.log(receipt);
     // this.chequeForm.setValue(this)
   }
 
   @HostListener('window:beforeunload', ['$event'])
-    beforeUnloadHander() {
-        // or directly false
-        return false
-        
-    }
+  beforeUnloadHander() {
+    // or directly false
+    return false
+
+  }
 }
