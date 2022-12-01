@@ -395,7 +395,7 @@
             <button class="order-step__block-button" (click)="showHideSecondStepFunctionNext()">המשך</button>
           </div>
         </div>
-        <div class="order-step__row row">
+        <div class="order-step__row row"  *ngIf="_ss.CustomerInformation.FinishTeudaScreen !== '1'">
           <div class="order-step__item" (click)="showHideThreeStepFunction()">
             <div class="order-step__item-number">3</div>
             <div class="order-step__item-title">הערות</div>
@@ -511,7 +511,7 @@
             <button class="order-step__block-button" (click)="showHideThreeStepFunctionNext()">המשך</button>
           </div>
         </div>
-        <div class="order-step__row row">
+        <div class="order-step__row row"  *ngIf="_ss.CustomerInformation.FinishTeudaScreen !== '1'">
           <div class="order-step__item" (click)="showHideFourStepFunction()">
             <div class="order-step__item-number">4</div>
             <div class="order-step__item-title">חתימה</div>
