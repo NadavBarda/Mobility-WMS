@@ -4,9 +4,7 @@
     <img src="/assets/images/logo.svg" alt="mobility" class="logo" />
     <form [formGroup]="form" (ngSubmit)="Login()" *ngIf="showLoginForm" class="auth__form-base">
       <fieldset class="auth__form">
-        <div class="auth__avatar image">
-          <!--          <img alt="user" src="/assets/images/persona.svg" />-->
-        </div>
+        <div class="auth__avatar image"></div>
         <div class="auth__form-controls">
           <div class="auth__form-block">
             <label class="form-control__label" for="username"> מספר חברה </label>
@@ -73,13 +71,13 @@
         </div>
       </fieldset>
       <div class="additional-controls">
-        <div class="call-control" (click)="showHideBlock(blockType.HelpForm)">
+        <div class="call-control" (click)="router.navigate(['help'])">
           <span class="call-control__text"> קריאת שירות </span>
           <img width="auto" height="16px" src="/assets/images/bell.svg" alt="''" class="call-control__icon" />
         </div>
       </div>
     </form>
-    <form *ngIf="showHelpForm" class="auth__form-help">
+    <!-- <form *ngIf="showHelpForm" class="auth__form-help">
       <fieldset class="auth__form">
         <div class="auth__form-close" (click)="showHideBlock(blockType.LoginForm)"></div>
         <h2 class="auth__form-title">
@@ -92,16 +90,7 @@
             <label class="form-control__label form-control__label_big" for="help-field1">*שם:</label>
             <div class="form-control__input form-control__input--error">
               <input id="help-field1" type="text" class="form-control" autocomplete="off" />
-              <!-- <input
-                  id="help-field1"
-                  type="text"
-                  class="form-control form-control--error"
-                  autocomplete="off"
-                /> -->
-              <!-- <div class="form-control__input--error-info"></div>
-                <div class="form-control__validation-message form-control__validation-message--error">
-                  <span> יש להזין שם משתמש </span>
-                </div> -->
+
             </div>
           </div>
           <div class="auth__form-block">
@@ -138,9 +127,9 @@
                 placeholder="ספרו לנו עוד"></textarea>
             </div>
           </div>
-          <!-- <div class="auth__form-block auth__form-block_margin">
+           <div class="auth__form-block auth__form-block_margin">
               <div class="auth__form-text-red">בקשתך לא נשלחה עקב בעיית תקשורת. אנא נסה שוב.</div>
-            </div> -->
+            </div> 
         </div>
         <div class="auth__actions">
           <button type="submit" class="submit-button" (click)="showHideBlock(blockType.SuccessBlock)">
@@ -153,7 +142,7 @@
           </div>
         </div>
       </fieldset>
-    </form>
+    </form> -->
     <div class="auth__help" *ngIf="showSuccessBlock">
       <h2 class="auth__help-title">תודה שפנית אלינו, נחזור אליך בהקדם!</h2>
       <div class="auth__help-image image">

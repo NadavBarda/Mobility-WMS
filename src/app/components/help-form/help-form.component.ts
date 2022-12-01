@@ -1,4 +1,8 @@
 import { Component, OnInit } from '@angular/core';
+import { FormBuilder, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { compress, decompress } from 'lz-string';
+import { StoreService } from 'src/app/services/store.service';
 
 @Component({
   selector: 'app-help-form',
@@ -7,9 +11,79 @@ import { Component, OnInit } from '@angular/core';
 })
 export class HelpFormComponent implements OnInit {
 
-  constructor() { }
+  constructor(public _fb: FormBuilder, public _ss: StoreService, public router: Router) { }
+
+  customerInfo = this._ss.CustomerInformation
+
+  agentID = this._ss.AgentIdConnected
+
+  UserNameConnected = this._ss.UserNameConnected
+
+  isBottomReached = false;
+
+
+  // localStorage.setItem('AgentId', this._ss.AgentIdConnected)
+
+  main = true;
+
+  form = this._fb.nonNullable.group({
+    name: ['', Validators.required],
+    phone: ['', Validators.required],
+    email: '',
+    company: '',
+    subject: [0, Validators.required],
+    text: ['', Validators.required],
+  })
+
 
   ngOnInit(): void {
+
+    const span = document.getElementById('intersection')
+
+    if (span){
+      const observer = new IntersectionObserver(entry=>{
+        if (entry[0].isIntersecting){
+          this.isBottomReached = true
+          console.log(entry[0]);
+        }
+      })
+
+      observer.observe(span)
+    }
+
+    this.customerInfo = this.customerInfo ?? JSON.parse(decompress(localStorage.getItem('CustomerInformation') || "") || 'false')
+
+    this.agentID = this.agentID ?? localStorage.getItem('AgentId')
+
+    this.UserNameConnected = this.UserNameConnected ?? localStorage.getItem('UserName')
+
+
+    if (this.agentID) {
+      this.form.controls.text.setValue(`מספר סוכן: ${this.agentID}
+
+`)
+    }
+    if (this.UserNameConnected) {
+      this.form.controls.name.setValue(this.UserNameConnected)
+    }
+
+    if (this.customerInfo) {
+      this.form.controls.company.setValue(this.customerInfo.CustName)
+    }
+
+  }
+
+  subjects = ['בעיית תקשורת', 'נתונים לא נכונים', 'חסר לי משהו']
+
+  async handleSubmit() {
+
+    const sub = this.subjects[this.form.controls.subject.value]
+
+    this._ss.sendEmail({ ...this.form.value, subject: sub }).subscribe({next:() => {
+      this.main = false;
+    },error:err=>{
+      alert('ישנה תקלת שרת, אנא נסו שוב מאוחר יותר')
+    }})
   }
 
 }

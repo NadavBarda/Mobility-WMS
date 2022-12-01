@@ -463,17 +463,39 @@ export class GraphComponent implements OnInit,OnDestroy {
     this.monthTotal = 0
 
     if (e.target instanceof HTMLSelectElement) {
-      console.log(e.target.value);
+
+      this.selectedMonth = e.target.value
+
       for (const i in this.monthsResData) {
 
-        this.selectedMonth = e.target.value
+        const agent = this.AdminSeeAgentsMain.find(resdata => this.monthsResData[i].length && resdata.ag == this.monthsResData[i]?.[this.selectedMonth]?.ag)
 
-        if (this.monthsResData[i]?.[e.target.value]?.tot) {
+      let agentName = 'ללא שם'
 
-          this.monthTotal += this.monthsResData[i][e.target.value].tot
+      if (agent){
+
+         agentName = (agent.ag || "") + ' - ' + (agent.agn || "")
+      }
+
+
+
+      // if (agent && this.monthsResData?.[i]?.[0]?.tot) {
+
+
+      //   secondChartData.columns.push(
+      //     [agentName, this.monthsResData[i][this.selectedMonth].tot]
+      //   )
+      //   }
+
+
+        if (agent && this.monthsResData[i]?.[this.selectedMonth]?.tot) {
+
+          this.monthTotal += this.monthsResData[i][this.selectedMonth].tot
+
+
 
           columns.push(
-            [this.AdminSeeAgentsMain.find(resdata => resdata.ag == this.monthsResData[i][(e.target as HTMLSelectElement).value].ag).agn, this.monthsResData[i][e.target.value].tot]
+            [agentName, this.monthsResData[i][this.selectedMonth].tot]
           )
         }
       }

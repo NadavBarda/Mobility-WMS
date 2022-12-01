@@ -450,7 +450,7 @@
             </div>
           </div>
 
-          <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;">
+          <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;"  *ngIf="_ss.CustomerInformation.FinishTeudaScreen !== '1'">
             <div class="order-popup__row-first" (click)="SendOpenTeudotOne()">
               <div class="order-popup__content-title"> שלח תעודות פתוחות </div>
               <!-- <div class="order-popup__content-number"></div> -->
@@ -458,7 +458,7 @@
             </div>
           </div>
 
-          <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;">
+          <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;" *ngIf="_ss.CustomerInformation.FinishTeudaScreen !== '1'">
             <div class="order-popup__row-first" (click)="SendOpenTeudot()">
               <div class="order-popup__content-title">שלח תעודות פתוחות (לפי סוג תעודה) </div>
               <!-- <div class="order-popup__content-number"></div> -->

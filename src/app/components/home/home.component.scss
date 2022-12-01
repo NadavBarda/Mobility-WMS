@@ -5,7 +5,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px;
+    padding: 20px 10px;
     background-color: transparent;
   }
 
@@ -13,6 +13,14 @@
     max-width: 24px;
     margin-left: 46px;
     cursor: pointer;
+  }
+}
+
+@media screen and (min-width:768px) {
+  .header{
+    &-home{
+      padding: 20px;
+    }
   }
 }
 
@@ -406,3 +414,19 @@
 }
 
 /* ============================================================*/
+
+.call {
+  &-control {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    &__text{
+      white-space: nowrap;
+    }
+    &__icon {
+      filter: drop-shadow(-2px -2px 4px var(--main-color))
+        drop-shadow(2px 2px 4px var(--main-color));
+        margin-left:6px;
+    }
+  }
+}
