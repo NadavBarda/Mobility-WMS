@@ -406,3 +406,19 @@
 }
 
 /* ============================================================*/
+
+.call {
+  &-control {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    &__text{
+      white-space: nowrap;
+    }
+    &__icon {
+      filter: drop-shadow(-2px -2px 4px var(--main-color))
+        drop-shadow(2px 2px 4px var(--main-color));
+        margin-left:6px;
+    }
+  }
+}

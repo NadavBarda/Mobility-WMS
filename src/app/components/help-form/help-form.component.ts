@@ -19,6 +19,8 @@ export class HelpFormComponent implements OnInit {
 
   UserNameConnected = this._ss.UserNameConnected
 
+  isBottomReached = false;
+
 
   // localStorage.setItem('AgentId', this._ss.AgentIdConnected)
 
@@ -35,6 +37,19 @@ export class HelpFormComponent implements OnInit {
 
 
   ngOnInit(): void {
+
+    const span = document.getElementById('intersection')
+
+    if (span){
+      const observer = new IntersectionObserver(entry=>{
+        if (entry[0].isIntersecting){
+          this.isBottomReached = true
+          console.log(entry[0]);
+        }
+      })
+
+      observer.observe(span)
+    }
 
     this.customerInfo = this.customerInfo ?? JSON.parse(decompress(localStorage.getItem('CustomerInformation') || "") || 'false')
 

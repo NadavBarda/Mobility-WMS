@@ -10,6 +10,10 @@
             <img src="/assets/images/arrow-back.svg" alt="התנתק">
           </div>
           <a class="nav-button__link" (click)="DisconnectAndMoveToLogin()"> התנתק </a> -->
+          <div class="call-control"  (click)="router.navigate(['help'])">
+            <span class="call-control__text"> קריאת שירות </span>
+            <img width="auto" height="16px" src="/assets/images/bell.svg" alt="''" class="call-control__icon" />
+          </div>
         </div>
         <div class="logo" (click)="handleSecretDisconnect()">
           <img src="/assets/images/logo.svg" alt="mobility">
@@ -249,10 +253,6 @@
         <div class="main-menu__border"></div>
         <div class="main-menu__col" (click)="DisCode = true" style="margin-top: 25px;">
           <div class="main-menu__col-title">התנתקות</div>
-        </div>
-        <div class="main-menu__border"></div>
-        <div class="main-menu__col" style="margin-top: 25px;" (click)="router.navigate(['help'])">
-          <div class="main-menu__col-title">קריאת שירות</div>
         </div>
         <div class="main-menu__border"></div>
         <div class="main-menu__col" (click)="RefreshCode = true" style="margin-top: 25px;">
