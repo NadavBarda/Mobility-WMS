@@ -54,6 +54,7 @@ import { DohotAgentCategoriesPerformanceComponent } from './components/dohot-age
 import { ItemExtraReportComponent } from './components/item-extra-report/item-extra-report.component';
 import { NewReceiptComponent } from './components/new-receipt/new-receipt.component';
 import { IsReceiptNotSavedGuard } from './Guards/is-receipt-not-saved.guard';
+import { HelpFormComponent } from './components/help-form/help-form.component';
 
 
 const routes: Routes = [
@@ -62,15 +63,17 @@ const routes: Routes = [
   { path: "login", component: LoginComponent },
   { path: "admin", component: AdminComponent },
   { path: "home", component: HomeComponent },
+  { path: 'help', component: HelpFormComponent },
   { path: "clientcard", component: ClientcardComponent },
   { path: "clients", component: ClientsComponent },
   { path: "teuda", component: TeudaComponent },
   { path: "products", component: ProductsComponent },
   { path: "clientteudot", component: ClientteudotComponent },
   { path: "clientteudoteach", component: ClientteudoteachComponent },
-  { path: "clienthovot", component: ClienthovotComponent, 
-  // canDeactivate:[IsReceiptNotSavedGuard]
- },
+  {
+    path: "clienthovot", component: ClienthovotComponent,
+    // canDeactivate:[IsReceiptNotSavedGuard]
+  },
   { path: "clienthovoteach", component: ClienthovoteachComponent },
   { path: "dohot", component: DohotComponent },
   { path: "dailyreport", component: DailyreportComponent },
@@ -85,8 +88,8 @@ const routes: Routes = [
   { path: "mobilitydashbord", component: MobilitydashbordComponent },
   {
     path: "graph",
-    // component: GraphComponent,
-    loadChildren:() => import('./modules/graph/graph.module').then(m => m.GraphModule) },
+    loadChildren: () => import('./modules/graph/graph.module').then(m => m.GraphModule)
+  },
   { path: "dohotbizoim", component: DohotbizoimComponent },
   { path: "dohotbizoimagent", component: DohotbizoimagentComponent },
   { path: "dohotbizoimlekohot", component: DohotbizoimlekohotComponent },

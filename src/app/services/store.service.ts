@@ -7,6 +7,7 @@ import { SQLErrorObject } from '../Interfaces/sqlerror';
 import { catchError, timeout } from 'rxjs/operators';
  import { of } from 'rxjs';
 import formatStringWithEncodedSlashes from '../Helpers/formatStringWithEncodedSlashes';
+import { decompress } from 'lz-string';
 
 type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
@@ -74,7 +75,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V623.1"
+  public VersionNumber = "V623.2"
 
   public SaveTeudotDohot = null
 
@@ -125,7 +126,7 @@ export class StoreService {
   //CustNum From AgentList
   public CustNum
   //CustomerInformation From Mobility
-  public CustomerInformation = null
+  public CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation') || '')) || null
 
   public FilterMigvan = null
 
@@ -192,6 +193,13 @@ export class StoreService {
 
   roundNumberTo2Decimals(num:number|string){
     return Intl.NumberFormat("en-US", {maximumFractionDigits: 2}).format(+num)
+  }
+
+
+
+  sendEmail(body){
+    return this.http.post(this.environmentApiUrl + '/mobil/send-email',body)
+
   }
 
 
