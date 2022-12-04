@@ -1,13 +1,13 @@
-import { TestBed } from '@angular/core/testing';
-
 import { ReceiptsService } from './receipts.service';
 
 describe('ReceiptsService', () => {
   let service: ReceiptsService;
+  let httpClientSpy:any
+  let storeServiceSpy:any
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(ReceiptsService);
+
+    service = new ReceiptsService(httpClientSpy,storeServiceSpy)
   });
 
   it('should be created', () => {

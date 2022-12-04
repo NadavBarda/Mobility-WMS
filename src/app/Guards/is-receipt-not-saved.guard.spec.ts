@@ -1,13 +1,13 @@
-import { TestBed } from '@angular/core/testing';
+// import { TestBed } from '@angular/core/testing';
 
 import { IsReceiptNotSavedGuard } from './is-receipt-not-saved.guard';
 
 describe('IsReceiptNotSavedGuard', () => {
   let guard: IsReceiptNotSavedGuard;
+  let receiptServiceSpy: any;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    guard = TestBed.inject(IsReceiptNotSavedGuard);
+    guard = new IsReceiptNotSavedGuard(receiptServiceSpy)
   });
 
   it('should be created', () => {
