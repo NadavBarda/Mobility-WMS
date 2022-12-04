@@ -18,6 +18,8 @@ import { Subject, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { MatChip, MatChipEvent } from '@angular/material/chips';
 import { Cheque, ReceiptsService } from 'src/app/services/receipts.service';
+import { ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
+import { compress } from 'lz-string';
 
 @Component({
   selector: 'app-new-receipt',
@@ -41,48 +43,39 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
   totalLeftToPay;
 
-  receiptDocNum = new Date().getTime() + '777' + this._ss.AgentIdConnected;
+  receiptDocNum = new Date().getTime() + '00032' + this._ss.AgentIdConnected;
 
   form = this._fb.group({
     remarks: '',
-    cash: ['', [Validators.min(0), Validators.max(1000000)]],
+    cash: ['', [Validators.min(0), Validators.max(1_000_000)]],
   });
 
   OneClientInfo = this._ss.OneClientInfo;
 
   windowWidth = innerWidth;
 
-  shouldPadTop =
-    this.OneClientInfo.Client_Name &&
-    this.OneClientInfo.Client_Name.length > (this.windowWidth > 768 ? 27 : 18);
+  shouldPadTop = this.OneClientInfo.Client_Name && this.OneClientInfo.Client_Name.length > (this.windowWidth > 768 ? 27 : 18);
 
   totalPaid = 0;
 
   mainScreen = true;
 
-  dates = {
-    min: new Date(),
-    max: new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 30 * 12 * 10),
-  }; // 10 years max
+  isEdittingCheque = false;
+
+  year = 31_104_000_000
+
+  dates = { min: new Date(), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
+
+  numReqControl = () => new FormControl<number>(null, { validators: Validators.required })
 
   chequeForm = new FormGroup({
-    bank: new FormControl<number>(null, {
-      nonNullable: true,
-      validators: Validators.required,
-    }),
+    bank: this.numReqControl(),
+    branch: this.numReqControl(),
+    accountNumber: this.numReqControl(),
+    chequeNumber: this.numReqControl(),
+
     remark: new FormControl<string>('', { nonNullable: true }),
-    branch: new FormControl<number>(null, {
-      nonNullable: true,
-      validators: Validators.required,
-    }),
-    accountNumber: new FormControl<number>(null, {
-      nonNullable: true,
-      validators: Validators.required,
-    }),
-    chequeNumber: new FormControl<number>(null, {
-      nonNullable: true,
-      validators: Validators.required,
-    }),
+
     dueDate: new FormControl<Date>(this.dates.min, {
       nonNullable: true,
       validators: [
@@ -91,11 +84,10 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
       ],
     }),
     amount: new FormControl<number>(null, {
-      nonNullable: true,
       validators: [
         Validators.required,
         Validators.min(1),
-        Validators.max(1000000),
+        Validators.max(1_000_000),
       ],
     }),
   });
@@ -117,6 +109,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
       this.refrenceNums =
         this.DebtArray.map((deb) => deb.debtObject.DebtDocNum).join(', ') + '.';
     }
+
+    console.log({ info: this.OneClientInfo,debts:this.DebtArray });
   }
 
   ngOnDestroy(): void {
@@ -130,6 +124,11 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
   newCheque(val: boolean) {
     this.mainScreen = val;
+    if (this.isEdittingCheque) {
+      this.chequeForm.reset();
+      this.chequeIndex = -1
+      this.isEdittingCheque = false;
+    }
     // this._receipt.isWritingNewReceipt = true;
 
   }
@@ -169,26 +168,31 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
     }
   }
 
-  newChequeSubmit() {
+  handleChequeSubmit() {
+
     if (this.chequeForm.valid) {
+
+      if (this.isEdittingCheque) { this.handleExistingChequeEdit(); return; }
+
+      const { value } = this.chequeForm
       if (
         this._receipt.chequesArray.length &&
         !!this._receipt.chequesArray.find((chq) => {
           return (
-            this.chequeForm.value.accountNumber === chq.accountNumber &&
-            this.chequeForm.value.bank === chq.bank &&
-            this.chequeForm.value.branch === chq.branch &&
-            this.chequeForm.value.chequeNumber === chq.chequeNumber
-          );
-        })
-      ) {
+            value.accountNumber === chq.accountNumber &&
+            value.bank === chq.bank &&
+            value.branch === chq.branch &&
+            value.chequeNumber === chq.chequeNumber)
+        })) {
         alert('המחאה זו כבר קיימת ברשימה');
         return;
       }
 
-      this._receipt.chequesArray.push(
-        this.chequeForm.value as Required<typeof this.chequeForm.value>
-      );
+      this._receipt.chequesArray.push(value as Required<typeof value>);
+
+    } else {
+      this.chequeForm.markAllAsTouched()
+      return
     }
 
     this.renewTotals();
@@ -198,13 +202,29 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
     this.mainScreen = !this.mainScreen;
   }
 
-  handleChipRemove(i: number) {
+  deleteCheque(i: number) {
+    const decision = confirm('האם אתה בטוח שתרצה למחוק המחאה זו? הפעולה אינה הפיכה')
+    if (!decision) return
     this._receipt.chequesArray.splice(i, 1);
 
     this.renewTotals();
+
+    this.handleBack('cheque')
   }
 
-  handleNewReceipt() { }
+
+  handleExistingChequeEdit() {
+
+    // after form is valid
+    const { value } = this.chequeForm
+    this._receipt.chequesArray[this.chequeIndex] = value as Required<typeof value>
+
+
+
+    this.renewTotals();
+    this.newCheque(true)
+
+  }
 
   renewTotals() {
     const chequesTotal = addUpArrayWithReduce(this._receipt.chequesArray, 'amount');
@@ -224,16 +244,120 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
     }
   }
 
+  chequeIndex = -1
+
   chipClicked(index: number) {
-    const receipt = this._receipt.chequesArray[index]
-    console.log(receipt);
-    // this.chequeForm.setValue(this)
+    this.chequeIndex = index
+    const cheque = this._receipt.chequesArray[this.chequeIndex]
+    this.chequeForm.setValue(cheque)
+
+
+    this.isEdittingCheque = true;
+
+    this.mainScreen = !this.mainScreen;
+
   }
 
-  @HostListener('window:beforeunload', ['$event'])
-  beforeUnloadHander() {
-    // or directly false
-    return false
+  handleNewReceipt() {
 
+    if (this.totalLeftToPay !== 0){
+
+      const confirm = window.confirm('הוקש סכום שונה מסך כל החובות. האם להמשיך בהפקת הקבלה?')
+      if (!confirm) return
+    }
+
+    const { cash } = this.form.controls
+
+    let totalCash = 0
+
+    if (cash.valid) {
+      totalCash += +cash.value
+    }
+
+    const chequesTotal = addUpArrayWithReduce(this._receipt.chequesArray, 'amount');
+
+    const DocRemark = this.form.controls.remarks.value || ""
+
+    const receiptArray:ReceiptArray[] = []
+
+    const body = {
+      DocNum: this.receiptDocNum,
+      CreateDate: this.dates.min,
+      DocTotal: totalCash + chequesTotal,
+      ClientID: this.OneClientInfo.ClientId,
+      AgentID: this._ss.AgentIdConnected,
+      receiptArray,
+    }
+
+    if (totalCash) {
+      body.receiptArray.push({
+        Sug: 1,
+        PayRemark: "",
+        DocRemark,
+        CheckNum: "0",
+        Bank: "0",
+        Snif: "0",
+        AccountNum: "0",
+        PayDate:this.dates.min,
+        PayTotal:totalCash,
+        HeshNum: "0",
+        HeshType: "0",
+        HexhSUm: 0
+      })
+    }
+
+    for (const chq of this._receipt.chequesArray) {
+      body.receiptArray.push({
+        Sug: 2,
+        PayRemark: chq.remark,
+        DocRemark,
+        CheckNum: chq.chequeNumber+"",
+        Bank: chq.bank+"",
+        Snif: chq.branch+"",
+        AccountNum: chq.accountNumber+"",
+        PayDate:chq.dueDate,
+        PayTotal:chq.amount,
+        HeshNum: "0",
+        HeshType: "0",
+        HexhSUm: 0
+      })
+    }
+
+    for (const deb of this.DebtArray) {
+      body.receiptArray.push({
+        Sug: 3,
+        PayRemark: "",
+        DocRemark,
+        CheckNum: "0",
+        Bank: "0",
+        Snif: "0",
+        AccountNum: "0",
+        PayDate:this.dates.min,
+        PayTotal:0,
+        HeshNum: deb.debtObject.DebtDocNum+"",
+        HeshType: deb.debtObject.DebtDocType+"",
+        HexhSUm: deb.debtObject.DebtDocOpenToPay
+      })
+    }
+
+    localStorage['receiptToSend'] = compress(JSON.stringify(body))
+
+    this._receipt.postNewReceipt(body).subscribe({next:(res:any)=>{
+      if (res.recordset.length){
+        alert('added successful!')
+        localStorage.removeItem('receiptToSend')
+      }
+    }, error:err=>{
+      alert('something failed')
+    }})
   }
+
+
+
+  // @HostListener('window:beforeunload', ['$event'])
+  // beforeUnloadHander() {
+  //   // or directly false
+  //   return false
+
+  // }
 }

@@ -270,14 +270,10 @@
 }
 /* end styles for tablet */
 
-// form {
-//   & textarea {
-//     &::placeholder {
-//       font-weight: 700;
-//       color: var(--main-color);
-//     }
-//   }
-// }
+.chequeForm{
+  width: 100%;
+  padding: 16px;
+}
 
 .product-detail {
   &__button {

@@ -81,6 +81,8 @@ import { ShekelsPipe } from './Pipes/shekels.pipe';
 import { MaterialModule } from './modules/material/material.module';
 import { ToNormalNumberPipe } from './Pipes/to-normal-number.pipe';
 import { HelpFormComponent } from './components/help-form/help-form.component';
+import { GetNewReceiptScreenTitlePipe } from './Pipes/get-new-receipt-screen-title.pipe';
+import { DisplayAmountLeftToPayPipe } from './Pipes/display-amount-left-to-pay.pipe';
 
 
 
@@ -156,7 +158,9 @@ import { HelpFormComponent } from './components/help-form/help-form.component';
     SetViewPipe,
     ShekelsPipe,
     ToNormalNumberPipe,
-    HelpFormComponent
+    HelpFormComponent,
+    GetNewReceiptScreenTitlePipe,
+    DisplayAmountLeftToPayPipe
 
 
   ],

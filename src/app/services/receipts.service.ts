@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import formatStringWithEncodedSlashes from '../Helpers/formatStringWithEncodedSlashes';
+import { NewReceiptBody } from '../Interfaces/new-receipt-body';
 import { StoreService } from './store.service';
 
 export type Cheque = {
@@ -10,6 +11,7 @@ export type Cheque = {
   chequeNumber: number;
   dueDate: Date;
   amount: number;
+  remark:string;
 };
 @Injectable({
   providedIn: 'root'
@@ -47,6 +49,10 @@ export class ReceiptsService {
 
 
     return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts/${ClientId}${queries}`)
+  }
+
+  postNewReceipt(body:NewReceiptBody){
+    return this._http.post(`${this._ss.CustomerInformation.CustServer}/mobil/post-new-receipt`,body)
   }
 
 }

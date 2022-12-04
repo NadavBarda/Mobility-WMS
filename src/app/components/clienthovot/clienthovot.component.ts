@@ -177,7 +177,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
   closeReceiptPopup(){
 
     // if (this._receipt.isWritingNewReceipt || this._receipt.chequesArray.length){
-      const decision = confirm('האם אתה בטוח שתרצה לצאת? הפרטים שהוכנסו לא יישמרו')
+      const decision = confirm('האם אתה בטוח שתרצה לסגור את מסך הקבלות? הפרטים שהוכנסו לא יישמרו')
       if (!decision) return
     // }
 
