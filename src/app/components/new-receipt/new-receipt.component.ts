@@ -11,7 +11,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { MatChip, MatChipEvent } from '@angular/material/chips';
 import { Cheque, ReceiptsService } from 'src/app/services/receipts.service';
-import { NewReceiptBody, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
+import { NewReceiptBody, NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
 import { compress, decompress } from 'lz-string';
 
 @Component({
@@ -365,14 +365,14 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
         if (latestPreviousReceipts) {
 
-          const parsed:NewReceiptBody[] = JSON.parse(decompress(latestPreviousReceipts))
+          const parsed:NewReceiptBodyWithClientName[] = JSON.parse(decompress(latestPreviousReceipts))
 
           arr = [...parsed.filter((parsd) => parsd.DocNum !== this.receiptDocNum)]
         }
 
         console.log([...arr, body]);
 
-        localStorage['receiptsToSend'] = compress(JSON.stringify([...arr, body]))
+        localStorage['receiptsToSend'] = compress(JSON.stringify([...arr, {...body,Client_Name:this.OneClientInfo.Client_Name}]))
 
         this.closeMe.emit()
 

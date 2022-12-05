@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import formatStringWithEncodedSlashes from '../Helpers/formatStringWithEncodedSlashes';
-import { NewReceiptBody } from '../Interfaces/new-receipt-body';
+import { NewReceiptBody, NewReceiptBodyWithClientName } from '../Interfaces/new-receipt-body';
 import { StoreService } from './store.service';
+
 
 export type Cheque = {
   bank: number;
@@ -30,7 +31,7 @@ export class ReceiptsService {
 
   lastDocnumSent
 
-  receiptsWaitingToBeSent:NewReceiptBody[] = []
+  receiptsWaitingToBeSent:NewReceiptBodyWithClientName[] = []
 
   constructor(private _http:HttpClient, private _ss:StoreService) { }
 

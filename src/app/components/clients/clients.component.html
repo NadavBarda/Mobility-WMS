@@ -102,8 +102,8 @@
           <cdk-virtual-scroll-viewport itemSize="228.6" class="example-viewport">
             <div class="shop__card" *cdkVirtualFor="let ac of AllClients;index as i;">
 
-              <hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha"
-              appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha">
+              <hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara"
+                [Azaha]="ac.Azaha">
 
               <div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
 
@@ -135,16 +135,21 @@
                 <div class="shop__card-basket shop__card-basket_refresh"
                   *ngIf="ac.DocType === 0 || ac.AO === 1 || ac.AM === 1"></div>
                 <div class="shop__card-info">
-                  <div class="shop__card-info-block" *ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1';else elseBlock" (click)="MoveToDailyReport()">
+                  <div class="shop__card-info-block"
+                    *ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1';else elseBlock"
+                    (click)="MoveToDailyReport()">
                     <div class="shop__card-info-text shop__card-info-text_gray" style="color: black;">הזמנה אחרונה:
                     </div>
                     <div class="shop__card-info-text" style="color: black;">{{ac.Ldt}}</div>
                   </div>
-                  <ng-template  #elseBlock>
-                    <div class="shop__card-info-block"  (click)="MoveToClientHovot(ac.ClientId)" [ngStyle]="{'border':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? 'initial' : '3px solid red'}">
+                  <ng-template #elseBlock>
+                    <div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)"
+                      [ngStyle]="{'border':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? 'initial' : '3px solid red'}">
                       <div class="shop__card-info-text shop__card-info-text_gray" style="color: black;">אובליגו זמין:
                       </div>
-                      <div class="shop__card-info-text" [ngStyle]="{'color':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? '#38D88B' : 'black'}" style="direction: ltr;">{{(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) }}</div>
+                      <div class="shop__card-info-text"
+                        [ngStyle]="{'color':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? '#38D88B' : 'black'}"
+                        style="direction: ltr;">{{(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) }}</div>
                     </div>
                   </ng-template>
                   <div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)">
@@ -215,16 +220,21 @@
                 <div class="shop__card-basket shop__card-basket_refresh"
                   *ngIf="ac.DocType === 0 || ac.AO === 1 || ac.AM === 1"></div>
                 <div class="shop__card-info">
-                  <div class="shop__card-info-block" *ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1';else elseBlock" (click)="MoveToDailyReport()">
+                  <div class="shop__card-info-block"
+                    *ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1';else elseBlock"
+                    (click)="MoveToDailyReport()">
                     <div class="shop__card-info-text shop__card-info-text_gray" style="color: black;">הזמנה אחרונה:
                     </div>
                     <div class="shop__card-info-text" style="color: black;">{{ac.Ldt}}</div>
                   </div>
-                  <ng-template  #elseBlock>
-                    <div class="shop__card-info-block"  (click)="MoveToClientHovot(ac.ClientId)" [ngStyle]="{'border':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? 'initial' : '3px solid red'}">
+                  <ng-template #elseBlock>
+                    <div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)"
+                      [ngStyle]="{'border':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? 'initial' : '3px solid red'}">
                       <div class="shop__card-info-text shop__card-info-text_gray" style="color: black;">אובליגו זמין:
                       </div>
-                      <div class="shop__card-info-text" [ngStyle]="{'color':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? '#38D88B' : 'black'}" style="direction: ltr;">{{(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) }}</div>
+                      <div class="shop__card-info-text"
+                        [ngStyle]="{'color':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? '#38D88B' : 'black'}"
+                        style="direction: ltr;">{{(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) }}</div>
                     </div>
                   </ng-template>
                   <div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)">
@@ -263,9 +273,8 @@
         <!--===b2b start==b2b start==b2b start===============================================================================================================================================================-->
         <div class="shop__cards row" *ngIf="Admin === 'b2b'">
           <div class="shop__card" *ngFor="let ac of AllClients;index as i;">
-            <hr style="height: 5px;bottom: 22px" appGetBackground
-            [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha"
-              *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha">
+            <hr style="height: 5px;bottom: 22px" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara"
+              [Azaha]="ac.Azaha" *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha">
 
             <div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
 
@@ -450,7 +459,8 @@
             </div>
           </div>
 
-          <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;"  *ngIf="_ss.CustomerInformation.FinishTeudaScreen !== '1'">
+          <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;"
+            *ngIf="_ss.CustomerInformation.FinishTeudaScreen !== '1'">
             <div class="order-popup__row-first" (click)="SendOpenTeudotOne()">
               <div class="order-popup__content-title"> שלח תעודות פתוחות </div>
               <!-- <div class="order-popup__content-number"></div> -->
@@ -460,19 +470,17 @@
 
           <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;">
             <div class="order-popup__row-first" (click)="shouldReceiptPopupShow = true">
-              <div class="order-popup__content-title"
-              matBadgeSize="small"
-              [matBadgeHidden]="!_receipt.receiptsWaitingToBeSent.length"
-              [matBadge]="_receipt.receiptsWaitingToBeSent.length"
-              matBadgePosition="before"
-              matBadgeColor="warn"
-              matBadgeOverlap="false"> שלח קבלות </div>
+              <div class="order-popup__content-title" matBadgeSize="small"
+                [matBadgeHidden]="!_receipt.receiptsWaitingToBeSent.length"
+                [matBadge]="_receipt.receiptsWaitingToBeSent.length" matBadgePosition="before" matBadgeColor="warn"
+                matBadgeOverlap="false"> שלח קבלות </div>
               <!-- <div class="order-popup__content-number"></div> -->
               <div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
             </div>
           </div>
 
-          <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;" *ngIf="_ss.CustomerInformation.FinishTeudaScreen !== '1'">
+          <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;"
+            *ngIf="_ss.CustomerInformation.FinishTeudaScreen !== '1'">
             <div class="order-popup__row-first" (click)="SendOpenTeudot()">
               <div class="order-popup__content-title">שלח תעודות פתוחות (לפי סוג תעודה) </div>
               <!-- <div class="order-popup__content-number"></div> -->
@@ -1023,34 +1031,31 @@
         <div class="popup__close" style="position: absolute;top:0px;background-color: black;"
           (click)="shouldReceiptPopupShow=false;"></div>
 
-        <div class="product-detail-add__popup-row" *ngIf="ButtonsShowSentAllTeudotOne === true">
-          <h2 class="product-detail-add__popup-title">שולח תעודה ללקוח {{this._ss.OneClientInfo.Client_Name}}... </h2>
-          <h2 class="product-detail-add__popup-title">אנא המתן לאישור... </h2>
-
-        </div>
-
         <div class="product-detail-add__popup-row" *ngIf="!_receipt.receiptsWaitingToBeSent.length">
 
-          <h2 class="product-detail-add__popup-title">אין קבלות לשלוח </h2>
+          <h2 class="product-detail-add__popup-title" dir="rtl">{{allreceiptsSent ? 'כל הקבלות נשלחו!' : 'אין קבלות לשלוח '}}</h2>
         </div>
 
-        <table *ngIf="ButtonsShowSentAllTeudotOne === false && _receipt.receiptsWaitingToBeSent.length">
+        <table *ngIf=" _receipt.receiptsWaitingToBeSent.length">
           <tr>
             <th>לקוח</th>
-            <th>סוג תעודה</th>
-            <th>שלח</th>
+            <th>סכום קבלה</th>
+            <th>סטטוס</th>
 
           </tr>
-          <tr *ngFor="let sa of _receipt.receiptsWaitingToBeSent">
-            <td style="padding-bottom: 10px;padding-top: 10px;">{{sa}}</td>
-            <td style="padding-bottom: 10px;padding-top: 10px;">{{sa.Type}}</td>
-            <td style="padding-bottom: 10px;padding-top: 10px;"><u
-                (click)="SendOpenTeudotOneConfirm(sa.ClientId,sa.TypeNum,sa.company,sa.Type)">שלח</u> </td>
+          <tr *ngFor="let sa of _receipt.receiptsWaitingToBeSent; index as i">
+            <td style="padding-bottom: 10px;padding-top: 10px;">{{sa.Client_Name}}</td>
+            <td style="padding-bottom: 10px;padding-top: 10px;text-align:center;">{{sa.DocTotal | shekels}}</td>
+            <td style="padding-bottom: 10px;padding-top: 10px;color:var(--valid-color)" dir="rtl" *ngIf="sendingReceipts && !i">שולח</td>
+            <td style="padding-bottom: 10px;padding-top: 10px;color:var(--invalid-color);" dir="rtl" *ngIf="sa.failed">נכשלה</td>
           </tr>
         </table>
 
         <div class="product-detail-add__popup-row">
-          <button class="product-detail-add__popup-button" (click)="CancelSendOpenTeudotOne()">
+          <button class="product-detail-add__popup-button valid-background" *ngIf="_receipt.receiptsWaitingToBeSent.length" (click)="sendReceipts()">
+            שלח הכל
+          </button>
+          <button class="product-detail-add__popup-button" (click)="shouldReceiptPopupShow=false;sendingReceipts=false;allreceiptsSent=false;">
             חזור
           </button>
         </div>
@@ -1062,8 +1067,5 @@
 </div>
 <!-- ========================= -->
 
-<app-menu-button
-[showSortPopupSanen]="showSortPopupSanen"
-[showSortPopup]="showSortPopup"
-[LoadingClient]="LoadingClient"
-></app-menu-button>
+<app-menu-button [showSortPopupSanen]="showSortPopupSanen" [showSortPopup]="showSortPopup"
+  [LoadingClient]="LoadingClient"></app-menu-button>

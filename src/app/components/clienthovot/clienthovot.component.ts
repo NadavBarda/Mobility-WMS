@@ -196,8 +196,8 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
   }
 
   receiptSendFailed(){
-    this.isNewReceiptPopupOpen = false;
-    alert('ישנה תקלה בשרת או בחיבור שלכם, אנא נסו לשלוח קבלה זו ממסך הלקוחות במועד מאוחר יותר.')
+    alert('ישנה תקלה בשרת או בחיבור שלכם, אנא נסו לשלוח קבלה זו ממסך הלקוחות במועד מאוחר יותר.');
+    history.back() ;
 
   }
 

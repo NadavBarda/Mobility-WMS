@@ -21,3 +21,8 @@ export interface ReceiptArray {
     HeshType: string;
     HexhSUm: number;
 }
+
+export interface NewReceiptBodyWithClientName extends NewReceiptBody{
+    Client_Name:string;
+    failed?:boolean;
+  }
