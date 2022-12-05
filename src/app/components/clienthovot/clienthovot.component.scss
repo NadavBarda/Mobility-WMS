@@ -904,3 +904,77 @@ tbody tr {
 .fixed {
   position: fixed;
 }
+
+.product-detail-add__popup {
+  direction: rtl;
+
+  &-title {
+    width: 100%;
+    padding: 20px 0;
+    text-align: center;
+    color: #212121;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 20px;
+    letter-spacing: 0;
+  }
+
+  &-row {
+    display: flex;
+
+    &_bouble {
+      justify-content: space-between;
+
+      .product-detail-add__popup-label {
+        width: calc(50% - 10px);
+      }
+    }
+  }
+
+  &-label {
+    width: 100%;
+    margin-bottom: 20px;
+
+    &-title {
+      margin-bottom: 2px;
+      color: #858585;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 20px;
+      letter-spacing: 0;
+    }
+
+    &-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 5px;
+      border: 1px solid #dcdcdc;
+      border-radius: 3px;
+      font-size: 14px;
+    }
+  }
+
+  &-button {
+    display: block;
+    width: 150px;
+    height: 44px;
+    margin: 20px auto;
+    border: none;
+    border-radius: 40px;
+    box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
+    color: #ffffff;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: 0;
+    background-color: var(--main-color);
+    cursor: pointer;
+  }
+}
+
+div .valid-background{
+  background-color: var(--valid-color);
+  box-shadow: 1px 4px 14px var(--valid-color-rgba);
+}

@@ -5,6 +5,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
+import { ReceiptsService } from 'src/app/services/receipts.service';
 
 @Component({
   selector: 'app-clients',
@@ -13,7 +14,7 @@ import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 })
 export class ClientsComponent implements OnInit, OnDestroy {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt:ReceiptsService) { }
 
   public form = this._fb.group({
     ClientSearch: ["", Validators.required],
@@ -2838,13 +2839,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   showHideSortPopup(value: boolean): void {
 
-    // this.showSortPopup = value;
     if (value) {
       setTimeout(() => {
 
         document.querySelector('.order-popup.order-popup_sort.popup__content').classList.add('open')
       }, 10)
       this.showSortPopup = value;
+
+      const ls = localStorage['receiptsToSend']
+      if (ls){
+        this._receipt.receiptsWaitingToBeSent = JSON.parse(decompress(ls))
+        console.log(this._receipt.receiptsWaitingToBeSent);
+      }
     } else {
       setTimeout(() => {
 
@@ -3729,6 +3735,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
+
+  shouldReceiptPopupShow = false;
 
   public ButtonsShowSentAllTeudotOne = false
   public SendOpenTeudotOnePop = false

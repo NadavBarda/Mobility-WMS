@@ -458,6 +458,20 @@
             </div>
           </div>
 
+          <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;">
+            <div class="order-popup__row-first" (click)="shouldReceiptPopupShow = true">
+              <div class="order-popup__content-title"
+              matBadgeSize="small"
+              [matBadgeHidden]="!_receipt.receiptsWaitingToBeSent.length"
+              [matBadge]="_receipt.receiptsWaitingToBeSent.length"
+              matBadgePosition="before"
+              matBadgeColor="warn"
+              matBadgeOverlap="false"> שלח קבלות </div>
+              <!-- <div class="order-popup__content-number"></div> -->
+              <div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+            </div>
+          </div>
+
           <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;" *ngIf="_ss.CustomerInformation.FinishTeudaScreen !== '1'">
             <div class="order-popup__row-first" (click)="SendOpenTeudot()">
               <div class="order-popup__content-title">שלח תעודות פתוחות (לפי סוג תעודה) </div>
@@ -996,6 +1010,53 @@
 
     </div>
     <div class="product-detail-add__popup-row">
+    </div>
+  </div>
+</div>
+
+<div class="popup" *ngIf="shouldReceiptPopupShow" style="z-index: 999;">
+  <div class="overlay"></div>
+  <div class="product-detail-add__popup popup__content">
+
+    <div class="product-detail__wrapper">
+      <div class="product-detail__item">
+        <div class="popup__close" style="position: absolute;top:0px;background-color: black;"
+          (click)="shouldReceiptPopupShow=false;"></div>
+
+        <div class="product-detail-add__popup-row" *ngIf="ButtonsShowSentAllTeudotOne === true">
+          <h2 class="product-detail-add__popup-title">שולח תעודה ללקוח {{this._ss.OneClientInfo.Client_Name}}... </h2>
+          <h2 class="product-detail-add__popup-title">אנא המתן לאישור... </h2>
+
+        </div>
+
+        <div class="product-detail-add__popup-row" *ngIf="!_receipt.receiptsWaitingToBeSent.length">
+
+          <h2 class="product-detail-add__popup-title">אין קבלות לשלוח </h2>
+        </div>
+
+        <table *ngIf="ButtonsShowSentAllTeudotOne === false && _receipt.receiptsWaitingToBeSent.length">
+          <tr>
+            <th>לקוח</th>
+            <th>סוג תעודה</th>
+            <th>שלח</th>
+
+          </tr>
+          <tr *ngFor="let sa of _receipt.receiptsWaitingToBeSent">
+            <td style="padding-bottom: 10px;padding-top: 10px;">{{sa}}</td>
+            <td style="padding-bottom: 10px;padding-top: 10px;">{{sa.Type}}</td>
+            <td style="padding-bottom: 10px;padding-top: 10px;"><u
+                (click)="SendOpenTeudotOneConfirm(sa.ClientId,sa.TypeNum,sa.company,sa.Type)">שלח</u> </td>
+          </tr>
+        </table>
+
+        <div class="product-detail-add__popup-row">
+          <button class="product-detail-add__popup-button" (click)="CancelSendOpenTeudotOne()">
+            חזור
+          </button>
+        </div>
+        <div class="product-detail-add__popup-row">
+        </div>
+      </div>
     </div>
   </div>
 </div>

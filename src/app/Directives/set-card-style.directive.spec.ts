@@ -1,10 +1,26 @@
+import { HttpClient } from '@angular/common/http';
+import { StoreService } from '../services/store.service';
 import { SetCardStyleDirective } from './set-card-style.directive';
 
 describe('SetCardStyleDirective', () => {
-  let storeServiceSpy:any;
-  
+  let _ss:StoreService
+  let httpClientSpy: jasmine.SpyObj<HttpClient>;
+
+  const mockElementRef: any = {
+    nativeElement: {
+      offsetWidth: 100
+    }
+  };
+
+  beforeEach(()=>{
+    _ss = new StoreService(httpClientSpy)
+
+
+
+  })
+
   it('should create an instance', () => {
-    const directive = new SetCardStyleDirective();
+    const directive = new SetCardStyleDirective(mockElementRef,_ss);
     expect(directive).toBeTruthy();
   });
 });

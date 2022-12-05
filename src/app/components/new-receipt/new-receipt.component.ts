@@ -1,14 +1,7 @@
 
 import { Location, } from '@angular/common';
-import { Component, OnInit, OnDestroy, Input, LOCALE_ID, HostListener } from '@angular/core';
-import {
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ValidationErrors,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
+import { Component, OnInit, OnDestroy, Input, Output,LOCALE_ID, HostListener,EventEmitter } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators, } from '@angular/forms';
 import { Router } from '@angular/router';
 import addUpArrayWithReduce from 'src/app/Helpers/addUpArrayWithReduce';
 import { StoreService } from 'src/app/services/store.service';
@@ -18,8 +11,8 @@ import { Subject, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { MatChip, MatChipEvent } from '@angular/material/chips';
 import { Cheque, ReceiptsService } from 'src/app/services/receipts.service';
-import { ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
-import { compress } from 'lz-string';
+import { NewReceiptBody, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
+import { compress, decompress } from 'lz-string';
 
 @Component({
   selector: 'app-new-receipt',
@@ -31,13 +24,14 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
   constructor(
     public _ss: StoreService,
     private _fb: FormBuilder,
-    private _location: Location,
+
     private _date: DateAdapter<any, 'he-IL'>,
     public _receipt: ReceiptsService
   ) { }
 
   @Input() TotalSumDebtChecked: number;
   @Input() DebtArray: any[];
+  @Output() closeMe = new EventEmitter<void>();
 
   refrenceNums;
 
@@ -66,7 +60,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
   dates = { min: new Date(), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
 
-  numReqControl = () => new FormControl<number>(null, { validators: Validators.required })
+  numReqControl = () => new FormControl<number>(null, { validators: [Validators.required, Validators.min(1)] })
 
   chequeForm = new FormGroup({
     bank: this.numReqControl(),
@@ -110,7 +104,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
         this.DebtArray.map((deb) => deb.debtObject.DebtDocNum).join(', ') + '.';
     }
 
-    console.log({ info: this.OneClientInfo,debts:this.DebtArray });
+    console.log({ info: this.OneClientInfo, debts: this.DebtArray });
   }
 
   ngOnDestroy(): void {
@@ -260,7 +254,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
   handleNewReceipt() {
 
-    if (this.totalLeftToPay !== 0){
+    if (this.totalLeftToPay !== 0) {
 
       const confirm = window.confirm('הוקש סכום שונה מסך כל החובות. האם להמשיך בהפקת הקבלה?')
       if (!confirm) return
@@ -278,7 +272,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
     const DocRemark = this.form.controls.remarks.value || ""
 
-    const receiptArray:ReceiptArray[] = []
+    const receiptArray: ReceiptArray[] = []
 
     const body = {
       DocNum: this.receiptDocNum,
@@ -298,8 +292,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
         Bank: "0",
         Snif: "0",
         AccountNum: "0",
-        PayDate:this.dates.min,
-        PayTotal:totalCash,
+        PayDate: this.dates.min,
+        PayTotal: totalCash,
         HeshNum: "0",
         HeshType: "0",
         HexhSUm: 0
@@ -311,12 +305,12 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
         Sug: 2,
         PayRemark: chq.remark,
         DocRemark,
-        CheckNum: chq.chequeNumber+"",
-        Bank: chq.bank+"",
-        Snif: chq.branch+"",
-        AccountNum: chq.accountNumber+"",
-        PayDate:chq.dueDate,
-        PayTotal:chq.amount,
+        CheckNum: chq.chequeNumber + "",
+        Bank: chq.bank + "",
+        Snif: chq.branch + "",
+        AccountNum: chq.accountNumber + "",
+        PayDate: chq.dueDate,
+        PayTotal: chq.amount,
         HeshNum: "0",
         HeshType: "0",
         HexhSUm: 0
@@ -332,24 +326,58 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
         Bank: "0",
         Snif: "0",
         AccountNum: "0",
-        PayDate:this.dates.min,
-        PayTotal:0,
-        HeshNum: deb.debtObject.DebtDocNum+"",
-        HeshType: deb.debtObject.DebtDocType+"",
+        PayDate: this.dates.min,
+        PayTotal: 0,
+        HeshNum: deb.debtObject.DebtDocNum + "",
+        HeshType: deb.debtObject.DebtDocType + "",
         HexhSUm: deb.debtObject.DebtDocOpenToPay
       })
     }
 
-    localStorage['receiptToSend'] = compress(JSON.stringify(body))
+    let arr = []
 
-    this._receipt.postNewReceipt(body).subscribe({next:(res:any)=>{
-      if (res.recordset.length){
-        alert('added successful!')
-        localStorage.removeItem('receiptToSend')
+    const previousReceipts = localStorage['receiptsToSend']
+
+    if (previousReceipts) {
+      const parsed = JSON.parse(decompress(previousReceipts))
+      arr.push(...parsed)
+    }
+
+
+    this._receipt.postNewReceipt(body).subscribe({
+      next: (res: any) => {
+
+        this._receipt.receiptSent = true
+        this._receipt.chequesArray = []
+        this._receipt.lastDocnumSent = this.receiptDocNum
+
+      }, error: err => {
+
+        if (err.msg === 'duplicate docnum detected') {
+
+          this._receipt.chequesArray = []
+          this._receipt.lastDocnumSent = this.receiptDocNum
+          this._receipt.receiptSent = true
+          return
+        }
+
+        const latestPreviousReceipts = localStorage['receiptsToSend']
+
+        if (latestPreviousReceipts) {
+
+          const parsed:NewReceiptBody[] = JSON.parse(decompress(latestPreviousReceipts))
+
+          arr = [...parsed.filter((parsd) => parsd.DocNum !== this.receiptDocNum)]
+        }
+
+        console.log([...arr, body]);
+
+        localStorage['receiptsToSend'] = compress(JSON.stringify([...arr, body]))
+
+        this.closeMe.emit()
+
       }
-    }, error:err=>{
-      alert('something failed')
-    }})
+    })
   }
 
 

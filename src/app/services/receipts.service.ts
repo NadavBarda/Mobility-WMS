@@ -24,6 +24,14 @@ export class ReceiptsService {
 
   chequesArray: Cheque[] = [];
 
+  receiptSent = false;
+
+  sendingError = false;
+
+  lastDocnumSent
+
+  receiptsWaitingToBeSent:NewReceiptBody[] = []
+
   constructor(private _http:HttpClient, private _ss:StoreService) { }
 
   getAllReceipts(){
