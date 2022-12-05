@@ -1073,3 +1073,11 @@ table  *{
 table td{
     font-weight: 500;
 }
+
+
+.invalid-color{
+    color:var(--invalid-color)
+  }
+.valid-color{
+    color:var(--valid-color)
+  }

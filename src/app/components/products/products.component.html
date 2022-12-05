@@ -1,4 +1,4 @@
-<div class="main-wrapper">
+<div class="main-wrapper" [ngClass]="{'alter-main-color-var':_ss.CustomerInformation.SpecificCompanyVersion === '1'}">
   <div class="main-content" [ngClass]="{
       'main-content_active': _ss.burgerMenu,
       'main-content_no-scroll': _ss.burgerMenuNoScroll
@@ -318,12 +318,12 @@
                         <div class="product-detail__item-info-number"
                           style="font-size:15px;color: black;font-weight: bold;">{{ap.ProductId}}</div>
                       </div>
-                      <div class="product-detail__item-info-wrapper"  *ngIf="_ss.CustomerInformation.SeeBarcode !== '5'">
+                      <div class="product-detail__item-info-wrapper" *ngIf="_ss.CustomerInformation.SeeBarcode !== '5'">
                         <div class="product-detail__item-info-title" style="font-size: 15px;font-weight: bold;"
                           [style.color]="_ss.CustomerInformation?.SeeBarcode === '2'  ? 'blue' : 'black'">
                           {{_ss.CustomerInformation?.SeeBarcode === '2' ? ap.RE.split(':')[0]+': ':'ברקוד:'}}</div>
                         <div class="product-detail__item-info-number" style="font-size:15px;font-weight: bold;"
-                        [style.color]="_ss.CustomerInformation.SeeBarcode === '2' ? 'blue' : 'black'">{{
+                          [style.color]="_ss.CustomerInformation.SeeBarcode === '2' ? 'blue' : 'black'">{{
                           _ss.CustomerInformation.SeeBarcode === '2'
                           ? ap.RE.split(':')[1]
                           : ap.ItemBarcode.length>10 &&( _ss.CustomerInformation.SeeBarcode !== '3' &&
@@ -1093,8 +1093,10 @@
             <div class="order-product__item">
               <div class="order-process__row order-process__row_success">
                 <div class="row">
-                  <h2 class="order-process__title" *ngIf="OnMivza" style="text-align: center;">מעדכן מבצעים ומחירים </h2>
-                  <h2 class="order-process__title" *ngIf="updatingProducts" style="text-align: center;">מעדכן מוצרים </h2>
+                  <h2 class="order-process__title" *ngIf="OnMivza" style="text-align: center;">מעדכן מבצעים ומחירים
+                  </h2>
+                  <h2 class="order-process__title" *ngIf="updatingProducts" style="text-align: center;">מעדכן מוצרים
+                  </h2>
                 </div>
                 <div class="row">
 
@@ -1502,6 +1504,7 @@
           <div class="order-product order-product_big" *ngIf="productType === viewTypes.Big"
             [style]="filterSortActive ? 'top:237px':''">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
+              [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1', 'secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}"
               style="touch-action: manipulation;height: 644px;" [attr.id]="'Product'+product.ProductId">
 
               <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
@@ -1756,6 +1759,7 @@
           [style]="filterSortActive ? 'top:285px':''">
           <div class="order-product order-product_big" *ngIf="productType === viewTypes.Big">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
+              [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1', 'secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}"
               style="touch-action: manipulation;" id="Product{{product.ProductId}}">
 
               <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
@@ -2014,6 +2018,7 @@
           <div class="order-product order-product_medium" *ngIf="productType === setProductMediumView()">
             <div class="product-row" *cdkVirtualFor="let row of AllProducts | toMatrix:2:windowWidth; let idx = index">
               <div class="order-product__item" *ngFor="let product of row; let i = index"
+                [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1', 'secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}"
                 style="touch-action: manipulation;min-height: 470px; flex:1;" id="Product{{product.ProductId}}">
                 <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                   *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
@@ -2305,6 +2310,7 @@
           <div class="order-product order-product_medium" *ngIf="productType === setProductMediumView()">
             <div class="product-row" *cdkVirtualFor="let row of AllProducts|toMatrix:2:windowWidth; let idx = index">
               <div class="order-product__item" *ngFor="let product of row; let i = index"
+                [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1', 'secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}"
                 style="touch-action: manipulation;min-height: 470px;" id="Product{{product.ProductId}}">
                 <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                   *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
@@ -2598,6 +2604,7 @@
             <div class="product-row product-row__small"
               *cdkVirtualFor="let row of AllProducts | toMatrix:2; let idx = index">
               <div class="order-product__item" *ngFor="let product of row; let i = index"
+                [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1', 'secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}"
                 style="touch-action: manipulation;height: 310px;flex:1" id="Product{{product.ProductId}}"
                 [ngStyle]="{'padding':_ss.CustomerInformation.ShowProduct == '1' ? '0' : null}">
                 <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
@@ -2707,6 +2714,7 @@
             <div class="product-row product-row__small"
               *cdkVirtualFor="let row of AllProducts | toMatrix:3; let idx = index">
               <div class="order-product__item" *ngFor="let product of row; let i = index"
+                [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1', 'secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}"
                 style="touch-action: manipulation;height: 310px;flex:1" id="Product{{product.ProductId}}"
                 [ngStyle]="{'padding':_ss.CustomerInformation.ShowProduct == '1' ? '0' : null}">
                 <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
@@ -2814,6 +2822,7 @@
           <div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
             <div class="product-row" *cdkVirtualFor="let row of AllProducts | toMatrix:2; index as idx">
               <div class="order-product__item" *ngFor="let product of row; let i = index;"
+                [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1', 'secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}"
                 style="touch-action: manipulation;height: 250px;flex:1" id="Product{{product.ProductId}}">
                 <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                   *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
@@ -2911,6 +2920,7 @@
           [style]="filterSortBlock ? 'top:237px':''">
           <div class="order-product order-product_inline" *ngIf="productType === viewTypes.Inline && windowWidth < 768">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
+              [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1', 'secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}"
               style="touch-action: manipulation;" id="Product{{product.ProductId}}">
 
               <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
@@ -3178,6 +3188,7 @@
           [style]="filterSortBlock ? 'top:237px':''">
           <div class="order-product order-product_inline" *ngIf="productType === viewTypes.Inline && windowWidth < 768">
             <div class="order-product__item" *cdkVirtualFor="let product of AllProducts; let i = index"
+              [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1', 'secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}"
               style="touch-action: manipulation;" id="Product{{product.ProductId}}">
 
               <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
@@ -3434,6 +3445,7 @@
             *ngIf="productType === viewTypes.Inline && windowWidth >= 768">
             <div class="order-product__item" id="{{'product-present-' + i}}"
               *cdkVirtualFor="let product of AllProducts; let i = index" style="touch-action: manipulation;"
+              [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1', 'secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}"
               id="Product{{product.ProductId}}">
               <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                 *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">

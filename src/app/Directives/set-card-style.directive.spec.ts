@@ -13,9 +13,8 @@ describe('SetCardStyleDirective', () => {
   };
 
   beforeEach(()=>{
+    httpClientSpy = jasmine.createSpyObj('HttpClient', ['get']);
     _ss = new StoreService(httpClientSpy)
-
-
 
   })
 

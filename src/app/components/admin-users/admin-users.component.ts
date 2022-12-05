@@ -51,6 +51,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
   })
 
   @ViewChild('tableRight') rightSideOfTable: ElementRef<HTMLTableCellElement>
+  @ViewChild('header') header: ElementRef<HTMLHeadElement>
 
 
 
