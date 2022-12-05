@@ -21,7 +21,7 @@ interface OCIDWithRowNum extends OneClientInfoDebt {
 })
 export class ClienthovotComponent implements OnInit, OnDestroy {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder,private _location:Location, public _receipt:ReceiptsService) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _location: Location, public _receipt: ReceiptsService) { }
 
   form = this._fb.group({
     CreateMonth: [null],
@@ -118,7 +118,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
         this.OneClientInfoDebt = this._ss.OneClientInfoDebt.filter(debt => new Date(debt.DebtDocToPayDate).getMonth() === +val)
 
-        this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt,'DebtDocOpenToPay')
+        this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay')
       }
     })
 
@@ -136,7 +136,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
         this.OneClientInfoDebt = this._ss.OneClientInfoDebt.filter(debt => new Date(debt.DebtDocCreateDate).getMonth() === +val)
 
-        this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt,'DebtDocOpenToPay')
+        this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay')
       }
     })
 
@@ -157,16 +157,16 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
   }
 
-  handleReceiptPopupOpen(){
+  handleReceiptPopupOpen() {
     document.body.classList.add('no-scroll');
     this.isNewReceiptPopupOpen = true
 
-    history.pushState({},'')
+    history.pushState({}, '')
 
-    this.locSub$ = this._location.subscribe((popStateEvent:PopStateEvent)=>{
+    this.locSub$ = this._location.subscribe((popStateEvent: PopStateEvent) => {
       if (popStateEvent.type === 'popstate') {
         this.isNewReceiptPopupOpen = false
-    document.body.classList.remove('no-scroll');
+        document.body.classList.remove('no-scroll');
 
         this.locSub$.unsubscribe()
       }
@@ -174,25 +174,30 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
     })
   }
 
-  closeReceiptPopup(){
+  closeReceiptPopup() {
 
-    // if (this._receipt.isWritingNewReceipt || this._receipt.chequesArray.length){
-      const decision = confirm('האם אתה בטוח שתרצה לצאת? הפרטים שהוכנסו לא יישמרו')
+    if (!this._receipt.receiptSent) {
+      const decision = confirm('האם אתה בטוח שתרצה לסגור את מסך הקבלות? הפרטים שהוכנסו לא יישמרו')
       if (!decision) return
-    // }
+    }
 
-    this.isNewReceiptPopupOpen = false
+    this.isNewReceiptPopupOpen = false;
+    this._receipt.lastDocnumSent = null;
+    this._receipt.receiptSent = false;
     document.body.classList.remove('no-scroll');
   }
 
   checkAll() {
     document.querySelectorAll('input[type="checkbox"]').forEach((chkbx: HTMLInputElement) => { chkbx.indeterminate = false; chkbx.checked = true })
 
-    this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt,'DebtDocOpenToPay')
+    this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay')
 
-    this.DebtArray = this.OneClientInfoDebt.map((debt, i) => ({ DebtDocNum: (+i + 1), DebtDocOpenToPay: debt.DebtDocOpenToPay,debtObject:debt }))
+    this.DebtArray = this.OneClientInfoDebt.map((debt, i) => ({ DebtDocNum: (+i + 1), DebtDocOpenToPay: debt.DebtDocOpenToPay, debtObject: debt }))
+  }
 
-
+  receiptSendFailed(){
+    alert('ישנה תקלה בשרת או בחיבור שלכם, אנא נסו לשלוח קבלה זו ממסך הלקוחות במועד מאוחר יותר.');
+    history.back() ;
 
   }
 
@@ -239,7 +244,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
     this.OneClientInfoDebt = this._ss.OneClientInfoDebt
 
-    this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt,'DebtDocOpenToPay')
+    this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay')
 
     this.DebtArray = []
 
@@ -251,7 +256,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
   }
   //==========================================================================================================================================================>
 
-  public DebtChecked(DebtDocNum, DebtDocOpenToPay,debt) {
+  public DebtChecked(DebtDocNum, DebtDocOpenToPay, debt) {
 
     document.querySelectorAll('input[type="checkbox"]:indeterminate').forEach((chkbx: HTMLInputElement) => chkbx.indeterminate = false)
 
@@ -259,10 +264,10 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
     debtIndex > -1
       ? this.DebtArray.splice(debtIndex, 1)
-      : this.DebtArray.push({ DebtDocNum, DebtDocOpenToPay,debtObject:debt  })
+      : this.DebtArray.push({ DebtDocNum, DebtDocOpenToPay, debtObject: debt })
 
 
-    this.TotalSumDebtChecked = reduceToNumber(this.DebtArray,'DebtDocOpenToPay')
+    this.TotalSumDebtChecked = reduceToNumber(this.DebtArray, 'DebtDocOpenToPay')
 
   }
 

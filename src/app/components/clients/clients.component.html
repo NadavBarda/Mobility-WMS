@@ -1,4 +1,4 @@
-<div class="main-wrapper">
+<div class="main-wrapper" [ngClass]="{'alter-main-color-var':_ss.CustomerInformation.SpecificCompanyVersion === '1'}">
   <div class="main-content" [ngClass]="{
         'main-content_active': _ss.burgerMenu,
         'main-content_no-scroll': _ss.burgerMenuNoScroll
@@ -40,17 +40,9 @@
             </form>
             <button class="header__clear-icon" (click)="ClearClientSearch()"></button>
           </div>
-
           <!-- option search ends click -->
-
-
           <div class="header__burger col image">
             <!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
-            <!-- <app-menu-button
-[showSortPopupSanen]="showSortPopupSanen"
-[showSortPopup]="showSortPopup"
-[LoadingClient]="LoadingClient"
-></app-menu-button> -->
           </div>
         </div>
       </div>
@@ -100,10 +92,10 @@
         </div>
         <div class="shop__cards row" *ngIf="Admin !== 'b2b' && this.windowWidth >= 768">
           <cdk-virtual-scroll-viewport itemSize="228.6" class="example-viewport">
-            <div class="shop__card" *cdkVirtualFor="let ac of AllClients;index as i;">
+            <div class="shop__card" [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1'}" *cdkVirtualFor="let ac of AllClients;index as i;">
 
-              <hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha"
-              appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha">
+              <hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara"
+                [Azaha]="ac.Azaha">
 
               <div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
 
@@ -135,23 +127,28 @@
                 <div class="shop__card-basket shop__card-basket_refresh"
                   *ngIf="ac.DocType === 0 || ac.AO === 1 || ac.AM === 1"></div>
                 <div class="shop__card-info">
-                  <div class="shop__card-info-block" *ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1';else elseBlock" (click)="MoveToDailyReport()">
-                    <div class="shop__card-info-text shop__card-info-text_gray" style="color: black;">הזמנה אחרונה:
+                  <div class="shop__card-info-block"
+                    *ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1';else elseBlock"
+                    (click)="MoveToDailyReport()">
+                    <div class="shop__card-info-text shop__card-info-text_title">הזמנה אחרונה:
                     </div>
-                    <div class="shop__card-info-text" style="color: black;">{{ac.Ldt}}</div>
+                    <div class="shop__card-info-text">{{ac.Ldt}}</div>
                   </div>
-                  <ng-template  #elseBlock>
-                    <div class="shop__card-info-block"  (click)="MoveToClientHovot(ac.ClientId)" [ngStyle]="{'border':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? 'initial' : '3px solid red'}">
-                      <div class="shop__card-info-text shop__card-info-text_gray" style="color: black;">אובליגו זמין:
+                  <ng-template #elseBlock>
+                    <div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)"
+                      [ngStyle]="{'border':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? 'initial' : '3px solid red'}">
+                      <div class="shop__card-info-text shop__card-info-text_title" >אובליגו זמין:
                       </div>
-                      <div class="shop__card-info-text" [ngStyle]="{'color':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? '#38D88B' : 'black'}" style="direction: ltr;">{{(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) }}</div>
+                      <div class="shop__card-info-text"
+                        [ngStyle]="{'color':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? '#38D88B' : 'black'}"
+                        style="direction: ltr;">{{(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) }}</div>
                     </div>
                   </ng-template>
                   <div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)">
-                    <div class="shop__card-info-text shop__card-info-text_gray" style="color: black;">חוב פתוח:</div>
-                    <div class="shop__card-info-text shop__card-info-text_gray" style="color: black;"
+                    <div class="shop__card-info-text shop__card-info-text_title" >חוב פתוח:</div>
+                    <div class="shop__card-info-text shop__card-info-text_title"
                       *ngIf="ac.COD <= 0" dir="ltr">{{ac.COD | number:'1.0-2':'en-US'}}</div>
-                    <div class="shop__card-info-text shop__card-info-text_gray" style="color: red;" *ngIf="ac.COD > 0"
+                    <div class="shop__card-info-text shop__card-info-text_title" style="color: red;" *ngIf="ac.COD > 0"
                       dir="ltr">{{ac.COD | number:'1.0-2':'en-US'}}</div>
                   </div>
                 </div>
@@ -215,23 +212,28 @@
                 <div class="shop__card-basket shop__card-basket_refresh"
                   *ngIf="ac.DocType === 0 || ac.AO === 1 || ac.AM === 1"></div>
                 <div class="shop__card-info">
-                  <div class="shop__card-info-block" *ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1';else elseBlock" (click)="MoveToDailyReport()">
-                    <div class="shop__card-info-text shop__card-info-text_gray" style="color: black;">הזמנה אחרונה:
+                  <div class="shop__card-info-block"
+                    *ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1';else elseBlock"
+                    (click)="MoveToDailyReport()">
+                    <div class="shop__card-info-text shop__card-info-text_title" >הזמנה אחרונה:
                     </div>
-                    <div class="shop__card-info-text" style="color: black;">{{ac.Ldt}}</div>
+                    <div class="shop__card-info-text" >{{ac.Ldt}}</div>
                   </div>
-                  <ng-template  #elseBlock>
-                    <div class="shop__card-info-block"  (click)="MoveToClientHovot(ac.ClientId)" [ngStyle]="{'border':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? 'initial' : '3px solid red'}">
-                      <div class="shop__card-info-text shop__card-info-text_gray" style="color: black;">אובליגו זמין:
+                  <ng-template #elseBlock>
+                    <div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)"
+                      [ngStyle]="{'border':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? 'initial' : '3px solid red'}">
+                      <div class="shop__card-info-text shop__card-info-text_title" >אובליגו זמין:
                       </div>
-                      <div class="shop__card-info-text" [ngStyle]="{'color':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? '#38D88B' : 'black'}" style="direction: ltr;">{{(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) }}</div>
+                      <div class="shop__card-info-text"
+                        [ngStyle]="{'color':(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) >= 0 ? '#38D88B' : 'black'}"
+                        style="direction: ltr;">{{(ac.CMC||0) - (+(ac.COD||0) + +(ac.COC||0)) }}</div>
                     </div>
                   </ng-template>
                   <div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)">
-                    <div class="shop__card-info-text shop__card-info-text_gray" style="color: black;">חוב פתוח:</div>
-                    <div class="shop__card-info-text shop__card-info-text_gray" style="color: black;"
+                    <div class="shop__card-info-text shop__card-info-text_title" >חוב פתוח:</div>
+                    <div class="shop__card-info-text shop__card-info-text_title"
                       *ngIf="ac.COD <= 0" dir="ltr">{{ac.COD | number:'1.0-2':'en-US'}}</div>
-                    <div class="shop__card-info-text shop__card-info-text_gray" style="color: red;" *ngIf="ac.COD > 0"
+                    <div class="shop__card-info-text shop__card-info-text_title" style="color: red;" *ngIf="ac.COD > 0"
                       dir="ltr">{{ac.COD | number:'1.0-2':'en-US'}}</div>
                   </div>
                 </div>
@@ -263,9 +265,8 @@
         <!--===b2b start==b2b start==b2b start===============================================================================================================================================================-->
         <div class="shop__cards row" *ngIf="Admin === 'b2b'">
           <div class="shop__card" *ngFor="let ac of AllClients;index as i;">
-            <hr style="height: 5px;bottom: 22px" appGetBackground
-            [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha"
-              *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha">
+            <hr style="height: 5px;bottom: 22px" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara"
+              [Azaha]="ac.Azaha" *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha">
 
             <div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
 
@@ -283,10 +284,10 @@
               <div class="shop__card-info">
 
                 <div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)">
-                  <div class="shop__card-info-text shop__card-info-text_gray" style="color: black;">חוב פתוח:</div>
-                  <div class="shop__card-info-text shop__card-info-text_gray" style="color: black;" *ngIf="ac.COD <= 0"
+                  <div class="shop__card-info-text shop__card-info-text_title" >חוב פתוח:</div>
+                  <div class="shop__card-info-text shop__card-info-text_title"  *ngIf="ac.COD <= 0"
                     dir="ltr">{{ac.COD | number:'1.0-2':'en-US'}}</div>
-                  <div class="shop__card-info-text shop__card-info-text_gray" style="color: red;" *ngIf="ac.COD > 0"
+                  <div class="shop__card-info-text shop__card-info-text_title" style="color: red;" *ngIf="ac.COD > 0"
                     dir="ltr">{{ac.COD | number:'1.0-2':'en-US'}}</div>
                 </div>
 
@@ -450,7 +451,8 @@
             </div>
           </div>
 
-          <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;"  *ngIf="_ss.CustomerInformation.FinishTeudaScreen !== '1'">
+          <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;"
+            *ngIf="_ss.CustomerInformation.FinishTeudaScreen !== '1'">
             <div class="order-popup__row-first" (click)="SendOpenTeudotOne()">
               <div class="order-popup__content-title"> שלח תעודות פתוחות </div>
               <!-- <div class="order-popup__content-number"></div> -->
@@ -458,7 +460,18 @@
             </div>
           </div>
 
-          <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;" *ngIf="_ss.CustomerInformation.FinishTeudaScreen !== '1'">
+          <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;" *ngIf="_ss.CustomerInformation.CanProduceReceipt === '1'">
+            <div class="order-popup__row-first" (click)="shouldReceiptPopupShow = true">
+              <div class="order-popup__content-title" matBadgeSize="small"
+                [matBadgeHidden]="!_receipt.receiptsWaitingToBeSent.length"
+                [matBadge]="_receipt.receiptsWaitingToBeSent.length" matBadgePosition="before" matBadgeColor="warn"
+                matBadgeOverlap="false"> שלח קבלות </div>
+              <div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+            </div>
+          </div>
+
+          <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px;"
+            *ngIf="_ss.CustomerInformation.FinishTeudaScreen !== '1'">
             <div class="order-popup__row-first" (click)="SendOpenTeudot()">
               <div class="order-popup__content-title">שלח תעודות פתוחות (לפי סוג תעודה) </div>
               <!-- <div class="order-popup__content-number"></div> -->
@@ -999,10 +1012,51 @@
     </div>
   </div>
 </div>
+
+<div class="popup" *ngIf="shouldReceiptPopupShow" style="z-index: 999;">
+  <div class="overlay"></div>
+  <div class="product-detail-add__popup popup__content">
+
+    <div class="product-detail__wrapper">
+      <div class="product-detail__item">
+        <div class="popup__close" style="position: absolute;top:0px;background-color: black;"
+          (click)="shouldReceiptPopupShow=false;"></div>
+
+        <div class="product-detail-add__popup-row" *ngIf="!_receipt.receiptsWaitingToBeSent.length">
+
+          <h2 class="product-detail-add__popup-title" dir="rtl">{{allreceiptsSent ? 'כל הקבלות נשלחו!' : 'אין קבלות לשלוח '}}</h2>
+        </div>
+
+        <table *ngIf=" _receipt.receiptsWaitingToBeSent.length">
+          <tr>
+            <th>לקוח</th>
+            <th>סכום קבלה</th>
+            <th>סטטוס</th>
+
+          </tr>
+          <tr *ngFor="let sa of _receipt.receiptsWaitingToBeSent; index as i">
+            <td style="padding-bottom: 10px;padding-top: 10px;">{{sa.Client_Name}}</td>
+            <td style="padding-bottom: 10px;padding-top: 10px;text-align:center;">{{sa.DocTotal | shekels}}</td>
+            <td style="padding-bottom: 10px;padding-top: 10px;color:var(--valid-color)" dir="rtl" *ngIf="sendingReceipts && !i">שולח</td>
+            <td style="padding-bottom: 10px;padding-top: 10px;color:var(--invalid-color);" dir="rtl" *ngIf="sa.failed">נכשלה</td>
+          </tr>
+        </table>
+
+        <div class="product-detail-add__popup-row">
+          <button class="product-detail-add__popup-button valid-background" *ngIf="_receipt.receiptsWaitingToBeSent.length" (click)="sendReceipts()">
+            שלח הכל
+          </button>
+          <button class="product-detail-add__popup-button" (click)="shouldReceiptPopupShow=false;sendingReceipts=false;allreceiptsSent=false;">
+            חזור
+          </button>
+        </div>
+        <div class="product-detail-add__popup-row">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 <!-- ========================= -->
 
-<app-menu-button
-[showSortPopupSanen]="showSortPopupSanen"
-[showSortPopup]="showSortPopup"
-[LoadingClient]="LoadingClient"
-></app-menu-button>
+<app-menu-button [showSortPopupSanen]="showSortPopupSanen" [showSortPopup]="showSortPopup"
+  [LoadingClient]="LoadingClient"></app-menu-button>

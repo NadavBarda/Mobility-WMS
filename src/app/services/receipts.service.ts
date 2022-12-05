@@ -1,7 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import formatStringWithEncodedSlashes from '../Helpers/formatStringWithEncodedSlashes';
+import { NewReceiptBody, NewReceiptBodyWithClientName } from '../Interfaces/new-receipt-body';
 import { StoreService } from './store.service';
+
 
 export type Cheque = {
   bank: number;
@@ -10,6 +12,7 @@ export type Cheque = {
   chequeNumber: number;
   dueDate: Date;
   amount: number;
+  remark:string;
 };
 @Injectable({
   providedIn: 'root'
@@ -21,6 +24,14 @@ export class ReceiptsService {
   isWritingNewReceipt = false;
 
   chequesArray: Cheque[] = [];
+
+  receiptSent = false;
+
+  sendingError = false;
+
+  lastDocnumSent
+
+  receiptsWaitingToBeSent:NewReceiptBodyWithClientName[] = []
 
   constructor(private _http:HttpClient, private _ss:StoreService) { }
 
@@ -47,6 +58,10 @@ export class ReceiptsService {
 
 
     return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts/${ClientId}${queries}`)
+  }
+
+  postNewReceipt(body:NewReceiptBody){
+    return this._http.post(`${this._ss.CustomerInformation.CustServer}/mobil/post-new-receipt`,body)
   }
 
 }

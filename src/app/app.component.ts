@@ -7,7 +7,7 @@ import { StoreService } from './services/store.service';
 
 @Component({
   selector: 'app-root',
-  styles: [""],
+  styles: [``],
   template: "<router-outlet></router-outlet>"
 })
 export class AppComponent {

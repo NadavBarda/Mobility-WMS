@@ -1,16 +1,15 @@
-import { TestBed } from '@angular/core/testing';
-
-import { IsLoggedInGuard } from './is-logged-in.guard';
+import { IsReceiptNotSavedGuard } from './is-receipt-not-saved.guard';
 
 describe('IsLoggedInGuard', () => {
-  let guard: IsLoggedInGuard;
+  let guard: IsReceiptNotSavedGuard;
+  let receiptServiceSpy: any;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    guard = TestBed.inject(IsLoggedInGuard);
+    guard = new IsReceiptNotSavedGuard(receiptServiceSpy)
   });
 
   it('should be created', () => {
     expect(guard).toBeTruthy();
   });
 });
+

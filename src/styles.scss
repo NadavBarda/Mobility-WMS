@@ -1570,10 +1570,24 @@ a {
   }
 }
 
+.secondary{
+  &-color{
+    color: var(--secondary-color);
+  }
+
+  &-background{
+    background:var(--secondary-color);
+  }
+}
+
 .underline{
  border-bottom: 1px solid black
 }
 
 .fit-content{
   height: fit-content;
+}
+
+.alter-main-color-var, .alter-main-color-var *{
+  --main-color: #4545ff;
 }

@@ -38,7 +38,7 @@
         </div>
         <div class="row">
           <div class="client-info__certificate col">
-            <span dir="ltr"> {{this.TotalSumDebtChecked  | shekels}}</span>
+            <span dir="ltr"> {{this.TotalSumDebtChecked | shekels}}</span>
             <span class="client-info__certificate-text"> :סך התעודות שסומנו</span>
           </div>
         </div>
@@ -46,89 +46,114 @@
     </section>
     <!-- end of client info for all client profile page -->
 
-    <div class="loading-div"*ngIf="LoadingHov === true">
-      <h2  style="text-align: center; direction: rtl;"> טוען תעודה {{this.ChosenTeuda}} אנא המתן !</h2>
+    <div class="loading-div" *ngIf="LoadingHov === true">
+      <h2 style="text-align: center; direction: rtl;"> טוען תעודה {{this.ChosenTeuda}} אנא המתן !</h2>
       <mat-spinner diameter="50" color="warn" *ngIf="LoadingHov === true"></mat-spinner>
     </div>
 
-          <section class="report-table" *ngIf="this.LoadingHov === false">
-            <div class="content">
+    <section class="report-table" *ngIf="this.LoadingHov === false">
+      <div class="content">
 
-              <div class="report-table__row report-table__row_between align-start flex-column" style="gap:1rem">
+        <div class="report-table__row report-table__row_between align-start flex-column" style="gap:1rem">
 
-        <div class="flex flex-wrap s-gap">
+          <div class="flex flex-wrap s-gap">
 
-          <div class="client-indebt__button client-indebt__button_active" (click)="AllDebt()" style="margin:0 0.7rem;">
-            <span class="client-indebt__button-text client-indebt__button-text_message">כל התעודות</span>
-          </div>
-          <!-- <div class="client-indebt__button client-indebt__button_active" *ngIf="_ss.CustomerInformation.CustChange4 === '1' || document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd')" (click)="AllDebt()" style="margin:0 0.7rem;" (click)="createPdfInServer()">
+            <div class="client-indebt__button client-indebt__button_active" (click)="AllDebt()"
+              style="margin:0 0.7rem;">
+              <span class="client-indebt__button-text client-indebt__button-text_message">כל התעודות</span>
+            </div>
+            <!-- <div class="client-indebt__button client-indebt__button_active" *ngIf="_ss.CustomerInformation.CustChange4 === '1' || document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd')" (click)="AllDebt()" style="margin:0 0.7rem;" (click)="createPdfInServer()">
             <span class="client-indebt__button-text client-indebt__button-text_message">צור קובץ PDF בשרת</span>
           </div> -->
-          <div class="client-indebt__button client-indebt__button_active" (click)="checkAll()" style="margin:0 0.7rem;">
-            <span class="client-indebt__button-text client-indebt__button-text_message">סמן הכל</span>
+            <div class="client-indebt__button client-indebt__button_active" (click)="checkAll()"
+              style="margin:0 0.7rem;">
+              <span class="client-indebt__button-text client-indebt__button-text_message">סמן הכל</span>
+            </div>
+            <div class="client-indebt__button client-indebt__button_active"
+              (click)="_ss.prefersHovotFullTableDesign = !_ss.prefersHovotFullTableDesign" style="margin:0 0.7rem;">
+              <span class="client-indebt__button-text client-indebt__button-text_message">החלף עיצוב</span>
+            </div>
+            <div class="client-indebt__button client-indebt__button_active highlight"
+            *ngIf="_ss.CustomerInformation.CanProduceReceipt === '1'" style="margin:0 0.7rem;"
+              (click)="handleReceiptPopupOpen()">
+              <span class="client-indebt__button-text client-indebt__button-text_message">בצע קבלה</span>
+            </div>
           </div>
-          <div class="client-indebt__button client-indebt__button_active" (click)="_ss.prefersHovotFullTableDesign = !_ss.prefersHovotFullTableDesign" style="margin:0 0.7rem;">
-            <span class="client-indebt__button-text client-indebt__button-text_message">החלף עיצוב</span>
+          <div class="flex" style="gap:1rem">
+            <div class="flex" style="gap:1rem">
+
+              <label for="CreateMonth" class="client-info__number col justify-align-center"
+                style="order:0; margin-right:0.7rem">יצירה:</label>
+              <div class="client-indebt__button">
+                <form [formGroup]="form" style="font-size: 20px;">
+                  <select formControlName="CreateMonth" id="CreateMonth">
+                    <option *ngFor="let month of Months;let i = index" [value]="i">{{month}}</option>
+                  </select>
+                </form>
+              </div>
+
+            </div>
+            <div class="flex" style="gap:1rem">
+              <label for="DueMonth" class="client-info__number col justify-align-center"
+                style="order:0; margin-right:0.7rem">פרעון:</label>
+              <div class="client-indebt__button">
+                <form [formGroup]="form" style="font-size: 20px;">
+
+                  <select formControlName="DueMonth" id="DueMonth">
+                    <option *ngFor="let month of Months;let i = index" [value]="i">{{month}}</option>
+                  </select>
+                </form>
+              </div>
+            </div>
           </div>
-          <!-- <div class="client-indebt__button client-indebt__button_active highlight"
-          *ngIf="true || _ss.CustomerInformation.CanProduceReceipts" style="margin:0 0.7rem;"
-          (click)="handleReceiptPopupOpen()">
-            <span class="client-indebt__button-text client-indebt__button-text_message">בצע קבלה</span>
-          </div> -->
-        </div>
-      <div class="flex" style="gap:1rem">
-      <div class="flex" style="gap:1rem">
-
-        <label for="CreateMonth" class="client-info__number col justify-align-center" style="order:0; margin-right:0.7rem">יצירה:</label>
-        <div class="client-indebt__button">
-          <form [formGroup]="form" style="font-size: 20px;">
-            <select formControlName="CreateMonth" id="CreateMonth">
-              <option *ngFor="let month of Months;let i = index" [value]="i">{{month}}</option>
-            </select>
-          </form>
-        </div>
-
-      </div>
-      <div class="flex" style="gap:1rem">
-      <label for="DueMonth" class="client-info__number col justify-align-center" style="order:0; margin-right:0.7rem">פרעון:</label>
-      <div class="client-indebt__button">
-        <form [formGroup]="form" style="font-size: 20px;">
-
-          <select formControlName="DueMonth" id="DueMonth">
-            <option *ngFor="let month of Months;let i = index" [value]="i">{{month}}</option>
-          </select>
-        </form>
-      </div>
-    </div>
-  </div>
         </div>
 
 
-        <div class="report-table__row report-table__row_full-width" [ngClass]="{'justify-align-center': !_ss.prefersHovotFullTableDesign}" style="margin-right: 0px;">
-          <table class="report-table__table" cellspacing="0"  [ngClass]="{'max-width':!_ss.prefersHovotFullTableDesign}">
+        <div class="report-table__row report-table__row_full-width"
+          [ngClass]="{'justify-align-center': !_ss.prefersHovotFullTableDesign}" style="margin-right: 0px;">
+          <table class="report-table__table" cellspacing="0" [ngClass]="{'max-width':!_ss.prefersHovotFullTableDesign}">
             <thead class="report-table__table-head">
               <tr>
                 <th class="report-table__table-head-name" [ngClass]="{'full-width':!_ss.prefersHovotFullTableDesign}"
-                style="width:50px;">סמן</th>
-                <th class="report-table__table-head-name" [ngStyle]="{'width': longestTeudaNum > 9 ? longestTeudaNum * 10+ 'px':'90px'}" *ngIf="_ss.prefersHovotFullTableDesign">מספר</th>
-                <th class="report-table__table-head-name"  [ngClass]="{'full-width': !_ss.prefersHovotFullTableDesign}" [ngStyle]="{width:_ss.prefersHovotFullTableDesign ? '90px' : null,'min-width': _ss.prefersHovotFullTableDesign ? null : '90px'}">חוב</th>
-                <th class="report-table__table-head-name"  [ngClass]="{'full-width': !_ss.prefersHovotFullTableDesign}"  [ngStyle]="{width:_ss.prefersHovotFullTableDesign ? '100px' : null,'min-width': _ss.prefersHovotFullTableDesign ? null : '100px'}">תאריך</th>
-                <th class="report-table__table-head-name"  [ngClass]="{'full-width': !_ss.prefersHovotFullTableDesign}" [ngStyle]="{width:_ss.prefersHovotFullTableDesign ? '100px' : null,'min-width': _ss.prefersHovotFullTableDesign ? null : '100px'}">פרעון</th>
-                <th class="report-table__table-head-name" *ngIf="_ss.prefersHovotFullTableDesign && _ss.CustomerInformation.CustChange3 != '2'" style="width: 150px;">הערה</th>
+                  style="width:50px;">סמן</th>
+                <th class="report-table__table-head-name"
+                  [ngStyle]="{'width': longestTeudaNum > 9 ? longestTeudaNum * 10+ 'px':'90px'}"
+                  *ngIf="_ss.prefersHovotFullTableDesign">מספר</th>
+                <th class="report-table__table-head-name" [ngClass]="{'full-width': !_ss.prefersHovotFullTableDesign}"
+                  [ngStyle]="{width:_ss.prefersHovotFullTableDesign ? '90px' : null,'min-width': _ss.prefersHovotFullTableDesign ? null : '90px'}">
+                  חוב</th>
+                <th class="report-table__table-head-name" [ngClass]="{'full-width': !_ss.prefersHovotFullTableDesign}"
+                  [ngStyle]="{width:_ss.prefersHovotFullTableDesign ? '100px' : null,'min-width': _ss.prefersHovotFullTableDesign ? null : '100px'}">
+                  תאריך</th>
+                <th class="report-table__table-head-name" [ngClass]="{'full-width': !_ss.prefersHovotFullTableDesign}"
+                  [ngStyle]="{width:_ss.prefersHovotFullTableDesign ? '100px' : null,'min-width': _ss.prefersHovotFullTableDesign ? null : '100px'}">
+                  פרעון</th>
+                <th class="report-table__table-head-name"
+                  *ngIf="_ss.prefersHovotFullTableDesign && _ss.CustomerInformation.CustChange3 != '2'"
+                  style="width: 150px;">הערה</th>
 
               </tr>
             </thead>
             <tbody class="report-table__table-body">
 
-              <tr  *ngFor="let ocid of OneClientInfoDebt; let i = index"  [ngClass]="{'position-relative':!_ss.prefersHovotFullTableDesign}" [ngStyle]="{'height.em': _ss.prefersHovotFullTableDesign ? null : 8}">
+              <tr *ngFor="let ocid of OneClientInfoDebt; let i = index"
+                [ngClass]="{'position-relative':!_ss.prefersHovotFullTableDesign}"
+                [ngStyle]="{'height.em': _ss.prefersHovotFullTableDesign ? null : 8}">
 
-                <td class="report-table__table-body-name"><input type="checkbox" (click)="DebtChecked(ocid.rownum,ocid.DebtDocOpenToPay,ocid)" id="check{{ocid.rownum}}" style="width: 20px;height: 20px;" [indeterminate]="true"></td>
-                <td class="report-table__table-body-name" *ngIf="_ss.prefersHovotFullTableDesign" (click)="MoveToHovEach(ocid.DebtDocNum, i)">{{ocid.DebtDocNum}}</td>
-                <td class="report-table__table-body-name" [ngClass]="{'main-color':ocid.DebtDocOpenToPay <= 0}" id="hov{{ocid.rownum}}" >{{ocid.DebtDocOpenToPay | shekels}}</td>
+                <td class="report-table__table-body-name"><input type="checkbox"
+                    (click)="DebtChecked(ocid.rownum,ocid.DebtDocOpenToPay,ocid)" id="check{{ocid.rownum}}"
+                    style="width: 20px;height: 20px;" [indeterminate]="true"></td>
+                <td class="report-table__table-body-name" *ngIf="_ss.prefersHovotFullTableDesign"
+                  (click)="MoveToHovEach(ocid.DebtDocNum, i)">{{ocid.DebtDocNum}}</td>
+                <td class="report-table__table-body-name" [ngClass]="{'main-color':ocid.DebtDocOpenToPay <= 0}"
+                  id="hov{{ocid.rownum}}">{{ocid.DebtDocOpenToPay | shekels}}</td>
 
-                <td class="report-table__table-body-name" (click)="MoveToHovEach(ocid.DebtDocNum, i)">{{ ocid.DebtDocCreateDate| date:'dd-MM-YYYY'}}</td>
+                <td class="report-table__table-body-name" (click)="MoveToHovEach(ocid.DebtDocNum, i)">{{
+                  ocid.DebtDocCreateDate| date:'dd-MM-YYYY'}}</td>
                 <td class="report-table__table-body-name">{{ocid.DebtDocToPayDate| date:'dd-MM-YYYY'}}</td>
-                <td class="report-table__table-body-name"  *ngIf="_ss.prefersHovotFullTableDesign &&_ss.CustomerInformation.CustChange3 != '2'">{{ocid.DebtRemark}}</td>
+                <td class="report-table__table-body-name"
+                  *ngIf="_ss.prefersHovotFullTableDesign &&_ss.CustomerInformation.CustChange3 != '2'">
+                  {{ocid.DebtRemark}}</td>
 
                 <div class="info info-top" *ngIf="!_ss.prefersHovotFullTableDesign">
                   <b>מספר: {{ocid.DebtDocNum}}</b>
@@ -178,13 +203,33 @@
 </div>
 
 
-<div class="popup" *ngIf="isNewReceiptPopupOpen"  style="z-index: 556;">
+<div class="popup" *ngIf="isNewReceiptPopupOpen" style="z-index: 556;">
   <div class="overlay"></div>
   <div class="product-detail-popup popup__content fixed wrapper">
-      <div class="product-detail__item">
-        <div class="popup__close" (click)="closeReceiptPopup()" *ngIf="!_receipt.isWritingNewReceipt"
-          style="width: 30px;height: 30px;background-color: black; position: fixed;"></div>
-        <app-new-receipt [TotalSumDebtChecked]="TotalSumDebtChecked" [DebtArray]="DebtArray"></app-new-receipt>
+    <div class="product-detail__item">
+      <div class="popup__close" (click)="closeReceiptPopup()"
+        style="width: 30px;height: 30px;background-color: black; position: fixed;"></div>
+
+      <app-new-receipt *ngIf="!_receipt.receiptSent" [TotalSumDebtChecked]="TotalSumDebtChecked"
+        [DebtArray]="DebtArray" (closeMe)="receiptSendFailed()"></app-new-receipt>
+
+      <div *ngIf="_receipt.receiptSent">
+        <h2 class="product-detail-add__popup-title">קבלה נשלחה בהצלחה</h2>
+
+        <h3 style="text-align: center;">{{this._ss.OneClientInfo.Client_Name}}</h3>
+        <h4 style="text-align: center;">מספר אישור: {{_receipt.lastDocnumSent}}</h4>
+
+        <div class="auth__help-image image">
+          <img src="/assets/images/auth/plane-icon.gif" alt="photo">
+        </div>
+        <div class="product-detail-add__popup-row">
+          <button class="product-detail-add__popup-button valid-background"  (click)="closeReceiptPopup()">
+            קיבלתי
+          </button>
+        </div>
+        <div class="product-detail-add__popup-row">
+        </div>
+      </div>
 
     </div>
   </div>

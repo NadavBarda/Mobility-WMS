@@ -1,4 +1,4 @@
-<div class="main-wrapper">
+<div class="main-wrapper" [ngClass]="{'alter-main-color-var':_ss.CustomerInformation.SpecificCompanyVersion === '1'}">
   <div class="main-content" [ngClass]="{
         'main-content_active': _ss.burgerMenu,
         'main-content_no-scroll': _ss.burgerMenuNoScroll

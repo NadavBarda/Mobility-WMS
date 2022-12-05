@@ -260,10 +260,15 @@
       letter-spacing: 0;
       text-align: right;
 
-      &_gray {
-        color: #858585;
+      &_title {
         font-weight: 400;
         text-decoration: underline;
+      }
+
+      &-color{
+        &-secondary{
+          color:var(--secondary-color)
+        }
       }
 
       &_red {
@@ -2141,3 +2146,13 @@ hr {
 .header {
   z-index: 100;
 }
+
+div .valid-background{
+  background-color: var(--valid-color);
+  box-shadow: 1px 4px 14px var(--valid-color-rgba);
+}
+
+.main-background{
+  color:var(--secondary-color)
+}
+

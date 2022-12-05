@@ -5,6 +5,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
+import { ReceiptsService } from 'src/app/services/receipts.service';
 
 @Component({
   selector: 'app-clients',
@@ -13,7 +14,7 @@ import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 })
 export class ClientsComponent implements OnInit, OnDestroy {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService) { }
 
   public form = this._fb.group({
     ClientSearch: ["", Validators.required],
@@ -246,14 +247,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
         this.online = window.navigator.onLine;
 
 
-        const {AddToSupplyDate} = this._ss.CustomerInformation
+        const { AddToSupplyDate } = this._ss.CustomerInformation
 
-        if (AddToSupplyDate && !/\D/.test(AddToSupplyDate)){
+        if (AddToSupplyDate && !/\D/.test(AddToSupplyDate)) {
 
-          const time = Intl.DateTimeFormat('en-IL',{hour: '2-digit', minute: 'numeric', second: 'numeric'}).format(new Date()).slice(0,2)
+          const time = Intl.DateTimeFormat('en-IL', { hour: '2-digit', minute: 'numeric', second: 'numeric' }).format(new Date()).slice(0, 2)
           let toSubtract = 0
 
-          if (+time >= 0 && +time < 6){
+          if (+time >= 0 && +time < 6) {
             toSubtract = 1
           }
 
@@ -599,7 +600,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                 this.Status = "מייד מסיימים..."
                                                 setTimeout(() => {
                                                   if (this._ss.isMovingToDohot) {
-                                                    this.router.navigate(['dohot'],{replaceUrl:true})
+                                                    this.router.navigate(['dohot'], { replaceUrl: true })
 
                                                     return
                                                   }
@@ -610,7 +611,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                 this.Status = "מייד מסיימים..."
                                                 setTimeout(() => {
                                                   if (this._ss.isMovingToDohot) {
-                                                    this.router.navigate(['dohot'],{replaceUrl:true})
+                                                    this.router.navigate(['dohot'], { replaceUrl: true })
 
                                                     return
                                                   }
@@ -624,7 +625,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                             this.Status = "מייד מסיימים..."
                                             setTimeout(() => {
                                               if (this._ss.isMovingToDohot) {
-                                                this.router.navigate(['dohot'], {replaceUrl:true})
+                                                this.router.navigate(['dohot'], { replaceUrl: true })
                                                 return
                                               }
                                               window.location.reload()
@@ -637,7 +638,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                         this.Status = "מייד מסיימים..."
                                         setTimeout(() => {
                                           if (this._ss.isMovingToDohot) {
-                                            this.router.navigate(['dohot'], {replaceUrl:true})
+                                            this.router.navigate(['dohot'], { replaceUrl: true })
                                             return
                                           }
                                           window.location.reload()
@@ -650,7 +651,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                     this.Status = "מייד מסיימים..."
                                     setTimeout(() => {
                                       if (this._ss.isMovingToDohot) {
-                                        this.router.navigate(['dohot'], {replaceUrl:true})
+                                        this.router.navigate(['dohot'], { replaceUrl: true })
                                         return
                                       }
                                       window.location.reload()
@@ -662,7 +663,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                 this.Status = "מייד מסיימים..."
                                 setTimeout(() => {
                                   if (this._ss.isMovingToDohot) {
-                                    this.router.navigate(['dohot'], {replaceUrl:true})
+                                    this.router.navigate(['dohot'], { replaceUrl: true })
                                     return
                                   }
                                   window.location.reload()
@@ -675,7 +676,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                             this.Status = "מייד מסיימים..."
                             setTimeout(() => {
                               if (this._ss.isMovingToDohot) {
-                                this.router.navigate(['dohot'], {replaceUrl:true})
+                                this.router.navigate(['dohot'], { replaceUrl: true })
                                 return
                               }
                               window.location.reload()
@@ -688,7 +689,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                         this.Status = "מייד מסיימים..."
                         setTimeout(() => {
                           if (this._ss.isMovingToDohot) {
-                            this.router.navigate(['dohot'], {replaceUrl:true})
+                            this.router.navigate(['dohot'], { replaceUrl: true })
                             return
                           }
                           window.location.reload()
@@ -701,7 +702,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                     this.Status = "מייד מסיימים..."
                     setTimeout(() => {
                       if (this._ss.isMovingToDohot) {
-                        this.router.navigate(['dohot'], {replaceUrl:true})
+                        this.router.navigate(['dohot'], { replaceUrl: true })
                         return
                       }
                       window.location.reload()
@@ -714,7 +715,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                 alert("תקלה בשרת, לא עודכנו מוצרים חדשים");
                 setTimeout(() => {
                   if (this._ss.isMovingToDohot) {
-                    this.router.navigate(['dohot'], {replaceUrl:true})
+                    this.router.navigate(['dohot'], { replaceUrl: true })
                     return
                   }
                   window.location.reload()
@@ -856,7 +857,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                               this.Status = "מייד מסיימים..."
                                                               setTimeout(() => {
                                                                 if (this._ss.isMovingToDohot) {
-                                                                  this.router.navigate(['dohot'],{replaceUrl:true})
+                                                                  this.router.navigate(['dohot'], { replaceUrl: true })
 
                                                                   return
                                                                 }
@@ -867,7 +868,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                               this.Status = "מייד מסיימים..."
                                                               setTimeout(() => {
                                                                 if (this._ss.isMovingToDohot) {
-                                                                  this.router.navigate(['dohot'],{replaceUrl:true})
+                                                                  this.router.navigate(['dohot'], { replaceUrl: true })
 
                                                                   return
                                                                 }
@@ -881,7 +882,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                           this.Status = "מייד מסיימים..."
                                                           setTimeout(() => {
                                                             if (this._ss.isMovingToDohot) {
-                                                              this.router.navigate(['dohot'],{replaceUrl:true})
+                                                              this.router.navigate(['dohot'], { replaceUrl: true })
 
                                                               return
                                                             }
@@ -895,7 +896,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                       this.Status = "מייד מסיימים..."
                                                       setTimeout(() => {
                                                         if (this._ss.isMovingToDohot) {
-                                                          this.router.navigate(['dohot'],{replaceUrl:true})
+                                                          this.router.navigate(['dohot'], { replaceUrl: true })
 
                                                           return
                                                         }
@@ -909,7 +910,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                   this.Status = "מייד מסיימים..."
                                                   setTimeout(() => {
                                                     if (this._ss.isMovingToDohot) {
-                                                      this.router.navigate(['dohot'],{replaceUrl:true})
+                                                      this.router.navigate(['dohot'], { replaceUrl: true })
 
                                                       return
                                                     }
@@ -922,7 +923,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                               this.Status = "מייד מסיימים..."
                                               setTimeout(() => {
                                                 if (this._ss.isMovingToDohot) {
-                                                  this.router.navigate(['dohot'], {replaceUrl:true})
+                                                  this.router.navigate(['dohot'], { replaceUrl: true })
                                                   return
                                                 }
                                                 window.location.reload()
@@ -933,7 +934,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                           this.Status = "מייד מסיימים..."
                                           setTimeout(() => {
                                             if (this._ss.isMovingToDohot) {
-                                              this.router.navigate(['dohot'], {replaceUrl:true})
+                                              this.router.navigate(['dohot'], { replaceUrl: true })
                                               return
                                             }
                                             window.location.reload()
@@ -945,7 +946,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                       this.Status = "מייד מסיימים..."
                                       setTimeout(() => {
                                         if (this._ss.isMovingToDohot) {
-                                          this.router.navigate(['dohot'], {replaceUrl:true})
+                                          this.router.navigate(['dohot'], { replaceUrl: true })
                                           return
                                         }
                                         window.location.reload()
@@ -957,7 +958,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                   this.Status = "מייד מסיימים..."
                                   setTimeout(() => {
                                     if (this._ss.isMovingToDohot) {
-                                      this.router.navigate(['dohot'], {replaceUrl:true})
+                                      this.router.navigate(['dohot'], { replaceUrl: true })
                                       return
                                     }
                                     window.location.reload()
@@ -968,7 +969,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                               this.Status = "מייד מסיימים..."
                               setTimeout(() => {
                                 if (this._ss.isMovingToDohot) {
-                                  this.router.navigate(['dohot'], {replaceUrl:true})
+                                  this.router.navigate(['dohot'], { replaceUrl: true })
                                   return
                                 }
                                 window.location.reload()
@@ -979,7 +980,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                           this.Status = "מייד מסיימים..."
                           setTimeout(() => {
                             if (this._ss.isMovingToDohot) {
-                              this.router.navigate(['dohot'], {replaceUrl:true})
+                              this.router.navigate(['dohot'], { replaceUrl: true })
                               return
                             }
                             window.location.reload()
@@ -992,7 +993,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                       this.Status = "מייד מסיימים..."
                       setTimeout(() => {
                         if (this._ss.isMovingToDohot) {
-                          this.router.navigate(['dohot'], {replaceUrl:true})
+                          this.router.navigate(['dohot'], { replaceUrl: true })
                           return
                         }
                         window.location.reload()
@@ -1004,7 +1005,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                   alert("תקלה בשרת, לא עודכנו מוצרים חדשים");
                   setTimeout(() => {
                     if (this._ss.isMovingToDohot) {
-                      this.router.navigate(['dohot'], {replaceUrl:true})
+                      this.router.navigate(['dohot'], { replaceUrl: true })
                       return
                     }
                     window.location.reload()
@@ -1055,7 +1056,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
         }
       }
 
-      if (this.Admin === 'b2b' && this.AllClients[0].AO === 1 && this.Updating === "false"){
+      if (this.Admin === 'b2b' && this.AllClients[0].AO === 1 && this.Updating === "false") {
 
         setTimeout(() => {
           this.AllProducts = decompress(localStorage.getItem('AllProducts'))
@@ -1074,13 +1075,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
           setTimeout(() => {
 
-                this._ss.OneClientInfo = this.AllClients[0]
+            this._ss.OneClientInfo = this.AllClients[0]
 
             this._ss.ClientForRETURN = this._ss.OneClientInfo.ClientId
 
-              this._ss.DocTypeName = "הזמנה"
-              this._ss.DocType = 11
-              this._ss.DocTypeShrion = 0
+            this._ss.DocTypeName = "הזמנה"
+            this._ss.DocType = 11
+            this._ss.DocTypeShrion = 0
 
 
             this._ss.AllClientsHold = this.AllClients
@@ -1208,7 +1209,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   public MoveToDohot() {
 
-    this.router.navigate(['dohot'], {replaceUrl:true})
+    this.router.navigate(['dohot'], { replaceUrl: true })
 
   }
 
@@ -1225,7 +1226,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       for (let x = 0; x < this.AllClients.length; x++) {
 
-        if (localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "88" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "11" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "170" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "171" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "172" + this.AllClients[x].company) !== null|| localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "777" + this.AllClients[x].company) !== null) {
+        if (localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "88" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "11" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "170" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "171" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "172" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "777" + this.AllClients[x].company) !== null) {
           this.AllClients[x].Azmana = true
         }
         if (localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "7" + this.AllClients[x].company) !== null) {
@@ -2671,7 +2672,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this._ss.AllClientsHoldSearch = this.form.controls['ClientSearch'].value
 
-    const clientSearchValue:string = this.form.controls['ClientSearch'].value?.toLowerCase?.()
+    const clientSearchValue: string = this.form.controls['ClientSearch'].value?.toLowerCase?.()
     const clientSearchValueLength = clientSearchValue?.length
 
     this.HovotOn = false
@@ -2692,7 +2693,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
       const len = clientSearchValueLength
       for (let x = 0; x < this.AllClientsSearch.length; x++) {
         if ((this.AllClientsSearch[x].Client_Name ?? "").toLowerCase().slice(0, len) === clientSearchValue ||
-        (this.AllClientsSearch[x].ClientId ?? "").toLowerCase().slice(0, len) === clientSearchValue
+          (this.AllClientsSearch[x].ClientId ?? "").toLowerCase().slice(0, len) === clientSearchValue
         ) {
           this.AllClients.push(this.AllClientsSearch[x])
         }
@@ -2703,8 +2704,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
       for (let x = 0; x < this.AllClientsSearch.length; x++) {
         for (let z = 0; z < 50; z++) {
           if ((this.AllClientsSearch[x].Client_Name ?? "").toLowerCase().slice(z, len + z) === clientSearchValue ||
-          (this.AllClientsSearch[x].ClientId ?? "").toLowerCase().slice(z, len + z) === clientSearchValue ||
-          (this.AllClientsSearch[x].CustCity ?? "").toLowerCase().slice(z, len + z) === clientSearchValue
+            (this.AllClientsSearch[x].ClientId ?? "").toLowerCase().slice(z, len + z) === clientSearchValue ||
+            (this.AllClientsSearch[x].CustCity ?? "").toLowerCase().slice(z, len + z) === clientSearchValue
           ) {
 
             this.AllClients.push(this.AllClientsSearch[x])
@@ -2734,7 +2735,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     for (let x = 0; x < this.AllClientsSearch.length; x++) {
 
-      const {ClientId,company} = this.AllClientsSearch[x]
+      const { ClientId, company } = this.AllClientsSearch[x]
 
       if (localStorage.getItem('AllOrder' + ClientId + "11" + company) !== null ||
         localStorage.getItem('AllOrder' + ClientId + "170" + company) !== null ||
@@ -2838,13 +2839,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   showHideSortPopup(value: boolean): void {
 
-    // this.showSortPopup = value;
     if (value) {
       setTimeout(() => {
 
         document.querySelector('.order-popup.order-popup_sort.popup__content').classList.add('open')
       }, 10)
       this.showSortPopup = value;
+
+      const ls = localStorage['receiptsToSend']
+      if (ls) {
+        this._receipt.receiptsWaitingToBeSent = JSON.parse(decompress(ls))
+        console.log(this._receipt.receiptsWaitingToBeSent);
+      }
     } else {
       setTimeout(() => {
 
@@ -3730,6 +3736,64 @@ export class ClientsComponent implements OnInit, OnDestroy {
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
 
+  shouldReceiptPopupShow = false;
+  sendingReceipts = false;
+
+  allreceiptsSent = false;
+
+  async sendReceipts() {
+
+    this.sendingReceipts = true
+
+    for (const rcpt of this._receipt.receiptsWaitingToBeSent) {
+      rcpt.failed = false;
+
+      const rcptWithoutName = { ...rcpt }
+
+      delete rcptWithoutName.Client_Name
+
+      try {
+
+        await new Promise<void>((resolve, reject) => {
+
+          this._receipt.postNewReceipt(rcptWithoutName).subscribe({
+            next: (res) => {
+              console.log('sent', performance.now())
+
+              resolve()
+            }, error: http => {
+
+              if (http.error.msg === 'duplicate docnum detected') {
+                return resolve()
+              }
+
+              reject()
+            }
+          })
+
+        })
+
+        this._receipt.receiptsWaitingToBeSent = this._receipt.receiptsWaitingToBeSent.filter(rcp => rcp.DocNum !== rcpt.DocNum)
+
+        if (this._receipt.receiptsWaitingToBeSent.length) {
+          const ls = compress(JSON.stringify(this._receipt.receiptsWaitingToBeSent))
+
+          localStorage['receiptsToSend'] = ls
+
+        } else {
+          localStorage.removeItem('receiptsToSend')
+        }
+
+      } catch (err) {
+        rcpt.failed = true;
+      }
+
+    }
+
+    this.sendingReceipts = false;
+    this.allreceiptsSent = true;
+  }
+
   public ButtonsShowSentAllTeudotOne = false
   public SendOpenTeudotOnePop = false
   public SendOpenTeudotOne() {
@@ -3759,7 +3823,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
       this.AllOrder = localStorage.getItem('AllOrder' + ClientId + TypeNum + company)
       this.AllOrder = JSON.parse(this.AllOrder)
 
-      if (this.AllOrder.find(order => order.TeudaPackQuantity == 0 && order.TeudaQuantity == 0 && order.TeudaBonusQuantity == 0)) {
+      if (this.AllOrder.find(order => !order.TeudaPackQuantity && !order.TeudaQuantity && !order.TeudaBonusQuantity)) {
         alert('תעודה בוטלה, אנא וודא שבכל התעודות יש כמות')
         this.ButtonsShowSentAllTeudotOne = false
         this.CancelSendOpenTeudotOne()
@@ -3910,6 +3974,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
         this.AllOrder[x].TeudaType = this._ss.DocType
         this.AllOrder[x].Client_Id = this._ss.OneClientInfo.ClientId
         //TODO refactor after figuring out why are 3 hours being added to date ??
+        // * hours are being added because the server is not set-up properly. maybe?
         this.AllOrder[x].TeudaCreateDate = this.Date
         // this.AllOrder[x].TeudaCreateDate = this.AllOrder[x].TeudaCreateDate ?? this.Date
         // this.AllOrder[x].ProductId =  this.AllOrder[x].ProductIdNoChange

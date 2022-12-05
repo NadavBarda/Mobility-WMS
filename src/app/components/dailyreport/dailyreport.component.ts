@@ -94,13 +94,10 @@ export class DailyreportComponent implements OnInit {
     if (this._ss.Teudot === null) {
 
       this._ss.GetAllOrdersOneAgent().subscribe(
-        res => {
+        (res: any) => {
 
-          this.Teudot = res
-          this.Teudot = this.Teudot.recordset
-          this.Today = this.Teudot
-          this.Teudot = []
-          this._ss.AllTeudotAgent = this.Today
+          this._ss.AllTeudotAgent = this.Today = res.recordset
+          this._ss.Teudot = this.Teudot = []
 
           const doctypes = this.doctypeNamesShrinked.map(dc => dc.DocType)
 
@@ -113,7 +110,6 @@ export class DailyreportComponent implements OnInit {
               this.Teudot.push(this.Today[x])
             }
           }
-          this._ss.Teudot = this.Teudot
 
           for (let x = 0; x < this.Teudot.length; x++) {
             this.TotalDay += this.Teudot[x].TeudaTotalSum
