@@ -1,4 +1,4 @@
-<div class="main-wrapper" [ngClass]="{'alter-main-color-var':_ss.CustomerInformation.SpecificCompanyVersion === '1'}">
+<div class="main-wrapper">
   <div class="main-content" [ngClass]="{
         'main-content_active': _ss.burgerMenu,
         'main-content_no-scroll': _ss.burgerMenuNoScroll
@@ -25,7 +25,7 @@
         {{this._ss.CustomerInformation.CustNotes}}</marquee>
       <div class="content">
         <div class="content__header">
-          <div class="company-logo">
+          <div class="company-logo" [ngClass]="{'company-logo-empahsis-image':_ss.CustomerInformation?.SpecificCompanyVersion === '1'}">
             <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
               crossorigin="anonymous" alt="mobility" class="company-logo__image"
               onerror="this.onerror=null; this.src='/assets/images/logo.svg'">

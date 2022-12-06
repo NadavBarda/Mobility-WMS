@@ -105,6 +105,17 @@ export class HomeComponent implements OnInit,OnDestroy {
     }
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
+    if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1'){
+
+      const root:HTMLElement = document.querySelector(':root')
+
+      if (root){
+        root.style.setProperty('--main-color', '#4040fb')
+        root.style.setProperty('--main-color-alpha', '#4545ff70')
+        root.style.setProperty('--secondary-color', '#fff')
+      }
+    }
+
     if (localStorage.getItem("Admin") !== null) {
 
       this.Admin = localStorage.getItem("Admin")
@@ -365,6 +376,52 @@ export class HomeComponent implements OnInit,OnDestroy {
     }
   }
 
+  handleGetAllClients(){
+    this._ss.GetAllClients().subscribe({next:
+      (res:any) => {
+
+
+        if (res && res !== "RequestError" && res !== "ConnectionError") {
+
+          this.AllClients = res.recordset
+
+          //  localStorage.removeItem("AllProducts")
+          //  localStorage.removeItem("AllDocTypesSave")
+          //  localStorage.removeItem("ShirionProducts")
+          //  localStorage.removeItem("AllProductsPricess")
+          //  localStorage.removeItem("SpecPriceSs")
+          localStorage.setItem("Updating", "true")
+          //  localStorage.removeItem("DailyOrder")
+          localStorage.removeItem("refresh")
+          localStorage.removeItem("SaveMainGroups")
+          localStorage.removeItem("AllSavedMahlakot")
+
+          localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
+          localStorage.setItem("lastupdate", JSON.stringify(this.DateUpdate.toISOString()))
+
+          setTimeout(() => {
+            this.ShowOptions = true
+          }, 1000);
+        } else {
+
+          localStorage.setItem("lastupdate", JSON.stringify(this.DateUpdate.toISOString()))
+          alert("לא התקבלו לקוחות חדשים, ישנה תקלה בשרת")
+          setTimeout(() => {
+            this.ShowOptions = true
+          }, 1000);
+        }
+
+      },error: err => {
+        localStorage.setItem("lastupdate", JSON.stringify(this.DateUpdate.toISOString()))
+        alert("לא התקבלו לקוחות חדשים, ישנה תקלה בשרת")
+
+        setTimeout(() => {
+          this.ShowOptions = true
+        }, 1000);
+      }
+    })
+  }
+
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
@@ -611,11 +668,11 @@ export class HomeComponent implements OnInit,OnDestroy {
   public HasMultiplleCompanysPop = false
   public ShowCompanys
 
-  public MoveToClients() {
+   MoveToClients() {
 
     this.ShowOptions = false
 
-    setTimeout(() => {
+    setTimeout(async () => {
 
       this.online = window.navigator.onLine;
 
@@ -655,6 +712,11 @@ export class HomeComponent implements OnInit,OnDestroy {
 
         } else {
           this.Loading = true
+          if (this._ss.CustomerInformation.RefreshClients === '1'){
+            await new Promise<void>((resolve,reject)=>{
+              resolve()
+            })
+          }
           this.router.navigate(['clients'])
         }
 
@@ -663,8 +725,6 @@ export class HomeComponent implements OnInit,OnDestroy {
       }
 
     }, 50);
-
-
 
   }
 
@@ -695,6 +755,7 @@ export class HomeComponent implements OnInit,OnDestroy {
     }
 
     setTimeout(() => {
+      //refreshclients
       this.router.navigate(['clients'])
 
     }, 100);

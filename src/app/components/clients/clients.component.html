@@ -1,4 +1,4 @@
-<div class="main-wrapper" [ngClass]="{'alter-main-color-var':_ss.CustomerInformation.SpecificCompanyVersion === '1'}">
+<div class="main-wrapper">
   <div class="main-content" [ngClass]="{
         'main-content_active': _ss.burgerMenu,
         'main-content_no-scroll': _ss.burgerMenuNoScroll
@@ -179,7 +179,7 @@
 
         <div class="shop__cards row" *ngIf="Admin !== 'b2b' && this.windowWidth < 768">
           <cdk-virtual-scroll-viewport itemSize="149" class="example-viewport" style="top: 155px;">
-            <div class="shop__card" *cdkVirtualFor="let ac of AllClients;index as i;">
+            <div class="shop__card" [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1'}" *cdkVirtualFor="let ac of AllClients;index as i;">
               <hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara"
                 [Azaha]="ac.Azaha">
 
@@ -264,7 +264,7 @@
         <!--======================================================================================================================================================================-->
         <!--===b2b start==b2b start==b2b start===============================================================================================================================================================-->
         <div class="shop__cards row" *ngIf="Admin === 'b2b'">
-          <div class="shop__card" *ngFor="let ac of AllClients;index as i;">
+          <div class="shop__card" [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1'}" *cdkVirtualFor="let ac of AllClients;index as i;">
             <hr style="height: 5px;bottom: 22px" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara"
               [Azaha]="ac.Azaha" *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha">
 

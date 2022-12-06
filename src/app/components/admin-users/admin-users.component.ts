@@ -5,6 +5,9 @@ import { decompress } from 'lz-string';
 import { fromEvent, Observable, Subscription } from 'rxjs';
 import { StoreService } from 'src/app/services/store.service';
 
+type AgentParams = {AgentID:string,UserName:string,Password:string}
+
+
 @Component({
   selector: 'app-admin-users',
   templateUrl: './admin-users.component.html',
@@ -52,6 +55,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
   @ViewChild('tableRight') rightSideOfTable: ElementRef<HTMLTableCellElement>
   @ViewChild('header') header: ElementRef<HTMLHeadElement>
+  @ViewChild('thead') thead: ElementRef<HTMLTableRowElement>
 
 
 
@@ -226,11 +230,13 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
   chosenAgentName = ''
   chosenAgentId = ''
+  originalPassword = ''
   changedPassword = false
 
-  handlePasswordChangePopupOpen(agent: string, name: string) {
-    this.chosenAgentName = name
-    this.chosenAgentId = agent
+  handlePasswordChangePopupOpen({AgentID, UserName,Password}:AgentParams) {
+    this.chosenAgentName = UserName
+    this.chosenAgentId = AgentID
+    this.originalPassword = Password
 
     this.passChangePopupOpen = true
 
@@ -358,7 +364,16 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
       res => {
         this.Agents = res
         this.Agents = this.Agents.recordset
-        setTimeout(() => { this.rightSideOfTable.nativeElement.scrollIntoView() }, 10)
+        setTimeout(() => {
+          this.rightSideOfTable.nativeElement.scrollIntoView()
+          const heights = [this.header.nativeElement.offsetHeight, this.thead.nativeElement.offsetHeight]
+
+          const tbody = document.getElementById('first-table')
+
+          if (tbody){
+            tbody.style.height = `calc(100vh - ${+heights[0] + +heights[1]}px)`
+          }
+        }, 10)
         this.Loading = false
       }
     )

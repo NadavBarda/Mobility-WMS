@@ -736,7 +736,6 @@
 .dashboard-tables__table .table__body {
     display: block;
     height: calc(50vh - 127px);
-    max-height: calc(100vh - 248px);
     overflow-y: auto
 }
 
@@ -800,7 +799,6 @@
 
 .dashboard-tables__table-big .table__body {
     display: block;
-    max-height: calc(100vh - 248px);
     overflow-y: auto
 }
 
@@ -888,11 +886,6 @@
         padding: 15px 32px
     }
 
-    .dashboard-tables__table .table__body {
-        /* height: calc(50vh - 214px); */
-        max-height: calc(100vh - 430px)
-    }
-
     .dashboard-tables__table .table__body tr {
         padding: 10px 35px
     }
@@ -923,11 +916,6 @@
 
     .dashboard-tables__table-big {
         min-width: 865px
-    }
-
-    .dashboard-tables__table-big .table__body {
-        /* height: calc(50vh - 214px); */
-        max-height: calc(100vh - 430px)
     }
 
     .dashboard-tables__table-big .table__body tr {

@@ -206,8 +206,6 @@ export class LoginComponent implements OnInit {
 
                 this._ss.CustomerInformation = this._ss.CustomerInformation[0]
 
-                //////////////////
-                //////////////////
                 this._ss.loginService(this.form.controls['AgentId'].value, this.form.controls['Password'].value).subscribe(
                   res => {
 
@@ -223,7 +221,7 @@ export class LoginComponent implements OnInit {
 
                           this.AlreadyLogged = true
                           this.Loading = false
-                          
+
                         } else {
 
                           localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));

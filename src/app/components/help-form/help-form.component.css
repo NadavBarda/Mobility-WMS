@@ -105,7 +105,7 @@
     width: 100vw;
     min-height: 100%;
     padding-bottom: 40px;
-    background: linear-gradient(0deg, #f65944 50%, #f65944 50%) no-repeat;
+    background: linear-gradient(0deg, var(--main-color) 50%, var(--main-color) 50%) no-repeat;
     background-position: center 22.5em;
   }
 
@@ -229,7 +229,7 @@
     width: 100%;
     background: var(--main-color, #F65944);
 
-    box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
+    box-shadow: 1px 4px 14px var(--main-color-alpha);
     border-radius: 40px;
     color: #fff;
     display: flex;
@@ -583,4 +583,5 @@
 
 .gray-background{
     background: grey;
+    box-shadow: none;
 }
