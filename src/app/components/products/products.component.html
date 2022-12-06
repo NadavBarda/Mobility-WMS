@@ -575,14 +575,14 @@
                   <!-- <div class="product-detail__item-image image" (click)="doesImageExist='';showHideProductDetailPopup(false)" (contextmenu)="handleGetDataURLForImageDownload('https://neptun.mobilityltd.net:1000/assets/100164.jpg',ap.ItemPicName,$event)"
                     style="height: 250px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
-                      fallbackSrc="/assets/images/logo.svg" alt="photo" crossorigin="anonymous"
+                      fallbackSrc alt="photo" crossorigin="anonymous"
                       style="height:100%;object-fit: contain;margin: auto;" #image>
                   </div> -->
                   <div class="product-detail__item-image image"
                     (click)="doesImageExist='';showHideProductDetailPopup(false)"
                     style="height: 250px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
-                      fallbackSrc="/assets/images/logo.svg" alt="photo" crossorigin="anonymous"
+                      fallbackSrc alt="photo" crossorigin="anonymous"
                       style="height:100%;object-fit: contain;margin: auto;">
                   </div>
                   <div class="product-detail__item-price-row"
@@ -983,13 +983,13 @@
                     (click)="doesImageExist='';showHideProductDetailPopup(false)"
                     style="height: 350px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
-                      fallbackSrc="/assets/images/logo.svg" alt="photo" crossorigin="anonymous"
+                      fallbackSrc alt="photo" crossorigin="anonymous"
                       style="height:100%;object-fit: contain;;margin: auto;">
                   </div>
                   <!-- <div class="product-detail__item-image image" (click)="doesImageExist='';showHideProductDetailPopup(false)" (contextmenu)="handleGetDataURLForImageDownload('https://neptun.mobilityltd.net:1000/assets/100164.jpg',ap.ItemPicName,$event)"
                     style="height: 350px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
-                      fallbackSrc="/assets/images/logo.svg" alt="photo" crossorigin="anonymous"
+                      fallbackSrc alt="photo" crossorigin="anonymous"
                       style="height:100%;object-fit: contain;;margin: auto;">
                   </div> -->
                   <div class="product-detail__item-price-row"
@@ -1528,15 +1528,14 @@
                 (click)="MoveToProductCard(product.ProductId,0)"
                 style="height: 300px;max-width: 90%;margin: auto;display: flex;justify-content: center;">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
-                  fallbackSrc="/assets/images/logo.svg" alt="photo" crossorigin="anonymous"
-                  style="height:100%;object-fit: contain;margin: auto;">
+                  fallbackSrc alt="photo" crossorigin="anonymous" style="height:100%;object-fit: contain;margin: auto;">
               </div>
 
               <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
                 style="height: 300px;max-width: 245px;margin: auto;display: flex;justify-content: center;">
-                <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc="/assets/images/logo.svg"
-                  crossorigin="anonymous" alt="photo" style="height:100%;object-fit: contain;;margin: auto;">
+                <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin="anonymous" alt="photo"
+                  style="height:100%;object-fit: contain;;margin: auto;">
               </div>
 
               <div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'"
@@ -1783,15 +1782,15 @@
                 (click)="MoveToProductCard(product.ProductId,0)"
                 style="height: 300px;max-width: 245px;margin: auto;display: flex;justify-content: center;">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
-                  crossorigin="anonymous" fallbackSrc="/assets/images/logo.svg" alt="photo"
-                  style="height:100%;object-fit: contain;;margin: auto;" crossorigin="anonymous">
+                  crossorigin="anonymous" fallbackSrc alt="photo" style="height:100%;object-fit: contain;;margin: auto;"
+                  crossorigin="anonymous">
               </div>
 
               <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
                 style="height: 300px;max-width: 245px;margin: auto;display: flex;justify-content: center;">
-                <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc="/assets/images/logo.svg"
-                  crossorigin="anonymous" alt="photo" style="height:100%;object-fit: contain;;margin: auto;">
+                <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin="anonymous" alt="photo"
+                  style="height:100%;object-fit: contain;;margin: auto;">
               </div>
               <div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'"
                 style="width:99%;margin:auto;text-align: center">{{product.RE}}</div>
@@ -2037,14 +2036,14 @@
                   (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                   (click)="MoveToProductCard(product.ProductId,0)" appSetCardStyle size="med">
                   <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
-                    crossorigin="anonymous" fallbackSrc="/assets/images/logo.svg" alt="photo"
+                    crossorigin="anonymous" fallbackSrc alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
                 </div>
                 <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                   (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
                   appSetCardStyle size="med">
-                  <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc="/assets/images/logo.svg"
-                    crossorigin="anonymous" alt="photo" style="height:100%;object-fit: contain;;margin: auto;">
+                  <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin="anonymous" alt="photo"
+                    style="height:100%;object-fit: contain;;margin: auto;">
                 </div>
                 <div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'"
                   style="width:99%;margin:auto;text-align: center">{{product.RE}}</div>
@@ -2329,13 +2328,13 @@
                   (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                   (click)="MoveToProductCard(product.ProductId,0)" appSetCardStyle size="med">
                   <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
-                    crossorigin="anonymous" fallbackSrc="/assets/images/logo.svg" alt="photo"
+                    crossorigin="anonymous" fallbackSrc alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
                 </div>
                 <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                   (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
                   appSetCardStyle size="med">
-                  <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc="/assets/images/logo.svg" alt="photo"
+                  <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
                 </div>
                 <div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'"
@@ -2624,14 +2623,14 @@
                   (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                   (click)="MoveToProductCard(product.ProductId,0)" appSetCardStyle size="small" type="image">
                   <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
-                    crossorigin="anonymous" fallbackSrc="/assets/images/logo.svg" alt="photo"
+                    crossorigin="anonymous" fallbackSrc alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
                 </div>
                 <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                   (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
                   appSetCardStyle size="small" type="image">
-                  <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc="/assets/images/logo.svg"
-                    crossorigin="anonymous" alt="photo" style="height:100%;object-fit: contain;;margin: auto;">
+                  <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin="anonymous" alt="photo"
+                    style="height:100%;object-fit: contain;;margin: auto;">
                 </div>
                 <div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'"
                   style="width:99%;margin:auto;text-align: center">{{product.RE}}</div>
@@ -2734,7 +2733,7 @@
                   (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                   (click)="MoveToProductCard(product.ProductId,0)" appSetCardStyle size="small" type="image">
                   <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
-                    crossorigin="anonymous" fallbackSrc="/assets/images/logo.svg" alt="photo"
+                    crossorigin="anonymous" fallbackSrc alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
                 </div>
                 <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
@@ -3037,14 +3036,13 @@
                   <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                     style="width: 100px;height: 100px;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
-                      fallbackSrc="/assets/images/logo.svg" alt="photo" crossorigin="anonymous"
+                      fallbackSrc alt="photo" crossorigin="anonymous"
                       style="height:100%;object-fit: contain;;margin: auto;">
                   </div>
 
                   <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                     style="width: 100px;height: 100px;margin: auto;display: flex;justify-content: center;">
-                    <img src="/assets/images/logo.svg" class="ItemPic" crossorigin="anonymous"
-                      fallbackSrc="/assets/images/logo.svg" alt="photo"
+                    <img src="/assets/images/logo.svg" class="ItemPic" crossorigin="anonymous" fallbackSrc alt="photo"
                       style="height:100%;object-fit: contain;;margin: auto;">
                   </div>
                 </div>
@@ -3558,14 +3556,13 @@
                   <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                     style="height: 100px;width: 100px;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg"
-                      crossorigin="anonymous" class="ItemPic" fallbackSrc="/assets/images/logo.svg" alt="photo"
+                      crossorigin="anonymous" class="ItemPic" fallbackSrc alt="photo"
                       style="height:100%;object-fit: contain;;margin: auto;">
                   </div>
 
                   <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                     style="height: 100px;width: 100px;margin: auto;display: flex;justify-content: center;">
-                    <img src="/assets/images/logo.svg" class="ItemPic" crossorigin="anonymous"
-                      fallbackSrc="/assets/images/logo.svg" alt="photo"
+                    <img src="/assets/images/logo.svg" class="ItemPic" crossorigin="anonymous" fallbackSrc alt="photo"
                       style="height:100%;object-fit: contain;;margin: auto;">
                   </div>
                 </div>
@@ -3737,7 +3734,7 @@
       <div class="main-menu__row main-menu__logo">
         <div class="main-menu__logo-image image">
           <img src="{{_ss.CustomerInformation?.CustImageDomain}}/companylogo.jpg" crossorigin="anonymous" alt="mobility"
-            crossorigin="anonymous" fallbackSrc="/assets/images/logo.svg">
+            crossorigin="anonymous" fallbackSrc>
         </div>
         <div class="main-menu__logo-col">
           <div class="main-menu__logo-col-title">{{_ss.UserNameConnected}}</div>
@@ -3903,7 +3900,7 @@
         (click)="showHideDepartmentsPopup(false)">
         <div class="order-popup__content-image image">
           <img src="{{_ss.CustomerInformation.CustImageDomain}}/mahlaka/{{gn.GroupId}}.jpg" alt="photo"
-            crossorigin="anonymous" fallbackSrc="/assets/images/logo.svg">
+            crossorigin="anonymous" fallbackSrc>
         </div>
         <div class="order-popup__content-title">{{gn.GroupName}}</div>
         <div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{gn.GroupId}}</div>
@@ -3947,7 +3944,7 @@
         (click)="showHideDepartmentsPopup(false)">
         <div class="order-popup__content-image image">
           <img src="{{_ss.CustomerInformation.CustImageDomain}}/mahlaka/{{gn.GroupId}}.jpg" alt="photo"
-            crossorigin="anonymous" fallbackSrc="/assets/images/logo.svg">
+            crossorigin="anonymous" fallbackSrc>
         </div>
         <div class="order-popup__content-title">{{gn.GroupName}}</div>
         <div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{gn.GroupId}}</div>

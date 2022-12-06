@@ -265,9 +265,9 @@
         text-decoration: underline;
       }
 
-      &-color{
-        &-secondary{
-          color:var(--secondary-color)
+      &-color {
+        &-secondary {
+          color: var(--secondary-color);
         }
       }
 
@@ -2136,8 +2136,8 @@ hr {
   bottom: 31px;
 }
 
-@media (max-width:768px){
-  hr{
+@media (max-width: 768px) {
+  hr {
     bottom: 19px;
     height: 5px;
   }
@@ -2147,12 +2147,12 @@ hr {
   z-index: 100;
 }
 
-div .valid-background{
+div .valid-background {
   background-color: var(--valid-color);
   box-shadow: 1px 4px 14px var(--valid-color-rgba);
 }
 
-.main-background{
-  color:var(--secondary-color)
+.main-background {
+  color: var(--secondary-color);
 }
 
