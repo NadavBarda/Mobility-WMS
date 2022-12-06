@@ -1,9 +1,10 @@
 {
     "recommendations": [
-"angular.ng-template",
-"johnpapa.angular2",
-"aaron-bond.better-comments",
-"usernamehw.errorlens",
-"gruntfuggly.todo-tree",
+        "angular.ng-template",
+        "johnpapa.angular2",
+        "aaron-bond.better-comments",
+        "usernamehw.errorlens",
+        "gruntfuggly.todo-tree",
+        "cyrilletuzi.angular-schematics"
     ]
 }

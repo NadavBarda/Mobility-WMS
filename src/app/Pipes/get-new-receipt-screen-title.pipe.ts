@@ -5,7 +5,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 })
 export class GetNewReceiptScreenTitlePipe implements PipeTransform {
 
-  transform(mainScreen: boolean, clientName: string, isEdittingReceipt: boolean): string {
+  transform(mainScreen: boolean, clientName: string, isEdittingReceipt: boolean):"המחאה חדשה"|"עריכת המחאה"|string {
     if (mainScreen){
       return 'בצע קבלה - ' + clientName
     }
@@ -15,7 +15,7 @@ export class GetNewReceiptScreenTitlePipe implements PipeTransform {
     }
 
     return "עריכת המחאה";
-    // {{mainScreen ? 'בצע קבלה - ' + OneClientInfo.Client_Name : 'המחאה חדשה'}}
+
 
   }
 
