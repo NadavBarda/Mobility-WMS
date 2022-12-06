@@ -131,6 +131,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
       }
       //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
+      if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1'){
+
+        const root:HTMLElement = document.querySelector(':root')
+
+        if (root){
+          root.style.setProperty('--main-color', '#4040fb')
+          root.style.setProperty('--secondary-color', '#fff')
+        }
+      }
+
       this.online = window.navigator.onLine;
       this.windowWidth = window.innerWidth;
 
@@ -1087,6 +1097,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
             this._ss.AllClientsHold = this.AllClients
             this.LoadingClient = true
             setTimeout(() => {
+
               this.router.navigate(['products'])
             }, 100);
           }, 100);
@@ -1101,6 +1112,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
   // ! ONINIT ENDS
 
   ngOnDestroy(): void {
+    if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88){
+      localStorage.setItem("view", 'inline')
+    }
+
     this.destroy$.next()
     this.destroy$.complete()
   }
@@ -2488,6 +2503,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
       this._ss.AllClientsHold = this.AllClients
       this.LoadingClient = true
       setTimeout(() => {
+
         this.router.navigate(['products'])
       }, 100);
     }

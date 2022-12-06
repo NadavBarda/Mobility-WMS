@@ -8,12 +8,6 @@
         <div class="header__title col" style="line-height: 18px;">
           ניהול סוכנים - {{this._ss.CustomerInformation.CustName}}
         </div>
-        <!-- <div class="header__burger col image"style="text-decoration: underline;">
-            <b>
-              איפוס
-            </b>
-
-          </div> -->
 
       </div>
     </div>
@@ -22,7 +16,7 @@
   <div class="dashboard-tables__row dashboard-tables__row_scroll">
 
     <table class="dashboard-tables__table-big table" cellspacing="0" cellpadding="0">
-      <thead class="table__head">
+      <thead class="table__head" #thead>
         <tr>
           <th class="dashboard-tables__table-big-column_name table__head-column sortable-clickable"
             (click)="sort('UserName','Agents')" #tableRight>שם סוכן</th>
@@ -56,7 +50,7 @@
             <div class="dashboard-tables__table-button invalid-color">בטל</div>
           </td>
           <td class="dashboard-tables__table-big-column_name table__head-column"
-            (click)="handlePasswordChangePopupOpen(a.AgentID , a.UserName)" *ngIf="isPasswordChangeEndpointAvailable">
+            (click)="handlePasswordChangePopupOpen(a)" *ngIf="isPasswordChangeEndpointAvailable" >
             <div class="dashboard-tables__table-button" style="color:rgb(50, 50, 255)">שנה</div>
           </td>
         </tr>
@@ -73,14 +67,12 @@
     <div class="popup__close" (click)="handlePasswordChangePopupClose()"></div>
 
     <h2 style="text-align: center;"> בחר סיסמה חדשה עבור סוכן {{chosenAgentId}} - {{chosenAgentName}}</h2>
+    <h4 style="text-align: center;"> אורך מינימלי של 3 תווים </h4>
 
     <form [formGroup]="form" dir="rtl">
-      <input type="text" formControlName="password" id="password" placeholder="אורך מינימלי של 3 תווים"
+      <input type="text" formControlName="password" id="password" [placeholder]="'סיסמה ישנה: '+originalPassword"
         style="width: 99%;margin: auto;border: 1px solid black;height: 40px;font-size: 20px;" dir="rtl" maxlength="255">
     </form>
-
-    <!-- <h4 style="text-align: center;color: green;" *ngIf="ConfirmTruckPopAll === true"> בוצע שיוך משאית לתעודות</h4>
-      <h4 style="text-align: center;color: red;" *ngIf="ErrorTruckPopAll === true"> ישנה תקלה,אנא נסה שנית</h4> -->
 
     <div style="display: flex;" *ngIf="!changedPassword;else elseBlock">
       <button class="product-detail-add__popup-button" (click)="handlePasswordChange()"

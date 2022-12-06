@@ -1760,11 +1760,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
                     this.onepush = true
                     this.ExtraInfoClient = false
 
-                    
+
                     this.AllProducts.sort((a,b)=>{
                       return Intl.Collator('he').compare((a.DefaultOrderBY || ''),(b.DefaultOrderBY || ''))
                     })
-                    
+
                     setTimeout(() => {
                       this.FilterProductName()
                       this.GeneralFunction()
@@ -5606,13 +5606,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.ProductCard = true
 
     this.ShowHelpLine = false
-    this.testpop = []
-    for (let x = 0; x < this.AllProducts.length; x++) {
-      if (this.AllProducts[x].ProductId === ProductId) {
-        this.testpop.push(this.AllProducts[x])
-        break;
-      }
-    }
+    this.testpop = [this.AllProducts.find(prd=>prd.ProductId === ProductId)]
 
     console.log(this.testpop);
 

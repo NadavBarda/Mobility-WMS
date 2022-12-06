@@ -243,7 +243,7 @@
       position: absolute;
       top: 0;
       left: 18px;
-      color: #858585;
+      color: #000;
       font-size: 10px;
       font-style: normal;
       font-weight: 400;
@@ -331,7 +331,7 @@
         &-title {
           width: 100%;
           margin-bottom: 8px;
-          color: #858585;
+          color: #000;
           font-size: 12px;
           font-style: normal;
           font-weight: 400;
@@ -387,6 +387,7 @@
             font-weight: 700;
             line-height: 12px;
             letter-spacing: 0;
+            color:black;
           }
 
           &_active {
@@ -462,13 +463,13 @@
         &:before {
           content: "[";
           display: inline-block;
-          color: #858585;
+          color: #000;
         }
 
         &:after {
           content: "]";
           display: inline-block;
-          color: #858585;
+          color: #000;
         }
       }
     }
@@ -501,11 +502,12 @@
         letter-spacing: 0;
         text-align: center;
         background-color: #fbbdb4;
+        color:black;
       }
 
       &-text {
         margin-left: 5px;
-        color: #858585;
+        color: black;
         font-size: 16px;
         font-style: normal;
         font-weight: 400;
@@ -532,6 +534,8 @@
       margin-bottom: 15px;
       padding-bottom: 10px;
       border-bottom: 1px solid #e8e8e8;
+
+
 
       &:last-child {
         margin-bottom: 0;
@@ -579,13 +583,17 @@
 
       &-title {
         margin-left: 5px;
-        color: #858585;
+        color: black;
       }
 
       &-count {
         position: relative;
         width: 30%;
         padding: 0 15px;
+
+        // &.pad0{
+        //   padding:0;
+        // }
 
         &_big {
           width: 35%;
@@ -622,12 +630,16 @@
 
         &-title {
           margin-bottom: 5px;
-          color: #858585;
+          color: #000;
           font-size: 12px;
           font-style: normal;
           font-weight: 400;
           line-height: 18px;
           letter-spacing: 0;
+
+          &.text-center{
+            text-align:center;
+          }
 
           &_error {
             border-radius: 3px;
@@ -712,6 +724,10 @@
       width: 50%;
       padding-right: 55px;
 
+      &.pad0{
+        padding:0;
+      }
+
       &_edit {
         .order-product__item-price {
           &-title {
@@ -737,7 +753,7 @@
       &-title {
         width: 100%;
         margin-bottom: 5px;
-        color: #858585;
+        color: #000;
         font-weight: 400;
         font-size: 12px;
         line-height: 12px;
@@ -945,7 +961,7 @@
 .order-popup__content-number {
   position: relative;
   padding-top: 2px;
-  color: #858585;
+  color: #000;
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
@@ -958,7 +974,7 @@
   position: absolute;
   top: 50%;
   left: 20px;
-  color: #858585;
+  color: #000;
   font-size: 12px;
   font-style: normal;
   font-weight: 700;
@@ -1215,7 +1231,7 @@
         &:before,
         &:after {
           display: inline-block;
-          color: #858585;
+          color: #000;
         }
 
         &:before {
@@ -1281,7 +1297,7 @@
 
       &-title {
         margin-left: 5px;
-        color: #858585;
+        color: #000;
       }
 
       &-number {
@@ -1300,7 +1316,7 @@
 
       &-title {
         margin-bottom: 7px;
-        color: #858585;
+        color: #000;
         font-size: 14px;
         font-style: normal;
         font-weight: 400;
@@ -1336,7 +1352,7 @@
         &-title {
           width: 100%;
           margin-bottom: 4px;
-          color: #858585;
+          color: #000;
           font-size: 14px;
           font-style: normal;
           font-weight: 400;
@@ -1398,7 +1414,7 @@
 
         &-title {
           margin-bottom: 10px;
-          color: #858585;
+          color: #000;
           font-size: 14px;
           font-style: normal;
           font-weight: 400;
@@ -1561,7 +1577,7 @@
 
     &-title {
       margin-bottom: 2px;
-      color: #858585;
+      color: #000;
       font-size: 14px;
       font-style: normal;
       font-weight: 400;
@@ -1813,6 +1829,9 @@
             justify-content: center;
             align-items: center;
             transform: translateY(-15px);
+          }
+          &.justify-evenly{
+            justify-content:space-evenly;
           }
         }
 
@@ -2309,6 +2328,7 @@ tr:nth-child(even) {
 
 
 .secondary-color,
-.secondary-color * {
+.secondary-color *:not(button,input) {
   color: var(--secondary-color);
 }
+

@@ -1,4 +1,4 @@
-<div class="main-wrapper" [ngClass]="{'alter-main-color-var':_ss.CustomerInformation.SpecificCompanyVersion === '1'}">
+<div class="main-wrapper">
   <div class="main-content" [ngClass]="{
       'main-content_active': _ss.burgerMenu,
       'main-content_no-scroll': _ss.burgerMenuNoScroll
@@ -107,9 +107,11 @@
           <div class="filter-sort__row filter-sort__row_view" *ngIf="windowWidth < 768">
             <div class="filter-sort__row-view-type filter-sort__row-view-type_big"
               [ngClass]="{'filter-sort__row-view-type_active': productType === viewTypes.Big}"
-              (click)="chooseViewType(viewTypes.Big)" *ngIf="SeeImagesGeneral === 0"></div>
+              (click)="chooseViewType(viewTypes.Big)"
+              *ngIf="SeeImagesGeneral === 0 && (_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88)"></div>
             <div class="filter-sort__row-view-type filter-sort__row-view-type_small"
               [ngClass]="{'filter-sort__row-view-type_active': productType === viewTypes.Small}"
+              *ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88"
               (click)="chooseViewType(viewTypes.Small)"></div>
             <div class="filter-sort__row-view-type filter-sort__row-view-type_inline"
               [ngClass]="{'filter-sort__row-view-type_active': productType === viewTypes.Inline}"
@@ -117,12 +119,15 @@
           </div>
           <div class="filter-sort__row filter-sort__row_view" *ngIf="windowWidth >= 768 && windowWidth < 1100">
             <div class="filter-sort__row-view-type filter-sort__row-view-type_big" style="margin-left: 15px;"
+            *ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88"
               [ngClass]="{'filter-sort__row-view-type_active': productType === viewTypes.Big}"
               (click)="chooseViewType(viewTypes.Big)"></div>
             <div class="filter-sort__row-view-type filter-sort__row-view-type_small" style="margin-left: 15px;"
+            *ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88"
               [ngClass]="{'filter-sort__row-view-type_active': productType === viewTypes.Small}"
               (click)="chooseViewType(viewTypes.Small)"></div>
             <div class="filter-sort__row-view-type filter-sort__row-view-type_medium" style="margin-left: 15px;"
+            *ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88"
               [ngClass]="{'filter-sort__row-view-type_active': productType === viewTypes.Medium}"
               (click)="chooseViewType(viewTypes.Medium)"></div>
             <div class="filter-sort__row-view-type filter-sort__row-view-type_inline" style="margin-left: 15px;"
@@ -132,6 +137,7 @@
           <div class="filter-sort__row filter-sort__row_view" *ngIf="windowWidth >= 1100">
             <div class="filter-sort__row-view-type filter-sort__row-view-type_medium"
               [ngClass]="{'filter-sort__row-view-type_active': productType === viewTypes.Small}"
+              *ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88"
               (click)="chooseViewType(viewTypes.Small)"></div>
             <div class="filter-sort__row-view-type filter-sort__row-view-type_inline"
               [ngClass]="{'filter-sort__row-view-type_active': productType === viewTypes.Inline}"
@@ -278,7 +284,8 @@
             <div class="popup__close" (click)="doesImageExist='';showHideProductDetailPopup(false)"></div>
             <div class="product-detail__wrapper" *ngFor="let ap of testpop; let i = index">
 
-              <div class="product-detail__item">
+              <div class="product-detail__item" [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1',
+               'secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}">
                 <!-- <div class="order-product__item-present" [ngClass]="{'active':ap.TeudaBonusQuantity}"
                   *ngIf="ap.present && ap.present.icon && Admin !== 'b2b'" style="font-size: 25px;margin-top: 15px;">
                   +<span [attr.id]="'Bonus'+ap.ProductId">{{ap.TeudaBonusQuantity}}</span>
@@ -314,9 +321,9 @@
                     <div class="product-detail__item-info">
                       <div class="product-detail__item-info-wrapper">
                         <div class="product-detail__item-info-title"
-                          style="font-size: 15px;color: black;font-weight: bold;">מק"ט:</div>
+                          style="font-size: 15px;font-weight: bold;">מק"ט:</div>
                         <div class="product-detail__item-info-number"
-                          style="font-size:15px;color: black;font-weight: bold;">{{ap.ProductId}}</div>
+                          style="font-size:15px;font-weight: bold;">{{ap.ProductId}}</div>
                       </div>
                       <div class="product-detail__item-info-wrapper" *ngIf="_ss.CustomerInformation.SeeBarcode !== '5'">
                         <div class="product-detail__item-info-title" style="font-size: 15px;font-weight: bold;"
@@ -357,10 +364,21 @@
                         *ngIf="ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'productPopup'">
                         <div class="order-product__item-count bigger-font ">
                           <div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
-                          <div class="order-product__item-count-text">מלאי</div>
+                          <div class="order-product__item-count-text">{{_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88?'משוריין':'מלאי'}}</div>
                           <div class="order-product__item-count-number" dir="ltr"
                             [ngClass]="{'order-product__item-count-number_red':ap.Stock <= 0}">
                             {{ap.Stock | number:'1.0-2':'en-US'}}</div>
+                        </div>
+                      </div>
+
+                      <div class="order-product__item-count order-product__item-count_margin much-bigger-font"
+                        *ngIf="(ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'productPopup') && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88">
+                        <div class="order-product__item-count bigger-font ">
+                          <div class="order-product__item-count-info" appGetBackground [Stock]="ap.ItemExtra5">!</div>
+                          <div class="order-product__item-count-text">מלאי</div>
+                          <div class="order-product__item-count-number" dir="ltr"
+                            [ngClass]="{'order-product__item-count-number_red':ap.ItemExtra5 <= 0}">
+                            {{ap.ItemExtra5 | number:'1.0-2':'en-US'}}</div>
                         </div>
                       </div>
 
@@ -369,7 +387,7 @@
 
                       <div class="product-detail__item-count-col" *ngIf="_ss.SeeArizot === true">
                         <div class="product-detail__item-count-title"
-                          style="font-size:15px;color: black;font-weight: bold;">אריזות</div>
+                          style="font-size:15px;font-weight: bold;">אריזות</div>
                         <div class="product-detail__item-count-text">
                           <form [formGroup]="form" (keyup)="ArizotInput(ap)">
                             <input class="order-product__item-info-count-box" type="number" min="0"
@@ -377,13 +395,13 @@
                               formControlName="Arizot"
                               (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
                               [attr.disabled]="(ap.qt  === 1 || ap.qt  === 3)||null"
-                              style="font-size:15px;color: black;font-weight: bold;border: #38D88B solid 1px;width: 50px;">
+                              style="font-size:15px;font-weight: bold;border: #38D88B solid 1px;width: 50px;">
                           </form>
                         </div>
                       </div>
                       <div class="product-detail__item-count-col" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
                         <div class="product-detail__item-count-title"
-                          style="font-size:15px;color: black;font-weight: bold;">יחידות</div>
+                          style="font-size:15px;font-weight: bold;">יחידות</div>
                         <div class="product-detail__item-count-text">
                           <form [formGroup]="form" (keyup)="YehidotInput(ap)">
                             <input class="order-product__item-info-count-box" type="number" min="0"
@@ -391,7 +409,7 @@
                               formControlName="Yehidot"
                               (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
                               [attr.disabled]="(ap.qt  === 1 || ap.qt  === 2)||null"
-                              style="font-size:15px;color: black;font-weight: bold;border: #38D88B solid 1px;width: 50px;">
+                              style="font-size:15px;font-weight: bold;border: #38D88B solid 1px;width: 50px;">
                           </form>
                         </div>
                       </div>
@@ -412,9 +430,14 @@
                         style="font-size: 16px;font-weight: 600;margin-top: 15px;margin-right: 15px;">
                         <div
                           class="order-product__item-present-block-input order-product__item-present-block-input_big">
-                          מחיר יחידה: <span
+                          {{_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88?'משוריין':'מחיר'}} <span
                             [ngStyle]="{'color': ap.NetPrice !== ap.ShowPrice ? '#38D88B':''}">{{ap.NetPrice |
                             number:'1.0-2':'en-US'}} </span>
+                        </div>
+                        <div
+                          class="order-product__item-present-block-input order-product__item-present-block-input_big"
+                          *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88"
+                          > מחיר: <span>{{ap.ItemExtra5 | number:'1.0-2':'en-US'}} </span>
                         </div>
                       </div>
                       <div class="order-product__item-present-block order-product__item-present-block_big"
@@ -443,51 +466,51 @@
 
                     <div class="product-detail__item-price-block" (click)="Mehiron(ap)">
                       <div class="product-detail__item-price-block-title"
-                        style="font-size: 15px;color: black;font-weight: bolder;">מחירון</div>
+                        style="font-size: 15px;font-weight: bolder;">מחירון</div>
                       <div class="product-detail__item-price-blockr"
-                        style="font-size: 15px;color: black;font-weight: bolder;">{{ap.ShowPrice |
+                        style="font-size: 15px;font-weight: bolder;">{{ap.ShowPrice |
                         number:'1.0-2':'en-US'}}</div>
                     </div>
                     <div class="product-detail__item-price-block"
                       (click)="ChangePriceClickLastPriceFunction(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.DocNetPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)"
                       *ngIf="Admin !== 'b2b'">
                       <div class="product-detail__item-price-block-title"
-                        style="font-size: 15px;color: black;font-weight: bold;">מ אחרון</div>
+                        style="font-size: 15px;font-weight: bold;">מ אחרון</div>
                       <div class="product-detail__item-price-blockr"
-                        style="font-size: 15px;color: black;font-weight: bold;">{{ap.DocNetPrice |
+                        style="font-size: 15px;font-weight: bold;">{{ap.DocNetPrice |
                         number:'1.0-2':'en-US'}}</div>
                     </div>
                     <div class="product-detail__item-price-block"
                       (click)="ChangePriceClickLastPriceFunction(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.DocNetPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)"
                       *ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '0'">
                       <div class="product-detail__item-price-block-title"
-                        style="font-size: 15px;color: black;font-weight: bold;">הנחה אחרונה</div>
+                        style="font-size: 15px;font-weight: bold;">הנחה אחרונה</div>
                       <div class="product-detail__item-price-blockr"
-                        style="font-size: 15px;color: black;font-weight: bold;">{{ap.DocDiscount |
+                        style="font-size: 15px;font-weight: bold;">{{ap.DocDiscount |
                         number:'1.0-2':'en-US'}}</div>
                     </div>
                     <div class="product-detail__item-price-block"
                       (click)="ChangePriceClickLastPriceFunctionMinPrice(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.DocPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)"
                       *ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '1'">
                       <div class="product-detail__item-price-block-title"
-                        style="font-size: 15px;color: black;font-weight: bold;">מחיר מינימום</div>
+                        style="font-size: 15px;font-weight: bold;">מחיר מינימום</div>
                       <div class="product-detail__item-price-blockr"
-                        style="font-size: 15px;color: black;font-weight: bold;">{{ap.MinPrice | number:'1.0-2':'en-US'}}
+                        style="font-size: 15px;font-weight: bold;">{{ap.MinPrice | number:'1.0-2':'en-US'}}
                       </div>
                     </div>
                     <div class="product-detail__item-price-block"
                       (click)="LastAmount(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.docquantity,ap.BM,ap.qt,ap.BS)">
                       <div class="product-detail__item-price-block-title"
-                        style="font-size: 15px;color: black;font-weight: bold;">כמות אחרונה</div>
+                        style="font-size: 15px;font-weight: bold;">כמות אחרונה</div>
                       <div class="product-detail__item--price-blockr"
-                        style="font-size: 15px;color: black;font-weight: bold;">{{ap.docquantity |
+                        style="font-size: 15px;font-weight: bold;">{{ap.docquantity |
                         number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
                   <div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 ">
                     <div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
                       <div class="order-product__item-present-block-title"
-                        style="font-size:15px;color: black;font-weight: bold;">מחיר</div>
+                        style="font-size:15px;font-weight: bold;">מחיר</div>
                       <div
                         class="order-product__item-present-block-input order-product__item-present-block-input_active">
                         <div style="color: red;" *ngIf="MinAlertChangePrice === true">חריגה ממחיר מינימום</div>
@@ -503,7 +526,7 @@
                     </div>
                     <div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
                       <div class="order-product__item-present-block-title"
-                        style="font-size:15px;color: black;font-weight: bold;">הנחה</div>
+                        style="font-size:15px;font-weight: bold;">הנחה</div>
                       <div
                         class="order-product__item-present-block-input order-product__item-present-block-input_active">
                         <div style="color: red;font-size: 14px;font-weight: 600;"
@@ -520,7 +543,7 @@
                     </div>
                     <div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
                       <div class="order-product__item-present-block-title"
-                        style="font-size:15px;color: black;font-weight: bold;">בונוס </div>
+                        style="font-size:15px;font-weight: bold;">בונוס </div>
                       <div [ngClass]="{'bonus-input':ap.TeudaBonusQuantity}"
                         class="order-product__item-present-block-input order-product__item-present-block-input_active">
                         <form [formGroup]="form"
@@ -534,9 +557,9 @@
                     </div>
                     <div class="product-detail__item-price-block text-align-center" *ngIf="_ss.SeeTotalPrice != 1">
                       <div class="product-detail__item-price-block-title"
-                        style="font-size: 15px;color: black;font-weight: bold;">סכום שורה</div>
+                        style="font-size: 15px;font-weight: bold;">סכום שורה</div>
                       <div class="product-detail__item-price-blockr" id="RowPrice{{ap.ProductId}}"
-                        style="font-size: 15px;color: black;font-weight: bold;">{{ap.TeudaTotalRow |
+                        style="font-size: 15px;font-weight: bold;">{{ap.TeudaTotalRow |
                         number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
@@ -575,14 +598,14 @@
                   <!-- <div class="product-detail__item-image image" (click)="doesImageExist='';showHideProductDetailPopup(false)" (contextmenu)="handleGetDataURLForImageDownload('https://neptun.mobilityltd.net:1000/assets/100164.jpg',ap.ItemPicName,$event)"
                     style="height: 250px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
-                      fallbackSrc alt="photo" crossorigin="anonymous"
+                      fallbackSrc alt="photo" crossorigin
                       style="height:100%;object-fit: contain;margin: auto;" #image>
                   </div> -->
                   <div class="product-detail__item-image image"
                     (click)="doesImageExist='';showHideProductDetailPopup(false)"
                     style="height: 250px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
-                      fallbackSrc alt="photo" crossorigin="anonymous"
+                      fallbackSrc alt="photo" crossorigin
                       style="height:100%;object-fit: contain;margin: auto;">
                   </div>
                   <div class="product-detail__item-price-row"
@@ -684,7 +707,7 @@
               style="width: 30px;height: 30px;background-color: black;"></div>
             <div class="product-detail__wrapper" *ngFor="let ap of testpop; let i = index" #mainap>
 
-              <div class="product-detail__item">
+              <div class="product-detail__item" [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1', 'secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}">
                 <!-- <div class="order-product__item-present" [ngClass]="{'active':ap.TeudaBonusQuantity}"
                   *ngIf="ap.present && ap.present.icon && Admin !== 'b2b'" style="font-size: 25px;margin-top: 15px;">
                   +<span id="Bonus{{ap.ProductId}}">{{ap.TeudaBonusQuantity}} </span>
@@ -717,12 +740,12 @@
                       number:'1.0-2':'en-US')+'%'}}</div>
                   </h1>
                   <div class="product-detail__item-block">
-                    <div class="product-detail__item-info">
+                    <div class="product-detail__item-info" style="gap: 10px;">
                       <div class="product-detail__item-info-wrapper">
                         <div class="product-detail__item-info-title"
-                          style="font-size: 20px;color: black;font-weight: bold;">מק"ט:</div>
+                          style="font-size: 20px;font-weight: bold;">מק"ט:</div>
                         <div class="product-detail__item-info-number"
-                          style="font-size:20px;color: black;font-weight: bold;">{{ap.ProductId}}</div>
+                          style="font-size:20px;font-weight: bold;">{{ap.ProductId}}</div>
                       </div>
                       <div class="product-detail__item-info-wrapper" *ngIf="_ss.CustomerInformation.SeeBarcode !== '5'">
                         <div class="product-detail__item-info-title" style="font-size: 15px;font-weight: bold;"
@@ -763,10 +786,21 @@
                         *ngIf="ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'productPopup'">
                         <div class="order-product__item-count bigger-font">
                           <div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
-                          <div class="order-product__item-count-text">מלאי</div>
+                          <div class="order-product__item-count-text">
+                            {{_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88?'משוריין':'מלאי'}}</div>
                           <div class="order-product__item-count-number" dir="ltr"
                             [ngClass]="{'order-product__item-count-number_red':ap.Stock <= 0}">
                             {{ap.Stock | number:'1.0-2':'en-US'}}</div>
+                        </div>
+                      </div>
+                      <div class="order-product__item-count order-product__item-count_margin much-bigger-font"
+                        *ngIf="ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'productPopup'">
+                        <div class="order-product__item-count bigger-font">
+                          <div class="order-product__item-count-info" appGetBackground [Stock]="ap.ItemExtra5">!</div>
+                          <div class="order-product__item-count-text">מלאי</div>
+                          <div class="order-product__item-count-number" dir="ltr"
+                            [ngClass]="{'order-product__item-count-number_red':ap.ItemExtra5 <= 0}">
+                            {{ap.ItemExtra5 | number:'1.0-2':'en-US'}}</div>
                         </div>
                       </div>
 
@@ -775,26 +809,26 @@
 
                       <div class="product-detail__item-count-col" *ngIf="_ss.SeeArizot === true">
                         <div class="product-detail__item-count-title"
-                          style="font-size:15px;color: black;font-weight: bold;">אריזות</div>
+                          style="font-size:15px;font-weight: bold;">אריזות</div>
                         <div class="product-detail__item-count-text">
                           <form [formGroup]="form" (keyup)="ArizotInput(ap)">
                             <input class="order-product__item-info-count-box" type="number" min="0"
                               placeholder="{{ap.TeudaPackQuantity}}" id="Arizot{{ap.ProductId}}"
                               (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
                               formControlName="Arizot" [attr.disabled]="ap.qt  === 1 || ap.qt  === 3 || null"
-                              style="font-size:23px;color: black;font-weight: bold;border: #38D88B solid 1px;width: 70px;height: 30px;">
+                              style="font-size:23px;font-weight: bold;border: #38D88B solid 1px;width: 70px;height: 30px;">
                           </form>
                         </div>
                       </div>
                       <div class="product-detail__item-count-col" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
                         <div class="product-detail__item-count-title"
-                          style="font-size:15px;color: black;font-weight: bold;">יחידות</div>
+                          style="font-size:15px;font-weight: bold;">יחידות</div>
                         <div class="product-detail__item-count-text">
                           <form [formGroup]="form" (keyup)="YehidotInput(ap)">
                             <input class="order-product__item-info-count-box" type="number" min="0"
                               placeholder="{{ap.TeudaQuantity}}" id="Yehidot{{ap.ProductId}}" formControlName="Yehidot"
                               (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
-                              style="font-size:23px;color: black;font-weight: bold;border: #38D88B solid 1px;width: 70px;height: 30px;"
+                              style="font-size:23px;font-weight: bold;border: #38D88B solid 1px;width: 70px;height: 30px;"
                               [attr.disabled]="ap.qt  === 1 || ap.qt  === 2 || null">
                           </form>
                         </div>
@@ -817,9 +851,15 @@
                         style="font-size: 21px;font-weight: 600;padding-top: 15px;margin-right: 35px;">
                         <div
                           class="order-product__item-present-block-input order-product__item-present-block-input_big">
-                          מחיר יחידה: <span *ngIf="ap.NetPrice !== ap.ShowPrice" style="color: #38D88B;">{{ap.NetPrice |
+                          {{_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88?'משוריין':'מחיר'}}
+                          <span *ngIf="ap.NetPrice !== ap.ShowPrice" style="color: #38D88B;">{{ap.NetPrice |
                             number:'1.0-2':'en-US'}} </span> <span *ngIf="ap.NetPrice === ap.ShowPrice">{{ap.NetPrice |
                             number:'1.0-2':'en-US'}} </span>
+                        </div>
+                        <div
+                          class="order-product__item-present-block-input order-product__item-present-block-input_big"
+                          *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88">
+                          מחיר: <span>{{ap.ItemExtra4 | number:'1.0-2':'en-US'}} </span>
                         </div>
                       </div>
 
@@ -849,45 +889,45 @@
                     style="padding-top: 20px;padding-bottom: 20px;">
 
                     <div class="product-detail__item-price-block" (click)="Mehiron(ap)">
-                      <div class="product-detail__item-price-block-title" style="color: black;font-weight: bolder;">
+                      <div class="product-detail__item-price-block-title" style="font-weight: bolder;">
                         מחירון</div>
                       <div class="product-detail__item-price-blockr"
-                        style="color: black;font-weight: bolder;font-size: 20px;">{{ap.ShowPrice |
+                        style="font-weight: bolder;font-size: 20px;">{{ap.ShowPrice |
                         number:'1.0-2':'en-US'}}</div>
                     </div>
                     <div class="product-detail__item-price-block"
                       (click)="ChangePriceClickLastPriceFunction(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.DocNetPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)"
                       *ngIf="Admin !== 'b2b'">
-                      <div class="product-detail__item-price-block-title" style="color: black;font-weight: bold;">מ
+                      <div class="product-detail__item-price-block-title" style="font-weight: bold;">מ
                         אחרון</div>
                       <div class="product-detail__item-price-blockr"
-                        style="color: black;font-weight: bold;font-size: 20px;">{{ap.DocNetPrice |
+                        style="font-weight: bold;font-size: 20px;">{{ap.DocNetPrice |
                         number:'1.0-2':'en-US'}}</div>
                     </div>
                     <div class="product-detail__item-price-block"
                       (click)="ChangePriceClickLastPriceFunction(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.DocNetPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)"
                       *ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '0'">
-                      <div class="product-detail__item-price-block-title" style="color: black;font-weight: bold;">הנחה
+                      <div class="product-detail__item-price-block-title" style="font-weight: bold;">הנחה
                         אחרונה</div>
                       <div class="product-detail__item-price-blockr"
-                        style="color: black;font-weight: bold;font-size: 20px;">{{ap.DocDiscount |
+                        style="font-weight: bold;font-size: 20px;">{{ap.DocDiscount |
                         number:'1.0-2':'en-US'}}</div>
                     </div>
                     <div class="product-detail__item-price-block"
                       (click)="ChangePriceClickLastPriceFunctionMinPrice(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.DocPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)"
                       *ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '1'">
-                      <div class="product-detail__item-price-block-title" style="color: black;font-weight: bold;">מחיר
+                      <div class="product-detail__item-price-block-title" style="font-weight: bold;">מחיר
                         מינימום</div>
                       <div class="product-detail__item-price-blockr"
-                        style="color: black;font-weight: bold;font-size: 20px;">{{ap.MinPrice | number:'1.0-2':'en-US'}}
+                        style="font-weight: bold;font-size: 20px;">{{ap.MinPrice | number:'1.0-2':'en-US'}}
                       </div>
                     </div>
                     <div class="product-detail__item-price-block"
                       (click)="LastAmount(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.docquantity,ap.BM,ap.qt,ap.BS)">
-                      <div class="product-detail__item-price-block-title" style="color: black;font-weight: bold;">כמות
+                      <div class="product-detail__item-price-block-title" style="font-weight: bold;">כמות
                         אחרונה</div>
                       <div class="product-detail__item--price-blockr"
-                        style="color: black;font-weight: bold;font-size: 20px;">{{ap.docquantity |
+                        style="font-weight: bold;font-size: 20px;">{{ap.docquantity |
                         number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
@@ -895,7 +935,7 @@
                     style="padding-bottom: 20px;">
                     <div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
                       <div class="product-detail__item-price-block-title"
-                        style="color: black;font-weight: bold;font-size: 20px;">מחיר</div>
+                        style="font-weight: bold;font-size: 20px;">מחיר</div>
                       <div
                         class="order-product__item-present-block-input order-product__item-present-block-input_active">
                         <div style="color: red;" *ngIf="MinAlertChangePrice === true">חריגה ממחיר מינימום</div>
@@ -911,7 +951,7 @@
                     </div>
                     <div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
                       <div class="product-detail__item-price-block-title"
-                        style="color: black;font-weight: bold;font-size: 20px;">הנחה</div>
+                        style="font-weight: bold;font-size: 20px;">הנחה</div>
                       <div
                         class="order-product__item-present-block-input order-product__item-present-block-input_active">
                         <div style="color: red;font-size: 14px;font-weight: 600;"
@@ -927,7 +967,7 @@
                     </div>
                     <div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
                       <div class="product-detail__item-price-block-title"
-                        style="color: black;font-weight: bold;font-size: 20px;">בונוס </div>
+                        style="font-weight: bold;font-size: 20px;">בונוס </div>
                       <div [ngClass]="{'bonus-input':ap.TeudaBonusQuantity}"
                         class="order-product__item-present-block-input order-product__item-present-block-input_active">
                         <form [formGroup]="form"
@@ -940,9 +980,9 @@
                     </div>
                     <div class="product-detail__item-price-block  text-align-center" *ngIf="_ss.SeeTotalPrice != 1">
                       <div class="product-detail__item-price-block-title"
-                        style="font-size: 20px;color: black;font-weight: bold;">סכום שורה</div>
+                        style="font-size: 20px;font-weight: bold;">סכום שורה</div>
                       <div class="product-detail__item-price-blockr" id="RowPrice{{ap.ProductId}}"
-                        style="font-size: 20px;color: black;font-weight: bold;">{{ap.TeudaTotalRow |
+                        style="font-size: 20px;font-weight: bold;">{{ap.TeudaTotalRow |
                         number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
@@ -983,13 +1023,13 @@
                     (click)="doesImageExist='';showHideProductDetailPopup(false)"
                     style="height: 350px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
-                      fallbackSrc alt="photo" crossorigin="anonymous"
+                      fallbackSrc alt="photo" crossorigin
                       style="height:100%;object-fit: contain;;margin: auto;">
                   </div>
                   <!-- <div class="product-detail__item-image image" (click)="doesImageExist='';showHideProductDetailPopup(false)" (contextmenu)="handleGetDataURLForImageDownload('https://neptun.mobilityltd.net:1000/assets/100164.jpg',ap.ItemPicName,$event)"
                     style="height: 350px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName}}.jpg" class="ItemPic"
-                      fallbackSrc alt="photo" crossorigin="anonymous"
+                      fallbackSrc alt="photo" crossorigin
                       style="height:100%;object-fit: contain;;margin: auto;">
                   </div> -->
                   <div class="product-detail__item-price-row"
@@ -1528,13 +1568,13 @@
                 (click)="MoveToProductCard(product.ProductId,0)"
                 style="height: 300px;max-width: 90%;margin: auto;display: flex;justify-content: center;">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
-                  fallbackSrc alt="photo" crossorigin="anonymous" style="height:100%;object-fit: contain;margin: auto;">
+                  fallbackSrc alt="photo" crossorigin style="height:100%;object-fit: contain;margin: auto;">
               </div>
 
               <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
                 style="height: 300px;max-width: 245px;margin: auto;display: flex;justify-content: center;">
-                <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin="anonymous" alt="photo"
+                <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
               </div>
 
@@ -1570,7 +1610,7 @@
                   </div>
                 </div>
                 <div class="order-product__item-price" (click)="showPresentContent(i)">
-                  <div class="order-product__item-price-title">מחיר יחידה</div>
+                  <div class="order-product__item-price-title">מחיר</div>
                   <div class="order-product__item-count-number"
                     [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
                     number:'1.0-2':'en-US'}}</div>
@@ -1782,14 +1822,14 @@
                 (click)="MoveToProductCard(product.ProductId,0)"
                 style="height: 300px;max-width: 245px;margin: auto;display: flex;justify-content: center;">
                 <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
-                  crossorigin="anonymous" fallbackSrc alt="photo" style="height:100%;object-fit: contain;;margin: auto;"
-                  crossorigin="anonymous">
+                  crossorigin fallbackSrc alt="photo" style="height:100%;object-fit: contain;;margin: auto;"
+                  crossorigin>
               </div>
 
               <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                 (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
                 style="height: 300px;max-width: 245px;margin: auto;display: flex;justify-content: center;">
-                <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin="anonymous" alt="photo"
+                <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin alt="photo"
                   style="height:100%;object-fit: contain;;margin: auto;">
               </div>
               <div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'"
@@ -1824,7 +1864,7 @@
                   </div>
                 </div>
                 <div class="order-product__item-price" (click)="showPresentContent(i)">
-                  <div class="order-product__item-price-title">מחיר יחידה</div>
+                  <div class="order-product__item-price-title">מחיר</div>
                   <div class="order-product__item-count-number"
                     [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
                     number:'1.0-2':'en-US'}}</div>
@@ -2036,13 +2076,13 @@
                   (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                   (click)="MoveToProductCard(product.ProductId,0)" appSetCardStyle size="med">
                   <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
-                    crossorigin="anonymous" fallbackSrc alt="photo"
+                    crossorigin fallbackSrc alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
                 </div>
                 <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                   (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
                   appSetCardStyle size="med">
-                  <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin="anonymous" alt="photo"
+                  <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
                 </div>
                 <div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'"
@@ -2147,7 +2187,7 @@
                   </div>
                   <div class="order-product__item-price" (click)="showPresentContent((2*idx) + +i)"
                     *ngIf="_ss.CustomerInformation.ShowProduct !== '5'">
-                    <div class="order-product__item-price-title">מחיר יחידה</div>
+                    <div class="order-product__item-price-title">מחיר</div>
                     <div class="order-product__item-count-number"
                       [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
                       number:'1.0-2':'en-US'}}</div>
@@ -2328,7 +2368,7 @@
                   (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                   (click)="MoveToProductCard(product.ProductId,0)" appSetCardStyle size="med">
                   <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
-                    crossorigin="anonymous" fallbackSrc alt="photo"
+                    crossorigin fallbackSrc alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
                 </div>
                 <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
@@ -2437,7 +2477,7 @@
                   </div>
                   <div class="order-product__item-price" (click)="showPresentContent((2*idx) + +i)"
                     *ngIf="_ss.CustomerInformation.ShowProduct !== '5'">
-                    <div class="order-product__item-price-title">מחיר יחידה</div>
+                    <div class="order-product__item-price-title">מחיר</div>
                     <div class="order-product__item-count-number"
                       [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
                       number:'1.0-2':'en-US'}}</div>
@@ -2623,13 +2663,13 @@
                   (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                   (click)="MoveToProductCard(product.ProductId,0)" appSetCardStyle size="small" type="image">
                   <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
-                    crossorigin="anonymous" fallbackSrc alt="photo"
+                    crossorigin fallbackSrc alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
                 </div>
                 <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                   (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
                   appSetCardStyle size="small" type="image">
-                  <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin="anonymous" alt="photo"
+                  <img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
                 </div>
                 <div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'"
@@ -2733,13 +2773,13 @@
                   (click)="picname = product.ItemPicName;showHideProductDetailPopup(true)"
                   (click)="MoveToProductCard(product.ProductId,0)" appSetCardStyle size="small" type="image">
                   <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
-                    crossorigin="anonymous" fallbackSrc alt="photo"
+                    crossorigin fallbackSrc alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
                 </div>
                 <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                   (click)="showHideProductDetailPopup(true)" (click)="MoveToProductCard(product.ProductId,0)"
                   appSetCardStyle size="small" type="image">
-                  <img src="/assets/images/logo.svg" class="ItemPic" crossorigin="anonymous" alt="photo"
+                  <img src="/assets/images/logo.svg" class="ItemPic" crossorigin alt="photo"
                     style="height:100%;object-fit: contain;;margin: auto;">
                 </div>
                 <div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'"
@@ -2971,11 +3011,18 @@
                       {{product.ProductId}}</div>
                   </div>
                 </div>
-                <div class="order-product__item-price" (click)="showPresentContent(i)">
-                  <div class="order-product__item-price-title">מחיר יחידה</div>
-                  <div class="order-product__item-count-number"
-                    [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
-                    number:'1.0-2':'en-US'}}</div>
+                <div class="order-product__item-price" [ngClass]="{'flex justify-evenly pad0':_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88}" (click)="showPresentContent(i)">
+                  <div>
+
+                    <div class="order-product__item-price-title">{{_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88?'משוריין':'מחיר'}}</div>
+                    <div class="order-product__item-count-number"
+                    [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                    </div>
+                  <div *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88">
+
+                    <div class="order-product__item-price-title">מחיר</div>
+                    <div class="order-product__item-count-number">{{product.ItemExtra4 | number:'1.0-2':'en-US'}}</div>
+                    </div>
                 </div>
               </div>
               <div class="order-product__item-block">
@@ -3021,10 +3068,20 @@
                     *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
                     <div class="order-product__item-count">
                       <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
-                      <div class="order-product__item-count-text">מלאי</div>
+                      <div class="order-product__item-count-text">{{_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88 ? ' משוריין':'מלאי'}}</div>
                       <div class="order-product__item-count-number" dir="ltr"
                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                    </div>
+                  </div>
+                  <div class="order-product__item-count order-product__item-count_margin bigger-font"
+                    *ngIf="(product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser') && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88">
+                    <div class="order-product__item-count">
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.ItemExtra5">!</div>
+                      <div class="order-product__item-count-text">מלאי</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.ItemExtra5 | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
 
@@ -3036,14 +3093,14 @@
                   <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                     style="width: 100px;height: 100px;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg" class="ItemPic"
-                      fallbackSrc alt="photo" crossorigin="anonymous"
+                      fallbackSrc alt="photo" crossorigin
                       style="height:100%;object-fit: contain;;margin: auto;">
                   </div>
 
                   <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                     style="width: 100px;height: 100px;margin: auto;display: flex;justify-content: center;">
-                    <img src="/assets/images/logo.svg" class="ItemPic" crossorigin="anonymous" fallbackSrc alt="photo"
-                      style="height:100%;object-fit: contain;;margin: auto;">
+                    <img src="/assets/images/logo.svg" class="ItemPic" crossorigin fallbackSrc alt="photo"
+                      style="height:100%;object-fit: contain;margin: auto;">
                   </div>
                 </div>
 
@@ -3239,11 +3296,18 @@
                       {{product.ProductId}}</div>
                   </div>
                 </div>
-                <div class="order-product__item-price" (click)="showPresentContent(i)">
-                  <div class="order-product__item-price-title">מחיר יחידה</div>
-                  <div class="order-product__item-count-number"
-                    [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
-                    number:'1.0-2':'en-US'}}</div>
+                <div class="order-product__item-price" [ngClass]="{'flex justify-evenly pad0':_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88}" (click)="showPresentContent(i)">
+                  <div>
+
+                    <div class="order-product__item-price-title">{{_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88?'משוריין':'מחיר'}}</div>
+                    <div class="order-product__item-count-number"
+                    [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                    </div>
+                  <div *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88">
+
+                    <div class="order-product__item-price-title">מחיר</div>
+                    <div class="order-product__item-count-number">{{product.ItemExtra5 | number:'1.0-2':'en-US'}}</div>
+                    </div>
                 </div>
               </div>
               <div class="order-product__item-block">
@@ -3295,10 +3359,20 @@
                     *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
                     <div class="order-product__item-count">
                       <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
-                      <div class="order-product__item-count-text">מלאי</div>
+                      <div class="order-product__item-count-text"> מלאי{{_ss.CustomerInformation.SpecificCompanyVersion === '1' ? ' משוריין':''}}</div>
                       <div class="order-product__item-count-number" dir="ltr"
                         [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
                         {{product.Stock | number:'1.0-2':'en-US'}}</div>
+                    </div>
+                  </div>
+                  <div class="order-product__item-count order-product__item-count_margin bigger-font"
+                    *ngIf="(product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser') && _ss.CustomerInformation.SpecificCompanyVersion === '1'">
+                    <div class="order-product__item-count">
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.ItemExtra5">!</div>
+                      <div class="order-product__item-count-text">מלאי</div>
+                      <div class="order-product__item-count-number" dir="ltr"
+                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
+                        {{product.ItemExtra5 | number:'1.0-2':'en-US'}}</div>
                     </div>
                   </div>
 
@@ -3518,20 +3592,30 @@
                   *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
                   <div class="order-product__item-count">
                     <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
-                    <div class="order-product__item-count-text">מלאי</div>
+                    <div class="order-product__item-count-text">{{_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88?'משוריין':'מלאי'}}</div>
                     <div class="order-product__item-count-number" dir="ltr"
                       [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
                       {{product.Stock | number:'1.0-2':'en-US'}}</div>
                   </div>
+                  <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88">
+                    <div class="order-product__item-count-info" appGetBackground [Stock]="product.ItemExtra5">!</div>
+                    <div class="order-product__item-count-text">מלאי</div>
+                    <div class="order-product__item-count-number" dir="ltr"
+                      [ngClass]="{'order-product__item-count-number_red':product.ItemExtra5 <= 0}">
+                      {{product.ItemExtra5 | number:'1.0-2':'en-US'}}</div>
+                  </div>
                 </div>
                 <div class="order-product__item-price" (click)="showPresentContent(i)">
-                  <div class="order-product__item-price-title">מחיר יחידה</div>
+                  <div class="order-product__item-price-title">{{_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88?'משוריין':'מחיר'}}</div>
                   <div class="order-product__item-count-number"
-                    [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice |
-                    number:'1.0-2':'en-US'}}</div>
+                    [ngClass]="{'valid-color':product.NetPrice !== product.ShowPrice}">{{product.NetPrice | number:'1.0-2':'en-US'}}</div>
+                </div>
+                <div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88">
+                  <div class="order-product__item-price-title">מחיר</div>
+                  <div class="order-product__item-count-number">{{product.ItemExtra4 | number:'1.0-2':'en-US'}}</div>
                 </div>
               </div>
-              <div class="order-product__item-block order-product__item-block_center">
+              <div class="order-product__item-block order-product__item-block_center" [ngClass]="{'justify-evenly':_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88}">
                 <div class="order-product__item-info-count order-product__item-info-count_big"
                   *ngIf="_ss.SeeArizot === true">
                   <h3 class="order-product__item-info-count-title" style="font-size: 16px;font-weight: 550;">אריזות</h3>
@@ -3556,13 +3640,13 @@
                   <div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
                     style="height: 100px;width: 100px;margin: auto;display: flex;justify-content: center;">
                     <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{product.ItemPicName}}.jpg"
-                      crossorigin="anonymous" class="ItemPic" fallbackSrc alt="photo"
+                      crossorigin class="ItemPic" fallbackSrc alt="photo"
                       style="height:100%;object-fit: contain;;margin: auto;">
                   </div>
 
                   <div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
                     style="height: 100px;width: 100px;margin: auto;display: flex;justify-content: center;">
-                    <img src="/assets/images/logo.svg" class="ItemPic" crossorigin="anonymous" fallbackSrc alt="photo"
+                    <img src="/assets/images/logo.svg" class="ItemPic" crossorigin fallbackSrc alt="photo"
                       style="height:100%;object-fit: contain;;margin: auto;">
                   </div>
                 </div>
@@ -3733,8 +3817,8 @@
     <div class="main-menu__content">
       <div class="main-menu__row main-menu__logo">
         <div class="main-menu__logo-image image">
-          <img src="{{_ss.CustomerInformation?.CustImageDomain}}/companylogo.jpg" crossorigin="anonymous" alt="mobility"
-            crossorigin="anonymous" fallbackSrc>
+          <img src="{{_ss.CustomerInformation?.CustImageDomain}}/companylogo.jpg" crossorigin alt="mobility"
+            crossorigin fallbackSrc>
         </div>
         <div class="main-menu__logo-col">
           <div class="main-menu__logo-col-title">{{_ss.UserNameConnected}}</div>
@@ -3900,7 +3984,7 @@
         (click)="showHideDepartmentsPopup(false)">
         <div class="order-popup__content-image image">
           <img src="{{_ss.CustomerInformation.CustImageDomain}}/mahlaka/{{gn.GroupId}}.jpg" alt="photo"
-            crossorigin="anonymous" fallbackSrc>
+            crossorigin fallbackSrc>
         </div>
         <div class="order-popup__content-title">{{gn.GroupName}}</div>
         <div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{gn.GroupId}}</div>
@@ -3944,7 +4028,7 @@
         (click)="showHideDepartmentsPopup(false)">
         <div class="order-popup__content-image image">
           <img src="{{_ss.CustomerInformation.CustImageDomain}}/mahlaka/{{gn.GroupId}}.jpg" alt="photo"
-            crossorigin="anonymous" fallbackSrc>
+            crossorigin fallbackSrc>
         </div>
         <div class="order-popup__content-title">{{gn.GroupName}}</div>
         <div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{gn.GroupId}}</div>
@@ -3982,7 +4066,7 @@
 
         <div class="order-popup__row-first" (click)="KolHamozarim()">
           <div class="order-popup__content-image image">
-            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo">
+            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo" fallbackSrc>
           </div>
           <div class="order-popup__content-title"> כל המוצרים - {{AllProductsSearch.length}}</div>
           <!-- <div class="order-popup__content-number"></div> -->
@@ -3993,7 +4077,7 @@
 
         <div class="order-popup__row-first" (click)="Shchichim(0)">
           <div class="order-popup__content-image image">
-            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo">
+            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo" fallbackSrc>
           </div>
           <div class="order-popup__content-title"> נקנו לאחרונה - פופולרי</div>
           <!-- <div class="order-popup__content-number"></div> -->
@@ -4004,7 +4088,7 @@
 
         <div class="order-popup__row-first" (click)="Shchichim(1)">
           <div class="order-popup__content-image image">
-            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo">
+            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo" fallbackSrc>
           </div>
           <div class="order-popup__content-title"> נקנו לאחרונה - תאריך</div>
           <!-- <div class="order-popup__content-number"></div> -->
@@ -4015,7 +4099,7 @@
 
         <div class="order-popup__row-first" (click)="Shchichim(2)">
           <div class="order-popup__content-image image">
-            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo">
+            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo" fallbackSrc>
           </div>
           <div class="order-popup__content-title"> נקנו לאחרונה - א'-ב'</div>
           <!-- <div class="order-popup__content-number"></div> -->
@@ -4026,7 +4110,7 @@
 
         <div class="order-popup__row-first" (click)="InOrderProducts()">
           <div class="order-popup__content-image image">
-            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo">
+            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo" fallbackSrc>
           </div>
           <div class="order-popup__content-title">מוצרים בסל - {{AllOrder.length}}</div>
           <!-- <div class="order-popup__content-number"></div> -->
@@ -4038,7 +4122,7 @@
 
         <div class="order-popup__row-first" (click)="InMivzaProducts()">
           <div class="order-popup__content-image image">
-            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo">
+            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo" fallbackSrc>
           </div>
           <div class="order-popup__content-title">מוצרים במבצע</div>
           <!-- <div class="order-popup__content-number"></div> -->
@@ -4049,8 +4133,7 @@
 
         <div class="order-popup__row-first" (click)="OpenAreYouSureDeletePop()">
           <div class="order-popup__content-image image">
-            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin="anonymous" alt="photo"
-              crossorigin="anonymous">
+            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo" fallbackSrc>
           </div>
           <div class="order-popup__content-title">מחק תעודה </div>
           <!-- <div class="order-popup__content-number"></div> -->
@@ -4062,7 +4145,7 @@
 
         <div class="order-popup__row-first">
           <div class="order-popup__content-image image">
-            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin="anonymous" alt="photo">
+            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo" fallbackSrc>
           </div>
           <div class="order-popup__content-title">מלאי</div>
           <div class="filter-sort__row-img image">
@@ -4077,7 +4160,7 @@
 
         <div class="order-popup__row-first">
           <div class="order-popup__content-image image">
-            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" alt="photo" crossorigin="anonymous">
+            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" alt="photo" crossorigin fallbackSrc>
           </div>
           <div class="order-popup__content-title">מלאי</div>
           <div class="filter-sort__row-img image">
@@ -4092,8 +4175,7 @@
 
         <div class="order-popup__row-first" (click)="CalculaterPopOpen()">
           <div class="order-popup__content-image image">
-            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin="anonymous" alt="photo"
-              crossorigin="anonymous">
+            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo" fallbackSrc>
           </div>
           <div class="order-popup__content-title">מחשבון </div>
           <!-- <div class="order-popup__content-number"></div> -->

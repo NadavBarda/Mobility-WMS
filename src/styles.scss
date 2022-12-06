@@ -41,7 +41,11 @@ button {
 
 * {
   box-sizing: border-box;
+}
+
+:root{
   --main-color: #f65944;
+  --main-color-alpha: #f6594470;
   --secondary-color: #fff;
   --transition-wait-time: .3s;
   --transition-exit-time: .5s;
@@ -489,7 +493,7 @@ a {
 }
 
 .popup__content_logout .popup__content-button_red {
-  box-shadow: 1px 4px 14px 0 var(--main-color, #F65944);
+  box-shadow: 1px 4px 14px 0 var(--main-color-alpha, #F65944);
   color: #ffffff;
   background-color: var(--main-color, #F65944);
 }
@@ -924,6 +928,8 @@ a {
   direction: rtl;
   padding: 0;
   background-color: transparent;
+  min-width: 40px;
+  justify-content: space-evenly;
 }
 
 .filter-sort__row_mobile {
@@ -1588,6 +1594,10 @@ a {
   height: fit-content;
 }
 
-.alter-main-color-var, .alter-main-color-var *{
-  --main-color: #4545ff;
+.drop-shadow{
+  filter: drop-shadow(2px 4px 6px black);
+}
+
+.justify-evenly{
+  justify-content:space-evenly;
 }

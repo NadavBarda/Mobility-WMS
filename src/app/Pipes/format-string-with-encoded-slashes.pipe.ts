@@ -5,7 +5,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 })
 export class FormatStringWithEncodedSlashesPipe implements PipeTransform {
 
-  transform(str: string): unknown {
+  transform(str: string): string {
     return str.replace(/\//g, '%2F').replace(/\\/g, '%5C')
   }
 

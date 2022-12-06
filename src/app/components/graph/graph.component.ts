@@ -308,10 +308,13 @@ export class GraphComponent implements OnInit,OnDestroy {
 
     for (const agent of yearly) {
       const agentUser = this.agentsFromV_Users.find(vuser=>agent.ag === vuser.AgentID)
-      thirdCharData.columns.push(
-        [agentUser.AgentID + ' - ' + agentUser.UserName, agent.tot])
+      if (agentUser){
 
-        this.yearTotal += agent.tot
+        thirdCharData.columns.push(
+          [agentUser.AgentID + ' - ' + agentUser.UserName, agent.tot])
+
+          this.yearTotal += agent.tot
+        }
     }
 
     this.loadedGraph = true

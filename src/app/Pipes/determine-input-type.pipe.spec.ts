@@ -4,7 +4,7 @@ describe('DetermineInputTypePipe', () => {
 
   let pipe:DetermineInputTypePipe
 
-  beforeEach(()=>{
+  beforeAll(()=>{
     pipe = new DetermineInputTypePipe()
   })
 
@@ -23,7 +23,10 @@ describe('DetermineInputTypePipe', () => {
   })
 
   it('should return "text" for everything else', ()=>{
-    expect(pipe.transform('Code','2')).toBe('number')
-    expect(pipe.transform('Code','3')).toBe('number')
+    expect(pipe.transform('Code','0')).toBe('text')
+    expect(pipe.transform('Code','1')).toBe('text')
+
+    expect(pipe.transform('Barcode','0')).toBe('text')
+    expect(pipe.transform('Barcode','2')).toBe('text')
   })
 });
