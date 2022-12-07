@@ -8,6 +8,9 @@
     <header class="order-header header" [ngClass]="{'main-content_absolute': _ss.headerAbsolute}">
       <div class="content">
         <div class="header__block row">
+          <span class="header__basket-text header__basket-text-VAT" *ngIf="_ss.CustomerInformation.CustSeePrice !== '1' && _ss.CustomerInformation.DisplayWithVat === '3'">
+            עם מע"מ: {{TotalSumOAllOrder | shekels:_ss.OneClientInfo.CustVat}}
+          </span>
           <div class="header__box" *ngIf="_ss.OrderInProcess === false && ShowMainTeudaIcon === true">
             <div class="header__basket" (click)="MoveToTeuda()">
               <div class="header__basket-image">
@@ -43,7 +46,7 @@
           <div class="header__search header__search_small" *ngIf="_ss.SearchStyle === 1 ">
             <form [formGroup]="form" (keyup)="SearchProducts()">
               <input class="header__search-input"
-                [type]="form.controls['SearchOptions'].value | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric"
+                [type]="form.controls['SearchOptions'].value | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric:_ss.CustomerInformation.SpecificCompanyVersion"
                 [placeholder]="ChoosenSection" formControlName="ProductSearch"
                 style="text-align: center;font-size: 17px;font-weight: 600;" dir="rtl" id="productsearch"
                 autocomplete="off">
@@ -62,7 +65,7 @@
             </button>
             <form [formGroup]="form" (keyup.enter)="SearchProducts()">
               <input class="header__search-input"
-                [type]="form.controls['SearchOptions'].value | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric"
+                [type]="form.controls['SearchOptions'].value | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric:_ss.CustomerInformation.SpecificCompanyVersion"
                 [placeholder]="ChoosenSection" formControlName="ProductSearch"
                 style="text-align: center;font-size: 17px;font-weight: 600;" dir="rtl" id="productsearch"
                 autocomplete="off">
