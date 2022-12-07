@@ -264,7 +264,8 @@
         <!--======================================================================================================================================================================-->
         <!--===b2b start==b2b start==b2b start===============================================================================================================================================================-->
         <div class="shop__cards row" *ngIf="Admin === 'b2b'">
-          <div class="shop__card" [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1'}" *cdkVirtualFor="let ac of AllClients;index as i;">
+          <div class="shop__card" [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1'}"
+          *ngFor="let ac of AllClients;index as i;">
             <hr style="height: 5px;bottom: 22px" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara"
               [Azaha]="ac.Azaha" *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha">
 
