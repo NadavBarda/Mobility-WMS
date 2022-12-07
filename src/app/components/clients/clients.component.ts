@@ -1238,18 +1238,40 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this.OpenOrder = []
 
+    const datetime = Intl.DateTimeFormat('en-IL', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'Israel' }).format
+
+    const shekels = Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format
+
     setTimeout(() => {
       for (let x = 0; x < this.AllClients.length; x++) {
 
-        if (localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "88" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "11" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "170" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "171" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "172" + this.AllClients[x].company) !== null || localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "777" + this.AllClients[x].company) !== null) {
-          this.AllClients[x].Azmana = true
+        const {ClientId, company} = this.AllClients[x]
+        const AOID = 'AllOrder' + ClientId
+
+        const savedOrders = ["74","7","88","11","170", "171", "172", "777"]
+
+        for (const num of savedOrders) {
+          const ls = localStorage.getItem(AOID + num + company)
+
+          if (!ls) continue
+
+          if (num === '7'){
+            this.AllClients[x].Azaha = datetime((new Date(JSON.parse(ls)[0].TeudaCreateDate)))
+          }
+
+          if (num === '74'){
+            this.AllClients[x].Ahzara = datetime((new Date(JSON.parse(ls)[0].TeudaCreateDate)))
+          }
+
+          if (savedOrders.slice(2).includes(num)){
+            const total = (JSON.parse(ls) as any[]).reduce((p,c)=> +p + c.TeudaTotalRow, 0)
+            this.AllClients[x].Azmana = datetime((new Date(JSON.parse(ls)[0].TeudaCreateDate))) + ' - ' + shekels(total)
+            continue;
+          }
+
+
         }
-        if (localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "7" + this.AllClients[x].company) !== null) {
-          this.AllClients[x].Azaha = true
-        }
-        if (localStorage.getItem("AllOrder" + this.AllClients[x].ClientId + "74" + this.AllClients[x].company) !== null) {
-          this.AllClients[x].Ahzara = true
-        }
+
       }
 
     }, 200);

@@ -5,11 +5,11 @@ import { Directive, Input, ElementRef } from '@angular/core';
 })
 export class GetBackgroundDirective {
 
-  @Input() CC
-  @Input() Azmana
-  @Input() Ahzara
-  @Input() Azaha
-  @Input() Stock
+  @Input() CC: string | undefined
+  @Input() Azmana: boolean | string | undefined
+  @Input() Ahzara: boolean | string | undefined
+  @Input() Azaha: boolean | string | undefined
+  @Input() Stock: number | undefined
 
   constructor(private element: ElementRef) { }
 
@@ -62,17 +62,17 @@ export class GetBackgroundDirective {
     }
 
     if (this.Stock != null) {
-        let color;
+      let color;
 
-        if (this.Stock >= 100){
-          color = 'var(--valid-color)'
-        }
+      if (this.Stock >= 100) {
+        color = 'var(--valid-color)'
+      }
 
-        if (this.Stock < 100 && this.Stock > 0 ){
-          color = 'yellow'
-        }
+      if (this.Stock < 100 && this.Stock > 0) {
+        color = 'yellow'
+      }
 
-        if (color) el.style.background = color
+      if (color) el.style.background = color
     }
   }
 
