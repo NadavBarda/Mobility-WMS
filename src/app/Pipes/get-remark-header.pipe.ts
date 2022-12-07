@@ -5,7 +5,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 })
 export class GetRemarkHeaderPipe implements PipeTransform {
 
-  transform(i: number): unknown {
+  transform(i: number): 'הערה ראשית'|'הערה 1'|'הערה 2'|'הערה 3'|'הערה 4'|'הערה 5' {
     switch (i) {
       case 0:
         return 'הערה ראשית'

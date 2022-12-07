@@ -5,11 +5,12 @@ import { Pipe, PipeTransform } from '@angular/core';
 })
 export class ToNormalNumberPipe implements PipeTransform {
 
-  transform(value: string | number): string {
+  transform(value: string | number, vat?:number): string {
+    const num = vat ? +value + (+value * (vat/100)) : value
     return Intl.NumberFormat('he-IL', {
       minimumFractionDigits: 0, maximumFractionDigits: 2,
       useGrouping: false
-    }).format(+value);
+    }).format(+num);
   }
 
 }

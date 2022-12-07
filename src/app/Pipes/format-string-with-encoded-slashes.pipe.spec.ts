@@ -1,6 +1,6 @@
 import { FormatStringWithEncodedSlashesPipe } from './format-string-with-encoded-slashes.pipe';
 
-describe('FormatStringWithEncodedSlashesPipe', () => {
+describe('FormatStringWithEncodedSlashesPipe - encode troublesome url characters', () => {
 
   let pipe:FormatStringWithEncodedSlashesPipe;
 

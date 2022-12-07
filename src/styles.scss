@@ -656,6 +656,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  position: relative;
 }
 
 .header__arrow {
@@ -817,14 +818,21 @@ a {
   font-weight: 700;
   line-height: 12px;
   letter-spacing: 0;
+  
+  &::before{
+    content: '₪';
+    position: absolute;
+    top: 5px;
+    left: -12px;
+  }
+
+  &-VAT{
+    bottom: -19px;
+    left: 0;
+    // direction: ltr;
+  }
 }
 
-.header__basket-text:before {
-  content: '₪';
-  position: absolute;
-  top: 5px;
-  left: -12px;
-}
 
 .header__barcode {
   width: 21px;

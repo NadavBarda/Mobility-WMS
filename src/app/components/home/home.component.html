@@ -10,7 +10,7 @@
             <img src="/assets/images/arrow-back.svg" alt="התנתק">
           </div>
           <a class="nav-button__link" (click)="DisconnectAndMoveToLogin()"> התנתק </a> -->
-          <div class="call-control"  (click)="router.navigate(['help'])">
+          <div class="call-control" (click)="router.navigate(['help'])">
             <span class="call-control__text"> קריאת שירות </span>
             <img width="auto" height="16px" src="/assets/images/bell.svg" alt="''" class="call-control__icon" />
           </div>
@@ -19,13 +19,14 @@
           <img src="/assets/images/logo.svg" alt="mobility">
         </div>
         <div class="header-burger image">
-      </div>
+        </div>
       </div>
       <marquee direction="right" style="font-size: 1.7em;padding-bottom: 10px;">
         {{this._ss.CustomerInformation.CustNotes}}</marquee>
       <div class="content">
         <div class="content__header">
-          <div class="company-logo" [ngClass]="{'company-logo-empahsis-image':_ss.CustomerInformation?.SpecificCompanyVersion === '1'}">
+          <div class="company-logo"
+            [ngClass]="{'company-logo-empahsis-image':_ss.CustomerInformation?.SpecificCompanyVersion === '1'}">
             <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
               crossorigin="anonymous" alt="mobility" class="company-logo__image"
               onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
@@ -255,7 +256,7 @@
           <div class="main-menu__col-title">התנתקות</div>
         </div>
         <div class="main-menu__border"></div>
-        <div class="main-menu__col" (click)="RefreshCode = true" style="margin-top: 25px;">
+        <div class="main-menu__col" (click)="handleOpenRefreshPopup()" style="margin-top: 25px;">
           <div class="main-menu__col-title">רענון </div>
         </div>
         <div class="main-menu__border"></div>
@@ -360,17 +361,19 @@
       <img src="/assets/images/logout.gif" alt="photo">
     </div>
     <h2 class="popup__content-title">הכנס קוד רענון </h2>
-    <div class="popup__content-description">
-      <form [formGroup]="form"><input type="text" formControlName="RefreshCodeForm"></form>
-    </div>
-    <div class="popup__content-block popup__content-block_center">
-      <button class="popup__content-button" (click)="RefreshCodeFun()">
-        כן, רענן
-      </button>
-      <button class="popup__content-button popup__content-button_red" (click)="RefreshCode = false">
-        לא, חזור
-      </button>
-    </div>
+    <form [formGroup]="form" (submit)="RefreshCodeFun()">
+      <div class="popup__content-description">
+        <input type="text" id="refresh" formControlName="RefreshCodeForm">
+      </div>
+      <div class="popup__content-block popup__content-block_center">
+        <button class="popup__content-button" type="submit" (click)="RefreshCodeFun()">
+          כן, רענן
+        </button>
+        <button class="popup__content-button popup__content-button_red" type="button" (click)="RefreshCode = false">
+          לא, חזור
+        </button>
+      </div>
+    </form>
   </div>
 </div>
 <!-- end markup for logout popup -->
@@ -448,4 +451,4 @@
 </div>
 <!-- ========================= -->
 
-<app-menu-button ></app-menu-button>
+<app-menu-button></app-menu-button>

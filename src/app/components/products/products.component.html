@@ -8,6 +8,9 @@
     <header class="order-header header" [ngClass]="{'main-content_absolute': _ss.headerAbsolute}">
       <div class="content">
         <div class="header__block row">
+          <span class="header__basket-text header__basket-text-VAT" *ngIf="_ss.CustomerInformation.CustSeePrice !== '1' && _ss.CustomerInformation.DisplayWithVat === '3'">
+            עם מע"מ: {{TotalSumOAllOrder | toNormalNumber:_ss.OneClientInfo.CustVat}}
+          </span>
           <div class="header__box" *ngIf="_ss.OrderInProcess === false && ShowMainTeudaIcon === true">
             <div class="header__basket" (click)="MoveToTeuda()">
               <div class="header__basket-image">
@@ -43,7 +46,7 @@
           <div class="header__search header__search_small" *ngIf="_ss.SearchStyle === 1 ">
             <form [formGroup]="form" (keyup)="SearchProducts()">
               <input class="header__search-input"
-                [type]="form.controls['SearchOptions'].value | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric"
+                [type]="form.controls['SearchOptions'].value | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric:_ss.CustomerInformation.SpecificCompanyVersion"
                 [placeholder]="ChoosenSection" formControlName="ProductSearch"
                 style="text-align: center;font-size: 17px;font-weight: 600;" dir="rtl" id="productsearch"
                 autocomplete="off">
@@ -62,7 +65,7 @@
             </button>
             <form [formGroup]="form" (keyup.enter)="SearchProducts()">
               <input class="header__search-input"
-                [type]="form.controls['SearchOptions'].value | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric"
+                [type]="form.controls['SearchOptions'].value | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric:_ss.CustomerInformation.SpecificCompanyVersion"
                 [placeholder]="ChoosenSection" formControlName="ProductSearch"
                 style="text-align: center;font-size: 17px;font-weight: 600;" dir="rtl" id="productsearch"
                 autocomplete="off">
@@ -437,7 +440,7 @@
                         <div
                           class="order-product__item-present-block-input order-product__item-present-block-input_big"
                           *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88"
-                          > מחיר: <span>{{ap.ItemExtra5 | number:'1.0-2':'en-US'}} </span>
+                          > מחיר: <span>{{ap.ItemExtra4 | number:'1.0-2':'en-US'}} </span>
                         </div>
                       </div>
                       <div class="order-product__item-present-block order-product__item-present-block_big"
@@ -3005,7 +3008,7 @@
                       {{product.DocCreateDateDisplay}}</div>
                   </div>
                   <div class="order-product__item-info-wrapper">
-                    <div class="order-product__item-info-title" style="font-size: 16px;font-weight: 550;">קוד פריט:
+                    <div class="order-product__item-info-title" style="font-size: 16px;font-weight: 550;">קוד:
                     </div>
                     <div class="order-product__item-info-number" style="font-size: 16px;font-weight: 550;">
                       {{product.ProductId}}</div>
@@ -3290,7 +3293,7 @@
                       {{product.DocCreateDateDisplay}}</div>
                   </div>
                   <div class="order-product__item-info-wrapper">
-                    <div class="order-product__item-info-title" style="font-size: 16px;font-weight: 550;">קוד פריט:
+                    <div class="order-product__item-info-title" style="font-size: 16px;font-weight: 550;">קוד:
                     </div>
                     <div class="order-product__item-info-number" style="font-size: 16px;font-weight: 550;">
                       {{product.ProductId}}</div>
@@ -3562,7 +3565,7 @@
                       {{product.DocCreateDateDisplay}}</div>
                   </div>
                   <div class="order-product__item-info-wrapper">
-                    <div class="order-product__item-info-title" style="font-size: 18px;font-weight: 550;">קוד פריט:
+                    <div class="order-product__item-info-title" style="font-size: 18px;font-weight: 550;">קוד:
                     </div>
                     <div class="order-product__item-info-number" style="font-size: 18px;font-weight: 550;">
                       {{product.ProductId}}</div>

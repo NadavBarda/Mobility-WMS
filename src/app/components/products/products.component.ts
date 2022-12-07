@@ -3154,6 +3154,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   public openSelectMlay(index: number) {
 
+    if (this._ss.CustomerInformation.HideStock==='4') return
+    
+
     if (this.ShowMlay[index] !== true) {
       this.ShowMlay[index] = true;
     } else {

@@ -10,7 +10,7 @@ export class ShouldStockShowPipe implements PipeTransform {
 
   transform(
     value: BelowStock, // BS in products table SQL
-    HideStockParameterFromCUSTOMERSDB: '0' | '1' | '2' | '3' | undefined,
+    HideStockParameterFromCUSTOMERSDB: '0' | '1' | '2' | '3'|'4' | undefined,
     place: 'productPopup' | 'productBrowser' | 'StockToggle1' | 'StockToggle2',
     showMlay?: boolean): boolean {
 
@@ -24,12 +24,12 @@ export class ShouldStockShowPipe implements PipeTransform {
     }
 
 
-    if (place === 'productPopup' && ((value === 1 || value === 6) || (HideStock !== '1' && HideStock !== '3' && value === 0))) {
+    if (place === 'productPopup' && ((value === 1 || value === 6) || (HideStock !== '1' && HideStock !== '3' && HideStock !== '4' && value === 0))) {
       return true
     }
 
 
-    if (place === 'productBrowser' && ((value === 1 || value === 6) || (HideStock !== '1' && HideStock !== '2' && HideStock !== '3' && value === 0))) {
+    if (place === 'productBrowser' && ((value === 1 || value === 6) || (HideStock !== '1' && HideStock !== '2' && HideStock !== '3'&& HideStock !== '4' && value === 0))) {
       return true
     }
 
