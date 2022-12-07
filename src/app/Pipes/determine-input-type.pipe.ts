@@ -5,7 +5,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 })
 export class DetermineInputTypePipe implements PipeTransform {
 
-  transform(searchOpt: ''|'Name'|'Barcode'|'Code', inputNumeric: ('0'|'1'|'2'|'3'),specificVersion:('0'|'1')): 'number'|'text' {
+  transform(searchOpt: ''|'Name'|'Barcode'|'Code', inputNumeric: ('0'|'1'|'2'|'3'),specificVersion?:('0'|'1')): 'number'|'text' {
 
     if (specificVersion === '1'){
       return 'number'

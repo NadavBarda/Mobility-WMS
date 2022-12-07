@@ -629,6 +629,23 @@ export class HomeComponent implements OnInit,OnDestroy {
 
   public RefreshCode = false
 
+  handleOpenRefreshPopup(){
+    this.RefreshCode = true
+
+    setTimeout(() => {
+
+      if (this._ss.isLocalhost){
+        this.form.controls['RefreshCodeForm'].value === '148491'
+      }
+
+      const input = document.getElementById('refresh')
+
+      if (input){
+        input.focus()
+      }
+    }, 0);
+  }
+
   public RefreshCodeFun() {
 
     if (this.form.controls['RefreshCodeForm'].value === '148491') {

@@ -9,7 +9,7 @@
       <div class="content">
         <div class="header__block row">
           <span class="header__basket-text header__basket-text-VAT" *ngIf="_ss.CustomerInformation.CustSeePrice !== '1' && _ss.CustomerInformation.DisplayWithVat === '3'">
-            עם מע"מ: {{TotalSumOAllOrder | shekels:_ss.OneClientInfo.CustVat}}
+            עם מע"מ: {{TotalSumOAllOrder | toNormalNumber:_ss.OneClientInfo.CustVat}}
           </span>
           <div class="header__box" *ngIf="_ss.OrderInProcess === false && ShowMainTeudaIcon === true">
             <div class="header__basket" (click)="MoveToTeuda()">

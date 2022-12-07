@@ -2,15 +2,22 @@ import { DetermineInputTypePipe } from './determine-input-type.pipe';
 
 describe('DetermineInputTypePipe - return input type string', () => {
 
-  let pipe: DetermineInputTypePipe
-
-  beforeAll(() => {
-    pipe = new DetermineInputTypePipe()
-  })
+  const pipe: DetermineInputTypePipe = new DetermineInputTypePipe
 
   it('should create an instance', () => {
     expect(pipe).toBeTruthy();
   });
+
+  describe('specificVersion is "1"', ()=>{
+    // Rallyance version
+    it('should always return type "number"', () => {
+      expect(pipe.transform('Barcode', '1','1')).toBe('number')
+      expect(pipe.transform('Code', '2','1')).toBe('number')
+      expect(pipe.transform('Name', '3','1')).toBe('number')
+      expect(pipe.transform('', '0','1')).toBe('number')
+    })
+    
+  })
 
   describe('"Barcode" is selected', () => {
     it('should return type "number", if CustomerInformation.InputBarcodeNumeric are either "1" or "3"', () => {
