@@ -13,7 +13,8 @@ fallbackSrc = '/assets/images/logo.svg'
     private renderer: Renderer2,
     private el: ElementRef
   ) {
-    if (this._ss.CustomerInformation.SpecificCompanyVersion === '1'){
+    // TODO remove specificcompanyversion and keep only  DisplayLogo === '1' after version 623.6
+    if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' || this._ss.CustomerInformation.DisplayLogo === '1' ){
       this.fallbackSrc = `${this._ss.CustomerInformation.CustImageDomain}/companylogo.jpg`
     }
   }

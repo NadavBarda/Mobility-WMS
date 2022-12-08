@@ -4,8 +4,18 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, Subject, takeUntil, throwError } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
+
+const staticDoctypeProps = {
+  "DocParams": 0,
+  "DocAllowB2B": 0,
+  "DocMustWrtRemark": 0,
+  "DocHidePrice": 0,
+  "DocUpdateStock": 0,
+  "DocCheckStock": 0,
+  "DocCheckMinPrice": 0
+}
 
 @Component({
   selector: 'app-clients',
@@ -23,15 +33,20 @@ export class ClientsComponent implements OnInit, OnDestroy {
   })
   public AllClients = []
   public AllClientsSearch
+
   public DocsType = [
-    { "DocType": 11, "DocTypeName": "הזמנה", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 1, "DocVS": 0 },
-    { "DocType": 1, "DocTypeName": "חשבונית", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 1 },
-    { "DocType": 3, "DocTypeName": "חשבונית זיכוי", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 1 },
-    { "DocType": 4, "DocTypeName": "ת.משלוח", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 1 },
-    { "DocType": 5, "DocTypeName": "ת.החזרה", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 1 },
-    { "DocType": 7, "DocTypeName": "הצעת מחיר", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 1, "DocVS": 0 },
-    { "DocType": 74, "DocTypeName": "החזרה על תנאי", "DocParams": 0, "DocAllowB2B": 0, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 1, "DocVS": 0 },
-    { "DocType": 22, "DocTypeName": "הזמנה B2B", "DocParams": 0, "DocAllowB2B": 1, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 0 }]
+    { "DocTypeName": "הזמנה", "DocType": 11, ...staticDoctypeProps, "DocPs": 1, "DocVS": 0 },
+    { "DocTypeName": "חשבונית", "DocType": 1, ...staticDoctypeProps, "DocPs": 0, "DocVS": 1 },
+    { "DocTypeName": "חשבונית זיכוי", "DocType": 3, ...staticDoctypeProps, "DocPs": 0, "DocVS": 1 },
+    { "DocTypeName": "ת.משלוח", "DocType": 4, ...staticDoctypeProps, "DocPs": 0, "DocVS": 1 },
+    { "DocTypeName": "ת.החזרה", "DocType": 5, ...staticDoctypeProps, "DocPs": 0, "DocVS": 1 },
+    { "DocTypeName": "הצעת מחיר", "DocType": 7, ...staticDoctypeProps, "DocPs": 1, "DocVS": 0 },
+    { "DocTypeName": "החזרה על תנאי", "DocType": 74, ...staticDoctypeProps, "DocPs": 1, "DocVS": 0 },
+    {
+      "DocType": 22, "DocTypeName": "הזמנה B2B",
+      "DocParams": 0, "DocAllowB2B": 1, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 0
+    }]
+
   public AllProducts
   public Loading = false
   public Date = new Date()
@@ -109,784 +124,721 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
-  ngOnInit(): void {
+  async ngOnInit() {
 
 
 
     if (localStorage.getItem('AllClients') === null) {
       alert("אנא עדכן נתונים")
       this.router.navigate(['home'])
-    } else {
+    }
 
-      if (this._ss.CompanyNum === null) {
-        this._ss.CompanyNum = 1
+    if (this._ss.CompanyNum === null) {
+      this._ss.CompanyNum = 1
+    }
+
+    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+    if (this._ss.CustomerInformation === null) {
+      if (localStorage.getItem("CustomerInformation") !== null) {
+        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
+        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
+      }
+    }
+    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+    if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1') {
+
+      const root: HTMLElement = document.querySelector(':root')
+
+      if (root) {
+        root.style.setProperty('--main-color', '#4040fb')
+        root.style.setProperty('--secondary-color', '#fff')
+      }
+    }
+
+    this.online = window.navigator.onLine;
+    this.windowWidth = window.innerWidth;
+
+    // if (this._ss.CustomerInformation?.CustNum == '19998'){
+    //   localStorage.clear()
+    //   alert('חברה חסומה')
+    //   this.router.navigate(['login'])
+    //   location.reload()
+    // }
+
+    if (localStorage.getItem("work") !== null) {
+      this.WorkOnLineShow = false
+      this.WorkOfflineShow = true
+    }
+
+    if (localStorage.getItem('UserName') === null && localStorage.getItem('AgentId') === null) this.router.navigate(['login'])
+
+    if (localStorage.getItem("Updating") === null) {
+
+      if (localStorage.getItem('SpecPriceSs') !== null && localStorage.getItem('AllProductsPricess') !== null && this._ss.AllProductsPricess === null && this._ss.AllProductsInfo === null) {
+
+        this._ss.AllProductsPricess = decompress(localStorage.getItem('AllProductsPricess'))
+        this._ss.AllProductsPricess = JSON.parse(this._ss.AllProductsPricess)
+
+        this._ss.AllProductsInfo = decompress(localStorage.getItem('SpecPriceSs'))
+        this._ss.AllProductsInfo = JSON.parse(this._ss.AllProductsInfo)
       }
 
-      //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-      if (this._ss.CustomerInformation === null) {
-        if (localStorage.getItem("CustomerInformation") !== null) {
-          this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
-          this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
-        }
-      }
-      //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+      this._ss.FilterMigvan = []
 
-      if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1'){
+      if (localStorage.getItem('_ss.FilterMigvan') !== null) {
 
-        const root:HTMLElement = document.querySelector(':root')
+        this._ss.FilterMigvan = decompress(localStorage.getItem('_ss.FilterMigvan'))
+        this._ss.FilterMigvan = JSON.parse(this._ss.FilterMigvan)
 
-        if (root){
-          root.style.setProperty('--main-color', '#4040fb')
-          root.style.setProperty('--secondary-color', '#fff')
-        }
       }
 
-      this.online = window.navigator.onLine;
-      this.windowWidth = window.innerWidth;
+      this._ss.Mehironim = []
 
-      // if (this._ss.CustomerInformation?.CustNum == '19998'){
-      //   localStorage.clear()
-      //   alert('חברה חסומה')
-      //   this.router.navigate(['login'])
-      //   location.reload()
+      if (localStorage.getItem('_ss.Mehironim') !== null) {
+
+        this._ss.Mehironim = decompress(localStorage.getItem('_ss.Mehironim'))
+        this._ss.Mehironim = JSON.parse(this._ss.Mehironim)
+
+      }
+
+      if (localStorage.getItem('AllProducts') !== null) {
+
+        this._ss.ProductCompany = decompress(localStorage.getItem('AllProducts'))
+        this._ss.ProductCompany = JSON.parse(this._ss.ProductCompany)
+
+      }
+
+    }
+
+    const docTypeFromLS = localStorage.getItem('AllDocTypesSave')
+
+    if (docTypeFromLS) {
+      this.AllDocTypesSave = JSON.parse(decompress(docTypeFromLS))
+    }
+
+    if (localStorage.getItem("Admin") !== null) {
+      // if (this._ss?.CustomerInformation?.CustNum == '30000'){
+      //   this.Admin = true
       // }
+      this.Admin = localStorage.getItem("Admin")
+    }
 
-      if (localStorage.getItem("work") !== null) {
-        this.WorkOnLineShow = false
-        this.WorkOfflineShow = true
+    if (localStorage.getItem("ManualUpdate") !== null) {
+      this.ManualUpdate = localStorage.getItem("ManualUpdate")
+    }
+
+    if (localStorage.getItem("Updating") !== null) {
+      this.Updating = localStorage.getItem("Updating")
+    }
+
+    if (localStorage.getItem("CustNum") !== null) {
+      this._ss.CustNum = localStorage.getItem("CustNum")
+    }
+
+    this.PendingBikor = []
+    if (localStorage.getItem('PendingBikor') !== null) {
+
+      this.PendingBikor = localStorage.getItem('PendingBikor')
+      this.PendingBikor = JSON.parse(this.PendingBikor)
+
+      if (this.PendingBikor.length > 0) {
+        this.ShowKnisa = true
       }
 
-      if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+    }
 
-        if (localStorage.getItem("Updating") === null) {
+    this.FinishBikor = []
+    if (localStorage.getItem('FinishBikor') !== null) {
 
-          if (localStorage.getItem('SpecPriceSs') !== null && localStorage.getItem('AllProductsPricess') !== null && this._ss.AllProductsPricess === null && this._ss.AllProductsInfo === null) {
+      this.FinishBikor = localStorage.getItem('FinishBikor')
+      this.FinishBikor = JSON.parse(this.FinishBikor)
 
-            this._ss.AllProductsPricess = decompress(localStorage.getItem('AllProductsPricess'))
-            this._ss.AllProductsPricess = JSON.parse(this._ss.AllProductsPricess)
+      if (this.FinishBikor.length > 0) {
+        this.ShowExit = true
+      }
 
-            this._ss.AllProductsInfo = decompress(localStorage.getItem('SpecPriceSs'))
-            this._ss.AllProductsInfo = JSON.parse(this._ss.AllProductsInfo)
-          }
+    }
 
-          if (localStorage.getItem('_ss.FilterMigvan') !== null) {
+    if (this._ss.CustNum === '11111') {
+      this.ShowSapakim = true
+    }
 
-            this._ss.FilterMigvan = decompress(localStorage.getItem('_ss.FilterMigvan'))
-            this._ss.FilterMigvan = JSON.parse(this._ss.FilterMigvan)
+    this.online = window.navigator.onLine;
 
-          } else {
 
-            this._ss.FilterMigvan = []
+    const { AddToSupplyDate } = this._ss.CustomerInformation
 
-          }
+    if (AddToSupplyDate && !/\D/.test(AddToSupplyDate)) {
 
-          if (localStorage.getItem('_ss.Mehironim') !== null) {
+      const time = Intl.DateTimeFormat('en-IL', { hour: '2-digit', minute: 'numeric', second: 'numeric' }).format(new Date()).slice(0, 2)
+      let toSubtract = 0
 
-            this._ss.Mehironim = decompress(localStorage.getItem('_ss.Mehironim'))
-            this._ss.Mehironim = JSON.parse(this._ss.Mehironim)
+      if (+time >= 0 && +time < 6) {
+        toSubtract = 1
+      }
 
-          } else {
+      this.SupplyDateTeuda = new Date(this.Date.getTime() + (1000 * 60 * 60 * 24 * (AddToSupplyDate - toSubtract))).toISOString().slice(0, 10)
 
-            this._ss.Mehironim = []
+    }
 
-          }
+    if (localStorage.getItem("lastupdate") === null) this.router.navigate(['home'])
 
-          if (localStorage.getItem('AllProducts') !== null) {
+    this.Datetwo = JSON.parse(localStorage.getItem("lastupdate"))
+    this.datedate = this.Date.toString().slice(0, 10)
+    this.datetime = this.Date.toString().slice(11, 20)
 
-            this._ss.ProductCompany = decompress(localStorage.getItem('AllProducts'))
-            this._ss.ProductCompany = JSON.parse(this._ss.ProductCompany)
+    if (this.Datetwo.toString().slice(0, 10) !== this.Date.toISOString().toString().slice(0, 10)) this.router.navigate(['home'])
 
-          }
 
+    if (localStorage.getItem("Updating") === null && this.online && localStorage.getItem("refresh") !== null) {
+
+      this.Datee = localStorage.getItem("refresh")
+      this.Datee = JSON.parse(this.Datee)
+
+      if (this.Datee.toString().slice(0, 13) !== this.DateUpdate.toISOString().toString().slice(0, 13)) {
+        localStorage.setItem("refresh", JSON.stringify(this.Date.toISOString()))
+
+        if (this._ss.CustNum === '10143' || this._ss.CustomerInformation.CustChangeCss6 === '1') {
+          localStorage.setItem("lastupdate", '0')
+          localStorage.setItem("ManualUpdate", "true")
         }
 
-        const docTypeFromLS = localStorage.getItem('AllDocTypesSave')
+        // window.location.reload()
 
-        if (docTypeFromLS) {
-          this.AllDocTypesSave = decompress(docTypeFromLS)
-          this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave)
-        }
+      }
 
-        if (localStorage.getItem("Admin") !== null) {
-          // if (this._ss?.CustomerInformation?.CustNum == '30000'){
-          //   this.Admin = true
-          // }
-          this.Admin = localStorage.getItem("Admin")
-        }
 
-        if (localStorage.getItem("ManualUpdate") !== null) {
-          this.ManualUpdate = localStorage.getItem("ManualUpdate")
-        }
+    }
 
-        if (localStorage.getItem("Updating") !== null) {
-          this.Updating = localStorage.getItem("Updating")
-        }
+    if (localStorage.getItem("SearchStyle") !== null) {
 
-        if (localStorage.getItem("CustNum") !== null) {
-          this._ss.CustNum = localStorage.getItem("CustNum")
-        }
+      this.SearchStyleHelp = localStorage.getItem("SearchStyle")
+      this._ss.SearchStyle = JSON.parse(this.SearchStyleHelp)
 
-        this.PendingBikor = []
-        if (localStorage.getItem('PendingBikor') !== null) {
+    }
 
-          this.PendingBikor = localStorage.getItem('PendingBikor')
-          this.PendingBikor = JSON.parse(this.PendingBikor)
+    // if(this._ss.OneClientInfo !== null){
+    //   this._ss.ClientForRETURN = this._ss.OneClientInfo.ClientId
 
-          if (this.PendingBikor.length > 0) {
+    // }else{
+    //   localStorage.removeItem('NavigateToClientSection')
+    // }
+    this._ss.AutoMoveHovot = 0
+    this._ss.AllMismachimClient = null
+    this._ss.OneClientInfo = null
+    this._ss.OneClientInfoDebt = null
+    this._ss.DocTypeName = null
+    this._ss.DocType = null
+    this._ss.AllOrdersDetailsClient = null
+    this._ss.SpecPriceSs = null
+    this._ss.VCust = null
+    this._ss.BackFromClientCard = false
+    this._ss.FromProductsToDohot = false
+    this._ss.MivzaA = null
+    this._ss.DocTypeShrion = null
+    this._ss.NoObligoCheck = 0
+    this._ss.CheckMinPrice = 0
+    this._ss.HearaNewOrder1 = ""
+    this._ss.HearaNewOrder2 = ""
+    this._ss.HearaNewOrder3 = ""
+    this._ss.HearaNewOrder4 = ""
+    this._ss.HearotHeadForTeuda = null
+    this._ss.BackToProductsFromTeuda = null
+    this._ss.ParamBitzoimClientCard = null
+
+    this._ss.UserNameConnected = localStorage.getItem('UserName')
+    this._ss.AgentIdConnected = localStorage.getItem('AgentId')
+
+    this.HasMultipleCompanys = localStorage.getItem("HasMultipleCompanys")
+
+    this.AllClientsSearch = decompress(localStorage.getItem('AllClients'))
+    this.AllClientsSearch = JSON.parse(this.AllClientsSearch)
+
+    for (let x = 0; x < this.AllClientsSearch.length; x++) {
+
+      this.AllClientsSearch[x].Azmana = false
+      this.AllClientsSearch[x].Ahzara = false
+      this.AllClientsSearch[x].Azaha = false
+      this.AllClientsSearch[x].Knisa = "false"
+      this.AllClientsSearch[x].Exit = "false"
+    }
+
+    if (this.HasMultipleCompanys === "2" && this._ss.AllClientsTwoCompanys.length !== 0) {
+
+      this.AllClientsSearch = this._ss.AllClientsTwoCompanys
+
+      for (let x = 0; x < this.AllClientsSearch.length; x++) {
+
+        this.AllClientsSearch[x].Azmana = false
+        this.AllClientsSearch[x].Ahzara = false
+        this.AllClientsSearch[x].Azaha = false
+        this.AllClientsSearch[x].Knisa = "false"
+        this.AllClientsSearch[x].Exit = "false"
+      }
+
+    }
+
+    if (this.HasMultipleCompanys === "2" && this._ss.AllClientsTwoCompanys.length === 0) {
+
+      this.router.navigate(['home'])
+
+    }
+
+
+    if (this.AllClientsSearch === undefined
+      || this.AllClientsSearch === "undefined"
+      || this.AllClientsSearch === null) this.router.navigate(['home'])
+
+    if (this._ss.AllClientsHold !== null) {
+
+      for (let x = 0; x < this._ss.AllClientsHold.length; x++) {
+        this._ss.AllClientsHold[x].Azmana = false
+        this._ss.AllClientsHold[x].Ahzara = false
+        this._ss.AllClientsHold[x].Azaha = false
+        this._ss.AllClientsHold[x].Knisa = "false"
+        this._ss.AllClientsHold[x].Exit = "false"
+      }
+
+      for (let x = 0; x < this._ss.AllClientsHold.length; x++) {
+
+        for (let y = 0; y < this.PendingBikor.length; y++) {
+          if (this.PendingBikor[y].Knisa === this._ss.AllClientsHold[x].ClientId) {
+            this._ss.AllClientsHold[x].Knisa = "true"
             this.ShowKnisa = true
           }
-
         }
-
-        this.FinishBikor = []
-        if (localStorage.getItem('FinishBikor') !== null) {
-
-          this.FinishBikor = localStorage.getItem('FinishBikor')
-          this.FinishBikor = JSON.parse(this.FinishBikor)
-
-          if (this.FinishBikor.length > 0) {
-            this.ShowExit = true
+        for (let y = 0; y < this.FinishBikor.length; y++) {
+          if (this.FinishBikor[y].Exit === this._ss.AllClientsHold[x].ClientId) {
+            this._ss.AllClientsHold[x].Exit = "true"
           }
-
         }
 
-        if (this._ss.CustNum === '11111') {
-          this.ShowSapakim = true
-        }
+        this.AllClients.push(this._ss.AllClientsHold[x])
+      }
 
-        this.online = window.navigator.onLine;
+    } else {
 
+      for (let x = 0; x < this.AllClientsSearch.length; x++) {
 
-        const { AddToSupplyDate } = this._ss.CustomerInformation
-
-        if (AddToSupplyDate && !/\D/.test(AddToSupplyDate)) {
-
-          const time = Intl.DateTimeFormat('en-IL', { hour: '2-digit', minute: 'numeric', second: 'numeric' }).format(new Date()).slice(0, 2)
-          let toSubtract = 0
-
-          if (+time >= 0 && +time < 6) {
-            toSubtract = 1
+        for (let y = 0; y < this.PendingBikor.length; y++) {
+          if (this.PendingBikor[y].Knisa === this.AllClientsSearch[x].ClientId) {
+            this.AllClientsSearch[x].Knisa = "true"
+            this.ShowKnisa = true
           }
-
-          this.SupplyDateTeuda = new Date(this.Date.getTime() + (1000 * 60 * 60 * 24 * (AddToSupplyDate - toSubtract))).toISOString().slice(0, 10)
-
         }
-
-        if (localStorage.getItem("lastupdate") !== null) {
-          this.Datetwo = localStorage.getItem("lastupdate")
-          this.Datetwo = JSON.parse(this.Datetwo)
-          this.datedate = this.Date.toString().slice(0, 10)
-          this.datetime = this.Date.toString().slice(11, 20)
-          if (this.Datetwo.toString().slice(0, 10) !== this.Date.toISOString().toString().slice(0, 10)) {
-
-            this.router.navigate(['home'])
-
-          } else {
-            if (localStorage.getItem("Updating") === null) {
-              if (this.online === true) {
-                if (localStorage.getItem("refresh") !== null) {
-                  this.Datee = localStorage.getItem("refresh")
-                  this.Datee = JSON.parse(this.Datee)
-
-                  if (this.Datee.toString().slice(0, 13) !== this.DateUpdate.toISOString().toString().slice(0, 13)) {
-                    localStorage.setItem("refresh", JSON.stringify(this.Date.toISOString()))
-
-                    if (this._ss.CustNum === '10143' || this._ss.CustomerInformation.CustChangeCss6 === '1') {
-                      localStorage.setItem("lastupdate", '0')
-                      localStorage.setItem("ManualUpdate", "true")
-                    }
-
-                    // window.location.reload()
-
-                  }
-                }
-              }
-            }
+        for (let y = 0; y < this.FinishBikor.length; y++) {
+          if (this.FinishBikor[y].Exit === this.AllClientsSearch[x].ClientId) {
+            this.AllClientsSearch[x].Exit = "true"
           }
-        } else {
-          this.router.navigate(['home'])
         }
 
+        this.AllClients.push(this.AllClientsSearch[x])
+
+      }
+
+    }
+
+    setTimeout(() => {
+
+      const selectedIndex = this.AllClients.findIndex(elem => elem.ClientId === this._ss.ClientForRETURN);
+      if (selectedIndex > -1) {
+        this.virtualScroll.scrollToIndex(selectedIndex - 1);
+      }
+      //
+      // if(document.getElementById("border"+this._ss.ClientForRETURN)!==null&&document.getElementById("border"+this._ss.ClientForRETURN)!==undefined){
+      //   var elmnt = document.getElementById("border"+this._ss.ClientForRETURN);
+      //   elmnt.scrollIntoView({block: "center"});
+      // }
+      // document.getElementById('clientsearch').focus()
+      this.GeneralFunction()
+    }, 101);
+
+    //
+    for (let x = 0; x < this.AllClientsSearch.length; x++) {
+      if (this.AllClientsSearch[x].CustCity) {
+        this.cityHolderSet.add(this.AllClientsSearch[x].CustCity)
+      }
+      // if (this.AllClientsSearch[x].CustCity !== null) {
+      //   let data = this.CustCity.find(ob => ob.CustCity === this.AllClientsSearch[x].CustCity);
+      //   if (data === undefined) {
+      //     this.CustCity.push(this.AllClientsSearch[x])
+      //   }
+      // }
+    }
+
+    console.log(this.AllClientsSearch)
 
 
-        window.scrollTo(0, 0);
+    this.CustCitySearch = this.CustCity = [...this.cityHolderSet]
 
-        if (localStorage.getItem("SearchStyle") !== null) {
+    // console.log(this.CustCitySearch)
+    // this.CustCitySearch = this.CustCity
+    //
 
-          this.SearchStyleHelp = localStorage.getItem("SearchStyle")
-          this._ss.SearchStyle = JSON.parse(this.SearchStyleHelp)
+    this.form.controls.CitySearch.valueChanges.pipe(debounceTime(100), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
+      this.CustCity = val
+        ? this.CustCitySearch.filter(city => city.toLowerCase().includes(val.toLowerCase()))
+        : [...this.CustCitySearch].sort((a) => (this.CityCheckedArray.map(c => c.City).includes(a) ? -1 : 1))
 
-        }
 
-        // if(this._ss.OneClientInfo !== null){
-        //   this._ss.ClientForRETURN = this._ss.OneClientInfo.ClientId
+      setTimeout(() => {
 
-        // }else{
-        //   localStorage.removeItem('NavigateToClientSection')
-        // }
-        this._ss.AutoMoveHovot = 0
-        this._ss.AllMismachimClient = null
-        this._ss.OneClientInfo = null
-        this._ss.OneClientInfoDebt = null
-        this._ss.DocTypeName = null
-        this._ss.DocType = null
-        this._ss.AllOrdersDetailsClient = null
-        this._ss.SpecPriceSs = null
-        this._ss.VCust = null
-        this._ss.BackFromClientCard = false
-        this._ss.FromProductsToDohot = false
-        this._ss.MivzaA = null
-        this._ss.DocTypeShrion = null
-        this._ss.NoObligoCheck = 0
-        this._ss.CheckMinPrice = 0
-        this._ss.HearaNewOrder1 = ""
-        this._ss.HearaNewOrder2 = ""
-        this._ss.HearaNewOrder3 = ""
-        this._ss.HearaNewOrder4 = ""
-        this._ss.HearotHeadForTeuda = null
-        this._ss.BackToProductsFromTeuda = null
-        this._ss.ParamBitzoimClientCard = null
+        for (let x = 0; x < this.CityCheckedArray.length; x++) {
+          if (document.getElementById(this.CityCheckedArray[x].City) !== null) {
 
-        this._ss.UserNameConnected = localStorage.getItem('UserName')
-        this._ss.AgentIdConnected = localStorage.getItem('AgentId')
-
-        this.HasMultipleCompanys = localStorage.getItem("HasMultipleCompanys")
-
-        this.AllClientsSearch = decompress(localStorage.getItem('AllClients'))
-        this.AllClientsSearch = JSON.parse(this.AllClientsSearch)
-
-        for (let x = 0; x < this.AllClientsSearch.length; x++) {
-
-          this.AllClientsSearch[x].Azmana = false
-          this.AllClientsSearch[x].Ahzara = false
-          this.AllClientsSearch[x].Azaha = false
-          this.AllClientsSearch[x].Knisa = "false"
-          this.AllClientsSearch[x].Exit = "false"
-        }
-
-        if (this.HasMultipleCompanys === "2" && this._ss.AllClientsTwoCompanys.length !== 0) {
-
-          this.AllClientsSearch = this._ss.AllClientsTwoCompanys
-
-          for (let x = 0; x < this.AllClientsSearch.length; x++) {
-
-            this.AllClientsSearch[x].Azmana = false
-            this.AllClientsSearch[x].Ahzara = false
-            this.AllClientsSearch[x].Azaha = false
-            this.AllClientsSearch[x].Knisa = "false"
-            this.AllClientsSearch[x].Exit = "false"
-          }
-
-        }
-
-        if (this.HasMultipleCompanys === "2" && this._ss.AllClientsTwoCompanys.length === 0) {
-
-          this.router.navigate(['home'])
-
-        }
-
-        if (this.AllClientsSearch !== undefined && this.AllClientsSearch !== "undefined" && this.AllClientsSearch !== null) {
-
-          if (this._ss.AllClientsHold !== null) {
-
-            for (let x = 0; x < this._ss.AllClientsHold.length; x++) {
-              this._ss.AllClientsHold[x].Azmana = false
-              this._ss.AllClientsHold[x].Ahzara = false
-              this._ss.AllClientsHold[x].Azaha = false
-              this._ss.AllClientsHold[x].Knisa = "false"
-              this._ss.AllClientsHold[x].Exit = "false"
-            }
-
-            for (let x = 0; x < this._ss.AllClientsHold.length; x++) {
-
-              for (let y = 0; y < this.PendingBikor.length; y++) {
-                if (this.PendingBikor[y].Knisa === this._ss.AllClientsHold[x].ClientId) {
-                  this._ss.AllClientsHold[x].Knisa = "true"
-                  this.ShowKnisa = true
-                }
-              }
-              for (let y = 0; y < this.FinishBikor.length; y++) {
-                if (this.FinishBikor[y].Exit === this._ss.AllClientsHold[x].ClientId) {
-                  this._ss.AllClientsHold[x].Exit = "true"
-                }
-              }
-
-              this.AllClients.push(this._ss.AllClientsHold[x])
-            }
-
-          } else {
-
-            for (let x = 0; x < this.AllClientsSearch.length; x++) {
-
-              for (let y = 0; y < this.PendingBikor.length; y++) {
-                if (this.PendingBikor[y].Knisa === this.AllClientsSearch[x].ClientId) {
-                  this.AllClientsSearch[x].Knisa = "true"
-                  this.ShowKnisa = true
-                }
-              }
-              for (let y = 0; y < this.FinishBikor.length; y++) {
-                if (this.FinishBikor[y].Exit === this.AllClientsSearch[x].ClientId) {
-                  this.AllClientsSearch[x].Exit = "true"
-                }
-              }
-
-              this.AllClients.push(this.AllClientsSearch[x])
-
-            }
+            document.getElementById(this.CityCheckedArray[x].City).classList.add('city-check-checked')
 
           }
-
-          setTimeout(() => {
-
-            //
-            const selectedIndex = this.AllClients.findIndex(elem => elem.ClientId === this._ss.ClientForRETURN);
-            if (selectedIndex > -1) {
-              this.virtualScroll.scrollToIndex(selectedIndex - 1);
-            }
-            //
-            // if(document.getElementById("border"+this._ss.ClientForRETURN)!==null&&document.getElementById("border"+this._ss.ClientForRETURN)!==undefined){
-            //   var elmnt = document.getElementById("border"+this._ss.ClientForRETURN);
-            //   elmnt.scrollIntoView({block: "center"});
-            // }
-            // document.getElementById('clientsearch').focus()
-            this.GeneralFunction()
-          }, 101);
-
-          //
-          for (let x = 0; x < this.AllClientsSearch.length; x++) {
-            if (this.AllClientsSearch[x].CustCity) {
-              this.cityHolderSet.add(this.AllClientsSearch[x].CustCity)
-            }
-            // if (this.AllClientsSearch[x].CustCity !== null) {
-            //   let data = this.CustCity.find(ob => ob.CustCity === this.AllClientsSearch[x].CustCity);
-            //   if (data === undefined) {
-            //     this.CustCity.push(this.AllClientsSearch[x])
-            //   }
-            // }
-          }
-
-          console.log(this.AllClientsSearch)
-
-
-          this.CustCitySearch = this.CustCity = [...this.cityHolderSet]
-
-          // console.log(this.CustCitySearch)
-          // this.CustCitySearch = this.CustCity
-          //
-
-          this.form.controls.CitySearch.valueChanges.pipe(debounceTime(100), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
-            this.CustCity = val
-              ? this.CustCitySearch.filter(city => city.toLowerCase().includes(val.toLowerCase()))
-              : [...this.CustCitySearch].sort((a) => (this.CityCheckedArray.map(c => c.City).includes(a) ? -1 : 1))
-
-
-            setTimeout(() => {
-
-              for (let x = 0; x < this.CityCheckedArray.length; x++) {
-                if (document.getElementById(this.CityCheckedArray[x].City) !== null) {
-
-                  document.getElementById(this.CityCheckedArray[x].City).classList.add('city-check-checked')
-
-                }
-              }
-
-            }, 150);
-          })
-
-        } else {
-          this.router.navigate(['home'])
         }
 
-        if (this.Updating !== "false") {
+      }, 150);
+    })
 
-          localStorage.removeItem("ManualUpdate")
-          localStorage.removeItem("Updating")
-          localStorage.removeItem("SelectHearot")
 
-          this.Loading = true
 
-          if (this.ManualUpdate !== "false") {
+    if (this.Updating !== "false") {
 
-            this.Status = "מעדכן מוצרים..."
-            this._ss.GetAllProducts().subscribe({
+      localStorage.removeItem("ManualUpdate")
+      localStorage.removeItem("Updating")
+      localStorage.removeItem("SelectHearot")
+
+      this.Loading = true
+
+      this.Status = "מעדכן מוצרים..."
+
+      if (this.ManualUpdate !== "false") {
+
+        try {
+
+          await new Promise<void>((resolve, reject) => {
+
+            this._ss.GetAllProducts().pipe(catchError(() => throwError(() => reject()))).subscribe({
               next: res => {
 
-                // this.Status = "...מייד מסיימים"
-                this.AllProducts = res
-                this.AllProducts = this.AllProducts.recordset
+                if (typeof res === 'string') { return reject() }
 
-                localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
+                localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
                 localStorage.setItem("lastupdate", JSON.stringify(this.Date.toISOString()))
                 localStorage.setItem("refresh", JSON.stringify(this.Date.toISOString()))
 
                 this.Status = "מעדכן סוגי תעודות..."
-                this._ss.GetDoTypePerClientAll().subscribe({
-                  next: res => {
 
-                    this.DocTypePerClient = []
-                    this.AllDocTypesSave = res
-                    this.AllDocTypesSave = this._ss.allDoctypeNames = this.AllDocTypesSave.recordset
+                resolve()
 
-                    for (let x = 0; x < this.AllDocTypesSave.length; x++) {
-                      this.AllDocTypesSave[x].Show = 1
-                    }
+              }
+            })
+          })
 
-                    localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
+        } catch (error) {
 
+          alert("תקלה בשרת, לא עודכנו מוצרים חדשים");
 
-                    this.Status = "מעדכן פרטים נוספים..."
-                    this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe(
-                      res => {
+          if (this._ss.isMovingToDohot) {
+            this.router.navigate(['dohot'], { replaceUrl: true })
+            return
+          }
 
-                        this._ss.CustomerInformation = res
-                        this._ss.CustomerInformation = this._ss.CustomerInformation.recordset
+          window.location.reload()
 
-                        if (this._ss.CustomerInformation.length === 0) {
+        }
 
-                        } else {
-                          this._ss.CustomerInformation = this._ss.CustomerInformation[0]
-                          localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
-                        }
+        try {
 
-                        this.Status = "מעדכן מחירונים..."
-                        this._ss.GetPricesNew().subscribe(
-                          res => {
+          await new Promise<void>((resolve, reject) => {
 
-                            this._ss.Mehironim = res
-                            this._ss.Mehironim = this._ss.Mehironim.recordset
+            this._ss.GetDocTypePerClientAll().pipe(catchError(() => throwError(() => reject()))).subscribe({
+              next: res => {
 
-                            localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(this._ss.Mehironim)));
+                this.DocTypePerClient = []
+                this.AllDocTypesSave = res
+                this.AllDocTypesSave = this._ss.allDoctypeNames = this.AllDocTypesSave.recordset
 
-
-                            this.Status = "מעדכן מגוונים..."
-                            this._ss.GetMigvanFilterNew().subscribe(
-                              res => {
-
-                                this._ss.FilterMigvan = res
-                                this._ss.FilterMigvan = this._ss.FilterMigvan.recordset
-
-                                localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(this._ss.FilterMigvan)));
-
-                                this.Status = "מעדכן מסלולים..."
-                                this._ss.GetMaslol().subscribe(
-                                  res => {
-
-                                    this.AllClients = []
-                                    this.Maslul = res
-                                    this.Maslul = this.Maslul.recordset
-
-                                    localStorage.setItem('Maslul', compress(JSON.stringify(this.Maslul)));
-
-                                    this.Status = "מעדכן הנחות..."
-                                    this._ss.GetGroupDiscounts().subscribe({
-                                      next: (res: any) => {
-
-                                        this._ss.allGroupDiscounts = []
-                                        this._ss.allGroupDiscounts = res.recordset
-
-
-                                        localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(this._ss.allGroupDiscounts)));
-
-                                        this.Status = "מעדכן הערות..."
-                                        this._ss.GetHearotForTeuda().subscribe({
-                                          next: (res: any) => {
-
-                                            this._ss.HearotHeadForTeuda = []
-                                            this._ss.HearotHeadForTeuda = res.recordset
-
-
-                                            localStorage.setItem('hearot', JSON.stringify(this._ss.HearotHeadForTeuda));
-
-                                            this.Status = "מעדכן הערות..."
-                                            this._ss.SelectHearot(this._ss.CompanyNum).subscribe({
-                                              next: (res: any) => {
-
-                                                this._ss.selectHearotForTeuda = []
-                                                this._ss.selectHearotForTeuda = res.recordset
-
-
-                                                localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
-
-                                                this.Status = "מייד מסיימים..."
-                                                setTimeout(() => {
-                                                  if (this._ss.isMovingToDohot) {
-                                                    this.router.navigate(['dohot'], { replaceUrl: true })
-
-                                                    return
-                                                  }
-                                                  window.location.reload()
-                                                }, 2000);
-
-                                              }, error: err => {
-                                                this.Status = "מייד מסיימים..."
-                                                setTimeout(() => {
-                                                  if (this._ss.isMovingToDohot) {
-                                                    this.router.navigate(['dohot'], { replaceUrl: true })
-
-                                                    return
-                                                  }
-                                                  window.location.reload()
-                                                }, 2000);
-                                              }
-                                            }
-                                            )
-
-                                          }, error: err => {
-                                            this.Status = "מייד מסיימים..."
-                                            setTimeout(() => {
-                                              if (this._ss.isMovingToDohot) {
-                                                this.router.navigate(['dohot'], { replaceUrl: true })
-                                                return
-                                              }
-                                              window.location.reload()
-                                            }, 2000);
-                                          }
-                                        }
-                                        )
-
-                                      }, error: err => {
-                                        this.Status = "מייד מסיימים..."
-                                        setTimeout(() => {
-                                          if (this._ss.isMovingToDohot) {
-                                            this.router.navigate(['dohot'], { replaceUrl: true })
-                                            return
-                                          }
-                                          window.location.reload()
-                                        }, 2000);
-                                      }
-                                    }
-                                    )
-
-                                  }, err => {
-                                    this.Status = "מייד מסיימים..."
-                                    setTimeout(() => {
-                                      if (this._ss.isMovingToDohot) {
-                                        this.router.navigate(['dohot'], { replaceUrl: true })
-                                        return
-                                      }
-                                      window.location.reload()
-                                    }, 2000);
-                                  }
-                                )
-
-                              }, err => {
-                                this.Status = "מייד מסיימים..."
-                                setTimeout(() => {
-                                  if (this._ss.isMovingToDohot) {
-                                    this.router.navigate(['dohot'], { replaceUrl: true })
-                                    return
-                                  }
-                                  window.location.reload()
-                                }, 2000);
-                              }
-
-                            )
-
-                          }, err => {
-                            this.Status = "מייד מסיימים..."
-                            setTimeout(() => {
-                              if (this._ss.isMovingToDohot) {
-                                this.router.navigate(['dohot'], { replaceUrl: true })
-                                return
-                              }
-                              window.location.reload()
-                            }, 2000);
-                          }
-
-                        )
-
-                      }, err => {
-                        this.Status = "מייד מסיימים..."
-                        setTimeout(() => {
-                          if (this._ss.isMovingToDohot) {
-                            this.router.navigate(['dohot'], { replaceUrl: true })
-                            return
-                          }
-                          window.location.reload()
-                        }, 2000);
-                      }
-
-                    )
-
-                  }, error: err => {
-                    this.Status = "מייד מסיימים..."
-                    setTimeout(() => {
-                      if (this._ss.isMovingToDohot) {
-                        this.router.navigate(['dohot'], { replaceUrl: true })
-                        return
-                      }
-                      window.location.reload()
-                    }, 2000);
-                  }
+                for (let x = 0; x < this.AllDocTypesSave.length; x++) {
+                  this.AllDocTypesSave[x].Show = 1
                 }
-                )
 
-              }, error: err => {
-                alert("תקלה בשרת, לא עודכנו מוצרים חדשים");
+                localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
+
+
+                this.Status = "מעדכן פרטים נוספים..."
+
+                resolve()
+
+              }
+            })
+          })
+
+          await new Promise<void>((resolve, reject) => {
+
+            this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).pipe(catchError(() => throwError(() => reject()))).subscribe({
+              next: (res:any) => {
+
+                if (!res.recordset || !res.recordset.length) return reject()
+
+                localStorage.setItem('CustomerInformation', compress(JSON.stringify(res.recordset[0])));
+
+                this.Status = "מעדכן מחירונים..."
+
+                resolve()
+
+              }
+            })
+          })
+
+          await new Promise<void>((resolve, reject) => {
+
+            this._ss.GetPricesNew().pipe(catchError(() => throwError(() => reject()))).subscribe({
+              next: (res:any) => {
+
+                if (!res.recordset) return reject()
+
+                localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(res.recordset)));
+
+                this.Status = "מעדכן מגוונים..."
+
+                 resolve()
+
+              }
+            })
+          })
+
+          await new Promise<void>((resolve, reject) => {
+
+            this._ss.GetMigvanFilterNew().pipe(catchError(() => throwError(() => reject()))).subscribe({
+              next: (res:any) => {
+
+                if (res.recordset){
+
+                  localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(res.recordset)));
+
+                  this.Status = "מעדכן מסלולים..."
+
+                 return resolve()
+                }
+
+                return reject()
+              }
+            })
+          })
+
+          await new Promise<void>((resolve, reject) => {
+
+            this._ss.GetMaslol().pipe(catchError(() => throwError(() => reject()))).subscribe({
+              next: (res:any) => {
+
+                if (res.recordset){
+
+                  localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
+
+                  this.Status = "מעדכן הנחות..."
+
+                  return resolve()
+                }
+
+                return reject()
+
+              }
+            })
+          })
+
+          await new Promise<void>((resolve, reject) => {
+            this._ss.GetGroupDiscounts().pipe(catchError(() => throwError(() => reject()))).subscribe({
+              next: (res: any) => {
+
+                if (res.recordset){
+
+                  localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(res.recordset)));
+
+                  this.Status = "מעדכן הערות..."
+
+                 return resolve()
+                }
+
+                return reject()
+
+              }
+            })
+          })
+
+          await new Promise<void>((resolve, reject) => {
+            this._ss.SelectHearot(this._ss.CompanyNum).pipe(catchError(() => throwError(() => reject()))).subscribe({
+              next: (res: any) => {
+
+                this._ss.selectHearotForTeuda = []
+                this._ss.selectHearotForTeuda = res.recordset
+
+
+                localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
+
+                this.Status = "מייד מסיימים..."
                 setTimeout(() => {
                   if (this._ss.isMovingToDohot) {
                     this.router.navigate(['dohot'], { replaceUrl: true })
+
                     return
                   }
                   window.location.reload()
-                }, 2000);
+                }, 1000);
+
+                resolve()
+
               }
+            })
+          })
+
+        } catch (error) {
+
+          this.Status = "מייד מסיימים..."
+
+          setTimeout(() => {
+            if (this._ss.isMovingToDohot) {
+              this.router.navigate(['dohot'], { replaceUrl: true })
+
+              return
             }
-            )
+            window.location.reload()
+          }, 1000);
 
-          } else {
+        }
 
-            localStorage.removeItem("DailyOrder")
-            localStorage.removeItem('FinishBikor')
-            localStorage.removeItem('LocalSaveTrucksSent')
+      } else {
 
-            this.Status = "מעדכן מוצרים..."
+        localStorage.removeItem("DailyOrder")
+        localStorage.removeItem('FinishBikor')
+        localStorage.removeItem('LocalSaveTrucksSent')
 
-            setTimeout(() => {
-              this._ss.GetAllProducts().subscribe(
+        setTimeout(() => {
+          this._ss.GetAllProducts().subscribe(
+            res => {
+
+              this.AllProducts = res
+              this.AllProducts = this.AllProducts.recordset
+
+              localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
+              localStorage.setItem("lastupdate", JSON.stringify(this.Date.toISOString()))
+              localStorage.setItem("refresh", JSON.stringify(this.Date.toISOString()))
+
+              this.Status = "מעדכן חובות לקוחות..."
+              this._ss.GetAllClientsInfoDebt().subscribe(
                 res => {
 
-                  this.AllProducts = res
-                  this.AllProducts = this.AllProducts.recordset
+                  this.AllHovotHeaders = res
+                  this.AllHovotHeaders = this.AllHovotHeaders.recordset
 
-                  localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
-                  localStorage.setItem("lastupdate", JSON.stringify(this.Date.toISOString()))
-                  localStorage.setItem("refresh", JSON.stringify(this.Date.toISOString()))
+                  localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));
 
-                  this.Status = "מעדכן חובות לקוחות..."
-                  this._ss.GetAllClientsInfoDebt().subscribe(
+                  this.Status = "מעדכן מוצרי לקוחות..."
+                  this._ss.GetAllPricesAll().subscribe(
                     res => {
 
-                      this.AllHovotHeaders = res
-                      this.AllHovotHeaders = this.AllHovotHeaders.recordset
+                      this.SpecPriceSs = res
+                      this.SpecPriceSs = this.SpecPriceSs.recordset
 
-                      localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));
+                      localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
 
-                      this.Status = "מעדכן מוצרי לקוחות..."
-                      this._ss.GetAllPricesAll().subscribe(
+                      this.Status = "מעדכן מחירים..."
+
+                      this._ss.GetAllProductsandpricesnew().subscribe(
                         res => {
 
-                          this.SpecPriceSs = res
-                          this.SpecPriceSs = this.SpecPriceSs.recordset
+                          this.AllProductsPricess = res
+                          this.AllProductsPricess = this.AllProductsPricess.recordset
 
-                          localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
+                          localStorage.setItem('AllProductsPricess', compress(JSON.stringify(this.AllProductsPricess)));
 
-                          this.Status = "מעדכן מחירים..."
-
-                          this._ss.GetAllProductsandpricesnew().subscribe(
+                          this.Status = "מעדכן שריונים..."
+                          this._ss.GetAllPricesShirionAll().subscribe(
                             res => {
 
-                              this.AllProductsPricess = res
-                              this.AllProductsPricess = this.AllProductsPricess.recordset
+                              this.ShirionProducts = res
+                              this.ShirionProducts = this.ShirionProducts.recordset
 
-                              localStorage.setItem('AllProductsPricess', compress(JSON.stringify(this.AllProductsPricess)));
+                              localStorage.setItem('ShirionProducts', compress(JSON.stringify(this.ShirionProducts)));
 
-                              this.Status = "מעדכן שריונים..."
-                              this._ss.GetAllPricesShirionAll().subscribe(
+
+                              this.Status = "מעדכן סוגי תעודות..."
+                              this._ss.GetDocTypePerClientAll().subscribe(
                                 res => {
 
-                                  this.ShirionProducts = res
-                                  this.ShirionProducts = this.ShirionProducts.recordset
+                                  this.DocTypePerClient = []
+                                  this.AllDocTypesSave = res
+                                  this.AllDocTypesSave = this.AllDocTypesSave.recordset
 
-                                  localStorage.setItem('ShirionProducts', compress(JSON.stringify(this.ShirionProducts)));
+                                  for (let x = 0; x < this.AllDocTypesSave.length; x++) {
+                                    this.AllDocTypesSave[x].Show = 1
+                                  }
+
+                                  localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
 
 
-                                  this.Status = "מעדכן סוגי תעודות..."
-                                  this._ss.GetDoTypePerClientAll().subscribe(
+                                  this.Status = "מעדכן מחירונים..."
+                                  this._ss.GetPricesNew().subscribe(
                                     res => {
 
-                                      this.DocTypePerClient = []
-                                      this.AllDocTypesSave = res
-                                      this.AllDocTypesSave = this.AllDocTypesSave.recordset
+                                      this._ss.Mehironim = res
+                                      this._ss.Mehironim = this._ss.Mehironim.recordset
 
-                                      for (let x = 0; x < this.AllDocTypesSave.length; x++) {
-                                        this.AllDocTypesSave[x].Show = 1
-                                      }
+                                      localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(this._ss.Mehironim)));
 
-                                      localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
-
-
-                                      this.Status = "מעדכן מחירונים..."
-                                      this._ss.GetPricesNew().subscribe(
+                                      this.Status = "מעדכן מגוונים..."
+                                      this._ss.GetMigvanFilterNew().subscribe(
                                         res => {
 
-                                          this._ss.Mehironim = res
-                                          this._ss.Mehironim = this._ss.Mehironim.recordset
+                                          this._ss.FilterMigvan = res
+                                          this._ss.FilterMigvan = this._ss.FilterMigvan.recordset
 
-                                          localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(this._ss.Mehironim)));
+                                          localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(this._ss.FilterMigvan)));
 
-                                          this.Status = "מעדכן מגוונים..."
-                                          this._ss.GetMigvanFilterNew().subscribe(
+                                          this.Status = "מעדכן מסלולים..."
+                                          this._ss.GetMaslol().subscribe(
                                             res => {
 
-                                              this._ss.FilterMigvan = res
-                                              this._ss.FilterMigvan = this._ss.FilterMigvan.recordset
+                                              this.AllClients = []
+                                              this.Maslul = res
+                                              this.Maslul = this.Maslul.recordset
 
-                                              localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(this._ss.FilterMigvan)));
+                                              localStorage.setItem('Maslul', compress(JSON.stringify(this.Maslul)));
 
-                                              this.Status = "מעדכן מסלולים..."
-                                              this._ss.GetMaslol().subscribe(
-                                                res => {
+                                              this.Status = "מעדכן הנחות..."
+                                              this._ss.GetGroupDiscounts().subscribe({
+                                                next: (res: any) => {
 
-                                                  this.AllClients = []
-                                                  this.Maslul = res
-                                                  this.Maslul = this.Maslul.recordset
+                                                  this._ss.allGroupDiscounts = []
+                                                  this._ss.allGroupDiscounts = res.recordset
 
-                                                  localStorage.setItem('Maslul', compress(JSON.stringify(this.Maslul)));
 
-                                                  this.Status = "מעדכן הנחות..."
-                                                  this._ss.GetGroupDiscounts().subscribe({
+                                                  localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(this._ss.allGroupDiscounts)));
+
+                                                  this.Status = "מעדכן הערות..."
+                                                  this._ss.GetHearotForTeuda().subscribe({
                                                     next: (res: any) => {
 
-                                                      this._ss.allGroupDiscounts = []
-                                                      this._ss.allGroupDiscounts = res.recordset
+                                                      this._ss.HearotHeadForTeuda = []
+                                                      this._ss.HearotHeadForTeuda = res.recordset
 
 
-                                                      localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(this._ss.allGroupDiscounts)));
+                                                      localStorage.setItem('hearot', JSON.stringify(this._ss.HearotHeadForTeuda));
 
                                                       this.Status = "מעדכן הערות..."
-                                                      this._ss.GetHearotForTeuda().subscribe({
+                                                      this._ss.SelectHearot(this._ss.CompanyNum).subscribe({
                                                         next: (res: any) => {
 
-                                                          this._ss.HearotHeadForTeuda = []
-                                                          this._ss.HearotHeadForTeuda = res.recordset
+                                                          this._ss.selectHearotForTeuda = []
+                                                          this._ss.selectHearotForTeuda = res.recordset
 
 
-                                                          localStorage.setItem('hearot', JSON.stringify(this._ss.HearotHeadForTeuda));
+                                                          localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
 
-                                                          this.Status = "מעדכן הערות..."
-                                                          this._ss.SelectHearot(this._ss.CompanyNum).subscribe({
-                                                            next: (res: any) => {
+                                                          this.Status = "מייד מסיימים..."
+                                                          setTimeout(() => {
+                                                            if (this._ss.isMovingToDohot) {
+                                                              this.router.navigate(['dohot'], { replaceUrl: true })
 
-                                                              this._ss.selectHearotForTeuda = []
-                                                              this._ss.selectHearotForTeuda = res.recordset
-
-
-                                                              localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
-
-                                                              this.Status = "מייד מסיימים..."
-                                                              setTimeout(() => {
-                                                                if (this._ss.isMovingToDohot) {
-                                                                  this.router.navigate(['dohot'], { replaceUrl: true })
-
-                                                                  return
-                                                                }
-                                                                window.location.reload()
-                                                              }, 2000);
-
-                                                            }, error: err => {
-                                                              this.Status = "מייד מסיימים..."
-                                                              setTimeout(() => {
-                                                                if (this._ss.isMovingToDohot) {
-                                                                  this.router.navigate(['dohot'], { replaceUrl: true })
-
-                                                                  return
-                                                                }
-                                                                window.location.reload()
-                                                              }, 2000);
+                                                              return
                                                             }
-                                                          }
-                                                          )
+                                                            window.location.reload()
+                                                          }, 2000);
 
                                                         }, error: err => {
                                                           this.Status = "מייד מסיימים..."
@@ -916,7 +868,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                   }
                                                   )
 
-                                                }, err => {
+                                                }, error: err => {
                                                   this.Status = "מייד מסיימים..."
                                                   setTimeout(() => {
                                                     if (this._ss.isMovingToDohot) {
@@ -927,6 +879,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                                     window.location.reload()
                                                   }, 2000);
                                                 }
+                                              }
                                               )
 
                                             }, err => {
@@ -934,12 +887,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                               setTimeout(() => {
                                                 if (this._ss.isMovingToDohot) {
                                                   this.router.navigate(['dohot'], { replaceUrl: true })
+
                                                   return
                                                 }
                                                 window.location.reload()
                                               }, 2000);
                                             }
                                           )
+
                                         }, err => {
                                           this.Status = "מייד מסיימים..."
                                           setTimeout(() => {
@@ -951,7 +906,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                           }, 2000);
                                         }
                                       )
-
                                     }, err => {
                                       this.Status = "מייד מסיימים..."
                                       setTimeout(() => {
@@ -962,8 +916,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                         window.location.reload()
                                       }, 2000);
                                     }
-
                                   )
+
                                 }, err => {
                                   this.Status = "מייד מסיימים..."
                                   setTimeout(() => {
@@ -974,6 +928,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
                                     window.location.reload()
                                   }, 2000);
                                 }
+
                               )
                             }, err => {
                               this.Status = "מייד מסיימים..."
@@ -997,8 +952,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
                           }, 2000);
                         }
                       )
-
-
                     }, err => {
                       this.Status = "מייד מסיימים..."
                       setTimeout(() => {
@@ -1011,8 +964,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
                     }
                   )
 
+
                 }, err => {
-                  alert("תקלה בשרת, לא עודכנו מוצרים חדשים");
+                  this.Status = "מייד מסיימים..."
                   setTimeout(() => {
                     if (this._ss.isMovingToDohot) {
                       this.router.navigate(['dohot'], { replaceUrl: true })
@@ -1023,96 +977,106 @@ export class ClientsComponent implements OnInit, OnDestroy {
                 }
               )
 
-            }, 1000);
-
-          }
-
-        }
-
-      } else {
-        this.router.navigate(['login'])
-      }
-
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-
-        if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company) !== null) {
-          this._ss.OneClientInfo = this.AllClientsSearch[x]
-          this.AllOpenTeudaArray.push({ Client_Name: this.AllClientsSearch[x].Client_Name, Status: "בשליחה..", Type: "הזמנה", TypeNum: 11, ClientId: this.AllClientsSearch[x].ClientId, company: this.AllClientsSearch[x].company })
-        }
-
-        if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '170' + this.AllClientsSearch[x].company) !== null) {
-          this._ss.OneClientInfo = this.AllClientsSearch[x]
-          this.AllOpenTeudaArray.push({ Client_Name: this.AllClientsSearch[x].Client_Name, Status: "בשליחה..", Type: "הזמנה", TypeNum: 170, ClientId: this.AllClientsSearch[x].ClientId, company: this.AllClientsSearch[x].company })
-        }
-        if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '171' + this.AllClientsSearch[x].company) !== null) {
-          this._ss.OneClientInfo = this.AllClientsSearch[x]
-          this.AllOpenTeudaArray.push({ Client_Name: this.AllClientsSearch[x].Client_Name, Status: "בשליחה..", Type: "הזמנה", TypeNum: 171, ClientId: this.AllClientsSearch[x].ClientId, company: this.AllClientsSearch[x].company })
-        }
-        if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '172' + this.AllClientsSearch[x].company) !== null) {
-          this._ss.OneClientInfo = this.AllClientsSearch[x]
-          this.AllOpenTeudaArray.push({ Client_Name: this.AllClientsSearch[x].Client_Name, Status: "בשליחה..", Type: "הזמנה", TypeNum: 172, ClientId: this.AllClientsSearch[x].ClientId, company: this.AllClientsSearch[x].company })
-        }
-        if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '7' + this.AllClientsSearch[x].company) !== null) {
-          this._ss.OneClientInfo = this.AllClientsSearch[x]
-          this.AllOpenTeudaArray.push({ Client_Name: this.AllClientsSearch[x].Client_Name, Status: "בשליחה..", Type: "הצעת מחיר", TypeNum: 7, ClientId: this.AllClientsSearch[x].ClientId, company: this.AllClientsSearch[x].company })
-        }
-        if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '74' + this.AllClientsSearch[x].company) !== null) {
-          this._ss.OneClientInfo = this.AllClientsSearch[x]
-          this.AllOpenTeudaArray.push({ Client_Name: this.AllClientsSearch[x].Client_Name, Status: "בשליחה..", Type: "ת. החזרה", TypeNum: 74, ClientId: this.AllClientsSearch[x].ClientId, company: this.AllClientsSearch[x].company })
-        }
-        if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company) !== null) {
-          this._ss.OneClientInfo = this.AllClientsSearch[x]
-          this.AllOpenTeudaArray.push({ Client_Name: this.AllClientsSearch[x].Client_Name, Status: "בשליחה..", Type: "הזמנה משריון", TypeNum: 88, ClientId: this.AllClientsSearch[x].ClientId, company: this.AllClientsSearch[x].company })
-        }
-      }
-
-      if (this.Admin === 'b2b' && this.AllClients[0].AO === 1 && this.Updating === "false") {
-
-        setTimeout(() => {
-          this.AllProducts = decompress(localStorage.getItem('AllProducts'))
-          this.AllProducts = JSON.parse(this.AllProducts)
-
-          for (let x = 0; x < this.AllProducts.length; x++) {
-            if (this.AllProducts[x].ItemExtra1 !== null) {
-              let data = this.ItemExtraOne.find(ob => ob.ItemExtra1 === this.AllProducts[x].ItemExtra1);
-              if (data === undefined && this.AllProducts[x].ItemExtra1.length > 1) {
-                this.ItemExtraOne.push(this.AllProducts[x])
-              }
+            }, err => {
+              alert("תקלה בשרת, לא עודכנו מוצרים חדשים");
+              setTimeout(() => {
+                if (this._ss.isMovingToDohot) {
+                  this.router.navigate(['dohot'], { replaceUrl: true })
+                  return
+                }
+                window.location.reload()
+              }, 2000);
             }
-          }
+          )
 
-          this._ss.ItemExtra = this.ItemExtraOne
-
-          setTimeout(() => {
-
-            this._ss.OneClientInfo = this.AllClients[0]
-
-            this._ss.ClientForRETURN = this._ss.OneClientInfo.ClientId
-
-            this._ss.DocTypeName = "הזמנה"
-            this._ss.DocType = 11
-            this._ss.DocTypeShrion = 0
-
-
-            this._ss.AllClientsHold = this.AllClients
-            this.LoadingClient = true
-            setTimeout(() => {
-
-              this.router.navigate(['products'])
-            }, 100);
-          }, 100);
-        }, 10);
+        }, 1000);
 
       }
 
     }
+
+
+
+    for (let x = 0; x < this.AllClientsSearch.length; x++) {
+
+      if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company) !== null) {
+        this._ss.OneClientInfo = this.AllClientsSearch[x]
+        this.AllOpenTeudaArray.push({ Client_Name: this.AllClientsSearch[x].Client_Name, Status: "בשליחה..", Type: "הזמנה", TypeNum: 11, ClientId: this.AllClientsSearch[x].ClientId, company: this.AllClientsSearch[x].company })
+      }
+
+      if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '170' + this.AllClientsSearch[x].company) !== null) {
+        this._ss.OneClientInfo = this.AllClientsSearch[x]
+        this.AllOpenTeudaArray.push({ Client_Name: this.AllClientsSearch[x].Client_Name, Status: "בשליחה..", Type: "הזמנה", TypeNum: 170, ClientId: this.AllClientsSearch[x].ClientId, company: this.AllClientsSearch[x].company })
+      }
+      if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '171' + this.AllClientsSearch[x].company) !== null) {
+        this._ss.OneClientInfo = this.AllClientsSearch[x]
+        this.AllOpenTeudaArray.push({ Client_Name: this.AllClientsSearch[x].Client_Name, Status: "בשליחה..", Type: "הזמנה", TypeNum: 171, ClientId: this.AllClientsSearch[x].ClientId, company: this.AllClientsSearch[x].company })
+      }
+      if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '172' + this.AllClientsSearch[x].company) !== null) {
+        this._ss.OneClientInfo = this.AllClientsSearch[x]
+        this.AllOpenTeudaArray.push({ Client_Name: this.AllClientsSearch[x].Client_Name, Status: "בשליחה..", Type: "הזמנה", TypeNum: 172, ClientId: this.AllClientsSearch[x].ClientId, company: this.AllClientsSearch[x].company })
+      }
+      if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '7' + this.AllClientsSearch[x].company) !== null) {
+        this._ss.OneClientInfo = this.AllClientsSearch[x]
+        this.AllOpenTeudaArray.push({ Client_Name: this.AllClientsSearch[x].Client_Name, Status: "בשליחה..", Type: "הצעת מחיר", TypeNum: 7, ClientId: this.AllClientsSearch[x].ClientId, company: this.AllClientsSearch[x].company })
+      }
+      if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '74' + this.AllClientsSearch[x].company) !== null) {
+        this._ss.OneClientInfo = this.AllClientsSearch[x]
+        this.AllOpenTeudaArray.push({ Client_Name: this.AllClientsSearch[x].Client_Name, Status: "בשליחה..", Type: "ת. החזרה", TypeNum: 74, ClientId: this.AllClientsSearch[x].ClientId, company: this.AllClientsSearch[x].company })
+      }
+      if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company) !== null) {
+        this._ss.OneClientInfo = this.AllClientsSearch[x]
+        this.AllOpenTeudaArray.push({ Client_Name: this.AllClientsSearch[x].Client_Name, Status: "בשליחה..", Type: "הזמנה משריון", TypeNum: 88, ClientId: this.AllClientsSearch[x].ClientId, company: this.AllClientsSearch[x].company })
+      }
+    }
+
+    if (this.Admin === 'b2b' && this.AllClients[0].AO === 1 && this.Updating === "false") {
+
+      setTimeout(() => {
+        this.AllProducts = decompress(localStorage.getItem('AllProducts'))
+        this.AllProducts = JSON.parse(this.AllProducts)
+
+        for (let x = 0; x < this.AllProducts.length; x++) {
+          if (this.AllProducts[x].ItemExtra1 !== null) {
+            let data = this.ItemExtraOne.find(ob => ob.ItemExtra1 === this.AllProducts[x].ItemExtra1);
+            if (data === undefined && this.AllProducts[x].ItemExtra1.length > 1) {
+              this.ItemExtraOne.push(this.AllProducts[x])
+            }
+          }
+        }
+
+        this._ss.ItemExtra = this.ItemExtraOne
+
+        setTimeout(() => {
+
+          this._ss.OneClientInfo = this.AllClients[0]
+
+          this._ss.ClientForRETURN = this._ss.OneClientInfo.ClientId
+
+          this._ss.DocTypeName = "הזמנה"
+          this._ss.DocType = 11
+          this._ss.DocTypeShrion = 0
+
+
+          this._ss.AllClientsHold = this.AllClients
+          this.LoadingClient = true
+          setTimeout(() => {
+
+            this.router.navigate(['products'])
+          }, 100);
+        }, 100);
+      }, 10);
+
+    }
+
+
 
     // ! ONINIT ENDS
   }
   // ! ONINIT ENDS
 
   ngOnDestroy(): void {
-    if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88){
+    if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88) {
       localStorage.setItem("view", 'inline')
     }
 
@@ -1245,26 +1209,26 @@ export class ClientsComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       for (let x = 0; x < this.AllClients.length; x++) {
 
-        const {ClientId, company} = this.AllClients[x]
+        const { ClientId, company } = this.AllClients[x]
         const AOID = 'AllOrder' + ClientId
 
-        const savedOrders = ["74","7","88","11","170", "171", "172", "777"]
+        const savedOrders = ["74", "7", "88", "11", "170", "171", "172", "777"]
 
         for (const num of savedOrders) {
           const ls = localStorage.getItem(AOID + num + company)
 
           if (!ls) continue
 
-          if (num === '7'){
+          if (num === '7') {
             this.AllClients[x].Azaha = datetime((new Date(JSON.parse(ls)[0].TeudaCreateDate)))
           }
 
-          if (num === '74'){
+          if (num === '74') {
             this.AllClients[x].Ahzara = datetime((new Date(JSON.parse(ls)[0].TeudaCreateDate)))
           }
 
-          if (savedOrders.slice(2).includes(num)){
-            const total = (JSON.parse(ls) as any[]).reduce((p,c)=> +p + c.TeudaTotalRow, 0)
+          if (savedOrders.slice(2).includes(num)) {
+            const total = (JSON.parse(ls) as any[]).reduce((p, c) => +p + c.TeudaTotalRow, 0)
             this.AllClients[x].Azmana = datetime((new Date(JSON.parse(ls)[0].TeudaCreateDate))) + ' - ' + shekels(total)
             continue;
           }
@@ -1903,7 +1867,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
           } else {
 
-            this._ss.GetDoTypePerClientAll().subscribe(
+            this._ss.GetDocTypePerClientAll().subscribe(
               res => {
 
                 this.DocTypePerClient = []
