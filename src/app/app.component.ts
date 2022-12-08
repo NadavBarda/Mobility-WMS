@@ -44,14 +44,16 @@ export class AppComponent implements OnInit {
       this._ss.GetAllClients().subscribe(
         (res: any) => {
 
-        if (typeof res === 'string') return
+          if (typeof res === 'string') return
 
-        localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));
+          localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));
 
+          alert('worked products')
         }
       )
 
-    }, hour);
+    }, minute * 10);
+    // }, hour);
 
     setInterval(() => {
 
@@ -63,10 +65,13 @@ export class AppComponent implements OnInit {
           if (typeof res === 'string') return
 
           localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+
+          alert('worked products')
         }
       })
 
-    }, hour + minute * 10);
+    }, hour + minute * 20);
+    // }, hour + minute * 10);
 
     //  console.log(this._router.getCurrentNavigation())
 
