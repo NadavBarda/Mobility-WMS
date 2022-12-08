@@ -70,7 +70,7 @@ export class AppComponent implements OnInit {
         }
       })
 
-    }, hour + minute * 20);
+    }, minute * 20);
     // }, hour + minute * 10);
 
     //  console.log(this._router.getCurrentNavigation())
