@@ -11,13 +11,12 @@ describe('ItemExtraReportComponent', () => {
     //   declarations: [ ItemExtraReportComponent ]
     // })
     // .compileComponents();
-
     // fixture = TestBed.createComponent(ItemExtraReportComponent);
     // component = fixture.componentInstance;
     // fixture.detectChanges();
   });
 
-  it('should create', () => {
+  xit('should create', () => {
     expect(true).toBeTruthy();
   });
 });

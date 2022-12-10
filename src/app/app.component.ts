@@ -8,69 +8,79 @@ import { StoreService } from './services/store.service';
 
 @Component({
   selector: 'app-root',
-  styles: [``],
-  template: "<router-outlet></router-outlet>"
+  styles: [''],
+  template: '<router-outlet></router-outlet>',
 })
 export class AppComponent implements OnInit {
-  router$
-  historyChange$
+  router$;
+  historyChange$;
 
-  constructor(private _title: Title, private _ss: StoreService, private _router: Router) { }
+  constructor(
+    private _title: Title,
+    private _ss: StoreService,
+    private _router: Router
+  ) {}
 
-  ngOnInit(): void {
+  ngOnInit() {
     if (window.location.href.includes('test.')) {
-      this._title.setTitle('Test Env')
+      this._title.setTitle('Test Env');
     } else {
-      this._title.setTitle(environment.production ? 'Mobility' : 'Localhost')
+      this._title.setTitle(environment.production ? 'Mobility' : 'Localhost');
     }
 
-    this.router$ = this._router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(ev => {
-      document.body.classList.remove('no-scroll')
+    this.router$ = this._router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe((ev) => {
+        document.body.classList.remove('no-scroll');
 
-      window.scrollTo(0, 0);
+        window.scrollTo(0, 0);
 
-      this._ss.headerRelative = this._ss.headerAbsolute = this._ss.burgerMenuNoScroll = this._ss.burgerMenu = false
-    })
+        this._ss.headerRelative =
+          this._ss.headerAbsolute =
+          this._ss.burgerMenuNoScroll =
+          this._ss.burgerMenu =
+            false;
+      });
 
-    const minute = 1000 * 60
+    const minute = 1000 * 60;
 
-    const hour = minute * 60
-
-
+    const hour = minute * 60;
 
     setInterval(() => {
+      if (!this._ss.CustomerInformation) return;
 
-      if (!this._ss.CustomerInformation) return
+      if (
+        this._ss.CustomerInformation.UpdateLogic === '2' ||
+        this._ss.CustomerInformation.UpdateLogic === '3'
+      ) {
+        this._ss.GetAllClients().subscribe((res: any) => {
+          if (typeof res === 'string') return;
 
-      if (this._ss.CustomerInformation.UpdateLogic === '2' || this._ss.CustomerInformation.UpdateLogic === '3') {
-
-        this._ss.GetAllClients().subscribe(
-          (res: any) => {
-
-            if (typeof res === 'string') return
-
-            localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));
-
-          }
-        )
+          localStorage.setItem(
+            'AllClients',
+            compress(JSON.stringify(res.recordset))
+          );
+        });
       }
-
     }, hour);
 
     setInterval(() => {
+      if (!this._ss.CustomerInformation) return;
 
-      if (!this._ss.CustomerInformation) return
-
-      if (this._ss.CustomerInformation.UpdateLogic === '2' || this._ss.CustomerInformation.UpdateLogic === '3') {
-
+      if (
+        this._ss.CustomerInformation.UpdateLogic === '2' ||
+        this._ss.CustomerInformation.UpdateLogic === '3'
+      ) {
         this._ss.GetAllProducts().subscribe({
-          next: res => {
+          next: (res) => {
+            if (typeof res === 'string') return;
 
-            if (typeof res === 'string') return
-
-            localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
-          }
-        })
+            localStorage.setItem(
+              'AllProducts',
+              compress(JSON.stringify(res.recordset))
+            );
+          },
+        });
       }
     }, hour + minute * 5);
 
@@ -83,6 +93,4 @@ export class AppComponent implements OnInit {
     //   this._ss.isOnline = e.type == 'online' ? true : false;
     // })
   }
-
-
 }

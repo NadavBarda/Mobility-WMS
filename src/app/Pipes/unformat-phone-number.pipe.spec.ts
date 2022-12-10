@@ -1,7 +1,6 @@
 import { UnformatPhoneNumberPipe } from './unformat-phone-number.pipe';
 
 describe('UnformatPhoneNumberPipe', () => {
-
   const pipe = new UnformatPhoneNumberPipe();
 
   it('should create an instance', () => {

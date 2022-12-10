@@ -18,11 +18,11 @@
 //     _ss.CustomerInformation = CustomerInformationGolSahar
 //   });
 
-//   it('should be created', () => {
+//  xit('should be created', () => {
 //     expect(service).toBeTruthy();
 //   });
 
-//   it('should get receipts', () => {
+//  xit('should get receipts', () => {
 //     const receipts = service.getAllReceipts();
 //     expect(receipts).toBeTruthy();
 //   });

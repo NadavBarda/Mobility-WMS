@@ -1,7 +1,6 @@
 import { ToNormalNumberPipe } from './to-normal-number.pipe';
 
 describe('ToNormalNumberPipe', () => {
-
   const pipe = new ToNormalNumberPipe();
 
   it('create an instance', () => {

@@ -10,38 +10,27 @@ import { MenuButtonComponent } from './menu-button.component';
 describe('MenuButtonComponent', () => {
   let component: MenuButtonComponent;
   let fixture: ComponentFixture<MenuButtonComponent>;
-  let localStore;
 
   beforeEach(async () => {
-    localStore = {};
 
-    spyOn(window.localStorage, 'getItem').and.callFake((key) => {
-      return key in localStore ? localStore[key] : null
-    });
-    spyOn(window.localStorage, 'setItem').and.callFake(
-      (key, value) => (localStore[key] = value + '')
+    localStorage.setItem('CustomerInformation', compress(JSON.stringify(CustomerInformationGolSahar)));
+
+    const storeServiceSpy = jasmine.createSpyObj<StoreService>('StoreService', [
+      'CustomerInformation',
+    ]);
+    storeServiceSpy.CustomerInformation.and.returnValue(
+      CustomerInformationGolSahar
     );
-    spyOn(window.localStorage, 'clear').and.callFake(() => (localStore = {}));
-
-    localStorage['CustomerInformation'] = compress(JSON.stringify(CustomerInformationGolSahar));
-
-    const storeServiceSpy = jasmine.createSpyObj<StoreService>('StoreService', ['CustomerInformation']);
-    storeServiceSpy.CustomerInformation.and.returnValue(CustomerInformationGolSahar);
-
 
     await TestBed.configureTestingModule({
       declarations: [MenuButtonComponent],
       imports: [HttpClientTestingModule, RouterTestingModule],
-      providers: [{ provide: StoreService, usevalue: storeServiceSpy }]
+      providers: [{ provide: StoreService, usevalue: storeServiceSpy }],
     }).compileComponents();
-
 
     fixture = TestBed.createComponent(MenuButtonComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-
-
-
   });
 
   it('should create', () => {
@@ -52,10 +41,5 @@ describe('MenuButtonComponent', () => {
     expect(component._ss.CustomerInformation).toBeTruthy();
   });
 
-
   //
-
-
 });
-
-

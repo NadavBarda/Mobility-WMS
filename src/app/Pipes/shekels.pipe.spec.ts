@@ -3,7 +3,6 @@ import { ShekelsPipe } from './shekels.pipe';
 describe('ShekelsPipe - transform number or string to NIS', () => {
   const pipe = new ShekelsPipe();
 
-
   it('create an instance', () => {
     expect(pipe).toBeTruthy();
   });

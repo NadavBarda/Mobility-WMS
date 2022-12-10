@@ -90,7 +90,7 @@ export class HomeComponent implements OnInit,OnDestroy {
   ngOnInit(): void {
 
     //TODO Check if webview supports
-    if (!(location && window.location?.href && window.location.href.split(':')[0] == 'http')) this._update.checkNewVersion()
+    if (!(location && window.location?.href && window.location.href.split(':')[0] == 'http') && !this._ss.isLocalhost) this._update.checkNewVersion()
 
     this._ss.CompanyName = null
     this._ss.CompanyNum = null
@@ -143,6 +143,8 @@ export class HomeComponent implements OnInit,OnDestroy {
     //   alert('חברה חסומה')
     //   location.reload()
     // }
+
+    console.log(this._ss.CustomerInformation?.CustNum);
 
     if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
       this._ss.UserNameConnected = localStorage.getItem('UserName')

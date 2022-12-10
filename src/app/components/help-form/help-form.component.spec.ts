@@ -13,13 +13,12 @@ describe('HelpFormComponent', () => {
     //   declarations: [ HelpFormComponent ]
     // })
     // .compileComponents();
-
     // fixture = TestBed.createComponent(HelpFormComponent);
     // component = fixture.componentInstance;
     // fixture.detectChanges();
   });
 
-  it('should create', () => {
+  xit('should create', () => {
     expect(true).toBeTruthy();
   });
 });

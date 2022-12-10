@@ -8,7 +8,6 @@ describe('ReturnMonthHebrewPipe - transform number to hebrew month name', () => 
   });
 
   it('should return the correct month', () => {
-
     expect(pipe.transform(0)).toEqual('ינואר');
     expect(pipe.transform(1)).toEqual('פברואר');
     expect(pipe.transform(2)).toEqual('מרץ');
@@ -22,12 +21,9 @@ describe('ReturnMonthHebrewPipe - transform number to hebrew month name', () => 
     expect(pipe.transform(10)).toEqual('נובמבר');
     expect(pipe.transform(11)).toEqual('דצמבר');
     expect(pipe.transform(12)).toEqual(null);
-
   });
-
 
   it('should return null if the value doesnt get converted to a number', () => {
     expect(pipe.transform('a')).toEqual(null);
   });
-
 });

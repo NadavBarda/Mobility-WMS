@@ -6,5 +6,4 @@ describe('GetRemarkHeaderPipe', () => {
   it('create an instance. no need to test its just a switch', () => {
     expect(pipe).toBeTruthy();
   });
-
 });

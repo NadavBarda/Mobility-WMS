@@ -1,12 +1,11 @@
 import { FormatStringWithEncodedSlashesPipe } from './format-string-with-encoded-slashes.pipe';
 
 describe('FormatStringWithEncodedSlashesPipe - encode troublesome url characters', () => {
+  let pipe: FormatStringWithEncodedSlashesPipe;
 
-  let pipe:FormatStringWithEncodedSlashesPipe;
-
-  beforeAll(()=>{
-    pipe = new FormatStringWithEncodedSlashesPipe()
-  })
+  beforeAll(() => {
+    pipe = new FormatStringWithEncodedSlashesPipe();
+  });
 
   it('should create an instance', () => {
     expect(pipe).toBeTruthy();
@@ -19,5 +18,4 @@ describe('FormatStringWithEncodedSlashesPipe - encode troublesome url characters
   it('should not modify anything if no slashes are present', () => {
     expect(pipe.transform('rt55')).toBe('rt55');
   });
-
 });

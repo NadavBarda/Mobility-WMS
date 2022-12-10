@@ -1,7 +1,6 @@
 import { ToMatrixPipe } from './to-matrix.pipe';
 
 describe('ToMatrixPipe - transform an array into an array of arrays', () => {
-
   // this pipe was created to be used in the product list component
   // it takes an array of products and returns an array of arrays of products
   // the inner arrays are the rows of the product list
@@ -14,7 +13,6 @@ describe('ToMatrixPipe - transform an array into an array of arrays', () => {
   // the cdk virtual scroll jitters when the number of items per row is more than 1
   // the pipe is used to create a single row of products for the cdk virtual scroll, to solve the jittering problem
 
-
   const pipe = new ToMatrixPipe();
 
   it('create an instance', () => {
@@ -22,20 +20,30 @@ describe('ToMatrixPipe - transform an array into an array of arrays', () => {
   });
 
   it('should return an empty array if an empty array is passed', () => {
-    expect(pipe.transform([],0)).toEqual([]);
-    expect(pipe.transform([],2,900)).toEqual([]);
+    expect(pipe.transform([], 0)).toEqual([]);
+    expect(pipe.transform([], 2, 900)).toEqual([]);
   });
 
   it('should return an empty array if the window width is not a number and is truthy, otherwise return a matrix', () => {
-    expect(pipe.transform([1,2,3],2,'not a number')).toEqual([]);
-    expect(pipe.transform([1,2,3],2,'')).toEqual([[1,2],[3]]);
+    expect(pipe.transform([1, 2, 3], 2, 'not a number')).toEqual([]);
+    expect(pipe.transform([1, 2, 3], 2, '')).toEqual([[1, 2], [3]]);
     // lol at copilot taking prompts too literally
   });
 
   it('should return the right number of rows', () => {
-    expect(pipe.transform([1,2,3],1)).toEqual([[1],[2],[3]]);
-    expect(pipe.transform([1,2,3,4,5,6],2)).toEqual([[1,2],[3,4],[5,6]]);
-    expect(pipe.transform([1,2,3,4,5,6],3)).toEqual([[1,2,3],[4,5,6]]);
-    expect(pipe.transform([1,2,3,4,5,6],4)).toEqual([[1,2,3,4],[5,6]]);
+    expect(pipe.transform([1, 2, 3], 1)).toEqual([[1], [2], [3]]);
+    expect(pipe.transform([1, 2, 3, 4, 5, 6], 2)).toEqual([
+      [1, 2],
+      [3, 4],
+      [5, 6],
+    ]);
+    expect(pipe.transform([1, 2, 3, 4, 5, 6], 3)).toEqual([
+      [1, 2, 3],
+      [4, 5, 6],
+    ]);
+    expect(pipe.transform([1, 2, 3, 4, 5, 6], 4)).toEqual([
+      [1, 2, 3, 4],
+      [5, 6],
+    ]);
   });
 });

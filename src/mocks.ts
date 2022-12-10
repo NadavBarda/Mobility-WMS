@@ -1,6 +1,6 @@
 
 import setup from './app/Helpers/spec_helper.spec'
-setup()
+// setup()
 export const CustomerInformationGolSahar = {
     "CustNum": "20490",
     "CustName": "גול סחר",

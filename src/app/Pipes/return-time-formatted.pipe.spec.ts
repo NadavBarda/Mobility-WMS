@@ -1,7 +1,6 @@
 import { ReturnTimeFormattedPipe } from './return-time-formatted.pipe';
 
 describe('ReturnTimeFormattedPipe - return an israeli time format', () => {
-
   const pipe = new ReturnTimeFormattedPipe();
 
   it('create an instance', () => {
@@ -15,5 +14,4 @@ describe('ReturnTimeFormattedPipe - return an israeli time format', () => {
   it('should return an empty string if the value isnt valid date', () => {
     expect(pipe.transform('abc')).toEqual('');
   });
-
 });
