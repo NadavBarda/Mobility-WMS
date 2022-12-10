@@ -1225,7 +1225,6 @@ export class StoreService {
   buttonWidth = Math.min(window.innerWidth / 15, 30)
 
   //TODO might be shorter to list the secondary color pages
-  shouldFillMainColor = ['home', 'dohot', 'admin', 'dohotbizoim', 'dohotlekohot', 'dohotmotzarim']
 
   openMenuAndAnimateButton(btn: HTMLButtonElement) {
 

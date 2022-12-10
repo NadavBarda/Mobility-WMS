@@ -37,41 +37,42 @@ export class AppComponent implements OnInit {
     const hour = minute * 60
 
 
-    setInterval(() => {
-
-      if (!this._ss.CustomerInformation) return
-
-      this._ss.GetAllClients().subscribe(
-        (res: any) => {
-
-          if (typeof res === 'string') return
-
-          localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));
-
-          alert('worked products')
-        }
-      )
-
-    }, minute * 10);
-    // }, hour);
 
     setInterval(() => {
 
       if (!this._ss.CustomerInformation) return
 
-      this._ss.GetAllProducts().subscribe({
-        next: res => {
+      if (this._ss.CustomerInformation.UpdateLogic === '2' || this._ss.CustomerInformation.UpdateLogic === '3') {
 
-          if (typeof res === 'string') return
+        this._ss.GetAllClients().subscribe(
+          (res: any) => {
 
-          localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+            if (typeof res === 'string') return
 
-          alert('worked products')
-        }
-      })
+            localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));
 
-    }, minute * 20);
-    // }, hour + minute * 10);
+          }
+        )
+      }
+
+    }, hour);
+
+    setInterval(() => {
+
+      if (!this._ss.CustomerInformation) return
+
+      if (this._ss.CustomerInformation.UpdateLogic === '2' || this._ss.CustomerInformation.UpdateLogic === '3') {
+
+        this._ss.GetAllProducts().subscribe({
+          next: res => {
+
+            if (typeof res === 'string') return
+
+            localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+          }
+        })
+      }
+    }, hour + minute * 5);
 
     //  console.log(this._router.getCurrentNavigation())
 

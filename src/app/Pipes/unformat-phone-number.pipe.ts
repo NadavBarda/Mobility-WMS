@@ -7,7 +7,8 @@ export class UnformatPhoneNumberPipe implements PipeTransform {
 
   transform(value: string | null): string | void {
     if (!value) return
-    const returnValue = value.replace(/\D/gm, "").split('')
+    let returnValue = value.replace(/\D/gm, "").split('')
+    if (returnValue[0] === '0') returnValue.shift()
     returnValue.unshift('972')
     return returnValue.join('')
   }

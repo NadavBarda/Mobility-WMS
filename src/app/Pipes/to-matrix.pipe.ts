@@ -4,11 +4,19 @@ import { Pipe, PipeTransform } from '@angular/core';
   name: 'toMatrix',
 })
 export class ToMatrixPipe implements PipeTransform {
-  transform(arr: any[], n: number, ...args: any[]): any[][] {
-    if (args[0] && (typeof args[0] == 'number' || typeof args[0] == 'string')) {
+  transform<T>(arr: T[], n: number, windowWidth?:string|number): T[][] {
+
+    if (!arr.length) return []
+
+
+
+    if (windowWidth && (typeof windowWidth == 'number' || typeof windowWidth == 'string')) {
+
+      if (isNaN(+windowWidth)) return []
+
       // if user is on PC. Currently only relevant for foie-gras
 
-      let num = +args[0] - 1100;
+      let num = +windowWidth - 1100;
 
       if (num > -1) {
         n = 3;
