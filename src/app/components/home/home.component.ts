@@ -1,4 +1,4 @@
-import { Component, OnInit,OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -10,9 +10,9 @@ import { NgUpdateService } from 'src/app/services/ng-update.service';
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
 })
-export class HomeComponent implements OnInit,OnDestroy {
+export class HomeComponent implements OnInit, OnDestroy {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _update: NgUpdateService, public _router:Router) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _update: NgUpdateService, public _router: Router) { }
 
   public form = this._fb.group({
     Client_Name: ["", Validators.required],
@@ -90,7 +90,7 @@ export class HomeComponent implements OnInit,OnDestroy {
   ngOnInit(): void {
 
     //TODO Check if webview supports
-    if (!(location && window.location?.href && window.location.href.split(':')[0] == 'http')) this._update.checkNewVersion()
+    if (!(location && window.location?.href && window.location.href.split(':')[0] == 'http') && !this._ss.isLocalhost) this._update.checkNewVersion()
 
     this._ss.CompanyName = null
     this._ss.CompanyNum = null
@@ -105,11 +105,11 @@ export class HomeComponent implements OnInit,OnDestroy {
     }
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-    if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1'){
+    if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1') {
 
-      const root:HTMLElement = document.querySelector(':root')
+      const root: HTMLElement = document.querySelector(':root')
 
-      if (root){
+      if (root) {
         root.style.setProperty('--main-color', '#4040fb')
         root.style.setProperty('--main-color-alpha', '#4545ff70')
         root.style.setProperty('--secondary-color', '#fff')
@@ -165,7 +165,7 @@ export class HomeComponent implements OnInit,OnDestroy {
 
       window.scrollTo(0, 0);
 
-      if (!this._ss.CustomerInformation.CustNum){
+      if (!this._ss.CustomerInformation.CustNum) {
         this.router.navigate(['login'])
       }
 
@@ -339,22 +339,22 @@ export class HomeComponent implements OnInit,OnDestroy {
 
   }
 
-  changeAdminStatus(string:string){
+  changeAdminStatus(string: string) {
     localStorage.setItem("Admin", string)
     this.Admin = string
   }
 
-  deleteAndReload(){
+  deleteAndReload() {
     localStorage.clear()
     location.reload()
   }
 
-  updateCustomerInformation(){
+  updateCustomerInformation() {
     this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe({
-      next:(res:any)=>{
+      next: (res: any) => {
         console.log('got custinfo');
         const custinfo = res.recordset
-        if (custinfo?.length){
+        if (custinfo?.length) {
           this._ss.CustomerInformation = custinfo[0]
           localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
         }
@@ -362,70 +362,54 @@ export class HomeComponent implements OnInit,OnDestroy {
     })
   }
 
-  getUserInfo(){
+  getUserInfo() {
     const username = localStorage.getItem('AgentId')
     const password = localStorage.getItem('Password')
 
-    if (username && password){
-      this._ss.loginService(username,password).subscribe({next:(res:any)=>{
-        if (res.recordset && !res.recordset.length){
-          localStorage.clear()
-          location.reload()
+    if (username && password) {
+      this._ss.loginService(username, password).subscribe({
+        next: (res: any) => {
+          if (res.recordset && !res.recordset.length) {
+            localStorage.clear()
+            location.reload()
+          }
         }
-      }})
+      })
     }
   }
 
-  handleGetAllClients(){
-    this._ss.GetAllClients().subscribe({next:
-      (res:any) => {
+  async handleGetAllClients() {
+    this._ss.GetAllClients().subscribe({
+      next:
+        (res: any) => {
 
+          if (res && res !== "RequestError" && res !== "ConnectionError") {
 
-        if (res && res !== "RequestError" && res !== "ConnectionError") {
+            this.AllClients = res.recordset
 
-          this.AllClients = res.recordset
+            localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
 
-          //  localStorage.removeItem("AllProducts")
-          //  localStorage.removeItem("AllDocTypesSave")
-          //  localStorage.removeItem("ShirionProducts")
-          //  localStorage.removeItem("AllProductsPricess")
-          //  localStorage.removeItem("SpecPriceSs")
-          localStorage.setItem("Updating", "true")
-          //  localStorage.removeItem("DailyOrder")
-          localStorage.removeItem("refresh")
-          localStorage.removeItem("SaveMainGroups")
-          localStorage.removeItem("AllSavedMahlakot")
+            setTimeout(() => {
+              this.ShowOptions = true
+            }, 500);
+          } else {
 
-          localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
-          localStorage.setItem("lastupdate", JSON.stringify(this.DateUpdate.toISOString()))
+            alert("לא התקבלו לקוחות חדשים, ישנה תקלה בשרת")
+            setTimeout(() => {
+              this.ShowOptions = true
+            }, 500);
+          }
 
-          setTimeout(() => {
-            this.ShowOptions = true
-          }, 1000);
-        } else {
-
-          localStorage.setItem("lastupdate", JSON.stringify(this.DateUpdate.toISOString()))
+        }, error: err => {
           alert("לא התקבלו לקוחות חדשים, ישנה תקלה בשרת")
+
           setTimeout(() => {
             this.ShowOptions = true
-          }, 1000);
+          }, 500);
         }
-
-      },error: err => {
-        localStorage.setItem("lastupdate", JSON.stringify(this.DateUpdate.toISOString()))
-        alert("לא התקבלו לקוחות חדשים, ישנה תקלה בשרת")
-
-        setTimeout(() => {
-          this.ShowOptions = true
-        }, 1000);
-      }
     })
   }
 
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
 
   public ChangeCustNumFun() {
 
@@ -435,13 +419,13 @@ export class HomeComponent implements OnInit,OnDestroy {
     if (!changeNumValue || changeNumValue === '0') return
 
 
-    if ( customCode !== '0' && changeNumValue === '8491' && customCode !== '8491') return
+    if (customCode !== '0' && changeNumValue === '8491' && customCode !== '8491') return
 
-    if ( changeNumValue.toLowerCase() === (customCode || '8491')) {
+    if (changeNumValue.toLowerCase() === (customCode || '8491')) {
 
-        this.Loading = true
+      this.Loading = true
 
-        this._ss.GetCustInfo(this.form.controls['ChangeCustNum'].value).subscribe(
+      this._ss.GetCustInfo(this.form.controls['ChangeCustNum'].value).subscribe(
         res => {
 
           this.Loading = false
@@ -468,7 +452,7 @@ export class HomeComponent implements OnInit,OnDestroy {
           alert("ישנה תקלה בשרת")
         }
 
-        )
+      )
 
 
     } else {
@@ -477,7 +461,6 @@ export class HomeComponent implements OnInit,OnDestroy {
 
   }
 
-  //==========================================================================================================================================================>
 
   public DisconnectAndMoveToLogin() {
 
@@ -496,40 +479,40 @@ export class HomeComponent implements OnInit,OnDestroy {
       this.LoggoutPop = true
 
       this._ss.UpdateUserLogged({ AgentID: this._ss.AgentIdConnected }).subscribe({
-        next:res => {
+        next: res => {
 
-        this._ss.loginServiceDisconnected(this._ss.AgentIdConnected).subscribe(
-          (res:any) => {
+          this._ss.loginServiceDisconnected(this._ss.AgentIdConnected).subscribe(
+            (res: any) => {
 
-            this.HelpDisconnect = res.recordset
-            // this.HelpDisconnect = this.HelpDisconnect.recordset
+              this.HelpDisconnect = res.recordset
+              // this.HelpDisconnect = this.HelpDisconnect.recordset
 
-            if (this.HelpDisconnect.length === 0 || this.HelpDisconnect === null || this.HelpDisconnect === undefined || this.HelpDisconnect[0].Logged === "1" || res === "RequestError" || res === "ConnectionError") {
-              alert("אין אפשרות להתנתק, ישנה תקלה בשרת")
-              this.Loading = false
-              this.LoggoutPop = false
-              this.DisconnectPop = false
-            } else {
+              if (this.HelpDisconnect.length === 0 || this.HelpDisconnect === null || this.HelpDisconnect === undefined || this.HelpDisconnect[0].Logged === "1" || res === "RequestError" || res === "ConnectionError") {
+                alert("אין אפשרות להתנתק, ישנה תקלה בשרת")
+                this.Loading = false
+                this.LoggoutPop = false
+                this.DisconnectPop = false
+              } else {
 
-              localStorage.clear()
-              setTimeout(() => {
-                window.location.reload();
-              }, 2500);
+                localStorage.clear()
+                setTimeout(() => {
+                  window.location.reload();
+                }, 2500);
 
+              }
             }
-          }
-        )
+          )
 
 
-      }
-    ,
-      error:err => {
-        alert("אין אפשרות להתנתק, ישנה תקלה בשרת")
-        this.Loading = false
-        this.LoggoutPop = false
-        this.DisconnectPop = false
-      }
-    })
+        }
+        ,
+        error: err => {
+          alert("אין אפשרות להתנתק, ישנה תקלה בשרת")
+          this.Loading = false
+          this.LoggoutPop = false
+          this.DisconnectPop = false
+        }
+      })
 
     } else {
       this.Loading = false
@@ -544,7 +527,6 @@ export class HomeComponent implements OnInit,OnDestroy {
   }
 
 
-  //==========================================================================================================================================================>
 
   public MoveAdmin() {
     this.router.navigate(['admin'])
@@ -554,7 +536,7 @@ export class HomeComponent implements OnInit,OnDestroy {
 
   public DisCodeFun() {
 
-    if (this.numberOfTimesPressed > 6){
+    if (this.numberOfTimesPressed > 6) {
       localStorage.clear()
       setTimeout(() => {
         window.location.reload();
@@ -575,72 +557,71 @@ export class HomeComponent implements OnInit,OnDestroy {
       this.Loading = true
       this.DisCode = false
 
-    if (this.online === true) {
+      if (this.online === true) {
 
-      this.LoggoutPop = true
+        this.LoggoutPop = true
 
-      this._ss.UpdateUserLogged({ AgentID: this._ss.AgentIdConnected }).subscribe({
-        next:res => {
+        this._ss.UpdateUserLogged({ AgentID: this._ss.AgentIdConnected }).subscribe({
+          next: res => {
 
-        this._ss.loginServiceDisconnected(this._ss.AgentIdConnected).subscribe(
-          (res:any) => {
+            this._ss.loginServiceDisconnected(this._ss.AgentIdConnected).subscribe(
+              (res: any) => {
 
-            this.HelpDisconnect = res.recordset
-            // this.HelpDisconnect = this.HelpDisconnect.recordset
+                this.HelpDisconnect = res.recordset
+                // this.HelpDisconnect = this.HelpDisconnect.recordset
 
-            if (this.HelpDisconnect.length === 0 || this.HelpDisconnect === null || this.HelpDisconnect === undefined || this.HelpDisconnect[0].Logged === "1" || res === "RequestError" || res === "ConnectionError") {
-              alert("אין אפשרות להתנתק, ישנה תקלה בשרת")
-              this.Loading = false
-              this.LoggoutPop = false
-              this.DisconnectPop = false
-            } else {
+                if (this.HelpDisconnect.length === 0 || this.HelpDisconnect === null || this.HelpDisconnect === undefined || this.HelpDisconnect[0].Logged === "1" || res === "RequestError" || res === "ConnectionError") {
+                  alert("אין אפשרות להתנתק, ישנה תקלה בשרת")
+                  this.Loading = false
+                  this.LoggoutPop = false
+                  this.DisconnectPop = false
+                } else {
 
-              localStorage.clear()
-              setTimeout(() => {
-                window.location.reload();
-              }, 2500);
+                  localStorage.clear()
+                  setTimeout(() => {
+                    window.location.reload();
+                  }, 2500);
 
-            }
+                }
+              }
+            )
+
+
           }
-        )
+          ,
+          error: err => {
+            alert("אין אפשרות להתנתק, ישנה תקלה בשרת")
+            this.Loading = false
+            this.LoggoutPop = false
+            this.DisconnectPop = false
+          }
+        })
 
-
-      }
-    ,
-      error:err => {
-        alert("אין אפשרות להתנתק, ישנה תקלה בשרת")
+      } else {
         this.Loading = false
         this.LoggoutPop = false
+        alert("אין חיבור לרשת בכדי להתנתק")
         this.DisconnectPop = false
       }
-    })
-
-    } else {
-      this.Loading = false
-      this.LoggoutPop = false
-      alert("אין חיבור לרשת בכדי להתנתק")
-      this.DisconnectPop = false
-    }
 
     }
 
   }
-  //==========================================================================================================================================================>
 
   public RefreshCode = false
 
-  handleOpenRefreshPopup(){
+  handleOpenRefreshPopup() {
     this.RefreshCode = true
 
     setTimeout(() => {
 
-      if (this._ss.isLocalhost){
+      if (this._ss.isLocalhost) {
         this.form.controls['RefreshCodeForm'].value === '148491'
       }
 
       const input = document.getElementById('refresh')
 
-      if (input){
+      if (input) {
         input.focus()
       }
     }, 0);
@@ -650,7 +631,7 @@ export class HomeComponent implements OnInit,OnDestroy {
 
     if (this.form.controls['RefreshCodeForm'].value === '148491') {
 
-      if (this._ss.burgerMenu)this.showHideMenu(false)
+      if (this._ss.burgerMenu) this.showHideMenu(false)
 
 
       this.Loading = true
@@ -680,12 +661,11 @@ export class HomeComponent implements OnInit,OnDestroy {
       )
     }
   }
-  //==========================================================================================================================================================>
 
   public HasMultiplleCompanysPop = false
   public ShowCompanys
 
-   MoveToClients() {
+  async MoveToClients() {
 
     this.ShowOptions = false
 
@@ -729,10 +709,10 @@ export class HomeComponent implements OnInit,OnDestroy {
 
         } else {
           this.Loading = true
-          if (this._ss.CustomerInformation.RefreshClients === '1'){
-            await new Promise<void>((resolve,reject)=>{
-              resolve()
-            })
+          if (this._ss.CustomerInformation.RefreshClients === '1') {
+
+            await this.handleGetAllClients()
+
           }
           this.router.navigate(['clients'])
         }
@@ -753,7 +733,7 @@ export class HomeComponent implements OnInit,OnDestroy {
 
   }
 
-  public CompanyChoosen(Company, Name) {
+  async CompanyChoosen(Company, Name) {
 
     this._ss.CompanyName = Name
 
@@ -762,6 +742,13 @@ export class HomeComponent implements OnInit,OnDestroy {
     this.ShowOptions = true
 
     this._ss.AllClientsTwoCompanys = []
+
+    this.Loading = true
+    if (this._ss.CustomerInformation.RefreshClients === '1') {
+
+      await this.handleGetAllClients()
+
+    }
 
     for (let x = 0; x < this.AllClients.length; x++) {
 
@@ -772,16 +759,13 @@ export class HomeComponent implements OnInit,OnDestroy {
     }
 
     setTimeout(() => {
-      //refreshclients
+
       this.router.navigate(['clients'])
 
     }, 100);
 
   }
 
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
 
   public MoveToDohot() {
 
@@ -792,7 +776,6 @@ export class HomeComponent implements OnInit,OnDestroy {
       this._ss.isMovingToDohot = true;
       this.MoveToClients()
     }
-
 
   }
 
@@ -805,13 +788,11 @@ export class HomeComponent implements OnInit,OnDestroy {
       this.MoveToClients()
     }
 
-
-
   }
-  //==========================================================================================================================================================>
+
   public UpdateDb() {
     this.UpdateSystem = true
-    if (this._ss.burgerMenu)this.showHideMenu(false)
+    if (this._ss.burgerMenu) this.showHideMenu(false)
   }
 
   public YesUpdate() {
@@ -828,8 +809,8 @@ export class HomeComponent implements OnInit,OnDestroy {
 
 
   numberOfTimesPressed = 0;
-  handleSecretDisconnect(){
-    if (this.numberOfTimesPressed < 6){
+  handleSecretDisconnect() {
+    if (this.numberOfTimesPressed < 6) {
       this.numberOfTimesPressed++
     } else {
       this.DisCode = true

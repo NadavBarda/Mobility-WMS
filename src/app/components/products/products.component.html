@@ -333,6 +333,7 @@
                           [style.color]="_ss.CustomerInformation?.SeeBarcode === '2'  ? 'blue' : 'black'">
                           {{_ss.CustomerInformation?.SeeBarcode === '2' ? ap.RE.split(':')[0]+': ':'ברקוד:'}}</div>
                         <div class="product-detail__item-info-number" style="font-size:15px;font-weight: bold;"
+
                           [style.color]="_ss.CustomerInformation.SeeBarcode === '2' ? 'blue' : 'black'">{{
                           _ss.CustomerInformation.SeeBarcode === '2'
                           ? ap.RE.split(':')[1]
@@ -346,7 +347,7 @@
                         (click)="openSelectMlay(i)"
                         *ngIf="ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay[i]">
                         <div class="order-product__item-count">
-                          <div class="order-product__item-count-info">!</div>
+                          <div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
                         </div>
 
                       </div>
@@ -769,7 +770,7 @@
                         (click)="openSelectMlay(i)"
                         *ngIf=" ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay[i]">
                         <div class="order-product__item-count">
-                          <div class="order-product__item-count-info">!</div>
+                          <div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
                         </div>
                       </div>
 
@@ -1640,7 +1641,7 @@
                 <div class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
                   (click)="openSelectMlay(i)"
                   *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay[i] ">
-                  <div class="order-product__item-count-info">!</div>
+                  <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
@@ -1894,7 +1895,7 @@
                 <div class="order-product__item-info-count order-product__item-info-count_divider  bigger-font"
                   (click)="openSelectMlay(i)"
                   *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay[i] ">
-                  <div class="order-product__item-count-info">!</div>
+                  <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                 </div>
 
                 <div class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
@@ -2055,10 +2056,10 @@
 
 
         <cdk-virtual-scroll-viewport itemSize="{{588}}" class="example-viewport"
-          *ngIf="productType === setProductMediumView() && AllProductsSearch.length >= 2500" minBufferPx="{{588*2*2}}"
-          maxBufferPx="{{588*2*2*2}}" [style]="filterSortActive ? 'top:285px':''">
+          *ngIf="productType === setProductMediumView() && AllProductsSearch.length >= 2500" minBufferPx="{{588*productsPerRowMedium*productsPerRowMedium}}"
+          maxBufferPx="{{588*productsPerRowMedium*productsPerRowMedium*productsPerRowMedium}}" [style]="filterSortActive ? 'top:285px':''">
           <div class="order-product order-product_medium" *ngIf="productType === setProductMediumView()">
-            <div class="product-row" *cdkVirtualFor="let row of AllProducts | toMatrix:2:windowWidth; let idx = index">
+            <div class="product-row" *cdkVirtualFor="let row of AllProducts | toMatrix:productsPerRowMedium; let idx = index">
               <div class="order-product__item" *ngFor="let product of row; let i = index"
                 [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1', 'secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}"
                 style="touch-action: manipulation;min-height: 470px; flex:1;" id="Product{{product.ProductId}}">
@@ -2126,10 +2127,10 @@
                 </div>
                 <div class="order-product__item-block">
                   <div class="order-product__item-count order-product__item-count_margin flex-column"
-                    (click)="openSelectMlay((2*idx) + +i)"
-                    *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay[(2*idx) + +i]">
+                    (click)="openSelectMlay((productsPerRowMedium*idx) + +i)"
+                    *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay[(productsPerRowMedium*idx) + +i]">
                     <div class="order-product__item-count margin-bottom">
-                      <div class="order-product__item-count-info">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                     </div>
                     <div class="order-product__item-count"
                       *ngIf="_ss.CustomerInformation.SeeBarcode !== '1'&& _ss.CustomerInformation.SeeBarcode !== '4'&& _ss.CustomerInformation.SeeBarcode !== '5' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
@@ -2145,8 +2146,8 @@
                   </div>
                   <div
                     class="order-product__item-count order-product__item-count_margin justify-align-center bigger-font"
-                    (click)="openSelectMlay((2*idx) + +i)"
-                    *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[(2*idx) + +i] ">
+                    (click)="openSelectMlay((productsPerRowMedium*idx) + +i)"
+                    *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[(productsPerRowMedium*idx) + +i] ">
                     <div class="order-product__item-count margin-bottom">
                       <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
@@ -2188,7 +2189,7 @@
                         *ngIf="_ss.CustomerInformation.SeeBarcode === '2'">{{product.RE.split(':')[1]}}</div>
                     </div>
                   </div>
-                  <div class="order-product__item-price" (click)="showPresentContent((2*idx) + +i)"
+                  <div class="order-product__item-price" (click)="showPresentContent((productsPerRowMedium*idx) + +i)"
                     *ngIf="_ss.CustomerInformation.ShowProduct !== '5'">
                     <div class="order-product__item-price-title">מחיר</div>
                     <div class="order-product__item-count-number"
@@ -2305,7 +2306,7 @@
                         class="order-product__item-present-block-input order-product__item-present-block-input_active">
                         <form [formGroup]="form"
                           (keyup)="Bonus(product.Stock,product.ProductId,product.Product_Name,product.Price,product.ItemPack,product.ItemBarcode,product.MinPrice,product.NetPrice,product.ItemPicName,product.BD,product.BP,product.BM,product.qt,product.BS)"
-                          (keyup.enter)="CloseKeybord(product.ProductId,(2*idx) + +i)">
+                          (keyup.enter)="CloseKeybord(product.ProductId,(productsPerRowMedium*idx) + +i)">
                           <input type="number" placeholder="{{product.TeudaBonusQuantity}}" formControlName="Bonus"
                             id="Bonusqty{{product.ProductId}}" style="width: 55px;height: 30px;font-size: 15px;"
                             [attr.disabled]="product.BB === 1 || null">
@@ -2323,7 +2324,7 @@
                       <div class="order-product__item-present-block-input order-product__item-present-block-input_big">
                         <form [formGroup]="form"
                           (keyup)="HearaProduct(product.Stock,product.ProductId,product.Product_Name,product.Price,product.ItemPack,product.ItemBarcode,product.MinPrice,product.NetPrice,product.ItemPicName,product.BD,product.BP,product.BM,product.qt,product.BS)"
-                          (keyup.enter)="CloseKeybord(product.ProductId,(2*idx) + +i)">
+                          (keyup.enter)="CloseKeybord(product.ProductId,(productsPerRowMedium*idx) + +i)">
                           <input type="text" placeholder="{{product.Heara}}" formControlName="HearaForProduct"
                             maxlength="99">
                         </form>
@@ -2347,10 +2348,10 @@
         </cdk-virtual-scroll-viewport>
 
         <cdk-virtual-scroll-viewport itemSize="{{588}}" class="example-viewport"
-          *ngIf="productType === setProductMediumView() && AllProductsSearch.length < 2500" minBufferPx="{{588*2}}"
-          maxBufferPx="{{588*2*2*2*2}}" [style]="filterSortActive ? 'top:285px':''">
+          *ngIf="productType === setProductMediumView() && AllProductsSearch.length < 2500" minBufferPx="{{588*productsPerRowMedium}}"
+          maxBufferPx="{{588*productsPerRowMedium*productsPerRowMedium*productsPerRowMedium*productsPerRowMedium}}" [style]="filterSortActive ? 'top:285px':''">
           <div class="order-product order-product_medium" *ngIf="productType === setProductMediumView()">
-            <div class="product-row" *cdkVirtualFor="let row of AllProducts|toMatrix:2:windowWidth; let idx = index">
+            <div class="product-row" *cdkVirtualFor="let row of AllProducts|toMatrix:productsPerRowMedium; let idx = index">
               <div class="order-product__item" *ngFor="let product of row; let i = index"
                 [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1', 'secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}"
                 style="touch-action: manipulation;min-height: 470px;" id="Product{{product.ProductId}}">
@@ -2417,10 +2418,10 @@
                 </div>
                 <div class="order-product__item-block">
                   <div class="order-product__item-count order-product__item-count_margin flex-column"
-                    (click)="openSelectMlay((2*idx) + +i)"
-                    *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay[(2*idx) + +i] ">
+                    (click)="openSelectMlay((productsPerRowMedium*idx) + +i)"
+                    *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay[(productsPerRowMedium*idx) + +i] ">
                     <div class="order-product__item-count  margin-bottom">
-                      <div class="order-product__item-count-info">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                     </div>
                     <div class="order-product__item-count"
                       *ngIf="_ss.CustomerInformation.SeeBarcode !== '1'&& _ss.CustomerInformation.SeeBarcode !== '4'&& _ss.CustomerInformation.SeeBarcode !== '5' && (_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3')">
@@ -2436,8 +2437,8 @@
                   </div>
                   <div
                     class="order-product__item-count order-product__item-count_margin  flex-column justify-align-center bigger-font"
-                    (click)="openSelectMlay((2*idx) + +i)"
-                    *ngIf=" product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[(2*idx) + +i] ">
+                    (click)="openSelectMlay((productsPerRowMedium*idx) + +i)"
+                    *ngIf=" product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[(productsPerRowMedium*idx) + +i] ">
                     <div class="order-product__item-count  margin-bottom">
                       <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                       <div class="order-product__item-count-text">מלאי</div>
@@ -2478,7 +2479,7 @@
                         *ngIf="_ss.CustomerInformation.SeeBarcode === '2'">{{product.RE.split(':')[1]}}</div>
                     </div>
                   </div>
-                  <div class="order-product__item-price" (click)="showPresentContent((2*idx) + +i)"
+                  <div class="order-product__item-price" (click)="showPresentContent((productsPerRowMedium*idx) + +i)"
                     *ngIf="_ss.CustomerInformation.ShowProduct !== '5'">
                     <div class="order-product__item-price-title">מחיר</div>
                     <div class="order-product__item-count-number"
@@ -2716,7 +2717,7 @@
                     (click)="openSelectMlay((2*idx) + +i)"
                     *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay[(2*idx) + +i]">
                     <div class="order-product__item-count">
-                      <div class="order-product__item-count-info">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                     </div>
                   </div>
                   <div class="order-product__item-count order-product__item-count_margin bigger-font"
@@ -2826,7 +2827,7 @@
                     (click)="openSelectMlay((3*idx) + +i)"
                     *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay[(3*idx) + +i]">
                     <div class="order-product__item-count">
-                      <div class="order-product__item-count-info">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                     </div>
                   </div>
                   <div class="order-product__item-count order-product__item-count_margin bigger-font"
@@ -2919,7 +2920,7 @@
                     (click)="openSelectMlay((2*idx) + +i)"
                     *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay[(2*idx) + +i]">
                     <div class="order-product__item-count">
-                      <div class="order-product__item-count-info">!</div>
+                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                     </div>
                   </div>
                   <div class="order-product__item-count order-product__item-count_margin bigger-font"
@@ -3047,46 +3048,14 @@
                       style="position:relative; right:10px"></button>
                   </div>
 
-                  <div class="order-product__item-count order-product__item-count_margin bigger-font"
-                    (click)="openSelectMlay(i)"
-                    *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay[i] ">
-                    <div class="order-product__item-count">
-                      <div class="order-product__item-count-info">!</div>
-                    </div>
-                  </div>
-
-                  <div class="order-product__item-count order-product__item-count_margin bigger-font"
-                    (click)="openSelectMlay(i)"
-                    *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[i] ">
-                    <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
-                      <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number" dir="ltr"
-                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
-                    </div>
-                  </div>
-
-                  <div class="order-product__item-count order-product__item-count_margin bigger-font"
-                    *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
-                    <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
-                      <div class="order-product__item-count-text">{{_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88 ? ' משוריין':'מלאי'}}</div>
-                      <div class="order-product__item-count-number" dir="ltr"
-                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
-                    </div>
-                  </div>
-                  <div class="order-product__item-count order-product__item-count_margin bigger-font"
-                    *ngIf="(product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser') && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88">
-                    <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.ItemExtra5">!</div>
-                      <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number" dir="ltr"
-                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                        {{product.ItemExtra5 | number:'1.0-2':'en-US'}}</div>
-                    </div>
-                  </div>
+                  <app-stock-flag
+                  [product]="product"
+                  [Stock]="product.Stock"
+                  class="order-product__item-count order-product__item-count_margin bigger-font"
+                  (click)="openSelectMlay(i)"
+                  [ShowMlay]="ShowMlay[i]"
+                  *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'"
+                  ></app-stock-flag>
 
                 </div>
 
@@ -3126,6 +3095,14 @@
                     <button class="order-product__item-info-count-button" (click)="YehidotMinus(product)"
                       style="position:relative; left:10px"></button>
                   </div>
+                  <app-stock-flag
+                  [product]="product"
+                  [Stock]="product.Stock"
+                  class="order-product__item-count order-product__item-count_margin bigger-font"
+                  (click)="openSelectMlay(i)"
+                  [ShowMlay]="ShowMlay[i]"
+                  *ngIf="_ss.CustomerInformation.CustSeeArizot === '2'"
+                  ></app-stock-flag>
                 </div>
               </div>
               <div class="order-product__item-block order-product__item-block_present" id="{{'product-present-' + i}}"
@@ -3336,50 +3313,14 @@
 
                 </div>
 
-                <div class="order-product__item-info-count" style="display: flex;justify-content: center;">
-
-                  <div class="order-product__item-count order-product__item-count_margin bigger-font"
-                    (click)="openSelectMlay(i)"
-                    *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay[i] ">
-                    <div class="order-product__item-count">
-                      <div class="order-product__item-count-info">!</div>
-                    </div>
-                  </div>
-
-                  <div class="order-product__item-count order-product__item-count_margin bigger-font"
-                    (click)="openSelectMlay(i)"
-                    *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay[i] ">
-                    <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
-                      <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number" dir="ltr"
-                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
-                    </div>
-                  </div>
-
-                  <div class="order-product__item-count order-product__item-count_margin bigger-font"
-                    *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
-                    <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
-                      <div class="order-product__item-count-text"> מלאי{{_ss.CustomerInformation.SpecificCompanyVersion === '1' ? ' משוריין':''}}</div>
-                      <div class="order-product__item-count-number" dir="ltr"
-                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                        {{product.Stock | number:'1.0-2':'en-US'}}</div>
-                    </div>
-                  </div>
-                  <div class="order-product__item-count order-product__item-count_margin bigger-font"
-                    *ngIf="(product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser') && _ss.CustomerInformation.SpecificCompanyVersion === '1'">
-                    <div class="order-product__item-count">
-                      <div class="order-product__item-count-info" appGetBackground [Stock]="product.ItemExtra5">!</div>
-                      <div class="order-product__item-count-text">מלאי</div>
-                      <div class="order-product__item-count-number" dir="ltr"
-                        [ngClass]="{'order-product__item-count-number_red':product.Stock <= 0}">
-                        {{product.ItemExtra5 | number:'1.0-2':'en-US'}}</div>
-                    </div>
-                  </div>
-
-                </div>
+                <app-stock-flag
+                [product]="product"
+                [Stock]="product.Stock"
+                class="order-product__item-count order-product__item-count_margin bigger-font"
+                (click)="openSelectMlay(i)"
+                [ShowMlay]="ShowMlay[i]"
+                *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'"
+                ></app-stock-flag>
 
                 <div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
                   <h3 class="order-product__item-info-count-title"
@@ -3399,6 +3340,14 @@
                     <button class="order-product__item-info-count-button" (click)="YehidotMinus(product)"
                       style="position:relative; left:10px"></button>
                   </div>
+                  <app-stock-flag
+                  [product]="product"
+                  [Stock]="product.Stock"
+                  class="order-product__item-count order-product__item-count_margin bigger-font"
+                  (click)="openSelectMlay(i)"
+                  [ShowMlay]="ShowMlay[i]"
+                  *ngIf="_ss.CustomerInformation.CustSeeArizot === '2'"
+                  ></app-stock-flag>
                 </div>
               </div>
               <div class="order-product__item-block order-product__item-block_present" id="{{'product-present-' + i}}"
@@ -3514,7 +3463,7 @@
         </cdk-virtual-scroll-viewport>
 
 
-        <cdk-virtual-scroll-viewport itemSize="310" class="example-viewport"
+        <cdk-virtual-scroll-viewport itemSize="309" class="example-viewport"
           *ngIf="productType === viewTypes.Inline && windowWidth >= 768" [style]="filterSortBlock ? 'top:285px':''">
           <div class="order-product order-product_inline"
             *ngIf="productType === viewTypes.Inline && windowWidth >= 768">
@@ -3575,7 +3524,7 @@
                   (click)="openSelectMlay(i)"
                   *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay[i] ">
                   <div class="order-product__item-count">
-                    <div class="order-product__item-count-info">!</div>
+                    <div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
                   </div>
                 </div>
 
@@ -3608,6 +3557,10 @@
                       {{product.ItemExtra5 | number:'1.0-2':'en-US'}}</div>
                   </div>
                 </div>
+                <div class="order-product__item-count date" *ngIf="_ss.CustomerInformation.ProductExtraInfo === '1'">
+                  <div class="order-product__item-count-text">תאריך הגעה</div>
+                  <div class="order-product__item-count-number" dir="ltr">{{product.ItemExtra5 }}</div>
+              </div>
                 <div class="order-product__item-price" (click)="showPresentContent(i)">
                   <div class="order-product__item-price-title">{{_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88?'משוריין':'מחיר'}}</div>
                   <div class="order-product__item-count-number"

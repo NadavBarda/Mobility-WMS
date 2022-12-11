@@ -5,14 +5,10 @@ import { Pipe, PipeTransform } from '@angular/core';
 })
 export class ReturnTimeFormattedPipe implements PipeTransform {
 
-  transform(value: string|number|Date, ...args: unknown[]): string {
+  transform(value: string|number|Date): string {
     try {
 
-      // ISO Date comes with +3 hours because back can't turn hours properly
-
-      // const HOURS = 2
-
-      // const changedDate = new Date(value).getTime() - (1000 * 60 * 60 * HOURS) // hours
+      // ISO Date comes with added hours because backend can't turn hours properly
 
       return new Intl.DateTimeFormat('en-gb',{timeZone:'UTC',hour: 'numeric', minute: 'numeric', second: 'numeric'}).format(new Date(value));
     } catch (error) {

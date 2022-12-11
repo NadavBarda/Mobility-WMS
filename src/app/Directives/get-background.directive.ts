@@ -9,7 +9,7 @@ export class GetBackgroundDirective {
   @Input() Azmana: boolean | string | undefined
   @Input() Ahzara: boolean | string | undefined
   @Input() Azaha: boolean | string | undefined
-  @Input() Stock: number | undefined
+  @Input() Stock: number | string | undefined
 
   constructor(private element: ElementRef) { }
 
@@ -64,11 +64,15 @@ export class GetBackgroundDirective {
     if (this.Stock != null) {
       let color;
 
-      if (this.Stock >= 100) {
+      if (isNaN(+this.Stock)) {
+        throw new Error('Stock is not a number')
+      }
+
+      if (+this.Stock >= 100) {
         color = 'var(--valid-color)'
       }
 
-      if (this.Stock < 100 && this.Stock > 0) {
+      if (+this.Stock < 100 && +this.Stock > 0) {
         color = 'yellow'
       }
 

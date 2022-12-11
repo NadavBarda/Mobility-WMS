@@ -2,10 +2,10 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { Observable, Subscription } from 'rxjs';
-import { AllProducts , AllGroupDiscounts , CustItemSales , CustomerInformationMobility , MlayRes , SQLError , SQLResponse , Submanagers , Users } from '../Interfaces/map-all-interfaces';
+import { AllProducts, AllGroupDiscounts, CustItemSales, CustomerInformationMobility, MlayRes, SQLError, SQLResponse, Submanagers, Users } from '../Interfaces/map-all-interfaces';
 import { SQLErrorObject } from '../Interfaces/sqlerror';
 import { catchError, timeout } from 'rxjs/operators';
- import { of } from 'rxjs';
+import { of } from 'rxjs';
 import formatStringWithEncodedSlashes from '../Helpers/formatStringWithEncodedSlashes';
 import { decompress } from 'lz-string';
 
@@ -75,7 +75,7 @@ export class StoreService {
 
   public OrderInProcess = false
 
-  public VersionNumber = "V623.5"
+  public VersionNumber = "V623.6"
 
   public SaveTeudotDohot = null
 
@@ -150,7 +150,7 @@ export class StoreService {
 
   isLocalhost = location?.href?.includes('localhost')
 
-   environmentApiUrl =  window?.location?.href?.split?.(':')?.[0] == 'http' && !this.isLocalhost ? environment.HTTP.api_url : environment.HTTPS.api_url
+  environmentApiUrl = window?.location?.href?.split?.(':')?.[0] == 'http' && !this.isLocalhost ? environment.HTTP.api_url : environment.HTTPS.api_url
 
 
   isOnline = true
@@ -191,14 +191,14 @@ export class StoreService {
     return string.replaceAll('\\', '\\\\').replaceAll('\*', '\\\*').replaceAll('\+', '\\\+').replaceAll('\)', '\\\)').replaceAll('\(', '\\\(')
   }
 
-  roundNumberTo2Decimals(num:number|string){
-    return Intl.NumberFormat("en-US", {maximumFractionDigits: 2}).format(+num)
+  roundNumberTo2Decimals(num: number | string) {
+    return Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(+num)
   }
 
 
 
-  sendEmail(body){
-    return this.http.post(this.environmentApiUrl + '/mobil/send-email',body)
+  sendEmail(body) {
+    return this.http.post(this.environmentApiUrl + '/mobil/send-email', body)
 
   }
 
@@ -251,7 +251,7 @@ export class StoreService {
 
   // change password
 
-  changeAgentPassword(body){
+  changeAgentPassword(body) {
 
     return this.http.post(this.CustomerInformation.CustServer + '/mobil/users/change-password', body, {
       headers: { 'Content-type': 'application/json' },
@@ -434,21 +434,21 @@ export class StoreService {
 
   }
 
-  getCustItemSales(ProductId,company = 1){
+  getCustItemSales(ProductId, company = 1) {
 
     ProductId = formatStringWithEncodedSlashes(ProductId)
 
 
-    return this.http.get<ResponseFromExpress<CustItemSales>>(this.CustomerInformation.CustServer + '/mobil/vcustitemsales-customers/' +ProductId+'/'+ this.AgentIdConnected + '/' + company)
+    return this.http.get<ResponseFromExpress<CustItemSales>>(this.CustomerInformation.CustServer + '/mobil/vcustitemsales-customers/' + ProductId + '/' + this.AgentIdConnected + '/' + company)
     // http://localhost:1000/mobil/vcustitemsales/98/1
 
   }
-  getCustItemSalesProducts(ClientId,company = 1){
+  getCustItemSalesProducts(ClientId, company = 1) {
 
     ClientId = formatStringWithEncodedSlashes(ClientId)
 
 
-    return this.http.get<ResponseFromExpress<CustItemSales>>(this.CustomerInformation.CustServer + '/mobil/vcustitemsales-products/' +ClientId+'/'+ this.AgentIdConnected + '/' + company)
+    return this.http.get<ResponseFromExpress<CustItemSales>>(this.CustomerInformation.CustServer + '/mobil/vcustitemsales-products/' + ClientId + '/' + this.AgentIdConnected + '/' + company)
 
 
   }
@@ -533,7 +533,7 @@ export class StoreService {
 
   }
 
-  public GetDoTypePerClientAll() {
+  public GetDocTypePerClientAll() {
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/doctypesperclientall' + "/" + this.AgentIdConnected)
 
@@ -606,7 +606,7 @@ export class StoreService {
 
   }
 
-   GetBizoimLekohotYearCustomAgent(agent=0) {
+  GetBizoimLekohotYearCustomAgent(agent = 0) {
 
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimlekohotyear' + '/' + agent)
@@ -660,7 +660,7 @@ export class StoreService {
 
     ClientId = formatStringWithEncodedSlashes(ClientId)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/agenthistoryclient' + '/' + this.AgentIdConnected + '/' + ClientId+(this.CompanyNum ? '?cm='+this.CompanyNum:''))
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/agenthistoryclient' + '/' + this.AgentIdConnected + '/' + ClientId + (this.CompanyNum ? '?cm=' + this.CompanyNum : ''))
 
   }
 
@@ -709,7 +709,7 @@ export class StoreService {
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimgvia' + '/' + this.AgentIdConnected)
 
   }
-   GetBizoimGviaCustomAgent(agent='0') {
+  GetBizoimGviaCustomAgent(agent = '0') {
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimgvia' + '/' + agent)
 
@@ -720,7 +720,7 @@ export class StoreService {
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimyear' + '/' + this.AgentIdConnected + '/' + Year)
 
   }
-   GetBizoimGviaYearSelectedCustomAgent(Year,agent=0) {
+  GetBizoimGviaYearSelectedCustomAgent(Year, agent = 0) {
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimyear' + '/' + agent + '/' + Year)
 
@@ -732,7 +732,7 @@ export class StoreService {
 
   }
 
-   GetBizoimGviaYearMonthSelectedCustomAgent(Year, Month, agent=0) {
+  GetBizoimGviaYearMonthSelectedCustomAgent(Year, Month, agent = 0) {
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimmonth' + '/' + agent + '/' + Year + '/' + Month)
 
@@ -746,7 +746,7 @@ export class StoreService {
 
     const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssales?'+agentsToQuery)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssales?' + agentsToQuery)
 
   }
 
@@ -756,7 +756,7 @@ export class StoreService {
 
     const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssalessecond/' + company + '?'+agentsToQuery)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssalessecond/' + company + '?' + agentsToQuery)
 
   }
 
@@ -785,7 +785,7 @@ export class StoreService {
 
     const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory' + '/' + Company + '/?'+agentsToQuery)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory' + '/' + Company + '/?' + agentsToQuery)
 
   }
 
@@ -839,7 +839,7 @@ export class StoreService {
 
     const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/adminseetotalagentsperday?'+agentsToQuery)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/adminseetotalagentsperday?' + agentsToQuery)
 
   }
   //==============================================================================================================================================>
@@ -865,21 +865,21 @@ export class StoreService {
 
     const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/admingetproducts?'+agentsToQuery)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/admingetproducts?' + agentsToQuery)
 
   }
 
   //==============================================================================================================================================>
   //ADMIN get numoftimes product - clients (52) ---> ( מנהל - מוצרים - לקוחות)
 
-  public GetNumPfTimeAllClientsPerProductService(ProductId,agents = []) {
+  public GetNumPfTimeAllClientsPerProductService(ProductId, agents = []) {
 
     const agentsToQuery = addAgentsQuery(agents)
 
 
     ProductId = formatStringWithEncodedSlashes(ProductId)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/productnumoftimeclients' + '/' + ProductId +'?'+agentsToQuery)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/productnumoftimeclients' + '/' + ProductId + '?' + agentsToQuery)
 
   }
   //==============================================================================================================================================>
@@ -1074,27 +1074,27 @@ export class StoreService {
 
   }
 
-  getItemExtraProducts(){
+  getItemExtraProducts() {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-product-extra-data/${this.AgentIdConnected}/${this.CompanyNum || 1}`)
   }
 
 
-  getNumOfProductsPurchasedWithClient(){
+  getNumOfProductsPurchasedWithClient() {
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/get-count-per-client-products/' + this.AgentIdConnected)
   }
 
-  getSecondPageOfDohMechira(ClientId){
+  getSecondPageOfDohMechira(ClientId) {
 
     ClientId = formatStringWithEncodedSlashes(ClientId)
 
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-sum-quantity-per-client-products-client/${this.AgentIdConnected}/${ClientId}`)
   }
 
-    getFirstPageOfDohotMotzarimReverse(){
-      return this.http.get(this.CustomerInformation.CustServer + '/mobil/get-sum-quantity-per-product/' + this.AgentIdConnected)
-    }
+  getFirstPageOfDohotMotzarimReverse() {
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/get-sum-quantity-per-product/' + this.AgentIdConnected)
+  }
 
-  getDohotAgentCategoriesPerformance(){
+  getDohotAgentCategoriesPerformance() {
 
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/dohot-agent-categories-performance/${this.AgentIdConnected}/${this.CompanyNum || 1}`)
   }
@@ -1104,13 +1104,13 @@ export class StoreService {
 
     const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/admin-goals?`+agentsToQuery)
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/admin-goals?` + agentsToQuery)
   }
 
 
-  createPDFInIndex(body, str='') {
+  createPDFInIndex(body, str = '') {
 
-    const endpoint = str === 'hovot' ? 'pdf-debt-template-test':'pdf-template-test'
+    const endpoint = str === 'hovot' ? 'pdf-debt-template-test' : 'pdf-template-test'
 
     return this.http.post(`${this.CustomerInformation.CustServer}/mobil/${endpoint}`, body, {
       headers: { 'Content-type': 'application/json' },
@@ -1123,8 +1123,8 @@ export class StoreService {
     return this.http.post<Blob>(`${this.CustomerInformation.CustServer}/send-download-pdf-test`, body)
   }
 
-  checkIfPDFExistInServer(directory,filename){
-    return this.http.post(`${this.CustomerInformation.CustServer}/mobil/does-pdf-exist/`,{directory,filename},{
+  checkIfPDFExistInServer(directory, filename) {
+    return this.http.post(`${this.CustomerInformation.CustServer}/mobil/does-pdf-exist/`, { directory, filename }, {
 
     }
     )
@@ -1144,7 +1144,7 @@ export class StoreService {
     })
   }
 
-  checkIfImageExistInServer(file){
+  checkIfImageExistInServer(file) {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-image-download/${file}`)
   }
 
@@ -1155,12 +1155,12 @@ export class StoreService {
 
     const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord/?'+agentsToQuery)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord/?' + agentsToQuery)
 
   }
 
-  getAdminAgents(){
-    return this.http.get<ResponseFromExpress<Submanagers>>(this.CustomerInformation.CustServer+'/mobil/get-TAdminAgents/?admin='+this.AgentIdConnected)
+  getAdminAgents() {
+    return this.http.get<ResponseFromExpress<Submanagers>>(this.CustomerInformation.CustServer + '/mobil/get-TAdminAgents/?admin=' + this.AgentIdConnected)
   }
 
   public GetTeudotEach(TeudaNum) {
@@ -1171,11 +1171,11 @@ export class StoreService {
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/dash/' + TeudaNum)
   }
 
-  public GetAllAgents(agents=[]) {
+  public GetAllAgents(agents = []) {
 
     const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get<ResponseFromExpress<Users>>(this.CustomerInformation.CustServer + '/mobil/user/all?'+agentsToQuery)
+    return this.http.get<ResponseFromExpress<Users>>(this.CustomerInformation.CustServer + '/mobil/user/all?' + agentsToQuery)
   }
 
   public GetProductsToEditTeuda(value) {
@@ -1203,7 +1203,7 @@ export class StoreService {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-onestring-table/${teudaNum}`)
   }
 
-  getObligoTeudaDashboard(){
+  getObligoTeudaDashboard() {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-teudot-obligo/`)
 
   }
@@ -1222,12 +1222,11 @@ export class StoreService {
   headerAbsolute = false;
   burgerMenuNoScroll = false;
 
-  buttonWidth =  Math.min(window.innerWidth / 15, 30)
+  buttonWidth = Math.min(window.innerWidth / 15, 30)
 
   //TODO might be shorter to list the secondary color pages
-  shouldFillMainColor = ['home','dohot','admin','dohotbizoim','dohotlekohot','dohotmotzarim']
 
-  openMenuAndAnimateButton(btn:HTMLButtonElement){
+  openMenuAndAnimateButton(btn: HTMLButtonElement) {
 
     const currentState = btn.getAttribute("data-state");
     const isClosed = (currentState ?? 'closed') === "closed"
@@ -1248,8 +1247,8 @@ export class StoreService {
 
   }
 
-  closeMenu(){
-    if (this.burgerMenu){
+  closeMenu() {
+    if (this.burgerMenu) {
       this.burgerMenu = !this.burgerMenu
       const btn = document.querySelector('.hamburger-button')
       btn.setAttribute("data-state", "closed");
@@ -1262,7 +1261,7 @@ export class StoreService {
 }
 
 
-function addAgentsQuery(agents){
+function addAgentsQuery(agents) {
   let addendum = ''
 
   for (const agnt of agents) {

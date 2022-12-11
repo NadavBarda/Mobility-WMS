@@ -1,5 +1,6 @@
 import { Component, OnInit,Input,AfterViewChecked, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
+import { decompress } from 'lz-string';
 import { StoreService } from 'src/app/services/store.service';
 
 @Component({
@@ -18,13 +19,19 @@ export class MenuButtonComponent implements OnInit {
   @Input()ExtraInfoClient:boolean
   fillStr = 'var(--'
 
+  shouldFillMainColor = ['home', 'dohot', 'admin', 'dohotbizoim', 'dohotlekohot', 'dohotmotzarim']
 
   constructor(public _ss: StoreService,private _router:Router) { }
 
-  shouldUseMainColorFill = this._ss.shouldFillMainColor.includes(this._router.url.replace('/',''))
+  shouldUseMainColorFill = this.shouldFillMainColor.includes((this._router.url || '').replace('/',''))
   fill = this.fillStr + (this.shouldUseMainColorFill ? 'main' : 'secondary') + '-color)';
 
   ngOnInit(): void {
+
+    if (!this._ss.CustomerInformation) {
+      const ls = localStorage['CustomerInformation']
+      if (ls) this._ss.CustomerInformation = JSON.parse(decompress(ls))
+    }
 
   }
 

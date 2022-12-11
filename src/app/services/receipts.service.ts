@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { decompress } from 'lz-string';
 import formatStringWithEncodedSlashes from '../Helpers/formatStringWithEncodedSlashes';
 import { NewReceiptBody, NewReceiptBodyWithClientName } from '../Interfaces/new-receipt-body';
 import { StoreService } from './store.service';
@@ -36,6 +37,11 @@ export class ReceiptsService {
   constructor(private _http:HttpClient, private _ss:StoreService) { }
 
   getAllReceipts(){
+
+    if (!this._ss.CustomerInformation && localStorage.getItem('CustomerInformation')) {
+      this._ss.CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation')))
+    }
+    
     return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts/`)
   }
 

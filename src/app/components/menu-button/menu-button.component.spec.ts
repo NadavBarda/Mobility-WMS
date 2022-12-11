@@ -1,23 +1,45 @@
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { compress } from 'lz-string';
+import { StoreService } from 'src/app/services/store.service';
+import { CustomerInformationGolSahar } from 'src/mocks';
 
 import { MenuButtonComponent } from './menu-button.component';
 
 describe('MenuButtonComponent', () => {
-  // let component: MenuButtonComponent;
-  // let fixture: ComponentFixture<MenuButtonComponent>;
+  let component: MenuButtonComponent;
+  let fixture: ComponentFixture<MenuButtonComponent>;
 
   beforeEach(async () => {
-    // await TestBed.configureTestingModule({
-    //   declarations: [ MenuButtonComponent ]
-    // })
-    // .compileComponents();
 
-    // fixture = TestBed.createComponent(MenuButtonComponent);
-    // component = fixture.componentInstance;
-    // fixture.detectChanges();
+    localStorage.setItem('CustomerInformation', compress(JSON.stringify(CustomerInformationGolSahar)));
+
+    const storeServiceSpy = jasmine.createSpyObj<StoreService>('StoreService', [
+      'CustomerInformation',
+    ]);
+    storeServiceSpy.CustomerInformation.and.returnValue(
+      CustomerInformationGolSahar
+    );
+
+    await TestBed.configureTestingModule({
+      declarations: [MenuButtonComponent],
+      imports: [HttpClientTestingModule, RouterTestingModule],
+      providers: [{ provide: StoreService, usevalue: storeServiceSpy }],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(MenuButtonComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
   it('should create', () => {
-    expect(true).toBeTruthy();
+    expect(component).toBeTruthy();
   });
+
+  it('should have access to customerinformation', () => {
+    expect(component._ss.CustomerInformation).toBeTruthy();
+  });
+
+  //
 });

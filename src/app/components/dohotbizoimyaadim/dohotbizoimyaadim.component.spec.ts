@@ -11,13 +11,12 @@ describe('DohotbizoimyaadimComponent', () => {
     //   declarations: [ DohotbizoimyaadimComponent ]
     // })
     // .compileComponents();
-
     // fixture = TestBed.createComponent(DohotbizoimyaadimComponent);
     // component = fixture.componentInstance;
     // fixture.detectChanges();
   });
 
-  it('should create', () => {
+  xit('should create', () => {
     expect(true).toBeTruthy();
   });
 });

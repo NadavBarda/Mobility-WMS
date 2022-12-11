@@ -1,33 +1,82 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
+import { compress } from 'lz-string';
 import { filter, fromEvent, merge } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { StoreService } from './services/store.service';
 
 @Component({
   selector: 'app-root',
-  styles: [``],
-  template: "<router-outlet></router-outlet>"
+  styles: [''],
+  template: '<router-outlet></router-outlet>',
 })
-export class AppComponent {
-  router$
-  historyChange$
+export class AppComponent implements OnInit {
+  router$;
+  historyChange$;
 
-  constructor(private _title: Title, private _ss: StoreService, private _router:Router) {
+  constructor(
+    private _title: Title,
+    private _ss: StoreService,
+    private _router: Router
+  ) { }
+
+  ngOnInit() {
     if (window.location.href.includes('test.')) {
-      this._title.setTitle('Test Env')
+      this._title.setTitle('Test Env');
     } else {
-      this._title.setTitle(environment.production ? 'Mobility' : 'Localhost')
+      this._title.setTitle(environment.production ? 'Mobility' : 'Localhost');
     }
 
-    this.router$ = this._router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(ev=>{
-      document.body.classList.remove('no-scroll')
+    this.router$ = this._router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe((ev) => {
+        document.body.classList.remove('no-scroll');
 
-      this._ss.headerRelative = this._ss.headerAbsolute = this._ss.burgerMenuNoScroll = this._ss.burgerMenu = false
-    })
+        window.scrollTo(0, 0);
 
-  //  console.log(this._router.getCurrentNavigation())
+        this._ss.headerRelative =
+          this._ss.headerAbsolute =
+          this._ss.burgerMenuNoScroll =
+          this._ss.burgerMenu =
+          false;
+      });
+
+    const minute = 1000 * 60;
+
+    const hour = minute * 60;
+
+    setInterval(() => {
+      if (!this._ss.CustomerInformation) return;
+
+      if (this._ss.CustomerInformation.UpdateLogic === '2'
+        || this._ss.CustomerInformation.UpdateLogic === '3') {
+        this._ss.GetAllClients().subscribe((res: any) => {
+
+          if (typeof res === 'string') return;
+
+          localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));
+        });
+      }
+    }, hour);
+
+    setInterval(() => {
+      if (!this._ss.CustomerInformation) return;
+
+      if (this._ss.CustomerInformation.UpdateLogic === '2'
+        || this._ss.CustomerInformation.UpdateLogic === '3') {
+        this._ss.GetAllProducts().subscribe({
+          next: (res) => {
+
+            if (typeof res === 'string') return;
+
+            localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+          },
+        });
+      }
+    }, hour + minute * 5);
+
+    //  console.log(this._router.getCurrentNavigation())
 
     // this._ss.onlineObs$ = fromEvent(window, 'online')
     // this._ss.offlineObs$ = fromEvent(window, 'offline')
@@ -35,7 +84,5 @@ export class AppComponent {
     // this._ss.connectionChangeSub$ = merge(this._ss.onlineObs$,this._ss.offlineObs$).subscribe(e=>{
     //   this._ss.isOnline = e.type == 'online' ? true : false;
     // })
-
-
   }
 }

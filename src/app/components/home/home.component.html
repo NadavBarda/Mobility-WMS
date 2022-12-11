@@ -21,13 +21,13 @@
         <div class="header-burger image">
         </div>
       </div>
-      <marquee direction="right" style="font-size: 1.7em;padding-bottom: 10px;">
-        {{this._ss.CustomerInformation.CustNotes}}</marquee>
+      <marquee direction="right" style="font-size: 1.7em;padding-bottom: 10px;" *ngIf="_ss.CustomerInformation">
+        {{_ss.CustomerInformation.CustNotes}}</marquee>
       <div class="content">
         <div class="content__header">
           <div class="company-logo"
             [ngClass]="{'company-logo-empahsis-image':_ss.CustomerInformation?.SpecificCompanyVersion === '1'}">
-            <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
+            <img width="100%" height="auto" src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
               crossorigin="anonymous" alt="mobility" class="company-logo__image"
               onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
           </div>
@@ -43,9 +43,9 @@
           <div class="greeting">
             <span class="greeting__caption">
               <div>,שלום</div>
-              <div><b>{{this._ss.UserNameConnected}}</b></div>
+              <div><b>{{_ss.UserNameConnected}}</b></div>
             </span>
-            <span class="greeting__info"><b>{{this._ss.AgentIdConnected}} :</b>מספר סוכן </span>
+            <span class="greeting__info"><b>{{_ss.AgentIdConnected}} :</b>מספר סוכן </span>
           </div>
           <div class="title" *ngIf="ShowOptions === false">מוריד נתונים...</div>
           <div class="title" *ngIf="Loading === true">אנא המתן בזמן טעינה...</div>

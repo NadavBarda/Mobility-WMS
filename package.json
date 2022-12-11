@@ -6,7 +6,8 @@
     "start": "ng s -o",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test:unit": "ng test",
+    "test:e2e": "npx cypress open"
   },
   "private": true,
   "dependencies": {
@@ -37,12 +38,14 @@
     "@angular/compiler-cli": "^14.1.0",
     "@types/jasmine": "~4.0.0",
     "@types/lz-string": "^1.3.34",
+    "cypress": "^12.0.2",
     "jasmine-core": "~4.1.0",
     "karma": "~6.3.0",
     "karma-chrome-launcher": "~3.1.0",
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.0.0",
     "karma-jasmine-html-reporter": "~1.7.0",
+    "ngx-spec": "^2.1.5",
     "node-sass": "^7.0.1",
     "typescript": "~4.7.2"
   }
