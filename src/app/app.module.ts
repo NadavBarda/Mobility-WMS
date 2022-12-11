@@ -83,6 +83,7 @@ import { ToNormalNumberPipe } from './Pipes/to-normal-number.pipe';
 import { HelpFormComponent } from './components/help-form/help-form.component';
 import { GetNewReceiptScreenTitlePipe } from './Pipes/get-new-receipt-screen-title.pipe';
 import { DisplayAmountLeftToPayPipe } from './Pipes/display-amount-left-to-pay.pipe';
+import { StockFlagComponent } from './components/stock-flag/stock-flag.component';
 
 
 
@@ -160,7 +161,8 @@ import { DisplayAmountLeftToPayPipe } from './Pipes/display-amount-left-to-pay.p
     ToNormalNumberPipe,
     HelpFormComponent,
     GetNewReceiptScreenTitlePipe,
-    DisplayAmountLeftToPayPipe
+    DisplayAmountLeftToPayPipe,
+    StockFlagComponent
 
 
   ],

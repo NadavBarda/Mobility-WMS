@@ -10,7 +10,6 @@ describe('login successfully', () => {
     cy.get('#password').type('14999',{force: true})
     cy.get('.submit-button').click({force: true})
 
-
-    cy.location('pathname').should('eq', '/home')
+    cy.location('pathname',{timeout:20000}).should('eq', '/home')
   })
 })

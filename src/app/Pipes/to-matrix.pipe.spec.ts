@@ -21,13 +21,7 @@ describe('ToMatrixPipe - transform an array into an array of arrays', () => {
 
   it('should return an empty array if an empty array is passed', () => {
     expect(pipe.transform([], 0)).toEqual([]);
-    expect(pipe.transform([], 2, 900)).toEqual([]);
-  });
-
-  it('should return an empty array if the window width is not a number and is truthy, otherwise return a matrix', () => {
-    expect(pipe.transform([1, 2, 3], 2, 'not a number')).toEqual([]);
-    expect(pipe.transform([1, 2, 3], 2, '')).toEqual([[1, 2], [3]]);
-    // lol at copilot taking prompts too literally
+    expect(pipe.transform([], 2)).toEqual([]);
   });
 
   it('should return the right number of rows', () => {

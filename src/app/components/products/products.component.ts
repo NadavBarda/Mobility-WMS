@@ -201,6 +201,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
             this.online = window.navigator.onLine;
             this.windowWidth = window.innerWidth;
+
+            if (this.windowWidth > 768) {
+
+               // if user is on PC. Currently only relevant for foie-gras
+
+              let setProductsPerRowInMediumViewIfWindowWidthLargerThan768 = this.productsPerRowMedium;
+
+                const num = this.windowWidth - 1100;
+
+                if (num > -1) {
+                  setProductsPerRowInMediumViewIfWindowWidthLargerThan768 = 3;
+                }
+                // if monitor is ultra-wide, for some reason?
+                if (num > 250) {
+                  setProductsPerRowInMediumViewIfWindowWidthLargerThan768 += Math.floor(num / 250);
+                }
+                this.productsPerRowMedium = setProductsPerRowInMediumViewIfWindowWidthLargerThan768;
+            }
+
             this.windowHeight = window.innerHeight;
             this._ss.FromProductsToDohot = false
 
@@ -6462,6 +6481,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   ];
   addComment = false;
   windowWidth: number;
+  productsPerRowMedium = 2;
   scrollType = '';
 
 
