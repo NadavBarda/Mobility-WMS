@@ -6,7 +6,8 @@
     "start": "ng s -o",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test:unit": "ng test",
+    "test:e2e": "npx cypress open"
   },
   "private": true,
   "dependencies": {

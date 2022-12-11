@@ -13,7 +13,7 @@
         },
         {
             "type": "npm",
-            "script": "test",
+            "script": "test:unit",
             "group": "test",
             "presentation": {
                 "reveal": "silent",
@@ -25,6 +25,20 @@
             "problemMatcher": [],
             "label": "npm: test",
             "detail": "ng test"
+        },
+        {
+            "type": "npm",
+            "script": "test:e2e",
+            "group": "test",
+            "presentation": {
+                "panel": "shared"
+            },
+            "runOptions": {
+                "runOn": "folderOpen"
+            },
+            "problemMatcher": [],
+            "label": "npm: test:e2e",
+            "detail": "npx cypress open"
         }
     ]
 }
