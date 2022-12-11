@@ -501,7 +501,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
          this.Status = "מעדכן מוצרים..."
 
 
-         if (this.ManualUpdate !== "false") {
+         if (this.ManualUpdate !== "false"
+         && this._ss.CustomerInformation.UpdateLogic !== '1'
+         && this._ss.CustomerInformation.UpdateLogic !== '3'
+          ) {
             //TODO Block can be refactored into loop with promise factory...
 
             try {

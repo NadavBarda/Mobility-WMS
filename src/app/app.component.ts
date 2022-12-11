@@ -19,7 +19,7 @@ export class AppComponent implements OnInit {
     private _title: Title,
     private _ss: StoreService,
     private _router: Router
-  ) {}
+  ) { }
 
   ngOnInit() {
     if (window.location.href.includes('test.')) {
@@ -39,7 +39,7 @@ export class AppComponent implements OnInit {
           this._ss.headerAbsolute =
           this._ss.burgerMenuNoScroll =
           this._ss.burgerMenu =
-            false;
+          false;
       });
 
     const minute = 1000 * 60;
@@ -49,17 +49,13 @@ export class AppComponent implements OnInit {
     setInterval(() => {
       if (!this._ss.CustomerInformation) return;
 
-      if (
-        this._ss.CustomerInformation.UpdateLogic === '2' ||
-        this._ss.CustomerInformation.UpdateLogic === '3'
-      ) {
+      if (this._ss.CustomerInformation.UpdateLogic === '2'
+        || this._ss.CustomerInformation.UpdateLogic === '3') {
         this._ss.GetAllClients().subscribe((res: any) => {
+
           if (typeof res === 'string') return;
 
-          localStorage.setItem(
-            'AllClients',
-            compress(JSON.stringify(res.recordset))
-          );
+          localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));
         });
       }
     }, hour);
@@ -67,18 +63,14 @@ export class AppComponent implements OnInit {
     setInterval(() => {
       if (!this._ss.CustomerInformation) return;
 
-      if (
-        this._ss.CustomerInformation.UpdateLogic === '2' ||
-        this._ss.CustomerInformation.UpdateLogic === '3'
-      ) {
+      if (this._ss.CustomerInformation.UpdateLogic === '2'
+        || this._ss.CustomerInformation.UpdateLogic === '3') {
         this._ss.GetAllProducts().subscribe({
           next: (res) => {
+
             if (typeof res === 'string') return;
 
-            localStorage.setItem(
-              'AllProducts',
-              compress(JSON.stringify(res.recordset))
-            );
+            localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
           },
         });
       }
