@@ -12,9 +12,9 @@ import { NgUpdateService } from 'src/app/services/ng-update.service';
 })
 export class HomeComponent implements OnInit, OnDestroy {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _update: NgUpdateService, public _router: Router) { }
+  constructor(public _ss: StoreService, public _fb: FormBuilder, public _update: NgUpdateService, public _router: Router) { }
 
-  public form = this._fb.group({
+  form = this._fb.group({
     Client_Name: ["", Validators.required],
     Product_Name: ["", Validators.required],
     Amount: ["", Validators.required],
@@ -39,49 +39,49 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
   )
 
-  public online
-  public DocsType
-  public GroupName
-  public AllClients = null
-  public AllClientsMatch
-  public AllClientsSerach
-  public ShowOptions = true
+  online
+  DocsType
+  GroupName
+  AllClients = null
+  AllClientsMatch
+  AllClientsSerach
+  ShowOptions = true
 
-  public Date
-  public DateUpdate = new Date()
+  Date
+  DateUpdate = new Date()
 
-  public UpdateSystem = false
+  UpdateSystem = false
 
 
-  public datedate = ""
-  public datetime = "לא מעודכן"
+  datedate = ""
+  datetime = "לא מעודכן"
 
-  // public version = "V612"
+  // version = "V612"
 
-  public Loading = false
+  Loading = false
 
-  public DisconnectPop = false
+  DisconnectPop = false
 
-  public Status = "...שולח תעודות"
-  public StatusTwo = null
-  public HasMultipleCompanys
-  public Spec
+  Status = "...שולח תעודות"
+  StatusTwo = null
+  HasMultipleCompanys
+  Spec
 
-  public LoggoutPop = false
-  public Admin
+  LoggoutPop = false
+  Admin
 
-  public Doh = false
+  Doh = false
 
-  public ChangeCustNum = false
+  ChangeCustNum = false
 
-  public resa
-  public erra
+  resa
+  erra
 
-  public CustomerInformation
+  CustomerInformation
 
-  public Privacy = false
+  Privacy = false
 
-  public shouldShowMessagesInsteadOfButtons = true
+  shouldShowMessagesInsteadOfButtons = true
 
   document = document
 
@@ -166,7 +166,7 @@ export class HomeComponent implements OnInit, OnDestroy {
       window.scrollTo(0, 0);
 
       if (!this._ss.CustomerInformation.CustNum) {
-        this.router.navigate(['login'])
+        this._router.navigate(['login'])
       }
 
       if (localStorage.getItem("lastupdate") !== null) {
@@ -329,7 +329,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
     } else {
       localStorage.clear()
-      this.router.navigate(['login'])
+      this._router.navigate(['login'])
     }
 
 
@@ -411,66 +411,66 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
 
-  public ChangeCustNumFun() {
+  // ChangeCustNumFun() {
 
-    const changeNumValue = this.form.controls['ChangeCustNumCode'].value
-    const customCode = this._ss.CustomerInformation.CustomLogoutCode
+  //   const changeNumValue = this.form.controls['ChangeCustNumCode'].value
+  //   const customCode = this._ss.CustomerInformation.CustomLogoutCode
 
-    if (!changeNumValue || changeNumValue === '0') return
-
-
-    if (customCode !== '0' && changeNumValue === '8491' && customCode !== '8491') return
-
-    if (changeNumValue.toLowerCase() === (customCode || '8491')) {
-
-      this.Loading = true
-
-      this._ss.GetCustInfo(this.form.controls['ChangeCustNum'].value).subscribe(
-        res => {
-
-          this.Loading = false
-
-          this._ss.CustomerInformation = res
-          this._ss.CustomerInformation = this._ss.CustomerInformation.recordset
-
-          if (this._ss.CustomerInformation.length === 0 || res == "RequestError" || res === "ConnectionError") {
-
-            this._ss.CustomerInformation = this.CustomerInformation
-
-            alert("קוד או מספר חברה לא תקין")
-
-          } else {
-
-            this._ss.CustomerInformation = this._ss.CustomerInformation[0]
-            localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
-            this.form.reset()
-            alert("בוצע בהצלחה" + "-" + this._ss.CustomerInformation.CustNum)
-          }
-
-        }, err => {
-          this.Loading = false
-          alert("ישנה תקלה בשרת")
-        }
-
-      )
+  //   if (!changeNumValue || changeNumValue === '0') return
 
 
-    } else {
-      alert("קוד או מספר חברה לא תקין")
-    }
+  //   if (customCode !== '0' && changeNumValue === '8491' && customCode !== '8491') return
 
-  }
+  //   if (changeNumValue.toLowerCase() === (customCode || '8491')) {
+
+  //     this.Loading = true
+
+  //     this._ss.GetCustInfo(this.form.controls['ChangeCustNum'].value).subscribe(
+  //       res => {
+
+  //         this.Loading = false
+
+  //         this._ss.CustomerInformation = res
+  //         this._ss.CustomerInformation = this._ss.CustomerInformation.recordset
+
+  //         if (this._ss.CustomerInformation.length === 0 || res == "RequestError" || res === "ConnectionError") {
+
+  //           this._ss.CustomerInformation = this.CustomerInformation
+
+  //           alert("קוד או מספר חברה לא תקין")
+
+  //         } else {
+
+  //           this._ss.CustomerInformation = this._ss.CustomerInformation[0]
+  //           localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
+  //           this.form.reset()
+  //           alert("בוצע בהצלחה" + "-" + this._ss.CustomerInformation.CustNum)
+  //         }
+
+  //       }, err => {
+  //         this.Loading = false
+  //         alert("ישנה תקלה בשרת")
+  //       }
+
+  //     )
 
 
-  public DisconnectAndMoveToLogin() {
+  //   } else {
+  //     alert("קוד או מספר חברה לא תקין")
+  //   }
+
+  // }
+
+
+  DisconnectAndMoveToLogin() {
 
     this.DisconnectPop = true
 
   }
 
-  public HelpDisconnect
+  HelpDisconnect
 
-  public YesDisconnect() {
+  YesDisconnect() {
 
     this.Loading = true
 
@@ -522,19 +522,19 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
-  public NoDisconnect() {
+  NoDisconnect() {
     this.DisconnectPop = false
   }
 
 
 
-  public MoveAdmin() {
-    this.router.navigate(['admin'])
+  MoveAdmin() {
+    this._router.navigate(['admin'])
   }
 
-  public DisCode = false
+  DisCode = false
 
-  public DisCodeFun() {
+  DisCodeFun() {
 
     if (this.numberOfTimesPressed > 6) {
       localStorage.clear()
@@ -608,62 +608,37 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   }
 
-  public RefreshCode = false
+  refreshCustomerInformation() {
+    this.Loading = true
 
-  handleOpenRefreshPopup() {
-    this.RefreshCode = true
+    this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe(
+      res => {
 
-    setTimeout(() => {
+        this.Loading = false
 
-      if (this._ss.isLocalhost) {
-        this.form.controls['RefreshCodeForm'].value === '148491'
-      }
+        this._ss.CustomerInformation = res
+        this._ss.CustomerInformation = this._ss.CustomerInformation.recordset
 
-      const input = document.getElementById('refresh')
-
-      if (input) {
-        input.focus()
-      }
-    }, 0);
-  }
-
-  public RefreshCodeFun() {
-
-    if (this.form.controls['RefreshCodeForm'].value === '148491') {
-
-      if (this._ss.burgerMenu) this.showHideMenu(false)
-
-
-      this.Loading = true
-
-      this.RefreshCode = false
-
-      this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe(
-        res => {
-
-          this.Loading = false
-
-          this._ss.CustomerInformation = res
-          this._ss.CustomerInformation = this._ss.CustomerInformation.recordset
-
-          if (this._ss.CustomerInformation.length === 0) {
-
-          } else {
-            this._ss.CustomerInformation = this._ss.CustomerInformation[0]
-            localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
-          }
-
-        }, err => {
-          this.Loading = false
-          alert("ישנה תקלה בשרת")
+        if (this._ss.CustomerInformation.length) {
+          this._ss.CustomerInformation = this._ss.CustomerInformation[0]
+          localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
         }
 
-      )
-    }
+        this._ss.closeMenu()
+
+      }, err => {
+        this.Loading = false
+        alert("ישנה תקלה בשרת")
+        this._ss.closeMenu()
+      }
+
+    )
   }
 
-  public HasMultiplleCompanysPop = false
-  public ShowCompanys
+
+
+  HasMultiplleCompanysPop = false
+  ShowCompanys
 
   async MoveToClients() {
 
@@ -714,7 +689,7 @@ export class HomeComponent implements OnInit, OnDestroy {
             await this.handleGetAllClients()
 
           }
-          this.router.navigate(['clients'])
+          this._router.navigate(['clients'])
         }
 
 
@@ -725,7 +700,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   }
 
-  public NoChoose() {
+  NoChoose() {
 
     this.HasMultiplleCompanysPop = false
 
@@ -760,18 +735,18 @@ export class HomeComponent implements OnInit, OnDestroy {
 
     setTimeout(() => {
 
-      this.router.navigate(['clients'])
+      this._router.navigate(['clients'])
 
     }, 100);
 
   }
 
 
-  public MoveToDohot() {
+  MoveToDohot() {
 
     if (localStorage.getItem('Updating') === null) {
       this.Loading = true
-      this.router.navigate(['dohot'])
+      this._router.navigate(['dohot'])
     } else {
       this._ss.isMovingToDohot = true;
       this.MoveToClients()
@@ -779,32 +754,23 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   }
 
-  public MoveToDailyReport() {
+  MoveToDailyReport() {
 
     if (localStorage.getItem('Updating') === null) {
       this.Loading = true
-      this.router.navigate(['dailyreport'])
+      this._router.navigate(['dailyreport'])
     } else {
       this.MoveToClients()
     }
 
   }
 
-  public UpdateDb() {
-    this.UpdateSystem = true
+  UpdateDb() {
+
     if (this._ss.burgerMenu) this.showHideMenu(false)
-  }
-
-  public YesUpdate() {
-
     localStorage.removeItem("lastupdate")
     localStorage.setItem("ManualUpdate", "true")
-
-    window.location.reload()
-  }
-
-  public NoUpdate() {
-    this.UpdateSystem = false
+    this._router.navigate(['clients'])
   }
 
 

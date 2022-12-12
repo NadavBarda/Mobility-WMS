@@ -84,6 +84,7 @@ import { HelpFormComponent } from './components/help-form/help-form.component';
 import { GetNewReceiptScreenTitlePipe } from './Pipes/get-new-receipt-screen-title.pipe';
 import { DisplayAmountLeftToPayPipe } from './Pipes/display-amount-left-to-pay.pipe';
 import { StockFlagComponent } from './components/stock-flag/stock-flag.component';
+import { SpecialsComponent } from './components/specials/specials.component';
 
 
 
@@ -162,7 +163,8 @@ import { StockFlagComponent } from './components/stock-flag/stock-flag.component
     HelpFormComponent,
     GetNewReceiptScreenTitlePipe,
     DisplayAmountLeftToPayPipe,
-    StockFlagComponent
+    StockFlagComponent,
+    SpecialsComponent
 
 
   ],

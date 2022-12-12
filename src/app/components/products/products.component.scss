@@ -2335,3 +2335,7 @@ tr:nth-child(even) {
 .date{
   flex-direction:column;
 }
+
+.filter-sort__row-block[data-show-before="false"]::before{
+  display:none;
+}

@@ -154,18 +154,26 @@
               <img src="/assets/images/filters/layers-icon.svg" alt="photo">
             </div>
           </div>
+          <div class="filter-sort__row" *ngIf="windowWidth < 768 &&  !ItemExtraOne.length"
+            (click)="Shchichim(0)">
+            <span class="filter-sort__row-name">פופולרי</span>
+            <div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+              <img src="/assets/images/filters/layers-icon.svg" alt="photo">
+            </div>
+          </div>
           <!-- <div class="filter-sort__row" style="gap: 0.2rem;">
             <span class="filter-sort__row-name">סריקה</span>
               <mat-icon fontIcon="qr_code_scanner"></mat-icon>
           </div> -->
           <div class="filter-sort__row filter-sort__row_double" *ngIf="windowWidth < 768">
-            <div class="filter-sort__row-block" (click)="OpenSanen()">
+            <div class="filter-sort__row-block" (click)="OpenSanen()"  *ngIf="ItemExtraOne && ItemExtraOne.length">
               <span class="filter-sort__row-name">סנן</span>
               <div class="filter-sort__row-img image">
                 <img src="/assets/images/filters/filter.svg" alt="photo">
               </div>
             </div>
             <div class="filter-sort__row-block filter-sort__row-block_active"
+            [attr.data-show-before]="!!ItemExtraOne && !!ItemExtraOne.length"
               (click)="showHideSortPopup(true, 'remember')">
               <span class="filter-sort__row-name">מיין</span>
               <div class="filter-sort__row-img image">
@@ -181,14 +189,22 @@
                 <img src="/assets/images/filters/layers-icon.svg" alt="photo">
               </div>
             </div>
+            <div class="filter-sort__row" *ngIf="!ItemExtraOne.length"
+            (click)="Shchichim(0)">
+            <span class="filter-sort__row-name">פופולרי</span>
+            <div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+              <img src="/assets/images/filters/layers-icon.svg" alt="photo">
+            </div>
+          </div>
             <div class="filter-sort__row filter-sort__row_double">
-              <div class="filter-sort__row-block" (click)="OpenSanen()">
+              <div class="filter-sort__row-block" (click)="OpenSanen()"  *ngIf="ItemExtraOne && ItemExtraOne.length">
                 <span class="filter-sort__row-name">סנן</span>
                 <div class="filter-sort__row-img image">
                   <img src="/assets/images/filters/filter.svg" alt="photo">
                 </div>
               </div>
               <div class="filter-sort__row-block filter-sort__row-block_active"
+              [attr.data-show-before]="!!ItemExtraOne && !!ItemExtraOne.length"
                 (click)="showHideSortPopup(true, 'remember')">
                 <span class="filter-sort__row-name">מיין</span>
                 <div class="filter-sort__row-img image">
@@ -798,7 +814,7 @@
                         </div>
                       </div>
                       <div class="order-product__item-count order-product__item-count_margin much-bigger-font"
-                        *ngIf="ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'productPopup'">
+                        *ngIf="(ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'productPopup') && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.CustomerInformation.DocType===88">
                         <div class="order-product__item-count bigger-font">
                           <div class="order-product__item-count-info" appGetBackground [Stock]="ap.ItemExtra5">!</div>
                           <div class="order-product__item-count-text">מלאי</div>

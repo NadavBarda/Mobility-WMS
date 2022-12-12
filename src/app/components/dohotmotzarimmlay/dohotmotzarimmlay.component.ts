@@ -365,7 +365,8 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
       for (let x = 0; x < this.AllProductsSearch.length; x++) {
         const { Product_Name, ProductId, ItemBarcode } = this.AllProductsSearch[x]
         if (this.AllProducts.length > 100) return
-        for (let z = 0; z < 50; z++) {
+        const len = Math.min(Product_Name.length, 50)
+        for (let z = 0; z < len; z++) {
           if ((Product_Name || "").slice(z, prodSearch.length + z).toLowerCase() === prodSearch ||
             (ProductId || "").slice(z, prodSearch.length + z).toLowerCase() === prodSearch ||
             (ItemBarcode || "").slice(z, prodSearch.length + z).toLowerCase() === prodSearch
