@@ -26,15 +26,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService) { }
 
-   public form = this._fb.group({
+   form = this._fb.group({
       ClientSearch: ["", Validators.required],
       CitySearch: ["", Validators.required],
       MaslulDate: ["", Validators.required],
    })
-   public AllClients = []
-   public AllClientsSearch
+   AllClients = []
+   AllClientsSearch
 
-   public DocsType = [
+   DocsType = [
       { "DocTypeName": "הזמנה", "DocType": 11, ...staticDoctypeProps, "DocPs": 1, "DocVS": 0 },
       { "DocTypeName": "חשבונית", "DocType": 1, ...staticDoctypeProps, "DocPs": 0, "DocVS": 1 },
       { "DocTypeName": "חשבונית זיכוי", "DocType": 3, ...staticDoctypeProps, "DocPs": 0, "DocVS": 1 },
@@ -47,74 +47,74 @@ export class ClientsComponent implements OnInit, OnDestroy {
          "DocParams": 0, "DocAllowB2B": 1, "DocMustWrtRemark": 0, "DocHidePrice": 0, "DocUpdateStock": 0, "DocCheckStock": 0, "DocCheckMinPrice": 0, "DocPs": 0, "DocVS": 0
       }]
 
-   public AllProducts
-   public Loading = false
-   public Date = new Date()
-   public Status
-   public SearchErrorPop = false
-   public OrderTypeList = false
-   public shopFilterPop = false
+   AllProducts
+   Loading = false
+   Date = new Date()
+   Status
+   SearchErrorPop = false
+   OrderTypeList = false
+   shopFilterPop = false
 
-   public ItemExtraOne = []
+   ItemExtraOne = []
 
-   public SearchStyleHelp
+   SearchStyleHelp
 
-   public HasMultipleCompanys
-   public online
+   HasMultipleCompanys
+   online
 
-   public CustCity = []
-   public CustCitySearch
+   CustCity = []
+   CustCitySearch
 
-   public Datetwo
+   Datetwo
 
-   public datedate = ""
-   public datetime = ""
+   datedate = ""
+   datetime = ""
 
-   public showSortPopupSanen = false
+   showSortPopupSanen = false
 
-   public CityCheckedArray = []
+   CityCheckedArray = []
 
-   public AllOpenTeudaArray = []
+   AllOpenTeudaArray = []
 
-   public AAABBB = []
+   AAABBB = []
 
-   public DateUpdate = new Date()
+   DateUpdate = new Date()
 
-   public Datee
+   Datee
 
-   public Admin
+   Admin
 
-   public NavigateToClientSection = null
+   NavigateToClientSection = null
 
-   public ShowSapakim = false
+   ShowSapakim = false
 
-   public AllDocTypesSave
+   AllDocTypesSave
 
-   public ShirionProducts
+   ShirionProducts
 
-   public AllProductsPricess
+   AllProductsPricess
 
-   public SpecPriceSs
+   SpecPriceSs
 
-   public LoadingClient = false
+   LoadingClient = false
 
-   public AllHovotHeaders
+   AllHovotHeaders
 
-   public ManualUpdate = "false"
-   public Updating = "false"
+   ManualUpdate = "false"
+   Updating = "false"
 
-   public AllUpdatesArray = []
+   AllUpdatesArray = []
 
-   public windowWidth
+   windowWidth
 
-   public WorkOfflineShow = false
-   public WorkOnLineShow = true
-   public ConfirmOffline = false
+   WorkOfflineShow = false
+   WorkOnLineShow = true
+   ConfirmOffline = false
 
-   public PendingBikor
-   public FinishBikor
-   public ShowKnisa = false
-   public ShowExit = false
+   PendingBikor
+   FinishBikor
+   ShowKnisa = false
+   ShowExit = false
 
    cityHolderSet = new Set()
 
@@ -125,8 +125,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
    @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
    async ngOnInit() {
-
-
 
       if (localStorage.getItem('AllClients') === null) {
          alert("אנא עדכן נתונים")
@@ -324,28 +322,23 @@ export class ClientsComponent implements OnInit, OnDestroy {
       // }else{
       //   localStorage.removeItem('NavigateToClientSection')
       // }
-      this._ss.AutoMoveHovot = 0
-      this._ss.AllMismachimClient = null
-      this._ss.OneClientInfo = null
-      this._ss.OneClientInfoDebt = null
-      this._ss.DocTypeName = null
-      this._ss.DocType = null
-      this._ss.AllOrdersDetailsClient = null
-      this._ss.SpecPriceSs = null
-      this._ss.VCust = null
-      this._ss.BackFromClientCard = false
-      this._ss.FromProductsToDohot = false
-      this._ss.MivzaA = null
+      this._ss.AllMismachimClient = this._ss.OneClientInfo = this._ss.OneClientInfoDebt =
+      this._ss.DocTypeName = this._ss.DocType = this._ss.AllOrdersDetailsClient =
+      this._ss.SpecPriceSs = this._ss.VCust = this._ss.MivzaA =
+      this._ss.HearotHeadForTeuda = this._ss.BackToProductsFromTeuda = this._ss.ParamBitzoimClientCard =
       this._ss.DocTypeShrion = null
-      this._ss.NoObligoCheck = 0
+
+      this._ss.BackFromClientCard =
+      this._ss.FromProductsToDohot = false
+
+      this._ss.AutoMoveHovot =
+      this._ss.NoObligoCheck =
       this._ss.CheckMinPrice = 0
-      this._ss.HearaNewOrder1 = ""
-      this._ss.HearaNewOrder2 = ""
-      this._ss.HearaNewOrder3 = ""
+
+      this._ss.HearaNewOrder1 =
+      this._ss.HearaNewOrder2 =
+      this._ss.HearaNewOrder3 =
       this._ss.HearaNewOrder4 = ""
-      this._ss.HearotHeadForTeuda = null
-      this._ss.BackToProductsFromTeuda = null
-      this._ss.ParamBitzoimClientCard = null
 
       this._ss.UserNameConnected = localStorage.getItem('UserName')
       this._ss.AgentIdConnected = localStorage.getItem('AgentId')
@@ -501,71 +494,201 @@ export class ClientsComponent implements OnInit, OnDestroy {
          this.Status = "מעדכן מוצרים..."
 
 
-         if (this.ManualUpdate !== "false"
-         && this._ss.CustomerInformation.UpdateLogic !== '1'
-         && this._ss.CustomerInformation.UpdateLogic !== '3'
-          ) {
-            //TODO Block can be refactored into loop with promise factory...
+         if (this.ManualUpdate === "false") {
+            localStorage.removeItem("DailyOrder")
+            localStorage.removeItem('FinishBikor')
+            localStorage.removeItem('LocalSaveTrucksSent')
+         }
 
-            try {
+         //TODO Block can be refactored into loop with promise factory...
 
-               await new Promise<void>((resolve, reject) => {
+         try {
 
-                  this._ss.GetAllProducts().pipe(catchError(() => throwError(() => reject()))).subscribe({
-                     next: res => {
+            await new Promise<void>((resolve, reject) => {
 
-                        if (typeof res === 'string') { return reject() }
+               this._ss.GetAllProducts().pipe(catchError(() => throwError(() => reject()))).subscribe({
+                  next: res => {
 
-                        localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
-                        localStorage.setItem("lastupdate", JSON.stringify(this.Date.toISOString()))
-                        localStorage.setItem("refresh", JSON.stringify(this.Date.toISOString()))
+                     if (typeof res === 'string') { return reject() }
 
-                        this.Status = "מעדכן סוגי תעודות..."
+                     localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+                     localStorage.setItem("lastupdate", JSON.stringify(this.Date.toISOString()))
+                     localStorage.setItem("refresh", JSON.stringify(this.Date.toISOString()))
 
-                        resolve()
+                     this.Status = "מעדכן סוגי תעודות..."
 
-                     }
-                  })
+                     resolve()
+
+                  }
                })
+            })
 
-            } catch (error) {
+         } catch (error) {
 
-               alert("תקלה בשרת, לא עודכנו מוצרים חדשים");
+            alert("תקלה בשרת, לא עודכנו מוצרים חדשים");
 
-               if (this._ss.isMovingToDohot) {
-                  this.router.navigate(['dohot'], { replaceUrl: true })
-                  return
-               }
-
-               window.location.reload()
-
+            if (this._ss.isMovingToDohot) {
+               this.router.navigate(['dohot'], { replaceUrl: true })
+               return
             }
 
-            try {
+            window.location.reload()
 
-               await new Promise<void>((resolve, reject) => {
+         }
 
-                  this._ss.GetDocTypePerClientAll().pipe(catchError(() => throwError(() => reject()))).subscribe({
-                     next: res => {
+         try {
 
-                        this.DocTypePerClient = []
-                        this.AllDocTypesSave = res
-                        this.AllDocTypesSave = this._ss.allDoctypeNames = this.AllDocTypesSave.recordset
+            await new Promise<void>((resolve, reject) => {
 
-                        for (let x = 0; x < this.AllDocTypesSave.length; x++) {
-                           this.AllDocTypesSave[x].Show = 1
-                        }
+               this._ss.GetDocTypePerClientAll().pipe(catchError(() => throwError(() => reject()))).subscribe({
+                  next: (res: any) => {
 
-                        localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
+                     this.DocTypePerClient = []
 
+                     this.AllDocTypesSave = this._ss.allDoctypeNames = res.recordset
 
-                        this.Status = "מעדכן פרטים נוספים..."
-
-                        resolve()
-
+                     for (let x = 0; x < this.AllDocTypesSave.length; x++) {
+                        this.AllDocTypesSave[x].Show = 1
                      }
-                  })
+
+                     localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
+
+                     this.Status = "מעדכן מחירים..."
+
+
+                     resolve()
+
+                  }
                })
+            })
+
+            await new Promise<void>((resolve, reject) => {
+
+               this._ss.GetAllProductsandpricesnew().pipe(catchError(() => throwError(() => reject()))).subscribe({
+                  next: (res: any) => {
+
+                     this.AllProductsPricess = res.recordset
+
+                     localStorage.setItem('AllProductsPricess', compress(JSON.stringify(this.AllProductsPricess)));
+
+
+                     this.Status = "מעדכן שריונים..."
+
+
+                     resolve()
+
+                  }
+               })
+            })
+
+            await new Promise<void>((resolve, reject) => {
+
+               this._ss.GetAllPricesShirionAll().pipe(catchError(() => throwError(() => reject()))).subscribe({
+                  next: (res: any) => {
+
+                     this.ShirionProducts = res.recordset
+
+                     localStorage.setItem('ShirionProducts', compress(JSON.stringify(this.ShirionProducts)));
+
+                     this.Status = "מעדכן חובות לקוחות..."
+
+                     resolve()
+
+                  }
+               })
+            })
+
+            await new Promise<void>((resolve, reject) => {
+
+               this._ss.GetAllClientsInfoDebt().pipe(catchError(() => throwError(() => reject()))).subscribe({
+                  next: (res: any) => {
+
+                     this.AllHovotHeaders = res.recordset
+
+                     localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)))
+
+                     this.Status = "מעדכן מוצרי לקוחות..."
+
+                     resolve()
+
+                  }
+               })
+            })
+
+            await new Promise<void>((resolve, reject) => {
+
+               this._ss.GetAllPricesAll().pipe(catchError(() => throwError(() => reject()))).subscribe({
+                  next: (res: any) => {
+
+                     this.SpecPriceSs = res.recordset
+
+                     localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
+
+                     this.Status = "מעדכן מחירונים..."
+
+
+                     resolve()
+
+                  }
+               })
+            })
+
+
+            await new Promise<void>((resolve, reject) => {
+
+               this._ss.GetPricesNew().pipe(catchError(() => throwError(() => reject()))).subscribe({
+                  next: (res: any) => {
+
+                     if (!res.recordset) return reject()
+
+                     localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(res.recordset)));
+
+                     this.Status = "מעדכן מגוונים..."
+
+                     resolve()
+
+                  }
+               })
+            })
+
+            await new Promise<void>((resolve, reject) => {
+
+               this._ss.GetMigvanFilterNew().pipe(catchError(() => throwError(() => reject()))).subscribe({
+                  next: (res: any) => {
+
+
+                     if (this.ManualUpdate !== "false" && !res.recordset) return reject()
+
+                     localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(res.recordset)));
+
+                     this.Status = "מעדכן מסלולים..."
+
+                     return resolve()
+
+
+                  }
+               })
+            })
+
+            await new Promise<void>((resolve, reject) => {
+
+               this._ss.GetMaslol().pipe(catchError(() => throwError(() => reject()))).subscribe({
+                  next: (res: any) => {
+
+                     if (this.ManualUpdate !== "false" && !res.recordset) return reject()
+
+                     localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
+
+                     this.Status = "מעדכן הנחות..."
+
+                     return resolve()
+
+
+                  }
+               })
+            })
+
+            if (this.ManualUpdate !== "false") {
 
                await new Promise<void>((resolve, reject) => {
 
@@ -583,413 +706,66 @@ export class ClientsComponent implements OnInit, OnDestroy {
                      }
                   })
                })
-
-               await new Promise<void>((resolve, reject) => {
-
-                  this._ss.GetPricesNew().pipe(catchError(() => throwError(() => reject()))).subscribe({
-                     next: (res: any) => {
-
-                        if (!res.recordset) return reject()
-
-                        localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(res.recordset)));
-
-                        this.Status = "מעדכן מגוונים..."
-
-                        resolve()
-
-                     }
-                  })
-               })
-
-               await new Promise<void>((resolve, reject) => {
-
-                  this._ss.GetMigvanFilterNew().pipe(catchError(() => throwError(() => reject()))).subscribe({
-                     next: (res: any) => {
-
-                        if (res.recordset) {
-
-                           localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(res.recordset)));
-
-                           this.Status = "מעדכן מסלולים..."
-
-                           return resolve()
-                        }
-
-                        return reject()
-                     }
-                  })
-               })
-
-               await new Promise<void>((resolve, reject) => {
-
-                  this._ss.GetMaslol().pipe(catchError(() => throwError(() => reject()))).subscribe({
-                     next: (res: any) => {
-
-                        if (res.recordset) {
-
-                           localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
-
-                           this.Status = "מעדכן הנחות..."
-
-                           return resolve()
-                        }
-
-                        return reject()
-
-                     }
-                  })
-               })
-
-               await new Promise<void>((resolve, reject) => {
-                  this._ss.GetGroupDiscounts().pipe(catchError(() => throwError(() => reject()))).subscribe({
-                     next: (res: any) => {
-
-                        if (res.recordset) {
-
-                           localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(res.recordset)));
-
-                           this.Status = "מעדכן הערות..."
-
-                           return resolve()
-                        }
-
-                        return reject()
-
-                     }
-                  })
-               })
-
-               await new Promise<void>((resolve, reject) => {
-                  this._ss.SelectHearot(this._ss.CompanyNum).pipe(catchError(() => throwError(() => reject()))).subscribe({
-                     next: (res: any) => {
-
-                        this._ss.selectHearotForTeuda = []
-                        this._ss.selectHearotForTeuda = res.recordset
-
-
-                        localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
-
-                        this.Status = "מייד מסיימים..."
-                        setTimeout(() => {
-                           if (this._ss.isMovingToDohot) {
-                              this.router.navigate(['dohot'], { replaceUrl: true })
-
-                              return
-                           }
-                           window.location.reload()
-                        }, 1000);
-
-                        resolve()
-
-                     }
-                  })
-               })
-
-            } catch (error) {
-
-               this.Status = "מייד מסיימים..."
-
-               setTimeout(() => {
-                  if (this._ss.isMovingToDohot) {
-                     this.router.navigate(['dohot'], { replaceUrl: true })
-
-                     return
-                  }
-                  window.location.reload()
-               }, 1000);
-
             }
+            await new Promise<void>((resolve, reject) => {
+               this._ss.GetGroupDiscounts().pipe(catchError(() => throwError(() => reject()))).subscribe({
+                  next: (res: any) => {
 
-         } else {
-
-            localStorage.removeItem("DailyOrder")
-            localStorage.removeItem('FinishBikor')
-            localStorage.removeItem('LocalSaveTrucksSent')
-
-            setTimeout(() => {
-               this._ss.GetAllProducts().subscribe(
-                  res => {
-
-                     this.AllProducts = res
-                     this.AllProducts = this.AllProducts.recordset
-
-                     localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
-                     localStorage.setItem("lastupdate", JSON.stringify(this.Date.toISOString()))
-                     localStorage.setItem("refresh", JSON.stringify(this.Date.toISOString()))
-
-                     this.Status = "מעדכן חובות לקוחות..."
-                     this._ss.GetAllClientsInfoDebt().subscribe(
-                        res => {
-
-                           this.AllHovotHeaders = res
-                           this.AllHovotHeaders = this.AllHovotHeaders.recordset
-
-                           localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));
-
-                           this.Status = "מעדכן מוצרי לקוחות..."
-                           this._ss.GetAllPricesAll().subscribe(
-                              res => {
-
-                                 this.SpecPriceSs = res
-                                 this.SpecPriceSs = this.SpecPriceSs.recordset
-
-                                 localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
-
-                                 this.Status = "מעדכן מחירים..."
-
-                                 this._ss.GetAllProductsandpricesnew().subscribe(
-                                    res => {
-
-                                       this.AllProductsPricess = res
-                                       this.AllProductsPricess = this.AllProductsPricess.recordset
-
-                                       localStorage.setItem('AllProductsPricess', compress(JSON.stringify(this.AllProductsPricess)));
-
-                                       this.Status = "מעדכן שריונים..."
-                                       this._ss.GetAllPricesShirionAll().subscribe(
-                                          res => {
-
-                                             this.ShirionProducts = res
-                                             this.ShirionProducts = this.ShirionProducts.recordset
-
-                                             localStorage.setItem('ShirionProducts', compress(JSON.stringify(this.ShirionProducts)));
+                     if (this.ManualUpdate !== "false" && !res.recordset) return reject()
 
 
-                                             this.Status = "מעדכן סוגי תעודות..."
-                                             this._ss.GetDocTypePerClientAll().subscribe(
-                                                res => {
+                     localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(res.recordset)));
 
-                                                   this.DocTypePerClient = []
-                                                   this.AllDocTypesSave = res
-                                                   this.AllDocTypesSave = this.AllDocTypesSave.recordset
+                     this.Status = "מעדכן הערות..."
 
-                                                   for (let x = 0; x < this.AllDocTypesSave.length; x++) {
-                                                      this.AllDocTypesSave[x].Show = 1
-                                                   }
-
-                                                   localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
+                     return resolve()
 
 
-                                                   this.Status = "מעדכן מחירונים..."
-                                                   this._ss.GetPricesNew().subscribe(
-                                                      res => {
+                  }
+               })
+            })
 
-                                                         this._ss.Mehironim = res
-                                                         this._ss.Mehironim = this._ss.Mehironim.recordset
+            await new Promise<void>((resolve, reject) => {
+               this._ss.SelectHearot(this._ss.CompanyNum).pipe(catchError(() => throwError(() => reject()))).subscribe({
+                  next: (res: any) => {
 
-                                                         localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(this._ss.Mehironim)));
-
-                                                         this.Status = "מעדכן מגוונים..."
-                                                         this._ss.GetMigvanFilterNew().subscribe(
-                                                            res => {
-
-                                                               this._ss.FilterMigvan = res
-                                                               this._ss.FilterMigvan = this._ss.FilterMigvan.recordset
-
-                                                               localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(this._ss.FilterMigvan)));
-
-                                                               this.Status = "מעדכן מסלולים..."
-                                                               this._ss.GetMaslol().subscribe(
-                                                                  res => {
-
-                                                                     this.AllClients = []
-                                                                     this.Maslul = res
-                                                                     this.Maslul = this.Maslul.recordset
-
-                                                                     localStorage.setItem('Maslul', compress(JSON.stringify(this.Maslul)));
-
-                                                                     this.Status = "מעדכן הנחות..."
-                                                                     this._ss.GetGroupDiscounts().subscribe({
-                                                                        next: (res: any) => {
-
-                                                                           this._ss.allGroupDiscounts = []
-                                                                           this._ss.allGroupDiscounts = res.recordset
+                     this._ss.selectHearotForTeuda = []
+                     this._ss.selectHearotForTeuda = res.recordset
 
 
-                                                                           localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(this._ss.allGroupDiscounts)));
+                     localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
 
-                                                                           this.Status = "מעדכן הערות..."
-                                                                           this._ss.GetHearotForTeuda().subscribe({
-                                                                              next: (res: any) => {
-
-                                                                                 this._ss.HearotHeadForTeuda = []
-                                                                                 this._ss.HearotHeadForTeuda = res.recordset
-
-
-                                                                                 localStorage.setItem('hearot', JSON.stringify(this._ss.HearotHeadForTeuda));
-
-                                                                                 this.Status = "מעדכן הערות..."
-                                                                                 this._ss.SelectHearot(this._ss.CompanyNum).subscribe({
-                                                                                    next: (res: any) => {
-
-                                                                                       this._ss.selectHearotForTeuda = []
-                                                                                       this._ss.selectHearotForTeuda = res.recordset
-
-
-                                                                                       localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
-
-                                                                                       this.Status = "מייד מסיימים..."
-                                                                                       setTimeout(() => {
-                                                                                          if (this._ss.isMovingToDohot) {
-                                                                                             this.router.navigate(['dohot'], { replaceUrl: true })
-
-                                                                                             return
-                                                                                          }
-                                                                                          window.location.reload()
-                                                                                       }, 2000);
-
-                                                                                    }, error: err => {
-                                                                                       this.Status = "מייד מסיימים..."
-                                                                                       setTimeout(() => {
-                                                                                          if (this._ss.isMovingToDohot) {
-                                                                                             this.router.navigate(['dohot'], { replaceUrl: true })
-
-                                                                                             return
-                                                                                          }
-                                                                                          window.location.reload()
-                                                                                       }, 2000);
-                                                                                    }
-                                                                                 }
-                                                                                 )
-
-                                                                              }, error: err => {
-                                                                                 this.Status = "מייד מסיימים..."
-                                                                                 setTimeout(() => {
-                                                                                    if (this._ss.isMovingToDohot) {
-                                                                                       this.router.navigate(['dohot'], { replaceUrl: true })
-
-                                                                                       return
-                                                                                    }
-                                                                                    window.location.reload()
-                                                                                 }, 2000);
-                                                                              }
-                                                                           }
-                                                                           )
-
-                                                                        }, error: err => {
-                                                                           this.Status = "מייד מסיימים..."
-                                                                           setTimeout(() => {
-                                                                              if (this._ss.isMovingToDohot) {
-                                                                                 this.router.navigate(['dohot'], { replaceUrl: true })
-
-                                                                                 return
-                                                                              }
-                                                                              window.location.reload()
-                                                                           }, 2000);
-                                                                        }
-                                                                     }
-                                                                     )
-
-                                                                  }, err => {
-                                                                     this.Status = "מייד מסיימים..."
-                                                                     setTimeout(() => {
-                                                                        if (this._ss.isMovingToDohot) {
-                                                                           this.router.navigate(['dohot'], { replaceUrl: true })
-
-                                                                           return
-                                                                        }
-                                                                        window.location.reload()
-                                                                     }, 2000);
-                                                                  }
-                                                               )
-
-                                                            }, err => {
-                                                               this.Status = "מייד מסיימים..."
-                                                               setTimeout(() => {
-                                                                  if (this._ss.isMovingToDohot) {
-                                                                     this.router.navigate(['dohot'], { replaceUrl: true })
-                                                                     return
-                                                                  }
-                                                                  window.location.reload()
-                                                               }, 2000);
-                                                            }
-                                                         )
-                                                      }, err => {
-                                                         this.Status = "מייד מסיימים..."
-                                                         setTimeout(() => {
-                                                            if (this._ss.isMovingToDohot) {
-                                                               this.router.navigate(['dohot'], { replaceUrl: true })
-                                                               return
-                                                            }
-                                                            window.location.reload()
-                                                         }, 2000);
-                                                      }
-                                                   )
-
-                                                }, err => {
-                                                   this.Status = "מייד מסיימים..."
-                                                   setTimeout(() => {
-                                                      if (this._ss.isMovingToDohot) {
-                                                         this.router.navigate(['dohot'], { replaceUrl: true })
-                                                         return
-                                                      }
-                                                      window.location.reload()
-                                                   }, 2000);
-                                                }
-
-                                             )
-                                          }, err => {
-                                             this.Status = "מייד מסיימים..."
-                                             setTimeout(() => {
-                                                if (this._ss.isMovingToDohot) {
-                                                   this.router.navigate(['dohot'], { replaceUrl: true })
-                                                   return
-                                                }
-                                                window.location.reload()
-                                             }, 2000);
-                                          }
-                                       )
-                                    }, err => {
-                                       this.Status = "מייד מסיימים..."
-                                       setTimeout(() => {
-                                          if (this._ss.isMovingToDohot) {
-                                             this.router.navigate(['dohot'], { replaceUrl: true })
-                                             return
-                                          }
-                                          window.location.reload()
-                                       }, 2000);
-                                    }
-                                 )
-                              }, err => {
-                                 this.Status = "מייד מסיימים..."
-                                 setTimeout(() => {
-                                    if (this._ss.isMovingToDohot) {
-                                       this.router.navigate(['dohot'], { replaceUrl: true })
-                                       return
-                                    }
-                                    window.location.reload()
-                                 }, 2000);
-                              }
-                           )
-
-
-                        }, err => {
-                           this.Status = "מייד מסיימים..."
-                           setTimeout(() => {
-                              if (this._ss.isMovingToDohot) {
-                                 this.router.navigate(['dohot'], { replaceUrl: true })
-                                 return
-                              }
-                              window.location.reload()
-                           }, 2000);
-                        }
-                     )
-
-                  }, err => {
-                     alert("תקלה בשרת, לא עודכנו מוצרים חדשים");
+                     this.Status = "מייד מסיימים..."
                      setTimeout(() => {
                         if (this._ss.isMovingToDohot) {
                            this.router.navigate(['dohot'], { replaceUrl: true })
+
                            return
                         }
                         window.location.reload()
-                     }, 2000);
-                  }
-               )
+                     }, 1000);
 
+                     resolve()
+
+                  }
+               })
+            })
+
+         } catch (error) {
+
+            this.Status = "מייד מסיימים..."
+
+            setTimeout(() => {
+               if (this._ss.isMovingToDohot) {
+                  this.router.navigate(['dohot'], { replaceUrl: true })
+
+                  return
+               }
+               window.location.reload()
             }, 1000);
 
          }
+
 
       }
 
@@ -1068,7 +844,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
       this.destroy$.complete()
    }
 
-   public Sapakim() {
+   Sapakim() {
 
       this.showHideMenu(false)
       this.AllClients = []
@@ -1085,7 +861,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    }
 
-   public KnisaToday() {
+   KnisaToday() {
 
       this.showHideMenu(false)
       this.AllClients = []
@@ -1102,7 +878,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    }
 
-   public ExitToday() {
+   ExitToday() {
 
       this.showHideMenu(false)
       this.AllClients = []
@@ -1119,13 +895,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    }
 
-   public SentTodayVar
-   public SentTodayPop = false
-   public SentTodayPopSecond = false
-   public SecondOrderSentToday = []
-   public SecondOrderSentTodayTwo = []
+   SentTodayVar
+   SentTodayPop = false
+   SentTodayPopSecond = false
+   SecondOrderSentToday = []
+   SecondOrderSentTodayTwo = []
 
-   public SentToday() {
+   SentToday() {
 
       this.SentTodayPop = true
 
@@ -1137,7 +913,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
       }
    }
 
-   public SentTodayOne(TeudaNum) {
+   SentTodayOne(TeudaNum) {
       this.SecondOrderSentTodayTwo = []
       this.SecondOrderSentToday = []
       this.SentTodayPopSecond = true
@@ -1156,33 +932,33 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    }
 
-   public CloseSentTodayPop() {
+   CloseSentTodayPop() {
       this.SentTodayPop = false
    }
 
-   public CloseSentTodayPopSecondPop() {
+   CloseSentTodayPopSecondPop() {
       this.SentTodayPopSecond = false
    }
 
-   public MoveToDailyReport() {
+   MoveToDailyReport() {
 
       this.router.navigate(['dailyreport'])
 
    }
 
-   public MoveToDohot() {
+   MoveToDohot() {
 
       this.router.navigate(['dohot'], { replaceUrl: true })
 
    }
 
-   public BackToHome() {
+   BackToHome() {
       this.router.navigate(['home'])
    }
 
 
-   public OpenOrder
-   public GeneralFunction() {
+   OpenOrder
+   GeneralFunction() {
 
       this.OpenOrder = []
 
@@ -1228,7 +1004,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    show: { [key: number]: boolean } = {};
 
-   public indexClose = null
+   indexClose = null
 
    openSelect(index: number) {
 
@@ -1243,7 +1019,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
    }
 
 
-   // public SearchStyleChange() {
+   // SearchStyleChange() {
 
    //   this.showHideMenu(false)
 
@@ -1257,7 +1033,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    // }
 
-   public Sanen() {
+   Sanen() {
 
       this.showSortPopupSanen = true
       setTimeout(() => {
@@ -1278,7 +1054,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    }
 
-   public CloseSanen() {
+   CloseSanen() {
 
 
       document.querySelector(".order-popup.order-popup_sort.popup__content").classList.remove('open')
@@ -1291,7 +1067,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    }
 
-   public CityChecked(City) {
+   CityChecked(City) {
 
       let data = this.CityCheckedArray.find(ob => ob.City === City);
 
@@ -1355,11 +1131,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
    }
 
 
-   public Maslul
+   Maslul
 
-   public MaslulPickPop = false
+   MaslulPickPop = false
 
-   public maslol() {
+   maslol() {
 
       this.MaslulPickPop = false
 
@@ -1489,16 +1265,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 
 
-   public AskOfflineWork() {
+   AskOfflineWork() {
       this.ConfirmOffline = true
    }
 
-   public CancelPopWorkOffline() {
+   CancelPopWorkOffline() {
       this.ConfirmOffline = false
       this.showHideMenu(false)
    }
 
-   public WorkOffline() {
+   WorkOffline() {
       this.WorkOnLineShow = false
       this.WorkOfflineShow = true
       this.ConfirmOffline = false
@@ -1506,7 +1282,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
       localStorage.setItem("work", "1")
    }
 
-   public WorkOnLine() {
+   WorkOnLine() {
       this.WorkOnLineShow = true
       this.WorkOfflineShow = false
       this.showHideMenu(false)
@@ -1514,7 +1290,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    }
 
-   public CustCityClicked(CustCity) {
+   CustCityClicked(CustCity) {
 
       window.scrollTo(0, 0);
 
@@ -1537,11 +1313,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    }
 
-   public AllClientsHelpSort = []
+   AllClientsHelpSort = []
 
-   public HovotOn = false
-   public ForHovotAll
-   public HovotClients() {
+   HovotOn = false
+   ForHovotAll
+   HovotClients() {
 
       this._ss.AllClientsHoldSearch = "חיפוש"
 
@@ -1578,7 +1354,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    }
 
-   public OpenTeudaType(ClientId) {
+   OpenTeudaType(ClientId) {
 
       this.shopFilterPop = true
 
@@ -1606,13 +1382,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    }
 
-   public CloseTeudaType() {
+   CloseTeudaType() {
 
       this.shopFilterPop = false
 
    }
 
-   public MoveToProductsOrderType(DocType, DocName, DocTypeShrion, NoObligoCheck, CheckMinPrice, MustCustRem1, MustCustRem2, MustCustRem3, MustCustRem4) {
+   MoveToProductsOrderType(DocType, DocName, DocTypeShrion, NoObligoCheck, CheckMinPrice, MustCustRem1, MustCustRem2, MustCustRem3, MustCustRem4) {
 
       this.shopFilterPop = false
       this.LoadingClient = true
@@ -1635,21 +1411,21 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    }
 
-   public Vardisplaylength7
-   public Vardisplaylength11
-   public Vardisplaylength74
-   public Vardisplaylength170
-   public Vardisplaylength171
-   public Vardisplaylength172
+   Vardisplaylength7
+   Vardisplaylength11
+   Vardisplaylength74
+   Vardisplaylength170
+   Vardisplaylength171
+   Vardisplaylength172
    Vardisplaylength777
-   public VardisplaylengthHelp
-   public DocTypePerClient
+   VardisplaylengthHelp
+   DocTypePerClient
 
-   public Hazaonvar
-   public Ordonvar
-   public Retonvar
+   Hazaonvar
+   Ordonvar
+   Retonvar
 
-   public MoveToProductsAzmana(ClientId, company, DocType, DocTypeName) {
+   MoveToProductsAzmana(ClientId, company, DocType, DocTypeName) {
 
       this.Vardisplaylength7 = []
       this.Vardisplaylength11 = []
@@ -2438,7 +2214,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 
 
-   public MoveToProductsAhzara(ClientId) {
+   MoveToProductsAhzara(ClientId) {
 
       if (this._ss.SpecPriceSs !== null) {
          alert("מצטערים ארעה שגיאה,אנא נסה שנית")
@@ -2482,7 +2258,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
    }
 
 
-   public MoveToProductsShrion(ClientId) {
+   MoveToProductsShrion(ClientId) {
 
       this.AllProducts = decompress(localStorage.getItem('AllProducts'))
       this.AllProducts = JSON.parse(this.AllProducts)
@@ -2517,7 +2293,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
    }
 
 
-   public MoveToClientCard(ClientId) {
+   MoveToClientCard(ClientId) {
 
       if (this._ss.SpecPriceSs !== null) {
          alert("מצטערים ארעה שגיאה,אנא נסה שנית")
@@ -2552,7 +2328,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
    }
 
 
-   public MoveToClientHovot(ClientId) {
+   MoveToClientHovot(ClientId) {
 
       this._ss.AutoMoveHovot = 1
 
@@ -2593,7 +2369,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    //GENERAL FUNCTIONS //TOP
 
-   public ScrollUp() {
+   ScrollUp() {
       window.scrollTo(0, 0);
       this.virtualScroll.scrollToIndex(0);
    }
@@ -2610,7 +2386,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    //ALL SEARCH CLIENT FUNCTIONS// TOP
 
-   public ClearClientSearch() {
+   ClearClientSearch() {
 
       this._ss.AllClientsHoldSearch = "חיפוש"
 
@@ -2654,7 +2430,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
       }, 1000);
    }
 
-   public SearchClient() {
+   SearchClient() {
 
       this._ss.AllClientsHoldSearch = this.form.controls['ClientSearch'].value
 
@@ -2711,7 +2487,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    //ALL SEARCH CLIENT FUNCTIONS// BUTTOM
 
-   public OpenOrdersClients() {
+   OpenOrdersClients() {
 
       this._ss.AllClientsHoldSearch = "חיפוש"
 
@@ -2744,11 +2520,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
    //ADDED BY DESIGN // UP
 
 
-   public showPopup = false;
-   public shopRange = false;
-   public shopFilter = false;
-   public emptyResult = false;
-   public delivery = false;
+   showPopup = false;
+   shopRange = false;
+   shopFilter = false;
+   emptyResult = false;
+   delivery = false;
 
    showHidePopup(value: boolean, type?: string): void {
       this.shopRange = false;
@@ -2859,31 +2635,31 @@ export class ClientsComponent implements OnInit, OnDestroy {
       this.showLogoutPopup = value;
    }
 
-   public SendAllTeudotPop = false
+   SendAllTeudotPop = false
 
-   public ButtonsShowSentAllTeudot = true
+   ButtonsShowSentAllTeudot = true
 
-   public SentArray = []
+   SentArray = []
 
-   public Finish = false
+   Finish = false
 
 
-   public SendOpenTeudot() {
+   SendOpenTeudot() {
 
       this.SendAllTeudotPop = true
       this.Finish = false
    }
 
-   public CancelSendOpenTeudot() {
+   CancelSendOpenTeudot() {
       this.SendAllTeudotPop = false
       window.location.reload()
 
 
    }
 
-   public WichToSend = 0
-   public AllOrder
-   public SendOpenTeudotConfirm(NumberTeuda) {
+   WichToSend = 0
+   AllOrder
+   SendOpenTeudotConfirm(NumberTeuda) {
 
       this.WichToSend = NumberTeuda
 
@@ -3149,60 +2925,60 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    }
 
-   public AllOrderSwitch
-   public TotalSumOAllOrder = 0
-   public TotalSumOAllOrderPlusVat = 0
+   AllOrderSwitch
+   TotalSumOAllOrder = 0
+   TotalSumOAllOrderPlusVat = 0
 
-   public showHideFirstStep = false
-   public showHideSecondStep = false;
-   public showHideThreeStep = false;
-   public showHideFourStep = false;
-   public orderProcess = false;
-   public orderSuccess = false;
-   public CancelOrder = false
-   public orderError = false
-   public SendOrder = false
-   public SaveTeudaPop = false
-   public DeleteProductPop = false
-   public AllProductsSearch
+   showHideFirstStep = false
+   showHideSecondStep = false;
+   showHideThreeStep = false;
+   showHideFourStep = false;
+   orderProcess = false;
+   orderSuccess = false;
+   CancelOrder = false
+   orderError = false
+   SendOrder = false
+   SaveTeudaPop = false
+   DeleteProductPop = false
+   AllProductsSearch
 
-   public HelpPriceArizot = 0
+   HelpPriceArizot = 0
 
-   public ChoosenDeleteProduct
-   public ChoosenDeleteProductId
-   public NewCart
-   public CustDiscountShow = 0
-   public CustDiscountShowVat = 0
+   ChoosenDeleteProduct
+   ChoosenDeleteProductId
+   NewCart
+   CustDiscountShow = 0
+   CustDiscountShowVat = 0
 
-   public StatusOrder = 0
+   StatusOrder = 0
 
-   public Vorder = false
+   Vorder = false
 
-   public HearaNewOrder = ""
+   HearaNewOrder = ""
 
-   public OrderStatusNumberSend = "0"
-   public OrderStatusNumber = "0"
+   OrderStatusNumberSend = "0"
+   OrderStatusNumber = "0"
 
-   public SupplyDateTeuda = this.Date.toISOString().toString().slice(0, 10)
+   SupplyDateTeuda = this.Date.toISOString().toString().slice(0, 10)
 
-   public AllClientsHelp
+   AllClientsHelp
 
-   public DailyOrder = []
-   public DailyOrderAllorder
+   DailyOrder = []
+   DailyOrderAllorder
 
-   public OrderGood = false
-   public DrivingTruckPop = true
-   public BackArrowPop = true
-   public OrderInProgressLine
+   OrderGood = false
+   DrivingTruckPop = true
+   BackArrowPop = true
+   OrderInProgressLine
 
    timeLeft: number = 60;
    interval;
 
 
 
-   public ResForConfirmedOrder
+   ResForConfirmedOrder
 
-   public SendingTeuda() {
+   SendingTeuda() {
 
 
       if (this.AllOrder.find(order => order.TeudaPackQuantity == 0 && order.TeudaQuantity == 0 && order.TeudaBonusQuantity == 0)) {
@@ -3276,7 +3052,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 
 
-   public Teuda() {
+   Teuda() {
 
       setTimeout(() => {
 
@@ -3695,33 +3471,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
    shouldReceiptPopupShow = false;
    sendingReceipts = false;
 
@@ -3780,20 +3529,20 @@ export class ClientsComponent implements OnInit, OnDestroy {
       this.allreceiptsSent = true;
    }
 
-   public ButtonsShowSentAllTeudotOne = false
-   public SendOpenTeudotOnePop = false
-   public SendOpenTeudotOne() {
+   ButtonsShowSentAllTeudotOne = false
+   SendOpenTeudotOnePop = false
+   SendOpenTeudotOne() {
       this.SendOpenTeudotOnePop = true
 
    }
 
-   public CancelSendOpenTeudotOne() {
+   CancelSendOpenTeudotOne() {
       this.SendOpenTeudotOnePop = false
       window.location.reload()
 
    }
 
-   public SendOpenTeudotOneConfirm(ClientId, TypeNum, company, Type) {
+   SendOpenTeudotOneConfirm(ClientId, TypeNum, company, Type) {
 
       if (TypeNum !== null) {
 
@@ -3877,14 +3626,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 
 
-   public SendOpenTeudotOnePopConfirm = false
+   SendOpenTeudotOnePopConfirm = false
 
-   public CancelSendOpenTeudotOnePopConfirm() {
+   CancelSendOpenTeudotOnePopConfirm() {
 
       this.SendOpenTeudotOnePopConfirm = false
    }
 
-   public TeudaOne() {
+   TeudaOne() {
 
       setTimeout(() => {
 
@@ -3965,10 +3714,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
             // this.AllOrder[x].TeudaCreateDate = this.AllOrder[x].TeudaCreateDate ?? this.Date
             // this.AllOrder[x].ProductId =  this.AllOrder[x].ProductIdNoChange
             this.AllOrder[x].TeudaLineNum = x + 1
-            this.AllOrder[x].ProductName = this.AllOrder[x].Product_Name
-            this.AllOrder[x].TeudaQuantity = this.AllOrder[x].TeudaQuantity
-            this.AllOrder[x].TeudaPackQuantity = this.AllOrder[x].TeudaPackQuantity
-            this.AllOrder[x].TeudaBonusQuantity = this.AllOrder[x].TeudaBonusQuantity
             this.AllOrder[x].TeudaBonusPackQuantity = 0
             this.AllOrder[x].TeudaPrice = this.AllOrder[x].PermPrice
             this.AllOrder[x].TeudaItemNetPrice = this.AllOrder[x].Price
@@ -4228,32 +3973,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
                               }
 
+                              const lsArr = ["HearaNewOrder","HearaNewOrder1","HearaNewOrder2","HearaNewOrder3","HearaNewOrder4","SupplyDateTeuda"]
 
                               localStorage.removeItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-                              if (localStorage.getItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-                                 localStorage.removeItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-                              }
-                              if (localStorage.getItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-                                 localStorage.removeItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-                              }
-                              if (localStorage.getItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-                                 localStorage.removeItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-                              }
-                              if (localStorage.getItem("HearaNewOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-                                 localStorage.removeItem("HearaNewOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-                              }
-                              if (localStorage.getItem("HearaNewOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-                                 localStorage.removeItem("HearaNewOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+
+                              for (const ls of lsArr) {
+
+                                 localStorage.removeItem(ls + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+
                               }
 
-                              if (localStorage.getItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-                                 localStorage.removeItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-                              }
-
-                              this._ss.HearaNewOrder1 = ""
-                              this._ss.HearaNewOrder2 = ""
-                              this._ss.HearaNewOrder3 = ""
-                              this._ss.HearaNewOrder4 = ""
+                              this._ss.HearaNewOrder1 = this._ss.HearaNewOrder2 = this._ss.HearaNewOrder3 = this._ss.HearaNewOrder4 = ""
 
                               this.BackArrowPop = true
                               this.OrderGood = true

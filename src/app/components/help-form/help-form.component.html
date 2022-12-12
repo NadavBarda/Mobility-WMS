@@ -68,8 +68,8 @@
             </div>
           </div>
           <div class="auth__actions">
-            <button type="submit" class="submit-button" [attr.disabled]="form.invalid || null" [ngClass]="{'gray-background':form.invalid}">
-              <span class="submit-button__text submit-button__text_without-img">שלח</span>
+            <button type="submit" class="submit-button" [attr.disabled]="form.invalid || sending || null" [ngClass]="{'gray-background':form.invalid}">
+              <span class="submit-button__text submit-button__text_without-img" style="direction:rtl;">{{sending ? 'שולח...' : 'שלח'}}</span>
             </button>
           </div>
           <div class="auth__actions">

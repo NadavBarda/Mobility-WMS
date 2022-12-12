@@ -280,6 +280,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
       DocTotal: totalCash + chequesTotal,
       ClientID: this.OneClientInfo.ClientId,
       AgentID: this._ss.AgentIdConnected,
+      Company:this._ss.CompanyNum || 1,
       receiptArray,
     }
 

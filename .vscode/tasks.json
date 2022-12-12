@@ -31,6 +31,7 @@
             "script": "test:e2e",
             "group": "test",
             "presentation": {
+                "reveal": "silent",
                 "panel": "shared"
             },
             "runOptions": {

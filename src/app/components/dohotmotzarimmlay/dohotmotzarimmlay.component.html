@@ -90,9 +90,9 @@
         <tbody class="report-table__table-body">
 
           <tr *ngFor="let ap of AllProducts;trackBy:trackByFnProduct" (click)="handlePopup(ap.ProductId)">
-            <td class="report-table__table-body-name" *ngIf="this._ss.CustomerInformation.CustExtra5 !== '1' ">
+            <td class="report-table__table-body-name" *ngIf="_ss.CustomerInformation.CustExtra5 !== '1' ">
               {{ap.Product_Name}}</td>
-            <td class="report-table__table-body-name" *ngIf="this._ss.CustomerInformation.CustExtra5 === '1' ">
+            <td class="report-table__table-body-name" *ngIf="_ss.CustomerInformation.CustExtra5 === '1' ">
               {{ap.Product_NameD}}</td>
             <td class="report-table__table-body-quantity" dir="ltr">{{ap.Stock| number:'1.0-2':'en-US'}}</td>
             <td class="report-table__table-body-quantity" dir="ltr">{{ap.Price| shekels}}</td>
@@ -132,8 +132,8 @@
           <div class="client-profile__image image col">
             <img src="/assets/images/client-profile/comment-icon.svg" alt="image">
           </div>
-          <div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">{{prod.HeadLineStr}}</div>
-          <div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+          <div class="client-profile__title col" style="font-size: 16px;font-weight: 600;line-height: 18px;">{{prod.HeadLineStr}}</div>
+          <div class="client-profile__value col justify-align-center" style="font-size: 16px;font-weight: 600;line-height: 18px;">
             {{prod.DataLineStr}}</div>
           <div class="client-profile__icon image col"></div>
 

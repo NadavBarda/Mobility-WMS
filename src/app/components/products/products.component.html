@@ -154,18 +154,26 @@
               <img src="/assets/images/filters/layers-icon.svg" alt="photo">
             </div>
           </div>
+          <div class="filter-sort__row" *ngIf="windowWidth < 768 &&  !ItemExtraOne.length"
+            (click)="Shchichim(0)">
+            <span class="filter-sort__row-name">פופולרי</span>
+            <div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+              <img src="/assets/images/filters/layers-icon.svg" alt="photo">
+            </div>
+          </div>
           <!-- <div class="filter-sort__row" style="gap: 0.2rem;">
             <span class="filter-sort__row-name">סריקה</span>
               <mat-icon fontIcon="qr_code_scanner"></mat-icon>
           </div> -->
           <div class="filter-sort__row filter-sort__row_double" *ngIf="windowWidth < 768">
-            <div class="filter-sort__row-block" (click)="OpenSanen()">
+            <div class="filter-sort__row-block" (click)="OpenSanen()"  *ngIf="ItemExtraOne && ItemExtraOne.length">
               <span class="filter-sort__row-name">סנן</span>
               <div class="filter-sort__row-img image">
                 <img src="/assets/images/filters/filter.svg" alt="photo">
               </div>
             </div>
             <div class="filter-sort__row-block filter-sort__row-block_active"
+            [attr.data-show-before]="!!ItemExtraOne && !!ItemExtraOne.length"
               (click)="showHideSortPopup(true, 'remember')">
               <span class="filter-sort__row-name">מיין</span>
               <div class="filter-sort__row-img image">
@@ -181,14 +189,22 @@
                 <img src="/assets/images/filters/layers-icon.svg" alt="photo">
               </div>
             </div>
+            <div class="filter-sort__row" *ngIf="!ItemExtraOne.length"
+            (click)="Shchichim(0)">
+            <span class="filter-sort__row-name">פופולרי</span>
+            <div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+              <img src="/assets/images/filters/layers-icon.svg" alt="photo">
+            </div>
+          </div>
             <div class="filter-sort__row filter-sort__row_double">
-              <div class="filter-sort__row-block" (click)="OpenSanen()">
+              <div class="filter-sort__row-block" (click)="OpenSanen()"  *ngIf="ItemExtraOne && ItemExtraOne.length">
                 <span class="filter-sort__row-name">סנן</span>
                 <div class="filter-sort__row-img image">
                   <img src="/assets/images/filters/filter.svg" alt="photo">
                 </div>
               </div>
               <div class="filter-sort__row-block filter-sort__row-block_active"
+              [attr.data-show-before]="!!ItemExtraOne && !!ItemExtraOne.length"
                 (click)="showHideSortPopup(true, 'remember')">
                 <span class="filter-sort__row-name">מיין</span>
                 <div class="filter-sort__row-img image">
@@ -798,7 +814,7 @@
                         </div>
                       </div>
                       <div class="order-product__item-count order-product__item-count_margin much-bigger-font"
-                        *ngIf="ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'productPopup'">
+                        *ngIf="(ap.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'productPopup') && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.CustomerInformation.DocType===88">
                         <div class="order-product__item-count bigger-font">
                           <div class="order-product__item-count-info" appGetBackground [Stock]="ap.ItemExtra5">!</div>
                           <div class="order-product__item-count-text">מלאי</div>
@@ -2640,16 +2656,17 @@
         <!--========================================================================================================================================================================================-->
         <!--========================================================================================================================================================================================-->
         <!--========================================================================================================================================================================================-->
-        <cdk-virtual-scroll-viewport itemSize="{{330}}" class="example-viewport"
+        <cdk-virtual-scroll-viewport itemSize="{{_ss.CustomerInformation.ShowProduct !== '7' ? 330 : 200}}" class="example-viewport"
           *ngIf="productType === setProductSmallView() && windowWidth < 768 && SeeImagesGeneral === 0"
           minBufferPx="{{330*2*2}}" maxBufferPx="{{330*2*2*2*2}}" [style]="filterSortActive ? 'top:237px':''">
           <div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
             <div class="product-row product-row__small"
+
               *cdkVirtualFor="let row of AllProducts | toMatrix:2; let idx = index">
               <div class="order-product__item" *ngFor="let product of row; let i = index"
                 [ngClass]="{'main-background':_ss.CustomerInformation.SpecificCompanyVersion === '1', 'secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}"
-                style="touch-action: manipulation;height: 310px;flex:1" id="Product{{product.ProductId}}"
-                [ngStyle]="{'padding':_ss.CustomerInformation.ShowProduct == '1' ? '0' : null}">
+                style="touch-action: manipulation;flex:1" id="Product{{product.ProductId}}"
+                [ngStyle]="{'padding':_ss.CustomerInformation.ShowProduct == '1' ? '0' : null,'min-height':_ss.CustomerInformation.ShowProduct !== '7' ? '' : 'unset','height.px':_ss.CustomerInformation.ShowProduct !== '7' ? 310 : 180}">
                 <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                   *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
                   +<span id="Bonus{{product.ProductId}}">{{product.TeudaBonusQuantity}} </span>
@@ -2681,7 +2698,7 @@
                 <h2 class="order-product__item-title" style="height: 50px;font-size: 17px"
                   *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
                   {{product.Product_Name.toString().slice(0,39)}}</h2>
-                <div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct !== '1'">
+                <div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct !== '1' && _ss.CustomerInformation.ShowProduct !== '7'">
                   <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1'">
                     <div class="order-product__item-count-text">קוד:</div>
                     <div class="order-product__item-count-number">{{product.ProductId}}</div>

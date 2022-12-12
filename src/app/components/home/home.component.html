@@ -10,7 +10,7 @@
             <img src="/assets/images/arrow-back.svg" alt="התנתק">
           </div>
           <a class="nav-button__link" (click)="DisconnectAndMoveToLogin()"> התנתק </a> -->
-          <div class="call-control" (click)="router.navigate(['help'])">
+          <div class="call-control" (click)="_router.navigate(['help'])">
             <span class="call-control__text"> קריאת שירות </span>
             <img width="auto" height="16px" src="/assets/images/bell.svg" alt="''" class="call-control__icon" />
           </div>
@@ -101,7 +101,7 @@
 
 
   <!-- markup for popup -->
-  <div class="popup" *ngIf="UpdateSystem === true">
+  <!-- <div class="popup" *ngIf="UpdateSystem === true">
     <div class="overlay"></div>
     <div class="order-cart__popup popup__content">
       <div class="popup__close" (click)="NoUpdate()"></div>
@@ -118,7 +118,7 @@
         </button>
       </div>
     </div>
-  </div>
+  </div> -->
   <!-- end markup for popup -->
 
   <!-- markup for popup -->
@@ -256,7 +256,7 @@
           <div class="main-menu__col-title">התנתקות</div>
         </div>
         <div class="main-menu__border"></div>
-        <div class="main-menu__col" (click)="handleOpenRefreshPopup()" style="margin-top: 25px;">
+        <div class="main-menu__col" (click)="refreshCustomerInformation()" style="margin-top: 25px;">
           <div class="main-menu__col-title">רענון </div>
         </div>
         <div class="main-menu__border"></div>
@@ -303,7 +303,7 @@
 
 
 <!-- markup for logout popup -->
-<div class="popup" *ngIf="ChangeCustNum === true">
+<!-- <div class="popup" *ngIf="ChangeCustNum === true">
   <div class="overlay"></div>
   <div class="popup__content popup__content_logout">
     <div class="popup__close" (click)="ChangeCustNum = false"></div>
@@ -325,7 +325,7 @@
       </button>
     </div>
   </div>
-</div>
+</div> -->
 <!-- end markup for logout popup -->
 
 <!-- markup for logout popup -->
@@ -353,7 +353,7 @@
 <!-- end markup for logout popup -->
 
 <!-- markup for logout popup -->
-<div class="popup" *ngIf="RefreshCode === true">
+<!-- <div class="popup" *ngIf="RefreshCode === true">
   <div class="overlay"></div>
   <div class="popup__content popup__content_logout">
     <div class="popup__close" (click)="RefreshCode = false"></div>
@@ -375,7 +375,7 @@
       </div>
     </form>
   </div>
-</div>
+</div> -->
 <!-- end markup for logout popup -->
 
 <!-- markup for logout popup -->

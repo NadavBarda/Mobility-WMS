@@ -75,14 +75,21 @@ export class HelpFormComponent implements OnInit {
 
   subjects = ['בעיית תקשורת', 'נתונים לא נכונים', 'חסר לי משהו']
 
+  sending = false;
+
   async handleSubmit() {
+
+    this.sending = true;
 
     const sub = this.subjects[this.form.controls.subject.value]
 
     this._ss.sendEmail({ ...this.form.value, subject: sub }).subscribe({next:() => {
-      this.main = false;
+
+      this.main = this.sending = false;
+
     },error:err=>{
       alert('ישנה תקלת שרת, אנא נסו שוב מאוחר יותר')
+      this.sending = false;
     }})
   }
 

@@ -53,8 +53,8 @@ import { AdminUsersComponent } from './components/admin-users/admin-users.compon
 import { DohotAgentCategoriesPerformanceComponent } from './components/dohot-agent-categories-performance/dohot-agent-categories-performance.component';
 import { ItemExtraReportComponent } from './components/item-extra-report/item-extra-report.component';
 import { NewReceiptComponent } from './components/new-receipt/new-receipt.component';
-import { IsReceiptNotSavedGuard } from './Guards/is-receipt-not-saved.guard';
 import { HelpFormComponent } from './components/help-form/help-form.component';
+import { SpecialsComponent } from './components/specials/specials.component';
 
 
 const routes: Routes = [
@@ -124,6 +124,7 @@ const routes: Routes = [
   { path: 'dohot-agent-categories-performance', component: DohotAgentCategoriesPerformanceComponent },
   { path: 'item-extra-report-component', component: ItemExtraReportComponent },
   { path: 'new-receipt', component: NewReceiptComponent },
+  { path: 'specials', component: SpecialsComponent },
   { path: "**", redirectTo: "" }
 
 ];
