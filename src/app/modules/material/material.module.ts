@@ -10,33 +10,36 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatBadgeModule } from '@angular/material/badge';
+import { MatRadioModule } from '@angular/material/radio';
 
 @NgModule({
-  declarations: [],
-  imports: [
-    CommonModule,
-    MatProgressSpinnerModule,
-    MatFormFieldModule,
-    MatSelectModule,
-    MatIconModule,
-    MatButtonModule,
-    MatInputModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
-    MatChipsModule,
-    MatBadgeModule,
-  ],
-  exports: [
-    MatProgressSpinnerModule,
-    MatFormFieldModule,
-    MatSelectModule,
-    MatIconModule,
-    MatButtonModule,
-    MatInputModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
-    MatChipsModule,
-    MatBadgeModule,
-  ],
+	declarations: [],
+	imports: [
+		CommonModule,
+		MatProgressSpinnerModule,
+		MatFormFieldModule,
+		MatSelectModule,
+		MatIconModule,
+		MatButtonModule,
+		MatInputModule,
+		MatDatepickerModule,
+		MatNativeDateModule,
+		MatChipsModule,
+		MatBadgeModule,
+		MatRadioModule,
+	],
+	exports: [
+		MatProgressSpinnerModule,
+		MatFormFieldModule,
+		MatSelectModule,
+		MatIconModule,
+		MatButtonModule,
+		MatInputModule,
+		MatDatepickerModule,
+		MatNativeDateModule,
+		MatChipsModule,
+		MatBadgeModule,
+		MatRadioModule,
+	],
 })
-export class MaterialModule { }
+export class MaterialModule {}

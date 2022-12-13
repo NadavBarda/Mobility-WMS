@@ -12,45 +12,38 @@ import { compress } from 'lz-string';
 import { CustomerInformationGolSahar } from 'src/mocks';
 
 describe('FallbacksrcDirective', () => {
-  let de: DebugElement;
-  let _ss: StoreService;
-  let fixture: ComponentFixture<ProductsComponent>;
+	let de: DebugElement;
+	let _ss: StoreService;
+	let fixture: ComponentFixture<ProductsComponent>;
 
-  let renderer2: Renderer2;
+	let renderer2: Renderer2;
 
-  beforeEach(async () => {
-    localStorage.setItem(
-      'CustomerInformation',
-      compress(JSON.stringify(CustomerInformationGolSahar))
-    );
+	beforeEach(async () => {
+		localStorage.setItem('CustomerInformation', compress(JSON.stringify(CustomerInformationGolSahar)));
 
-    const storeServiceSpy = jasmine.createSpyObj<StoreService>('StoreService', [
-      'CustomerInformation',
-    ]);
-    storeServiceSpy.CustomerInformation.and.returnValue(
-      CustomerInformationGolSahar
-    );
+		const storeServiceSpy = jasmine.createSpyObj<StoreService>('StoreService', ['CustomerInformation']);
+		storeServiceSpy.CustomerInformation.and.returnValue(CustomerInformationGolSahar);
 
-    await TestBed.configureTestingModule({
-      declarations: [ProductsComponent],
-      providers: [
-        Renderer2,
-        FormBuilder,
-        StoreService,
-        { provide: HttpClient, useClass: HttpClientTestingModule },
-        { provide: Router, useClass: RouterTestingModule },
-      ],
-    }).compileComponents();
+		await TestBed.configureTestingModule({
+			declarations: [ProductsComponent],
+			providers: [
+				Renderer2,
+				FormBuilder,
+				StoreService,
+				{ provide: HttpClient, useClass: HttpClientTestingModule },
+				{ provide: Router, useClass: RouterTestingModule },
+			],
+		}).compileComponents();
 
-    fixture = TestBed.createComponent(ProductsComponent);
+		fixture = TestBed.createComponent(ProductsComponent);
 
-    de = fixture.debugElement;
-    renderer2 = fixture.componentRef.injector.get<Renderer2>(Renderer2 as Type<Renderer2>);
-  });
+		de = fixture.debugElement;
+		renderer2 = fixture.componentRef.injector.get<Renderer2>(Renderer2 as Type<Renderer2>);
+	});
 
-  xit('should create an instance', () => {
-    const directive = new FallbacksrcDirective(_ss, renderer2, de);
+	xit('should create an instance', () => {
+		const directive = new FallbacksrcDirective(_ss, renderer2, de);
 
-    expect(directive).toBeTruthy();
-  });
+		expect(directive).toBeTruthy();
+	});
 });
