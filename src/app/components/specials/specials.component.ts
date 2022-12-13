@@ -143,7 +143,10 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	dateSortArr = [true, false, false, false, false];
 
-	minDate = new Date();
+	year = 31_104_000_000;
+
+  dates = { min: new Date(), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
+
 
 	agentsToGet = [];
 
@@ -152,13 +155,14 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	agentControl = new FormControl<string[]>([]);
 	docTypeControl = new FormControl<string[]>([]);
 
+  isEdittingSpecial = false;
+
 	form = this._fb.group({
-		ClientSearch: ['', Validators.required],
-		FromDate: ['', Validators.required],
-		ToDate: ['', [Validators.required, Validators.min(this.minDate.getTime())]],
-		DocType: this.docTypeControl,
-		Agent: this.agentControl,
-		Page: this.numOfItemsPerPage,
+    name: ['', Validators.required],
+    startDate:[this.dates.min, Validators.required],
+    endDate:[this.dates.min, Validators.required],
+    clients: this._fb.array([]),
+    products: this._fb.array([]),
 	});
 
 	ngOnInit(): void {
@@ -478,51 +482,51 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		history.back();
 	}
 
-	SearchClear() {
-		window.scrollTo(0, 0);
+	// SearchClear() {
+	// 	window.scrollTo(0, 0);
 
-		const numOfItems = this.form.controls['Page'].value;
+	// 	const numOfItems = this.form.controls['Page'].value;
 
-		this.form.reset();
-		this.form.controls['Page'].setValue(numOfItems);
-		this.form.controls.Agent.setValue([]);
-		this.form.controls.DocType.setValue([]);
-		this.currentPage = 1;
+	// 	this.form.reset();
+	// 	this.form.controls['Page'].setValue(numOfItems);
+	// 	this.form.controls.Agent.setValue([]);
+	// 	this.form.controls.DocType.setValue([]);
+	// 	this.currentPage = 1;
 
-		this.HelpAllClients = [];
-		this.allSpecials = [];
+	// 	this.HelpAllClients = [];
+	// 	this.allSpecials = [];
 
-		this.dateSortArr = this.dateSortArr.map((bool, i) => i < 1);
+	// 	this.dateSortArr = this.dateSortArr.map((bool, i) => i < 1);
 
-		let maxLoop = this.allSpecialsSearch.length;
-		for (let x = 0; x < maxLoop; x++) {
-			this.allSpecials.push(this.allSpecialsSearch[x]);
-		}
-	}
-	SearchClient() {
-		window.scrollTo(0, 0);
+	// 	let maxLoop = this.allSpecialsSearch.length;
+	// 	for (let x = 0; x < maxLoop; x++) {
+	// 		this.allSpecials.push(this.allSpecialsSearch[x]);
+	// 	}
+	// }
+	// SearchClient() {
+	// 	window.scrollTo(0, 0);
 
-		this.HelpAllClients = this.allSpecials = [];
+	// 	this.HelpAllClients = this.allSpecials = [];
 
-		this.currentPage = 1;
+	// 	this.currentPage = 1;
 
-		const value = this.form.controls['ClientSearch'].value?.toLowerCase?.();
+	// 	const value = this.form.controls['ClientSearch'].value?.toLowerCase?.();
 
-		if (!value) {
-			this.allSpecials = this.allSpecialsSearch;
-		} else {
-			const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
+	// 	if (!value) {
+	// 		this.allSpecials = this.allSpecialsSearch;
+	// 	} else {
+	// 		const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
 
-			this.allSpecials = this.allSpecialsSearch.filter(
-				client => pattern.test(client.Client_Name || '') || pattern.test(client.ClientId || ''),
-			);
-		}
+	// 		this.allSpecials = this.allSpecialsSearch.filter(
+	// 			client => pattern.test(client.Client_Name || '') || pattern.test(client.ClientId || ''),
+	// 		);
+	// 	}
 
-		this.currentPage =
-			Math.ceil(this.allSpecials.length / this.numOfItemsPerPage) < this.currentPage
-				? Math.ceil(this.allSpecials.length / this.numOfItemsPerPage)
-				: this.allSpecials.length && !this.currentPage
-				? 1
-				: this.currentPage;
-	}
+	// 	this.currentPage =
+	// 		Math.ceil(this.allSpecials.length / this.numOfItemsPerPage) < this.currentPage
+	// 			? Math.ceil(this.allSpecials.length / this.numOfItemsPerPage)
+	// 			: this.allSpecials.length && !this.currentPage
+	// 			? 1
+	// 			: this.currentPage;
+	// }
 }
