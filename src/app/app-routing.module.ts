@@ -36,7 +36,6 @@ import { DohotmotzarimmlayComponent } from './components/dohotmotzarimmlay/dohot
 import { DohotmotzarimreverseComponent } from './components/dohotmotzarimreverse/dohotmotzarimreverse.component';
 import { DohotteudotComponent } from './components/dohotteudot/dohotteudot.component';
 import { DohotteudoteachComponent } from './components/dohotteudoteach/dohotteudoteach.component';
-// import { GraphComponent } from './components/graph/graph.component';
 import { HomeComponent } from './components/home/home.component';
 import { LoginComponent } from './components/login/login.component';
 import { MismachimComponent } from './components/mismachim/mismachim.component';
@@ -46,7 +45,6 @@ import { PrivacyComponent } from './components/privacy/privacy.component';
 import { ProductsComponent } from './components/products/products.component';
 import { TeudaComponent } from './components/teuda/teuda.component';
 import { AdminGoalsComponent } from './components/admin-goals/admin-goals.component';
-import { AdminGoalsClientsComponent } from './components/admin-goals-clients/admin-goals-clients.component';
 import { BarcodeReaderComponent } from './components/barcode-reader/barcode-reader.component';
 import { DohotbizoimyaadimComponent } from './components/dohotbizoimyaadim/dohotbizoimyaadim.component';
 import { AdminUsersComponent } from './components/admin-users/admin-users.component';
@@ -56,81 +54,70 @@ import { NewReceiptComponent } from './components/new-receipt/new-receipt.compon
 import { HelpFormComponent } from './components/help-form/help-form.component';
 import { SpecialsComponent } from './components/specials/specials.component';
 
-
 const routes: Routes = [
-
-  { path: "", component: LoginComponent },
-  { path: "login", component: LoginComponent },
-  { path: "admin", component: AdminComponent },
-  { path: "home", component: HomeComponent },
-  { path: 'help', component: HelpFormComponent },
-  { path: "clientcard", component: ClientcardComponent },
-  { path: "clients", component: ClientsComponent },
-  { path: "teuda", component: TeudaComponent },
-  { path: "products", component: ProductsComponent },
-  { path: "clientteudot", component: ClientteudotComponent },
-  { path: "clientteudoteach", component: ClientteudoteachComponent },
-  {
-    path: "clienthovot", component: ClienthovotComponent,
-    // canDeactivate:[IsReceiptNotSavedGuard]
-  },
-  { path: "clienthovoteach", component: ClienthovoteachComponent },
-  { path: "dohot", component: DohotComponent },
-  { path: "dailyreport", component: DailyreportComponent },
-  { path: "dailyreporteach", component: DailyreporteachComponent },
-  { path: "dohotteudot", component: DohotteudotComponent },
-  { path: "dohotmotzarim", component: DohotmotzarimComponent },
-  { path: "dohotmotzarimmlay", component: DohotmotzarimmlayComponent },
-  { path: "dohotlekohot", component: DohotlekohotComponent },
-  { path: "dohotlekohothovot", component: DohotlekohothovotComponent },
-  { path: "dohotlekohotbydate", component: DohotlekohotbydateComponent },
-  { path: "dohotteudoteach", component: DohotteudoteachComponent },
-  { path: "mobilitydashbord", component: MobilitydashbordComponent },
-  {
-    path: "graph",
-    loadChildren: () => import('./modules/graph/graph.module').then(m => m.GraphModule)
-  },
-  { path: "dohotbizoim", component: DohotbizoimComponent },
-  { path: "dohotbizoimagent", component: DohotbizoimagentComponent },
-  { path: "dohotbizoimlekohot", component: DohotbizoimlekohotComponent },
-  { path: "dohotbizoimgvia", component: DohotbizoimgviaComponent },
-  { path: "dohotbizoimgvia-admin", component: DohotbizoimgviaComponent },
-  { path: "mobilitydashbord", component: MobilitydashbordComponent },
-  { path: "admin-goals", component: AdminGoalsComponent },
-  { path: 'admin-goals-clients', component: AdminGoalsClientsComponent },
-  { path: "adminbizoahevra", component: AdminbizoahevraComponent },
-  { path: "adminbizoateudot", component: AdminbizoateudotComponent },
-  { path: "dohmechira", component: DohmechiraComponent },
-  { path: "dohbakara", component: DohbakaraComponent },
-  { path: "dohotbizoimazmanot", component: DohotbizoimazmanotComponent },
-  { path: "adminbizoaazmanot", component: AdminbizoaazmanotComponent },
-  { path: "admindohotproducts", component: AdmindohotproductsComponent },
-  { path: "admincake", component: AdmincakeComponent },
-  { path: "clientactiv", component: ClientactivComponent },
-  { path: "clientactiv2", component: Clientactiv2Component },
-  { path: "clientactiv3", component: Clientactiv3Component },
-  { path: "adminactiv", component: AdminactivComponent },
-  { path: "bizoimlekohotyear", component: BizoimlekohotyearComponent },
-  { path: "bizoimlekohotyear-admin", component: BizoimlekohotyearComponent },
-  { path: "mismachim", component: MismachimComponent },
-  { path: "mismachim-receipts", component: MismachimComponent },
-  { path: "mismachimeach", component: MismachimeachComponent },
-  { path: "dohotdinamicagent", component: DohotdinamicagentComponent },
-  { path: "privacy", component: PrivacyComponent },
-  { path: "dohotmotzarimreverse", component: DohotmotzarimreverseComponent },
-  { path: 'barcode-reader', component: BarcodeReaderComponent },
-  { path: 'dohotbizoimyaadim', component: DohotbizoimyaadimComponent },
-  { path: 'admin-users', component: AdminUsersComponent },
-  { path: 'dohot-agent-categories-performance', component: DohotAgentCategoriesPerformanceComponent },
-  { path: 'item-extra-report-component', component: ItemExtraReportComponent },
-  { path: 'new-receipt', component: NewReceiptComponent },
-  { path: 'specials', component: SpecialsComponent },
-  { path: "**", redirectTo: "" }
-
+	{ path: '', component: LoginComponent },
+	{ path: 'admin', component: AdminComponent },
+	{ path: 'admin-goals', component: AdminGoalsComponent },
+	{ path: 'admin-users', component: AdminUsersComponent },
+	{ path: 'admin-activ', component: AdminactivComponent },
+	{ path: 'admin-bizoa-azmanot', component: AdminbizoaazmanotComponent },
+	{ path: 'admin-bizoa-hevra', component: AdminbizoahevraComponent },
+	{ path: 'admin-bizoa-teudot', component: AdminbizoateudotComponent },
+	{ path: 'admin-cake', component: AdmincakeComponent },
+	{ path: 'admin-dohot-products', component: AdmindohotproductsComponent },
+	{ path: 'barcode-reader', component: BarcodeReaderComponent },
+	{ path: 'bizoim-lekohot-year', component: BizoimlekohotyearComponent },
+	{ path: 'bizoim-lekohot-year-admin', component: BizoimlekohotyearComponent },
+	{ path: 'client-activ', component: ClientactivComponent },
+	{ path: 'client-activ2', component: Clientactiv2Component },
+	{ path: 'client-activ3', component: Clientactiv3Component },
+	{ path: 'client-card', component: ClientcardComponent },
+	{ path: 'client-hovot', component: ClienthovotComponent },
+	{ path: 'client-hovot-each', component: ClienthovoteachComponent },
+	{ path: 'clients', component: ClientsComponent },
+	{ path: 'client-teudot', component: ClientteudotComponent },
+	{ path: 'client-teudot-each', component: ClientteudoteachComponent },
+	{ path: 'daily-report', component: DailyreportComponent },
+	{ path: 'daily-report-each', component: DailyreporteachComponent },
+	{ path: 'dohot-agent-categories-performance', component: DohotAgentCategoriesPerformanceComponent },
+	{ path: 'doh-bakara', component: DohbakaraComponent },
+	{ path: 'doh-mechira', component: DohmechiraComponent },
+	{ path: 'dohot-bizoim', component: DohotbizoimComponent },
+	{ path: 'dohot-bizoim-agent', component: DohotbizoimagentComponent },
+	{ path: 'dohot-bizoim-gvia', component: DohotbizoimgviaComponent },
+	{ path: 'dohot-bizoim-lekohot', component: DohotbizoimlekohotComponent },
+	{ path: 'dohot-bizoim-yaadim', component: DohotbizoimyaadimComponent },
+	{ path: 'dohot-dinamic-agent', component: DohotdinamicagentComponent },
+	{ path: 'dohot-motzarim-reverse', component: DohotmotzarimreverseComponent },
+	{ path: 'dohot-lekohot', component: DohotlekohotComponent },
+	{ path: 'dohot-lekohot-by-date', component: DohotlekohotbydateComponent },
+	{ path: 'dohot-lekohot-hovot', component: DohotlekohothovotComponent },
+	{ path: 'dohot-teudot-each', component: DohotteudoteachComponent },
+	{ path: 'dohot', component: DohotComponent },
+	{ path: 'dohot-bizoim-azmanot', component: DohotbizoimazmanotComponent },
+	{ path: 'dohot-bizoim-gvia-admin', component: DohotbizoimgviaComponent },
+	{ path: 'dohot-teudot', component: DohotteudotComponent },
+	{ path: 'dohot-motzarim', component: DohotmotzarimComponent },
+	{ path: 'dohot-motzarim-mlay', component: DohotmotzarimmlayComponent },
+	{ path: 'graph', loadChildren: () => import('./modules/graph/graph.module').then(m => m.GraphModule) },
+	{ path: 'help', component: HelpFormComponent },
+	{ path: 'home', component: HomeComponent },
+	{ path: 'item-extra-report-component', component: ItemExtraReportComponent },
+	{ path: 'login', component: LoginComponent },
+	{ path: 'mobilitydashbord', component: MobilitydashbordComponent },
+	{ path: 'mismachim', component: MismachimComponent },
+	{ path: 'mismachim-each', component: MismachimeachComponent },
+	{ path: 'mismachim-receipts', component: MismachimComponent },
+	{ path: 'new-receipt', component: NewReceiptComponent },
+	{ path: 'privacy', component: PrivacyComponent },
+	{ path: 'products', component: ProductsComponent },
+	{ path: 'teuda', component: TeudaComponent },
+	{ path: 'specials', component: SpecialsComponent },
+	{ path: '**', redirectTo: '' },
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
-  exports: [RouterModule]
+	imports: [RouterModule.forRoot(routes)],
+	exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}
