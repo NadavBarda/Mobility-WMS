@@ -161,6 +161,8 @@ export class SpecialsComponent implements OnInit, OnDestroy {
     name: ['', Validators.required],
     startDate:[this.dates.min, Validators.required],
     endDate:[this.dates.min, Validators.required],
+	
+    status: [true, Validators.required],
     clients: this._fb.array([]),
     products: this._fb.array([]),
 	});
