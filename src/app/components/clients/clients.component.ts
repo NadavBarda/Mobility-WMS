@@ -3713,6 +3713,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
             this.AllOrder[x].TeudaCreateDate = this.Date
             // this.AllOrder[x].TeudaCreateDate = this.AllOrder[x].TeudaCreateDate ?? this.Date
             // this.AllOrder[x].ProductId =  this.AllOrder[x].ProductIdNoChange
+
+            // * Line is important, do not remove
+            this.AllOrder[x].ProductName = this.AllOrder[x].Product_Name
+
+
             this.AllOrder[x].TeudaLineNum = x + 1
             this.AllOrder[x].TeudaBonusPackQuantity = 0
             this.AllOrder[x].TeudaPrice = this.AllOrder[x].PermPrice
@@ -3742,11 +3747,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
             this.AllOrder[x].TeudaNumDupFrom = ""
             this.AllOrder[x].TuedaErpDocNum = ""
             this.AllOrder[x].TeuddaErpErrMessage = ""
-            this.AllOrder[x].TeudaRemark = this.AllOrder[x].TeudaRemark || (this.HearaNewOrder || "").replace(/[%,"\/\\<>=]/g, "")
-            this.AllOrder[x].TeudaRemark1 = this.AllOrder[x].TeudaRemark1 || (this._ss.HearaNewOrder1 || "").replace(/[%,"\/\\<>=]/g, "")
-            this.AllOrder[x].TeudaRemark2 = this.AllOrder[x].TeudaRemark2 || (this._ss.HearaNewOrder2 || "").replace(/[%,"\/\\<>=]/g, "")
-            this.AllOrder[x].TeudaRemark3 = this.AllOrder[x].TeudaRemark3 || (this._ss.HearaNewOrder3 || "").replace(/[%,"\/\\<>=]/g, "")
-            this.AllOrder[x].TeudaRemark4 = this.AllOrder[x].TeudaRemark4 || (this._ss.HearaNewOrder4 || "").replace(/[%,"\/\\<>=]/g, "")
+            this.AllOrder[x].TeudaRemark = (this.AllOrder[x].TeudaRemark || (this.HearaNewOrder || "")).replace(/[%,"\/\\<>=]/g, "")
+            this.AllOrder[x].TeudaRemark1 = (this.AllOrder[x].TeudaRemark1 || (this._ss.HearaNewOrder1 || "")).replace(/[%,"\/\\<>=]/g, "")
+            this.AllOrder[x].TeudaRemark2 = (this.AllOrder[x].TeudaRemark2 || (this._ss.HearaNewOrder2 || "")).replace(/[%,"\/\\<>=]/g, "")
+            this.AllOrder[x].TeudaRemark3 = (this.AllOrder[x].TeudaRemark3 || (this._ss.HearaNewOrder3 || "")).replace(/[%,"\/\\<>=]/g, "")
+            this.AllOrder[x].TeudaRemark4 = (this.AllOrder[x].TeudaRemark4 || (this._ss.HearaNewOrder4 || "")).replace(/[%,"\/\\<>=]/g, "")
             this.AllOrder[x].TeudaRemark5 = this.AllOrder[x].TeudaRemark5 || ""
             this.AllOrder[x].TeudaDeliveryAddr = this._ss.OneClientInfo.Address
             this.AllOrder[x].TeudaDeliveryCity = this._ss.OneClientInfo.CustCity
@@ -3756,7 +3761,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
             // this.AllOrder[x].IfChangePriceOrDisc = 0
             this.AllOrder[x].TotalLines = this.AllOrder.length
             this.AllOrder[x].PicName = ""
-            this.AllOrder[x].Stock = this.AllOrder[x].Stock
             this.AllOrder[x].Longitude = ""
             this.AllOrder[x].Latitude = ""
             this.AllOrder[x].TeudaUnitPerPack = this.AllOrder[x].ItemPack

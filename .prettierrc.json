@@ -1,5 +1,5 @@
 {
-	"tabWidth": 2,
+	"tabWidth": 4,
 	"useTabs": true,
 	"singleQuote": true,
 	"semi": true,
@@ -7,5 +7,6 @@
 	"arrowParens": "avoid",
 	"trailingComma": "all",
 	"bracketSameLine": true,
-	"printWidth": 120
+	"printWidth": 120,
+	"endOfLine": "auto"
 }
