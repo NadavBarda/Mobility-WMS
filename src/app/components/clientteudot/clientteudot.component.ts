@@ -42,7 +42,7 @@ export class ClientteudotComponent implements OnInit {
               for (let x = 0; x < this._ss.AllOrdersDetailsClient.length; x++) {
 
                 const {Client_Id,TeudaNum} = this._ss.AllOrdersDetailsClient[x]
-                
+
                 if (Client_Id === this._ss.OneClientInfo.ClientId) {
                   let data = this.TeudotPerClient.find(ob => ob.TeudaNum === TeudaNum);
                   if (data === undefined) {
@@ -83,7 +83,7 @@ export class ClientteudotComponent implements OnInit {
     }
 
     this._ss.EachClientEachOrder = this.EachClientEachOrder
-    this.router.navigate(['clientteudoteach'])
+    this.router.navigate(['client-teudot-each'])
 
   }
 

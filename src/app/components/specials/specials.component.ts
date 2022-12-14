@@ -162,7 +162,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
     name: ['', Validators.required],
     startDate:[this.dates.min, Validators.required],
     endDate:[this.dates.min, Validators.required],
-	
+
     status: [true, Validators.required],
     clients: this._fb.array([]),
     products: this._fb.array([]),
@@ -475,7 +475,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			this._ss.TeudotDetailsEach = res;
 			this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset;
 
-			this.router.navigate(['dohotteudoteach']);
+			this.router.navigate(['dohot-teudot-each']);
 		});
 	}
 	BackToDohot() {

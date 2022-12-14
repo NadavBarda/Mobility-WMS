@@ -1,5 +1,5 @@
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { LOCALE_ID, NgModule } from '@angular/core';
 import { HttpClientModule } from '@angular/common/http';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -184,7 +184,9 @@ import { SpecialsComponent } from './components/specials/specials.component';
     }),
     MaterialModule
   ],
-  providers: [],
+  providers: [
+    // { provide: LOCALE_ID, useValue: "fr-CA" }
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

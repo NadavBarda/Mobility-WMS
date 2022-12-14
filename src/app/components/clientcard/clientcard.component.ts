@@ -27,7 +27,7 @@ export class ClientcardComponent implements OnInit,OnDestroy {
   public ShowContacts = false
   addressToShow
   custExtraArray = []
-  isNotPartOfPopup = location.pathname.includes('clientcard')
+  isNotPartOfPopup = location.pathname.includes('client-card')
 
   hovot$:Subscription
   timeoutID:number
@@ -106,7 +106,7 @@ export class ClientcardComponent implements OnInit,OnDestroy {
             // this.LoadingHovot = true
 
             if (this._ss.AutoMoveHovot === 1) {
-              this.router.navigate(['clienthovot'])
+              this.router.navigate(['client-hovot'])
             }
           }else {
             this.hovotStatus = "ישנה תקלת תקשורת, לא ניתן לראות חובות"
@@ -133,7 +133,7 @@ export class ClientcardComponent implements OnInit,OnDestroy {
 
 
           if (this._ss.AutoMoveHovot === 1) {
-            this.router.navigate(['clienthovot'])
+            this.router.navigate(['client-hovot'])
           }
 
         } else {
@@ -148,7 +148,7 @@ export class ClientcardComponent implements OnInit,OnDestroy {
               this.LoadingHovot = true
 
               if (this._ss.AutoMoveHovot === 1) {
-                this.router.navigate(['clienthovot'])
+                this.router.navigate(['client-hovot'])
               }
             }, err => {
               clearTimeout(this.timeoutID)
@@ -170,7 +170,7 @@ export class ClientcardComponent implements OnInit,OnDestroy {
                 this.hovotStatus = "לא ניתן להביא חובות חדשים בשל תקלת תקשורת"
 
                 if (this._ss.AutoMoveHovot === 1) {
-                  this.router.navigate(['clienthovot'])
+                  this.router.navigate(['client-hovot'])
                 }
               } else {
                 this.hovotStatus = "ישנה תקלת תקשורת, לא ניתן לראות חובות"
@@ -275,7 +275,7 @@ export class ClientcardComponent implements OnInit,OnDestroy {
   }
 
   public MoveNewBizoim() {
-    this.router.navigate(['bizoimlekohotyear'])
+    this.router.navigate(['bizoim-lekohot-year'])
     this._ss.ParamBitzoimClientCard = this._ss.OneClientInfo.ClientId
   }
   //==========================================================================================================================================================>
@@ -284,29 +284,29 @@ export class ClientcardComponent implements OnInit,OnDestroy {
   public MoveToClientActiv() {
 
     if (this._ss.CustomerInformation.CustChange1 === '1' || window.location.href.search('localhost')) {
-      this.router.navigate(['clientactiv2'])
+      this.router.navigate(['client-activ2'])
     } else if (this._ss.CustomerInformation.CustChange1 === '2') {
-      this.router.navigate(['clientactiv3'])
+      this.router.navigate(['client-activ3'])
     } else {
-      this.router.navigate(['clientactiv'])
+      this.router.navigate(['client-activ'])
     }
 
   }
 
   public MoveToReports() {
 
-    this.router.navigate(['clientreports'])
+    this.router.navigate(['client-reports'])
   }
 
   public MoveToClientTeudot() {
 
-    this.router.navigate(['clientteudot'])
+    this.router.navigate(['client-teudot'])
 
   }
 
   public MoveToClientHovot() {
 
-    this.router.navigate(['clienthovot'])
+    this.router.navigate(['client-hovot'])
 
   }
 

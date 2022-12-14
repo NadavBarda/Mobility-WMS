@@ -11,6 +11,8 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatRadioModule } from '@angular/material/radio';
+import {MatSnackBarModule} from '@angular/material/snack-bar';
+
 
 @NgModule({
 	declarations: [],
@@ -27,6 +29,7 @@ import { MatRadioModule } from '@angular/material/radio';
 		MatChipsModule,
 		MatBadgeModule,
 		MatRadioModule,
+		MatSnackBarModule,
 	],
 	exports: [
 		MatProgressSpinnerModule,
@@ -40,6 +43,7 @@ import { MatRadioModule } from '@angular/material/radio';
 		MatChipsModule,
 		MatBadgeModule,
 		MatRadioModule,
+		MatSnackBarModule,
 	],
 })
 export class MaterialModule {}

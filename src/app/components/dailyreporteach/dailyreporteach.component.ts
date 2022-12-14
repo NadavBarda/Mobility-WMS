@@ -102,7 +102,7 @@ export class DailyreporteachComponent implements OnInit {
     }
 
     if (!this._ss.TeudotDetailsEach) {
-      this.router.navigate(['dailyreport'])
+      this.router.navigate(['daily-report'])
       return
     }
 
@@ -146,7 +146,7 @@ export class DailyreporteachComponent implements OnInit {
 
 
   public BackToClientTeudot() {
-    this.router.navigate(['dailyreport'])
+    this.router.navigate(['daily-report'])
   }
 
   isRemarkPopupOpen = false

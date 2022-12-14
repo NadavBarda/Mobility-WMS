@@ -47,22 +47,22 @@ export class DohotmotzarimComponent implements OnInit {
 
   public MoveToDohotMotzarimmlay() {
 
-    this.router.navigate(['dohotmotzarimmlay'])
+    this.router.navigate(['dohot-motzarim-mlay'])
   }
 
   public MoveTodohmechiraReverse() {
 
-    this.router.navigate(['dohotmotzarimreverse'])
+    this.router.navigate(['dohot-motzarim-reverse'])
   }
 
   public MoveTodohmechira() {
 
-    this.router.navigate(['dohmechira'])
+    this.router.navigate(['doh-mechira'])
   }
 
   public MoveToohbakara() {
 
-    this.router.navigate(['dohbakara'])
+    this.router.navigate(['doh-bakara'])
   }
   toogleInput = false;
   showFilterPopup = false;

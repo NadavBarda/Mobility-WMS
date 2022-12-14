@@ -393,7 +393,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
         this._ss.TeudotDetailsEach = res
         this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset
 
-        this.router.navigate(['dohotteudoteach'])
+        this.router.navigate(['dohot-teudot-each'])
       }
 
     )

@@ -85,27 +85,27 @@ public BackToHome(){
   }
 
   public MoveToadminbizoahevra(){
-    this.router.navigate(['adminbizoahevra'])
+    this.router.navigate(['admin-bizoa-hevra'])
   }
 
   public MoveToadminbizoaazmanot(){
-    this.router.navigate(['adminbizoaazmanot'])
+    this.router.navigate(['admin-bizoa-azmanot'])
   }
 
   public MoveToadmindohotproducts(){
 
-    this.router.navigate(['admindohotproducts'])
+    this.router.navigate(['admin-dohot-products'])
 
   }
 
   public MoveToCake(){
-    this.router.navigate(['admincake'])
+    this.router.navigate(['admin-cake'])
 
   }
 
   public MoveToAdminActiv(){
 
-    this.router.navigate(['adminactiv'])
+    this.router.navigate(['admin-activ'])
 
   }
 
@@ -136,7 +136,7 @@ public BackToHome(){
 
     }else{
 
-      this.router.navigate(['adminbizoateudot'])
+      this.router.navigate(['admin-bizoa-teudot'])
 
     }
 
@@ -149,7 +149,7 @@ public BackToHome(){
     this._ss.AdminCompanyTeudot = Company
 
     setTimeout(() => {
-      this.router.navigate(['adminbizoateudot'])
+      this.router.navigate(['admin-bizoa-teudot'])
 
     }, 100);
 

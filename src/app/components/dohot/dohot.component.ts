@@ -91,27 +91,27 @@ export class DohotComponent implements OnInit {
   }
   //------------------------------->
   public MoveToDohotTeudot() {
-    this.router.navigate(['dohotteudot'])
+    this.router.navigate(['dohot-teudot'])
   }
   //------------------------------->
   public MoveToDohotMotzarim() {
-    this.router.navigate(['dohotmotzarim'])
+    this.router.navigate(['dohot-motzarim'])
   }
   //------------------------------->
   public MoveToDohotLekohot() {
 
-    this.router.navigate(['dohotlekohot'])
+    this.router.navigate(['dohot-lekohot'])
 
   }
 
   public MoveToDohotBizoim() {
 
-    this.router.navigate(['dohotbizoim'])
+    this.router.navigate(['dohot-bizoim'])
 
   }
 
   public MoveToDohotDinamicAgent() {
-    this.router.navigate(['dohotdinamicagent'])
+    this.router.navigate(['dohot-dinamic-agent'])
   }
 
 
@@ -133,5 +133,5 @@ export class DohotComponent implements OnInit {
   searchFocus(value): void {
     this.searchActive = value;
   }
-  
+
 }

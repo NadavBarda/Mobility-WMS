@@ -42,26 +42,26 @@ export class DohotbizoimComponent implements OnInit {
 
   public MoveToDohotBizoimAgent() {
 
-    this.router.navigate(['dohotbizoimagent'])
+    this.router.navigate(['dohot-bizoim-agent'])
   }
 
   public MoveToDohotBizoimLekohot() {
 
-    this.router.navigate(['dohotbizoimlekohot'])
+    this.router.navigate(['dohot-bizoim-lekohot'])
   }
 
   public MoveToDohotBizoimgvia() {
 
-    this.router.navigate(['dohotbizoimgvia'])
+    this.router.navigate(['dohot-bizoim-gvia'])
   }
 
   public MoveToDohotBizoimLekohotYear() {
-    this.router.navigate(['bizoimlekohotyear'])
+    this.router.navigate(['bizoim-lekohot-year'])
   }
   //------------------------------->
   public MoveToDohotBizoimAzmanot() {
 
-    this.router.navigate(['dohotbizoimazmanot'])
+    this.router.navigate(['dohot-bizoim-azmanot'])
 
   }
 

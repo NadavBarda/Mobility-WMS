@@ -64,12 +64,12 @@ export class DohotlekohotComponent implements OnInit {
 
   public MoveToDohotLekohotHovot() {
 
-    this.router.navigate(['dohotlekohothovot'])
+    this.router.navigate(['dohot-lekohot-hovot'])
   }
   //------------------------------->
   public MoveToDohotLekohotHovotYearMonth() {
 
-    this.router.navigate(['dohotlekohotbydate'])
+    this.router.navigate(['dohot-lekohot-by-date'])
 
   }
   //------------------------------->

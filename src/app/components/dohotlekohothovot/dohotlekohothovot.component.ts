@@ -178,7 +178,7 @@ export class DohotlekohothovotComponent implements OnInit {
       }
     }
 
-    this.router.navigate(['clientcard'])
+    this.router.navigate(['client-card'])
 
   }
 
@@ -192,7 +192,7 @@ export class DohotlekohothovotComponent implements OnInit {
         this._ss.OneClientInfoDebt = res.recordset
 
 
-        this.router.navigate(['clienthovot'])
+        this.router.navigate(['client-hovot'])
       })
   }
 

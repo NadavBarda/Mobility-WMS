@@ -59,14 +59,14 @@ export class MismachimComponent implements OnInit {
   }
 
   public BackToClientCard() {
-    this.router.navigate(['clientcard'])
+    this.router.navigate(['client-card'])
   }
 
   public MoveToMismachimEach(DocDocNum) {
 
     this._ss.TeudaNumForMismachim = DocDocNum
 
-    this.router.navigate(['mismachimeach'])
+    this.router.navigate(['mismachim-each'])
 
   }
 

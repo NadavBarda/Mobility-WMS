@@ -942,7 +942,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
    MoveToDailyReport() {
 
-      this.router.navigate(['dailyreport'])
+      this.router.navigate(['daily-report'])
 
    }
 
@@ -2322,7 +2322,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
          this._ss.ClientForRETURN = ClientId
 
          this._ss.AllClientsHold = this.AllClients
-         this.router.navigate(['clientcard'])
+         this.router.navigate(['client-card'])
       }
 
    }
@@ -2359,7 +2359,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
          this._ss.ClientForRETURN = ClientId
 
          this._ss.AllClientsHold = this.AllClients
-         this.router.navigate(['clientcard'])
+         this.router.navigate(['client-card'])
       }
    }
 

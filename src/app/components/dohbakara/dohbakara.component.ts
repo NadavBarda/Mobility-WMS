@@ -28,7 +28,7 @@ export class DohbakaraComponent implements OnInit {
   }
 
   public MoveToDohotMotzarim(){
-    this.router.navigate(['dohotmotzarim'])
+    this.router.navigate(['dohot-motzarim'])
   }
 
 //=====================================================================================================================================================================================================================================================================>

@@ -30,7 +30,7 @@ export class DohotteudoteachComponent implements OnInit {
 
   ngOnInit(): void {
     if (this._ss.TeudotDetailsEach === undefined) {
-      this.router.navigate(['dohotteudot']);
+      this.router.navigate(['dohot-teudot']);
     } else {
       this.TeudotDetailsEach = this._ss.TeudotDetailsEach;
 

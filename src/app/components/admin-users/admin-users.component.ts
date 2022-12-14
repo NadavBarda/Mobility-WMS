@@ -361,9 +361,10 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
   getAllAgents() {
     this._ss.GetAllAgents(this.agentsToGet).subscribe(
-      res => {
-        this.Agents = res
-        this.Agents = this.Agents.recordset
+      (res:any) => {
+        this.Agents = res.recordset
+
+        this.Agents.sort((a,b)=>a.AgentID - b.AgentID)
         setTimeout(() => {
           this.rightSideOfTable.nativeElement.scrollIntoView()
           const heights = [this.header.nativeElement.offsetHeight, this.thead.nativeElement.offsetHeight]

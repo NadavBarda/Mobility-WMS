@@ -213,7 +213,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   }
 
   public BackToDohot() {
-    this.router.navigate(['dohotmotzarim'])
+    this.router.navigate(['dohot-motzarim'])
   }
 
   public SortMlay() {

@@ -195,7 +195,7 @@ export class Clientactiv3Component implements OnInit {
 
     localStorage.setItem("PendingBikor", JSON.stringify(this.PendingBikor))
 
-    this.router.navigate(['clientcard'])
+    this.router.navigate(['client-card'])
   }
 
 
@@ -207,7 +207,7 @@ export class Clientactiv3Component implements OnInit {
 
     this.NewCartBikor
 
-    this.router.navigate(['clientcard'])
+    this.router.navigate(['client-card'])
 
   }
 
