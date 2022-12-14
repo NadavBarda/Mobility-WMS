@@ -95,7 +95,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 			this.router.navigate(['clients']);
 		}
 
-		this.clientHasEmail = this.OneClientInfo.CustEMail || this.OneClientInfo.CustEmail
+		this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false
 
 		console.log({ oneClientInfo: this._ss.OneClientInfo, OneClientInfoDebt: this._ss.OneClientInfoDebt });
 
@@ -374,14 +374,6 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	snackingTime(){
-		this._snackBar.open(`חובות ללקוח ${this.OneClientInfo.Client_Name} נשלחו בהצלחה`, 'סגור', {
-			// duration: 5000,
-			direction: 'rtl',
-			panelClass: ['snack-bar']
-
-		});
-	}
 }
 
 function returnError():string {
