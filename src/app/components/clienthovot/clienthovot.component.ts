@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from "@angular/router"
+import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { OneClientInfoDebt } from 'src/app/Interfaces/one-client-info-debt';
 import { Subject, takeUntil } from 'rxjs';
@@ -8,295 +8,374 @@ import { decompress } from 'lz-string';
 import reduceToNumber from 'src/app/Helpers/addUpArrayWithReduce';
 import { Location } from '@angular/common';
 import { ReceiptsService } from 'src/app/services/receipts.service';
-
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 interface OCIDWithRowNum extends OneClientInfoDebt {
-  rownum?: number
+	rownum?: number;
 }
 
 @Component({
-  selector: 'app-clienthovot',
-  templateUrl: './clienthovot.component.html',
-  styleUrls: ['./clienthovot.component.scss']
+	selector: 'app-clienthovot',
+	templateUrl: './clienthovot.component.html',
+	styleUrls: ['./clienthovot.component.scss'],
 })
 export class ClienthovotComponent implements OnInit, OnDestroy {
+	constructor(
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		private _location: Location,
+		public _receipt: ReceiptsService,
+		private _snackBar: MatSnackBar,
+	) {}
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _location: Location, public _receipt: ReceiptsService) { }
+	form = this._fb.group({
+		CreateMonth: [null],
+		DueMonth: [null],
+	});
 
-  form = this._fb.group({
-    CreateMonth: [null],
-    DueMonth: [null],
+	showPopup = false;
+	OneClientInfo = this._ss.OneClientInfo;
+	OneClientInfoDebt: OCIDWithRowNum[] = this._ss.OneClientInfoDebt;
+	DebtArray = [];
+	TotalSumDebtChecked = 0;
+	Loading1 = false;
+	windowWidth;
+
+	clientHasEmail =false
+
+	LoadingHov = false;
+
+	longestTeudaNum = 0;
 
-  })
+	Months = [
+		'ינואר',
+		'פברואר',
+		'מרץ',
+		'אפריל',
+		'מאי',
+		'יוני',
+		'יולי',
+		'אוגוסט',
+		'ספטמבר',
+		'אוקטובר',
+		'נובמבר',
+		'דצמבר',
+	];
+
+	destroy$ = new Subject<void>();
 
-  public showPopup = false
-  public OneClientInfo = this._ss.OneClientInfo
-  public OneClientInfoDebt: OCIDWithRowNum[] = this._ss.OneClientInfoDebt
-  public DebtArray = []
-  public TotalSumDebtChecked = 0
-  public Loading1 = false
-  public windowWidth
+	document = document;
+
+	history = history;
+
+	AllHovotHeaders;
+
+	isNewReceiptPopupOpen = false;
 
-  public LoadingHov = false
+	locSub$;
+
+	ngOnInit(): void {
+		window.scrollTo(0, 0);
+
+		this.windowWidth = window.innerWidth;
+
+		if (!this._ss.CustomerInformation) {
+			const ls = localStorage.getItem('CustomerInformation');
+
+			if (!ls) {
+				this.router.navigate(['login']);
+			}
+
+			this._ss.CustomerInformation = decompress(ls);
+			this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+		}
+
+		if (this._ss.OneClientInfo === null) {
+			this.router.navigate(['clients']);
+		}
+
+		this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false
 
-  longestTeudaNum = 0
+		console.log({ oneClientInfo: this._ss.OneClientInfo, OneClientInfoDebt: this._ss.OneClientInfoDebt });
 
-  Months = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]
+		if (!this._ss.OneClientInfoDebt?.length) {
+			const hovot = localStorage.getItem('AllHovotHeaders');
+
+			if (hovot) {
+				console.log('getting from localstorage');
+				this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
+				this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
+
+				this._ss.OneClientInfoDebt = [];
 
-  destroy$ = new Subject<void>()
-
-  document = document
-
-  history = history
-
-  AllHovotHeaders
-
-  isNewReceiptPopupOpen = false
-
-  locSub$
-
-
-  ngOnInit(): void {
-
-    window.scrollTo(0, 0);
-
-    this.windowWidth = window.innerWidth;
-
-    if (this._ss.OneClientInfo === null) {
-      this.router.navigate(['clients'])
-    }
-
-    console.log({ oneClientInfo: this._ss.OneClientInfo, OneClientInfoDebt: this._ss.OneClientInfoDebt });
-
-    if (!this._ss.OneClientInfoDebt?.length) {
-
-
-      const hovot = localStorage.getItem('AllHovotHeaders')
-
-      if (hovot) {
-        console.log('getting from localstorage');
-        this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'))
-        this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders)
-
-        this._ss.OneClientInfoDebt = []
-
-        for (let x = 0; x < this.AllHovotHeaders.length; x++) {
-          if (this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId && this.AllHovotHeaders[x].Company === this.OneClientInfo.company) {
-
-            this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x])
-
-          }
-        }
-      }
-
-      this.OneClientInfoDebt = this._ss.OneClientInfoDebt
-    }
-
-
-
-    this._ss.AutoMoveHovot = 0
-
-    for (let x = 0; x < this._ss.OneClientInfoDebt.length; x++) {
-      this.TotalSumDebtChecked += this._ss.OneClientInfoDebt[x].DebtDocOpenToPay
-      this._ss.OneClientInfoDebt[x].rownum = x + 1
-    }
-
-    // Adjust column width by longest num
-    this.longestTeudaNum = Math.max(...this.OneClientInfoDebt.map(debt => debt.DebtDocNum.length))
-
-    this.form.controls['DueMonth'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: string | null) => {
-      if (val) {
-        this.form.controls['CreateMonth'].reset()
-        // for (const debt of this.DebtArray){
-        //   document.getElementById('hov' + debt.DebtDocNum).style.color = "black"
-        // }
-
-        document.querySelectorAll('input[type="checkbox"]').forEach((chkbx: HTMLInputElement) => { chkbx.checked = false; chkbx.indeterminate = true })
-
-        this.DebtArray = []
-
-
-        this.OneClientInfoDebt = this._ss.OneClientInfoDebt.filter(debt => new Date(debt.DebtDocToPayDate).getMonth() === +val)
-
-        this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay')
-      }
-    })
-
-    this.form.controls['CreateMonth'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: string | null) => {
-      if (val) {
-        this.form.controls['DueMonth'].reset()
-
-        // for (const debt of this.DebtArray){
-        //   document.getElementById('hov' + debt.DebtDocNum).style.color = "black"
-        // }
-
-        document.querySelectorAll('input[type="checkbox"]').forEach((chkbx: HTMLInputElement) => { chkbx.checked = false; chkbx.indeterminate = true })
-
-        this.DebtArray = []
-
-        this.OneClientInfoDebt = this._ss.OneClientInfoDebt.filter(debt => new Date(debt.DebtDocCreateDate).getMonth() === +val)
-
-        this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay')
-      }
-    })
-
-
-
-  }
-
-  ngOnDestroy(): void {
-    this.destroy$.next()
-    this.destroy$.complete()
-
-  }
-
-
-  public BackToClientCard() {
-
-    this.router.navigate(['clientcard'])
-
-  }
-
-  handleReceiptPopupOpen() {
-    document.body.classList.add('no-scroll');
-    this.isNewReceiptPopupOpen = true
-
-    history.pushState({}, '')
-
-    this.locSub$ = this._location.subscribe((popStateEvent: PopStateEvent) => {
-      if (popStateEvent.type === 'popstate') {
-        this.isNewReceiptPopupOpen = false
-        document.body.classList.remove('no-scroll');
-
-        this.locSub$.unsubscribe()
-      }
-
-    })
-  }
-
-  closeReceiptPopup() {
-
-    if (!this._receipt.receiptSent) {
-      const decision = confirm('האם אתה בטוח שתרצה לסגור את מסך הקבלות? הפרטים שהוכנסו לא יישמרו')
-      if (!decision) return
-    }
-
-    this.isNewReceiptPopupOpen = false;
-    this._receipt.lastDocnumSent = null;
-    this._receipt.receiptSent = false;
-    document.body.classList.remove('no-scroll');
-  }
-
-  checkAll() {
-    document.querySelectorAll('input[type="checkbox"]').forEach((chkbx: HTMLInputElement) => { chkbx.indeterminate = false; chkbx.checked = true })
-
-    this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay')
-
-    this.DebtArray = this.OneClientInfoDebt.map((debt, i) => ({ DebtDocNum: (+i + 1), DebtDocOpenToPay: debt.DebtDocOpenToPay, debtObject: debt }))
-  }
-
-  receiptSendFailed(){
-    alert('ישנה תקלה בשרת או בחיבור שלכם, אנא נסו לשלוח קבלה זו ממסך הלקוחות במועד מאוחר יותר.');
-    history.back() ;
-
-  }
-
-  public ChosenTeuda = null
-
-  public MoveToHovEach(DocNum, i) {
-
-    this._ss.currentlyChosenDebt = this._ss.OneClientInfoDebt[i]
-
-    this.LoadingHov = true
-
-    window.scrollTo(0, 0);
-    this.ChosenTeuda = DocNum
-    this.Loading1 = true
-
-    this._ss.SeeOneHovTeudaService(this.OneClientInfo.ClientId, DocNum).subscribe(
-      res => {
-
-        this._ss.EachClientEachHov = res
-        this._ss.EachClientEachHov = this._ss.EachClientEachHov.recordset
-
-        this.router.navigate(['clienthovoteach'])
-
-      }, err => {
-        alert("ישנה תקלה בשרת");
-        this.router.navigate(['clientcard'])
-      }
-    )
-  }
-  //==========================================================================================================================================================>
-  public ClosePopUpSend() {
-
-    this.showPopup = false
-
-  }
-
-  public SendToEmailAsk() {
-
-    this.showPopup = true
-
-  }
-
-  public AllDebt() {
-
-    this.OneClientInfoDebt = this._ss.OneClientInfoDebt
-
-    this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay')
-
-    this.DebtArray = []
-
-    this.form.reset()
-
-    document.querySelectorAll('input[type="checkbox"]').forEach((chkbx: HTMLInputElement) => { chkbx.checked = false; chkbx.indeterminate = true })
-
-
-  }
-  //==========================================================================================================================================================>
-
-  public DebtChecked(DebtDocNum, DebtDocOpenToPay, debt) {
-
-    document.querySelectorAll('input[type="checkbox"]:indeterminate').forEach((chkbx: HTMLInputElement) => chkbx.indeterminate = false)
-
-    const debtIndex = this.DebtArray.findIndex(ob => ob.DebtDocNum === DebtDocNum);
-
-    debtIndex > -1
-      ? this.DebtArray.splice(debtIndex, 1)
-      : this.DebtArray.push({ DebtDocNum, DebtDocOpenToPay, debtObject: debt })
-
-
-    this.TotalSumDebtChecked = reduceToNumber(this.DebtArray, 'DebtDocOpenToPay')
-
-  }
-
-
-  createPdfInServer() {
-    const returnWithCurrency = (number) => Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(number)
-
-    const { AgentId, } = this.OneClientInfoDebt[0],
-      { PTN, Address, ClientId, Client_Name, CustCity, Phone } = this.OneClientInfo
-
-
-
-    const body = {
-      PTN, Client_Name, ClientId, AgentId, TotalSumDebtChecked: returnWithCurrency(this.TotalSumDebtChecked), Address, CustCity, Phone,
-      debtArray: this.OneClientInfoDebt.map(debt => ({
-        DebtDocNum: debt.DebtDocNum,
-        DebtDocOpenToPay: returnWithCurrency(debt.DebtDocOpenToPay),
-        DebtDocCreateDate: debt.DebtDocCreateDate,
-        DebtDocToPayDate: debt.DebtDocToPayDate,
-        DebtRemark: debt.DebtRemark
-      }))
-    }
-    this._ss.createPDFInIndex(body, 'hovot').subscribe((res: any) => {
-      if (!res.err) { alert('קובץ PDF נוצר בהצלחה!') }
-      else { alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...') }
-    },
-      err => {
-        alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...')
-      })
-  }
-
+				for (let x = 0; x < this.AllHovotHeaders.length; x++) {
+					if (
+						this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId &&
+						this.AllHovotHeaders[x].Company === this.OneClientInfo.company
+					) {
+						this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
+					}
+				}
+			}
+
+			this.OneClientInfoDebt = this._ss.OneClientInfoDebt;
+		}
+
+		this._ss.AutoMoveHovot = 0;
+
+		for (let x = 0; x < this._ss.OneClientInfoDebt.length; x++) {
+			this.TotalSumDebtChecked += this._ss.OneClientInfoDebt[x].DebtDocOpenToPay;
+			this._ss.OneClientInfoDebt[x].rownum = x + 1;
+		}
+
+		// Adjust column width by longest num
+		this.longestTeudaNum = Math.max(...this.OneClientInfoDebt.map(debt => debt.DebtDocNum.length));
+
+		this.form.controls['DueMonth'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: string | null) => {
+			if (val) {
+				this.form.controls['CreateMonth'].reset();
+				// for (const debt of this.DebtArray){
+				//   document.getElementById('hov' + debt.DebtDocNum).style.color = "black"
+				// }
+
+				document.querySelectorAll('input[type="checkbox"]').forEach((chkbx: HTMLInputElement) => {
+					chkbx.checked = false;
+					chkbx.indeterminate = true;
+				});
+
+				this.DebtArray = [];
+
+				this.OneClientInfoDebt = this._ss.OneClientInfoDebt.filter(
+					debt => new Date(debt.DebtDocToPayDate).getMonth() === +val,
+				);
+
+				this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');
+			}
+		});
+
+		this.form.controls['CreateMonth'].valueChanges
+			.pipe(takeUntil(this.destroy$))
+			.subscribe((val: string | null) => {
+				if (val) {
+					this.form.controls['DueMonth'].reset();
+
+					// for (const debt of this.DebtArray){
+					//   document.getElementById('hov' + debt.DebtDocNum).style.color = "black"
+					// }
+
+					document.querySelectorAll('input[type="checkbox"]').forEach((chkbx: HTMLInputElement) => {
+						chkbx.checked = false;
+						chkbx.indeterminate = true;
+					});
+
+					this.DebtArray = [];
+
+					this.OneClientInfoDebt = this._ss.OneClientInfoDebt.filter(
+						debt => new Date(debt.DebtDocCreateDate).getMonth() === +val,
+					);
+
+					this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');
+				}
+			});
+	}
+
+	ngOnDestroy(): void {
+		this.destroy$.next();
+		this.destroy$.complete();
+
+		this._snackBar.dismiss();
+	}
+
+	BackToClientCard() {
+		this.router.navigate(['client-card']);
+	}
+
+	handleReceiptPopupOpen() {
+		document.body.classList.add('no-scroll');
+		this.isNewReceiptPopupOpen = true;
+
+		history.pushState({}, '');
+
+		this.locSub$ = this._location.subscribe((popStateEvent: PopStateEvent) => {
+			if (popStateEvent.type === 'popstate') {
+				this.isNewReceiptPopupOpen = false;
+				document.body.classList.remove('no-scroll');
+
+				this.locSub$.unsubscribe();
+			}
+		});
+	}
+
+	closeReceiptPopup() {
+		if (!this._receipt.receiptSent) {
+			const decision = confirm('האם אתה בטוח שתרצה לסגור את מסך הקבלות? הפרטים שהוכנסו לא יישמרו');
+			if (!decision) return;
+		}
+
+		this.isNewReceiptPopupOpen = false;
+		this._receipt.lastDocnumSent = null;
+		this._receipt.receiptSent = false;
+		document.body.classList.remove('no-scroll');
+	}
+
+	checkAll() {
+		document.querySelectorAll('input[type="checkbox"]').forEach((chkbx: HTMLInputElement) => {
+			chkbx.indeterminate = false;
+			chkbx.checked = true;
+		});
+
+		this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');
+
+		this.DebtArray = this.OneClientInfoDebt.map((debt, i) => ({
+			DebtDocNum: +i + 1,
+			DebtDocOpenToPay: debt.DebtDocOpenToPay,
+			debtObject: debt,
+		}));
+	}
+
+	receiptSendFailed() {
+		alert('ישנה תקלה בשרת או בחיבור שלכם, אנא נסו לשלוח קבלה זו ממסך הלקוחות במועד מאוחר יותר.');
+		history.back();
+	}
+
+	ChosenTeuda = null;
+
+	MoveToHovEach(DocNum, i) {
+		this._ss.currentlyChosenDebt = this._ss.OneClientInfoDebt[i];
+
+		this.LoadingHov = true;
+
+		window.scrollTo(0, 0);
+		this.ChosenTeuda = DocNum;
+		this.Loading1 = true;
+
+		this._ss.SeeOneHovTeudaService(this.OneClientInfo.ClientId, DocNum).subscribe(
+			res => {
+				this._ss.EachClientEachHov = res;
+				this._ss.EachClientEachHov = this._ss.EachClientEachHov.recordset;
+
+				this.router.navigate(['client-hovot-each']);
+			},
+			err => {
+				alert('ישנה תקלה בשרת');
+				this.router.navigate(['client-card']);
+			},
+		);
+	}
+	//==========================================================================================================================================================>
+	ClosePopUpSend() {
+		this.showPopup = false;
+	}
+
+	SendToEmailAsk() {
+		this.showPopup = true;
+	}
+
+	AllDebt() {
+		this.OneClientInfoDebt = this._ss.OneClientInfoDebt;
+
+		this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');
+
+		this.DebtArray = [];
+
+		this.form.reset();
+
+		document.querySelectorAll('input[type="checkbox"]').forEach((chkbx: HTMLInputElement) => {
+			chkbx.checked = false;
+			chkbx.indeterminate = true;
+		});
+	}
+	//==========================================================================================================================================================>
+
+	DebtChecked(DebtDocNum, DebtDocOpenToPay, debt) {
+		document
+			.querySelectorAll('input[type="checkbox"]:indeterminate')
+			.forEach((chkbx: HTMLInputElement) => (chkbx.indeterminate = false));
+
+		const debtIndex = this.DebtArray.findIndex(ob => ob.DebtDocNum === DebtDocNum);
+
+		debtIndex > -1
+			? this.DebtArray.splice(debtIndex, 1)
+			: this.DebtArray.push({ DebtDocNum, DebtDocOpenToPay, debtObject: debt });
+
+		this.TotalSumDebtChecked = reduceToNumber(this.DebtArray, 'DebtDocOpenToPay');
+	}
+
+	wasDebtPDFCreatedAndSent = false;
+
+	shouldDisableSendButton = false;
+
+	createPdfInServer() {
+		if (this.shouldDisableSendButton) return;
+		this.shouldDisableSendButton = true;
+		const returnWithCurrency = number =>
+			Intl.NumberFormat('he-IL', {
+				style: 'currency',
+				currency: 'ILS',
+				minimumFractionDigits: 0,
+				maximumFractionDigits: 2,
+			}).format(number);
+
+		const { AgentId } = this.OneClientInfoDebt[0],
+			{ PTN, Address, ClientId, Client_Name, CustCity, Phone, CustEMail, CustEmail } = this.OneClientInfo,
+			{ CustName } = this._ss.CustomerInformation;
+
+		const to = CustEMail || CustEmail;
+
+		const replyTo = ' ';
+
+		const arrToMap = this.DebtArray.length ? this.DebtArray.map(debt => debt.debtObject) : this.OneClientInfoDebt;
+
+		const body = {
+			PTN,
+			Client_Name,
+			ClientId,
+			AgentId,
+			TotalSumDebtChecked: returnWithCurrency(this.TotalSumDebtChecked),
+			Address,
+			CustCity,
+			Phone,
+			CustName,
+			replyTo,
+			to,
+			UserName: this._ss.UserNameConnected,
+			debtArray: arrToMap.map(debt => ({
+				DebtDocNum: debt.DebtDocNum,
+				DebtDocOpenToPay: returnWithCurrency(debt.DebtDocOpenToPay),
+				DebtDocCreateDate: debt.DebtDocCreateDate,
+				DebtDocToPayDate: debt.DebtDocToPayDate,
+				DebtRemark: debt.DebtRemark,
+			})),
+		};
+
+		this._ss.createPDFInIndex(body, 'hovot').subscribe({next:
+			(res: any) => {
+				if (!res.err) {
+
+
+					this._snackBar.open(`חובות ללקוח ${Client_Name} נשלחו בהצלחה`, 'סגור', {
+						direction: 'rtl',
+						panelClass: ['snack-bar']
+					});
+
+				} else {
+					alert(returnError());
+
+				}
+
+			},
+		 error:	err => {
+				alert(returnError());
+
+			}, complete: () => {
+				this.shouldDisableSendButton = false;
+			}
+		});
+	}
+
+}
+
+function returnError():string {
+	return 'ישנה תקלת שרת, אנא נסה שנית מאוחר יותר...'
 }

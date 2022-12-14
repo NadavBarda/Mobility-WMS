@@ -675,7 +675,7 @@ export class HomeComponent implements OnInit {
 	MoveToDailyReport() {
 		if (localStorage.getItem('Updating') === null) {
 			this.Loading = true;
-			this._router.navigate(['dailyreport']);
+			this._router.navigate(['daily-report']);
 		} else {
 			this.MoveToClients();
 		}

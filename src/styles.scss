@@ -1611,3 +1611,13 @@ a {
 .justify-evenly{
   justify-content:space-evenly;
 }
+
+.snack-bar{
+  background: var(--main-color);
+  color: white;
+
+  & button{
+    color:white;
+    // background
+  }
+}

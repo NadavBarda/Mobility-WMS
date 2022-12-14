@@ -27,8 +27,8 @@
           <th class="dashboard-tables__table-big-column_name table__head-column sortable-clickable"
             (click)="sort('Admin','Agents')">מנהל</th>
           <th class="dashboard-tables__table-big-column_name table__head-column">נתק סוכן</th>
-          <th class="dashboard-tables__table-big-column_name table__head-column">הגדר מנהל </th>
-          <th class="dashboard-tables__table-big-column_name table__head-column"> בטל מנהל</th>
+          <!-- <th class="dashboard-tables__table-big-column_name table__head-column">הגדר מנהל </th>
+          <th class="dashboard-tables__table-big-column_name table__head-column"> בטל מנהל</th> -->
           <th class="dashboard-tables__table-big-column_name table__head-column"
             *ngIf="isPasswordChangeEndpointAvailable"> שנה סיסמה</th>
         </tr>
@@ -43,12 +43,12 @@
             (click)="AdminAgentLoggout(a.AgentID)">
             <div class="dashboard-tables__table-button invalid-color">נתק</div>
           </td>
-          <td class="dashboard-tables__table-big-column_name table__head-column" (click)="AdminAgent(a.AgentID)">
+          <!-- <td class="dashboard-tables__table-big-column_name table__head-column" (click)="AdminAgent(a.AgentID)">
             <div class="dashboard-tables__table-button valid-color valid-color">הגדר</div>
           </td>
           <td class="dashboard-tables__table-big-column_name table__head-column" (click)="AdminAgentFalse(a.AgentID)">
             <div class="dashboard-tables__table-button invalid-color">בטל</div>
-          </td>
+          </td> -->
           <td class="dashboard-tables__table-big-column_name table__head-column"
             (click)="handlePasswordChangePopupOpen(a)" *ngIf="isPasswordChangeEndpointAvailable" >
             <div class="dashboard-tables__table-button" style="color:rgb(50, 50, 255)">שנה</div>

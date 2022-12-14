@@ -176,7 +176,7 @@ export class DailyreportComponent implements OnInit {
         console.log(this.Changedatatest)
 
         setTimeout(() => {
-          this.router.navigate(['dailyreporteach'])
+          this.router.navigate(['daily-report-each'])
         }, 100);
 
 

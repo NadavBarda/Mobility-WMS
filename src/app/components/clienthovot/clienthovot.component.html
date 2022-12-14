@@ -5,7 +5,8 @@
 			<div class="content">
 				<div class="header__block row">
 					<div class="header__arrow col image" (click)="history.back()">
-						<img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px"
+						<img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span
+							style="color: white; font-size: 18px"
 							>חזרה</span
 						>
 					</div>
@@ -58,11 +59,22 @@
 							class="client-indebt__button client-indebt__button_active"
 							(click)="AllDebt()"
 							style="margin: 0 0.7rem">
-							<span class="client-indebt__button-text client-indebt__button-text_message">כל התעודות</span>
+							<span class="client-indebt__button-text client-indebt__button-text_message"
+								>כל התעודות</span
+							>
 						</div>
-						<!-- <div class="client-indebt__button client-indebt__button_active" *ngIf="_ss.CustomerInformation.CustChange4 === '1' || document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd')" (click)="AllDebt()" style="margin:0 0.7rem;" (click)="createPdfInServer()">
-            <span class="client-indebt__button-text client-indebt__button-text_message">צור קובץ PDF בשרת</span>
-          </div> -->
+						<div
+							class="client-indebt__button client-indebt__button_active"
+							*ngIf="
+								(_ss.CustomerInformation.CanSendEmail === '1' && clientHasEmail) ||
+								document.location.origin.match('test.mobilityltd')
+							"
+							style="margin: 0 0.7rem"
+							(click)="createPdfInServer()">
+							<span class="client-indebt__button-text client-indebt__button-text_message">{{
+								shouldDisableSendButton ? 'שולח...' : 'שלח חובות'
+							}}</span>
+						</div>
 						<div
 							class="client-indebt__button client-indebt__button_active"
 							(click)="checkAll()"
@@ -73,7 +85,9 @@
 							class="client-indebt__button client-indebt__button_active"
 							(click)="_ss.prefersHovotFullTableDesign = !_ss.prefersHovotFullTableDesign"
 							style="margin: 0 0.7rem">
-							<span class="client-indebt__button-text client-indebt__button-text_message">החלף עיצוב</span>
+							<span class="client-indebt__button-text client-indebt__button-text_message"
+								>החלף עיצוב</span
+							>
 						</div>
 						<div
 							class="client-indebt__button client-indebt__button_active highlight"
@@ -94,7 +108,9 @@
 							<div class="client-indebt__button">
 								<form [formGroup]="form" style="font-size: 20px">
 									<select formControlName="CreateMonth" id="CreateMonth">
-										<option *ngFor="let month of Months; let i = index" [value]="i">{{ month }}</option>
+										<option *ngFor="let month of Months; let i = index" [value]="i">
+											{{ month }}
+										</option>
 									</select>
 								</form>
 							</div>
@@ -109,7 +125,9 @@
 							<div class="client-indebt__button">
 								<form [formGroup]="form" style="font-size: 20px">
 									<select formControlName="DueMonth" id="DueMonth">
-										<option *ngFor="let month of Months; let i = index" [value]="i">{{ month }}</option>
+										<option *ngFor="let month of Months; let i = index" [value]="i">
+											{{ month }}
+										</option>
 									</select>
 								</form>
 							</div>
@@ -168,7 +186,9 @@
 								</th>
 								<th
 									class="report-table__table-head-name"
-									*ngIf="_ss.prefersHovotFullTableDesign && _ss.CustomerInformation.CustChange3 != '2'"
+									*ngIf="
+										_ss.prefersHovotFullTableDesign && _ss.CustomerInformation.CustChange3 != '2'
+									"
 									style="width: 150px">
 									הערה
 								</th>
@@ -203,10 +223,14 @@
 								<td class="report-table__table-body-name" (click)="MoveToHovEach(ocid.DebtDocNum, i)">
 									{{ ocid.DebtDocCreateDate | date : 'dd-MM-YYYY' }}
 								</td>
-								<td class="report-table__table-body-name">{{ ocid.DebtDocToPayDate | date : 'dd-MM-YYYY' }}</td>
+								<td class="report-table__table-body-name">
+									{{ ocid.DebtDocToPayDate | date : 'dd-MM-YYYY' }}
+								</td>
 								<td
 									class="report-table__table-body-name"
-									*ngIf="_ss.prefersHovotFullTableDesign && _ss.CustomerInformation.CustChange3 != '2'">
+									*ngIf="
+										_ss.prefersHovotFullTableDesign && _ss.CustomerInformation.CustChange3 != '2'
+									">
 									{{ ocid.DebtRemark }}
 								</td>
 
@@ -234,7 +258,9 @@
 					<input class="client-profile__popup-input" type="email" value="someone@mobility-ltd.com" />
 				</div>
 				<div class="client-profile__popup-block">
-					<button class="client-profile__popup-button client-profile__popup-button_send" (click)="ClosePopUpSend()">
+					<button
+						class="client-profile__popup-button client-profile__popup-button_send"
+						(click)="ClosePopUpSend()">
 						שלח
 					</button>
 					<button class="client-profile__popup-button" (click)="ClosePopUpSend()">בטל</button>

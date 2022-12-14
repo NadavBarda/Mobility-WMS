@@ -5,6 +5,7 @@ import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/fo
 import { decompress } from 'lz-string';
 import { FormControl } from '@angular/forms';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { DateAdapter } from '@angular/material/core';
 
 type Special = {
 	id: number;
@@ -110,7 +111,7 @@ const specialMock: Special[] = [
 	styleUrls: ['./specials.component.scss'],
 })
 export class SpecialsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder,private _date: DateAdapter<any, 'he-IL'>,) {}
 
 	allSpecials = specialMock;
 	allSpecials$ = new BehaviorSubject<Special[]>([]);
@@ -161,7 +162,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
     name: ['', Validators.required],
     startDate:[this.dates.min, Validators.required],
     endDate:[this.dates.min, Validators.required],
-	
+
     status: [true, Validators.required],
     clients: this._fb.array([]),
     products: this._fb.array([]),
@@ -179,10 +180,9 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 		this._ss.CompanyNumForDuplicate = null;
 
-		// this.form.controls.Agent.setValue([])
-		// this.form.controls.DocType.setValue([])
-
 		window.scrollTo(0, 0);
+
+		this._date.setLocale('he-IL');
 
 		this._ss.Betipul = 0;
 		this._ss.TeudotDetailsEach = [];
@@ -373,11 +373,9 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		this.FilterLoading = true;
 		this.currentPage = 1;
 
-		const agentArr = this.form.controls['Agent'].value;
-		const docArr = this.form.controls['DocType'].value;
 		const dateFilter = this.dateSortArr.findIndex(d => d);
 
-		console.log({ agentArr, docArr, dateFilter });
+
 
 		let searcher;
 
@@ -433,25 +431,25 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 				break;
 		}
 
-		if (agentArr.length && docArr.length) {
-			for (let i = 0; i < searcher.length; i++) {
-				if (agentArr.includes(searcher[i].AgentId) && docArr.includes(searcher[i].DocTypeName)) {
-					this.allSpecials.push(searcher[i]);
-				}
-			}
-			console.log({ searcher, clients: this.allSpecials });
-		} else {
-			for (let i = 0; i < searcher.length; i++) {
-				if (!agentArr.length && !docArr.length) {
-					this.allSpecials.push(searcher[i]);
-				} else {
-					if (agentArr.includes(searcher[i].AgentId) || docArr.includes(searcher[i].DocTypeName)) {
-						this.allSpecials.push(searcher[i]);
-					}
-				}
-			}
-			// this.allSpecials = this.allSpecialsSearch
-		}
+		// if (agentArr.length && docArr.length) {
+		// 	for (let i = 0; i < searcher.length; i++) {
+		// 		if (agentArr.includes(searcher[i].AgentId) && docArr.includes(searcher[i].DocTypeName)) {
+		// 			this.allSpecials.push(searcher[i]);
+		// 		}
+		// 	}
+		// 	console.log({ searcher, clients: this.allSpecials });
+		// } else {
+		// 	for (let i = 0; i < searcher.length; i++) {
+		// 		if (!agentArr.length && !docArr.length) {
+		// 			this.allSpecials.push(searcher[i]);
+		// 		} else {
+		// 			if (agentArr.includes(searcher[i].AgentId) || docArr.includes(searcher[i].DocTypeName)) {
+		// 				this.allSpecials.push(searcher[i]);
+		// 			}
+		// 		}
+		// 	}
+		// 	// this.allSpecials = this.allSpecialsSearch
+		// }
 		this.FilterLoading = false;
 
 		this.showFilterPopup = false;
@@ -477,7 +475,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			this._ss.TeudotDetailsEach = res;
 			this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset;
 
-			this.router.navigate(['dohotteudoteach']);
+			this.router.navigate(['dohot-teudot-each']);
 		});
 	}
 	BackToDohot() {

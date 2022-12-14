@@ -254,7 +254,7 @@ export class TeudaComponent implements OnInit {
         this.AllProductsSearch = this.AllProducts = this.AllOrder
 
         // TODO test the teuda check before production
-        if (this._ss.CustomerInformation?.CheckStockBeforeSend === '1') {
+        if (this._ss.CustomerInformation.CheckStockBeforeSend === '1') {
 
           // For replication of teudot through teudoteach.
         if (this._ss.allProductsSearchForTeudaCheck) {
@@ -375,7 +375,7 @@ export class TeudaComponent implements OnInit {
 
   public MoveToDailyReport() {
 
-    this.router.navigate(['dailyreport'])
+    this.router.navigate(['daily-report'])
   }
 
 
@@ -1678,6 +1678,7 @@ export class TeudaComponent implements OnInit {
               ClientId: this._ss.OneClientInfo.ClientId,
               TeudaDeliveryCity: this._ss.OneClientInfo.CustCity,
               TeudaSupplyDate: this.SupplyDateTeuda
+
             }).subscribe(
               res => {
 

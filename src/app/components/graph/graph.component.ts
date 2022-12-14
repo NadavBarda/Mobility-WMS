@@ -196,6 +196,8 @@ export class GraphComponent implements OnInit,OnDestroy {
 
          }
 
+         console.log({agentsFromV_Users:this.agentsFromV_Users});
+
 
         const agentsArr$ = this.agentsFromV_Users.map(ag => this._ss.AdminAgentsSalesThird(ag.AgentID, 1).pipe(catchError(err => of([]))))
 
@@ -273,13 +275,13 @@ export class GraphComponent implements OnInit,OnDestroy {
 
     for (const i in this.monthsResData) {
 
-      const agent = this.AdminSeeAgentsMain.find(resdata => this.monthsResData[i].length && resdata.ag == this.monthsResData[i]?.[0]?.ag)
+      const agent = this.agentsFromV_Users.find(resdata => this.monthsResData[i].length && resdata.AgentID == this.monthsResData[i]?.[0]?.ag)
 
       let agentName = 'ללא שם'
 
       if (agent){
 
-         agentName = (agent?.ag || "") + ' - ' + (agent?.agn || "")
+         agentName = (agent.AgentID || "") + ' - ' + (agent.UserName || "")
       }
 
 
@@ -355,7 +357,7 @@ export class GraphComponent implements OnInit,OnDestroy {
         data: {...firstChartData,
           onclick: (d, element) => {
 
-            this.router.navigate(['adminbizoaazmanot'])
+            this.router.navigate(['admin-bizoa-azmanot'])
 
           },},
         ...basicCurrencySetup,
@@ -374,7 +376,7 @@ export class GraphComponent implements OnInit,OnDestroy {
             this._ss.openDohotFourthOnAgent = this.AdminSeeAgentsMain.find(see => see.ag == nameArr[0])
             this._ss.openDohotFourthOnAgent.month = this.selectedMonth
             console.log(this._ss.openDohotFourthOnAgent);
-            this.router.navigate(['adminbizoahevra'])
+            this.router.navigate(['admin-bizoa-hevra'])
 
           },
         },
@@ -396,7 +398,7 @@ export class GraphComponent implements OnInit,OnDestroy {
             const nameArr = d.name.split(' ')
             this._ss.openDohotThirdOnAgent = this.AdminSeeAgentsMain.find(see => see.ag == nameArr[0])
             console.log({openDohot:this._ss.openDohotThirdOnAgent,nameArr});
-            this.router.navigate(['adminbizoahevra'])
+            this.router.navigate(['admin-bizoa-hevra'])
 
           },
         },
@@ -471,24 +473,14 @@ export class GraphComponent implements OnInit,OnDestroy {
 
       for (const i in this.monthsResData) {
 
-        const agent = this.AdminSeeAgentsMain.find(resdata => this.monthsResData[i].length && resdata.ag == this.monthsResData[i]?.[this.selectedMonth]?.ag)
+        const agent = this.agentsFromV_Users.find(resdata => this.monthsResData[i].length && resdata.AgentID == this.monthsResData[i]?.[this.selectedMonth]?.ag)
 
-      let agentName = 'ללא שם'
+        let agentName = 'ללא שם'
 
-      if (agent){
+        if (agent){
 
-         agentName = (agent.ag || "") + ' - ' + (agent.agn || "")
-      }
-
-
-
-      // if (agent && this.monthsResData?.[i]?.[0]?.tot) {
-
-
-      //   secondChartData.columns.push(
-      //     [agentName, this.monthsResData[i][this.selectedMonth].tot]
-      //   )
-      //   }
+           agentName = (agent.AgentID || "") + ' - ' + (agent.UserName || "")
+        }
 
 
         if (agent && this.monthsResData[i]?.[this.selectedMonth]?.tot) {

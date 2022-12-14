@@ -1,5 +1,5 @@
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { LOCALE_ID, NgModule } from '@angular/core';
 import { HttpClientModule } from '@angular/common/http';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -54,7 +54,6 @@ import { Clientactiv3Component } from './components/clientactiv3/clientactiv3.co
 import { UnformatPhoneNumberPipe } from './Pipes/unformat-phone-number.pipe';
 import { FallbacksrcDirective } from './Directives/img-fallback.directive';
 import { AdminGoalsComponent } from './components/admin-goals/admin-goals.component';
-import { AdminGoalsClientsComponent } from './components/admin-goals-clients/admin-goals-clients.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { environment } from '../environments/environment';
 // import {MatCheckboxModule} from '@angular/material/checkbox';
@@ -139,7 +138,6 @@ import { SpecialsComponent } from './components/specials/specials.component';
     UnformatPhoneNumberPipe,
     FallbacksrcDirective,
     AdminGoalsComponent,
-    AdminGoalsClientsComponent,
     BarcodeReaderComponent,
     DohotbizoimyaadimComponent,
     AdminUsersComponent,
@@ -186,7 +184,9 @@ import { SpecialsComponent } from './components/specials/specials.component';
     }),
     MaterialModule
   ],
-  providers: [],
+  providers: [
+    // { provide: LOCALE_ID, useValue: "fr-CA" }
+  ],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

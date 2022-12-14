@@ -216,7 +216,7 @@
 							<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
 							<mat-datepicker #picker></mat-datepicker>
 						</mat-form-field>
-						
+
 						<div class="flex radio-row">
 							<label>סטטוס: </label>
 								<mat-radio-group formControlName="status" color="warn">
@@ -224,7 +224,7 @@
 									<mat-radio-button [value]="false">מנוטרל</mat-radio-button>
 								</mat-radio-group>
 							</div>
-						
+
 					</form>
 
 					<div class="report-table-popup__box">
@@ -238,7 +238,7 @@
                   <span class="report-table-popup__content-title">בין תאריכים</span>
                 </div>
               </div> -->
-			  <!-- 
+			  <!--
 						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
 							<label
 								class="report-table-popup__label"
@@ -252,7 +252,7 @@
 							</label>
 						</div>
 					-->
-					<!-- 
+					<!--
 						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
 							<label
 								class="report-table-popup__label"
@@ -265,12 +265,12 @@
 								</form>
 							</label>
 						</div>
-					-->
 						<div
-							class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-							<span class="report-table-popup__content-title">סוג תעודה</span>
-						</div>
-						<div style="float: right">
+						class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+						<span class="report-table-popup__content-title">סוג תעודה</span>
+					</div>
+					<div style="float: right">
+					-->
 							<!-- <form [formGroup]="form" style="width: 150px; margin-bottom: 30px">
 								<mat-form-field color="warn" appearance="fill" dir="rtl" style="transform: scale(0.8)">
 									<mat-select formControlName="DocType" multiple>
@@ -279,17 +279,17 @@
 								</mat-form-field> -->
 								<!-- <select formControlName="DocType" style="width: 120px;height: 30px;">
                     <option *ngFor="let d of DocArr" value="{{d}}">{{d}}</option>
-                  </select> -->
-							<!-- </form> -->
-						</div>
+                  </select>  </form>
+				</div>
+			-->
 					</div>
 				</div>
 
-				<div
+				<!-- <div
 					class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
 					<span class="report-table-popup__content-title">בחר סוכנים</span>
 				</div>
-				<div style="float: right">
+				<div style="float: right"> -->
 					<!-- <form [formGroup]="form" style="width: 150px; margin-bottom: 30px">
 						<mat-form-field
 							color="warn"
@@ -300,8 +300,9 @@
 								<mat-option *ngFor="let a of AgentArray" [value]="a">{{ a }}</mat-option>
 							</mat-select>
 						</mat-form-field>
-					</form> -->
+					</form>
 				</div>
+			-->
 			</div>
 			<div class="report-table-popup__button-wrapper">
 				<!-- <button

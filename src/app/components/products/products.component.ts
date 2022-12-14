@@ -2479,7 +2479,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   MoveToDailyReport() {
 
-    this.router.navigate(['dailyreport'])
+    this.router.navigate(['daily-report'])
 
   }
 
@@ -2577,7 +2577,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this._ss.BackToProductsFromTeuda = this.AllProducts
     this._ss.BackFromClientCard = true
-    this.router.navigate(['clientcard'])
+    this.router.navigate(['client-card'])
   }
 
   SearchClear() {
