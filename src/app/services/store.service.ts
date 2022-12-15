@@ -75,7 +75,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V623.9"
+   VersionNumber = "V624"
 
    SaveTeudotDohot = null
 
@@ -1113,7 +1113,7 @@ export class StoreService {
     const endpoint = str === 'hovot' ? 'pdf-debt-email' : 'pdf-template-test'
 
     const params = {}
-    
+
     if (body.replyTo) {
       params['replyTo'] = body.replyTo
     }
