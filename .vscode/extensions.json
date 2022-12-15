@@ -1,10 +1,25 @@
 {
     "recommendations": [
         "angular.ng-template",
+        "cyrilletuzi.angular-schematics",
         "johnpapa.angular2",
         "aaron-bond.better-comments",
+        "equinusocio.vsc-community-material-theme",
         "usernamehw.errorlens",
+        "dbaeumer.vscode-eslint",
+        "donjayamanne.githistory",
+        "github.copilot",
+        "github.vscode-pull-request-github",
+        "eamodio.gitlens",
+        "visualstudioexptteam.vscodeintellicode",
+        "visualstudioexptteam.intellicode-api-usage-examples",
+        "xabikos.javascriptsnippets",
+        "pkief.material-icon-theme",
+        "christian-kohler.npm-intellisense",
+        "ryu1kn.partial-diff",
+        "esbenp.prettier-vscode",
+        "wallabyjs.quokka-vscode",
+        "yatki.vscode-surround",
         "gruntfuggly.todo-tree",
-        "cyrilletuzi.angular-schematics"
     ]
 }

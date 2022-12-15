@@ -75,7 +75,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V623.9"
+   VersionNumber = "V624"
 
    SaveTeudotDohot = null
 
@@ -148,9 +148,9 @@ export class StoreService {
 
   shouldGetToAgentBizoa
 
-  isLocalhost = location?.href?.includes('localhost')
+  isLocalhost = location.href.includes('localhost')
 
-  environmentApiUrl = window?.location?.href?.split?.(':')?.[0] == 'http' && !this.isLocalhost ? environment.HTTP.api_url : environment.HTTPS.api_url
+  environmentApiUrl = window.location.href.split(':')[0] == 'http' && !this.isLocalhost ? environment.HTTP.api_url : environment.HTTPS.api_url
 
 
   isOnline = true
@@ -1113,7 +1113,7 @@ export class StoreService {
     const endpoint = str === 'hovot' ? 'pdf-debt-email' : 'pdf-template-test'
 
     const params = {}
-    
+
     if (body.replyTo) {
       params['replyTo'] = body.replyTo
     }

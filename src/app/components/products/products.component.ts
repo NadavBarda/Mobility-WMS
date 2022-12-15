@@ -429,16 +429,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 this.GroupsSearch = this.Groups = this.GroupCompany.filter(gc => gc.company === this._ss.OneClientInfo.company)
 
-
-                // this.Groups = []
-                // for (let x = 0; x < this.GroupCompany.length; x++) {
-                //   if (this.GroupCompany[x].company === this._ss.OneClientInfo.company) {
-                //     this.Groups.push(this.GroupCompany[x])
-                //   }
-                // }
-
-                // this.GroupsSearch = this.Groups
-
               }
             } else {
 
@@ -447,26 +437,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               this.GroupsSearch = this.Groups = this.GroupCompany.filter(gc => gc.company === this._ss.OneClientInfo.company)
 
-              // this.Groups = []
-              // for (let x = 0; x < this.GroupCompany.length; x++) {
-              //   if (this.GroupCompany[x].company === this._ss.OneClientInfo.company) {
-              //     this.Groups.push(this.GroupCompany[x])
-              //   }
-              // }
-
-              // this.GroupsSearch = this.Groups
-
             }
 
             this.Mode = this.online
-
-            // if (this.online === true) {
-            //   this.Mode = true
-            // }
-
-            // if (this.online === false) {
-            //   this.Mode = false
-            // }
 
             if (localStorage.getItem("work") !== null) {
 
@@ -483,12 +456,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               for (const product of this.AllProducts) {
                 product.TeudaTotalRow =
-                  product.TeudaQuantity =
-                  product.TeudaPackQuantity =
-                  product.TeudaBonusQuantity = 0
+                product.TeudaQuantity =
+                product.TeudaPackQuantity =
+                product.TeudaBonusQuantity = 0
                 product.ChangePrice = product.Price
                 product.ChangeDiscount = product.discount
-                product.NetPrice = product.NetPrice // TODO Figure out what the fuck is the point of this line
 
               }
 
@@ -5696,44 +5668,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
       )
     }, 100);
 
-    // setTimeout(() => {
-    //   this._ss.GetHearotPerProduct(ProductId).subscribe(
-    //     res=>{
-
-    //           this.CommentsProduct = res
-    //           this.CommentsProduct =  this.CommentsProduct.recordset
-
-    //           for(let x =0;x<this.CommentsProduct.length;x++){
-
-    //             let str = this.CommentsProduct[x].HeadLineStr
-    //             this.CommentsProduct[x].HeadLineStr = str.toString().toLowerCase()
-    //           }
-
-    //           this._ss.GetHearotPerProductClients(ProductId).subscribe(
-    //             res=>{
-
-    //                   this.NewHearotParitWithClientId = res
-    //                   this.NewHearotParitWithClientId =  this.NewHearotParitWithClientId.recordset
-
-    //                   if(this._ss.CustNum === "10393"){
-    //                     this._ss.GetHearotPerProductClick(ProductId).subscribe(
-    //                       res=>{
-
-    //                             this.CommentsProductChoose = res
-    //                             this.CommentsProductChoose =  this.CommentsProductChoose.recordset
-
-    //                       }
-    //                     )
-    //                   }
-
-    //             }
-    //           )
-
-    //     }
-    //   )
-    // }, 100);
-
-
   }
 
   BackToProductsAll() {
@@ -5766,257 +5700,170 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
 
-  //SEARCH ALL PRODUCTS // UP
 
-
-  //Search start of word if less than 2 chars, or the exact string if more.
+  //Search start of word if >= 2 chars, otherwise search anywhere in the word
   SearchProducts() {
     this.virtualScroll.scrollToIndex(0);
 
-    if (this.form.controls['ProductSearch'].value !== null) {
-
+    if (this.form.controls['ProductSearch'].value === null) return
 
       this.ProductCard = false
       this.FormReset()
       this.onepush = false
 
-      // window.scrollTo(0, 0);
-
-      if (this.SearchProductInAllProducts === true) {
-        this.SearchProductInAllProductsFunction()
-      } else {
+      const arrayToSearch = this.SearchProductInAllProducts === true ? this.SaveSectionSearch : this.AllProductsSearch
 
         this.AllProducts = []
 
-        this.SearchErrorPop = false
-
-        const productSearchValue: string = this.form.controls['ProductSearch'].value?.toLowerCase?.()
+        const productSearchValue: string = this.form.controls['ProductSearch'].value.toLowerCase()
         const productSearchValueLength = productSearchValue.length
 
         if (!productSearchValue) {
 
-          this.AllProducts = this.AllProductsSearch
+          this.AllProducts = arrayToSearch
 
           this.onepush = true
-          this.SearchErrorPop = false
 
         } else {
 
-          if (this.form.controls['SearchOptions'].value === "Name") {
+          let val, val2;
 
-            if (productSearchValueLength <= 2) {
-              for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                if (this.AllProductsSearch[x].Product_Name.toString().slice(0, productSearchValueLength).toLowerCase() === productSearchValue
+          switch (this.form.controls['SearchOptions'].value) {
+            case "Name":
+              val = "Product_Name"
+              val2 = "Product_NameFilterd"
+              break;
+            case "Code":
+              val = "ProductId"
+              val2 = "ProductIdFilterd"
+              break;
+            case "Barcode":
+              val = "ItemBarcode"
+              break;
+
+            default:
+              break;
+          }
+
+          if (val){
+            if (productSearchValueLength <= 2){
+              for (let i = 0; i < arrayToSearch.length; i++) {
+                if (arrayToSearch[i][val].toString().slice(0, productSearchValueLength).toLowerCase() === productSearchValue
                 ) {
-                  this.AllProducts.push(this.AllProductsSearch[x])
+                  this.AllProducts.push(arrayToSearch[i])
                 }
               }
             }
 
             if (productSearchValueLength > 2) {
-              for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                for (let z = 0; z < 50; z++) {
-                  if (this.AllProductsSearch[x].Product_Name.toString().slice(z, productSearchValueLength + z).toLowerCase() === productSearchValue
-                    ||
-                    this.AllProductsSearch[x].Product_NameFilterd.toString().slice(z, productSearchValueLength + z) === productSearchValue) {
-                    this.AllProducts.push(this.AllProductsSearch[x])
-                    break;
+              const splitValue = productSearchValue.split(' ')
+
+                for (let i = 0; i < arrayToSearch.length; i++) {
+                  let counter = 0, otherVal = ""
+
+                  const prodWithoutSpaces = (arrayToSearch[i][val] || "").replace(/\s/g, '').toLowerCase()
+
+                  if (val2){
+                    otherVal = (arrayToSearch[i][val2] || "").replace(/\s/g, '').toLowerCase()
+                  }
+
+                  // V8 optimizes this if statement
+                  if (typeof otherVal === 'string' && typeof prodWithoutSpaces === 'string'){
+                    for (let j = 0; j < splitValue.length; j++) {
+                      if ((prodWithoutSpaces &&
+                          prodWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+                          (otherVal &&
+                          otherVal.indexOf(splitValue[j]) > -1)) {
+                        counter++
+                      }
+                    }
+                  }
+
+                  if (counter === splitValue.length) {
+                    this.AllProducts.push(arrayToSearch[i])
                   }
                 }
-              }
+
+
             }
-
-          }
-
-          if (this.form.controls['SearchOptions'].value === "Code") {
-
-            if (productSearchValueLength <= 2) {
-              for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                if (
-                  this.AllProductsSearch[x].ProductId.toString().slice(0, productSearchValueLength).toLowerCase() === productSearchValue
-                ) {
-                  this.AllProducts.push(this.AllProductsSearch[x])
-
-                }
-              }
-            }
-            if (productSearchValueLength > 2) {
-              for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                const len = productSearchValueLength
-                for (let z = 0; z < 50; z++) {
-                  if (this.AllProductsSearch[x].ProductId.toString().slice(z, len + z).toLowerCase() === productSearchValue.slice(0, len) ||
-                    this.AllProductsSearch[x].ProductIdFilterd.toString().slice(z, len + z) === productSearchValue.slice(0, len)
-                  ) {
-                    this.AllProducts.push(this.AllProductsSearch[x])
-                    break;
-                  }
-                }
-              }
-            }
-
-          }
-
-          if (this.form.controls['SearchOptions'].value === "Barcode") {
-
-
-            // if (productSearchValue.length === 1) {
-
-            // }
-            // if (productSearchValue.length === 2) {
-
-            // }
-            if (productSearchValue.length > 2) {
-              for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                for (let z = 0; z < 50; z++) {
-                  if (this.AllProductsSearch[x].ItemBarcode.toString().slice(z, productSearchValue.length + z).toLowerCase() === productSearchValue
-                  ) {
-                    this.AllProducts.push(this.AllProductsSearch[x])
-                    break;
-                  }
-                }
-              }
-            }
-
           }
 
           if (!this.form.controls['SearchOptions'].value) {
 
 
-            if (productSearchValue.length <= 2) {
+            if (productSearchValueLength <= 2) {
               const len = productSearchValueLength
-              for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                if ((this.AllProductsSearch[x].Product_Name || "").toString().slice(0, len).toLowerCase() === productSearchValue ||
-                  (this.AllProductsSearch[x].ProductId || "").toString().slice(0, len).toLowerCase() === productSearchValue ||
-                  (this.AllProductsSearch[x].ItemExtra1 || "").toString().slice(0, len).toLowerCase() === productSearchValue
+              for (let x = 0; x < arrayToSearch.length; x++) {
+                if ((arrayToSearch[x].Product_Name || "").toString().slice(0, len).toLowerCase() === productSearchValue ||
+                  (arrayToSearch[x].ProductId || "").toString().slice(0, len).toLowerCase() === productSearchValue ||
+                  (arrayToSearch[x].ItemExtra1 || "").toString().slice(0, len).toLowerCase() === productSearchValue
                 ) {
-                  this.AllProducts.push(this.AllProductsSearch[x])
+                  this.AllProducts.push(arrayToSearch[x])
                 }
               }
             }
 
+            if (productSearchValueLength > 2) {
+
+              const splitValue = productSearchValue.split(' ')
+
+                    for (let i = 0; i < arrayToSearch.length; i++) {
+                      let counter = 0;
+
+                      const { Product_Name,Product_NameFilterd, ProductId,ProductIdFilterd,ItemBarcode, ItemExtra1 } = arrayToSearch[i]
+
+                      const prodNameWithoutSpaces = (Product_Name || "").replace(/\s/g, '').toLowerCase(),
+                      filteredProdNameWithoutSpaces = (Product_NameFilterd || "").replace(/\s/g, '').toLowerCase(),
+                      productIdWithoutSpaces = (ProductId || "").replace(/\s/g, '').toLowerCase(),
+                      filteredProductIdWithoutSpaces = (ProductIdFilterd || "").replace(/\s/g, '').toLowerCase(),
+                      itemBarcodeWithoutSpaces = (ItemBarcode || "").replace(/\s/g, '').toLowerCase(),
+                      itemExtra1WithoutSpaces = (ItemExtra1 || "").replace(/\s/g, '').toLowerCase(),
+                      allStrings = typeof prodNameWithoutSpaces === 'string' &&
+                      typeof filteredProdNameWithoutSpaces === 'string'&&
+                      typeof filteredProductIdWithoutSpaces === 'string'&&
+                      typeof itemBarcodeWithoutSpaces === 'string'&&
+                      typeof itemExtra1WithoutSpaces === 'string'&&
+                      typeof productIdWithoutSpaces === 'string'
 
 
-            if (productSearchValue.length > 2) {
-              // if (this.form.controls['ProductSearch'].value && !this.form.controls['ProductSearch'].value.match(/\s/)){
-              for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                for (let z = 0; z < 50; z++) {
-                  if ((this.AllProductsSearch[x].Product_Name || "").toString().slice(z, productSearchValue.length + z).toLowerCase() === productSearchValue ||
-                    (this.AllProductsSearch[x].ProductId || "").toString().slice(z, productSearchValue.length + z).toLowerCase() === productSearchValue ||
-                    (this.AllProductsSearch[x].ItemBarcode || "").toString().slice(z, productSearchValue.length + z).toLowerCase() === productSearchValue ||
-                    (this.AllProductsSearch[x].Product_NameFilterd || "").toString().slice(z, productSearchValue.length + z) === productSearchValue ||
-                    (this.AllProductsSearch[x].ProductIdFilterd || "").toString().slice(z, productSearchValue.length + z).toLowerCase() === productSearchValue ||
-                    (this.AllProductsSearch[x].ItemExtra1 || "").toString().slice(z, productSearchValue.length + z).toLowerCase() === productSearchValue
-                  ) {
 
-                    this.AllProducts.push(this.AllProductsSearch[x]);
-                    break;
+                      // V8 optimizes this if statement, maybe
+                      if (allStrings){
+                        for (let j = 0; j < splitValue.length; j++) {
+                          if ((prodNameWithoutSpaces && prodNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+                          (filteredProdNameWithoutSpaces && filteredProdNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+                          (productIdWithoutSpaces && productIdWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+                          (filteredProductIdWithoutSpaces && filteredProductIdWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+                          (itemBarcodeWithoutSpaces && itemBarcodeWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+                          (itemExtra1WithoutSpaces && itemExtra1WithoutSpaces.indexOf(splitValue[j]) > -1)) {
+                            counter++
+                          }
+                        }
+                      }
+
+                      if (counter === splitValue.length) {
+                        this.AllProducts.push(arrayToSearch[i])
+                      }
+                    }
 
                   }
                 }
               }
-              // }
-
-            }
 
 
-            if (this.form.controls['ProductSearch'].value.length > 4) {
-              console.log('entered');
-              for (let z = 0; z < this.AllProductsSearch.length; z++) {
-
-                let arrSearch = productSearchValue.split(' ');
-                let arrProduct = this.AllProductsSearch[z].Product_Name.toLowerCase().split(' ');
-                for (let x = 0; x < arrProduct.length; x++) {
-                  for (let y = 0; y < arrSearch.length; y++) {
 
 
-                    if (arrSearch.length === 2) {
+        this.SearchErrorPop = !this.AllProducts.length
 
-                      // console.log('matching regex')
-
-                      // const regexp1 = new RegExp(arrSearch[0],'i')
-                      // const regexp2 = new RegExp(arrSearch[1],'i')
-
-                      // const joinedArr = arrProduct.join('')
-
-                      let data = arrProduct.find(ob => ob === arrSearch[0]);
-                      let data2 = arrProduct.find(ob => ob === arrSearch[1]);
-                      // let data = regexp1.test(joinedArr)
-                      // let data2 = regexp2.test(joinedArr)
-                      // let data = arrProduct.find(ob => ob.match(this.helpSearch(arrSearch[0])));
-                      // let data2 = arrProduct.find(ob => ob.match(this.helpSearch(arrSearch[1])));
-
-                      if (data !== undefined && data2 !== undefined) {
-
-                        let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[z].ProductId);
-                        if (data === undefined) {
-                          this.AllProducts.push(this.AllProductsSearch[z])
-                        }
-
-                      }
-
-                    }
-
-                    if (arrSearch.length === 3) {
-
-                      let data = arrProduct.find(ob => ob === arrSearch[0]);
-                      let data2 = arrProduct.find(ob => ob === arrSearch[1]);
-                      let data3 = arrProduct.find(ob => ob === arrSearch[2]);
-
-                      if (data !== undefined && data2 !== undefined && data3 !== undefined) {
-
-                        let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[z].ProductId);
-                        if (data === undefined) {
-                          this.AllProducts.push(this.AllProductsSearch[z])
-                        }
-
-                      }
-
-
-                    }
-
-                    if (arrSearch.length === 4) {
-
-                      let data = arrProduct.find(ob => ob === arrSearch[0]);
-                      let data2 = arrProduct.find(ob => ob === arrSearch[1]);
-                      let data3 = arrProduct.find(ob => ob === arrSearch[2]);
-                      let data4 = arrProduct.find(ob => ob === arrSearch[3]);
-
-                      if (data !== undefined && data2 !== undefined && data3 !== undefined && data4 !== undefined) {
-
-                        let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[z].ProductId);
-                        if (data === undefined) {
-                          this.AllProducts.push(this.AllProductsSearch[z])
-                        }
-
-                      }
-
-
-                    }
-
-
-                  }
-                }
-              }
-            }
-
-          }
-        }
-      }
-
-      if (this.AllProducts.length === 0) {
-        this.SearchErrorPop = true
-      }
 
       console.log(this.AllProducts)
 
       this.GeneralFunction()
       //-------------------->
 
-    }
+
 
   }
-
-  //SEARCH ALL PRODUCTS // DOWN
 
 
 
@@ -6025,149 +5872,149 @@ export class ProductsComponent implements OnInit, OnDestroy {
   //SEARCH PRODUCTS IN SPECIFIC SECTION// UP
 
 
-  SearchProductInAllProductsFunction() {
-    this.virtualScroll.scrollToIndex(0);
+  // SearchProductInAllProductsFunction() {
+  //   this.virtualScroll.scrollToIndex(0);
 
-    if (this.form.controls['ProductSearch'].value !== null) {
+  //   if (this.form.controls['ProductSearch'].value !== null) {
 
-      this.AllProducts = []
+  //     this.AllProducts = []
 
-      this.SearchErrorPop = false
+  //     this.SearchErrorPop = false
 
-      const productSearchValue: string = this.form.controls['ProductSearch'].value?.toLowerCase?.()
-      const productSearchValueLength = productSearchValue.length
-
-
-      if (!productSearchValue) {
-
-        for (let x = 0; x < this.SaveSectionSearch.length; x++) {
-          this.AllProducts.push(this.SaveSectionSearch[x])
-
-        }
-      }
-      if (this.form.controls['ProductSearch'].value.length === 1) {
-        for (let x = 0; x < this.SaveSectionSearch.length; x++) {
-          if (this.SaveSectionSearch[x].Product_Name.toString().slice(0, 1).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 1).toLowerCase() ||
-            this.SaveSectionSearch[x].ProductId.toString().slice(0, 1).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 1).toLowerCase() ||
-            this.SaveSectionSearch[x].ItemBarcode.toString().slice(0, 1).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 1).toLowerCase()
-          ) {
-            this.AllProducts.push(this.SaveSectionSearch[x])
-
-          }
-        }
-      }
-      if (this.form.controls['ProductSearch'].value.length === 2) {
-        for (let x = 0; x < this.SaveSectionSearch.length; x++) {
-          if (this.SaveSectionSearch[x].Product_Name.toString().slice(0, 2).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 2).toLowerCase() ||
-            this.SaveSectionSearch[x].ProductId.toString().slice(0, 2).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 2).toLowerCase() ||
-            this.SaveSectionSearch[x].ItemBarcode.toString().slice(0, 2).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 2).toLowerCase()
-          ) {
-            this.AllProducts.push(this.SaveSectionSearch[x])
-
-          }
-        }
-      }
-      if (this.form.controls['ProductSearch'].value.length > 2) {
-        for (let x = 0; x < this.SaveSectionSearch.length; x++) {
-          for (let z = 0; z < 50; z++) {
-            if (this.SaveSectionSearch[x].Product_Name.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
-              (this.SaveSectionSearch[x].ProductId || "").toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
-              (this.SaveSectionSearch[x].ItemBarcode || "").toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
-              this.SaveSectionSearch[x].Product_NameFilterd.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
-              this.SaveSectionSearch[x].ProductIdFilterd.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
-              (this.SaveSectionSearch[x].ItemExtra1 || "").toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase()
-            ) {
-              let data = this.AllProducts.find(ob => ob.ProductId === this.SaveSectionSearch[x].ProductId);
-              if (data === undefined) {
-                this.AllProducts.push(this.SaveSectionSearch[x])
-              }
-
-            }
-          }
-        }
-      }
-
-      if (this.form.controls['ProductSearch'].value.length > 4) {
-        for (let z = 0; z < this.SaveSectionSearch.length; z++) {
-
-          let arrSearch: string[] = this.form.controls['ProductSearch'].value.toLowerCase().split(' ');
-          let arrProduct: string[] = this.SaveSectionSearch[z].Product_Name.toLowerCase().split(' ');
-          for (let x = 0; x < arrProduct.length; x++) {
-            for (let y = 0; y < arrSearch.length; y++) {
+  //     const productSearchValue: string = this.form.controls['ProductSearch'].value?.toLowerCase?.()
+  //     const productSearchValueLength = productSearchValue.length
 
 
-              if (arrSearch.length === 2) {
+  //     if (!productSearchValue) {
 
-                let data = arrProduct.find((ob) => ob === arrSearch[0]);
-                let data2 = arrProduct.find((ob) => ob === arrSearch[1]);
-                // let data = arrProduct.find((ob) => ob.match(this.helpSearch(arrSearch[0])));
-                // let data2 = arrProduct.find((ob) => ob.match(this.helpSearch(arrSearch[1])));
+  //       for (let x = 0; x < this.SaveSectionSearch.length; x++) {
+  //         this.AllProducts.push(this.SaveSectionSearch[x])
 
-                if (data !== undefined && data2 !== undefined) {
+  //       }
+  //     }
+  //     if (this.form.controls['ProductSearch'].value.length === 1) {
+  //       for (let x = 0; x < this.SaveSectionSearch.length; x++) {
+  //         if (this.SaveSectionSearch[x].Product_Name.toString().slice(0, 1).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 1).toLowerCase() ||
+  //           this.SaveSectionSearch[x].ProductId.toString().slice(0, 1).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 1).toLowerCase() ||
+  //           this.SaveSectionSearch[x].ItemBarcode.toString().slice(0, 1).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 1).toLowerCase()
+  //         ) {
+  //           this.AllProducts.push(this.SaveSectionSearch[x])
 
-                  let data = this.AllProducts.find(ob => ob.ProductId === this.SaveSectionSearch[z].ProductId);
-                  if (data === undefined) {
-                    this.AllProducts.push(this.SaveSectionSearch[z])
-                  }
+  //         }
+  //       }
+  //     }
+  //     if (this.form.controls['ProductSearch'].value.length === 2) {
+  //       for (let x = 0; x < this.SaveSectionSearch.length; x++) {
+  //         if (this.SaveSectionSearch[x].Product_Name.toString().slice(0, 2).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 2).toLowerCase() ||
+  //           this.SaveSectionSearch[x].ProductId.toString().slice(0, 2).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 2).toLowerCase() ||
+  //           this.SaveSectionSearch[x].ItemBarcode.toString().slice(0, 2).toLowerCase() === this.form.controls['ProductSearch'].value.toString().slice(0, 2).toLowerCase()
+  //         ) {
+  //           this.AllProducts.push(this.SaveSectionSearch[x])
 
-                }
+  //         }
+  //       }
+  //     }
+  //     if (this.form.controls['ProductSearch'].value.length > 2) {
+  //       for (let x = 0; x < this.SaveSectionSearch.length; x++) {
+  //         for (let z = 0; z < 50; z++) {
+  //           if (this.SaveSectionSearch[x].Product_Name.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
+  //             (this.SaveSectionSearch[x].ProductId || "").toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
+  //             (this.SaveSectionSearch[x].ItemBarcode || "").toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
+  //             this.SaveSectionSearch[x].Product_NameFilterd.toString().slice(z, this.form.controls['ProductSearch'].value.length + z) === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
+  //             this.SaveSectionSearch[x].ProductIdFilterd.toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase() ||
+  //             (this.SaveSectionSearch[x].ItemExtra1 || "").toString().slice(z, this.form.controls['ProductSearch'].value.length + z).toLowerCase() === this.form.controls['ProductSearch'].value.toString().toLowerCase()
+  //           ) {
+  //             let data = this.AllProducts.find(ob => ob.ProductId === this.SaveSectionSearch[x].ProductId);
+  //             if (data === undefined) {
+  //               this.AllProducts.push(this.SaveSectionSearch[x])
+  //             }
 
-              }
+  //           }
+  //         }
+  //       }
+  //     }
 
-              if (arrSearch.length === 3) {
+  //     if (this.form.controls['ProductSearch'].value.length > 4) {
+  //       for (let z = 0; z < this.SaveSectionSearch.length; z++) {
 
-                let data = arrProduct.find(ob => ob === arrSearch[0]);
-                let data2 = arrProduct.find(ob => ob === arrSearch[1]);
-                let data3 = arrProduct.find(ob => ob === arrSearch[2]);
-
-                if (data !== undefined && data2 !== undefined && data3 !== undefined) {
-
-                  let data = this.AllProducts.find(ob => ob.ProductId === this.SaveSectionSearch[z].ProductId);
-                  if (data === undefined) {
-                    this.AllProducts.push(this.SaveSectionSearch[z])
-                  }
-
-                }
-
-
-              }
-
-              if (arrSearch.length === 4) {
-
-                let data = arrProduct.find(ob => ob === arrSearch[0]);
-                let data2 = arrProduct.find(ob => ob === arrSearch[1]);
-                let data3 = arrProduct.find(ob => ob === arrSearch[2]);
-                let data4 = arrProduct.find(ob => ob === arrSearch[3]);
-
-                if (data !== undefined && data2 !== undefined && data3 !== undefined && data4 !== undefined) {
-
-                  let data = this.AllProducts.find(ob => ob.ProductId === this.SaveSectionSearch[z].ProductId);
-                  if (data === undefined) {
-                    this.AllProducts.push(this.SaveSectionSearch[z])
-                  }
-
-                }
-
-
-              }
-
-
-            }
-          }
-        }
-      }
-
-      if (this.AllProducts.length === 0) {
-        this.SearchErrorPop = true
-      }
-      this.GeneralFunction()
-      //-------------------->
+  //         let arrSearch: string[] = this.form.controls['ProductSearch'].value.toLowerCase().split(' ');
+  //         let arrProduct: string[] = this.SaveSectionSearch[z].Product_Name.toLowerCase().split(' ');
+  //         for (let x = 0; x < arrProduct.length; x++) {
+  //           for (let y = 0; y < arrSearch.length; y++) {
 
 
-    }
+  //             if (arrSearch.length === 2) {
+
+  //               let data = arrProduct.find((ob) => ob === arrSearch[0]);
+  //               let data2 = arrProduct.find((ob) => ob === arrSearch[1]);
+  //               // let data = arrProduct.find((ob) => ob.match(this.helpSearch(arrSearch[0])));
+  //               // let data2 = arrProduct.find((ob) => ob.match(this.helpSearch(arrSearch[1])));
+
+  //               if (data !== undefined && data2 !== undefined) {
+
+  //                 let data = this.AllProducts.find(ob => ob.ProductId === this.SaveSectionSearch[z].ProductId);
+  //                 if (data === undefined) {
+  //                   this.AllProducts.push(this.SaveSectionSearch[z])
+  //                 }
+
+  //               }
+
+  //             }
+
+  //             if (arrSearch.length === 3) {
+
+  //               let data = arrProduct.find(ob => ob === arrSearch[0]);
+  //               let data2 = arrProduct.find(ob => ob === arrSearch[1]);
+  //               let data3 = arrProduct.find(ob => ob === arrSearch[2]);
+
+  //               if (data !== undefined && data2 !== undefined && data3 !== undefined) {
+
+  //                 let data = this.AllProducts.find(ob => ob.ProductId === this.SaveSectionSearch[z].ProductId);
+  //                 if (data === undefined) {
+  //                   this.AllProducts.push(this.SaveSectionSearch[z])
+  //                 }
+
+  //               }
 
 
-  }
+  //             }
+
+  //             if (arrSearch.length === 4) {
+
+  //               let data = arrProduct.find(ob => ob === arrSearch[0]);
+  //               let data2 = arrProduct.find(ob => ob === arrSearch[1]);
+  //               let data3 = arrProduct.find(ob => ob === arrSearch[2]);
+  //               let data4 = arrProduct.find(ob => ob === arrSearch[3]);
+
+  //               if (data !== undefined && data2 !== undefined && data3 !== undefined && data4 !== undefined) {
+
+  //                 let data = this.AllProducts.find(ob => ob.ProductId === this.SaveSectionSearch[z].ProductId);
+  //                 if (data === undefined) {
+  //                   this.AllProducts.push(this.SaveSectionSearch[z])
+  //                 }
+
+  //               }
+
+
+  //             }
+
+
+  //           }
+  //         }
+  //       }
+  //     }
+
+  //     if (this.AllProducts.length === 0) {
+  //       this.SearchErrorPop = true
+  //     }
+  //     this.GeneralFunction()
+  //     //-------------------->
+
+
+  //   }
+
+
+  // }
 
   helpSearch(string: string) {
     return this._ss.padTroublesomeCharacterWithSlash(string)
@@ -6179,7 +6026,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
 
-  //SEARCH SECTION // UP
+
+  //TODO refactor this mess of a function
 
   SearchSection() {
 
@@ -6499,36 +6347,44 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   chooseViewType(type: string): void {
-    this.HelpSwitchStyleAllProducts = this.AllProducts
-    this.AllProducts = []
+    // this.HelpSwitchStyleAllProducts = this.AllProducts
+    // this.AllProducts = this.AllProducts.map(prd=>{prd.present.showContent = false; return prd})
+
+    for (let i = 0; i < this.AllProducts.length; i++) {
+      const element = this.AllProducts[i];
+      element.present.showContent = false
+    }
     this.productType = type;
     this.ProductCard = false
     window.scrollTo(0, 0);
+    this.virtualScroll.scrollToIndex(0);
 
     localStorage.setItem("view", type)
 
 
-    if (this.SearchProductInAllProducts === false) {
 
-      for (let x = 0; x < this.HelpSwitchStyleAllProducts.length; x++) {
 
-        this.AllProducts.push(this.HelpSwitchStyleAllProducts[x])
+    // if (this.SearchProductInAllProducts === false) {
 
-      }
+    //   for (let x = 0; x < this.HelpSwitchStyleAllProducts.length; x++) {
 
-    } else {
+    //     this.AllProducts.push(this.HelpSwitchStyleAllProducts[x])
 
-      for (let x = 0; x < this.HelpSwitchStyleAllProducts.length; x++) {
+    //   }
 
-        this.AllProducts.push(this.HelpSwitchStyleAllProducts[x])
+    // } else {
 
-      }
-    }
+    //   for (let x = 0; x < this.HelpSwitchStyleAllProducts.length; x++) {
 
-    for (let x = 0; x < this.AllProducts.length; x++) {
-      this.AllProducts[x].present.showContent = false
+    //     this.AllProducts.push(this.HelpSwitchStyleAllProducts[x])
 
-    }
+    //   }
+    // }
+
+    // for (let x = 0; x < this.AllProducts.length; x++) {
+    //   this.AllProducts[x].present.showContent = false
+
+    // }
     setTimeout(() => {
       this.GeneralFunction()
     }, 50);
