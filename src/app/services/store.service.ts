@@ -148,9 +148,9 @@ export class StoreService {
 
   shouldGetToAgentBizoa
 
-  isLocalhost = location?.href?.includes('localhost')
+  isLocalhost = location.href.includes('localhost')
 
-  environmentApiUrl = window?.location?.href?.split?.(':')?.[0] == 'http' && !this.isLocalhost ? environment.HTTP.api_url : environment.HTTPS.api_url
+  environmentApiUrl = window.location.href.split(':')[0] == 'http' && !this.isLocalhost ? environment.HTTP.api_url : environment.HTTPS.api_url
 
 
   isOnline = true

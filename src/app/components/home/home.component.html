@@ -13,9 +13,14 @@
             <img src="/assets/images/arrow-back.svg" alt="התנתק">
           </div>
           <a class="nav-button__link" (click)="DisconnectAndMoveToLogin()"> התנתק </a> -->
-					<div class="call-control" (click)="_router.navigate(['help'])">
+					<div class="call-control" (click)="_router.navigate(['help'])" *ngIf="Admin !== 'b2b'">
 						<span class="call-control__text"> קריאת שירות </span>
-						<img width="auto" height="16px" src="/assets/images/bell.svg" alt="''" class="call-control__icon" />
+						<img
+							width="auto"
+							height="16px"
+							src="/assets/images/bell.svg"
+							alt="''"
+							class="call-control__icon" />
 					</div>
 				</div>
 				<div class="logo" (click)="handleSecretDisconnect()">
@@ -30,7 +35,9 @@
 				<div class="content__header">
 					<div
 						class="company-logo"
-						[ngClass]="{ 'company-logo-empahsis-image': _ss.CustomerInformation?.SpecificCompanyVersion === '1' }">
+						[ngClass]="{
+							'company-logo-empahsis-image': _ss.CustomerInformation?.SpecificCompanyVersion === '1'
+						}">
 						<img
 							width="100%"
 							height="auto"
@@ -74,8 +81,8 @@
 						גרסה חדשה הותקנה! אנא המתן בעת טעינת נתונים...
 					</div>
 					<div class="title" *ngIf="_update.hasVersionUpdateFailed">
-						קרתה תקלה בעת עדכון נתונים. נסו למחוק את האפליקציה ולנסות שנית. אם התקלה ממשיכה, אנא צרו קשר עם חברת
-						מוביליטי.
+						קרתה תקלה בעת עדכון נתונים. נסו למחוק את האפליקציה ולנסות שנית. אם התקלה ממשיכה, אנא צרו קשר עם
+						חברת מוביליטי.
 					</div>
 
 					<div
@@ -434,10 +441,10 @@
 		</div>
 
 		<div dir="rtl" class="div3" style="margin-top: 10px">
-			תנאי שימוש באפליקציית מוביליטי, כדי לאבטח את המשתמש שלך, מוביליטי לעולם לא תבקש את פרטיך האישיים, פרטי ההתחברות
-			מסופקים אך ורק על ידי חברת מובילטי, אנא אל תחלוק את פרטי ההתחברות הניתנים לך, מוביליטי רשאית לעדכן את תנאי השימוש,
-			אנא וודא שאתה בודק את תנאי השימוש מפעם לפעם, אם הנך חושב ששימוש באפליקציית מוביליטי פוגע באחד מתנאי השימוש אנא צור
-			איתנו קשר בפרטים למעלה.
+			תנאי שימוש באפליקציית מוביליטי, כדי לאבטח את המשתמש שלך, מוביליטי לעולם לא תבקש את פרטיך האישיים, פרטי
+			ההתחברות מסופקים אך ורק על ידי חברת מובילטי, אנא אל תחלוק את פרטי ההתחברות הניתנים לך, מוביליטי רשאית לעדכן
+			את תנאי השימוש, אנא וודא שאתה בודק את תנאי השימוש מפעם לפעם, אם הנך חושב ששימוש באפליקציית מוביליטי פוגע
+			באחד מתנאי השימוש אנא צור איתנו קשר בפרטים למעלה.
 			<div class="product-detail-add__popup-row" style="width: 100px; margin: auto; margin-top: 10px">
 				<button class="popup-button" (click)="Privacy = false" style="background-color: #38d88b; width: 100px">
 					מאשר
@@ -446,14 +453,14 @@
 		</div>
 
 		<div class="div3">
-			This privacy policy sets out how mobility uses and protects any information on this website. mobility is committed
-			to ensuring that your privacy is protected. mobility does not required any information from our users,login
-			information is provided only by mobility, mobility will never ask you to insert any personal information, then you
-			can be assured that it will only be used in accordance with this privacy statement. mobility may change this
-			policy from time to time by updating this page. You should check this page from time to time to ensure that you
-			are happy with any changes. If you believe that any information we are holding on you is incorrect or incomplete,
-			please write to or email us as soon as possible, at the above address. We will promptly correct any information
-			found to be incorrect.
+			This privacy policy sets out how mobility uses and protects any information on this website. mobility is
+			committed to ensuring that your privacy is protected. mobility does not required any information from our
+			users,login information is provided only by mobility, mobility will never ask you to insert any personal
+			information, then you can be assured that it will only be used in accordance with this privacy statement.
+			mobility may change this policy from time to time by updating this page. You should check this page from
+			time to time to ensure that you are happy with any changes. If you believe that any information we are
+			holding on you is incorrect or incomplete, please write to or email us as soon as possible, at the above
+			address. We will promptly correct any information found to be incorrect.
 
 			<div class="product-detail-add__popup-row" style="width: 100px; margin: auto; margin-top: 10px">
 				<button class="popup-button" (click)="Privacy = false" style="background-color: #38d88b; width: 100px">

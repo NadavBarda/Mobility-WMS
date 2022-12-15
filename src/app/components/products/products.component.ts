@@ -429,16 +429,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 this.GroupsSearch = this.Groups = this.GroupCompany.filter(gc => gc.company === this._ss.OneClientInfo.company)
 
-
-                // this.Groups = []
-                // for (let x = 0; x < this.GroupCompany.length; x++) {
-                //   if (this.GroupCompany[x].company === this._ss.OneClientInfo.company) {
-                //     this.Groups.push(this.GroupCompany[x])
-                //   }
-                // }
-
-                // this.GroupsSearch = this.Groups
-
               }
             } else {
 
@@ -447,26 +437,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               this.GroupsSearch = this.Groups = this.GroupCompany.filter(gc => gc.company === this._ss.OneClientInfo.company)
 
-              // this.Groups = []
-              // for (let x = 0; x < this.GroupCompany.length; x++) {
-              //   if (this.GroupCompany[x].company === this._ss.OneClientInfo.company) {
-              //     this.Groups.push(this.GroupCompany[x])
-              //   }
-              // }
-
-              // this.GroupsSearch = this.Groups
-
             }
 
             this.Mode = this.online
-
-            // if (this.online === true) {
-            //   this.Mode = true
-            // }
-
-            // if (this.online === false) {
-            //   this.Mode = false
-            // }
 
             if (localStorage.getItem("work") !== null) {
 
@@ -483,12 +456,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               for (const product of this.AllProducts) {
                 product.TeudaTotalRow =
-                  product.TeudaQuantity =
-                  product.TeudaPackQuantity =
-                  product.TeudaBonusQuantity = 0
+                product.TeudaQuantity =
+                product.TeudaPackQuantity =
+                product.TeudaBonusQuantity = 0
                 product.ChangePrice = product.Price
                 product.ChangeDiscount = product.discount
-                product.NetPrice = product.NetPrice // TODO Figure out what the fuck is the point of this line
 
               }
 
@@ -5696,44 +5668,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
       )
     }, 100);
 
-    // setTimeout(() => {
-    //   this._ss.GetHearotPerProduct(ProductId).subscribe(
-    //     res=>{
-
-    //           this.CommentsProduct = res
-    //           this.CommentsProduct =  this.CommentsProduct.recordset
-
-    //           for(let x =0;x<this.CommentsProduct.length;x++){
-
-    //             let str = this.CommentsProduct[x].HeadLineStr
-    //             this.CommentsProduct[x].HeadLineStr = str.toString().toLowerCase()
-    //           }
-
-    //           this._ss.GetHearotPerProductClients(ProductId).subscribe(
-    //             res=>{
-
-    //                   this.NewHearotParitWithClientId = res
-    //                   this.NewHearotParitWithClientId =  this.NewHearotParitWithClientId.recordset
-
-    //                   if(this._ss.CustNum === "10393"){
-    //                     this._ss.GetHearotPerProductClick(ProductId).subscribe(
-    //                       res=>{
-
-    //                             this.CommentsProductChoose = res
-    //                             this.CommentsProductChoose =  this.CommentsProductChoose.recordset
-
-    //                       }
-    //                     )
-    //                   }
-
-    //             }
-    //           )
-
-    //     }
-    //   )
-    // }, 100);
-
-
   }
 
   BackToProductsAll() {
@@ -6092,7 +6026,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
 
-  //SEARCH SECTION // UP
+
+  //TODO refactor this mess of a function
 
   SearchSection() {
 
@@ -6412,36 +6347,44 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   chooseViewType(type: string): void {
-    this.HelpSwitchStyleAllProducts = this.AllProducts
-    this.AllProducts = []
+    // this.HelpSwitchStyleAllProducts = this.AllProducts
+    // this.AllProducts = this.AllProducts.map(prd=>{prd.present.showContent = false; return prd})
+
+    for (let i = 0; i < this.AllProducts.length; i++) {
+      const element = this.AllProducts[i];
+      element.present.showContent = false
+    }
     this.productType = type;
     this.ProductCard = false
     window.scrollTo(0, 0);
+    this.virtualScroll.scrollToIndex(0);
 
     localStorage.setItem("view", type)
 
 
-    if (this.SearchProductInAllProducts === false) {
 
-      for (let x = 0; x < this.HelpSwitchStyleAllProducts.length; x++) {
 
-        this.AllProducts.push(this.HelpSwitchStyleAllProducts[x])
+    // if (this.SearchProductInAllProducts === false) {
 
-      }
+    //   for (let x = 0; x < this.HelpSwitchStyleAllProducts.length; x++) {
 
-    } else {
+    //     this.AllProducts.push(this.HelpSwitchStyleAllProducts[x])
 
-      for (let x = 0; x < this.HelpSwitchStyleAllProducts.length; x++) {
+    //   }
 
-        this.AllProducts.push(this.HelpSwitchStyleAllProducts[x])
+    // } else {
 
-      }
-    }
+    //   for (let x = 0; x < this.HelpSwitchStyleAllProducts.length; x++) {
 
-    for (let x = 0; x < this.AllProducts.length; x++) {
-      this.AllProducts[x].present.showContent = false
+    //     this.AllProducts.push(this.HelpSwitchStyleAllProducts[x])
 
-    }
+    //   }
+    // }
+
+    // for (let x = 0; x < this.AllProducts.length; x++) {
+    //   this.AllProducts[x].present.showContent = false
+
+    // }
     setTimeout(() => {
       this.GeneralFunction()
     }, 50);
