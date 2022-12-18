@@ -34,11 +34,6 @@
     <div class="report-table__row report-table__row_between" style="margin-top:100px;">
 
     </div>
-    <div class="report-table__row" *ngIf="toogleInputNew === true">
-      <span class="report-table__search-result">מציג {{this.AllClients.length}} תוצאות חיפוש <span
-          class="report-table__search-result_bold">{{this.form.controls['ClientSearch'].value}}</span></span>
-    </div>
-
 
     <div *ngIf="HasMultipleCompanys ==='2'">
 
@@ -66,7 +61,7 @@
         </thead>
         <tbody class="report-table__table-body">
 
-          <tr *ngFor="let ac of AllClients" (click)="MoveToClientCard(ac.ClientId,ac.company)"
+          <tr *ngFor="let ac of AllClients;trackBy:trackBy" (click)="MoveToClientCard(ac.ClientId,ac.company)"
             id="Client{{ac.ClientId}}">
 
             <td class="report-table__table-body-name">{{ac.Client_Name}}</td>

@@ -91,6 +91,7 @@ const routes: Routes = [
 	{ path: 'dohot-lekohot', component: DohotlekohotComponent },
 	{ path: 'dohot-lekohot-by-date', component: DohotlekohotbydateComponent },
 	{ path: 'dohot-lekohot-hovot', component: DohotlekohothovotComponent },
+	{ path: 'dohot-lekohot-hovot-admin', component: DohotlekohothovotComponent },
 	{ path: 'dohot-teudot-each', component: DohotteudoteachComponent },
 	{ path: 'dohot', component: DohotComponent },
 	{ path: 'dohot-bizoim-azmanot', component: DohotbizoimazmanotComponent },

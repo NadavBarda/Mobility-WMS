@@ -12,12 +12,7 @@ import { NgUpdateService } from 'src/app/services/ng-update.service';
 })
 //, OnDestroy
 export class HomeComponent implements OnInit {
-	constructor(
-		public _ss: StoreService,
-		public _fb: FormBuilder,
-		public _update: NgUpdateService,
-		public _router: Router,
-	) {}
+	constructor(public _ss: StoreService, public _fb: FormBuilder, public _update: NgUpdateService, public _router: Router) {}
 
 	form = this._fb.group({
 		Client_Name: ['', Validators.required],
@@ -89,8 +84,7 @@ export class HomeComponent implements OnInit {
 
 	ngOnInit(): void {
 		//TODO Check if webview supports
-		if (!(location && window.location?.href && window.location.href.split(':')[0] == 'http') && !this._ss.isLocalhost)
-			this._update.checkNewVersion();
+		if (!(location && window.location?.href && window.location.href.split(':')[0] == 'http') && !this._ss.isLocalhost) this._update.checkNewVersion();
 
 		this._ss.CompanyName = null;
 		this._ss.CompanyNum = null;
@@ -173,12 +167,7 @@ export class HomeComponent implements OnInit {
 							this.GroupName = res;
 							this.GroupName = this.GroupName.recordset;
 
-							if (
-								this.GroupName !== null &&
-								this.GroupName !== undefined &&
-								res !== 'RequestError' &&
-								res !== 'ConnectionError'
-							) {
+							if (this.GroupName !== null && this.GroupName !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
 								localStorage.setItem('GroupName', JSON.stringify(this.GroupName));
 
 								this._ss.GetAllClients().subscribe(
@@ -186,12 +175,7 @@ export class HomeComponent implements OnInit {
 										this.AllClients = res;
 										this.AllClients = this.AllClients.recordset;
 
-										if (
-											this.AllClients !== null &&
-											this.AllClients !== undefined &&
-											res !== 'RequestError' &&
-											res !== 'ConnectionError'
-										) {
+										if (this.AllClients !== null && this.AllClients !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
 											// localStorage.removeItem("AllProducts")
 											// localStorage.removeItem("AllDocTypesSave")
 											// localStorage.removeItem("ShirionProducts")
@@ -248,12 +232,7 @@ export class HomeComponent implements OnInit {
 						this.GroupName = res;
 						this.GroupName = this.GroupName.recordset;
 
-						if (
-							this.GroupName !== null &&
-							this.GroupName !== undefined &&
-							res !== 'RequestError' &&
-							res !== 'ConnectionError'
-						) {
+						if (this.GroupName !== null && this.GroupName !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
 							localStorage.setItem('GroupName', JSON.stringify(this.GroupName));
 
 							this._ss.GetAllClients().subscribe(
@@ -261,12 +240,7 @@ export class HomeComponent implements OnInit {
 									this.AllClients = res;
 									this.AllClients = this.AllClients.recordset;
 
-									if (
-										this.AllClients !== null &&
-										this.AllClients !== undefined &&
-										res !== 'RequestError' &&
-										res !== 'ConnectionError'
-									) {
+									if (this.AllClients !== null && this.AllClients !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
 										//  localStorage.removeItem("AllProducts")
 										//  localStorage.removeItem("AllDocTypesSave")
 										//  localStorage.removeItem("ShirionProducts")
