@@ -75,7 +75,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V624"
+   VersionNumber = "V624.1"
 
    SaveTeudotDohot = null
 
@@ -168,6 +168,8 @@ export class StoreService {
   openDohotFourthOnAgent
 
   prefersHovotFullTableDesign = false
+
+  adminAllClientsWithDebt = []
 
 
   //===========================================================================================================================================>
@@ -263,8 +265,8 @@ export class StoreService {
 
   //GetAllClients (4) ---> (כל הלקוחות)
 
-   GetAllClients() {
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/clients/' + this.AgentIdConnected)
+   GetAllClients(agent = this.AgentIdConnected) {
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/clients/' + agent)
   }
 
   //==============================================================================================================================================>

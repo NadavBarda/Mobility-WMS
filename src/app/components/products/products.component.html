@@ -2675,6 +2675,14 @@
                   *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
                   +<span id="Bonus{{product.ProductId}}">{{product.TeudaBonusQuantity}} </span>
                 </div>
+                <span class="quantities unit" [ngClass]="{'active':product.TeudaQuantity}"
+                *ngIf="_ss.CustomerInformation.ShowProduct === '7'">
+                <span>יח</span> <span>{{product.TeudaQuantity}}</span>
+              </span>
+              <span class="quantities package" [ngClass]="{'active':product.TeudaPackQuantity}"
+                  *ngIf="_ss.CustomerInformation.ShowProduct === '7'">
+                 <span>אר </span>{{product.TeudaPackQuantity}}
+                </span>
                 <div class="order-product__item-corner"
                   [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
                   appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity"
@@ -2699,7 +2707,8 @@
                 </div>
                 <div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'"
                   style="width:99%;margin:auto;text-align: center">{{product.RE}}</div>
-                <h2 class="order-product__item-title" style="height: 50px;font-size: 17px"
+                <h2 class="order-product__item-title" style="height: 50px"
+                [ngStyle]="{'font-size.px':_ss.CustomerInformation.ShowProduct === '7' ? 14 : 17}"
                   *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
                   {{product.Product_Name.toString().slice(0,39)}}</h2>
                 <div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct !== '1' && _ss.CustomerInformation.ShowProduct !== '7'">

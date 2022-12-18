@@ -273,7 +273,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
           this.Bizoim = Object.values(this.Bizoim.reduce((p, c) => {
 
             for (const client of c.recordset) {
-              if (!p[client.cl]) {            
+              if (!p[client.cl]) {
                 p[client.cl] = client
                 p[client.cl].Client_Name = client.cn
                 p[client.cl].ClientId = client.cl
@@ -318,8 +318,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
       if (body.recordset?.length){
         this.BizoimEach = body.recordset
-        
-        this.refreshSubjects('bizoimEach')     
+
+        this.refreshSubjects('bizoimEach')
         return
       }
     }
@@ -328,7 +328,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
   async handleGetAdminStatsMonthsSingle({ ClientId, Company, Year, Month }) {
 
     ClientId = formatStringWithEncodedSlashes(ClientId)
-    
+
     this.BizoimEach2 = []
 
     for (const agent of this.agentsForAdmin) {
@@ -339,16 +339,16 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
       if (body.recordset?.length){
         this.BizoimEach2 = body.recordset
-        
+
         this.refreshSubjects('bizoimEach2')
-        
+
         console.log(this.BizoimEach2);
 
         this.BizoimEach2.sort((a,b)=>new Date(a.dd.split('-').reverse().join('-')).getTime() - new Date(b.dd.split('-').reverse().join('-')).getTime() )
         return
       }
 
-      
+
     }
 
   }
@@ -505,6 +505,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
     }
 
     if (this.SecondPage === true) {
+      this.Loading = false
       this.SecondPage = false
       this.FirstPage = true
       this.BizoimEach = null
@@ -512,6 +513,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
     }
 
     if (this.ThirdPage === true) {
+      this.Loading = false
       this.ThirdPage = false
       this.SecondPage = true
       this.BizoimEach2 = null
@@ -519,6 +521,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
     }
 
     if (this.FourthPage === true) {
+      this.Loading = false
       this.FourthPage = false
       this.ThirdPage = true
       this.OneTeudaInfo = null
