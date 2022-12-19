@@ -84,6 +84,7 @@ import { GetNewReceiptScreenTitlePipe } from './Pipes/get-new-receipt-screen-tit
 import { DisplayAmountLeftToPayPipe } from './Pipes/display-amount-left-to-pay.pipe';
 import { StockFlagComponent } from './components/stock-flag/stock-flag.component';
 import { SpecialsComponent } from './components/specials/specials.component';
+import { GetBonusNumberPipe } from './Pipes/get-bonus-number.pipe';
 
 
 
@@ -162,7 +163,8 @@ import { SpecialsComponent } from './components/specials/specials.component';
     GetNewReceiptScreenTitlePipe,
     DisplayAmountLeftToPayPipe,
     StockFlagComponent,
-    SpecialsComponent
+    SpecialsComponent,
+    GetBonusNumberPipe
 
 
   ],

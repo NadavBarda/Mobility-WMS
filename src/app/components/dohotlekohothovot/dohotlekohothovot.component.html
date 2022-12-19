@@ -31,8 +31,30 @@
 <section class="report-table">
   <div class="content">
 
-    <div class="report-table__row report-table__row_between" style="margin-top:100px;">
+    <div class="report-table__row report-table__row_between" style="margin-top:200px;justify-content: center;"
+    [ngStyle]="{'margin-top.px':isAdmin ? 200 : 100}">
+      <table style="font-size: 17px; position: fixed;top: 170px;z-index: 999;max-width: 90vw;"
+       [ngStyle]="{'z-index':showFilterPopup ? '99' : '999'}"
+       *ngIf="isAdmin">
 
+      <tr>
+        <th style="background-color: white"> <b>סה"כ</b></th>
+        <!-- <th style="background-color: white;width:150px"> <b>סומנו</b></th>
+        <th style="background-color: white;width:150px"> <b>שורות</b></th> -->
+        <th style="background-color: white;width:150px"> <b>סינון מתקדם</b></th>
+
+      </tr>
+
+        <tr>
+          <td style="background-color: #dddddd;"> <b>{{this.allClientsSum$ | async | number:'1.0-2':'en-US'}}</b></td>
+          <!-- <td><b>{{TotalArrayChecked | number:'1.0-2':'en-US'}}</b> </td>
+          <td><b>{{ArrayChecked.length}}</b> </td> -->
+          <td class="justify-align-center" style="background-color: #dddddd;">
+            <div class="report-table__button" (click)="showFilterPopup = true"></div>
+          </td>
+
+        </tr>
+    </table>
     </div>
 
     <div *ngIf="HasMultipleCompanys ==='2'">
@@ -79,3 +101,63 @@
   </div>
 </section>
 <!-- end report table markup -->
+
+
+<div class="popup" *ngIf="showFilterPopup">
+  <div class="overlay"></div>
+  <div class="popup__close" (click)="showFilterPopup = false"
+    style="top:2em;z-index:1002;box-shadow: inset 0px 0px 2px, 0 0 3px 2px;"
+    [style.left]="windowWidth > 768 ? '43%' :'2em'"></div>
+  <div class="report-table-popup report-table-popup_sort popup__content" style="overflow-y: scroll;">
+    <div class="report-table-popup__header">
+      <div class="report-table-popup__header-title">
+        סינון מתקדם
+      </div>
+    </div>
+    <div class="report-table-popup__wrapper">
+      <div class="report-table-popup__content">
+        <!-- <div
+          class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding">
+        </div> -->
+        <div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
+
+          <div class="report-table-popup__box">
+            <div
+              class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+              <span class="report-table-popup__content-title"> סוכנים</span>
+            </div>
+            <div style="float: right;">
+              <form [formGroup]="form" style="width: 150px;">
+                <mat-form-field color="warn" appearance="fill" dir="rtl"
+                  style="transform: translateX(10%) scale(0.6);font-size: 22px;">
+                  <mat-select formControlName="agents" multiple>
+                    <mat-option *ngFor="let a of agentsForAdmin" [value]="a.AgentID">{{a.AgentID + ' - ' + a.UserName}}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </form>
+            </div>
+          </div>
+          <!-- <div class="report-table-popup__box">
+            <div
+              class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+              <span class="report-table-popup__content-title">סטטוס</span>
+            </div>
+            <div style="float: right;">
+              <form [formGroup]="form" style="width: 150px;">
+                <mat-form-field color="warn" appearance="fill" dir="rtl"
+                  style="transform: translateX(10%) scale(0.6);font-size: 22px;">
+                  <mat-select formControlName="Status" multiple>
+                    <mat-option *ngFor="let s of statusArray" [value]="s">{{s}}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </form>
+            </div>
+          </div> -->
+        </div>
+        <div class="report-table-popup__button-wrapper">
+          <button class="report-table-popup__button" (click)="handleAdvancedSearch()">הצג תוצאות</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

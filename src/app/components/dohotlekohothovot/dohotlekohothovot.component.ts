@@ -1,10 +1,10 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
-import { catchError, from, mergeMap, of, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, catchError, from, map, mergeMap, of, Subject, takeUntil } from 'rxjs';
 
 @Component({
 	selector: 'app-dohotlekohothovot',
@@ -19,6 +19,8 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	AllClientsSearch;
 	AllProducts;
 	ItemExtraOne = [];
+
+	agents = new FormControl<string[]>([]);
 
 	ShowCompanys;
 
@@ -35,6 +37,10 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	destroy$ = new Subject<void>();
 
 	agentsForAdmin: Users[] = [];
+
+	allClientsSum$ = new BehaviorSubject(0);
+
+	showFilterPopup = false;
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -68,9 +74,11 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
+
 		this.form = this._fb.group({
 			ClientSearch: ['', Validators.required],
 			Company: ['', Validators.required],
+			agents:this.agents,
 		});
 
 		const [UserName, AgentId, AllClients] = [localStorage.getItem('UserName'), localStorage.getItem('AgentId'), localStorage.getItem('AllClients')];
@@ -87,6 +95,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		console.log(performance.now());
 
 		if (this.isAdmin) {
+			this.AllClients = this.AllClients.map(client => ({...client, agent:[]}))
 			await this.handleAdminGetAllClients();
 		}
 
@@ -94,16 +103,18 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		this.AllClientsSearch =
 			this.MainAc =
 			this.AllClients =
-				this.AllClients.filter(clt => {
-					if (clt.COD != 0) {
+				this.AllClients.filter(client => {
+					if (client.COD != 0) {
 						// Hijack loop
-						this.longestName = Math.max(this.longestName, clt.Client_Name.length);
+						this.longestName = Math.max(this.longestName, client.Client_Name.length);
 						return true;
 					}
 					return false;
 				});
 
 		console.log(this.AllClients);
+
+		this.allClientsSum$.next(this.AllClients.reduce((prev, curr) => prev + curr.COD, 0));
 
 		setTimeout(() => {
 			if (
@@ -158,7 +169,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	async handleGetAdminStats() {
 		return new Promise<void>((resolve, rej) => {
-			const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetAllClients(ag.AgentID).pipe(catchError(err => of({ recordset: [] }))));
+			const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetAllClients(ag.AgentID).pipe(map(res=>({...res,agent:ag.AgentID})),catchError(err => of({ recordset: [] }))));
 
 			const MAX_PARALLEL_QUERIES = 1;
 			const observables = agentsArr$;
@@ -169,16 +180,15 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 				)
 				.subscribe({
 					next: (partialResults: any) => {
-						this.AllClients = this.AllClients.concat(partialResults.recordset);
-						console.log({ partialResults });
+						this.AllClients = this.AllClients.concat(partialResults.recordset.map((clt: any) => ({ ...clt, agent: [partialResults.agent] })));
 					},
 					complete: () => {
-						console.log({ result: this.AllClients });
-
 						this.AllClients = Object.values(
 							this.AllClients.reduce((p, c) => {
 								if (!p[c.ClientId]) {
 									p[c.ClientId] = c;
+								} else {
+									p[c.ClientId].agent = [...p[c.ClientId].agent, ...c.agent];
 								}
 
 								return p;
@@ -296,21 +306,31 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		this.IdOne = !this.IdOne;
 	}
 
-	burgerMenu = false;
-	burgerMenuNoScroll = false;
-	headerRelative = false;
-
 	trackBy(index: number, client: any): string {
 		return client.ClientId;
+	}
+
+	refreshSubjects(mode: 'allClientsSum') {
+
+		if (mode === 'allClientsSum') {
+
+		  this.allClientsSum$.next(this.AllClients.reduce((acc, curr) => acc + curr.COD, 0))
+		  return
+		}
+
 	}
 
 	SearchClear() {
 		this.AllClients = this.AllClientsSearch;
 		this.form.reset();
+
+		this.refreshSubjects('allClientsSum')
 	}
 
 	SearchClient() {
 		if (this.form.controls['ClientSearch'].value === null) return;
+
+		this.form.controls['agents'].setValue([]);
 
 		window.scrollTo(0, 0);
 		this.AllClients = [];
@@ -343,12 +363,13 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 				let counter = 0;
 
 				const clientNameWithoutSpaces = (this.AllClientsSearch[i].Client_Name || '').replace(/\s/g, '').toLowerCase(),
-					clientIdWithoutSpaces = (this.AllClientsSearch[i].ClientId || '').replace(/\s/g, '').toLowerCase();
+						clientIdWithoutSpaces = (this.AllClientsSearch[i].ClientId || '').replace(/\s/g, '').toLowerCase();
 
 				// V8 optimizes this if statement, maybe
 				if (typeof clientIdWithoutSpaces === 'string' && typeof clientNameWithoutSpaces === 'string') {
 					for (let j = 0; j < splitValue.length; j++) {
-						if ((clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1) || (clientIdWithoutSpaces && clientIdWithoutSpaces.indexOf(splitValue[j]) > -1)) {
+						if ((clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+							 (clientIdWithoutSpaces && clientIdWithoutSpaces.indexOf(splitValue[j]) > -1)) {
 							counter++;
 						}
 					}
@@ -359,5 +380,28 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 				}
 			}
 		}
+
+		this.refreshSubjects('allClientsSum')
+	}
+
+	handleAdvancedSearch() {
+
+		this.form.controls['ClientSearch'].setValue('');
+
+		if (this.form.controls['agents'].value && this.form.controls['agents'].value.length) {
+			this.AllClients = this.AllClientsSearch.filter(client => {
+				for (const a of client.agent) {
+					if (this.form.controls['agents'].value.includes(a)) {
+						return true;
+					}
+				}
+				return false;
+
+			})
+		}
+
+		this.refreshSubjects('allClientsSum')
+
+		this.showFilterPopup = false;
 	}
 }

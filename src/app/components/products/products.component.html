@@ -568,7 +568,7 @@
                         class="order-product__item-present-block-input order-product__item-present-block-input_active">
                         <form [formGroup]="form"
                           (keyup)="Bonus(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
-                          <input type="number" placeholder="0" formControlName="Bonus" id="Bonusqty{{ap.ProductId}}"
+                          <input type="number" [placeholder]="ap.TeudaBonusQuantity" formControlName="Bonus" id="Bonusqty{{ap.ProductId}}"
                             style="width: 70px;height: 30px;font-size: 15px;margin-left: 2px;"
                             (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
                             [attr.disabled]="ap.BB === 1 || null">
@@ -993,7 +993,7 @@
                         class="order-product__item-present-block-input order-product__item-present-block-input_active">
                         <form [formGroup]="form"
                           (keyup)="Bonus(ap.Stock,ap.ProductId,ap.Product_Name,ap.Price,ap.ItemPack,ap.ItemBarcode,ap.MinPrice,ap.NetPrice,ap.ItemPicName,ap.BD,ap.BP,ap.BM,ap.qt,ap.BS)">
-                          <input type="number" placeholder="0" formControlName="Bonus" id="Bonusqty{{ap.ProductId}}"
+                          <input type="number" [placeholder]="ap.TeudaBonusQuantity" formControlName="Bonus" id="Bonusqty{{ap.ProductId}}"
                             (keyup.enter)="doesImageExist='';showHideProductDetailPopup(false)"
                             style="width: 100px;height: 40px;margin-left: 2px;" [attr.disabled]="ap.BB === 1 || null">
                         </form>
@@ -2667,22 +2667,14 @@
               <div class="order-product__item" *ngFor="let product of row; let i = index"
                 [ngClass]="{'main-background secondary-color':_ss.CustomerInformation.SpecificCompanyVersion === '1'}"
                 style="touch-action: manipulation;flex:1;position:relative;" id="Product{{product.ProductId}}"
-                [ngStyle]="{'padding':_ss.CustomerInformation.ShowProduct == '1' ? '0' : null,
+                [ngStyle]="{'padding':_ss.CustomerInformation.ShowProduct === '1' ? '0' : null,
                             'min-height':_ss.CustomerInformation.ShowProduct !== '7' ? '' : 'unset',
                             'height.px':_ss.CustomerInformation.ShowProduct !== '7' ? 310 : 180}"
                 >
                 <div class="order-product__item-present" [ngClass]="{'active':product.TeudaBonusQuantity}"
                   *ngIf="product.present && product.present.icon && Admin !== 'b2b'" style="font-size: larger;">
-                  +<span id="Bonus{{product.ProductId}}">{{product.TeudaBonusQuantity}} </span>
+                  +<span id="Bonus{{product.ProductId}}">{{product.TeudaBonusQuantity | getBonusNumber:_ss.CustomerInformation.ShowProduct:product.TeudaQuantity:product.TeudaPackQuantity:product.ItemPack}} </span>
                 </div>
-                <span class="quantities unit" [ngClass]="{'active':product.TeudaQuantity}"
-                *ngIf="_ss.CustomerInformation.ShowProduct === '7'">
-                <span>יח</span> <span>{{product.TeudaQuantity}}</span>
-              </span>
-              <span class="quantities package" [ngClass]="{'active':product.TeudaPackQuantity}"
-                  *ngIf="_ss.CustomerInformation.ShowProduct === '7'">
-                 <span>אר </span>{{product.TeudaPackQuantity}}
-                </span>
                 <div class="order-product__item-corner"
                   [attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder'+product.ProductId"
                   appGetBorderColor [TeudaPackQuantity]="product.TeudaPackQuantity"
@@ -2707,8 +2699,7 @@
                 </div>
                 <div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'"
                   style="width:99%;margin:auto;text-align: center">{{product.RE}}</div>
-                <h2 class="order-product__item-title" style="height: 50px"
-                [ngStyle]="{'font-size.px':_ss.CustomerInformation.ShowProduct === '7' ? 14 : 17}"
+                <h2 class="order-product__item-title" style="height: 50px;font-size:17px"
                   *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
                   {{product.Product_Name.toString().slice(0,39)}}</h2>
                 <div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct !== '1' && _ss.CustomerInformation.ShowProduct !== '7'">
@@ -4088,6 +4079,17 @@
             <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo" fallbackSrc>
           </div>
           <div class="order-popup__content-title"> נקנו לאחרונה - א'-ב'</div>
+          <!-- <div class="order-popup__content-number"></div> -->
+          <div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+        </div>
+      </div>
+      <div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
+
+        <div class="order-popup__row-first" (click)="Shchichim(3)">
+          <div class="order-popup__content-image image">
+            <img src="{{_ss.CustomerInformation.CustImageDomain}}/companylogo.jpg" crossorigin alt="photo" fallbackSrc>
+          </div>
+          <div class="order-popup__content-title"> נקנו לאחרונה - מק"ט</div>
           <!-- <div class="order-popup__content-number"></div> -->
           <div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
         </div>
