@@ -287,14 +287,17 @@ export class StoreService {
   //GetAllProducts (6) ---> (כל המוצרים לאחר סינון)
 
    GetVCust() {
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/productsbyuser/' + this.OneClientInfo.ClientId + "/" + this.AgentIdConnected)
+    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/productsbyuser/' + client + "/" + this.AgentIdConnected)
   }
   //==============================================================================================================================================>
 
   //GetAllProductsByNumberOfTimes (7) ---> (תדירות)
 
    GetAllProductsnumoftimes() {
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/numoftimes/' + this.OneClientInfo.ClientId + "/" + this.AgentIdConnected + '/' + this.OneClientInfo.company)
+    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/numoftimes/' + client + "/" + this.AgentIdConnected + '/' + this.OneClientInfo.company)
   }
 
   //==============================================================================================================================================>
@@ -302,7 +305,9 @@ export class StoreService {
   //GetAllProductsByDocCreateDate (8) ---> (היסטוריה)
 
    GetAllProductsdoccreatedate() {
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/doccreatedate/' + this.OneClientInfo.ClientId + "/" + this.AgentIdConnected + '/' + this.OneClientInfo.company)
+    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/doccreatedate/' + client + "/" + this.AgentIdConnected + '/' + this.OneClientInfo.company)
   }
 
   //==============================================================================================================================================>
@@ -310,7 +315,9 @@ export class StoreService {
   //GetAllProductsByErp (9)  ---> (מוצרים חדשים)
 
    GetAllProductserp() {
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/erp/' + this.OneClientInfo.ClientId + "/" + this.AgentIdConnected + '/' + this.OneClientInfo.company)
+    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/erp/' + client + "/" + this.AgentIdConnected + '/' + this.OneClientInfo.company)
   }
 
   //==============================================================================================================================================>
@@ -352,7 +359,10 @@ export class StoreService {
   //GetAllTeudotForOneClient (13) ---> (כל התעדות)
 
    GetAllTeudot() {
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/teudot/' + this.AgentIdConnected + "/" + this.OneClientInfo.ClientId)
+    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/teudot/' + this.AgentIdConnected + "/" + client)
   }
 
   //==============================================================================================================================================>
@@ -417,7 +427,9 @@ export class StoreService {
 
    GetAllPrices() {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/specprice/' + this.OneClientInfo.ClientId + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
+    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/specprice/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
     // .pipe(timeout(10),catchError(e=>of(new HttpErrorResponse({error:'not found',status:404}))))
 
   }
@@ -471,7 +483,10 @@ export class StoreService {
 
     id = formatStringWithEncodedSlashes(id)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/productcommentsclients/' + id + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + this.OneClientInfo.ClientId)
+    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/productcommentsclients/' + id + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + client)
 
   }
 
@@ -498,7 +513,10 @@ export class StoreService {
 
    Mivza() {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/mivza/' + this.OneClientInfo.ClientId + "/" + this.AgentIdConnected + '/' + this.OneClientInfo.company)
+    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/mivza/' + client + "/" + this.AgentIdConnected + '/' + this.OneClientInfo.company)
     // .pipe(timeout(10000))
 
   }
@@ -507,7 +525,10 @@ export class StoreService {
 
    GetAllPricesShirion() {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/shirion/' + this.OneClientInfo.ClientId + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
+    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/shirion/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
 
   }
 
@@ -545,7 +566,10 @@ export class StoreService {
 
    GetAllOpenChecksPerClient() {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/checks' + "/" + this.OneClientInfo.ClientId + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
+    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/checks' + "/" + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
 
   }
   //==============================================================================================================================================>
@@ -575,7 +599,10 @@ export class StoreService {
 
     ProductId = formatStringWithEncodedSlashes(ProductId)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/historyaparit' + "/" + this.OneClientInfo.ClientId + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + ProductId)
+    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/historyaparit' + "/" + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + ProductId)
 
   }
   //==============================================================================================================================================>
@@ -915,13 +942,19 @@ export class StoreService {
 
    GetAllReportsAgent() {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/bikoragent' + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.ClientId + '/' + this.OneClientInfo.company)
+    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/bikoragent' + '/' + this.AgentIdConnected + '/' + client + '/' + this.OneClientInfo.company)
 
   }
 
    GetAllReportsAgentnew() {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/bikoragentnew' + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.ClientId + '/' + this.OneClientInfo.company)
+    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/bikoragentnew' + '/' + this.AgentIdConnected + '/' + client + '/' + this.OneClientInfo.company)
 
   }
 
@@ -1002,7 +1035,10 @@ export class StoreService {
 
    SelectHearotsupply() {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/SelectHearotsupply/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + this.OneClientInfo.ClientId)
+    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/SelectHearotsupply/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + client)
   }
   //==============================================================================================================================================>
   //migvan(64) ---> (מגוון)
@@ -1035,7 +1071,11 @@ export class StoreService {
   }
 
   getDiscountedItemsOnEntryToProducts() {
-    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/allProductstoDiscounts/${this.OneClientInfo.ClientId}/${this.AgentIdConnected}/${this.OneClientInfo.company}`)
+
+    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+
+
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/allProductstoDiscounts/${client}/${this.AgentIdConnected}/${this.OneClientInfo.company}`)
   }
 
   //==============================================================================================================================================>

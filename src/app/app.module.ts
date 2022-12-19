@@ -85,6 +85,7 @@ import { DisplayAmountLeftToPayPipe } from './Pipes/display-amount-left-to-pay.p
 import { StockFlagComponent } from './components/stock-flag/stock-flag.component';
 import { SpecialsComponent } from './components/specials/specials.component';
 import { GetBonusNumberPipe } from './Pipes/get-bonus-number.pipe';
+import { FixHashtagInUrlPipe } from './Pipes/fix-hashtag-in-url.pipe';
 
 
 
@@ -164,7 +165,8 @@ import { GetBonusNumberPipe } from './Pipes/get-bonus-number.pipe';
     DisplayAmountLeftToPayPipe,
     StockFlagComponent,
     SpecialsComponent,
-    GetBonusNumberPipe
+    GetBonusNumberPipe,
+    FixHashtagInUrlPipe
 
 
   ],

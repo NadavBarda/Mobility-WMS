@@ -1,3 +1,3 @@
 //? Don't want to use encodeURI(), looks ugly and harder to debug after. Might have to use eventually if no choice - instead of manually adding all possibilities...
 
-export default (str: string) => str.replace(/\//g, '%2F').replace(/\\/g, '%5C')
+export default (str: string) => str.replace(/\//g, '%2F').replace(/\\/g, '%5C').replace(/\#/g, '%23');
