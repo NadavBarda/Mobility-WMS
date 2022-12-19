@@ -204,17 +204,23 @@
 
 						<mat-form-field color="warn">
 							<mat-label>התחלה</mat-label>
-							<input
-								readonly="true"
-								[min]="dates.min"
-								[max]="dates.max"
-								matInput
-								[matDatepicker]="picker"
-								formControlName="startDate"
-								(click)="picker.open()" />
 							<mat-error *ngIf="form.controls.startDate.invalid">תאריך אינו תקין</mat-error>
+							<mat-date-range-input [rangePicker]="picker"
+							[min]="dates.min"
+							[max]="dates.max"
+							(click)="picker.open()">
+							<input matStartDate
+							readonly="true"
+							placeholder="Start date"
+							formControlName="startDate">
+							<input matEndDate
+							readonly="true"
+								placeholder="End date"
+								formControlName="endDate"
+								>
+							  </mat-date-range-input>
 							<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-							<mat-datepicker #picker></mat-datepicker>
+							<mat-date-range-picker #picker></mat-date-range-picker>
 						</mat-form-field>
 
 						<div class="flex radio-row">
