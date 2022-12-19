@@ -67,7 +67,10 @@
 
     </div>
 
-    <div class="report-table__row report-table__row_full-width">
+  <h2 *ngIf="loading">טוען...</h2>
+
+
+    <div class="report-table__row report-table__row_full-width"  *ngIf="!loading">
 
       <table class="report-table__table" cellspacing="0">
         <thead class="report-table__table-head">

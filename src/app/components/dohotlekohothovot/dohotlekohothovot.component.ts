@@ -42,6 +42,8 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	showFilterPopup = false;
 
+	loading = true;
+
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -116,6 +118,8 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 		this.allClientsSum$.next(this.AllClients.reduce((prev, curr) => prev + curr.COD, 0));
 
+		this.loading = false;
+
 		setTimeout(() => {
 			if (
 				this._ss.OneClientInfo !== null &&
@@ -137,7 +141,11 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	async handleAdminGetAllClients() {
 		await this.handleGetAgents();
-		await this.handleGetAdminStats();
+		try {
+			await this.handleGetAdminStats();
+		} catch (error) {
+			alert('אירעה שגיאה בטעינת הנתונים');
+		}
 	}
 
 	async handleGetAgents() {
@@ -322,6 +330,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	}
 
 	SearchClear() {
+		if (this.loading) return;
 		this.AllClients = this.AllClientsSearch;
 		this.form.reset();
 
@@ -329,6 +338,8 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	}
 
 	SearchClient() {
+		if (this.loading) return;
+
 		if (this.form.controls['ClientSearch'].value === null) return;
 
 		this.form.controls['agents'].setValue([]);
