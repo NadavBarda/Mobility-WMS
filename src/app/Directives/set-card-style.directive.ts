@@ -64,7 +64,7 @@ export class SetCardStyleDirective implements OnInit {
       obj['display'] = 'flex';
       obj['justify-content'] = 'center'
 
-      if (this._ss.CustomerInformation?.ShowProduct === '2' || this._ss.CustomerInformation?.ShowProduct === '3') {
+      if (this._ss.CustomerInformation.ShowProduct === '2' || this._ss.CustomerInformation.ShowProduct === '3') {
         // obj['width'] = '200px'
         obj['height'] = '200px'
       }
@@ -74,7 +74,7 @@ export class SetCardStyleDirective implements OnInit {
         obj['height'] = '215px'
       }
 
-      if (this._ss.CustomerInformation.SeeBarcode === '1' && this._ss.CustomerInformation.SeeProductId === '1' && this._ss.CustomerInformation.SeeProductName != '1') {
+      if (this._ss.CustomerInformation.SeeBarcode === '1' && this._ss.CustomerInformation.SeeProductId === '1' && this._ss.CustomerInformation.SeeProductName !== '1') {
         // obj['width'] = '250px'
         obj['height'] = '250px'
 

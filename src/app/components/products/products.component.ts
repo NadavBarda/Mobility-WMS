@@ -229,7 +229,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
       }
 
 
-
       if (this._ss.CustomerInformation.CustSeeImages === '1') {
         this.SeeImages = 1
       }
@@ -566,7 +565,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
         }
 
 
-        if (this.online === true && this._ss.CustomerInformation?.SkipRequest != 1) {
+        if (this.online === true && this._ss.CustomerInformation.SkipRequest !== '1') {
 
           if (this._ss.DocType === 88) {
             this.ExtraInfoClient = true

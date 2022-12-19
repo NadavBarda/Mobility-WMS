@@ -154,6 +154,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 				.subscribe({
 					next: res => {
 						if (typeof res === 'object' && res.recordset) {
+							res.recordset.sort((a, b) => +a.AgentID - +b.AgentID);
 							return resolve(res.recordset);
 						}
 
