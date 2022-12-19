@@ -229,7 +229,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
       }
 
 
-
       if (this._ss.CustomerInformation.CustSeeImages === '1') {
         this.SeeImages = 1
       }
@@ -566,7 +565,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
         }
 
 
-        if (this.online === true && this._ss.CustomerInformation?.SkipRequest != 1) {
+        if (this.online === true && this._ss.CustomerInformation.SkipRequest !== '1') {
 
           if (this._ss.DocType === 88) {
             this.ExtraInfoClient = true
@@ -766,20 +765,24 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 console.log({ _ssSpecPriceSs: this._ss.SpecPriceSs, AllProductsSearch: this.AllProductsSearch })
 
+
+                // Order of products is important
+                const map = new Map()
+
                 const prodObj = this.AllProductsSearch.reduce((prev, curr) => {
-                  prev[curr.ProductId] = curr;
+                  prev.set(curr.ProductId,curr);
                   return prev;
-                }, {})
+                }, map)
 
                 for (let i = 0; i < this._ss.SpecPriceSs.length; i++) {
-                  const element = this._ss.SpecPriceSs[i];
+                  const product = this._ss.SpecPriceSs[i];
 
-                  if (prodObj[element.ProductId]) {
-                    prodObj[element.ProductId] = element
+                  if (prodObj.has(product.ProductId)) {
+                    prodObj.set(product.ProductId, product)
                   }
                 }
 
-                this.AllProductsSearch = Object.values(prodObj)
+                this.AllProductsSearch = Array.from(prodObj.values())
 
                 if (this.AllOrder.length > 0) {
                   for (let x = 0; x < this.AllOrder.length; x++) {
@@ -1056,12 +1059,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
                   // }
 
 
-                  // * Moved loop content to filter
+                  // * hijacked filter to lower the loop counts
                   const relevantPrices = this._ss.AllProductsPricess.filter(prdprice => {
                     prdprice.it = prdprice.it.toString().toLowerCase();
                     return prdprice.ClientId == this._ss.OneClientInfo.ClientId
                   })
 
+                  // TODO - refactor to use a map instead of a loop
                   for (let x = 0; x < this.AllProductsSearch.length; x++) {
                     for (let y = 0; y < relevantPrices.length; y++) {
                       // let strid = relevantPrices[y].it
@@ -2861,6 +2865,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     if (num === 2) {
       this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he').compare(a.Product_Name, b.Product_Name))
+
+      this.SearchProducts()
+
+    }
+
+    if (num === 3) {
+      this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he').compare(a.ProductId, b.ProductId))
 
       this.SearchProducts()
 

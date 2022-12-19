@@ -210,6 +210,7 @@
   justify-content: space-between;
   padding: 20px;
   background-color: var(--main-color);
+  direction: rtl;
 }
 
 .report-table-popup__header-search {
@@ -602,4 +603,16 @@
   }
 
   /* end style for popup search */
+}
+
+.report-table__row_between table {
+  border-collapse: collapse;
+  width: 100%;
+  direction: rtl;
+}
+.report-table__row_between table :is(th,td) {
+  border: 1px solid #ddd;
+  text-align: center;
+  padding: 8px;
+  /* min-width: 100px; */
 }

@@ -2311,26 +2311,3 @@ tr:nth-child(even) {
 .filter-sort__row-block[data-show-before='false']::before {
 	display: none;
 }
-
-.quantities{
-  position: absolute;
-	bottom: 0;
-  font-size:17px;
-
-  &.unit{
-    display: flex;
-    left:35px;
-    direction:ltr;
-    gap: 5px;
-  }
-
-  &.package{
-    right:35px;
-  }
-
-  &.active{
-    color:var(--valid-color);
-    font-weight: 700;
-  }
-}
-
