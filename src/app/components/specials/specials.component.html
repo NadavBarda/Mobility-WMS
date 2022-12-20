@@ -5,10 +5,7 @@
 			<div class="content">
 				<div class="header__block row">
 					<div class="header__arrow col image" (click)="BackToDohot()" *ngIf="LoadingBack === false">
-						<img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span
-							style="color: white; font-size: 18px"
-							>חזרה</span
-						>
+						<img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span>
 					</div>
 					<div class="header__title col">ניהול מבצעים</div>
 					<div class="header__burger col image">
@@ -17,81 +14,19 @@
 				</div>
 			</div>
 
-			<!-- <div class="report-table__row">
-          <div class="header__search header__search_small" style="width: 99%;margin: auto;margin-top: 10px;">
-            <button class="header__search-icon image" style="position: absolute;top: 50%;left: 5%;"
-              (click)="SearchClient()">
-              <img src="/assets/images/header-search.svg" alt="search">
-            </button>
-            <form [formGroup]="form" (keyup.enter)="SearchClient()">
-              <input class="header__search-input" type="text" placeholder="חפש לקוח" formControlName="ClientSearch"
-                style="text-align: center;">
-            </form>
-            <button class="header__clear-icon" (click)="SearchClear()"></button>
-          </div>
-        </div> -->
-
 			<h2 style="text-align: center" *ngIf="LoadingBack === true">טוען אנא המתן</h2>
 		</header>
-
-		<!-- start markup for client profile page -->
-		<!-- client info for all client profile page -->
-		<!-- <section class="client-info">
-        <div class="content">
-          <div class="row">
-            <div class="client-info__title col">
-              {{this._ss.UserNameConnected}}
-            </div>
-          </div>
-          <div class="client-info__block row">
-            <div class="client-info__number col">
-              {{this._ss.AgentIdConnected}}
-            </div>
-          </div>
-        </div>
-      </section> -->
 
 		<section class="report-table" *ngIf="Loading === false && LoadingBack === false" style="margin-top: 40px">
 			<div class="content">
 				<div style="display: flex; justify-content: space-between; align-items: center">
-					<div class="product-detail__button flex justify-align-center" (click)="showHideFilterPopup(true)">
-						מבצע חדש
-					</div>
-					<!-- <div class="pages-div">
-						<span
-							class="left-arrow"
-							(click)="changePage('+')"
-							*ngIf="currentPage < Math.ceil(AllClients.length / (+numOfItemsPerPage || 50))"
-							><img src="assets/images/dashboard/scroll-arrow.svg" alt="" /></span
-						>עמוד {{ (!AllClients.length && '0') || currentPage }} מתוך
-						{{ Math.ceil(AllClients.length / (+numOfItemsPerPage || 50))
-						}}<span class="right-arrow" (click)="changePage('-')" *ngIf="currentPage > 1"
-							><img src="assets/images/dashboard/scroll-arrow.svg" alt=""
-						/></span>
-					</div> -->
-					<!-- <div class="pagination-title">
-						<form [formGroup]="form">
-							<label for="pagination">מספר שורות לדף</label>
-							<select name="pagination" id="pagination" formControlName="Page">
-								<option [value]="50">50</option>
-								<option [value]="100">100</option>
-								<option [value]="200">200</option>
-								<option [value]="300">300</option>
-								<option [value]="500">500</option>
-							</select>
-						</form>
-					</div> -->
+					<div class="product-detail__button flex justify-align-center" (click)="showHideFilterPopup(true)">מבצע חדש</div>
 				</div>
-
-				<!-- <div *ngIf="FilterLoading === true">טוען {{ this.form.controls['DocType'].value }} אנא המתן</div> -->
 
 				<div class="report-table__row report-table__row_between"></div>
 
 				<div class="report-table__row report-table__row_full-width" style="margin-right: 0px">
-					<table
-						class="report-table__table"
-						cellspacing="0"
-						*ngIf="FilterLoading === false && allSpecials.length">
+					<table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false && allSpecials.length">
 						<thead class="report-table__table-head">
 							<tr>
 								<th class="report-table__table-head-name" style="width: 40px">קוד</th>
@@ -162,162 +97,65 @@
 	<div class="report-table-popup report-table-popup_sort popup__content">
 		<div class="popup__close" (click)="showHideFilterPopup(false)"></div>
 		<div class="report-table-popup__header" [ngClass]="{ 'report-table-popup__header_active': searchActive }">
-			<div class="report-table-popup__header-search">
-				<!-- <input
-            type="text"
-            class="report-table-popup__header-input"
-            placeholder="חפש שם או קוד..."
-
-          > -->
-				<!-- <button
-            class="report-table-popup__header-search-clear"
-
-          ></button> -->
-				<button class="report-table-popup__header-search-button" *ngIf="searchActive"></button>
-			</div>
-			<div class="report-table-popup__header-title" *ngIf="!searchActive">מבצע חדש</div>
+			<div class="report-table-popup__header-search"></div>
+			<div class="report-table-popup__header-title">מבצע חדש</div>
 		</div>
-		<div class="report-table-popup__wrapper" *ngIf="!searchActive">
+		<div class="report-table-popup__wrapper">
 			<div class="report-table-popup__content">
-				<!-- <label class="report-table-popup__label_all custom-checkbox">
-            <input type="checkbox">
-            <span class="custom-checkbox__checkmark"></span>
-            <div class="report-table-popup__label-title">הצג הכל</div>
-          </label> -->
-				<div
-					class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding">
+				<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding">
 					<span class="report-table-popup__content-title">מבצע חדש</span>
 				</div>
 				<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
-					<form [formGroup]="form" dir="rtl" autocomplete="off" class="flex flex-column">
-						<mat-form-field color="warn">
+					<form [formGroup]="form" dir="rtl" autocomplete="off" class="flex flex-column gap" (ngSubmit)="handleFormSubmit()">
+						<mat-form-field color="primary">
 							<mat-label>שם</mat-label>
-							<input
-								matInput
-								placeholder="שם"
-								type="text"
-								formControlName="name"
-								required
-								[readonly]="isEdittingSpecial" />
+							<input matInput placeholder="שם" type="text" formControlName="name" required [readonly]="isEdittingSpecial" />
 							<mat-error *ngIf="form.controls.name.invalid">שדה חסר או אינו תקין</mat-error>
 						</mat-form-field>
 
-						<mat-form-field color="warn">
-							<mat-label>התחלה</mat-label>
+						<mat-form-field color="primary">
+							<mat-label>משך המבצע</mat-label>
 							<mat-error *ngIf="form.controls.startDate.invalid">תאריך אינו תקין</mat-error>
-							<mat-date-range-input [rangePicker]="picker"
-							[min]="dates.min"
-							[max]="dates.max"
-							(click)="picker.open()">
-							<input matStartDate
-							readonly="true"
-							placeholder="Start date"
-							formControlName="startDate">
-							<input matEndDate
-							readonly="true"
-								placeholder="End date"
-								formControlName="endDate"
-								>
-							  </mat-date-range-input>
+							<mat-date-range-input [rangePicker]="picker" [min]="dates.min" [max]="dates.max" (click)="picker.open()">
+								<input matStartDate readonly="true" formControlName="startDate" />
+								<input matEndDate readonly="true" formControlName="endDate" />
+							</mat-date-range-input>
 							<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
 							<mat-date-range-picker #picker></mat-date-range-picker>
 						</mat-form-field>
 
 						<div class="flex radio-row">
 							<label>סטטוס: </label>
-								<mat-radio-group formControlName="status" color="warn">
-									<mat-radio-button [value]="true">פעיל</mat-radio-button>
-									<mat-radio-button [value]="false">מנוטרל</mat-radio-button>
-								</mat-radio-group>
-							</div>
-
-					</form>
-
-					<div class="report-table-popup__box">
-						<!-- <div class="report-table-popup__row">
-                <label class="report-table-popup__label custom-checkbox">
-                  <input type="checkbox" (change)="toogleInputDate = !toogleInputDate" checked="checked">
-                  <span class="custom-checkbox__checkmark"></span>
-                  <div class="report-table-popup__label-title">בין תאריכים</div>
-                </label>
-                <div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding">
-                  <span class="report-table-popup__content-title">בין תאריכים</span>
-                </div>
-              </div> -->
-			  <!--
-						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
-							<label
-								class="report-table-popup__label"
-								[ngClass]="{ 'report-table-popup__label_disabled': toogleInputDate }">
-								<div class="report-table-popup__label-title report-table-popup__label-title_gray">
-									מתאריך
-								</div>
-									<form [formGroup]="form">
-									<input type="date" formControlName="FromDate" (change)="handleDateChange('from')" />
-								</form>
-							</label>
+							<mat-radio-group formControlName="status" color="primary">
+								<mat-radio-button [value]="true">פעיל</mat-radio-button>
+								<mat-radio-button [value]="false">מנוטרל</mat-radio-button>
+							</mat-radio-group>
 						</div>
-					-->
-					<!--
-						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
-							<label
-								class="report-table-popup__label"
-								[ngClass]="{ 'report-table-popup__label_disabled': toogleInputDate }">
-								<div class="report-table-popup__label-title report-table-popup__label-title_gray">
-									עד תאריך
-								</div>
-									<form [formGroup]="form">
-									<input type="date" formControlName="ToDate" (change)="handleDateChange('to')" />
-								</form>
-							</label>
-						</div>
-						<div
-						class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-						<span class="report-table-popup__content-title">סוג תעודה</span>
-					</div>
-					<div style="float: right">
-					-->
-							<!-- <form [formGroup]="form" style="width: 150px; margin-bottom: 30px">
-								<mat-form-field color="warn" appearance="fill" dir="rtl" style="transform: scale(0.8)">
-									<mat-select formControlName="DocType" multiple>
-										<mat-option *ngFor="let d of DocArr" value="{{ d }}">{{ d }}</mat-option>
-									</mat-select>
-								</mat-form-field> -->
-								<!-- <select formControlName="DocType" style="width: 120px;height: 30px;">
-                    <option *ngFor="let d of DocArr" value="{{d}}">{{d}}</option>
-                  </select>  </form>
-				</div>
-			-->
-					</div>
-				</div>
 
-				<!-- <div
-					class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-					<span class="report-table-popup__content-title">בחר סוכנים</span>
-				</div>
-				<div style="float: right"> -->
-					<!-- <form [formGroup]="form" style="width: 150px; margin-bottom: 30px">
-						<mat-form-field
-							color="warn"
-							appearance="fill"
-							dir="rtl"
-							style="transform: translateX(-20%) scale(0.7)">
-							<mat-select formControlName="Agent" multiple>
-								<mat-option *ngFor="let a of AgentArray" [value]="a">{{ a }}</mat-option>
+						<div class="flex gap">
+							<mat-form-field color="primary" appearance="fill">
+								<mat-error *ngIf="form.controls.clients.invalid">שדה חסר או אינו תקין</mat-error>
+								<mat-label>לקוחות</mat-label>
+								<mat-select formControlName="clients" multiple placeholder="לקוחות">
+									<mat-option *ngFor="let client of allClients" value="{{ client }}">{{ client.Client_Name }}</mat-option>
+								</mat-select>
+							</mat-form-field>
+							<button mat-raised-button color="primary" class="button-inside-form-field" type="button" (click)="resetClientSelection()">אפס</button>
+						</div>
+
+						<mat-form-field color="primary" appearance="fill">
+							<mat-error *ngIf="form.controls.products.invalid">שדה חסר או אינו תקין</mat-error>
+							<mat-label>מוצרים</mat-label>
+							<mat-select formControlName="products" multiple placeholder="מוצרים">
+								<mat-option *ngFor="let product of allProducts" value="{{ product }}">{{ product.Product_Name }}</mat-option>
 							</mat-select>
 						</mat-form-field>
+
+						<div class="report-table-popup__button-wrapper">
+							<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">החל</button>
+						</div>
 					</form>
 				</div>
-			-->
-			</div>
-			<div class="report-table-popup__button-wrapper">
-				<!-- <button
-					class="report-table-popup__button"
-					[attr.disabled]="dateInvalid ? true : null"
-					[ngClass]="{ darken: dateInvalid }"
-					(click)="handleAdvancedSearch()">
-					הצג תוצאות
-				</button> -->
 			</div>
 		</div>
 	</div>

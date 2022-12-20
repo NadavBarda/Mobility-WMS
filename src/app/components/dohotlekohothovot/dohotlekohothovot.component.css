@@ -616,3 +616,25 @@
   padding: 8px;
   /* min-width: 100px; */
 }
+
+.fixed-header {
+  display: flex;
+  /* gap: 3em; */
+  position: fixed;
+  width: 100%;
+  background: white;
+  justify-content: space-evenly;
+  /* margin-top: 3vh; */
+  max-width: 430px;
+}
+  .fixed-header .box {
+    border-right: 1px solid #ddd;
+    padding: 1em;
+  }
+
+  .fixed-header .report-table__button {
+    display: inline-block;
+    margin: 1em;
+    margin-left: 0;
+
+}

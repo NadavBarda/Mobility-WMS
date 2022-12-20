@@ -1163,9 +1163,10 @@ th {
   // font-weight: 700;
 }
 
-tr:nth-child(even) td {
+tr:nth-child(even) {
   background-color: #dddddd;
 }
+
 
 /* popup styles */
 .order-cart__popup {

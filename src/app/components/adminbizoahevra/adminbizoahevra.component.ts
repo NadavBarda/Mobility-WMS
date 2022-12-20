@@ -56,23 +56,6 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
 
 
-      this.agentsSalesAllTotal$.pipe(takeUntil(this.destroy$))
-      this.agentsSalesAllAverage$.pipe(takeUntil(this.destroy$))
-
-
-      this.agentsSalesAllSecondTotal$.pipe(takeUntil(this.destroy$))
-      this.agentsSalesAllSecondAverage$.pipe(takeUntil(this.destroy$))
-
-
-      this.agentsSalesAllThirdTotal$.pipe(takeUntil(this.destroy$))
-      this.agentsSalesAllThirdAverage$.pipe(takeUntil(this.destroy$))
-
-
-      this.agentsSalesAllFourthTotal$.pipe(takeUntil(this.destroy$))
-      this.agentsSalesAllFourthAverage$.pipe(takeUntil(this.destroy$))
-
-
-
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
     if (this._ss.CustomerInformation === null) {
       if (localStorage.getItem("CustomerInformation") !== null) {

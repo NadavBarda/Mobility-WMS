@@ -103,9 +103,6 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
           this.bizoimTotal$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0))
           this.bizoimAverage$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length)
 
-          this.bizoimTotal$.pipe(takeUntil(this.destroy$))
-          this.bizoimAverage$.pipe(takeUntil(this.destroy$))
-
           // Bizoim With Only With Relevant Months
 
 

@@ -57,12 +57,6 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
   ngOnInit(): void {
     window.scrollTo(0, 0);
 
-    this.AllClients$.pipe(takeUntil(this.destroy$))
-    this.AllProducts$.pipe(takeUntil(this.destroy$))
-
-    this.allClientsTotal$.pipe(takeUntil(this.destroy$))
-    this.allClientsAverage$.pipe(takeUntil(this.destroy$))
-
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
     if (this._ss.CustomerInformation === null) {
       if (localStorage.getItem("CustomerInformation") !== null) {
