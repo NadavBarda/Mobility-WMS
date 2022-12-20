@@ -475,7 +475,7 @@
 	margin: 20px auto;
 	border: none;
 	border-radius: 40px;
-	box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
+	box-shadow: 1px 4px 14px var(--valid-color);
 	color: #ffffff;
 	font-size: 14px;
 	font-style: normal;
@@ -483,7 +483,7 @@
 	line-height: 14px;
 	letter-spacing: 0;
 	text-align: center;
-	background-color: var(--main-color, #f65944);
+	background-color: var(--valid-color, #f65944);
 	cursor: pointer;
 }
 
@@ -798,4 +798,12 @@ tbody {
 	& .mat-radio-button {
 		margin-right: 20px;
 	}
+}
+
+.button-inside-form-field{
+	margin: 1.34375em;
+}
+
+.gap{
+	gap: 16px;
 }

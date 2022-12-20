@@ -111,10 +111,14 @@ const specialMock: Special[] = [
 	styleUrls: ['./specials.component.scss'],
 })
 export class SpecialsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder,private _date: DateAdapter<any, 'he-IL'>,) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>) {}
 
 	allSpecials = specialMock;
 	allSpecials$ = new BehaviorSubject<Special[]>([]);
+
+	allClients = [];
+	allProducts = [];
+	// selectedClients = [];
 
 	allSpecialsSearch;
 
@@ -146,26 +150,25 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	year = 31_104_000_000;
 
-  dates = { min: new Date(), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
-
+	dates = { min: new Date(), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
 
 	agentsToGet = [];
 
 	destroy$: Subject<void> = new Subject();
 
-	agentControl = new FormControl<string[]>([]);
-	docTypeControl = new FormControl<string[]>([]);
+	clients = new FormControl<string[]>([],Validators.required);
+	products = new FormControl<string[]>([],Validators.required);
 
-  isEdittingSpecial = false;
+	isEdittingSpecial = false;
 
 	form = this._fb.group({
-    name: ['', Validators.required],
-    startDate:[this.dates.min, Validators.required],
-    endDate:[this.dates.min, Validators.required],
+		name: ['', Validators.required],
+		startDate: [this.dates.min, Validators.required],
+		endDate: [this.dates.min, Validators.required],
 
-    status: [true, Validators.required],
-    clients: this._fb.array([]),
-    products: this._fb.array([]),
+		status: [true, Validators.required],
+		clients: this.clients,
+		products: this.products,
 	});
 
 	ngOnInit(): void {
@@ -177,6 +180,18 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+		const clients = localStorage.getItem('AllClients'),
+		products = localStorage.getItem('AllProducts');
+
+		if (!clients || !products) {
+			alert('אנא עדכן נתונים');
+			this.router.navigate(['home']);
+		}
+
+		this.allClients = JSON.parse(decompress(clients));
+		this.allProducts = JSON.parse(decompress(products));
+
 
 		this._ss.CompanyNumForDuplicate = null;
 
@@ -192,8 +207,6 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		} else {
 			this.router.navigate(['login']);
 		}
-
-		this.allSpecials$.pipe(takeUntil(this.destroy$));
 
 		this.refreshSpecials();
 
@@ -293,41 +306,13 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		// }
 	}
 
-	// dateInvalid = false;
 
 	handleDateChange(val) {
-		// 	this.dateSortArr = this.dateSortArr.map(() => false);
-		// 	console.log(val);
-		// 	if (val == 'from') {
-		// 		this.dateInvalid = this.form.controls['FromDate'].invalid || this.form.controls['ToDate'].invalid;
-		// 		console.log({
-		// 			dateInvalid: this.dateInvalid,
-		// 			from: this.form.controls['FromDate'].invalid,
-		// 			to: this.form.controls['ToDate'].invalid,
-		// 		});
-		// 	} else {
-		// 		if (
-		// 			!this.form.controls['FromDate'].value ||
-		// 			new Date(this.form.controls['FromDate'].value).getTime() >
-		// 				new Date(this.form.controls['ToDate'].value).getTime()
-		// 		) {
-		// 			const msg = !this.form.controls['FromDate'].value
-		// 				? "ערך 'מתאריך' אינו תקין"
-		// 				: "ערך 'עד תאריך' אינו יכול להיות קטן מערך 'מתאריך'";
-		// 			alert(msg);
-		// 			this.dateInvalid = true;
-		// 			this.form.controls['ToDate'].reset();
-		// 		} else {
-		// 			this.dateInvalid = false;
-		// 		}
-		// 	}
+
 	}
 
 	changeDateSort(val) {
-		// this.dateSortArr = this.dateSortArr.map((bool, i) => val == i);
-		// this.dateInvalid = false;
-		// this.form.controls['FromDate'].reset();
-		// this.form.controls['ToDate'].reset();
+
 	}
 
 	activateSpecial(id: number) {
@@ -346,6 +331,10 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		}, {});
 
 		this.allSpecials$.next(Object.values(hash));
+	}
+
+	resetClientSelection(){
+		this.form.controls.clients.setValue([]);
 	}
 
 	ngOnDestroy(): void {
@@ -368,14 +357,16 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		this.searchActive = value;
 	}
 
+	handleFormSubmit(){
+		this.form.markAllAsTouched();
+	}
+
 	handleAdvancedSearch() {
 		this.allSpecials = [];
 		this.FilterLoading = true;
 		this.currentPage = 1;
 
 		const dateFilter = this.dateSortArr.findIndex(d => d);
-
-
 
 		let searcher;
 
@@ -395,34 +386,23 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 				searcher = this.allSpecialsSearch.slice(0, 20);
 				break;
 			case 2:
-				searcher = this.allSpecialsSearch.filter(
-					client =>
-						new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() >=
-						startOfMonth.getTime(),
-				);
+				searcher = this.allSpecialsSearch.filter(client => new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() >= startOfMonth.getTime());
 				break;
 			case 3:
 				searcher = this.allSpecialsSearch.filter(
 					client =>
-						new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() >=
-							pastMonth.getTime() &&
-						new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() <
-							startOfMonth.getTime(),
+						new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() >= pastMonth.getTime() &&
+						new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() < startOfMonth.getTime(),
 				);
 				break;
 			case 4:
-				searcher = this.allSpecialsSearch.filter(
-					client =>
-						new Date(client.dtorder).getTime() > today.getTime() - this.monthInMS &&
-						new Date(client.dtorder).getTime() < today.getTime(),
-				);
+				searcher = this.allSpecialsSearch.filter(client => new Date(client.dtorder).getTime() > today.getTime() - this.monthInMS && new Date(client.dtorder).getTime() < today.getTime());
 				break;
 
 			case -1:
 				searcher = this.allSpecialsSearch.filter(
 					client =>
-						new Date(client.dtorder).getTime() >=
-							new Date(this.form.controls['FromDate'].value).getTime() &&
+						new Date(client.dtorder).getTime() >= new Date(this.form.controls['FromDate'].value).getTime() &&
 						new Date(client.dtorder).getTime() <= new Date(this.form.controls['ToDate'].value).getTime(),
 				);
 				break;

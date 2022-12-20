@@ -56,12 +56,6 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
 
-    this.allProductsMoneyTotal$.pipe(takeUntil(this.destroy$))
-    this.allProductsMoneyAverage$.pipe(takeUntil(this.destroy$))
-
-    this.allProductsStockTotal$.pipe(takeUntil(this.destroy$))
-    this.allProductsStockAverage$.pipe(takeUntil(this.destroy$))
-
     window.scrollTo(0, 0);
 
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////

@@ -186,6 +186,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
       })
 
       this.windowWidth = window.innerWidth
+
+      // TODO - check if this is needed, window width is changed only in development
       fromEvent(window, 'resize').pipe(takeUntil(this.destroy$)).subscribe((evt: any) => {
         this.windowWidth = evt.currentTarget.innerWidth;
       })

@@ -12,6 +12,8 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatRadioModule } from '@angular/material/radio';
 import {MatSnackBarModule} from '@angular/material/snack-bar';
+import {MatAutocompleteModule} from '@angular/material/autocomplete';
+
 
 
 @NgModule({
@@ -30,6 +32,7 @@ import {MatSnackBarModule} from '@angular/material/snack-bar';
 		MatBadgeModule,
 		MatRadioModule,
 		MatSnackBarModule,
+		// MatAutocompleteModule,
 	],
 	exports: [
 		MatProgressSpinnerModule,
@@ -44,6 +47,7 @@ import {MatSnackBarModule} from '@angular/material/snack-bar';
 		MatBadgeModule,
 		MatRadioModule,
 		MatSnackBarModule,
+		// MatAutocompleteModule,
 	],
 })
 export class MaterialModule {}

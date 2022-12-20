@@ -71,13 +71,6 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
   //=====================================================================================================================================================================================================================================================================>
   ngOnInit(): void {
 
-    this.bizoimTotal$.pipe(takeUntil(this.destroy$))
-    this.bizoimAverage$.pipe(takeUntil(this.destroy$))
-    this.bizoimEachTotal$.pipe(takeUntil(this.destroy$))
-    this.bizoimEachAverage$.pipe(takeUntil(this.destroy$))
-    this.oneTeudaInfoTotal$.pipe(takeUntil(this.destroy$))
-    this.oneTeudaInfoAverage$.pipe(takeUntil(this.destroy$))
-
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
     if (this._ss.CustomerInformation === null) {
       if (localStorage.getItem("CustomerInformation") !== null) {
