@@ -13,41 +13,30 @@ import { MatBadgeModule } from '@angular/material/badge';
 import { MatRadioModule } from '@angular/material/radio';
 import {MatSnackBarModule} from '@angular/material/snack-bar';
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+
+const modules = [
+	MatProgressSpinnerModule,
+	MatFormFieldModule,
+	MatSelectModule,
+	MatIconModule,
+	MatButtonModule,
+	MatInputModule,
+	MatDatepickerModule,
+	MatNativeDateModule,
+	MatChipsModule,
+	MatBadgeModule,
+	MatRadioModule,
+	MatSnackBarModule,
+	MatCheckboxModule,
+	MatAutocompleteModule,
+];
 
 
 
 @NgModule({
 	declarations: [],
-	imports: [
-		CommonModule,
-		MatProgressSpinnerModule,
-		MatFormFieldModule,
-		MatSelectModule,
-		MatIconModule,
-		MatButtonModule,
-		MatInputModule,
-		MatDatepickerModule,
-		MatNativeDateModule,
-		MatChipsModule,
-		MatBadgeModule,
-		MatRadioModule,
-		MatSnackBarModule,
-		// MatAutocompleteModule,
-	],
-	exports: [
-		MatProgressSpinnerModule,
-		MatFormFieldModule,
-		MatSelectModule,
-		MatIconModule,
-		MatButtonModule,
-		MatInputModule,
-		MatDatepickerModule,
-		MatNativeDateModule,
-		MatChipsModule,
-		MatBadgeModule,
-		MatRadioModule,
-		MatSnackBarModule,
-		// MatAutocompleteModule,
-	],
+	imports: [...modules],
+	exports: [...modules],
 })
 export class MaterialModule {}

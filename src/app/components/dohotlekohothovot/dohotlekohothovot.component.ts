@@ -44,6 +44,10 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	loading = true;
 
+	TotalArray = 0
+
+	TotalArrayChecked = 0;
+
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {

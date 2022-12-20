@@ -1,153 +1,153 @@
 <!-- global markup for header -->
 <header class="header">
-  <div class="content">
-    <div class="header__block row">
-      <div class="header__arrow col image" (click)="BackToDohot()">
-        <img src="/assets/images/header/back-arrow.svg" alt="arrow"><span
-          style="color:white;font-size: 18px;">חזרה</span>
-      </div>
-      <div class="header__title col">
-        ריכוז חובות
-      </div>
-      <div class="header__burger col image">
-        <!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
-      </div>
-    </div>
-  </div>
+	<div class="content">
+		<div class="header__block row">
+			<div class="header__arrow col image" (click)="BackToDohot()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
+			<div class="header__title col">ריכוז חובות</div>
+			<div class="header__burger col image">
+				<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
+			</div>
+		</div>
+	</div>
 
-  <div class="report-table__row">
-    <div class="header__search header__search_small" style="width: 99%;margin: auto;margin-top: 10px;">
-      <form [formGroup]="form" (keyup)="SearchClient()">
-        <input class="header__search-input" type="text" placeholder=" חיפוש" formControlName="ClientSearch"
-          style="text-align: center;">
-      </form>
-      <button class="header__clear-icon" (click)="SearchClear()"></button>
-    </div>
-  </div>
-
+	<div class="report-table__row">
+		<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
+			<form [formGroup]="form" (keyup)="SearchClient()">
+				<input class="header__search-input" type="text" placeholder=" חיפוש" formControlName="ClientSearch" style="text-align: center" />
+			</form>
+			<button class="header__clear-icon" (click)="SearchClear()"></button>
+		</div>
+	</div>
 </header>
 
 <!-- start report table markup -->
 <section class="report-table">
-  <div class="content">
+	<div class="content">
+		<div class="report-table__row report-table__row_between" style="margin-top: 200px; justify-content: center" [ngStyle]="{ 'margin-top.px': isAdmin ? 200 : 100 }">
 
-    <div class="report-table__row report-table__row_between" style="margin-top:200px;justify-content: center;"
-    [ngStyle]="{'margin-top.px':isAdmin ? 200 : 100}">
-      <table style="font-size: 17px; position: fixed;top: 170px;z-index: 999;max-width: 90vw;"
-       [ngStyle]="{'z-index':showFilterPopup ? '99' : '999'}"
-       *ngIf="isAdmin">
+				<!-- <div class="fixed-header">
+					<div class="report-table__button">סינון</div>
+					<div class="box">
+						<div class="report-table-popup__label-title">סה"כ</div>
+						<strong>{{ this.TotalArray | number : '1.0-2' : 'en-US' }}</strong>
+					</div>
+					<div class="box">
+						<div class="report-table-popup__label-title">סה"כ סומנו</div>
+						<strong>{{ this.TotalArrayChecked | number : '1.0-2' : 'en-US' }}</strong>
+					</div>
+				</div> -->
 
-      <tr>
-        <th style="background-color: white"> <b>סה"כ</b></th>
-        <!-- <th style="background-color: white;width:150px"> <b>סומנו</b></th>
+			<table style="font-size: 17px; position: fixed; top: 170px; z-index: 999; max-width: 430px" [ngStyle]="{ 'z-index': showFilterPopup ? '99' : '999' }" *ngIf="isAdmin">
+				<tr>
+					<th style="background-color: white"><b>סה"כ</b></th>
+					 <!-- <th style="background-color: white;width:150px"> <b>סומנו</b></th>
         <th style="background-color: white;width:150px"> <b>שורות</b></th> -->
-        <th style="background-color: white;width:150px"> <b>סינון מתקדם</b></th>
+					<th style="background-color: white; width: 150px"><b>סינון מתקדם</b></th>
+				</tr>
 
-      </tr>
-
-        <tr>
-          <td style="background-color: #dddddd;"> <b>{{this.allClientsSum$ | async | number:'1.0-2':'en-US'}}</b></td>
-          <!-- <td><b>{{TotalArrayChecked | number:'1.0-2':'en-US'}}</b> </td>
+				<tr>
+					<td style="background-color: #dddddd">
+						<b>{{ this.allClientsSum$ | async | number : '1.0-2' : 'en-US' }}</b>
+					</td>
+					 <!-- <td><b>{{TotalArrayChecked | number:'1.0-2':'en-US'}}</b> </td>
           <td><b>{{ArrayChecked.length}}</b> </td> -->
-          <td class="justify-align-center" style="background-color: #dddddd;">
-            <div class="report-table__button" (click)="showFilterPopup = true"></div>
-          </td>
+					<td class="justify-align-center" style="background:#dddddd;">
 
-        </tr>
-    </table>
-    </div>
+            <!-- <mat-form-field color="primary" appearance="fill" dir="rtl" style=" font-size: 22px">
+              <mat-select formControlName="agents" multiple>
+                <mat-option *ngFor="let a of agentsForAdmin" [value]="a.AgentID">{{ a.AgentID + ' - ' + a.UserName }}</mat-option>
+              </mat-select>
+            </mat-form-field> -->
+						 <div class="report-table__button" (click)="showFilterPopup = true"></div>
+					</td>
+				</tr>
+			</table>
+		</div>
 
-    <div *ngIf="HasMultipleCompanys ==='2'">
+		<div *ngIf="HasMultipleCompanys === '2'">
+			<form [formGroup]="form" (change)="ChangeCompany()">
+				<select formControlName="Company" style="width: 150px; height: 35px">
+					<option *ngFor="let c of ShowCompanys" value="{{ c.Company }}">{{ c.CompanyName }}</option>
+				</select>
+			</form>
+		</div>
 
-      <form [formGroup]="form" (change)="ChangeCompany()">
-        <select formControlName="Company" style="width: 150px;height: 35px;">
-          <option *ngFor="let c of ShowCompanys" value="{{c.Company}}">{{c.CompanyName}}</option>
-        </select>
-      </form>
+		<h2 *ngIf="loading">טוען...</h2>
 
-    </div>
-
-  <h2 *ngIf="loading">טוען...</h2>
-
-
-    <div class="report-table__row report-table__row_full-width"  *ngIf="!loading">
-
-      <table class="report-table__table" cellspacing="0">
-        <thead class="report-table__table-head">
-          <tr>
-            <th class="report-table__table-head-name sortable-clickable"
-              [style.width.px]="longestName > 24 ? windowWidth > 768 ? longestName * 11 : longestName * 8 : null"
-              (click)="SortName()">שם לקוח</th>
-            <th class="report-table__table-head-code sortable-clickable" (click)="SortId()">קוד לקוח</th>
-            <th class="report-table__table-head-quantity sortable-clickable" (click)="SortMlay()">חוב</th>
-            <th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys > 1">חברה</th>
-
-          </tr>
-        </thead>
-        <tbody class="report-table__table-body">
-
-          <tr *ngFor="let ac of AllClients;trackBy:trackBy" (click)="MoveToClientCard(ac.ClientId,ac.company)"
-            id="Client{{ac.ClientId}}">
-
-            <td class="report-table__table-body-name">{{ac.Client_Name}}</td>
-            <td class="report-table__table-body-code">{{ac.ClientId}}</td>
-            <td class="report-table__table-body-quantity" [style.fontWeight]="ac.COD < 0 ? '700':null"
-              [style.color]="ac.COD < 0 ? 'red':null" dir="ltr"
-              (click)="navigateToHovot($event,ac.ClientId,ac.company)">{{ac.COD | shekels}}</td>
-            <td class="report-table__table-body-code" *ngIf="HasMultipleCompanys > 1">{{ac.company}}</td>
-
-          </tr>
-
-        </tbody>
-      </table>
-    </div>
-  </div>
+		<div class="report-table__row report-table__row_full-width" *ngIf="!loading">
+			<table class="report-table__table" cellspacing="0">
+				<thead class="report-table__table-head">
+					<tr>
+						<th
+							class="report-table__table-head-name sortable-clickable"
+							[style.width.px]="longestName > 24 ? (windowWidth > 768 ? longestName * 11 : longestName * 8) : null"
+							(click)="SortName()">
+							שם לקוח
+						</th>
+						<th class="report-table__table-head-code sortable-clickable" (click)="SortId()">קוד לקוח</th>
+						<th class="report-table__table-head-quantity sortable-clickable" (click)="SortMlay()">חוב</th>
+						<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys > 1">חברה</th>
+						<!-- <th class="report-table__table-head-quantity" *ngIf="isAdmin">סמן</th> -->
+					</tr>
+				</thead>
+				<tbody class="report-table__table-body">
+					<tr *ngFor="let ac of AllClients; trackBy: trackBy" (click)="MoveToClientCard(ac.ClientId, ac.company)" id="Client{{ ac.ClientId }}">
+						<td class="report-table__table-body-name">{{ ac.Client_Name }}</td>
+						<td class="report-table__table-body-code">{{ ac.ClientId }}</td>
+						<td
+							class="report-table__table-body-quantity"
+							[style.fontWeight]="ac.COD < 0 ? '700' : null"
+							[style.color]="ac.COD < 0 ? 'red' : null"
+							dir="ltr"
+							(click)="navigateToHovot($event, ac.ClientId, ac.company)">
+							{{ ac.COD | shekels }}
+						</td>
+						<td class="report-table__table-body-code" *ngIf="HasMultipleCompanys > 1">{{ ac.company }}</td>
+						<!-- <td class="report-table__table-body-code" *ngIf="isAdmin"><mat-checkbox color="primary"></mat-checkbox></td> -->
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
 </section>
 <!-- end report table markup -->
 
-
 <div class="popup" *ngIf="showFilterPopup">
-  <div class="overlay"></div>
-  <div class="popup__close" (click)="showFilterPopup = false"
-    style="top:2em;z-index:1002;box-shadow: inset 0px 0px 2px, 0 0 3px 2px;"
-    [style.left]="windowWidth > 768 ? '43%' :'2em'"></div>
-  <div class="report-table-popup report-table-popup_sort popup__content" style="overflow-y: scroll;">
-    <div class="report-table-popup__header">
-      <div class="report-table-popup__header-title">
-        סינון מתקדם
-      </div>
-    </div>
-    <div class="report-table-popup__wrapper">
-      <div class="report-table-popup__content">
-        <!-- <div
+	<div class="overlay"></div>
+	<div class="popup__close" (click)="showFilterPopup = false" style="top: 2em; z-index: 1002; box-shadow: inset 0px 0px 2px, 0 0 3px 2px" [style.left]="windowWidth > 768 ? '43%' : '2em'"></div>
+	<div class="report-table-popup report-table-popup_sort popup__content" style="overflow-y: scroll">
+		<div class="report-table-popup__header">
+			<div class="report-table-popup__header-title">סינון מתקדם</div>
+		</div>
+		<div class="report-table-popup__wrapper">
+			<div class="report-table-popup__content">
+				<!-- <div
           class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding">
         </div> -->
-        <div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
-
-          <div class="report-table-popup__box">
-            <div
-              class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-              <span class="report-table-popup__content-title"> סוכנים</span>
-            </div>
-            <div style="float: right;">
-              <form [formGroup]="form" style="width: 150px;">
-                <mat-form-field color="warn" appearance="fill" dir="rtl"
-                  style="transform: translateX(10%) scale(0.6);font-size: 22px;">
-                  <mat-select formControlName="agents" multiple>
-                    <mat-option *ngFor="let a of agentsForAdmin" [value]="a.AgentID">{{a.AgentID + ' - ' + a.UserName}}</mat-option>
-                  </mat-select>
-                </mat-form-field>
-              </form>
-            </div>
-          </div>
-          <!-- <div class="report-table-popup__box">
+				<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
+					<div class="report-table-popup__box">
+						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+							<span class="report-table-popup__content-title"> סוכנים</span>
+						</div>
+						<div style="float: right">
+							<form [formGroup]="form" style="width: 150px">
+								<mat-form-field color="primary" appearance="fill" dir="rtl"
+								style="transform: translateX(10%) scale(0.6);font-size: 22px;">
+								<mat-select formControlName="agents" multiple>
+								  <mat-option *ngFor="let a of agentsForAdmin" [value]="a.AgentID">{{a.AgentID + ' - ' + a.UserName}}</mat-option>
+								</mat-select>
+							  </mat-form-field>
+							</form>
+						</div>
+					</div>
+					<!-- <div class="report-table-popup__box">
             <div
               class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
               <span class="report-table-popup__content-title">סטטוס</span>
             </div>
             <div style="float: right;">
               <form [formGroup]="form" style="width: 150px;">
-                <mat-form-field color="warn" appearance="fill" dir="rtl"
+                <mat-form-field color="primary" appearance="fill" dir="rtl"
                   style="transform: translateX(10%) scale(0.6);font-size: 22px;">
                   <mat-select formControlName="Status" multiple>
                     <mat-option *ngFor="let s of statusArray" [value]="s">{{s}}</mat-option>
@@ -156,11 +156,11 @@
               </form>
             </div>
           </div> -->
-        </div>
-        <div class="report-table-popup__button-wrapper">
-          <button class="report-table-popup__button" (click)="handleAdvancedSearch()">הצג תוצאות</button>
-        </div>
-      </div>
-    </div>
-  </div>
+				</div>
+				<div class="report-table-popup__button-wrapper">
+					<button class="report-table-popup__button" (click)="handleAdvancedSearch()">הצג תוצאות</button>
+				</div>
+			</div>
+		</div>
+	</div>
 </div>

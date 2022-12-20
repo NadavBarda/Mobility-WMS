@@ -14,12 +14,8 @@
 				</div>
 			</div>
 
-
-
 			<h2 style="text-align: center" *ngIf="LoadingBack === true">טוען אנא המתן</h2>
 		</header>
-
-
 
 		<section class="report-table" *ngIf="Loading === false && LoadingBack === false" style="margin-top: 40px">
 			<div class="content">
@@ -111,13 +107,13 @@
 				</div>
 				<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
 					<form [formGroup]="form" dir="rtl" autocomplete="off" class="flex flex-column gap" (ngSubmit)="handleFormSubmit()">
-						<mat-form-field color="warn">
+						<mat-form-field color="primary">
 							<mat-label>שם</mat-label>
 							<input matInput placeholder="שם" type="text" formControlName="name" required [readonly]="isEdittingSpecial" />
 							<mat-error *ngIf="form.controls.name.invalid">שדה חסר או אינו תקין</mat-error>
 						</mat-form-field>
 
-						<mat-form-field color="warn">
+						<mat-form-field color="primary">
 							<mat-label>משך המבצע</mat-label>
 							<mat-error *ngIf="form.controls.startDate.invalid">תאריך אינו תקין</mat-error>
 							<mat-date-range-input [rangePicker]="picker" [min]="dates.min" [max]="dates.max" (click)="picker.open()">
@@ -130,24 +126,24 @@
 
 						<div class="flex radio-row">
 							<label>סטטוס: </label>
-							<mat-radio-group formControlName="status" color="warn">
+							<mat-radio-group formControlName="status" color="primary">
 								<mat-radio-button [value]="true">פעיל</mat-radio-button>
 								<mat-radio-button [value]="false">מנוטרל</mat-radio-button>
 							</mat-radio-group>
 						</div>
 
 						<div class="flex gap">
-							<mat-form-field color="warn" appearance="fill">
+							<mat-form-field color="primary" appearance="fill">
 								<mat-error *ngIf="form.controls.clients.invalid">שדה חסר או אינו תקין</mat-error>
 								<mat-label>לקוחות</mat-label>
 								<mat-select formControlName="clients" multiple placeholder="לקוחות">
 									<mat-option *ngFor="let client of allClients" value="{{ client }}">{{ client.Client_Name }}</mat-option>
 								</mat-select>
 							</mat-form-field>
-							<button mat-raised-button color="warn" class="button-inside-form-field" type="button" (click)="resetClientSelection()">אפס</button>
+							<button mat-raised-button color="primary" class="button-inside-form-field" type="button" (click)="resetClientSelection()">אפס</button>
 						</div>
 
-						<mat-form-field color="warn" appearance="fill">
+						<mat-form-field color="primary" appearance="fill">
 							<mat-error *ngIf="form.controls.products.invalid">שדה חסר או אינו תקין</mat-error>
 							<mat-label>מוצרים</mat-label>
 							<mat-select formControlName="products" multiple placeholder="מוצרים">

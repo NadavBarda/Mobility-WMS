@@ -49,7 +49,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   ProductIdForBack
   CommentsProduct
   TotalR
-  onepush = true
   Spec
   Mode
   testpop = []
@@ -429,7 +428,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
         }
 
-        this.onepush = true
+
         this.ExtraInfoClient = false
         setTimeout(() => {
           this.FilterProductName()
@@ -662,7 +661,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                   this.GroupsSearch = this.Groups
                 }
 
-                this.onepush = true
+
                 this.ExtraInfoClient = false
 
                 for (let x = 0; x < this.AllProducts.length; x++) {
@@ -729,7 +728,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                     this.GroupsSearch = this.Groups
                   }
 
-                  this.onepush = true
+
                   this.ExtraInfoClient = false
 
                   for (let x = 0; x < this.AllProducts.length; x++) {
@@ -1061,7 +1060,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 //--נקנו לאחרונה
 
-                this.onepush = true
+
                 this.ExtraInfoClient = false
 
                 for (let x = 0; x < this.AllProducts.length; x++) {
@@ -1338,7 +1337,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                   //--נקנו לאחרונה
 
-                  this.onepush = true
+
                   this.ExtraInfoClient = false
 
                   for (let x = 0; x < this.AllProducts.length; x++) {
@@ -1357,7 +1356,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 } else {
                   this.AllProducts = this.AllProductsSearch
 
-                  this.onepush = true
+
                   this.ExtraInfoClient = false
                   setTimeout(() => {
                     this.FilterProductName()
@@ -1424,7 +1423,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               this.GroupsSearch = this.Groups
 
-              this.onepush = true
+
               this.ExtraInfoClient = false
 
               for (let x = 0; x < this.AllProducts.length; x++) {
@@ -1698,7 +1697,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               //--נקנו לאחרונה
 
-              this.onepush = true
+
               this.ExtraInfoClient = false
 
               for (let x = 0; x < this.AllProducts.length; x++) {
@@ -1723,7 +1722,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
             } else {
               this.AllProducts = this.AllProductsSearch
 
-              this.onepush = true
+
               this.ExtraInfoClient = false
 
 
@@ -2178,7 +2177,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.ChoosenSection = "מוצרים מסינון"
     this.AllProducts = []
     this.SaveSectionSearch = []
-    this.FormReset()
+    this.form.reset()
 
 
 
@@ -2457,24 +2456,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   SearchClear() {
 
-    this.form.controls['HearaForProduct'].reset()
-    this.form.controls['ChangeDiscount'].reset()
-    this.form.controls['ChangePrice'].reset()
-    this.form.controls['Yehidot'].reset()
-    this.form.controls['Arizot'].reset()
-    this.form.controls['ProductSearch'].reset()
-    this.form.controls['SectionSearch'].reset()
-    this.form.controls['Bonus'].reset()
-    this.form.controls['ExtraSearch'].reset()
-    this.form.controls['NewProductAdd'].reset()
-    this.form.controls['NewProductAddKamot'].reset()
-    this.form.controls['NewProductAddPrice'].reset()
-    this.form.controls['NewProductAddHeara'].reset()
+    this.form.reset()
 
     this.AllProducts = []
     this.ProductCard = false
     this.SearchErrorPop = false
-    this.onepush = true
+
 
     if (this.SearchProductInAllProducts === false) {
 
@@ -2501,20 +2488,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
     e.preventDefault();
   }
 
-  FormReset() {
-    this.form.controls['ItemPackInput'].reset()
-    this.form.controls['Yehidot'].reset()
-    this.form.controls['Arizot'].reset()
-    this.form.controls['Bonus'].reset()
-    this.form.controls['BonusArizot'].reset()
-    this.form.controls['ChangePrice'].reset()
-    this.form.controls['ChangeDiscount'].reset()
-    this.form.controls['HearaForProduct'].reset()
-    this.form.controls['SectionSearch'].reset()
-    this.form.controls['Yehidot'].reset()
-    this.form.controls['Arizot'].reset()
-  }
-
   ExtraMlayClient = false
   RefreshMlay() {
 
@@ -2524,7 +2497,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this.showHideSortBlock(false)
 
-    this.FormReset()
+    this.form.reset()
     this._ss.RefreshMlayService().subscribe({
       next: res => {
 
@@ -2585,13 +2558,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this.ProductCard = false
     this.SearchErrorPop = false
-    // this.onepush = true
     this.showHideSortBlock(false)
     this.AllProducts = []
     this.SearchProductInAllProducts = false
     this.ChoosenSection = "כל המוצרים"
 
-    this.FormReset()
+    this.form.reset()
 
     // Assign variable so sort can get closured value
     const mlayReg = this.MlayReg
@@ -2626,7 +2598,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.ChoosenSection = "מוצרים בסל"
     this.AllProducts = []
     this.SaveSectionSearch = []
-    this.FormReset()
+    this.form.reset()
 
     this.LastBoughtOn = false
 
@@ -2674,7 +2646,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.ChoosenSection = "מוצרים במבצע"
     this.AllProducts = []
     this.SaveSectionSearch = []
-    this.FormReset()
+    this.form.reset()
 
     this.LastBoughtOn = false
 
@@ -2715,7 +2687,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.ChoosenSection = ItemExtra1
     this.AllProducts = []
     this.SaveSectionSearch = []
-    this.onepush = true
+
 
     this.form.reset()
 
@@ -2774,7 +2746,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.SaveMahlakotShichim = []
 
       this.form.reset()
-      this.onepush = true
+
 
       if (this.LastBoughtOn === false) {
 
@@ -2853,7 +2825,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.ChoosenSection = "נקנו לאחרונה"
     this.AllProducts = []
 
-    this.FormReset()
+    this.form.reset()
 
     this.LastBoughtOn = true
 
@@ -2943,13 +2915,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.virtualScroll.scrollToIndex(0);
     this.ProductCard = false
     this.SearchErrorPop = false
-    this.onepush = true
+
     this.showHideSortBlock(false)
 
     this.SearchProductInAllProducts = false
     this.ChoosenSection = "כל המוצרים"
     this.AllProducts = []
-    this.FormReset()
+    this.form.reset()
 
     this.LastBoughtOn = false
 
@@ -3316,7 +3288,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   Mehiron({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ShowPrice: DocNetPrice, ItemPicName, BD, BP, BM, qt, BS }) {
 
-    this.FormReset()
+    this.form.reset()
 
     if ((BD === 1 && BP === 1) || this._ss.CustomerInformation.BlockCopyCustPrice === '1') {
 
@@ -3636,7 +3608,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     } else {
 
-      this.FormReset()
+      this.form.reset()
 
       let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
@@ -4336,7 +4308,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   ChangePriceClickLastPriceFunction(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, DocNetPrice, NetPrice, ItemPicName, BD, BP, BM, qt, BS) {
 
-    this.FormReset()
+    this.form.reset()
 
     if (BD === 1 && BP === 1) {
 
@@ -4863,7 +4835,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
               }
 
               this.TotalSumOAllOrder = 0
-              this.FormReset()
+              this.form.reset()
             }
           }
         }
@@ -5164,12 +5136,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
       }
 
       if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0) {
-        // this.FormReset()
+        // this.form.reset()
 
         setTimeout(() => {
           if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))] !== undefined) {
             if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0) {
-              this.FormReset()
+              this.form.reset()
             }
           }
         }, 2000);
@@ -5416,7 +5388,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
       }
     )
 
-    this.FormReset()
+    this.form.reset()
     this.ProductIdForBack = ProductId
     this.ProductCard = true
     this.AllProductsDoble = this.AllProducts
@@ -5445,7 +5417,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this.showMoreDetails = false
 
-    this.FormReset()
+    this.form.reset()
 
     this.ProductCard = true
 
@@ -5543,7 +5515,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   BackToProductsAll() {
 
-    this.FormReset()
+    this.form.reset()
     this.OneProductPop = false
     this.ProductCard = false
 
@@ -5579,8 +5551,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     if (this.form.controls['ProductSearch'].value === null) return
 
       this.ProductCard = false
-      this.FormReset()
-      this.onepush = false
+      this.form.reset()
 
       this.handleSearchFunctionality()
 
@@ -5602,7 +5573,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       this.AllProducts = arrayToSearch
 
-      this.onepush = true
+
 
       return
 
@@ -6102,7 +6073,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.GeneralFunction()
     }, 50);
-    this.FormReset()
+    this.form.reset()
   }
 
   showHideSortBlock(value: boolean): void {
@@ -6165,7 +6136,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     });
 
     setTimeout(() => {
-      this.FormReset()
+      this.form.reset()
       this.GeneralFunction()
 
     }, 100);
