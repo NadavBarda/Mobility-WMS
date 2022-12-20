@@ -517,7 +517,7 @@
     }
 
     .client__product-block-col_text {
-      max-width: 170px;
+      max-width: 12em;
     }
 
     .client__product-block-text {

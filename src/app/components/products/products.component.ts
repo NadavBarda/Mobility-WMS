@@ -3217,10 +3217,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
             this.AllOrder[x].ArizotPrice = this.AllOrder[x].Price * (this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)
             this.AllOrder[x].YehidotPrice = this.AllOrder[x].Price * this.AllOrder[x].TeudaQuantity
-            this.TotalSumOAllOrder += this.AllOrder[x].YehidotPrice
-            this.TotalSumOAllOrder += this.AllOrder[x].ArizotPrice
-            this.AllOrder[x].TeudaTotalRow = this.TotalSumOAllOrder
-
+            this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].ArizotPrice + this.AllOrder[x].YehidotPrice
+            this.TotalSumOAllOrder += this.AllOrder[x].TeudaTotalRow
           }
 
           localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
