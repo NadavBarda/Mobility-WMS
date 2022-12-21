@@ -14,6 +14,10 @@ import { MatRadioModule } from '@angular/material/radio';
 import {MatSnackBarModule} from '@angular/material/snack-bar';
 import {MatAutocompleteModule} from '@angular/material/autocomplete';
 import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatListModule} from '@angular/material/list';
+import {MatSidenavModule} from '@angular/material/sidenav';
+import {MatBottomSheetModule} from '@angular/material/bottom-sheet';
+
 
 const modules = [
 	MatProgressSpinnerModule,
@@ -30,6 +34,9 @@ const modules = [
 	MatSnackBarModule,
 	MatCheckboxModule,
 	MatAutocompleteModule,
+	MatListModule,
+	MatSidenavModule,
+	MatBottomSheetModule,
 ];
 
 

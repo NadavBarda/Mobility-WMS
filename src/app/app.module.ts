@@ -86,6 +86,8 @@ import { StockFlagComponent } from './components/stock-flag/stock-flag.component
 import { SpecialsComponent } from './components/specials/specials.component';
 import { GetBonusNumberPipe } from './Pipes/get-bonus-number.pipe';
 import { FixHashtagInUrlPipe } from './Pipes/fix-hashtag-in-url.pipe';
+import { ShouldCheckboxBeMarkedPipe } from './Pipes/should-checkbox-be-marked.pipe';
+import { DashboardReceiptsComponent } from './components/dashboard-receipts/dashboard-receipts.component';
 
 
 
@@ -166,9 +168,9 @@ import { FixHashtagInUrlPipe } from './Pipes/fix-hashtag-in-url.pipe';
     StockFlagComponent,
     SpecialsComponent,
     GetBonusNumberPipe,
-    FixHashtagInUrlPipe
-
-
+    FixHashtagInUrlPipe,
+    ShouldCheckboxBeMarkedPipe,
+    DashboardReceiptsComponent,
   ],
   imports: [
     BrowserModule,

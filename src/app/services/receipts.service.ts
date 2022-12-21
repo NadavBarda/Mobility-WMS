@@ -42,7 +42,12 @@ export class ReceiptsService {
       this._ss.CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation')))
     }
     
-    return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts/`)
+    return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts-trecipts/`)
+  }
+
+  changeStatusOfReceipt(DocNum:string, TeudaStatus:number){
+
+    return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/trecipts-status/${DocNum}/${TeudaStatus}`)
   }
 
   getReceiptsFiltered(ClientId:string,AgentID?:string,company?:number){

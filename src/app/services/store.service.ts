@@ -75,7 +75,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V624.3"
+   VersionNumber = "V624.4"
 
    SaveTeudotDohot = null
 
@@ -1208,6 +1208,10 @@ export class StoreService {
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord/?' + agentsToQuery)
 
+  }
+
+  getB2BDashboard() {
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/b2b-dashboard`)
   }
 
   getAdminAgents() {

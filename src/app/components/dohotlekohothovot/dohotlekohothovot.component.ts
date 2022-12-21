@@ -46,7 +46,10 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	TotalArray = 0
 
-	TotalArrayChecked = 0;
+	checkedArray = [];
+	checkedArray$ = new BehaviorSubject(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
+
+
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -141,6 +144,16 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
+	}
+
+	handleCheck(client){
+		if(this.checkedArray.includes(client)){
+			this.checkedArray = this.checkedArray.filter(cl => cl.ClientId !== client.ClientId)
+		}else{
+			this.checkedArray.push(client)
+		}
+		console.log({arr:this.checkedArray, sum:this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0)});
+		this.checkedArray$.next(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
 	}
 
 	async handleAdminGetAllClients() {

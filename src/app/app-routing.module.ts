@@ -53,6 +53,7 @@ import { ItemExtraReportComponent } from './components/item-extra-report/item-ex
 import { NewReceiptComponent } from './components/new-receipt/new-receipt.component';
 import { HelpFormComponent } from './components/help-form/help-form.component';
 import { SpecialsComponent } from './components/specials/specials.component';
+import { DashboardReceiptsComponent } from './components/dashboard-receipts/dashboard-receipts.component';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
@@ -79,6 +80,7 @@ const routes: Routes = [
 	{ path: 'client-teudot-each', component: ClientteudoteachComponent },
 	{ path: 'daily-report', component: DailyreportComponent },
 	{ path: 'daily-report-each', component: DailyreporteachComponent },
+	{ path: 'dashboard-receipts', component: DashboardReceiptsComponent },
 	{ path: 'dohot-agent-categories-performance', component: DohotAgentCategoriesPerformanceComponent },
 	{ path: 'doh-bakara', component: DohbakaraComponent },
 	{ path: 'doh-mechira', component: DohmechiraComponent },
@@ -106,6 +108,7 @@ const routes: Routes = [
 	{ path: 'item-extra-report-component', component: ItemExtraReportComponent },
 	{ path: 'login', component: LoginComponent },
 	{ path: 'mobilitydashbord', component: MobilitydashbordComponent },
+	{ path: 'mobilitydashbord-B2B', component: MobilitydashbordComponent },
 	{ path: 'mismachim', component: MismachimComponent },
 	{ path: 'mismachim-each', component: MismachimeachComponent },
 	{ path: 'mismachim-receipts', component: MismachimComponent },
@@ -119,6 +122,6 @@ const routes: Routes = [
 
 @NgModule({
 	imports: [RouterModule.forRoot(routes)],
-	exports: [RouterModule],
+exports: [RouterModule],
 })
 export class AppRoutingModule {}

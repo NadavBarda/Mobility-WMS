@@ -1,0 +1,777 @@
+<div class="main-wrapper">
+	<div class="main-content">
+		<!-- global markup for header -->
+		<header class="header">
+			<div class="content">
+				<div class="header__block row">
+					<div class="header__arrow col image" (click)="history.back()">
+						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
+					</div>
+					<div class="header__title col">ניהול קבלות - {{ _ss.CustomerInformation.CustName }}</div>
+					<div class="header__burger col image" (click)="Restart()" style="text-decoration: underline">
+						<b> איפוס </b>
+					</div>
+				</div>
+			</div>
+			<div class="report-table__row">
+				<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
+					<form [formGroup]="form">
+						<input
+							class="header__search-input"
+							type="text"
+							[placeholder]="windowWidth > 768 ? 'חפש לפי לקוח/תעודה/ERP' : 'חפש'"
+							formControlName="Search"
+							id="search-Input"
+							style="text-align: center; direction: rtl" />
+					</form>
+					<button class="header__clear-icon" (click)="SearchClear()"></button>
+				</div>
+			</div>
+
+			<h2 style="text-align: center" *ngIf="LoadingBack === true">טוען אנא המתן</h2>
+		</header>
+
+		<!-- markup for product detail popup -->
+		<!-- <div class="popup" *ngIf="EditTrueFalse" style="z-index: 555">
+			<div class="overlay"></div>
+			<div class="product-detail-popup popup__content">
+				<div
+					class="popup__close"
+					(click)="EditTrueFalse = false; shouldShowTeudaAlreadyChangedPopup = false; changesToTeudaMade = false; document.body.classList.remove('no-scroll')"
+					*ngIf="shouldAllowClosingPopup"
+					style="width: 30px; height: 30px; background-color: black"></div>
+				<div class="product-detail__wrapper">
+					<table *ngIf="!shouldShowTeudaAlreadyChangedPopup">
+						<tr>
+							<th #teudotTableNames>שם פריט</th>
+							<th>קוד פריט</th>
+							<th>יחידות</th>
+							<th>אריזות</th>
+							<th>בונוס</th>
+							<th>מחיר</th>
+							<th>הנחה</th>
+							<th>מחיר נטו</th>
+							<th>מחיר סופי</th>
+							<th>מחיקת פריט</th>
+						</tr>
+						<tr *ngFor="let pte of ProductsToEdit" (click)="openProductofTeudaToEdit(pte.ProductId)" class="product-detail__clickable-row">
+							<td>{{ pte.ProductName }}</td>
+							<td>{{ pte.ProductId }}</td>
+							<td [ngClass]="{ 'value-changed': pte.TeudaQuantity != pte.TeudaQuantityOriginal }">{{ pte.TeudaQuantity }}</td>
+							<td [ngClass]="{ 'value-changed': pte.TeudaPackQuantity != pte.TeudaPackQuantityOriginal }">
+								{{ pte.TeudaPackQuantity }}
+							</td>
+							<td [ngClass]="{ 'value-changed': pte.TeudaBonusQuantity != pte.TeudaBonusQuantityOriginal }">
+								{{ pte.TeudaBonusQuantity }}
+							</td>
+							<td [ngClass]="{ 'value-changed': pte.TeudaPrice != pte.TeudaPriceOriginal }">{{ pte.TeudaPrice }}</td>
+							<td [ngClass]="{ 'value-changed': pte.TeudaItemDiscount != pte.TeudaItemDiscountOriginal }">
+								{{ pte.TeudaItemDiscount | number : '1.0-2' }}
+							</td>
+							<td [ngClass]="{ 'value-changed': pte.TeudaItemNetPrice != pte.TeudaItemNetPriceOriginal }">
+								{{ pte.TeudaItemNetPrice | number : '1.0-2' }}
+							</td>
+							<td [ngClass]="{ 'value-changed': pte.TeudaTotalRow != pte.TeudaTotalRowOriginal }">{{ pte.TeudaTotalRow | number : '1.0-2' }}</td>
+							<td>
+								<div class="product-detail__delete-button">
+									<svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg" (click)="deleteProductFromTeuda($event, pte.ProductId)">
+										<path
+											d="M3.16699 5.54167H15.8337M15.042 5.54167L14.3556 15.1541C14.3272 15.5535 14.1484 15.9274 13.8554 16.2003C13.5623 16.4733 13.1767 16.625 12.7762 16.625H6.22441C5.82394 16.625 5.43834 16.4733 5.14528 16.2003C4.85222 15.9274 4.67347 15.5535 4.64503 15.1541L3.95866 5.54167H15.042ZM7.91699 8.70833V13.4583V8.70833ZM11.0837 8.70833V13.4583V8.70833ZM11.8753 5.54167V3.16667C11.8753 2.9567 11.7919 2.75534 11.6435 2.60687C11.495 2.45841 11.2936 2.375 11.0837 2.375H7.91699C7.70703 2.375 7.50567 2.45841 7.3572 2.60687C7.20873 2.75534 7.12533 2.9567 7.12533 3.16667V5.54167H11.8753Z"
+											stroke="red"
+											stroke-width="1.5"
+											stroke-linecap="round"
+											stroke-linejoin="round" />
+									</svg>
+								</div>
+							</td>
+						</tr>
+					</table>
+					<div class="product-detail__wrapper__already-sent" *ngIf="shouldShowTeudaAlreadyChangedPopup">
+						{{ messageToShowAfterEdit }}
+					</div>
+				</div>
+				<div class="product-detail__wrapper__send-changes-block">
+					<button
+						class="product-detail__wrapper__send-changes-block__buttons product-detail__wrapper__send-changes-block__buttons__send"
+						*ngIf="!shouldShowTeudaAlreadyChangedPopup"
+						(click)="ChangeTeudaStatusAfterFinishEditting()">
+						אשר תעודה
+					</button>
+					<button
+						class="product-detail__wrapper__send-changes-block__buttons product-detail__wrapper__send-changes-block__buttons__date"
+						*ngIf="!shouldShowTeudaAlreadyChangedPopup && _ss.CustomerInformation?.EditDate === 1"
+						(click)="handleSupplyDateEditPopupOpen()">
+						תאריך אספקה
+					</button>
+					<button
+						class="product-detail__wrapper__send-changes-block__buttons product-detail__wrapper__send-changes-block__buttons__delete"
+						*ngIf="!shouldShowTeudaAlreadyChangedPopup"
+						(click)="teudaDeletePopupConfirmation = true">
+						מחק תעודה
+					</button>
+					<button
+						class="product-detail__wrapper__send-changes-block__buttons product-detail__wrapper__send-changes-block__buttons__send"
+						*ngIf="shouldShowTeudaAlreadyChangedPopup"
+						(click)="shouldShowTeudaAlreadyChangedPopup = false; shouldAllowClosingPopup = true; EditTrueFalse = false; document.body.classList.remove('no-scroll')">
+						סגור
+					</button>
+				</div>
+			</div>
+		</div> -->
+		<!-- end markup for product detail popup -->
+
+		<!-- start markup edit supply date popup -->
+
+		<!-- <div class="popup" *ngIf="shouldSupplyDateEditPopupShow" style="z-index: 556">
+			<div class="overlay"></div>
+			<div class="product-detail-popup popup__content">
+				<div class="product-detail__wrapper wrapper2">
+					<div class="product-detail__item">
+						<div
+							class="popup__close"
+							(click)="shouldSupplyDateEditPopupShow = false; shouldShowButtonRow = false; dateEdittedSuccessfullyMsg = null"
+							style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
+						<form [formGroup]="supplyDateForm">
+							<h2 class="product-detail__item-title" style="margin: 0">עריכה של תאריך אספקת הזמנה</h2>
+
+							<div class="teuda-edit__section" style="margin: 0">
+								<h3 class="teuda-edit__title" *ngIf="windowWidth < 768" style="margin: 0">תאריך</h3>
+								<div class="teuda-edit__input-block">
+									<div class="teuda-edit__input-block__title" *ngIf="windowWidth > 768">תאריך</div>
+									<div class="teuda-edit__input-block__section">
+										<label for="TeudaSupplyDate">שנה ל:</label>
+										<input type="date" [min]="supplyDateOriginal" formControlName="TeudaSupplyDate" name="TeudaSupplyDate" style="font-size: 15px" />
+									</div>
+									<div class="teuda-edit__input-block__section">
+										<label for="TeudaSupplyDate">ערך מקור</label>
+										<span>{{ supplyDateOriginal | date : 'dd/MM/yy' }}</span>
+									</div>
+									<div class="teuda-edit__input-block__section">
+										<label for="TeudaSupplyDate">יצירת הזמנה</label>
+										<span>{{ teudaCreateDate | date : 'dd/MM/yy' }}</span>
+									</div>
+								</div>
+							</div>
+
+							<div class="shop-filter__row__button_row" style="padding: 2rem">
+								<button
+									class="order-cart__popup-button"
+									[ngStyle]="{ visibility: shouldShowButtonRow ? 'visible' : 'hidden' }"
+									type="button"
+									(click)="handleSupplyDateEditSubmit()"
+									[disabled]="supplyDateForm.invalid">
+									שמור
+								</button>
+								<span [ngStyle]="{ visibility: shouldShowButtonRow && supplyDateForm.invalid ? 'visible' : 'hidden' }" style="color: red; position: absolute; bottom: 0"
+									>תאריך אינו תקין או מוקדם מתאריך יצירת תעודה</span
+								>
+								<button
+									class="product-detail-add__popup-button"
+									[ngStyle]="{ visibility: shouldShowButtonRow ? 'visible' : 'hidden' }"
+									type="button"
+									(click)="shouldSupplyDateEditPopupShow = false; shouldShowButtonRow = false">
+									שכח
+								</button>
+								<div class="shop-filter__request-status" style="top: 1rem" *ngIf="dateEdittedSuccessfullyMsg">
+									{{ dateEdittedSuccessfullyMsg }}
+								</div>
+								<div class="shop-filter__request-status" style="color: red" *ngIf="dateEdittedSuccessfullyMsg">נא לאשר תעודה בסיום העריכה</div>
+								<span
+									class="shop-filter__request-status__button"
+									(click)="shouldSupplyDateEditPopupShow = false; shouldShowButtonRow = false; dateEdittedSuccessfullyMsg = null"
+									*ngIf="dateEdittedSuccessfullyMsg"
+									>סגור</span
+								>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div> -->
+
+		<!-- end markup edit supply date popup -->
+
+		<!-- start markup for delete teuda confirmation popup -->
+
+		<!-- <div class="popup" *ngIf="teudaDeletePopupConfirmation" style="z-index: 560">
+			<div class="overlay"></div>
+			<div class="product-detail-popup popup__content">
+				<div
+					class="popup__close"
+					(click)="teudaDeletePopupConfirmation = false; messageToShowAfterDelete = 'מחיקת תעודה הינה בלתי הפיכה. להמשיך?'; document.body.classList.remove('no-scroll')"
+					style="width: 30px; height: 30px; background-color: black"></div>
+				<div class="product-detail__wrapper">
+					<div class="product-detail__wrapper__delete-confirmation">
+						{{ messageToShowAfterDelete }}
+					</div>
+				</div>
+				<div class="product-detail__wrapper__send-changes-block" *ngIf="messageToShowAfterDelete == 'מחיקת תעודה הינה בלתי הפיכה. להמשיך?'">
+					<button class="product-detail__wrapper__send-changes-block__buttons" (click)="teudaDeletePopupConfirmation = false">בטל</button>
+					<button class="product-detail__wrapper__send-changes-block__buttons product-detail__wrapper__send-changes-block__buttons__delete" (click)="deleteTeudaFromTeudaTable()">כן, תמחק</button>
+				</div>
+			</div>
+		</div> -->
+
+		<!-- end markup for delete teuda confirmation popup -->
+
+		<!-- start markup for edit teuda product popup -->
+
+		<div class="popup" *ngIf="selectedProductToEdit" style="z-index: 556">
+			<div class="overlay"></div>
+			<div class="product-detail-popup popup__content">
+				<div class="product-detail__wrapper wrapper2">
+					<div class="product-detail__item">
+						<div class="popup__close" (click)="handleProductEditPopupClose()" style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
+						<form [formGroup]="form">
+							<h2 class="product-detail__item-title" style="margin: 0">עריכה של {{ selectedProductToEdit.ProductName }}</h2>
+
+							<div class="teuda-edit__section" style="margin: 0">
+								<h3 class="teuda-edit__title" *ngIf="windowWidth < 768" style="margin: 0">יחידות</h3>
+								<div class="teuda-edit__input-block">
+									<div class="teuda-edit__input-block__title" *ngIf="windowWidth > 768">יחידות</div>
+									<div class="teuda-edit__input-block__section">
+										<label for="TeudaQuantity">שנה ל:</label>
+										<input type="number" formControlName="TeudaQuantity" name="TeudaQuantity" style="font-size: 15px" />
+									</div>
+									<div class="teuda-edit__input-block__section">
+										<label for="TeudaQuantity">ערך מקור</label>
+										<span>{{ selectedProductToEdit.TeudaQuantity }}</span>
+									</div>
+								</div>
+							</div>
+							<div class="teuda-edit__section" style="margin: 0">
+								<h3 class="teuda-edit__title" *ngIf="windowWidth < 768" style="margin: 0">אריזות</h3>
+								<div class="teuda-edit__input-block">
+									<div class="teuda-edit__input-block__title" *ngIf="windowWidth > 768">אריזות</div>
+									<div class="teuda-edit__input-block__section">
+										<label for="TeudaPackQuantity">שנה ל:</label>
+										<input type="number" formControlName="TeudaPackQuantity" name="TeudaPackQuantity" style="font-size: 15px" />
+									</div>
+									<div class="teuda-edit__input-block__section">
+										<label for="TeudaPackQuantity">ערך מקור</label>
+										<span>{{ selectedProductToEdit.TeudaPackQuantity }}</span>
+									</div>
+								</div>
+							</div>
+							<div class="teuda-edit__section" style="margin: 0">
+								<h3 class="teuda-edit__title" *ngIf="windowWidth < 768">בונוס</h3>
+								<div class="teuda-edit__input-block">
+									<div class="teuda-edit__input-block__title" *ngIf="windowWidth > 768">בונוס</div>
+									<div class="teuda-edit__input-block__section">
+										<label for="TeudaBonusQuantity">שנה ל:</label>
+										<input type="number" formControlName="TeudaBonusQuantity" name="TeudaBonusQuantity" style="font-size: 15px" />
+									</div>
+									<div class="teuda-edit__input-block__section">
+										<label for="TeudaBonusQuantity">ערך מקור</label>
+										<span>{{ selectedProductToEdit.TeudaBonusQuantity }}</span>
+									</div>
+								</div>
+							</div>
+							<div class="teuda-edit__section" style="margin: 0">
+								<h3 class="teuda-edit__title" *ngIf="windowWidth < 768">מחיר</h3>
+								<div class="teuda-edit__input-block">
+									<div class="teuda-edit__input-block__title" *ngIf="windowWidth > 768">מחיר</div>
+									<div class="teuda-edit__input-block__section">
+										<label for="TeudaPrice">שנה ל:</label>
+										<input type="number" formControlName="TeudaPrice" name="TeudaPrice" style="font-size: 15px" />
+									</div>
+									<div class="teuda-edit__input-block__section">
+										<label for="TeudaPrice">ערך מקור</label>
+										<span>{{ selectedProductToEdit.TeudaPrice }}</span>
+									</div>
+								</div>
+							</div>
+
+							<div class="teuda-edit__section" style="margin: 0">
+								<h3 class="teuda-edit__title" *ngIf="windowWidth < 768">הנחה למוצר</h3>
+								<div class="teuda-edit__input-block">
+									<div class="teuda-edit__input-block__title" *ngIf="windowWidth > 768">הנחה למוצר</div>
+									<div class="teuda-edit__input-block__section">
+										<label for="TeudaItemDiscount">שנה ל:</label>
+										<div style="position: relative">
+											<span class="teuda-edit__input-block__section__input-prefix">%</span>
+											<input type="number" formControlName="TeudaItemDiscount" name="TeudaItemDiscount" style="font-size: 15px" />
+										</div>
+									</div>
+									<div class="teuda-edit__input-block__section">
+										<label for="TeudaItemDiscount">ערך מקור</label>
+										<span>{{ selectedProductToEdit.TeudaItemDiscount }}%</span>
+									</div>
+								</div>
+							</div>
+							<div class="shop-filter__row__button_row" style="padding: 2rem">
+								<button
+									class="order-cart__popup-button"
+									[ngStyle]="{ visibility: shouldShowButtonRow ? 'visible' : 'hidden' }"
+									type="button"
+									(click)="SendEditedProduct()"
+									[disabled]="
+										form.get('TeudaPackQuantity').invalid ||
+										form.get('TeudaItemDiscount').invalid ||
+										form.get('TeudaPrice').invalid ||
+										form.get('TeudaQuantity').invalid ||
+										form.get('TeudaBonusQuantity').invalid
+									">
+									שמור
+								</button>
+								<span
+									[ngStyle]="{
+										visibility:
+											(shouldShowButtonRow && form.get('TeudaPackQuantity').invalid) ||
+											form.get('TeudaItemDiscount').invalid ||
+											form.get('TeudaPrice').invalid ||
+											form.get('TeudaQuantity').invalid ||
+											form.get('TeudaBonusQuantity').invalid
+												? 'visible'
+												: 'hidden'
+									}"
+									style="color: red; position: absolute; bottom: 0"
+									>אחד הערכים אינו תקין</span
+								>
+								<button class="product-detail-add__popup-button" [ngStyle]="{ visibility: shouldShowButtonRow ? 'visible' : 'hidden' }" type="button" (click)="handleProductEditPopupClose()">
+									שכח
+								</button>
+								<div class="shop-filter__request-status" style="top: 1rem" *ngIf="sendEditedProductStatus">
+									{{ sendEditedProductStatus }}
+								</div>
+								<div class="shop-filter__request-status" style="color: red" *ngIf="sendEditedProductStatus">נא לאשר תעודה בסיום העריכה</div>
+								<span class="shop-filter__request-status__button" (click)="handleProductEditPopupClose()" *ngIf="sendEditedProductStatus">סגור</span>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- end markup for edit teuda product popup -->
+
+		<!-- markup for see teuda after teuda num press-->
+		<div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 555">
+			<div class="overlay"></div>
+			<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
+				{{ selectedTeudaToOpenPopup?.Client_Name }}
+			</div>
+			<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark"><span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup?.TeudaRemark }}</div>
+			<div class="product-detail-popup popup__content">
+				<div
+					class="popup__close"
+					(click)="SeeTeudaLoaded = false; LoadingSeeTeuda = false; TeudotTableEach = []; TeudotEach = []; document.body.classList.remove('no-scroll')"
+					style="width: 30px; height: 30px; background-color: black"
+					*ngIf="!LoadingSeeTeuda"></div>
+				<div class="product-detail__wrapper">
+					<table *ngIf="SeeTeudaLoaded">
+						<tr>
+							<th #teudotTableNames>שם פריט</th>
+							<th>קוד פריט</th>
+							<th>יחידות</th>
+							<th>אריזות</th>
+							<th>בונוס</th>
+							<th>מחיר</th>
+							<th>הנחה</th>
+							<th>מחיר נטו</th>
+							<th>מחיר סופי</th>
+							<th>הערה</th>
+						</tr>
+						<tr *ngFor="let pte of TeudotTableEach.length ? TeudotTableEach : TeudotEach">
+							<td>{{ pte.ProductName }}</td>
+							<td>{{ pte.ProductId }}</td>
+							<td>{{ pte.TeudaQuantity }}</td>
+							<td>{{ pte.TeudaPackQuantity }}</td>
+							<td>{{ pte.TeudaBonusQuantity }}</td>
+							<td>{{ pte.TeudaPrice }}</td>
+							<td>{{ pte.TeudaItemDiscount }}</td>
+							<td>{{ pte.TeudaItemNetPrice | number : '1.0-2' }}</td>
+							<td>{{ pte.TeudaTotalRow | number : '1.0-2' }}</td>
+							<td>{{ pte.TeudaItemRemark }}</td>
+						</tr>
+					</table>
+					<div class="product-detail__wrapper__already-sent" *ngIf="LoadingSeeTeuda">
+						טוען תעודה, אנא המתינו...
+						<mat-spinner diameter="50" color="primary"></mat-spinner>
+					</div>
+				</div>
+				<!-- <button class="product-detail__wrapper__send-changes-button" *ngIf="SeeTeudaLoaded" (click)="SeeTeudaLoaded = false;LoadingSeeTeuda = false;document.body.classList.remove('no-scroll');TeudotTableEach = [];TeudotEach=[]">אוקי</button> -->
+			</div>
+		</div>
+		<!-- end markup for see teuda after teuda num press -->
+
+		<!-- <h1 style="width: 99%;margin: auto;margin-top: 150px;text-align: center;" *ngIf="DownLoadPdf === true" >
+  מכין קובץ אנא המתן
+</h1> -->
+
+		<div *ngIf="Last === true" style="margin-top: 100px; margin-right: 20px" dir="rtl">
+			<!-- <h3 style="text-align: center;font-weight: 600;"> הערה ראשית: {{TeudotTableEach[0].TeudaRemark}}</h3>
+  <h3 style="text-align: center;font-weight: 600;">  לקוח: {{TeudotTableEach[0].Client_Name}}</h3> -->
+
+			<div class="dashboard-tables__row dashboard-tables__row_scroll">
+				<table class="report-table__table" cellspacing="0" id="divId">
+					<thead class="report-table__table-head">
+						<tr>
+							<th class="report-table__table-head-quantity" style="width: 300px">שם פריט</th>
+							<th class="report-table__table-head-quantity">קוד פריט</th>
+							<th class="report-table__table-head-quantity">יחידות</th>
+							<th class="report-table__table-head-quantity">אריזות</th>
+							<th class="report-table__table-head-quantity">בונוס</th>
+							<th class="report-table__table-head-quantity">מחיר</th>
+							<th class="report-table__table-head-quantity">נטו</th>
+							<!-- <th class="report-table__table-head-quantity">הנחה</th> -->
+							<th class="report-table__table-head-quantity">סכום</th>
+							<th class="report-table__table-head-quantity">הערה</th>
+						</tr>
+					</thead>
+					<tbody class="report-table__table-body">
+						<tr class="dashboard-tables__table-big-row dashboard-tables__table-big-row_active" *ngFor="let t of TeudotTableEach">
+							<td class="report-table__table-head-quantity" style="width: 300px">
+								<b>{{ t.ProductName }}</b>
+							</td>
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.ProductId }}</b>
+							</td>
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.TeudaQuantity }}</b>
+							</td>
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.TeudaPackQuantity }}</b>
+							</td>
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.TeudaBonusQuantity }}</b>
+							</td>
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.TeudaPrice | number : '1.0-2' : 'en-US' }}</b>
+							</td>
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}</b>
+							</td>
+							<!-- <td class="report-table__table-head-quantity"><b>{{t.TeudaItemDiscount | number:'1.0-2':'en-US'}}</b></td> -->
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.TeudaTotalRow | number : '1.0-2' : 'en-US' }}</b>
+							</td>
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.TeudaItemRemark }}</b>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<div *ngIf="Each === true" style="margin-top: 100px; margin-right: 20px" dir="rtl">
+			<!-- <h3 style="text-align: center;font-weight: 600;"> הערה ראשית: {{TeudotEach[0].TeudaRemark}}</h3>
+  <h3 style="text-align: center;font-weight: 600;">  לקוח: {{TeudotEach[0].Client_Name}}</h3> -->
+
+			<div class="dashboard-tables__row dashboard-tables__row_scroll">
+				<table class="report-table__table" cellspacing="0" id="divId">
+					<thead class="report-table__table-head">
+						<tr>
+							<th class="report-table__table-head-quantity" style="width: 300px">שם פריט</th>
+							<th class="report-table__table-head-quantity">קוד פריט</th>
+							<th class="report-table__table-head-quantity">יחידות</th>
+							<th class="report-table__table-head-quantity">אריזות</th>
+							<th class="report-table__table-head-quantity">בונוס</th>
+							<th class="report-table__table-head-quantity">מחיר</th>
+							<th class="report-table__table-head-quantity">נטו</th>
+							<!-- <th class="report-table__table-head-quantity">הנחה</th> -->
+							<th class="report-table__table-head-quantity">סכום</th>
+							<th class="report-table__table-head-quantity">הערה</th>
+						</tr>
+					</thead>
+					<tbody class="report-table__table-body">
+						<tr class="dashboard-tables__table-big-row dashboard-tables__table-big-row_active" *ngFor="let t of TeudotEach">
+							<td class="report-table__table-head-quantity" style="width: 300px">
+								<b>{{ t.ProductName }}</b>
+							</td>
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.ProductId }}</b>
+							</td>
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.TeudaQuantity }}</b>
+							</td>
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.TeudaPackQuantity }}</b>
+							</td>
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.TeudaBonusQuantity }}</b>
+							</td>
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.TeudaPrice | number : '1.0-2' : 'en-US' }}</b>
+							</td>
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}</b>
+							</td>
+							<!-- <td class="report-table__table-head-quantity"><b>{{t.TeudaItemDiscount | number:'1.0-2':'en-US'}}</b></td> -->
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.TeudaTotalRow | number : '1.0-2' : 'en-US' }}</b>
+							</td>
+							<td class="report-table__table-head-quantity">
+								<b>{{ t.TeudaItemRemark }}</b>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		<!--  dashboard-tables markup  -->
+		<section class="dashboard-tables" style="margin-top: 30px">
+			<div class="content">
+				<!-- markup for logout popup -->
+				<div class="popup" *ngIf="showLogoutPopup">
+					<div class="overlay"></div>
+					<div class="popup__content popup__content_logout">
+						<div class="popup__close" (click)="closepopup()"></div>
+						<div class="popup__content-image image">
+							<img src="/assets/images/logout.gif" alt="photo" />
+						</div>
+						<h2 class="popup__content-title">לחזור לדף דוחות?</h2>
+
+						<div class="popup__content-block popup__content-block_center">
+							<button class="popup__content-button" (click)="exitdashbord()">כן, חזור</button>
+							<button class="popup__content-button popup__content-button_red" (click)="closepopup()">לא, ביטול</button>
+						</div>
+					</div>
+				</div>
+
+				<!-- end markup for logout popup -->
+
+				<div class="dashboard-tables__wrapper">
+					<table
+						style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
+						[ngStyle]="{ 'z-index': EditTrueFalse || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup  ? '99' : '999' }">
+						<tr>
+							<th style="background-color: white; width: 150px"><b>סה"כ</b></th>
+							<th style="background-color: white; width: 150px"><b>סומנו</b></th>
+							<th style="background-color: white; width: 150px"><b>שורות</b></th>
+							<!-- <th style="background-color: white; width: 150px"><b>סינון מתקדם</b></th> -->
+						</tr>
+
+						<tr>
+							<td>
+								<b>{{ TotalArray | number : '1.0-2' : 'en-US' }}</b>
+							</td>
+							<td>
+								<b>{{ TotalArrayChecked | number : '1.0-2' : 'en-US' }}</b>
+							</td>
+							<td>
+								<b>{{ ArrayChecked.length }}</b>
+							</td>
+							<!-- <td class="justify-align-center">
+								<div class="report-table__button" (click)="showFilterPopup = true"></div>
+							</td> -->
+						</tr>
+					</table>
+
+					<br />
+					<br />
+					<br />
+					<br />
+					<div class="dashboard-tables__row dashboard-tables__row_scroll">
+						<b>
+							<table class="report-table__table" cellspacing="0">
+								<thead class="report-table__table-head">
+									<tr>
+										<th class="report-table__table-head-name">תעודה</th>
+										<!-- <th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.EditTeuda === '1' && Admin === 'true'">ערוך קבלה</th> -->
+										<th class="report-table__table-head-code">שם לקוח</th>
+										<th class="report-table__table-head-quantity">סוכן</th>
+										<th class="report-table__table-head-quantity">סכום</th>
+										<th class="report-table__table-head-quantity">תאריך</th>
+										<th class="report-table__table-head-quantity">שעה</th>
+										<!-- <th class="report-table__table-head-quantity">שורות</th> -->
+										<th class="report-table__table-head-quantity">סטטוס</th>
+										<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys === '2'">חברה</th>
+										<th class="report-table__table-head-quantity">מספר קבלה</th>
+										<!-- <th class="report-table__table-head-quantity">סמן</th> -->
+										<th class="report-table__table-head-quantity"  *ngIf="_ss.CustomerInformation.CanProduceReceipt === '2'">אשר לביצוע</th>
+									</tr>
+								</thead>
+								<tbody class="report-table__table-body">
+									<tr
+										*ngFor="let r of receipts; let index = index"
+										[ngStyle]="{ 'box-shadow': r[0].TeudaStatus === 2 || r[0].TeudaStatus === 4 || r[0].TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }">
+										<td
+											class="report-table__table-body-name-clickable"
+											style="color: red"
+											(click)="document.body.classList.add('no-scroll'); seeTeuda(r[0].TeudaNum, index)">
+											{{ r[0].DocNum.toString().slice(7, 13) }}
+										</td>
+										<!-- <td class="report-table__table-body-name" *ngIf="_ss.CustomerInformation.EditTeuda === '1'">
+											<button
+												(click)="EditTeuda(r[0].TeudaNewNum, r[0].TeudaNum, index)"
+												*ngIf="r[0].TeudaStatus && r[0].TeudaStatus !== 1 && r[0].TeudaStatus !== 0 && r[0].TeudaStatus !== 3 && Admin === 'true'">
+												<span>ערוך</span>
+											</button>
+										</td> -->
+
+										<td class="report-table__table-body-name clickable" (click)="openClientCardPopup(r)">{{ r[0].Client_Name }}</td>
+										<td class="report-table__table-body-quantity">{{ r[0].AgentID }}</td>
+
+										<!-- ! Do not change number to currency. Yaron wants to keep it as number. 14/11/22 -->
+										<td class="report-table__table-body-quantity" dir="ltr">{{ r[0].DocTotal | number : '1.0-2' }}</td>
+
+										<td class="report-table__table-body-quantity">
+											{{ r[0].CreateDate | date: 'dd/MM/yyyy' }}
+										</td>
+										<td class="report-table__table-body-quantity">
+											{{ r[0].CreateDate | returnTimeFormatted }}
+										</td>
+										<!-- <td class="report-table__table-body-quantity">{{ r[0].TeudaShowTime }}</td> -->
+										<!-- <td class="report-table__table-body-quantity">{{ r[0].TotalLines }}</td> -->
+										<!-- <td class="report-table__table-body-quantity">{{ r[0].TeudaTypeName }}</td> -->
+										<td class="report-table__table-body-quantity">{{ r[0].TeudaStatus || r[0].Status }}</td>
+
+										<td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys === '2'">{{ r[0].Company }}</td>
+
+
+										<td class="report-table__table-body-quantity" [ngStyle]="{ color: r[0].TeudaStatus === 1 ? '#36c836' : 'initial' }">
+											{{ r[0].DocNewNum }}
+										</td>
+
+										<!-- <td class="report-table__table-body-quantity" *ngIf="SeeTrucks !== '1'">
+											<input type="checkbox" style="height: 20px; width: 20px" (change)="OrderChecked(r[0].TeudaNum, r[0].TeudaTotalSum)" />
+										</td> -->
+
+
+										<td class="report-table__table-body-quantity" *ngIf="_ss.CustomerInformation.CanProduceReceipt === '2'">
+											<div class="dashboard-tables__table-button" style="color: #38d88b"
+											*ngIf="!LoaingConfirm && r[0].Status === 2"
+											(click)="AdminConfirmOrder(r[0].DocNum)"
+											>{{'אישור'}}</div>
+											<!-- <div class="dashboard-tables__table-button" style="color: #38d88b"
+											*ngIf="r[0].Status === 2 && LoaingConfirm === false && Admin === 'true'"
+											(click)="AdminConfirmOrder(r[0].DocNum)"
+											>הגדר</div> -->
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</b>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<div *ngIf="TeudotEachString" style="margin-top: 100px; margin-right: 20px" dir="rtl">
+			<div class="dashboard-tables__row dashboard-tables__row_scroll">
+				<table class="dashboard-tables__table-big table" cellspacing="0">
+					<thead class="table__head">
+						<tr>
+							<th class="dashboard-tables__table-big-column_name table__head-column">סטרינג</th>
+						</tr>
+					</thead>
+					<tbody id="second-table" class="table__body">
+						<tr class="dashboard-tables__table-big-row dashboard-tables__table-big-row_active">
+							<td class="dashboard-tables__table-big-column_name table__head-column" style="height: 100%">
+								{{ TeudotEachString }}
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+
+	<!-- end main menu markup -->
+</div>
+
+<!-- start sort popup -->
+<div class="popup" *ngIf="showFilterPopup">
+	<div class="overlay"></div>
+	<div class="popup__close" (click)="showFilterPopup = false" style="top: 2em; z-index: 1002; box-shadow: inset 0px 0px 2px, 0 0 3px 2px" [style.left]="windowWidth > 768 ? '43%' : '2em'"></div>
+	<div class="report-table-popup report-table-popup_sort popup__content" style="overflow-y: scroll">
+		<div class="report-table-popup__header">
+			<div class="report-table-popup__header-title">סינון מתקדם</div>
+		</div>
+		<div class="report-table-popup__wrapper">
+			<div class="report-table-popup__content">
+				<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding"></div>
+				<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
+					<div class="report-table-popup__box">
+						<span class="report-table-popup__content-title">בחירת תקופה</span>
+						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
+							<label class="report-table-popup__label">
+								<div class="report-table-popup__label-title report-table-popup__label-title_gray">מתאריך</div>
+								<form [formGroup]="form">
+									<input type="date" formControlName="FromDate" (change)="handleDateChange('from')" />
+								</form>
+							</label>
+						</div>
+						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
+							<label class="report-table-popup__label">
+								<div class="report-table-popup__label-title report-table-popup__label-title_gray">עד תאריך</div>
+								<form [formGroup]="form">
+									<input type="date" formControlName="ToDate" (change)="handleDateChange('to')" />
+								</form>
+							</label>
+						</div>
+					</div>
+					<div class="report-table-popup__box">
+						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+							<span class="report-table-popup__content-title">סוג תעודה</span>
+						</div>
+						<div style="float: right">
+							<form [formGroup]="form" style="width: 150px">
+								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
+									<mat-select formControlName="DocType" multiple>
+										<mat-option *ngFor="let d of DocArr" value="{{ d }}">{{ d }}</mat-option>
+									</mat-select>
+								</mat-form-field>
+							</form>
+						</div>
+					</div>
+
+					<div class="report-table-popup__box">
+						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+							<span class="report-table-popup__content-title"> סוכנים</span>
+						</div>
+						<div style="float: right">
+							<form [formGroup]="form" style="width: 150px">
+								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
+									<mat-select formControlName="Agent" multiple>
+										<mat-option *ngFor="let a of AgentArray" [value]="a">{{ a }}</mat-option>
+									</mat-select>
+								</mat-form-field>
+							</form>
+						</div>
+					</div>
+					<div class="report-table-popup__box">
+						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+							<span class="report-table-popup__content-title">סטטוס</span>
+						</div>
+						<div style="float: right">
+							<form [formGroup]="form" style="width: 150px">
+								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
+									<mat-select formControlName="Status" multiple>
+										<mat-option *ngFor="let s of statusArray" [value]="s">{{ s }}</mat-option>
+									</mat-select>
+								</mat-form-field>
+							</form>
+						</div>
+					</div>
+				</div>
+				<div class="report-table-popup__button-wrapper">
+					<button class="report-table-popup__button" [attr.disabled]="dateInvalid ? true : null" [ngClass]="{ darken: dateInvalid }" (click)="handleAdvancedSearch()">הצג תוצאות</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- end sort popup -->
+
+<!-- start clientcard popup -->
+
+<div class="popup" *ngIf="shouldClientCardPopupShow" style="z-index: 556">
+	<div class="overlay"></div>
+	<div class="product-detail-popup popup__content fixed">
+		<div class="product-detail__wrapper wrapper2">
+			<div class="product-detail__item overflow" style="padding: 0">
+				<div
+					class="popup__close"
+					(click)="_ss.OneClientInfoDebt = null; shouldClientCardPopupShow = false; document.body.classList.remove('no-scroll')"
+					style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
+				<app-clientcard></app-clientcard>
+			</div>
+		</div>
+	</div>
+</div>
+
+<!-- end clientcard popup -->

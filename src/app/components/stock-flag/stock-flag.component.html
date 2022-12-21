@@ -16,7 +16,7 @@
     *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
     <div class="order-product__item-count-info" appGetBackground [Stock]="Stock">!</div>
     <div class="order-product__item-count-text">{{_ss.CustomerInformation.SpecificCompanyVersion === '1' &&
-        _ss.CustomerInformation.DocType===88 ? '
+        _ss.DocType === 88 ? '
         משוריין':'מלאי'}}</div>
     <div class="order-product__item-count-number" dir="ltr"
         [ngClass]="{'order-product__item-count-number_red':Stock <= 0}">
@@ -25,7 +25,7 @@
 
 
 <div class="order-product__item-count"
-    *ngIf="(product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser') && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.CustomerInformation.DocType===88">
+    *ngIf="(product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser') && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88">
     <div class="order-product__item-count-info" appGetBackground [Stock]="product.ItemExtra5">!</div>
     <div class="order-product__item-count-text">מלאי</div>
     <div class="order-product__item-count-number" dir="ltr"
