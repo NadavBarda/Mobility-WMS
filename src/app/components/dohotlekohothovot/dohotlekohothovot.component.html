@@ -25,43 +25,43 @@
 	<div class="content">
 		<div class="report-table__row report-table__row_between" style="margin-top: 200px; justify-content: center" [ngStyle]="{ 'margin-top.px': isAdmin ? 200 : 100 }">
 
-				<!-- <div class="fixed-header">
-					<div class="report-table__button">סינון</div>
+				<div class="fixed-header">
+					<div class="report-table__button" (click)="showFilterPopup = true">סינון</div>
 					<div class="box">
 						<div class="report-table-popup__label-title">סה"כ</div>
-						<strong>{{ this.TotalArray | number : '1.0-2' : 'en-US' }}</strong>
+						<strong>{{this.allClientsSum$ | async | number : '1.0-2' : 'en-US'}}</strong>
 					</div>
 					<div class="box">
 						<div class="report-table-popup__label-title">סה"כ סומנו</div>
-						<strong>{{ this.TotalArrayChecked | number : '1.0-2' : 'en-US' }}</strong>
+						<strong style="direction:ltr">{{ this.checkedArray$ | async | number : '1.0-2' : 'en-US' }}</strong>
 					</div>
-				</div> -->
+				</div>
 
-			<table style="font-size: 17px; position: fixed; top: 170px; z-index: 999; max-width: 430px" [ngStyle]="{ 'z-index': showFilterPopup ? '99' : '999' }" *ngIf="isAdmin">
+			<!-- <table style="font-size: 17px; position: fixed; top: 170px; z-index: 999; max-width: 430px" [ngStyle]="{ 'z-index': showFilterPopup ? '99' : '999' }" *ngIf="isAdmin">
 				<tr>
-					<th style="background-color: white"><b>סה"כ</b></th>
+					<th style="background-color: white"><b>סה"כ</b></th> -->
 					 <!-- <th style="background-color: white;width:150px"> <b>סומנו</b></th>
         <th style="background-color: white;width:150px"> <b>שורות</b></th> -->
-					<th style="background-color: white; width: 150px"><b>סינון מתקדם</b></th>
+					<!-- <th style="background-color: white; width: 150px"><b>סינון מתקדם</b></th>
 				</tr>
 
 				<tr>
 					<td style="background-color: #dddddd">
 						<b>{{ this.allClientsSum$ | async | number : '1.0-2' : 'en-US' }}</b>
-					</td>
+					</td> -->
 					 <!-- <td><b>{{TotalArrayChecked | number:'1.0-2':'en-US'}}</b> </td>
           <td><b>{{ArrayChecked.length}}</b> </td> -->
-					<td class="justify-align-center" style="background:#dddddd;">
+					<!-- <td class="justify-align-center" style="background:#dddddd;"> -->
 
             <!-- <mat-form-field color="primary" appearance="fill" dir="rtl" style=" font-size: 22px">
               <mat-select formControlName="agents" multiple>
                 <mat-option *ngFor="let a of agentsForAdmin" [value]="a.AgentID">{{ a.AgentID + ' - ' + a.UserName }}</mat-option>
               </mat-select>
             </mat-form-field> -->
-						 <div class="report-table__button" (click)="showFilterPopup = true"></div>
+						 <!-- <div class="report-table__button" (click)="showFilterPopup = true"></div>
 					</td>
 				</tr>
-			</table>
+			</table> -->
 		</div>
 
 		<div *ngIf="HasMultipleCompanys === '2'">
@@ -87,7 +87,7 @@
 						<th class="report-table__table-head-code sortable-clickable" (click)="SortId()">קוד לקוח</th>
 						<th class="report-table__table-head-quantity sortable-clickable" (click)="SortMlay()">חוב</th>
 						<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys > 1">חברה</th>
-						<!-- <th class="report-table__table-head-quantity" *ngIf="isAdmin">סמן</th> -->
+						<th class="report-table__table-head-quantity" *ngIf="isAdmin">סמן</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
@@ -103,7 +103,7 @@
 							{{ ac.COD | shekels }}
 						</td>
 						<td class="report-table__table-body-code" *ngIf="HasMultipleCompanys > 1">{{ ac.company }}</td>
-						<!-- <td class="report-table__table-body-code" *ngIf="isAdmin"><mat-checkbox color="primary"></mat-checkbox></td> -->
+						<td class="report-table__table-body-code" *ngIf="isAdmin"><mat-checkbox (change)="handleCheck(ac)" [checked]="ac | shouldCheckboxBeMarked:checkedArray" color="primary"></mat-checkbox></td>
 					</tr>
 				</tbody>
 			</table>

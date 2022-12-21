@@ -619,12 +619,12 @@
 
 .fixed-header {
   display: flex;
-  /* gap: 3em; */
+  z-index: 1;
   position: fixed;
   width: 100%;
   background: white;
   justify-content: space-evenly;
-  /* margin-top: 3vh; */
+  top:150px;
   max-width: 430px;
 }
   .fixed-header .box {

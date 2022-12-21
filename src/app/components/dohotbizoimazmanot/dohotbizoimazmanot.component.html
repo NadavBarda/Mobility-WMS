@@ -238,11 +238,11 @@
 		<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
 			{{ selectedTeudaToOpenPopup?.Client_Name }}
 		</div>
-		<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark"><span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup?.TeudaRemark }}</div>
+		<div class="product-detail__title remarks" *ngIf="remarks"><span style="font-weight: 700">הערת תעודה:</span> {{ remarks }}</div>
 		<div class="product-detail-popup popup__content">
 			<div
 				class="popup__close"
-				(click)="SeeTeudaLoaded = false; LoadingSeeTeuda = false; TeudotTableEach = []; TeudotEach = []; document.body.classList.remove('no-scroll')"
+				(click)="handleClosePopup()"
 				style="width: 30px; height: 30px; background-color: black"
 				*ngIf="!LoadingSeeTeuda"></div>
 			<div class="product-detail__wrapper">
