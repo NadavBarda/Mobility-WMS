@@ -83,6 +83,15 @@
             <span class="report-dashboard__item-text">תמונת מצב</span>
           </div>
 
+          <div class="report-dashboard__item report-dashboard__item_performence col"
+          *ngIf="_ss.CustomerInformation.B2BOptions === '1'"
+          (click)="router.navigate(['mobilitydashbord-B2B'])">
+            <div class="report-dashboard__item-photo image">
+              <img src="/assets/images/report/performence-icon.svg" alt="photo">
+            </div>
+            <span class="report-dashboard__item-text">תמונת מצב - B2B</span>
+          </div>
+
           <div class="report-dashboard__item report-dashboard__item_performence col" (click)="MoveToAdminActiv()">
             <div class="report-dashboard__item-photo image">
               <img src="/assets/images/report/performence-icon.svg" alt="photo">
@@ -116,7 +125,7 @@
 
 
           <div class="report-dashboard__item report-dashboard__item_performence col"
-            (click)="router.navigate(['dashboard-receipts'])">
+            (click)="router.navigate(['dashboard-receipts'])"  *ngIf="_ss.CustomerInformation.CanProduceReceipt === '2' || _ss.CustomerInformation.CanProduceReceipt === '1'">
             <div class="report-dashboard__item-photo image">
               <img src="/assets/images/report/performence-icon.svg" alt="photo">
             </div>

@@ -108,6 +108,7 @@ const routes: Routes = [
 	{ path: 'item-extra-report-component', component: ItemExtraReportComponent },
 	{ path: 'login', component: LoginComponent },
 	{ path: 'mobilitydashbord', component: MobilitydashbordComponent },
+	{ path: 'mobilitydashbord-B2B', component: MobilitydashbordComponent },
 	{ path: 'mismachim', component: MismachimComponent },
 	{ path: 'mismachim-each', component: MismachimeachComponent },
 	{ path: 'mismachim-receipts', component: MismachimComponent },

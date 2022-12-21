@@ -1210,6 +1210,10 @@ export class StoreService {
 
   }
 
+  getB2BDashboard() {
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/b2b-dashboard`)
+  }
+
   getAdminAgents() {
     return this.http.get<ResponseFromExpress<Submanagers>>(this.CustomerInformation.CustServer + '/mobil/get-TAdminAgents/?admin=' + this.AgentIdConnected)
   }

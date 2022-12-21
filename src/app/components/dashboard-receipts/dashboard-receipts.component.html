@@ -581,7 +581,7 @@
 										<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys === '2'">חברה</th>
 										<th class="report-table__table-head-quantity">מספר קבלה</th>
 										<!-- <th class="report-table__table-head-quantity">סמן</th> -->
-										<th class="report-table__table-head-quantity">אשר לביצוע</th>
+										<th class="report-table__table-head-quantity"  *ngIf="_ss.CustomerInformation.CanProduceReceipt === '2'">אשר לביצוע</th>
 									</tr>
 								</thead>
 								<tbody class="report-table__table-body">
@@ -620,7 +620,7 @@
 										<td class="report-table__table-body-quantity">{{ r[0].TeudaStatus || r[0].Status }}</td>
 
 										<td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys === '2'">{{ r[0].Company }}</td>
-										
+
 
 										<td class="report-table__table-body-quantity" [ngStyle]="{ color: r[0].TeudaStatus === 1 ? '#36c836' : 'initial' }">
 											{{ r[0].DocNewNum }}
@@ -631,13 +631,13 @@
 										</td> -->
 
 
-										<td class="report-table__table-body-quantity">
+										<td class="report-table__table-body-quantity" *ngIf="_ss.CustomerInformation.CanProduceReceipt === '2'">
 											<div class="dashboard-tables__table-button" style="color: #38d88b"
-											*ngIf="!LoaingConfirm"
+											*ngIf="!LoaingConfirm && r[0].Status === 2"
 											(click)="AdminConfirmOrder(r[0].DocNum)"
-											>{{LoaingConfirm ? 'טוען...':'אישור'}}</div>
-											<!-- <div class="dashboard-tables__table-button" style="color: #38d88b"  
-											*ngIf="r[0].Status === 2 && LoaingConfirm === false && Admin === 'true'" 
+											>{{'אישור'}}</div>
+											<!-- <div class="dashboard-tables__table-button" style="color: #38d88b"
+											*ngIf="r[0].Status === 2 && LoaingConfirm === false && Admin === 'true'"
 											(click)="AdminConfirmOrder(r[0].DocNum)"
 											>הגדר</div> -->
 										</td>

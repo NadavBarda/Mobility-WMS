@@ -8,402 +8,8 @@ import { decompress } from 'lz-string';
 import { debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { AllClients } from 'src/app/Interfaces/all-clients';
 import { ReceiptsService } from 'src/app/services/receipts.service';
+import mockReceiptsRes from './mockReceiptsRes';
 
-const mockReceiptsRes = {
-	recordsets: [
-		[
-			{
-				DocNum: '1670224452729000321',
-				DocType: 32,
-				CreateDate: '2022-12-05T00:00:00.000Z',
-				DocTotal: 4200,
-				ClientID: '2000',
-				Sug: 1,
-				CheckNum: '0',
-				Bank: '0',
-				Snif: '0',
-				AccountNum: '0',
-				PayTotal: 2000,
-				PayDate: '2022-12-05T00:00:00.000Z',
-				PayRemark: '',
-				DocRemark: 'ניסוי כותרת',
-				DocNewNum: '3200000',
-				AgentID: '1',
-				HeshNum: '0',
-				HeshType: '0',
-				HexhSUm: 0,
-				TeudaStatus: 1,
-				Company: null,
-				Client_Name: 'מ.סעדון בע"מ *שריון*',
-			},
-			{
-				DocNum: '1670224452729000321',
-				DocType: 32,
-				CreateDate: '2022-12-05T00:00:00.000Z',
-				DocTotal: 4200,
-				ClientID: '2000',
-				Sug: 2,
-				CheckNum: '1',
-				Bank: '11',
-				Snif: '234',
-				AccountNum: '1256563',
-				PayTotal: 1200,
-				PayDate: '2023-02-13T00:00:00.000Z',
-				PayRemark: 'ניסוי',
-				DocRemark: 'ניסוי כותרת',
-				DocNewNum: '3200000',
-				AgentID: '1',
-				HeshNum: '0',
-				HeshType: '0',
-				HexhSUm: 0,
-				TeudaStatus: 1,
-				Company: null,
-				Client_Name: 'מ.סעדון בע"מ *שריון*',
-			},
-			{
-				DocNum: '1670224452729000321',
-				DocType: 32,
-				CreateDate: '2022-12-05T00:00:00.000Z',
-				DocTotal: 4200,
-				ClientID: '2000',
-				Sug: 2,
-				CheckNum: '123',
-				Bank: '10',
-				Snif: '123',
-				AccountNum: '123',
-				PayTotal: 1000,
-				PayDate: '2022-12-05T00:00:00.000Z',
-				PayRemark: '',
-				DocRemark: 'ניסוי כותרת',
-				DocNewNum: '3200000',
-				AgentID: '1',
-				HeshNum: '0',
-				HeshType: '0',
-				HexhSUm: 0,
-				TeudaStatus: 1,
-				Company: null,
-				Client_Name: 'מ.סעדון בע"מ *שריון*',
-			},
-			{
-				DocNum: '1670224675396000321',
-				DocType: 32,
-				CreateDate: '2022-12-05T00:00:00.000Z',
-				DocTotal: 1697,
-				ClientID: '2854',
-				Sug: 1,
-				CheckNum: '0',
-				Bank: '0',
-				Snif: '0',
-				AccountNum: '0',
-				PayTotal: 697,
-				PayDate: '2022-12-05T00:00:00.000Z',
-				PayRemark: '',
-				DocRemark: '',
-				DocNewNum: '3200001',
-				AgentID: '1',
-				HeshNum: '0',
-				HeshType: '0',
-				HexhSUm: 0,
-				TeudaStatus: 1,
-				Company: null,
-				Client_Name: 'גת ת"א קרמיקה חומר בניין (2000) בע"מ',
-			},
-			{
-				DocNum: '1670224675396000321',
-				DocType: 32,
-				CreateDate: '2022-12-05T00:00:00.000Z',
-				DocTotal: 1697,
-				ClientID: '2854',
-				Sug: 2,
-				CheckNum: '1',
-				Bank: '20',
-				Snif: '230',
-				AccountNum: '1234',
-				PayTotal: 1000,
-				PayDate: '2022-12-27T00:00:00.000Z',
-				PayRemark: '',
-				DocRemark: '',
-				DocNewNum: '3200001',
-				AgentID: '1',
-				HeshNum: '0',
-				HeshType: '0',
-				HexhSUm: 0,
-				TeudaStatus: 1,
-				Company: null,
-				Client_Name: 'גת ת"א קרמיקה חומר בניין (2000) בע"מ',
-			},
-			{
-				DocNum: '1670224675396000321',
-				DocType: 32,
-				CreateDate: '2022-12-05T00:00:00.000Z',
-				DocTotal: 1697,
-				ClientID: '2854',
-				Sug: 3,
-				CheckNum: '0',
-				Bank: '0',
-				Snif: '0',
-				AccountNum: '0',
-				PayTotal: 0,
-				PayDate: '2022-12-05T00:00:00.000Z',
-				PayRemark: '',
-				DocRemark: '',
-				DocNewNum: '3200001',
-				AgentID: '1',
-				HeshNum: '222754',
-				HeshType: '1',
-				HexhSUm: 1697,
-				TeudaStatus: 1,
-				Company: null,
-				Client_Name: 'גת ת"א קרמיקה חומר בניין (2000) בע"מ',
-			},
-			{
-				DocNum: '16707477208740003210',
-				DocType: 32,
-				CreateDate: '2022-12-11T00:00:00.000Z',
-				DocTotal: 12431,
-				ClientID: '3917',
-				Sug: 2,
-				CheckNum: '3914',
-				Bank: '17',
-				Snif: '62748',
-				AccountNum: '266116',
-				PayTotal: 12431,
-				PayDate: '2023-03-27T00:00:00.000Z',
-				PayRemark: '',
-				DocRemark: '',
-				DocNewNum: '',
-				AgentID: '10',
-				HeshNum: '0',
-				HeshType: '0',
-				HexhSUm: 0,
-				TeudaStatus: 0,
-				Company: null,
-				Client_Name: 'אחים שריף לעבודות עפר ופיתוח בע"מ',
-			},
-			{
-				DocNum: '16707477208740003210',
-				DocType: 32,
-				CreateDate: '2022-12-11T00:00:00.000Z',
-				DocTotal: 12431,
-				ClientID: '3917',
-				Sug: 3,
-				CheckNum: '0',
-				Bank: '0',
-				Snif: '0',
-				AccountNum: '0',
-				PayTotal: 0,
-				PayDate: '2022-12-11T00:00:00.000Z',
-				PayRemark: '',
-				DocRemark: '',
-				DocNewNum: '',
-				AgentID: '10',
-				HeshNum: '220308',
-				HeshType: '1',
-				HexhSUm: 12431,
-				TeudaStatus: 0,
-				Company: null,
-				Client_Name: 'אחים שריף לעבודות עפר ופיתוח בע"מ',
-			},
-		],
-	],
-	recordset: [
-		{
-			DocNum: '1670224452729000321',
-			DocType: 32,
-			CreateDate: '2022-12-05T00:00:00.000Z',
-			DocTotal: 4200,
-			ClientID: '2000',
-			Sug: 1,
-			CheckNum: '0',
-			Bank: '0',
-			Snif: '0',
-			AccountNum: '0',
-			PayTotal: 2000,
-			PayDate: '2022-12-05T00:00:00.000Z',
-			PayRemark: '',
-			DocRemark: 'ניסוי כותרת',
-			DocNewNum: '3200000',
-			AgentID: '1',
-			HeshNum: '0',
-			HeshType: '0',
-			HexhSUm: 0,
-			TeudaStatus: 1,
-			Company: null,
-			Client_Name: 'מ.סעדון בע"מ *שריון*',
-		},
-		{
-			DocNum: '1670224452729000321',
-			DocType: 32,
-			CreateDate: '2022-12-05T00:00:00.000Z',
-			DocTotal: 4200,
-			ClientID: '2000',
-			Sug: 2,
-			CheckNum: '1',
-			Bank: '11',
-			Snif: '234',
-			AccountNum: '1256563',
-			PayTotal: 1200,
-			PayDate: '2023-02-13T00:00:00.000Z',
-			PayRemark: 'ניסוי',
-			DocRemark: 'ניסוי כותרת',
-			DocNewNum: '3200000',
-			AgentID: '1',
-			HeshNum: '0',
-			HeshType: '0',
-			HexhSUm: 0,
-			TeudaStatus: 1,
-			Company: null,
-			Client_Name: 'מ.סעדון בע"מ *שריון*',
-		},
-		{
-			DocNum: '1670224452729000321',
-			DocType: 32,
-			CreateDate: '2022-12-05T00:00:00.000Z',
-			DocTotal: 4200,
-			ClientID: '2000',
-			Sug: 2,
-			CheckNum: '123',
-			Bank: '10',
-			Snif: '123',
-			AccountNum: '123',
-			PayTotal: 1000,
-			PayDate: '2022-12-05T00:00:00.000Z',
-			PayRemark: '',
-			DocRemark: 'ניסוי כותרת',
-			DocNewNum: '3200000',
-			AgentID: '1',
-			HeshNum: '0',
-			HeshType: '0',
-			HexhSUm: 0,
-			TeudaStatus: 1,
-			Company: null,
-			Client_Name: 'מ.סעדון בע"מ *שריון*',
-		},
-		{
-			DocNum: '1670224675396000321',
-			DocType: 32,
-			CreateDate: '2022-12-05T00:00:00.000Z',
-			DocTotal: 1697,
-			ClientID: '2854',
-			Sug: 1,
-			CheckNum: '0',
-			Bank: '0',
-			Snif: '0',
-			AccountNum: '0',
-			PayTotal: 697,
-			PayDate: '2022-12-05T00:00:00.000Z',
-			PayRemark: '',
-			DocRemark: '',
-			DocNewNum: '3200001',
-			AgentID: '1',
-			HeshNum: '0',
-			HeshType: '0',
-			HexhSUm: 0,
-			TeudaStatus: 1,
-			Company: null,
-			Client_Name: 'גת ת"א קרמיקה חומר בניין (2000) בע"מ',
-		},
-		{
-			DocNum: '1670224675396000321',
-			DocType: 32,
-			CreateDate: '2022-12-05T00:00:00.000Z',
-			DocTotal: 1697,
-			ClientID: '2854',
-			Sug: 2,
-			CheckNum: '1',
-			Bank: '20',
-			Snif: '230',
-			AccountNum: '1234',
-			PayTotal: 1000,
-			PayDate: '2022-12-27T00:00:00.000Z',
-			PayRemark: '',
-			DocRemark: '',
-			DocNewNum: '3200001',
-			AgentID: '1',
-			HeshNum: '0',
-			HeshType: '0',
-			HexhSUm: 0,
-			TeudaStatus: 1,
-			Company: null,
-			Client_Name: 'גת ת"א קרמיקה חומר בניין (2000) בע"מ',
-		},
-		{
-			DocNum: '1670224675396000321',
-			DocType: 32,
-			CreateDate: '2022-12-05T00:00:00.000Z',
-			DocTotal: 1697,
-			ClientID: '2854',
-			Sug: 3,
-			CheckNum: '0',
-			Bank: '0',
-			Snif: '0',
-			AccountNum: '0',
-			PayTotal: 0,
-			PayDate: '2022-12-05T00:00:00.000Z',
-			PayRemark: '',
-			DocRemark: '',
-			DocNewNum: '3200001',
-			AgentID: '1',
-			HeshNum: '222754',
-			HeshType: '1',
-			HexhSUm: 1697,
-			TeudaStatus: 1,
-			Company: null,
-			Client_Name: 'גת ת"א קרמיקה חומר בניין (2000) בע"מ',
-		},
-		{
-			DocNum: '16707477208740003210',
-			DocType: 32,
-			CreateDate: '2022-12-11T00:00:00.000Z',
-			DocTotal: 12431,
-			ClientID: '3917',
-			Sug: 2,
-			CheckNum: '3914',
-			Bank: '17',
-			Snif: '62748',
-			AccountNum: '266116',
-			PayTotal: 12431,
-			PayDate: '2023-03-27T00:00:00.000Z',
-			PayRemark: '',
-			DocRemark: '',
-			DocNewNum: '',
-			AgentID: '10',
-			HeshNum: '0',
-			HeshType: '0',
-			HexhSUm: 0,
-			TeudaStatus: 0,
-			Company: null,
-			Client_Name: 'אחים שריף לעבודות עפר ופיתוח בע"מ',
-		},
-		{
-			DocNum: '16707477208740003210',
-			DocType: 32,
-			CreateDate: '2022-12-11T00:00:00.000Z',
-			DocTotal: 12431,
-			ClientID: '3917',
-			Sug: 3,
-			CheckNum: '0',
-			Bank: '0',
-			Snif: '0',
-			AccountNum: '0',
-			PayTotal: 0,
-			PayDate: '2022-12-11T00:00:00.000Z',
-			PayRemark: '',
-			DocRemark: '',
-			DocNewNum: '',
-			AgentID: '10',
-			HeshNum: '220308',
-			HeshType: '1',
-			HexhSUm: 12431,
-			TeudaStatus: 0,
-			Company: null,
-			Client_Name: 'אחים שריף לעבודות עפר ופיתוח בע"מ',
-		},
-	],
-	output: {},
-	rowsAffected: [8],
-	query: 'SELECT tr.*,c.Client_Name FROM [dbo].[TRecipts] tr inner join Clients c on c.ClientId = tr.ClientId',
-};
 
 @Component({
 	selector: 'app-dashboard-receipts',
@@ -635,20 +241,21 @@ export class DashboardReceiptsComponent implements OnInit {
 
 	async getAllReceipts() {
 		try {
-			let res;			
+			let response;
 			await new Promise<void>((resolve, rej) => {
-				if (this._ss.isLocalhost) {
-					res = mockReceiptsRes
-					console.log({mockReceiptsRes});
-					return resolve()	
-				}
+				// if (this._ss.isLocalhost) {
+				// 	res = mockReceiptsRes
+				// 	console.log({mockReceiptsRes});
+				// 	return resolve()
+				// }
 				this._receipt.getAllReceipts().subscribe({
 					next: (res: any) => {
+						console.log(typeof res);
 						if (typeof res === 'string') {
 							return rej();
 						}
 
-						res = res;
+						response = res;
 
 						resolve();
 					},
@@ -658,8 +265,10 @@ export class DashboardReceiptsComponent implements OnInit {
 				});
 			});
 
+			console.log(response);
+
 			this.receipts = this._receipt.receipts = Object.values(
-				res.recordset.reduce((prev, curr) => {
+				response.recordset.reduce((prev, curr) => {
 					const doc = prev[curr.DocNum];
 					if (doc) {
 						doc.push(curr);
@@ -686,6 +295,7 @@ export class DashboardReceiptsComponent implements OnInit {
 			this.statusArray = [...this.statusSet];
 		} catch (error) {
 			alert('חלה תקלה בהבאת קבלות. נסו שנית מאוחר יותר ');
+			console.log({error});
 			history.back();
 		}
 	}
@@ -787,7 +397,7 @@ export class DashboardReceiptsComponent implements OnInit {
 	}
 
 
-	
+
 
 
 
@@ -1290,7 +900,7 @@ export class DashboardReceiptsComponent implements OnInit {
 		}
 	}
 
-	
+
 
 	public OneAgent(AgentID) {
 		this.Teudot = [];
@@ -1301,7 +911,7 @@ export class DashboardReceiptsComponent implements OnInit {
 		}
 	}
 
-	
+
 
 	public SeeAll() {
 		this.Teudot = this.AllTeudotReset;
@@ -1336,12 +946,20 @@ export class DashboardReceiptsComponent implements OnInit {
 						return receipt
 					})
 					alert('אישור קבלה בוצע בהצלחה')
+
+
+					return
 				}
 				alert('שגיאת שרת');
+
+
 			},
 			error: err => {
 				alert('שגיאת שרת');
-			},
+			},complete:()=>{
+		this.LoaingConfirm = false;
+
+			}
 		});
 
 		// this._ss.ConfirmOrderAdmin({ num: num }).subscribe(
