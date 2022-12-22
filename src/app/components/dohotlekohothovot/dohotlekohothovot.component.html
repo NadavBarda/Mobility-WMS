@@ -34,10 +34,10 @@
 						[data]="dropdownList"
 						formControlName="agents"
 						[(ngModel)]="form.controls.agents"
-						(onSelect)="onItemSelectChange($event, true)"
-						(onDeSelect)="onItemSelectChange($event,false)"
-						(onSelectAll)="onSelectAll($event)"
-						(onDeSelectAll)="onDeSelectAll($event)"
+						(onSelect)="handleAdvancedSearch('single')"
+						(onDeSelect)="handleAdvancedSearch('single')"
+						(onSelectAll)="handleAdvancedSearch('all')"
+						(onDeSelectAll)="handleAdvancedSearch('clear')"
 						>
 					</ng-multiselect-dropdown>
 					</form>
@@ -173,9 +173,9 @@
             </div>
           </div> -->
 				</div>
-				<div class="report-table-popup__button-wrapper">
+				<!-- <div class="report-table-popup__button-wrapper">
 					<button class="report-table-popup__button" (click)="handleAdvancedSearch()">הצג תוצאות</button>
-				</div>
+				</div> -->
 			</div>
 		</div>
 	</div>
