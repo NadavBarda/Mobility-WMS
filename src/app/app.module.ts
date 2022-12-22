@@ -88,6 +88,9 @@ import { GetBonusNumberPipe } from './Pipes/get-bonus-number.pipe';
 import { FixHashtagInUrlPipe } from './Pipes/fix-hashtag-in-url.pipe';
 import { ShouldCheckboxBeMarkedPipe } from './Pipes/should-checkbox-be-marked.pipe';
 import { DashboardReceiptsComponent } from './components/dashboard-receipts/dashboard-receipts.component';
+import { NgMultiSelectDropDownModule } from 'ng-multiselect-dropdown';
+
+
 
 
 
@@ -188,7 +191,9 @@ import { DashboardReceiptsComponent } from './components/dashboard-receipts/dash
       // or after 30 seconds (whichever comes first).
       registrationStrategy: 'registerWhenStable:30000'
     }),
-    MaterialModule
+    MaterialModule,
+    NgMultiSelectDropDownModule,
+
   ],
   providers: [
     // { provide: LOCALE_ID, useValue: "fr-CA" }

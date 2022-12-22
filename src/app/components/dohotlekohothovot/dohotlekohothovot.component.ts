@@ -5,6 +5,7 @@ import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms'
 import { compress, decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
 import { BehaviorSubject, catchError, from, map, mergeMap, of, Subject, takeUntil } from 'rxjs';
+import { IDropdownSettings } from 'ng-multiselect-dropdown';
 
 @Component({
 	selector: 'app-dohotlekohothovot',
@@ -48,6 +49,11 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	checkedArray = [];
 	checkedArray$ = new BehaviorSubject(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
+
+	dropdownList = [];
+	selectedItems = [];
+	dropdownSettings:IDropdownSettings = {};
+
 
 
 
@@ -103,6 +109,27 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 		console.log(performance.now());
 
+		this.dropdownList = [
+			{ item_id: 1, item_text: 'Mumbai' },
+			{ item_id: 2, item_text: 'Bangaluru' },
+			{ item_id: 3, item_text: 'Pune' },
+			{ item_id: 4, item_text: 'Navsari' },
+			{ item_id: 5, item_text: 'New Delhi' }
+		  ];
+		  this.selectedItems = [
+			{ item_id: 3, item_text: 'Pune' },
+			{ item_id: 4, item_text: 'Navsari' }
+		  ];
+		  this.dropdownSettings = {
+			idField: 'item_id',
+			textField: 'item_text',
+			selectAllText: 'סמן הכל',
+			unSelectAllText: 'הוצא סימון',
+			itemsShowLimit: 1,
+			// allowSearchFilter: true,
+		  };
+
+
 		if (this.isAdmin) {
 			this.AllClients = this.AllClients.map(client => ({...client, agent:[]}))
 			await this.handleAdminGetAllClients();
@@ -147,12 +174,12 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	}
 
 	handleCheck(client){
-		if(this.checkedArray.includes(client)){
-			this.checkedArray = this.checkedArray.filter(cl => cl.ClientId !== client.ClientId)
+		const included = this.checkedArray.findIndex(checked => checked.ClientId === client.ClientId)
+		if(included > -1){
+			this.checkedArray.splice(included, 1)
 		}else{
 			this.checkedArray.push(client)
 		}
-		console.log({arr:this.checkedArray, sum:this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0)});
 		this.checkedArray$.next(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
 	}
 
@@ -433,4 +460,11 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 		this.showFilterPopup = false;
 	}
+
+	onItemSelect(item: any) {
+		console.log(item);
+	  }
+	  onSelectAll(items: any) {
+		console.log(items);
+	  }
 }
