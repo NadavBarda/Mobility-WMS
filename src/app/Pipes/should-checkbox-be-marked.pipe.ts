@@ -5,8 +5,8 @@ import { Pipe, PipeTransform } from '@angular/core';
 })
 export class ShouldCheckboxBeMarkedPipe implements PipeTransform {
 
-  transform(client:any,arr:any[]): boolean {
-    return arr.includes(client);
+  transform(clientid:any,arr:any[]): boolean {
+    return arr.find((item:any)=>clientid===item.ClientId) ? true : false;
   }
 
 }

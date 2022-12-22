@@ -97,6 +97,7 @@ const routes: Routes = [
 	{ path: 'dohot-teudot-each', component: DohotteudoteachComponent },
 	{ path: 'dohot', component: DohotComponent },
 	{ path: 'dohot-bizoim-azmanot', component: DohotbizoimazmanotComponent },
+	{ path: 'dohot-bizoim-azmanot-b2b', component: DohotbizoimazmanotComponent },
 	{ path: 'dohot-bizoim-gvia-admin', component: DohotbizoimgviaComponent },
 	{ path: 'dohot-teudot', component: DohotteudotComponent },
 	{ path: 'dohot-motzarim', component: DohotmotzarimComponent },

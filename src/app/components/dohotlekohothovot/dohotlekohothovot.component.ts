@@ -5,6 +5,7 @@ import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms'
 import { compress, decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
 import { BehaviorSubject, catchError, from, map, mergeMap, of, Subject, takeUntil } from 'rxjs';
+import { IDropdownSettings } from 'ng-multiselect-dropdown';
 
 @Component({
 	selector: 'app-dohotlekohothovot',
@@ -14,13 +15,18 @@ import { BehaviorSubject, catchError, from, map, mergeMap, of, Subject, takeUnti
 export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
 
-	form: FormGroup;
 	AllClients;
 	AllClientsSearch;
 	AllProducts;
 	ItemExtraOne = [];
 
-	agents = new FormControl<string[]>([]);
+	agents = new FormControl<{ AgentID: string; UserName: string }[]>([]);
+
+	form = this._fb.group({
+		ClientSearch: ['', Validators.required],
+		Company: ['', Validators.required],
+		agents: this.agents,
+	});
 
 	ShowCompanys;
 
@@ -44,12 +50,13 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	loading = true;
 
-	TotalArray = 0
+	TotalArray = 0;
 
 	checkedArray = [];
 	checkedArray$ = new BehaviorSubject(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
 
-
+	dropdownList: Users[] = [];
+	dropdownSettings: IDropdownSettings = {};
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -83,13 +90,6 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-
-		this.form = this._fb.group({
-			ClientSearch: ['', Validators.required],
-			Company: ['', Validators.required],
-			agents:this.agents,
-		});
-
 		const [UserName, AgentId, AllClients] = [localStorage.getItem('UserName'), localStorage.getItem('AgentId'), localStorage.getItem('AllClients')];
 
 		if (UserName === null || AgentId === null || AllClients === null) {
@@ -101,10 +101,16 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 		this.AllClients = JSON.parse(decompress(AllClients));
 
-		console.log(performance.now());
+		this.dropdownSettings = {
+			idField: 'AgentID',
+			textField: 'UserName',
+			selectAllText: 'סמן הכל',
+			unSelectAllText: 'הוצא סימון',
+			itemsShowLimit: 1,
+		};
 
 		if (this.isAdmin) {
-			this.AllClients = this.AllClients.map(client => ({...client, agent:[]}))
+			this.AllClients = this.AllClients.map(client => ({ ...client, agent: [] }));
 			await this.handleAdminGetAllClients();
 		}
 
@@ -146,13 +152,13 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 	}
 
-	handleCheck(client){
-		if(this.checkedArray.includes(client)){
-			this.checkedArray = this.checkedArray.filter(cl => cl.ClientId !== client.ClientId)
-		}else{
-			this.checkedArray.push(client)
+	handleCheck(client) {
+		const included = this.checkedArray.findIndex(checked => checked.ClientId === client.ClientId);
+		if (included > -1) {
+			this.checkedArray.splice(included, 1);
+		} else {
+			this.checkedArray.push(client);
 		}
-		console.log({arr:this.checkedArray, sum:this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0)});
 		this.checkedArray$.next(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
 	}
 
@@ -167,7 +173,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	async handleGetAgents() {
 		try {
-			this.agentsForAdmin = await this.getAgentsList();
+			this.dropdownList = await this.getAgentsList();
 		} catch (error) {}
 	}
 
@@ -195,7 +201,12 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	async handleGetAdminStats() {
 		return new Promise<void>((resolve, rej) => {
-			const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetAllClients(ag.AgentID).pipe(map(res=>({...res,agent:ag.AgentID})),catchError(err => of({ recordset: [] }))));
+			const agentsArr$ = this.dropdownList.map(ag =>
+				this._ss.GetAllClients(ag.AgentID).pipe(
+					map(res => ({ ...res, agent: ag.AgentID })),
+					catchError(err => of({ recordset: [] })),
+				),
+			);
 
 			const MAX_PARALLEL_QUERIES = 1;
 			const observables = agentsArr$;
@@ -245,7 +256,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	}
 
 	MoveToClientCard(ClientId, company) {
-		if (this.isAdmin)return
+		if (this.isAdmin) return;
 		this._ss.ClientFromDohot = 1;
 
 		this.AllProducts = decompress(localStorage.getItem('AllProducts'));
@@ -273,7 +284,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	}
 
 	navigateToHovot(e: Event, ClientId: string, company: number) {
-		if (this.isAdmin)return
+		if (this.isAdmin) return;
 		e.stopPropagation();
 
 		this._ss.OneClientInfo = this.AllClients.find(ac => ac.ClientId === ClientId && ac.company === company);
@@ -337,21 +348,20 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	}
 
 	refreshSubjects(mode: 'allClientsSum') {
-
 		if (mode === 'allClientsSum') {
-
-		  this.allClientsSum$.next(this.AllClients.reduce((acc, curr) => acc + curr.COD, 0))
-		  return
+			this.allClientsSum$.next(this.AllClients.reduce((acc, curr) => acc + curr.COD, 0));
+			return;
 		}
-
 	}
 
 	SearchClear() {
 		if (this.loading) return;
 		this.AllClients = this.AllClientsSearch;
-		this.form.reset();
+		this.form.controls.ClientSearch.reset();
+		this.form.controls.Company.reset();
+		this.agents.setValue([]);
 
-		this.refreshSubjects('allClientsSum')
+		this.refreshSubjects('allClientsSum');
 	}
 
 	SearchClient() {
@@ -359,7 +369,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 		if (this.form.controls['ClientSearch'].value === null) return;
 
-		this.form.controls['agents'].setValue([]);
+		this.agents.setValue([]);
 
 		window.scrollTo(0, 0);
 		this.AllClients = [];
@@ -392,13 +402,12 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 				let counter = 0;
 
 				const clientNameWithoutSpaces = (this.AllClientsSearch[i].Client_Name || '').replace(/\s/g, '').toLowerCase(),
-						clientIdWithoutSpaces = (this.AllClientsSearch[i].ClientId || '').replace(/\s/g, '').toLowerCase();
+					clientIdWithoutSpaces = (this.AllClientsSearch[i].ClientId || '').replace(/\s/g, '').toLowerCase();
 
 				// V8 optimizes this if statement, maybe
 				if (typeof clientIdWithoutSpaces === 'string' && typeof clientNameWithoutSpaces === 'string') {
 					for (let j = 0; j < splitValue.length; j++) {
-						if ((clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-							 (clientIdWithoutSpaces && clientIdWithoutSpaces.indexOf(splitValue[j]) > -1)) {
+						if ((clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1) || (clientIdWithoutSpaces && clientIdWithoutSpaces.indexOf(splitValue[j]) > -1)) {
 							counter++;
 						}
 					}
@@ -410,27 +419,38 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		this.refreshSubjects('allClientsSum')
+		this.refreshSubjects('allClientsSum');
 	}
 
-	handleAdvancedSearch() {
-
+	handleAdvancedSearch(action: 'clear' | 'all' | 'single') {
 		this.form.controls['ClientSearch'].setValue('');
 
-		if (this.form.controls['agents'].value && this.form.controls['agents'].value.length) {
-			this.AllClients = this.AllClientsSearch.filter(client => {
-				for (const a of client.agent) {
-					if (this.form.controls['agents'].value.includes(a)) {
-						return true;
+		if (action !== 'single') {
+			this.AllClients = this.AllClientsSearch;
+		} else {
+			if (this.agents.value && this.agents.value.length) {
+				this.AllClients = this.AllClientsSearch.filter(client => {
+					for (const a of client.agent) {
+						if (this.agents.value.find(ag => ag.AgentID === a)) {
+							return true;
+						}
 					}
-				}
-				return false;
-
-			})
+					return false;
+				});
+			}
 		}
 
-		this.refreshSubjects('allClientsSum')
+		this.refreshSubjects('allClientsSum');
+	}
 
-		this.showFilterPopup = false;
+	onItemSelectChange(item: any, checked: boolean) {
+		// this.agents.setValue([...this.agents.value,this.dropdownList.find(ag=>ag.AgentID === AgentID).AgentID]);
+	}
+
+	onSelectAll(items: any) {
+		console.log(this.agents.value);
+	}
+	onDeSelectAll(items: any) {
+		console.log(this.agents.value);
 	}
 }

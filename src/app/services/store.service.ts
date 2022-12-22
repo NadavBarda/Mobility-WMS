@@ -75,7 +75,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V624.4"
+   VersionNumber = "V624.5"
 
    SaveTeudotDohot = null
 
@@ -1212,6 +1212,10 @@ export class StoreService {
 
   getB2BDashboard() {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/b2b-dashboard`)
+  }
+
+  getB2BOrders(){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/client/getbitzoimorders-b2b/${this.AgentIdConnected}`)
   }
 
   getAdminAgents() {

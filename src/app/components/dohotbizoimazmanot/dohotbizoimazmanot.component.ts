@@ -45,7 +45,11 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	remarks = '';
 
+	isB2B = location.pathname.includes('b2b');
+
 	ngOnInit(): void {
+	console.log({isB2b: this.isB2B});
+
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
@@ -62,7 +66,9 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 
-		this._ss.GetAllOrdersOneAgent().subscribe(res => {
+		const method =  !this.isB2B ? 'GetAllOrdersOneAgent' : 'getB2BOrders';
+
+		this._ss[method]().subscribe(res => {
 			this.AllOrdersBitzoimPerAgent = res;
 			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgent.recordset;
 			this.AllOrdersBitzoimPerAgentSave = this.AllOrdersBitzoimPerAgent;
@@ -256,9 +262,9 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		this.SeeTeudaLoaded = false;
 		this.LoadingSeeTeuda = false;
 		this.TeudotTableEach = [];
-    this.selectedTeudaToOpenPopup = null;
+		this.selectedTeudaToOpenPopup = null;
 		this.TeudotEach = [];
-    this.remarks = '';
+		this.remarks = '';
 		document.body.classList.remove('no-scroll');
 	}
 
@@ -276,4 +282,3 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		this.showLogoutPopup = value;
 	}
 }
-
