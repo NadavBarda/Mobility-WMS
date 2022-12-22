@@ -15,13 +15,18 @@ import { IDropdownSettings } from 'ng-multiselect-dropdown';
 export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
 
-	form: FormGroup;
 	AllClients;
 	AllClientsSearch;
 	AllProducts;
 	ItemExtraOne = [];
 
 	agents = new FormControl<string[]>([]);
+
+	form = this._fb.group({
+		ClientSearch: ['', Validators.required],
+		Company: ['', Validators.required],
+		agents:this.agents,
+	});
 
 	ShowCompanys;
 
@@ -50,8 +55,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	checkedArray = [];
 	checkedArray$ = new BehaviorSubject(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
 
-	dropdownList = [];
-	selectedItems = [];
+	dropdownList: Users[] = [];
 	dropdownSettings:IDropdownSettings = {};
 
 
@@ -90,11 +94,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		window.scrollTo(0, 0);
 
 
-		this.form = this._fb.group({
-			ClientSearch: ['', Validators.required],
-			Company: ['', Validators.required],
-			agents:this.agents,
-		});
+
 
 		const [UserName, AgentId, AllClients] = [localStorage.getItem('UserName'), localStorage.getItem('AgentId'), localStorage.getItem('AllClients')];
 
@@ -109,24 +109,13 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 		console.log(performance.now());
 
-		this.dropdownList = [
-			{ item_id: 1, item_text: 'Mumbai' },
-			{ item_id: 2, item_text: 'Bangaluru' },
-			{ item_id: 3, item_text: 'Pune' },
-			{ item_id: 4, item_text: 'Navsari' },
-			{ item_id: 5, item_text: 'New Delhi' }
-		  ];
-		  this.selectedItems = [
-			{ item_id: 3, item_text: 'Pune' },
-			{ item_id: 4, item_text: 'Navsari' }
-		  ];
+
 		  this.dropdownSettings = {
-			idField: 'item_id',
-			textField: 'item_text',
+			idField: 'AgentID',
+			textField: 'UserName',
 			selectAllText: 'סמן הכל',
 			unSelectAllText: 'הוצא סימון',
 			itemsShowLimit: 1,
-			// allowSearchFilter: true,
 		  };
 
 
@@ -194,7 +183,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	async handleGetAgents() {
 		try {
-			this.agentsForAdmin = await this.getAgentsList();
+			this.dropdownList = await this.getAgentsList();
 		} catch (error) {}
 	}
 
@@ -461,10 +450,22 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		this.showFilterPopup = false;
 	}
 
+	onItemSelectChange(item:any, checked:boolean) {
+		const {AgentID}:{AgentID:string} = item;
+		// this.form.controls['agents'].setValue(this.form.controls['agents'].value.push(this.agentsForAdmin.find(ag=>ag.AgentID === AgentID)));
+	}
+
 	onItemSelect(item: any) {
 		console.log(item);
 	  }
+	  onItemDeSelect(items: any) {
+		console.log(items);
+	  }
 	  onSelectAll(items: any) {
 		console.log(items);
+	  }
+	  onDeSelectAll(items: any) {
+		console.log(items);
+
 	  }
 }

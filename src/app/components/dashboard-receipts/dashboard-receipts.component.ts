@@ -107,7 +107,7 @@ export class DashboardReceiptsComponent implements OnInit {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		if (this.Admin !== 'true' && this._ss.CustomerInformation.CanProduceReceipts !== '1') {
+		if (this.Admin !== 'true' && this._ss.CustomerInformation.CanProduceReceipts !== '1' && this._ss.CustomerInformation.CanProduceReceipt !== '2' ) {
 			this.router.navigate(['clients']);
 			return;
 		}

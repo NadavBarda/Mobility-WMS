@@ -260,6 +260,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			ClientID: this.OneClientInfo.ClientId,
 			AgentID: this._ss.AgentIdConnected,
 			Company: this._ss.CompanyNum || 1,
+			TeudaStatus: this._ss.CustomerInformation.CanProduceReceipt === '2' ? 2 : 0,
 			receiptArray,
 		};
 
