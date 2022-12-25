@@ -140,14 +140,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1') {
-			const root: HTMLElement = document.querySelector(':root');
-
-			if (root) {
-				root.style.setProperty('--main-color', '#4040fb');
-				root.style.setProperty('--secondary-color', '#fff');
-			}
-		}
 
 		this.online = window.navigator.onLine;
 		this.windowWidth = window.innerWidth;
@@ -209,6 +201,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			//   this.Admin = true
 			// }
 			this.Admin = localStorage.getItem('Admin');
+		}
+
+
+		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.Admin === 'b2b') {
+			const root: HTMLElement = document.querySelector(':root');
+
+			if (root) {
+				root.style.setProperty('--main-color', '#4040fb');
+				root.style.setProperty('--secondary-color', '#fff');
+			}
 		}
 
 		if (localStorage.getItem('ManualUpdate') !== null) {

@@ -299,7 +299,7 @@
 					<div class="product-detail-popup popup__content">
 						<div class="popup__close" (click)="doesImageExist = ''; showHideProductDetailPopup(false)"></div>
 						<div class="product-detail__wrapper" *ngFor="let ap of testpop; let i = index">
-							<div class="product-detail__item" [ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' }">
+							<div class="product-detail__item" [ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && Admin === 'b2b' }">
 								<!-- <div class="order-product__item-present" [ngClass]="{'active':ap.TeudaBonusQuantity}"
                   *ngIf="ap.present && ap.present.icon && Admin !== 'b2b'" style="font-size: 25px;margin-top: 15px;">
                   +<span [attr.id]="'Bonus'+ap.ProductId">{{ap.TeudaBonusQuantity}}</span>
@@ -888,7 +888,7 @@
 					<div class="product-detail-popup popup__content">
 						<div class="popup__close" (click)="doesImageExist = ''; showHideProductDetailPopup(false)" style="width: 30px; height: 30px; background-color: black"></div>
 						<div class="product-detail__wrapper" *ngFor="let ap of testpop; let i = index" #mainap>
-							<div class="product-detail__item" [ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' }">
+							<div class="product-detail__item" [ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && Admin === 'b2b' }">
 								<!-- <div class="order-product__item-present" [ngClass]="{'active':ap.TeudaBonusQuantity}"
                   *ngIf="ap.present && ap.present.icon && Admin !== 'b2b'" style="font-size: 25px;margin-top: 15px;">
                   +<span id="Bonus{{ap.ProductId}}">{{ap.TeudaBonusQuantity}} </span>
@@ -1836,7 +1836,7 @@
 						<div
 							class="order-product__item"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
-							[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' }"
+							[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && Admin === 'b2b' }"
 							style="touch-action: manipulation; height: 644px"
 							[attr.id]="'Product' + product.ProductId">
 							<div
@@ -2252,7 +2252,7 @@
 						<div
 							class="order-product__item"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
-							[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' }"
+							[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && Admin === 'b2b' }"
 							style="touch-action: manipulation"
 							id="Product{{ product.ProductId }}">
 							<div
@@ -2675,7 +2675,7 @@
 							<div
 								class="order-product__item"
 								*ngFor="let product of row; let i = index"
-								[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' }"
+								[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && Admin === 'b2b' }"
 								style="touch-action: manipulation; min-height: 470px; flex: 1"
 								id="Product{{ product.ProductId }}">
 								<div
@@ -3147,7 +3147,7 @@
 							<div
 								class="order-product__item"
 								*ngFor="let product of row; let i = index"
-								[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' }"
+								[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && Admin === 'b2b' }"
 								style="touch-action: manipulation; min-height: 470px"
 								id="Product{{ product.ProductId }}">
 								<div
@@ -3624,7 +3624,7 @@
 							<div
 								class="order-product__item"
 								*ngFor="let product of row; let i = index"
-								[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' }"
+								[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && Admin === 'b2b' }"
 								style="touch-action: manipulation; flex: 1; position: relative"
 								id="Product{{ product.ProductId }}"
 								[ngStyle]="{
@@ -3771,7 +3771,7 @@
 							<div
 								class="order-product__item"
 								*ngFor="let product of row; let i = index"
-								[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' }"
+								[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && Admin === 'b2b' }"
 								style="touch-action: manipulation; height: 310px; flex: 1"
 								id="Product{{ product.ProductId }}"
 								[ngStyle]="{ padding: _ss.CustomerInformation.ShowProduct == '1' ? '0' : null }">
@@ -3911,7 +3911,7 @@
 							<div
 								class="order-product__item"
 								*ngFor="let product of row; let i = index"
-								[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' }"
+								[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && Admin === 'b2b' }"
 								style="touch-action: manipulation; height: 250px; flex: 1"
 								id="Product{{ product.ProductId }}">
 								<div
@@ -4022,7 +4022,7 @@
 						<div
 							class="order-product__item"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
-							[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' }"
+							[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && Admin === 'b2b' }"
 							style="touch-action: manipulation"
 							id="Product{{ product.ProductId }}">
 							<div
@@ -4431,7 +4431,7 @@
 						<div
 							class="order-product__item"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
-							[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' }"
+							[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && Admin === 'b2b' }"
 							style="touch-action: manipulation"
 							id="Product{{ product.ProductId }}">
 							<div
@@ -4820,7 +4820,7 @@
 							id="{{ 'product-present-' + i }}"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
 							style="touch-action: manipulation"
-							[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' }"
+							[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && Admin === 'b2b' }"
 							id="Product{{ product.ProductId }}">
 							<div
 								class="order-product__item-present"
