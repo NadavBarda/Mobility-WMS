@@ -91,15 +91,23 @@ export class HomeComponent implements OnInit {
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
-				this.CustomerInformation = this._ss.CustomerInformation;
+			const ls = localStorage.getItem('CustomerInformation');
+			if (!ls) {
+				this._router.navigate(['login']);
+				return;
 			}
+			
+			this.CustomerInformation =
+			this._ss.CustomerInformation = JSON.parse(decompress(ls));
+
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1') {
+		if (localStorage.getItem('Admin') !== null) {
+			this.Admin = localStorage.getItem('Admin');
+		}
+
+		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.Admin === 'b2b') {
 			const root: HTMLElement = document.querySelector(':root');
 
 			if (root) {
@@ -107,10 +115,6 @@ export class HomeComponent implements OnInit {
 				root.style.setProperty('--main-color-alpha', '#4545ff70');
 				root.style.setProperty('--secondary-color', '#fff');
 			}
-		}
-
-		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin');
 		}
 
 		if (localStorage.getItem('res') !== null) {

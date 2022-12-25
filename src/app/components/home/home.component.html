@@ -41,7 +41,7 @@
 						<img
 							width="100%"
 							height="auto"
-							src="{{ _ss.CustomerInformation.CustImageDomain }}/companylogo.jpg"
+							src="{{ _ss.CustomerInformation?.CustImageDomain }}/companylogo.jpg"
 							crossorigin="anonymous"
 							alt="mobility"
 							class="company-logo__image"
@@ -132,7 +132,7 @@
 						*ngIf="
 							document.location.origin.match('localhost') ||
 							document.location.origin.match('test.mobilityltd') ||
-							_ss.CustomerInformation.CustNum === '20090.3'
+							_ss.CustomerInformation?.CustNum === '20090.3'
 						">
 						<button (click)="changeAdminStatus(Admin == 'true' ? 'false' : 'true')">
 							{{ (Admin == 'true' ? 'Remove' : 'Make') + ' Admin' }}
@@ -225,14 +225,14 @@
 			<div class="main-menu__row main-menu__logo">
 				<div class="main-menu__logo-image image">
 					<img
-						src="{{ this._ss.CustomerInformation.CustImageDomain }}/companylogo.jpg"
+						src="{{ _ss.CustomerInformation?.CustImageDomain }}/companylogo.jpg"
 						crossorigin="anonymous"
 						alt="mobility"
 						onerror="this.onerror=null; this.src='/assets/images/logo.svg'" />
 				</div>
 				<div class="main-menu__logo-col">
-					<div class="main-menu__logo-col-title">{{ this._ss.UserNameConnected }}</div>
-					<div class="main-menu__logo-col-descrip">{{ this._ss.AgentIdConnected }}</div>
+					<div class="main-menu__logo-col-title">{{ _ss.UserNameConnected }}</div>
+					<div class="main-menu__logo-col-descrip">{{ _ss.AgentIdConnected }}</div>
 				</div>
 			</div>
 			<div class="main-menu__border"></div>
@@ -282,13 +282,13 @@
 				<div class="main-menu__border"></div>
 				<div class="main-menu__col" *ngIf="Admin !== 'b2b'">
 					<div class="main-menu__col-title">
-						{{ this._ss.VersionNumber }}-{{ this._ss.CustomerInformation.CustName }}
+						{{ _ss.VersionNumber }}-{{ _ss.CustomerInformation?.CustName }}
 					</div>
 				</div>
 
 				<div class="main-menu__col" *ngIf="Admin === 'b2b'">
 					<div class="main-menu__col-title">
-						{{ this._ss.VersionNumber }}-b2b-{{ this._ss.CustomerInformation.CustName }}
+						{{ _ss.VersionNumber }}-b2b-{{ _ss.CustomerInformation?.CustName }}
 					</div>
 				</div>
 				<div class="main-menu__border"></div>

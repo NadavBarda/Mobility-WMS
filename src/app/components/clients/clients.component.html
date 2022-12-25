@@ -103,7 +103,7 @@
 				</div>
 				<div class="shop__cards row" *ngIf="Admin !== 'b2b' && this.windowWidth >= 768">
 					<cdk-virtual-scroll-viewport itemSize="228.6" class="example-viewport">
-						<div class="shop__card" [ngClass]="{ 'main-background': _ss.CustomerInformation.SpecificCompanyVersion === '1' }" *cdkVirtualFor="let ac of AllClients; index as i">
+						<div class="shop__card" *cdkVirtualFor="let ac of AllClients; index as i">
 							<hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" />
 
 							<div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
@@ -178,7 +178,7 @@
 
 				<div class="shop__cards row" *ngIf="Admin !== 'b2b' && this.windowWidth < 768">
 					<cdk-virtual-scroll-viewport itemSize="149" class="example-viewport" style="top: 155px">
-						<div class="shop__card" [ngClass]="{ 'main-background': _ss.CustomerInformation.SpecificCompanyVersion === '1' }" *cdkVirtualFor="let ac of AllClients; index as i">
+						<div class="shop__card" *cdkVirtualFor="let ac of AllClients; index as i">
 							<hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" />
 
 							<div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>

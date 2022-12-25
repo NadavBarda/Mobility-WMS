@@ -34,7 +34,7 @@
 								<th class="report-table__table-head-name" style="width: 100px">התחלה</th>
 								<th class="report-table__table-head-name" style="width: 100px">סיום</th>
 								<th class="report-table__table-head-name" style="width: 100px">עריכה</th>
-								<th class="report-table__table-head-name" style="width: 100px">הפעלה/כיבוי</th>
+								<th class="report-table__table-head-name" style="width: 100px">סטטוס</th>
 							</tr>
 						</thead>
 						<tbody class="report-table__table-body">
@@ -43,12 +43,10 @@
 								<td class="report-table__table-body-name">{{ ata.name }}</td>
 								<td class="report-table__table-body-name">{{ ata.startDate | date : 'dd/MM/yy' }}</td>
 								<td class="report-table__table-body-name">{{ ata.endDate | date : 'dd/MM/yy' }}</td>
-								<td class="report-table__table-body-name"><button>עריכה</button></td>
 								<td class="report-table__table-body-name">
-									<button (click)="activateSpecial(ata.specialID)">
-										{{ ata.status ? 'כיבוי' : 'הפעלה' }}
-									</button>
+									<button mat-icon-button><mat-icon>edit_note</mat-icon></button>
 								</td>
+								<td class="report-table__table-body-name bold" [ngStyle]="{ color: ata.status ? 'var(--valid-color)' : 'var(--invalid-color)' }">{{ ata.status ? 'פעיל' : 'לא פעיל' }}</td>
 							</tr>
 						</tbody>
 					</table>
@@ -71,23 +69,6 @@
 			</div>
 			<div class="row"></div>
 		</div>
-
-		<!-- markup for popup -->
-		<div class="popup" *ngIf="UpdateSystem === true">
-			<div class="overlay"></div>
-			<div class="order-cart__popup popup__content">
-				<div class="popup__close"></div>
-				<div class="order-cart__popup-image image">
-					<img src="/assets/images/basket/cancel-icon.gif" alt="photo" />
-				</div>
-				<h2 class="order-cart__popup-title">לעדכן תעודות ?</h2>
-				<div class="order-cart__popup-block row">
-					<button class="order-cart__popup-button order-cart__popup-button_send">לא, חזור</button>
-					<button class="order-cart__popup-button">כן, עדכן</button>
-				</div>
-			</div>
-		</div>
-		<!-- end markup for popup -->
 	</div>
 </div>
 
@@ -124,14 +105,19 @@
 							<mat-date-range-picker #picker></mat-date-range-picker>
 						</mat-form-field>
 
+						<div class="flex justify-evenly">
+							<button mat-stroked-button color="primary" type="button" (click)="handleDateChange('month')">חודש</button>
+							<button mat-stroked-button color="primary" type="button" (click)="handleDateChange('year')">שנה</button>
+						</div>
+
 						<div class="flex radio-row">
 							<label>סטטוס: </label>
 							<mat-radio-group formControlName="status" color="primary">
 								<mat-radio-button [value]="true">פעיל</mat-radio-button>
-								<mat-radio-button [value]="false">מנוטרל</mat-radio-button>
+								<mat-radio-button [value]="false">לא פעיל</mat-radio-button>
 							</mat-radio-group>
 						</div>
-
+						<!--
 						<div class="flex gap">
 							<mat-form-field color="primary" appearance="fill">
 								<mat-error *ngIf="form.controls.clients.invalid">שדה חסר או אינו תקין</mat-error>
@@ -141,18 +127,22 @@
 								</mat-select>
 							</mat-form-field>
 							<button mat-raised-button color="primary" class="button-inside-form-field" type="button" (click)="resetClientSelection()">אפס</button>
-						</div>
+						</div> -->
 
-						<mat-form-field color="primary" appearance="fill">
+						<!-- <mat-form-field color="primary" appearance="fill">
 							<mat-error *ngIf="form.controls.products.invalid">שדה חסר או אינו תקין</mat-error>
 							<mat-label>מוצרים</mat-label>
 							<mat-select formControlName="products" multiple placeholder="מוצרים">
 								<mat-option *ngFor="let product of allProducts" value="{{ product }}">{{ product.Product_Name }}</mat-option>
 							</mat-select>
-						</mat-form-field>
+						</mat-form-field> -->
 
-						<div class="report-table-popup__button-wrapper">
-							<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">החל</button>
+						<button mat-raised-button color="primary" type="button" (click)="isProductsPopupOpen = true">
+							הוסף מוצרים<span *ngIf="selectedProducts.value.length">({{ selectedProducts.value.length }})</span>
+						</button>
+
+					<div class="report-table-popup__button-wrapper">
+							<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">אשר</button>
 						</div>
 					</form>
 				</div>
@@ -161,3 +151,77 @@
 	</div>
 </div>
 <!-- end markup for sort popup -->
+
+<!-- markup for  products popup popup -->
+<div class="popup" *ngIf="isProductsPopupOpen">
+	<div class="overlay"></div>
+	<!-- <div class="popup__close" (click)="isProductsPopupOpen = false"></div> -->
+	<div class="order-cart__popup popup__content products">
+		<div class="order-cart__popup-block row">
+			<button class="order-cart__popup-button" (click)="isProductsPopupOpen = false">אשר</button>
+			<button class="order-cart__popup-button order-cart__popup-button_send" (click)="isProductsPopupOpen = false">סגור</button>
+		</div>
+		<div class="order-cart__popup-block row">
+			<div class="product-detail__button flex justify-align-center" (click)="addProductPressed = true">הוסף פריט</div>
+		</div>
+
+		<form [formGroup]="form" style="width: 100%" dir="rtl" *ngIf="addProductPressed">
+			<mat-form-field class="example-full-width" appearance="fill" style="width: 100%">
+				<mat-label>מוצרים</mat-label>
+				<input type="text" matInput [formControl]="products" [matAutocomplete]="auto" />
+				<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleProductSelect($event)">
+					<mat-option *ngFor="let product of allProductsSearch$ | async" [value]="product">
+						{{ product.Product_Name }}
+					</mat-option>
+				</mat-autocomplete>
+			</mat-form-field>
+		</form>
+		<div class="table-wrapper">
+			<table *ngIf="selectedProducts.value.length" class="product-table" dir="rtl">
+				<thead>
+					<tr>
+						<th style="min-width: 200px" #TableStart>מוצר</th>
+						<th style="min-width: 50px">אריזות</th>
+						<th style="min-width: 50px">יחידות</th>
+						<th style="min-width: 50px">מחיר</th>
+						<th style="min-width: 50px">בונוס</th>
+						<th style="min-width: 50px">מחק</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr *ngFor="let product of selectedProducts.value; let i = index">
+						<td>{{ product.ProductId + ' - ' + product.Product_Name }}</td>
+						<td>
+							<mat-form-field appearance="outline"><input matInput type="number" value="0" min="0" /></mat-form-field><span>({{ product.ItemPack }})</span>
+						</td>
+						<!-- <td><input type="number" value="0" min="0" /></td> -->
+						<td>
+							<mat-form-field appearance="outline"><input matInput type="number" value="0" min="0" /></mat-form-field>
+						</td>
+						<td>
+							<mat-form-field appearance="outline"><input matInput type="number" [value]="product.NetPrice" min="0" /></mat-form-field><span>({{ product.NetPrice }})</span>
+						</td>
+						<td>
+							<mat-form-field appearance="outline"><input matInput type="number" value="0" min="0" /></mat-form-field>
+						</td>
+						<!-- <td><mat-icon color="primary" style="cursor:pointer;" (click)="removeItem(i)">delete</mat-icon></td> -->
+						<td>
+							<button mat-icon-button (click)="removeItem(i)">
+								<mat-icon color="primary">delete</mat-icon>
+							</button>
+						</td>
+					</tr>
+					<!--
+						<tr>
+							<td>סה"כ</td>
+							<td class="bold">{{ totalYaad | shekels }}</td>
+					<td class="bold">{{ totalLastYearSales | shekels }}</td>
+					<td class="bold" *ngIf="!isFirstTime">{{ totalYaad2 | shekels }}</td>
+				</tr>
+				<tr></tr> -->
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+<!-- end markup for products popup  popup -->

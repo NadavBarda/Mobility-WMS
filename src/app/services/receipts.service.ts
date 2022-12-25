@@ -41,7 +41,7 @@ export class ReceiptsService {
     if (!this._ss.CustomerInformation && localStorage.getItem('CustomerInformation')) {
       this._ss.CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation')))
     }
-    
+
     return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts-trecipts/`)
   }
 
@@ -72,6 +72,7 @@ export class ReceiptsService {
   }
 
   postNewReceipt(body:NewReceiptBody){
+    
     return this._http.post(`${this._ss.CustomerInformation.CustServer}/mobil/post-new-receipt`,body)
   }
 
