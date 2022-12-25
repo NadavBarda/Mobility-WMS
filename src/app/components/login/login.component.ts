@@ -157,30 +157,34 @@ export class LoginComponent implements OnInit {
                         this._ss.UserNameConnected = this.VerifyUser.recordset[0].UserName
                         this._ss.AgentIdConnected = this.VerifyUser.recordset[0].AgentID
 
-                        if (this.VerifyUser.recordset[0].Logged === "1" && this._ss.CustomerInformation.CustExtra4 === '1') {
+                        if (this.VerifyUser.recordset[0].Logged === "1" &&
+                        this._ss.CustomerInformation.CustExtra4 === '1' ||
+                        (this._ss.CustomerInformation.CustExtra4 === '2' && this.VerifyUser.recordset[0].Admin !== 'true')) {
 
                           this.AlreadyLogged = true
                           this.Loading = false
 
-                        } else {
+                          return;
 
-                          localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
-                          localStorage.setItem('HasMultipleCompanys', this.VerifyUser.recordset[0].AgentExtra2)
-                          localStorage.setItem('UserName', this._ss.UserNameConnected)
-                          localStorage.setItem('AgentId', this._ss.AgentIdConnected)
-                          localStorage.setItem('SeeTotalPrice', this.VerifyUser.recordset[0].AgentExtra1)
-                          localStorage.setItem('OrderStatus', this.VerifyUser.recordset[0].AgentPhoneMobile)
-                          localStorage.setItem('Admin', this.VerifyUser.recordset[0].Admin)
-                          localStorage.setItem('HasMainGroup', this.VerifyUser.recordset[0].HasMainGroup)
-                          localStorage.setItem('IsHistFirst', this.VerifyUser.recordset[0].IsHistFirst)
-                          localStorage.setItem('hazaon', this.VerifyUser.recordset[0].hazaon)
-                          localStorage.setItem('ordon', this.VerifyUser.recordset[0].ordon)
-                          localStorage.setItem('reton', this.VerifyUser.recordset[0].reton)
-                          localStorage.setItem('ShowProfit', this.VerifyUser.recordset[0].ShowProfit)
-                          localStorage.setItem('AddProduct', this.VerifyUser.recordset[0].AddProduct)
-                          localStorage.setItem('CustNum', this.VerifyUser.recordset[0].CustNum)
-                          localStorage.setItem('IgnorMinPrice', this.VerifyUser.recordset[0].IgnorMinPrice)
-                          localStorage.setItem('Password', this.VerifyUser.recordset[0].Password)
+                        }
+
+                        localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
+                        localStorage.setItem('HasMultipleCompanys', this.VerifyUser.recordset[0].AgentExtra2)
+                        localStorage.setItem('UserName', this._ss.UserNameConnected)
+                        localStorage.setItem('AgentId', this._ss.AgentIdConnected)
+                        localStorage.setItem('SeeTotalPrice', this.VerifyUser.recordset[0].AgentExtra1)
+                        localStorage.setItem('OrderStatus', this.VerifyUser.recordset[0].AgentPhoneMobile)
+                        localStorage.setItem('Admin', this.VerifyUser.recordset[0].Admin)
+                        localStorage.setItem('HasMainGroup', this.VerifyUser.recordset[0].HasMainGroup)
+                        localStorage.setItem('IsHistFirst', this.VerifyUser.recordset[0].IsHistFirst)
+                        localStorage.setItem('hazaon', this.VerifyUser.recordset[0].hazaon)
+                        localStorage.setItem('ordon', this.VerifyUser.recordset[0].ordon)
+                        localStorage.setItem('reton', this.VerifyUser.recordset[0].reton)
+                        localStorage.setItem('ShowProfit', this.VerifyUser.recordset[0].ShowProfit)
+                        localStorage.setItem('AddProduct', this.VerifyUser.recordset[0].AddProduct)
+                        localStorage.setItem('CustNum', this.VerifyUser.recordset[0].CustNum)
+                        localStorage.setItem('IgnorMinPrice', this.VerifyUser.recordset[0].IgnorMinPrice)
+                        localStorage.setItem('Password', this.VerifyUser.recordset[0].Password)
 
 
                           this._ss.UpdateUserLoggedConnect({ AgentID: this._ss.AgentIdConnected }).subscribe(
@@ -191,7 +195,7 @@ export class LoginComponent implements OnInit {
                             }
                           )
 
-                        }
+
 
                       } else {
                         this.WrongPassOrName = true

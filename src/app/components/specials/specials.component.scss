@@ -89,6 +89,11 @@
 	flex-wrap: wrap;
 	justify-content: center;
 	direction: rtl;
+
+	&.products {
+		max-height: 80vh;
+		overflow-y: auto;
+	}
 }
 
 .order-cart__popup-image {
@@ -800,10 +805,52 @@ tbody {
 	}
 }
 
-.button-inside-form-field{
+.button-inside-form-field {
 	margin: 1.34375em;
 }
 
-.gap{
+.gap {
 	gap: 16px;
+}
+
+* {
+	& td {
+		&.bold {
+			font-weight: 700;
+		}
+	}
+}
+
+.table-wrapper {
+	width: 100%;
+	overflow-x: auto;
+	line-height: 26px;
+
+	& table.product-table {
+		border-collapse: collapse;
+		width: 100%;
+		direction: rtl;
+
+		tr:nth-child(even) {
+			background-color: #ddd;
+		}
+
+		th,
+		td {
+			border: 1px solid #dddddd;
+			text-align: center;
+			padding: 8px;
+			width: 100px;
+			position: relative;
+			& input,mat-form-field{
+				max-width: 5rem;
+			}
+			span{
+				position: absolute;
+				bottom: 0;
+				left:50%;
+				transform: translateX(-50%);
+			}
+		}
+	}
 }

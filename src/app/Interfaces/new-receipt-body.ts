@@ -5,6 +5,7 @@ export interface NewReceiptBody {
     ClientID: string;
     AgentID: string;
     receiptArray: ReceiptArray[];
+    failed?:boolean;
 }
 
 export interface ReceiptArray {

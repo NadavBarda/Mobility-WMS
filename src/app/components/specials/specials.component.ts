@@ -4,8 +4,14 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { FormControl } from '@angular/forms';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, map, Observable, startWith, Subject, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
+import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import { AllProducts } from 'src/app/Interfaces/all-products';
+
+interface Product extends AllProducts {
+
+}
 
 type Special = {
 	id: number;
@@ -116,9 +122,9 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	allSpecials = specialMock;
 	allSpecials$ = new BehaviorSubject<Special[]>([]);
 
-	allClients = [];
-	allProducts = [];
-	// selectedClients = [];
+	// allClients = [];
+	allProducts:Product[] = [];
+	allProductsSearch$ = new Observable<Product[]>();
 
 	allSpecialsSearch;
 
@@ -156,10 +162,15 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	destroy$: Subject<void> = new Subject();
 
-	clients = new FormControl<string[]>([],Validators.required);
-	products = new FormControl<string[]>([],Validators.required);
+	// clients = new FormControl<string[]>([],Validators.required);
+	products = new FormControl<Product | string>('');
+
+	selectedProducts = new FormControl<Product[]>([],[ValidateArrayLength]);
+
 
 	isEdittingSpecial = false;
+
+	isProductsPopupOpen = false;
 
 	form = this._fb.group({
 		name: ['', Validators.required],
@@ -167,9 +178,11 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		endDate: [this.dates.min, Validators.required],
 
 		status: [true, Validators.required],
-		clients: this.clients,
-		products: this.products,
+		// clients: this.clients,
+		selectedProducts:this.selectedProducts,
 	});
+
+	addProductPressed = false;
 
 	ngOnInit(): void {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -182,16 +195,23 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		const clients = localStorage.getItem('AllClients'),
-		products = localStorage.getItem('AllProducts');
+			products = localStorage.getItem('AllProducts');
 
 		if (!clients || !products) {
 			alert('אנא עדכן נתונים');
 			this.router.navigate(['home']);
 		}
 
-		this.allClients = JSON.parse(decompress(clients));
+		// this.allClients = JSON.parse(decompress(clients));
 		this.allProducts = JSON.parse(decompress(products));
 
+		this.allProductsSearch$ = this.products.valueChanges.pipe(
+			startWith(''),
+			map((value) => {
+				const name = typeof value === 'string' ? value : value?.Product_Name;
+				return name ? this._filter(name as string) : this.allProducts.slice(0, 50);
+			}),
+		);
 
 		this._ss.CompanyNumForDuplicate = null;
 
@@ -243,18 +263,24 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		//   this.getAllTeudot()
 		// }
 
-		// this.form.controls['Page'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-		// 	this.numOfItemsPerPage = Number(val);
-		// 	this.currentPage =
-		// 		Math.ceil(this.allSpecials.length / val) < this.currentPage
-		// 			? Math.ceil(this.allSpecials.length / val)
-		// 			: this.currentPage;
-		// });
-		// this.form.controls['FromDate'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-		// 	this.form.controls['ToDate'].reset();
 
-		// 	this.minDate = new Date(val);
-		// });
+	}
+
+	private _filter(name: string): any[] {
+		const filterValue = name.toLowerCase();
+
+		return this.allProducts.filter(product => product.Product_Name.toLowerCase().includes(filterValue));
+	}
+
+	displayFn(product: any): string {
+		return product && product.Product_Name && product.ProductId ? `${product.ProductId} - ${product.Product_Name}` : '';
+	}
+
+	handleProductSelect(event: MatAutocompleteSelectedEvent): void {
+		this.selectedProducts.setValue([...this.selectedProducts.value, event.option.value]);
+		this.products.reset();
+		this.addProductPressed = false;
+		// console.log({event:event.option.value});
 	}
 
 	getAllSpecials() {
@@ -306,13 +332,25 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		// }
 	}
 
+	handleDateChange(val: 'month' | 'year') {
+		const start = new Date(this.form.controls.startDate.value);
 
-	handleDateChange(val) {
+		if (val === 'month') {
+			start.setMonth(start.getMonth() + 1);
+		}
 
+		const date = val === 'month'
+		? start
+		: new Date(new Date(this.form.controls.startDate.value).getTime() + 1000 * 60 * 60 * 24 * 365);
+		this.form.controls.endDate.setValue(date);
 	}
 
-	changeDateSort(val) {
+	removeItem(i: number) {
+		this.selectedProducts.setValue(this.selectedProducts.value.splice(i, 1))
+	}
 
+	handleProductSubmit(){
+		this.isProductsPopupOpen = false;
 	}
 
 	activateSpecial(id: number) {
@@ -333,8 +371,8 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		this.allSpecials$.next(Object.values(hash));
 	}
 
-	resetClientSelection(){
-		this.form.controls.clients.setValue([]);
+	resetClientSelection() {
+		// this.form.controls.clients.setValue([]);
 	}
 
 	ngOnDestroy(): void {
@@ -357,8 +395,9 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		this.searchActive = value;
 	}
 
-	handleFormSubmit(){
+	handleFormSubmit() {
 		this.form.markAllAsTouched();
+		console.log(this.form);
 	}
 
 	handleAdvancedSearch() {
@@ -509,4 +548,11 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	// 			? 1
 	// 			: this.currentPage;
 	// }
+}
+
+export function ValidateArrayLength(control: AbstractControl<any[]>) {
+  if (!control.value.length) {
+    return { invalidArray: true };
+  }
+  return null;
 }

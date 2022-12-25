@@ -238,8 +238,8 @@
 		<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
 			{{ selectedTeudaToOpenPopup?.Client_Name }}
 		</div>
-		<div class="product-detail__title remarks" *ngIf="remarks"><span style="font-weight: 700">הערת תעודה:</span> {{ remarks }}</div>
-		<div class="product-detail-popup popup__content">
+		<div class="product-detail__title remarks" *ngIf="remarks.length && !isRemarkPopupOpen"><button mat-raised-button color="primary" (click)="isRemarkPopupOpen=true;">הצג הערות</button></div>
+		<div class="product-detail-popup popup__content" *ngIf="!isRemarkPopupOpen; else elseBlock;">
 			<div
 				class="popup__close"
 				(click)="handleClosePopup()"
@@ -279,5 +279,29 @@
 			</div>
 			<!-- <button class="product-detail__wrapper__send-changes-button" *ngIf="SeeTeudaLoaded" (click)="this.SeeTeudaLoaded = false;this.LoadingSeeTeuda = false;this.document.body.classList.remove('no-scroll');TeudotTableEach = [];TeudotEach=[]">אוקי</button> -->
 		</div>
+		<ng-template #elseBlock>
+			<div class="order-cart__popup popup__content">
+				<div class="popup__close" (click)="isRemarkPopupOpen = false"></div>
+				<div class="order-cart__popup-image image">
+					<img src="/assets/images/basket/cancel-icon.gif" alt="photo" />
+				</div>
+				<h2 class="order-cart__popup-title">הערות</h2>
+				<div class="order-cart__popup-block-wrapper">
+					<div class="order-cart__popup-block column" *ngFor="let remark of remarks; let i = index">
+						<h3 class="remark_title" *ngIf="remark">
+							{{ i | getRemarkHeader }}
+						</h3>
+						<div class="client-details__item-name margin-bottom" *ngIf="remark">
+							{{ remark }}
+						</div>
+					</div>
+				</div>
+			</div>
+		</ng-template>
 	</div>
+</div>
+
+<div class="popup" *ngIf="isRemarkPopupOpen">
+	<div class="overlay"></div>
+
 </div>

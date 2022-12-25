@@ -43,9 +43,11 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	showFilterPopup = false;
 
-	remarks = '';
+	remarks = [];
 
 	isB2B = location.pathname.includes('b2b');
+
+	isRemarkPopupOpen = false;
 
 	ngOnInit(): void {
 	console.log({isB2b: this.isB2B});
@@ -216,16 +218,16 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 								this.TeudotEachString = this.TeudotEach[0].DATAString;
 								this.TeudotEach = JSON.parse(this.TeudotEach[0].DATAString);
 
-								const arr = [
-									this.TeudotEach.TeudaRemark,
-									this.TeudotEach.TeudaRemark1,
-									this.TeudotEach.TeudaRemark2,
-									this.TeudotEach.TeudaRemark3,
-									this.TeudotEach.TeudaRemark4,
-									this.TeudotEach.TeudaRemark5,
-								].filter(r => r);
+								this.remarks = [
+									this.TeudotEach[0].TeudaRemark,
+									this.TeudotEach[0].TeudaRemark1,
+									this.TeudotEach[0].TeudaRemark2,
+									this.TeudotEach[0].TeudaRemark3,
+									this.TeudotEach[0].TeudaRemark4,
+									this.TeudotEach[0].TeudaRemark5,
+								].filter(r => r.length);
 
-								this.remarks = arr && arr.join(', ') + '.';
+								console.log({remarks: this.remarks,teuda: this.TeudotEach});
 
 								this.SeeTeudaLoaded = true;
 								this.LoadingSeeTeuda = false;
@@ -264,7 +266,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		this.TeudotTableEach = [];
 		this.selectedTeudaToOpenPopup = null;
 		this.TeudotEach = [];
-		this.remarks = '';
+		this.remarks = [];
 		document.body.classList.remove('no-scroll');
 	}
 
