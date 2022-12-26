@@ -83,6 +83,13 @@
             </div>
             <span class="report-dashboard__item-text">הקצאות לסוכן</span>
           </div>
+          <div class="report-dashboard__item report-dashboard__item_products col"
+            (click)="router.navigate(['dashboard-receipts-agent'])" *ngIf="_ss.CustomerInformation.CanProduceReceipt == '1' || _ss.CustomerInformation.CanProduceReceipt == '2'">
+            <div class="report-dashboard__item-photo image">
+              <img src="/assets/images/report/customers-icon.svg" alt="photo">
+            </div>
+            <span class="report-dashboard__item-text">ביצועים קבלות</span>
+          </div>
 
         </div>
 

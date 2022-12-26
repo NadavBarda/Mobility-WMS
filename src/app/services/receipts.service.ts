@@ -36,13 +36,18 @@ export class ReceiptsService {
 
   constructor(private _http:HttpClient, private _ss:StoreService) { }
 
-  getAllReceipts(){
+  getAllReceipts(options){
+
+    const params = {}
 
     if (!this._ss.CustomerInformation && localStorage.getItem('CustomerInformation')) {
       this._ss.CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation')))
     }
+    if (!options.isAdmin){
+      params['AgentID'] = this._ss.AgentIdConnected
+    }
 
-    return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts-trecipts/`)
+    return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts-trecipts/`,{params})
   }
 
   changeStatusOfReceipt(DocNum:string, TeudaStatus:number){
@@ -72,7 +77,7 @@ export class ReceiptsService {
   }
 
   postNewReceipt(body:NewReceiptBody){
-    
+
     return this._http.post(`${this._ss.CustomerInformation.CustServer}/mobil/post-new-receipt`,body)
   }
 

@@ -81,6 +81,7 @@ const routes: Routes = [
 	{ path: 'daily-report', component: DailyreportComponent },
 	{ path: 'daily-report-each', component: DailyreporteachComponent },
 	{ path: 'dashboard-receipts', component: DashboardReceiptsComponent },
+	{ path: 'dashboard-receipts-agent', component: DashboardReceiptsComponent },
 	{ path: 'dohot-agent-categories-performance', component: DohotAgentCategoriesPerformanceComponent },
 	{ path: 'doh-bakara', component: DohbakaraComponent },
 	{ path: 'doh-mechira', component: DohmechiraComponent },

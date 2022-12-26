@@ -25,7 +25,7 @@
 .order-product__item-count-info {
     width: 15px;
     height: 15px;
-    margin-right: 5px;
+    margin-left: 5px;
     border-radius: 50px;
     font-size: 10px;
     font-style: normal;
@@ -40,7 +40,7 @@
 
 
 .order-product__item-count-text {
-    margin-right: 5px;
+    margin-left: 5px;
     color: black;
     font-size: 16px;
     font-style: normal;

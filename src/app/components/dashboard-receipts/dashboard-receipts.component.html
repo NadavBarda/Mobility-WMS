@@ -7,7 +7,7 @@
 					<div class="header__arrow col image" (click)="history.back()">
 						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 					</div>
-					<div class="header__title col">ניהול קבלות - {{ _ss.CustomerInformation.CustName }}</div>
+					<div class="header__title col">{{isAdmin ?'ניהול קבלות - '+ _ss.CustomerInformation.CustName :'ביצועים קבלות'}}</div>
 					<div class="header__burger col image" (click)="Restart()" style="text-decoration: underline">
 						<b> איפוס </b>
 					</div>
@@ -539,7 +539,7 @@
 						[ngStyle]="{ 'z-index': EditTrueFalse || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup ? '99' : '999' }">
 						<tr>
 							<th style="background-color: white; width: 150px"><b>סה"כ</b></th>
-							<th style="background-color: white; width: 150px"><b>סומנו</b></th>
+							<!-- <th style="background-color: white; width: 150px"><b>סומנו</b></th> -->
 							<th style="background-color: white; width: 150px"><b>שורות</b></th>
 							<!-- <th style="background-color: white; width: 150px"><b>סינון מתקדם</b></th> -->
 						</tr>
@@ -548,11 +548,11 @@
 							<td>
 								<b>{{ TotalArray | number : '1.0-2' : 'en-US' }}</b>
 							</td>
-							<td>
+							<!-- <td>
 								<b>{{ TotalArrayChecked | number : '1.0-2' : 'en-US' }}</b>
-							</td>
+							</td> -->
 							<td>
-								<b>{{ ArrayChecked.length }}</b>
+								<b>{{ receipts.length }}</b>
 							</td>
 							<!-- <td class="justify-align-center">
 								<div class="report-table__button" (click)="showFilterPopup = true"></div>
@@ -572,14 +572,14 @@
 										<th class="report-table__table-head-name">תעודה</th>
 										<!-- <th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.EditTeuda === '1' && Admin === 'true'">ערוך קבלה</th> -->
 										<th class="report-table__table-head-code">שם לקוח</th>
-										<th class="report-table__table-head-quantity">סוכן</th>
+										<th class="report-table__table-head-quantity" *ngIf="isAdmin">סוכן</th>
 										<th class="report-table__table-head-quantity">סכום</th>
 										<th class="report-table__table-head-quantity">תאריך</th>
 										<th class="report-table__table-head-quantity">תשלום</th>
 										<th class="report-table__table-head-quantity">סטטוס</th>
 										<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys === '2'">חברה</th>
 										<th class="report-table__table-head-quantity">מספר קבלה</th>
-										<th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.CanProduceReceipt === '2'">אשר לביצוע</th>
+										<th class="report-table__table-head-quantity" *ngIf="isAdmin && _ss.CustomerInformation.CanProduceReceipt === '2'">אשר לביצוע</th>
 									</tr>
 								</thead>
 								<tbody class="report-table__table-body">
@@ -598,7 +598,7 @@
 										</td> -->
 
 										<td class="report-table__table-body-name clickable" (click)="openClientCardPopup(r)">{{ r[0].Client_Name }}</td>
-										<td class="report-table__table-body-quantity">{{ r[0].AgentID }}</td>
+										<td class="report-table__table-body-quantity" *ngIf="isAdmin">{{ r[0].AgentID }}</td>
 
 										<!-- ! Do not change number to currency. Yaron wants to keep it as number. 14/11/22 -->
 										<td class="report-table__table-body-quantity" dir="ltr">{{ r[0].DocTotal | number : '1.0-2' }}</td>
@@ -622,7 +622,7 @@
 											<input type="checkbox" style="height: 20px; width: 20px" (change)="OrderChecked(r[0].TeudaNum, r[0].TeudaTotalSum)" />
 										</td> -->
 
-										<td class="report-table__table-body-quantity" *ngIf="_ss.CustomerInformation.CanProduceReceipt === '2'">
+										<td class="report-table__table-body-quantity" *ngIf="isAdmin && _ss.CustomerInformation.CanProduceReceipt === '2'">
 											<div class="dashboard-tables__table-button" style="color: #38d88b"
 											*ngIf="!LoaingConfirm && r[0].TeudaStatus === 2" (click)="AdminConfirmOrder(r[0].DocNum)">
 											אישור

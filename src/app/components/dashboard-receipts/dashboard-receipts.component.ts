@@ -82,6 +82,8 @@ export class DashboardReceiptsComponent implements OnInit {
 
 	history = history;
 
+	isAdmin = !location.pathname.includes('agent');
+
 	// @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
 	ngOnInit(): void {
@@ -107,7 +109,7 @@ export class DashboardReceiptsComponent implements OnInit {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		if (this.Admin !== 'true' && this._ss.CustomerInformation.CanProduceReceipts !== '1' && this._ss.CustomerInformation.CanProduceReceipt !== '2' ) {
+		if (this.Admin !== 'true' && this.isAdmin && this._ss.CustomerInformation.CanProduceReceipts !== '1' && this._ss.CustomerInformation.CanProduceReceipt !== '2' ) {
 			this.router.navigate(['clients']);
 			return;
 		}
@@ -119,16 +121,16 @@ export class DashboardReceiptsComponent implements OnInit {
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
 		this.form = this._fb.group({
-			Month: ['', Validators.required],
-			Day: ['', Validators.required],
-			AgentChosen: ['', Validators.required],
-			Truck: ['', [Validators.required, Validators.minLength(6)]],
-			TruckAll: ['', [Validators.required, Validators.minLength(6)]],
-			TeudaQuantity: [0, [Validators.required, Validators.min(0)]],
-			TeudaPackQuantity: [0, [Validators.required, Validators.min(0)]],
-			TeudaBonusQuantity: [0, [Validators.required, Validators.min(0)]],
-			TeudaItemDiscount: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
-			TeudaPrice: [0, [Validators.required, Validators.min(0)]],
+			// Month: ['', Validators.required],
+			// Day: ['', Validators.required],
+			// AgentChosen: ['', Validators.required],
+			// Truck: ['', [Validators.required, Validators.minLength(6)]],
+			// TruckAll: ['', [Validators.required, Validators.minLength(6)]],
+			// TeudaQuantity: [0, [Validators.required, Validators.min(0)]],
+			// TeudaPackQuantity: [0, [Validators.required, Validators.min(0)]],
+			// TeudaBonusQuantity: [0, [Validators.required, Validators.min(0)]],
+			// TeudaItemDiscount: [0, [Validators.required, Validators.min(0), Validators.max(100)]],
+			// TeudaPrice: [0, [Validators.required, Validators.min(0)]],
 			Search: [''],
 			FromDate: ['', Validators.required],
 			ToDate: ['', [Validators.required, Validators.min(this.minDate.getTime())]],
@@ -178,7 +180,7 @@ export class DashboardReceiptsComponent implements OnInit {
 			this.TotalArray = 0;
 			this.TotalArrayChecked = 0;
 			this.ArrayChecked = [];
-			this.Teudot = [];
+			this.receipts = [];
 
 			this.form.controls['Status'].reset();
 			this.form.controls['DocType'].reset();
@@ -187,22 +189,22 @@ export class DashboardReceiptsComponent implements OnInit {
 			this.form.controls['ToDate'].reset();
 
 			if (val) {
-				this.Teudot = this.teudotOriginalResponse.filter(td =>
+				this.receipts = this._receipt.receipts.filter(rcp =>
 					new RegExp(val.toLowerCase().replace(/[\/*\+\-\?,]/g, ''), 'g').test(
-						('' + td.Client_Name + td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')).toLowerCase().replace(/[\/*\+\-\?,]/g, ''),
+						('' + rcp[0].Client_Name + rcp[0].DocNum + rcp[0].DocNewNum ).toLowerCase().replace(/[\/*\+\-\?,]/g, ''),
 					),
 				);
 
-				for (let x = 0; x < this.Teudot.length; x++) {
-					this.TotalArray += this.Teudot[x].TeudaTotalSum;
+				for (let x = 0; x < this.receipts.length; x++) {
+					this.TotalArray += this.receipts[x].TeudaTotalSum;
 				}
 				return;
 			}
 
-			this.Teudot = this.teudotOriginalResponse;
+			this.receipts = this._receipt.receipts;
 
-			for (let x = 0; x < this.Teudot.length; x++) {
-				this.TotalArray += this.Teudot[x].TeudaTotalSum;
+			for (let x = 0; x < this.receipts.length; x++) {
+				this.TotalArray += this.receipts[x].TeudaTotalSum;
 			}
 
 			this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
@@ -248,7 +250,8 @@ export class DashboardReceiptsComponent implements OnInit {
 				// 	console.log({mockReceiptsRes});
 				// 	return resolve()
 				// }
-				this._receipt.getAllReceipts().subscribe({
+				const options={isAdmin:this.isAdmin}
+				this._receipt.getAllReceipts(options).subscribe({
 					next: (res: any) => {
 						console.log(typeof res);
 						if (typeof res === 'string') {
@@ -828,8 +831,10 @@ export class DashboardReceiptsComponent implements OnInit {
 
 	public selectedTeudaToOpenPopup = null;
 	public seeTeuda(TeudaNum, index) {
-		console.log(this.Teudot);
-		console.log(index);
+		// console.log(this.Teudot);
+		// console.log(index);
+
+		return
 
 		this.selectedTeudaToOpenPopup = this.Teudot[index];
 		console.log(this.selectedTeudaToOpenPopup);
