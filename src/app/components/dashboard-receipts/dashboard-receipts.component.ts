@@ -269,9 +269,9 @@ export class DashboardReceiptsComponent implements OnInit {
 
 			this.receipts = this._receipt.receipts = Object.values(
 				response.recordset.reduce((prev, curr) => {
-					const doc = prev[curr.DocNum];
-					if (doc) {
-						doc.push(curr);
+
+					if (prev[curr.DocNum]) {
+						prev[curr.DocNum].push(curr);
 					} else {
 						prev[curr.DocNum] = [curr];
 					}
@@ -283,6 +283,10 @@ export class DashboardReceiptsComponent implements OnInit {
 			for (let i = 0; i < this.receipts.length; i++) {
 				const element = this.receipts[i];
 
+				// cheque mark if at least one of the payments is cheque, otherwise cash
+				element.cheque = element.find(el => el.Sug === 2);
+
+				// Sets for search parameters
 				this.Doc.add(element[0].TeudaTypeName);
 				this.AgentSet.add(element[0].AgentID);
 				this.statusSet.add(element[0].TeudaStatus);

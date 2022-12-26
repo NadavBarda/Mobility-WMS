@@ -89,6 +89,7 @@ import { FixHashtagInUrlPipe } from './Pipes/fix-hashtag-in-url.pipe';
 import { ShouldCheckboxBeMarkedPipe } from './Pipes/should-checkbox-be-marked.pipe';
 import { DashboardReceiptsComponent } from './components/dashboard-receipts/dashboard-receipts.component';
 import { NgMultiSelectDropDownModule } from 'ng-multiselect-dropdown';
+import { GetTeudaStatusPipe } from './Pipes/get-teuda-status.pipe';
 
 
 
@@ -174,6 +175,7 @@ import { NgMultiSelectDropDownModule } from 'ng-multiselect-dropdown';
     FixHashtagInUrlPipe,
     ShouldCheckboxBeMarkedPipe,
     DashboardReceiptsComponent,
+    GetTeudaStatusPipe,
   ],
   imports: [
     BrowserModule,
