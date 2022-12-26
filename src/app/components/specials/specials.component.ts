@@ -346,7 +346,8 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	}
 
 	removeItem(i: number) {
-		this.selectedProducts.setValue(this.selectedProducts.value.splice(i, 1))
+		this.selectedProducts.value.splice(i, 1);
+		this.selectedProducts.setValue(this.selectedProducts.value)
 	}
 
 	handleProductSubmit(){

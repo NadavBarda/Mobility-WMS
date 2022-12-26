@@ -5,13 +5,13 @@ import { Pipe, PipeTransform } from '@angular/core';
 })
 export class GetBonusNumberPipe implements PipeTransform {
 
-  transform(bonus: number, showProduct:string,teudaQty?:number,teudaPackQty?:number,unitsPerPack?:number): number {
+  transform(bonus: number, showProduct:string,specificCompanyVersion:string,teudaQty?:number,teudaPackQty?:number,unitsPerPack?:number): number {
 
-    if (!showProduct || showProduct !== '7') {
+    if (!showProduct || showProduct !== '7' && specificCompanyVersion !== '1') {
       return bonus;
     }
 
-    if (showProduct === '7' && !unitsPerPack) throw new Error('unitPerPack is required for showProduct 7');
+    if ((showProduct === '7' || specificCompanyVersion === '1') && !unitsPerPack) throw new Error('unitPerPack is required for showProduct 7 and specificCompanyVersion 1');
       return bonus + teudaQty + teudaPackQty * unitsPerPack;
 
   }

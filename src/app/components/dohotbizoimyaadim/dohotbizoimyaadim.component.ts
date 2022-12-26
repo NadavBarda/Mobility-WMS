@@ -261,7 +261,8 @@ export class DohotbizoimyaadimComponent implements OnInit {
       this.OneTeudaInfo = null
     } else {
       if (this.FirstPage === true) {
-        this.router.navigate(['dohot-bizoim'])
+        // this.router.navigate(['dohot-bizoim'])
+        history.back()
       } else {
         this.BizoimEach = null
         this.FirstPage = true

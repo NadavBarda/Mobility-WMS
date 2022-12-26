@@ -3638,7 +3638,7 @@
 									*ngIf="product.present && product.present.icon && Admin !== 'b2b'"
 									style="font-size: larger">
 									+<span id="Bonus{{ product.ProductId }}"
-										>{{ product.TeudaBonusQuantity | getBonusNumber : _ss.CustomerInformation.ShowProduct : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }}
+										>{{ product.TeudaBonusQuantity | getBonusNumber : _ss.CustomerInformation.ShowProduct:_ss.CustomerInformation.SpecificCompanyVersion : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }}
 									</span>
 								</div>
 								<div
@@ -3718,7 +3718,7 @@
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
-									<div class="order-product__item-count">
+									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1'">
 										<div class="order-product__item-count-number" style="color: green">אר :{{ product.TeudaPackQuantity }} \ יח :{{ product.TeudaQuantity }}</div>
 									</div>
 									<div
@@ -4007,12 +4007,8 @@
 					<div style="height: 350px"></div>
 				</cdk-virtual-scroll-viewport>
 
-				<!--========================================================================================================================================================================================-->
-				<!--========================================================================================================================================================================================-->
-				<!--========================================================================================================================================================================================-->
-				<!--========================================================================================================================================================================================-->
-				<!--========================================================================================================================================================================================-->
-				<!--========================================================================================================================================================================================-->
+				<!-- INLINE VIEW -->
+
 				<cdk-virtual-scroll-viewport
 					itemSize="276"
 					class="example-viewport"

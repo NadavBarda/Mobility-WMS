@@ -4,6 +4,7 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import {decompress} from 'lz-string';
+import { DateAdapter } from '@angular/material/core';
 
 @Component({
   selector: 'app-adminbizoaazmanot',
@@ -12,7 +13,8 @@ import {decompress} from 'lz-string';
 })
 export class AdminbizoaazmanotComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>,
+  ) { }
 
   public AdminSeeAgents
   public AgentPerDate
@@ -25,9 +27,22 @@ export class AdminbizoaazmanotComponent implements OnInit {
 
   agentsToGet = []
 
+  datesFilter = [new Date().toISOString().slice(0, 10)]
+
+  dateFilterFunction = (date:Date):boolean=>{
+    const dates = this.datesFilter
+    // if (date){
+    //   date.setHours(-2)
+    // }
+    return date ? dates.includes(date.toISOString().slice(0, 10)) : false
+  }
+
   //==============================================================================================================================================>
 
   ngOnInit(): void {
+
+		this._date.setLocale('he-IL');
+    this._date
 
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
     if (this._ss.CustomerInformation === null) {
@@ -49,7 +64,7 @@ export class AdminbizoaazmanotComponent implements OnInit {
     if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 
       this.form = this._fb.group({
-        Date: ["", Validators.required],
+        Date: [""],
       })
 
       this._ss.UserNameConnected = localStorage.getItem('UserName')
@@ -102,13 +117,18 @@ export class AdminbizoaazmanotComponent implements OnInit {
 
   public ChooseDate() {
 
+    console.log('activated',this.form.controls['Date'].value);
+
     this.Total = 0
 
     this.AdminSeeAgents = []
 
+    const fixedDate = new Date(this.form.controls['Date'].value)
+    fixedDate.setHours(+2)
+
     for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
 
-      if (this.AdminSeeAgentsMain[x].td.toString().slice(0, 10) === this.form.controls['Date'].value) {
+      if (this.AdminSeeAgentsMain[x].td.toString().slice(0, 10) === fixedDate.toISOString().slice(0, 10)) {
         this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x])
         this.Total += this.AdminSeeAgentsMain[x].sum1
 
@@ -120,6 +140,7 @@ export class AdminbizoaazmanotComponent implements OnInit {
 
   public ResetDate() {
     this.AdminSeeAgents = this.AdminSeeAgentsMain
+    this.form.controls['Date'].reset()
   }
 
   public First = true
@@ -196,11 +217,16 @@ export class AdminbizoaazmanotComponent implements OnInit {
         this.AdminSeeAgentsMain = this.AdminSeeAgents
 
         const companiesSet:Set<number> = new Set()
+        const datesSet:Set<string> = new Set()
 
         for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
 
           // Boy do I love Set. Much faster than .filter
           companiesSet.add(this.AdminSeeAgentsMain[x].cm)
+          const fixedDate = new Date(this.AdminSeeAgentsMain[x].td)
+          fixedDate.setHours(-2)
+
+          datesSet.add(fixedDate.toISOString().slice(0, 10))
 
           if (this.AdminSeeAgentsMain[x].td.toString().slice(0, 10) === this.TodayDate.toString().slice(0, 10)) {
             this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x])
@@ -210,10 +236,14 @@ export class AdminbizoaazmanotComponent implements OnInit {
 
         }
 
+        this.datesFilter = [...datesSet];
+
         this.shouldShowCompanies = [...companiesSet].length
 
       }
     )
   }
+
+
 
 }
