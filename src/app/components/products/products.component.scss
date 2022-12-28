@@ -2311,3 +2311,7 @@ tr:nth-child(even) {
 .filter-sort__row-block[data-show-before='false']::before {
 	display: none;
 }
+
+.mat-radio-button ~ .mat-radio-button {
+	margin-right: 16px;
+  }

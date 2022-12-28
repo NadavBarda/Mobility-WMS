@@ -115,7 +115,9 @@
 							_update.isUpdateReadyAndInstalled === false &&
 							_update.hasVersionUpdateFailed === false
 						">
-						<div class="menu__item menu__item_right" (click)="_router.navigate(['dohot-bizoim-azmanot-b2b-only'])">
+						<div class="menu__item menu__item_right"
+						*ngIf="_ss.CustomerInformation.B2BOptions === '2'"
+						(click)="_router.navigate(['dohot-bizoim-azmanot-b2b-only'])">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">דוח הזמנות</div>
 						</div>

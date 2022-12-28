@@ -1,11 +1,12 @@
 import { Component, OnInit, ViewChild, OnDestroy, ElementRef, Input } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
 import { Subscription, Observable, fromEvent, catchError, throwError } from 'rxjs';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
+import { MatRadioButton } from '@angular/material/radio';
 
 
 @Component({
@@ -107,15 +108,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   AllOrder$
 
+  groupSort = new FormControl('1')
+
   // isTestEnv = true
   isTestEnv = location.href.includes('test.mobilityltd')
-  performance = [{ name: 'Products Component', time: performance.now() }]
+  performance = this._ss.performance
+
+  profitNumber = 0
 
 
   @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
   async ngOnInit() {
 
-    console.log(performance.now(), "Products Component");
+    this.performance.push({ name: 'products', time: performance.now() });
 
 
     this.form = this._fb.group({
@@ -507,9 +512,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
           }
         }
 
-        ///////////////////////////////////////////////////////////
-        ///////////////////////////////////////////////////////////
-
         if (this._ss.CustomerInformation.CustChange8 == '1' && !this._ss.allGroupDiscounts.length) {
           const response = confirm('חלה תקלה בעת חישוב הנחות קבוצתיות, האם לנסות שוב?')
 
@@ -577,9 +579,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
           }
         }
 
+        const productHashMap = this.AllProductsSearch.reduce((acc, product) => {
+          acc[product.ProductId] = product
+          return acc
+        },{})
+
         for (const mehiron of this.FilterMehironim) {
 
-          const product = this.AllProductsSearch.find(ob => ob.ProductId === mehiron.it);
+          const product =  productHashMap[mehiron.it]
 
           if (product) {
 
@@ -980,6 +987,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 //--נקנו לאחרונה
 
                 if (this.IsHistFirst === '1') {
+                  this.performance.push({ name: "isHistFirst 1", time: performance.now()})
                   for (let x = 0; x < this.AllProductsSearch.length; x++) {
                     if (this._ss.DocType === 74) {
                       this.AllProductsSearch[x].qt = 0
@@ -988,6 +996,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
                       this.SaveSectionSearch.push(this.AllProductsSearch[x])
                     }
                   }
+
+
                   if (this.SaveSectionSearch.length !== 0) {
 
                     if (this.SeeDateOrNumOfTimes === 'true') {
@@ -1014,14 +1024,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                       this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
 
-                      // this.Groups = []
-                      // for (let x = 0; x < this.GroupsSearch.length; x++) {
-                      //   let data = this.SaveSectionSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                      //   if (data !== undefined) {
-                      //     this.Groups.push(this.GroupsSearch[x])
-                      //   }
-                      // }
-
                     }
 
                   } else {
@@ -1037,6 +1039,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
                     }
                   }
                 } else {
+                  this.performance.push({ name: "isHistFirst 2", time: performance.now()})
+
                   for (let x = 0; x < this.AllProductsSearch.length; x++) {
                     if (this._ss.DocType === 74) {
                       this.AllProductsSearch[x].qt = 0
@@ -1067,6 +1071,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
                   this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
                   this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
                 }
+
+                this.performance.push({ name: "before filter", time: performance.now()})
                 setTimeout(() => {
                   this.FilterProductName()
                   this.GeneralFunction()
@@ -1459,6 +1465,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 }
               }
 
+              this.performance.push({ name: 'before specpricesswithnumoftimes', time: performance.now() })
+
               const specPriceSsWithNumOfTimes = this._ss.SpecPriceSs.filter(spec => spec.NumOfTimes > 0)
 
               for (let x = 0; x < this.AllProductsSearch.length; x++) {
@@ -1588,6 +1596,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               //--טבלת מבצע
 
+              this.performance.push({ name: 'after specpricesswithnumoftimes', time: performance.now() })
+
+
               //--נקנו לאחרונה
 
               if (this.IsHistFirst === '1') {
@@ -1624,14 +1635,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
                     const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
 
                     this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
-
-                    // this.Groups = []
-                    // for (let x = 0; x < this.GroupsSearch.length; x++) {
-                    //   let data = this.SaveSectionSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                    //   if (data !== undefined) {
-                    //     this.Groups.push(this.GroupsSearch[x])
-                    //   }
-                    // }
 
                   }
 
@@ -1714,6 +1717,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+
+    this._ss.performance = []
     this.windowVisibilitySubscription$.unsubscribe()
 
     const shouldKeepOrder = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0)
@@ -1806,6 +1811,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
       }
 
     }
+
+    this._ss.performance.push({name: 'filter finish', time: performance.now()})
 
   }
 
@@ -3246,6 +3253,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
       }, 100);
 
 
+      this._ss.performance.push({name: 'GeneralFunction', time: performance.now()})
 
   }
 
@@ -5383,6 +5391,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
           this.CommentsProduct[x].HeadLineStr = str.toString().toLowerCase()
         }
 
+        const profit = this.CommentsProduct.find((item) => item.HeadLineStr === " מחיר מכירה ");
+
+        if (profit){
+          console.log('found profit');
+          this.profitNumber = profit.DataLineStr
+        }
+
 
       }
     )
@@ -5493,6 +5508,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
             let str = this.CommentsProduct[x].HeadLineStr
             this.CommentsProduct[x].HeadLineStr = str.toString().toLowerCase()
+          }
+
+          const profit = this.CommentsProduct.find((item) => item.HeadLineStr === " מחיר מכירה ");
+
+          if (profit){
+            console.log('found profit');
+            this.profitNumber = profit.DataLineStr
           }
 
           if (this._ss.CustNum === "10393") {
@@ -6093,6 +6115,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
   }
 
+  changeDepartmentSort(ev: {source:MatRadioButton,value:string}): void {
+
+    if (ev.value === '1') {
+      this.Groups.sort((a, b) => a.GroupId.localeCompare(b.GroupId));
+    }
+
+    if (ev.value === '2') {
+      this.Groups.sort((a, b) => a.GroupName.localeCompare(b.GroupName));
+    }
+  }
+
   ResetGroups() {
 
     if (this.HasMainGroup === '1') {
@@ -6150,6 +6183,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   picname = ''
 
   showHideProductDetailPopup(value: boolean): void {
+    this.profitNumber = 0
     this.addRemoveBodyClass(value);
 
     this.showProductDetailPopup = value;

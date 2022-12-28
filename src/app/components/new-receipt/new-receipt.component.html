@@ -19,7 +19,7 @@
 					<div class="shop-activity__item">
 						<div class="shop-activity__item-row shop-activity__item-row_gray row">
 							<div class="shop-activity__item-title">לתשלום:</div>
-							<div class="shop-activity__item-text shop-activity__item-text_bold">{{ totalLeftToPay | shekels }}</div>
+							<div class="shop-activity__item-text shop-activity__item-text_bold" [ngClass]="{'invalid-color':totalLeftToPay > 0, 'valid-color':totalLeftToPay < 0}">{{ totalLeftToPay | shekels }}</div>
 						</div>
 						<div class="shop-activity__item-row shop-activity__item-row_gray row">
 							<div class="shop-activity__item-title">מס קבלה:</div>
