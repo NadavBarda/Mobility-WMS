@@ -84,7 +84,7 @@
           </div>
 
           <div class="report-dashboard__item report-dashboard__item_performence col"
-          *ngIf="_ss.CustomerInformation.B2BOptions === '1'"
+          *ngIf="_ss.CustomerInformation.B2BOptions === '1' || _ss.CustomerInformation.B2BOptions === '2'"
           (click)="router.navigate(['mobilitydashbord-B2B'])">
             <div class="report-dashboard__item-photo image">
               <img src="/assets/images/report/performence-icon.svg" alt="photo">

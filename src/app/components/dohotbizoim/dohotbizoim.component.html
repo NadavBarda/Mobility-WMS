@@ -62,7 +62,7 @@
             <span class="report-dashboard__item-text">ביצועים הזמנות</span>
           </div>
 
-          <div class="report-dashboard__item report-dashboard__item_products col" *ngIf="_ss.CustomerInformation.B2BOptions === '1'" (click)="router.navigate(['dohot-bizoim-azmanot-b2b'])">
+          <div class="report-dashboard__item report-dashboard__item_products col" *ngIf="_ss.CustomerInformation.B2BOptions === '1' || _ss.CustomerInformation.B2BOptions === '2'" (click)="router.navigate(['dohot-bizoim-azmanot-b2b'])">
             <div class="report-dashboard__item-photo image">
               <img src="/assets/images/report/customers-icon.svg" alt="photo">
             </div>

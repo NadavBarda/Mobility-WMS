@@ -119,6 +119,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	destroy$ = new Subject<void>();
 
+
+
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
@@ -1238,6 +1240,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._ss.CheckMinPrice = CheckMinPrice;
 
 		this._ss.AllClientsHold = this.AllClients;
+
+		this._ss.performance.push({name: 'MoveToProductsOrderType', time: performance.now()})
 
 		setTimeout(() => {
 			this.router.navigate(['products']);

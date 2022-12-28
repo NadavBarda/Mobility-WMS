@@ -112,7 +112,13 @@
 				'order-filters_hide': scrollType === scrollTypes.Down
 			}">
 			<div class="content">
-				<div class="order-filters__row row">
+				<div class="order-filters__row row" *ngIf="isTestEnv" style=" flex-direction: column;">
+					<div class="order-filters__title">Test environment</div>
+					<p *ngFor="let p of performance">
+						{{ p.name }}: {{ p.time }}
+					</p>
+				</div>
+				<div class="order-filters__row row" *ngIf="!isTestEnv">
 					<div class="filter-sort__row filter-sort__row_view" *ngIf="windowWidth < 768">
 						<div
 							class="filter-sort__row-view-type filter-sort__row-view-type_big"
@@ -340,8 +346,8 @@
 												<div
 													class="product-detail__item-info-title"
 													style="font-size: 15px; font-weight: bold"
-													[style.color]="_ss.CustomerInformation?.SeeBarcode === '2' ? 'blue' : 'black'">
-													{{ _ss.CustomerInformation?.SeeBarcode === '2' ? ap.RE.split(':')[0] + ': ' : 'ברקוד:' }}
+													[style.color]="_ss.CustomerInformation.SeeBarcode === '2' ? 'blue' : 'black'">
+													{{ _ss.CustomerInformation.SeeBarcode === '2' ? ap.RE.split(':')[0] + ': ' : 'ברקוד:' }}
 												</div>
 												<div
 													class="product-detail__item-info-number"
@@ -461,6 +467,7 @@
 												<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
 													{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : 'מחיר' }}
 													<span [ngStyle]="{ color: ap.NetPrice !== ap.ShowPrice ? '#38D88B' : '' }">{{ ap.NetPrice | number : '1.0-2' : 'en-US' }} </span>
+													<span *ngIf="_ss.CustomerInformation.ProductExtraInfo === '2'">({{(ap.NetPrice / profitNumber ) * 100 | number: '1.0-2' : 'en-US' }}%)</span>
 												</div>
 												<div
 													class="order-product__item-present-block-input order-product__item-present-block-input_big"
@@ -3686,7 +3693,7 @@
 									{{ product.Product_Name.toString().slice(0, 39) }}
 								</h2>
 								<div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct !== '1' && _ss.CustomerInformation.ShowProduct !== '7'">
-									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1'">
+									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1' && _ss.CustomerInformation.SeeProductId !== '2' ">
 										<div class="order-product__item-count-text">קוד:</div>
 										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
 									</div>
@@ -5441,6 +5448,13 @@
 			</div>
 
 			<div class="order-popup__header-title">מחלקות</div>
+		</div>
+		<div class="row flex flex-column" style=" text-align: right; direction: rtl;">
+			<b>מיון: </b>
+			<mat-radio-group color="primary" dir="rtl" (change)="changeDepartmentSort($event)" [formControl]="groupSort">
+				<mat-radio-button #main value="1">קוד</mat-radio-button>
+				<mat-radio-button value="2">א'-ב'</mat-radio-button>
+			</mat-radio-group>
 		</div>
 		<div class="order-popup__content" *ngIf="!showDepartmentsList" style="padding-bottom: 100px">
 			<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)">

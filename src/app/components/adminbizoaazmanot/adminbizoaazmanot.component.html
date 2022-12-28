@@ -24,13 +24,15 @@
     <form [formGroup]="form" dir="rtl">
       <div class="row flex gap">
 
-        <mat-form-field color="primary">
+        <mat-form-field color="primary" style="max-width:30%">
           <mat-label>לפי תאריך</mat-label>
           <input readonly="true" formControlName="Date" (dateChange)="ChooseDate()" matInput [matDatepicker]="picker" [matDatepickerFilter]="dateFilterFunction" (click)="picker.open()" />
           <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
           <mat-datepicker #picker ></mat-datepicker>
         </mat-form-field>
         <button mat-raised-button (click)="ResetDate()" style="height:50%;align-self: center;" color="primary">כל המכירות</button>
+        <div style="margin-top: 10px;font-size: 15.5px;font-weight: 425;">סה"כ: {{this.Total | number:'1.0-2':'en-US'}}
+        </div>
       </div>
     </form>
 

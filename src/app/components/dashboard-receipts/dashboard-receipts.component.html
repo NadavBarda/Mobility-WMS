@@ -572,6 +572,7 @@
 										<th class="report-table__table-head-name">תעודה</th>
 										<!-- <th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.EditTeuda === '1' && Admin === 'true'">ערוך קבלה</th> -->
 										<th class="report-table__table-head-code">שם לקוח</th>
+										<th class="report-table__table-head-code">מפתח</th>
 										<th class="report-table__table-head-quantity" *ngIf="isAdmin">סוכן</th>
 										<th class="report-table__table-head-quantity">סכום</th>
 										<th class="report-table__table-head-quantity">תאריך</th>
@@ -598,6 +599,7 @@
 										</td> -->
 
 										<td class="report-table__table-body-name clickable" (click)="openClientCardPopup(r)">{{ r[0].Client_Name }}</td>
+										<td class="report-table__table-body-name" >{{ r[0].ClientID }}</td>
 										<td class="report-table__table-body-quantity" *ngIf="isAdmin">{{ r[0].AgentID }}</td>
 
 										<!-- ! Do not change number to currency. Yaron wants to keep it as number. 14/11/22 -->
