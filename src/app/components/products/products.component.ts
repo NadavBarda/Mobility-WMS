@@ -107,9 +107,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   AllOrder$
 
+  // isTestEnv = true
+  isTestEnv = location.href.includes('test.mobilityltd')
+  performance = [{ name: 'Products Component', time: performance.now() }]
+
 
   @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
   async ngOnInit() {
+
+    console.log(performance.now(), "Products Component");
 
 
     this.form = this._fb.group({
@@ -150,6 +156,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
       return
     }
 
+
+    // TODO Figure out how to denest this. Last Time I tried it broke the app for some users
     if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
 
     } else {
@@ -334,6 +342,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
       if (localStorage.getItem('HasMainGroup') !== null) {
         this.HasMainGroup = localStorage.getItem('HasMainGroup')
         if (this.HasMainGroup === "1") {
+
+          this.performance.push({ name: "has main group", time: performance.now()})
 
           this.HasMahlakotMain = 1
 
@@ -600,6 +610,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
         if (this.online === true && this._ss.CustomerInformation.SkipRequest !== '1') {
 
+          this.performance.push({ name: "start online", time: performance.now()})
+
           if (this._ss.DocType === 88) {
             this.ExtraInfoClient = true
             this._ss.GetAllPricesShirion().subscribe({
@@ -650,15 +662,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 if (this.HasMahlakotMain !== 1) {
 
-                  this.Groups = []
-                  for (let x = 0; x < this.GroupsSearch.length; x++) {
-                    let data = this.AllProductsSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                    if (data !== undefined) {
-                      this.Groups.push(this.GroupsSearch[x])
-                    }
-                  }
+                  const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-                  this.GroupsSearch = this.Groups
+                  this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+
                 }
 
 
@@ -717,15 +724,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                   if (this.HasMahlakotMain !== 1) {
 
-                    this.Groups = []
-                    for (let x = 0; x < this.GroupsSearch.length; x++) {
-                      let data = this.AllProductsSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                      if (data !== undefined) {
-                        this.Groups.push(this.GroupsSearch[x])
-                      }
-                    }
+                    const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-                    this.GroupsSearch = this.Groups
+                    this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+
                   }
 
 
@@ -861,15 +863,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                   if (this.HasMahlakotMain !== 1) {
 
-                    this.Groups = []
-                    for (let x = 0; x < this.GroupsSearch.length; x++) {
-                      let data = this.AllProductsSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                      if (data !== undefined) {
-                        this.Groups.push(this.GroupsSearch[x])
-                      }
-                    }
+                    const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-                    this.GroupsSearch = this.Groups
+                    this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+
                   }
 
                 } else {
@@ -887,6 +884,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
                   this.OnlyRespondVAllProducts = this.AllProductsSearch
 
                 }
+
+          this.performance.push({ name: "cm 0", time: performance.now()})
+
                 //--טבלת מבצע
                 if (this._ss.OneClientInfo.HM === 1 && this.online === true) {
                   this.OnMivza = true
@@ -1009,13 +1009,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
                     this.AllProducts = this.SaveSectionSearch
 
                     if (this.HasMainGroup !== "1") {
-                      this.Groups = []
-                      for (let x = 0; x < this.GroupsSearch.length; x++) {
-                        let data = this.SaveSectionSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                        if (data !== undefined) {
-                          this.Groups.push(this.GroupsSearch[x])
-                        }
-                      }
+
+                      const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
+
+                      this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
+
+                      // this.Groups = []
+                      // for (let x = 0; x < this.GroupsSearch.length; x++) {
+                      //   let data = this.SaveSectionSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
+                      //   if (data !== undefined) {
+                      //     this.Groups.push(this.GroupsSearch[x])
+                      //   }
+                      // }
 
                     }
 
@@ -1025,15 +1030,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                     if (this.HasMahlakotMain !== 1) {
 
-                      this.Groups = []
-                      for (let x = 0; x < this.GroupsSearch.length; x++) {
-                        let data = this.AllProductsSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                        if (data !== undefined) {
-                          this.Groups.push(this.GroupsSearch[x])
-                        }
-                      }
+                      const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-                      this.GroupsSearch = this.Groups
+                      this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+
                     }
                   }
                 } else {
@@ -1046,15 +1046,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                   if (this.HasMahlakotMain !== 1) {
 
-                    this.Groups = []
-                    for (let x = 0; x < this.GroupsSearch.length; x++) {
-                      let data = this.AllProductsSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                      if (data !== undefined) {
-                        this.Groups.push(this.GroupsSearch[x])
-                      }
-                    }
+                    const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-                    this.GroupsSearch = this.Groups
+                    this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+
                   }
                 }
 
@@ -1202,15 +1197,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                     if (this.HasMahlakotMain !== 1) {
 
-                      this.Groups = []
-                      for (let x = 0; x < this.GroupsSearch.length; x++) {
-                        let data = this.AllProductsSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                        if (data !== undefined) {
-                          this.Groups.push(this.GroupsSearch[x])
-                        }
-                      }
+                      const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-                      this.GroupsSearch = this.Groups
+                      this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+
                     }
 
                   } else {
@@ -1286,13 +1276,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
                       this.AllProducts = this.SaveSectionSearch
 
                       if (this.HasMainGroup !== "1") {
-                        this.Groups = []
-                        for (let x = 0; x < this.GroupsSearch.length; x++) {
-                          let data = this.SaveSectionSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                          if (data !== undefined) {
-                            this.Groups.push(this.GroupsSearch[x])
-                          }
-                        }
+
+                        const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
+
+                        this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
+
+                        // this.Groups = []
+                        // for (let x = 0; x < this.GroupsSearch.length; x++) {
+                        //   let data = this.SaveSectionSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
+                        //   if (data !== undefined) {
+                        //     this.Groups.push(this.GroupsSearch[x])
+                        //   }
+                        // }
 
                       }
 
@@ -1302,15 +1297,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                       if (this.HasMahlakotMain !== 1) {
 
-                        this.Groups = []
-                        for (let x = 0; x < this.GroupsSearch.length; x++) {
-                          let data = this.AllProductsSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                          if (data !== undefined) {
-                            this.Groups.push(this.GroupsSearch[x])
-                          }
-                        }
+                        const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-                        this.GroupsSearch = this.Groups
+                        this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+
                       }
                     }
                   } else {
@@ -1323,15 +1313,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                     if (this.HasMahlakotMain !== 1) {
 
-                      this.Groups = []
-                      for (let x = 0; x < this.GroupsSearch.length; x++) {
-                        let data = this.AllProductsSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                        if (data !== undefined) {
-                          this.Groups.push(this.GroupsSearch[x])
-                        }
-                      }
+                      const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-                      this.GroupsSearch = this.Groups
+                      this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+
                     }
                   }
 
@@ -1413,15 +1398,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
               this.AllProducts = this.AllProductsSearch
 
-              this.Groups = []
-              for (let x = 0; x < this.GroupsSearch.length; x++) {
-                let data = this.AllProductsSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                if (data !== undefined) {
-                  this.Groups.push(this.GroupsSearch[x])
-                }
-              }
+              const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-              this.GroupsSearch = this.Groups
+              this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
 
               this.ExtraInfoClient = false
@@ -1562,15 +1541,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 if (this.HasMahlakotMain !== 1) {
 
-                  this.Groups = []
-                  for (let x = 0; x < this.GroupsSearch.length; x++) {
-                    let data = this.AllProductsSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                    if (data !== undefined) {
-                      this.Groups.push(this.GroupsSearch[x])
-                    }
-                  }
+                  const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-                  this.GroupsSearch = this.Groups
+                  this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+
                 }
 
               } else {
@@ -1646,13 +1620,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
                   this.AllProducts = this.SaveSectionSearch
 
                   if (this.HasMainGroup !== "1") {
-                    this.Groups = []
-                    for (let x = 0; x < this.GroupsSearch.length; x++) {
-                      let data = this.SaveSectionSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                      if (data !== undefined) {
-                        this.Groups.push(this.GroupsSearch[x])
-                      }
-                    }
+
+                    const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
+
+                    this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
+
+                    // this.Groups = []
+                    // for (let x = 0; x < this.GroupsSearch.length; x++) {
+                    //   let data = this.SaveSectionSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
+                    //   if (data !== undefined) {
+                    //     this.Groups.push(this.GroupsSearch[x])
+                    //   }
+                    // }
 
                   }
 
@@ -1662,15 +1641,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                   if (this.HasMahlakotMain !== 1) {
 
-                    this.Groups = []
-                    for (let x = 0; x < this.GroupsSearch.length; x++) {
-                      let data = this.AllProductsSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                      if (data !== undefined) {
-                        this.Groups.push(this.GroupsSearch[x])
-                      }
-                    }
+                    const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-                    this.GroupsSearch = this.Groups
+                    this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+
                   }
                 }
               } else {
@@ -1683,15 +1657,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 if (this.HasMahlakotMain !== 1) {
 
-                  this.Groups = []
-                  for (let x = 0; x < this.GroupsSearch.length; x++) {
-                    let data = this.AllProductsSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                    if (data !== undefined) {
-                      this.Groups.push(this.GroupsSearch[x])
-                    }
-                  }
+                  const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-                  this.GroupsSearch = this.Groups
+                  this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+
                 }
               }
 
@@ -2909,13 +2878,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
 
     if (this.HasMainGroup !== "1") {
-      this.Groups = []
-      for (let x = 0; x < this.GroupsSearch.length; x++) {
-        let data = this.SaveSectionSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-        if (data !== undefined) {
-          this.Groups.push(this.GroupsSearch[x])
-        }
-      }
+
+      const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
+
+      this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
+
+      // this.Groups = []
+      // for (let x = 0; x < this.GroupsSearch.length; x++) {
+      //   let data = this.SaveSectionSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
+      //   if (data !== undefined) {
+      //     this.Groups.push(this.GroupsSearch[x])
+      //   }
+      // }
     }
 
     for (let x = 0; x < this.AllProducts.length; x++) {

@@ -112,7 +112,13 @@
 				'order-filters_hide': scrollType === scrollTypes.Down
 			}">
 			<div class="content">
-				<div class="order-filters__row row">
+				<div class="order-filters__row row" *ngIf="isTestEnv" style="    flex-direction: column;">
+					<div class="order-filters__title">Test environment</div>
+					<p *ngFor="let p of performance">
+						{{ p.name }}: {{ p.time }}
+					</p>
+				</div>
+				<div class="order-filters__row row" *ngIf="!isTestEnv">
 					<div class="filter-sort__row filter-sort__row_view" *ngIf="windowWidth < 768">
 						<div
 							class="filter-sort__row-view-type filter-sort__row-view-type_big"

@@ -642,7 +642,7 @@
 										</td>
 										<td class="report-table__table-body-quantity" *ngIf="SeeTrucks === '1' && t.TruckNum !== ''" style="color: green">{{ t.TruckNum }}</td>
 										<td class="report-table__table-body-quantity" [ngStyle]="{ color: t.TuedaErpDocNum && t.TeudaStatus === 1 ? '#36c836' : 'initial' }">
-											{{ t?.TuedaErpDocNum || t.TeudaNewNum }}
+											{{ t.TuedaErpDocNum }}
 										</td>
 
 										<td class="report-table__table-body-quantity" *ngIf="SeeTrucks !== '1'">

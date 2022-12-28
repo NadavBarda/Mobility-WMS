@@ -75,7 +75,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V624.7"
+   VersionNumber = "V624.8"
 
    SaveTeudotDohot = null
 
@@ -1114,6 +1114,10 @@ export class StoreService {
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/agentsforadmin/' + this.AgentIdConnected)
 
+  }
+
+  getB2BOnlyOrders(){
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/b2b-orders/' + this.AgentIdConnected)
   }
 
   getItemExtraProducts() {

@@ -45,7 +45,8 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	remarks = [];
 
-	isB2B = location.pathname.includes('b2b');
+	isB2B = location.pathname.includes('b2b-to-agent');
+	isB2BOnly = location.pathname.includes('b2b-only');
 
 	isRemarkPopupOpen = false;
 
@@ -68,7 +69,15 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 
-		const method =  !this.isB2B ? 'GetAllOrdersOneAgent' : 'getB2BOrders';
+		let method = 'GetAllOrdersOneAgent'
+
+		if (this.isB2B){
+			method = 'getB2BOrders';
+		}
+
+		if (this.isB2BOnly){
+			method = 'getB2BOnlyOrders';
+		}
 
 		this._ss[method]().subscribe(res => {
 			this.AllOrdersBitzoimPerAgent = res;
