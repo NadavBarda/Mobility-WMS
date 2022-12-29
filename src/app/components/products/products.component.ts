@@ -6335,7 +6335,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
-  async openDialog(ProductId) {
+  async openDialog(product) {
 
 
     this.MinAlertChangePrice = false
@@ -6348,23 +6348,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.CommentsProduct = []
 
     this.ShowHelpLine = false
-    this.testpop = this.AllProducts.find(prd => prd.ProductId === ProductId)
+    this.testpop = product
 
     console.log(this.testpop);
 
     this.GeneralFunction()
 
-    if (this._ss.CustomerInformation.IsPackDefault === '1') {
-      setTimeout(() => {
-        document.getElementById("Arizot" + ProductId).focus()
-      }, 100);
-    }
-
-
-
     //PRODUCT IS IN LOWER CASE !!!!!!!!!
     setTimeout(() => {
-      this._ss.GetHearotPerProduct(ProductId).subscribe(
+      this._ss.GetHearotPerProduct(product.ProductId).subscribe(
         res => {
 
           this.CommentsProduct = res
@@ -6379,7 +6371,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           this.dialog.openDialogs[0].componentInstance.data.CommentsProduct = this.CommentsProduct
 
           if (this._ss.CustNum === "10393") {
-            this._ss.GetHearotPerProductClick(ProductId).subscribe(
+            this._ss.GetHearotPerProductClick(product.ProductId).subscribe(
               res => {
 
                 this.CommentsProductChoose = res

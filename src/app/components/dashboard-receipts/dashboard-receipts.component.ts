@@ -10,7 +10,6 @@ import { AllClients } from 'src/app/Interfaces/all-clients';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import mockReceiptsRes from './mockReceiptsRes';
 
-
 @Component({
 	selector: 'app-dashboard-receipts',
 	templateUrl: './dashboard-receipts.component.html',
@@ -84,6 +83,10 @@ export class DashboardReceiptsComponent implements OnInit {
 
 	isAdmin = !location.pathname.includes('agent');
 
+	isReceiptPopupOpen = false;
+
+	selectedReceipt: any;
+
 	// @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
 	ngOnInit(): void {
@@ -109,7 +112,7 @@ export class DashboardReceiptsComponent implements OnInit {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		if (this.Admin !== 'true' && this.isAdmin && this._ss.CustomerInformation.CanProduceReceipts !== '1' && this._ss.CustomerInformation.CanProduceReceipt !== '2' ) {
+		if (this.Admin !== 'true' && this.isAdmin && this._ss.CustomerInformation.CanProduceReceipts !== '1' && this._ss.CustomerInformation.CanProduceReceipt !== '2') {
 			this.router.navigate(['clients']);
 			return;
 		}
@@ -190,9 +193,7 @@ export class DashboardReceiptsComponent implements OnInit {
 
 			if (val) {
 				this.receipts = this._receipt.receipts.filter(rcp =>
-					new RegExp(val.toLowerCase().replace(/[\/*\+\-\?,]/g, ''), 'g').test(
-						('' + rcp[0].Client_Name + rcp[0].DocNum + rcp[0].DocNewNum ).toLowerCase().replace(/[\/*\+\-\?,]/g, ''),
-					),
+					new RegExp(val.toLowerCase().replace(/[\/*\+\-\?,]/g, ''), 'g').test(('' + rcp[0].Client_Name + rcp[0].DocNum + rcp[0].DocNewNum).toLowerCase().replace(/[\/*\+\-\?,]/g, '')),
 				);
 
 				for (let x = 0; x < this.receipts.length; x++) {
@@ -250,7 +251,7 @@ export class DashboardReceiptsComponent implements OnInit {
 				// 	console.log({mockReceiptsRes});
 				// 	return resolve()
 				// }
-				const options={isAdmin:this.isAdmin}
+				const options = { isAdmin: this.isAdmin };
 				this._receipt.getAllReceipts(options).subscribe({
 					next: (res: any) => {
 						console.log(typeof res);
@@ -272,7 +273,6 @@ export class DashboardReceiptsComponent implements OnInit {
 
 			this.receipts = this._receipt.receipts = Object.values(
 				response.recordset.reduce((prev, curr) => {
-
 					if (prev[curr.DocNum]) {
 						prev[curr.DocNum].push(curr);
 					} else {
@@ -302,7 +302,7 @@ export class DashboardReceiptsComponent implements OnInit {
 			this.statusArray = [...this.statusSet];
 		} catch (error) {
 			alert('חלה תקלה בהבאת קבלות. נסו שנית מאוחר יותר ');
-			console.log({error});
+			console.log({ error });
 			history.back();
 		}
 	}
@@ -402,11 +402,6 @@ export class DashboardReceiptsComponent implements OnInit {
 
 		this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
 	}
-
-
-
-
-
 
 	public ProductsToEdit;
 	public EditTrueFalse = false;
@@ -830,54 +825,56 @@ export class DashboardReceiptsComponent implements OnInit {
 	}
 
 	public selectedTeudaToOpenPopup = null;
-	public seeTeuda(TeudaNum, index) {
-		// console.log(this.Teudot);
-		// console.log(index);
+	public seeTeuda(index) {
+		this.isReceiptPopupOpen = true;
+		this.selectedReceipt = this.receipts[index]
 
-		return
+		console.log({object: this.selectedReceipt});
+
+		return;
 
 		this.selectedTeudaToOpenPopup = this.Teudot[index];
 		console.log(this.selectedTeudaToOpenPopup);
 		this.LoadingSeeTeuda = true;
-		this._ss.GetTeudotFirst(TeudaNum).subscribe(
-			(res: any) => {
-				this.TeudotTableEach = res.recordset;
+		// this._ss.GetTeudotFirst(TeudaNum).subscribe(
+		// 	(res: any) => {
+		// 		this.TeudotTableEach = res.recordset;
 
-				setTimeout(() => {
-					if (!this.TeudotTableEach.length) {
-						this._ss.GetTeudotEach(TeudaNum).subscribe(
-							(res: any) => {
-								this.TeudotEach = res.recordset;
-								this.TeudotEachString = this.TeudotEach[0].DATAString;
-								this.TeudotEach = JSON.parse(this.TeudotEach[0].DATAString);
+		// 		setTimeout(() => {
+		// 			if (!this.TeudotTableEach.length) {
+		// 				this._ss.GetTeudotEach(TeudaNum).subscribe(
+		// 					(res: any) => {
+		// 						this.TeudotEach = res.recordset;
+		// 						this.TeudotEachString = this.TeudotEach[0].DATAString;
+		// 						this.TeudotEach = JSON.parse(this.TeudotEach[0].DATAString);
 
-								this.SeeTeudaLoaded = true;
-								this.LoadingSeeTeuda = false;
-								setTimeout(() => {
-									this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
-								}, 10);
-							},
-							err => {
-								alert('שגיאת שרת, אנא נסו שנית');
-								this.LoadingSeeTeuda = false;
-								this.document.body.classList.remove('no-scroll');
-							},
-						);
-					} else {
-						this.SeeTeudaLoaded = true;
-						this.LoadingSeeTeuda = false;
-						setTimeout(() => {
-							this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
-						}, 10);
-					}
-				}, 200);
-			},
-			err => {
-				alert('שגיאת שרת, אנא נסו שנית');
-				this.LoadingSeeTeuda = false;
-				this.document.body.classList.remove('no-scroll');
-			},
-		);
+		// 						this.SeeTeudaLoaded = true;
+		// 						this.LoadingSeeTeuda = false;
+		// 						setTimeout(() => {
+		// 							this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
+		// 						}, 10);
+		// 					},
+		// 					err => {
+		// 						alert('שגיאת שרת, אנא נסו שנית');
+		// 						this.LoadingSeeTeuda = false;
+		// 						this.document.body.classList.remove('no-scroll');
+		// 					},
+		// 				);
+		// 			} else {
+		// 				this.SeeTeudaLoaded = true;
+		// 				this.LoadingSeeTeuda = false;
+		// 				setTimeout(() => {
+		// 					this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
+		// 				}, 10);
+		// 			}
+		// 		}, 200);
+		// 	},
+		// 	err => {
+		// 		alert('שגיאת שרת, אנא נסו שנית');
+		// 		this.LoadingSeeTeuda = false;
+		// 		this.document.body.classList.remove('no-scroll');
+		// 	},
+		// );
 	}
 
 	public PdfName;
@@ -909,8 +906,6 @@ export class DashboardReceiptsComponent implements OnInit {
 		}
 	}
 
-
-
 	public OneAgent(AgentID) {
 		this.Teudot = [];
 		for (let x = 0; x < this.AllTeudotReset.length; x++) {
@@ -919,8 +914,6 @@ export class DashboardReceiptsComponent implements OnInit {
 			}
 		}
 	}
-
-
 
 	public SeeAll() {
 		this.Teudot = this.AllTeudotReset;
@@ -945,30 +938,27 @@ export class DashboardReceiptsComponent implements OnInit {
 		this._receipt.changeStatusOfReceipt(num, 3).subscribe({
 			next: res => {
 				if (typeof res === 'object') {
-					this.receipts = this._receipt.receipts = this.receipts.map((receipt)=>{
-						if (receipt[0].DocNum === num){
+					this.receipts = this._receipt.receipts = this.receipts.map(receipt => {
+						if (receipt[0].DocNum === num) {
 							for (let i = 0; i < receipt.length; i++) {
 								const element = receipt[i];
-								element.TeudaStatus = 3
+								element.TeudaStatus = 3;
 							}
 						}
-						return receipt
-					})
-					alert('אישור קבלה בוצע בהצלחה')
+						return receipt;
+					});
+					alert('אישור קבלה בוצע בהצלחה');
 
-
-					return
+					return;
 				}
 				alert('שגיאת שרת');
-
-
 			},
 			error: err => {
 				alert('שגיאת שרת');
-			},complete:()=>{
-		this.LoaingConfirm = false;
-
-			}
+			},
+			complete: () => {
+				this.LoaingConfirm = false;
+			},
 		});
 
 		// this._ss.ConfirmOrderAdmin({ num: num }).subscribe(

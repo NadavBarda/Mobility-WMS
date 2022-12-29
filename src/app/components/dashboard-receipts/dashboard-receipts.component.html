@@ -587,7 +587,7 @@
 									<tr
 										*ngFor="let r of receipts; let index = index"
 										[ngStyle]="{ 'box-shadow': r[0].TeudaStatus === 2 || r[0].TeudaStatus === 4 || r[0].TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }">
-										<td class="report-table__table-body-name-clickable" style="color: red" (click)="document.body.classList.add('no-scroll'); seeTeuda(r[0].TeudaNum, index)">
+										<td class="report-table__table-body-name-clickable" style="color: red" (click)="document.body.classList.add('no-scroll'); seeTeuda(index)">
 											{{ r[0].DocNum.toString().slice(7, 13) }}
 										</td>
 										<!-- <td class="report-table__table-body-name" *ngIf="_ss.CustomerInformation.EditTeuda === '1'">
@@ -768,3 +768,148 @@
 </div> -->
 
 <!-- end clientcard popup -->
+
+<div class="popup" *ngIf="isReceiptPopupOpen" style="z-index: 556;">
+	<div class="overlay"></div>
+	<div class="product-detail-popup popup__content no-padding">
+	  <div class="product-detail__wrapper wrapper2 receipt-popup">
+
+		<div class="product-detail__item overflow " style="padding:0;direction:rtl;">
+		  <div class="popup__close" (click)="isReceiptPopupOpen = false"
+			style="width: 30px;height: 30px;background-color: black; position: fixed;"></div>
+		  <div class="content popup-header client-info">
+			<div class="row">
+			  <div class="popup-title client-info__title col">קבלה מס' {{selectedReceipt[0].DocNum}}</div>
+			</div>
+			<div class="client-info__block row">
+			  <div class="client-info__number col">הערה: {{selectedReceipt[0].DocRemark}}</div>
+			</div>
+		  </div>
+		  <div class="client-profile__block row">
+			<div class="client-profile__image image col">
+			  <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
+			</div>
+			<div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">מספר צ'ק</div>
+			<div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+			  {{selectedReceipt[0].CheckNum}}
+			</div>
+			<div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
+			  <!-- <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image"> -->
+			</div>
+		  </div>
+		  <div class="client-profile__block row">
+			<div class="client-profile__image image col">
+			  <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
+			</div>
+			<div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">בנק/סניף</div>
+			<div class="client-profile__value col justify-align-center"
+			  style="font-size: 19px;font-weight: 600;direction: ltr;">
+			  {{selectedReceipt[0].Bank}} / {{selectedReceipt[0].Snif}}
+			</div>
+			<div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
+			  <!-- <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image"> -->
+			</div>
+		  </div>
+
+		  <div class="client-profile__block row">
+			<div class="client-profile__image image col">
+			  <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
+			</div>
+			<div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">חשבון</div>
+			<div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+			  {{selectedReceipt[0].AccountNum}}
+			</div>
+			<div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
+			  <!-- <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image"> -->
+			</div>
+		  </div>
+		  <div class="client-profile__block row">
+			<div class="client-profile__image image col">
+			  <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
+			</div>
+			<div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">תאריך יצירה</div>
+			<div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+			  {{selectedReceipt[0].CreateDate | date:'dd/MM/yy'}}
+			</div>
+			<div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
+			  <!-- <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image"> -->
+			</div>
+		  </div>
+		  <div class="client-profile__block row">
+			<div class="client-profile__image image col">
+			  <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
+			</div>
+			<div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">תאריך פרעון</div>
+			<div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+			  {{selectedReceipt[0].PayDate | date:'dd/MM/yy'}}
+			</div>
+			<div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
+			  <!-- <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image"> -->
+			</div>
+		  </div>
+		  <div class="client-profile__block row">
+			<div class="client-profile__image image col">
+			  <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
+			</div>
+			<div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">סוג תשלום</div>
+			<div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+			  {{selectedReceipt.Sug === 1 ? 'מזומן' : "צ'ק"}}
+			</div>
+			<div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
+			  <!-- <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image"> -->
+			</div>
+		  </div>
+		  <div class="client-profile__block row">
+			<div class="client-profile__image image col">
+			  <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
+			</div>
+			<div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">סכום</div>
+			<div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+			  {{selectedReceipt[0].PayTotal | shekels}}
+			</div>
+			<div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
+			  <!-- <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image"> -->
+			</div>
+		  </div>
+		  <div class="client-profile__block row">
+			<div class="client-profile__image image col">
+			  <img src="/assets/images/client-profile/indebtedness-icon.svg" alt="image">
+			</div>
+			<div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">סכום הקבלה</div>
+			<div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
+			  {{selectedReceipt[0].DocTotal | shekels}}
+			</div>
+			<div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
+			  <!-- <img src="/assets/images/client-profile/rejected-arrow.svg" alt="image"> -->
+			</div>
+		  </div>
+
+		</div>
+	  </div>
+	</div>
+  </div>
+
+  <!-- {
+  "DocNum": "1670224452729000321",
+  "DocType": 32,
+  "CreateDate": "2022-12-05T00:00:00.000Z",
+  "DocTotal": 4200,
+  "ClientID": "2000",
+  "Sug": 1,
+  "CheckNum": "0",
+  "Bank": "0",
+  "Snif": "0",
+  "AccountNum": "0",
+  "PayTotal": 2000,
+  "PayDate": "2022-12-05T00:00:00.000Z",
+  "PayRemark": "",
+  "DocRemark": "ניסוי כותרת",
+  "DocNewNum": "3200000",
+  "AgentID": "1",
+  "HeshNum": "0",
+  "HeshType": "0",
+  "HexhSUm": 0,
+  "TeudaStatus": 1,
+  "Company": null,
+  "Client_Name": "מ.סעדון בע\"מ *שריון*"
+} -->
