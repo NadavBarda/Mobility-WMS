@@ -55,6 +55,8 @@
 		<div class="product-detail__item-more-block-text">{{ data.ap.ItemExtra5 }}</div>
 	</div>
 
+	<ngx-skeleton-loader count="1" appearance="line" *ngIf="data.loadingComments"></ngx-skeleton-loader>
+
 	<div class="product-detail__item-more-block-row row" *ngFor="let cp of data.CommentsProduct">
 		<div class="product-detail__item-more-block-title">{{ cp.HeadLineStr }}</div>
 		<div class="product-detail__item-more-block-text">{{ cp.DataLineStr }}</div>

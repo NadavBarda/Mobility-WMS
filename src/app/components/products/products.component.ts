@@ -6337,7 +6337,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   async openDialog(product) {
 
-
     this.MinAlertChangePrice = false
     this.MinAlertChangeDiscount = false
 
@@ -6357,7 +6356,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     //PRODUCT IS IN LOWER CASE !!!!!!!!!
     setTimeout(() => {
       this._ss.GetHearotPerProduct(product.ProductId).subscribe(
-        res => {
+{next:        res => {
 
           this.CommentsProduct = res
           this.CommentsProduct = this.CommentsProduct.recordset
@@ -6370,6 +6369,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
           this.dialog.openDialogs[0].componentInstance.data.CommentsProduct = this.CommentsProduct
 
+
           if (this._ss.CustNum === "10393") {
             this._ss.GetHearotPerProductClick(product.ProductId).subscribe(
               res => {
@@ -6381,18 +6381,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
             )
           }
 
-        }
+        },complete:()=>{
+          this.dialog.openDialogs[0].componentInstance.data.loadingComments = false
+
+        }}
       )
     }, 100);
 
 
 
    this.dialog.open(ProductInfoDialog, {
-      data: {ap:this.testpop,CommentsProduct:this.CommentsProduct,ShowProfit:this.ShowProfit},
+      data: {ap:this.testpop,CommentsProduct:this.CommentsProduct,ShowProfit:this.ShowProfit,loadingComments:true},
+      maxHeight:'80vh',
     });
 
-    this.dialog.afterAllClosed.subscribe(() => {
+    const sub = this.dialog.afterAllClosed.subscribe(() => {
       this.testpop = null;
+      sub.unsubscribe();
     })
   }
 

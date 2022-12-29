@@ -411,42 +411,42 @@ export class DashboardReceiptsComponent implements OnInit {
 	public indexOfCurrentlyOpenedTeuda;
 	public shouldShowTeudaAlreadyChangedPopup;
 
-	@ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>;
+	@ViewChild('receiptTableNames') rightSideOfReceiptTable: ElementRef<HTMLTableCellElement>;
 
-	public EditTeuda(value, valueOriginalNum, TeudaIndex) {
-		this.indexOfCurrentlyOpenedTeuda = TeudaIndex;
-		this.TDataOneStringChangeStatusTeudaNum = valueOriginalNum;
-		this.document.body.classList.add('no-scroll');
+	// public EditTeuda(value, valueOriginalNum, TeudaIndex) {
+	// 	this.indexOfCurrentlyOpenedTeuda = TeudaIndex;
+	// 	this.TDataOneStringChangeStatusTeudaNum = valueOriginalNum;
+	// 	this.document.body.classList.add('no-scroll');
 
-		this.TeudaNumToEdit = value;
+	// 	this.TeudaNumToEdit = value;
 
-		this._ss.GetProductsToEditTeuda(value).subscribe(
-			(res: any) => {
-				this.ProductsToEdit = res.recordset;
+	// 	this._ss.GetProductsToEditTeuda(value).subscribe(
+	// 		(res: any) => {
+	// 			this.ProductsToEdit = res.recordset;
 
-				this.EditTrueFalse = true;
-				setTimeout(() => {
-					this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
-				}, 10);
+	// 			this.EditTrueFalse = true;
+	// 			setTimeout(() => {
+	// 				this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
+	// 			}, 10);
 
-				const arrayOfKeysToAdd = ['TeudaPackQuantity', 'TeudaQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', 'TeudaBonusQuantity', 'TeudaSupplyDate'];
+	// 			const arrayOfKeysToAdd = ['TeudaPackQuantity', 'TeudaQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', 'TeudaBonusQuantity', 'TeudaSupplyDate'];
 
-				for (const product of this.ProductsToEdit) {
-					for (const key of arrayOfKeysToAdd) {
-						product[key + 'Original'] = product[key];
-					}
-				}
+	// 			for (const product of this.ProductsToEdit) {
+	// 				for (const key of arrayOfKeysToAdd) {
+	// 					product[key + 'Original'] = product[key];
+	// 				}
+	// 			}
 
-				console.log(res);
-				console.log('results');
-			},
-			err => {
-				console.log(err);
-				console.log('error');
-				alert('אירעה שגיאה בהבאת תעודה, אנא נסה שנית מאוחר יותר.');
-			},
-		);
-	}
+	// 			console.log(res);
+	// 			console.log('results');
+	// 		},
+	// 		err => {
+	// 			console.log(err);
+	// 			console.log('error');
+	// 			alert('אירעה שגיאה בהבאת תעודה, אנא נסה שנית מאוחר יותר.');
+	// 		},
+	// 	);
+	// }
 
 	public MyProductId = null;
 	public productIndex = null;
@@ -830,6 +830,11 @@ export class DashboardReceiptsComponent implements OnInit {
 		this.selectedReceipt = this.receipts[index]
 
 		console.log({object: this.selectedReceipt});
+
+
+		setTimeout(() => {
+			this.rightSideOfReceiptTable.nativeElement.scrollIntoView();
+		}, 10);
 
 		return;
 
