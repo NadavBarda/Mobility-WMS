@@ -2849,7 +2849,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.AllOrder[x].TeudaProfit = 0;
 				this.AllOrder[x].TeudaSupplyDate = this.SupplyDateTeuda;
 				this.AllOrder[x].TeudaVat = this._ss.OneClientInfo.CustVat;
-				this.AllOrder[x].TeudaDiscount = 0;
+				this.AllOrder[x].TeudaDiscount = this.AllOrder[x].TeudaDiscount ?? 0;
 				this.AllOrder[x].TeudaAgent = this._ss.AgentIdConnected;
 				this.AllOrder[x].CartId = 0;
 				this.AllOrder[x].Client_Name = this._ss.OneClientInfo.Client_Name;
@@ -2890,7 +2890,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			for (let x = 0; x < this.AllOrder.length; x++) {
 				this.AllOrder[x].TeudaTotalSumBrouto = this.TotalSumOAllOrder;
-				this.AllOrder[x].TeudaDiscount = this._ss.OneClientInfo.CustDiscount;
+				this.AllOrder[x].TeudaDiscount = this.AllOrder[x].TeudaDiscount || this._ss.OneClientInfo.CustDiscount;
 				let y = 100 - this._ss.OneClientInfo.CustDiscount;
 				y *= this.TotalSumOAllOrder;
 				y /= 100;
@@ -3361,7 +3361,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.AllOrder[x].TeudaProfit = 0;
 				this.AllOrder[x].TeudaSupplyDate = this.SupplyDateTeuda;
 				this.AllOrder[x].TeudaVat = this._ss.OneClientInfo.CustVat;
-				this.AllOrder[x].TeudaDiscount = 0;
+				this.AllOrder[x].TeudaDiscount = this.AllOrder[x].TeudaDiscount ?? 0;
 				this.AllOrder[x].TeudaAgent = this._ss.AgentIdConnected;
 				this.AllOrder[x].CartId = 0;
 				this.AllOrder[x].Client_Name = this._ss.OneClientInfo.Client_Name;
@@ -3401,7 +3401,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			for (let x = 0; x < this.AllOrder.length; x++) {
 				this.AllOrder[x].TeudaTotalSumBrouto = this.TotalSumOAllOrder;
-				this.AllOrder[x].TeudaDiscount = this._ss.OneClientInfo.CustDiscount;
+				this.AllOrder[x].TeudaDiscount = this.AllOrder[x].TeudaDiscount || this._ss.OneClientInfo.CustDiscount;
 				let y = 100 - this._ss.OneClientInfo.CustDiscount;
 				y *= this.TotalSumOAllOrder;
 				y /= 100;

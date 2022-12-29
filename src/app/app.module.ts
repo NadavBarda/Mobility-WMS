@@ -9,7 +9,7 @@ import { ClientcardComponent } from './components/clientcard/clientcard.componen
 import { ClientsComponent } from './components/clients/clients.component';
 import { ClienthovotComponent } from './components/clienthovot/clienthovot.component';
 import { ClientteudotComponent } from './components/clientteudot/clientteudot.component';
-import { ProductsComponent } from './components/products/products.component';
+import { ProductsComponent,ProductInfoDialog } from './components/products/products.component';
 import { TeudaComponent } from './components/teuda/teuda.component';
 import { ClientteudoteachComponent } from './components/clientteudoteach/clientteudoteach.component';
 import { ClienthovoteachComponent } from './components/clienthovoteach/clienthovoteach.component';
@@ -90,6 +90,8 @@ import { ShouldCheckboxBeMarkedPipe } from './Pipes/should-checkbox-be-marked.pi
 import { DashboardReceiptsComponent } from './components/dashboard-receipts/dashboard-receipts.component';
 import { NgMultiSelectDropDownModule } from 'ng-multiselect-dropdown';
 import { GetTeudaStatusPipe } from './Pipes/get-teuda-status.pipe';
+import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
+import { ReceiptTypePipe } from './Pipes/receipt-type.pipe';
 
 
 
@@ -176,6 +178,8 @@ import { GetTeudaStatusPipe } from './Pipes/get-teuda-status.pipe';
     ShouldCheckboxBeMarkedPipe,
     DashboardReceiptsComponent,
     GetTeudaStatusPipe,
+    ProductInfoDialog,
+    ReceiptTypePipe,
   ],
   imports: [
     BrowserModule,
@@ -185,6 +189,7 @@ import { GetTeudaStatusPipe } from './Pipes/get-teuda-status.pipe';
     ReactiveFormsModule,
     BrowserAnimationsModule,
     ScrollingModule,
+    NgxSkeletonLoaderModule,
     // MatCheckboxModule,
     // PdfJsViewerModule,
     ServiceWorkerModule.register('ngsw-worker.js', {

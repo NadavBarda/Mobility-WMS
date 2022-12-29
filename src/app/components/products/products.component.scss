@@ -2315,3 +2315,11 @@ tr:nth-child(even) {
 .mat-radio-button ~ .mat-radio-button {
 	margin-right: 16px;
   }
+
+.expand-icon{
+	position: absolute;
+	top: -7px;
+    right: -7px;
+	scale:0.7;
+    transform: rotate(315deg);
+}
