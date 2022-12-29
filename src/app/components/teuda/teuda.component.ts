@@ -402,9 +402,8 @@ export class TeudaComponent implements OnInit {
     this.Pikadon = 0
     this.TotalSumOAllOrder = 0
     for (let x = 0; x < this.AllOrder.length; x++) {
-      this.TotalSumOAllOrder += this.AllOrder[x].YehidotPrice
-      this.TotalSumOAllOrder += this.AllOrder[x].ArizotPrice
       this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].ArizotPrice + this.AllOrder[x].YehidotPrice
+      this.TotalSumOAllOrder += this.AllOrder[x].TeudaTotalRow
       this.Pikadon = this.Pikadon + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack * this.AllOrder[x].PKD
       this.Pikadon = this.Pikadon + this.AllOrder[x].TeudaQuantity * this.AllOrder[x].PKD
 
@@ -423,8 +422,7 @@ export class TeudaComponent implements OnInit {
     this.CustDiscountShow -= aa
 
     this.CustDiscountShowVat = this.CustDiscountShow
-    let bb = 0
-    bb = this.CustDiscountShow * this._ss.OneClientInfo.CustVat
+    let bb = this.CustDiscountShow * this._ss.OneClientInfo.CustVat
     bb /= 100
     this.CustDiscountShowVat += y
 
@@ -1038,11 +1036,15 @@ export class TeudaComponent implements OnInit {
 
 
   public GeneraldiscountClient() {
-    this._ss.OneClientInfo.CustDiscount = this.form.controls['Cd'].value
 
-    if (this.form.controls['Cd'].value === null || this.form.controls['Cd'].value.length === 0 || this.form.controls['Cd'].value === undefined) {
-      this._ss.OneClientInfo.CustDiscount = 0
+    this._ss.OneClientInfo.CustDiscount = this.form.controls['Cd'].value ? this.form.controls['Cd'].value : 0
+
+    for (const item of this.AllOrder) {
+      item.TeudaDiscount = this._ss.OneClientInfo.CustDiscount
     }
+
+    localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
     this.GeneralFunction()
   }
 

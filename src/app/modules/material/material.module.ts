@@ -17,6 +17,7 @@ import {MatCheckboxModule} from '@angular/material/checkbox';
 import {MatListModule} from '@angular/material/list';
 import {MatSidenavModule} from '@angular/material/sidenav';
 import {MatBottomSheetModule} from '@angular/material/bottom-sheet';
+import {MatDialogModule} from '@angular/material/dialog';
 
 
 const modules = [
@@ -37,6 +38,7 @@ const modules = [
 	MatListModule,
 	MatSidenavModule,
 	MatBottomSheetModule,
+	MatDialogModule,
 ];
 
 
