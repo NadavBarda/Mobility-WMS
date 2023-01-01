@@ -55,6 +55,11 @@ export class ReceiptsService {
     return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/trecipts-status/${DocNum}/${TeudaStatus}`)
   }
 
+  deleteReceipt(DocNum:string){
+
+      return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/delete-from-trecipts/${DocNum}`)
+  }
+
   getReceiptsFiltered(ClientId:string,AgentID?:string,company?:number){
 
     ClientId = formatStringWithEncodedSlashes(ClientId)

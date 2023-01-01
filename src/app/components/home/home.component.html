@@ -140,10 +140,11 @@
 							document.location.origin.match('test.mobilityltd') ||
 							_ss.CustomerInformation?.CustNum === '20090.3'
 						">
-						<button (click)="changeAdminStatus(Admin == 'true' ? 'false' : 'true')">
+						<button mat-flat-button (click)="changeAdminStatus(Admin == 'true' ? 'false' : 'true')">
 							{{ (Admin == 'true' ? 'Remove' : 'Make') + ' Admin' }}
 						</button>
-						<button (click)="deleteAndReload()">Delete localStorage and refresh</button>
+						<button mat-flat-button (click)="deleteAndReload()">Delete localStorage and refresh</button>
+						<button mat-flat-button (click)="_router.navigate(['developer-info'])">Developer info page</button>
 						<!-- <button (click)="router.navigate(['barcode-reader'])">Go To Pdf View</button> -->
 					</div>
 				</div>

@@ -92,6 +92,7 @@ import { NgMultiSelectDropDownModule } from 'ng-multiselect-dropdown';
 import { GetTeudaStatusPipe } from './Pipes/get-teuda-status.pipe';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 import { ReceiptTypePipe } from './Pipes/receipt-type.pipe';
+import { DeveloperInfoComponent } from './components/developer-info/developer-info.component';
 
 
 
@@ -180,6 +181,7 @@ import { ReceiptTypePipe } from './Pipes/receipt-type.pipe';
     GetTeudaStatusPipe,
     ProductInfoDialog,
     ReceiptTypePipe,
+    DeveloperInfoComponent,
   ],
   imports: [
     BrowserModule,

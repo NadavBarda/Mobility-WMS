@@ -354,19 +354,19 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
       if (mode === 'bizoimEach') {
         this.bizoimEachTotal$.next(this.BizoimEach.reduce((p, c) => p + c.Tot, 0))
-        this.bizoimEachAverage$.next(this.BizoimEach.reduce((p, c) => p + c.Tot, 0) / this.BizoimEach.length)
+        this.bizoimEachAverage$.next((this.BizoimEach.reduce((p, c) => p + c.Tot, 0) / this.BizoimEach.length) || 0)
         return
       }
 
       if (mode === 'bizoimEach2') {
         this.bizoimEach2Total$.next(this.BizoimEach2.reduce((p, c) => p + c.tsum, 0))
-        this.bizoimEach2Average$.next(this.BizoimEach2.reduce((p, c) => p + c.tsum, 0) / this.BizoimEach2.length)
+        this.bizoimEach2Average$.next((this.BizoimEach2.reduce((p, c) => p + c.tsum, 0) / this.BizoimEach2.length) || 0)
         return
       }
 
       if (mode === 'oneTeudaInfo') {
         this.oneTeudaInfoTotal$.next(this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0))
-        this.oneTeudaInfoAverage$.next(this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0) / this.OneTeudaInfo.length)
+        this.oneTeudaInfoAverage$.next((this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0) / this.OneTeudaInfo.length) || 0)
         return
       }
     }, 0);
@@ -466,12 +466,16 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
     this.form.controls['Month'].reset()
 
+    const companyChosen = JSON.parse(this.form.controls['Company'].value)
+
     this.CompanyChoosen = JSON.parse(this.form.controls['Company'].value)
 
     this.AllClientsSearch = []
 
+    // console.log(this.BizoimSwitch[0].cm, JSON.parse(this.form.controls['Company'].value), this.BizoimSwitch[0].Yy1, this.test2);
+
     for (let x = 0; x < this.BizoimSwitch.length; x++) {
-      if (this.BizoimSwitch[x].cm === JSON.parse(this.form.controls['Company'].value) && this.BizoimSwitch[x].Mm1 === this.test && this.BizoimSwitch[x].Yy1 === this.test2) {
+      if (this.BizoimSwitch[x].cm === JSON.parse(this.form.controls['Company'].value)) {
         this.AllClientsSearch.push(this.BizoimSwitch[x])
       }
     }

@@ -8,6 +8,7 @@ import { Subscription, Observable, fromEvent, catchError, throwError } from 'rxj
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
+// import { Platform, } from '@angular/cdk/platform';
 
 
 
@@ -682,9 +683,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 for (let x = 0; x < this.AllProducts.length; x++) {
                   this.AllProducts[x].TeudaTotalRow =
-                    this.AllProducts[x].TeudaQuantity =
-                    this.AllProducts[x].TeudaPackQuantity =
-                    this.AllProducts[x].TeudaBonusQuantity = 0
+                  this.AllProducts[x].TeudaQuantity =
+                  this.AllProducts[x].TeudaPackQuantity =
+                  this.AllProducts[x].TeudaBonusQuantity = 0
                   this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
                   this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
                   this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
@@ -1288,14 +1289,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
                         const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
 
                         this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
-
-                        // this.Groups = []
-                        // for (let x = 0; x < this.GroupsSearch.length; x++) {
-                        //   let data = this.SaveSectionSearch.find(ob => ob.IGC === this.GroupsSearch[x].GroupId);
-                        //   if (data !== undefined) {
-                        //     this.Groups.push(this.GroupsSearch[x])
-                        //   }
-                        // }
 
                       }
 
@@ -2463,6 +2456,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.AllProducts = this.SaveSectionSearch
     }
 
+    if (this.selectedGroup.GroupId){
+      this.AllProducts = this.AllProducts.filter(product => product.IGC === this.selectedGroup.GroupId)
+    }
+
     setTimeout(() => {
       document.getElementById('productsearch').focus()
       this.GeneralFunction()
@@ -2695,6 +2692,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this.form.reset()
 
+    this.form.controls['SearchOptions'].reset('')
+
+
     for (let x = 0; x < this.AllProductsSearch.length; x++) {
       if (this.AllProductsSearch[x].ItemExtra1 === ItemExtra1) {
 
@@ -2728,9 +2728,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
+  selectedGroup = { GroupId: '', GroupName: '' }
+
 
 
   ShowChosenMahlaka(GroupId, GroupName) {
+    this.selectedGroup = { GroupId, GroupName }
     this.virtualScroll.scrollToIndex(0);
     if (this.HasMahlakotMain === 1) {
 
@@ -2751,6 +2754,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.SaveMahlakotShichim = []
 
       this.form.reset()
+
+      this.form.controls['SearchOptions'].reset('')
 
 
       if (this.LastBoughtOn === false) {
@@ -2816,6 +2821,26 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
+  handleFilterButton(){
+
+    if (this.LastBoughtOn){
+      this.KolHamozarim()
+
+      if (this.selectedGroup.GroupName){
+        const {GroupName,GroupId} = this.selectedGroup
+        this.AllProducts = this.AllProducts.filter(prod => prod.IGC === GroupId)
+      this.ChoosenSection = GroupName
+
+      this.showHideSortBlock(true)
+
+
+      }
+
+    } else {
+      this.Shchichim(0)
+    }
+
+  }
 
 
   Shchichim(num) {
@@ -3502,8 +3527,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       var number = JSON.stringify(rand) + '12345'
 
-      this.AllOrder.push({
-        Stock: Stock,
+      this.AllOrder.push({ Stock, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
         ProductId: number,
         Product_Name: name,
         Price: this.HelpCantChangeAdd,
@@ -3519,13 +3543,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
         TeudaRemark: "",
         ChangePrice: this.HelpCantChangeAdd,
         ChangeDiscount: this.AddAhuz,
-        ItemPicName: ItemPicName,
-        BD: BD,
-        BP: BP,
-        BM: BM,
-        MinPrice: MinPrice,
-        qt: qt,
-        BS: BS,
         Ptve: this._ss.VersionNumber,
         Duplicate: ProductId,
         DuplicateOrder: "false",
@@ -4228,7 +4245,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this.FormReset()
 
-    if ((BD === 1 && BP === 1) || (MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1)) {
+    if ((BD === 1 && BP === 1) || (MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) || ( this._ss.CustomerInformation.ProductExtraInfo === '3' && this.Admin === 'true')) {
       return
     }
 
@@ -6347,7 +6364,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this.CommentsProduct = []
 
     this.ShowHelpLine = false
-    this.testpop = product
+    this.testpop = [product]
 
     console.log(this.testpop);
 
@@ -6391,7 +6408,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
    this.dialog.open(ProductInfoDialog, {
-      data: {ap:this.testpop,CommentsProduct:this.CommentsProduct,ShowProfit:this.ShowProfit,loadingComments:true},
+      data: {ap:this.testpop[0],CommentsProduct:this.CommentsProduct,ShowProfit:this.ShowProfit,loadingComments:true},
       maxHeight:'80vh',
     });
 
@@ -6427,7 +6444,11 @@ export class ProductInfoDialog {
     public dialogRef: MatDialogRef<ProductInfoDialog>,
     @Inject(MAT_DIALOG_DATA) public data: any,
     public _ss:StoreService
-  ) {}
+  ) {
+    setTimeout(() => {
+      this.data.loadingComments = false
+    }, 2000);
+  }
 
   onNoClick(): void {
     this.dialogRef.close();

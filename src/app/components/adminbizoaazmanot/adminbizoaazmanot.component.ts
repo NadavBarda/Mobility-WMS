@@ -23,7 +23,7 @@ export class AdminbizoaazmanotComponent implements OnInit {
   });
 	public TodayDate = new Date();
 
-	shouldShowCompanies: number = 0;
+	shouldShowCompanies = 0;
 
 	agentsToGet = [];
 
@@ -58,7 +58,7 @@ export class AdminbizoaazmanotComponent implements OnInit {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-      
+
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
