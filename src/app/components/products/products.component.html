@@ -175,8 +175,8 @@
 							<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 						</div>
 					</div>
-					<div class="filter-sort__row" *ngIf="windowWidth < 768 && !ItemExtraOne.length" (click)="Shchichim(0)">
-						<span class="filter-sort__row-name">פופולרי</span>
+					<div class="filter-sort__row" *ngIf="windowWidth < 768 && !ItemExtraOne.length" (click)="handleFilterButton()">
+						<span class="filter-sort__row-name">{{LastBoughtOn ?  'כל המוצרים' :'פופולרי'}}</span>
 						<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
 							<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 						</div>
@@ -206,8 +206,8 @@
 								<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 							</div>
 						</div>
-						<div class="filter-sort__row" *ngIf="!ItemExtraOne.length" (click)="Shchichim(0)">
-							<span class="filter-sort__row-name">פופולרי</span>
+						<div class="filter-sort__row" *ngIf="!ItemExtraOne.length" (click)="handleFilterButton()">
+							<span class="filter-sort__row-name">{{LastBoughtOn ?  'כל המוצרים' :'פופולרי'}}</span>
 							<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
 								<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 							</div>
@@ -231,7 +231,7 @@
 				<div class="order-sort__row row" *ngIf="filterSortBlock">
 					<div class="sort__block">
 						<span class="sort__block-name">{{ ChoosenSection }}</span>
-						<div class="sort__block-img image" (click)="KolHamozarim()">
+						<div class="sort__block-img image" (click)="selectedGroup = {GroupId:'',GroupName:''};KolHamozarim()">
 							<img src="/assets/images/filters/close-icon.svg" alt="photo" />
 						</div>
 					</div>
@@ -4850,7 +4850,7 @@
 		</div>
 		<div class="order-popup__content">
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
-				<div class="order-popup__row-first" (click)="KolHamozarim()">
+				<div class="order-popup__row-first" (click)="selectedGroup = {GroupId:'',GroupName:''};KolHamozarim()">
 					<div class="order-popup__content-image image">
 						<img src="{{ _ss.CustomerInformation.CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
 					</div>

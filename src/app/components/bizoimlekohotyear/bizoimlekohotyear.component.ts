@@ -472,8 +472,10 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
     this.AllClientsSearch = []
 
+    // console.log(this.BizoimSwitch[0].cm, JSON.parse(this.form.controls['Company'].value), this.BizoimSwitch[0].Yy1, this.test2);
+
     for (let x = 0; x < this.BizoimSwitch.length; x++) {
-      if (this.BizoimSwitch[x].cm === JSON.parse(this.form.controls['Company'].value)  && this.BizoimSwitch[x].Yy1 === this.test2) {
+      if (this.BizoimSwitch[x].cm === JSON.parse(this.form.controls['Company'].value)) {
         this.AllClientsSearch.push(this.BizoimSwitch[x])
       }
     }

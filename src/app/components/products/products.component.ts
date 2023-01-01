@@ -2456,6 +2456,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.AllProducts = this.SaveSectionSearch
     }
 
+    if (this.selectedGroup.GroupId){
+      this.AllProducts = this.AllProducts.filter(product => product.IGC === this.selectedGroup.GroupId)
+    }
+
     setTimeout(() => {
       document.getElementById('productsearch').focus()
       this.GeneralFunction()
@@ -2688,6 +2692,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this.form.reset()
 
+    this.form.controls['SearchOptions'].reset('')
+
+
     for (let x = 0; x < this.AllProductsSearch.length; x++) {
       if (this.AllProductsSearch[x].ItemExtra1 === ItemExtra1) {
 
@@ -2721,9 +2728,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
+  selectedGroup = { GroupId: '', GroupName: '' }
+
 
 
   ShowChosenMahlaka(GroupId, GroupName) {
+    this.selectedGroup = { GroupId, GroupName }
     this.virtualScroll.scrollToIndex(0);
     if (this.HasMahlakotMain === 1) {
 
@@ -2744,6 +2754,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.SaveMahlakotShichim = []
 
       this.form.reset()
+
+      this.form.controls['SearchOptions'].reset('')
 
 
       if (this.LastBoughtOn === false) {
@@ -2809,6 +2821,26 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
+  handleFilterButton(){
+
+    if (this.LastBoughtOn){
+      this.KolHamozarim()
+
+      if (this.selectedGroup.GroupName){
+        const {GroupName,GroupId} = this.selectedGroup
+        this.AllProducts = this.AllProducts.filter(prod => prod.IGC === GroupId)
+      this.ChoosenSection = GroupName
+
+      this.showHideSortBlock(true)
+
+
+      }
+
+    } else {
+      this.Shchichim(0)
+    }
+
+  }
 
 
   Shchichim(num) {
