@@ -504,7 +504,6 @@
 		<!--  dashboard-tables markup  -->
 		<section class="dashboard-tables" style="margin-top: 30px">
 			<div class="content">
-
 				<div class="dashboard-tables__wrapper">
 					<table
 						style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
@@ -553,6 +552,7 @@
 										<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys === '2'">חברה</th>
 										<th class="report-table__table-head-quantity">מספר קבלה</th>
 										<th class="report-table__table-head-quantity" *ngIf="isAdmin && _ss.CustomerInformation.CanProduceReceipt === '2'">אשר לביצוע</th>
+										<th class="report-table__table-head-quantity" *ngIf="isAdmin && _ss.CustomerInformation.CanProduceReceipt === '2'">מחק</th>
 									</tr>
 								</thead>
 								<tbody class="report-table__table-body">
@@ -600,11 +600,13 @@
 											<div class="dashboard-tables__table-button" style="color: #38d88b"
 											*ngIf="!LoaingConfirm && r[0].TeudaStatus === 2" (click)="AdminConfirmOrder(r[0].DocNum)">
 											אישור
-										</div>
-											<!-- <div class="dashboard-tables__table-button" style="color: #38d88b"
-											*ngIf="r[0].Status === 2 && LoaingConfirm === false && Admin === 'true'"
-											(click)="AdminConfirmOrder(r[0].DocNum)"
-											>הגדר</div> -->
+											</div>
+										</td>
+										<td class="report-table__table-body-quantity" *ngIf="isAdmin && _ss.CustomerInformation.CanProduceReceipt === '2'">
+											<div class="dashboard-tables__table-button" style="color: red"
+											*ngIf="!LoaingConfirm && r[0].TeudaStatus === 2" (click)="adminDeleteReceipt(r[0].DocNum)">
+											מחק
+											</div>
 										</td>
 									</tr>
 								</tbody>

@@ -365,6 +365,10 @@
 					line-height: 16px;
 					letter-spacing: 0;
 
+					&.no-percentage::before{
+						display:none;
+					}
+
 					&:before {
 						content: '%';
 						display: inline-block;

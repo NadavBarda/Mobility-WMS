@@ -145,11 +145,11 @@ export class DashboardReceiptsComponent implements OnInit {
 		this.windowWidth = window.innerWidth;
 
 		// TODO - check if this is needed, window width is changed only in development
-		fromEvent(window, 'resize')
-			.pipe(takeUntil(this.destroy$))
-			.subscribe((evt: any) => {
-				this.windowWidth = evt.currentTarget.innerWidth;
-			});
+		// fromEvent(window, 'resize')
+		// 	.pipe(takeUntil(this.destroy$))
+		// 	.subscribe((evt: any) => {
+		// 		this.windowWidth = evt.currentTarget.innerWidth;
+		// 	});
 
 		window.scrollTo(0, 0);
 
@@ -307,70 +307,70 @@ export class DashboardReceiptsComponent implements OnInit {
 		}
 	}
 
-	dateInvalid = false;
+	// dateInvalid = false;
 
-	handleDateChange(val) {
-		console.log(val);
-		if (val == 'from') {
-			this.dateInvalid = this.form.controls['FromDate'].invalid || this.form.controls['ToDate'].invalid;
-			console.log({ dateInvalid: this.dateInvalid, from: this.form.controls['FromDate'].invalid, to: this.form.controls['ToDate'].invalid });
-		} else {
-			if (!this.form.controls['FromDate'].value || new Date(this.form.controls['FromDate'].value).getTime() > new Date(this.form.controls['ToDate'].value).getTime()) {
-				const msg = !this.form.controls['FromDate'].value ? "ערך 'מתאריך' אינו תקין" : "ערך 'עד תאריך' אינו יכול להיות קטן מערך 'מתאריך'";
-				alert(msg);
-				this.dateInvalid = true;
-				this.form.controls['ToDate'].reset();
-			} else {
-				this.dateInvalid = false;
-			}
-		}
-	}
+	// handleDateChange(val) {
+	// 	console.log(val);
+	// 	if (val == 'from') {
+	// 		this.dateInvalid = this.form.controls['FromDate'].invalid || this.form.controls['ToDate'].invalid;
+	// 		console.log({ dateInvalid: this.dateInvalid, from: this.form.controls['FromDate'].invalid, to: this.form.controls['ToDate'].invalid });
+	// 	} else {
+	// 		if (!this.form.controls['FromDate'].value || new Date(this.form.controls['FromDate'].value).getTime() > new Date(this.form.controls['ToDate'].value).getTime()) {
+	// 			const msg = !this.form.controls['FromDate'].value ? "ערך 'מתאריך' אינו תקין" : "ערך 'עד תאריך' אינו יכול להיות קטן מערך 'מתאריך'";
+	// 			alert(msg);
+	// 			this.dateInvalid = true;
+	// 			this.form.controls['ToDate'].reset();
+	// 		} else {
+	// 			this.dateInvalid = false;
+	// 		}
+	// 	}
+	// }
 
-	handleAdvancedSearch() {
-		// Make search input text disappear without triggering valueChanges()
-		(this.document.querySelector('#search-Input') as HTMLInputElement).value = '';
+	// handleAdvancedSearch() {
+	// 	// Make search input text disappear without triggering valueChanges()
+	// 	(this.document.querySelector('#search-Input') as HTMLInputElement).value = '';
 
-		this.TotalArray = 0;
-		this.TotalArrayChecked = 0;
-		this.ArrayChecked = [];
+	// 	this.TotalArray = 0;
+	// 	this.TotalArrayChecked = 0;
+	// 	this.ArrayChecked = [];
 
-		const { FromDate, ToDate, DocType, Agent, Status } = this.form.value;
+	// 	const { FromDate, ToDate, DocType, Agent, Status } = this.form.value;
 
-		console.log({ FromDate, ToDate, DocType, Agent, Status });
-		console.log({ docarr: this.DocArr });
+	// 	console.log({ FromDate, ToDate, DocType, Agent, Status });
+	// 	console.log({ docarr: this.DocArr });
 
-		this.Teudot = this.teudotOriginalResponse;
+	// 	this.Teudot = this.teudotOriginalResponse;
 
-		const day = 1000 * 60 * 60 * 24;
+	// 	const day = 1000 * 60 * 60 * 24;
 
-		//Can't submit without both, but whatever
-		if (FromDate && ToDate) {
-			// Changed from TeudaSupplyDate
-			const dateToSearch = this._ss.CustomerInformation.CustChange2 === '1' ? 'SupplyDate' : 'TeudaDate';
+	// 	//Can't submit without both, but whatever
+	// 	if (FromDate && ToDate) {
+	// 		// Changed from TeudaSupplyDate
+	// 		const dateToSearch = this._ss.CustomerInformation.CustChange2 === '1' ? 'SupplyDate' : 'TeudaDate';
 
-			this.Teudot = this.Teudot.filter(td => new Date(td[dateToSearch]).getTime() >= new Date(FromDate).getTime() && new Date(td[dateToSearch]).getTime() <= new Date(ToDate).getTime() + day);
-		}
+	// 		this.Teudot = this.Teudot.filter(td => new Date(td[dateToSearch]).getTime() >= new Date(FromDate).getTime() && new Date(td[dateToSearch]).getTime() <= new Date(ToDate).getTime() + day);
+	// 	}
 
-		if (DocType) {
-			this.Teudot = this.Teudot.filter(td => DocType.includes(td.TeudaTypeName));
-		}
+	// 	if (DocType) {
+	// 		this.Teudot = this.Teudot.filter(td => DocType.includes(td.TeudaTypeName));
+	// 	}
 
-		if (Agent) {
-			this.Teudot = this.Teudot.filter(td => Agent.includes(td.AgentID));
-		}
+	// 	if (Agent) {
+	// 		this.Teudot = this.Teudot.filter(td => Agent.includes(td.AgentID));
+	// 	}
 
-		if (Status) {
-			this.Teudot = this.Teudot.filter(td => Status.includes(td.Status));
-		}
+	// 	if (Status) {
+	// 		this.Teudot = this.Teudot.filter(td => Status.includes(td.Status));
+	// 	}
 
-		this.showFilterPopup = false;
+	// 	this.showFilterPopup = false;
 
-		for (let x = 0; x < this.Teudot.length; x++) {
-			this.TotalArray += this.Teudot[x].TeudaTotalSum;
-		}
+	// 	for (let x = 0; x < this.Teudot.length; x++) {
+	// 		this.TotalArray += this.Teudot[x].TeudaTotalSum;
+	// 	}
 
-		this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
-	}
+	// 	this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
+	// }
 
 	SearchClear() {
 		if (this.form.controls['Search'].value) {
@@ -403,13 +403,13 @@ export class DashboardReceiptsComponent implements OnInit {
 		this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
 	}
 
-	public ProductsToEdit;
-	public EditTrueFalse = false;
-	public teudaProductsAfterEdit;
-	public TeudaNumToEdit;
-	public TDataOneStringChangeStatusTeudaNum;
-	public indexOfCurrentlyOpenedTeuda;
-	public shouldShowTeudaAlreadyChangedPopup;
+	// public ProductsToEdit;
+	// public EditTrueFalse = false;
+	// public teudaProductsAfterEdit;
+	// public TeudaNumToEdit;
+	// public TDataOneStringChangeStatusTeudaNum;
+	// public indexOfCurrentlyOpenedTeuda;
+	// public shouldShowTeudaAlreadyChangedPopup;
 
 	@ViewChild('receiptTableNames') rightSideOfReceiptTable: ElementRef<HTMLTableCellElement>;
 
@@ -448,105 +448,105 @@ export class DashboardReceiptsComponent implements OnInit {
 	// 	);
 	// }
 
-	public MyProductId = null;
-	public productIndex = null;
-	public openProductofTeudaToEdit(ProductId) {
-		this.productIndex = this.ProductsToEdit.findIndex(prd => prd.ProductId == ProductId);
-		this.selectedProductToEdit = this.ProductsToEdit[this.productIndex];
+	// public MyProductId = null;
+	// public productIndex = null;
+	// public openProductofTeudaToEdit(ProductId) {
+	// 	this.productIndex = this.ProductsToEdit.findIndex(prd => prd.ProductId == ProductId);
+	// 	this.selectedProductToEdit = this.ProductsToEdit[this.productIndex];
 
-		this.MyProductId = ProductId;
+	// 	this.MyProductId = ProductId;
 
-		this.form.setValue({
-			...this.form.value,
-			TeudaPackQuantity: this.selectedProductToEdit.TeudaPackQuantity,
-			TeudaQuantity: this.selectedProductToEdit.TeudaQuantity,
-			TeudaPrice: this.selectedProductToEdit.TeudaPrice,
-			TeudaItemDiscount: this.selectedProductToEdit.TeudaItemDiscount,
-			TeudaBonusQuantity: this.selectedProductToEdit.TeudaBonusQuantity,
-		});
+	// 	this.form.setValue({
+	// 		...this.form.value,
+	// 		TeudaPackQuantity: this.selectedProductToEdit.TeudaPackQuantity,
+	// 		TeudaQuantity: this.selectedProductToEdit.TeudaQuantity,
+	// 		TeudaPrice: this.selectedProductToEdit.TeudaPrice,
+	// 		TeudaItemDiscount: this.selectedProductToEdit.TeudaItemDiscount,
+	// 		TeudaBonusQuantity: this.selectedProductToEdit.TeudaBonusQuantity,
+	// 	});
 
-		this.form.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-			if (
-				val.TeudaPackQuantity != this.selectedProductToEdit.TeudaPackQuantity ||
-				val.TeudaQuantity != this.selectedProductToEdit.TeudaQuantity ||
-				val.TeudaPrice != this.selectedProductToEdit.TeudaPrice ||
-				val.TeudaItemDiscount != this.selectedProductToEdit.TeudaItemDiscount ||
-				val.TeudaBonusQuantity != this.selectedProductToEdit.TeudaBonusQuantity
-			) {
-				this.shouldShowButtonRow = true;
-			} else {
-				this.shouldShowButtonRow = false;
-			}
-			this.sendEditedProductStatus = null;
-		});
-	}
+	// 	this.form.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+	// 		if (
+	// 			val.TeudaPackQuantity != this.selectedProductToEdit.TeudaPackQuantity ||
+	// 			val.TeudaQuantity != this.selectedProductToEdit.TeudaQuantity ||
+	// 			val.TeudaPrice != this.selectedProductToEdit.TeudaPrice ||
+	// 			val.TeudaItemDiscount != this.selectedProductToEdit.TeudaItemDiscount ||
+	// 			val.TeudaBonusQuantity != this.selectedProductToEdit.TeudaBonusQuantity
+	// 		) {
+	// 			this.shouldShowButtonRow = true;
+	// 		} else {
+	// 			this.shouldShowButtonRow = false;
+	// 		}
+	// 		this.sendEditedProductStatus = null;
+	// 	});
+	// }
 
-	public selectedProductToEdit;
-	public shouldShowButtonRow;
+	// public selectedProductToEdit;
+	// public shouldShowButtonRow;
 
-	public sendEditedProductStatus;
+	// public sendEditedProductStatus;
 
-	public changesToTeudaMade = false;
+	// public changesToTeudaMade = false;
 
-	public teudaStatusChangeMadeBoolean = false;
+	// public teudaStatusChangeMadeBoolean = false;
 
-	public shouldAllowClosingPopup = true;
+	// public shouldAllowClosingPopup = true;
 
-	//TODO Might be irrelevant, leftover from editting both onestring and teuda
-	public messageToShowAfterEdit = 'תעודה זו כבר נערכה ואושרה';
+	// //TODO Might be irrelevant, leftover from editting both onestring and teuda
+	// public messageToShowAfterEdit = 'תעודה זו כבר נערכה ואושרה';
 
-	public SendEditedProduct() {
-		this._ss
-			.postTeudaProductEdits({
-				ProductId: this.MyProductId,
-				TeudaNum: this.TeudaNumToEdit,
-				TeudaQuantity: this.form.controls['TeudaQuantity'].value,
-				TeudaPackQuantity: this.form.controls['TeudaPackQuantity'].value,
-				TeudaBonusQuantity: this.form.controls['TeudaBonusQuantity'].value,
-				TeudaItemDiscount: this.form.controls['TeudaItemDiscount'].value,
-				TeudaPrice: this.form.controls['TeudaPrice'].value,
-				TeudaItemNetPrice: Number(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)).toFixed(2),
-				TeudaTotalRow: Number(
-					(this.form.controls['TeudaQuantity'].value + this.form.controls['TeudaPackQuantity'].value * this.selectedProductToEdit.TeudaUnitPerPack) *
-						(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)),
-				).toFixed(2),
-			})
-			.subscribe(
-				res => {
-					console.log(res);
-					this.ProductsToEdit[this.productIndex].TeudaQuantity = this.form.controls['TeudaQuantity'].value;
-					this.ProductsToEdit[this.productIndex].TeudaPackQuantity = this.form.controls['TeudaPackQuantity'].value;
-					this.ProductsToEdit[this.productIndex].TeudaBonusQuantity = this.form.controls['TeudaBonusQuantity'].value;
-					this.ProductsToEdit[this.productIndex].TeudaPrice = this.form.controls['TeudaPrice'].value;
-					this.ProductsToEdit[this.productIndex].TeudaItemDiscount = this.form.controls['TeudaItemDiscount'].value;
-					this.ProductsToEdit[this.productIndex].TeudaItemNetPrice = Number(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)).toFixed(2);
-					this.shouldShowButtonRow = null;
-					this.ProductsToEdit[this.productIndex].TeudaTotalRow = Number(
-						(this.form.controls['TeudaQuantity'].value + this.form.controls['TeudaPackQuantity'].value * this.selectedProductToEdit.TeudaUnitPerPack) *
-							Math.round(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)),
-					).toFixed(2);
+	// public SendEditedProduct() {
+	// 	this._ss
+	// 		.postTeudaProductEdits({
+	// 			ProductId: this.MyProductId,
+	// 			TeudaNum: this.TeudaNumToEdit,
+	// 			TeudaQuantity: this.form.controls['TeudaQuantity'].value,
+	// 			TeudaPackQuantity: this.form.controls['TeudaPackQuantity'].value,
+	// 			TeudaBonusQuantity: this.form.controls['TeudaBonusQuantity'].value,
+	// 			TeudaItemDiscount: this.form.controls['TeudaItemDiscount'].value,
+	// 			TeudaPrice: this.form.controls['TeudaPrice'].value,
+	// 			TeudaItemNetPrice: Number(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)).toFixed(2),
+	// 			TeudaTotalRow: Number(
+	// 				(this.form.controls['TeudaQuantity'].value + this.form.controls['TeudaPackQuantity'].value * this.selectedProductToEdit.TeudaUnitPerPack) *
+	// 					(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)),
+	// 			).toFixed(2),
+	// 		})
+	// 		.subscribe(
+	// 			res => {
+	// 				console.log(res);
+	// 				this.ProductsToEdit[this.productIndex].TeudaQuantity = this.form.controls['TeudaQuantity'].value;
+	// 				this.ProductsToEdit[this.productIndex].TeudaPackQuantity = this.form.controls['TeudaPackQuantity'].value;
+	// 				this.ProductsToEdit[this.productIndex].TeudaBonusQuantity = this.form.controls['TeudaBonusQuantity'].value;
+	// 				this.ProductsToEdit[this.productIndex].TeudaPrice = this.form.controls['TeudaPrice'].value;
+	// 				this.ProductsToEdit[this.productIndex].TeudaItemDiscount = this.form.controls['TeudaItemDiscount'].value;
+	// 				this.ProductsToEdit[this.productIndex].TeudaItemNetPrice = Number(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)).toFixed(2);
+	// 				this.shouldShowButtonRow = null;
+	// 				this.ProductsToEdit[this.productIndex].TeudaTotalRow = Number(
+	// 					(this.form.controls['TeudaQuantity'].value + this.form.controls['TeudaPackQuantity'].value * this.selectedProductToEdit.TeudaUnitPerPack) *
+	// 						Math.round(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)),
+	// 				).toFixed(2);
 
-					this.sendEditedProductStatus = 'שינויים נקלטו בהצלחה!';
-					this.changesToTeudaMade = true;
-					this.shouldAllowClosingPopup = false;
-				},
-				err => {
-					console.log(err);
-					alert('ארעה שגיאה,אנא נסה שנית');
-				},
-			);
-	}
+	// 				this.sendEditedProductStatus = 'שינויים נקלטו בהצלחה!';
+	// 				this.changesToTeudaMade = true;
+	// 				this.shouldAllowClosingPopup = false;
+	// 			},
+	// 			err => {
+	// 				console.log(err);
+	// 				alert('ארעה שגיאה,אנא נסה שנית');
+	// 			},
+	// 		);
+	// }
 
-	shouldSupplyDateEditPopupShow = false;
+	// shouldSupplyDateEditPopupShow = false;
 
-	supplyDate: Date;
-	supplyDateOriginal: Date;
+	// supplyDate: Date;
+	// supplyDateOriginal: Date;
 
-	supplyDateForm: FormGroup;
+	// supplyDateForm: FormGroup;
 
-	teudaCreateDate: Date;
+	// teudaCreateDate: Date;
 
-	dateEdittedSuccessfullyMsg = null;
+	// dateEdittedSuccessfullyMsg = null;
 
 	// handleSupplyDateEditPopupOpen() {
 	// 	this.shouldSupplyDateEditPopupShow = true;
@@ -730,9 +730,9 @@ export class DashboardReceiptsComponent implements OnInit {
 	// 	}
 	// }
 
-	public handleProductEditPopupClose() {
-		this.selectedProductToEdit = this.MyProductId = this.sendEditedProductStatus = this.productIndex = null;
-	}
+	// public handleProductEditPopupClose() {
+	// 	this.selectedProductToEdit = this.MyProductId = this.sendEditedProductStatus = this.productIndex = null;
+	// }
 
 	// public ChooseTruckPop = false;
 	// public TeudaNumChoosen;
@@ -793,32 +793,32 @@ export class DashboardReceiptsComponent implements OnInit {
 	// 	this.ConfirmTruckPop = false;
 	// }
 
-	public StatusChoosen() {
-		this.Teudot = [];
+	// public StatusChoosen() {
+	// 	this.Teudot = [];
 
-		for (let x = 0; x < this.AllTeudotReset.length; x++) {
-			if (this.AllTeudotReset[x].Status === JSON.parse(this.form.controls['Status'].value)) {
-				this.Teudot.push(this.AllTeudotReset[x]);
-			}
-		}
-	}
+	// 	for (let x = 0; x < this.AllTeudotReset.length; x++) {
+	// 		if (this.AllTeudotReset[x].Status === JSON.parse(this.form.controls['Status'].value)) {
+	// 			this.Teudot.push(this.AllTeudotReset[x]);
+	// 		}
+	// 	}
+	// }
 
-	public ShortAgents = true;
+	// public ShortAgents = true;
 
-	public ShortAgentOrders() {
-		if (this.ShortAgents === true) {
-			this.Teudot.sort(function (a, b) {
-				return b.AgentID - a.AgentID;
-			});
+	// public ShortAgentOrders() {
+	// 	if (this.ShortAgents === true) {
+	// 		this.Teudot.sort(function (a, b) {
+	// 			return b.AgentID - a.AgentID;
+	// 		});
 
-			this.ShortAgents = false;
-		} else {
-			this.Teudot.sort(function (a, b) {
-				return a.AgentID - b.AgentID;
-			});
-			this.ShortAgents = true;
-		}
-	}
+	// 		this.ShortAgents = false;
+	// 	} else {
+	// 		this.Teudot.sort(function (a, b) {
+	// 			return a.AgentID - b.AgentID;
+	// 		});
+	// 		this.ShortAgents = true;
+	// 	}
+	// }
 
 	public Restart() {
 		window.location.reload();
@@ -836,11 +836,11 @@ export class DashboardReceiptsComponent implements OnInit {
 			this.rightSideOfReceiptTable.nativeElement.scrollIntoView();
 		}, 10);
 
-		return;
+		// return;
 
-		this.selectedTeudaToOpenPopup = this.Teudot[index];
-		console.log(this.selectedTeudaToOpenPopup);
-		this.LoadingSeeTeuda = true;
+		// this.selectedTeudaToOpenPopup = this.Teudot[index];
+		// console.log(this.selectedTeudaToOpenPopup);
+		// this.LoadingSeeTeuda = true;
 		// this._ss.GetTeudotFirst(TeudaNum).subscribe(
 		// 	(res: any) => {
 		// 		this.TeudotTableEach = res.recordset;
@@ -882,64 +882,59 @@ export class DashboardReceiptsComponent implements OnInit {
 		// );
 	}
 
-	public PdfName;
-	public DownLoadPdf = false;
+	// public PdfName;
+	// public DownLoadPdf = false;
 
-	showHideLogoutPopup(value: boolean): void {
-		this.showLogoutPopup = value;
-	}
+	// showHideLogoutPopup(value: boolean): void {
+	// 	this.showLogoutPopup = value;
+	// }
 
-	onMoving({ y }): void {
-		const newHeight = y - this.movingOffset.y;
-		const firstTable = document.getElementById('first-table');
-		const secondTable = document.getElementById('second-table');
+	// onMoving({ y }): void {
+	// 	const newHeight = y - this.movingOffset.y;
+	// 	const firstTable = document.getElementById('first-table');
+	// 	const secondTable = document.getElementById('second-table');
 
-		firstTable.style.height = (firstTable.offsetHeight + newHeight).toString() + 'px';
-		secondTable.style.height = (secondTable.offsetHeight - newHeight).toString() + 'px';
+	// 	firstTable.style.height = (firstTable.offsetHeight + newHeight).toString() + 'px';
+	// 	secondTable.style.height = (secondTable.offsetHeight - newHeight).toString() + 'px';
 
-		this.movingOffset.y = y;
-	}
+	// 	this.movingOffset.y = y;
+	// }
 
-	public Back() {
-		if (this.Each === true || this.Last === true) {
-			this.Main = true;
-			this.Each = false;
-			this.Last = false;
-		} else {
-			this.showLogoutPopup = true;
-			// this.router.navigate(['dohot'])
-		}
-	}
+	// public Back() {
+	// 	if (this.Each === true || this.Last === true) {
+	// 		this.Main = true;
+	// 		this.Each = false;
+	// 		this.Last = false;
+	// 	} else {
+	// 		this.showLogoutPopup = true;
+	// 		// this.router.navigate(['dohot'])
+	// 	}
+	// }
 
-	public OneAgent(AgentID) {
-		this.Teudot = [];
-		for (let x = 0; x < this.AllTeudotReset.length; x++) {
-			if (this.AllTeudotReset[x].AgentID === AgentID) {
-				this.Teudot.push(this.AllTeudotReset[x]);
-			}
-		}
-	}
+	// public OneAgent(AgentID) {
+	// 	this.Teudot = [];
+	// 	for (let x = 0; x < this.AllTeudotReset.length; x++) {
+	// 		if (this.AllTeudotReset[x].AgentID === AgentID) {
+	// 			this.Teudot.push(this.AllTeudotReset[x]);
+	// 		}
+	// 	}
+	// }
 
-	public SeeAll() {
-		this.Teudot = this.AllTeudotReset;
-	}
+	// public SeeAll() {
+	// 	this.Teudot = this.AllTeudotReset;
+	// }
 
-	public exitdashbord() {
-		this.router.navigate(['admin']);
-	}
+	// public exitdashbord() {
+	// 	this.router.navigate(['admin']);
+	// }
 
-	public closepopup() {
-		this.showLogoutPopup = false;
-	}
+	// public closepopup() {
+	// 	this.showLogoutPopup = false;
+	// }
 
 	public AdminConfirmOrder(num) {
 		this.LoaingConfirm = true;
 
-		// setTimeout(() => {
-		// 	this.LoaingConfirm = false;
-		// }, 3000);
-
-		// return;
 		this._receipt.changeStatusOfReceipt(num, 3).subscribe({
 			next: res => {
 				if (typeof res === 'object') {
@@ -965,98 +960,103 @@ export class DashboardReceiptsComponent implements OnInit {
 				this.LoaingConfirm = false;
 			},
 		});
-
-		// this._ss.ConfirmOrderAdmin({ num: num }).subscribe(
-		// 	res => {
-		// 		this.LoaingConfirm = false;
-
-		// 		if (res !== 'RequestError') {
-		// 			let data = this.Teudot.find(ob => ob.TeudaNum === num);
-
-		// 			if (data !== undefined) {
-		// 				this.Teudot[this.Teudot.indexOf(this.Teudot.find(ob => ob.TeudaNum === num))].Status = '0';
-		// 			}
-		// 			alert('אישור הזמנה בוצע בהצלחה');
-		// 		} else {
-		// 			alert('ישנה בעיה באישור ההזמנה');
-		// 		}
-		// 	},
-		// 	err => {
-		// 		alert('ישנה בעיה באישור ההזמנה');
-		// 		this.LoaingConfirm = false;
-		// 	},
-		// );
 	}
 
-	public MonthCondition = false;
-	public ChangeMonth() {
-		window.scrollTo(0, 0);
-		this.MonthCondition = true;
-		this.Teudot = [];
-		this.TotalArray = 0;
-		this.TotalArrayChecked = 0;
-		this.ArrayChecked = [];
+	adminDeleteReceipt(DocNum) {
+		const decision = confirm('מחיקת קבלה הינה בלתי הפיכה, האם להמשיך?');
+		if (!decision) return
+		
+		this.LoaingConfirm = true;
 
-		setTimeout(() => {
-			for (let x = 0; x < this.AllTeudotReset.length; x++) {
-				if (this.AllTeudotReset[x].TeudaShowDate.toString().slice(3, 5) === this.form.controls['Month'].value) {
-					this.Teudot.push(this.AllTeudotReset[x]);
+		this._receipt.deleteReceipt(DocNum).subscribe({
+			next: res => {
+				if (typeof res === 'object') {
+					this.receipts = this._receipt.receipts = this.receipts.filter(receipt => receipt[0].DocNum !== DocNum);
+					alert('אישור קבלה בוצע בהצלחה');
+
+					return;
 				}
-			}
+				alert('שגיאת שרת');
+			},
+			error: err => {
+				alert('שגיאת שרת');
+			},
+			complete: () => {
+				this.LoaingConfirm = false;
+			},
+		});
 
-			for (let x = 0; x < this.Teudot.length; x++) {
-				this.TotalArray += this.Teudot[x].TeudaTotalSum;
-			}
-		}, 100);
 	}
 
-	public ChangeDay() {
-		window.scrollTo(0, 0);
-		this.MonthCondition = true;
-		this.Teudot = [];
-		this.TotalArray = 0;
-		this.TotalArrayChecked = 0;
-		this.ArrayChecked = [];
+	// public MonthCondition = false;
+	// public ChangeMonth() {
+	// 	window.scrollTo(0, 0);
+	// 	this.MonthCondition = true;
+	// 	this.Teudot = [];
+	// 	this.TotalArray = 0;
+	// 	this.TotalArrayChecked = 0;
+	// 	this.ArrayChecked = [];
 
-		setTimeout(() => {
-			for (let x = 0; x < this.AllTeudotReset.length; x++) {
-				if (this.AllTeudotReset[x].TeudaShowDate.toString().slice(0, 2) === this.form.controls['Day'].value) {
-					this.Teudot.push(this.AllTeudotReset[x]);
-				}
-			}
+	// 	setTimeout(() => {
+	// 		for (let x = 0; x < this.AllTeudotReset.length; x++) {
+	// 			if (this.AllTeudotReset[x].TeudaShowDate.toString().slice(3, 5) === this.form.controls['Month'].value) {
+	// 				this.Teudot.push(this.AllTeudotReset[x]);
+	// 			}
+	// 		}
 
-			for (let x = 0; x < this.Teudot.length; x++) {
-				this.TotalArray += this.Teudot[x].TeudaTotalSum;
-			}
-		}, 100);
-	}
+	// 		for (let x = 0; x < this.Teudot.length; x++) {
+	// 			this.TotalArray += this.Teudot[x].TeudaTotalSum;
+	// 		}
+	// 	}, 100);
+	// }
 
-	public ChangeAgent() {
-		this.Teudot = [];
-		this.TotalArray = 0;
-		this.TotalArrayChecked = 0;
-		this.ArrayChecked = [];
+	// public ChangeDay() {
+	// 	window.scrollTo(0, 0);
+	// 	this.MonthCondition = true;
+	// 	this.Teudot = [];
+	// 	this.TotalArray = 0;
+	// 	this.TotalArrayChecked = 0;
+	// 	this.ArrayChecked = [];
 
-		setTimeout(() => {
-			if (this.MonthCondition === true) {
-				for (let x = 0; x < this.AllTeudotReset.length; x++) {
-					if (this.AllTeudotReset[x].AgentID === this.form.controls['AgentChosen'].value && this.AllTeudotReset[x].TeudaShowDate.toString().slice(3, 5) === this.form.controls['Month'].value) {
-						this.Teudot.push(this.AllTeudotReset[x]);
-					}
-				}
-			} else {
-				for (let x = 0; x < this.AllTeudotReset.length; x++) {
-					if (this.AllTeudotReset[x].AgentID === this.form.controls['AgentChosen'].value) {
-						this.Teudot.push(this.AllTeudotReset[x]);
-					}
-				}
-			}
+	// 	setTimeout(() => {
+	// 		for (let x = 0; x < this.AllTeudotReset.length; x++) {
+	// 			if (this.AllTeudotReset[x].TeudaShowDate.toString().slice(0, 2) === this.form.controls['Day'].value) {
+	// 				this.Teudot.push(this.AllTeudotReset[x]);
+	// 			}
+	// 		}
 
-			for (let x = 0; x < this.Teudot.length; x++) {
-				this.TotalArray += this.Teudot[x].TeudaTotalSum;
-			}
-		}, 100);
-	}
+	// 		for (let x = 0; x < this.Teudot.length; x++) {
+	// 			this.TotalArray += this.Teudot[x].TeudaTotalSum;
+	// 		}
+	// 	}, 100);
+	// }
+
+	// public ChangeAgent() {
+	// 	this.Teudot = [];
+	// 	this.TotalArray = 0;
+	// 	this.TotalArrayChecked = 0;
+	// 	this.ArrayChecked = [];
+
+	// 	setTimeout(() => {
+	// 		if (this.MonthCondition === true) {
+	// 			for (let x = 0; x < this.AllTeudotReset.length; x++) {
+	// 				if (this.AllTeudotReset[x].AgentID === this.form.controls['AgentChosen'].value && this.AllTeudotReset[x].TeudaShowDate.toString().slice(3, 5) === this.form.controls['Month'].value) {
+	// 					this.Teudot.push(this.AllTeudotReset[x]);
+	// 				}
+	// 			}
+	// 		} else {
+	// 			for (let x = 0; x < this.AllTeudotReset.length; x++) {
+	// 				if (this.AllTeudotReset[x].AgentID === this.form.controls['AgentChosen'].value) {
+	// 					this.Teudot.push(this.AllTeudotReset[x]);
+	// 				}
+	// 			}
+	// 		}
+
+	// 		for (let x = 0; x < this.Teudot.length; x++) {
+	// 			this.TotalArray += this.Teudot[x].TeudaTotalSum;
+	// 		}
+	// 	}, 100);
+	// }
 
 	// public OrderChecked(TeudaNum, TeudaTotalSum) {
 	// 	let data = this.ArrayChecked.find(ob => ob.TeudaNum === TeudaNum);

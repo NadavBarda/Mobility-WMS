@@ -582,7 +582,7 @@
 										<th class="report-table__table-head-quantity">סטטוס</th>
 										<th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.CustChange2 === '1'">עיר</th>
 										<th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.CustChange2 === '1'">ת.אספקה</th>
-										<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys === '2'">חברה</th>
+										<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys">חברה</th>
 										<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'">משאית</th>
 										<th class="report-table__table-head-quantity">ERP סטטוס</th>
 										<!-- <th class="report-table__table-head-quantity" > הורד קובץ</th> -->
@@ -636,7 +636,7 @@
 										<td class="report-table__table-body-quantity" *ngIf="_ss.CustomerInformation.CustChange2 === '1'">
 											{{ (t.SupplyDate ? t.SupplyDate : t.TeudaSupplyDate) | date : 'dd.MM.yyyy' }}
 										</td>
-										<td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys === '2'">{{ t.Company }}</td>
+										<td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys">{{ t.Company }}</td>
 										<td class="report-table__table-body-quantity" (click)="ChooseTruck(t.TeudaNum)" *ngIf="SeeTrucks === '1' && t.TruckNum === '' && Admin === 'true'" style="color: red">
 											בחר משאית
 										</td>

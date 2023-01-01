@@ -160,8 +160,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				this.LocalSaveTrucksSent = this.LocalSaveTrucksSentHelp;
 			}
 
-			this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
-
 			this.form = this._fb.group({
 				Month: ['', Validators.required],
 				Day: ['', Validators.required],
@@ -290,7 +288,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			next: (res: any) => {
 				this.Teudot = this.teudotOriginalResponse = res.recordset;
 
+				const companiesSet = new Set()
+
 				for (let x = 0; x < this.Teudot.length; x++) {
+
+					companiesSet.add(this.Teudot[x].Company);
+
 					if (this.Teudot[x].TeudaType === 11 || this.Teudot[x].TeudaType === 170 || this.Teudot[x].TeudaType === 171 || this.Teudot[x].TeudaType === 172) {
 						this.Teudot[x].TeudaTypeName = 'הזמנה';
 					}
@@ -321,6 +324,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					this.AgentSet.add(this.Teudot[x].AgentID);
 					this.statusSet.add(this.Teudot[x].Status);
 				}
+
+				this.HasMultipleCompanys = companiesSet.size > 1;
 
 				this.DocArr = [...this.Doc];
 				this.AgentArray = [...this.AgentSet];
@@ -344,6 +349,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this._ss.GetTeudotDashbord(this.agentsToGet).subscribe(
 			(res: any) => {
 				console.log(res);
+
+
 				//Respect query order in index.js
 				if (this._ss.CustomerInformation?.OrderByInDashboard == '1') {
 					this.Teudot = this.teudotOriginalResponse = res.recordset;
@@ -358,8 +365,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 						return 0;
 					});
 				}
+				const companiesSet = new Set()
 
 				for (let x = 0; x < this.Teudot.length; x++) {
+
+					companiesSet.add(this.Teudot[x].Company);
+
 					if (this.Teudot[x].TeudaType === 11 || this.Teudot[x].TeudaType === 170 || this.Teudot[x].TeudaType === 171 || this.Teudot[x].TeudaType === 172) {
 						this.Teudot[x].TeudaTypeName = 'הזמנה';
 					}
@@ -390,6 +401,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					this.AgentSet.add(this.Teudot[x].AgentID);
 					this.statusSet.add(this.Teudot[x].Status);
 				}
+
+				this.HasMultipleCompanys = companiesSet.size > 1;
 
 				this.DocArr = [...this.Doc];
 				this.AgentArray = [...this.AgentSet];
@@ -597,7 +610,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	@ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>;
 
 	public EditTeuda(value, valueOriginalNum, TeudaIndex) {
-    
+
 		this.indexOfCurrentlyOpenedTeuda = TeudaIndex;
 		this.TDataOneStringChangeStatusTeudaNum = valueOriginalNum;
 		this.document.body.classList.add('no-scroll');

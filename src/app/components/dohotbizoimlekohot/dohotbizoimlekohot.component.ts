@@ -265,7 +265,7 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
   refreshBizoimSubjects() {
 
     this.bizoimTotal$.next(this.Bizoim.reduce((p, c) => p + c.Tot, 0))
-    this.bizoimAverage$.next(this.Bizoim.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length)
+    this.bizoimAverage$.next((this.Bizoim.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length) || 0)
 
 
   }
@@ -273,13 +273,13 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
   refreshBizoimEachSubjects() {
 
     this.bizoimEachTotal$.next(this.BizoimEach.reduce((p, c) => p + c.tsum, 0))
-    this.bizoimEachAverage$.next(this.BizoimEach.reduce((p, c) => p + c.tsum, 0) / this.BizoimEach.length)
+    this.bizoimEachAverage$.next((this.BizoimEach.reduce((p, c) => p + c.tsum, 0) / this.BizoimEach.length) || 0)
   }
 
   refreshOneTeudaInfoSubjects() {
 
     this.oneTeudaInfoTotal$.next(this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0))
-    this.oneTeudaInfoAverage$.next(this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0) / this.OneTeudaInfo.length)
+    this.oneTeudaInfoAverage$.next((this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0) / this.OneTeudaInfo.length) || 0)
   }
 
 
@@ -296,6 +296,8 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
         this.AllClientsSearch.push(this.BizoimSwitch[x])
       }
     }
+
+    console.log(this.AllClientsSearch);
 
     this.Bizoim = this.AllClientsSearch
 

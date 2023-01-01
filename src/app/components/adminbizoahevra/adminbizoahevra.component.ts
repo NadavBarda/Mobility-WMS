@@ -403,7 +403,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
                 this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.map(agent => (
                   {
                     ...agent,
-                    agn: this.agentsFromV_Users.find(user => user.AgentID == agent.ag).UserName
+                    agn: (this.agentsFromV_Users.find(user => user.AgentID == agent.ag) || {}).UserName
                   }))
                 console.log(this.AgentsSalesAllSecond);
               }

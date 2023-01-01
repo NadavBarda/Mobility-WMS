@@ -1823,8 +1823,10 @@
 										<div class="order-product__item-present-block-price">{{ product.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
 									<div class="order-product__item-present-block" (click)="ChangePriceClickLastPriceFunction(product)" *ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '0'">
-										<div class="order-product__item-present-block-title">הנחה אחרונה</div>
-										<div class="order-product__item-present-block-percent">{{ product.DocDiscount | number : '1.0-2' : 'en-US' }}</div>
+										<div class="order-product__item-present-block-title">{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר בדיקה' : 'הנחה אחרונה' }}</div>
+										<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' }">
+											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
+										</div>
 									</div>
 									<div
 										class="order-product__item-present-block"
@@ -1851,12 +1853,22 @@
 										<div class="order-product__item-present-block-title">מחיר מינימום</div>
 										<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
-									<div class="order-product__item-present-block order-product__item-present-block_icon" [ngClass]="{ 'order-product__item-present-block_active': addComment }">
-										<div class="order-product__item-present-block-title">הערה</div>
-										<div class="order-product__item-present-block-icon image" (click)="addComment = true">
-											<img src="/assets/images/order/comment-active-icon.svg" alt="icon" />
+									<div
+										class="order-product__item-present-block"
+										*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+										<div class="order-product__item-present-block-title">רווחיות שורה</div>
+										<div class="order-product__item-present-block-price">
+											{{ ((product.NetPrice - product.CPP) / product.CPP) * 100 | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
+									<ng-template #remarkElseBlock>
+										<div class="order-product__item-present-block order-product__item-present-block_icon" [ngClass]="{ 'order-product__item-present-block_active': addComment }">
+											<div class="order-product__item-present-block-title">הערה</div>
+											<div class="order-product__item-present-block-icon image" (click)="addComment = true">
+												<img src="/assets/images/order/comment-active-icon.svg" alt="icon" />
+											</div>
+										</div>
+									</ng-template>
 								</div>
 								<div class="order-product__item-present-row row">
 									<div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
@@ -2160,8 +2172,10 @@
 										<div class="order-product__item-present-block-price">{{ product.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
 									<div class="order-product__item-present-block" (click)="ChangePriceClickLastPriceFunction(product)" *ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '0'">
-										<div class="order-product__item-present-block-title">הנחה אחרונה</div>
-										<div class="order-product__item-present-block-percent">{{ product.DocDiscount | number : '1.0-2' : 'en-US' }}</div>
+										<div class="order-product__item-present-block-title">{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר בדיקה' : 'הנחה אחרונה' }}</div>
+										<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' }">
+											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
+										</div>
 									</div>
 									<div
 										class="order-product__item-present-block"
@@ -2188,12 +2202,22 @@
 										<div class="order-product__item-present-block-title">מחיר מינימום</div>
 										<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
-									<div class="order-product__item-present-block order-product__item-present-block_icon" [ngClass]="{ 'order-product__item-present-block_active': addComment }">
-										<div class="order-product__item-present-block-title">הערה</div>
-										<div class="order-product__item-present-block-icon image" (click)="addComment = true">
-											<img src="/assets/images/order/comment-active-icon.svg" alt="icon" />
+									<div
+										class="order-product__item-present-block"
+										*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+										<div class="order-product__item-present-block-title">רווחיות שורה</div>
+										<div class="order-product__item-present-block-price">
+											{{ ((product.NetPrice - product.CPP) / product.CPP) * 100 | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
+									<ng-template #remarkElseBlock>
+										<div class="order-product__item-present-block order-product__item-present-block_icon" [ngClass]="{ 'order-product__item-present-block_active': addComment }">
+											<div class="order-product__item-present-block-title">הערה</div>
+											<div class="order-product__item-present-block-icon image" (click)="addComment = true">
+												<img src="/assets/images/order/comment-active-icon.svg" alt="icon" />
+											</div>
+										</div>
+									</ng-template>
 								</div>
 								<div class="order-product__item-present-row row">
 									<div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
@@ -2560,8 +2584,10 @@
 											class="order-product__item-present-block"
 											(click)="ChangePriceClickLastPriceFunction(product)"
 											*ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '0'">
-											<div class="order-product__item-present-block-title">הנחה אחרונה</div>
-											<div class="order-product__item-present-block-percent">{{ product.DocDiscount | number : '1.0-2' : 'en-US' }}</div>
+											<div class="order-product__item-present-block-title">{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר בדיקה' : 'הנחה אחרונה' }}</div>
+											<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' }">
+												{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
+											</div>
 										</div>
 										<div
 											class="order-product__item-present-block"
@@ -2588,12 +2614,22 @@
 											<div class="order-product__item-present-block-title">מחיר מינימום</div>
 											<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 										</div>
-										<div class="order-product__item-present-block order-product__item-present-block_icon" [ngClass]="{ 'order-product__item-present-block_active': addComment }">
-											<div class="order-product__item-present-block-title">הערה</div>
-											<div class="order-product__item-present-block-icon image" (click)="addComment = true">
-												<img src="/assets/images/order/comment-active-icon.svg" alt="icon" />
+										<div
+											class="order-product__item-present-block"
+											*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+											<div class="order-product__item-present-block-title">רווחיות שורה</div>
+											<div class="order-product__item-present-block-price">
+												{{ ((product.NetPrice - product.CPP) / product.CPP) * 100 | number : '1.0-2' : 'en-US' }}
 											</div>
 										</div>
+										<ng-template #remarkElseBlock>
+											<div class="order-product__item-present-block order-product__item-present-block_icon" [ngClass]="{ 'order-product__item-present-block_active': addComment }">
+												<div class="order-product__item-present-block-title">הערה</div>
+												<div class="order-product__item-present-block-icon image" (click)="addComment = true">
+													<img src="/assets/images/order/comment-active-icon.svg" alt="icon" />
+												</div>
+											</div>
+										</ng-template>
 									</div>
 									<div class="order-product__item-present-row row">
 										<div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
@@ -2958,8 +2994,10 @@
 											class="order-product__item-present-block"
 											(click)="ChangePriceClickLastPriceFunction(product)"
 											*ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '0'">
-											<div class="order-product__item-present-block-title">הנחה אחרונה</div>
-											<div class="order-product__item-present-block-percent">{{ product.DocDiscount | number : '1.0-2' : 'en-US' }}</div>
+											<div class="order-product__item-present-block-title">{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר בדיקה' : 'הנחה אחרונה' }}</div>
+											<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' }">
+												{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
+											</div>
 										</div>
 										<div
 											class="order-product__item-present-block"
@@ -2986,12 +3024,22 @@
 											<div class="order-product__item-present-block-title">מחיר מינימום</div>
 											<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 										</div>
-										<div class="order-product__item-present-block order-product__item-present-block_icon" [ngClass]="{ 'order-product__item-present-block_active': addComment }">
-											<div class="order-product__item-present-block-title">הערה</div>
-											<div class="order-product__item-present-block-icon image" (click)="addComment = true">
-												<img src="/assets/images/order/comment-active-icon.svg" alt="icon" />
+										<div
+											class="order-product__item-present-block"
+											*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+											<div class="order-product__item-present-block-title">רווחיות שורה</div>
+											<div class="order-product__item-present-block-price">
+												{{ ((product.NetPrice - product.CPP) / product.CPP) * 100 | number : '1.0-2' : 'en-US' }}
 											</div>
 										</div>
+										<ng-template #remarkElseBlock>
+											<div class="order-product__item-present-block order-product__item-present-block_icon" [ngClass]="{ 'order-product__item-present-block_active': addComment }">
+												<div class="order-product__item-present-block-title">הערה</div>
+												<div class="order-product__item-present-block-icon image" (click)="addComment = true">
+													<img src="/assets/images/order/comment-active-icon.svg" alt="icon" />
+												</div>
+											</div>
+										</ng-template>
 									</div>
 									<div class="order-product__item-present-row row">
 										<div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
@@ -3710,8 +3758,10 @@
 										<div class="order-product__item-present-block-price">{{ product.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
 									<div class="order-product__item-present-block" (click)="ChangePriceClickLastPriceFunction(product)" *ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '0'">
-										<div class="order-product__item-present-block-title">הנחה אחרונה</div>
-										<div class="order-product__item-present-block-percent">{{ product.DocDiscount | number : '1.0-2' : 'en-US' }}</div>
+										<div class="order-product__item-present-block-title">{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר בדיקה' : 'הנחה אחרונה' }}</div>
+										<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' }">
+											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
+										</div>
 									</div>
 									<div
 										class="order-product__item-present-block"
@@ -3738,12 +3788,22 @@
 										<div class="order-product__item-present-block-title">מחיר מינימום</div>
 										<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
-									<div class="order-product__item-present-block order-product__item-present-block_icon" [ngClass]="{ 'order-product__item-present-block_active': addComment }">
-										<div class="order-product__item-present-block-title">הערה</div>
-										<div class="order-product__item-present-block-icon image" (click)="addComment = true">
-											<img src="/assets/images/order/comment-active-icon.svg" alt="icon" />
+									<div
+										class="order-product__item-present-block"
+										*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+										<div class="order-product__item-present-block-title">רווחיות שורה</div>
+										<div class="order-product__item-present-block-price">
+											{{ ((product.NetPrice - product.CPP) / product.CPP) * 100 | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
+									<ng-template #remarkElseBlock>
+										<div class="order-product__item-present-block order-product__item-present-block_icon" [ngClass]="{ 'order-product__item-present-block_active': addComment }">
+											<div class="order-product__item-present-block-title">הערה</div>
+											<div class="order-product__item-present-block-icon image" (click)="addComment = true">
+												<img src="/assets/images/order/comment-active-icon.svg" alt="icon" />
+											</div>
+										</div>
+									</ng-template>
 								</div>
 								<div class="order-product__item-present-row row">
 									<div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
@@ -4022,8 +4082,10 @@
 										<div class="order-product__item-present-block-price">{{ product.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
 									<div class="order-product__item-present-block" (click)="ChangePriceClickLastPriceFunction(product)" *ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '0'">
-										<div class="order-product__item-present-block-title">הנחה אחרונה</div>
-										<div class="order-product__item-present-block-percent">{{ product.DocDiscount | number : '1.0-2' : 'en-US' }}</div>
+										<div class="order-product__item-present-block-title">{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר בדיקה' : 'הנחה אחרונה' }}</div>
+										<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' }">
+											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
+										</div>
 									</div>
 									<div
 										class="order-product__item-present-block"
@@ -4050,12 +4112,22 @@
 										<div class="order-product__item-present-block-title">מחיר מינימום</div>
 										<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
-									<div class="order-product__item-present-block order-product__item-present-block_icon" [ngClass]="{ 'order-product__item-present-block_active': addComment }">
-										<div class="order-product__item-present-block-title">הערה</div>
-										<div class="order-product__item-present-block-icon image" (click)="addComment = true">
-											<img src="/assets/images/order/comment-active-icon.svg" alt="icon" />
+									<div
+										class="order-product__item-present-block"
+										*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+										<div class="order-product__item-present-block-title">רווחיות שורה</div>
+										<div class="order-product__item-present-block-price">
+											{{ ((product.NetPrice - product.CPP) / product.CPP) * 100 | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
+									<ng-template #remarkElseBlock>
+										<div class="order-product__item-present-block order-product__item-present-block_icon" [ngClass]="{ 'order-product__item-present-block_active': addComment }">
+											<div class="order-product__item-present-block-title">הערה</div>
+											<div class="order-product__item-present-block-icon image" (click)="addComment = true">
+												<img src="/assets/images/order/comment-active-icon.svg" alt="icon" />
+											</div>
+										</div>
+									</ng-template>
 								</div>
 								<div class="order-product__item-present-row row">
 									<div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">
@@ -4372,8 +4444,10 @@
 										<div class="order-product__item-present-block-price">{{ product.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
 									<div class="order-product__item-present-block" (click)="ChangePriceClickLastPriceFunction(product)" *ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '0'">
-										<div class="order-product__item-present-block-title">הנחה אחרונה</div>
-										<div class="order-product__item-present-block-percent">{{ product.DocDiscount | number : '1.0-2' : 'en-US' }}</div>
+										<div class="order-product__item-present-block-title">{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר בדיקה' : 'הנחה אחרונה' }}</div>
+										<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' }">
+											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
+										</div>
 									</div>
 									<div
 										class="order-product__item-present-block"
@@ -4400,12 +4474,22 @@
 										<div class="order-product__item-present-block-title">מחיר מינימום</div>
 										<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
-									<div class="order-product__item-present-block order-product__item-present-block_icon" [ngClass]="{ 'order-product__item-present-block_active': addComment }">
-										<div class="order-product__item-present-block-title">הערה</div>
-										<div class="order-product__item-present-block-icon image" (click)="addComment = true">
-											<img src="/assets/images/order/comment-active-icon.svg" alt="icon" />
+									<div
+										class="order-product__item-present-block"
+										*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+										<div class="order-product__item-present-block-title">רווחיות שורה</div>
+										<div class="order-product__item-present-block-price">
+											{{ ((product.NetPrice - product.CPP) / product.CPP) * 100 | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
+									<ng-template #remarkElseBlock>
+										<div class="order-product__item-present-block order-product__item-present-block_icon" [ngClass]="{ 'order-product__item-present-block_active': addComment }">
+											<div class="order-product__item-present-block-title">הערה</div>
+											<div class="order-product__item-present-block-icon image" (click)="addComment = true">
+												<img src="/assets/images/order/comment-active-icon.svg" alt="icon" />
+											</div>
+										</div>
+									</ng-template>
 								</div>
 								<div class="order-product__item-present-row row">
 									<div class="order-product__item-present-block" *ngIf="Admin !== 'b2b'">

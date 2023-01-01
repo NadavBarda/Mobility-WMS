@@ -608,3 +608,7 @@
 
   /* end style for popup search */
 }
+
+.flex-row.flex-column{
+  flex-direction: column;
+}

@@ -413,6 +413,7 @@
   display: flex;
   margin-top: 1rem;
   gap: 1rem;
+  flex-direction: column;
 }
 .developer-buttons button {
   font-size: large;

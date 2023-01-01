@@ -54,6 +54,7 @@ import { NewReceiptComponent } from './components/new-receipt/new-receipt.compon
 import { HelpFormComponent } from './components/help-form/help-form.component';
 import { SpecialsComponent } from './components/specials/specials.component';
 import { DashboardReceiptsComponent } from './components/dashboard-receipts/dashboard-receipts.component';
+import { DeveloperInfoComponent } from './components/developer-info/developer-info.component';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
@@ -120,6 +121,7 @@ const routes: Routes = [
 	{ path: 'products', component: ProductsComponent },
 	{ path: 'teuda', component: TeudaComponent },
 	{ path: 'specials', component: SpecialsComponent },
+	{ path: 'developer-info', component: DeveloperInfoComponent },
 	{ path: '**', redirectTo: '' },
 ];
 
