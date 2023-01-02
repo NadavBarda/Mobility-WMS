@@ -1858,7 +1858,7 @@
 										*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
 										<div class="order-product__item-present-block-title">רווחיות שורה</div>
 										<div class="order-product__item-present-block-price">
-											{{ ((product.NetPrice - product.CPP) / product.CPP) * 100 | number : '1.0-2' : 'en-US' }}
+											{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
 									<ng-template #remarkElseBlock>
@@ -2207,7 +2207,7 @@
 										*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
 										<div class="order-product__item-present-block-title">רווחיות שורה</div>
 										<div class="order-product__item-present-block-price">
-											{{ ((product.NetPrice - product.CPP) / product.CPP) * 100 | number : '1.0-2' : 'en-US' }}
+											{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
 									<ng-template #remarkElseBlock>
@@ -2619,7 +2619,7 @@
 											*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
 											<div class="order-product__item-present-block-title">רווחיות שורה</div>
 											<div class="order-product__item-present-block-price">
-												{{ ((product.NetPrice - product.CPP) / product.CPP) * 100 | number : '1.0-2' : 'en-US' }}
+												{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
 											</div>
 										</div>
 										<ng-template #remarkElseBlock>
@@ -3029,7 +3029,7 @@
 											*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
 											<div class="order-product__item-present-block-title">רווחיות שורה</div>
 											<div class="order-product__item-present-block-price">
-												{{ ((product.NetPrice - product.CPP) / product.CPP) * 100 | number : '1.0-2' : 'en-US' }}
+												{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
 											</div>
 										</div>
 										<ng-template #remarkElseBlock>
@@ -3793,7 +3793,7 @@
 										*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
 										<div class="order-product__item-present-block-title">רווחיות שורה</div>
 										<div class="order-product__item-present-block-price">
-											{{ ((product.NetPrice - product.CPP) / product.CPP) * 100 | number : '1.0-2' : 'en-US' }}
+											{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
 									<ng-template #remarkElseBlock>
@@ -4117,7 +4117,7 @@
 										*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
 										<div class="order-product__item-present-block-title">רווחיות שורה</div>
 										<div class="order-product__item-present-block-price">
-											{{ ((product.NetPrice - product.CPP) / product.CPP) * 100 | number : '1.0-2' : 'en-US' }}
+											{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
 									<ng-template #remarkElseBlock>
@@ -4479,7 +4479,7 @@
 										*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
 										<div class="order-product__item-present-block-title">רווחיות שורה</div>
 										<div class="order-product__item-present-block-price">
-											{{ ((product.NetPrice - product.CPP) / product.CPP) * 100 | number : '1.0-2' : 'en-US' }}
+											{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
 									<ng-template #remarkElseBlock>

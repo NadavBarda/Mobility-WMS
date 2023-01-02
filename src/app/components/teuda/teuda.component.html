@@ -571,10 +571,19 @@
 							<div class="order-step__block-row-title">מאשר</div>
 							<input class="order-step__block-row-input" type="text" />
 						</div>
+						<div class="order-step__block-row" *ngIf="_ss.CustomerInformation.CustNum === '10093' && _ss.AgentIdConnected === '8011'">
+							<div class="order-step__block-row-title">תמונות רקלמציה</div>
+							<input class="order-step__block-row-input" [ngClass]="{'success':images.image1}" type="file" accept="image/*" capture="camera" (change)="setImage($event,1)">
+							<input class="order-step__block-row-input"  [ngClass]="{'success':images.image2}" type="file" accept="image/*" capture="camera" (change)="setImage($event,2)">
+							<input class="order-step__block-row-input"  [ngClass]="{'success':images.image3}" type="file" accept="image/*" capture="camera" (change)="setImage($event,3)">
+							<input class="order-step__block-row-input"  [ngClass]="{'success':images.image4}" type="file" accept="image/*" capture="camera" (change)="setImage($event,4)">
+
+							<!-- <button mat-raised-button color="primary" type="button" (click)="handleFileUpload()">העלה</button> -->
+						</div>
 						<div class="full-width-and-center">
 							<button class="order-cart-gray__block-button order-cart-gray__block-button_gray" (click)="SaveTeudaFunction()" *ngIf="!Mode">שמור</button>
 						</div>
-						<button class="order-step__block-button order-step__block-button_green" *ngIf="Mode" (click)="SendTeudaFunction()">שלח {{ this._ss.DocTypeName }}</button>
+						<button [disabled]="_ss.CustomerInformation.CustNum === '10093' && _ss.AgentIdConnected === '8011' && !images.image1" [ngClass]="{'order-step__block-button_green':_ss.CustomerInformation.CustNum !== '10093' || (_ss.AgentIdConnected !== '8011' || images.image1)}" class="order-step__block-button order-step__block-button_green" *ngIf="Mode" (click)="SendTeudaFunction()">שלח {{ this._ss.DocTypeName }}</button>
 					</div>
 				</div>
 			</div>

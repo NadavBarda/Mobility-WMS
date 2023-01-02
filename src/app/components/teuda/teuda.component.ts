@@ -131,9 +131,6 @@ export class TeudaComponent implements OnInit {
 
   ngOnInit(): void {
 
-    console.log(this.Date);
-
-
     // this.Mode = navigator.onLine
 
     setTimeout(() => { this.Mode = navigator.onLine }, 1000)
@@ -2415,8 +2412,64 @@ export class TeudaComponent implements OnInit {
     }
   }
 
-  //-------------------->
 
-  //!!!!!!!!!!!!!!!!
-}
-//!!!!!!!!!!!!!!!!
+
+  images:{[K in Images]?:File}={}
+
+ async setImage(event, image) {
+  const input = event.target as HTMLInputElement;
+  input.classList.remove('error')
+    input.classList.add('uploading')
+    const file = new File(event.target.files, this.AllOrder[0].TeudaNum + ` - ${image}.jpg`, { type: event.target.files[0].type });
+    console.log('await');
+    const bool = await this.handleFileUpload(file)
+    console.log('bool',bool);
+    if (bool) {
+    this.images['image' + image] = file
+    } else{
+      input.classList.add('error')
+    }
+
+    input.classList.remove('uploading')
+  }
+
+async  handleFileUpload(file:File) {
+
+    // const images = [this.image1,this.image2,this.image3,this.image4]
+
+
+    // console.log(this.image1.size);
+
+
+    // const file = new File(event.target.files, this.AllOrder[0].TeudaNum + ` - ${image}.jpg`, { type: event.target.files[0].type });
+    // console.log(file);
+    // this['image' + image] = file
+    // const images = [this.image1,this.image2,this.image3,this.image4]
+
+
+    const fd = new FormData();
+
+
+    fd.append(file.name, file)
+
+
+    try {
+
+
+      const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/images-reclamation`, {
+        method: 'POST',
+        body: fd
+      });
+
+      const data = await res.json();
+      console.log('finished fetch');
+      return true
+    } catch (error) {
+      console.log(error);
+      return false
+    }
+  }
+
+  }
+
+  type Images = 'image1' | 'image2' | 'image3' | 'image4'
