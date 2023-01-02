@@ -112,6 +112,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	isB2BPage = location.pathname.includes('B2B');
 
+	hasTeudaProfitColumn = false;
+
 	// @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
 	ngOnInit(): void {
@@ -216,7 +218,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				this.getAllTeudot();
 			}
 
-			this.form.controls['Search'].valueChanges.pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
+			this.form.controls['Search'].valueChanges.pipe(debounceTime(200), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
 				this.TotalArray = 0;
 				this.TotalArrayChecked = 0;
 				this.ArrayChecked = [];
@@ -229,11 +231,47 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				this.form.controls['ToDate'].reset();
 
 				if (val) {
-					this.Teudot = this.teudotOriginalResponse.filter(td =>
-						new RegExp(val.toLowerCase().replace(/[\/*\+\-\?,]/g, ''), 'g').test(
-							('' + td.Client_Name + td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')).toLowerCase().replace(/[\/*\+\-\?,]/g, ''),
-						),
-					);
+					const splitValue = val.split(' ');
+
+					for (let i = 0; i < this.teudotOriginalResponse.length; i++) {
+						let counter = 0;
+
+						const { Client_Name, TeudaNum, TeudaNewNum, TuedaErpDocNum } = this.teudotOriginalResponse[i];
+
+						const Client_NameWithoutSpaces = (Client_Name || '').replace(/\s/g, '').toLowerCase(),
+							TeudaNumWithoutSpaces = (TeudaNum || '').replace(/\s/g, '').toLowerCase(),
+							TeudaNewNumWithoutSpaces = (TeudaNewNum || '').replace(/\s/g, '').toLowerCase(),
+							TuedaErpDocNumWithoutSpaces = (TuedaErpDocNum || '').replace(/\s/g, '').toLowerCase(),
+							allStrings =
+								typeof Client_NameWithoutSpaces === 'string' &&
+								typeof TeudaNumWithoutSpaces === 'string' &&
+								typeof TeudaNewNumWithoutSpaces === 'string' &&
+								typeof TuedaErpDocNumWithoutSpaces === 'string';
+
+						// V8 optimizes this if statement, maybe
+						if (allStrings) {
+							for (let j = 0; j < splitValue.length; j++) {
+								if (
+									(Client_NameWithoutSpaces && Client_NameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+									(TeudaNumWithoutSpaces && TeudaNumWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+									(TeudaNewNumWithoutSpaces && TeudaNewNumWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+									(TuedaErpDocNumWithoutSpaces && TuedaErpDocNumWithoutSpaces.indexOf(splitValue[j]) > -1)
+								) {
+									counter++;
+								}
+							}
+						}
+
+						if (counter === splitValue.length) {
+							this.Teudot.push(this.teudotOriginalResponse[i]);
+						}
+					}
+
+					// this.Teudot = this.teudotOriginalResponse.filter(td =>
+					// 	new RegExp(val.toLowerCase().replace(/[\/*\+\-\?,]/g, ''), 'g').test(
+					// 		('' + td.Client_Name + td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')).toLowerCase().replace(/[\/*\+\-\?,]/g, ''),
+					// 	),
+					// );
 
 					for (let x = 0; x < this.Teudot.length; x++) {
 						this.TotalArray += this.Teudot[x].TeudaTotalSum;
@@ -267,7 +305,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	shouldClientCardPopupShow = false;
 
 	openClientCardPopup(teuda) {
-
 		this.scrollY = scrollY;
 
 		const client = this.allClients.find(ac => ac.Client_Name == teuda.Client_Name);
@@ -288,10 +325,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			next: (res: any) => {
 				this.Teudot = this.teudotOriginalResponse = res.recordset;
 
-				const companiesSet = new Set()
+				const companiesSet = new Set();
 
 				for (let x = 0; x < this.Teudot.length; x++) {
-
 					companiesSet.add(this.Teudot[x].Company);
 
 					if (this.Teudot[x].TeudaType === 11 || this.Teudot[x].TeudaType === 170 || this.Teudot[x].TeudaType === 171 || this.Teudot[x].TeudaType === 172) {
@@ -350,6 +386,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			(res: any) => {
 				console.log(res);
 
+				this.hasTeudaProfitColumn = res.recordset.some(teuda => teuda.TeudaProfit != undefined);
 
 				//Respect query order in index.js
 				if (this._ss.CustomerInformation?.OrderByInDashboard == '1') {
@@ -365,10 +402,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 						return 0;
 					});
 				}
-				const companiesSet = new Set()
+				const companiesSet = new Set();
 
 				for (let x = 0; x < this.Teudot.length; x++) {
-
 					companiesSet.add(this.Teudot[x].Company);
 
 					if (this.Teudot[x].TeudaType === 11 || this.Teudot[x].TeudaType === 170 || this.Teudot[x].TeudaType === 171 || this.Teudot[x].TeudaType === 172) {
@@ -610,7 +646,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	@ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>;
 
 	public EditTeuda(value, valueOriginalNum, TeudaIndex) {
-
 		this.indexOfCurrentlyOpenedTeuda = TeudaIndex;
 		this.TDataOneStringChangeStatusTeudaNum = valueOriginalNum;
 		this.document.body.classList.add('no-scroll');
@@ -938,7 +973,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	public ShowConformButtonTruck = true;
 
 	public ChooseTruck(TeudaNum) {
-
 		this.form.controls['Truck'].reset();
 
 		this.ShowConformButtonTruck = true;

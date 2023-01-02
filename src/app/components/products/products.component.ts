@@ -2826,18 +2826,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
     if (this.LastBoughtOn){
       this.KolHamozarim()
 
-      if (this.selectedGroup.GroupName){
-        const {GroupName,GroupId} = this.selectedGroup
-        this.AllProducts = this.AllProducts.filter(prod => prod.IGC === GroupId)
-      this.ChoosenSection = GroupName
-
-      this.showHideSortBlock(true)
-
-
-      }
-
     } else {
       this.Shchichim(0)
+    }
+
+    if (this.selectedGroup.GroupName){
+      const {GroupName,GroupId} = this.selectedGroup
+      this.AllProducts = this.AllProducts.filter(prod => prod.IGC === GroupId)
+    this.ChoosenSection = GroupName
+
+    this.showHideSortBlock(true)
+
+
     }
 
   }
@@ -4942,10 +4942,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
     if (qt === 1 && qt === 2) {
 
     } else {
+
       let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
       const yehidotInput = this.form.controls['Yehidot']
       const arizotInput = this.form.controls['Arizot']
+
+      console.log(yehidotInput.value);
+
+      const str = yehidotInput.value + ''
+
+      if (str && str.split('.')[1] !== undefined && str.split('.')[1].length > 3) {
+
+        yehidotInput.reset(Number(str.split('.')[0] + '.' + str.split('.')[1].slice(0, 3)))
+        return
+
+      }
 
       if (!data) {
 
@@ -5106,6 +5118,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     const ArizotInput = this.form.controls['Arizot']
     const YehidotInput = this.form.controls['Yehidot']
+
+    const str = ArizotInput.value + ''
+
+    if (str && str.split('.')[1] !== undefined && str.split('.')[1].length > 3) {
+
+      ArizotInput.reset(Number(str.split('.')[0] + '.' + str.split('.')[1].slice(0, 3)))
+      return
+
+    }
 
     if (data === undefined) {
 
@@ -5609,7 +5630,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
             }
 
           }
-
 
   }
 

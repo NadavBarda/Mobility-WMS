@@ -370,6 +370,7 @@
 							<th>הנחה</th>
 							<th>מחיר נטו</th>
 							<th>מחיר סופי</th>
+							<th>רווחיות שורה</th>
 							<th>הערה</th>
 						</tr>
 						<tr *ngFor="let pte of TeudotTableEach.length ? TeudotTableEach : TeudotEach">
@@ -382,6 +383,7 @@
 							<td>{{ pte.TeudaItemDiscount }}</td>
 							<td>{{ pte.TeudaItemNetPrice | number : '1.0-2' }}</td>
 							<td>{{ pte.TeudaTotalRow | number : '1.0-2' }}</td>
+							<td>{{ pte.TeudaItemProfit }}</td>
 							<td>{{ pte.TeudaItemRemark }}</td>
 						</tr>
 					</table>
@@ -399,11 +401,11 @@
   מכין קובץ אנא המתן
 </h1> -->
 
-		<div *ngIf="Last === true" style="margin-top: 100px; margin-right: 20px" dir="rtl">
+		<!-- <div *ngIf="Last === true" style="margin-top: 100px; margin-right: 20px" dir="rtl"> -->
 			<!-- <h3 style="text-align: center;font-weight: 600;"> הערה ראשית: {{TeudotTableEach[0].TeudaRemark}}</h3>
   <h3 style="text-align: center;font-weight: 600;">  לקוח: {{TeudotTableEach[0].Client_Name}}</h3> -->
 
-			<div class="dashboard-tables__row dashboard-tables__row_scroll">
+			<!-- <div class="dashboard-tables__row dashboard-tables__row_scroll">
 				<table class="report-table__table" cellspacing="0" id="divId">
 					<thead class="report-table__table-head">
 						<tr>
@@ -413,9 +415,9 @@
 							<th class="report-table__table-head-quantity">אריזות</th>
 							<th class="report-table__table-head-quantity">בונוס</th>
 							<th class="report-table__table-head-quantity">מחיר</th>
-							<th class="report-table__table-head-quantity">נטו</th>
+							<th class="report-table__table-head-quantity">נטו</th> -->
 							<!-- <th class="report-table__table-head-quantity">הנחה</th> -->
-							<th class="report-table__table-head-quantity">סכום</th>
+							<!-- <th class="report-table__table-head-quantity">סכום</th>
 							<th class="report-table__table-head-quantity">הערה</th>
 						</tr>
 					</thead>
@@ -441,9 +443,9 @@
 							</td>
 							<td class="report-table__table-head-quantity">
 								<b>{{ t.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}</b>
-							</td>
+							</td> -->
 							<!-- <td class="report-table__table-head-quantity"><b>{{t.TeudaItemDiscount | number:'1.0-2':'en-US'}}</b></td> -->
-							<td class="report-table__table-head-quantity">
+							<!-- <td class="report-table__table-head-quantity">
 								<b>{{ t.TeudaTotalRow | number : '1.0-2' : 'en-US' }}</b>
 							</td>
 							<td class="report-table__table-head-quantity">
@@ -453,13 +455,13 @@
 					</tbody>
 				</table>
 			</div>
-		</div>
+		</div> -->
 
-		<div *ngIf="Each === true" style="margin-top: 100px; margin-right: 20px" dir="rtl">
+		<!-- <div *ngIf="Each === true" style="margin-top: 100px; margin-right: 20px" dir="rtl"> -->
 			<!-- <h3 style="text-align: center;font-weight: 600;"> הערה ראשית: {{TeudotEach[0].TeudaRemark}}</h3>
   <h3 style="text-align: center;font-weight: 600;">  לקוח: {{TeudotEach[0].Client_Name}}</h3> -->
 
-			<div class="dashboard-tables__row dashboard-tables__row_scroll">
+			<!-- <div class="dashboard-tables__row dashboard-tables__row_scroll">
 				<table class="report-table__table" cellspacing="0" id="divId">
 					<thead class="report-table__table-head">
 						<tr>
@@ -469,9 +471,9 @@
 							<th class="report-table__table-head-quantity">אריזות</th>
 							<th class="report-table__table-head-quantity">בונוס</th>
 							<th class="report-table__table-head-quantity">מחיר</th>
-							<th class="report-table__table-head-quantity">נטו</th>
+							<th class="report-table__table-head-quantity">נטו</th> -->
 							<!-- <th class="report-table__table-head-quantity">הנחה</th> -->
-							<th class="report-table__table-head-quantity">סכום</th>
+							<!-- <th class="report-table__table-head-quantity">סכום</th>
 							<th class="report-table__table-head-quantity">הערה</th>
 						</tr>
 					</thead>
@@ -497,9 +499,9 @@
 							</td>
 							<td class="report-table__table-head-quantity">
 								<b>{{ t.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}</b>
-							</td>
+							</td> -->
 							<!-- <td class="report-table__table-head-quantity"><b>{{t.TeudaItemDiscount | number:'1.0-2':'en-US'}}</b></td> -->
-							<td class="report-table__table-head-quantity">
+							<!-- <td class="report-table__table-head-quantity">
 								<b>{{ t.TeudaTotalRow | number : '1.0-2' : 'en-US' }}</b>
 							</td>
 							<td class="report-table__table-head-quantity">
@@ -509,7 +511,7 @@
 					</tbody>
 				</table>
 			</div>
-		</div>
+		</div> -->
 
 		<!--  dashboard-tables markup  -->
 		<section class="dashboard-tables" style="margin-top: 30px">
@@ -538,16 +540,16 @@
 						style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
 						[ngStyle]="{ 'z-index': EditTrueFalse || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup || teudaDeletePopupConfirmation ? '99' : '999' }">
 						<tr>
-							<th style="background-color: white; width: 150px"><b>סה"כ</b></th>
+							<!-- <th style="background-color: white; width: 150px"><b>סה"כ</b></th> -->
 							<th style="background-color: white; width: 150px"><b>סומנו</b></th>
 							<th style="background-color: white; width: 150px"><b>שורות</b></th>
 							<th style="background-color: white; width: 150px"><b>סינון מתקדם</b></th>
 						</tr>
 
 						<tr>
-							<td>
+							<!-- <td>
 								<b>{{ TotalArray | number : '1.0-2' : 'en-US' }}</b>
-							</td>
+							</td> -->
 							<td>
 								<b>{{ TotalArrayChecked | number : '1.0-2' : 'en-US' }}</b>
 							</td>
@@ -574,7 +576,7 @@
 										<th class="report-table__table-head-code">שם לקוח</th>
 										<th class="report-table__table-head-quantity">סוכן</th>
 										<th class="report-table__table-head-quantity">סכום</th>
-
+										<th class="report-table__table-head-quantity" *ngIf="hasTeudaProfitColumn">רווחיות תעודה</th>
 										<th class="report-table__table-head-quantity">תאריך</th>
 										<th class="report-table__table-head-quantity">שעה</th>
 										<th class="report-table__table-head-quantity">שורות</th>
@@ -622,6 +624,7 @@
 
 										<!-- ! Do not change number to currency. Yaron wants to keep it as number. 14/11/22 -->
 										<td class="report-table__table-body-quantity" dir="ltr">{{ t.TeudaTotalSum | number : '1.0-2' }}</td>
+										<td class="report-table__table-body-quantity" *ngIf="hasTeudaProfitColumn">{{ t.TeudaProfit }}</td>
 
 										<td class="report-table__table-body-quantity">
 											{{ t.TeudaShowDate.toString().slice(0, 2) }}.{{ t.TeudaShowDate.toString().slice(3, 5) }}.{{ t.TeudaShowDate.toString().slice(6, 10) }}
@@ -817,7 +820,7 @@
 						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
 							<span class="report-table-popup__content-title">סוג תעודה</span>
 						</div>
-						<div style="float: right">
+						<div style="float: right;height: 75px;">
 							<form [formGroup]="form" style="width: 150px">
 								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
 									<mat-select formControlName="DocType" multiple>
@@ -832,7 +835,7 @@
 						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
 							<span class="report-table-popup__content-title"> סוכנים</span>
 						</div>
-						<div style="float: right">
+						<div style="float: right;height: 75px;">
 							<form [formGroup]="form" style="width: 150px">
 								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
 									<mat-select formControlName="Agent" multiple>
@@ -846,7 +849,7 @@
 						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
 							<span class="report-table-popup__content-title">סטטוס</span>
 						</div>
-						<div style="float: right">
+						<div style="float: right;height: 75px;">
 							<form [formGroup]="form" style="width: 150px">
 								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
 									<mat-select formControlName="Status" multiple>
