@@ -1231,3 +1231,15 @@
   text-decoration: underline red 6px;
   color: red;
 }
+
+.success{
+  border:var(--valid-color) 1px solid;
+}
+
+.uploading{
+  border:#3b3bff 1px solid;
+}
+
+.error{
+  border:var(--invalid-color) 1px solid;
+}
