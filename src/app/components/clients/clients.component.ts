@@ -215,6 +215,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
+
 		if (localStorage.getItem('ManualUpdate') !== null) {
 			this.ManualUpdate = localStorage.getItem('ManualUpdate');
 		}
@@ -319,6 +320,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._ss.BackFromClientCard = this._ss.FromProductsToDohot = false;
 
 		this._ss.AutoMoveHovot = this._ss.NoObligoCheck = this._ss.CheckMinPrice = 0;
+
+
+		if (this.Admin === 'b2b') {
+
+			this._ss.AutoMoveHovot = 1;
+		}
 
 		this._ss.HearaNewOrder1 = this._ss.HearaNewOrder2 = this._ss.HearaNewOrder3 = this._ss.HearaNewOrder4 = '';
 
@@ -731,38 +738,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this.Admin === 'b2b' && this.AllClients[0].AO === 1 && this.Updating === 'false') {
-			setTimeout(() => {
-				this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-				this.AllProducts = JSON.parse(this.AllProducts);
-
-				for (let x = 0; x < this.AllProducts.length; x++) {
-					if (this.AllProducts[x].ItemExtra1 !== null) {
-						let data = this.ItemExtraOne.find(ob => ob.ItemExtra1 === this.AllProducts[x].ItemExtra1);
-						if (data === undefined && this.AllProducts[x].ItemExtra1.length > 1) {
-							this.ItemExtraOne.push(this.AllProducts[x]);
-						}
-					}
-				}
-
-				this._ss.ItemExtra = this.ItemExtraOne;
-
-				setTimeout(() => {
-					this._ss.OneClientInfo = this.AllClients[0];
-
-					this._ss.ClientForRETURN = this._ss.OneClientInfo.ClientId;
-
-					this._ss.DocTypeName = 'הזמנה';
-					this._ss.DocType = 11;
-					this._ss.DocTypeShrion = 0;
-
-					this._ss.AllClientsHold = this.AllClients;
-					this.LoadingClient = true;
-					setTimeout(() => {
-						this.router.navigate(['products']);
-					}, 100);
-				}, 100);
-			}, 10);
+		if (this.Admin === 'b2b' && this.Updating === 'false') {
+			if (this.AllClients.length === 1){
+				this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company,this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
+			}
 		}
 	}
 

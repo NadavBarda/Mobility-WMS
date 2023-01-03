@@ -639,7 +639,7 @@
 										<td class="report-table__table-body-quantity" *ngIf="_ss.CustomerInformation.CustChange2 === '1'">
 											{{ (t.SupplyDate ? t.SupplyDate : t.TeudaSupplyDate) | date : 'dd.MM.yyyy' }}
 										</td>
-										<td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys">{{ t.Company }}</td>
+										<td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys">{{ t.Company + ( t.CompanyName ? ' - ' + t.CompanyName:'' )}}</td>
 										<td class="report-table__table-body-quantity" (click)="ChooseTruck(t.TeudaNum)" *ngIf="SeeTrucks === '1' && t.TruckNum === '' && Admin === 'true'" style="color: red">
 											בחר משאית
 										</td>

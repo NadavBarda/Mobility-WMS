@@ -72,11 +72,11 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		let method = 'GetAllOrdersOneAgent'
 
 		if (this.isB2B){
-			method = 'getB2BOrders';
+			method = 'getB2BOnlyOrders';
 		}
 
 		if (this.isB2BOnly){
-			method = 'getB2BOnlyOrders';
+			method = 'getB2BOrders';
 		}
 
 		this._ss[method]().subscribe(res => {

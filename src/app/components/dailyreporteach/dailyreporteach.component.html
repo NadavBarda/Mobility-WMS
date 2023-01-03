@@ -94,7 +94,7 @@
 						<div class="client__product-block-row client__product-block-row_border row">
 							<div class="client__product-block-col client__product-block-col_image image">
 								<img
-									src="{{ this._ss.CustomerInformation.CustImageDomain }}/{{ eceo.ItemPicName | fixHashtagInUrl }}.jpg"
+									src="{{ this._ss.CustomerInformation.CustImageDomain }}/{{ eceo.ItemPicName | encodeURI }}.jpg"
 									class="ItemPic"
 									onerror="this.onerror=null; this.src='/assets/images/no-product-icon.svg'"
 									alt="photo" />

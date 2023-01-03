@@ -10,26 +10,35 @@ export class ShouldStockShowPipe implements PipeTransform {
 
   transform(
     value: BelowStock, // BS in products table SQL
-    HideStockParameterFromCUSTOMERSDB: '0' | '1' | '2' | '3'|'4' | undefined,
+    HideStockParameterFromCUSTOMERSDB: '0' | '1' | '2' | '3'|'4'|'5' | undefined,
     place: 'productPopup' | 'productBrowser' | 'StockToggle1' | 'StockToggle2',
-    showMlay?: boolean): boolean {
+    showMlay?: boolean,
+    admin?:'b2b'|'true'|'false'): boolean {
 
     const HideStock = HideStockParameterFromCUSTOMERSDB
 
     if (place === 'StockToggle2' && (value === 3 || (HideStock && HideStock !== '0' && HideStock !== '1' && HideStock !== '2' && value === 0))) {
+      if (HideStock === '5' && admin === 'b2b') return false
+
       return !!showMlay
     }
     if (place === 'StockToggle1' && (value === 3 || (HideStock && HideStock !== '0' && HideStock !== '1' && HideStock !== '2' && value === 0))) {
+      if (HideStock === '5' && admin === 'b2b') return false
       return !showMlay
     }
 
 
     if (place === 'productPopup' && ((value === 1 || value === 6) || (HideStock !== '1' && HideStock !== '3' && HideStock !== '4' && value === 0))) {
+      if (HideStock === '5' && admin === 'b2b') return false
+
       return true
     }
 
 
     if (place === 'productBrowser' && ((value === 1 || value === 6) || (HideStock !== '1' && HideStock !== '2' && HideStock !== '3'&& HideStock !== '4' && value === 0))) {
+
+      if (HideStock === '5' && admin === 'b2b') return false
+
       return true
     }
 

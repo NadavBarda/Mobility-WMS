@@ -355,6 +355,10 @@
 						font-size: 12px;
 						font-weight: 400;
 					}
+
+					&.no-price::after{
+						display:none;
+					}
 				}
 
 				&-percent {
@@ -2333,4 +2337,10 @@ tr:nth-child(even) {
     color: white;
     width: 100%;
     text-align: center;
+}
+
+*.no-after{
+	&::after{
+		display: none;
+	}
 }

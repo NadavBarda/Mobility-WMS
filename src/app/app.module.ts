@@ -85,7 +85,7 @@ import { DisplayAmountLeftToPayPipe } from './Pipes/display-amount-left-to-pay.p
 import { StockFlagComponent } from './components/stock-flag/stock-flag.component';
 import { SpecialsComponent } from './components/specials/specials.component';
 import { GetBonusNumberPipe } from './Pipes/get-bonus-number.pipe';
-import { FixHashtagInUrlPipe } from './Pipes/fix-hashtag-in-url.pipe';
+import { EncodeURIPipe } from './Pipes/encode-uri.pipe';
 import { ShouldCheckboxBeMarkedPipe } from './Pipes/should-checkbox-be-marked.pipe';
 import { DashboardReceiptsComponent } from './components/dashboard-receipts/dashboard-receipts.component';
 import { NgMultiSelectDropDownModule } from 'ng-multiselect-dropdown';
@@ -175,7 +175,7 @@ import { DeveloperInfoComponent } from './components/developer-info/developer-in
     StockFlagComponent,
     SpecialsComponent,
     GetBonusNumberPipe,
-    FixHashtagInUrlPipe,
+    EncodeURIPipe,
     ShouldCheckboxBeMarkedPipe,
     DashboardReceiptsComponent,
     GetTeudaStatusPipe,

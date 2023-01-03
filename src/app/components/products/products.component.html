@@ -30,7 +30,7 @@
 
 						<div *ngIf="_ss.CustNum !== '10259'">
 							<form [formGroup]="form" (change)="SearchProducts()">
-								<select formControlName="SearchOptions" style="height: 20px;background: white;">
+								<select formControlName="SearchOptions" style="height: 20px; background: white">
 									<option value="" selected>הכל</option>
 									<option value="Name">שם</option>
 									<option value="Code">קוד</option>
@@ -178,7 +178,7 @@
 						</div>
 					</div>
 					<div class="filter-sort__row" *ngIf="windowWidth < 768 && !ItemExtraOne.length" (click)="handleFilterButton()">
-						<span class="filter-sort__row-name">{{LastBoughtOn ? (windowWidth < 400 ? 'מוצרים' : 'כל המוצרים') :'פופולרי'}}</span>
+						<span class="filter-sort__row-name">{{ LastBoughtOn ? (windowWidth < 400 ? 'מוצרים' : 'כל המוצרים') : 'פופולרי' }}</span>
 						<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
 							<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 						</div>
@@ -209,7 +209,7 @@
 							</div>
 						</div>
 						<div class="filter-sort__row" *ngIf="!ItemExtraOne.length" (click)="handleFilterButton()">
-							<span class="filter-sort__row-name">{{LastBoughtOn ?  'כל המוצרים' :'פופולרי'}}</span>
+							<span class="filter-sort__row-name">{{ LastBoughtOn ? 'כל המוצרים' : 'פופולרי' }}</span>
 							<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
 								<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 							</div>
@@ -233,7 +233,7 @@
 				<div class="order-sort__row row" *ngIf="filterSortBlock">
 					<div class="sort__block">
 						<span class="sort__block-name">{{ ChoosenSection }}</span>
-						<div class="sort__block-img image" (click)="selectedGroup = {GroupId:'',GroupName:''};KolHamozarim()">
+						<div class="sort__block-img image" (click)="selectedGroup = { GroupId: '', GroupName: '' }; KolHamozarim()">
 							<img src="/assets/images/filters/close-icon.svg" alt="photo" />
 						</div>
 					</div>
@@ -387,7 +387,7 @@
 
 											<div
 												class="order-product__item-count order-product__item-count_margin much-bigger-font"
-												*ngIf="ap.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productPopup'">
+												*ngIf="ap.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productPopup':false:Admin">
 												<div class="order-product__item-count bigger-font">
 													<div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
 													<div class="order-product__item-count-text">
@@ -402,7 +402,7 @@
 											<div
 												class="order-product__item-count order-product__item-count_margin much-bigger-font"
 												*ngIf="
-													(ap.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productPopup') && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88
+													(ap.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productPopup':false:Admin) && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88
 												">
 												<div class="order-product__item-count bigger-font">
 													<div class="order-product__item-count-info" appGetBackground [Stock]="ap.ItemExtra5">!</div>
@@ -512,25 +512,7 @@
 										</div>
 										<div
 											class="product-detail__item-price-block"
-											(click)="
-												ChangePriceClickLastPriceFunctionMinPrice(
-													ap.Stock,
-													ap.ProductId,
-													ap.Product_Name,
-													ap.Price,
-													ap.ItemPack,
-													ap.ItemBarcode,
-													ap.MinPrice,
-													ap.DocPrice,
-													ap.NetPrice,
-													ap.ItemPicName,
-													ap.BD,
-													ap.BP,
-													ap.BM,
-													ap.qt,
-													ap.BS
-												)
-											"
+											(click)="ChangePriceClickLastPriceFunctionMinPrice(ap)"
 											*ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '1'">
 											<div class="product-detail__item-price-block-title" style="font-size: 15px; font-weight: bold">מחיר מינימום</div>
 											<div class="product-detail__item-price-blockr" style="font-size: 15px; font-weight: bold">{{ ap.MinPrice | number : '1.0-2' : 'en-US' }}</div>
@@ -568,23 +550,7 @@
 												<form
 													[formGroup]="form"
 													(keyup)="
-														ChangePriceFunction(
-															ap.ShowPrice,
-															ap.Stock,
-															ap.ProductId,
-															ap.Product_Name,
-															ap.Price,
-															ap.ItemPack,
-															ap.ItemBarcode,
-															ap.MinPrice,
-															ap.NetPrice,
-															ap.ItemPicName,
-															ap.BD,
-															ap.BP,
-															ap.BM,
-															ap.qt,
-															ap.BS
-														)
+														ChangePriceFunction(ap)
 													">
 													<input
 														type="number"
@@ -689,7 +655,7 @@
 									</div>
 									<!-- <div class="product-detail__item-image image" (click)="doesImageExist='';showHideProductDetailPopup(false)" (contextmenu)="handleGetDataURLForImageDownload('https://neptun.mobilityltd.net:1000/assets/100164.jpg',ap.ItemPicName,$event)"
                     style="height: 250px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
-                    <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName | fixHashtagInUrl}}.jpg" class="ItemPic"
+                    <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName | encodeURI}}.jpg" class="ItemPic"
                       fallbackSrc alt="photo" crossorigin
                       style="height:100%;object-fit: contain;margin: auto;" #image>
                   </div> -->
@@ -698,7 +664,7 @@
 										(click)="doesImageExist = ''; showHideProductDetailPopup(false)"
 										style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center">
 										<img
-											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ ap.ItemPicName | fixHashtagInUrl }}.jpg"
+											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ ap.ItemPicName | encodeURI }}.jpg"
 											class="ItemPic"
 											fallbackSrc
 											alt="photo"
@@ -878,7 +844,7 @@
 
 											<div
 												class="order-product__item-count order-product__item-count_margin much-bigger-font"
-												*ngIf="ap.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productPopup'">
+												*ngIf="ap.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productPopup':false:Admin">
 												<div class="order-product__item-count bigger-font">
 													<div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
 													<div class="order-product__item-count-text">
@@ -892,7 +858,7 @@
 											<div
 												class="order-product__item-count order-product__item-count_margin much-bigger-font"
 												*ngIf="
-													(ap.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productPopup') &&
+													(ap.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productPopup':false:Admin) &&
 													_ss.CustomerInformation.SpecificCompanyVersion === '1' &&
 													_ss.CustomerInformation.DocType === 88
 												">
@@ -1003,25 +969,7 @@
 										</div>
 										<div
 											class="product-detail__item-price-block"
-											(click)="
-												ChangePriceClickLastPriceFunctionMinPrice(
-													ap.Stock,
-													ap.ProductId,
-													ap.Product_Name,
-													ap.Price,
-													ap.ItemPack,
-													ap.ItemBarcode,
-													ap.MinPrice,
-													ap.DocPrice,
-													ap.NetPrice,
-													ap.ItemPicName,
-													ap.BD,
-													ap.BP,
-													ap.BM,
-													ap.qt,
-													ap.BS
-												)
-											"
+											(click)="ChangePriceClickLastPriceFunctionMinPrice(ap)"
 											*ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '1'">
 											<div class="product-detail__item-price-block-title" style="font-weight: bold">מחיר מינימום</div>
 											<div class="product-detail__item-price-blockr" style="font-weight: bold; font-size: 20px">{{ ap.MinPrice | number : '1.0-2' : 'en-US' }}</div>
@@ -1059,23 +1007,7 @@
 												<form
 													[formGroup]="form"
 													(keyup)="
-														ChangePriceFunction(
-															ap.ShowPrice,
-															ap.Stock,
-															ap.ProductId,
-															ap.Product_Name,
-															ap.Price,
-															ap.ItemPack,
-															ap.ItemBarcode,
-															ap.MinPrice,
-															ap.NetPrice,
-															ap.ItemPicName,
-															ap.BD,
-															ap.BP,
-															ap.BM,
-															ap.qt,
-															ap.BS
-														)
+														ChangePriceFunction(ap)
 													">
 													<input
 														type="number"
@@ -1183,7 +1115,7 @@
 										(click)="doesImageExist = ''; showHideProductDetailPopup(false)"
 										style="height: 350px; max-width: 100%; margin: auto; display: flex; justify-content: center">
 										<img
-											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ ap.ItemPicName | fixHashtagInUrl }}.jpg"
+											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ ap.ItemPicName | encodeURI }}.jpg"
 											class="ItemPic"
 											fallbackSrc
 											alt="photo"
@@ -1192,7 +1124,7 @@
 									</div>
 									<!-- <div class="product-detail__item-image image" (click)="doesImageExist='';showHideProductDetailPopup(false)" (contextmenu)="handleGetDataURLForImageDownload('https://neptun.mobilityltd.net:1000/assets/100164.jpg',ap.ItemPicName,$event)"
                     style="height: 350px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
-                    <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName | fixHashtagInUrl}}.jpg" class="ItemPic"
+                    <img src="{{_ss.CustomerInformation.CustImageDomain}}/{{ap.ItemPicName | encodeURI}}.jpg" class="ItemPic"
                       fallbackSrc alt="photo" crossorigin
                       style="height:100%;object-fit: contain;;margin: auto;">
                   </div> -->
@@ -1352,7 +1284,6 @@
 
 				<!-- end markup for product popup -->
 
-				<!--========================================================================================================================================================================================-->
 				<!-- markup for product popup arizot-->
 				<div class="popup" *ngIf="ProductPackOptionsPop === true" style="z-index: 999">
 					<div class="overlay"></div>
@@ -1379,53 +1310,6 @@
 						</div>
 					</div>
 				</div>
-
-				<!-- end markup for product popup arizot -->
-				<!--========================================================================================================================================================================================-->
-				<!--========================================================================================================================================================================================-->
-
-				<!-- start markup for product detail add popup -->
-				<!-- <div class="popup" *ngIf="DohotParitPop === true" style="z-index: 999;">
-            <div class="overlay"></div>
-            <div class="product-detail-add__popup popup__content">
-              <div class="popup__close" (click)="DohotParit(undefined)" style="margin-top: 50px;background-color: black;">
-              </div>
-              <div class="product-detail__wrapper">
-                <div class="product-detail__item">
-
-                  <div class="product-detail-add__popup-row">
-                    <h2 class="product-detail-add__popup-title">דוחות לפריט</h2>
-                  </div>
-
-                  <table style="text-align: center;width: 99%;margin: auto;">
-                    <tr>
-
-                      <th>תעודה</th>
-                      <th>תאריך</th>
-                      <th>סוג תעודה</th>
-                      <th>סכום שורה</th>
-
-                    </tr>
-                    <tr *ngFor="let hp of HistoryaParitVar" (click)="HeshbonitClick(hp.DocDocNum,hp.Company)">
-                      <td>{{hp.DocDocNum}}</td>
-                      <td dir="rtl">
-                        {{hp.DocCreateDate.toString().slice(8,10)}}-{{hp.DocCreateDate.toString().slice(5,7)}}-{{hp.DocCreateDate.toString().slice(0,4)}}
-                      </td>
-                      <td>{{hp.DocTypeName}}</td>
-                      <td>{{hp.DocTotalRow}}</td>
-                    </tr>
-                  </table>
-
-                  <div class="product-detail-add__popup-row">
-                    <button class="product-detail-add__popup-button" (click)="DohotParit(undefined)">
-                      חזור
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div> -->
-				<!-- end markup for product detail add popup -->
 
 				<div class="popup" *ngIf="DohotParitPop === true" style="z-index: 555">
 					<div class="overlay"></div>
@@ -1455,53 +1339,6 @@
 					</div>
 				</div>
 
-				<!-- start markup for product detail add popup -->
-				<!-- <div class="popup" *ngIf="HistoryaParitPop === true" style="z-index: 999;">
-          <div class="overlay"></div>
-          <div class="product-detail-add__popup popup__content">
-            <div class="popup__close" (click)="HistoryaParit(undefined)"
-              style="margin-top: 50px;background-color: black;"></div>
-            <div class="product-detail__wrapper">
-              <div class="product-detail__item">
-
-                <div class="product-detail-add__popup-row">
-                  <h2 class="product-detail-add__popup-title">היסטוריה לפריט</h2>
-                </div>
-
-                <table style="text-align: center;width: 99%;margin: auto;">
-                  <tr>
-
-                    <th>תעודה</th>
-                    <th>תאריך</th>
-                    <th>יח</th>
-                    <th>אר</th>
-                    <th>מחיר</th>
-                    <th>הנחה</th>
-
-                  </tr>
-                  <tr *ngFor="let hp of HistoryaParitVar" (click)="HeshbonitClick(hp.DocDocNum,hp.Company)">
-                    <td>{{hp.DocDocNum}}</td>
-                    <td dir="rtl">
-                      {{hp.DocCreateDate.toString().slice(8,10)}}-{{hp.DocCreateDate.toString().slice(5,7)}}-{{hp.DocCreateDate.toString().slice(0,4)}}
-                    </td>
-                    <td>{{hp.DocQuantity}}</td>
-                    <td>{{hp.DocPackQuantity}}</td>
-                    <td>{{hp.DocPrice}}</td>
-                    <td>{{hp.DocDiscount}}</td>
-                  </tr>
-                </table>
-
-
-                <div class="product-detail-add__popup-row">
-                  <button class="product-detail-add__popup-button" (click)="HistoryaParit(undefined)">
-                    חזור
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div> -->
-				<!-- end markup for product detail add popup -->
 
 				<div class="popup" *ngIf="HistoryaParitPop === true" style="z-index: 555">
 					<div class="overlay"></div>
@@ -1594,7 +1431,6 @@
 				</div>
 				<!-- end markup for product detail add popup -->
 
-				<!--========================================================================================================================================================================================-->
 
 				<!-- markup for product detail popup -->
 				<div class="popup" *ngIf="HeshbonitClickPop === true" style="z-index: 10999">
@@ -1638,8 +1474,6 @@
 					</div>
 				</div>
 				<!-- end markup for product detail popup -->
-				<!--========================================================================================================================================================================================-->
-				<!--========================================================================================================================================================================================-->
 				<cdk-virtual-scroll-viewport itemSize="644" class="example-viewport" *ngIf="productType === viewTypes.Big && windowWidth < 768">
 					<div class="order-product order-product_big" *ngIf="productType === viewTypes.Big" [style]="filterSortActive ? 'top:237px' : ''">
 						<div
@@ -1665,7 +1499,7 @@
 								[TeudaBonusQuantity]="product.TeudaBonusQuantity"
 								[NumOfTimes]="product.NumOfTimes"
 								[IC]="product.IC"></div>
-							<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
+							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="Admin !== 'b2b'">
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
@@ -1680,7 +1514,7 @@
 								(click)="MoveToProductCard(product.ProductId, 0)"
 								style="height: 300px; max-width: 90%; margin: auto; display: flex; justify-content: center">
 								<img
-									src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | fixHashtagInUrl }}.jpg"
+									src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 									class="ItemPic"
 									fallbackSrc
 									alt="photo"
@@ -1785,7 +1619,7 @@
 									class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
 									[ngClass]="{ 'justify-align-center': ('' + product.Stock).length < 5 }"
 									[style.padding]="('' + product.Stock).length < 5 ? '0px' : null"
-									*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser'">
+									*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser':false:Admin">
 									<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 									<div class="order-product__item-count-text">מלאי</div>
 									<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': product.Stock <= 0 }">
@@ -1832,34 +1666,14 @@
 									</div>
 									<div
 										class="order-product__item-present-block"
-										(click)="
-											ChangePriceClickLastPriceFunctionMinPrice(
-												product.Stock,
-												product.ProductId,
-												product.Product_Name,
-												product.Price,
-												product.ItemPack,
-												product.ItemBarcode,
-												product.MinPrice,
-												product.DocPrice,
-												product.NetPrice,
-												product.ItemPicName,
-												product.BD,
-												product.BP,
-												product.BM,
-												product.qt,
-												product.BS
-											)
-										"
+										(click)="ChangePriceClickLastPriceFunctionMinPrice(product)"
 										*ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '1'">
 										<div class="order-product__item-present-block-title">מחיר מינימום</div>
 										<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
-									<div
-										class="order-product__item-present-block"
-										*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+									<div class="order-product__item-present-block" *ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
 										<div class="order-product__item-present-block-title">רווחיות שורה</div>
-										<div class="order-product__item-present-block-price">
+										<div class="order-product__item-present-block-price no-price">
 											{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
@@ -1879,23 +1693,7 @@
 											<form
 												[formGroup]="form"
 												(keyup)="
-													ChangePriceFunction(
-														product.ShowPrice,
-														product.Stock,
-														product.ProductId,
-														product.Product_Name,
-														product.Price,
-														product.ItemPack,
-														product.ItemBarcode,
-														product.MinPrice,
-														product.NetPrice,
-														product.ItemPicName,
-														product.BD,
-														product.BP,
-														product.BM,
-														product.qt,
-														product.BS
-													)
+													ChangePriceFunction(product)
 												"
 												(keyup.enter)="CloseKeybord(product.ProductId, i)">
 												<input
@@ -2014,7 +1812,7 @@
 								[TeudaBonusQuantity]="product.TeudaBonusQuantity"
 								[NumOfTimes]="product.NumOfTimes"
 								[IC]="product.IC"></div>
-							<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
+							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="Admin !== 'b2b'">
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
@@ -2029,7 +1827,7 @@
 								(click)="MoveToProductCard(product.ProductId, 0)"
 								style="height: 300px; max-width: 245px; margin: auto; display: flex; justify-content: center">
 								<img
-									src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | fixHashtagInUrl }}.jpg"
+									src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 									class="ItemPic"
 									crossorigin
 									fallbackSrc
@@ -2134,7 +1932,7 @@
 									class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
 									[ngClass]="{ 'justify-align-center': ('' + product.Stock).length < 5 }"
 									[style.padding]="('' + product.Stock).length < 5 ? '0px' : null"
-									*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser'">
+									*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser':false:Admin">
 									<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 									<div class="order-product__item-count-text">מלאי</div>
 									<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': product.Stock <= 0 }">
@@ -2181,34 +1979,14 @@
 									</div>
 									<div
 										class="order-product__item-present-block"
-										(click)="
-											ChangePriceClickLastPriceFunctionMinPrice(
-												product.Stock,
-												product.ProductId,
-												product.Product_Name,
-												product.Price,
-												product.ItemPack,
-												product.ItemBarcode,
-												product.MinPrice,
-												product.DocPrice,
-												product.NetPrice,
-												product.ItemPicName,
-												product.BD,
-												product.BP,
-												product.BM,
-												product.qt,
-												product.BS
-											)
-										"
+										(click)="ChangePriceClickLastPriceFunctionMinPrice(product)"
 										*ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '1'">
 										<div class="order-product__item-present-block-title">מחיר מינימום</div>
 										<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
-									<div
-										class="order-product__item-present-block"
-										*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+									<div class="order-product__item-present-block" *ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
 										<div class="order-product__item-present-block-title">רווחיות שורה</div>
-										<div class="order-product__item-present-block-price">
+										<div class="order-product__item-present-block-price no-price">
 											{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
@@ -2228,23 +2006,7 @@
 											<form
 												[formGroup]="form"
 												(keyup)="
-													ChangePriceFunction(
-														product.ShowPrice,
-														product.Stock,
-														product.ProductId,
-														product.Product_Name,
-														product.Price,
-														product.ItemPack,
-														product.ItemBarcode,
-														product.MinPrice,
-														product.NetPrice,
-														product.ItemPicName,
-														product.BD,
-														product.BP,
-														product.BM,
-														product.qt,
-														product.BS
-													)
+													ChangePriceFunction(product)
 												"
 												(keyup.enter)="CloseKeybord(product.ProductId, i)">
 												<input
@@ -2334,9 +2096,6 @@
 					<div style="height: 350px"></div>
 				</cdk-virtual-scroll-viewport>
 
-				<!--========================================================================================================================================================================================-->
-				<!--========================================================================================================================================================================================-->
-				<!--========================================================================================================================================================================================-->
 
 				<cdk-virtual-scroll-viewport
 					itemSize="{{ 588 }}"
@@ -2369,7 +2128,7 @@
 									[TeudaBonusQuantity]="product.TeudaBonusQuantity"
 									[NumOfTimes]="product.NumOfTimes"
 									[IC]="product.IC"></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="Admin !== 'b2b'">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -2384,7 +2143,7 @@
 									appSetCardStyle
 									size="med">
 									<img
-										src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | fixHashtagInUrl }}.jpg"
+										src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 										class="ItemPic"
 										crossorigin
 										fallbackSrc
@@ -2497,7 +2256,7 @@
 									</div>
 									<div
 										class="order-product__item-count order-product__item-count_margin justify-align-center bigger-font"
-										*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser'">
+										*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser':false:Admin">
 										<div class="order-product__item-count margin-bottom">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 											<div class="order-product__item-count-text">מלאי</div>
@@ -2593,34 +2352,14 @@
 										</div>
 										<div
 											class="order-product__item-present-block"
-											(click)="
-												ChangePriceClickLastPriceFunctionMinPrice(
-													product.Stock,
-													product.ProductId,
-													product.Product_Name,
-													product.Price,
-													product.ItemPack,
-													product.ItemBarcode,
-													product.MinPrice,
-													product.DocPrice,
-													product.NetPrice,
-													product.ItemPicName,
-													product.BD,
-													product.BP,
-													product.BM,
-													product.qt,
-													product.BS
-												)
-											"
+											(click)="ChangePriceClickLastPriceFunctionMinPrice(product)"
 											*ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '1'">
 											<div class="order-product__item-present-block-title">מחיר מינימום</div>
 											<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 										</div>
-										<div
-											class="order-product__item-present-block"
-											*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+										<div class="order-product__item-present-block" *ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
 											<div class="order-product__item-present-block-title">רווחיות שורה</div>
-											<div class="order-product__item-present-block-price">
+											<div class="order-product__item-present-block-price no-price">
 												{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
 											</div>
 										</div>
@@ -2640,23 +2379,7 @@
 												<form
 													[formGroup]="form"
 													(keyup)="
-														ChangePriceFunction(
-															product.ShowPrice,
-															product.Stock,
-															product.ProductId,
-															product.Product_Name,
-															product.Price,
-															product.ItemPack,
-															product.ItemBarcode,
-															product.MinPrice,
-															product.NetPrice,
-															product.ItemPicName,
-															product.BD,
-															product.BP,
-															product.BM,
-															product.qt,
-															product.BS
-														)
+														ChangePriceFunction(product)
 													"
 													(keyup.enter)="CloseKeybord(product.ProductId, i)">
 													<input
@@ -2778,7 +2501,7 @@
 									[TeudaBonusQuantity]="product.TeudaBonusQuantity"
 									[NumOfTimes]="product.NumOfTimes"
 									[IC]="product.IC"></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="Admin !== 'b2b'">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -2793,7 +2516,7 @@
 									appSetCardStyle
 									size="med">
 									<img
-										src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | fixHashtagInUrl }}.jpg"
+										src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 										class="ItemPic"
 										crossorigin
 										fallbackSrc
@@ -2907,7 +2630,7 @@
 									</div>
 									<div
 										class="order-product__item-count order-product__item-count_margin flex-column bigger-font"
-										*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser'">
+										*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser':false:Admin">
 										<div class="order-product__item-count margin-bottom">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 											<div class="order-product__item-count-text">מלאי</div>
@@ -3003,34 +2726,14 @@
 										</div>
 										<div
 											class="order-product__item-present-block"
-											(click)="
-												ChangePriceClickLastPriceFunctionMinPrice(
-													product.Stock,
-													product.ProductId,
-													product.Product_Name,
-													product.Price,
-													product.ItemPack,
-													product.ItemBarcode,
-													product.MinPrice,
-													product.DocPrice,
-													product.NetPrice,
-													product.ItemPicName,
-													product.BD,
-													product.BP,
-													product.BM,
-													product.qt,
-													product.BS
-												)
-											"
+											(click)="ChangePriceClickLastPriceFunctionMinPrice(product)"
 											*ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '1'">
 											<div class="order-product__item-present-block-title">מחיר מינימום</div>
 											<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 										</div>
-										<div
-											class="order-product__item-present-block"
-											*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+										<div class="order-product__item-present-block" *ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
 											<div class="order-product__item-present-block-title">רווחיות שורה</div>
-											<div class="order-product__item-present-block-price">
+											<div class="order-product__item-present-block-price no-price">
 												{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
 											</div>
 										</div>
@@ -3050,23 +2753,7 @@
 												<form
 													[formGroup]="form"
 													(keyup)="
-														ChangePriceFunction(
-															product.ShowPrice,
-															product.Stock,
-															product.ProductId,
-															product.Product_Name,
-															product.Price,
-															product.ItemPack,
-															product.ItemBarcode,
-															product.MinPrice,
-															product.NetPrice,
-															product.ItemPicName,
-															product.BD,
-															product.BP,
-															product.BM,
-															product.qt,
-															product.BS
-														)
+														ChangePriceFunction(product)
 													"
 													(keyup.enter)="CloseKeybord(product.ProductId, i)">
 													<input
@@ -3158,9 +2845,6 @@
 					<div style="height: 350px"></div>
 				</cdk-virtual-scroll-viewport>
 
-				<!--========================================================================================================================================================================================-->
-				<!--========================================================================================================================================================================================-->
-				<!--========================================================================================================================================================================================-->
 				<cdk-virtual-scroll-viewport
 					itemSize="{{ _ss.CustomerInformation.ShowProduct !== '7' ? 330 : 200 }}"
 					class="example-viewport"
@@ -3207,7 +2891,7 @@
 									[TeudaBonusQuantity]="product.TeudaBonusQuantity"
 									[NumOfTimes]="product.NumOfTimes"
 									[IC]="product.IC"></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="Admin !== 'b2b'">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -3223,7 +2907,7 @@
 									size="small"
 									type="image">
 									<img
-										src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | fixHashtagInUrl }}.jpg"
+										src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 										class="ItemPic"
 										crossorigin
 										fallbackSrc
@@ -3304,7 +2988,7 @@
 									</div>
 									<div
 										class="order-product__item-count order-product__item-count_margin bigger-font"
-										*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser'">
+										*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser':false:Admin">
 										<div class="order-product__item-count">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 											<div class="order-product__item-count-text">מלאי</div>
@@ -3352,7 +3036,7 @@
 									[TeudaBonusQuantity]="product.TeudaBonusQuantity"
 									[NumOfTimes]="product.NumOfTimes"
 									[IC]="product.IC"></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="Admin !== 'b2b'">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -3368,7 +3052,7 @@
 									size="small"
 									type="image">
 									<img
-										src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | fixHashtagInUrl }}.jpg"
+										src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 										class="ItemPic"
 										crossorigin
 										fallbackSrc
@@ -3448,7 +3132,7 @@
 									</div>
 									<div
 										class="order-product__item-count order-product__item-count_margin bigger-font"
-										*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser'">
+										*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser':false:Admin">
 										<div class="order-product__item-count">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 											<div class="order-product__item-count-text">מלאי</div>
@@ -3495,7 +3179,7 @@
 									[TeudaBonusQuantity]="product.TeudaBonusQuantity"
 									[NumOfTimes]="product.NumOfTimes"
 									[IC]="product.IC"></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="Admin !== 'b2b'">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -3560,7 +3244,7 @@
 									</div>
 									<div
 										class="order-product__item-count order-product__item-count_margin bigger-font"
-										*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser'">
+										*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser':false:Admin">
 										<div class="order-product__item-count">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 											<div class="order-product__item-count-text">מלאי</div>
@@ -3607,7 +3291,7 @@
 								[TeudaBonusQuantity]="product.TeudaBonusQuantity"
 								[NumOfTimes]="product.NumOfTimes"
 								[IC]="product.IC"></div>
-							<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
+							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="Admin !== 'b2b'">
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
@@ -3704,7 +3388,7 @@
 									style="display: flex; justify-content: center">
 									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="width: 100px; height: 100px; margin: auto; display: flex; justify-content: center">
 										<img
-											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | fixHashtagInUrl }}.jpg"
+											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 											class="ItemPic"
 											fallbackSrc
 											alt="photo"
@@ -3767,34 +3451,14 @@
 									</div>
 									<div
 										class="order-product__item-present-block"
-										(click)="
-											ChangePriceClickLastPriceFunctionMinPrice(
-												product.Stock,
-												product.ProductId,
-												product.Product_Name,
-												product.Price,
-												product.ItemPack,
-												product.ItemBarcode,
-												product.MinPrice,
-												product.DocPrice,
-												product.NetPrice,
-												product.ItemPicName,
-												product.BD,
-												product.BP,
-												product.BM,
-												product.qt,
-												product.BS
-											)
-										"
+										(click)="ChangePriceClickLastPriceFunctionMinPrice(product)"
 										*ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '1'">
 										<div class="order-product__item-present-block-title">מחיר מינימום</div>
 										<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
-									<div
-										class="order-product__item-present-block"
-										*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+									<div class="order-product__item-present-block" *ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
 										<div class="order-product__item-present-block-title">רווחיות שורה</div>
-										<div class="order-product__item-present-block-price">
+										<div class="order-product__item-present-block-price no-price">
 											{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
@@ -3814,23 +3478,7 @@
 											<form
 												[formGroup]="form"
 												(keyup)="
-													ChangePriceFunction(
-														product.ShowPrice,
-														product.Stock,
-														product.ProductId,
-														product.Product_Name,
-														product.Price,
-														product.ItemPack,
-														product.ItemBarcode,
-														product.MinPrice,
-														product.NetPrice,
-														product.ItemPicName,
-														product.BD,
-														product.BP,
-														product.BM,
-														product.qt,
-														product.BS
-													)
+													ChangePriceFunction(product)
 												"
 												(keyup.enter)="CloseKeybord(product.ProductId, i)">
 												<input
@@ -3949,7 +3597,7 @@
 								[TeudaBonusQuantity]="product.TeudaBonusQuantity"
 								[NumOfTimes]="product.NumOfTimes"
 								[IC]="product.IC"></div>
-							<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
+							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="Admin !== 'b2b'">
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
@@ -4091,34 +3739,14 @@
 									</div>
 									<div
 										class="order-product__item-present-block"
-										(click)="
-											ChangePriceClickLastPriceFunctionMinPrice(
-												product.Stock,
-												product.ProductId,
-												product.Product_Name,
-												product.Price,
-												product.ItemPack,
-												product.ItemBarcode,
-												product.MinPrice,
-												product.DocPrice,
-												product.NetPrice,
-												product.ItemPicName,
-												product.BD,
-												product.BP,
-												product.BM,
-												product.qt,
-												product.BS
-											)
-										"
+										(click)="ChangePriceClickLastPriceFunctionMinPrice(product)"
 										*ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '1'">
 										<div class="order-product__item-present-block-title">מחיר מינימום</div>
 										<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
-									<div
-										class="order-product__item-present-block"
-										*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+									<div class="order-product__item-present-block" *ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
 										<div class="order-product__item-present-block-title">רווחיות שורה</div>
-										<div class="order-product__item-present-block-price">
+										<div class="order-product__item-present-block-price no-price">
 											{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
@@ -4138,23 +3766,7 @@
 											<form
 												[formGroup]="form"
 												(keyup)="
-													ChangePriceFunction(
-														product.ShowPrice,
-														product.Stock,
-														product.ProductId,
-														product.Product_Name,
-														product.Price,
-														product.ItemPack,
-														product.ItemBarcode,
-														product.MinPrice,
-														product.NetPrice,
-														product.ItemPicName,
-														product.BD,
-														product.BP,
-														product.BM,
-														product.qt,
-														product.BS
-													)
+													ChangePriceFunction(product)
 												"
 												(keyup.enter)="CloseKeybord(product.ProductId, i)">
 												<input
@@ -4270,7 +3882,7 @@
 								[TeudaBonusQuantity]="product.TeudaBonusQuantity"
 								[NumOfTimes]="product.NumOfTimes"
 								[IC]="product.IC"></div>
-							<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
+							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="Admin !== 'b2b'">
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
@@ -4335,7 +3947,7 @@
 
 								<div
 									class="order-product__item-info-count order-product__item-info-count_center bigger-font"
-									*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser'">
+									*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser':false:Admin">
 									<div class="order-product__item-count">
 										<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 										<div class="order-product__item-count-text">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : 'מלאי' }}</div>
@@ -4398,7 +4010,7 @@
 									(click)="MoveToProductCard(product.ProductId, 0)">
 									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="height: 100px; width: 100px; margin: auto; display: flex; justify-content: center">
 										<img
-											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | fixHashtagInUrl }}.jpg"
+											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 											crossorigin
 											class="ItemPic"
 											fallbackSrc
@@ -4453,34 +4065,14 @@
 									</div>
 									<div
 										class="order-product__item-present-block"
-										(click)="
-											ChangePriceClickLastPriceFunctionMinPrice(
-												product.Stock,
-												product.ProductId,
-												product.Product_Name,
-												product.Price,
-												product.ItemPack,
-												product.ItemBarcode,
-												product.MinPrice,
-												product.DocPrice,
-												product.NetPrice,
-												product.ItemPicName,
-												product.BD,
-												product.BP,
-												product.BM,
-												product.qt,
-												product.BS
-											)
-										"
+										(click)="ChangePriceClickLastPriceFunctionMinPrice(product)"
 										*ngIf="Admin !== 'b2b' && _ss.CustomerInformation.CustChangeCss === '1'">
 										<div class="order-product__item-present-block-title">מחיר מינימום</div>
 										<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
-									<div
-										class="order-product__item-present-block"
-										*ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+									<div class="order-product__item-present-block" *ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
 										<div class="order-product__item-present-block-title">רווחיות שורה</div>
-										<div class="order-product__item-present-block-price">
+										<div class="order-product__item-present-block-price no-price">
 											{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
@@ -4500,23 +4092,7 @@
 											<form
 												[formGroup]="form"
 												(keyup)="
-													ChangePriceFunction(
-														product.ShowPrice,
-														product.Stock,
-														product.ProductId,
-														product.Product_Name,
-														product.Price,
-														product.ItemPack,
-														product.ItemBarcode,
-														product.MinPrice,
-														product.NetPrice,
-														product.ItemPicName,
-														product.BD,
-														product.BP,
-														product.BM,
-														product.qt,
-														product.BS
-													)
+													ChangePriceFunction(product)
 												"
 												(keyup.enter)="CloseKeybord(product.ProductId, i)">
 												<input
@@ -4852,7 +4428,7 @@
 		</div>
 		<div class="order-popup__content">
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
-				<div class="order-popup__row-first" (click)="selectedGroup = {GroupId:'',GroupName:''};KolHamozarim()">
+				<div class="order-popup__row-first" (click)="selectedGroup = { GroupId: '', GroupName: '' }; KolHamozarim()">
 					<div class="order-popup__content-image image">
 						<img src="{{ _ss.CustomerInformation.CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
 					</div>

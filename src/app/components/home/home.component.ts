@@ -96,10 +96,8 @@ export class HomeComponent implements OnInit {
 				this._router.navigate(['login']);
 				return;
 			}
-			
-			this.CustomerInformation =
-			this._ss.CustomerInformation = JSON.parse(decompress(ls));
 
+			this.CustomerInformation = this._ss.CustomerInformation = JSON.parse(decompress(ls));
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
@@ -135,98 +133,39 @@ export class HomeComponent implements OnInit {
 		//   location.reload()
 		// }
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
+			localStorage.clear();
+			this._router.navigate(['login']);
+		}
 
-			if (localStorage.getItem('AllClients') !== null) {
-				this.AllClients = decompress(localStorage.getItem('AllClients'));
-				this.AllClients = JSON.parse(this.AllClients);
-			}
+		if (this._ss.CustomerInformation?.CustNum == '20090.3' ) location.href = 'http://www.google.com';
 
-			this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this._ss.UserNameConnected = localStorage.getItem('UserName');
+		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
-			if (this.HasMultipleCompanys === '2') {
-				this._ss.AllClientsHold = null;
-			}
+		if (localStorage.getItem('AllClients') !== null) {
+			this.AllClients = decompress(localStorage.getItem('AllClients'));
+			this.AllClients = JSON.parse(this.AllClients);
+		}
 
-			window.scrollTo(0, 0);
+		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-			if (!this._ss.CustomerInformation.CustNum) {
-				this._router.navigate(['login']);
-			}
+		if (this.HasMultipleCompanys === '2') {
+			this._ss.AllClientsHold = null;
+		}
 
-			if (localStorage.getItem('lastupdate') !== null) {
-				this.Date = localStorage.getItem('lastupdate');
-				this.Date = JSON.parse(this.Date);
-				this.datedate = this.Date.toString().slice(0, 10);
-				this.datetime = this.Date.toString().slice(11, 20);
-				if (this.Date.toString().slice(0, 10) !== this.DateUpdate.toISOString().toString().slice(0, 10)) {
-					this.updateCustomerInformation();
-					this.getUserInfo();
+		window.scrollTo(0, 0);
 
-					this.ShowOptions = false;
-					this._ss.GetGroups().subscribe(
-						res => {
-							this.GroupName = res;
-							this.GroupName = this.GroupName.recordset;
+		if (!this._ss.CustomerInformation.CustNum) {
+			this._router.navigate(['login']);
+		}
 
-							if (this.GroupName !== null && this.GroupName !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
-								localStorage.setItem('GroupName', JSON.stringify(this.GroupName));
-
-								this._ss.GetAllClients().subscribe(
-									res => {
-										this.AllClients = res;
-										this.AllClients = this.AllClients.recordset;
-
-										if (this.AllClients !== null && this.AllClients !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
-											// localStorage.removeItem("AllProducts")
-											// localStorage.removeItem("AllDocTypesSave")
-											// localStorage.removeItem("ShirionProducts")
-											// localStorage.removeItem("AllProductsPricess")
-											// localStorage.removeItem("SpecPriceSs")
-											localStorage.setItem('Updating', 'true');
-											// localStorage.removeItem("DailyOrder")
-											localStorage.removeItem('refresh');
-											localStorage.removeItem('SaveMainGroups');
-											localStorage.removeItem('AllSavedMahlakot');
-
-											localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
-											localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-											setTimeout(() => {
-												this.ShowOptions = true;
-											}, 1000);
-										} else {
-											localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-											alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
-											setTimeout(() => {
-												this.ShowOptions = true;
-											}, 1000);
-										}
-									},
-									err => {
-										localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-										alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
-
-										setTimeout(() => {
-											this.ShowOptions = true;
-										}, 1000);
-									},
-								);
-							} else {
-								localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-								alert('לא התקבלו מחלקות חדשות, ישנה תקלה בשרת');
-								this.ShowOptions = true;
-							}
-						},
-						err => {
-							localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-							alert('לא התקבלו מחלקות חדשות, ישנה תקלה בשרת');
-							this.ShowOptions = true;
-						},
-					);
-				}
-			} else {
+		if (localStorage.getItem('lastupdate') !== null) {
+			this.Date = localStorage.getItem('lastupdate');
+			this.Date = JSON.parse(this.Date);
+			this.datedate = this.Date.toString().slice(0, 10);
+			this.datetime = this.Date.toString().slice(11, 20);
+			if (this.Date.toString().slice(0, 10) !== this.DateUpdate.toISOString().toString().slice(0, 10)) {
 				this.updateCustomerInformation();
 				this.getUserInfo();
 
@@ -245,20 +184,19 @@ export class HomeComponent implements OnInit {
 									this.AllClients = this.AllClients.recordset;
 
 									if (this.AllClients !== null && this.AllClients !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
-										//  localStorage.removeItem("AllProducts")
-										//  localStorage.removeItem("AllDocTypesSave")
-										//  localStorage.removeItem("ShirionProducts")
-										//  localStorage.removeItem("AllProductsPricess")
-										//  localStorage.removeItem("SpecPriceSs")
+										// localStorage.removeItem("AllProducts")
+										// localStorage.removeItem("AllDocTypesSave")
+										// localStorage.removeItem("ShirionProducts")
+										// localStorage.removeItem("AllProductsPricess")
+										// localStorage.removeItem("SpecPriceSs")
 										localStorage.setItem('Updating', 'true');
-										//  localStorage.removeItem("DailyOrder")
+										// localStorage.removeItem("DailyOrder")
 										localStorage.removeItem('refresh');
 										localStorage.removeItem('SaveMainGroups');
 										localStorage.removeItem('AllSavedMahlakot');
 
 										localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
 										localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-
 										setTimeout(() => {
 											this.ShowOptions = true;
 										}, 1000);
@@ -293,8 +231,70 @@ export class HomeComponent implements OnInit {
 				);
 			}
 		} else {
-			localStorage.clear();
-			this._router.navigate(['login']);
+			this.updateCustomerInformation();
+			this.getUserInfo();
+
+			this.ShowOptions = false;
+			this._ss.GetGroups().subscribe(
+				res => {
+					this.GroupName = res;
+					this.GroupName = this.GroupName.recordset;
+
+					if (this.GroupName !== null && this.GroupName !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
+						localStorage.setItem('GroupName', JSON.stringify(this.GroupName));
+
+						this._ss.GetAllClients().subscribe(
+							res => {
+								this.AllClients = res;
+								this.AllClients = this.AllClients.recordset;
+
+								if (this.AllClients !== null && this.AllClients !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
+									//  localStorage.removeItem("AllProducts")
+									//  localStorage.removeItem("AllDocTypesSave")
+									//  localStorage.removeItem("ShirionProducts")
+									//  localStorage.removeItem("AllProductsPricess")
+									//  localStorage.removeItem("SpecPriceSs")
+									localStorage.setItem('Updating', 'true');
+									//  localStorage.removeItem("DailyOrder")
+									localStorage.removeItem('refresh');
+									localStorage.removeItem('SaveMainGroups');
+									localStorage.removeItem('AllSavedMahlakot');
+
+									localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
+									localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
+
+									setTimeout(() => {
+										this.ShowOptions = true;
+									}, 1000);
+								} else {
+									localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
+									alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
+									setTimeout(() => {
+										this.ShowOptions = true;
+									}, 1000);
+								}
+							},
+							err => {
+								localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
+								alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
+
+								setTimeout(() => {
+									this.ShowOptions = true;
+								}, 1000);
+							},
+						);
+					} else {
+						localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
+						alert('לא התקבלו מחלקות חדשות, ישנה תקלה בשרת');
+						this.ShowOptions = true;
+					}
+				},
+				err => {
+					localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
+					alert('לא התקבלו מחלקות חדשות, ישנה תקלה בשרת');
+					this.ShowOptions = true;
+				},
+			);
 		}
 	}
 
