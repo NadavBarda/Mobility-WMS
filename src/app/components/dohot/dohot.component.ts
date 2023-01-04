@@ -12,7 +12,7 @@ import { compress, decompress } from 'lz-string';
 })
 export class DohotComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _router:Router) { }
 
   public Loading = false
   public Status
@@ -21,7 +21,19 @@ export class DohotComponent implements OnInit {
   public Admin
   history=history
 
+  isB2B = location.href.includes('b2b')
+
+  client = null
+
   ngOnInit(): void {
+
+    if (this.isB2B){
+      const ls = localStorage.getItem('AllClients')
+
+      if (ls){
+        this.client = JSON.parse(decompress(ls))[0]
+      }
+    }
 
     if (this._ss.isMovingToDohot)this._ss.isMovingToDohot = false
 
@@ -33,6 +45,17 @@ export class DohotComponent implements OnInit {
       }
     }
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+
+    if (localStorage.getItem("Admin") !== null) {
+
+      this.Admin = localStorage.getItem("Admin")
+
+    }
+
+    if (this.Admin === 'b2b' && !this.isB2B){
+      this._router.navigate(['dohot-b2b'],{replaceUrl:true})
+    }
 
     if (localStorage.getItem('AgentId') === null) {
       this.router.navigate(['clients'])
@@ -65,16 +88,25 @@ export class DohotComponent implements OnInit {
       }, 500);
     }
 
-    if (localStorage.getItem("Admin") !== null) {
-
-      this.Admin = localStorage.getItem("Admin")
-
-    }
-
   }
 
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
+
+  handleNavigation() {
+
+    if (!this.client){
+      alert('ישנה בעיה בקבלת נתוני לקוח, אנא נסה שנית מאוחר יותר')
+      return
+    }
+
+      this._ss.OneClientInfo = this.client
+  		this._ss.AutoMoveHovot = 1;
+
+      this._router.navigate(['client-card'])
+
+  }
+
   public MoveToClients() {
     this.router.navigate(['clients'])
   }

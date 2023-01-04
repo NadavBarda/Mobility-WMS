@@ -93,6 +93,7 @@ import { GetTeudaStatusPipe } from './Pipes/get-teuda-status.pipe';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 import { ReceiptTypePipe } from './Pipes/receipt-type.pipe';
 import { DeveloperInfoComponent } from './components/developer-info/developer-info.component';
+import { DohotBizoimAgentDivisionComponent } from './components/dohot-bizoim-agent-division/dohot-bizoim-agent-division.component';
 
 
 
@@ -182,6 +183,7 @@ import { DeveloperInfoComponent } from './components/developer-info/developer-in
     ProductInfoDialog,
     ReceiptTypePipe,
     DeveloperInfoComponent,
+    DohotBizoimAgentDivisionComponent,
   ],
   imports: [
     BrowserModule,

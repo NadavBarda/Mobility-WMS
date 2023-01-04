@@ -2846,7 +2846,7 @@
 				</cdk-virtual-scroll-viewport>
 
 				<cdk-virtual-scroll-viewport
-					itemSize="{{ _ss.CustomerInformation.ShowProduct !== '7' ? 330 : 200 }}"
+					itemSize="{{ _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8' ? 330 : 200 }}"
 					class="example-viewport"
 					*ngIf="productType === setProductSmallView() && windowWidth < 768 && SeeImagesGeneral === 0"
 					minBufferPx="{{ 330 * 2 * 2 }}"
@@ -2858,12 +2858,12 @@
 								class="order-product__item"
 								*ngFor="let product of row; let i = index"
 								[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && Admin === 'b2b' }"
-								style="touch-action: manipulation; flex: 1; position: relative"
+								style="touch-action: manipulation; flex: 1"
 								id="Product{{ product.ProductId }}"
 								[ngStyle]="{
 									padding: _ss.CustomerInformation.ShowProduct === '1' ? '0' : null,
-									'min-height': _ss.CustomerInformation.ShowProduct !== '7' ? '' : 'unset',
-									'height.px': _ss.CustomerInformation.ShowProduct !== '7' ? 310 : 180
+									'min-height': _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8' ? '' : 'unset',
+									'height.px': _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8' ? 310 : 180
 								}">
 								<div
 									class="order-product__item-present"
@@ -2930,7 +2930,7 @@
 								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
 									{{ product.Product_Name.toString().slice(0, 39) }}
 								</h2>
-								<div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct !== '1' && _ss.CustomerInformation.ShowProduct !== '7'">
+								<div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct !== '1' && _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8'">
 									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1' && _ss.CustomerInformation.SeeProductId !== '2'">
 										<div class="order-product__item-count-text">קוד:</div>
 										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
@@ -2997,6 +2997,39 @@
 											</div>
 										</div>
 									</div>
+								</div>
+								<div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct === '8'">
+									<div
+									class="order-product__item-count order-product__item-count_margin bigger-font"
+									(click)="openSelectMlay(2 * idx + +i)"
+									*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'StockToggle1' : ShowMlay[2 * idx + +i]">
+									<div class="order-product__item-count">
+										<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
+									</div>
+								</div>
+								<div
+									class="order-product__item-count order-product__item-count_margin bigger-font"
+									(click)="openSelectMlay(2 * idx + +i)"
+									*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'StockToggle2' : ShowMlay[2 * idx + +i]">
+									<div class="order-product__item-count">
+										<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
+										<div class="order-product__item-count-text">מלאי</div>
+										<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': product.Stock <= 0 }">
+											{{ product.Stock | number : '1.0-2' : 'en-US' }}
+										</div>
+									</div>
+								</div>
+								<div
+									class="order-product__item-count order-product__item-count_margin bigger-font"
+									*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser':false:Admin">
+									<div class="order-product__item-count">
+										<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
+										<div class="order-product__item-count-text">מלאי</div>
+										<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': product.Stock <= 0 }">
+											{{ product.Stock | number : '1.0-2' : 'en-US' }}
+										</div>
+									</div>
+								</div>
 								</div>
 							</div>
 						</div>

@@ -640,9 +640,13 @@ export class HomeComponent implements OnInit {
 		}, 100);
 	}
 
-	MoveToDohot() {
+	MoveToDohot(str='') {
 		if (localStorage.getItem('Updating') === null) {
 			this.Loading = true;
+			if (str){
+				this._router.navigate(['dohot-b2b'])
+				return
+			}
 			this._router.navigate(['dohot']);
 		} else {
 			this._ss.isMovingToDohot = true;
