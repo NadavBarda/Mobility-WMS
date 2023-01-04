@@ -6,7 +6,6 @@ import { AllProducts, AllGroupDiscounts, CustItemSales, CustomerInformationMobil
 import { SQLErrorObject } from '../Interfaces/sqlerror';
 import { catchError, timeout } from 'rxjs/operators';
 import { of } from 'rxjs';
-import formatStringWithEncodedSlashes from '../Helpers/formatStringWithEncodedSlashes';
 import { decompress } from 'lz-string';
 
 type ResponseFromExpress<T> = SQLResponse<T> | SQLError
@@ -75,7 +74,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V625.1"
+   VersionNumber = "V625.2"
 
    SaveTeudotDohot = null
 
@@ -192,10 +191,6 @@ export class StoreService {
   }
 
 
-  padTroublesomeCharacterWithSlash(string: string) {
-    return string.replaceAll('\\', '\\\\').replaceAll('\*', '\\\*').replaceAll('\+', '\\\+').replaceAll('\)', '\\\)').replaceAll('\(', '\\\(')
-  }
-
   roundNumberTo2Decimals(num: number | string) {
     return Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(+num)
   }
@@ -290,7 +285,7 @@ export class StoreService {
   //GetAllProducts (6) ---> (כל המוצרים לאחר סינון)
 
    GetVCust() {
-    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    const client = encodeURIComponent(this.OneClientInfo.ClientId)
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/productsbyuser/' + client + "/" + this.AgentIdConnected)
   }
   //==============================================================================================================================================>
@@ -298,7 +293,7 @@ export class StoreService {
   //GetAllProductsByNumberOfTimes (7) ---> (תדירות)
 
    GetAllProductsnumoftimes() {
-    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    const client = encodeURIComponent(this.OneClientInfo.ClientId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/numoftimes/' + client + "/" + this.AgentIdConnected + '/' + this.OneClientInfo.company)
   }
@@ -308,7 +303,7 @@ export class StoreService {
   //GetAllProductsByDocCreateDate (8) ---> (היסטוריה)
 
    GetAllProductsdoccreatedate() {
-    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    const client = encodeURIComponent(this.OneClientInfo.ClientId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/doccreatedate/' + client + "/" + this.AgentIdConnected + '/' + this.OneClientInfo.company)
   }
@@ -318,7 +313,7 @@ export class StoreService {
   //GetAllProductsByErp (9)  ---> (מוצרים חדשים)
 
    GetAllProductserp() {
-    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    const client = encodeURIComponent(this.OneClientInfo.ClientId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/erp/' + client + "/" + this.AgentIdConnected + '/' + this.OneClientInfo.company)
   }
@@ -337,7 +332,7 @@ export class StoreService {
 
    GetOneClientInfoDebt(ClientId) {
 
-    ClientId = formatStringWithEncodedSlashes(ClientId)
+    ClientId = encodeURIComponent(ClientId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/clients/one/debt/' + ClientId + "/" + this.AgentIdConnected + "/" + this.OneClientInfo.company)
   }
@@ -352,7 +347,7 @@ export class StoreService {
 
    SeeOneHovTeudaService(ClientId, DocDocNum) {
 
-    ClientId = formatStringWithEncodedSlashes(ClientId)
+    ClientId = encodeURIComponent(ClientId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/clients/one/debt/teuda/' + ClientId + '/' + DocDocNum + "/" + this.AgentIdConnected + "/" + this.OneClientInfo.company)
   }
@@ -362,7 +357,7 @@ export class StoreService {
   //GetAllTeudotForOneClient (13) ---> (כל התעדות)
 
    GetAllTeudot() {
-    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    const client = encodeURIComponent(this.OneClientInfo.ClientId)
 
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/teudot/' + this.AgentIdConnected + "/" + client)
@@ -430,7 +425,7 @@ export class StoreService {
 
    GetAllPrices() {
 
-    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    const client = encodeURIComponent(this.OneClientInfo.ClientId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/specprice/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
     // .pipe(timeout(10),catchError(e=>of(new HttpErrorResponse({error:'not found',status:404}))))
@@ -445,7 +440,7 @@ export class StoreService {
 
    GetAllPricesDohot(ClientId, company) {
 
-    ClientId = formatStringWithEncodedSlashes(ClientId)
+    ClientId = encodeURIComponent(ClientId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/specprice/' + ClientId + '/' + this.AgentIdConnected + '/' + company)
 
@@ -453,7 +448,7 @@ export class StoreService {
 
   getCustItemSales(ProductId, company = 1) {
 
-    ProductId = formatStringWithEncodedSlashes(ProductId)
+    ProductId = encodeURIComponent(ProductId)
 
 
     return this.http.get<ResponseFromExpress<CustItemSales>>(this.CustomerInformation.CustServer + '/mobil/vcustitemsales-customers/' + ProductId + '/' + this.AgentIdConnected + '/' + company)
@@ -462,7 +457,7 @@ export class StoreService {
   }
   getCustItemSalesProducts(ClientId, company = 1) {
 
-    ClientId = formatStringWithEncodedSlashes(ClientId)
+    ClientId = encodeURIComponent(ClientId)
 
 
     return this.http.get<ResponseFromExpress<CustItemSales>>(this.CustomerInformation.CustServer + '/mobil/vcustitemsales-products/' + ClientId + '/' + this.AgentIdConnected + '/' + company)
@@ -476,7 +471,7 @@ export class StoreService {
 
    GetHearotPerProduct(id: string) {
 
-    id = formatStringWithEncodedSlashes(id)
+    id = encodeURIComponent(id)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/productcomments/' + id + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
 
@@ -484,9 +479,9 @@ export class StoreService {
 
    GetHearotPerProductClients(id) {
 
-    id = formatStringWithEncodedSlashes(id)
+    id = encodeURIComponent(id)
 
-    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    const client = encodeURIComponent(this.OneClientInfo.ClientId)
 
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/productcommentsclients/' + id + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + client)
@@ -516,7 +511,7 @@ export class StoreService {
 
    Mivza() {
 
-    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    const client = encodeURIComponent(this.OneClientInfo.ClientId)
 
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/mivza/' + client + "/" + this.AgentIdConnected + '/' + this.OneClientInfo.company)
@@ -528,7 +523,7 @@ export class StoreService {
 
    GetAllPricesShirion() {
 
-    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    const client = encodeURIComponent(this.OneClientInfo.ClientId)
 
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/shirion/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
@@ -553,7 +548,7 @@ export class StoreService {
 
    GetDoTypePerClient(ClientId, company) {
 
-    ClientId = formatStringWithEncodedSlashes(ClientId)
+    ClientId = encodeURIComponent(ClientId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/doctypesperclient' + "/" + ClientId + '/' + this.AgentIdConnected + '/' + company)
 
@@ -569,7 +564,7 @@ export class StoreService {
 
    GetAllOpenChecksPerClient() {
 
-    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    const client = encodeURIComponent(this.OneClientInfo.ClientId)
 
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/checks' + "/" + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
@@ -600,9 +595,9 @@ export class StoreService {
 
    GetAllHistoryaParitClientService(ProductId) {
 
-    ProductId = formatStringWithEncodedSlashes(ProductId)
+    ProductId = encodeURIComponent(ProductId)
 
-    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    const client = encodeURIComponent(this.OneClientInfo.ClientId)
 
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/historyaparit' + "/" + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + ProductId)
@@ -655,7 +650,7 @@ export class StoreService {
 
    EachClientDohot(ClientId, Company, Month, Year, AgentId = this.AgentIdConnected) {
 
-    ClientId = formatStringWithEncodedSlashes(ClientId)
+    ClientId = encodeURIComponent(ClientId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimeachclient' + '/' + ClientId + '/' + AgentId + '/' + Company + '/' + Month + '/' + Year)
 
@@ -664,7 +659,7 @@ export class StoreService {
 
    EachClientDohotYear(ClientId, Company, Year, AgentId = this.AgentIdConnected) {
 
-    ClientId = formatStringWithEncodedSlashes(ClientId)
+    ClientId = encodeURIComponent(ClientId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimeachclientyear' + '/' + ClientId + '/' + AgentId + '/' + Company + '/' + Year)
 
@@ -690,7 +685,7 @@ export class StoreService {
 
    GetAllTeudotAgentNewClient(ClientId) {
 
-    ClientId = formatStringWithEncodedSlashes(ClientId)
+    ClientId = encodeURIComponent(ClientId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/agenthistoryclient' + '/' + this.AgentIdConnected + '/' + ClientId + (this.CompanyNum ? '?cm=' + this.CompanyNum : ''))
 
@@ -829,7 +824,7 @@ export class StoreService {
   //itempack (44) ---> ( אריזות )
    GetPackOptionsService(ProductId) {
 
-    ProductId = formatStringWithEncodedSlashes(ProductId)
+    ProductId = encodeURIComponent(ProductId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/itempack' + '/' + ProductId + '/' + this.OneClientInfo.company)
 
@@ -909,7 +904,7 @@ export class StoreService {
     const agentsToQuery = addAgentsQuery(agents)
 
 
-    ProductId = formatStringWithEncodedSlashes(ProductId)
+    ProductId = encodeURIComponent(ProductId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/productnumoftimeclients' + '/' + ProductId + '?' + agentsToQuery)
 
@@ -919,9 +914,9 @@ export class StoreService {
 
    GetProductTeudaService(ProductId, ClientId) {
 
-    ClientId = formatStringWithEncodedSlashes(ClientId)
+    ClientId = encodeURIComponent(ClientId)
 
-    ProductId = formatStringWithEncodedSlashes(ProductId)
+    ProductId = encodeURIComponent(ProductId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/productteudaadmin' + '/' + ProductId + '/' + ClientId)
 
@@ -945,7 +940,7 @@ export class StoreService {
 
    GetAllReportsAgent() {
 
-    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    const client = encodeURIComponent(this.OneClientInfo.ClientId)
 
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/bikoragent' + '/' + this.AgentIdConnected + '/' + client + '/' + this.OneClientInfo.company)
@@ -954,7 +949,7 @@ export class StoreService {
 
    GetAllReportsAgentnew() {
 
-    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    const client = encodeURIComponent(this.OneClientInfo.ClientId)
 
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/bikoragentnew' + '/' + this.AgentIdConnected + '/' + client + '/' + this.OneClientInfo.company)
@@ -1007,7 +1002,7 @@ export class StoreService {
 
    GetHearotPerProductClick(ProductId) {
 
-    ProductId = formatStringWithEncodedSlashes(ProductId)
+    ProductId = encodeURIComponent(ProductId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/hearotforparit/' + this.OneClientInfo.company + '/' + this.AgentIdConnected + '/' + ProductId)
   }
@@ -1038,7 +1033,7 @@ export class StoreService {
 
    SelectHearotsupply() {
 
-    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    const client = encodeURIComponent(this.OneClientInfo.ClientId)
 
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/SelectHearotsupply/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + client)
@@ -1075,7 +1070,7 @@ export class StoreService {
 
   getDiscountedItemsOnEntryToProducts() {
 
-    const client = formatStringWithEncodedSlashes(this.OneClientInfo.ClientId)
+    const client = encodeURIComponent(this.OneClientInfo.ClientId)
 
 
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/allProductstoDiscounts/${client}/${this.AgentIdConnected}/${this.OneClientInfo.company}`)
@@ -1134,7 +1129,7 @@ export class StoreService {
 
   getSecondPageOfDohMechira(ClientId) {
 
-    ClientId = formatStringWithEncodedSlashes(ClientId)
+    ClientId = encodeURIComponent(ClientId)
 
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-sum-quantity-per-client-products-client/${this.AgentIdConnected}/${ClientId}`)
   }

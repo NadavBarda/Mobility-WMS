@@ -320,62 +320,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	getB2BInstead() {
-		this._ss.getB2BDashboard().subscribe({
-			next: (res: any) => {
-				this.Teudot = this.teudotOriginalResponse = res.recordset;
-
-				const companiesSet = new Set();
-
-				for (let x = 0; x < this.Teudot.length; x++) {
-					companiesSet.add(this.Teudot[x].Company);
-
-					if (this.Teudot[x].TeudaType === 11 || this.Teudot[x].TeudaType === 170 || this.Teudot[x].TeudaType === 171 || this.Teudot[x].TeudaType === 172) {
-						this.Teudot[x].TeudaTypeName = 'הזמנה';
-					}
-					if (this.Teudot[x].TeudaType === 74) {
-						this.Teudot[x].TeudaTypeName = 'ת. החזרה';
-					}
-					if (this.Teudot[x].TeudaType === 7) {
-						this.Teudot[x].TeudaTypeName = 'הצעת מחיר';
-					}
-					if (this.Teudot[x].TeudaType === 88) {
-						this.Teudot[x].TeudaTypeName = 'הזמנה משריון';
-					}
-					if (this.Teudot[x].TeudaType === 17) {
-						this.Teudot[x].TeudaTypeName = 'הזמנת רכש';
-					}
-
-					if (this.SeeTrucks === '1') {
-						for (let y = 0; y < this.LocalSaveTrucksSent.length; y++) {
-							if (this.Teudot[x].TeudaNum === this.LocalSaveTrucksSent[y].TeudaNum) {
-								if (this.Teudot[x].TruckNum === '') {
-									this.Teudot[x].TruckNum = this.LocalSaveTrucksSent[y].TruckNum;
-								}
-							}
-						}
-					}
-
-					this.Doc.add(this.Teudot[x].TeudaTypeName);
-					this.AgentSet.add(this.Teudot[x].AgentID);
-					this.statusSet.add(this.Teudot[x].Status);
-				}
-
-				this.HasMultipleCompanys = companiesSet.size > 1;
-
-				this.DocArr = [...this.Doc];
-				this.AgentArray = [...this.AgentSet];
-				this.statusArray = [...this.statusSet];
-
-				this.AllTeudotReset = this.Teudot;
-
-				for (let x = 0; x < this.Teudot.length; x++) {
-					this.TotalArray += this.Teudot[x].TeudaTotalSum;
-				}
-			},
-			error: err => alert('שגיאת שרת'),
-		});
-	}
+	companies = [];
 
 	getAllTeudot() {
 		if (this.isB2BPage) {
@@ -383,7 +328,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			return;
 		}
 		this._ss.GetTeudotDashbord(this.agentsToGet).subscribe(
-			(res: any) => {
+			async (res: any) => {
 				console.log(res);
 
 				this.hasTeudaProfitColumn = res.recordset.some(teuda => teuda.TeudaProfit != undefined);
@@ -440,21 +385,104 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 				this.HasMultipleCompanys = companiesSet.size > 1;
 
+				await new Promise<void>((resolve) => {
+
+
+					if (this.HasMultipleCompanys){
+						if (localStorage.getItem('ShowCompanys') !== null) {
+							this.companies = JSON.parse(localStorage.getItem('ShowCompanys'))
+							resolve();
+
+						} else {
+							this._ss.GetComppanys().subscribe((res:any) => {
+								if (res.recordset && res.recordset.length > 0){
+									localStorage.setItem('ShowCompanys', JSON.stringify(res.recordset));
+									resolve();
+								}
+							});
+						}
+					}
+				})
+
+				console.log(this.companies);
+
 				this.DocArr = [...this.Doc];
 				this.AgentArray = [...this.AgentSet];
 				this.statusArray = [...this.statusSet];
 
 				this.AllTeudotReset = this.Teudot;
 
+				const hasCompanies = this.companies.length > 0;
+
 				for (let x = 0; x < this.Teudot.length; x++) {
+					if (hasCompanies) {
+						this.Teudot[x].CompanyName = this.companies.find(c => c.Company === this.Teudot[x].Company)?.CompanyName;
+					}
 					this.TotalArray += this.Teudot[x].TeudaTotalSum;
 				}
 			},
 			err => {
 				alert('שגיאת שרת');
 			},
-		);
-	}
+			);
+		}
+
+			getB2BInstead() {
+				this._ss.getB2BDashboard().subscribe({
+					next: (res: any) => {
+						this.Teudot = this.teudotOriginalResponse = res.recordset;
+
+						const companiesSet = new Set();
+
+						for (let x = 0; x < this.Teudot.length; x++) {
+							companiesSet.add(this.Teudot[x].Company);
+
+							if (this.Teudot[x].TeudaType === 11 || this.Teudot[x].TeudaType === 170 || this.Teudot[x].TeudaType === 171 || this.Teudot[x].TeudaType === 172) {
+								this.Teudot[x].TeudaTypeName = 'הזמנה';
+							}
+							if (this.Teudot[x].TeudaType === 74) {
+								this.Teudot[x].TeudaTypeName = 'ת. החזרה';
+							}
+							if (this.Teudot[x].TeudaType === 7) {
+								this.Teudot[x].TeudaTypeName = 'הצעת מחיר';
+							}
+							if (this.Teudot[x].TeudaType === 88) {
+								this.Teudot[x].TeudaTypeName = 'הזמנה משריון';
+							}
+							if (this.Teudot[x].TeudaType === 17) {
+								this.Teudot[x].TeudaTypeName = 'הזמנת רכש';
+							}
+
+							if (this.SeeTrucks === '1') {
+								for (let y = 0; y < this.LocalSaveTrucksSent.length; y++) {
+									if (this.Teudot[x].TeudaNum === this.LocalSaveTrucksSent[y].TeudaNum) {
+										if (this.Teudot[x].TruckNum === '') {
+											this.Teudot[x].TruckNum = this.LocalSaveTrucksSent[y].TruckNum;
+										}
+									}
+								}
+							}
+
+							this.Doc.add(this.Teudot[x].TeudaTypeName);
+							this.AgentSet.add(this.Teudot[x].AgentID);
+							this.statusSet.add(this.Teudot[x].Status);
+						}
+
+						this.HasMultipleCompanys = companiesSet.size > 1;
+
+						this.DocArr = [...this.Doc];
+						this.AgentArray = [...this.AgentSet];
+						this.statusArray = [...this.statusSet];
+
+						this.AllTeudotReset = this.Teudot;
+
+						for (let x = 0; x < this.Teudot.length; x++) {
+							this.TotalArray += this.Teudot[x].TeudaTotalSum;
+						}
+					},
+					error: err => alert('שגיאת שרת'),
+				});
+			}
 
 	dateInvalid = false;
 
