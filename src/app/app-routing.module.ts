@@ -55,6 +55,7 @@ import { HelpFormComponent } from './components/help-form/help-form.component';
 import { SpecialsComponent } from './components/specials/specials.component';
 import { DashboardReceiptsComponent } from './components/dashboard-receipts/dashboard-receipts.component';
 import { DeveloperInfoComponent } from './components/developer-info/developer-info.component';
+import { DohotBizoimAgentDivisionComponent } from './components/dohot-bizoim-agent-division/dohot-bizoim-agent-division.component';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
@@ -98,6 +99,8 @@ const routes: Routes = [
 	{ path: 'dohot-lekohot-hovot-admin', component: DohotlekohothovotComponent },
 	{ path: 'dohot-teudot-each', component: DohotteudoteachComponent },
 	{ path: 'dohot', component: DohotComponent },
+	{ path: 'dohot-b2b', component: DohotComponent },
+	{ path: 'dohot-bizoim-agent-division', component: DohotBizoimAgentDivisionComponent },
 	{ path: 'dohot-bizoim-azmanot', component: DohotbizoimazmanotComponent },
 	{ path: 'dohot-bizoim-azmanot-b2b-to-agent', component: DohotbizoimazmanotComponent },
 	{ path: 'dohot-bizoim-azmanot-b2b-only', component: DohotbizoimazmanotComponent },

@@ -74,7 +74,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V625.2"
+   VersionNumber = "V625.3"
 
    SaveTeudotDohot = null
 
@@ -1139,8 +1139,11 @@ export class StoreService {
   }
 
   getDohotAgentCategoriesPerformance() {
-
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/dohot-agent-categories-performance/${this.AgentIdConnected}/${this.CompanyNum || 1}`)
+  }
+
+  getDohotAgentDivisionSales() {
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/dohot-agent-division-sales/${this.AgentIdConnected}/${this.CompanyNum || 1}`)
   }
 
 

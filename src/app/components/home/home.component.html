@@ -117,9 +117,9 @@
 						">
 						<div class="menu__item menu__item_right"
 						*ngIf="_ss.CustomerInformation.B2BOptions === '2'"
-						(click)="_router.navigate(['dohot-bizoim-azmanot-b2b-only'])">
+						(click)="MoveToDohot('b2b')">
 							<img src="/assets/images/reports.svg" alt="mobility" />
-							<div class="menu__item-text">דוח הזמנות</div>
+							<div class="menu__item-text">דוחות</div>
 						</div>
 						<div class="menu__item menu__item_right" (click)="MoveToClients()">
 							<img src="/assets/images/customers.svg" alt="mobility" />

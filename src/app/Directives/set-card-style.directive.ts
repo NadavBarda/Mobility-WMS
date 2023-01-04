@@ -34,10 +34,15 @@ export class SetCardStyleDirective implements OnInit {
         obj['display'] = 'flex';
         obj['justify-content'] = 'center'
 
-        if (this._ss.CustomerInformation.ShowProduct == '1') {
-          // obj['width'] = '100%'
+        if (this._ss.CustomerInformation.ShowProduct === '1') {
           obj['height'] = '80%'
         }
+
+        if (this._ss.CustomerInformation.ShowProduct === '8') {
+          obj['height'] = '65px'
+        }
+
+
       }
 
       if (this.type === 'info') {
@@ -51,6 +56,12 @@ export class SetCardStyleDirective implements OnInit {
         obj['position'] = 'relative'
 
       }
+
+      // if (this.type === '__item'){
+      //   if (this._ss.CustomerInformation.ShowProduct === '1'){
+      //     obj['padding']
+      //   }
+      // }
 
     }
 

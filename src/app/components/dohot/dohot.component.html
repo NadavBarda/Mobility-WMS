@@ -1,115 +1,135 @@
 <div class="main-wrapper">
-  <div class="main-content" [ngClass]="{
-      'main-content_active': _ss.burgerMenu,
-      'main-content_no-scroll': _ss.burgerMenuNoScroll
-    }" (click)="_ss.closeMenu()">
+	<div
+		class="main-content"
+		[ngClass]="{
+			'main-content_active': _ss.burgerMenu,
+			'main-content_no-scroll': _ss.burgerMenuNoScroll
+		}"
+		(click)="_ss.closeMenu()">
+		<!-- global markup for header -->
+		<header class="header header_white">
+			<div class="content">
+				<div class="header__block row">
+					<div class="header__arrow col image" (click)="history.back()">
+						<img src="/assets/images/header/back-arrow-black.svg" alt="arrow" /><span style="color: black; font-size: 18px">חזרה</span>
+					</div>
+					<div class="header__title col">דוחות</div>
+					<div class="header__burger col image">
+						<!-- <img src="/assets/images/header/burger-red.svg" alt="burger"> -->
+					</div>
+				</div>
+			</div>
+		</header>
 
-    <!-- global markup for header -->
-    <header class="header header_white">
-      <div class="content">
-        <div class="header__block row">
-          <div class="header__arrow col image" (click)="history.back()">
-            <img src="/assets/images/header/back-arrow-black.svg" alt="arrow"><span
-              style="color:black;font-size: 18px;">חזרה</span>
-          </div>
-          <div class="header__title col">
-            דוחות
-          </div>
-          <div class="header__burger col image">
-            <!-- <img src="/assets/images/header/burger-red.svg" alt="burger"> -->
-          </div>
-        </div>
-      </div>
-    </header>
+		<!-- start content of report page -->
+		<section class="report-dashboard" *ngIf="Loading === false">
+			<div class="container">
+				<div class="report-dashboard__row row" style="position: relative; bottom: 55px" *ngIf="!isB2B;else elseBlock;">
+					<div class="report-dashboard__item report-dashboard__item_products col" (click)="MoveToDohotMotzarim()">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/products-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">מוצרים</span>
+					</div>
+					<div class="report-dashboard__item report-dashboard__item_performence col" (click)="MoveToDohotBizoim()">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">ביצועים</span>
+					</div>
+					<div class="report-dashboard__item report-dashboard__item_customers col" (click)="MoveToDohotLekohot()">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">לקוחות</span>
+					</div>
+					<div class="report-dashboard__item report-dashboard__item_certificates col" (click)="MoveToDohotTeudot()">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/certificates-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">תעודות</span>
+					</div>
 
-    <!-- start content of report page -->
-    <section class="report-dashboard" *ngIf="Loading === false">
-      <div class="container">
-        <div class="report-dashboard__row row" style="position: relative; bottom: 55px">
-          <div class="report-dashboard__item report-dashboard__item_products col" (click)="MoveToDohotMotzarim()">
-            <div class="report-dashboard__item-photo image">
-              <img src="/assets/images/report/products-icon.svg" alt="photo">
-            </div>
-            <span class="report-dashboard__item-text">מוצרים</span>
-          </div>
-          <div class="report-dashboard__item report-dashboard__item_performence col" (click)="MoveToDohotBizoim()">
-            <div class="report-dashboard__item-photo image">
-              <img src="/assets/images/report/performence-icon.svg" alt="photo">
-            </div>
-            <span class="report-dashboard__item-text">ביצועים</span>
-          </div>
-          <div class="report-dashboard__item report-dashboard__item_customers col" (click)="MoveToDohotLekohot()">
-            <div class="report-dashboard__item-photo image">
-              <img src="/assets/images/report/customers-icon.svg" alt="photo">
-            </div>
-            <span class="report-dashboard__item-text">לקוחות</span>
-          </div>
-          <div class="report-dashboard__item report-dashboard__item_certificates col" (click)="MoveToDohotTeudot()">
-            <div class="report-dashboard__item-photo image">
-              <img src="/assets/images/report/certificates-icon.svg" alt="photo">
-            </div>
-            <span class="report-dashboard__item-text">תעודות</span>
-          </div>
+					<div class="report-dashboard__item report-dashboard__item_performence col" *ngIf="Admin === 'true'" (click)="MoveToAdmin()">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">דף מנהל</span>
+					</div>
+					<div
+						class="report-dashboard__item report-dashboard__item_performence col"
+						*ngIf="Admin === 'false' && _ss.CustomerInformation.AgentSeeDashboard === '1'"
+						(click)="router.navigate(['mobilitydashbord'])">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">תמונת מצב</span>
+					</div>
+				</div>
+				<ng-template #elseBlock>
+					<div class="report-dashboard__row row" style="position: relative; bottom: 55px">
+						<div class="report-dashboard__item report-dashboard__item_products col" (click)="handleNavigation()">
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/products-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">חובות</span>
+						</div>
+						<div class="report-dashboard__item report-dashboard__item_products col" (click)="_router.navigate(['dohot-bizoim-azmanot-b2b-only'])">
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/products-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">דוח הזמנות</span>
+						</div>
+					</div>
+				</ng-template>
+			</div>
+		</section>
+		<!-- end content of report page -->
 
-          <div class="report-dashboard__item report-dashboard__item_performence col" *ngIf="Admin === 'true' "
-            (click)="MoveToAdmin()">
-            <div class="report-dashboard__item-photo image">
-              <img src="/assets/images/report/performence-icon.svg" alt="photo">
-            </div>
-            <span class="report-dashboard__item-text">דף מנהל</span>
-          </div>
-          <div class="report-dashboard__item report-dashboard__item_performence col" *ngIf="Admin === 'false' && _ss.CustomerInformation.AgentSeeDashboard === '1'"
-            (click)="router.navigate(['mobilitydashbord'])">
-            <div class="report-dashboard__item-photo image">
-              <img src="/assets/images/report/performence-icon.svg" alt="photo">
-            </div>
-            <span class="report-dashboard__item-text">תמונת מצב</span>
-          </div>
-        </div>
-      </div>
-    </section>
-    <!-- end content of report page -->
+		<section class="shop-delivery" *ngIf="Loading === true">
+			<div class="container">
+				<div class="shop-delivery__row row">
+					<div class="shop-delivery__photo image">
+						<img src="/assets/images/shop-return/delivery-icon.gif" alt="photo" />
+					</div>
+					<h2 class="shop-delivery__title shop-delivery__title_margin">{{ this.Status }}</h2>
+					<h2 class="shop-delivery__title">{{ this.Date }}</h2>
+					<h2 class="shop-delivery__title"><span class="shop-delivery__title-bold">נא לא לסגור את הדפדפן</span> סגירת הדפדפן תצריך סנכרון חדש</h2>
+				</div>
+			</div>
+		</section>
+	</div>
 
-    <section class="shop-delivery" *ngIf="Loading === true">
-      <div class="container">
-        <div class="shop-delivery__row row">
-          <div class="shop-delivery__photo image">
-            <img src="/assets/images/shop-return/delivery-icon.gif" alt="photo">
-          </div>
-          <h2 class="shop-delivery__title shop-delivery__title_margin">{{this.Status}}</h2>
-          <h2 class="shop-delivery__title">{{this.Date}}</h2>
-          <h2 class="shop-delivery__title"><span class="shop-delivery__title-bold">נא לא לסגור את הדפדפן</span> סגירת
-            הדפדפן תצריך סנכרון חדש</h2>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <div class="main-menu" [ngClass]="{'main-menu_active': _ss.burgerMenu}">
-    <div class="empty-line"></div>
-    <div class="main-menu__content">
-      <div class="main-menu__row main-menu__logo">
-        <div class="main-menu__logo-image image">
-          <img width="100%" height="auto" src="{{this._ss.CustomerInformation.CustImageDomain}}/companylogo.jpg"
-            crossorigin="anonymous" alt="mobility" class="company-logo__image"
-            onerror="this.onerror=null; this.src='/assets/images/logo.svg'">
-        </div>
-        <div class="main-menu__logo-col">
-          <div class="main-menu__logo-col-title">{{this._ss.UserNameConnected}}</div>
-          <div class="main-menu__logo-col-descrip">{{this._ss.AgentIdConnected}}</div>
-        </div>
-      </div>
-      <div class="main-menu__row">
-        <div class="main-menu__col" (click)="MoveToClients()">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-person.svg" alt="icon">
-          </div>
-          <div class="main-menu__col-title">לקוחות</div>
-        </div>
-      </div>
-      <div class="main-menu__border"></div>
-    </div>
-  </div>
+	<div class="main-menu" [ngClass]="{ 'main-menu_active': _ss.burgerMenu }">
+		<div class="empty-line"></div>
+		<div class="main-menu__content">
+			<div class="main-menu__row main-menu__logo">
+				<div class="main-menu__logo-image image">
+					<img
+						width="100%"
+						height="auto"
+						src="{{ this._ss.CustomerInformation.CustImageDomain }}/companylogo.jpg"
+						crossorigin="anonymous"
+						alt="mobility"
+						class="company-logo__image"
+						onerror="this.onerror=null; this.src='/assets/images/logo.svg'" />
+				</div>
+				<div class="main-menu__logo-col">
+					<div class="main-menu__logo-col-title">{{ this._ss.UserNameConnected }}</div>
+					<div class="main-menu__logo-col-descrip">{{ this._ss.AgentIdConnected }}</div>
+				</div>
+			</div>
+			<div class="main-menu__row">
+				<div class="main-menu__col" (click)="MoveToClients()">
+					<div class="main-menu__col-icon image">
+						<img src="/assets/images/burger/icon-person.svg" alt="icon" />
+					</div>
+					<div class="main-menu__col-title">לקוחות</div>
+				</div>
+			</div>
+			<div class="main-menu__border"></div>
+		</div>
+	</div>
 </div>
 
 <app-menu-button></app-menu-button>

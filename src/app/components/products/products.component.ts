@@ -119,6 +119,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   profitNumber = 0
 
+  timeoutID:number
+  prices$: Subscription
+
 
   @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
   async ngOnInit() {
@@ -252,7 +255,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
         this.SeeImagesGeneral = 1
       }
 
-      if (this._ss.CustNum === "10393" || this._ss.CustomerInformation.CustChangeCss2 === '1') {
+      if ( this._ss.CustomerInformation.CustChangeCss2 === '1') {
         this.ShowExtraHearot = 1
       }
 
@@ -264,7 +267,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
         this._ss.SeeArizot = false
       }
 
+      // if (this._ss.CustomerInformation.CustNum === '20380'){
+      //   console.log('object');
+      //   this._ss.CustomerInformation.ShowProduct = '8'
+      // }
+
       console.log(this._ss.CustomerInformation);
+
 
       const ignoreMinPrice = localStorage.getItem("IgnorMinPrice")
 
@@ -771,10 +780,24 @@ export class ProductsComponent implements OnInit, OnDestroy {
             })
 
           } else {
+
             this.ExtraInfoClient = true
 
-            this._ss.GetAllPrices().subscribe({
+            if (this._ss.CustomerInformation.SkipRequest === '2'){
+
+              this.timeoutID = window.setTimeout(() => {
+                this.prices$.unsubscribe()
+                this.getAllPricesError()
+              }, 20000);
+
+            }
+
+            this.prices$ = this._ss.GetAllPrices().subscribe({
               next: (res: any) => {
+
+                if (this._ss.CustomerInformation.SkipRequest === '2'){
+                  clearTimeout(this.timeoutID)
+                }
 
                 console.log(res)
 
@@ -1718,6 +1741,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
 
+    if (this.prices$){
+      this.prices$.unsubscribe()
+    }
+
     this._ss.performance = []
     this.windowVisibilitySubscription$.unsubscribe()
 
@@ -1729,6 +1756,272 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
+
+  getAllPricesError(){
+
+    this.Mode = false
+
+    if (this._ss.AllProductsInfo !== null && this._ss.AllProductsPricess !== null) {
+
+      this._ss.SpecPriceSs = []
+
+      // * hijacked filter to lower the loop counts
+      const relevantPrices = this._ss.AllProductsPricess.filter(prdprice => {
+        prdprice.it = prdprice.it.toString().toLowerCase();
+        return prdprice.ClientId == this._ss.OneClientInfo.ClientId
+      })
+
+      // TODO - refactor to use a map instead of a loop
+      for (let x = 0; x < this.AllProductsSearch.length; x++) {
+        for (let y = 0; y < relevantPrices.length; y++) {
+          // let strid = relevantPrices[y].it
+          // relevantPrices[y].it = strid.toString().toLowerCase()
+          if (relevantPrices[y].ClientId === this._ss.OneClientInfo.ClientId && relevantPrices[y].it === this.AllProductsSearch[x].ProductId) {
+            this.AllProductsSearch[x].Price = relevantPrices[y].prc
+            this.AllProductsSearch[x].discount = relevantPrices[y].dsc
+            this.AllProductsSearch[x].MinPrice = relevantPrices[y].mn
+            this.AllProductsSearch[x].CPP = relevantPrices[y].prof
+            this._ss.SpecPriceSs.push(this.AllProductsSearch[x])
+          }
+        }
+      }
+
+      for (let x = 0; x < this._ss.AllProductsInfo.length; x++) {
+        if (this._ss.AllProductsInfo[x].ClientId === this._ss.OneClientInfo.ClientId && this._ss.AllProductsInfo[x].company === this._ss.OneClientInfo.company) {
+          this._ss.SpecPriceSs.push(this._ss.AllProductsInfo[x])
+        }
+      }
+
+      console.log(this.AllProductsSearch)
+      console.log(this._ss.SpecPriceSs)
+
+      for (let x = 0; x < this.AllProductsSearch.length; x++) {
+        for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
+          if (this.AllProductsSearch[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this._ss.SpecPriceSs[y].NumOfTimes > 0) {
+            this.AllProductsSearch[x] = this._ss.SpecPriceSs[y]
+          }
+        }
+      }
+
+      for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
+        this._ss.SpecPriceSs[z].present = { icon: true, showContent: false }
+        let str = this._ss.SpecPriceSs[z].Product_Name
+        let strid = this._ss.SpecPriceSs[z].ProductId
+        // this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
+        this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase()
+        this._ss.SpecPriceSs[z].TeudaQuantity = 0
+        this._ss.SpecPriceSs[z].TeudaPackQuantity = 0
+        this._ss.SpecPriceSs[z].TeudaBonusQuantity = 0
+        this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice
+        this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount
+        this._ss.SpecPriceSs[z].TeudaTotalRow = 0
+        this._ss.SpecPriceSs[z].Heara = 'הוסף הערה...'
+        this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price
+      }
+
+      this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs
+
+
+      for (let x = 0; x < this._ss.SpecPriceSs.length; x++) {
+        for (let y = 0; y < this.AllProductsSearch.length; y++) {
+          if (this._ss.SpecPriceSs[x].ProductId === this.AllProductsSearch[y].ProductId) {
+            this.AllProductsSearch[y] = this._ss.SpecPriceSs[x]
+
+          }
+
+        }
+      }
+
+      if (this.AllOrder.length > 0) {
+        for (let x = 0; x < this.AllOrder.length; x++) {
+          for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
+            if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
+              this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice
+              this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount
+            }
+          }
+
+        }
+      }
+
+      if (this._ss.OneClientInfo.Cm !== "0") {
+
+        for (let m = 0; m < this._ss.FilterMigvan.length; m++) {
+
+          let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
+          let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
+
+          if (data === undefined && data2 !== undefined) {
+
+            this._ss.SpecPriceSs.push(data2)
+          }
+
+        }
+
+        this.AllProductsSearch = this._ss.SpecPriceSs
+        this.OnlyRespondVAllProducts = this._ss.SpecPriceSs
+        if (this.AllOrder.length > 0) {
+          for (let x = 0; x < this.AllOrder.length; x++) {
+            let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
+            if (data === undefined) {
+            } else {
+              this.HelpAllOrderMigvan.push(this.AllOrder[x])
+            }
+          }
+
+          this.AllOrder = this.HelpAllOrderMigvan
+
+        }
+
+        if (this.HasMahlakotMain !== 1) {
+
+          const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+
+          this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+
+        }
+
+      } else {
+
+        //--בדיקה לפתיחת מחיר לפי תעודה
+        if (this._ss.DocTypeShrion === 2) {
+          for (let x = 0; x < this.AllProductsSearch.length; x++) {
+            this.AllProductsSearch[x].BP = 0
+            this.AllProductsSearch[x].BD = 0
+          }
+        }
+        //--בדיקה לפתיחת מחיר לפי תעודה
+
+        this._ss.SpecPriceSs = this.AllProductsSearch
+        this.OnlyRespondVAllProducts = this.AllProductsSearch
+
+      }
+      //--טבלת מבצע
+
+      this._ss.MivzaA = []
+
+      for (let x = 0; x < this.OnlyRespondVAllProducts.length; x++) {
+
+        if (this.OnlyRespondVAllProducts[x].discount !== 0) {
+
+          this._ss.MivzaA.push({
+            ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
+            FromQty: 1,
+            ToQty: 9999,
+            PriceGet: this.OnlyRespondVAllProducts[x].Price,
+            NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
+            DiscountGet: this.OnlyRespondVAllProducts[x].discount,
+            BonusGet: 0,
+            Level: 1,
+            company: this._ss.OneClientInfo.company
+          })
+
+        }
+
+      }
+
+      //--טבלת מבצע
+
+      //--נקנו לאחרונה
+
+      if (this.IsHistFirst === '1') {
+        for (let x = 0; x < this.AllProductsSearch.length; x++) {
+          if (this._ss.DocType === 74) {
+            this.AllProductsSearch[x].qt = 0
+          }
+          if (this.AllProductsSearch[x].NumOfTimes > 0) {
+            this.SaveSectionSearch.push(this.AllProductsSearch[x])
+          }
+        }
+        if (this.SaveSectionSearch.length !== 0) {
+
+          if (this.SeeDateOrNumOfTimes === 'true') {
+
+            this.SaveSectionSearch = this.SaveSectionSearchOnlySpecPricessOrderByDate
+
+          } else {
+
+            this.SaveSectionSearch.sort(function (a, b) {
+              return b.NumOfTimes - a.NumOfTimes;
+            });
+
+          }
+
+          this.SearchProductInAllProducts = true
+          this.ChoosenSection = "נקנו לאחרונה"
+          this.LastBoughtOn = true
+
+          this.AllProducts = this.SaveSectionSearch
+
+          if (this.HasMainGroup !== "1") {
+
+            const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
+
+            this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
+
+          }
+
+        } else {
+
+          this.AllProducts = this.AllProductsSearch
+
+          if (this.HasMahlakotMain !== 1) {
+
+            const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+
+            this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+
+          }
+        }
+      } else {
+        for (let x = 0; x < this.AllProductsSearch.length; x++) {
+          if (this._ss.DocType === 74) {
+            this.AllProductsSearch[x].qt = 0
+          }
+          this.AllProducts = this.AllProductsSearch
+        }
+
+        if (this.HasMahlakotMain !== 1) {
+
+          const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+
+          this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+
+        }
+      }
+
+      //--נקנו לאחרונה
+
+
+      this.ExtraInfoClient = false
+
+      for (let x = 0; x < this.AllProducts.length; x++) {
+        this.AllProducts[x].TeudaTotalRow = 0
+        this.AllProducts[x].TeudaQuantity = 0
+        this.AllProducts[x].TeudaPackQuantity = 0
+        this.AllProducts[x].TeudaBonusQuantity = 0
+        this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
+        this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
+        this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
+      }
+      setTimeout(() => {
+        this.FilterProductName()
+        this.GeneralFunction()
+      }, 200);
+    } else {
+      this.AllProducts = this.AllProductsSearch
+
+
+      this.ExtraInfoClient = false
+      setTimeout(() => {
+        this.FilterProductName()
+        this.GeneralFunction()
+      }, 200);
+    }
+
+
+
+  }
 
 
 
@@ -2832,7 +3125,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.KolHamozarim()
 
     } else {
-      this.Shchichim(0)
+		let num = 0
+
+		if (this._ss.CustomerInformation.PopularDefault){
+			num = +this._ss.CustomerInformation.PopularDefault
+		}
+
+      this.Shchichim(num)
     }
 
     if (this.selectedGroup.GroupName){
@@ -5404,7 +5703,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
             this.profitNumber = profit.DataLineStr
           }
 
-          if (this._ss.CustNum === "10393") {
+          if (this._ss.CustomerInformation.CustChangeCss2 === '1') {
             this._ss.GetHearotPerProductClick(ProductId).subscribe(
               res => {
 
@@ -6382,7 +6681,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
           this.dialog.openDialogs[0].componentInstance.data.CommentsProduct = this.CommentsProduct
 
 
-          if (this._ss.CustNum === "10393") {
+          if (this._ss.CustomerInformation.CustChangeCss2 === '1') {
             this._ss.GetHearotPerProductClick(product.ProductId).subscribe(
               res => {
 
