@@ -1,10 +1,10 @@
 <div class="order-product__item-count"
-    *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay">
+    *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle1':ShowMlay:Admin">
     <div class="order-product__item-count-info" appGetBackground [Stock]="Stock">!</div>
 </div>
 
 <div class="order-product__item-count"
-    *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay">
+    *ngIf="product.BS | shouldStockShow:_ss.CustomerInformation.HideStock:'StockToggle2':ShowMlay:Admin">
     <div class="order-product__item-count-info" appGetBackground [Stock]="Stock">!</div>
     <div class="order-product__item-count-text">מלאי</div>
     <div class="order-product__item-count-number" dir="ltr"
@@ -13,7 +13,7 @@
 </div>
 
 <div class="order-product__item-count"
-    *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser'">
+    *ngIf="product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser':false:Admin">
     <div class="order-product__item-count-info" appGetBackground [Stock]="Stock">!</div>
     <div class="order-product__item-count-text">{{_ss.CustomerInformation.SpecificCompanyVersion === '1' &&
         _ss.DocType === 88 ? '
@@ -25,7 +25,7 @@
 
 
 <div class="order-product__item-count"
-    *ngIf="(product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser') && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88">
+    *ngIf="(product.BS| shouldStockShow:_ss.CustomerInformation.HideStock:'productBrowser':false:Admin) && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType===88">
     <div class="order-product__item-count-info" appGetBackground [Stock]="product.ItemExtra5">!</div>
     <div class="order-product__item-count-text">מלאי</div>
     <div class="order-product__item-count-number" dir="ltr"
