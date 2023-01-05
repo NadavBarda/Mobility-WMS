@@ -237,7 +237,7 @@
 
 /* styles for table */
 .report-table__table {
-  width: 100%;
+  /* width: 100%; */
   margin: 0;
   table-layout: fixed;
 }
@@ -245,8 +245,6 @@
 .report-table__table-head {
   background-color: #E8E8E8;
 }
-
-.report-table__table tr {}
 
 .report-table__table th,
 .report-table__table td {
@@ -909,4 +907,27 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.body-tr{
+height: 6rem;
+position: relative;
+}
+
+.absolute{
+  position: absolute;
+  padding: 5px;
+  left: 50%;
+  transform: translateX( -50%);
+  text-align: center;
+}
+
+.absolute.name{
+  top: 0;
+  font-weight: 700;
+  width: 100%;
+}
+
+.absolute.remark{
+  bottom: 0;
 }

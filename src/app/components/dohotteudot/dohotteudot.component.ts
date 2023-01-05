@@ -4,6 +4,7 @@ import { Router } from "@angular/router"
 import { FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { Subject, takeUntil } from 'rxjs';
+import mockRes from './mockRes';
 
 @Component({
   selector: 'app-dohotteudot',
@@ -66,6 +67,8 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
     Page: [this.numOfItemsPerPage]
   })
 
+  isLocal = location.hostname.includes('localhost')
+
 
 
 
@@ -107,6 +110,37 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
     }
 
     // const MONTH_IN_MS = 1000 * 60 * 60 * 24 * 31 //  2629800000
+
+    if (this.isLocal){
+      this.Loading = false
+
+      this.AllClientsSearch = mockRes
+      console.log(mockRes);
+      console.log(this._ss.CustomerInformation);
+
+      // this.AllClientsSearch = this.AllClientsSearch.recordset
+      this._ss.SaveTeudotDohot = this.AllClientsSearch
+
+      for (let x = 0; x < this.AllClientsSearch.length; x++) {
+
+        this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].DocCustCode
+
+        let data = this.Doc.find(ob => ob.DocTypeName === this.AllClientsSearch[x].DocTypeName);
+
+        if (data === undefined) {
+          this.Doc.push({ DocTypeName: this.AllClientsSearch[x].DocTypeName })
+        }
+
+        this.AllClients.push(this.AllClientsSearch[x])
+
+
+      }
+
+
+      this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length), 0)
+      this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 8 : this.longestClientName * 5.7)
+      
+    }
 
     if (this._ss.SaveTeudotDohot === null) {
       this._ss.GetAllTeudotAgentNew().subscribe(

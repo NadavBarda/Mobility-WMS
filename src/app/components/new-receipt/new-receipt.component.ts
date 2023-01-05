@@ -58,7 +58,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	year = 31_104_000_000;
 
-	dates = { min: new Date(), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
+	dates = { min: new Date(new Date().getTime() - this.year), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
 
 	numReqControl = () => new FormControl<number>(null, { validators: [Validators.required, Validators.min(1)] });
 

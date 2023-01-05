@@ -75,25 +75,28 @@
 
 				<div class="report-table__row report-table__row_between"></div>
 
-				<div class="report-table__row report-table__row_full-width" style="margin-right: 0px">
+				<div class="report-table__row report-table__row_full-width" style="margin-right: 0px;justify-content: center;width:100%">
 					<table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false">
 						<thead class="report-table__table-head">
 							<tr>
-								<th class="report-table__table-head-name" style="width: 120px">קוד לקוח</th>
-								<th class="report-table__table-head-name" [style.width.px]="widthForClientName">שם לקוח</th>
-								<th class="report-table__table-head-name" style="width: 120px">סכום</th>
-								<th class="report-table__table-head-name" style="width: 120px">תאריך</th>
-								<th class="report-table__table-head-name" style="width: 120px">סוג תעודה</th>
-								<th class="report-table__table-head-name" style="width: 120px">הערה</th>
-								<th class="report-table__table-head-name" style="width: 120px">מס תעודה</th>
+								<!-- <th class="report-table__table-head-name" style="width: 120px">קוד לקוח</th> -->
+								<!-- <th class="report-table__table-head-name" [style.width.px]="widthForClientName">שם לקוח</th> -->
+								<th class="report-table__table-head-name" >סוג תעודה</th>
+								<th class="report-table__table-head-name" >תאריך</th>
+								<th class="report-table__table-head-name" >סכום</th>
+								<!-- <th class="report-table__table-head-name" style="width: 120px">הערה</th> -->
+								<!-- <th class="report-table__table-head-name" style="width: 120px">מס תעודה</th> -->
 							</tr>
 						</thead>
 						<tbody class="report-table__table-body">
 							<tr
 								*ngFor="let ata of AllClients.slice(numOfItemsPerPage * currentPage - numOfItemsPerPage, numOfItemsPerPage * currentPage); trackBy: trackByFnClient"
-								(click)="TeudaClicked(ata.DocDocNum, ata.Company); document.body.classList.add('no-scroll')">
-								<td class="report-table__table-body-name">{{ ata.DocCustCode }}</td>
-								<td class="report-table__table-body-name">{{ ata.Client_Name }}</td>
+								(click)="TeudaClicked(ata.DocDocNum, ata.Company); document.body.classList.add('no-scroll')"
+								class='body-tr'>
+								<!-- <td class="report-table__table-body-name">{{ ata.DocCustCode }}</td> -->
+								<!-- <td class="report-table__table-body-name">{{ ata.Client_Name }}</td> -->
+								<td class="report-table__table-body-name">{{ ata.DocTypeName }}</td>
+								<td class="report-table__table-body-name">{{ ata.DocCreateDate }}</td>
 								<td
 									class="report-table__table-body-name"
 									[style.color]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? 'red' : null"
@@ -101,10 +104,10 @@
 									dir="ltr">
 									{{ (_ss.CustomerInformation.DisplayWithVat === '2' ? ata.DocTotalSumVat : ata.DocTotalSum) | shekels }}
 								</td>
-								<td class="report-table__table-body-name">{{ ata.DocCreateDate }}</td>
-								<td class="report-table__table-body-name">{{ ata.DocTypeName }}</td>
-								<td class="report-table__table-body-name" dir="ltr">{{ ata.DocRemark }}</td>
-								<td class="report-table__table-body-name">{{ ata.DocDocNum }}</td>
+								<!-- <td class="report-table__table-body-name" dir="ltr">{{ ata.DocRemark }}</td> -->
+								<!-- <td class="report-table__table-body-name">{{ ata.DocDocNum }}</td> -->
+								<span class="absolute name">{{ata.Client_Name}}</span>
+								<span class="absolute remark">{{ata.DocRemark}}</span>
 							</tr>
 						</tbody>
 					</table>
@@ -211,7 +214,11 @@
 <div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 555">
 	<div class="overlay"></div>
 	<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
-		{{ selectedTeudaToOpenPopup?.Client_Name }}
+		{{ selectedTeudaToOpenPopup?.Client_Name}}
+		<br/>
+		קוד: {{selectedTeudaToOpenPopup.DocCustCode}}
+		<br/>
+		תעודה: {{selectedTeudaToOpenPopup.DocDocNum}}
 	</div>
 	<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.DocRemark"><span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup?.DocRemark }}</div>
 	<div class="product-detail-popup popup__content">

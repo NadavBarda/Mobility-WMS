@@ -201,7 +201,7 @@
 
   .client-profile__rejected-hide {
     display: inline-block;
-    padding: 0 57px 20px 47px;
+    padding: 0 20px 20px 20px;
     background-color: #F8F8F8;
   }
 
