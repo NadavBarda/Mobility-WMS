@@ -238,6 +238,7 @@
 /* styles for table */
 .report-table__table {
   /* width: 100%; */
+  width: 100%;
   margin: 0;
   table-layout: fixed;
 }
