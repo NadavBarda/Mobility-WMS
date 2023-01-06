@@ -158,18 +158,5 @@ public BackToHome(){
     this.HasMultiplleCompanysPop = false
 
   }
-  
-toogleInput = false;
-showFilterPopup = false;
-searchActive = false;
-
-showHideFilterPopup(value): void {
-  this.showFilterPopup = value;
-}
-
-searchFocus(value): void {
-  this.searchActive = value;
-}
-
 
 }
