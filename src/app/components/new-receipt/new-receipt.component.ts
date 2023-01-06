@@ -70,7 +70,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 		remark: new FormControl<string>('', { nonNullable: true }),
 
-		dueDate: new FormControl<Date>(this.dates.min, {
+		dueDate: new FormControl<Date>(new Date(), {
 			nonNullable: true,
 			validators: [Validators.min(this.dates.min.getTime()), Validators.max(this.dates.max.getTime())],
 		}),
