@@ -578,6 +578,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
         const relevantPriceLists = [...new Set(relevantDiscounts.map(grp => grp.pl))]
 
+        console.log({ relevantDiscounts, relevantPriceLists});
+
         for (let x = 0; x < this._ss.Mehironim.length; x++) {
 
           const shouldGetPriceListAndDiscountFromGroupDiscounts = relevantPriceLists.includes(this._ss.Mehironim[x].pl)
@@ -601,6 +603,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
           return acc
         },{})
 
+        let counter = 0
+
         for (const mehiron of this.FilterMehironim) {
 
           const product =  productHashMap[mehiron.it]
@@ -622,6 +626,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
             if (mehiron.groupDiscount) {
               const isSameIDGRGroupDiscount = mehiron.groupDiscount.find(group => group.gr == product.IDGR)
               if (isSameIDGRGroupDiscount) {
+                counter++
                 product.ChangeDiscount = product.discount = isSameIDGRGroupDiscount.dsc
                 product.NetPrice = product.Price * ((100 - isSameIDGRGroupDiscount.dsc) / 100)
                 product.passedCustGroup = true
@@ -630,6 +635,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
             }
           }
         }
+
+        console.log('passed through groupdiscounts: ', counter);
 
 
         if (this.online === true && this._ss.CustomerInformation.SkipRequest !== '1') {
@@ -6431,6 +6438,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
             this.HistoryaParitVar = this.HistoryaParitVar.recordset
 
             this.loadingHistoryaParit = false
+
+            this.teudaLength = this.HistoryaParitVar?.[0]?.DocDocNum?.length
 
             this.HistoryaParitVar.sort((a, b) => new Date(b.DocCreateDate).getTime() - new Date(a.DocCreateDate).getTime())
 

@@ -22,6 +22,7 @@
             (click)="sort('UserName','Agents')" #tableRight>שם סוכן</th>
           <th class="dashboard-tables__table-big-column_name table__head-column sortable-clickable"
             (click)="sort('AgentID','Agents', true)">קוד סוכן</th>
+          <th class="dashboard-tables__table-big-column_name table__head-column">סיסמה</th>
           <th class="dashboard-tables__table-big-column_name table__head-column sortable-clickable"
             (click)="sort('Logged','Agents')">סטטוס</th>
           <th class="dashboard-tables__table-big-column_name table__head-column sortable-clickable"
@@ -37,6 +38,7 @@
         <tr *ngFor="let a of Agents">
           <td class="dashboard-tables__table-big-column_name table__head-column">{{a.UserName}}</td>
           <td class="dashboard-tables__table-big-column_name table__head-column">{{a.AgentID}}</td>
+          <td class="dashboard-tables__table-big-column_name table__head-column">{{a.Password}}</td>
           <td class="dashboard-tables__table-big-column_name table__head-column">{{a.Logged}}</td>
           <td class="dashboard-tables__table-big-column_name table__head-column">{{a.Admin}}</td>
           <td class="dashboard-tables__table-big-column_name table__head-column dashboard-tables__table-column_button"
