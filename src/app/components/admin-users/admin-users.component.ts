@@ -171,10 +171,6 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
             this.AllTeudotReset = this.Teudot
 
-            for (let x = 0; x < this.Teudot.length; x++) {
-              this.TotalArray += this.Teudot[x].TeudaTotalSum
-            }
-
             if (this._ss.CustomerInformation.CustNum === '10052') {
               console.log(this.Teudot);
 
@@ -194,9 +190,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
                   this.Teudot = this.FilterTeudot
                   this.AllTeudotReset = this.FilterTeudot
                   this.TotalArray = 0
-                  for (let x = 0; x < this.Teudot.length; x++) {
-                    this.TotalArray += this.Teudot[x].TeudaTotalSum
-                  }
+
                   console.log(this.Teudot);
 
 
