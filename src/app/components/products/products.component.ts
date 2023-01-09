@@ -856,6 +856,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
                 console.log({ _ssSpecPriceSs: this._ss.SpecPriceSs, AllProductsSearch: this.AllProductsSearch })
 
+                console.log(this.AllProductsSearch.filter(item=>item.BP || item.BD || item.BB));
+
+                console.log({UnBlockQty:this._ss.CustomerInformation.UnBlockQty,doctype:this._ss.DocType});
+
 
                 // Order of products is important
                 const map = new Map()
