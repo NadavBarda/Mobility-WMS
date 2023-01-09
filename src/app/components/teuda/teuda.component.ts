@@ -121,6 +121,8 @@ export class TeudaComponent implements OnInit {
 
 	teudanumToDisplay = '';
 
+	shouldOverrideAgentProductQuantities = false;
+
 	requestErrorAndAllOrderLength = 'קיימת בעיה בשליחת ' + this._ss.DocTypeName + '. תעודתך נשמרה ותוכל לנסות לשלוח אותה שוב במועד מאוחר יותר.';
 	requestDelayedButMaybePassed = this._ss.DocTypeName + ' מספר ' + this.teudanumToDisplay + ' מתעכבת בשליחה אך ייתכן שעברה בהצלחה. מומלץ לברר במערכת לגבי מצבה.';
 
@@ -703,7 +705,7 @@ export class TeudaComponent implements OnInit {
 	}
 
 	public YehidotPlus(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, qt, BS) {
-		if (qt === 1 || qt === 2) {
+		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
 		} else {
 			this.form.controls['Arizot'].reset();
 			this.form.controls['Yehidot'].reset();
@@ -728,7 +730,7 @@ export class TeudaComponent implements OnInit {
 	}
 
 	public YehidotMinus(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, qt, BS) {
-		if (qt === 1 || qt === 2) {
+		if ((qt === 1 || qt === 2)  && !this.shouldOverrideAgentProductQuantities) {
 		} else {
 			this.form.controls['Arizot'].reset();
 			this.form.controls['Yehidot'].reset();
@@ -775,7 +777,7 @@ export class TeudaComponent implements OnInit {
 	}
 
 	public ArizotPlus(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, qt, BS) {
-		if (qt === 1 || qt === 3) {
+		if ((qt === 1 || qt === 3)  && !this.shouldOverrideAgentProductQuantities) {
 		} else {
 			this.form.controls['Arizot'].reset();
 			this.form.controls['Yehidot'].reset();
@@ -803,7 +805,7 @@ export class TeudaComponent implements OnInit {
 	}
 
 	public ArizotMinus(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, qt, BS) {
-		if (qt === 1 || qt === 3) {
+		if ((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) {
 		} else {
 			this.form.controls['Arizot'].reset();
 			this.form.controls['Yehidot'].reset();
@@ -854,7 +856,7 @@ export class TeudaComponent implements OnInit {
 	}
 
 	public YehidotInput(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, qt, BS) {
-		if (qt === 1 || qt === 2) {
+		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
 		} else {
 			if (BS === 1 && Stock < this.form.controls['Yehidot'].value + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack) {
 				this.StockAlert = true;
@@ -879,7 +881,7 @@ export class TeudaComponent implements OnInit {
 	}
 
 	public ArizotInput(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, qt, BS) {
-		if (qt === 1 || qt === 3) {
+		if ((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) {
 		} else {
 			if (BS === 1 && Stock < +this.form.controls['Arizot'].value * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity) {
 				this.StockAlert = true;
@@ -1319,7 +1321,7 @@ export class TeudaComponent implements OnInit {
 
 				} else if (this._ss.Heara3 === 1 && this._ss.HearaNewOrder3 === '') {
 					alert('חייב להזין' + hasCustomRemarks ? 'הערה 3' : this._ss.HearotHeadForTeuda[2]?.NewHeadLine);
-					
+
 
 				} else if (this._ss.Heara4 === 1 && this._ss.HearaNewOrder4 === '') {
 					alert('חייב להזין' + hasCustomRemarks ? 'הערה 4' : this._ss.HearotHeadForTeuda[3]?.NewHeadLine);
@@ -1879,8 +1881,8 @@ export class TeudaComponent implements OnInit {
 		this.PriceAhoz /= 100;
 		this.HelpCantChange = Price - this.PriceAhoz;
 
-		if (MinPrice > this.HelpCantChange && BM === 1 && this._ss.CheckMinPrice !== 1) {
-		} else if (MinPrice > this.HelpCantChange && BM === 3 && this._ss.CheckMinPrice !== 1) {
+		if ((MinPrice > this.HelpCantChange && BM === 1 && this._ss.CheckMinPrice !== 1) && !this.shouldOverrideAgentProductQuantities) {
+		} else if ((MinPrice > this.HelpCantChange && BM === 3 && this._ss.CheckMinPrice !== 1) && !this.shouldOverrideAgentProductQuantities) {
 		} else {
 			if (MinPrice > this.HelpCantChange && BM === 2) {
 			}
@@ -2227,6 +2229,30 @@ export class TeudaComponent implements OnInit {
 			return false;
 		}
 	}
+
+	handleUnBlockQty(){
+		if (this._ss.CustomerInformation.UnBlockQty && this._ss.CustomerInformation.UnBlockQty !== '0') {
+		  const { UnBlockQty } = this._ss.CustomerInformation,
+		  { DocType } = this._ss
+
+		  if (DocType === '74'){
+			if (UnBlockQty === '1' || UnBlockQty === '3') {
+			  this.shouldOverrideAgentProductQuantities = true;
+			}
+			return
+
+		  }
+
+		  if (DocType === '7'){
+			if (UnBlockQty === '2' || UnBlockQty === '3') {
+			  this.shouldOverrideAgentProductQuantities = true;
+			}
+			return
+
+		  }
+
+		}
+	  }
 }
 
 type Images = 'image1' | 'image2' | 'image3' | 'image4';
