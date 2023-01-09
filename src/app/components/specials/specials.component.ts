@@ -9,9 +9,7 @@ import { DateAdapter } from '@angular/material/core';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { AllProducts } from 'src/app/Interfaces/all-products';
 
-interface Product extends AllProducts {
-
-}
+interface Product extends AllProducts {}
 
 type Special = {
 	id: number;
@@ -20,9 +18,8 @@ type Special = {
 	startDate: Date;
 	endDate: Date;
 	status: boolean;
-	productID: number;
+	productID: string;
 	stock: number;
-	clientID: number;
 	company: number;
 	packs: number;
 	units: number;
@@ -41,9 +38,9 @@ const specialMock: Special[] = [
 		startDate: new Date(),
 		endDate: new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 30),
 		status: false,
-		productID: 1,
+		productID: '1031',
 		stock: 50,
-		clientID: 1,
+
 		company: 1,
 		packs: 0,
 		units: 10,
@@ -56,9 +53,9 @@ const specialMock: Special[] = [
 		startDate: new Date(),
 		endDate: new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 30),
 		status: false,
-		productID: 2,
+		productID: '3102',
 		stock: 50,
-		clientID: 1,
+
 		company: 1,
 		packs: 0,
 		units: 5,
@@ -71,9 +68,9 @@ const specialMock: Special[] = [
 		startDate: new Date(),
 		endDate: new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 30),
 		status: true,
-		productID: 2,
+		productID: '3102',
 		stock: 50,
-		clientID: 1,
+
 		company: 1,
 		packs: 0,
 		units: 5,
@@ -86,9 +83,9 @@ const specialMock: Special[] = [
 		startDate: new Date(),
 		endDate: new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 30),
 		status: true,
-		productID: 3,
+		productID: '9060',
 		stock: 50,
-		clientID: 1,
+
 		company: 1,
 		packs: 0,
 		units: 2,
@@ -101,15 +98,16 @@ const specialMock: Special[] = [
 		startDate: new Date(),
 		endDate: new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 30),
 		status: true,
-		productID: 2,
+		productID: '3102',
 		stock: 50,
-		clientID: 1,
 		company: 1,
 		packs: 2,
 		units: 0,
 		price: 20,
 	},
 ];
+
+type numberOrNull = number | null;
 
 @Component({
 	selector: 'app-specials',
@@ -123,7 +121,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	allSpecials$ = new BehaviorSubject<Special[]>([]);
 
 	// allClients = [];
-	allProducts:Product[] = [];
+	allProducts: Product[] = [];
 	allProductsSearch$ = new Observable<Product[]>();
 
 	allSpecialsSearch;
@@ -165,24 +163,32 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	// clients = new FormControl<string[]>([],Validators.required);
 	products = new FormControl<Product | string>('');
 
-	selectedProducts = new FormControl<Product[]>([],[ValidateArrayLength]);
-
+	selectedProducts = new FormControl<Product[]>([], [ValidateArrayLength]);
 
 	isEdittingSpecial = false;
 
 	isProductsPopupOpen = false;
 
-	form = this._fb.group({
+	allowedCompanies = [1, 2];
+
+	num: numberOrNull = null;
+
+	form = this._fb.nonNullable.group({
 		name: ['', Validators.required],
 		startDate: [this.dates.min, Validators.required],
 		endDate: [this.dates.min, Validators.required],
 
 		status: [true, Validators.required],
+		company: [this.num, [Validators.required, isCompanyValid(this.allowedCompanies)]],
 		// clients: this.clients,
-		selectedProducts:this.selectedProducts,
+		selectedProducts: this.selectedProducts,
 	});
 
 	addProductPressed = false;
+
+	shouldShowNoProductsError = false;
+
+	currentlyEdittedSpecial: Special[] | null = null;
 
 	ngOnInit(): void {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -205,13 +211,19 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		// this.allClients = JSON.parse(decompress(clients));
 		this.allProducts = JSON.parse(decompress(products));
 
+		console.log({ products: this.allProducts });
+
 		this.allProductsSearch$ = this.products.valueChanges.pipe(
 			startWith(''),
-			map((value) => {
+			map(value => {
 				const name = typeof value === 'string' ? value : value?.Product_Name;
-				return name ? this._filter(name as string) : this.allProducts.slice(0, 50);
+				return name ? this._filter(name as string) : this.allProducts.filter(product => product.company === this.form.controls.company.value).slice(0, 50);
 			}),
 		);
+
+		this.form.controls.company.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
+			this.selectedProducts.setValue([]);
+		});
 
 		this._ss.CompanyNumForDuplicate = null;
 
@@ -262,8 +274,6 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 		//   this.getAllTeudot()
 		// }
-
-
 	}
 
 	private _filter(name: string): any[] {
@@ -332,6 +342,26 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		// }
 	}
 
+	handleEditExistingSpecial(id: Special['specialID']) {
+		const special = this.allSpecials.filter(item => item.specialID === id);
+
+		this.currentlyEdittedSpecial = special
+
+		this.form.controls.name.setValue(special[0].name);
+		this.form.controls.startDate.setValue(new Date(special[0].startDate));
+		this.form.controls.endDate.setValue(new Date(special[0].endDate));
+		this.form.controls.company.setValue(special[0].company);
+		this.form.controls.selectedProducts.setValue(
+			special.map(item => ({ ...this.allProducts.find(product => product.ProductId === item.productID),
+				NetPrice: item.price,
+				units: item.units,
+				packs: item.packs })),
+
+		);
+		this.isEdittingSpecial = true;
+		this.showHideFilterPopup(true);
+	}
+
 	handleDateChange(val: 'month' | 'year') {
 		const start = new Date(this.form.controls.startDate.value);
 
@@ -339,18 +369,16 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			start.setMonth(start.getMonth() + 1);
 		}
 
-		const date = val === 'month'
-		? start
-		: new Date(new Date(this.form.controls.startDate.value).getTime() + 1000 * 60 * 60 * 24 * 365);
+		const date = val === 'month' ? start : new Date(new Date(this.form.controls.startDate.value).getTime() + 1000 * 60 * 60 * 24 * 365);
 		this.form.controls.endDate.setValue(date);
 	}
 
 	removeItem(i: number) {
 		this.selectedProducts.value.splice(i, 1);
-		this.selectedProducts.setValue(this.selectedProducts.value)
+		this.selectedProducts.setValue(this.selectedProducts.value);
 	}
 
-	handleProductSubmit(){
+	handleProductSubmit() {
 		this.isProductsPopupOpen = false;
 	}
 
@@ -376,81 +404,96 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		// this.form.controls.clients.setValue([]);
 	}
 
+	handleProductPopupOpen() {
+		this.shouldShowNoProductsError = false;
+		if (this.form.controls.company.invalid) {
+			this.form.controls.company.setErrors({ needsValueForProductPopup: true });
+			this.form.controls.company.markAsTouched();
+			return;
+		}
+		this.isProductsPopupOpen = true;
+	}
+
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
 	}
 
-	toogleInput = false;
-	toogleInputDate = false;
 	showFilterPopup = false;
-	searchActive = false;
-	headerAbsolute = false;
-	showLogoutPopup = false;
 
 	showHideFilterPopup(value): void {
 		this.showFilterPopup = value;
 	}
 
-	searchFocus(value): void {
-		this.searchActive = value;
-	}
-
 	handleFormSubmit() {
 		this.form.markAllAsTouched();
 		console.log(this.form);
+		if (!this.selectedProducts.value.length) {
+			this.shouldShowNoProductsError = true;
+			return;
+		}
+
+		alert('Form submitted successfully');
+
+		// const newSpecial: Special[] = this.selectedProducts.value.map(item => ({
+		// 	specialID: this.isEdittingSpecial ? this.currentlyEdittedSpecial[0].specialID : this.allSpecials[this.allSpecials.length - 1].specialID + 1,
+		// 	name: this.form.controls.name.value,
+		// 	startDate: this.form.controls.startDate.value,
+		// 	endDate: this.form.controls.endDate.value,
+		// 	company: this.form.controls.company.value,
+		// 	productID: item.ProductId,
+		// 	price: item.NetPrice,
+		// 	units: item.ItemPack,
+		// 	packs: item.packs,
+		// 	status: true,
+		// 	stock:50,
+
+
+		// }));
 	}
 
 	handleAdvancedSearch() {
-		this.allSpecials = [];
-		this.FilterLoading = true;
-		this.currentPage = 1;
-
-		const dateFilter = this.dateSortArr.findIndex(d => d);
-
-		let searcher;
-
-		const startOfMonth = new Date();
-		startOfMonth.setDate(0);
-		const pastMonth = new Date();
-		pastMonth.setDate(1);
-		pastMonth.setMonth(new Date().getMonth() - 1 > -1 ? new Date().getMonth() - 1 : 11);
-
-		const today = new Date();
-
-		switch (dateFilter) {
-			case 0:
-				searcher = this.allSpecialsSearch;
-				break;
-			case 1:
-				searcher = this.allSpecialsSearch.slice(0, 20);
-				break;
-			case 2:
-				searcher = this.allSpecialsSearch.filter(client => new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() >= startOfMonth.getTime());
-				break;
-			case 3:
-				searcher = this.allSpecialsSearch.filter(
-					client =>
-						new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() >= pastMonth.getTime() &&
-						new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() < startOfMonth.getTime(),
-				);
-				break;
-			case 4:
-				searcher = this.allSpecialsSearch.filter(client => new Date(client.dtorder).getTime() > today.getTime() - this.monthInMS && new Date(client.dtorder).getTime() < today.getTime());
-				break;
-
-			case -1:
-				searcher = this.allSpecialsSearch.filter(
-					client =>
-						new Date(client.dtorder).getTime() >= new Date(this.form.controls['FromDate'].value).getTime() &&
-						new Date(client.dtorder).getTime() <= new Date(this.form.controls['ToDate'].value).getTime(),
-				);
-				break;
-
-			default:
-				break;
-		}
-
+		// this.allSpecials = [];
+		// this.FilterLoading = true;
+		// this.currentPage = 1;
+		// const dateFilter = this.dateSortArr.findIndex(d => d);
+		// let searcher;
+		// const startOfMonth = new Date();
+		// startOfMonth.setDate(0);
+		// const pastMonth = new Date();
+		// pastMonth.setDate(1);
+		// pastMonth.setMonth(new Date().getMonth() - 1 > -1 ? new Date().getMonth() - 1 : 11);
+		// const today = new Date();
+		// switch (dateFilter) {
+		// 	case 0:
+		// 		searcher = this.allSpecialsSearch;
+		// 		break;
+		// 	case 1:
+		// 		searcher = this.allSpecialsSearch.slice(0, 20);
+		// 		break;
+		// 	case 2:
+		// 		searcher = this.allSpecialsSearch.filter(client => new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() >= startOfMonth.getTime());
+		// 		break;
+		// 	case 3:
+		// 		searcher = this.allSpecialsSearch.filter(
+		// 			client =>
+		// 				new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() >= pastMonth.getTime() &&
+		// 				new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() < startOfMonth.getTime(),
+		// 		);
+		// 		break;
+		// 	case 4:
+		// 		searcher = this.allSpecialsSearch.filter(client => new Date(client.dtorder).getTime() > today.getTime() - this.monthInMS && new Date(client.dtorder).getTime() < today.getTime());
+		// 		break;
+		// 	case -1:
+		// 		searcher = this.allSpecialsSearch.filter(
+		// 			client =>
+		// 				new Date(client.dtorder).getTime() >= new Date(this.form.controls['FromDate'].value).getTime() &&
+		// 				new Date(client.dtorder).getTime() <= new Date(this.form.controls['ToDate'].value).getTime(),
+		// 		);
+		// 		break;
+		// 	default:
+		// 		break;
+		// }
 		// if (agentArr.length && docArr.length) {
 		// 	for (let i = 0; i < searcher.length; i++) {
 		// 		if (agentArr.includes(searcher[i].AgentId) && docArr.includes(searcher[i].DocTypeName)) {
@@ -470,9 +513,8 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		// 	}
 		// 	// this.allSpecials = this.allSpecialsSearch
 		// }
-		this.FilterLoading = false;
-
-		this.showFilterPopup = false;
+		// this.FilterLoading = false;
+		// this.showFilterPopup = false;
 	}
 
 	HelpAllClients = [];
@@ -551,9 +593,24 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	// }
 }
 
-export function ValidateArrayLength(control: AbstractControl<any[]>) {
-  if (!control.value.length) {
-    return { invalidArray: true };
-  }
-  return null;
+function ValidateArrayLength(control: AbstractControl<any[]>) {
+	if (!control.value.length) {
+		return { invalidArray: true };
+	}
+	return null;
+}
+
+function isCompanyValid(allowedCompanies: number[]) {
+	return (control: AbstractControl<number | null>) => {
+		// No 0 company should exist
+		if (!control.value) {
+			return null;
+		}
+
+		if (!allowedCompanies.includes(control.value)) {
+			return { companyNotInAllowedValues: true };
+		}
+
+		return null;
+	};
 }

@@ -430,7 +430,20 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			getB2BInstead() {
 				this._ss.getB2BDashboard().subscribe({
 					next: (res: any) => {
-						this.Teudot = this.teudotOriginalResponse = res.recordset;
+
+						if (this._ss.CustomerInformation?.OrderByInDashboard == '1') {
+							this.Teudot = this.teudotOriginalResponse = res.recordset;
+						} else {
+							this.Teudot = this.teudotOriginalResponse = res.recordset.sort((a, b) => {
+								if (a.TeudaDate > b.TeudaDate) {
+									return -1;
+								}
+								if (a.TeudaDate < b.TeudaDate) {
+									return 1;
+								}
+								return 0;
+							});
+						}
 
 						const companiesSet = new Set();
 

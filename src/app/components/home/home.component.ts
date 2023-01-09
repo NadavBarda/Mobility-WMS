@@ -82,7 +82,7 @@ export class HomeComponent implements OnInit {
 
 	document = document;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		//TODO Check if webview supports
 		if (!(location && window.location?.href && window.location.href.split(':')[0] == 'http') && !this._ss.isLocalhost) this._update.checkNewVersion();
 
@@ -138,8 +138,6 @@ export class HomeComponent implements OnInit {
 			this._router.navigate(['login']);
 		}
 
-		if (this._ss.CustomerInformation?.CustNum == '20090.3' ) location.href = 'http://www.google.com';
-
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
@@ -160,13 +158,15 @@ export class HomeComponent implements OnInit {
 			this._router.navigate(['login']);
 		}
 
+		await this.updateCustomerInformation();
+		await this.getUserInfo();
+
 		if (localStorage.getItem('lastupdate') !== null) {
 			this.Date = localStorage.getItem('lastupdate');
 			this.Date = JSON.parse(this.Date);
 			this.datedate = this.Date.toString().slice(0, 10);
 			this.datetime = this.Date.toString().slice(11, 20);
 			if (this.Date.toString().slice(0, 10) !== this.DateUpdate.toISOString().toString().slice(0, 10)) {
-				this.updateCustomerInformation();
 				this.getUserInfo();
 
 				this.ShowOptions = false;
@@ -231,8 +231,6 @@ export class HomeComponent implements OnInit {
 				);
 			}
 		} else {
-			this.updateCustomerInformation();
-			this.getUserInfo();
 
 			this.ShowOptions = false;
 			this._ss.GetGroups().subscribe(
@@ -310,33 +308,50 @@ export class HomeComponent implements OnInit {
 		location.reload();
 	}
 
-	updateCustomerInformation() {
+async updateCustomerInformation() {
+	return await new Promise<void>(resolve=>{
+
 		this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe({
 			next: (res: any) => {
 				console.log('got custinfo');
 				const custinfo = res.recordset;
-				if (custinfo?.length) {
-					this._ss.CustomerInformation = custinfo[0];
-					localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
+
+				if (!custinfo?.length) {
+					alert('לא נמצאו פרטי לקוח, אנא התחבר מחדש');
+					this.deleteAndReload()
+					return
 				}
+
+
+				this._ss.CustomerInformation = custinfo[0];
+				localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
+
 			},
+			complete: () => {
+				resolve();
+			}
 		});
+	})
 	}
 
-	getUserInfo() {
-		const username = localStorage.getItem('AgentId');
-		const password = localStorage.getItem('Password');
+	async getUserInfo() {
+		return await new Promise<void>(resolve=>{
 
-		if (username && password) {
+			const username = localStorage.getItem('AgentId');
+			const password = localStorage.getItem('Password');
+
+			if (username && password) {
 			this._ss.loginService(username, password).subscribe({
 				next: (res: any) => {
 					if (res.recordset && !res.recordset.length) {
-						localStorage.clear();
-						location.reload();
+						this.deleteAndReload();
 					}
-				},
+				},complete:()=>{
+					resolve();
+				}
 			});
 		}
+	})
 	}
 
 	async handleGetAllClients() {

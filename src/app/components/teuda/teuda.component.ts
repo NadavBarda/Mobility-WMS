@@ -1308,14 +1308,22 @@ export class TeudaComponent implements OnInit {
 					}
 				}
 
+				const hasCustomRemarks = !!this._ss.HearotHeadForTeuda
+
 				if (this._ss.Heara1 === 1 && this._ss.HearaNewOrder1 === '') {
-					alert('חייב להזין הערה 1 ');
+					alert('חייב להזין' + hasCustomRemarks ? 'הערה 1' : this._ss.HearotHeadForTeuda[0]?.NewHeadLine);
+
 				} else if (this._ss.Heara2 === 1 && this._ss.HearaNewOrder2 === '') {
-					alert('חייב להזין הערה 2 ');
+					alert('חייב להזין' + hasCustomRemarks ? 'הערה 2' : this._ss.HearotHeadForTeuda[1]?.NewHeadLine);
+
+
 				} else if (this._ss.Heara3 === 1 && this._ss.HearaNewOrder3 === '') {
-					alert('חייב להזין הערה 3 ');
+					alert('חייב להזין' + hasCustomRemarks ? 'הערה 3' : this._ss.HearotHeadForTeuda[2]?.NewHeadLine);
+					
+
 				} else if (this._ss.Heara4 === 1 && this._ss.HearaNewOrder4 === '') {
-					alert('חייב להזין הערה 4 ');
+					alert('חייב להזין' + hasCustomRemarks ? 'הערה 4' : this._ss.HearotHeadForTeuda[3]?.NewHeadLine);
+
 				} else {
 					this.showHideFourStep = false;
 					this.SendOrder = false;

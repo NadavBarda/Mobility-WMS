@@ -22,6 +22,8 @@ const staticDoctypeProps = {
 	templateUrl: './clients.component.html',
 	styleUrls: ['./clients.component.scss'],
 })
+
+
 export class ClientsComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService) {}
 
@@ -2867,9 +2869,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.AllOrder[x].Sent = 'Auto';
 			}
 
+			const doesHaveDiscountButMissingInSomeItems = this.AllOrder.find(ord => ord.TeudaDiscount);
+
 			for (let x = 0; x < this.AllOrder.length; x++) {
 				this.AllOrder[x].TeudaTotalSumBrouto = this.TotalSumOAllOrder;
-				this.AllOrder[x].TeudaDiscount = this.AllOrder[x].TeudaDiscount || this._ss.OneClientInfo.CustDiscount;
+
+				if (doesHaveDiscountButMissingInSomeItems){
+					this.AllOrder[x].TeudaDiscount = doesHaveDiscountButMissingInSomeItems.TeudaDiscount;
+				} else {
+					this.AllOrder[x].TeudaDiscount = this._ss.OneClientInfo.CustDiscount || 0;
+				}
+				
 				let y = 100 - this._ss.OneClientInfo.CustDiscount;
 				y *= this.TotalSumOAllOrder;
 				y /= 100;
@@ -3378,9 +3388,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.AllOrder[x].Sent = 'Auto-Single';
 			}
 
+			const doesHaveDiscountButMissingInSomeItems = this.AllOrder.find(ord => ord.TeudaDiscount);
+
 			for (let x = 0; x < this.AllOrder.length; x++) {
 				this.AllOrder[x].TeudaTotalSumBrouto = this.TotalSumOAllOrder;
-				this.AllOrder[x].TeudaDiscount = this.AllOrder[x].TeudaDiscount || this._ss.OneClientInfo.CustDiscount;
+
+				if (doesHaveDiscountButMissingInSomeItems){
+					this.AllOrder[x].TeudaDiscount = doesHaveDiscountButMissingInSomeItems.TeudaDiscount;
+				} else {
+					this.AllOrder[x].TeudaDiscount = this._ss.OneClientInfo.CustDiscount || 0;
+				}
+
 				let y = 100 - this._ss.OneClientInfo.CustDiscount;
 				y *= this.TotalSumOAllOrder;
 				y /= 100;
