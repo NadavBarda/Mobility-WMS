@@ -53,6 +53,8 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
     password: ["", [Validators.required, Validators.minLength(3)]]
   })
 
+  hasB2BAgentResponsibleColumnArrivingFromSQLTable = false
+
   @ViewChild('tableRight') rightSideOfTable: ElementRef<HTMLTableCellElement>
   @ViewChild('header') header: ElementRef<HTMLHeadElement>
   @ViewChild('thead') thead: ElementRef<HTMLTableRowElement>
@@ -103,7 +105,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
       window.scrollTo(0, 0);
 
-      if (this._ss.CustomerInformation.CustNum !== '10052') {
+      // if (this._ss.CustomerInformation.CustNum !== '10052') {
 
         if (this._ss.CustomerInformation.Submanagers == '1') {
 
@@ -139,67 +141,67 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
           this.getAllAgents()
         }
 
-      } else {
+      // } else {
 
 
-        this._ss.GetTeudotDashbord().subscribe(
-          (res: any) => {
+      //   this._ss.GetTeudotDashbord().subscribe(
+      //     (res: any) => {
 
-            this.Teudot = res.recordset
+      //       this.Teudot = res.recordset
 
-            for (let x = 0; x < this.Teudot.length; x++) {
+      //       for (let x = 0; x < this.Teudot.length; x++) {
 
-              const { TeudaType } = this.Teudot[x]
+      //         const { TeudaType } = this.Teudot[x]
 
-              if (TeudaType === 11 || TeudaType === 170 || TeudaType === 171 || TeudaType === 172) {
-                this.Teudot[x].TeudaTypeName = "הזמנה"
-              }
-              if (TeudaType === 74) {
-                this.Teudot[x].TeudaTypeName = "ת. החזרה"
-              }
-              if (TeudaType === 7) {
-                this.Teudot[x].TeudaTypeName = "הצעת מחיר"
-              }
-              if (TeudaType === 88) {
-                this.Teudot[x].TeudaTypeName = "הזמנה משריון"
-              }
-              if (TeudaType === 17) {
-                this.Teudot[x].TeudaTypeName = "הזמנת רכש"
-              }
+      //         if (TeudaType === 11 || TeudaType === 170 || TeudaType === 171 || TeudaType === 172) {
+      //           this.Teudot[x].TeudaTypeName = "הזמנה"
+      //         }
+      //         if (TeudaType === 74) {
+      //           this.Teudot[x].TeudaTypeName = "ת. החזרה"
+      //         }
+      //         if (TeudaType === 7) {
+      //           this.Teudot[x].TeudaTypeName = "הצעת מחיר"
+      //         }
+      //         if (TeudaType === 88) {
+      //           this.Teudot[x].TeudaTypeName = "הזמנה משריון"
+      //         }
+      //         if (TeudaType === 17) {
+      //           this.Teudot[x].TeudaTypeName = "הזמנת רכש"
+      //         }
 
-            }
+      //       }
 
-            this.AllTeudotReset = this.Teudot
+      //       this.AllTeudotReset = this.Teudot
 
-            if (this._ss.CustomerInformation.CustNum === '10052') {
-              console.log(this.Teudot);
+      //       if (this._ss.CustomerInformation.CustNum === '10052') {
+      //         console.log(this.Teudot);
 
-              this._ss.AgentsForAdmin().subscribe(
-                res => {
-                  console.log(res);
+      //         this._ss.AgentsForAdmin().subscribe(
+      //           res => {
+      //             console.log(res);
 
-                  this.AgentsForAdminArray = res
-                  this.AgentsForAdminArray = this.AgentsForAdminArray.recordset
-                  for (let x = 0; x < this.Teudot.length; x++) {
-                    for (let y = 0; y < this.AgentsForAdminArray.length; y++) {
-                      if (this.AgentsForAdminArray[y].ag === this.Teudot[x].AgentID) {
-                        this.FilterTeudot.push(this.Teudot[x].Agent)
-                      }
-                    }
-                  }
-                  this.Teudot = this.FilterTeudot
-                  this.AllTeudotReset = this.FilterTeudot
-                  this.TotalArray = 0
+      //             this.AgentsForAdminArray = res
+      //             this.AgentsForAdminArray = this.AgentsForAdminArray.recordset
+      //             for (let x = 0; x < this.Teudot.length; x++) {
+      //               for (let y = 0; y < this.AgentsForAdminArray.length; y++) {
+      //                 if (this.AgentsForAdminArray[y].ag === this.Teudot[x].AgentID) {
+      //                   this.FilterTeudot.push(this.Teudot[x].Agent)
+      //                 }
+      //               }
+      //             }
+      //             this.Teudot = this.FilterTeudot
+      //             this.AllTeudotReset = this.FilterTeudot
+      //             this.TotalArray = 0
 
-                  console.log(this.Teudot);
+      //             console.log(this.Teudot);
 
 
-                }
-              )
-            }
-          }, err => { alert("שגיאת שרת") }
-        )
-      }
+      //           }
+      //         )
+      //       }
+      //     }, err => { alert("שגיאת שרת") }
+      //   )
+      // }
     }
 
 
@@ -357,6 +359,8 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
     this._ss.GetAllAgents(this.agentsToGet).subscribe(
       (res:any) => {
         this.Agents = res.recordset
+
+        this.hasB2BAgentResponsibleColumnArrivingFromSQLTable = this.Agents.some(agent => agent.ClientAgent)
 
         this.Agents.sort((a,b)=>a.AgentID - b.AgentID)
         setTimeout(() => {

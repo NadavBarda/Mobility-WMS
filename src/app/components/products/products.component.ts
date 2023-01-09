@@ -9,6 +9,11 @@ import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import {MatDialog, MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
+import { AllProducts } from 'src/app/Interfaces/all-products';
+
+interface Product extends AllProducts {
+  ChangeDiscount?: number;
+}
 
 
 
@@ -122,6 +127,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
   timeoutID:number
   prices$: Subscription
 
+  // logic comes from CustomerInformation.UnBlockQty
+  // this.handleUnBlockQty()
+  shouldOverrideAgentProductQuantities = false
+
 
   @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
   async ngOnInit() {
@@ -179,7 +188,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
         alert(" חסימה עקב חריגת אובליגו ")
-        this.router.navigate(['products'])
+        this.router.navigate(['clients'])
         return
       }
     }
@@ -245,6 +254,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
         }
 
       }
+
+      this.handleUnBlockQty()
 
 
       if (this._ss.CustomerInformation.CustSeeImages === '1') {
@@ -844,6 +855,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
                 this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs
 
                 console.log({ _ssSpecPriceSs: this._ss.SpecPriceSs, AllProductsSearch: this.AllProductsSearch })
+
+                console.log(this.AllProductsSearch.filter(item=>item.BP || item.BD || item.BB));
+
+                console.log({UnBlockQty:this._ss.CustomerInformation.UnBlockQty,doctype:this._ss.DocType});
 
 
                 // Order of products is important
@@ -3628,7 +3643,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this.FormReset()
 
-    if ((BD === 1 && BP === 1) || this._ss.CustomerInformation.BlockCopyCustPrice === '1' || (MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1)) return
+    if (((BD === 1 && BP === 1) || this._ss.CustomerInformation.BlockCopyCustPrice === '1' || (MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) )) return
 
 
 
@@ -4202,17 +4217,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-    if (MinPrice > changePriceInput.value && (BM === 1 || BM === 3) && changePriceInput.value && this._ss.CheckMinPrice !== 1) {
+    if (MinPrice > changePriceInput.value && changePriceInput.value && this._ss.CheckMinPrice !== 1  && !this.shouldOverrideAgentProductQuantities) {
 
-      this.MinAlertChangePrice = true
-      if (document.getElementById("ChangePrice" + ProductId) !== null) {
-        document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
+      if (BM === 1){
+
+        this.MinAlertChangeDiscount = true
+        if (document.getElementById("ChangeDiscount" + ProductId) !== null) {
+          document.getElementById("ChangeDiscount" + ProductId).style.borderColor = "red"
+        }
+        return
       }
-      return
+
+      if (BM === 3 ){
+        this.MinAlertChangePrice = true
+        if (document.getElementById("ChangePrice" + ProductId) !== null) {
+          document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
+        }
+        return
+      }
+
     }
 
-      this.MinAlertChangePrice = false
-      this.MinAlertChangeDiscount = false
+      this.MinAlertChangePrice = this.MinAlertChangeDiscount = false
 
       if (document.getElementById("ChangePrice" + ProductId) !== null) {
         document.getElementById("ChangePrice" + ProductId).style.borderColor = "#38D88B"
@@ -4236,7 +4262,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
         }
 
-        if ((BS === 2 || BS === 4) && Stock <= 0) {
+        if ((BS === 2 || BS === 4) && Stock <= 0  && !this.shouldOverrideAgentProductQuantities) {
 
           this.StockAlert = true
 
@@ -4360,25 +4386,33 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   MinAlertChangeDiscount = false
   ChangeDiscountFunction(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, NetPrice, ItemPicName, BD, BP, BM, qt, BS) {
+
     this.form.controls['ChangePrice'].reset()
     this.PriceAhoz = Price * this.form.controls['ChangeDiscount'].value
     this.PriceAhoz /= 100
     this.dis = this.HelpCantChange = Price - this.PriceAhoz
 
-    if (MinPrice > this.HelpCantChange && BM === 1 && this._ss.CheckMinPrice !== 1) {
+    if (MinPrice > this.HelpCantChange  && this._ss.CheckMinPrice !== 1  && !this.shouldOverrideAgentProductQuantities) {
 
-      this.MinAlertChangeDiscount = true
-      if (document.getElementById("ChangeDiscount" + ProductId) !== null) {
-        document.getElementById("ChangeDiscount" + ProductId).style.borderColor = "red"
+      if (BM === 1){
+
+
+        this.MinAlertChangeDiscount = true
+        if (document.getElementById("ChangeDiscount" + ProductId) !== null) {
+          document.getElementById("ChangeDiscount" + ProductId).style.borderColor = "red"
+        }
+        return
       }
 
-    } else if (MinPrice > this.HelpCantChange && BM === 3 && this._ss.CheckMinPrice !== 1) {
-      this.MinAlertChangePrice = true
-      if (document.getElementById("ChangePrice" + ProductId) !== null) {
-        document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
+      if (BM === 3 ){
+        this.MinAlertChangePrice = true
+        if (document.getElementById("ChangePrice" + ProductId) !== null) {
+          document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
+        }
+        return
       }
 
-    } else {
+    }
 
       this.MinAlertChangeDiscount = false
       this.MinAlertChangePrice = false
@@ -4409,7 +4443,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
         }
 
-        if ((BS === 2 || BS === 4) && Stock <= 0) {
+        if ((BS === 2 || BS === 4) && Stock <= 0  && !this.shouldOverrideAgentProductQuantities) {
 
           this.StockAlert = true
 
@@ -4519,9 +4553,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
         this.GeneralFunction()
 
       }, 200);
-
-    }
-
 
   }
 
@@ -4746,7 +4777,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
-  Bonus({Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS}) {
+  Bonus(product:Product) {
+
+    const {Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS} = product
 
     const data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
@@ -4758,7 +4791,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       }
 
-      if ((BS === 2 || BS === 4) && Stock <= 0) {
+      if ((BS === 2 || BS === 4) && Stock <= 0 && !this.shouldOverrideAgentProductQuantities) {
 
         this.StockAlert = true
 
@@ -4833,11 +4866,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
-  YehidotPlus(product) {
+  YehidotPlus(product:Product) {
 
     const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount } = product
 
-    if (qt === 1 || qt === 2) {
+    if ((qt === 1 || qt === 2)  && !this.shouldOverrideAgentProductQuantities) {
 
     } else {
 
@@ -4859,7 +4892,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
         }
 
-        if ((BS === 2 || BS === 4) && Stock <= 0) {
+        if ((BS === 2 || BS === 4) && Stock <= 0 && !this.shouldOverrideAgentProductQuantities) {
 
           this.StockAlert = true
 
@@ -4932,14 +4965,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
-  YehidotMinus(product) {
-    console.log(this.AllProducts)
+  YehidotMinus(product:Product) {
 
     const { ProductId, qt, BD } = product
 
     console.log(product)
 
-    if (qt === 1 || qt === 2) {
+    if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
 
     } else {
 
@@ -5031,12 +5063,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
-  ArizotPlus({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS }) {
+  ArizotPlus(product:Product) {
+
+    const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS } = product;
 
     const arizotInput = this.form.controls['Arizot']
     const yehidotInput = this.form.controls['Yehidot']
 
-    if (qt === 1 || qt === 3) {
+    if ((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) {
 
     } else {
 
@@ -5047,14 +5081,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       if (data === undefined) {
 
-        if ((BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock < ItemPack) {
+        if ((BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock < ItemPack && !this.shouldOverrideAgentProductQuantities) {
 
           this.StockAlert = true
           yehidotInput.reset()
           arizotInput.reset()
         }
 
-        if ((BS === 1 || BS === 4) && Stock < ItemPack) {
+        if ((BS === 1 || BS === 4) && Stock < ItemPack && !this.shouldOverrideAgentProductQuantities) {
 
           this.StockAlert = true
           yehidotInput.reset()
@@ -5103,7 +5137,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
         let check = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity + ItemPack
 
-        if (BS === 1 && Stock < check) {
+        if (BS === 1 && Stock < check && !this.shouldOverrideAgentProductQuantities) {
 
           this.StockAlert = true
           yehidotInput.reset()
@@ -5126,11 +5160,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
-  ArizotMinus({ ProductId, ItemPack, qt, BD }) {
+  ArizotMinus(product:Product) {
+
+    const { ProductId, ItemPack, qt, BD } = product
 
 
-
-    if (qt === 1 || qt === 3) {
+    if ((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) {
 
     } else {
 
@@ -5223,9 +5258,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
 
-  YehidotInput({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS }) {
+  YehidotInput(product:Product) {
 
-    if (qt === 1 && qt === 2) {
+    const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS } = product;
+
+    if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
 
     } else {
 
@@ -5248,14 +5285,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
       if (!data) {
 
 
-        if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock < yehidotInput.value) {
+        if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock < yehidotInput.value  && !this.shouldOverrideAgentProductQuantities) {
 
           this.StockAlert = true
           yehidotInput.reset()
           arizotInput.reset()
         }
 
-        if ((BS === 2 || BS === 4) && Stock < yehidotInput.value) {
+        if ((BS === 2 || BS === 4) && Stock < yehidotInput.value  && !this.shouldOverrideAgentProductQuantities) {
 
           this.StockAlert = true
           yehidotInput.reset()
@@ -5303,7 +5340,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
       } else {
 
-        if (BS === 1 && Stock < yehidotInput.value + (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack)) {
+        if (BS === 1 && Stock < yehidotInput.value + (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack)  && !this.shouldOverrideAgentProductQuantities) {
           this.StockAlert = true
           yehidotInput.reset()
           arizotInput.reset()
@@ -6733,6 +6770,30 @@ export class ProductsComponent implements OnInit, OnDestroy {
         console.log(err);
       }
     })
+  }
+
+  handleUnBlockQty(){
+    if (this._ss.CustomerInformation.UnBlockQty && this._ss.CustomerInformation.UnBlockQty !== '0') {
+      const { UnBlockQty } = this._ss.CustomerInformation,
+      { DocType } = this._ss
+
+      if (DocType === '74'){
+        if (UnBlockQty === '1' || UnBlockQty === '3') {
+          this.shouldOverrideAgentProductQuantities = true;
+        }
+        return
+
+      }
+
+      if (DocType === '7'){
+        if (UnBlockQty === '2' || UnBlockQty === '3') {
+          this.shouldOverrideAgentProductQuantities = true;
+        }
+        return
+
+      }
+
+    }
   }
 }
 

@@ -414,7 +414,7 @@
 											</div>
 										</div>
 										<div class="product-detail__item-count">
-											<div class="product-detail__item-count-col" *ngIf="_ss.SeeArizot === true">
+											<div class="product-detail__item-count-col" *ngIf="_ss.SeeArizot === true  || shouldOverrideAgentProductQuantities">
 												<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">אריזות</div>
 												<div class="product-detail__item-count-text">
 													<form [formGroup]="form" (keyup)="ArizotInput(ap)">
@@ -426,12 +426,14 @@
 															[attr.id]="'Arizot' + ap.ProductId"
 															formControlName="Arizot"
 															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
-															[attr.disabled]="ap.qt === 1 || ap.qt === 3 || null"
+															[attr.disabled]="shouldOverrideAgentProductQuantities
+															? null
+															: ap.qt === 1 || ap.qt === 3 || null"
 															style="font-size: 15px; font-weight: bold; border: #38d88b solid 1px; width: 50px" />
 													</form>
 												</div>
 											</div>
-											<div class="product-detail__item-count-col" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
+											<div class="product-detail__item-count-col" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2' || shouldOverrideAgentProductQuantities">
 												<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">יחידות</div>
 												<div class="product-detail__item-count-text">
 													<form [formGroup]="form" (keyup)="YehidotInput(ap)">
@@ -443,7 +445,9 @@
 															[attr.id]="'Yehidot' + ap.ProductId"
 															formControlName="Yehidot"
 															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
-															[attr.disabled]="ap.qt === 1 || ap.qt === 2 || null"
+															[attr.disabled]="shouldOverrideAgentProductQuantities
+															? null
+															: ap.qt === 1 || ap.qt === 2 || null"
 															style="font-size: 15px; font-weight: bold; border: #38d88b solid 1px; width: 50px" />
 													</form>
 												</div>
@@ -559,7 +563,9 @@
 														id="ChangePrice{{ ap.ProductId }}"
 														style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
-														[attr.disabled]="ap.BP === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: ap.BP === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -594,7 +600,9 @@
 														id="ChangeDiscount{{ ap.ProductId }}"
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 														style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-														[attr.disabled]="ap.BD === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: ap.BD === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -609,7 +617,9 @@
 														id="Bonusqty{{ ap.ProductId }}"
 														style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
-														[attr.disabled]="ap.BB === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: ap.BB === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -872,7 +882,7 @@
 											</div>
 										</div>
 										<div class="product-detail__item-count">
-											<div class="product-detail__item-count-col" *ngIf="_ss.SeeArizot === true">
+											<div class="product-detail__item-count-col" *ngIf="_ss.SeeArizot === true || shouldOverrideAgentProductQuantities">
 												<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">אריזות</div>
 												<div class="product-detail__item-count-text">
 													<form [formGroup]="form" (keyup)="ArizotInput(ap)">
@@ -884,12 +894,14 @@
 															id="Arizot{{ ap.ProductId }}"
 															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 															formControlName="Arizot"
-															[attr.disabled]="ap.qt === 1 || ap.qt === 3 || null"
+															[attr.disabled]="shouldOverrideAgentProductQuantities
+															? null
+															: ap.qt === 1 || ap.qt === 3 || null"
 															style="font-size: 23px; font-weight: bold; border: #38d88b solid 1px; width: 70px; height: 30px" />
 													</form>
 												</div>
 											</div>
-											<div class="product-detail__item-count-col" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
+											<div class="product-detail__item-count-col" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2' || shouldOverrideAgentProductQuantities">
 												<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">יחידות</div>
 												<div class="product-detail__item-count-text">
 													<form [formGroup]="form" (keyup)="YehidotInput(ap)">
@@ -902,7 +914,9 @@
 															formControlName="Yehidot"
 															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 															style="font-size: 23px; font-weight: bold; border: #38d88b solid 1px; width: 70px; height: 30px"
-															[attr.disabled]="ap.qt === 1 || ap.qt === 2 || null" />
+															[attr.disabled]="shouldOverrideAgentProductQuantities
+															? null
+															: ap.qt === 1 || ap.qt === 2 || null" />
 													</form>
 												</div>
 											</div>
@@ -1016,7 +1030,9 @@
 														formControlName="ChangePrice"
 														id="ChangePrice{{ ap.ProductId }}"
 														style="width: 100px !important; height: 40px; margin-left: 2px"
-														[attr.disabled]="ap.BP === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: ap.BP === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -1051,7 +1067,9 @@
 														formControlName="ChangeDiscount"
 														id="ChangeDiscount{{ ap.ProductId }}"
 														style="width: 100px; height: 40px; margin-left: 2px"
-														[attr.disabled]="ap.BD === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: ap.BD === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -1066,7 +1084,9 @@
 														id="Bonusqty{{ ap.ProductId }}"
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 														style="width: 100px; height: 40px; margin-left: 2px"
-														[attr.disabled]="ap.BB === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: ap.BB === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -1708,7 +1728,9 @@
 													formControlName="ChangePrice"
 													[attr.id]="'ChangePrice' + product.ProductId"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="product.BP === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: product.BP === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -1742,7 +1764,9 @@
 													formControlName="ChangeDiscount"
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="product.BD === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: product.BD === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -1756,7 +1780,9 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="product.BB === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: product.BB === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -2021,7 +2047,9 @@
 													formControlName="ChangePrice"
 													id="ChangePrice{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="product.BP === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: product.BP === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -2055,7 +2083,9 @@
 													formControlName="ChangeDiscount"
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="product.BD === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: product.BD === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -2069,7 +2099,9 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="product.BB === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: product.BB === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -2394,7 +2426,9 @@
 														formControlName="ChangePrice"
 														id="ChangePrice{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="product.BP === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: product.BP === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -2428,7 +2462,9 @@
 														formControlName="ChangeDiscount"
 														id="ChangeDiscount{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="product.BD === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: product.BD === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -2442,7 +2478,9 @@
 														formControlName="Bonus"
 														id="Bonusqty{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="product.BB === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: product.BB === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -2769,7 +2807,9 @@
 														id="ChangePrice{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
 														*ngIf="product.BP === 1"
-														[attr.disabled]="product.BP === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: product.BP === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -2803,7 +2843,9 @@
 														formControlName="ChangeDiscount"
 														id="ChangeDiscount{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="product.BD === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: product.BD === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -2817,7 +2859,9 @@
 														formControlName="Bonus"
 														id="Bonusqty{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="product.BB === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: product.BB === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -3342,7 +3386,7 @@
 								{{ product.RE }}
 							</div>
 							<h2 class="order-product__item-title" style="height: 50px; font-size: 17px">
-								{{ product.Product_Name.toString().slice(0, 60) }}
+								{{ product.Product_Name.toString().slice(0, product.qt === 0 || product.qt === 2 ? 60: 80) }}
 								<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="product.qt === 0 || product.qt === 2">
 									{{ product.ItemPack }} באריזה
 								</div>
@@ -3528,7 +3572,9 @@
 													formControlName="ChangePrice"
 													id="ChangePrice{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="product.BP === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: product.BP === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -3562,7 +3608,9 @@
 													formControlName="ChangeDiscount"
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="product.BD === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: product.BD === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -3576,7 +3624,9 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="product.BB === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: product.BB === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -3818,7 +3868,9 @@
 													formControlName="ChangePrice"
 													id="ChangePrice{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="product.BP === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: product.BP === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -3852,7 +3904,9 @@
 													formControlName="ChangeDiscount"
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="product.BD === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: product.BD === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -3866,7 +3920,9 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="product.BB === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: product.BB === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -3937,7 +3993,7 @@
 								{{ product.RE }}
 							</div>
 							<h2 class="order-product__item-title">
-								{{ product.Product_Name.toString().slice(0, 60) }}
+								{{ product.Product_Name.toString().slice(0, product.qt === 0 || product.qt === 2 ? 60: 80) }}
 								<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="product.qt === 0 || product.qt === 2">
 									{{ product.ItemPack }} באריזה
 								</div>
@@ -4144,7 +4200,9 @@
 													formControlName="ChangePrice"
 													id="ChangePrice{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="product.BP === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: product.BP === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -4178,7 +4236,9 @@
 													formControlName="ChangeDiscount"
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="product.BD === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: product.BD === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -4192,7 +4252,9 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="product.BB === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: product.BB === 1 || null" />
 											</form>
 										</div>
 									</div>

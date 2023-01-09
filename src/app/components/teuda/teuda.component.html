@@ -163,7 +163,7 @@
 										</div>
 									</div>
 									<div class="order-step__product-block-col order-step__product-block-col_input">
-										<div class="row" *ngIf="this._ss.SeeArizot === true">
+										<div class="row" *ngIf="this._ss.SeeArizot === true || shouldOverrideAgentProductQuantities">
 											<h3 class="order-product__product-block-count-title">אריזות</h3>
 											<div class="order-product__product-block-count-row">
 												<button
@@ -177,7 +177,7 @@
 														placeholder="{{ ap.TeudaPackQuantity }}"
 														id="{{ ap.TeudaPackQuantity }}"
 														formControlName="Arizot"
-														*ngIf="ap.qt === 0 || ap.qt === 2" />
+														*ngIf="ap.qt === 0 || ap.qt === 2 || shouldOverrideAgentProductQuantities" />
 													<input
 														class="order-product__product-block-count-input"
 														type="number"
@@ -185,7 +185,7 @@
 														placeholder="{{ ap.TeudaPackQuantity }}"
 														id="{{ ap.TeudaPackQuantity }}"
 														formControlName="Arizot"
-														*ngIf="ap.qt === 1 || ap.qt === 3"
+														*ngIf="(ap.qt === 1 || ap.qt === 3) && !shouldOverrideAgentProductQuantities"
 														[attr.disabled]="true" />
 												</form>
 												<button
@@ -207,7 +207,7 @@
 														placeholder="{{ ap.TeudaQuantity }}"
 														id="Yehidot{{ ap.ProductId }}"
 														formControlName="Yehidot"
-														*ngIf="ap.qt === 0 || ap.qt === 3" />
+														*ngIf="ap.qt === 0 || ap.qt === 3 || shouldOverrideAgentProductQuantities" />
 													<input
 														class="order-product__product-block-count-input"
 														type="number"
@@ -215,7 +215,7 @@
 														placeholder="{{ ap.TeudaQuantity }}"
 														id="Yehidot{{ ap.ProductId }}"
 														formControlName="Yehidot"
-														*ngIf="ap.qt === 1 || ap.qt === 2"
+														*ngIf="(ap.qt === 1 || ap.qt === 2) && !shouldOverrideAgentProductQuantities"
 														[attr.disabled]="true" />
 												</form>
 												<button
@@ -242,13 +242,13 @@
 													type="number"
 													placeholder="{{ ap.PriceInInput | number : '1.0-2' : 'en-US' }}"
 													formControlName="ChangePrice"
-													*ngIf="ap.BP === 0 && this.BlockChange === 0"
+													*ngIf="(ap.BP === 0 && this.BlockChange === 0) || shouldOverrideAgentProductQuantities"
 													style="width: 70px; height: 30px; font-size: 15px" />
 												<input
 													type="number"
 													placeholder="{{ ap.PriceInInput | number : '1.0-2' : 'en-US' }}"
 													formControlName="ChangePrice"
-													*ngIf="ap.BP === 1 || this.BlockChange === 1"
+													*ngIf="(ap.BP === 1 || this.BlockChange === 1) && !shouldOverrideAgentProductQuantities"
 													[attr.disabled]="true"
 													style="width: 70px; height: 30px; font-size: 15px" />
 											</form>
@@ -277,13 +277,13 @@
 													type="number"
 													placeholder="{{ ap.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
 													formControlName="ChangeDiscount"
-													*ngIf="ap.BD === 0 && this.BlockChange === 0"
+													*ngIf="(ap.BD === 0 && this.BlockChange === 0) || shouldOverrideAgentProductQuantities"
 													style="width: 70px; height: 30px; font-size: 15px" />
 												<input
 													type="number"
 													placeholder="{{ ap.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
 													formControlName="ChangeDiscount"
-													*ngIf="ap.BD === 1 || this.BlockChange === 1"
+													*ngIf="(ap.BD === 1 || this.BlockChange === 1) && !shouldOverrideAgentProductQuantities"
 													[attr.disabled]="true"
 													style="width: 70px; height: 30px; font-size: 15px" />
 											</form>
