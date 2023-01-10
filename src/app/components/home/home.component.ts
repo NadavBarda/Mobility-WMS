@@ -158,8 +158,7 @@ export class HomeComponent implements OnInit {
 			this._router.navigate(['login']);
 		}
 
-		await this.updateCustomerInformation();
-		await this.getUserInfo();
+
 
 		if (localStorage.getItem('lastupdate') !== null) {
 			this.Date = localStorage.getItem('lastupdate');
@@ -169,6 +168,10 @@ export class HomeComponent implements OnInit {
 			if (this.Date.toString().slice(0, 10) !== this.DateUpdate.toISOString().toString().slice(0, 10)) {
 
 				this.ShowOptions = false;
+				
+				await this.updateCustomerInformation();
+				await this.getUserInfo();
+
 				this._ss.GetGroups().subscribe(
 					res => {
 						this.GroupName = res;

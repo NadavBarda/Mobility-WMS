@@ -13,6 +13,8 @@ import { AllProducts } from 'src/app/Interfaces/all-products';
 
 interface Product extends AllProducts {
   ChangeDiscount?: number;
+	ShowPrice?: number|string;
+	DocNetPrice:number|string;
 }
 
 
@@ -368,7 +370,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				  }
 				})
 			 }
-		  }
+			}
 
 		} else {
 		  this.allGroupDiscounts = this._ss.allGroupDiscounts
@@ -407,17 +409,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						localStorage.setItem('SaveMainGroups', JSON.stringify(this._ss.SaveMainGroups))
 
-						//
 						this._ss.SecondGroupSecond().subscribe(
 						  res => {
-
 							 this._ss.AllSavedMahlakot = res
 							 this._ss.AllSavedMahlakot = this._ss.AllSavedMahlakot.recordset
 							 localStorage.setItem('AllSavedMahlakot', JSON.stringify(this._ss.AllSavedMahlakot))
-
 						  }
-						)
-						//
+					)
+
 
 					 }
 
@@ -478,6 +477,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		  this.ExtraInfoClient = false
 		  setTimeout(() => {
 			 this.FilterProductName()
+			 this.handleSortProducts()
 			 this.GeneralFunction()
 		  }, 200);
 
@@ -727,6 +727,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					 }
 					 setTimeout(() => {
 						this.FilterProductName()
+						this.handleSortProducts()
 						this.GeneralFunction()
 					 }, 200);
 
@@ -789,6 +790,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						}
 						setTimeout(() => {
 						  this.FilterProductName()
+						  this.handleSortProducts()
 						  this.GeneralFunction()
 						}, 200);
 
@@ -1062,9 +1064,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						  } else {
 
-							 this.SaveSectionSearch.sort(function (a, b) {
-								return b.NumOfTimes - a.NumOfTimes;
-							 });
+							if (!this._ss.CustomerInformation.SortProductsBy || this._ss.CustomerInformation.SortProductsBy ==='0'){
+
+								this.SaveSectionSearch.sort(function (a, b) {
+									return b.NumOfTimes - a.NumOfTimes;
+								});
+							}
 
 						  }
 
@@ -1131,6 +1136,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					 this.performance.push({ name: "before filter", time: performance.now()})
 					 setTimeout(() => {
 						this.FilterProductName()
+						this.handleSortProducts()
 						this.GeneralFunction()
 					 }, 200);
 
@@ -1325,9 +1331,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 							 } else {
 
+								if (!this._ss.CustomerInformation.SortProductsBy || this._ss.CustomerInformation.SortProductsBy ==='0'){
+
 								this.SaveSectionSearch.sort(function (a, b) {
 								  return b.NumOfTimes - a.NumOfTimes;
 								});
+							}
 
 							 }
 
@@ -1390,6 +1399,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						}
 						setTimeout(() => {
 						  this.FilterProductName()
+						  this.handleSortProducts()
 						  this.GeneralFunction()
 						}, 200);
 					 } else {
@@ -1399,6 +1409,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						this.ExtraInfoClient = false
 						setTimeout(() => {
 						  this.FilterProductName()
+						  this.handleSortProducts()
 						  this.GeneralFunction()
 						}, 200);
 					 }
@@ -1470,6 +1481,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				  }
 				  setTimeout(() => {
 					 this.FilterProductName()
+					 this.handleSortProducts()
 					 this.GeneralFunction()
 				  }, 200);
 
@@ -1481,7 +1493,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			 } else {
 
-				/////////
+////
 				if (this._ss.AllProductsInfo !== null && this._ss.AllProductsPricess !== null) {
 
 				  this._ss.SpecPriceSs = []
@@ -1666,9 +1678,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						} else {
 
+							if (!this._ss.CustomerInformation.SortProductsBy || this._ss.CustomerInformation.SortProductsBy ==='0'){
+
 						  this.SaveSectionSearch.sort(function (a, b) {
 							 return b.NumOfTimes - a.NumOfTimes;
 						  });
+						}
 
 						}
 
@@ -1731,13 +1746,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				  }
 				  setTimeout(() => {
 					 this.FilterProductName()
+					 this.handleSortProducts()
 					 this.GeneralFunction()
 				  }, 200);
 
 
-				  this.AllProducts.sort((a, b) => {
-					 return Intl.Collator('he').compare((a.DefaultOrderBY || ''), (b.DefaultOrderBY || ''))
-				  })
+				//   this.AllProducts.sort((a, b) => {
+				// 	 return Intl.Collator('he').compare((a.DefaultOrderBY || ''), (b.DefaultOrderBY || ''))
+				//   })
 
 				} else {
 				  this.AllProducts = this.AllProductsSearch
@@ -1746,12 +1762,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				  this.ExtraInfoClient = false
 
 
-				  this.AllProducts.sort((a, b) => {
-					 return Intl.Collator('he').compare((a.DefaultOrderBY || ''), (b.DefaultOrderBY || ''))
-				  })
+				//   this.AllProducts.sort((a, b) => {
+				// 	 return Intl.Collator('he').compare((a.DefaultOrderBY || ''), (b.DefaultOrderBY || ''))
+				//   })
 
 				  setTimeout(() => {
 					 this.FilterProductName()
+					 this.handleSortProducts()
 					 this.GeneralFunction()
 				  }, 200);
 				}
@@ -1966,9 +1983,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			 } else {
 
+				if (!this._ss.CustomerInformation.SortProductsBy || this._ss.CustomerInformation.SortProductsBy ==='0'){
+
 				this.SaveSectionSearch.sort(function (a, b) {
 				  return b.NumOfTimes - a.NumOfTimes;
 				});
+
+			}
 
 			 }
 
@@ -2031,6 +2052,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 		setTimeout(() => {
 		  this.FilterProductName()
+		  this.handleSortProducts()
 		  this.GeneralFunction()
 		}, 200);
 	 } else {
@@ -2040,6 +2062,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.ExtraInfoClient = false
 		setTimeout(() => {
 		  this.FilterProductName()
+		  this.handleSortProducts()
 		  this.GeneralFunction()
 		}, 200);
 	 }
@@ -2106,7 +2129,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	 //   product.Product_NameFilterd = product.Product_Name.replace(/[\/r]/gi,"")
 	 // }
 
-	 const shouldSkipCharacter = (str: string) => ["/", "r", "x", "+", "-", '*', '.'].includes(str)
+	 const shouldSkipCharacter = (str: string):boolean => ["/", "r", "x", "+", "-", '*', '.'].includes(str)
 
 
 	 for (let x = 0; x < this.AllProductsSearch.length; x++) {
@@ -3110,6 +3133,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 this.LastBoughtOn = true
 
+	 console.log('schichim');
+
 	 if (num === 0) {
 
 		const hasDefaultOrderBy = this.AllProductsSearch[0].DefaultOrderBY || this.AllProductsSearch[0].DefaultOrderBy
@@ -3563,7 +3588,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
 
-  Mehiron({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ShowPrice: DocNetPrice, ItemPicName, BD, BP, BM, qt, BS }) {
+  Mehiron(product:any) {
+
+	const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ShowPrice: DocNetPrice, ItemPicName, BD, BP, BM, qt, BS,PKD, CPP } = product
 
 	 this.FormReset()
 
@@ -3623,14 +3650,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				/////
 
-				if (this.Mode === false) {
-				  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
+				// typeof check might be uneeded
+				if (typeof this.Mode === 'boolean'){
+					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem === this.Mode ? 'ONLINE' : 'OFFLINE'
 				}
-
-				if (this.Mode === true) {
-				  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
-				}
-
 
 				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
@@ -3687,7 +3710,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 
-				/////
 
 				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 			 }
@@ -3941,13 +3963,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
 
-				/////
+
 
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 
-				/////
+
 
 				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
@@ -3957,13 +3979,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = MinPrice
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
 
-				/////
+
 
 				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = MinPrice
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = MinPrice
 
-				/////
+
 
 				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
@@ -4124,7 +4146,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   MinAlertChangePrice = false
   ShowDisAhuz = 0
 
-  ChangePriceFunction(product) {
+  ChangePriceFunction(product:any) {
 	 this.form.controls['ChangeDiscount'].reset()
 
 	 const {ShowPrice, Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice,  ItemPicName, BD, BP, BM, qt, BS,PKD,CPP} = product
@@ -4228,13 +4250,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				order.ChangeDiscount = 0
 				order.Price = Price
 
-				/////
+
 
 				order.Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 				order.PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 
-				/////
+
 
 				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
@@ -4249,12 +4271,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				order.Price = changePriceInput.value
 
-				/////
+
 
 				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = changePriceInput.value
 				order.PriceInInput = changePriceInput.value
 
-				/////
+
 
 				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
@@ -4526,13 +4548,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				order.PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
 				order.CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
-				/////
+
 
 				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = DocNetPrice
 				order.ChangeDiscount = 0
 				order.PriceInInput = DocNetPrice
-
-				/////
 
 				order.StatusInsertItem = this.Mode === false ? "OFFLINE" : "ONLINE"
 
@@ -4581,13 +4601,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
 
-				/////
+
 
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 
-				/////
+
 
 				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 			 }
@@ -5502,14 +5522,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
-
-
-
-
-
-
-
-
   testpopsmall = []
   MoveToProductCardSmall(ProductId) {
 
@@ -6184,8 +6196,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   chooseViewType(type: string): void {
-	 // this.HelpSwitchStyleAllProducts = this.AllProducts
-	 // this.AllProducts = this.AllProducts.map(prd=>{prd.present.showContent = false; return prd})
 
 	 for (let i = 0; i < this.AllProducts.length; i++) {
 		const element = this.AllProducts[i];
@@ -6198,30 +6208,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 localStorage.setItem("view", type)
 
-
-
-
-	 // if (this.SearchProductInAllProducts === false) {
-
-	 //   for (let x = 0; x < this.HelpSwitchStyleAllProducts.length; x++) {
-
-	 //     this.AllProducts.push(this.HelpSwitchStyleAllProducts[x])
-
-	 //   }
-
-	 // } else {
-
-	 //   for (let x = 0; x < this.HelpSwitchStyleAllProducts.length; x++) {
-
-	 //     this.AllProducts.push(this.HelpSwitchStyleAllProducts[x])
-
-	 //   }
-	 // }
-
-	 // for (let x = 0; x < this.AllProducts.length; x++) {
-	 //   this.AllProducts[x].present.showContent = false
-
-	 // }
 	 setTimeout(() => {
 		this.GeneralFunction()
 	 }, 50);
@@ -6691,6 +6677,146 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 }
   }
+
+	handleSortProducts(){
+		const {SortProductsBy} = this._ss.CustomerInformation,
+		opt:Intl.CollatorOptions = {numeric: true, sensitivity: 'base'}
+
+		if (SortProductsBy && SortProductsBy !== '0'){
+			let sortValue:string|string[] = ''
+
+			switch (SortProductsBy) {
+				case '1':
+					sortValue = 'ProductId'
+					break;
+				case '2':
+					sortValue = 'Product_Name'
+					break;
+				case '3':
+					sortValue = ['IGC','Product_Name']
+					break;
+				case '4':
+				sortValue = ['IGC','ProductId']
+
+					break;
+				case '5':
+					sortValue = 'DefaultOrderBY'
+					break;
+				case '6':
+					sortValue = 'ItemExtra5'
+					break;
+
+				default:
+					break;
+			}
+
+			const isArray = sortValue instanceof Array
+
+			this.AllProducts.sort((a,b)=>{
+				if (isArray){
+					const result = Intl.Collator('he-il',opt).compare(a[sortValue[0]] ,b[sortValue[0]] )
+					return result
+					? result
+					: Intl.Collator('he-il',opt).compare((a[sortValue[0]] + a[sortValue[1]]) ,(b[sortValue[0]] + b[sortValue[1]]) )
+				}
+
+				// typescript doesn't understand the logic here for some reason (4.9.4)
+				//@ts-ignore
+				return  Intl.Collator('he-il',opt).compare(a[sortValue] ,b[sortValue] )
+
+			})
+
+			console.log('AllProducts',this.AllProducts);
+
+			this.AllProductsSearch.sort((a,b)=>{
+				if (isArray){
+					const result = Intl.Collator('he-il',opt).compare(a[sortValue[0]] ,b[sortValue[0]] )
+					return result
+					? result
+					: Intl.Collator('he-il',opt).compare((a[sortValue[0]] + a[sortValue[1]]) ,(b[sortValue[0]] + b[sortValue[1]]) )
+				}
+
+				// typescript doesn't understand the logic here for some reason (4.9.4)
+				//@ts-ignore
+				return  Intl.Collator('he-il',opt).compare(a[sortValue] ,b[sortValue]  )
+
+			})
+
+			console.log('AllProductsSearch',this.AllProductsSearch);
+
+			if (this._ss.SpecPriceSs){
+				this._ss.SpecPriceSs.sort((a,b)=>{
+					if (isArray){
+						const result = Intl.Collator('he-il',opt).compare(a[sortValue[0]] ,b[sortValue[0]] )
+						return result
+						? result
+						: Intl.Collator('he-il',opt).compare((a[sortValue[0]] + a[sortValue[1]]) ,(b[sortValue[0]] + b[sortValue[1]]) )
+					}
+
+					// typescript doesn't understand the logic here for some reason (4.9.4)
+					//@ts-ignore
+					return  Intl.Collator('he-il',opt).compare(a[sortValue] ,b[sortValue]  )
+
+				})
+			console.log('_ss.SpecPriceSs',this._ss.SpecPriceSs);
+
+			}
+
+			if (this._ss.BackToProductsFromTeuda){
+				this._ss.BackToProductsFromTeuda.sort((a,b)=>{
+					if (isArray){
+						const result = Intl.Collator('he-il',opt).compare(a[sortValue[0]] ,b[sortValue[0]] )
+						return result
+						? result
+						: Intl.Collator('he-il',opt).compare((a[sortValue[0]] + a[sortValue[1]]) ,(b[sortValue[0]] + b[sortValue[1]]) )
+					}
+
+					// typescript doesn't understand the logic here for some reason (4.9.4)
+					//@ts-ignore
+					return  Intl.Collator('he-il',opt).compare(a[sortValue] ,b[sortValue]  )
+
+				})
+			console.log('_ss.BackToProductsFromTeuda',this._ss.BackToProductsFromTeuda);
+
+			}
+
+			if (this.SaveSectionSearch){
+				this.SaveSectionSearch.sort((a,b)=>{
+					if (isArray){
+						const result = Intl.Collator('he-il',opt).compare(a[sortValue[0]] ,b[sortValue[0]] )
+						return result
+						? result
+						: Intl.Collator('he-il',opt).compare((a[sortValue[0]] + a[sortValue[1]]) ,(b[sortValue[0]] + b[sortValue[1]]) )
+					}
+
+					// typescript doesn't understand the logic here for some reason (4.9.4)
+					//@ts-ignore
+					return  Intl.Collator('he-il',opt).compare(a[sortValue] ,b[sortValue]  )
+
+				})
+			console.log('SaveSectionSearch',this.SaveSectionSearch);
+
+			}
+
+			if (this.SaveSectionSearchOnlySpecPricessOrderByDate){
+				this.SaveSectionSearchOnlySpecPricessOrderByDate.sort((a,b)=>{
+					if (isArray){
+						const result = Intl.Collator('he-il',opt).compare(a[sortValue[0]] ,b[sortValue[0]] )
+						return result
+						? result
+						: Intl.Collator('he-il',opt).compare((a[sortValue[0]] + a[sortValue[1]]) ,(b[sortValue[0]] + b[sortValue[1]]) )
+					}
+
+					// typescript doesn't understand the logic here for some reason (4.9.4)
+					//@ts-ignore
+					return  Intl.Collator('he-il',opt).compare(a[sortValue] ,b[sortValue]  )
+
+				})
+			console.log('SaveSectionSearchOnlySpecPricessOrderByDate',this.SaveSectionSearchOnlySpecPricessOrderByDate);
+
+			}
+		}
+	}
 }
 
 
