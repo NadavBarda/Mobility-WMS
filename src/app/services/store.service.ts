@@ -74,7 +74,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V625.4"
+   VersionNumber = "V625.5"
 
    SaveTeudotDohot = null
 
@@ -1294,12 +1294,6 @@ export class StoreService {
 
     const currentState = btn.getAttribute("data-state");
     const isClosed = (currentState ?? 'closed') === "closed"
-
-    const mainContent = document.querySelector('.main-content')
-
-    if (mainContent) {
-      mainContent.classList.toggle('will-change')
-    }
 
     this.burgerMenu = isClosed
 

@@ -205,14 +205,12 @@ a {
   transform: translateY(150px);
   transition: all 1s;
   overflow-y: auto;
-  will-change:transform;
 }
 
 .main-menu_active {
   display: block;
   opacity: 1;
   transform: translateY(0);
-  will-change:transform;
 }
 
 .main-menu__close {
@@ -1630,8 +1628,4 @@ a {
 
 .gap{
   gap:16px
-}
-
-.will-change{
-  will-change:transform;
 }

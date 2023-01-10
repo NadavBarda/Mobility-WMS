@@ -44,7 +44,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
   public LoadingSeeTeuda = false
   public SeeTeudaLoaded = false
-  public selectedTeudaToOpenPopup = null;
+  public selectedTeudaToOpenPopup:{Client_Name?:string,DocRemark?:string,DocCustCode?:string,DocDocNum?:string} = {};
   public TeudotEach
   public TeudotTableEach
   document = document
@@ -139,7 +139,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
       this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length), 0)
       this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 8 : this.longestClientName * 5.7)
-      
+
     }
 
     if (this._ss.SaveTeudotDohot === null) {

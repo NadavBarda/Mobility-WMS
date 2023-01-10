@@ -167,7 +167,6 @@ export class HomeComponent implements OnInit {
 			this.datedate = this.Date.toString().slice(0, 10);
 			this.datetime = this.Date.toString().slice(11, 20);
 			if (this.Date.toString().slice(0, 10) !== this.DateUpdate.toISOString().toString().slice(0, 10)) {
-				this.getUserInfo();
 
 				this.ShowOptions = false;
 				this._ss.GetGroups().subscribe(

@@ -1503,11 +1503,14 @@
 			position: relative;
 		}
 		table {
-			font-family: arial, sans-serif;
+			// font-family: arial, sans-serif;
 			border-collapse: collapse;
 			width: 100%;
 			direction: rtl;
 			table-layout: fixed;
+			display: block;
+			overflow-x: auto;
+			white-space: nowrap;
 		}
 
 		td,
