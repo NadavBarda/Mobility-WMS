@@ -219,21 +219,18 @@
 
 <div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 555">
 	<div class="overlay"></div>
-	<!-- <div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
+	<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
 		{{ selectedTeudaToOpenPopup?.Client_Name}}
 		<br/>
 		קוד: {{selectedTeudaToOpenPopup.DocCustCode}}
 		<br/>
 		תעודה: {{selectedTeudaToOpenPopup.DocDocNum}}
-	</div> -->
-	<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup.Client_Name">
-		{{ selectedTeudaToOpenPopup.Client_Name}}
 	</div>
-	<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup.DocRemark"><span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup.DocRemark }}</div>
+	<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.DocRemark"><span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup?.DocRemark }}</div>
 	<div class="product-detail-popup popup__content">
 		<div
 			class="popup__close"
-			(click)="SeeTeudaLoaded = false; LoadingSeeTeuda = false; TeudotEach = []; document.body.classList.remove('no-scroll'); selectedTeudaToOpenPopup = {}; shouldColorRedAndBolden = false"
+			(click)="SeeTeudaLoaded = false; LoadingSeeTeuda = false; TeudotEach = []; document.body.classList.remove('no-scroll'); selectedTeudaToOpenPopup = null; shouldColorRedAndBolden = false"
 			style="width: 30px; height: 30px; background-color: black"
 			*ngIf="!LoadingSeeTeuda"></div>
 		<div class="product-detail__wrapper">

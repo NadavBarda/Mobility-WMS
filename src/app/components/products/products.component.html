@@ -1338,24 +1338,18 @@
 						<div class="popup__close" (click)="DohotParit(undefined)" style="width: 30px; height: 30px; background-color: black"></div>
 						<div class="product-detail__wrapper2">
 							<table *ngIf="HistoryaParitVar?.length">
-
-								<thead>
-									<tr>
-										<th #historyaTableStart
-										[ngStyle]="{ 'width.px': teudaLength && teudaLength > 6 ? teudaLength * 10 : 75 }" >תעודה</th>
-										<th style="width: 100px">תאריך</th>
-										<th style="width: 60px">סוג תעודה</th>
-										<th style="width: 50px">סכום שורה</th>
-									</tr>
-								</thead>
-								<tbody>
-									<tr *ngFor="let hp of HistoryaParitVar" (click)="HeshbonitClick(hp.DocDocNum, hp.Company)">
-										<td>{{ hp.DocDocNum }}</td>
-										<td>{{ hp.DocCreateDate | date : 'dd-MM-yyyy' }}</td>
-										<td>{{ hp.DocTypeName }}</td>
-										<td>{{ hp.DocTotalRow | currency : 'ILS' : 'symbol' : '1.0-2' }}</td>
-									</tr>
-								</tbody>
+								<tr>
+									<th #historyaTableStart style="width: 60px">תעודה</th>
+									<th style="width: 100px">תאריך</th>
+									<th style="width: 60px">סוג תעודה</th>
+									<th style="width: 50px">סכום שורה</th>
+								</tr>
+								<tr *ngFor="let hp of HistoryaParitVar" (click)="HeshbonitClick(hp.DocDocNum, hp.Company)">
+									<td>{{ hp.DocDocNum }}</td>
+									<td>{{ hp.DocCreateDate | date : 'dd-MM-yyyy' }}</td>
+									<td>{{ hp.DocTypeName }}</td>
+									<td>{{ hp.DocTotalRow | currency : 'ILS' : 'symbol' : '1.0-2' }}</td>
+								</tr>
 							</table>
 							<div class="product-detail__wrapper2__loading" *ngIf="!HistoryaParitVar?.length">
 								{{ loadingHistoryaParit ? 'טוען דו"ח פריט, אנא המתינו...' : 'אין נתונים להציג' }}
@@ -1374,7 +1368,7 @@
 						<div class="product-detail__wrapper2">
 							<table *ngIf="HistoryaParitVar?.length">
 								<tr>
-									<th #historyaTableStart [ngStyle]="{ 'width.px': teudaLength && teudaLength > 6 ? teudaLength * 10 : 75 }">תעודה</th>
+									<th #historyaTableStart [ngStyle]="{ width: teudaLength && teudaLength > 6 ? teudaLength * 10 + 'px' : '75px' }">תעודה</th>
 									<th style="width: 100px">תאריך</th>
 									<th style="width: 60px">יחידות</th>
 									<th style="width: 60px">אריזות</th>

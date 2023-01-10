@@ -99,7 +99,7 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
             }
           }
 
-          const biz = this.Bizoim
+          const biz = this.Bizoim.slice(0, new Date().getMonth()+1)
           this.bizoimTotal$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0))
           this.bizoimAverage$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length)
 

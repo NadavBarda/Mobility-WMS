@@ -19,9 +19,9 @@
                 "reveal": "silent",
                 "panel": "shared"
             },
-            // "runOptions": {
-            //     "runOn": "folderOpen"
-            // },
+            "runOptions": {
+                "runOn": "folderOpen"
+            },
             "problemMatcher": [],
             "label": "npm: test",
             "detail": "ng test"
@@ -34,9 +34,9 @@
                 "reveal": "silent",
                 "panel": "shared"
             },
-            // "runOptions": {
-            //     "runOn": "folderOpen"
-            // },
+            "runOptions": {
+                "runOn": "folderOpen"
+            },
             "problemMatcher": [],
             "label": "npm: test:e2e",
             "detail": "npx cypress open"
