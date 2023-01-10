@@ -13,6 +13,8 @@ import { AllProducts } from 'src/app/Interfaces/all-products';
 
 interface Product extends AllProducts {
   ChangeDiscount?: number;
+	ShowPrice?: number|string;
+	DocNetPrice:number|string;
 }
 
 
@@ -135,1904 +137,1935 @@ export class ProductsComponent implements OnInit, OnDestroy {
   @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
   async ngOnInit() {
 
-    this.performance.push({ name: 'products', time: performance.now() });
-
-
-    this.form = this._fb.group({
-      ProductSearch: ["", Validators.required],
-      SectionSearch: ["", Validators.required],
-      Yehidot: ["", Validators.required],
-      Arizot: ["", Validators.required],
-      ChangePrice: ["", Validators.required],
-      ChangeDiscount: ["", Validators.required],
-      HearaForProduct: ["", Validators.required],
-      Bonus: ["", Validators.required],
-      BonusArizot: ["", Validators.required],
-      ExtraSearch: ["", Validators.required],
-      NewProductAdd: ["", Validators.required],
-      NewProductAddKamot: ["", Validators.required],
-      NewProductAddArizot: ["", Validators.required],
-      NewProductAddPrice: ["", Validators.required],
-      NewProductAddHeara: ["", Validators.required],
-      SearchOptions: [this.returnSearchOptionInitialSelected(), Validators.required],
-      NewProductAddPriceAhuz: ["", Validators.required],
-      ItemPackInput: ["", Validators.required],
-    }
-    );
+	 this.performance.push({ name: 'products', time: performance.now() });
+
+
+	 this.form = this._fb.group({
+		ProductSearch: ["", Validators.required],
+		SectionSearch: ["", Validators.required],
+		Yehidot: ["", Validators.required],
+		Arizot: ["", Validators.required],
+		ChangePrice: ["", Validators.required],
+		ChangeDiscount: ["", Validators.required],
+		HearaForProduct: ["", Validators.required],
+		Bonus: ["", Validators.required],
+		BonusArizot: ["", Validators.required],
+		ExtraSearch: ["", Validators.required],
+		NewProductAdd: ["", Validators.required],
+		NewProductAddKamot: ["", Validators.required],
+		NewProductAddArizot: ["", Validators.required],
+		NewProductAddPrice: ["", Validators.required],
+		NewProductAddHeara: ["", Validators.required],
+		SearchOptions: [this.returnSearchOptionInitialSelected(), Validators.required],
+		NewProductAddPriceAhuz: ["", Validators.required],
+		ItemPackInput: ["", Validators.required],
+	 }
+	 );
 
-    this._ss.BackFromClientCard = false
+	 this._ss.BackFromClientCard = false
 
 
-    if (this._ss.DocType === null || this._ss.DocTypeName === null || this._ss.DocType === undefined || this._ss.DocTypeName === undefined || localStorage.getItem("Updating") !== null || this._ss.OneClientInfo === null) {
-      this.router.navigate(["clients"])
-      return
-    }
+	 if (this._ss.DocType === null || this._ss.DocTypeName === null ||
+		this._ss.DocType === undefined || this._ss.DocTypeName === undefined ||
+		localStorage.getItem("Updating") !== null || this._ss.OneClientInfo === null) {
+		this.router.navigate(["clients"])
+		return
+	 }
 
-      console.log(this._ss.OneClientInfo)
+		console.log(this._ss.OneClientInfo)
 
-    if (this._ss.OneClientInfo.BCU === 1) {
-      alert("לקוח חסום")
-      this.router.navigate(['clients'])
-      return
-    }
+	 if (this._ss.OneClientInfo.BCU === 1) {
+		alert("לקוח חסום")
+		this.router.navigate(['clients'])
+		return
+	 }
 
 
-    // TODO Figure out how to denest this. Last Time I tried it broke the app for some users
-    if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
+	 // TODO Figure out how to denest this. Last Time I tried it broke the app for some users
+	 if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC < this._ss.OneClientInfo.CMC ||
+		this._ss.OneClientInfo.BCO === 0) {
 
-    } else {
+	 } else {
 
-      if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
-        alert("התראה: חריגת אובליגו ")
-      }
+		if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
+		  alert("התראה: חריגת אובליגו ")
+		}
 
-      if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
-        alert(" חסימה עקב חריגת אובליגו ")
-        this.router.navigate(['clients'])
-        return
-      }
-    }
+		if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
+		  alert(" חסימה עקב חריגת אובליגו ")
+		  this.router.navigate(['clients'])
+		  return
+		}
+	 }
 
 
-    this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange')
-    this.windowVisibilitySubscription$ = this.windowVisibilityObservable$.subscribe(() => {
-      const ls = localStorage.getItem('lastupdate')
-      if (ls === null) {
-        this.router.navigate(['home'])
-        return
-      }
+	 this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange')
+	 this.windowVisibilitySubscription$ = this.windowVisibilityObservable$.subscribe(() => {
+		const ls = localStorage.getItem('lastupdate')
+		if (ls === null) {
+		  this.router.navigate(['home'])
+		  return
+		}
 
-        const Datetwo = JSON.parse(ls)
-        const date = new Date().toISOString().slice(0, 10)
+		  const Datetwo = JSON.parse(ls)
+		  const date = new Date().toISOString().slice(0, 10)
 
-        if (Datetwo.toString().slice(0, 10) !== date) {
-          this.router.navigate(['home'])
-        }
+		  if (Datetwo.toString().slice(0, 10) !== date) {
+			 this.router.navigate(['home'])
+		  }
 
-    })
+	 })
 
-      // Don't know why this is here, but it's here ¯\_(ツ)_/¯
-      if (this._ss.DocType === null) {
-        this.router.navigate(['clients'])
-        return
-      }
+		// Don't know why this is here, but it's here ¯\_(ツ)_/¯
+		if (this._ss.DocType === null) {
+		  this.router.navigate(['clients'])
+		  return
+		}
 
-      this.online = window.navigator.onLine;
-      this.windowWidth = window.innerWidth;
+		this.online = window.navigator.onLine;
+		this.windowWidth = window.innerWidth;
 
-      if (this.windowWidth > 768) {
+		if (this.windowWidth > 768) {
 
-        // if user is on PC. Currently only relevant for foie-gras
+		  // if user is on PC. Currently only relevant for foie-gras
 
-        let setProductsPerRowInMediumViewIfWindowWidthLargerThan768 = this.productsPerRowMedium;
+		  let setProductsPerRowInMediumViewIfWindowWidthLargerThan768 = this.productsPerRowMedium;
 
-        const num = this.windowWidth - 1100;
+		  const num = this.windowWidth - 1100;
 
-        if (num > -1) {
-          setProductsPerRowInMediumViewIfWindowWidthLargerThan768 = 3;
-        }
-        // if monitor is ultra-wide, for some reason?
-        if (num > 250) {
-          setProductsPerRowInMediumViewIfWindowWidthLargerThan768 += Math.floor(num / 250);
-        }
-        this.productsPerRowMedium = setProductsPerRowInMediumViewIfWindowWidthLargerThan768;
-      }
+		  if (num > -1) {
+			 setProductsPerRowInMediumViewIfWindowWidthLargerThan768 = 3;
+		  }
+		  // if monitor is ultra-wide, for some reason?
+		  if (num > 250) {
+			 setProductsPerRowInMediumViewIfWindowWidthLargerThan768 += Math.floor(num / 250);
+		  }
+		  this.productsPerRowMedium = setProductsPerRowInMediumViewIfWindowWidthLargerThan768;
+		}
 
-      this.windowHeight = window.innerHeight;
-      this._ss.FromProductsToDohot = false
+		this.windowHeight = window.innerHeight;
+		this._ss.FromProductsToDohot = false
 
-      window.scrollTo(0, 0);
+		window.scrollTo(0, 0);
 
-      this.FilterMigvanFilter = this._ss.FilterMigvan
+		this.FilterMigvanFilter = this._ss.FilterMigvan
 
-      this._ss.FilterMigvan = []
+		this._ss.FilterMigvan = []
 
-      for (let x = 0; x < this.FilterMigvanFilter.length; x++) {
+		for (let x = 0; x < this.FilterMigvanFilter.length; x++) {
 
-        if (this._ss.OneClientInfo.Cm === this.FilterMigvanFilter[x].mig && this._ss.OneClientInfo.company === this.FilterMigvanFilter[x].cm) {
-          this._ss.FilterMigvan.push(this.FilterMigvanFilter[x])
-        }
+		  if (this._ss.OneClientInfo.Cm === this.FilterMigvanFilter[x].mig && this._ss.OneClientInfo.company === this.FilterMigvanFilter[x].cm) {
+			 this._ss.FilterMigvan.push(this.FilterMigvanFilter[x])
+		  }
 
-      }
+		}
 
-      this.handleUnBlockQty()
+		this.handleUnBlockQty()
 
 
-      if (this._ss.CustomerInformation.CustSeeImages === '1') {
-        this.SeeImages = 1
-      }
+		if (this._ss.CustomerInformation.CustSeeImages === '1') {
+		  this.SeeImages = 1
+		}
 
-      if (this._ss.CustomerInformation.CustSeeImageGeneral === '1') {
-        this.SeeImagesGeneral = 1
-      }
+		if (this._ss.CustomerInformation.CustSeeImageGeneral === '1') {
+		  this.SeeImagesGeneral = 1
+		}
 
-      if ( this._ss.CustomerInformation.CustChangeCss2 === '1') {
-        this.ShowExtraHearot = 1
-      }
+		if ( this._ss.CustomerInformation.CustChangeCss2 === '1') {
+		  this.ShowExtraHearot = 1
+		}
 
-      if (this._ss.CustNum === "10259" || this._ss.CustomerInformation.CustBlockParam3 === '1') {
-        this._ss.BlockMlayParam3 = false
-      }
+		if (this._ss.CustNum === "10259" || this._ss.CustomerInformation.CustBlockParam3 === '1') {
+		  this._ss.BlockMlayParam3 = false
+		}
 
-      if (this._ss.CustNum === "10152.1" || this._ss.CustomerInformation.CustSeeArizot === '1') {
-        this._ss.SeeArizot = false
-      }
+		if (this._ss.CustNum === "10152.1" || this._ss.CustomerInformation.CustSeeArizot === '1') {
+		  this._ss.SeeArizot = false
+		}
 
-      // if (this._ss.CustomerInformation.CustNum === '20380'){
-      //   console.log('object');
-      //   this._ss.CustomerInformation.ShowProduct = '8'
-      // }
+		// if (this._ss.CustomerInformation.CustNum === '20380'){
+		//   console.log('object');
+		//   this._ss.CustomerInformation.ShowProduct = '8'
+		// }
 
-      console.log(this._ss.CustomerInformation);
+		console.log(this._ss.CustomerInformation);
 
 
-      const ignoreMinPrice = localStorage.getItem("IgnorMinPrice")
+		const ignoreMinPrice = localStorage.getItem("IgnorMinPrice")
 
-      if (ignoreMinPrice !== null) {
-        this.IgnorMinPrice = ignoreMinPrice
-        if (this.IgnorMinPrice == 1) {
-          this._ss.CheckMinPrice = 1
-        }
-      }
+		if (ignoreMinPrice !== null) {
+		  this.IgnorMinPrice = ignoreMinPrice
+		  if (this.IgnorMinPrice == 1) {
+			 this._ss.CheckMinPrice = 1
+		  }
+		}
 
-      this.AddProductTrueOrFalse = localStorage.getItem("AddProduct") ?? this.AddProductTrueOrFalse;
+		this.AddProductTrueOrFalse = localStorage.getItem("AddProduct") ?? this.AddProductTrueOrFalse;
 
-      if (this._ss.CustomerInformation.CustNum === '10033') {
-        this.AddProductTrueOrFalse = '1'
-      }
+		if (this._ss.CustomerInformation.CustNum === '10033') {
+		  this.AddProductTrueOrFalse = '1'
+		}
 
-      this.Admin = localStorage.getItem("Admin") ?? this.Admin
+		this.Admin = localStorage.getItem("Admin") ?? this.Admin
 
-      if (this.Admin === 'b2b') {
+		if (this.Admin === 'b2b') {
 
-        this._ss.AutoMoveHovot = 1;
-      }
+		  this._ss.AutoMoveHovot = 1;
+		}
 
-      this.ShowProfit = localStorage.getItem("ShowProfit") ?? this.ShowProfit
+		this.ShowProfit = localStorage.getItem("ShowProfit") ?? this.ShowProfit
 
-      this.IsHistFirst = localStorage.getItem('IsHistFirst') ?? this.IsHistFirst
+		this.IsHistFirst = localStorage.getItem('IsHistFirst') ?? this.IsHistFirst
 
-      if (this._ss.CustomerInformation.CustExtra === '1') {
-        this.IsHistFirst = '1'
-      }
+		if (this._ss.CustomerInformation.CustExtra === '1') {
+		  this.IsHistFirst = '1'
+		}
 
-      this._ss.SeeTotalPrice = localStorage.getItem('SeeTotalPrice') ?? this._ss.SeeTotalPrice
+		this._ss.SeeTotalPrice = localStorage.getItem('SeeTotalPrice') ?? this._ss.SeeTotalPrice
 
-      this.productType = localStorage.getItem("view") ?? this.productType
+		this.productType = localStorage.getItem("view") ?? this.productType
 
-      this.SeeDateOrNumOfTimes = localStorage.getItem("SeeDateOrNumOfTimes") ?? this.SeeDateOrNumOfTimes
+		this.SeeDateOrNumOfTimes = localStorage.getItem("SeeDateOrNumOfTimes") ?? this.SeeDateOrNumOfTimes
 
-      const isAnOrder = localStorage.getItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+		const isAnOrder = localStorage.getItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
 
-      if (isAnOrder !== null) {
-        this.AllOrder = this.AllOrderSwitch = JSON.parse(isAnOrder)
-      }
+		if (isAnOrder !== null) {
+		  this.AllOrder = this.AllOrderSwitch = JSON.parse(isAnOrder)
+		}
 
-      if (!this._ss.allGroupDiscounts.length) {
+		if (!this._ss.allGroupDiscounts.length) {
 
-        const fromLS = localStorage.getItem("allGroupDiscounts")
+		  const fromLS = localStorage.getItem("allGroupDiscounts")
 
-        if (fromLS) {
+		  if (fromLS) {
 
-          this._ss.allGroupDiscounts = this.allGroupDiscounts = JSON.parse(decompress(fromLS))
-          console.log({ groupDiscounts: this.allGroupDiscounts })
+			 this._ss.allGroupDiscounts = this.allGroupDiscounts = JSON.parse(decompress(fromLS))
+			 console.log({ groupDiscounts: this.allGroupDiscounts })
 
-          this.handleGroupDiscountsClientAndCompanyFilter()
+			 this.handleGroupDiscountsClientAndCompanyFilter()
 
-        } else {
+		  } else {
 
-          if (this._ss.CustomerInformation.CustChange8 == '1') {
+			 if (this._ss.CustomerInformation.CustChange8 == '1') {
 
 
-            this._ss.GetGroupDiscounts().subscribe({
-              next: res => {
+				this._ss.GetGroupDiscounts().subscribe({
+				  next: res => {
 
-                if (typeof res == 'string' || !res.recordset.length) {
+					 if (typeof res == 'string' || !res.recordset.length) {
 
-                  console.log({ res, msg: "getgroupdiscounts failed" })
+						console.log({ res, msg: "getgroupdiscounts failed" })
 
-                } else {
+					 } else {
 
-                  this._ss.allGroupDiscounts = this.allGroupDiscounts = res.recordset
-                  localStorage.setItem("allGroupDiscounts", compress(JSON.stringify(this.allGroupDiscounts)))
+						this._ss.allGroupDiscounts = this.allGroupDiscounts = res.recordset
+						localStorage.setItem("allGroupDiscounts", compress(JSON.stringify(this.allGroupDiscounts)))
 
-                  this.handleGroupDiscountsClientAndCompanyFilter()
-                }
-              }, error: err => {
+						this.handleGroupDiscountsClientAndCompanyFilter()
+					 }
+				  }, error: err => {
 
-                console.log({ msg: "groupdiscounts error", err })
+					 console.log({ msg: "groupdiscounts error", err })
 
-              }
-            })
-          }
-        }
+				  }
+				})
+			 }
+			}
 
-      } else {
-        this.allGroupDiscounts = this._ss.allGroupDiscounts
-        this.handleGroupDiscountsClientAndCompanyFilter()
-      }
+		} else {
+		  this.allGroupDiscounts = this._ss.allGroupDiscounts
+		  this.handleGroupDiscountsClientAndCompanyFilter()
+		}
 
-      if (localStorage.getItem('HasMainGroup') !== null) {
-        this.HasMainGroup = localStorage.getItem('HasMainGroup')
-        if (this.HasMainGroup === "1") {
+		if (localStorage.getItem('HasMainGroup') !== null) {
+		  this.HasMainGroup = localStorage.getItem('HasMainGroup')
+		  if (this.HasMainGroup === "1") {
 
-          this.performance.push({ name: "has main group", time: performance.now()})
+			 this.performance.push({ name: "has main group", time: performance.now()})
 
-          this.HasMahlakotMain = 1
+			 this.HasMahlakotMain = 1
 
-          if (this._ss.SaveMainGroups === null) {
+			 if (this._ss.SaveMainGroups === null) {
 
-            if (localStorage.getItem('SaveMainGroups') !== null) {
-              this._ss.SaveMainGroups = localStorage.getItem('SaveMainGroups')
-              this._ss.SaveMainGroups = JSON.parse(this._ss.SaveMainGroups)
-              this.GroupsSearch = this._ss.SaveMainGroups
-              this.Groups = this._ss.SaveMainGroups
-            } else {
+				if (localStorage.getItem('SaveMainGroups') !== null) {
+				  this._ss.SaveMainGroups = localStorage.getItem('SaveMainGroups')
+				  this._ss.SaveMainGroups = JSON.parse(this._ss.SaveMainGroups)
+				  this.GroupsSearch = this._ss.SaveMainGroups
+				  this.Groups = this._ss.SaveMainGroups
+				} else {
 
-              this._ss.GetMainGroups().subscribe(
-                res => {
+				  this._ss.GetMainGroups().subscribe(
+					 res => {
 
-                  this.Groups = res
-                  this.Groups = this.Groups.recordset
-                  for (let x = 0; x < this.Groups.length; x++) {
-                    this.Groups[x].GroupName = this.Groups[x].mgn
-                    this.Groups[x].GroupId = this.Groups[x].mg
-                  }
+						this.Groups = res
+						this.Groups = this.Groups.recordset
+						for (let x = 0; x < this.Groups.length; x++) {
+						  this.Groups[x].GroupName = this.Groups[x].mgn
+						  this.Groups[x].GroupId = this.Groups[x].mg
+						}
 
-                  this.GroupsSearch = this.Groups
-                  this._ss.SaveMainGroups = this.Groups
+						this.GroupsSearch = this.Groups
+						this._ss.SaveMainGroups = this.Groups
 
-                  localStorage.setItem('SaveMainGroups', JSON.stringify(this._ss.SaveMainGroups))
+						localStorage.setItem('SaveMainGroups', JSON.stringify(this._ss.SaveMainGroups))
 
-                  //
-                  this._ss.SecondGroupSecond().subscribe(
-                    res => {
+						this._ss.SecondGroupSecond().subscribe(
+						  res => {
+							 this._ss.AllSavedMahlakot = res
+							 this._ss.AllSavedMahlakot = this._ss.AllSavedMahlakot.recordset
+							 localStorage.setItem('AllSavedMahlakot', JSON.stringify(this._ss.AllSavedMahlakot))
+						  }
+					)
 
-                      this._ss.AllSavedMahlakot = res
-                      this._ss.AllSavedMahlakot = this._ss.AllSavedMahlakot.recordset
-                      localStorage.setItem('AllSavedMahlakot', JSON.stringify(this._ss.AllSavedMahlakot))
 
-                    }
-                  )
-                  //
+					 }
 
-                }
+				  )
 
-              )
+				}
 
-            }
+			 } else {
 
-          } else {
+				this.Groups = this._ss.SaveMainGroups
+				this.GroupsSearch = this._ss.SaveMainGroups
 
-            this.Groups = this._ss.SaveMainGroups
-            this.GroupsSearch = this._ss.SaveMainGroups
+			 }
 
-          }
+		  } else {
 
-        } else {
+			 this.GroupCompany = localStorage.getItem('GroupName')
+			 this.GroupCompany = JSON.parse(this.GroupCompany)
 
-          this.GroupCompany = localStorage.getItem('GroupName')
-          this.GroupCompany = JSON.parse(this.GroupCompany)
+			 this.GroupsSearch = this.Groups = this.GroupCompany.filter(gc => gc.company === this._ss.OneClientInfo.company)
 
-          this.GroupsSearch = this.Groups = this.GroupCompany.filter(gc => gc.company === this._ss.OneClientInfo.company)
+		  }
+		} else {
 
-        }
-      } else {
+		  this.GroupCompany = localStorage.getItem('GroupName')
+		  this.GroupCompany = JSON.parse(this.GroupCompany)
 
-        this.GroupCompany = localStorage.getItem('GroupName')
-        this.GroupCompany = JSON.parse(this.GroupCompany)
+		  this.GroupsSearch = this.Groups = this.GroupCompany.filter(gc => gc.company === this._ss.OneClientInfo.company)
 
-        this.GroupsSearch = this.Groups = this.GroupCompany.filter(gc => gc.company === this._ss.OneClientInfo.company)
+		}
 
-      }
+		this.Mode = this.online
 
-      this.Mode = this.online
+		if (localStorage.getItem("work") !== null) {
 
-      if (localStorage.getItem("work") !== null) {
+		  this.Mode = false
+		  this.online = false
 
-        this.Mode = false
-        this.online = false
+		}
 
-      }
+		if (this._ss.SpecPriceSs !== null) {
 
-      if (this._ss.SpecPriceSs !== null) {
+		  this.AllProductsSearch = this._ss.SpecPriceSs
 
-        this.AllProductsSearch = this._ss.SpecPriceSs
+		  this.AllProducts = this._ss.BackToProductsFromTeuda
 
-        this.AllProducts = this._ss.BackToProductsFromTeuda
+		  for (const product of this.AllProducts) {
+			 product.TeudaTotalRow =
+			 product.TeudaQuantity =
+			 product.TeudaPackQuantity =
+			 product.TeudaBonusQuantity = 0
+			 product.ChangePrice = product.Price
+			 product.ChangeDiscount = product.discount
 
-        for (const product of this.AllProducts) {
-          product.TeudaTotalRow =
-          product.TeudaQuantity =
-          product.TeudaPackQuantity =
-          product.TeudaBonusQuantity = 0
-          product.ChangePrice = product.Price
-          product.ChangeDiscount = product.discount
+		  }
 
-        }
 
+		  this.ExtraInfoClient = false
+		  setTimeout(() => {
+			 this.FilterProductName()
+			 this.handleSortProducts()
+			 this.GeneralFunction()
+		  }, 200);
 
-        this.ExtraInfoClient = false
-        setTimeout(() => {
-          this.FilterProductName()
-          this.GeneralFunction()
-        }, 200);
+		} else {
 
-      } else {
+		  if (this._ss.CustomerInformation.RecvVproductsWhenEnter === '1'){
+			 this.updatingProducts = true
 
-        if (this._ss.CustomerInformation.RecvVproductsWhenEnter === '1'){
-          this.updatingProducts = true
+			 try {
 
-          try {
 
-
-          await new Promise<void>((resolve, reject) => {
-            this._ss
+			 await new Promise<void>((resolve, reject) => {
+				this._ss
 						.GetAllProducts()
 						.pipe(catchError(() => throwError(() => reject())))
 						.subscribe({
-              next: res => {
-                if (typeof res === 'string') {
-                  return reject();
+				  next: res => {
+					 if (typeof res === 'string') {
+						return reject();
 								}
 
 								localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
 
-                this._ss.ProductCompany = res.recordset
+					 this._ss.ProductCompany = res.recordset
 
-                this.updatingProducts = false
+					 this.updatingProducts = false
 
 								resolve();
 							},
 						});
-          });
-        } catch (error) {
+			 });
+		  } catch (error) {
 
-          alert('לא היה ניתן לעדכן את המוצרים, אנא נסה שנית מאוחר יותר')
-          location.reload()
+			 alert('לא היה ניתן לעדכן את המוצרים, אנא נסה שנית מאוחר יותר')
+			 location.reload()
 
-        }
-      }
+		  }
+		}
 
-        this.AllProductsSearch = []
-        for (let x = 0; x < this._ss.ProductCompany.length; x++) {
-          if (this._ss.ProductCompany[x].company === this._ss.OneClientInfo.company) {
-            this._ss.ProductCompany[x].NumOfTimes = 0
-            this._ss.ProductCompany[x].DocNetPrice = 0
-            this._ss.ProductCompany[x].DocPrice = 0
-            this._ss.ProductCompany[x].DocDiscount = 0
-            this._ss.ProductCompany[x].docquantity = 0
-            let str = this._ss.ProductCompany[x].Product_Name
-            let strid = this._ss.ProductCompany[x].ProductId
-            // this._ss.ProductCompany[x].Product_Name = str.toString().toLowerCase()
-            this._ss.ProductCompany[x].ProductId = strid.toString().toLowerCase()
-            this._ss.ProductCompany[x].present = { icon: true, showContent: false }
-            this._ss.ProductCompany[x].TeudaQuantity = 0
-            this._ss.ProductCompany[x].TeudaPackQuantity = 0
-            this._ss.ProductCompany[x].TeudaBonusQuantity = 0
-            this._ss.ProductCompany[x].ChangePrice = this._ss.ProductCompany[x].NetPrice
-            this._ss.ProductCompany[x].ChangeDiscount = this._ss.ProductCompany[x].discount
-            this._ss.ProductCompany[x].TeudaTotalRow = 0
-            this._ss.ProductCompany[x].Heara = 'הוסף הערה...'
-            this._ss.ProductCompany[x].ShowPrice = this._ss.ProductCompany[x].Price
-            this.AllProductsSearch.push(this._ss.ProductCompany[x])
+		  this.AllProductsSearch = []
+		  for (let x = 0; x < this._ss.ProductCompany.length; x++) {
+			 if (this._ss.ProductCompany[x].company === this._ss.OneClientInfo.company) {
+				this._ss.ProductCompany[x].NumOfTimes = 0
+				this._ss.ProductCompany[x].DocNetPrice = 0
+				this._ss.ProductCompany[x].DocPrice = 0
+				this._ss.ProductCompany[x].DocDiscount = 0
+				this._ss.ProductCompany[x].docquantity = 0
+				let str = this._ss.ProductCompany[x].Product_Name
+				let strid = this._ss.ProductCompany[x].ProductId
+				// this._ss.ProductCompany[x].Product_Name = str.toString().toLowerCase()
+				this._ss.ProductCompany[x].ProductId = strid.toString().toLowerCase()
+				this._ss.ProductCompany[x].present = { icon: true, showContent: false }
+				this._ss.ProductCompany[x].TeudaQuantity = 0
+				this._ss.ProductCompany[x].TeudaPackQuantity = 0
+				this._ss.ProductCompany[x].TeudaBonusQuantity = 0
+				this._ss.ProductCompany[x].ChangePrice = this._ss.ProductCompany[x].NetPrice
+				this._ss.ProductCompany[x].ChangeDiscount = this._ss.ProductCompany[x].discount
+				this._ss.ProductCompany[x].TeudaTotalRow = 0
+				this._ss.ProductCompany[x].Heara = 'הוסף הערה...'
+				this._ss.ProductCompany[x].ShowPrice = this._ss.ProductCompany[x].Price
+				this.AllProductsSearch.push(this._ss.ProductCompany[x])
 
-          }
-        }
+			 }
+		  }
 
-        if (this._ss.CustomerInformation.CustChange8 == '1' && !this._ss.allGroupDiscounts.length) {
-          const response = confirm('חלה תקלה בעת חישוב הנחות קבוצתיות, האם לנסות שוב?')
+		  if (this._ss.CustomerInformation.CustChange8 == '1' && !this._ss.allGroupDiscounts.length) {
+			 const response = confirm('חלה תקלה בעת חישוב הנחות קבוצתיות, האם לנסות שוב?')
 
-          if (response) {
-            this._ss.GetGroupDiscounts().subscribe({
-              next: res => {
+			 if (response) {
+				this._ss.GetGroupDiscounts().subscribe({
+				  next: res => {
 
-                if (typeof res == 'string' || !res.recordset.length) {
+					 if (typeof res == 'string' || !res.recordset.length) {
 
-                  console.log({ res, msg: "getgroupdiscounts failed" })
-                  alert('לא ניתן לקבל הנחות קבוצתיות בגלל שגיאת שרת')
+						console.log({ res, msg: "getgroupdiscounts failed" })
+						alert('לא ניתן לקבל הנחות קבוצתיות בגלל שגיאת שרת')
 
-                } else {
+					 } else {
 
-                  this._ss.allGroupDiscounts = this.allGroupDiscounts = res.recordset
-                  localStorage.setItem("allGroupDiscounts", compress(JSON.stringify(this.allGroupDiscounts)))
+						this._ss.allGroupDiscounts = this.allGroupDiscounts = res.recordset
+						localStorage.setItem("allGroupDiscounts", compress(JSON.stringify(this.allGroupDiscounts)))
 
-                  document.location.reload()
-                }
-              }, error: err => {
+						document.location.reload()
+					 }
+				  }, error: err => {
 
-                console.log({ msg: "groupdiscounts error", err })
+					 console.log({ msg: "groupdiscounts error", err })
 
-                alert('לא ניתן לקבל הנחות קבוצתיות')
+					 alert('לא ניתן לקבל הנחות קבוצתיות')
 
-              }
-            })
-          }
-        }
+				  }
+				})
+			 }
+		  }
 
-        this.handleGroupDiscountsClientAndCompanyFilter()
+		  this.handleGroupDiscountsClientAndCompanyFilter()
 
-        let relevantProductIDGR = []
+		  let relevantProductIDGR = []
 
-        if (this.allGroupDiscounts.length) {
-
-          relevantProductIDGR = [
-            ...new Set([
-              ...this.AllProductsSearch.map((prd) => (prd.IDGR)),
-              ...this.allGroupDiscounts.map((grp) => (grp.gr))
-            ])
-          ]
-
-        }
-        const relevantDiscounts = this.allGroupDiscounts.filter(grp => relevantProductIDGR.includes(grp.gr))
-
-
-        const relevantPriceLists = [...new Set(relevantDiscounts.map(grp => grp.pl))]
-
-        for (let x = 0; x < this._ss.Mehironim.length; x++) {
-
-          const shouldGetPriceListAndDiscountFromGroupDiscounts = relevantPriceLists.includes(this._ss.Mehironim[x].pl)
-
-          if (shouldGetPriceListAndDiscountFromGroupDiscounts) {
-
-            this._ss.Mehironim[x].it = this._ss.Mehironim[x].it.toLowerCase()
-            this.FilterMehironim.push({ ...this._ss.Mehironim[x], groupDiscount: relevantDiscounts })
+		  if (this.allGroupDiscounts.length) {
 
-            continue;
-          }
+			 relevantProductIDGR = [
+				...new Set([
+				  ...this.AllProductsSearch.map((prd) => (prd.IDGR)),
+				  ...this.allGroupDiscounts.map((grp) => (grp.gr))
+				])
+			 ]
 
-          if (this._ss.OneClientInfo.CPL === this._ss.Mehironim[x].pl && this._ss.OneClientInfo.company === this._ss.Mehironim[x].cm) {
-            this._ss.Mehironim[x].it = this._ss.Mehironim[x].it.toLowerCase()
-            this.FilterMehironim.push(this._ss.Mehironim[x])
-          }
-        }
+		  }
+		  const relevantDiscounts = this.allGroupDiscounts.filter(grp => relevantProductIDGR.includes(grp.gr))
 
-        const productHashMap = this.AllProductsSearch.reduce((acc, product) => {
-          acc[product.ProductId] = product
-          return acc
-        },{})
 
-        for (const mehiron of this.FilterMehironim) {
+		  const relevantPriceLists = [...new Set(relevantDiscounts.map(grp => grp.pl))]
 
-          const product =  productHashMap[mehiron.it]
-
-          if (product) {
-
-            if (product.passedCustGroup) continue;
-
-            if (this._ss.CustomerInformation.BlockCopyCustPrice !== '1') {
-              product.ShowPrice = mehiron.prc
-              product.Price = mehiron.prc
-            }
-
-            product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100)
-            product.MinPrice = mehiron.mn
-            product.discount = mehiron.dsc
-            product.CPP = mehiron.prof
+        console.log({ relevantDiscounts, relevantPriceLists});
+
+		  for (let x = 0; x < this._ss.Mehironim.length; x++) {
 
-            if (mehiron.groupDiscount) {
-              const isSameIDGRGroupDiscount = mehiron.groupDiscount.find(group => group.gr == product.IDGR)
-              if (isSameIDGRGroupDiscount) {
-                product.ChangeDiscount = product.discount = isSameIDGRGroupDiscount.dsc
-                product.NetPrice = product.Price * ((100 - isSameIDGRGroupDiscount.dsc) / 100)
-                product.passedCustGroup = true
+			 const shouldGetPriceListAndDiscountFromGroupDiscounts = relevantPriceLists.includes(this._ss.Mehironim[x].pl)
 
-              }
-            }
-          }
-        }
+			 if (shouldGetPriceListAndDiscountFromGroupDiscounts) {
 
-
-        if (this.online === true && this._ss.CustomerInformation.SkipRequest !== '1') {
-
-          this.performance.push({ name: "start online", time: performance.now()})
-
-          if (this._ss.DocType === 88) {
-            this.ExtraInfoClient = true
-            this._ss.GetAllPricesShirion().subscribe({
-              next: (res: any) => {
-                console.log(res.recordset);
-
-                this.AllProductsSearch = this._ss.SpecPriceSs = res.recordset
-                for (let z = 0; z < this.AllProductsSearch.length; z++) {
-                  this.AllProductsSearch[z].present = { icon: true, showContent: false }
-                  let str = this.AllProductsSearch[z].Product_Name
-                  let strid = this.AllProductsSearch[z].ProductId
-                  // this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
-                  this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase()
-                  this.AllProductsSearch[z].TeudaQuantity = 0
-                  this.AllProductsSearch[z].TeudaPackQuantity = 0
-                  this.AllProductsSearch[z].TeudaBonusQuantity = 0
-                  this.AllProductsSearch[z].ChangePrice = this.AllProductsSearch[z].NetPrice
-                  this.AllProductsSearch[z].ChangeDiscount = this.AllProductsSearch[z].discount
-                  this.AllProductsSearch[z].TeudaTotalRow = 0
-                  this.AllProductsSearch[z].ShowPrice = this.AllProductsSearch[z].Price
-                  this.AllProductsSearch[z].Heara = 'הוסף הערה...'
-                }
+				this._ss.Mehironim[x].it = this._ss.Mehironim[x].it.toLowerCase()
+				this.FilterMehironim.push({ ...this._ss.Mehironim[x], groupDiscount: relevantDiscounts })
 
-                if (this._ss.OneClientInfo.HM === 1 && this.online === true) {
-                  this.OnMivza = true
-                  this._ss.Mivza().subscribe({
-                    next: res => {
-                      this.OnMivza = false
+				continue;
+			 }
 
-                      this._ss.MivzaA = res
-                      this._ss.MivzaA = this._ss.MivzaA.recordset
-                      for (let z = 0; z < this._ss.MivzaA.length; z++) {
-                        let str = this._ss.MivzaA[z].ItemCode
-                        this._ss.MivzaA[z].ItemCode = str.toString().toLowerCase()
-                      }
-                    }, error: err => {
-                      this.OnMivza = false
-
-                      alert("בעיה בקבלת מבצעים למוצרים");
-
-                    }
-                  }
-                  )
-
-                }
+			 if (this._ss.OneClientInfo.CPL === this._ss.Mehironim[x].pl && this._ss.OneClientInfo.company === this._ss.Mehironim[x].cm) {
+				this._ss.Mehironim[x].it = this._ss.Mehironim[x].it.toLowerCase()
+				this.FilterMehironim.push(this._ss.Mehironim[x])
+			 }
+		  }
 
-                this.AllProducts = this.AllProductsSearch
+		  const productHashMap = this.AllProductsSearch.reduce((acc, product) => {
+			 acc[product.ProductId] = product
+			 return acc
+		  },{})
 
-                if (this.HasMahlakotMain !== 1) {
+        let counter = 0
 
-                  const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+		  for (const mehiron of this.FilterMehironim) {
 
-                  this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+			 const product =  productHashMap[mehiron.it]
 
-                }
+			 if (product) {
 
+				if (product.passedCustGroup) continue;
+
+				if (this._ss.CustomerInformation.BlockCopyCustPrice !== '1') {
+				  product.ShowPrice = mehiron.prc
+				  product.Price = mehiron.prc
+				}
+
+				product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100)
+				product.MinPrice = mehiron.mn
+				product.discount = mehiron.dsc
+				product.CPP = mehiron.prof
+
+				if (mehiron.groupDiscount) {
+				  const isSameIDGRGroupDiscount = mehiron.groupDiscount.find(group => group.gr == product.IDGR)
+				  if (isSameIDGRGroupDiscount) {
+					counter++
+					 product.ChangeDiscount = product.discount = isSameIDGRGroupDiscount.dsc
+					 product.NetPrice = product.Price * ((100 - isSameIDGRGroupDiscount.dsc) / 100)
+					 product.passedCustGroup = true
 
-                this.ExtraInfoClient = false
+				  }
+				}
+			 }
+		  }
 
-                for (let x = 0; x < this.AllProducts.length; x++) {
-                  this.AllProducts[x].TeudaTotalRow =
-                  this.AllProducts[x].TeudaQuantity =
-                  this.AllProducts[x].TeudaPackQuantity =
-                  this.AllProducts[x].TeudaBonusQuantity = 0
-                  this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
-                  this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
-                  this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
-                }
-                setTimeout(() => {
-                  this.FilterProductName()
-                  this.GeneralFunction()
-                }, 200);
+        console.log('passed through groupdiscounts: ', counter);
 
-              }, error: err => {
-                const shirionProducts = localStorage.getItem('ShirionProducts')
-                if (shirionProducts !== null) {
 
-                  this._ss.SpecPriceSs = []
+		  if (this.online === true && this._ss.CustomerInformation.SkipRequest !== '1') {
+
+			 this.performance.push({ name: "start online", time: performance.now()})
+
+			 if (this._ss.DocType === 88) {
+				this.ExtraInfoClient = true
+				this._ss.GetAllPricesShirion().subscribe({
+				  next: (res: any) => {
+					 console.log(res.recordset);
+
+					 this.AllProductsSearch = this._ss.SpecPriceSs = res.recordset
+					 for (let z = 0; z < this.AllProductsSearch.length; z++) {
+						this.AllProductsSearch[z].present = { icon: true, showContent: false }
+						let str = this.AllProductsSearch[z].Product_Name
+						let strid = this.AllProductsSearch[z].ProductId
+						// this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
+						this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase()
+						this.AllProductsSearch[z].TeudaQuantity = 0
+						this.AllProductsSearch[z].TeudaPackQuantity = 0
+						this.AllProductsSearch[z].TeudaBonusQuantity = 0
+						this.AllProductsSearch[z].ChangePrice = this.AllProductsSearch[z].NetPrice
+						this.AllProductsSearch[z].ChangeDiscount = this.AllProductsSearch[z].discount
+						this.AllProductsSearch[z].TeudaTotalRow = 0
+						this.AllProductsSearch[z].ShowPrice = this.AllProductsSearch[z].Price
+						this.AllProductsSearch[z].Heara = 'הוסף הערה...'
+					 }
 
-                  this.ShirionProducts = decompress(shirionProducts)
-                  this.ShirionProducts = JSON.parse(this.ShirionProducts)
+					 if (this._ss.OneClientInfo.HM === 1 && this.online === true) {
+						this.OnMivza = true
+						this._ss.Mivza().subscribe({
+						  next: res => {
+							 this.OnMivza = false
 
-                  for (let x = 0; x < this.ShirionProducts.length; x++) {
+							 this._ss.MivzaA = res
+							 this._ss.MivzaA = this._ss.MivzaA.recordset
+							 for (let z = 0; z < this._ss.MivzaA.length; z++) {
+								let str = this._ss.MivzaA[z].ItemCode
+								this._ss.MivzaA[z].ItemCode = str.toString().toLowerCase()
+							 }
+						  }, error: err => {
+							 this.OnMivza = false
+
+							 alert("בעיה בקבלת מבצעים למוצרים");
+
+						  }
+						}
+						)
+
+					 }
+
+					 this.AllProducts = this.AllProductsSearch
 
-                    if (this.ShirionProducts[x].ClientId === this._ss.OneClientInfo.ClientId && this.ShirionProducts[x].company === this._ss.OneClientInfo.company) {
-                      this._ss.SpecPriceSs.push(this.ShirionProducts[x])
-                    }
+					 if (this.HasMahlakotMain !== 1) {
 
-                  }
+						const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-                  this.AllProductsSearch = this._ss.SpecPriceSs
-                  for (let z = 0; z < this.AllProductsSearch.length; z++) {
-                    this.AllProductsSearch[z].present = { icon: true, showContent: false }
-                    // this.AllProductsSearch[z].ProductIdNoChange = this.AllProductsSearch[z].ProductId
-                    let str = this.AllProductsSearch[z].Product_Name
-                    let strid = this.AllProductsSearch[z].ProductId
-                    // this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
-                    this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase()
-                    this.AllProductsSearch[z].TeudaQuantity = 0
-                    this.AllProductsSearch[z].TeudaPackQuantity = 0
-                    this.AllProductsSearch[z].TeudaBonusQuantity = 0
-                    this.AllProductsSearch[z].ChangePrice = this.AllProductsSearch[z].NetPrice
-                    this.AllProductsSearch[z].ChangeDiscount = this.AllProductsSearch[z].discount
-                    this.AllProductsSearch[z].TeudaTotalRow = 0
-                    this.AllProductsSearch[z].ShowPrice = this.AllProductsSearch[z].Price
+						this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
-                  }
+					 }
 
-                  this.AllProducts = this.AllProductsSearch
 
-                  if (this.HasMahlakotMain !== 1) {
+					 this.ExtraInfoClient = false
 
-                    const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+					 for (let x = 0; x < this.AllProducts.length; x++) {
+						this.AllProducts[x].TeudaTotalRow =
+						this.AllProducts[x].TeudaQuantity =
+						this.AllProducts[x].TeudaPackQuantity =
+						this.AllProducts[x].TeudaBonusQuantity = 0
+						this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
+						this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
+						this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
+					 }
+					 setTimeout(() => {
+						this.FilterProductName()
+						this.handleSortProducts()
+						this.GeneralFunction()
+					 }, 200);
 
-                    this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+				  }, error: err => {
+					 const shirionProducts = localStorage.getItem('ShirionProducts')
+					 if (shirionProducts !== null) {
 
-                  }
+						this._ss.SpecPriceSs = []
 
+						this.ShirionProducts = decompress(shirionProducts)
+						this.ShirionProducts = JSON.parse(this.ShirionProducts)
 
-                  this.ExtraInfoClient = false
+						for (let x = 0; x < this.ShirionProducts.length; x++) {
 
-                  for (let x = 0; x < this.AllProducts.length; x++) {
-                    this.AllProducts[x].TeudaTotalRow = 0
-                    this.AllProducts[x].TeudaQuantity = 0
-                    this.AllProducts[x].TeudaPackQuantity = 0
-                    this.AllProducts[x].TeudaBonusQuantity = 0
-                    this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
-                    this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
-                    this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
-                  }
-                  setTimeout(() => {
-                    this.FilterProductName()
-                    this.GeneralFunction()
-                  }, 200);
+						  if (this.ShirionProducts[x].ClientId === this._ss.OneClientInfo.ClientId && this.ShirionProducts[x].company === this._ss.OneClientInfo.company) {
+							 this._ss.SpecPriceSs.push(this.ShirionProducts[x])
+						  }
 
-                } else {
-                  alert("תקלה בקבלת שריון ");
-                  this.router.navigate(['clients'])
+						}
 
-                }
-              }
-            })
+						this.AllProductsSearch = this._ss.SpecPriceSs
+						for (let z = 0; z < this.AllProductsSearch.length; z++) {
+						  this.AllProductsSearch[z].present = { icon: true, showContent: false }
+						  // this.AllProductsSearch[z].ProductIdNoChange = this.AllProductsSearch[z].ProductId
+						  let str = this.AllProductsSearch[z].Product_Name
+						  let strid = this.AllProductsSearch[z].ProductId
+						  // this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
+						  this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase()
+						  this.AllProductsSearch[z].TeudaQuantity = 0
+						  this.AllProductsSearch[z].TeudaPackQuantity = 0
+						  this.AllProductsSearch[z].TeudaBonusQuantity = 0
+						  this.AllProductsSearch[z].ChangePrice = this.AllProductsSearch[z].NetPrice
+						  this.AllProductsSearch[z].ChangeDiscount = this.AllProductsSearch[z].discount
+						  this.AllProductsSearch[z].TeudaTotalRow = 0
+						  this.AllProductsSearch[z].ShowPrice = this.AllProductsSearch[z].Price
 
-          } else {
+						}
 
-            this.ExtraInfoClient = true
+						this.AllProducts = this.AllProductsSearch
 
-            if (this._ss.CustomerInformation.SkipRequest === '2'){
+						if (this.HasMahlakotMain !== 1) {
 
-              this.timeoutID = window.setTimeout(() => {
-                this.prices$.unsubscribe()
-                this.getAllPricesError()
-              }, 20000);
+						  const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-            }
+						  this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
-            this.prices$ = this._ss.GetAllPrices().subscribe({
-              next: (res: any) => {
+						}
 
-                if (this._ss.CustomerInformation.SkipRequest === '2'){
-                  clearTimeout(this.timeoutID)
-                }
 
-                console.log(res)
+						this.ExtraInfoClient = false
 
-                this.Mode = true
+						for (let x = 0; x < this.AllProducts.length; x++) {
+						  this.AllProducts[x].TeudaTotalRow = 0
+						  this.AllProducts[x].TeudaQuantity = 0
+						  this.AllProducts[x].TeudaPackQuantity = 0
+						  this.AllProducts[x].TeudaBonusQuantity = 0
+						  this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
+						  this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
+						  this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
+						}
+						setTimeout(() => {
+						  this.FilterProductName()
+						  this.handleSortProducts()
+						  this.GeneralFunction()
+						}, 200);
 
-                // this._ss.SpecPriceSs = res
-                this._ss.SpecPriceSs = res.recordset
+					 } else {
+						alert("תקלה בקבלת שריון ");
+						this.router.navigate(['clients'])
 
-                if (this._ss.SpecPriceSs.length !== 0) {
+					 }
+				  }
+				})
 
-                  if (this._ss.SpecPriceSs[0].ClientId !== this._ss.OneClientInfo.ClientId) {
+			 } else {
 
-                    alert("ארעה שגיאה ,הנך מועבר לדף לקוחות , אנא נסה שנית")
-                    this.router.navigate(['clients'])
-                  }
+				this.ExtraInfoClient = true
 
-                }
+				if (this._ss.CustomerInformation.SkipRequest === '2'){
 
-                // this.AllProductsSearch = res
-                // this.AllProductsSearch = this.AllProductsSearch.recordset
-                for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
-                  this._ss.SpecPriceSs[z].present = { icon: true, showContent: false }
-                  let str = this._ss.SpecPriceSs[z].Product_Name
-                  let strid = this._ss.SpecPriceSs[z].ProductId
-                  // this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
-                  this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase()
-                  this._ss.SpecPriceSs[z].TeudaQuantity = 0
-                  this._ss.SpecPriceSs[z].TeudaPackQuantity = 0
-                  this._ss.SpecPriceSs[z].TeudaBonusQuantity = 0
-                  this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice
-                  this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount
-                  this._ss.SpecPriceSs[z].TeudaTotalRow = 0
-                  this._ss.SpecPriceSs[z].Heara = 'הוסף הערה...'
-                  this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price
-                }
+				  this.timeoutID = window.setTimeout(() => {
+					 this.prices$.unsubscribe()
+					 this.getAllPricesError()
+				  }, 20000);
 
-                this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs
+				}
 
-                console.log({ _ssSpecPriceSs: this._ss.SpecPriceSs, AllProductsSearch: this.AllProductsSearch })
+				this.prices$ = this._ss.GetAllPrices().subscribe({
+				  next: (res: any) => {
 
-                console.log(this.AllProductsSearch.filter(item=>item.BP || item.BD || item.BB));
+					 if (this._ss.CustomerInformation.SkipRequest === '2'){
+						clearTimeout(this.timeoutID)
+					 }
 
-                console.log({UnBlockQty:this._ss.CustomerInformation.UnBlockQty,doctype:this._ss.DocType});
+					 console.log(res)
 
+					 this.Mode = true
 
-                // Order of products is important
-                const map = new Map()
+					 // this._ss.SpecPriceSs = res
+					 this._ss.SpecPriceSs = res.recordset
 
-                const prodObj = this.AllProductsSearch.reduce((prev, curr) => {
-                  prev.set(curr.ProductId,curr);
-                  return prev;
-                }, map)
+					 if (this._ss.SpecPriceSs.length !== 0) {
 
-                for (let i = 0; i < this._ss.SpecPriceSs.length; i++) {
-                  const product = this._ss.SpecPriceSs[i];
+						if (this._ss.SpecPriceSs[0].ClientId !== this._ss.OneClientInfo.ClientId) {
 
-                  if (prodObj.has(product.ProductId)) {
-                    prodObj.set(product.ProductId, product)
-                  }
-                }
+						  alert("ארעה שגיאה ,הנך מועבר לדף לקוחות , אנא נסה שנית")
+						  this.router.navigate(['clients'])
+						}
 
-                this.AllProductsSearch = Array.from(prodObj.values())
+					 }
 
-                if (this.AllOrder.length > 0) {
-                  for (let x = 0; x < this.AllOrder.length; x++) {
-                    for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-                      if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
-                        this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice
-                        this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount
-                      }
-                    }
+					 // this.AllProductsSearch = res
+					 // this.AllProductsSearch = this.AllProductsSearch.recordset
+					 for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
+						this._ss.SpecPriceSs[z].present = { icon: true, showContent: false }
+						let str = this._ss.SpecPriceSs[z].Product_Name
+						let strid = this._ss.SpecPriceSs[z].ProductId
+						// this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
+						this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase()
+						this._ss.SpecPriceSs[z].TeudaQuantity = 0
+						this._ss.SpecPriceSs[z].TeudaPackQuantity = 0
+						this._ss.SpecPriceSs[z].TeudaBonusQuantity = 0
+						this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice
+						this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount
+						this._ss.SpecPriceSs[z].TeudaTotalRow = 0
+						this._ss.SpecPriceSs[z].Heara = 'הוסף הערה...'
+						this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price
+					 }
 
-                  }
-                }
+					 this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs
 
-                if (this._ss.OneClientInfo.Cm !== "0") {
+					 console.log({ _ssSpecPriceSs: this._ss.SpecPriceSs, AllProductsSearch: this.AllProductsSearch })
 
-                  for (let m = 0; m < this._ss.FilterMigvan.length; m++) {
+					 console.log(this.AllProductsSearch.filter(item=>item.BP || item.BD || item.BB));
 
-                    let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
-                    let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
+					 console.log({UnBlockQty:this._ss.CustomerInformation.UnBlockQty,doctype:this._ss.DocType});
 
-                    if (data === undefined && data2 !== undefined) {
 
-                      this._ss.SpecPriceSs.push(data2)
-                    }
+					 // Order of products is important
+					 const map = new Map()
 
-                  }
+					 const prodObj = this.AllProductsSearch.reduce((prev, curr) => {
+						prev.set(curr.ProductId,curr);
+						return prev;
+					 }, map)
 
-                  this.AllProductsSearch = this._ss.SpecPriceSs
-                  this.OnlyRespondVAllProducts = this._ss.SpecPriceSs
+					 for (let i = 0; i < this._ss.SpecPriceSs.length; i++) {
+						const product = this._ss.SpecPriceSs[i];
 
-                  if (this.AllOrder.length > 0) {
-                    for (let x = 0; x < this.AllOrder.length; x++) {
-                      let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
-                      if (data === undefined) {
-                      } else {
-                        this.HelpAllOrderMigvan.push(this.AllOrder[x])
-                      }
-                    }
+						if (prodObj.has(product.ProductId)) {
+						  prodObj.set(product.ProductId, product)
+						}
+					 }
 
-                    this.AllOrder = this.HelpAllOrderMigvan
+					 this.AllProductsSearch = Array.from(prodObj.values())
 
-                  }
+					 if (this.AllOrder.length > 0) {
+						for (let x = 0; x < this.AllOrder.length; x++) {
+						  for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
+							 if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
+								this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice
+								this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount
+							 }
+						  }
 
-                  if (this.HasMahlakotMain !== 1) {
+						}
+					 }
 
-                    const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+					 if (this._ss.OneClientInfo.Cm !== "0") {
 
-                    this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+						for (let m = 0; m < this._ss.FilterMigvan.length; m++) {
 
-                  }
+						  let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
+						  let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
 
-                } else {
+						  if (data === undefined && data2 !== undefined) {
 
-                  //--בדיקה לפתיחת מחיר לפי תעודה
-                  if (this._ss.DocTypeShrion === 2) {
-                    for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                      this.AllProductsSearch[x].BP = 0
-                      this.AllProductsSearch[x].BD = 0
-                    }
-                  }
-                  //--בדיקה לפתיחת מחיר לפי תעודה
+							 this._ss.SpecPriceSs.push(data2)
+						  }
 
-                  this._ss.SpecPriceSs = this.AllProductsSearch
-                  this.OnlyRespondVAllProducts = this.AllProductsSearch
+						}
 
-                }
+						this.AllProductsSearch = this._ss.SpecPriceSs
+						this.OnlyRespondVAllProducts = this._ss.SpecPriceSs
 
-          this.performance.push({ name: "cm 0", time: performance.now()})
+						if (this.AllOrder.length > 0) {
+						  for (let x = 0; x < this.AllOrder.length; x++) {
+							 let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
+							 if (data === undefined) {
+							 } else {
+								this.HelpAllOrderMigvan.push(this.AllOrder[x])
+							 }
+						  }
 
-                //--טבלת מבצע
-                if (this._ss.OneClientInfo.HM === 1 && this.online === true) {
-                  this.OnMivza = true
-                  this._ss.Mivza().subscribe({
-                    next: res => {
-                      this.OnMivza = false
+						  this.AllOrder = this.HelpAllOrderMigvan
 
-                      this.ExtraInfoClient = false
+						}
 
-                      if (this._ss.CustomerInformation.CustExtra1 === '1') {
-                        this.RefreshMlay()
-                      }
+						if (this.HasMahlakotMain !== 1) {
 
-                      this._ss.MivzaA = res
-                      this._ss.MivzaA = this._ss.MivzaA.recordset
-                      for (let z = 0; z < this._ss.MivzaA.length; z++) {
-                        let str = this._ss.MivzaA[z].ItemCode
-                        this._ss.MivzaA[z].ItemCode = str.toString().toLowerCase()
-                      }
+						  const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-                      if (this._ss.MivzaA.length === 0 && this.OnlyRespondVAllProducts.length !== 0) {
+						  this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
-                        for (let x = 0; x < this.OnlyRespondVAllProducts.length; x++) {
+						}
 
-                          if (this.OnlyRespondVAllProducts[x].discount !== 0) {
+					 } else {
 
-                            this._ss.MivzaA.push({
-                              ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
-                              FromQty: 1,
-                              ToQty: 9999,
-                              PriceGet: this.OnlyRespondVAllProducts[x].Price,
-                              NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
-                              DiscountGet: this.OnlyRespondVAllProducts[x].discount,
-                              BonusGet: 0,
-                              Level: 1,
-                              company: this._ss.OneClientInfo.company
-                            })
+						//--בדיקה לפתיחת מחיר לפי תעודה
+						if (this._ss.DocTypeShrion === 2) {
+						  for (let x = 0; x < this.AllProductsSearch.length; x++) {
+							 this.AllProductsSearch[x].BP = 0
+							 this.AllProductsSearch[x].BD = 0
+						  }
+						}
+						//--בדיקה לפתיחת מחיר לפי תעודה
 
-                          }
+						this._ss.SpecPriceSs = this.AllProductsSearch
+						this.OnlyRespondVAllProducts = this.AllProductsSearch
 
-                        }
+					 }
 
-                      }
+			 this.performance.push({ name: "cm 0", time: performance.now()})
 
-                    }, error: err => {
-                      this.OnMivza = false
-                      this.ExtraInfoClient = false
+					 //--טבלת מבצע
+					 if (this._ss.OneClientInfo.HM === 1 && this.online === true) {
+						this.OnMivza = true
+						this._ss.Mivza().subscribe({
+						  next: res => {
+							 this.OnMivza = false
 
-                      alert("תקלה בקבלת מבצעים למוצרים");
+							 this.ExtraInfoClient = false
 
-                    }
-                  }
-                  )
+							 if (this._ss.CustomerInformation.CustExtra1 === '1') {
+								this.RefreshMlay()
+							 }
 
-                } else {
+							 this._ss.MivzaA = res
+							 this._ss.MivzaA = this._ss.MivzaA.recordset
+							 for (let z = 0; z < this._ss.MivzaA.length; z++) {
+								let str = this._ss.MivzaA[z].ItemCode
+								this._ss.MivzaA[z].ItemCode = str.toString().toLowerCase()
+							 }
 
-                  this.ExtraInfoClient = false
+							 if (this._ss.MivzaA.length === 0 && this.OnlyRespondVAllProducts.length !== 0) {
 
-                  if (this._ss.CustomerInformation.CustExtra1 === '1') {
-                    this.RefreshMlay()
-                  }
+								for (let x = 0; x < this.OnlyRespondVAllProducts.length; x++) {
 
-                  if (this.OnlyRespondVAllProducts.length !== 0) {
+								  if (this.OnlyRespondVAllProducts[x].discount !== 0) {
 
-                    this._ss.MivzaA = []
+									 this._ss.MivzaA.push({
+										ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
+										FromQty: 1,
+										ToQty: 9999,
+										PriceGet: this.OnlyRespondVAllProducts[x].Price,
+										NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
+										DiscountGet: this.OnlyRespondVAllProducts[x].discount,
+										BonusGet: 0,
+										Level: 1,
+										company: this._ss.OneClientInfo.company
+									 })
 
-                    for (let x = 0; x < this.OnlyRespondVAllProducts.length; x++) {
+								  }
 
-                      if (this.OnlyRespondVAllProducts[x].discount !== 0) {
+								}
 
-                        this._ss.MivzaA.push({
-                          ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
-                          FromQty: 1,
-                          ToQty: 9999,
-                          PriceGet: this.OnlyRespondVAllProducts[x].Price,
-                          NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
-                          DiscountGet: this.OnlyRespondVAllProducts[x].discount,
-                          BonusGet: 0,
-                          Level: 1,
-                          company: this._ss.OneClientInfo.company
-                        })
+							 }
 
-                      }
+						  }, error: err => {
+							 this.OnMivza = false
+							 this.ExtraInfoClient = false
 
-                    }
+							 alert("תקלה בקבלת מבצעים למוצרים");
 
-                  }
-                }
-                //--טבלת מבצע
+						  }
+						}
+						)
 
-                //--נקנו לאחרונה
+					 } else {
 
-                if (this.IsHistFirst === '1') {
-                  this.performance.push({ name: "isHistFirst 1", time: performance.now()})
-                  for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                    if (this._ss.DocType === 74) {
-                      this.AllProductsSearch[x].qt = 0
-                    }
-                    if (this.AllProductsSearch[x].NumOfTimes > 0) {
-                      this.SaveSectionSearch.push(this.AllProductsSearch[x])
-                    }
-                  }
+						this.ExtraInfoClient = false
 
+						if (this._ss.CustomerInformation.CustExtra1 === '1') {
+						  this.RefreshMlay()
+						}
 
-                  if (this.SaveSectionSearch.length !== 0) {
+						if (this.OnlyRespondVAllProducts.length !== 0) {
 
-                    if (this.SeeDateOrNumOfTimes === 'true') {
+						  this._ss.MivzaA = []
 
-                      this.SaveSectionSearch = this.SaveSectionSearchOnlySpecPricessOrderByDate
+						  for (let x = 0; x < this.OnlyRespondVAllProducts.length; x++) {
 
-                    } else {
+							 if (this.OnlyRespondVAllProducts[x].discount !== 0) {
 
-                      this.SaveSectionSearch.sort(function (a, b) {
-                        return b.NumOfTimes - a.NumOfTimes;
-                      });
+								this._ss.MivzaA.push({
+								  ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
+								  FromQty: 1,
+								  ToQty: 9999,
+								  PriceGet: this.OnlyRespondVAllProducts[x].Price,
+								  NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
+								  DiscountGet: this.OnlyRespondVAllProducts[x].discount,
+								  BonusGet: 0,
+								  Level: 1,
+								  company: this._ss.OneClientInfo.company
+								})
 
-                    }
+							 }
 
-                    this.SearchProductInAllProducts = true
-                    this.ChoosenSection = "נקנו לאחרונה"
-                    this.LastBoughtOn = true
+						  }
 
-                    this.AllProducts = this.SaveSectionSearch
+						}
+					 }
+					 //--טבלת מבצע
 
-                    if (this.HasMainGroup !== "1") {
+					 //--נקנו לאחרונה
 
-                      const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
+					 if (this.IsHistFirst === '1') {
+						this.performance.push({ name: "isHistFirst 1", time: performance.now()})
+						for (let x = 0; x < this.AllProductsSearch.length; x++) {
+						  if (this._ss.DocType === 74) {
+							 this.AllProductsSearch[x].qt = 0
+						  }
+						  if (this.AllProductsSearch[x].NumOfTimes > 0) {
+							 this.SaveSectionSearch.push(this.AllProductsSearch[x])
+						  }
+						}
 
-                      this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
 
-                    }
+						if (this.SaveSectionSearch.length !== 0) {
 
-                  } else {
+						  if (this.SeeDateOrNumOfTimes === 'true') {
 
-                    this.AllProducts = this.AllProductsSearch
+							 this.SaveSectionSearch = this.SaveSectionSearchOnlySpecPricessOrderByDate
 
-                    if (this.HasMahlakotMain !== 1) {
+						  } else {
 
-                      const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+							if (!this._ss.CustomerInformation.SortProductsBy || this._ss.CustomerInformation.SortProductsBy ==='0'){
 
-                      this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+								this.SaveSectionSearch.sort(function (a, b) {
+									return b.NumOfTimes - a.NumOfTimes;
+								});
+							}
 
-                    }
-                  }
-                } else {
-                  this.performance.push({ name: "isHistFirst 2", time: performance.now()})
+						  }
 
-                  for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                    if (this._ss.DocType === 74) {
-                      this.AllProductsSearch[x].qt = 0
-                    }
-                    this.AllProducts = this.AllProductsSearch
-                  }
+						  this.SearchProductInAllProducts = true
+						  this.ChoosenSection = "נקנו לאחרונה"
+						  this.LastBoughtOn = true
 
-                  if (this.HasMahlakotMain !== 1) {
+						  this.AllProducts = this.SaveSectionSearch
 
-                    const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+						  if (this.HasMainGroup !== "1") {
 
-                    this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+							 const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
 
-                  }
-                }
+							 this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
 
-                //--נקנו לאחרונה
+						  }
 
+						} else {
 
-                this.ExtraInfoClient = false
+						  this.AllProducts = this.AllProductsSearch
 
-                for (let x = 0; x < this.AllProducts.length; x++) {
-                  this.AllProducts[x].TeudaTotalRow = 0
-                  this.AllProducts[x].TeudaQuantity = 0
-                  this.AllProducts[x].TeudaPackQuantity = 0
-                  this.AllProducts[x].TeudaBonusQuantity = 0
-                  this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
-                  this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
-                  this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
-                }
+						  if (this.HasMahlakotMain !== 1) {
 
-                this.performance.push({ name: "before filter", time: performance.now()})
-                setTimeout(() => {
-                  this.FilterProductName()
-                  this.GeneralFunction()
-                }, 200);
+							 const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-              }, error: err => {
+							 this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
+						  }
+						}
+					 } else {
+						this.performance.push({ name: "isHistFirst 2", time: performance.now()})
 
+						for (let x = 0; x < this.AllProductsSearch.length; x++) {
+						  if (this._ss.DocType === 74) {
+							 this.AllProductsSearch[x].qt = 0
+						  }
+						  this.AllProducts = this.AllProductsSearch
+						}
 
-                this.Mode = false
-                /////////
-                if (this._ss.AllProductsInfo !== null && this._ss.AllProductsPricess !== null) {
+						if (this.HasMahlakotMain !== 1) {
 
-                  this._ss.SpecPriceSs = []
+						  const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-                  // for (const price of this._ss.AllProductsPricess) {
-                  //   price.it = price.toString().toLowerCase()
-                  // }
+						  this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
+						}
+					 }
 
-                  // * hijacked filter to lower the loop counts
-                  const relevantPrices = this._ss.AllProductsPricess.filter(prdprice => {
-                    prdprice.it = prdprice.it.toString().toLowerCase();
-                    return prdprice.ClientId == this._ss.OneClientInfo.ClientId
-                  })
+					 //--נקנו לאחרונה
 
-                  // TODO - refactor to use a map instead of a loop
-                  for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                    for (let y = 0; y < relevantPrices.length; y++) {
-                      // let strid = relevantPrices[y].it
-                      // relevantPrices[y].it = strid.toString().toLowerCase()
-                      if (relevantPrices[y].ClientId === this._ss.OneClientInfo.ClientId && relevantPrices[y].it === this.AllProductsSearch[x].ProductId) {
-                        this.AllProductsSearch[x].Price = relevantPrices[y].prc
-                        this.AllProductsSearch[x].discount = relevantPrices[y].dsc
-                        this.AllProductsSearch[x].MinPrice = relevantPrices[y].mn
-                        this.AllProductsSearch[x].CPP = relevantPrices[y].prof
-                        this._ss.SpecPriceSs.push(this.AllProductsSearch[x])
-                      }
-                    }
-                  }
 
-                  for (let x = 0; x < this._ss.AllProductsInfo.length; x++) {
-                    if (this._ss.AllProductsInfo[x].ClientId === this._ss.OneClientInfo.ClientId && this._ss.AllProductsInfo[x].company === this._ss.OneClientInfo.company) {
-                      this._ss.SpecPriceSs.push(this._ss.AllProductsInfo[x])
-                    }
-                  }
+					 this.ExtraInfoClient = false
 
-                  console.log(this.AllProductsSearch)
-                  console.log(this._ss.SpecPriceSs)
+					 for (let x = 0; x < this.AllProducts.length; x++) {
+						this.AllProducts[x].TeudaTotalRow = 0
+						this.AllProducts[x].TeudaQuantity = 0
+						this.AllProducts[x].TeudaPackQuantity = 0
+						this.AllProducts[x].TeudaBonusQuantity = 0
+						this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
+						this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
+						this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
+					 }
 
-                  for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                    for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-                      if (this.AllProductsSearch[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this._ss.SpecPriceSs[y].NumOfTimes > 0) {
-                        this.AllProductsSearch[x] = this._ss.SpecPriceSs[y]
-                      }
-                    }
-                  }
+					 this.performance.push({ name: "before filter", time: performance.now()})
+					 setTimeout(() => {
+						this.FilterProductName()
+						this.handleSortProducts()
+						this.GeneralFunction()
+					 }, 200);
 
-                  for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
-                    this._ss.SpecPriceSs[z].present = { icon: true, showContent: false }
-                    let str = this._ss.SpecPriceSs[z].Product_Name
-                    let strid = this._ss.SpecPriceSs[z].ProductId
-                    // this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
-                    this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase()
-                    this._ss.SpecPriceSs[z].TeudaQuantity = 0
-                    this._ss.SpecPriceSs[z].TeudaPackQuantity = 0
-                    this._ss.SpecPriceSs[z].TeudaBonusQuantity = 0
-                    this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice
-                    this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount
-                    this._ss.SpecPriceSs[z].TeudaTotalRow = 0
-                    this._ss.SpecPriceSs[z].Heara = 'הוסף הערה...'
-                    this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price
-                  }
+				  }, error: err => {
 
-                  this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs
 
 
-                  for (let x = 0; x < this._ss.SpecPriceSs.length; x++) {
-                    for (let y = 0; y < this.AllProductsSearch.length; y++) {
-                      if (this._ss.SpecPriceSs[x].ProductId === this.AllProductsSearch[y].ProductId) {
-                        this.AllProductsSearch[y] = this._ss.SpecPriceSs[x]
+					 this.Mode = false
+					 /////////
+					 if (this._ss.AllProductsInfo !== null && this._ss.AllProductsPricess !== null) {
 
-                      }
+						this._ss.SpecPriceSs = []
 
-                    }
-                  }
+						// for (const price of this._ss.AllProductsPricess) {
+						//   price.it = price.toString().toLowerCase()
+						// }
 
-                  if (this.AllOrder.length > 0) {
-                    for (let x = 0; x < this.AllOrder.length; x++) {
-                      for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-                        if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
-                          this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice
-                          this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount
-                        }
-                      }
 
-                    }
-                  }
+						// * hijacked filter to lower the loop counts
+						const relevantPrices = this._ss.AllProductsPricess.filter(prdprice => {
+						  prdprice.it = prdprice.it.toString().toLowerCase();
+						  return prdprice.ClientId == this._ss.OneClientInfo.ClientId
+						})
 
-                  if (this._ss.OneClientInfo.Cm !== "0") {
+						// TODO - refactor to use a map instead of a loop
+						for (let x = 0; x < this.AllProductsSearch.length; x++) {
+						  for (let y = 0; y < relevantPrices.length; y++) {
+							 // let strid = relevantPrices[y].it
+							 // relevantPrices[y].it = strid.toString().toLowerCase()
+							 if (relevantPrices[y].ClientId === this._ss.OneClientInfo.ClientId && relevantPrices[y].it === this.AllProductsSearch[x].ProductId) {
+								this.AllProductsSearch[x].Price = relevantPrices[y].prc
+								this.AllProductsSearch[x].discount = relevantPrices[y].dsc
+								this.AllProductsSearch[x].MinPrice = relevantPrices[y].mn
+								this.AllProductsSearch[x].CPP = relevantPrices[y].prof
+								this._ss.SpecPriceSs.push(this.AllProductsSearch[x])
+							 }
+						  }
+						}
 
-                    for (let m = 0; m < this._ss.FilterMigvan.length; m++) {
+						for (let x = 0; x < this._ss.AllProductsInfo.length; x++) {
+						  if (this._ss.AllProductsInfo[x].ClientId === this._ss.OneClientInfo.ClientId && this._ss.AllProductsInfo[x].company === this._ss.OneClientInfo.company) {
+							 this._ss.SpecPriceSs.push(this._ss.AllProductsInfo[x])
+						  }
+						}
 
-                      let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
-                      let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
+						console.log(this.AllProductsSearch)
+						console.log(this._ss.SpecPriceSs)
 
-                      if (data === undefined && data2 !== undefined) {
+						for (let x = 0; x < this.AllProductsSearch.length; x++) {
+						  for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
+							 if (this.AllProductsSearch[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this._ss.SpecPriceSs[y].NumOfTimes > 0) {
+								this.AllProductsSearch[x] = this._ss.SpecPriceSs[y]
+							 }
+						  }
+						}
 
-                        this._ss.SpecPriceSs.push(data2)
-                      }
+						for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
+						  this._ss.SpecPriceSs[z].present = { icon: true, showContent: false }
+						  let str = this._ss.SpecPriceSs[z].Product_Name
+						  let strid = this._ss.SpecPriceSs[z].ProductId
+						  // this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
+						  this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase()
+						  this._ss.SpecPriceSs[z].TeudaQuantity = 0
+						  this._ss.SpecPriceSs[z].TeudaPackQuantity = 0
+						  this._ss.SpecPriceSs[z].TeudaBonusQuantity = 0
+						  this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice
+						  this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount
+						  this._ss.SpecPriceSs[z].TeudaTotalRow = 0
+						  this._ss.SpecPriceSs[z].Heara = 'הוסף הערה...'
+						  this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price
+						}
 
-                    }
+						this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs
 
-                    this.AllProductsSearch = this._ss.SpecPriceSs
-                    this.OnlyRespondVAllProducts = this._ss.SpecPriceSs
-                    if (this.AllOrder.length > 0) {
-                      for (let x = 0; x < this.AllOrder.length; x++) {
-                        let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
-                        if (data === undefined) {
-                        } else {
-                          this.HelpAllOrderMigvan.push(this.AllOrder[x])
-                        }
-                      }
 
-                      this.AllOrder = this.HelpAllOrderMigvan
+						for (let x = 0; x < this._ss.SpecPriceSs.length; x++) {
+						  for (let y = 0; y < this.AllProductsSearch.length; y++) {
+							 if (this._ss.SpecPriceSs[x].ProductId === this.AllProductsSearch[y].ProductId) {
+								this.AllProductsSearch[y] = this._ss.SpecPriceSs[x]
 
-                    }
+							 }
 
-                    if (this.HasMahlakotMain !== 1) {
+						  }
+						}
 
-                      const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+						if (this.AllOrder.length > 0) {
+						  for (let x = 0; x < this.AllOrder.length; x++) {
+							 for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
+								if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
+								  this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice
+								  this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount
+								}
+							 }
 
-                      this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+						  }
+						}
 
-                    }
+						if (this._ss.OneClientInfo.Cm !== "0") {
 
-                  } else {
+						  for (let m = 0; m < this._ss.FilterMigvan.length; m++) {
 
-                    //--בדיקה לפתיחת מחיר לפי תעודה
-                    if (this._ss.DocTypeShrion === 2) {
-                      for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                        this.AllProductsSearch[x].BP = 0
-                        this.AllProductsSearch[x].BD = 0
-                      }
-                    }
-                    //--בדיקה לפתיחת מחיר לפי תעודה
+							 let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
+							 let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
 
-                    this._ss.SpecPriceSs = this.AllProductsSearch
-                    this.OnlyRespondVAllProducts = this.AllProductsSearch
+							 if (data === undefined && data2 !== undefined) {
 
-                  }
-                  //--טבלת מבצע
+								this._ss.SpecPriceSs.push(data2)
+							 }
 
-                  this._ss.MivzaA = []
+						  }
 
-                  for (let x = 0; x < this.OnlyRespondVAllProducts.length; x++) {
+						  this.AllProductsSearch = this._ss.SpecPriceSs
+						  this.OnlyRespondVAllProducts = this._ss.SpecPriceSs
+						  if (this.AllOrder.length > 0) {
+							 for (let x = 0; x < this.AllOrder.length; x++) {
+								let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
+								if (data === undefined) {
+								} else {
+								  this.HelpAllOrderMigvan.push(this.AllOrder[x])
+								}
+							 }
 
-                    if (this.OnlyRespondVAllProducts[x].discount !== 0) {
+							 this.AllOrder = this.HelpAllOrderMigvan
 
-                      this._ss.MivzaA.push({
-                        ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
-                        FromQty: 1,
-                        ToQty: 9999,
-                        PriceGet: this.OnlyRespondVAllProducts[x].Price,
-                        NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
-                        DiscountGet: this.OnlyRespondVAllProducts[x].discount,
-                        BonusGet: 0,
-                        Level: 1,
-                        company: this._ss.OneClientInfo.company
-                      })
+						  }
 
-                    }
+						  if (this.HasMahlakotMain !== 1) {
 
-                  }
+							 const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-                  //--טבלת מבצע
+							 this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
-                  //--נקנו לאחרונה
+						  }
 
-                  if (this.IsHistFirst === '1') {
-                    for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                      if (this._ss.DocType === 74) {
-                        this.AllProductsSearch[x].qt = 0
-                      }
-                      if (this.AllProductsSearch[x].NumOfTimes > 0) {
-                        this.SaveSectionSearch.push(this.AllProductsSearch[x])
-                      }
-                    }
-                    if (this.SaveSectionSearch.length !== 0) {
+						} else {
 
-                      if (this.SeeDateOrNumOfTimes === 'true') {
+						  //--בדיקה לפתיחת מחיר לפי תעודה
+						  if (this._ss.DocTypeShrion === 2) {
+							 for (let x = 0; x < this.AllProductsSearch.length; x++) {
+								this.AllProductsSearch[x].BP = 0
+								this.AllProductsSearch[x].BD = 0
+							 }
+						  }
+						  //--בדיקה לפתיחת מחיר לפי תעודה
 
-                        this.SaveSectionSearch = this.SaveSectionSearchOnlySpecPricessOrderByDate
+						  this._ss.SpecPriceSs = this.AllProductsSearch
+						  this.OnlyRespondVAllProducts = this.AllProductsSearch
 
-                      } else {
+						}
+						//--טבלת מבצע
 
-                        this.SaveSectionSearch.sort(function (a, b) {
-                          return b.NumOfTimes - a.NumOfTimes;
-                        });
+						this._ss.MivzaA = []
 
-                      }
+						for (let x = 0; x < this.OnlyRespondVAllProducts.length; x++) {
 
-                      this.SearchProductInAllProducts = true
-                      this.ChoosenSection = "נקנו לאחרונה"
-                      this.LastBoughtOn = true
+						  if (this.OnlyRespondVAllProducts[x].discount !== 0) {
 
-                      this.AllProducts = this.SaveSectionSearch
+							 this._ss.MivzaA.push({
+								ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
+								FromQty: 1,
+								ToQty: 9999,
+								PriceGet: this.OnlyRespondVAllProducts[x].Price,
+								NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
+								DiscountGet: this.OnlyRespondVAllProducts[x].discount,
+								BonusGet: 0,
+								Level: 1,
+								company: this._ss.OneClientInfo.company
+							 })
 
-                      if (this.HasMainGroup !== "1") {
+						  }
 
-                        const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
+						}
 
-                        this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
+						//--טבלת מבצע
 
-                      }
+						//--נקנו לאחרונה
 
-                    } else {
+						if (this.IsHistFirst === '1') {
+						  for (let x = 0; x < this.AllProductsSearch.length; x++) {
+							 if (this._ss.DocType === 74) {
+								this.AllProductsSearch[x].qt = 0
+							 }
+							 if (this.AllProductsSearch[x].NumOfTimes > 0) {
+								this.SaveSectionSearch.push(this.AllProductsSearch[x])
+							 }
+						  }
+						  if (this.SaveSectionSearch.length !== 0) {
 
-                      this.AllProducts = this.AllProductsSearch
+							 if (this.SeeDateOrNumOfTimes === 'true') {
 
-                      if (this.HasMahlakotMain !== 1) {
+								this.SaveSectionSearch = this.SaveSectionSearchOnlySpecPricessOrderByDate
 
-                        const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+							 } else {
 
-                        this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+								if (!this._ss.CustomerInformation.SortProductsBy || this._ss.CustomerInformation.SortProductsBy ==='0'){
 
-                      }
-                    }
-                  } else {
-                    for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                      if (this._ss.DocType === 74) {
-                        this.AllProductsSearch[x].qt = 0
-                      }
-                      this.AllProducts = this.AllProductsSearch
-                    }
+								this.SaveSectionSearch.sort(function (a, b) {
+								  return b.NumOfTimes - a.NumOfTimes;
+								});
+							}
 
-                    if (this.HasMahlakotMain !== 1) {
+							 }
 
-                      const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+							 this.SearchProductInAllProducts = true
+							 this.ChoosenSection = "נקנו לאחרונה"
+							 this.LastBoughtOn = true
 
-                      this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+							 this.AllProducts = this.SaveSectionSearch
 
-                    }
-                  }
+							 if (this.HasMainGroup !== "1") {
 
-                  //--נקנו לאחרונה
+								const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
 
+								this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
 
-                  this.ExtraInfoClient = false
+							 }
 
-                  for (let x = 0; x < this.AllProducts.length; x++) {
-                    this.AllProducts[x].TeudaTotalRow = 0
-                    this.AllProducts[x].TeudaQuantity = 0
-                    this.AllProducts[x].TeudaPackQuantity = 0
-                    this.AllProducts[x].TeudaBonusQuantity = 0
-                    this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
-                    this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
-                    this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
-                  }
-                  setTimeout(() => {
-                    this.FilterProductName()
-                    this.GeneralFunction()
-                  }, 200);
-                } else {
-                  this.AllProducts = this.AllProductsSearch
+						  } else {
 
+							 this.AllProducts = this.AllProductsSearch
 
-                  this.ExtraInfoClient = false
-                  setTimeout(() => {
-                    this.FilterProductName()
-                    this.GeneralFunction()
-                  }, 200);
-                }
+							 if (this.HasMahlakotMain !== 1) {
 
+								const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-              }
-            }
-            )
+								this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
+							 }
+						  }
+						} else {
+						  for (let x = 0; x < this.AllProductsSearch.length; x++) {
+							 if (this._ss.DocType === 74) {
+								this.AllProductsSearch[x].qt = 0
+							 }
+							 this.AllProducts = this.AllProductsSearch
+						  }
 
-          }
+						  if (this.HasMahlakotMain !== 1) {
 
-        } else {
+							 const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-          this.Mode = this.online
+							 this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
-          if (this._ss.DocType === 88) {
+						  }
+						}
 
-            if (localStorage.getItem('ShirionProducts') !== null) {
+						//--נקנו לאחרונה
 
-              this._ss.SpecPriceSs = []
 
-              this.ShirionProducts = decompress(localStorage.getItem('ShirionProducts'))
-              this.ShirionProducts = JSON.parse(this.ShirionProducts)
+						this.ExtraInfoClient = false
 
-              for (let x = 0; x < this.ShirionProducts.length; x++) {
+						for (let x = 0; x < this.AllProducts.length; x++) {
+						  this.AllProducts[x].TeudaTotalRow = 0
+						  this.AllProducts[x].TeudaQuantity = 0
+						  this.AllProducts[x].TeudaPackQuantity = 0
+						  this.AllProducts[x].TeudaBonusQuantity = 0
+						  this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
+						  this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
+						  this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
+						}
+						setTimeout(() => {
+						  this.FilterProductName()
+						  this.handleSortProducts()
+						  this.GeneralFunction()
+						}, 200);
+					 } else {
+						this.AllProducts = this.AllProductsSearch
 
-                if (this.ShirionProducts[x].ClientId === this._ss.OneClientInfo.ClientId && this.ShirionProducts[x].company === this._ss.OneClientInfo.company) {
-                  this._ss.SpecPriceSs.push(this.ShirionProducts[x])
-                }
 
-              }
+						this.ExtraInfoClient = false
+						setTimeout(() => {
+						  this.FilterProductName()
+						  this.handleSortProducts()
+						  this.GeneralFunction()
+						}, 200);
+					 }
 
-              this.AllProductsSearch = this._ss.SpecPriceSs
-              for (let z = 0; z < this.AllProductsSearch.length; z++) {
-                this.AllProductsSearch[z].present = { icon: true, showContent: false }
-                // this.AllProductsSearch[z].ProductIdNoChange = this.AllProductsSearch[z].ProductId
-                let str = this.AllProductsSearch[z].Product_Name
-                let strid = this.AllProductsSearch[z].ProductId
-                // this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
-                this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase()
-                this.AllProductsSearch[z].TeudaQuantity = 0
-                this.AllProductsSearch[z].TeudaPackQuantity = 0
-                this.AllProductsSearch[z].TeudaBonusQuantity = 0
-                this.AllProductsSearch[z].ChangePrice = this.AllProductsSearch[z].NetPrice
-                this.AllProductsSearch[z].ChangeDiscount = this.AllProductsSearch[z].discount
-                this.AllProductsSearch[z].TeudaTotalRow = 0
-                this.AllProductsSearch[z].Heara = 'הוסף הערה...'
-                this.AllProductsSearch[z].ShowPrice = this.AllProductsSearch[z].Price
-              }
 
-              this.AllProducts = this.AllProductsSearch
+				  }
+				}
+				)
 
-              const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-              this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+			 }
 
+		  } else {
 
-              this.ExtraInfoClient = false
+			 this.Mode = this.online
 
-              for (let x = 0; x < this.AllProducts.length; x++) {
-                this.AllProducts[x].TeudaTotalRow = 0
-                this.AllProducts[x].TeudaQuantity = 0
-                this.AllProducts[x].TeudaPackQuantity = 0
-                this.AllProducts[x].TeudaBonusQuantity = 0
-                this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
-                this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
-                this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
-              }
-              setTimeout(() => {
-                this.FilterProductName()
-                this.GeneralFunction()
-              }, 200);
+			 if (this._ss.DocType === 88) {
 
-            } else {
-              alert("תקלה בקבלת שריון ");
-              this.router.navigate(['clients'])
+				if (localStorage.getItem('ShirionProducts') !== null) {
 
-            }
+				  this._ss.SpecPriceSs = []
 
-          } else {
+				  this.ShirionProducts = decompress(localStorage.getItem('ShirionProducts'))
+				  this.ShirionProducts = JSON.parse(this.ShirionProducts)
 
-            /////////
-            if (this._ss.AllProductsInfo !== null && this._ss.AllProductsPricess !== null) {
+				  for (let x = 0; x < this.ShirionProducts.length; x++) {
 
-              this._ss.SpecPriceSs = []
+					 if (this.ShirionProducts[x].ClientId === this._ss.OneClientInfo.ClientId && this.ShirionProducts[x].company === this._ss.OneClientInfo.company) {
+						this._ss.SpecPriceSs.push(this.ShirionProducts[x])
+					 }
 
-              const relevantPrices = this._ss.AllProductsPricess.filter(prdprice => {
-                prdprice.it = prdprice.it.toString().toLowerCase()
-                return prdprice.ClientId == this._ss.OneClientInfo.ClientId
-              });
+				  }
 
+				  this.AllProductsSearch = this._ss.SpecPriceSs
+				  for (let z = 0; z < this.AllProductsSearch.length; z++) {
+					 this.AllProductsSearch[z].present = { icon: true, showContent: false }
+					 // this.AllProductsSearch[z].ProductIdNoChange = this.AllProductsSearch[z].ProductId
+					 let str = this.AllProductsSearch[z].Product_Name
+					 let strid = this.AllProductsSearch[z].ProductId
+					 // this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
+					 this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase()
+					 this.AllProductsSearch[z].TeudaQuantity = 0
+					 this.AllProductsSearch[z].TeudaPackQuantity = 0
+					 this.AllProductsSearch[z].TeudaBonusQuantity = 0
+					 this.AllProductsSearch[z].ChangePrice = this.AllProductsSearch[z].NetPrice
+					 this.AllProductsSearch[z].ChangeDiscount = this.AllProductsSearch[z].discount
+					 this.AllProductsSearch[z].TeudaTotalRow = 0
+					 this.AllProductsSearch[z].Heara = 'הוסף הערה...'
+					 this.AllProductsSearch[z].ShowPrice = this.AllProductsSearch[z].Price
+				  }
 
-              for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                for (let y = 0; y < relevantPrices.length; y++) {
-                  // let strid = relevantPrices[y].it
-                  // relevantPrices[y].it = strid.toString().toLowerCase()
-                  if (relevantPrices[y].it === this.AllProductsSearch[x].ProductId) {
-                    this.AllProductsSearch[x].Price = relevantPrices[y].prc
-                    this.AllProductsSearch[x].discount = relevantPrices[y].dsc
-                    this.AllProductsSearch[x].MinPrice = relevantPrices[y].mn
-                    this.AllProductsSearch[x].CPP = relevantPrices[y].prof
-                    this._ss.SpecPriceSs.push(this.AllProductsSearch[x])
-                  }
-                }
-              }
+				  this.AllProducts = this.AllProductsSearch
 
+				  const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-              for (let x = 0; x < this._ss.AllProductsInfo.length; x++) {
-                if (this._ss.AllProductsInfo[x].ClientId === this._ss.OneClientInfo.ClientId && this._ss.AllProductsInfo[x].company === this._ss.OneClientInfo.company) {
-                  this._ss.SpecPriceSs.push(this._ss.AllProductsInfo[x])
-                }
-              }
+				  this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
-              this.performance.push({ name: 'before specpricesswithnumoftimes', time: performance.now() })
 
-              const specPriceSsWithNumOfTimes = this._ss.SpecPriceSs.filter(spec => spec.NumOfTimes > 0)
+				  this.ExtraInfoClient = false
 
-              for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                for (let y = 0; y < specPriceSsWithNumOfTimes.length; y++) {
-                  if (this.AllProductsSearch[x].ProductId === specPriceSsWithNumOfTimes[y].ProductId) {
-                    this.AllProductsSearch[x] = specPriceSsWithNumOfTimes[y]
-                  }
-                }
-              }
+				  for (let x = 0; x < this.AllProducts.length; x++) {
+					 this.AllProducts[x].TeudaTotalRow = 0
+					 this.AllProducts[x].TeudaQuantity = 0
+					 this.AllProducts[x].TeudaPackQuantity = 0
+					 this.AllProducts[x].TeudaBonusQuantity = 0
+					 this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
+					 this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
+					 this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
+				  }
+				  setTimeout(() => {
+					 this.FilterProductName()
+					 this.handleSortProducts()
+					 this.GeneralFunction()
+				  }, 200);
 
-              for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
-                this._ss.SpecPriceSs[z].present = { icon: true, showContent: false }
-                // this._ss.SpecPriceSs[z].ProductIdNoChange = this._ss.SpecPriceSs[z].ProductId
-                let str = this._ss.SpecPriceSs[z].Product_Name
-                let strid = this._ss.SpecPriceSs[z].ProductId
-                // this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
-                this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase()
-                this._ss.SpecPriceSs[z].TeudaQuantity = 0
-                this._ss.SpecPriceSs[z].TeudaPackQuantity = 0
-                this._ss.SpecPriceSs[z].TeudaBonusQuantity = 0
-                this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice
-                this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount
-                this._ss.SpecPriceSs[z].TeudaTotalRow = 0
-                this._ss.SpecPriceSs[z].Heara = 'הוסף הערה...'
-                this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price
-              }
+				} else {
+				  alert("תקלה בקבלת שריון ");
+				  this.router.navigate(['clients'])
 
-              this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs
+				}
 
-              for (let x = 0; x < this._ss.SpecPriceSs.length; x++) {
-                for (let y = 0; y < this.AllProductsSearch.length; y++) {
-                  if (this._ss.SpecPriceSs[x].ProductId === this.AllProductsSearch[y].ProductId) {
-                    this.AllProductsSearch[y] = this._ss.SpecPriceSs[x]
+			 } else {
 
-                  }
+////
+				if (this._ss.AllProductsInfo !== null && this._ss.AllProductsPricess !== null) {
 
-                }
-              }
+				  this._ss.SpecPriceSs = []
 
-              if (this.AllOrder.length > 0) {
-                for (let x = 0; x < this.AllOrder.length; x++) {
-                  for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-                    if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
-                      this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice
-                      this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount
-                    }
-                  }
+				  const relevantPrices = this._ss.AllProductsPricess.filter(prdprice => {
+					 prdprice.it = prdprice.it.toString().toLowerCase()
+					 return prdprice.ClientId == this._ss.OneClientInfo.ClientId
+				  });
 
-                }
-              }
 
-              if (this._ss.OneClientInfo.Cm !== "0") {
+				  for (let x = 0; x < this.AllProductsSearch.length; x++) {
+					 for (let y = 0; y < relevantPrices.length; y++) {
+						// let strid = relevantPrices[y].it
+						// relevantPrices[y].it = strid.toString().toLowerCase()
+						if (relevantPrices[y].it === this.AllProductsSearch[x].ProductId) {
+						  this.AllProductsSearch[x].Price = relevantPrices[y].prc
+						  this.AllProductsSearch[x].discount = relevantPrices[y].dsc
+						  this.AllProductsSearch[x].MinPrice = relevantPrices[y].mn
+						  this.AllProductsSearch[x].CPP = relevantPrices[y].prof
+						  this._ss.SpecPriceSs.push(this.AllProductsSearch[x])
+						}
+					 }
+				  }
 
-                for (let m = 0; m < this._ss.FilterMigvan.length; m++) {
 
-                  let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
-                  let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
+				  for (let x = 0; x < this._ss.AllProductsInfo.length; x++) {
+					 if (this._ss.AllProductsInfo[x].ClientId === this._ss.OneClientInfo.ClientId && this._ss.AllProductsInfo[x].company === this._ss.OneClientInfo.company) {
+						this._ss.SpecPriceSs.push(this._ss.AllProductsInfo[x])
+					 }
+				  }
 
-                  if (data === undefined && data2 !== undefined) {
+				  this.performance.push({ name: 'before specpricesswithnumoftimes', time: performance.now() })
 
-                    this._ss.SpecPriceSs.push(data2)
-                  }
+				  const specPriceSsWithNumOfTimes = this._ss.SpecPriceSs.filter(spec => spec.NumOfTimes > 0)
 
-                }
+				  for (let x = 0; x < this.AllProductsSearch.length; x++) {
+					 for (let y = 0; y < specPriceSsWithNumOfTimes.length; y++) {
+						if (this.AllProductsSearch[x].ProductId === specPriceSsWithNumOfTimes[y].ProductId) {
+						  this.AllProductsSearch[x] = specPriceSsWithNumOfTimes[y]
+						}
+					 }
+				  }
 
-                this.AllProductsSearch = this._ss.SpecPriceSs
-                this.OnlyRespondVAllProducts = this._ss.SpecPriceSs
-                if (this.AllOrder.length > 0) {
-                  for (let x = 0; x < this.AllOrder.length; x++) {
-                    let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
-                    if (data === undefined) {
-                    } else {
-                      this.HelpAllOrderMigvan.push(this.AllOrder[x])
-                    }
-                  }
+				  for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
+					 this._ss.SpecPriceSs[z].present = { icon: true, showContent: false }
+					 // this._ss.SpecPriceSs[z].ProductIdNoChange = this._ss.SpecPriceSs[z].ProductId
+					 let str = this._ss.SpecPriceSs[z].Product_Name
+					 let strid = this._ss.SpecPriceSs[z].ProductId
+					 // this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
+					 this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase()
+					 this._ss.SpecPriceSs[z].TeudaQuantity = 0
+					 this._ss.SpecPriceSs[z].TeudaPackQuantity = 0
+					 this._ss.SpecPriceSs[z].TeudaBonusQuantity = 0
+					 this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice
+					 this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount
+					 this._ss.SpecPriceSs[z].TeudaTotalRow = 0
+					 this._ss.SpecPriceSs[z].Heara = 'הוסף הערה...'
+					 this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price
+				  }
 
-                  this.AllOrder = this.HelpAllOrderMigvan
+				  this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs
 
-                }
+				  for (let x = 0; x < this._ss.SpecPriceSs.length; x++) {
+					 for (let y = 0; y < this.AllProductsSearch.length; y++) {
+						if (this._ss.SpecPriceSs[x].ProductId === this.AllProductsSearch[y].ProductId) {
+						  this.AllProductsSearch[y] = this._ss.SpecPriceSs[x]
 
-                if (this.HasMahlakotMain !== 1) {
+						}
 
-                  const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+					 }
+				  }
 
-                  this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+				  if (this.AllOrder.length > 0) {
+					 for (let x = 0; x < this.AllOrder.length; x++) {
+						for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
+						  if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
+							 this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice
+							 this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount
+						  }
+						}
 
-                }
+					 }
+				  }
 
-              } else {
+				  if (this._ss.OneClientInfo.Cm !== "0") {
 
-                //--בדיקה לפתיחת מחיר לפי תעודה
-                if (this._ss.DocTypeShrion === 2) {
-                  for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                    this.AllProductsSearch[x].BP = 0
-                    this.AllProductsSearch[x].BD = 0
-                  }
-                }
-                //--בדיקה לפתיחת מחיר לפי תעודה
+					 for (let m = 0; m < this._ss.FilterMigvan.length; m++) {
 
-                this._ss.SpecPriceSs = this.AllProductsSearch
-                this.OnlyRespondVAllProducts = this.AllProductsSearch
+						let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
+						let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
 
-              }
-              //--טבלת מבצע
+						if (data === undefined && data2 !== undefined) {
 
-              this._ss.MivzaA = []
+						  this._ss.SpecPriceSs.push(data2)
+						}
 
-              for (let x = 0; x < this.OnlyRespondVAllProducts.length; x++) {
+					 }
 
-                if (this.OnlyRespondVAllProducts[x].discount !== 0) {
+					 this.AllProductsSearch = this._ss.SpecPriceSs
+					 this.OnlyRespondVAllProducts = this._ss.SpecPriceSs
+					 if (this.AllOrder.length > 0) {
+						for (let x = 0; x < this.AllOrder.length; x++) {
+						  let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
+						  if (data === undefined) {
+						  } else {
+							 this.HelpAllOrderMigvan.push(this.AllOrder[x])
+						  }
+						}
 
-                  this._ss.MivzaA.push({
-                    ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
-                    FromQty: 1,
-                    ToQty: 9999,
-                    PriceGet: this.OnlyRespondVAllProducts[x].Price,
-                    NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
-                    DiscountGet: this.OnlyRespondVAllProducts[x].discount,
-                    BonusGet: 0,
-                    Level: 1,
-                    company: this._ss.OneClientInfo.company
-                  })
+						this.AllOrder = this.HelpAllOrderMigvan
 
-                }
+					 }
 
-              }
+					 if (this.HasMahlakotMain !== 1) {
 
-              //--טבלת מבצע
+						const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-              this.performance.push({ name: 'after specpricesswithnumoftimes', time: performance.now() })
+						this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
+					 }
 
-              //--נקנו לאחרונה
+				  } else {
 
-              if (this.IsHistFirst === '1') {
-                for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                  if (this._ss.DocType === 74) {
-                    this.AllProductsSearch[x].qt = 0
-                  }
-                  if (this.AllProductsSearch[x].NumOfTimes > 0) {
-                    this.SaveSectionSearch.push(this.AllProductsSearch[x])
-                  }
-                }
-                if (this.SaveSectionSearch.length !== 0) {
+					 //--בדיקה לפתיחת מחיר לפי תעודה
+					 if (this._ss.DocTypeShrion === 2) {
+						for (let x = 0; x < this.AllProductsSearch.length; x++) {
+						  this.AllProductsSearch[x].BP = 0
+						  this.AllProductsSearch[x].BD = 0
+						}
+					 }
+					 //--בדיקה לפתיחת מחיר לפי תעודה
 
-                  if (this.SeeDateOrNumOfTimes === 'true') {
+					 this._ss.SpecPriceSs = this.AllProductsSearch
+					 this.OnlyRespondVAllProducts = this.AllProductsSearch
 
-                    this.SaveSectionSearch = this.SaveSectionSearchOnlySpecPricessOrderByDate
+				  }
+				  //--טבלת מבצע
 
-                  } else {
+				  this._ss.MivzaA = []
 
-                    this.SaveSectionSearch.sort(function (a, b) {
-                      return b.NumOfTimes - a.NumOfTimes;
-                    });
+				  for (let x = 0; x < this.OnlyRespondVAllProducts.length; x++) {
 
-                  }
+					 if (this.OnlyRespondVAllProducts[x].discount !== 0) {
 
-                  this.SearchProductInAllProducts = true
-                  this.ChoosenSection = "נקנו לאחרונה"
-                  this.LastBoughtOn = true
+						this._ss.MivzaA.push({
+						  ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
+						  FromQty: 1,
+						  ToQty: 9999,
+						  PriceGet: this.OnlyRespondVAllProducts[x].Price,
+						  NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
+						  DiscountGet: this.OnlyRespondVAllProducts[x].discount,
+						  BonusGet: 0,
+						  Level: 1,
+						  company: this._ss.OneClientInfo.company
+						})
 
-                  this.AllProducts = this.SaveSectionSearch
+					 }
 
-                  if (this.HasMainGroup !== "1") {
+				  }
 
-                    const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
+				  //--טבלת מבצע
 
-                    this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
+				  this.performance.push({ name: 'after specpricesswithnumoftimes', time: performance.now() })
 
-                  }
 
-                } else {
+				  //--נקנו לאחרונה
 
-                  this.AllProducts = this.AllProductsSearch
+				  if (this.IsHistFirst === '1') {
+					 for (let x = 0; x < this.AllProductsSearch.length; x++) {
+						if (this._ss.DocType === 74) {
+						  this.AllProductsSearch[x].qt = 0
+						}
+						if (this.AllProductsSearch[x].NumOfTimes > 0) {
+						  this.SaveSectionSearch.push(this.AllProductsSearch[x])
+						}
+					 }
+					 if (this.SaveSectionSearch.length !== 0) {
 
-                  if (this.HasMahlakotMain !== 1) {
+						if (this.SeeDateOrNumOfTimes === 'true') {
 
-                    const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+						  this.SaveSectionSearch = this.SaveSectionSearchOnlySpecPricessOrderByDate
 
-                    this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+						} else {
 
-                  }
-                }
-              } else {
-                for (let x = 0; x < this.AllProductsSearch.length; x++) {
-                  if (this._ss.DocType === 74) {
-                    this.AllProductsSearch[x].qt = 0
-                  }
-                  this.AllProducts = this.AllProductsSearch
-                }
+							if (!this._ss.CustomerInformation.SortProductsBy || this._ss.CustomerInformation.SortProductsBy ==='0'){
 
-                if (this.HasMahlakotMain !== 1) {
+						  this.SaveSectionSearch.sort(function (a, b) {
+							 return b.NumOfTimes - a.NumOfTimes;
+						  });
+						}
 
-                  const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+						}
 
-                  this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+						this.SearchProductInAllProducts = true
+						this.ChoosenSection = "נקנו לאחרונה"
+						this.LastBoughtOn = true
 
-                }
-              }
+						this.AllProducts = this.SaveSectionSearch
 
-              //--נקנו לאחרונה
+						if (this.HasMainGroup !== "1") {
 
+						  const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
 
-              this.ExtraInfoClient = false
+						  this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
 
-              for (let x = 0; x < this.AllProducts.length; x++) {
-                this.AllProducts[x].TeudaTotalRow = 0
-                this.AllProducts[x].TeudaQuantity = 0
-                this.AllProducts[x].TeudaPackQuantity = 0
-                this.AllProducts[x].TeudaBonusQuantity = 0
-                this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
-                this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
-                this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
-              }
-              setTimeout(() => {
-                this.FilterProductName()
-                this.GeneralFunction()
-              }, 200);
+						}
 
+					 } else {
 
-              this.AllProducts.sort((a, b) => {
-                return Intl.Collator('he').compare((a.DefaultOrderBY || ''), (b.DefaultOrderBY || ''))
-              })
+						this.AllProducts = this.AllProductsSearch
 
-            } else {
-              this.AllProducts = this.AllProductsSearch
+						if (this.HasMahlakotMain !== 1) {
 
+						  const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-              this.ExtraInfoClient = false
+						  this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
+						}
+					 }
+				  } else {
+					 for (let x = 0; x < this.AllProductsSearch.length; x++) {
+						if (this._ss.DocType === 74) {
+						  this.AllProductsSearch[x].qt = 0
+						}
+						this.AllProducts = this.AllProductsSearch
+					 }
 
-              this.AllProducts.sort((a, b) => {
-                return Intl.Collator('he').compare((a.DefaultOrderBY || ''), (b.DefaultOrderBY || ''))
-              })
+					 if (this.HasMahlakotMain !== 1) {
 
-              setTimeout(() => {
-                this.FilterProductName()
-                this.GeneralFunction()
-              }, 200);
-            }
+						const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-          }
+						this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
+					 }
+				  }
 
-        }
-      }
+				  //--נקנו לאחרונה
+
+
+				  this.ExtraInfoClient = false
+
+				  for (let x = 0; x < this.AllProducts.length; x++) {
+					 this.AllProducts[x].TeudaTotalRow = 0
+					 this.AllProducts[x].TeudaQuantity = 0
+					 this.AllProducts[x].TeudaPackQuantity = 0
+					 this.AllProducts[x].TeudaBonusQuantity = 0
+					 this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
+					 this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
+					 this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
+				  }
+				  setTimeout(() => {
+					 this.FilterProductName()
+					 this.handleSortProducts()
+					 this.GeneralFunction()
+				  }, 200);
+
+
+				//   this.AllProducts.sort((a, b) => {
+				// 	 return Intl.Collator('he').compare((a.DefaultOrderBY || ''), (b.DefaultOrderBY || ''))
+				//   })
+
+				} else {
+				  this.AllProducts = this.AllProductsSearch
+
+
+				  this.ExtraInfoClient = false
+
+
+				//   this.AllProducts.sort((a, b) => {
+				// 	 return Intl.Collator('he').compare((a.DefaultOrderBY || ''), (b.DefaultOrderBY || ''))
+				//   })
+
+				  setTimeout(() => {
+					 this.FilterProductName()
+					 this.handleSortProducts()
+					 this.GeneralFunction()
+				  }, 200);
+				}
+
+			 }
+
+
+		  }
+		}
 
   }
 
   ngOnDestroy() {
 
-    if (this.prices$){
-      this.prices$.unsubscribe()
-    }
+	 if (this.prices$){
+		this.prices$.unsubscribe()
+	 }
 
-    this._ss.performance = []
-    this.windowVisibilitySubscription$.unsubscribe()
+	 this._ss.performance = []
+	 this.windowVisibilitySubscription$.unsubscribe()
 
-    const shouldKeepOrder = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0)
+	 const shouldKeepOrder = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0)
 
-    if (!shouldKeepOrder.length && this._ss.OneClientInfo) {
-      localStorage.removeItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-    }
+	 if (!shouldKeepOrder.length && this._ss.OneClientInfo) {
+		localStorage.removeItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+	 }
 
   }
 
 
   getAllPricesError(){
 
-    this.Mode = false
-
-    if (this._ss.AllProductsInfo !== null && this._ss.AllProductsPricess !== null) {
-
-      this._ss.SpecPriceSs = []
-
-      // * hijacked filter to lower the loop counts
-      const relevantPrices = this._ss.AllProductsPricess.filter(prdprice => {
-        prdprice.it = prdprice.it.toString().toLowerCase();
-        return prdprice.ClientId == this._ss.OneClientInfo.ClientId
-      })
-
-      // TODO - refactor to use a map instead of a loop
-      for (let x = 0; x < this.AllProductsSearch.length; x++) {
-        for (let y = 0; y < relevantPrices.length; y++) {
-          // let strid = relevantPrices[y].it
-          // relevantPrices[y].it = strid.toString().toLowerCase()
-          if (relevantPrices[y].ClientId === this._ss.OneClientInfo.ClientId && relevantPrices[y].it === this.AllProductsSearch[x].ProductId) {
-            this.AllProductsSearch[x].Price = relevantPrices[y].prc
-            this.AllProductsSearch[x].discount = relevantPrices[y].dsc
-            this.AllProductsSearch[x].MinPrice = relevantPrices[y].mn
-            this.AllProductsSearch[x].CPP = relevantPrices[y].prof
-            this._ss.SpecPriceSs.push(this.AllProductsSearch[x])
-          }
-        }
-      }
-
-      for (let x = 0; x < this._ss.AllProductsInfo.length; x++) {
-        if (this._ss.AllProductsInfo[x].ClientId === this._ss.OneClientInfo.ClientId && this._ss.AllProductsInfo[x].company === this._ss.OneClientInfo.company) {
-          this._ss.SpecPriceSs.push(this._ss.AllProductsInfo[x])
-        }
-      }
-
-      console.log(this.AllProductsSearch)
-      console.log(this._ss.SpecPriceSs)
-
-      for (let x = 0; x < this.AllProductsSearch.length; x++) {
-        for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-          if (this.AllProductsSearch[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this._ss.SpecPriceSs[y].NumOfTimes > 0) {
-            this.AllProductsSearch[x] = this._ss.SpecPriceSs[y]
-          }
-        }
-      }
-
-      for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
-        this._ss.SpecPriceSs[z].present = { icon: true, showContent: false }
-        let str = this._ss.SpecPriceSs[z].Product_Name
-        let strid = this._ss.SpecPriceSs[z].ProductId
-        // this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
-        this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase()
-        this._ss.SpecPriceSs[z].TeudaQuantity = 0
-        this._ss.SpecPriceSs[z].TeudaPackQuantity = 0
-        this._ss.SpecPriceSs[z].TeudaBonusQuantity = 0
-        this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice
-        this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount
-        this._ss.SpecPriceSs[z].TeudaTotalRow = 0
-        this._ss.SpecPriceSs[z].Heara = 'הוסף הערה...'
-        this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price
-      }
-
-      this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs
-
-
-      for (let x = 0; x < this._ss.SpecPriceSs.length; x++) {
-        for (let y = 0; y < this.AllProductsSearch.length; y++) {
-          if (this._ss.SpecPriceSs[x].ProductId === this.AllProductsSearch[y].ProductId) {
-            this.AllProductsSearch[y] = this._ss.SpecPriceSs[x]
-
-          }
-
-        }
-      }
-
-      if (this.AllOrder.length > 0) {
-        for (let x = 0; x < this.AllOrder.length; x++) {
-          for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-            if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
-              this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice
-              this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount
-            }
-          }
-
-        }
-      }
-
-      if (this._ss.OneClientInfo.Cm !== "0") {
-
-        for (let m = 0; m < this._ss.FilterMigvan.length; m++) {
+	 this.Mode = false
+
+	 if (this._ss.AllProductsInfo !== null && this._ss.AllProductsPricess !== null) {
+
+		this._ss.SpecPriceSs = []
+
+		// * hijacked filter to lower the loop counts
+		const relevantPrices = this._ss.AllProductsPricess.filter(prdprice => {
+		  prdprice.it = prdprice.it.toString().toLowerCase();
+		  return prdprice.ClientId == this._ss.OneClientInfo.ClientId
+		})
+
+		// TODO - refactor to use a map instead of a loop
+		for (let x = 0; x < this.AllProductsSearch.length; x++) {
+		  for (let y = 0; y < relevantPrices.length; y++) {
+			 // let strid = relevantPrices[y].it
+			 // relevantPrices[y].it = strid.toString().toLowerCase()
+			 if (relevantPrices[y].ClientId === this._ss.OneClientInfo.ClientId && relevantPrices[y].it === this.AllProductsSearch[x].ProductId) {
+				this.AllProductsSearch[x].Price = relevantPrices[y].prc
+				this.AllProductsSearch[x].discount = relevantPrices[y].dsc
+				this.AllProductsSearch[x].MinPrice = relevantPrices[y].mn
+				this.AllProductsSearch[x].CPP = relevantPrices[y].prof
+				this._ss.SpecPriceSs.push(this.AllProductsSearch[x])
+			 }
+		  }
+		}
+
+		for (let x = 0; x < this._ss.AllProductsInfo.length; x++) {
+		  if (this._ss.AllProductsInfo[x].ClientId === this._ss.OneClientInfo.ClientId && this._ss.AllProductsInfo[x].company === this._ss.OneClientInfo.company) {
+			 this._ss.SpecPriceSs.push(this._ss.AllProductsInfo[x])
+		  }
+		}
+
+		console.log(this.AllProductsSearch)
+		console.log(this._ss.SpecPriceSs)
+
+		for (let x = 0; x < this.AllProductsSearch.length; x++) {
+		  for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
+			 if (this.AllProductsSearch[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this._ss.SpecPriceSs[y].NumOfTimes > 0) {
+				this.AllProductsSearch[x] = this._ss.SpecPriceSs[y]
+			 }
+		  }
+		}
+
+		for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
+		  this._ss.SpecPriceSs[z].present = { icon: true, showContent: false }
+		  let str = this._ss.SpecPriceSs[z].Product_Name
+		  let strid = this._ss.SpecPriceSs[z].ProductId
+		  // this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
+		  this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase()
+		  this._ss.SpecPriceSs[z].TeudaQuantity = 0
+		  this._ss.SpecPriceSs[z].TeudaPackQuantity = 0
+		  this._ss.SpecPriceSs[z].TeudaBonusQuantity = 0
+		  this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice
+		  this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount
+		  this._ss.SpecPriceSs[z].TeudaTotalRow = 0
+		  this._ss.SpecPriceSs[z].Heara = 'הוסף הערה...'
+		  this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price
+		}
+
+		this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs
+
+
+		for (let x = 0; x < this._ss.SpecPriceSs.length; x++) {
+		  for (let y = 0; y < this.AllProductsSearch.length; y++) {
+			 if (this._ss.SpecPriceSs[x].ProductId === this.AllProductsSearch[y].ProductId) {
+				this.AllProductsSearch[y] = this._ss.SpecPriceSs[x]
+
+			 }
+
+		  }
+		}
+
+		if (this.AllOrder.length > 0) {
+		  for (let x = 0; x < this.AllOrder.length; x++) {
+			 for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
+				if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
+				  this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice
+				  this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount
+				}
+			 }
+
+		  }
+		}
 
-          let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
-          let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
-
-          if (data === undefined && data2 !== undefined) {
-
-            this._ss.SpecPriceSs.push(data2)
-          }
+		if (this._ss.OneClientInfo.Cm !== "0") {
+
+		  for (let m = 0; m < this._ss.FilterMigvan.length; m++) {
 
-        }
+			 let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
+			 let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
 
-        this.AllProductsSearch = this._ss.SpecPriceSs
-        this.OnlyRespondVAllProducts = this._ss.SpecPriceSs
-        if (this.AllOrder.length > 0) {
-          for (let x = 0; x < this.AllOrder.length; x++) {
-            let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
-            if (data === undefined) {
-            } else {
-              this.HelpAllOrderMigvan.push(this.AllOrder[x])
-            }
-          }
+			 if (data === undefined && data2 !== undefined) {
 
-          this.AllOrder = this.HelpAllOrderMigvan
+				this._ss.SpecPriceSs.push(data2)
+			 }
 
-        }
+		  }
 
-        if (this.HasMahlakotMain !== 1) {
+		  this.AllProductsSearch = this._ss.SpecPriceSs
+		  this.OnlyRespondVAllProducts = this._ss.SpecPriceSs
+		  if (this.AllOrder.length > 0) {
+			 for (let x = 0; x < this.AllOrder.length; x++) {
+				let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
+				if (data === undefined) {
+				} else {
+				  this.HelpAllOrderMigvan.push(this.AllOrder[x])
+				}
+			 }
 
-          const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+			 this.AllOrder = this.HelpAllOrderMigvan
 
-          this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+		  }
 
-        }
+		  if (this.HasMahlakotMain !== 1) {
 
-      } else {
+			 const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-        //--בדיקה לפתיחת מחיר לפי תעודה
-        if (this._ss.DocTypeShrion === 2) {
-          for (let x = 0; x < this.AllProductsSearch.length; x++) {
-            this.AllProductsSearch[x].BP = 0
-            this.AllProductsSearch[x].BD = 0
-          }
-        }
-        //--בדיקה לפתיחת מחיר לפי תעודה
+			 this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
-        this._ss.SpecPriceSs = this.AllProductsSearch
-        this.OnlyRespondVAllProducts = this.AllProductsSearch
+		  }
 
-      }
-      //--טבלת מבצע
+		} else {
 
-      this._ss.MivzaA = []
+		  //--בדיקה לפתיחת מחיר לפי תעודה
+		  if (this._ss.DocTypeShrion === 2) {
+			 for (let x = 0; x < this.AllProductsSearch.length; x++) {
+				this.AllProductsSearch[x].BP = 0
+				this.AllProductsSearch[x].BD = 0
+			 }
+		  }
+		  //--בדיקה לפתיחת מחיר לפי תעודה
 
-      for (let x = 0; x < this.OnlyRespondVAllProducts.length; x++) {
+		  this._ss.SpecPriceSs = this.AllProductsSearch
+		  this.OnlyRespondVAllProducts = this.AllProductsSearch
 
-        if (this.OnlyRespondVAllProducts[x].discount !== 0) {
+		}
+		//--טבלת מבצע
 
-          this._ss.MivzaA.push({
-            ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
-            FromQty: 1,
-            ToQty: 9999,
-            PriceGet: this.OnlyRespondVAllProducts[x].Price,
-            NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
-            DiscountGet: this.OnlyRespondVAllProducts[x].discount,
-            BonusGet: 0,
-            Level: 1,
-            company: this._ss.OneClientInfo.company
-          })
+		this._ss.MivzaA = []
 
-        }
+		for (let x = 0; x < this.OnlyRespondVAllProducts.length; x++) {
 
-      }
+		  if (this.OnlyRespondVAllProducts[x].discount !== 0) {
 
-      //--טבלת מבצע
+			 this._ss.MivzaA.push({
+				ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
+				FromQty: 1,
+				ToQty: 9999,
+				PriceGet: this.OnlyRespondVAllProducts[x].Price,
+				NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
+				DiscountGet: this.OnlyRespondVAllProducts[x].discount,
+				BonusGet: 0,
+				Level: 1,
+				company: this._ss.OneClientInfo.company
+			 })
 
-      //--נקנו לאחרונה
+		  }
 
-      if (this.IsHistFirst === '1') {
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          if (this._ss.DocType === 74) {
-            this.AllProductsSearch[x].qt = 0
-          }
-          if (this.AllProductsSearch[x].NumOfTimes > 0) {
-            this.SaveSectionSearch.push(this.AllProductsSearch[x])
-          }
-        }
-        if (this.SaveSectionSearch.length !== 0) {
+		}
 
-          if (this.SeeDateOrNumOfTimes === 'true') {
+		//--טבלת מבצע
 
-            this.SaveSectionSearch = this.SaveSectionSearchOnlySpecPricessOrderByDate
+		//--נקנו לאחרונה
 
-          } else {
+		if (this.IsHistFirst === '1') {
+		  for (let x = 0; x < this.AllProductsSearch.length; x++) {
+			 if (this._ss.DocType === 74) {
+				this.AllProductsSearch[x].qt = 0
+			 }
+			 if (this.AllProductsSearch[x].NumOfTimes > 0) {
+				this.SaveSectionSearch.push(this.AllProductsSearch[x])
+			 }
+		  }
+		  if (this.SaveSectionSearch.length !== 0) {
 
-            this.SaveSectionSearch.sort(function (a, b) {
-              return b.NumOfTimes - a.NumOfTimes;
-            });
+			 if (this.SeeDateOrNumOfTimes === 'true') {
 
-          }
+				this.SaveSectionSearch = this.SaveSectionSearchOnlySpecPricessOrderByDate
 
-          this.SearchProductInAllProducts = true
-          this.ChoosenSection = "נקנו לאחרונה"
-          this.LastBoughtOn = true
+			 } else {
 
-          this.AllProducts = this.SaveSectionSearch
+				if (!this._ss.CustomerInformation.SortProductsBy || this._ss.CustomerInformation.SortProductsBy ==='0'){
 
-          if (this.HasMainGroup !== "1") {
+				this.SaveSectionSearch.sort(function (a, b) {
+				  return b.NumOfTimes - a.NumOfTimes;
+				});
 
-            const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
+			}
 
-            this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
+			 }
 
-          }
+			 this.SearchProductInAllProducts = true
+			 this.ChoosenSection = "נקנו לאחרונה"
+			 this.LastBoughtOn = true
 
-        } else {
+			 this.AllProducts = this.SaveSectionSearch
 
-          this.AllProducts = this.AllProductsSearch
+			 if (this.HasMainGroup !== "1") {
 
-          if (this.HasMahlakotMain !== 1) {
+				const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
 
-            const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+				this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
 
-            this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+			 }
 
-          }
-        }
-      } else {
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          if (this._ss.DocType === 74) {
-            this.AllProductsSearch[x].qt = 0
-          }
-          this.AllProducts = this.AllProductsSearch
-        }
+		  } else {
 
-        if (this.HasMahlakotMain !== 1) {
+			 this.AllProducts = this.AllProductsSearch
 
-          const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
+			 if (this.HasMahlakotMain !== 1) {
 
-          this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
+				const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-        }
-      }
+				this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
-      //--נקנו לאחרונה
+			 }
+		  }
+		} else {
+		  for (let x = 0; x < this.AllProductsSearch.length; x++) {
+			 if (this._ss.DocType === 74) {
+				this.AllProductsSearch[x].qt = 0
+			 }
+			 this.AllProducts = this.AllProductsSearch
+		  }
 
+		  if (this.HasMahlakotMain !== 1) {
 
-      this.ExtraInfoClient = false
+			 const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC))
 
-      for (let x = 0; x < this.AllProducts.length; x++) {
-        this.AllProducts[x].TeudaTotalRow = 0
-        this.AllProducts[x].TeudaQuantity = 0
-        this.AllProducts[x].TeudaPackQuantity = 0
-        this.AllProducts[x].TeudaBonusQuantity = 0
-        this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
-        this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
-        this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
-      }
-      setTimeout(() => {
-        this.FilterProductName()
-        this.GeneralFunction()
-      }, 200);
-    } else {
-      this.AllProducts = this.AllProductsSearch
+			 this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId))
 
+		  }
+		}
 
-      this.ExtraInfoClient = false
-      setTimeout(() => {
-        this.FilterProductName()
-        this.GeneralFunction()
-      }, 200);
-    }
+		//--נקנו לאחרונה
+
+
+		this.ExtraInfoClient = false
+
+		for (let x = 0; x < this.AllProducts.length; x++) {
+		  this.AllProducts[x].TeudaTotalRow = 0
+		  this.AllProducts[x].TeudaQuantity = 0
+		  this.AllProducts[x].TeudaPackQuantity = 0
+		  this.AllProducts[x].TeudaBonusQuantity = 0
+		  this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
+		  this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
+		  this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
+		}
+		setTimeout(() => {
+		  this.FilterProductName()
+		  this.handleSortProducts()
+		  this.GeneralFunction()
+		}, 200);
+	 } else {
+		this.AllProducts = this.AllProductsSearch
+
+
+		this.ExtraInfoClient = false
+		setTimeout(() => {
+		  this.FilterProductName()
+		  this.handleSortProducts()
+		  this.GeneralFunction()
+		}, 200);
+	 }
 
 
 
@@ -2041,96 +2074,96 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
   async getAllProductsFirst() {
-    await new Promise<void>((resolve, reject) => {
-      this._ss.GetAllProducts().subscribe({
-        next: res => {
+	 await new Promise<void>((resolve, reject) => {
+		this._ss.GetAllProducts().subscribe({
+		  next: res => {
 
-          if (typeof res === 'string') {
-            return reject()
-          }
+			 if (typeof res === 'string') {
+				return reject()
+			 }
 
-          this.AllProducts = res.recordset
+			 this.AllProducts = res.recordset
 
-          localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
+			 localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
 
-          return resolve()
-        },
-        error: err => {
-          return reject()
-        }
-      }
-      )
-    }
-    )
+			 return resolve()
+		  },
+		  error: err => {
+			 return reject()
+		  }
+		}
+		)
+	 }
+	 )
   }
 
 
   isConnectionFastEnough() {
-    return (window && window?.navigator && window.navigator['connection'] && window.navigator['connection']['downlink'] && window.navigator['connection']['downlink'] > 0.5) ?? true
+	 return (window && window?.navigator && window.navigator['connection'] && window.navigator['connection']['downlink'] && window.navigator['connection']['downlink'] > 0.5) ?? true
   }
 
   returnSearchOptionInitialSelected() {
-    switch (this._ss.CustomerInformation?.CustChange5) {
-      case '0':
-      case undefined:
-        return ''
+	 switch (this._ss.CustomerInformation?.CustChange5) {
+		case '0':
+		case undefined:
+		  return ''
 
-      case '1':
-        return "Name"
+		case '1':
+		  return "Name"
 
-      case '2':
-        return "Code"
+		case '2':
+		  return "Code"
 
-      case '3':
-        return "Barcode"
+		case '3':
+		  return "Barcode"
 
-      default:
-        return ''
-    }
+		default:
+		  return ''
+	 }
   }
 
   FilterProductName() {
 
-    // TODO Check if can be replaced
-    // for (let i = 0; i < this.AllProductsSearch.length; i++) {
-    //   product.Product_NameFilterd = product.Product_Name.replace(/[\/r]/gi,"")
-    // }
+	 // TODO Check if can be replaced
+	 // for (let i = 0; i < this.AllProductsSearch.length; i++) {
+	 //   product.Product_NameFilterd = product.Product_Name.replace(/[\/r]/gi,"")
+	 // }
 
-    const shouldSkipCharacter = (str: string) => ["/", "r", "x", "+", "-", '*', '.'].includes(str)
+	 const shouldSkipCharacter = (str: string):boolean => ["/", "r", "x", "+", "-", '*', '.'].includes(str)
 
 
-    for (let x = 0; x < this.AllProductsSearch.length; x++) {
+	 for (let x = 0; x < this.AllProductsSearch.length; x++) {
 
-      this.AllProductsSearch[x].Product_NameFilterd = this.AllProductsSearch[x].Product_Name.toLowerCase()
-      this.AllProductsSearch[x].ProductIdFilterd = this.AllProductsSearch[x].ProductId.toLowerCase()
+		this.AllProductsSearch[x].Product_NameFilterd = this.AllProductsSearch[x].Product_Name.toLowerCase()
+		this.AllProductsSearch[x].ProductIdFilterd = this.AllProductsSearch[x].ProductId.toLowerCase()
 
-      for (let y = 0; y < this.AllProductsSearch[x].Product_NameFilterd.length; y++) {
-        if (shouldSkipCharacter(this.AllProductsSearch[x].Product_NameFilterd.toString().slice(y, y + 1))) {
-          this.AllProductsSearch[x].Product_NameFilterd =
-            this.AllProductsSearch[x].Product_NameFilterd.slice(0, y) + this.AllProductsSearch[x].Product_NameFilterd.slice(y + 1);
-        }
-      }
+		for (let y = 0; y < this.AllProductsSearch[x].Product_NameFilterd.length; y++) {
+		  if (shouldSkipCharacter(this.AllProductsSearch[x].Product_NameFilterd.toString().slice(y, y + 1))) {
+			 this.AllProductsSearch[x].Product_NameFilterd =
+				this.AllProductsSearch[x].Product_NameFilterd.slice(0, y) + this.AllProductsSearch[x].Product_NameFilterd.slice(y + 1);
+		  }
+		}
 
-      for (let y = 0; y < this.AllProductsSearch[x].ProductIdFilterd.length; y++) {
-        if (shouldSkipCharacter(this.AllProductsSearch[x].ProductIdFilterd.toString().slice(y, y + 1))) {
-          this.AllProductsSearch[x].ProductIdFilterd =
-            this.AllProductsSearch[x].ProductIdFilterd.slice(0, y) + this.AllProductsSearch[x].ProductIdFilterd.slice(y + 1);
-        }
-      }
+		for (let y = 0; y < this.AllProductsSearch[x].ProductIdFilterd.length; y++) {
+		  if (shouldSkipCharacter(this.AllProductsSearch[x].ProductIdFilterd.toString().slice(y, y + 1))) {
+			 this.AllProductsSearch[x].ProductIdFilterd =
+				this.AllProductsSearch[x].ProductIdFilterd.slice(0, y) + this.AllProductsSearch[x].ProductIdFilterd.slice(y + 1);
+		  }
+		}
 
-    }
+	 }
 
-    this._ss.performance.push({name: 'filter finish', time: performance.now()})
+	 this._ss.performance.push({name: 'filter finish', time: performance.now()})
 
   }
 
   ShowTotal() {
 
-    if (this._ss.SeeTotalPrice === 1) {
-      this._ss.SeeTotalPrice = 0
-    } else {
-      this._ss.SeeTotalPrice = 1
-    }
+	 if (this._ss.SeeTotalPrice === 1) {
+		this._ss.SeeTotalPrice = 0
+	 } else {
+		this._ss.SeeTotalPrice = 1
+	 }
 
   }
 
@@ -2139,23 +2172,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   HeshbonitClick(DocDocNum, Company) {
 
-    this.HeshbonitClickPop = true
-    this.Heshbonit = []
+	 this.HeshbonitClickPop = true
+	 this.Heshbonit = []
 
-    this._ss.GetOneTeudaAgentNew(DocDocNum, Company).subscribe(
-      res => {
+	 this._ss.GetOneTeudaAgentNew(DocDocNum, Company).subscribe(
+		res => {
 
-        this.Heshbonit = res
-        this.Heshbonit = this.Heshbonit.recordset
+		  this.Heshbonit = res
+		  this.Heshbonit = this.Heshbonit.recordset
 
-      }
+		}
 
-    )
+	 )
 
   }
 
   CloseHeshbonitPop() {
-    this.HeshbonitClickPop = false
+	 this.HeshbonitClickPop = false
   }
 
   qtnumhelp = 0
@@ -2163,18 +2196,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
   BPnumhelp = 0
   BBnumhelp = 0
   CloseKeybord(product, i) {
-    this.showPresentContent(i)
+	 this.showPresentContent(i)
 
-    setTimeout(() => {
-      this.GeneralFunction()
-    }, 200);
+	 setTimeout(() => {
+		this.GeneralFunction()
+	 }, 200);
 
   }
 
   StockAlert = false
 
   CloseStockAlert() {
-    this.StockAlert = false
+	 this.StockAlert = false
   }
 
   ProductPackOptions
@@ -2183,24 +2216,24 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   GetItemPackOptions(ProductId, event) {
 
-    this.Kamot = ProductId
+	 this.Kamot = ProductId
 
-    this.ProductPackOptions = []
+	 this.ProductPackOptions = []
 
-    this._ss.GetPackOptionsService(ProductId).subscribe(
-      res => {
+	 this._ss.GetPackOptionsService(ProductId).subscribe(
+		res => {
 
-        this.ProductPackOptions = res
-        this.ProductPackOptions = this.ProductPackOptions.recordset
+		  this.ProductPackOptions = res
+		  this.ProductPackOptions = this.ProductPackOptions.recordset
 
-        if (this.ProductPackOptions.length > 1) {
+		  if (this.ProductPackOptions.length > 1) {
 
-          this.ProductPackOptionsPop = true
+			 this.ProductPackOptionsPop = true
 
-        }
+		  }
 
-      }
-    )
+		}
+	 )
 
   }
 
@@ -2210,60 +2243,60 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
   CloseProductKmotPop() {
-    this.ProductPackOptionsPop = false
+	 this.ProductPackOptionsPop = false
   }
 
   ChangeKamotProduct(ProductID, UnitPerPack, PriceChange) {
 
-    if (PriceChange === 0) {
-      PriceChange = 1
-    }
+	 if (PriceChange === 0) {
+		PriceChange = 1
+	 }
 
 
-    for (let x = 0; x < this.AllProducts.length; x++) {
-      if (this.AllProducts[x].ProductId === ProductID) {
-        this.AllProducts[x].ItemPack = UnitPerPack
-        this.AllProducts[x].Price *= PriceChange
-        this.AllProducts[x].NetPrice *= PriceChange
-      }
-    }
+	 for (let x = 0; x < this.AllProducts.length; x++) {
+		if (this.AllProducts[x].ProductId === ProductID) {
+		  this.AllProducts[x].ItemPack = UnitPerPack
+		  this.AllProducts[x].Price *= PriceChange
+		  this.AllProducts[x].NetPrice *= PriceChange
+		}
+	 }
 
-    for (let x = 0; x < this.AllOrder.length; x++) {
-      if (this.AllOrder[x].ProductId === ProductID) {
-        this.AllOrder[x].ItemPack = UnitPerPack
-        this.AllOrder[x].Price *= PriceChange
-      }
-    }
+	 for (let x = 0; x < this.AllOrder.length; x++) {
+		if (this.AllOrder[x].ProductId === ProductID) {
+		  this.AllOrder[x].ItemPack = UnitPerPack
+		  this.AllOrder[x].Price *= PriceChange
+		}
+	 }
 
-    for (let x = 0; x < this.AllProductsSearch.length; x++) {
-      if (this.AllProductsSearch[x].ProductId === ProductID) {
-        this.AllProductsSearch[x].ItemPack = UnitPerPack
-        this.AllProductsSearch[x].Price *= PriceChange
-        this.AllProductsSearch[x].NetPrice *= PriceChange
-      }
-    }
+	 for (let x = 0; x < this.AllProductsSearch.length; x++) {
+		if (this.AllProductsSearch[x].ProductId === ProductID) {
+		  this.AllProductsSearch[x].ItemPack = UnitPerPack
+		  this.AllProductsSearch[x].Price *= PriceChange
+		  this.AllProductsSearch[x].NetPrice *= PriceChange
+		}
+	 }
 
-    for (let x = 0; x < this.SaveSectionSearch.length; x++) {
-      if (this.SaveSectionSearch[x].ProductId === ProductID) {
-        this.SaveSectionSearch[x].ItemPack = UnitPerPack
-        this.SaveSectionSearch[x].Price *= PriceChange
-        this.SaveSectionSearch[x].NetPrice *= PriceChange
-      }
-    }
-
-
-    let data = this.AllOrder.find(ob => ob.ProductId === ProductID);
-
-    if (data) {
-      this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].TeudaPackQuantity * UnitPerPack
-      this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].Price
-      localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-    }
+	 for (let x = 0; x < this.SaveSectionSearch.length; x++) {
+		if (this.SaveSectionSearch[x].ProductId === ProductID) {
+		  this.SaveSectionSearch[x].ItemPack = UnitPerPack
+		  this.SaveSectionSearch[x].Price *= PriceChange
+		  this.SaveSectionSearch[x].NetPrice *= PriceChange
+		}
+	 }
 
 
-    this.GeneralFunction()
+	 let data = this.AllOrder.find(ob => ob.ProductId === ProductID);
 
-    this.ProductPackOptionsPop = false
+	 if (data) {
+		this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].TeudaPackQuantity * UnitPerPack
+		this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].Price
+		localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+	 }
+
+
+	 this.GeneralFunction()
+
+	 this.ProductPackOptionsPop = false
 
   }
 
@@ -2272,85 +2305,85 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   ChangeKamotProductInput(ProductID) {
 
-    if (this.form.controls['ItemPackInput'].value !== null) {
+	 if (this.form.controls['ItemPackInput'].value !== null) {
 
-      for (let x = 0; x < this.AllProducts.length; x++) {
-        if (this.AllProducts[x].ProductId === ProductID) {
-          this.AllProducts[x].ItemPack = this.form.controls['ItemPackInput'].value
-        }
-      }
+		for (let x = 0; x < this.AllProducts.length; x++) {
+		  if (this.AllProducts[x].ProductId === ProductID) {
+			 this.AllProducts[x].ItemPack = this.form.controls['ItemPackInput'].value
+		  }
+		}
 
-      for (let x = 0; x < this.AllOrder.length; x++) {
-        if (this.AllOrder[x].ProductId === ProductID) {
-          this.AllOrder[x].ItemPack = this.form.controls['ItemPackInput'].value
+		for (let x = 0; x < this.AllOrder.length; x++) {
+		  if (this.AllOrder[x].ProductId === ProductID) {
+			 this.AllOrder[x].ItemPack = this.form.controls['ItemPackInput'].value
 
-        }
-      }
+		  }
+		}
 
-      for (let x = 0; x < this.AllProductsSearch.length; x++) {
-        if (this.AllProductsSearch[x].ProductId === ProductID) {
-          this.AllProductsSearch[x].ItemPack = this.form.controls['ItemPackInput'].value
+		for (let x = 0; x < this.AllProductsSearch.length; x++) {
+		  if (this.AllProductsSearch[x].ProductId === ProductID) {
+			 this.AllProductsSearch[x].ItemPack = this.form.controls['ItemPackInput'].value
 
-        }
-      }
+		  }
+		}
 
-      for (let x = 0; x < this.SaveSectionSearch.length; x++) {
-        if (this.SaveSectionSearch[x].ProductId === ProductID) {
-          this.SaveSectionSearch[x].ItemPack = this.form.controls['ItemPackInput'].value
+		for (let x = 0; x < this.SaveSectionSearch.length; x++) {
+		  if (this.SaveSectionSearch[x].ProductId === ProductID) {
+			 this.SaveSectionSearch[x].ItemPack = this.form.controls['ItemPackInput'].value
 
-        }
-      }
+		  }
+		}
 
-      let data = this.AllOrder.find(ob => ob.ProductId === ProductID);
+		let data = this.AllOrder.find(ob => ob.ProductId === ProductID);
 
-      if (data) {
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].TeudaPackQuantity * this.form.controls['ItemPackInput'].value
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].Price
-        localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-      }
+		if (data) {
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].TeudaPackQuantity * this.form.controls['ItemPackInput'].value
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].Price
+		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		}
 
-      this.GeneralFunction()
+		this.GeneralFunction()
 
-    } else {
+	 } else {
 
-      for (let x = 0; x < this.AllProducts.length; x++) {
-        if (this.AllProducts[x].ProductId === ProductID) {
-          this.AllProducts[x].ItemPack = 1
-        }
-      }
+		for (let x = 0; x < this.AllProducts.length; x++) {
+		  if (this.AllProducts[x].ProductId === ProductID) {
+			 this.AllProducts[x].ItemPack = 1
+		  }
+		}
 
-      for (let x = 0; x < this.AllOrder.length; x++) {
-        if (this.AllOrder[x].ProductId === ProductID) {
-          this.AllOrder[x].ItemPack = 1
+		for (let x = 0; x < this.AllOrder.length; x++) {
+		  if (this.AllOrder[x].ProductId === ProductID) {
+			 this.AllOrder[x].ItemPack = 1
 
-        }
-      }
+		  }
+		}
 
-      for (let x = 0; x < this.AllProductsSearch.length; x++) {
-        if (this.AllProductsSearch[x].ProductId === ProductID) {
-          this.AllProductsSearch[x].ItemPack = 1
+		for (let x = 0; x < this.AllProductsSearch.length; x++) {
+		  if (this.AllProductsSearch[x].ProductId === ProductID) {
+			 this.AllProductsSearch[x].ItemPack = 1
 
-        }
-      }
+		  }
+		}
 
-      for (let x = 0; x < this.SaveSectionSearch.length; x++) {
-        if (this.SaveSectionSearch[x].ProductId === ProductID) {
-          this.SaveSectionSearch[x].ItemPack = 1
+		for (let x = 0; x < this.SaveSectionSearch.length; x++) {
+		  if (this.SaveSectionSearch[x].ProductId === ProductID) {
+			 this.SaveSectionSearch[x].ItemPack = 1
 
-        }
-      }
+		  }
+		}
 
-      let data = this.AllOrder.find(ob => ob.ProductId === ProductID);
+		let data = this.AllOrder.find(ob => ob.ProductId === ProductID);
 
-      if (data) {
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].TeudaPackQuantity * 1
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].Price
-        localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-      }
+		if (data) {
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].TeudaPackQuantity * 1
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductID))].Price
+		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		}
 
-      this.GeneralFunction()
+		this.GeneralFunction()
 
-    }
+	 }
 
   }
 
@@ -2364,298 +2397,222 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   FilterGroups(mg) {
 
-    this.Groups = []
-    this.GroupsSearch = []
+	 this.Groups = []
+	 this.GroupsSearch = []
 
-    if (this._ss.AllSavedMahlakot === null) {
+	 if (this._ss.AllSavedMahlakot === null) {
 
-      if (localStorage.getItem('AllSavedMahlakot') !== null) {
+		if (localStorage.getItem('AllSavedMahlakot') !== null) {
 
-        this._ss.AllSavedMahlakot = localStorage.getItem('AllSavedMahlakot')
-        this._ss.AllSavedMahlakot = JSON.parse(this._ss.AllSavedMahlakot)
+		  this._ss.AllSavedMahlakot = localStorage.getItem('AllSavedMahlakot')
+		  this._ss.AllSavedMahlakot = JSON.parse(this._ss.AllSavedMahlakot)
 
-        for (let x = 0; x < this._ss.AllSavedMahlakot.length; x++) {
-          if (this._ss.AllSavedMahlakot[x].mg === mg) {
+		  for (let x = 0; x < this._ss.AllSavedMahlakot.length; x++) {
+			 if (this._ss.AllSavedMahlakot[x].mg === mg) {
 
-            this.Groups.push(this._ss.AllSavedMahlakot[x])
+				this.Groups.push(this._ss.AllSavedMahlakot[x])
 
-          }
-        }
-        this.GroupsSearch = this.Groups
+			 }
+		  }
+		  this.GroupsSearch = this.Groups
 
-      } else {
+		} else {
 
-        this._ss.SecondGroupSecond().subscribe(
-          res => {
+		  this._ss.SecondGroupSecond().subscribe(
+			 res => {
 
-            this._ss.AllSavedMahlakot = res
-            this._ss.AllSavedMahlakot = this._ss.AllSavedMahlakot.recordset
-            localStorage.setItem('AllSavedMahlakot', JSON.stringify(this._ss.AllSavedMahlakot))
-            for (let x = 0; x < this._ss.AllSavedMahlakot.length; x++) {
-              if (this._ss.AllSavedMahlakot[x].mg === mg) {
+				this._ss.AllSavedMahlakot = res
+				this._ss.AllSavedMahlakot = this._ss.AllSavedMahlakot.recordset
+				localStorage.setItem('AllSavedMahlakot', JSON.stringify(this._ss.AllSavedMahlakot))
+				for (let x = 0; x < this._ss.AllSavedMahlakot.length; x++) {
+				  if (this._ss.AllSavedMahlakot[x].mg === mg) {
 
-                this.Groups.push(this._ss.AllSavedMahlakot[x])
+					 this.Groups.push(this._ss.AllSavedMahlakot[x])
 
-              }
-            }
-            this.GroupsSearch = this.Groups
-          }
-        )
+				  }
+				}
+				this.GroupsSearch = this.Groups
+			 }
+		  )
 
-      }
+		}
 
-    } else {
+	 } else {
 
-      for (let x = 0; x < this._ss.AllSavedMahlakot.length; x++) {
-        if (this._ss.AllSavedMahlakot[x].mg === mg) {
+		for (let x = 0; x < this._ss.AllSavedMahlakot.length; x++) {
+		  if (this._ss.AllSavedMahlakot[x].mg === mg) {
 
-          this.Groups.push(this._ss.AllSavedMahlakot[x])
+			 this.Groups.push(this._ss.AllSavedMahlakot[x])
 
-        }
-      }
-      this.GroupsSearch = this.Groups
+		  }
+		}
+		this.GroupsSearch = this.Groups
 
-    }
+	 }
 
 
 
-    // this._ss.SecondGroup(mg).subscribe(
-    //   res=>{
+	 // this._ss.SecondGroup(mg).subscribe(
+	 //   res=>{
 
-    //     this.Groups = res
-    //     this.Groups = this.Groups.recordset
-    //     this.GroupsSearch = this.Groups
+	 //     this.Groups = res
+	 //     this.Groups = this.Groups.recordset
+	 //     this.GroupsSearch = this.Groups
 
-    //   }
-    // )
+	 //   }
+	 // )
 
   }
 
 
   OpenSanen() {
 
-    this.showSortPopupSanen = true
+	 this.showSortPopupSanen = true
 
-    console.log(this.ItemExtraOne)
+	 console.log(this.ItemExtraOne)
 
-    setTimeout(() => {
+	 setTimeout(() => {
 
 
-      for (let x = 0; x < this.ItemRxtraSanenArray.length; x++) {
-        if (document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1) !== null) {
+		for (let x = 0; x < this.ItemRxtraSanenArray.length; x++) {
+		  if (document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1) !== null) {
 
-          document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1).style.backgroundColor = "#38D88B"
+			 document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1).style.backgroundColor = "#38D88B"
 
-        }
-      }
-    }, 150);
+		  }
+		}
+	 }, 150);
 
   }
 
   SanenChecked(ItemExtra1) {
 
-    window.scrollTo(0, 0);
-    this.ProductCard = false
-    this.SearchErrorPop = false
-    this.SearchProductInAllProducts = true
-    this.ChoosenSection = "מוצרים מסינון"
-    this.AllProducts = []
-    this.SaveSectionSearch = []
-    this.FormReset()
+	 window.scrollTo(0, 0);
+	 this.ProductCard = false
+	 this.SearchErrorPop = false
+	 this.SearchProductInAllProducts = true
+	 this.ChoosenSection = "מוצרים מסינון"
+	 this.AllProducts = []
+	 this.SaveSectionSearch = []
+	 this.FormReset()
 
 
 
-    let data = this.ItemRxtraSanenArray.find(ob => ob.ItemExtra1 === ItemExtra1);
+	 let data = this.ItemRxtraSanenArray.find(ob => ob.ItemExtra1 === ItemExtra1);
 
-    if (data === undefined) {
+	 if (data === undefined) {
 
-      this.ItemRxtraSanenArray.push({ ItemExtra1: ItemExtra1 })
+		this.ItemRxtraSanenArray.push({ ItemExtra1: ItemExtra1 })
 
-      document.getElementById(ItemExtra1).style.backgroundColor = "#38D88B"
+		document.getElementById(ItemExtra1).style.backgroundColor = "#38D88B"
 
-    } else {
+	 } else {
 
-      this.ItemRxtraSanenArray.splice(this.ItemRxtraSanenArray.indexOf(this.ItemRxtraSanenArray.find(ob => ob.ItemExtra1 === ItemExtra1)), 1);
+		this.ItemRxtraSanenArray.splice(this.ItemRxtraSanenArray.indexOf(this.ItemRxtraSanenArray.find(ob => ob.ItemExtra1 === ItemExtra1)), 1);
 
-      document.getElementById(ItemExtra1).style.backgroundColor = "white"
+		document.getElementById(ItemExtra1).style.backgroundColor = "white"
 
-    }
+	 }
 
-    if (!this.ItemRxtraSanenArray.length) {
-      this.AllProducts = this.AllProductsSearch
-    } else {
+	 if (!this.ItemRxtraSanenArray.length) {
+		this.AllProducts = this.AllProductsSearch
+	 } else {
 
 
 
-      for (let x = 0; x < this.ItemRxtraSanenArray.length; x++) {
-        for (let y = 0; y < this.AllProductsSearch.length; y++) {
-          if (this.ItemRxtraSanenArray[x].ItemExtra1 === this.AllProductsSearch[y].ItemExtra1) {
+		for (let x = 0; x < this.ItemRxtraSanenArray.length; x++) {
+		  for (let y = 0; y < this.AllProductsSearch.length; y++) {
+			 if (this.ItemRxtraSanenArray[x].ItemExtra1 === this.AllProductsSearch[y].ItemExtra1) {
 
-            this.AllProducts.push(this.AllProductsSearch[y])
+				this.AllProducts.push(this.AllProductsSearch[y])
 
-            this.SaveSectionSearch.push(this.AllProductsSearch[y])
-          }
-        }
-      }
-    }
+				this.SaveSectionSearch.push(this.AllProductsSearch[y])
+			 }
+		  }
+		}
+	 }
 
-    setTimeout(() => {
+	 setTimeout(() => {
 
-      this.GeneralFunction()
+		this.GeneralFunction()
 
-    }, 100);
+	 }, 100);
 
   }
 
+  // TODO refactor all search functions into one modular function. No need for 300 lines of the same thing
+
   SearchItemExtra() {
 
-    this.ItemExtraOne = []
+	 this.ItemExtraOne = []
 
-    if (this.form.controls['ExtraSearch'].value === "" || this.form.controls['ExtraSearch'].value.length === 0) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
+		let searchInputValue = this.form.controls['ExtraSearch']?.value
 
-        this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
+		if (searchInputValue){
+		  searchInputValue = searchInputValue.toLowerCase()
+		}
 
-      }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 1) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 1) === this.form.controls['ExtraSearch'].value.toString().slice(0, 1)
-        ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 2) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 2) === this.form.controls['ExtraSearch'].value.toString().slice(0, 2)
-        ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 3) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 3) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(1, 4) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(2, 5) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(3, 6) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(4, 7) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(5, 8) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(6, 9) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(7, 10) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(8, 11) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(9, 12) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(10, 13) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(11, 14) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(12, 15) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3)
-        ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 4) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 4) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(1, 5) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(2, 6) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(3, 7) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(4, 8) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(5, 9) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(6, 10) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(7, 11) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(8, 12) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(9, 13) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(10, 14) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(11, 15) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4)
-        ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 5) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 5) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(1, 6) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(2, 7) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(3, 8) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(4, 9) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(5, 10) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(6, 11) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(7, 12) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(8, 13) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(9, 14) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(10, 15) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5)
-        ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 6) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 6) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(1, 7) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(2, 8) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(3, 9) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(4, 10) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(5, 11) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(6, 12) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(7, 13) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(8, 14) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(9, 15) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6)
-        ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 7) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 7) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(1, 8) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(2, 9) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(3, 10) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(4, 11) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(5, 12) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(6, 13) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(7, 14) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(8, 15) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7)
-        ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 8) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 8) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(1, 9) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(2, 10) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(3, 11) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(4, 12) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(5, 13) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(6, 14) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(7, 15) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8)
-        ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
-        }
-      }
-    }
+		const arrayToSearch = this.ItemExtraOneSearch
 
-    setTimeout(() => {
+		const arrayForDisplay = this.ItemExtraOne
 
-      for (let x = 0; x < this.ItemRxtraSanenArray.length; x++) {
-        if (document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1) !== null) {
+		if (!searchInputValue){
+		  this.ItemExtraOne = arrayToSearch
+		}
 
-          document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1).style.backgroundColor = "#38D88B"
 
-        }
-      }
-    }, 150);
+	 if (searchInputValue && searchInputValue <= 2){
+		for (let i = 0; i < arrayToSearch.length; i++) {
+		  if (arrayToSearch[i].ItemExtra1.toString().slice(0, searchInputValue).toLowerCase() === searchInputValue
+		  ) {
+			 arrayForDisplay.push(arrayToSearch[i])
+		  }
+		}
+	 }
+
+	 if (searchInputValue && searchInputValue > 2) {
+		const splitValue = searchInputValue.split(' ')
+
+		  for (let i = 0; i < arrayToSearch.length; i++) {
+			 let counter = 0
+
+			 const prodWithoutSpaces = (arrayToSearch[i].ItemExtra1 || "").replace(/\s/g, '').toLowerCase()
+
+
+			 // V8 optimizes this if statement
+			 if ( typeof prodWithoutSpaces === 'string'){
+				for (let j = 0; j < splitValue.length; j++) {
+				  if ((prodWithoutSpaces &&
+						prodWithoutSpaces.indexOf(splitValue[j]) > -1) ) {
+					 counter++
+				  }
+				}
+			 }
+
+			 if (counter === splitValue.length) {
+				arrayForDisplay.push(arrayToSearch[i])
+			 }
+		  }
+
+
+	 }
+
+  setTimeout(() => {
+
+	 for (let x = 0; x < this.ItemRxtraSanenArray.length; x++) {
+		if (document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1) !== null) {
+
+		  document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1).style.backgroundColor = "#38D88B"
+
+		}
+	 }
+  }, 150);
 
   }
 
   CloseSanen() {
 
-    this.showSortPopupSanen = false
+	 this.showSortPopupSanen = false
 
 
   }
@@ -2663,20 +2620,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   MoveToDohot() {
 
-    this._ss.BackToProductsFromTeuda = this.AllProducts
-    this._ss.FromProductsToDohot = true
-    this.router.navigate(['dohot'])
+	 this._ss.BackToProductsFromTeuda = this.AllProducts
+	 this._ss.FromProductsToDohot = true
+	 this.router.navigate(['dohot'])
   }
 
   MoveToDailyReport() {
 
-    this.router.navigate(['daily-report'])
+	 this.router.navigate(['daily-report'])
 
   }
 
   BackToHome() {
 
-    this.router.navigate(['home'])
+	 this.router.navigate(['home'])
 
   }
 
@@ -2684,360 +2641,360 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   MoveToTeuda() {
 
-    console.log(this.AllOrder)
+	 console.log(this.AllOrder)
 
-    this._ss.BackToProductsFromTeuda = this.AllProducts
-    this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch
-    this.ShowMainTeudaIcon = false
+	 this._ss.BackToProductsFromTeuda = this.AllProducts
+	 this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch
+	 this.ShowMainTeudaIcon = false
 
 
-    this.NoAmount = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0)
+	 this.NoAmount = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0)
 
-    if (this.NoAmount.length !== 0) {
+	 if (this.NoAmount.length !== 0) {
 
-      if (this._ss.OrderInProcess === false) {
+		if (this._ss.OrderInProcess === false) {
 
-        this.AllOrder = this.NoAmount
-        for (let x = 0; x < this.AllOrder.length; x++) {
-          for (let y = 0; y < this.AllProductsSearch.length; y++) {
-            if (this.AllOrder[x].ProductId === this.AllProductsSearch[y].ProductId) {
-              this.AllOrder[x].PermPrice = this.AllProductsSearch[y].ShowPrice
-            }
-          }
-        }
-        localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		  this.AllOrder = this.NoAmount
+		  for (let x = 0; x < this.AllOrder.length; x++) {
+			 for (let y = 0; y < this.AllProductsSearch.length; y++) {
+				if (this.AllOrder[x].ProductId === this.AllProductsSearch[y].ProductId) {
+				  this.AllOrder[x].PermPrice = this.AllProductsSearch[y].ShowPrice
+				}
+			 }
+		  }
+		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-        this.router.navigate(['teuda'])
+		  this.router.navigate(['teuda'])
 
-      } else {
-        this.ShowMainTeudaIcon = true
-        alert("תעודה בתהליך אנא המתן")
+		} else {
+		  this.ShowMainTeudaIcon = true
+		  alert("תעודה בתהליך אנא המתן")
 
-      }
+		}
 
-    } else {
+	 } else {
 
-      alert(" חייב להזין כמות או בונוס ")
-      this.ShowMainTeudaIcon = true
+		alert(" חייב להזין כמות או בונוס ")
+		this.ShowMainTeudaIcon = true
 
-    }
+	 }
 
 
   }
 
   BackToClients() {
 
-    this.router.navigate(['clients'])
+	 this.router.navigate(['clients'])
 
   }
 
   MoveToClientCard() {
 
-    this._ss.BackToProductsFromTeuda = this.AllProducts
-    this._ss.BackFromClientCard = true
-    this.router.navigate(['client-card'])
+	 this._ss.BackToProductsFromTeuda = this.AllProducts
+	 this._ss.BackFromClientCard = true
+	 this.router.navigate(['client-card'])
   }
 
   SearchClear() {
 
-    this.form.controls['HearaForProduct'].reset()
-    this.form.controls['ChangeDiscount'].reset()
-    this.form.controls['ChangePrice'].reset()
-    this.form.controls['Yehidot'].reset()
-    this.form.controls['Arizot'].reset()
-    this.form.controls['ProductSearch'].reset()
-    this.form.controls['SectionSearch'].reset()
-    this.form.controls['Bonus'].reset()
-    this.form.controls['ExtraSearch'].reset()
-    this.form.controls['NewProductAdd'].reset()
-    this.form.controls['NewProductAddKamot'].reset()
-    this.form.controls['NewProductAddPrice'].reset()
-    this.form.controls['NewProductAddHeara'].reset()
+	 this.form.controls['HearaForProduct'].reset()
+	 this.form.controls['ChangeDiscount'].reset()
+	 this.form.controls['ChangePrice'].reset()
+	 this.form.controls['Yehidot'].reset()
+	 this.form.controls['Arizot'].reset()
+	 this.form.controls['ProductSearch'].reset()
+	 this.form.controls['SectionSearch'].reset()
+	 this.form.controls['Bonus'].reset()
+	 this.form.controls['ExtraSearch'].reset()
+	 this.form.controls['NewProductAdd'].reset()
+	 this.form.controls['NewProductAddKamot'].reset()
+	 this.form.controls['NewProductAddPrice'].reset()
+	 this.form.controls['NewProductAddHeara'].reset()
 
-    this.AllProducts = []
-    this.ProductCard = false
-    this.SearchErrorPop = false
-
-
-    if (this.SearchProductInAllProducts === false) {
+	 this.AllProducts = []
+	 this.ProductCard = false
+	 this.SearchErrorPop = false
 
 
-      this.AllProducts = this.AllProductsSearch
+	 if (this.SearchProductInAllProducts === false) {
 
-    } else {
 
-      this.AllProducts = this.SaveSectionSearch
-    }
+		this.AllProducts = this.AllProductsSearch
 
-    if (this.selectedGroup.GroupId){
-      this.AllProducts = this.AllProducts.filter(product => product.IGC === this.selectedGroup.GroupId)
-    }
+	 } else {
 
-    setTimeout(() => {
-      document.getElementById('productsearch').focus()
-      this.GeneralFunction()
+		this.AllProducts = this.SaveSectionSearch
+	 }
 
-    }, 100);
+	 if (this.selectedGroup.GroupId){
+		this.AllProducts = this.AllProducts.filter(product => product.IGC === this.selectedGroup.GroupId)
+	 }
+
+	 setTimeout(() => {
+		document.getElementById('productsearch').focus()
+		this.GeneralFunction()
+
+	 }, 100);
   }
 
   ScrollUp() {
-    window.scrollTo(0, 0);
+	 window.scrollTo(0, 0);
   }
 
   prevent(e) {
-    e.preventDefault();
+	 e.preventDefault();
   }
 
   FormReset() {
-    this.form.controls['ItemPackInput'].reset()
-    this.form.controls['Yehidot'].reset()
-    this.form.controls['Arizot'].reset()
-    this.form.controls['Bonus'].reset()
-    this.form.controls['BonusArizot'].reset()
-    this.form.controls['ChangePrice'].reset()
-    this.form.controls['ChangeDiscount'].reset()
-    this.form.controls['HearaForProduct'].reset()
-    this.form.controls['SectionSearch'].reset()
-    this.form.controls['Yehidot'].reset()
-    this.form.controls['Arizot'].reset()
+	 this.form.controls['ItemPackInput'].reset()
+	 this.form.controls['Yehidot'].reset()
+	 this.form.controls['Arizot'].reset()
+	 this.form.controls['Bonus'].reset()
+	 this.form.controls['BonusArizot'].reset()
+	 this.form.controls['ChangePrice'].reset()
+	 this.form.controls['ChangeDiscount'].reset()
+	 this.form.controls['HearaForProduct'].reset()
+	 this.form.controls['SectionSearch'].reset()
+	 this.form.controls['Yehidot'].reset()
+	 this.form.controls['Arizot'].reset()
   }
 
   ExtraMlayClient = false
   RefreshMlay() {
 
-    this.virtualScroll.scrollToIndex(0);
-    this.ExtraMlayClient = true
-    if (this._ss.burgerMenu) this.showHideMenu(false)
+	 this.virtualScroll.scrollToIndex(0);
+	 this.ExtraMlayClient = true
+	 if (this._ss.burgerMenu) this.showHideMenu(false)
 
-    this.showHideSortBlock(false)
+	 this.showHideSortBlock(false)
 
-    this.FormReset()
-    this._ss.RefreshMlayService().subscribe({
-      next: res => {
+	 this.FormReset()
+	 this._ss.RefreshMlayService().subscribe({
+		next: res => {
 
-        this.Mlayres = res
-        this.Mlayres = this.Mlayres.recordset
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          for (let y = 0; y < this.Mlayres.length; y++) {
-            if (this.Mlayres[y].it === this.AllProductsSearch[x].ProductId) {
-              this.AllProductsSearch[x].Stock = this.Mlayres[y].mly
-            }
-          }
-        }
+		  this.Mlayres = res
+		  this.Mlayres = this.Mlayres.recordset
+		  for (let x = 0; x < this.AllProductsSearch.length; x++) {
+			 for (let y = 0; y < this.Mlayres.length; y++) {
+				if (this.Mlayres[y].it === this.AllProductsSearch[x].ProductId) {
+				  this.AllProductsSearch[x].Stock = this.Mlayres[y].mly
+				}
+			 }
+		  }
 
-        for (let x = 0; x < this.AllProducts.length; x++) {
-          for (let y = 0; y < this.Mlayres.length; y++) {
-            if (this.Mlayres[y].it === this.AllProducts[x].ProductId) {
-              this.AllProducts[x].Stock = this.Mlayres[y].mly
-            }
-          }
-        }
+		  for (let x = 0; x < this.AllProducts.length; x++) {
+			 for (let y = 0; y < this.Mlayres.length; y++) {
+				if (this.Mlayres[y].it === this.AllProducts[x].ProductId) {
+				  this.AllProducts[x].Stock = this.Mlayres[y].mly
+				}
+			 }
+		  }
 
-        this.MlayReg = false
+		  this.MlayReg = false
 
-        this.ExtraMlayClient = false
+		  this.ExtraMlayClient = false
 
-      }, error: err => {
+		}, error: err => {
 
-        this.Mlayres = []
+		  this.Mlayres = []
 
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          for (let y = 0; y < this.Mlayres.length; y++) {
-            if (this.Mlayres[y].it === this.AllProductsSearch[x].ProductId) {
-              this.AllProductsSearch[x].Stock = this.Mlayres[y].mly
-            }
-          }
-        }
+		  for (let x = 0; x < this.AllProductsSearch.length; x++) {
+			 for (let y = 0; y < this.Mlayres.length; y++) {
+				if (this.Mlayres[y].it === this.AllProductsSearch[x].ProductId) {
+				  this.AllProductsSearch[x].Stock = this.Mlayres[y].mly
+				}
+			 }
+		  }
 
-        for (let x = 0; x < this.AllProducts.length; x++) {
-          for (let y = 0; y < this.Mlayres.length; y++) {
-            if (this.Mlayres[y].it === this.AllProducts[x].ProductId) {
-              this.AllProducts[x].Stock = this.Mlayres[y].mly
-            }
-          }
-        }
+		  for (let x = 0; x < this.AllProducts.length; x++) {
+			 for (let y = 0; y < this.Mlayres.length; y++) {
+				if (this.Mlayres[y].it === this.AllProducts[x].ProductId) {
+				  this.AllProducts[x].Stock = this.Mlayres[y].mly
+				}
+			 }
+		  }
 
-        this.MlayReg = false
+		  this.MlayReg = false
 
-        this.ExtraMlayClient = false
+		  this.ExtraMlayClient = false
 
-      }
-    }
-    )
+		}
+	 }
+	 )
   }
 
   MlayMinusPlus() {
-    this.virtualScroll.scrollToIndex(0);
-    this.ExtraInfoClient = true
+	 this.virtualScroll.scrollToIndex(0);
+	 this.ExtraInfoClient = true
 
-    this.ProductCard = false
-    this.SearchErrorPop = false
-    this.showHideSortBlock(false)
-    this.AllProducts = []
-    this.SearchProductInAllProducts = false
-    this.ChoosenSection = "כל המוצרים"
+	 this.ProductCard = false
+	 this.SearchErrorPop = false
+	 this.showHideSortBlock(false)
+	 this.AllProducts = []
+	 this.SearchProductInAllProducts = false
+	 this.ChoosenSection = "כל המוצרים"
 
-    this.FormReset()
+	 this.FormReset()
 
-    // Assign variable so sort can get closured value
-    const mlayReg = this.MlayReg
+	 // Assign variable so sort can get closured value
+	 const mlayReg = this.MlayReg
 
-    // Don't mutate original Array with .sort()
-    this.AllProducts = [...this.AllProductsSearch].sort(function (a, b) {
-      return mlayReg ? a.Stock - b.Stock : b.Stock - a.Stock
-    });
+	 // Don't mutate original Array with .sort()
+	 this.AllProducts = [...this.AllProductsSearch].sort(function (a, b) {
+		return mlayReg ? a.Stock - b.Stock : b.Stock - a.Stock
+	 });
 
-    this.MlayReg = !this.MlayReg
-
-
-
-    setTimeout(() => {
-      // this.AllProducts = this.AllProductsSearch
-      this.ExtraInfoClient = false
-      this.GeneralFunction()
-    }, 500);
+	 this.MlayReg = !this.MlayReg
 
 
-    this.showHideSortPopup(false, 'remember')
+
+	 setTimeout(() => {
+		// this.AllProducts = this.AllProductsSearch
+		this.ExtraInfoClient = false
+		this.GeneralFunction()
+	 }, 500);
+
+
+	 this.showHideSortPopup(false, 'remember')
   }
 
 
 
   InOrderProducts() {
-    this.virtualScroll.scrollToIndex(0);
-    window.scrollTo(0, 0);
-    this.ProductCard = false
-    this.SearchErrorPop = false
-    this.SearchProductInAllProducts = true
-    this.ChoosenSection = "מוצרים בסל"
-    this.AllProducts = []
-    this.SaveSectionSearch = []
-    this.FormReset()
+	 this.virtualScroll.scrollToIndex(0);
+	 window.scrollTo(0, 0);
+	 this.ProductCard = false
+	 this.SearchErrorPop = false
+	 this.SearchProductInAllProducts = true
+	 this.ChoosenSection = "מוצרים בסל"
+	 this.AllProducts = []
+	 this.SaveSectionSearch = []
+	 this.FormReset()
 
-    this.LastBoughtOn = false
+	 this.LastBoughtOn = false
 
-    for (let x = 0; x < this.AllOrder.length; x++) {
-      for (let y = 0; y < this.AllProductsSearch.length; y++) {
-        if (this.AllProductsSearch[y].ProductId === this.AllOrder[x].ProductId) {
-          this.SaveSectionSearch.push(this.AllProductsSearch[y])
-        }
-      }
+	 for (let x = 0; x < this.AllOrder.length; x++) {
+		for (let y = 0; y < this.AllProductsSearch.length; y++) {
+		  if (this.AllProductsSearch[y].ProductId === this.AllOrder[x].ProductId) {
+			 this.SaveSectionSearch.push(this.AllProductsSearch[y])
+		  }
+		}
 
-    }
+	 }
 
-    for (let x = 0; x < this.SaveSectionSearch.length; x++) {
+	 for (let x = 0; x < this.SaveSectionSearch.length; x++) {
 
-      this.AllProducts.push(this.SaveSectionSearch[x])
-      this.show[x] = false;
-    }
+		this.AllProducts.push(this.SaveSectionSearch[x])
+		this.show[x] = false;
+	 }
 
-    for (let x = 0; x < this.AllProducts.length; x++) {
-      this.AllProducts[x].present.showContent = false
+	 for (let x = 0; x < this.AllProducts.length; x++) {
+		this.AllProducts[x].present.showContent = false
 
-    }
-    this.GeneralFunction()
+	 }
+	 this.GeneralFunction()
 
-    setTimeout(() => {
-      if (this.AllProducts.length === 0) {
-        this.SearchErrorPop = true
-      }
-    }, 200);
+	 setTimeout(() => {
+		if (this.AllProducts.length === 0) {
+		  this.SearchErrorPop = true
+		}
+	 }, 200);
 
   }
 
 
 
   preventPropagation(e: Event) {
-    e.stopPropagation()
+	 e.stopPropagation()
   }
 
   InMivzaProducts() {
-    this.virtualScroll.scrollToIndex(0);
-    window.scrollTo(0, 0);
-    this.ProductCard = false
-    this.SearchErrorPop = false
-    this.SearchProductInAllProducts = true
-    this.ChoosenSection = "מוצרים במבצע"
-    this.AllProducts = []
-    this.SaveSectionSearch = []
-    this.FormReset()
+	 this.virtualScroll.scrollToIndex(0);
+	 window.scrollTo(0, 0);
+	 this.ProductCard = false
+	 this.SearchErrorPop = false
+	 this.SearchProductInAllProducts = true
+	 this.ChoosenSection = "מוצרים במבצע"
+	 this.AllProducts = []
+	 this.SaveSectionSearch = []
+	 this.FormReset()
 
-    this.LastBoughtOn = false
+	 this.LastBoughtOn = false
 
-    for (let y = 0; y < this.AllProductsSearch.length; y++) {
-      if (this.AllProductsSearch[y].RE.length > 1) {
-        this.SaveSectionSearch.push(this.AllProductsSearch[y])
-      }
-    }
+	 for (let y = 0; y < this.AllProductsSearch.length; y++) {
+		if (this.AllProductsSearch[y].RE.length > 1) {
+		  this.SaveSectionSearch.push(this.AllProductsSearch[y])
+		}
+	 }
 
 
-    for (let x = 0; x < this.SaveSectionSearch.length; x++) {
+	 for (let x = 0; x < this.SaveSectionSearch.length; x++) {
 
-      this.AllProducts.push(this.SaveSectionSearch[x])
-      this.show[x] = false;
-    }
+		this.AllProducts.push(this.SaveSectionSearch[x])
+		this.show[x] = false;
+	 }
 
-    for (let x = 0; x < this.AllProducts.length; x++) {
-      this.AllProducts[x].present.showContent = false
+	 for (let x = 0; x < this.AllProducts.length; x++) {
+		this.AllProducts[x].present.showContent = false
 
-    }
-    this.GeneralFunction()
+	 }
+	 this.GeneralFunction()
 
-    setTimeout(() => {
-      if (this.AllProducts.length === 0) {
-        this.SearchErrorPop = true
-      }
-    }, 200);
+	 setTimeout(() => {
+		if (this.AllProducts.length === 0) {
+		  this.SearchErrorPop = true
+		}
+	 }, 200);
 
   }
 
   ItemExtraClicked(ItemExtra1) {
 
-    window.scrollTo(0, 0);
-    this.ProductCard = false
+	 window.scrollTo(0, 0);
+	 this.ProductCard = false
 
-    this.SearchErrorPop = false
-    this.SearchProductInAllProducts = true
-    this.ChoosenSection = ItemExtra1
-    this.AllProducts = []
-    this.SaveSectionSearch = []
-
-
-    this.form.reset()
-
-    this.form.controls['SearchOptions'].reset('')
+	 this.SearchErrorPop = false
+	 this.SearchProductInAllProducts = true
+	 this.ChoosenSection = ItemExtra1
+	 this.AllProducts = []
+	 this.SaveSectionSearch = []
 
 
-    for (let x = 0; x < this.AllProductsSearch.length; x++) {
-      if (this.AllProductsSearch[x].ItemExtra1 === ItemExtra1) {
+	 this.form.reset()
 
-        this.AllProducts.push(this.AllProductsSearch[x])
-        this.show[x] = false;
-
-      }
-    }
-
-    for (let x = 0; x < this.AllProductsSearch.length; x++) {
-      if (this.AllProductsSearch[x].ItemExtra1 === ItemExtra1) {
-
-        this.SaveSectionSearch.push(this.AllProductsSearch[x])
-
-      }
-    }
-
-    for (let x = 0; x < this.AllProducts.length; x++) {
-      this.AllProducts[x].present.showContent = false
-
-    }
+	 this.form.controls['SearchOptions'].reset('')
 
 
-    this.GeneralFunction()
+	 for (let x = 0; x < this.AllProductsSearch.length; x++) {
+		if (this.AllProductsSearch[x].ItemExtra1 === ItemExtra1) {
 
-    setTimeout(() => {
-      if (this.SaveSectionSearch.length === 0) {
-        this.SearchErrorPop = true
-      }
-    }, 500);
+		  this.AllProducts.push(this.AllProductsSearch[x])
+		  this.show[x] = false;
+
+		}
+	 }
+
+	 for (let x = 0; x < this.AllProductsSearch.length; x++) {
+		if (this.AllProductsSearch[x].ItemExtra1 === ItemExtra1) {
+
+		  this.SaveSectionSearch.push(this.AllProductsSearch[x])
+
+		}
+	 }
+
+	 for (let x = 0; x < this.AllProducts.length; x++) {
+		this.AllProducts[x].present.showContent = false
+
+	 }
+
+
+	 this.GeneralFunction()
+
+	 setTimeout(() => {
+		if (this.SaveSectionSearch.length === 0) {
+		  this.SearchErrorPop = true
+		}
+	 }, 500);
 
   }
 
@@ -3046,209 +3003,211 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
   ShowChosenMahlaka(GroupId, GroupName) {
-    this.selectedGroup = { GroupId, GroupName }
-    this.virtualScroll.scrollToIndex(0);
-    if (this.HasMahlakotMain === 1) {
+	 this.selectedGroup = { GroupId, GroupName }
+	 this.virtualScroll.scrollToIndex(0);
+	 if (this.HasMahlakotMain === 1) {
 
-      this.FilterGroups(GroupId)
-      this.HasMahlakotMain = 0
-      this.form.controls['SectionSearch'].reset()
-      return
+		this.FilterGroups(GroupId)
+		this.HasMahlakotMain = 0
+		this.form.controls['SectionSearch'].reset()
+		return
 
-    }
+	 }
 
-      window.scrollTo(0, 0);
-      this.ProductCard = false
-      this.SearchErrorPop = false
-      this.SearchProductInAllProducts = true
-      this.ChoosenSection = GroupName
-      this.AllProducts = []
-      this.SaveSectionSearch = []
-      this.SaveMahlakotShichim = []
+		window.scrollTo(0, 0);
+		this.ProductCard = false
+		this.SearchErrorPop = false
+		this.SearchProductInAllProducts = true
+		this.ChoosenSection = GroupName
+		this.AllProducts = []
+		this.SaveSectionSearch = []
+		this.SaveMahlakotShichim = []
 
-      this.form.reset()
+		this.form.reset()
 
-      this.form.controls['SearchOptions'].reset('')
-
-
-      if (this.LastBoughtOn === false) {
-
-        this.SaveSectionSearch = []
-
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          this.show[x] = false;
-          if (this.AllProductsSearch[x].IGC === GroupId) {
+		this.form.controls['SearchOptions'].reset('')
 
 
-            this.AllProducts.push(this.AllProductsSearch[x])
+		if (this.LastBoughtOn === false) {
 
-          }
-        }
+		  this.SaveSectionSearch = []
 
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          if (this.AllProductsSearch[x].IGC === GroupId) {
+		  for (let x = 0; x < this.AllProductsSearch.length; x++) {
+			 this.show[x] = false;
+			 if (this.AllProductsSearch[x].IGC === GroupId) {
 
-            this.SaveSectionSearch.push(this.AllProductsSearch[x])
 
-          }
-        }
+				this.AllProducts.push(this.AllProductsSearch[x])
 
-      } else {
+			 }
+		  }
 
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          if (this.AllProductsSearch[x].NumOfTimes > 0) {
-            this.SaveSectionSearch.push(this.AllProductsSearch[x])
-          }
-        }
+		  for (let x = 0; x < this.AllProductsSearch.length; x++) {
+			 if (this.AllProductsSearch[x].IGC === GroupId) {
 
-        for (let x = 0; x < this.SaveSectionSearch.length; x++) {
-          this.show[x] = false;
-          if (this.SaveSectionSearch[x].IGC === GroupId) {
-            this.SaveMahlakotShichim.push(this.SaveSectionSearch[x])
+				this.SaveSectionSearch.push(this.AllProductsSearch[x])
 
-            this.AllProducts.push(this.SaveSectionSearch[x])
-          }
-        }
+			 }
+		  }
 
-        this.SaveSectionSearch = this.SaveMahlakotShichim
+		} else {
 
-      }
+		  for (let x = 0; x < this.AllProductsSearch.length; x++) {
+			 if (this.AllProductsSearch[x].NumOfTimes > 0) {
+				this.SaveSectionSearch.push(this.AllProductsSearch[x])
+			 }
+		  }
 
-      for (let x = 0; x < this.AllProducts.length; x++) {
-        this.AllProducts[x].present.showContent = false
+		  for (let x = 0; x < this.SaveSectionSearch.length; x++) {
+			 this.show[x] = false;
+			 if (this.SaveSectionSearch[x].IGC === GroupId) {
+				this.SaveMahlakotShichim.push(this.SaveSectionSearch[x])
 
-      }
-      this.GeneralFunction()
+				this.AllProducts.push(this.SaveSectionSearch[x])
+			 }
+		  }
 
-      setTimeout(() => {
-        if (this.GroupsSearch.length === 0) {
-          this.SearchErrorPop = true
-        }
-      }, 500);
+		  this.SaveSectionSearch = this.SaveMahlakotShichim
 
-      setTimeout(() => {
-        if (this.SaveSectionSearch.length === 0) {
-          this.SearchErrorPop = true
-        }
-      }, 500);
+		}
+
+		for (let x = 0; x < this.AllProducts.length; x++) {
+		  this.AllProducts[x].present.showContent = false
+
+		}
+		this.GeneralFunction()
+
+		setTimeout(() => {
+		  if (this.GroupsSearch.length === 0) {
+			 this.SearchErrorPop = true
+		  }
+		}, 500);
+
+		setTimeout(() => {
+		  if (this.SaveSectionSearch.length === 0) {
+			 this.SearchErrorPop = true
+		  }
+		}, 500);
 
   }
 
   handleFilterButton(){
 
-    if (this.LastBoughtOn){
-      this.KolHamozarim()
+	 if (this.LastBoughtOn){
+		this.KolHamozarim()
 
-    } else {
+	 } else {
 		let num = 0
 
 		if (this._ss.CustomerInformation.PopularDefault){
 			num = +this._ss.CustomerInformation.PopularDefault
 		}
 
-      this.Shchichim(num)
-    }
+		this.Shchichim(num)
+	 }
 
-    if (this.selectedGroup.GroupName){
-      const {GroupName,GroupId} = this.selectedGroup
-      this.AllProducts = this.AllProducts.filter(prod => prod.IGC === GroupId)
-    this.ChoosenSection = GroupName
+	 if (this.selectedGroup.GroupName){
+		const {GroupName,GroupId} = this.selectedGroup
+		this.AllProducts = this.AllProducts.filter(prod => prod.IGC === GroupId)
+	 this.ChoosenSection = GroupName
 
-    this.showHideSortBlock(true)
+	 this.showHideSortBlock(true)
 
 
-    }
+	 }
 
   }
 
 
   Shchichim(num) {
 
-    this.virtualScroll.scrollToIndex(0);
-    window.scrollTo(0, 0);
-    this.ProductCard = false
-    this.SearchErrorPop = false
-    this.SearchProductInAllProducts = true
-    this.ChoosenSection = "נקנו לאחרונה"
-    this.AllProducts = []
+	 this.virtualScroll.scrollToIndex(0);
+	 window.scrollTo(0, 0);
+	 this.ProductCard = false
+	 this.SearchErrorPop = false
+	 this.SearchProductInAllProducts = true
+	 this.ChoosenSection = "נקנו לאחרונה"
+	 this.AllProducts = []
 
-    this.FormReset()
+	 this.FormReset()
 
-    this.LastBoughtOn = true
+	 this.LastBoughtOn = true
 
-    if (num === 0) {
+	 console.log('schichim');
 
-      const hasDefaultOrderBy = this.AllProductsSearch[0].DefaultOrderBY || this.AllProductsSearch[0].DefaultOrderBy
+	 if (num === 0) {
 
-      this.SaveSectionSearch = []
+		const hasDefaultOrderBy = this.AllProductsSearch[0].DefaultOrderBY || this.AllProductsSearch[0].DefaultOrderBy
 
-      for (let x = 0; x < this.AllProductsSearch.length; x++) {
-        if (this.AllProductsSearch[x].NumOfTimes > 0) {
-          this.SaveSectionSearch.push(this.AllProductsSearch[x])
-        }
-      }
+		this.SaveSectionSearch = []
 
-      if (hasDefaultOrderBy) {
-        this.SaveSectionSearch.sort((a, b) => {
-          return Intl.Collator('he').compare((a.DefaultOrderBY || a.DefaultOrderBy), (b.DefaultOrderBY || b.DefaultOrderBy));
-        });
-      } else {
-        this.SaveSectionSearch.sort(function (a, b) {
-          return b.NumOfTimes - a.NumOfTimes;
-        });
-      }
+		for (let x = 0; x < this.AllProductsSearch.length; x++) {
+		  if (this.AllProductsSearch[x].NumOfTimes > 0) {
+			 this.SaveSectionSearch.push(this.AllProductsSearch[x])
+		  }
+		}
 
-      this.AllProducts = this.SaveSectionSearch
+		if (hasDefaultOrderBy) {
+		  this.SaveSectionSearch.sort((a, b) => {
+			 return Intl.Collator('he').compare((a.DefaultOrderBY || a.DefaultOrderBy), (b.DefaultOrderBY || b.DefaultOrderBy));
+		  });
+		} else {
+		  this.SaveSectionSearch.sort(function (a, b) {
+			 return b.NumOfTimes - a.NumOfTimes;
+		  });
+		}
 
-      localStorage.setItem('SeeDateOrNumOfTimes', 'false')
+		this.AllProducts = this.SaveSectionSearch
 
-      this.SearchProducts()
+		localStorage.setItem('SeeDateOrNumOfTimes', 'false')
 
-    }
+		this.SearchProducts()
 
-    if (num === 1) {
-      this.SaveSectionSearch = this.SaveSectionSearchOnlySpecPricessOrderByDate
-      this.AllProducts = this.SaveSectionSearch
+	 }
 
-      localStorage.setItem('SeeDateOrNumOfTimes', 'true')
+	 if (num === 1) {
+		this.SaveSectionSearch = this.SaveSectionSearchOnlySpecPricessOrderByDate
+		this.AllProducts = this.SaveSectionSearch
 
-      this.SearchProducts()
+		localStorage.setItem('SeeDateOrNumOfTimes', 'true')
 
-    }
+		this.SearchProducts()
 
-    if (num === 2) {
-      this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he').compare(a.Product_Name, b.Product_Name))
+	 }
 
-      this.SearchProducts()
+	 if (num === 2) {
+		this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he').compare(a.Product_Name, b.Product_Name))
 
-    }
+		this.SearchProducts()
 
-    if (num === 3) {
-      this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he').compare(a.ProductId, b.ProductId))
+	 }
 
-      this.SearchProducts()
+	 if (num === 3) {
+		this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he').compare(a.ProductId, b.ProductId))
 
-    }
+		this.SearchProducts()
 
-    if (this.HasMainGroup !== "1") {
+	 }
 
-      const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
+	 if (this.HasMainGroup !== "1") {
 
-      this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
+		const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC))
 
-    }
+		this.Groups  = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId))
 
-    for (let x = 0; x < this.AllProducts.length; x++) {
-      this.AllProducts[x].present.showContent = false
+	 }
 
-    }
-    this.GeneralFunction()
+	 for (let x = 0; x < this.AllProducts.length; x++) {
+		this.AllProducts[x].present.showContent = false
 
-    setTimeout(() => {
-      if (this.AllProducts.length === 0) {
-        this.SearchErrorPop = true
-      }
-    }, 200);
+	 }
+	 this.GeneralFunction()
+
+	 setTimeout(() => {
+		if (this.AllProducts.length === 0) {
+		  this.SearchErrorPop = true
+		}
+	 }, 200);
 
 
   }
@@ -3257,37 +3216,37 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
   KolHamozarim() {
-    this.virtualScroll.scrollToIndex(0);
-    this.ProductCard = false
-    this.SearchErrorPop = false
+	 this.virtualScroll.scrollToIndex(0);
+	 this.ProductCard = false
+	 this.SearchErrorPop = false
 
-    this.showHideSortBlock(false)
+	 this.showHideSortBlock(false)
 
-    this.SearchProductInAllProducts = false
-    this.ChoosenSection = "כל המוצרים"
-    this.AllProducts = []
-    this.FormReset()
+	 this.SearchProductInAllProducts = false
+	 this.ChoosenSection = "כל המוצרים"
+	 this.AllProducts = []
+	 this.FormReset()
 
-    this.LastBoughtOn = false
+	 this.LastBoughtOn = false
 
-    this.AllProducts = this.AllProductsSearch
+	 this.AllProducts = this.AllProductsSearch
 
-    for (let x = 0; x < this.AllProducts.length; x++) {
-      this.AllProducts[x].present.showContent = false
+	 for (let x = 0; x < this.AllProducts.length; x++) {
+		this.AllProducts[x].present.showContent = false
 
-    }
+	 }
 
-    this.SearchProducts()
+	 this.SearchProducts()
 
 
-    this.Groups = []
-    for (let x = 0; x < this.GroupsSearch.length; x++) {
-      this.Groups.push(this.GroupsSearch[x])
-    }
+	 this.Groups = []
+	 for (let x = 0; x < this.GroupsSearch.length; x++) {
+		this.Groups.push(this.GroupsSearch[x])
+	 }
 
-    setTimeout(() => {
-      this.GeneralFunction()
-    }, 100);
+	 setTimeout(() => {
+		this.GeneralFunction()
+	 }, 100);
   }
 
 
@@ -3297,39 +3256,39 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   openSelect(index: number, ProductId) {
 
-    this.form.controls['ChangeDiscount'].reset()
-    this.form.controls['ChangePrice'].reset()
-    this.form.controls['Bonus'].reset()
-    this.form.controls['HearaForProduct'].reset()
+	 this.form.controls['ChangeDiscount'].reset()
+	 this.form.controls['ChangePrice'].reset()
+	 this.form.controls['Bonus'].reset()
+	 this.form.controls['HearaForProduct'].reset()
 
-    this.show[index] = true;
+	 this.show[index] = true;
 
-    let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
+	 let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-    if (data) {
-      setTimeout(() => {
-        document.getElementById("ChangePrice" + ProductId).setAttribute("placeholder", data.ChangePrice)
-        document.getElementById("ChangeDiscount" + ProductId).setAttribute("placeholder", data.ChangeDiscount)
-        document.getElementById("Bonusqty" + ProductId).setAttribute("placeholder", data.TeudaBonusQuantity)
-        this.TotalR = data.ArizotPrice + data.YehidotPrice
-        if (document.getElementById("RowPrice" + ProductId) !== null) {
-          document.getElementById("RowPrice" + ProductId).innerHTML = new Intl.NumberFormat().format(this.TotalR)
-        }
+	 if (data) {
+		setTimeout(() => {
+		  document.getElementById("ChangePrice" + ProductId).setAttribute("placeholder", data.ChangePrice)
+		  document.getElementById("ChangeDiscount" + ProductId).setAttribute("placeholder", data.ChangeDiscount)
+		  document.getElementById("Bonusqty" + ProductId).setAttribute("placeholder", data.TeudaBonusQuantity)
+		  this.TotalR = data.ArizotPrice + data.YehidotPrice
+		  if (document.getElementById("RowPrice" + ProductId) !== null) {
+			 document.getElementById("RowPrice" + ProductId).innerHTML = new Intl.NumberFormat().format(this.TotalR)
+		  }
 
-      }, 100);
+		}, 100);
 
-    }
+	 }
 
   }
 
   CloseopenSelect(index: number, ProductId) {
 
-    this.form.controls['ChangeDiscount'].reset()
-    this.form.controls['ChangePrice'].reset()
-    this.form.controls['Bonus'].reset()
-    this.form.controls['HearaForProduct'].reset()
+	 this.form.controls['ChangeDiscount'].reset()
+	 this.form.controls['ChangePrice'].reset()
+	 this.form.controls['Bonus'].reset()
+	 this.form.controls['HearaForProduct'].reset()
 
-    this.show[index] = false;
+	 this.show[index] = false;
 
   }
 
@@ -3337,14 +3296,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   openSelectMlay(index: number) {
 
-    if (this._ss.CustomerInformation.HideStock === '4') return
+	 if (this._ss.CustomerInformation.HideStock === '4') return
 
 
-    if (this.ShowMlay[index] !== true) {
-      this.ShowMlay[index] = true;
-    } else {
-      this.ShowMlay[index] = false;
-    }
+	 if (this.ShowMlay[index] !== true) {
+		this.ShowMlay[index] = true;
+	 } else {
+		this.ShowMlay[index] = false;
+	 }
   }
 
 
@@ -3354,245 +3313,242 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   GeneralFunction() {
 
-    if (this._ss.DocType === null || this._ss.DocTypeName === null || this._ss.DocType === undefined || this._ss.DocTypeName === undefined) {
-      alert("ארעה שגיאה בסוג התעודה,אנא צא למסך הלקוחות ונסה שנית")
-      this.router.navigate(["clients"])
-      return
-    }
+	 if (this._ss.DocType === null || this._ss.DocTypeName === null || this._ss.DocType === undefined || this._ss.DocTypeName === undefined) {
+		alert("ארעה שגיאה בסוג התעודה,אנא צא למסך הלקוחות ונסה שנית")
+		this.router.navigate(["clients"])
+		return
+	 }
 
 
-    for (let x = 0; x < this.AllOrder.length; x++) {
+	 for (let x = 0; x < this.AllOrder.length; x++) {
 
 
-      if (this._ss.MivzaA !== null && !this.AllOrder[x].passedCustGroup) {
+		if (this._ss.MivzaA !== null && !this.AllOrder[x].passedCustGroup) {
 
-        console.log("is MivzaA")
+		  console.log("is MivzaA")
 
-        for (let y = 0; y < this._ss.MivzaA.length; y++) {
+		  for (let y = 0; y < this._ss.MivzaA.length; y++) {
 
-          if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 1 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
+			 if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 1 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
 
-            if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+				if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 
-              if (this._ss.OneClientInfo.HM === 1) {
-                this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-                // const from = Math.floor( (this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)  / this._ss.MivzaA[y].BonusGet)
-                // this.AllOrder[x].TeudaBonusQuantity = Math.floor( (this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)  / this._ss.MivzaA[y].FromQty) * this._ss.MivzaA[y].BonusGet
-              }
+				  if (this._ss.OneClientInfo.HM === 1) {
+					 this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
+					 // const from = Math.floor( (this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)  / this._ss.MivzaA[y].BonusGet)
+					 // this.AllOrder[x].TeudaBonusQuantity = Math.floor( (this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)  / this._ss.MivzaA[y].FromQty) * this._ss.MivzaA[y].BonusGet
+				  }
 
-              this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
+				  this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
 
-              localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-            }
-            else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+				}
+				else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 
-              if (this._ss.OneClientInfo.HM === 1) {
-                this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-              }
-              this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
+				  if (this._ss.OneClientInfo.HM === 1) {
+					 this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
+				  }
+				  this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
 
-              localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-            }
-            else {
-              if (this._ss.OneClientInfo.HM === 1) {
-                this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-              }
-              this.AllOrder[x].Price = this.AllOrder[x].PermPrice
-              this.AllOrder[x].ChangePrice = this.AllOrder[x].PermPrice
-              this.AllOrder[x].ChangeDiscount = 0
+				}
+				else {
+				  if (this._ss.OneClientInfo.HM === 1) {
+					 this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
+				  }
+				  this.AllOrder[x].Price = this.AllOrder[x].PermPrice
+				  this.AllOrder[x].ChangePrice = this.AllOrder[x].PermPrice
+				  this.AllOrder[x].ChangeDiscount = 0
 
-              localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-            }
+				  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				}
 
-          }
-          if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 2 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
+			 }
+			 if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 2 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
 
-            if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+				if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 
-              if (this._ss.OneClientInfo.HM === 1) {
-                this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-              }
-              this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
+				  if (this._ss.OneClientInfo.HM === 1) {
+					 this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
+				  }
+				  this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
 
-              localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-            }
-            else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+				}
+				else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 
-              if (this._ss.OneClientInfo.HM === 1) {
-                this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-              }
-              this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
+				  if (this._ss.OneClientInfo.HM === 1) {
+					 this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
+				  }
+				  this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
 
-              localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-            }
+				}
 
-          }
-          if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 3 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
+			 }
+			 if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 3 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
 
-            if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+				if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 
-              if (this._ss.OneClientInfo.HM === 1) {
-                this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-              }
-              this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
+				  if (this._ss.OneClientInfo.HM === 1) {
+					 this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
+				  }
+				  this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
 
-              localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-            }
-            else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+				  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				}
+				else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 
-              if (this._ss.OneClientInfo.HM === 1) {
-                this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-              }
-              this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
+				  if (this._ss.OneClientInfo.HM === 1) {
+					 this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
+				  }
+				  this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
 
-              localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-            }
+				}
 
-          }
-          if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 4 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
+			 }
+			 if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 4 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
 
-            if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+				if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 
-              if (this._ss.OneClientInfo.HM === 1) {
-                this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-              }
-              this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
-
-              localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-            }
-            else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
-
-              if (this._ss.OneClientInfo.HM === 1) {
-                this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-              }
-              this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
+				  if (this._ss.OneClientInfo.HM === 1) {
+					 this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
+				  }
+				  this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
+
+				  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				}
+				else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+
+				  if (this._ss.OneClientInfo.HM === 1) {
+					 this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
+				  }
+				  this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
 
-              localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-            }
+				}
 
-          }
-          if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 5 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
+			 }
+			 if (this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId && this._ss.MivzaA[y].Level === 5 && this.AllOrder[x].IfChangePriceOrDisc === 0) {
 
-            if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+				if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 
-              if (this._ss.OneClientInfo.HM === 1) {
-                this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-              }
-              this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
+				  if (this._ss.OneClientInfo.HM === 1) {
+					 this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
+				  }
+				  this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
 
-              localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-            }
-            else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+				  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				}
+				else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 
-              if (this._ss.OneClientInfo.HM === 1) {
-                this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
-              }
-              this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
-              this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
+				  if (this._ss.OneClientInfo.HM === 1) {
+					 this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet
+				  }
+				  this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet
+				  this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet
 
-              localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-            }
+				}
 
-          }
-        }
+			 }
+		  }
 
-      }
-    }
+		}
+	 }
 
-      //MIVZA
+		//MIVZA
 
-      setTimeout(() => {
-        this.TotalSumOAllOrder = 0
-        if (this.AllOrder.length !== 0) {
-          for (let x = 0; x < this.AllOrder.length; x++) {
+		setTimeout(() => {
+		  this.TotalSumOAllOrder = 0
+		  if (this.AllOrder.length !== 0) {
+			 for (let x = 0; x < this.AllOrder.length; x++) {
 
-            this.AllOrder[x].ArizotPrice = this.AllOrder[x].Price * (this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)
-            this.AllOrder[x].YehidotPrice = this.AllOrder[x].Price * this.AllOrder[x].TeudaQuantity
-            this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].ArizotPrice + this.AllOrder[x].YehidotPrice
-            this.TotalSumOAllOrder += this.AllOrder[x].TeudaTotalRow
-          }
+				this.AllOrder[x].ArizotPrice = this.AllOrder[x].Price * (this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)
+				this.AllOrder[x].YehidotPrice = this.AllOrder[x].Price * this.AllOrder[x].TeudaQuantity
+				this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].ArizotPrice + this.AllOrder[x].YehidotPrice
+				this.TotalSumOAllOrder += this.AllOrder[x].TeudaTotalRow
+			 }
 
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-          setTimeout(() => {
+			 setTimeout(() => {
 
-            for (let x = 0; x < this.AllOrder.length; x++) {
+				for (let x = 0; x < this.AllOrder.length; x++) {
 
-              const productInOrder = this.AllProducts.find(ob => ob.ProductId === this.AllOrder[x].ProductId)
+				  const productInOrder = this.AllProducts.find(ob => ob.ProductId === this.AllOrder[x].ProductId)
 
-              if (productInOrder) {
-                productInOrder.TeudaTotalRow = this.AllOrder[x].TeudaTotalRow
-                productInOrder.TeudaQuantity = this.AllOrder[x].TeudaQuantity
-                productInOrder.TeudaPackQuantity = this.AllOrder[x].TeudaPackQuantity
-                productInOrder.TeudaBonusQuantity = this.AllOrder[x].TeudaBonusQuantity
-                productInOrder.ChangePrice = this.AllOrder[x].ChangePrice
-                productInOrder.ChangeDiscount = this.AllOrder[x].ChangeDiscount
-                productInOrder.NetPrice = this.AllOrder[x].NetPrice || this.AllOrder[x].Price
-                //  * (1 - ((this.AllOrder[x].ChangeDiscount || 0)/100))
-                productInOrder.Heara = this.AllOrder[x].TeudaItemRemark
-                if (this.AllOrder[x].PriceInInput !== undefined) {
-                  productInOrder.Price = this.AllOrder[x].PriceInInput
-                }
+				  if (productInOrder) {
+					 productInOrder.TeudaTotalRow = this.AllOrder[x].TeudaTotalRow
+					 productInOrder.TeudaQuantity = this.AllOrder[x].TeudaQuantity
+					 productInOrder.TeudaPackQuantity = this.AllOrder[x].TeudaPackQuantity
+					 productInOrder.TeudaBonusQuantity = this.AllOrder[x].TeudaBonusQuantity
+					 productInOrder.ChangePrice = this.AllOrder[x].ChangePrice
+					 productInOrder.ChangeDiscount = this.AllOrder[x].ChangeDiscount
+					 productInOrder.NetPrice = this.AllOrder[x].NetPrice || this.AllOrder[x].Price
+					 //  * (1 - ((this.AllOrder[x].ChangeDiscount || 0)/100))
+					 productInOrder.Heara = this.AllOrder[x].TeudaItemRemark
+					 if (this.AllOrder[x].PriceInInput !== undefined) {
+						productInOrder.Price = this.AllOrder[x].PriceInInput
+					 }
 
-              }
+				  }
 
-              const productInPopup = this.testpop.find(ob => ob.ProductId === this.AllOrder[x].ProductId)
+				  const productInPopup = this.testpop.find(ob => ob.ProductId === this.AllOrder[x].ProductId)
 
-              if (productInPopup) {
-                productInPopup.TeudaTotalRow = this.AllOrder[x].TeudaTotalRow
-                productInPopup.TeudaQuantity = this.AllOrder[x].TeudaQuantity
-                productInPopup.TeudaPackQuantity = this.AllOrder[x].TeudaPackQuantity
-                productInPopup.TeudaBonusQuantity = this.AllOrder[x].TeudaBonusQuantity
-                productInPopup.ChangePrice = this.AllOrder[x].ChangePrice
-                productInPopup.ChangeDiscount = this.AllOrder[x].ChangeDiscount
-                productInPopup.NetPrice = this.AllOrder[x].NetPrice || this.AllOrder[x].Price
-                //  * (1 - ((this.AllOrder[x].ChangeDiscount || 0)/100))
-                productInPopup.Heara = this.AllOrder[x].TeudaItemRemark
-                if (this.AllOrder[x].PriceInInput !== undefined) {
-                  productInPopup.Price = this.AllOrder[x].PriceInInput
-                }
+				  if (productInPopup) {
+					 productInPopup.TeudaTotalRow = this.AllOrder[x].TeudaTotalRow
+					 productInPopup.TeudaQuantity = this.AllOrder[x].TeudaQuantity
+					 productInPopup.TeudaPackQuantity = this.AllOrder[x].TeudaPackQuantity
+					 productInPopup.TeudaBonusQuantity = this.AllOrder[x].TeudaBonusQuantity
+					 productInPopup.ChangePrice = this.AllOrder[x].ChangePrice
+					 productInPopup.ChangeDiscount = this.AllOrder[x].ChangeDiscount
+					 productInPopup.NetPrice = this.AllOrder[x].NetPrice || this.AllOrder[x].Price
+					 //  * (1 - ((this.AllOrder[x].ChangeDiscount || 0)/100))
+					 productInPopup.Heara = this.AllOrder[x].TeudaItemRemark
+					 if (this.AllOrder[x].PriceInInput !== undefined) {
+						productInPopup.Price = this.AllOrder[x].PriceInInput
+					 }
 
-              }
+				  }
 
 
-            }
+				}
 
-            // localStorage.setItem("AllProducts", compress(JSON.stringify(this.AllProducts)))
-          }, 100);
+				// localStorage.setItem("AllProducts", compress(JSON.stringify(this.AllProducts)))
+			 }, 100);
 
 
-        }
+		  }
 
-      }, 100);
-
-
-      this._ss.performance.push({name: 'GeneralFunction', time: performance.now()})
+		}, 100);
 
   }
 
@@ -3607,24 +3563,24 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   DeleteTeudaProducts() {
 
-    this.AreYouSureDeletePop = false
+	 this.AreYouSureDeletePop = false
 
-    localStorage.removeItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-    this.AllOrder = []
-    for (let x = 0; x < this.AllProducts.length; x++) {
-      this.AllProducts[x].TeudaTotalRow = 0
-      this.AllProducts[x].TeudaQuantity = 0
-      this.AllProducts[x].TeudaPackQuantity = 0
-      this.AllProducts[x].TeudaBonusQuantity = 0
-      this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
-      this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
-      this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
-      this.AllProducts[x].Heara = 'הוסף הערה...'
-    }
+	 localStorage.removeItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+	 this.AllOrder = []
+	 for (let x = 0; x < this.AllProducts.length; x++) {
+		this.AllProducts[x].TeudaTotalRow = 0
+		this.AllProducts[x].TeudaQuantity = 0
+		this.AllProducts[x].TeudaPackQuantity = 0
+		this.AllProducts[x].TeudaBonusQuantity = 0
+		this.AllProducts[x].ChangePrice = this.AllProducts[x].Price
+		this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount
+		this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice
+		this.AllProducts[x].Heara = 'הוסף הערה...'
+	 }
 
-    setTimeout(() => {
-      this.KolHamozarim()
-    }, 100);
+	 setTimeout(() => {
+		this.KolHamozarim()
+	 }, 100);
 
   }
 
@@ -3632,148 +3588,145 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
 
-  Mehiron({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ShowPrice: DocNetPrice, ItemPicName, BD, BP, BM, qt, BS }) {
+  Mehiron(product:any) {
 
-    this.FormReset()
+	const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ShowPrice: DocNetPrice, ItemPicName, BD, BP, BM, qt, BS,PKD, CPP } = product
 
-    if (((BD === 1 && BP === 1) || this._ss.CustomerInformation.BlockCopyCustPrice === '1' || (MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) )) return
+	 this.FormReset()
 
-
-
-
-
-        let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
-
-        if (data === undefined) {
-
-          if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
-
-            this.StockAlert = true
-
-          }
-
-          if ((BS === 2 || BS === 4) && Stock <= 0) {
-
-            this.StockAlert = true
-
-          } else {
-
-            this.AllOrder.push({
-              Stock, ProductId, Product_Name, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemBarcode,
-              TeudaQuantity: 0,
-              TeudaPackQuantity: 0,
-              TeudaBonusQuantity: 0,
-              YehidotPrice: 0,
-              ArizotPrice: 0,
-              TeudaItemRemark: "",
-              TeudaRemark: "",
-              ChangeDiscount: 0,
-              Ptve: this._ss.VersionNumber,
-              Duplicate: "false",
-              DuplicateOrder: "false",
-              IfChangePriceOrDisc: 1,
-              ChangePrice: DocNetPrice,
-              Price: DocNetPrice,
-              PermPrice: Price,
-              PriceInInput: DocNetPrice,
-            })
-
-            this.handleTeudaNum()
-            this.handleTeudaCreateDate()
-
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
-
-            /////
-
-            this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = DocNetPrice
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = DocNetPrice
-
-            /////
-
-            if (this.Mode === false) {
-              this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
-            }
-
-            if (this.Mode === true) {
-              this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
-            }
+	 if (((BD === 1 && BP === 1) || this._ss.CustomerInformation.BlockCopyCustPrice === '1' || (MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) )) return
 
 
-            localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-          }
 
-        } else {
 
-          if (DocNetPrice !== null) {
-            if (DocNetPrice === 0 || DocNetPrice === "" || DocNetPrice === undefined) {
-              this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
-              this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = Price
-              this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
+		  let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-              /////
+		  if (data === undefined) {
 
-              this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-              this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-              this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+			 if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
 
-              /////
+				this.StockAlert = true
 
-              localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+			 }
 
-            } else {
-              this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 1
-              this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = DocNetPrice
-              this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = DocNetPrice
-              this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
+			 if ((BS === 2 || BS === 4) && Stock <= 0) {
 
-              /////
+				this.StockAlert = true
 
-              this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = DocNetPrice
-              this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
-              this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = DocNetPrice
+			 } else {
 
-              /////
+				this.AllOrder.push({
+				  Stock, ProductId, Product_Name, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemBarcode,
+				  TeudaQuantity: 0,
+				  TeudaPackQuantity: 0,
+				  TeudaBonusQuantity: 0,
+				  YehidotPrice: 0,
+				  ArizotPrice: 0,
+				  TeudaItemRemark: "",
+				  TeudaRemark: "",
+				  ChangeDiscount: 0,
+				  Ptve: this._ss.VersionNumber,
+				  Duplicate: "false",
+				  DuplicateOrder: "false",
+				  IfChangePriceOrDisc: 1,
+				  ChangePrice: DocNetPrice,
+				  Price: DocNetPrice,
+				  PermPrice: Price,
+				  PriceInInput: DocNetPrice,
+				})
 
-              localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				this.handleTeudaNum()
+				this.handleTeudaCreateDate()
 
-            }
-          }
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
-        }
+				/////
 
-        setTimeout(() => {
-          if (DocNetPrice === null || DocNetPrice === undefined) {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
+				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = DocNetPrice
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = DocNetPrice
 
-            /////
+				/////
 
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-            this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+				// typeof check might be uneeded
+				if (typeof this.Mode === 'boolean'){
+					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem === this.Mode ? 'ONLINE' : 'OFFLINE'
+				}
 
-            /////
+				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-            localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-          }
+			 }
 
-        }, 200);
+		  } else {
 
-        setTimeout(() => {
+			 if (DocNetPrice !== null) {
+				if (DocNetPrice === 0 || DocNetPrice === "" || DocNetPrice === undefined) {
+				  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
+				  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = Price
+				  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
 
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+				  /////
 
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+				  this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+				  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 
-          this.GeneralFunction()
+				  /////
 
-        }, 250);
+				  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
+				} else {
+				  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 1
+				  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = DocNetPrice
+				  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = DocNetPrice
+				  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
+
+				  /////
+
+				  this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = DocNetPrice
+				  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
+				  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = DocNetPrice
+
+				  /////
+
+				  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
+				}
+			 }
+
+		  }
+
+		  setTimeout(() => {
+			 if (DocNetPrice === null || DocNetPrice === undefined) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
+
+				/////
+
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+
+
+				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+			 }
+
+		  }, 200);
+
+		  setTimeout(() => {
+
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
+			 this.GeneralFunction()
+
+		  }, 250);
 
   }
 
@@ -3783,11 +3736,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
   AddedSuccess = false
   CloseAddedSuccess() {
 
-    this.AddedSuccess = false
-    this.form.controls['NewProductAdd'].reset()
-    this.form.controls['NewProductAddPrice'].reset()
-    this.form.controls['NewProductAddKamot'].reset()
-    this.form.controls['NewProductAddHeara'].reset()
+	 this.AddedSuccess = false
+	 this.form.controls['NewProductAdd'].reset()
+	 this.form.controls['NewProductAddPrice'].reset()
+	 this.form.controls['NewProductAddKamot'].reset()
+	 this.form.controls['NewProductAddHeara'].reset()
   }
 
   AddAhuz = 0
@@ -3799,130 +3752,130 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   AddNewProduct(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, NetPrice, ItemPicName, BD, BP, BM, qt, BS) {
 
-    let range = { min: 1, max: 1000000 }
-    let delta = range.max - range.min
+	 let range = { min: 1, max: 1000000 }
+	 let delta = range.max - range.min
 
-    const rand = Math.round(range.min + Math.random() * delta)
+	 const rand = Math.round(range.min + Math.random() * delta)
 
-    console.log(rand);
-
-
-    if (this.form.controls['NewProductAddPriceAhuz'].value === null || this.form.controls['NewProductAddPriceAhuz'].value.length === 0 || this.form.controls['NewProductAddPriceAhuz'].value === '') {
-      this.AddAhuz = 0
-    } else {
-      this.AddAhuz = this.form.controls['NewProductAddPriceAhuz'].value
-    }
-
-    if (this.form.controls['NewProductAddArizot'].value === null || this.form.controls['NewProductAddArizot'].value.length === 0 || this.form.controls['NewProductAddArizot'].value === '') {
-      this.AddArizot = 0
-    } else {
-      this.AddArizot = this.form.controls['NewProductAddArizot'].value
-    }
-
-    if (this.form.controls['NewProductAddPrice'].value === null || this.form.controls['NewProductAddPrice'].value.length === 0 || this.form.controls['NewProductAddPrice'].value === '') {
-      this.AddPrice = Price
-    } else {
-      this.AddPrice = this.form.controls['NewProductAddPrice'].value
-    }
-
-    if (this.form.controls['NewProductAddKamot'].value === null || this.form.controls['NewProductAddKamot'].value.length === 0 || this.form.controls['NewProductAddKamot'].value === '') {
-      this.AddKamot = 0
-    } else {
-      this.AddKamot = this.form.controls['NewProductAddKamot'].value
-    }
+	 console.log(rand);
 
 
+	 if (this.form.controls['NewProductAddPriceAhuz'].value === null || this.form.controls['NewProductAddPriceAhuz'].value.length === 0 || this.form.controls['NewProductAddPriceAhuz'].value === '') {
+		this.AddAhuz = 0
+	 } else {
+		this.AddAhuz = this.form.controls['NewProductAddPriceAhuz'].value
+	 }
 
-    setTimeout(() => {
-      this.PriceAhozTotal = this.AddPrice * this.AddAhuz
-      this.PriceAhozTotal /= 100
-      this.HelpCantChangeAdd = this.AddPrice - this.PriceAhozTotal
+	 if (this.form.controls['NewProductAddArizot'].value === null || this.form.controls['NewProductAddArizot'].value.length === 0 || this.form.controls['NewProductAddArizot'].value === '') {
+		this.AddArizot = 0
+	 } else {
+		this.AddArizot = this.form.controls['NewProductAddArizot'].value
+	 }
 
-      if (this.form.controls['NewProductAdd'].value !== null && this.form.controls['NewProductAdd'].value !== '' && this.form.controls['NewProductAdd'].value.length > 0) {
-        var name = this.form.controls['NewProductAdd'].value
-      } else {
-        var name = Product_Name
-      }
+	 if (this.form.controls['NewProductAddPrice'].value === null || this.form.controls['NewProductAddPrice'].value.length === 0 || this.form.controls['NewProductAddPrice'].value === '') {
+		this.AddPrice = Price
+	 } else {
+		this.AddPrice = this.form.controls['NewProductAddPrice'].value
+	 }
 
-      var number = JSON.stringify(rand) + '12345'
-
-      this.AllOrder.push({ Stock, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
-        ProductId: number,
-        Product_Name: name,
-        Price: this.HelpCantChangeAdd,
-        PermPrice: Price,
-        ItemPack: ItemPack,
-        TeudaQuantity: this.AddKamot,
-        TeudaPackQuantity: this.AddArizot,
-        TeudaBonusQuantity: 0,
-        YehidotPrice: this.HelpCantChangeAdd * this.AddKamot,
-        ArizotPrice: this.AddArizot * (ItemPack * this.HelpCantChangeAdd),
-        ItemBarcode: ItemBarcode,
-        TeudaItemRemark: this.form.controls['NewProductAddHeara'].value,
-        TeudaRemark: "",
-        ChangePrice: this.HelpCantChangeAdd,
-        ChangeDiscount: this.AddAhuz,
-        Ptve: this._ss.VersionNumber,
-        Duplicate: ProductId,
-        DuplicateOrder: "false",
-        IfChangePriceOrDisc: 0,
-        PriceInInput: this.form.controls['NewProductAddPrice'].value,
-
-      })
-
-      this.handleTeudaNum()
-      this.handleTeudaCreateDate()
-
-      // Stock:Stock,
-      // ProductId:ProductId,
-      // Product_Name:Product_Name,
-      // Price:DocNetPrice,
-      // PermPrice:Price,
-      // ItemPack:ItemPack,
-      // TeudaQuantity:0,
-      // TeudaPackQuantity:0,
-      // TeudaBonusQuantity:0,
-      // YehidotPrice:0,
-      // ArizotPrice:0,
-      // ItemBarcode:ItemBarcode,
-      // TeudaItemRemark:"",
-      // TeudaRemark:"",
-      // ChangePrice:DocNetPrice,
-      // ChangeDiscount:0,
-      // ItemPicName:ItemPicName,
-      // BD:BD,
-      // BP:BP,
-      // BM:BM,
-      // MinPrice:MinPrice,
-      // qt:qt,
-      // BS:BS,
-      // Ptve:this._ss.VersionNumber,
-      // Duplicate:"false",
-      // DuplicateOrder:"false",
-      // IfChangePriceOrDisc:1,
-      // PriceInInput:DocNetPrice,
+	 if (this.form.controls['NewProductAddKamot'].value === null || this.form.controls['NewProductAddKamot'].value.length === 0 || this.form.controls['NewProductAddKamot'].value === '') {
+		this.AddKamot = 0
+	 } else {
+		this.AddKamot = this.form.controls['NewProductAddKamot'].value
+	 }
 
 
-      setTimeout(() => {
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === number))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === number))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === number))].PriceInInput = this.HelpCantChangeAdd
-      }, 500);
 
-      if (this.Mode === false) {
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === number))].StatusInsertItem = "OFFLINE"
-      }
+	 setTimeout(() => {
+		this.PriceAhozTotal = this.AddPrice * this.AddAhuz
+		this.PriceAhozTotal /= 100
+		this.HelpCantChangeAdd = this.AddPrice - this.PriceAhozTotal
 
-      if (this.Mode === true) {
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === number))].StatusInsertItem = "ONLINE"
-      }
-      this.AddedSuccess = true
-      localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		if (this.form.controls['NewProductAdd'].value !== null && this.form.controls['NewProductAdd'].value !== '' && this.form.controls['NewProductAdd'].value.length > 0) {
+		  var name = this.form.controls['NewProductAdd'].value
+		} else {
+		  var name = Product_Name
+		}
 
-      this.GeneralFunction()
-      this.showHideAddPopup(false)
+		var number = JSON.stringify(rand) + '12345'
 
-    }, 200);
+		this.AllOrder.push({ Stock, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
+		  ProductId: number,
+		  Product_Name: name,
+		  Price: this.HelpCantChangeAdd,
+		  PermPrice: Price,
+		  ItemPack: ItemPack,
+		  TeudaQuantity: this.AddKamot,
+		  TeudaPackQuantity: this.AddArizot,
+		  TeudaBonusQuantity: 0,
+		  YehidotPrice: this.HelpCantChangeAdd * this.AddKamot,
+		  ArizotPrice: this.AddArizot * (ItemPack * this.HelpCantChangeAdd),
+		  ItemBarcode: ItemBarcode,
+		  TeudaItemRemark: this.form.controls['NewProductAddHeara'].value,
+		  TeudaRemark: "",
+		  ChangePrice: this.HelpCantChangeAdd,
+		  ChangeDiscount: this.AddAhuz,
+		  Ptve: this._ss.VersionNumber,
+		  Duplicate: ProductId,
+		  DuplicateOrder: "false",
+		  IfChangePriceOrDisc: 0,
+		  PriceInInput: this.form.controls['NewProductAddPrice'].value,
+
+		})
+
+		this.handleTeudaNum()
+		this.handleTeudaCreateDate()
+
+		// Stock:Stock,
+		// ProductId:ProductId,
+		// Product_Name:Product_Name,
+		// Price:DocNetPrice,
+		// PermPrice:Price,
+		// ItemPack:ItemPack,
+		// TeudaQuantity:0,
+		// TeudaPackQuantity:0,
+		// TeudaBonusQuantity:0,
+		// YehidotPrice:0,
+		// ArizotPrice:0,
+		// ItemBarcode:ItemBarcode,
+		// TeudaItemRemark:"",
+		// TeudaRemark:"",
+		// ChangePrice:DocNetPrice,
+		// ChangeDiscount:0,
+		// ItemPicName:ItemPicName,
+		// BD:BD,
+		// BP:BP,
+		// BM:BM,
+		// MinPrice:MinPrice,
+		// qt:qt,
+		// BS:BS,
+		// Ptve:this._ss.VersionNumber,
+		// Duplicate:"false",
+		// DuplicateOrder:"false",
+		// IfChangePriceOrDisc:1,
+		// PriceInInput:DocNetPrice,
+
+
+		setTimeout(() => {
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === number))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === number))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === number))].PriceInInput = this.HelpCantChangeAdd
+		}, 500);
+
+		if (this.Mode === false) {
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === number))].StatusInsertItem = "OFFLINE"
+		}
+
+		if (this.Mode === true) {
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === number))].StatusInsertItem = "ONLINE"
+		}
+		this.AddedSuccess = true
+		localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
+		this.GeneralFunction()
+		this.showHideAddPopup(false)
+
+	 }, 200);
 
   }
 
@@ -3934,144 +3887,144 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   ChangePriceClickLastPriceFunctionMinPrice({Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS}) {
 
-    if (BD === 1 && BP === 1) return
+	 if (BD === 1 && BP === 1) return
 
-      this.FormReset()
+		this.FormReset()
 
-      let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-      if (data === undefined) {
+		if (data === undefined) {
 
-        if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 &&  this._ss.BlockMlayParam3 === true)) && Stock <= 0) {
+		  if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 &&  this._ss.BlockMlayParam3 === true)) && Stock <= 0) {
 
-          this.StockAlert = true
+			 this.StockAlert = true
 
-        }
+		  }
 
-        if ((BS === 2 || BS === 4) && Stock <= 0) {
+		  if ((BS === 2 || BS === 4) && Stock <= 0) {
 
-          this.StockAlert = true
+			 this.StockAlert = true
 
-        } else {
+		  } else {
 
-          this.AllOrder.push({ Stock, ProductId, Product_Name, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
-            Price: MinPrice,
-            PermPrice: Price,
-            TeudaQuantity: 0,
-            TeudaPackQuantity: 0,
-            TeudaBonusQuantity: 0,
-            YehidotPrice: 0,
-            ArizotPrice: 0,
-            TeudaItemRemark: "",
-            TeudaRemark: "",
-            ChangePrice: MinPrice,
-            ChangeDiscount: 0,
-            Ptve: this._ss.VersionNumber,
-            Duplicate: "false",
-            DuplicateOrder: "false",
-            IfChangePriceOrDisc: 1,
-            PriceInInput: MinPrice,
-          })
+			 this.AllOrder.push({ Stock, ProductId, Product_Name, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
+				Price: MinPrice,
+				PermPrice: Price,
+				TeudaQuantity: 0,
+				TeudaPackQuantity: 0,
+				TeudaBonusQuantity: 0,
+				YehidotPrice: 0,
+				ArizotPrice: 0,
+				TeudaItemRemark: "",
+				TeudaRemark: "",
+				ChangePrice: MinPrice,
+				ChangeDiscount: 0,
+				Ptve: this._ss.VersionNumber,
+				Duplicate: "false",
+				DuplicateOrder: "false",
+				IfChangePriceOrDisc: 1,
+				PriceInInput: MinPrice,
+			 })
 
-          this.handleTeudaNum()
-          this.handleTeudaCreateDate()
+			 this.handleTeudaNum()
+			 this.handleTeudaCreateDate()
 
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
-          /////
+			 /////
 
-          this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = MinPrice
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = MinPrice
+			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = MinPrice
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = MinPrice
 
-          /////
+			 /////
 
-          if (this.Mode === false) {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
-          }
+			 if (this.Mode === false) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
+			 }
 
-          if (this.Mode === true) {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
-          }
+			 if (this.Mode === true) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
+			 }
 
 
 
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-        }
+		  }
 
-      } else {
+		} else {
 
-        if (MinPrice !== null) {
-          if (MinPrice === 0 || MinPrice === "" || MinPrice === undefined) {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = Price
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
+		  if (MinPrice !== null) {
+			 if (MinPrice === 0 || MinPrice === "" || MinPrice === undefined) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = Price
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
 
-            /////
 
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-            this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 
-            /////
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 
-            localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-          } else {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 1
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = MinPrice
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = MinPrice
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
 
-            /////
+				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-            this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = MinPrice
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = MinPrice
+			 } else {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 1
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = MinPrice
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = MinPrice
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
 
-            /////
 
-            localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-          }
-        }
+				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = MinPrice
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = MinPrice
 
-      }
 
-      setTimeout(() => {
-        if (MinPrice === null || MinPrice === undefined) {
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
 
-          /////
+				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-          this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+			 }
+		  }
 
-          /////
+		}
 
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-        }
+		setTimeout(() => {
+		  if (MinPrice === null || MinPrice === undefined) {
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
 
-      }, 200);
+			 /////
 
-      setTimeout(() => {
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+			 /////
 
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
-        localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		  }
 
-        this.GeneralFunction()
+		}, 200);
 
-      }, 250);
+		setTimeout(() => {
+
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
+		  this.GeneralFunction()
+
+		}, 250);
 
   }
 
@@ -4081,108 +4034,108 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   LastAmount(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, NetPrice, ItemPicName, BD, BP, docquantity, BM, qt, BS) {
 
-    if (qt !== 0 && qt !== 3) return
+	 if (qt !== 0 && qt !== 3) return
 
-      let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
-      if (data === undefined) {
+		let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		if (data === undefined) {
 
-        if ((BS === 1 || BS === 6|| BS === 5 || (BS === 3 &&  this._ss.BlockMlayParam3 === true)) && Stock < docquantity) {
+		  if ((BS === 1 || BS === 6|| BS === 5 || (BS === 3 &&  this._ss.BlockMlayParam3 === true)) && Stock < docquantity) {
 
-          this.StockAlert = true
+			 this.StockAlert = true
 
-        }
+		  }
 
-        if ((BS === 2 || BS === 4) && Stock < docquantity) {
+		  if ((BS === 2 || BS === 4) && Stock < docquantity) {
 
-          this.StockAlert = true
+			 this.StockAlert = true
 
-        } else {
+		  } else {
 
-          this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
-            PermPrice: Price,
-            TeudaQuantity: docquantity,
-            TeudaPackQuantity: 0,
-            TeudaBonusQuantity: 0,
-            TeudaBonusPackQuantity: 0,
-            YehidotPrice: Price * docquantity,
-            ArizotPrice: 0,
-            TeudaItemRemark: "",
-            TeudaRemark: "",
-            ChangePrice: 0,
-            ChangeDiscount: 0,
-            Ptve: this._ss.VersionNumber,
-            Duplicate: "false",
-            DuplicateOrder: "false",
-            IfChangePriceOrDisc: 0,
-            PriceInInput: Price,
-          })
+			 this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
+				PermPrice: Price,
+				TeudaQuantity: docquantity,
+				TeudaPackQuantity: 0,
+				TeudaBonusQuantity: 0,
+				TeudaBonusPackQuantity: 0,
+				YehidotPrice: Price * docquantity,
+				ArizotPrice: 0,
+				TeudaItemRemark: "",
+				TeudaRemark: "",
+				ChangePrice: 0,
+				ChangeDiscount: 0,
+				Ptve: this._ss.VersionNumber,
+				Duplicate: "false",
+				DuplicateOrder: "false",
+				IfChangePriceOrDisc: 0,
+				PriceInInput: Price,
+			 })
 
-          this.handleTeudaNum()
-          this.handleTeudaCreateDate()
+			 this.handleTeudaNum()
+			 this.handleTeudaCreateDate()
 
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
-          if (this.Mode === false) {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
-          }
+			 if (this.Mode === false) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
+			 }
 
-          if (this.Mode === true) {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
-          }
+			 if (this.Mode === true) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
+			 }
 
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-        }
+		  }
 
-      } else {
+		} else {
 
-        if (BS === 1 && Stock < docquantity) {
-          this.StockAlert = true
-        } else {
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = docquantity
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = docquantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-        }
+		  if (BS === 1 && Stock < docquantity) {
+			 this.StockAlert = true
+		  } else {
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = docquantity
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = docquantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		  }
 
-      }
+		}
 
-      if (docquantity === null) {
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
-        localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		if (docquantity === null) {
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-      }
+		}
 
-      if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0) {
-        this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+		if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0) {
+		  this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
 
-        localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-        if (this.AllOrder.length === 0) {
-          localStorage.removeItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-          if (localStorage.getItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-            localStorage.removeItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-          }
-          if (localStorage.getItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-            localStorage.removeItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-          }
-          if (localStorage.getItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-            localStorage.removeItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-          }
-          if (localStorage.getItem("HearaNewOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-            localStorage.removeItem("HearaNewOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-          }
-          if (localStorage.getItem("HearaNewOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-            localStorage.removeItem("HearaNewOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-          }
-          if (localStorage.getItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-            localStorage.removeItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-          }
-          this.TotalSumOAllOrder = 0
-        }
-      }
+		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		  if (this.AllOrder.length === 0) {
+			 localStorage.removeItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+			 if (localStorage.getItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+				localStorage.removeItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+			 }
+			 if (localStorage.getItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+				localStorage.removeItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+			 }
+			 if (localStorage.getItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+				localStorage.removeItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+			 }
+			 if (localStorage.getItem("HearaNewOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+				localStorage.removeItem("HearaNewOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+			 }
+			 if (localStorage.getItem("HearaNewOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+				localStorage.removeItem("HearaNewOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+			 }
+			 if (localStorage.getItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+				localStorage.removeItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+			 }
+			 this.TotalSumOAllOrder = 0
+		  }
+		}
 
-      this.GeneralFunction()
+		this.GeneralFunction()
 
 
 
@@ -4193,359 +4146,349 @@ export class ProductsComponent implements OnInit, OnDestroy {
   MinAlertChangePrice = false
   ShowDisAhuz = 0
 
-  ChangePriceFunction(product) {
-    this.form.controls['ChangeDiscount'].reset()
+  ChangePriceFunction(product:any) {
+	 this.form.controls['ChangeDiscount'].reset()
 
-    const {ShowPrice, Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice,  ItemPicName, BD, BP, BM, qt, BS,PKD,CPP} = product
+	 const {ShowPrice, Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice,  ItemPicName, BD, BP, BM, qt, BS,PKD,CPP} = product
 
-    const changePriceInput = this.form.controls['ChangePrice']
+	 const changePriceInput = this.form.controls['ChangePrice']
 
-    if (Price !== 0) {
-      this.dis = 1 - (changePriceInput.value / ShowPrice)
-      this.ShowDisAhuz = this.dis * 100
-      this.dis = this.dis * 100
-    } else {
-      this.dis = 0
-    }
+	 if (Price !== 0) {
+		this.dis = 1 - (changePriceInput.value / ShowPrice)
+		this.ShowDisAhuz = this.dis * 100
+		this.dis = this.dis * 100
+	 } else {
+		this.dis = 0
+	 }
 
-    const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
+	 const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-    if (MinPrice > changePriceInput.value && changePriceInput.value && this._ss.CheckMinPrice !== 1  && !this.shouldOverrideAgentProductQuantities) {
+	 if (MinPrice > changePriceInput.value && (BM === 1 || BM === 3 ) &&changePriceInput.value && this._ss.CheckMinPrice !== 1  && !this.shouldOverrideAgentProductQuantities) {
 
-      if (BM === 1){
+		  this.MinAlertChangePrice = true
+		  if (document.getElementById("ChangePrice" + ProductId) !== null) {
+			 document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
+		  }
+		  return
+	 }
 
-        this.MinAlertChangeDiscount = true
-        if (document.getElementById("ChangeDiscount" + ProductId) !== null) {
-          document.getElementById("ChangeDiscount" + ProductId).style.borderColor = "red"
-        }
-        return
-      }
+		this.MinAlertChangePrice = this.MinAlertChangeDiscount = false
 
-      if (BM === 3 ){
-        this.MinAlertChangePrice = true
-        if (document.getElementById("ChangePrice" + ProductId) !== null) {
-          document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
-        }
-        return
-      }
+		if (document.getElementById("ChangePrice" + ProductId) !== null) {
+		  document.getElementById("ChangePrice" + ProductId).style.borderColor = "#38D88B"
+		}
+		if (document.getElementById("ChangeDiscount" + ProductId) !== null) {
+		  document.getElementById("ChangeDiscount" + ProductId).style.borderColor = "#38D88B"
+		}
 
-    }
+		if (MinPrice > changePriceInput.value && (BM === 2 || BM === 4)) {
+		  this.MinAlertChangePrice = true
+		  if (document.getElementById("ChangePrice" + ProductId) !== null) {
+			 document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
+		  }
+		}
 
-      this.MinAlertChangePrice = this.MinAlertChangeDiscount = false
+		if (!order ) {
 
-      if (document.getElementById("ChangePrice" + ProductId) !== null) {
-        document.getElementById("ChangePrice" + ProductId).style.borderColor = "#38D88B"
-      }
-      if (document.getElementById("ChangeDiscount" + ProductId) !== null) {
-        document.getElementById("ChangeDiscount" + ProductId).style.borderColor = "#38D88B"
-      }
+		  if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock <= 0) {
 
-      if (MinPrice > changePriceInput.value && (BM === 2 || BM === 4)) {
-        this.MinAlertChangePrice = true
-        if (document.getElementById("ChangePrice" + ProductId) !== null) {
-          document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
-        }
-      }
+			 this.StockAlert = true
 
-      if (!order ) {
+		  }
 
-        if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock <= 0) {
+		  if ((BS === 2 || BS === 4) && Stock <= 0  && !this.shouldOverrideAgentProductQuantities) {
 
-          this.StockAlert = true
+			 this.StockAlert = true
 
-        }
+		  } else {
 
-        if ((BS === 2 || BS === 4) && Stock <= 0  && !this.shouldOverrideAgentProductQuantities) {
+			 this.AllOrder.push({ Stock, ProductId, Product_Name, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS, PKD, CPP,
+				Price: changePriceInput.value,
+				PermPrice: Price,
+				ItemPack: ItemPack,
+				TeudaQuantity: 0,
+				TeudaPackQuantity: 0,
+				TeudaBonusQuantity: 0,
+				YehidotPrice: 0,
+				ArizotPrice: 0,
+				TeudaItemRemark: "",
+				TeudaRemark: "",
+				ChangePrice: changePriceInput.value,
+				ChangeDiscount: this.dis,
+				Ptve: this._ss.VersionNumber,
+				Duplicate: "false",
+				DuplicateOrder: "false",
+				IfChangePriceOrDisc: 1,
+				PriceInInput: changePriceInput.value,
+				StatusInsertItem: this.Mode ? "ONLINE" : "OFFLINE",
+			 })
 
-          this.StockAlert = true
+			 this.handleTeudaNum()
+			 this.handleTeudaCreateDate()
 
-        } else {
+			 const order = this.AllOrder[this.AllOrder.length - 1]
 
-          this.AllOrder.push({ Stock, ProductId, Product_Name, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS, PKD, CPP,
-            Price: changePriceInput.value,
-            PermPrice: Price,
-            ItemPack: ItemPack,
-            TeudaQuantity: 0,
-            TeudaPackQuantity: 0,
-            TeudaBonusQuantity: 0,
-            YehidotPrice: 0,
-            ArizotPrice: 0,
-            TeudaItemRemark: "",
-            TeudaRemark: "",
-            ChangePrice: changePriceInput.value,
-            ChangeDiscount: this.dis,
-            Ptve: this._ss.VersionNumber,
-            Duplicate: "false",
-            DuplicateOrder: "false",
-            IfChangePriceOrDisc: 1,
-            PriceInInput: changePriceInput.value,
-            StatusInsertItem: this.Mode ? "ONLINE" : "OFFLINE",
-          })
+			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = changePriceInput.value
+			 if (this._ss.CustomerInformation.CustChange1 === '1') {
+				order.ChangeDiscount = this.dis
+			 } else {
+				order.ChangeDiscount = 0
+			 }
+			 order.PriceInInput = changePriceInput.value
 
-          this.handleTeudaNum()
-          this.handleTeudaCreateDate()
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-          const order = this.AllOrder[this.AllOrder.length - 1]
-
-          this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = changePriceInput.value
-          if (this._ss.CustomerInformation.CustChange1 === '1') {
-            order.ChangeDiscount = this.dis
-          } else {
-            order.ChangeDiscount = 0
-          }
-          order.PriceInInput = changePriceInput.value
-
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
-        }
+		  }
 
 
-      } else {
+		} else {
 
-        if (changePriceInput.value !== null) {
-          if (changePriceInput.value.length === 0 || changePriceInput.value === 0 || changePriceInput.value === "" || changePriceInput.value === undefined || changePriceInput.value === "") {
-            order.IfChangePriceOrDisc = 0
-            order.ChangePrice = Price
-            order.ChangeDiscount = 0
-            order.Price = Price
+		  if (changePriceInput.value !== null) {
+			 if (changePriceInput.value.length === 0 || changePriceInput.value === 0 || changePriceInput.value === "" || changePriceInput.value === undefined || changePriceInput.value === "") {
+				order.IfChangePriceOrDisc = 0
+				order.ChangePrice = Price
+				order.ChangeDiscount = 0
+				order.Price = Price
 
-            /////
 
-            order.Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-            order.PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-            this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 
-            /////
+				order.Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+				order.PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 
-            localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-          } else {
-            order.IfChangePriceOrDisc = 1
-            order.ChangePrice = changePriceInput.value
-            if (this._ss.CustomerInformation.CustChange1 === '1') {
-              order.ChangeDiscount = this.dis
-            } else {
-              order.ChangeDiscount = 0
-            }
 
-            order.Price = changePriceInput.value
+				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-            /////
+			 } else {
+				order.IfChangePriceOrDisc = 1
+				order.ChangePrice = changePriceInput.value
+				if (this._ss.CustomerInformation.CustChange1 === '1') {
+				  order.ChangeDiscount = this.dis
+				} else {
+				  order.ChangeDiscount = 0
+				}
 
-            this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = changePriceInput.value
-            order.PriceInInput = changePriceInput.value
+				order.Price = changePriceInput.value
 
-            /////
 
-            localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-          }
-        }
+				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = changePriceInput.value
+				order.PriceInInput = changePriceInput.value
 
-      }
 
-      setTimeout(() => {
-        if (changePriceInput.value === null) {
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
 
-          /////
+				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-          this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+			 }
+		  }
 
-          /////
+		}
 
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-        }
+		setTimeout(() => {
+		  if (changePriceInput.value === null) {
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
 
-      }, 100);
+			 /////
 
-      setTimeout(() => {
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+			 /////
 
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
-        localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-        this.GeneralFunction()
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		  }
 
-      }, 200);
+		}, 100);
+
+		setTimeout(() => {
+
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		  this.GeneralFunction()
+
+		}, 200);
 
   }
 
   MinAlertChangeDiscount = false
   ChangeDiscountFunction(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, NetPrice, ItemPicName, BD, BP, BM, qt, BS) {
 
-    this.form.controls['ChangePrice'].reset()
-    this.PriceAhoz = Price * this.form.controls['ChangeDiscount'].value
-    this.PriceAhoz /= 100
-    this.dis = this.HelpCantChange = Price - this.PriceAhoz
+	 this.form.controls['ChangePrice'].reset()
+	 this.PriceAhoz = Price * this.form.controls['ChangeDiscount'].value
+	 this.PriceAhoz /= 100
+	 this.dis = this.HelpCantChange = Price - this.PriceAhoz
 
-    if (MinPrice > this.HelpCantChange  && this._ss.CheckMinPrice !== 1  && !this.shouldOverrideAgentProductQuantities) {
-
-      if (BM === 1){
-
-
-        this.MinAlertChangeDiscount = true
-        if (document.getElementById("ChangeDiscount" + ProductId) !== null) {
-          document.getElementById("ChangeDiscount" + ProductId).style.borderColor = "red"
-        }
-        return
-      }
-
-      if (BM === 3 ){
-        this.MinAlertChangePrice = true
-        if (document.getElementById("ChangePrice" + ProductId) !== null) {
-          document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
-        }
-        return
-      }
-
-    }
-
-      this.MinAlertChangeDiscount = false
-      this.MinAlertChangePrice = false
-
-      if (document.getElementById("ChangeDiscount" + ProductId) !== null) {
-        document.getElementById("ChangeDiscount" + ProductId).style.borderColor = "#38D88B"
-      }
-      if (document.getElementById("ChangePrice" + ProductId) !== null) {
-        document.getElementById("ChangePrice" + ProductId).style.borderColor = "#38D88B"
-      }
-
-      if (MinPrice > this.HelpCantChange && (BM === 2 || BM === 4)) {
-        this.MinAlertChangePrice = true
-        if (document.getElementById("ChangePrice" + ProductId) !== null) {
-          document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
-        }
-      }
-
-      const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
+	 if (MinPrice > this.HelpCantChange  && this._ss.CheckMinPrice !== 1  && !this.shouldOverrideAgentProductQuantities) {
 
 
 
-      if (!order) {
-
-        if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
-
-          this.StockAlert = true
-
-        }
-
-        if ((BS === 2 || BS === 4) && Stock <= 0  && !this.shouldOverrideAgentProductQuantities) {
-
-          this.StockAlert = true
-
-        } else {
-
-          // const product = this.AllProducts.find(ob => ob.ProductId === ProductId)
-
-          // if (product) {
-          //   product.ChangeDiscount = product.discount = this.form.controls['ChangeDiscount'].value
-          //   product.NetPrice = Price - this.PriceAhoz
-
-          //   product.Price = Price - this.PriceAhoz
-          // }
-
-          this.AllOrder.push({ Stock, ProductId, Product_Name, ItemPack, ItemBarcode, BD, BP, BM, MinPrice, qt, BS, ItemPicName,
-            Price: Price - this.PriceAhoz,
-            PermPrice: Price,
-            TeudaQuantity: 0,
-            TeudaPackQuantity: 0,
-            TeudaBonusQuantity: 0,
-            YehidotPrice: 0,
-            ArizotPrice: 0,
-            TeudaItemRemark: "",
-            TeudaRemark: "",
-            ChangePrice: Price - this.PriceAhoz,
-            ChangeDiscount: this.form.controls['ChangeDiscount'].value,
-            Ptve: this._ss.VersionNumber,
-            Duplicate: "false",
-            DuplicateOrder: "false",
-            IfChangePriceOrDisc: 2,
-            PriceInInput: Price,
-          })
-
-          this.handleTeudaNum()
-          this.handleTeudaCreateDate()
-
-          const order = this.AllOrder[this.AllOrder.length - 1]
-
-          order.PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-          order.CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
-
-          order.StatusInsertItem = this.Mode ?   "ONLINE" : "OFFLINE"
-
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		if (BM === 1){
 
 
-        }
+		  this.MinAlertChangeDiscount = true
+		  if (document.getElementById("ChangeDiscount" + ProductId) !== null) {
+			 document.getElementById("ChangeDiscount" + ProductId).style.borderColor = "red"
+		  }
+		  return
+		}
 
-      } else {
+		if (BM === 3 ){
+		  this.MinAlertChangePrice = true
+		  if (document.getElementById("ChangePrice" + ProductId) !== null) {
+			 document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
+		  }
+		  return
+		}
 
-        if (this.form.controls['ChangeDiscount'].value !== null) {
-          if (this.form.controls['ChangeDiscount'].value.length === 0 || this.form.controls['ChangeDiscount'].value === 0 || this.form.controls['ChangeDiscount'].value === "" || this.form.controls['ChangeDiscount'].value === undefined || this.form.controls['ChangeDiscount'].value === " ") {
+	 }
 
-            order.IfChangePriceOrDisc = order.IfChangePriceOrDisc === 3 ? 1 : 0
+		this.MinAlertChangeDiscount = false
+		this.MinAlertChangePrice = false
 
-            order.ChangePrice = Price
-            order.ChangeDiscount = 0
-            order.Price = Price
-            localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		if (document.getElementById("ChangeDiscount" + ProductId) !== null) {
+		  document.getElementById("ChangeDiscount" + ProductId).style.borderColor = "#38D88B"
+		}
+		if (document.getElementById("ChangePrice" + ProductId) !== null) {
+		  document.getElementById("ChangePrice" + ProductId).style.borderColor = "#38D88B"
+		}
 
-          } else {
+		if (MinPrice > this.HelpCantChange && (BM === 2 || BM === 4)) {
+		  this.MinAlertChangePrice = true
+		  if (document.getElementById("ChangePrice" + ProductId) !== null) {
+			 document.getElementById("ChangePrice" + ProductId).style.borderColor = "red"
+		  }
+		}
 
-            if (order.IfChangePriceOrDisc === 1) {
-              order.IfChangePriceOrDisc = 3
-            } else {
-              if (order.IfChangePriceOrDisc === 0) {
-                order.IfChangePriceOrDisc = 2
-              }
-            }
-
-            order.ChangePrice = Price - this.PriceAhoz
-            order.ChangeDiscount = this.form.controls['ChangeDiscount'].value
-            order.Price = Price - this.PriceAhoz
-            localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
-          }
-        }
-
-      }
-
-      setTimeout(() => {
-        if (this.form.controls['ChangeDiscount'].value === null || this.form.controls['ChangeDiscount'].value === 0) {
-          if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc === 3) {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 1
-          } else {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
-          }
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-        }
-
-      }, 100);
-
-      setTimeout(() => {
-
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
-
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
-
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
-
-        localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 
-        this.GeneralFunction()
 
-      }, 200);
+		if (!order) {
+
+		  if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
+
+			 this.StockAlert = true
+
+		  }
+
+		  if ((BS === 2 || BS === 4) && Stock <= 0  && !this.shouldOverrideAgentProductQuantities) {
+
+			 this.StockAlert = true
+
+		  } else {
+
+			 // const product = this.AllProducts.find(ob => ob.ProductId === ProductId)
+
+			 // if (product) {
+			 //   product.ChangeDiscount = product.discount = this.form.controls['ChangeDiscount'].value
+			 //   product.NetPrice = Price - this.PriceAhoz
+
+			 //   product.Price = Price - this.PriceAhoz
+			 // }
+
+			 this.AllOrder.push({ Stock, ProductId, Product_Name, ItemPack, ItemBarcode, BD, BP, BM, MinPrice, qt, BS, ItemPicName,
+				Price: Price - this.PriceAhoz,
+				PermPrice: Price,
+				TeudaQuantity: 0,
+				TeudaPackQuantity: 0,
+				TeudaBonusQuantity: 0,
+				YehidotPrice: 0,
+				ArizotPrice: 0,
+				TeudaItemRemark: "",
+				TeudaRemark: "",
+				ChangePrice: Price - this.PriceAhoz,
+				ChangeDiscount: this.form.controls['ChangeDiscount'].value,
+				Ptve: this._ss.VersionNumber,
+				Duplicate: "false",
+				DuplicateOrder: "false",
+				IfChangePriceOrDisc: 2,
+				PriceInInput: Price,
+			 })
+
+			 this.handleTeudaNum()
+			 this.handleTeudaCreateDate()
+
+			 const order = this.AllOrder[this.AllOrder.length - 1]
+
+			 order.PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
+			 order.CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
+
+			 order.StatusInsertItem = this.Mode ?   "ONLINE" : "OFFLINE"
+
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
+
+		  }
+
+		} else {
+
+		  if (this.form.controls['ChangeDiscount'].value !== null) {
+			 if (this.form.controls['ChangeDiscount'].value.length === 0 || this.form.controls['ChangeDiscount'].value === 0 || this.form.controls['ChangeDiscount'].value === "" || this.form.controls['ChangeDiscount'].value === undefined || this.form.controls['ChangeDiscount'].value === " ") {
+
+				order.IfChangePriceOrDisc = order.IfChangePriceOrDisc === 3 ? 1 : 0
+
+				order.ChangePrice = Price
+				order.ChangeDiscount = 0
+				order.Price = Price
+				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
+			 } else {
+
+				if (order.IfChangePriceOrDisc === 1) {
+				  order.IfChangePriceOrDisc = 3
+				} else {
+				  if (order.IfChangePriceOrDisc === 0) {
+					 order.IfChangePriceOrDisc = 2
+				  }
+				}
+
+				order.ChangePrice = Price - this.PriceAhoz
+				order.ChangeDiscount = this.form.controls['ChangeDiscount'].value
+				order.Price = Price - this.PriceAhoz
+				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
+			 }
+		  }
+
+		}
+
+		setTimeout(() => {
+		  if (this.form.controls['ChangeDiscount'].value === null || this.form.controls['ChangeDiscount'].value === 0) {
+			 if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc === 3) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 1
+			 } else {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
+			 }
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		  }
+
+		}, 100);
+
+		setTimeout(() => {
+
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
+
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+
+		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
+
+		  this.GeneralFunction()
+
+		}, 200);
 
   }
 
@@ -4553,137 +4496,135 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   ChangePriceClickLastPriceFunction({Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, DocNetPrice, ItemPicName, BD, BP, BM, qt, BS}) {
 
-    this.FormReset()
+	 this.FormReset()
 
-    if ((BD === 1 && BP === 1) || (MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) || ( this._ss.CustomerInformation.ProductExtraInfo === '3' && this.Admin === 'true')) {
-      return
-    }
-
-
-
-        const existingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
-
-        if (!existingOrder) {
-
-          if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock <= 0) {
-
-            this.StockAlert = true
-
-          }
+	 if ((BD === 1 && BP === 1) || (MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) || ( this._ss.CustomerInformation.ProductExtraInfo === '3' && this.Admin === 'true')) {
+		return
+	 }
 
 
-          if ((BS === 2||BS === 4) && Stock <= 0) {
 
-            this.StockAlert = true
+		  const existingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-          } else {
+		  if (!existingOrder) {
 
-            this.AllOrder.push({ Stock, ProductId, Product_Name, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
-              Price: DocNetPrice,
-              PermPrice: Price,
-              TeudaQuantity: 0,
-              TeudaPackQuantity: 0,
-              TeudaBonusQuantity: 0,
-              YehidotPrice: 0,
-              ArizotPrice: 0,
-              TeudaItemRemark: "",
-              TeudaRemark: "",
-              ChangePrice: DocNetPrice,
-              ChangeDiscount: 0,
-              Ptve: this._ss.VersionNumber,
-              Duplicate: "false",
-              DuplicateOrder: "false",
-              IfChangePriceOrDisc: 1,
-              PriceInInput: Price,
-            })
+			 if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock <= 0) {
 
-            this.handleTeudaNum()
-            this.handleTeudaCreateDate()
+				this.StockAlert = true
 
-            const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
+			 }
 
-            order.PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-            order.CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
-            /////
+			 if ((BS === 2||BS === 4) && Stock <= 0) {
 
-            this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = DocNetPrice
-            order.ChangeDiscount = 0
-            order.PriceInInput = DocNetPrice
+				this.StockAlert = true
 
-            /////
+			 } else {
 
-            order.StatusInsertItem = this.Mode === false ? "OFFLINE" : "ONLINE"
+				this.AllOrder.push({ Stock, ProductId, Product_Name, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
+				  Price: DocNetPrice,
+				  PermPrice: Price,
+				  TeudaQuantity: 0,
+				  TeudaPackQuantity: 0,
+				  TeudaBonusQuantity: 0,
+				  YehidotPrice: 0,
+				  ArizotPrice: 0,
+				  TeudaItemRemark: "",
+				  TeudaRemark: "",
+				  ChangePrice: DocNetPrice,
+				  ChangeDiscount: 0,
+				  Ptve: this._ss.VersionNumber,
+				  Duplicate: "false",
+				  DuplicateOrder: "false",
+				  IfChangePriceOrDisc: 1,
+				  PriceInInput: Price,
+				})
 
-            localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				this.handleTeudaNum()
+				this.handleTeudaCreateDate()
 
-          }
+				const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-        } else {
+				order.PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
+				order.CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
-          if (DocNetPrice !== null) {
 
-            const product = this.AllProducts.find(ob => ob.ProductId === ProductId);
 
-            if (DocNetPrice === 0 || DocNetPrice === "" || DocNetPrice === undefined) {
+				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = DocNetPrice
+				order.ChangeDiscount = 0
+				order.PriceInInput = DocNetPrice
 
-              existingOrder.IfChangePriceOrDisc = 0
-              existingOrder.ChangePrice = Price
-              existingOrder.Price = Price
+				order.StatusInsertItem = this.Mode === false ? "OFFLINE" : "ONLINE"
 
-              existingOrder.Price = product.ShowPrice
-              existingOrder.PriceInInput = product.ShowPrice
-              product.Price = product.ShowPrice
+				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-              localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+			 }
 
-            } else {
-              existingOrder.IfChangePriceOrDisc = 1
-              existingOrder.ChangePrice = DocNetPrice
-              existingOrder.Price = DocNetPrice
-              existingOrder.ChangeDiscount = 0
+		  } else {
 
-              product.Price = DocNetPrice
-              existingOrder.ChangeDiscount = 0
-              existingOrder.PriceInInput = DocNetPrice
+			 if (DocNetPrice !== null) {
 
-              localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				const product = this.AllProducts.find(ob => ob.ProductId === ProductId);
 
-            }
-          }
+				if (DocNetPrice === 0 || DocNetPrice === "" || DocNetPrice === undefined) {
 
-        }
+				  existingOrder.IfChangePriceOrDisc = 0
+				  existingOrder.ChangePrice = Price
+				  existingOrder.Price = Price
 
-        setTimeout(() => {
-          if (DocNetPrice === null || DocNetPrice === undefined) {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
+				  existingOrder.Price = product.ShowPrice
+				  existingOrder.PriceInInput = product.ShowPrice
+				  product.Price = product.ShowPrice
 
-            /////
+				  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-            this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+				} else {
+				  existingOrder.IfChangePriceOrDisc = 1
+				  existingOrder.ChangePrice = DocNetPrice
+				  existingOrder.Price = DocNetPrice
+				  existingOrder.ChangeDiscount = 0
 
-            /////
+				  product.Price = DocNetPrice
+				  existingOrder.ChangeDiscount = 0
+				  existingOrder.PriceInInput = DocNetPrice
 
-            localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-          }
+				  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-        }, 200);
+				}
+			 }
 
-        setTimeout(() => {
+		  }
 
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+		  setTimeout(() => {
+			 if (DocNetPrice === null || DocNetPrice === undefined) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
 
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-          this.GeneralFunction()
 
-        }, 250);
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+
+
+
+				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+			 }
+
+		  }, 200);
+
+		  setTimeout(() => {
+
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
+			 this.GeneralFunction()
+
+		  }, 250);
 
 
 
@@ -4693,266 +4634,266 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   HearaProduct({Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS}) {
 
-    const existingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
+	 const existingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-    if (!existingOrder) {
+	 if (!existingOrder) {
 
-      if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
+		if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
 
-        this.StockAlert = true
+		  this.StockAlert = true
 
-      }
+		}
 
-      if ((BS === 2 || BS === 4) && Stock <= 0) {
+		if ((BS === 2 || BS === 4) && Stock <= 0) {
 
-        this.StockAlert = true
+		  this.StockAlert = true
 
-      } else {
+		} else {
 
-        this.AllOrder.push({
-          Stock, ProductId, Product_Name, Price, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemPack,
-          TeudaQuantity: 0,
-          TeudaPackQuantity: 0,
-          TeudaBonusQuantity: 0,
-          YehidotPrice: 0,
-          ArizotPrice: 0,
-          ItemBarcode: ItemBarcode,
-          TeudaItemRemark: this.form.controls['HearaForProduct'].value,
-          TeudaRemark: "",
-          ChangePrice: 0,
-          ChangeDiscount: 0,
-          Ptve: this._ss.VersionNumber,
-          Duplicate: "false",
-          DuplicateOrder: "false",
-          IfChangePriceOrDisc: 0,
-          PermPrice: Price,
-          PriceInInput: Price,
-        })
+		  this.AllOrder.push({
+			 Stock, ProductId, Product_Name, Price, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemPack,
+			 TeudaQuantity: 0,
+			 TeudaPackQuantity: 0,
+			 TeudaBonusQuantity: 0,
+			 YehidotPrice: 0,
+			 ArizotPrice: 0,
+			 ItemBarcode: ItemBarcode,
+			 TeudaItemRemark: this.form.controls['HearaForProduct'].value,
+			 TeudaRemark: "",
+			 ChangePrice: 0,
+			 ChangeDiscount: 0,
+			 Ptve: this._ss.VersionNumber,
+			 Duplicate: "false",
+			 DuplicateOrder: "false",
+			 IfChangePriceOrDisc: 0,
+			 PermPrice: Price,
+			 PriceInInput: Price,
+		  })
 
-        this.handleTeudaNum()
-        this.handleTeudaCreateDate()
+		  this.handleTeudaNum()
+		  this.handleTeudaCreateDate()
 
-        const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		  const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-        order.PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-        order.CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
+		  order.PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
+		  order.CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
-        order.StatusInsertItem = this.Mode === false ? "OFFLINE" : "ONLINE"
-
-
-        localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		  order.StatusInsertItem = this.Mode === false ? "OFFLINE" : "ONLINE"
 
 
-      }
+		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
 
-    } else {
+		}
 
-      if (this.form.controls['HearaForProduct'].value !== null) {
-        if (this.form.controls['HearaForProduct'].value.length === 0) {
 
-          existingOrder.TeudaItemRemark = "אין הערה"
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+	 } else {
 
-        } else {
+		if (this.form.controls['HearaForProduct'].value !== null) {
+		  if (this.form.controls['HearaForProduct'].value.length === 0) {
 
-          existingOrder.TeudaItemRemark = this.form.controls['HearaForProduct'].value
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+			 existingOrder.TeudaItemRemark = "אין הערה"
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-        }
-      }
+		  } else {
 
-    }
+			 existingOrder.TeudaItemRemark = this.form.controls['HearaForProduct'].value
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-    setTimeout(() => {
-      this.GeneralFunction()
-    }, 200);
+		  }
+		}
+
+	 }
+
+	 setTimeout(() => {
+		this.GeneralFunction()
+	 }, 200);
 
   }
 
   Bonus(product:Product) {
 
-    const {Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS} = product
+	 const {Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS} = product
 
-    const data = this.AllOrder.find(ob => ob.ProductId === ProductId);
+	 const data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-    if (data === undefined) {
+	 if (data === undefined) {
 
-      if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
+		if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
 
-        this.StockAlert = true
+		  this.StockAlert = true
 
-      }
+		}
 
-      if ((BS === 2 || BS === 4) && Stock <= 0 && !this.shouldOverrideAgentProductQuantities) {
+		if ((BS === 2 || BS === 4) && Stock <= 0 && !this.shouldOverrideAgentProductQuantities) {
 
-        this.StockAlert = true
+		  this.StockAlert = true
 
-      } else {
-        this.AllOrder.push({
-          Stock, ProductId, Product_Name, Price, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemBarcode,
-          TeudaQuantity: 0,
-          TeudaPackQuantity: 0,
-          TeudaBonusPackQuantity: 0,
-          YehidotPrice: 0,
-          ArizotPrice: 0,
-          ChangePrice: 0,
-          ChangeDiscount: 0,
-          IfChangePriceOrDisc: 0,
-          TeudaRemark: "",
-          Duplicate: "false",
-          TeudaItemRemark: "",
-          DuplicateOrder: "false",
-          TeudaBonusQuantity: this.form.controls['Bonus'].value,
-          Ptve: this._ss.VersionNumber,
-          PermPrice: Price,
-          PriceInInput: Price,
-        })
+		} else {
+		  this.AllOrder.push({
+			 Stock, ProductId, Product_Name, Price, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemBarcode,
+			 TeudaQuantity: 0,
+			 TeudaPackQuantity: 0,
+			 TeudaBonusPackQuantity: 0,
+			 YehidotPrice: 0,
+			 ArizotPrice: 0,
+			 ChangePrice: 0,
+			 ChangeDiscount: 0,
+			 IfChangePriceOrDisc: 0,
+			 TeudaRemark: "",
+			 Duplicate: "false",
+			 TeudaItemRemark: "",
+			 DuplicateOrder: "false",
+			 TeudaBonusQuantity: this.form.controls['Bonus'].value,
+			 Ptve: this._ss.VersionNumber,
+			 PermPrice: Price,
+			 PriceInInput: Price,
+		  })
 
-        this.handleTeudaNum()
-        this.handleTeudaCreateDate()
+		  this.handleTeudaNum()
+		  this.handleTeudaCreateDate()
 
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
-        if (this.Mode === false) {
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
-        }
+		  if (this.Mode === false) {
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
+		  }
 
-        if (this.Mode === true) {
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
-        }
+		  if (this.Mode === true) {
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
+		  }
 
 
-        localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-      }
+		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		}
 
-    } else {
+	 } else {
 
-      if (this.form.controls['Bonus'].value !== null) {
-        if (this.form.controls['Bonus'].value.length === 0) {
+		if (this.form.controls['Bonus'].value !== null) {
+		  if (this.form.controls['Bonus'].value.length === 0) {
 
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = 0
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = 0
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-        } else {
+		  } else {
 
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = this.form.controls['Bonus'].value
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = this.form.controls['Bonus'].value
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-        }
-      }
+		  }
+		}
 
-    }
+	 }
 
-    if (this.form.controls['Bonus'].value === null) {
+	 if (this.form.controls['Bonus'].value === null) {
 
-      this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = 0
-      localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = 0
+		localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-    }
+	 }
 
-    setTimeout(() => {
-      this.GeneralFunction()
+	 setTimeout(() => {
+		this.GeneralFunction()
 
-    }, 100);
+	 }, 100);
 
   }
 
   YehidotPlus(product:Product) {
 
-    const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount } = product
+	 const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount } = product
 
-    if ((qt === 1 || qt === 2)  && !this.shouldOverrideAgentProductQuantities) {
+	 if ((qt === 1 || qt === 2)  && !this.shouldOverrideAgentProductQuantities) {
 
-    } else {
+	 } else {
 
-      const arizotInput = this.form.controls['Arizot']
-      const yehidotInput = this.form.controls['Yehidot']
+		const arizotInput = this.form.controls['Arizot']
+		const yehidotInput = this.form.controls['Yehidot']
 
-      yehidotInput.reset()
-      arizotInput.reset()
+		yehidotInput.reset()
+		arizotInput.reset()
 
-      let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-      if (!data) {
-
-
-        // TODO does this logic need to be separated from other one?
-        if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
-
-          this.StockAlert = true
-
-        }
-
-        if ((BS === 2 || BS === 4) && Stock <= 0 && !this.shouldOverrideAgentProductQuantities) {
-
-          this.StockAlert = true
-
-        } else {
-          this.AllOrder.push({
-            Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
-            ArizotPrice: 0,
-            ChangePrice: 0,
-            TeudaQuantity: 1,
-            ChangeDiscount: 0,
-            TeudaPackQuantity: 0,
-            TeudaBonusQuantity: 0,
-            IfChangePriceOrDisc: 0,
-            TeudaBonusPackQuantity: 0,
-            TeudaRemark: "",
-            Duplicate: "false",
-            TeudaItemRemark: "",
-            DuplicateOrder: "false",
-            Ptve: this._ss.VersionNumber,
-            YehidotPrice: Price,
-            PriceInInput: Price,
-            PermPrice: Price,
-          })
-
-          this.handleTeudaNum()
-          this.handleTeudaCreateDate()
-
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
-
-          if (this.Mode === false) {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
-          }
-
-          if (this.Mode === true) {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
-          }
+		if (!data) {
 
 
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-        }
+		  // TODO does this logic need to be separated from other one?
+		  if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
+
+			 this.StockAlert = true
+
+		  }
+
+		  if ((BS === 2 || BS === 4) && Stock <= 0 && !this.shouldOverrideAgentProductQuantities) {
+
+			 this.StockAlert = true
+
+		  } else {
+			 this.AllOrder.push({
+				Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
+				ArizotPrice: 0,
+				ChangePrice: 0,
+				TeudaQuantity: 1,
+				ChangeDiscount: 0,
+				TeudaPackQuantity: 0,
+				TeudaBonusQuantity: 0,
+				IfChangePriceOrDisc: 0,
+				TeudaBonusPackQuantity: 0,
+				TeudaRemark: "",
+				Duplicate: "false",
+				TeudaItemRemark: "",
+				DuplicateOrder: "false",
+				Ptve: this._ss.VersionNumber,
+				YehidotPrice: Price,
+				PriceInInput: Price,
+				PermPrice: Price,
+			 })
+
+			 this.handleTeudaNum()
+			 this.handleTeudaCreateDate()
+
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
+
+			 if (this.Mode === false) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
+			 }
+
+			 if (this.Mode === true) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
+			 }
 
 
-      } else {
-
-        let check = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity
-
-        if (BS === 1 && Stock === check) {
-          this.StockAlert = true
-          yehidotInput.reset()
-          arizotInput.reset()
-
-        } else {
-
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity += 1
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
-
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
-        }
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		  }
 
 
-      }
+		} else {
 
-      this.GeneralFunction()
+		  let check = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity
 
-    }
+		  if (BS === 1 && Stock === check) {
+			 this.StockAlert = true
+			 yehidotInput.reset()
+			 arizotInput.reset()
+
+		  } else {
+
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity += 1
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
+		  }
+
+
+		}
+
+		this.GeneralFunction()
+
+	 }
 
 
 
@@ -4960,194 +4901,194 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   YehidotMinus(product:Product) {
 
-    const { ProductId, qt, BD } = product
+	 const { ProductId, qt, BD } = product
 
-    console.log(product)
+	 console.log(product)
 
-    if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
+	 if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
 
-    } else {
+	 } else {
 
-      this.form.controls['Yehidot'].reset()
-      this.form.controls['Arizot'].reset()
+		this.form.controls['Yehidot'].reset()
+		this.form.controls['Arizot'].reset()
 
-      let productInExistingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		let productInExistingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-      if (productInExistingOrder?.TeudaQuantity > 0) {
+		if (productInExistingOrder?.TeudaQuantity > 0) {
 
-        productInExistingOrder.TeudaQuantity -= 1
-        productInExistingOrder.YehidotPrice = productInExistingOrder.TeudaQuantity * productInExistingOrder.Price
+		  productInExistingOrder.TeudaQuantity -= 1
+		  productInExistingOrder.YehidotPrice = productInExistingOrder.TeudaQuantity * productInExistingOrder.Price
 
-        localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-        if (productInExistingOrder.TeudaQuantity === 0
-          && productInExistingOrder.TeudaPackQuantity === 0) {
-          if (this._ss.CustomerInformation.CustChange6 == '1' && productInExistingOrder.TeudaBonusQuantity > 0) {
+		  if (productInExistingOrder.TeudaQuantity === 0
+			 && productInExistingOrder.TeudaPackQuantity === 0) {
+			 if (this._ss.CustomerInformation.CustChange6 == '1' && productInExistingOrder.TeudaBonusQuantity > 0) {
 
-          } else {
-
-
-            const productInAllProducts = this.AllProducts.find(ob => ob.ProductId === ProductId);
-
-            if (productInAllProducts) {
-
-              const product = productInAllProducts
-
-              product.TeudaTotalRow = 0
-              product.TeudaQuantity = 0
-              product.TeudaPackQuantity = 0
-              product.TeudaBonusQuantity = 0
-              product.ChangePrice = product.NetPrice
-              product.ChangeDiscount = product.discount
-              // product.NetPrice = product.Price
-
-            }
-
-            const productInPopup = this.testpop.find(ob => ob.ProductId === ProductId);
-
-            if (productInPopup) {
-
-              const product = productInPopup
-
-              product.TeudaTotalRow = 0
-              product.TeudaQuantity = 0
-              product.TeudaPackQuantity = 0
-              product.TeudaBonusQuantity = 0
-              product.ChangePrice = product.NetPrice
-              product.ChangeDiscount = product.discount
-              // product.NetPrice = product.Price
-
-            }
+			 } else {
 
 
-            this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+				const productInAllProducts = this.AllProducts.find(ob => ob.ProductId === ProductId);
 
-            const lsIdentifier = "" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company
+				if (productInAllProducts) {
 
-            localStorage.setItem("AllOrder" + lsIdentifier, JSON.stringify(this.AllOrder))
+				  const product = productInAllProducts
 
-            if (this.AllOrder.length === 0) {
+				  product.TeudaTotalRow = 0
+				  product.TeudaQuantity = 0
+				  product.TeudaPackQuantity = 0
+				  product.TeudaBonusQuantity = 0
+				  product.ChangePrice = product.NetPrice
+				  product.ChangeDiscount = product.discount
+				  // product.NetPrice = product.Price
 
-              localStorage.removeItem("AllOrder" + lsIdentifier)
+				}
 
-              const localStorageArrToCheck = ["HearaNewOrder", "HearaNewOrder1", "HearaNewOrder2", "HearaNewOrder3", "HearaNewOrder4", "SupplyDateTeuda"]
+				const productInPopup = this.testpop.find(ob => ob.ProductId === ProductId);
 
-              for (const string of localStorageArrToCheck) {
+				if (productInPopup) {
 
-                localStorage.removeItem(string + lsIdentifier)
+				  const product = productInPopup
 
-              }
+				  product.TeudaTotalRow = 0
+				  product.TeudaQuantity = 0
+				  product.TeudaPackQuantity = 0
+				  product.TeudaBonusQuantity = 0
+				  product.ChangePrice = product.NetPrice
+				  product.ChangeDiscount = product.discount
+				  // product.NetPrice = product.Price
 
-              this.TotalSumOAllOrder = 0
-              this.FormReset()
-            }
-          }
-        }
-
-        setTimeout(() => {
-          this.GeneralFunction()
-        }, 100);
+				}
 
 
-      }
+				this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
 
-    }
+				const lsIdentifier = "" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company
+
+				localStorage.setItem("AllOrder" + lsIdentifier, JSON.stringify(this.AllOrder))
+
+				if (this.AllOrder.length === 0) {
+
+				  localStorage.removeItem("AllOrder" + lsIdentifier)
+
+				  const localStorageArrToCheck = ["HearaNewOrder", "HearaNewOrder1", "HearaNewOrder2", "HearaNewOrder3", "HearaNewOrder4", "SupplyDateTeuda"]
+
+				  for (const string of localStorageArrToCheck) {
+
+					 localStorage.removeItem(string + lsIdentifier)
+
+				  }
+
+				  this.TotalSumOAllOrder = 0
+				  this.FormReset()
+				}
+			 }
+		  }
+
+		  setTimeout(() => {
+			 this.GeneralFunction()
+		  }, 100);
+
+
+		}
+
+	 }
 
 
   }
 
   ArizotPlus(product:Product) {
 
-    const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS } = product;
+	 const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS } = product;
 
-    const arizotInput = this.form.controls['Arizot']
-    const yehidotInput = this.form.controls['Yehidot']
+	 const arizotInput = this.form.controls['Arizot']
+	 const yehidotInput = this.form.controls['Yehidot']
 
-    if ((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) {
+	 if ((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) {
 
-    } else {
+	 } else {
 
-      yehidotInput.reset()
-      arizotInput.reset()
+		yehidotInput.reset()
+		arizotInput.reset()
 
-      let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-      if (data === undefined) {
+		if (data === undefined) {
 
-        if ((BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock < ItemPack && !this.shouldOverrideAgentProductQuantities) {
+		  if ((BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock < ItemPack && !this.shouldOverrideAgentProductQuantities) {
 
-          this.StockAlert = true
-          yehidotInput.reset()
-          arizotInput.reset()
-        }
+			 this.StockAlert = true
+			 yehidotInput.reset()
+			 arizotInput.reset()
+		  }
 
-        if ((BS === 1 || BS === 4) && Stock < ItemPack && !this.shouldOverrideAgentProductQuantities) {
+		  if ((BS === 1 || BS === 4) && Stock < ItemPack && !this.shouldOverrideAgentProductQuantities) {
 
-          this.StockAlert = true
-          yehidotInput.reset()
-          arizotInput.reset()
-        } else {
-          this.AllOrder.push({
-            Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
-            TeudaQuantity: 0,
-            TeudaPackQuantity: 1,
-            TeudaBonusQuantity: 0,
-            TeudaBonusPackQuantity: 0,
-            YehidotPrice: 0,
-            ChangePrice: 0,
-            ChangeDiscount: 0,
-            IfChangePriceOrDisc: 0,
-            ArizotPrice: Price * ItemPack,
-            TeudaItemRemark: "",
-            TeudaRemark: "",
-            Ptve: this._ss.VersionNumber,
-            Duplicate: "false",
-            DuplicateOrder: "false",
-            PermPrice: Price,
-            PriceInInput: Price,
-          })
+			 this.StockAlert = true
+			 yehidotInput.reset()
+			 arizotInput.reset()
+		  } else {
+			 this.AllOrder.push({
+				Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
+				TeudaQuantity: 0,
+				TeudaPackQuantity: 1,
+				TeudaBonusQuantity: 0,
+				TeudaBonusPackQuantity: 0,
+				YehidotPrice: 0,
+				ChangePrice: 0,
+				ChangeDiscount: 0,
+				IfChangePriceOrDisc: 0,
+				ArizotPrice: Price * ItemPack,
+				TeudaItemRemark: "",
+				TeudaRemark: "",
+				Ptve: this._ss.VersionNumber,
+				Duplicate: "false",
+				DuplicateOrder: "false",
+				PermPrice: Price,
+				PriceInInput: Price,
+			 })
 
-          this.handleTeudaNum()
-          this.handleTeudaCreateDate()
+			 this.handleTeudaNum()
+			 this.handleTeudaCreateDate()
 
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
-          if (this.Mode === false) {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
-          }
+			 if (this.Mode === false) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
+			 }
 
-          if (this.Mode === true) {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
-          }
+			 if (this.Mode === true) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
+			 }
 
 
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-        }
+		  }
 
-      } else {
+		} else {
 
-        let check = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity + ItemPack
+		  let check = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity + ItemPack
 
-        if (BS === 1 && Stock < check && !this.shouldOverrideAgentProductQuantities) {
+		  if (BS === 1 && Stock < check && !this.shouldOverrideAgentProductQuantities) {
 
-          this.StockAlert = true
-          yehidotInput.reset()
-          arizotInput.reset()
-        } else {
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity += 1
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+			 this.StockAlert = true
+			 yehidotInput.reset()
+			 arizotInput.reset()
+		  } else {
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity += 1
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-        }
+		  }
 
-      }
+		}
 
-      this.GeneralFunction()
+		this.GeneralFunction()
 
-    }
+	 }
 
 
 
@@ -5155,97 +5096,97 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   ArizotMinus(product:Product) {
 
-    const { ProductId, ItemPack, qt, BD } = product
+	 const { ProductId, ItemPack, qt, BD } = product
 
 
-    if ((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) {
+	 if ((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) {
 
-    } else {
+	 } else {
 
-      this.form.controls['Yehidot'].reset()
-      this.form.controls['Arizot'].reset()
+		this.form.controls['Yehidot'].reset()
+		this.form.controls['Arizot'].reset()
 
-      let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-      if (data !== undefined) {
+		if (data !== undefined) {
 
-        if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity !== 0) {
+		  if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity !== 0) {
 
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity -= 1
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity -= 1
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-          if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0) {
+			 if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0) {
 
-            const product = this.AllProducts.find(ob => ob.ProductId === ProductId);
-            if (product) {
-              product.TeudaTotalRow = 0
-              product.TeudaQuantity = 0
-              product.TeudaPackQuantity = 0
-
-
-
-              product.TeudaBonusQuantity = 0
-              product.ChangePrice = product.NetPrice
-              product.ChangeDiscount = product.discount
-              // product.NetPrice = product.Price
-
-
-            }
-
-            const productInPopup = this.testpop.find(ob => ob.ProductId === ProductId);
-
-            if (productInPopup) {
-
-              const product = productInPopup
-              product.TeudaTotalRow = 0
-              product.TeudaQuantity = 0
-              product.TeudaPackQuantity = 0
+				const product = this.AllProducts.find(ob => ob.ProductId === ProductId);
+				if (product) {
+				  product.TeudaTotalRow = 0
+				  product.TeudaQuantity = 0
+				  product.TeudaPackQuantity = 0
 
 
 
-              product.TeudaBonusQuantity = 0
-              product.ChangePrice = product.NetPrice
-              product.ChangeDiscount = product.discount
-              // product.NetPrice = product.Price
+				  product.TeudaBonusQuantity = 0
+				  product.ChangePrice = product.NetPrice
+				  product.ChangeDiscount = product.discount
+				  // product.NetPrice = product.Price
+
+
+				}
+
+				const productInPopup = this.testpop.find(ob => ob.ProductId === ProductId);
+
+				if (productInPopup) {
+
+				  const product = productInPopup
+				  product.TeudaTotalRow = 0
+				  product.TeudaQuantity = 0
+				  product.TeudaPackQuantity = 0
 
 
 
-            }
+				  product.TeudaBonusQuantity = 0
+				  product.ChangePrice = product.NetPrice
+				  product.ChangeDiscount = product.discount
+				  // product.NetPrice = product.Price
 
-            this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
 
-            const lsIdentifier = "" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company
 
-            localStorage.setItem("AllOrder" + lsIdentifier, JSON.stringify(this.AllOrder))
+				}
 
-            if (this.AllOrder.length === 0) {
+				this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
 
-              localStorage.removeItem("AllOrder" + lsIdentifier)
+				const lsIdentifier = "" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company
 
-              const localStorageArrToCheck = ["HearaNewOrder", "HearaNewOrder1", "HearaNewOrder2", "HearaNewOrder3", "HearaNewOrder4", "SupplyDateTeuda"]
+				localStorage.setItem("AllOrder" + lsIdentifier, JSON.stringify(this.AllOrder))
 
-              for (const string of localStorageArrToCheck) {
+				if (this.AllOrder.length === 0) {
 
-                if (localStorage.getItem(string + lsIdentifier) !== null) {
-                  localStorage.removeItem(string + lsIdentifier)
-                }
+				  localStorage.removeItem("AllOrder" + lsIdentifier)
 
-              }
+				  const localStorageArrToCheck = ["HearaNewOrder", "HearaNewOrder1", "HearaNewOrder2", "HearaNewOrder3", "HearaNewOrder4", "SupplyDateTeuda"]
 
-              this.TotalSumOAllOrder = 0
-            }
+				  for (const string of localStorageArrToCheck) {
 
-          }
+					 if (localStorage.getItem(string + lsIdentifier) !== null) {
+						localStorage.removeItem(string + lsIdentifier)
+					 }
 
-          setTimeout(() => {
-            this.GeneralFunction()
-          }, 100);
-        }
-      }
+				  }
 
-    }
+				  this.TotalSumOAllOrder = 0
+				}
+
+			 }
+
+			 setTimeout(() => {
+				this.GeneralFunction()
+			 }, 100);
+		  }
+		}
+
+	 }
 
 
   }
@@ -5253,394 +5194,379 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   YehidotInput(product:Product) {
 
-    const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS } = product;
+	 const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS } = product;
 
-    if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
+	 if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
 
-    } else {
+	 } else {
 
-      let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-      const yehidotInput = this.form.controls['Yehidot']
-      const arizotInput = this.form.controls['Arizot']
+		const yehidotInput = this.form.controls['Yehidot']
+		const arizotInput = this.form.controls['Arizot']
 
-      console.log(yehidotInput.value);
+		console.log(yehidotInput.value);
 
-      const str = yehidotInput.value + ''
+		const str = yehidotInput.value + ''
 
-      if (str && str.split('.')[1] !== undefined && str.split('.')[1].length > 3) {
+		if (str && str.split('.')[1] !== undefined && str.split('.')[1].length > 3) {
 
-        yehidotInput.reset(Number(str.split('.')[0] + '.' + str.split('.')[1].slice(0, 3)))
-        return
+		  yehidotInput.reset(Number(str.split('.')[0] + '.' + str.split('.')[1].slice(0, 3)))
+		  return
 
-      }
+		}
 
-      if (!data) {
-
-
-        if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock < yehidotInput.value  && !this.shouldOverrideAgentProductQuantities) {
-
-          this.StockAlert = true
-          yehidotInput.reset()
-          arizotInput.reset()
-        }
-
-        if ((BS === 2 || BS === 4) && Stock < yehidotInput.value  && !this.shouldOverrideAgentProductQuantities) {
-
-          this.StockAlert = true
-          yehidotInput.reset()
-          arizotInput.reset()
-        } else {
-
-          this.AllOrder.push({
-            Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemPack,
-            PermPrice: Price,
-            PriceInInput: Price,
-            ArizotPrice: 0,
-            ChangePrice: 0,
-            ChangeDiscount: 0,
-            TeudaPackQuantity: 0,
-            TeudaBonusQuantity: 0,
-            IfChangePriceOrDisc: 0,
-            TeudaBonusPackQuantity: 0,
-            TeudaRemark: "",
-            TeudaItemRemark: "",
-            Duplicate: "false",
-            DuplicateOrder: "false",
-            Ptve: this._ss.VersionNumber,
-            TeudaQuantity: yehidotInput.value,
-            YehidotPrice: Price * yehidotInput.value,
-          })
-
-          this.handleTeudaNum()
-          this.handleTeudaCreateDate()
-
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
-
-          if (this.Mode === false) {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
-          }
-
-          if (this.Mode === true) {
-            this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
-          }
+		if (!data) {
 
 
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		  if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock < yehidotInput.value  && !this.shouldOverrideAgentProductQuantities) {
 
-        }
+			 this.StockAlert = true
+			 yehidotInput.reset()
+			 arizotInput.reset()
+		  }
 
-      } else {
+		  if ((BS === 2 || BS === 4) && Stock < yehidotInput.value  && !this.shouldOverrideAgentProductQuantities) {
 
-        if (BS === 1 && Stock < yehidotInput.value + (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack)  && !this.shouldOverrideAgentProductQuantities) {
-          this.StockAlert = true
-          yehidotInput.reset()
-          arizotInput.reset()
-        } else {
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = yehidotInput.value
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = yehidotInput.value * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-        }
+			 this.StockAlert = true
+			 yehidotInput.reset()
+			 arizotInput.reset()
+		  } else {
 
-      }
+			 this.AllOrder.push({
+				Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemPack,
+				PermPrice: Price,
+				PriceInInput: Price,
+				ArizotPrice: 0,
+				ChangePrice: 0,
+				ChangeDiscount: 0,
+				TeudaPackQuantity: 0,
+				TeudaBonusQuantity: 0,
+				IfChangePriceOrDisc: 0,
+				TeudaBonusPackQuantity: 0,
+				TeudaRemark: "",
+				TeudaItemRemark: "",
+				Duplicate: "false",
+				DuplicateOrder: "false",
+				Ptve: this._ss.VersionNumber,
+				TeudaQuantity: yehidotInput.value,
+				YehidotPrice: Price * yehidotInput.value,
+			 })
 
-      if (yehidotInput.value === null) {
-        //TODO wut?
-        if (yehidotInput.value === null) {
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
-          localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+			 this.handleTeudaNum()
+			 this.handleTeudaCreateDate()
 
-        }
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
-      }
+			 if (this.Mode === false) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
+			 }
 
-      if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0) {
-        // this.FormReset()
+			 if (this.Mode === true) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
+			 }
 
-        setTimeout(() => {
-          if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))] !== undefined) {
-            if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0) {
-              this.FormReset()
-            }
-          }
-        }, 2000);
 
-        //
-        let data = this.AllProducts.find(ob => ob.ProductId === ProductId);
-        let data2 = this.testpop.find(ob => ob.ProductId === ProductId);
-        if (data !== undefined) {
-          this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaTotalRow = 0
-          this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0
-          this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0
-          this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = 0
-          this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ChangePrice = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].NetPrice
-          this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].discount
-          // if (BD === 0) {
-          //   this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].NetPrice = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price
-          // }
-        }
-        if (data2 !== undefined) {
-          this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaTotalRow = 0
-          this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0
-          this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0
-          this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = 0
-          this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].ChangePrice = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].NetPrice
-          this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].discount
-          // if (BD === 0) {
-          //   this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].NetPrice = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].Price
-          // }
-        }
-        //
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-        this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
-        localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-        if (this.AllOrder.length === 0) {
-          localStorage.removeItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-          if (localStorage.getItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-            localStorage.removeItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-          }
-          if (localStorage.getItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-            localStorage.removeItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-          }
-          if (localStorage.getItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-            localStorage.removeItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-          }
-          if (localStorage.getItem("HearaNewOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-            localStorage.removeItem("HearaNewOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-          }
-          if (localStorage.getItem("HearaNewOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-            localStorage.removeItem("HearaNewOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-          }
-          if (localStorage.getItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-            localStorage.removeItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-          }
-          this.TotalSumOAllOrder = 0
-        }
-      }
+		  }
 
-      this.GeneralFunction()
+		} else {
 
-    }
+		  if (BS === 1 && Stock < yehidotInput.value + (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack)  && !this.shouldOverrideAgentProductQuantities) {
+			 this.StockAlert = true
+			 yehidotInput.reset()
+			 arizotInput.reset()
+		  } else {
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = yehidotInput.value
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = yehidotInput.value * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		  }
+
+		}
+
+		if (yehidotInput.value === null) {
+		  //TODO wut?
+		  if (yehidotInput.value === null) {
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
+		  }
+
+		}
+
+		if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0) {
+		  // this.FormReset()
+
+		  setTimeout(() => {
+			 if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))] !== undefined) {
+				if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0) {
+				  this.FormReset()
+				}
+			 }
+		  }, 2000);
+
+		  //
+		  let data = this.AllProducts.find(ob => ob.ProductId === ProductId);
+		  let data2 = this.testpop.find(ob => ob.ProductId === ProductId);
+		  if (data !== undefined) {
+			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaTotalRow = 0
+			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0
+			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0
+			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = 0
+			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ChangePrice = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].NetPrice
+			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].discount
+			 // if (BD === 0) {
+			 //   this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].NetPrice = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price
+			 // }
+		  }
+		  if (data2 !== undefined) {
+			 this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaTotalRow = 0
+			 this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0
+			 this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0
+			 this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = 0
+			 this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].ChangePrice = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].NetPrice
+			 this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].discount
+			 // if (BD === 0) {
+			 //   this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].NetPrice = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].Price
+			 // }
+		  }
+		  //
+
+		  this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		  if (this.AllOrder.length === 0) {
+			 localStorage.removeItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+			 if (localStorage.getItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+				localStorage.removeItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+			 }
+			 if (localStorage.getItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+				localStorage.removeItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+			 }
+			 if (localStorage.getItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+				localStorage.removeItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+			 }
+			 if (localStorage.getItem("HearaNewOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+				localStorage.removeItem("HearaNewOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+			 }
+			 if (localStorage.getItem("HearaNewOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+				localStorage.removeItem("HearaNewOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+			 }
+			 if (localStorage.getItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+				localStorage.removeItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+			 }
+			 this.TotalSumOAllOrder = 0
+		  }
+		}
+
+		this.GeneralFunction()
+
+	 }
 
   }
 
   ArizotInput({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS }) {
 
-    this.HelpPriceArizot = ItemPack * Price
+	 this.HelpPriceArizot = ItemPack * Price
 
-    let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
+	 let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-    const ArizotInput = this.form.controls['Arizot']
-    const YehidotInput = this.form.controls['Yehidot']
+	 const ArizotInput = this.form.controls['Arizot']
+	 const YehidotInput = this.form.controls['Yehidot']
 
-    const str = ArizotInput.value + ''
+	 const str = ArizotInput.value + ''
 
-    if (str && str.split('.')[1] !== undefined && str.split('.')[1].length > 3) {
+	 if (str && str.split('.')[1] !== undefined && str.split('.')[1].length > 3) {
 
-      ArizotInput.reset(Number(str.split('.')[0] + '.' + str.split('.')[1].slice(0, 3)))
-      return
+		ArizotInput.reset(Number(str.split('.')[0] + '.' + str.split('.')[1].slice(0, 3)))
+		return
 
-    }
+	 }
 
-    if (data === undefined) {
+	 if (data === undefined) {
 
-      if ((BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock < ArizotInput.value * ItemPack) {
-        this.StockAlert = true
-        YehidotInput.reset()
-        ArizotInput.reset()
-      }
-
-
-      if ((BS === 1 || BS === 4) && Stock < ArizotInput.value * ItemPack) {
-        this.StockAlert = true
-        YehidotInput.reset()
-        ArizotInput.reset()
-      } else {
-        this.AllOrder.push({
-          Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
-          ChangePrice: 0,
-          YehidotPrice: 0,
-          TeudaQuantity: 0,
-          ChangeDiscount: 0,
-          TeudaBonusQuantity: 0,
-          IfChangePriceOrDisc: 0,
-          TeudaBonusPackQuantity: 0,
-          TeudaRemark: "",
-          TeudaItemRemark: "",
-          Duplicate: "false",
-          DuplicateOrder: "false",
-          PermPrice: Price,
-          PriceInInput: Price,
-          Ptve: this._ss.VersionNumber,
-          TeudaPackQuantity: ArizotInput.value,
-          ArizotPrice: this.HelpPriceArizot * ArizotInput.value,
-        })
-
-        this.handleTeudaNum()
-        this.handleTeudaCreateDate()
-
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
+		if ((BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock < ArizotInput.value * ItemPack) {
+		  this.StockAlert = true
+		  YehidotInput.reset()
+		  ArizotInput.reset()
+		}
 
 
-        if (typeof this.Mode === 'boolean') {
-          this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem =
-            this.Mode ? "OFFLINE" : "ONLINE"
-        }
+		if ((BS === 1 || BS === 4) && Stock < ArizotInput.value * ItemPack) {
+		  this.StockAlert = true
+		  YehidotInput.reset()
+		  ArizotInput.reset()
+		} else {
+		  this.AllOrder.push({
+			 Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
+			 ChangePrice: 0,
+			 YehidotPrice: 0,
+			 TeudaQuantity: 0,
+			 ChangeDiscount: 0,
+			 TeudaBonusQuantity: 0,
+			 IfChangePriceOrDisc: 0,
+			 TeudaBonusPackQuantity: 0,
+			 TeudaRemark: "",
+			 TeudaItemRemark: "",
+			 Duplicate: "false",
+			 DuplicateOrder: "false",
+			 PermPrice: Price,
+			 PriceInInput: Price,
+			 Ptve: this._ss.VersionNumber,
+			 TeudaPackQuantity: ArizotInput.value,
+			 ArizotPrice: this.HelpPriceArizot * ArizotInput.value,
+		  })
 
-        // if (this.Mode === false) {
-        //   this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
-        // }
+		  this.handleTeudaNum()
+		  this.handleTeudaCreateDate()
 
-        // if (this.Mode === true) {
-        //   this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
-        // }
-
-
-        localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
-      }
-
-    } else {
-
-      if (BS === 1 && Stock < ArizotInput.value * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity) {
-        this.StockAlert = true
-        YehidotInput.reset()
-        ArizotInput.reset()
-      } else {
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = ArizotInput.value
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
-        this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
-        localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-      }
-
-    }
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
 
-    if (ArizotInput.value === null || ArizotInput.value === 0) {
+		  // might be ok to remove typeof check
+		  if (typeof this.Mode === 'boolean') {
+			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem =
+				this.Mode ? "OFFLINE" : "ONLINE"
+		  }
 
-      this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0
-      this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
-      this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
-      localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-    }
+		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-    if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity === 0) {
-      //
-      let data = this.AllProducts.find(ob => ob.ProductId === ProductId);
-      let data2 = this.testpop.find(ob => ob.ProductId === ProductId);
-      if (data !== undefined) {
-        this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaTotalRow = 0
-        this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0
-        this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0
-        this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = 0
-        this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ChangePrice = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].NetPrice
-        this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].discount
-        // if (BD === 0) {
-        //   this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].NetPrice = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price
-        // }
-      }
-      if (data2 !== undefined) {
-        this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaTotalRow = 0
-        this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0
-        this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0
-        this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = 0
-        this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].ChangePrice = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].NetPrice
-        this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].discount
-        // if (BD === 0) {
-        //   this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].NetPrice = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].Price
-        // }
-      }
-      //
+		}
 
-      this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+	 } else {
 
-      localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-      if (this.AllOrder.length === 0) {
-        localStorage.removeItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-        if (localStorage.getItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-          localStorage.removeItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-        }
-        if (localStorage.getItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-          localStorage.removeItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-        }
-        if (localStorage.getItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-          localStorage.removeItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-        }
-        if (localStorage.getItem("HearaNewOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-          localStorage.removeItem("HearaNewOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-        }
-        if (localStorage.getItem("HearaNewOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-          localStorage.removeItem("HearaNewOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-        }
-        if (localStorage.getItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-          localStorage.removeItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
-        }
-        this.TotalSumOAllOrder = 0
-      }
-    }
+		if (BS === 1 && Stock < ArizotInput.value * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity) {
+		  this.StockAlert = true
+		  YehidotInput.reset()
+		  ArizotInput.reset()
+		} else {
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = ArizotInput.value
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
+		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		}
 
-    this.GeneralFunction()
+	 }
+
+
+	 if (ArizotInput.value === null || ArizotInput.value === 0) {
+
+		this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0
+		this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
+		this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+		localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
+	 }
+
+	 if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity === 0) {
+		//
+		let data = this.AllProducts.find(ob => ob.ProductId === ProductId);
+		let data2 = this.testpop.find(ob => ob.ProductId === ProductId);
+		if (data !== undefined) {
+		  this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaTotalRow = 0
+		  this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0
+		  this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0
+		  this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = 0
+		  this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ChangePrice = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].NetPrice
+		  this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].discount
+		  // if (BD === 0) {
+		  //   this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].NetPrice = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price
+		  // }
+		}
+		if (data2 !== undefined) {
+		  this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaTotalRow = 0
+		  this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0
+		  this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0
+		  this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = 0
+		  this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].ChangePrice = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].NetPrice
+		  this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].discount
+		  // if (BD === 0) {
+		  //   this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].NetPrice = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].Price
+		  // }
+		}
+		//
+
+		this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+
+		localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		if (this.AllOrder.length === 0) {
+		  localStorage.removeItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+		  if (localStorage.getItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+			 localStorage.removeItem("HearaNewOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+		  }
+		  if (localStorage.getItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+			 localStorage.removeItem("HearaNewOrder1" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+		  }
+		  if (localStorage.getItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+			 localStorage.removeItem("HearaNewOrder2" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+		  }
+		  if (localStorage.getItem("HearaNewOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+			 localStorage.removeItem("HearaNewOrder3" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+		  }
+		  if (localStorage.getItem("HearaNewOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+			 localStorage.removeItem("HearaNewOrder4" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+		  }
+		  if (localStorage.getItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+			 localStorage.removeItem("SupplyDateTeuda" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company)
+		  }
+		  this.TotalSumOAllOrder = 0
+		}
+	 }
+
+	 this.GeneralFunction()
 
 
   }
 
-
-
-
-
-
-
-
-
   testpopsmall = []
   MoveToProductCardSmall(ProductId) {
 
-    this.showMoreDetails = false
+	 this.showMoreDetails = false
 
-    //PRODUCT IS IN LOWER CASE !!!!!!!!!
-    this._ss.GetHearotPerProduct(ProductId).subscribe(
-      res => {
+	 //PRODUCT IS IN LOWER CASE !!!!!!!!!
+	 this._ss.GetHearotPerProduct(ProductId).subscribe(
+		res => {
 
-        this.CommentsProduct = res
-        this.CommentsProduct = this.CommentsProduct.recordset
+		  this.CommentsProduct = res
+		  this.CommentsProduct = this.CommentsProduct.recordset
 
-        for (let x = 0; x < this.CommentsProduct.length; x++) {
+		  for (let x = 0; x < this.CommentsProduct.length; x++) {
 
-          let str = this.CommentsProduct[x].HeadLineStr
-          this.CommentsProduct[x].HeadLineStr = str.toString().toLowerCase()
-        }
+			 let str = this.CommentsProduct[x].HeadLineStr
+			 this.CommentsProduct[x].HeadLineStr = str.toString().toLowerCase()
+		  }
 
-        const profit = this.CommentsProduct.find((item) => item.HeadLineStr === " מחיר מכירה ");
+		  const profit = this.CommentsProduct.find((item) => item.HeadLineStr === " מחיר מכירה ");
 
-        if (profit){
-          console.log('found profit');
-          this.profitNumber = profit.DataLineStr
-        }
+		  if (profit){
+			 console.log('found profit');
+			 this.profitNumber = profit.DataLineStr
+		  }
 
 
-      }
-    )
+		}
+	 )
 
-    this.FormReset()
-    this.ProductIdForBack = ProductId
-    this.ProductCard = true
-    this.AllProductsDoble = this.AllProducts
-    this.ShowHelpLine = false
-    this.testpopsmall = []
-    for (let x = 0; x < this.AllProductsDoble.length; x++) {
-      if (this.AllProductsDoble[x].ProductId === ProductId) {
-        this.testpopsmall.push(this.AllProductsDoble[x])
-        break;
-      }
-    }
+	 this.FormReset()
+	 this.ProductIdForBack = ProductId
+	 this.ProductCard = true
+	 this.AllProductsDoble = this.AllProducts
+	 this.ShowHelpLine = false
+	 this.testpopsmall = []
+	 for (let x = 0; x < this.AllProductsDoble.length; x++) {
+		if (this.AllProductsDoble[x].ProductId === ProductId) {
+		  this.testpopsmall.push(this.AllProductsDoble[x])
+		  break;
+		}
+	 }
 
-    setTimeout(() => {
-      this.GeneralFunction()
-    }, 50);
+	 setTimeout(() => {
+		this.GeneralFunction()
+	 }, 50);
   }
 
 
@@ -5649,126 +5575,126 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   MoveToProductCard(ProductId, number) {
 
-    this.MinAlertChangePrice = false
-    this.MinAlertChangeDiscount = false
+	 this.MinAlertChangePrice = false
+	 this.MinAlertChangeDiscount = false
 
-    this.showMoreDetails = false
+	 this.showMoreDetails = false
 
-    this.FormReset()
+	 this.FormReset()
 
-    this.ProductCard = true
+	 this.ProductCard = true
 
-    this.ShowHelpLine = false
-    this.testpop = [this.AllProducts.find(prd => prd.ProductId === ProductId)]
+	 this.ShowHelpLine = false
+	 this.testpop = [this.AllProducts.find(prd => prd.ProductId === ProductId)]
 
-    console.log(this.testpop);
+	 console.log(this.testpop);
 
-    if (this._ss.CustNum === '10134' || this._ss.CustNum === '10264' || this._ss.CustomerInformation.CustChangeCss1 === '1') {
+	 if (this._ss.CustNum === '10134' || this._ss.CustNum === '10264' || this._ss.CustomerInformation.CustChangeCss1 === '1') {
 
-      setTimeout(() => {
-        if (number === 0) {
-          if (this.testpop[0].qt === 0 || this.testpop[0].qt === 2) {
-            document.getElementById("Arizot" + ProductId).focus()
-          } else {
-            document.getElementById("Yehidot" + ProductId).focus()
-          }
-        }
-
-
-        if (number === 1) {
-          document.getElementById("Yehidot" + ProductId).focus()
-        }
-
-        if (number === 2) {
-          document.getElementById("Arizot" + ProductId).focus()
-        }
-
-        this.GeneralFunction()
-      }, 50);
-
-    } else {
-
-      setTimeout(() => {
-        if (number === 0) {
-          if (this.testpop[0].qt === 0 || this.testpop[0].qt === 3) {
-            document.getElementById("Yehidot" + ProductId).focus()
-          } else {
-            document.getElementById("Arizot" + ProductId).focus()
-          }
-        }
+		setTimeout(() => {
+		  if (number === 0) {
+			 if (this.testpop[0].qt === 0 || this.testpop[0].qt === 2) {
+				document.getElementById("Arizot" + ProductId).focus()
+			 } else {
+				document.getElementById("Yehidot" + ProductId).focus()
+			 }
+		  }
 
 
-        if (number === 1) {
-          document.getElementById("Yehidot" + ProductId).focus()
-        }
+		  if (number === 1) {
+			 document.getElementById("Yehidot" + ProductId).focus()
+		  }
 
-        if (number === 2) {
-          document.getElementById("Arizot" + ProductId).focus()
-        }
+		  if (number === 2) {
+			 document.getElementById("Arizot" + ProductId).focus()
+		  }
 
-        this.GeneralFunction()
-      }, 50);
+		  this.GeneralFunction()
+		}, 50);
 
-    }
+	 } else {
 
-    if (this._ss.CustomerInformation.IsPackDefault === '1') {
-      setTimeout(() => {
-        document.getElementById("Arizot" + ProductId).focus()
-      }, 100);
-    }
+		setTimeout(() => {
+		  if (number === 0) {
+			 if (this.testpop[0].qt === 0 || this.testpop[0].qt === 3) {
+				document.getElementById("Yehidot" + ProductId).focus()
+			 } else {
+				document.getElementById("Arizot" + ProductId).focus()
+			 }
+		  }
+
+
+		  if (number === 1) {
+			 document.getElementById("Yehidot" + ProductId).focus()
+		  }
+
+		  if (number === 2) {
+			 document.getElementById("Arizot" + ProductId).focus()
+		  }
+
+		  this.GeneralFunction()
+		}, 50);
+
+	 }
+
+	 if (this._ss.CustomerInformation.IsPackDefault === '1') {
+		setTimeout(() => {
+		  document.getElementById("Arizot" + ProductId).focus()
+		}, 100);
+	 }
 
 
 
-    //PRODUCT IS IN LOWER CASE !!!!!!!!!
-    setTimeout(() => {
-      this._ss.GetHearotPerProduct(ProductId).subscribe(
-        res => {
+	 //PRODUCT IS IN LOWER CASE !!!!!!!!!
+	 setTimeout(() => {
+		this._ss.GetHearotPerProduct(ProductId).subscribe(
+		  res => {
 
-          this.CommentsProduct = res
-          this.CommentsProduct = this.CommentsProduct.recordset
+			 this.CommentsProduct = res
+			 this.CommentsProduct = this.CommentsProduct.recordset
 
-          for (let x = 0; x < this.CommentsProduct.length; x++) {
+			 for (let x = 0; x < this.CommentsProduct.length; x++) {
 
-            let str = this.CommentsProduct[x].HeadLineStr
-            this.CommentsProduct[x].HeadLineStr = str.toString().toLowerCase()
-          }
+				let str = this.CommentsProduct[x].HeadLineStr
+				this.CommentsProduct[x].HeadLineStr = str.toString().toLowerCase()
+			 }
 
-          const profit = this.CommentsProduct.find((item) => item.HeadLineStr === " מחיר מכירה ");
+			 const profit = this.CommentsProduct.find((item) => item.HeadLineStr === " מחיר מכירה ");
 
-          if (profit){
-            console.log('found profit');
-            this.profitNumber = profit.DataLineStr
-          }
+			 if (profit){
+				console.log('found profit');
+				this.profitNumber = profit.DataLineStr
+			 }
 
-          if (this._ss.CustomerInformation.CustChangeCss2 === '1') {
-            this._ss.GetHearotPerProductClick(ProductId).subscribe(
-              res => {
+			 if (this._ss.CustomerInformation.CustChangeCss2 === '1') {
+				this._ss.GetHearotPerProductClick(ProductId).subscribe(
+				  res => {
 
-                this.CommentsProductChoose = res
-                this.CommentsProductChoose = this.CommentsProductChoose.recordset
+					 this.CommentsProductChoose = res
+					 this.CommentsProductChoose = this.CommentsProductChoose.recordset
 
-              }
-            )
-          }
+				  }
+				)
+			 }
 
-        }
-      )
-    }, 100);
+		  }
+		)
+	 }, 100);
 
   }
 
   BackToProductsAll() {
 
-    this.FormReset()
-    this.OneProductPop = false
-    this.ProductCard = false
+	 this.FormReset()
+	 this.OneProductPop = false
+	 this.ProductCard = false
 
-    var elmnt = document.getElementById("Product" + this.ProductIdForBack);
-    elmnt.scrollIntoView({ block: "center" });
+	 var elmnt = document.getElementById("Product" + this.ProductIdForBack);
+	 elmnt.scrollIntoView({ block: "center" });
 
-    setTimeout(() => {
-      this.GeneralFunction()
-    }, 20);
+	 setTimeout(() => {
+		this.GeneralFunction()
+	 }, 20);
 
 
   }
@@ -5778,11 +5704,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
   AreYouSureDeletePop = false
 
   OpenAreYouSureDeletePop() {
-    this.AreYouSureDeletePop = true
+	 this.AreYouSureDeletePop = true
   }
 
   CloseAreYouSureDeletePop() {
-    this.AreYouSureDeletePop = false
+	 this.AreYouSureDeletePop = false
   }
 
 
@@ -5790,162 +5716,162 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   //Search start of word if >= 2 chars, otherwise search anywhere in the word
   SearchProducts() {
-    this.virtualScroll.scrollToIndex(0);
+	 this.virtualScroll.scrollToIndex(0);
 
-    if (this.form.controls['ProductSearch'].value === null) return
+	 if (this.form.controls['ProductSearch'].value === null) return
 
-      this.ProductCard = false
-      this.FormReset()
+		this.ProductCard = false
+		this.FormReset()
 
-      this.handleSearchFunctionality()
+		this.handleSearchFunctionality()
 
-      this.SearchErrorPop = !this.AllProducts.length
+		this.SearchErrorPop = !this.AllProducts.length
 
-      this.GeneralFunction()
+		this.GeneralFunction()
 
   }
 
   handleSearchFunctionality() {
-    const arrayToSearch = this.SearchProductInAllProducts === true ? this.SaveSectionSearch : this.AllProductsSearch
+	 const arrayToSearch = this.SearchProductInAllProducts === true ? this.SaveSectionSearch : this.AllProductsSearch
 
-    this.AllProducts = []
+	 this.AllProducts = []
 
-    const productSearchValue: string = this.form.controls['ProductSearch'].value.toLowerCase()
-    const productSearchValueLength = productSearchValue.length
+	 const productSearchValue: string = this.form.controls['ProductSearch'].value.toLowerCase()
+	 const productSearchValueLength = productSearchValue.length
 
-    if (!productSearchValue) {
+	 if (!productSearchValue) {
 
-      this.AllProducts = arrayToSearch
-
-
-
-      return
-
-    }
-
-      let val, val2;
-
-      switch (this.form.controls['SearchOptions'].value) {
-        case "Name":
-          val = "Product_Name"
-          val2 = "Product_NameFilterd"
-          break;
-        case "Code":
-          val = "ProductId"
-          val2 = "ProductIdFilterd"
-          break;
-        case "Barcode":
-          val = "ItemBarcode"
-          break;
-
-        default:
-          break;
-      }
-
-      if (val){
-        if (productSearchValueLength <= 2){
-          for (let i = 0; i < arrayToSearch.length; i++) {
-            if (arrayToSearch[i][val].toString().slice(0, productSearchValueLength).toLowerCase() === productSearchValue
-            ) {
-              this.AllProducts.push(arrayToSearch[i])
-            }
-          }
-        }
-
-        if (productSearchValueLength > 2) {
-          const splitValue = productSearchValue.split(' ')
-
-            for (let i = 0; i < arrayToSearch.length; i++) {
-              let counter = 0, otherVal = ""
-
-              const prodWithoutSpaces = (arrayToSearch[i][val] || "").replace(/\s/g, '').toLowerCase()
-
-              if (val2){
-                otherVal = (arrayToSearch[i][val2] || "").replace(/\s/g, '').toLowerCase()
-              }
-
-              // V8 optimizes this if statement
-              if (typeof otherVal === 'string' && typeof prodWithoutSpaces === 'string'){
-                for (let j = 0; j < splitValue.length; j++) {
-                  if ((prodWithoutSpaces &&
-                      prodWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-                      (otherVal &&
-                      otherVal.indexOf(splitValue[j]) > -1)) {
-                    counter++
-                  }
-                }
-              }
-
-              if (counter === splitValue.length) {
-                this.AllProducts.push(arrayToSearch[i])
-              }
-            }
-
-
-        }
-
-        return
-      }
+		this.AllProducts = arrayToSearch
 
 
 
-        // search in 'all' option
-        if (productSearchValueLength <= 2) {
-          const len = productSearchValueLength
-          for (let x = 0; x < arrayToSearch.length; x++) {
-            if ((arrayToSearch[x].Product_Name || "").toString().slice(0, len).toLowerCase() === productSearchValue ||
-              (arrayToSearch[x].ProductId || "").toString().slice(0, len).toLowerCase() === productSearchValue ||
-              (arrayToSearch[x].ItemExtra1 || "").toString().slice(0, len).toLowerCase() === productSearchValue
-            ) {
-              this.AllProducts.push(arrayToSearch[x])
-            }
-          }
-        }
+		return
 
-        if (productSearchValueLength > 2) {
+	 }
 
-          const splitValue = productSearchValue.split(' ')
+		let val, val2;
 
-            for (let i = 0; i < arrayToSearch.length; i++) {
-              let counter = 0;
+		switch (this.form.controls['SearchOptions'].value) {
+		  case "Name":
+			 val = "Product_Name"
+			 val2 = "Product_NameFilterd"
+			 break;
+		  case "Code":
+			 val = "ProductId"
+			 val2 = "ProductIdFilterd"
+			 break;
+		  case "Barcode":
+			 val = "ItemBarcode"
+			 break;
 
-              const { Product_Name,Product_NameFilterd, ProductId,ProductIdFilterd,ItemBarcode, ItemExtra1 } = arrayToSearch[i]
+		  default:
+			 break;
+		}
 
-              const prodNameWithoutSpaces = (Product_Name || "").replace(/\s/g, '').toLowerCase(),
-              filteredProdNameWithoutSpaces = (Product_NameFilterd || "").replace(/\s/g, '').toLowerCase(),
-              productIdWithoutSpaces = (ProductId || "").replace(/\s/g, '').toLowerCase(),
-              filteredProductIdWithoutSpaces = (ProductIdFilterd || "").replace(/\s/g, '').toLowerCase(),
-              itemBarcodeWithoutSpaces = (ItemBarcode || "").replace(/\s/g, '').toLowerCase(),
-              itemExtra1WithoutSpaces = (ItemExtra1 || "").replace(/\s/g, '').toLowerCase(),
-              allStrings = typeof prodNameWithoutSpaces === 'string' &&
-              typeof filteredProdNameWithoutSpaces === 'string'&&
-              typeof filteredProductIdWithoutSpaces === 'string'&&
-              typeof itemBarcodeWithoutSpaces === 'string'&&
-              typeof itemExtra1WithoutSpaces === 'string'&&
-              typeof productIdWithoutSpaces === 'string'
+		if (val){
+		  if (productSearchValueLength <= 2){
+			 for (let i = 0; i < arrayToSearch.length; i++) {
+				if (arrayToSearch[i][val].toString().slice(0, productSearchValueLength).toLowerCase() === productSearchValue
+				) {
+				  this.AllProducts.push(arrayToSearch[i])
+				}
+			 }
+		  }
+
+		  if (productSearchValueLength > 2) {
+			 const splitValue = productSearchValue.split(' ')
+
+				for (let i = 0; i < arrayToSearch.length; i++) {
+				  let counter = 0, otherVal = ""
+
+				  const prodWithoutSpaces = (arrayToSearch[i][val] || "").replace(/\s/g, '').toLowerCase()
+
+				  if (val2){
+					 otherVal = (arrayToSearch[i][val2] || "").replace(/\s/g, '').toLowerCase()
+				  }
+
+				  // V8 optimizes this if statement
+				  if (typeof otherVal === 'string' && typeof prodWithoutSpaces === 'string'){
+					 for (let j = 0; j < splitValue.length; j++) {
+						if ((prodWithoutSpaces &&
+							 prodWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+							 (otherVal &&
+							 otherVal.indexOf(splitValue[j]) > -1)) {
+						  counter++
+						}
+					 }
+				  }
+
+				  if (counter === splitValue.length) {
+					 this.AllProducts.push(arrayToSearch[i])
+				  }
+				}
+
+
+		  }
+
+		  return
+		}
 
 
 
-              // V8 optimizes this if statement, maybe
-              if (allStrings){
-                for (let j = 0; j < splitValue.length; j++) {
-                  if ((prodNameWithoutSpaces && prodNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-                  (filteredProdNameWithoutSpaces && filteredProdNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-                  (productIdWithoutSpaces && productIdWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-                  (filteredProductIdWithoutSpaces && filteredProductIdWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-                  (itemBarcodeWithoutSpaces && itemBarcodeWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-                  (itemExtra1WithoutSpaces && itemExtra1WithoutSpaces.indexOf(splitValue[j]) > -1)) {
-                    counter++
-                  }
-                }
-              }
+		  // search in 'all' option
+		  if (productSearchValueLength <= 2) {
+			 const len = productSearchValueLength
+			 for (let x = 0; x < arrayToSearch.length; x++) {
+				if ((arrayToSearch[x].Product_Name || "").toString().slice(0, len).toLowerCase() === productSearchValue ||
+				  (arrayToSearch[x].ProductId || "").toString().slice(0, len).toLowerCase() === productSearchValue ||
+				  (arrayToSearch[x].ItemExtra1 || "").toString().slice(0, len).toLowerCase() === productSearchValue
+				) {
+				  this.AllProducts.push(arrayToSearch[x])
+				}
+			 }
+		  }
 
-              if (counter === splitValue.length) {
-                this.AllProducts.push(arrayToSearch[i])
-              }
-            }
+		  if (productSearchValueLength > 2) {
 
-          }
+			 const splitValue = productSearchValue.split(' ')
+
+				for (let i = 0; i < arrayToSearch.length; i++) {
+				  let counter = 0;
+
+				  const { Product_Name,Product_NameFilterd, ProductId,ProductIdFilterd,ItemBarcode, ItemExtra1 } = arrayToSearch[i]
+
+				  const prodNameWithoutSpaces = (Product_Name || "").replace(/\s/g, '').toLowerCase(),
+				  filteredProdNameWithoutSpaces = (Product_NameFilterd || "").replace(/\s/g, '').toLowerCase(),
+				  productIdWithoutSpaces = (ProductId || "").replace(/\s/g, '').toLowerCase(),
+				  filteredProductIdWithoutSpaces = (ProductIdFilterd || "").replace(/\s/g, '').toLowerCase(),
+				  itemBarcodeWithoutSpaces = (ItemBarcode || "").replace(/\s/g, '').toLowerCase(),
+				  itemExtra1WithoutSpaces = (ItemExtra1 || "").replace(/\s/g, '').toLowerCase(),
+				  allStrings = typeof prodNameWithoutSpaces === 'string' &&
+				  typeof filteredProdNameWithoutSpaces === 'string'&&
+				  typeof filteredProductIdWithoutSpaces === 'string'&&
+				  typeof itemBarcodeWithoutSpaces === 'string'&&
+				  typeof itemExtra1WithoutSpaces === 'string'&&
+				  typeof productIdWithoutSpaces === 'string'
+
+
+
+				  // V8 optimizes this if statement, maybe
+				  if (allStrings){
+					 for (let j = 0; j < splitValue.length; j++) {
+						if ((prodNameWithoutSpaces && prodNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+						(filteredProdNameWithoutSpaces && filteredProdNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+						(productIdWithoutSpaces && productIdWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+						(filteredProductIdWithoutSpaces && filteredProductIdWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+						(itemBarcodeWithoutSpaces && itemBarcodeWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+						(itemExtra1WithoutSpaces && itemExtra1WithoutSpaces.indexOf(splitValue[j]) > -1)) {
+						  counter++
+						}
+					 }
+				  }
+
+				  if (counter === splitValue.length) {
+					 this.AllProducts.push(arrayToSearch[i])
+				  }
+				}
+
+			 }
 
   }
 
@@ -5954,242 +5880,242 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   SearchSection() {
 
-    window.scrollTo(0, 0);
+	 window.scrollTo(0, 0);
 
-    this.Groups = []
+	 this.Groups = []
 
-    if (this.form.controls['SectionSearch'].value === "" || this.form.controls['SectionSearch'].value.length === 0) {
-      for (let x = 0; x < this.GroupsSearch.length; x++) {
-        this.Groups.push(this.GroupsSearch[x])
-      }
-    }
-    if (this.form.controls['SectionSearch'].value.length === 1) {
-      for (let x = 0; x < this.GroupsSearch.length; x++) {
-        if (this.GroupsSearch[x].GroupName.toString().slice(0, 1) === this.form.controls['SectionSearch'].value.toString().slice(0, 1) ||
-          this.GroupsSearch[x].GroupId.toString().slice(0, 1) === this.form.controls['SectionSearch'].value.toString().slice(0, 1)
-        ) {
-          this.Groups.push(this.GroupsSearch[x])
-          if (this.Groups.length === 30) {
-            break;
-          }
-        }
-      }
-    }
-    if (this.form.controls['SectionSearch'].value.length === 2) {
-      for (let x = 0; x < this.GroupsSearch.length; x++) {
-        if (this.GroupsSearch[x].GroupName.toString().slice(0, 2) === this.form.controls['SectionSearch'].value.toString().slice(0, 2) ||
-          this.GroupsSearch[x].GroupId.toString().slice(0, 2) === this.form.controls['SectionSearch'].value.toString().slice(0, 2)
-        ) {
-          this.Groups.push(this.GroupsSearch[x])
-          if (this.Groups.length === 30) {
-            break;
-          }
-        }
-      }
-    }
-    if (this.form.controls['SectionSearch'].value.length === 3) {
-      for (let x = 0; x < this.GroupsSearch.length; x++) {
-        if (this.GroupsSearch[x].GroupName.toString().slice(0, 3) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(1, 4) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(2, 5) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(3, 6) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(4, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(5, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(6, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(7, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(8, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(9, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(10, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(11, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(12, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(13, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(14, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(15, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(16, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupName.toString().slice(17, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-          this.GroupsSearch[x].GroupId.toString().slice(0, 3) === this.form.controls['SectionSearch'].value.toString().slice(0, 3)
-        ) {
-          this.Groups.push(this.GroupsSearch[x])
-          if (this.Groups.length === 30) {
-            break;
-          }
-        }
-      }
-    }
-    if (this.form.controls['SectionSearch'].value.length === 4) {
-      for (let x = 0; x < this.GroupsSearch.length; x++) {
-        if (this.GroupsSearch[x].GroupName.toString().slice(0, 4) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(1, 4) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(2, 6) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(3, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(4, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(5, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(6, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(7, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(8, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(9, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(10, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(11, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(12, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(13, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(14, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(15, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupName.toString().slice(16, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-          this.GroupsSearch[x].GroupId.toString().slice(0, 4) === this.form.controls['SectionSearch'].value.toString().slice(0, 4)
-        ) {
-          this.Groups.push(this.GroupsSearch[x])
-          if (this.Groups.length === 30) {
-            break;
-          }
-        }
-      }
-    }
-    if (this.form.controls['SectionSearch'].value.length === 5) {
-      for (let x = 0; x < this.GroupsSearch.length; x++) {
-        if (this.GroupsSearch[x].GroupName.toString().slice(0, 5) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupName.toString().slice(1, 6) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupName.toString().slice(2, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupName.toString().slice(3, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupName.toString().slice(4, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupName.toString().slice(5, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupName.toString().slice(6, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupName.toString().slice(7, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupName.toString().slice(8, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupName.toString().slice(9, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupName.toString().slice(10, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupName.toString().slice(11, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupName.toString().slice(12, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupName.toString().slice(13, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupName.toString().slice(14, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupName.toString().slice(15, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-          this.GroupsSearch[x].GroupId.toString().slice(0, 5) === this.form.controls['SectionSearch'].value.toString().slice(0, 5)
-        ) {
-          this.Groups.push(this.GroupsSearch[x])
-          if (this.Groups.length === 30) {
-            break;
-          }
-        }
-      }
-    }
-    if (this.form.controls['SectionSearch'].value.length === 6) {
-      for (let x = 0; x < this.GroupsSearch.length; x++) {
-        if (this.GroupsSearch[x].GroupName.toString().slice(0, 6) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-          this.GroupsSearch[x].GroupName.toString().slice(1, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-          this.GroupsSearch[x].GroupName.toString().slice(2, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-          this.GroupsSearch[x].GroupName.toString().slice(3, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-          this.GroupsSearch[x].GroupName.toString().slice(4, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-          this.GroupsSearch[x].GroupName.toString().slice(5, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-          this.GroupsSearch[x].GroupName.toString().slice(6, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-          this.GroupsSearch[x].GroupName.toString().slice(7, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-          this.GroupsSearch[x].GroupName.toString().slice(8, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-          this.GroupsSearch[x].GroupName.toString().slice(9, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-          this.GroupsSearch[x].GroupName.toString().slice(10, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-          this.GroupsSearch[x].GroupName.toString().slice(11, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-          this.GroupsSearch[x].GroupName.toString().slice(12, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-          this.GroupsSearch[x].GroupName.toString().slice(13, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-          this.GroupsSearch[x].GroupName.toString().slice(14, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-          this.GroupsSearch[x].GroupId.toString().slice(0, 6) === this.form.controls['SectionSearch'].value.toString().slice(0, 6)
-        ) {
-          this.Groups.push(this.GroupsSearch[x])
-          if (this.Groups.length === 30) {
-            break;
-          }
-        }
-      }
-    }
-    if (this.form.controls['SectionSearch'].value.length === 7) {
-      for (let x = 0; x < this.GroupsSearch.length; x++) {
-        if (this.GroupsSearch[x].GroupName.toString().slice(0, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-          this.GroupsSearch[x].GroupName.toString().slice(1, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-          this.GroupsSearch[x].GroupName.toString().slice(2, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-          this.GroupsSearch[x].GroupName.toString().slice(3, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-          this.GroupsSearch[x].GroupName.toString().slice(4, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-          this.GroupsSearch[x].GroupName.toString().slice(5, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-          this.GroupsSearch[x].GroupName.toString().slice(6, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-          this.GroupsSearch[x].GroupName.toString().slice(7, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-          this.GroupsSearch[x].GroupName.toString().slice(8, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-          this.GroupsSearch[x].GroupName.toString().slice(9, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-          this.GroupsSearch[x].GroupName.toString().slice(10, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-          this.GroupsSearch[x].GroupName.toString().slice(11, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-          this.GroupsSearch[x].GroupName.toString().slice(12, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-          this.GroupsSearch[x].GroupName.toString().slice(13, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-          this.GroupsSearch[x].GroupId.toString().slice(0, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 7)
-        ) {
-          this.Groups.push(this.GroupsSearch[x])
-          if (this.Groups.length === 30) {
-            break;
-          }
-        }
-      }
-    }
-    if (this.form.controls['SectionSearch'].value.length === 8) {
-      for (let x = 0; x < this.GroupsSearch.length; x++) {
-        if (this.GroupsSearch[x].GroupName.toString().slice(0, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-          this.GroupsSearch[x].GroupName.toString().slice(1, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-          this.GroupsSearch[x].GroupName.toString().slice(2, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-          this.GroupsSearch[x].GroupName.toString().slice(3, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-          this.GroupsSearch[x].GroupName.toString().slice(4, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-          this.GroupsSearch[x].GroupName.toString().slice(5, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-          this.GroupsSearch[x].GroupName.toString().slice(6, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-          this.GroupsSearch[x].GroupName.toString().slice(7, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-          this.GroupsSearch[x].GroupName.toString().slice(8, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-          this.GroupsSearch[x].GroupName.toString().slice(9, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-          this.GroupsSearch[x].GroupName.toString().slice(10, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-          this.GroupsSearch[x].GroupName.toString().slice(11, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-          this.GroupsSearch[x].GroupName.toString().slice(12, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-          this.GroupsSearch[x].GroupId.toString().slice(0, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 8)
-        ) {
-          this.Groups.push(this.GroupsSearch[x])
-          if (this.Groups.length === 30) {
-            break;
-          }
-        }
-      }
-    }
-    if (this.form.controls['SectionSearch'].value.length === 9) {
-      for (let x = 0; x < this.GroupsSearch.length; x++) {
-        if (this.GroupsSearch[x].GroupName.toString().slice(0, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 9) ||
-          this.GroupsSearch[x].GroupId.toString().slice(0, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 9)
-        ) {
-          this.Groups.push(this.GroupsSearch[x])
-          if (this.Groups.length === 30) {
-            break;
-          }
-        }
-      }
-    }
-    if (this.form.controls['SectionSearch'].value.length === 10) {
-      for (let x = 0; x < this.GroupsSearch.length; x++) {
-        if (this.GroupsSearch[x].GroupName.toString().slice(0, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 10) ||
-          this.GroupsSearch[x].GroupId.toString().slice(0, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 10)
-        ) {
-          this.Groups.push(this.GroupsSearch[x])
-          if (this.Groups.length === 30) {
-            break;
-          }
-        }
-      }
-    }
+	 if (this.form.controls['SectionSearch'].value === "" || this.form.controls['SectionSearch'].value.length === 0) {
+		for (let x = 0; x < this.GroupsSearch.length; x++) {
+		  this.Groups.push(this.GroupsSearch[x])
+		}
+	 }
+	 if (this.form.controls['SectionSearch'].value.length === 1) {
+		for (let x = 0; x < this.GroupsSearch.length; x++) {
+		  if (this.GroupsSearch[x].GroupName.toString().slice(0, 1) === this.form.controls['SectionSearch'].value.toString().slice(0, 1) ||
+			 this.GroupsSearch[x].GroupId.toString().slice(0, 1) === this.form.controls['SectionSearch'].value.toString().slice(0, 1)
+		  ) {
+			 this.Groups.push(this.GroupsSearch[x])
+			 if (this.Groups.length === 30) {
+				break;
+			 }
+		  }
+		}
+	 }
+	 if (this.form.controls['SectionSearch'].value.length === 2) {
+		for (let x = 0; x < this.GroupsSearch.length; x++) {
+		  if (this.GroupsSearch[x].GroupName.toString().slice(0, 2) === this.form.controls['SectionSearch'].value.toString().slice(0, 2) ||
+			 this.GroupsSearch[x].GroupId.toString().slice(0, 2) === this.form.controls['SectionSearch'].value.toString().slice(0, 2)
+		  ) {
+			 this.Groups.push(this.GroupsSearch[x])
+			 if (this.Groups.length === 30) {
+				break;
+			 }
+		  }
+		}
+	 }
+	 if (this.form.controls['SectionSearch'].value.length === 3) {
+		for (let x = 0; x < this.GroupsSearch.length; x++) {
+		  if (this.GroupsSearch[x].GroupName.toString().slice(0, 3) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(1, 4) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(2, 5) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(3, 6) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(4, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(5, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(6, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(7, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(8, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(9, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(10, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(11, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(12, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(13, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(14, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(15, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(16, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(17, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
+			 this.GroupsSearch[x].GroupId.toString().slice(0, 3) === this.form.controls['SectionSearch'].value.toString().slice(0, 3)
+		  ) {
+			 this.Groups.push(this.GroupsSearch[x])
+			 if (this.Groups.length === 30) {
+				break;
+			 }
+		  }
+		}
+	 }
+	 if (this.form.controls['SectionSearch'].value.length === 4) {
+		for (let x = 0; x < this.GroupsSearch.length; x++) {
+		  if (this.GroupsSearch[x].GroupName.toString().slice(0, 4) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(1, 4) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(2, 6) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(3, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(4, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(5, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(6, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(7, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(8, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(9, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(10, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(11, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(12, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(13, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(14, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(15, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(16, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
+			 this.GroupsSearch[x].GroupId.toString().slice(0, 4) === this.form.controls['SectionSearch'].value.toString().slice(0, 4)
+		  ) {
+			 this.Groups.push(this.GroupsSearch[x])
+			 if (this.Groups.length === 30) {
+				break;
+			 }
+		  }
+		}
+	 }
+	 if (this.form.controls['SectionSearch'].value.length === 5) {
+		for (let x = 0; x < this.GroupsSearch.length; x++) {
+		  if (this.GroupsSearch[x].GroupName.toString().slice(0, 5) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(1, 6) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(2, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(3, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(4, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(5, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(6, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(7, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(8, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(9, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(10, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(11, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(12, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(13, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(14, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(15, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
+			 this.GroupsSearch[x].GroupId.toString().slice(0, 5) === this.form.controls['SectionSearch'].value.toString().slice(0, 5)
+		  ) {
+			 this.Groups.push(this.GroupsSearch[x])
+			 if (this.Groups.length === 30) {
+				break;
+			 }
+		  }
+		}
+	 }
+	 if (this.form.controls['SectionSearch'].value.length === 6) {
+		for (let x = 0; x < this.GroupsSearch.length; x++) {
+		  if (this.GroupsSearch[x].GroupName.toString().slice(0, 6) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(1, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(2, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(3, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(4, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(5, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(6, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(7, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(8, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(9, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(10, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(11, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(12, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(13, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(14, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
+			 this.GroupsSearch[x].GroupId.toString().slice(0, 6) === this.form.controls['SectionSearch'].value.toString().slice(0, 6)
+		  ) {
+			 this.Groups.push(this.GroupsSearch[x])
+			 if (this.Groups.length === 30) {
+				break;
+			 }
+		  }
+		}
+	 }
+	 if (this.form.controls['SectionSearch'].value.length === 7) {
+		for (let x = 0; x < this.GroupsSearch.length; x++) {
+		  if (this.GroupsSearch[x].GroupName.toString().slice(0, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(1, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(2, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(3, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(4, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(5, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(6, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(7, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(8, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(9, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(10, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(11, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(12, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(13, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
+			 this.GroupsSearch[x].GroupId.toString().slice(0, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 7)
+		  ) {
+			 this.Groups.push(this.GroupsSearch[x])
+			 if (this.Groups.length === 30) {
+				break;
+			 }
+		  }
+		}
+	 }
+	 if (this.form.controls['SectionSearch'].value.length === 8) {
+		for (let x = 0; x < this.GroupsSearch.length; x++) {
+		  if (this.GroupsSearch[x].GroupName.toString().slice(0, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(1, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(2, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(3, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(4, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(5, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(6, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(7, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(8, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(9, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(10, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(11, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
+			 this.GroupsSearch[x].GroupName.toString().slice(12, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
+			 this.GroupsSearch[x].GroupId.toString().slice(0, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 8)
+		  ) {
+			 this.Groups.push(this.GroupsSearch[x])
+			 if (this.Groups.length === 30) {
+				break;
+			 }
+		  }
+		}
+	 }
+	 if (this.form.controls['SectionSearch'].value.length === 9) {
+		for (let x = 0; x < this.GroupsSearch.length; x++) {
+		  if (this.GroupsSearch[x].GroupName.toString().slice(0, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 9) ||
+			 this.GroupsSearch[x].GroupId.toString().slice(0, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 9)
+		  ) {
+			 this.Groups.push(this.GroupsSearch[x])
+			 if (this.Groups.length === 30) {
+				break;
+			 }
+		  }
+		}
+	 }
+	 if (this.form.controls['SectionSearch'].value.length === 10) {
+		for (let x = 0; x < this.GroupsSearch.length; x++) {
+		  if (this.GroupsSearch[x].GroupName.toString().slice(0, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 10) ||
+			 this.GroupsSearch[x].GroupId.toString().slice(0, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 10)
+		  ) {
+			 this.Groups.push(this.GroupsSearch[x])
+			 if (this.Groups.length === 30) {
+				break;
+			 }
+		  }
+		}
+	 }
 
-    //-------------------->
+	 //-------------------->
   }
 
   handleGroupDiscountsClientAndCompanyFilter() {
-    this.allGroupDiscounts = this.allGroupDiscounts.filter(grp => grp.cl == this._ss.OneClientInfo.ClientId && grp.cm == (this._ss.OneClientInfo.company || 1))
+	 this.allGroupDiscounts = this.allGroupDiscounts.filter(grp => grp.cl == this._ss.OneClientInfo.ClientId && grp.cm == (this._ss.OneClientInfo.company || 1))
 
   }
 
 
   //SEARCH SECTION // DOWN
   viewTypes = {
-    Big: 'big',
-    Small: 'small',
-    Medium: 'medium',
-    Inline: 'inline'
+	 Big: 'big',
+	 Small: 'small',
+	 Medium: 'medium',
+	 Inline: 'inline'
   };
   scrollTypes = {
-    Up: 'up',
-    Down: 'down'
+	 Up: 'up',
+	 Down: 'down'
   };
   productType: string = this.viewTypes.Inline;
   filterSortActive = false;
@@ -6204,30 +6130,30 @@ export class ProductsComponent implements OnInit, OnDestroy {
   windowScroll = false;
   HelpSwitchStyleAllProducts = []
   inlineProducts = [
-    {
-      title: 'test1',
-      packaging: 4,
-      present: {
-        icon: true,
-        showContent: false
-      }
-    },
-    {
-      title: 'test2',
-      packaging: 5,
-      present: {
-        icon: true,
-        showContent: false
-      }
-    },
-    {
-      title: 'test3',
-      packaging: 6,
-      present: {
-        icon: true,
-        showContent: false
-      }
-    },
+	 {
+		title: 'test1',
+		packaging: 4,
+		present: {
+		  icon: true,
+		  showContent: false
+		}
+	 },
+	 {
+		title: 'test2',
+		packaging: 5,
+		present: {
+		  icon: true,
+		  showContent: false
+		}
+	 },
+	 {
+		title: 'test3',
+		packaging: 6,
+		present: {
+		  icon: true,
+		  showContent: false
+		}
+	 },
   ];
   addComment = false;
   windowWidth: number;
@@ -6256,236 +6182,201 @@ export class ProductsComponent implements OnInit, OnDestroy {
   // }
 
   mouseWheelFunc(event): string {
-    const delta = Math.max(-1, Math.min(1, (event.wheelDelta || -event.detail)));
+	 const delta = Math.max(-1, Math.min(1, (event.wheelDelta || -event.detail)));
 
-    return delta > 0 ? this.scrollTypes.Up : delta < 0 ? this.scrollTypes.Down : '';
+	 return delta > 0 ? this.scrollTypes.Up : delta < 0 ? this.scrollTypes.Down : '';
   }
 
   setProductSmallView(): string {
-    return this.windowWidth >= 768 ? this.viewTypes.Medium : this.viewTypes.Small;
+	 return this.windowWidth >= 768 ? this.viewTypes.Medium : this.viewTypes.Small;
   }
 
   setProductMediumView(): string {
-    return this.windowWidth >= 768 ? this.viewTypes.Small : this.viewTypes.Medium;
+	 return this.windowWidth >= 768 ? this.viewTypes.Small : this.viewTypes.Medium;
   }
 
   chooseViewType(type: string): void {
-    // this.HelpSwitchStyleAllProducts = this.AllProducts
-    // this.AllProducts = this.AllProducts.map(prd=>{prd.present.showContent = false; return prd})
 
-    for (let i = 0; i < this.AllProducts.length; i++) {
-      const element = this.AllProducts[i];
-      element.present.showContent = false
-    }
-    this.productType = type;
-    this.ProductCard = false
-    window.scrollTo(0, 0);
-    this.virtualScroll.scrollToIndex(0);
+	 for (let i = 0; i < this.AllProducts.length; i++) {
+		const element = this.AllProducts[i];
+		element.present.showContent = false
+	 }
+	 this.productType = type;
+	 this.ProductCard = false
+	 window.scrollTo(0, 0);
+	 this.virtualScroll.scrollToIndex(0);
 
-    localStorage.setItem("view", type)
+	 localStorage.setItem("view", type)
 
-
-
-
-    // if (this.SearchProductInAllProducts === false) {
-
-    //   for (let x = 0; x < this.HelpSwitchStyleAllProducts.length; x++) {
-
-    //     this.AllProducts.push(this.HelpSwitchStyleAllProducts[x])
-
-    //   }
-
-    // } else {
-
-    //   for (let x = 0; x < this.HelpSwitchStyleAllProducts.length; x++) {
-
-    //     this.AllProducts.push(this.HelpSwitchStyleAllProducts[x])
-
-    //   }
-    // }
-
-    // for (let x = 0; x < this.AllProducts.length; x++) {
-    //   this.AllProducts[x].present.showContent = false
-
-    // }
-    setTimeout(() => {
-      this.GeneralFunction()
-    }, 50);
-    this.FormReset()
+	 setTimeout(() => {
+		this.GeneralFunction()
+	 }, 50);
+	 this.FormReset()
   }
 
   showHideSortBlock(value: boolean): void {
-    this.filterSortActive = value;
-    this.filterSortBlock = value;
+	 this.filterSortActive = value;
+	 this.filterSortBlock = value;
   }
 
   showHideDepartmentsPopup(value: boolean): void {
-    this.addRemoveBodyClass(value);
+	 this.addRemoveBodyClass(value);
 
-    this.showDepartmentsPopup = value;
+	 this.showDepartmentsPopup = value;
 
-    if (this.HasMainGroup === '1') {
-      // this.HasMahlakotMain = 1
-      // this.Groups = this._ss.SaveMainGroups
-      // this.GroupsSearch = this._ss.SaveMainGroups
+	 if (this.HasMainGroup === '1') {
+		// this.HasMahlakotMain = 1
+		// this.Groups = this._ss.SaveMainGroups
+		// this.GroupsSearch = this._ss.SaveMainGroups
 
-    }
+	 }
   }
 
   changeDepartmentSort(ev: {source:MatRadioButton,value:string}): void {
 
-    if (ev.value === '1') {
-      this.Groups.sort((a, b) => a.GroupId.localeCompare(b.GroupId));
-    }
+	 if (ev.value === '1') {
+		this.Groups.sort((a, b) => a.GroupId.localeCompare(b.GroupId));
+	 }
 
-    if (ev.value === '2') {
-      this.Groups.sort((a, b) => a.GroupName.localeCompare(b.GroupName));
-    }
+	 if (ev.value === '2') {
+		this.Groups.sort((a, b) => a.GroupName.localeCompare(b.GroupName));
+	 }
   }
 
   ResetGroups() {
 
-    if (this.HasMainGroup === '1') {
-      this.HasMahlakotMain = 1
-      this.Groups = this._ss.SaveMainGroups
-      this.GroupsSearch = this._ss.SaveMainGroups
+	 if (this.HasMainGroup === '1') {
+		this.HasMahlakotMain = 1
+		this.Groups = this._ss.SaveMainGroups
+		this.GroupsSearch = this._ss.SaveMainGroups
 
-    }
+	 }
   }
 
   showHideSortPopup(value: boolean, key: string): void {
-    this.addRemoveBodyClass(value);
+	 this.addRemoveBodyClass(value);
 
-    this.showSortPopup = value;
+	 this.showSortPopup = value;
 
-    //TODO Needs to be rewritten as unclosured dependency to affect
-    // ? What's the point of this part ? What was the intention ?
-    if (key == 'forget') {
-      document.querySelectorAll('ItemExtra1').forEach((el: HTMLDivElement) => {
-        el.style.backgroundColor = 'white'
-      })
-    }
+	 //TODO Needs to be rewritten as unclosured dependency to affect
+	 // ? What's the point of this part ? What was the intention ?
+	 if (key == 'forget') {
+		document.querySelectorAll('ItemExtra1').forEach((el: HTMLDivElement) => {
+		  el.style.backgroundColor = 'white'
+		})
+	 }
   }
 
   showHideSortList(): void {
-    this.showSortList = !this.showSortList;
+	 this.showSortList = !this.showSortList;
   }
 
   addRemoveBodyClass(value: boolean): void {
-    if (value) {
-      document.body.classList.add('no-scroll');
-    } else {
-      document.body.classList.remove('no-scroll');
-    }
+	 if (value) {
+		document.body.classList.add('no-scroll');
+	 } else {
+		document.body.classList.remove('no-scroll');
+	 }
   }
 
   showPresentContent(index): void {
-    this.AllProducts.forEach((product, i) => {
-      product.present.showContent = index === i && !product.present.showContent;
-    });
+	 this.AllProducts.forEach((product, i) => {
+		product.present.showContent = index === i && !product.present.showContent;
+	 });
 
-    setTimeout(() => {
-      this.FormReset()
-      this.GeneralFunction()
+	 setTimeout(() => {
+		this.FormReset()
+		this.GeneralFunction()
 
-    }, 100);
+	 }, 100);
   }
 
   showHideProductPopup(value: boolean): void {
-    this.addRemoveBodyClass(value);
+	 this.addRemoveBodyClass(value);
 
-    this.showProductPopup = value;
+	 this.showProductPopup = value;
   }
 
   picname = ''
 
   showHideProductDetailPopup(value: boolean): void {
-    this.profitNumber = 0
-    this.addRemoveBodyClass(value);
+	 this.profitNumber = 0
+	 this.addRemoveBodyClass(value);
 
-    this.showProductDetailPopup = value;
+	 this.showProductDetailPopup = value;
 
-    if (this._ss.CustomerInformation.ShowFileDownload === '1' && value && this.picname) {
-      this.doesImageExistInFolder(this.picname)
-    }
+	 if (this._ss.CustomerInformation.ShowFileDownload === '1' && value && this.picname) {
+		this.doesImageExistInFolder(this.picname)
+	 }
 
 
-    this.GeneralFunction()
-    this.HistoryaParitVar = null
+	 this.GeneralFunction()
+	 this.HistoryaParitVar = null
   }
 
   showHideMenu(value: boolean): void {
-    this._ss.openMenuAndAnimateButton(document.querySelector('.hamburger-button'))
-    // this._ss.burgerMenu = value;
+	 this._ss.openMenuAndAnimateButton(document.querySelector('.hamburger-button'))
 
-    // if (value) {
-    //   this._ss.headerAbsolute = value;
-    //   this._ss.burgerMenuNoScroll = value;
-    //   this.scrollType = this.scrollTypes.Up;
-    // } else {
-    //   setTimeout(() => {
-    //     this._ss.headerAbsolute = value;
-    //     this._ss.burgerMenuNoScroll = value;
-    //   }, 1000);
-    // }
   }
 
   scrollTo(id: string, position?): void {
-    const item = document.getElementById(id);
-    const itemOffsetTop = item.offsetTop;
+	 const item = document.getElementById(id);
+	 const itemOffsetTop = item.offsetTop;
 
-    if (itemOffsetTop !== this.offsetTop) {
-      item.scrollIntoView({ behavior: 'smooth', block: position ? position : 'start' });
+	 if (itemOffsetTop !== this.offsetTop) {
+		item.scrollIntoView({ behavior: 'smooth', block: position ? position : 'start' });
 
-      this.offsetTop = itemOffsetTop;
-    }
+		this.offsetTop = itemOffsetTop;
+	 }
   }
 
   showHideLogoutPopup(value: boolean): void {
-    this.showLogoutPopup = value;
+	 this.showLogoutPopup = value;
   }
 
   showHideAddPopup(value: boolean): void {
-    this.addRemoveBodyClass(value);
-    this.showHideProductDetailPopup(!value);
-    this.MinAlertChangePrice = false
-    this.MinAlertChangeDiscount = false
+	 this.addRemoveBodyClass(value);
+	 this.showHideProductDetailPopup(!value);
+	 this.MinAlertChangePrice = false
+	 this.MinAlertChangeDiscount = false
 
-    this.showAddPopup = value;
+	 this.showAddPopup = value;
   }
 
   DohotParitPop = false
   HistoryaParitPop = false
 
   DohotParit(ProductId) {
-    if (this.DohotParitPop === false) {
-      if (this.HistoryaParitVar === null) {
+	 if (this.DohotParitPop === false) {
+		if (this.HistoryaParitVar === null) {
 
-        this._ss.GetAllHistoryaParitClientService(ProductId).subscribe({
-          next: res => {
+		  this._ss.GetAllHistoryaParitClientService(ProductId).subscribe({
+			 next: res => {
 
-            this.HistoryaParitVar = res
-            this.HistoryaParitVar = this.HistoryaParitVar.recordset
+				this.HistoryaParitVar = res
+				this.HistoryaParitVar = this.HistoryaParitVar.recordset
 
-            this.loadingHistoryaParit = false
+				this.loadingHistoryaParit = false
 
-            this.HistoryaParitVar.sort((a, b) => new Date(b.DocCreateDate).getTime() - new Date(a.DocCreateDate).getTime())
+            this.teudaLength = this.HistoryaParitVar?.[0]?.DocDocNum?.length
+
+				this.HistoryaParitVar.sort((a, b) => new Date(b.DocCreateDate).getTime() - new Date(a.DocCreateDate).getTime())
 
 
-          }, error: err => {
-            this.loadingHistoryaParit = false
+			 }, error: err => {
+				this.loadingHistoryaParit = false
 
-          }
-        }
-        )
+			 }
+		  }
+		  )
 
-      }
-      this.loadingHistoryaParit = false
-      this.DohotParitPop = true
-    } else {
-      this.loadingHistoryaParit = false
-      this.DohotParitPop = false
-    }
+		}
+		this.loadingHistoryaParit = false
+		this.DohotParitPop = true
+	 } else {
+		this.loadingHistoryaParit = false
+		this.DohotParitPop = false
+	 }
   }
 
   @ViewChild('historyaTableStart') rightSideOfTableHistoriyaOrDohot: ElementRef<HTMLTableCellElement>
@@ -6494,62 +6385,62 @@ export class ProductsComponent implements OnInit, OnDestroy {
   HistoryaParitVar = null
   HistoryaParit(ProductId) {
 
-    this.loadingHistoryaParit = true
+	 this.loadingHistoryaParit = true
 
 
-    if (this.HistoryaParitPop === false) {
-      if (this.HistoryaParitVar === null) {
+	 if (this.HistoryaParitPop === false) {
+		if (this.HistoryaParitVar === null) {
 
-        this._ss.GetAllHistoryaParitClientService(ProductId).subscribe({
-          next: res => {
+		  this._ss.GetAllHistoryaParitClientService(ProductId).subscribe({
+			 next: res => {
 
 
-            this.HistoryaParitVar = res
-            this.HistoryaParitVar = this.HistoryaParitVar.recordset
-            this.loadingHistoryaParit = false
+				this.HistoryaParitVar = res
+				this.HistoryaParitVar = this.HistoryaParitVar.recordset
+				this.loadingHistoryaParit = false
 
-            this.teudaLength = this.HistoryaParitVar?.[0]?.DocDocNum?.length
+				this.teudaLength = this.HistoryaParitVar?.[0]?.DocDocNum?.length
 
-            this.HistoryaParitVar.sort((a, b) => new Date(b.DocCreateDate).getTime() - new Date(a.DocCreateDate).getTime())
+				this.HistoryaParitVar.sort((a, b) => new Date(b.DocCreateDate).getTime() - new Date(a.DocCreateDate).getTime())
 
-            setTimeout(() => {
+				setTimeout(() => {
 
-              this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView()
-            }, 10)
+				  this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView()
+				}, 10)
 
-          }, error: err => {
-            this.HistoryaParitVar = null
-            this.loadingHistoryaParit = false
-          }
-        })
+			 }, error: err => {
+				this.HistoryaParitVar = null
+				this.loadingHistoryaParit = false
+			 }
+		  })
 
-      } else {
-        this.loadingHistoryaParit = false
+		} else {
+		  this.loadingHistoryaParit = false
 
-        setTimeout(() => {
+		  setTimeout(() => {
 
-          this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView()
-        }, 10)
-      }
+			 this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView()
+		  }, 10)
+		}
 
-      this.HistoryaParitPop = true
-      this.loadingHistoryaParit = false
+		this.HistoryaParitPop = true
+		this.loadingHistoryaParit = false
 
-    } else {
+	 } else {
 
-      this.HistoryaParitPop = false
-      this.loadingHistoryaParit = false
+		this.HistoryaParitPop = false
+		this.loadingHistoryaParit = false
 
-    }
+	 }
   }
 
   CalculaterPop = false
   CalculaterPopClose() {
-    this.CalculaterPop = false
+	 this.CalculaterPop = false
   }
 
   CalculaterPopOpen() {
-    this.CalculaterPop = true
+	 this.CalculaterPop = true
   }
   currentNumber = '0';
   firstOperand = null;
@@ -6557,235 +6448,375 @@ export class ProductsComponent implements OnInit, OnDestroy {
   waitForSecondNumber = false;
   getNumber(v: string) {
 
-    if (this.waitForSecondNumber) {
-      this.currentNumber = v;
-      this.waitForSecondNumber = false;
-    } else {
-      this.currentNumber === '0' ? this.currentNumber = v : this.currentNumber += v;
+	 if (this.waitForSecondNumber) {
+		this.currentNumber = v;
+		this.waitForSecondNumber = false;
+	 } else {
+		this.currentNumber === '0' ? this.currentNumber = v : this.currentNumber += v;
 
-    }
+	 }
   }
   getDecimal() {
-    if (!this.currentNumber.includes('.')) {
-      this.currentNumber += '.';
-    }
+	 if (!this.currentNumber.includes('.')) {
+		this.currentNumber += '.';
+	 }
   }
   private doCalculation(op, secondOp) {
-    switch (op) {
-      case '+':
-        return this.firstOperand += secondOp;
-      case '-':
-        return this.firstOperand -= secondOp;
-      case '*':
-        return this.firstOperand *= secondOp;
-      case '/':
-        return this.firstOperand /= secondOp;
-      case '=':
-        return secondOp;
-    }
+	 switch (op) {
+		case '+':
+		  return this.firstOperand += secondOp;
+		case '-':
+		  return this.firstOperand -= secondOp;
+		case '*':
+		  return this.firstOperand *= secondOp;
+		case '/':
+		  return this.firstOperand /= secondOp;
+		case '=':
+		  return secondOp;
+	 }
   }
   getOperation(op: string) {
 
-    if (this.firstOperand === null) {
-      this.firstOperand = Number(this.currentNumber);
+	 if (this.firstOperand === null) {
+		this.firstOperand = Number(this.currentNumber);
 
-    } else if (this.operator) {
-      const result = this.doCalculation(this.operator, Number(this.currentNumber))
-      this.currentNumber = String(result);
-      this.firstOperand = result;
-    }
-    this.operator = op;
-    this.waitForSecondNumber = true;
+	 } else if (this.operator) {
+		const result = this.doCalculation(this.operator, Number(this.currentNumber))
+		this.currentNumber = String(result);
+		this.firstOperand = result;
+	 }
+	 this.operator = op;
+	 this.waitForSecondNumber = true;
 
   }
   clear() {
-    this.currentNumber = '0';
-    this.firstOperand = null;
-    this.operator = null;
-    this.waitForSecondNumber = false;
+	 this.currentNumber = '0';
+	 this.firstOperand = null;
+	 this.operator = null;
+	 this.waitForSecondNumber = false;
   }
 
   handleTeudaNum() {
 
-    //TODO refactor after 613.3
-    const isTeudaNumAlreadyExisting = this.AllOrder.find(ord => ord?.TeudaNum)
+	 //TODO refactor after 613.3
+	 const isTeudaNumAlreadyExisting = this.AllOrder.find(ord => ord?.TeudaNum)
 
-    if (isTeudaNumAlreadyExisting) {
-      this.AllOrder[this.AllOrder.length - 1].TeudaNum = isTeudaNumAlreadyExisting.TeudaNum
-    } else {
-      const TeudaNum = new Date().getTime() + "000" + this._ss.AgentIdConnected
-      this.AllOrder.forEach(ord => { ord.TeudaNum = TeudaNum })
-    }
+	 if (isTeudaNumAlreadyExisting) {
+		this.AllOrder[this.AllOrder.length - 1].TeudaNum = isTeudaNumAlreadyExisting.TeudaNum
+	 } else {
+		const TeudaNum = new Date().getTime() + "000" + this._ss.AgentIdConnected
+		this.AllOrder.forEach(ord => { ord.TeudaNum = TeudaNum })
+	 }
   }
 
   handleTeudaCreateDate() {
-    //TODO refactor after 613.3
-    const isCreateDateAlreadyExisting = this.AllOrder.find(ord => ord?.TeudaCreateDate)
+	 //TODO refactor after 613.3
+	 const isCreateDateAlreadyExisting = this.AllOrder.find(ord => ord?.TeudaCreateDate)
 
-    if (isCreateDateAlreadyExisting) {
-      this.AllOrder[this.AllOrder.length - 1].TeudaCreateDate = isCreateDateAlreadyExisting.TeudaCreateDate
-    } else {
-      const TeudaCreateDate = new Date().toISOString()
-      this.AllOrder.forEach(ord => { ord.TeudaCreateDate = TeudaCreateDate })
+	 if (isCreateDateAlreadyExisting) {
+		this.AllOrder[this.AllOrder.length - 1].TeudaCreateDate = isCreateDateAlreadyExisting.TeudaCreateDate
+	 } else {
+		const TeudaCreateDate = new Date().toISOString()
+		this.AllOrder.forEach(ord => { ord.TeudaCreateDate = TeudaCreateDate })
 
-    }
+	 }
   }
 
   preventContextAndDownload(e: PointerEvent | MouseEvent) {
-    // alert('triggers context event')
-    if (!('share' in navigator)) {
+	 // alert('triggers context event')
+	 if (!('share' in navigator)) {
 
-      const a = document.createElement('a')
-      a.href = (e.srcElement as HTMLImageElement).currentSrc
-      a.download = ''
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-    }
+		const a = document.createElement('a')
+		a.href = (e.srcElement as HTMLImageElement).currentSrc
+		a.download = ''
+		document.body.appendChild(a)
+		a.click()
+		document.body.removeChild(a)
+	 }
   }
 
   handleGetDataURLForImageDownload(src: string, filename: string, e: Event) {
 
-    if (e) e.preventDefault()
+	 if (e) e.preventDefault()
 
-    const image = new Image();
-    image.crossOrigin = 'Anonymous';
+	 const image = new Image();
+	 image.crossOrigin = 'Anonymous';
 
-    image.onload = function () {
+	 image.onload = function () {
 
-      const canvas = document.createElement('canvas'),
-        context = canvas.getContext('2d');
+		const canvas = document.createElement('canvas'),
+		  context = canvas.getContext('2d');
 
-      canvas.height = this['naturalHeight'];
-      canvas.width = this['naturalWidth'];
-      context.drawImage((this as HTMLImageElement), 0, 0);
+		canvas.height = this['naturalHeight'];
+		canvas.width = this['naturalWidth'];
+		context.drawImage((this as HTMLImageElement), 0, 0);
 
-      const dataURL = canvas.toDataURL('image/jpeg'),
-        a = document.createElement('a');
+		const dataURL = canvas.toDataURL('image/jpeg'),
+		  a = document.createElement('a');
 
-      a.href = dataURL
-      a.download = filename + '.jpg'
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-    };
+		a.href = dataURL
+		a.download = filename + '.jpg'
+		document.body.appendChild(a)
+		a.click()
+		document.body.removeChild(a)
+	 };
 
-    image.src = src;
+	 image.src = src;
   }
 
   triggerDownloadWithContextMenu(e: Event) {
-    console.log(e);
+	 console.log(e);
   }
 
   openExtraInfoModal(e:MouseEvent){
 
-    console.log(e.clientX, e.clientY);
+	 console.log(e.clientX, e.clientY);
 
   }
 
   async openDialog(product) {
 
-    this.MinAlertChangePrice = false
-    this.MinAlertChangeDiscount = false
+	 this.MinAlertChangePrice = false
+	 this.MinAlertChangeDiscount = false
 
-    this.showMoreDetails = false
+	 this.showMoreDetails = false
 
-    this.FormReset()
+	 this.FormReset()
 
-    this.CommentsProduct = []
+	 this.CommentsProduct = []
 
-    this.ShowHelpLine = false
-    this.testpop = [product]
+	 this.ShowHelpLine = false
+	 this.testpop = [product]
 
-    console.log(this.testpop);
+	 console.log(this.testpop);
 
-    this.GeneralFunction()
+	 this.GeneralFunction()
 
-    //PRODUCT IS IN LOWER CASE !!!!!!!!!
-    setTimeout(() => {
-      this._ss.GetHearotPerProduct(product.ProductId).subscribe(
+	 //PRODUCT IS IN LOWER CASE !!!!!!!!!
+	 setTimeout(() => {
+		this._ss.GetHearotPerProduct(product.ProductId).subscribe(
 {next:        res => {
 
-          this.CommentsProduct = res
-          this.CommentsProduct = this.CommentsProduct.recordset
+			 this.CommentsProduct = res
+			 this.CommentsProduct = this.CommentsProduct.recordset
 
-          for (let x = 0; x < this.CommentsProduct.length; x++) {
+			 for (let x = 0; x < this.CommentsProduct.length; x++) {
 
-            let str = this.CommentsProduct[x].HeadLineStr
-            this.CommentsProduct[x].HeadLineStr = str.toString().toLowerCase()
-          }
+				let str = this.CommentsProduct[x].HeadLineStr
+				this.CommentsProduct[x].HeadLineStr = str.toString().toLowerCase()
+			 }
 
-          this.dialog.openDialogs[0].componentInstance.data.CommentsProduct = this.CommentsProduct
-
-
-          if (this._ss.CustomerInformation.CustChangeCss2 === '1') {
-            this._ss.GetHearotPerProductClick(product.ProductId).subscribe(
-              res => {
-
-                this.CommentsProductChoose = res
-                this.CommentsProductChoose = this.CommentsProductChoose.recordset
-
-              }
-            )
-          }
-
-        },complete:()=>{
-          this.dialog.openDialogs[0].componentInstance.data.loadingComments = false
-
-        }}
-      )
-    }, 100);
+			 this.dialog.openDialogs[0].componentInstance.data.CommentsProduct = this.CommentsProduct
 
 
+			 if (this._ss.CustomerInformation.CustChangeCss2 === '1') {
+				this._ss.GetHearotPerProductClick(product.ProductId).subscribe(
+				  res => {
 
-   this.dialog.open(ProductInfoDialog, {
-      data: {ap:this.testpop[0],CommentsProduct:this.CommentsProduct,ShowProfit:this.ShowProfit,loadingComments:true},
-      maxHeight:'80vh',
-    });
+					 this.CommentsProductChoose = res
+					 this.CommentsProductChoose = this.CommentsProductChoose.recordset
 
-    const sub = this.dialog.afterAllClosed.subscribe(() => {
-      this.testpop = null;
-      sub.unsubscribe();
-    })
+				  }
+				)
+			 }
+
+		  },complete:()=>{
+			 this.dialog.openDialogs[0].componentInstance.data.loadingComments = false
+
+		  }}
+		)
+	 }, 100);
+
+
+
+	this.dialog.open(ProductInfoDialog, {
+		data: {ap:this.testpop[0],CommentsProduct:this.CommentsProduct,ShowProfit:this.ShowProfit,loadingComments:true},
+		maxHeight:'80vh',
+	 });
+
+	 const sub = this.dialog.afterAllClosed.subscribe(() => {
+		this.testpop = null;
+		sub.unsubscribe();
+	 })
   }
 
 
   doesImageExist = '';
 
   doesImageExistInFolder(picname) {
-    this._ss.checkIfImageExistInServer(picname).subscribe({
-      next: (res: { file: string }) => {
-        this.doesImageExist = res.file
-        console.log({ res });
-      }, error: err => {
-        console.log(err);
-      }
-    })
+	 this._ss.checkIfImageExistInServer(picname).subscribe({
+		next: (res: { file: string }) => {
+		  this.doesImageExist = res.file
+		  console.log({ res });
+		}, error: err => {
+		  console.log(err);
+		}
+	 })
   }
 
   handleUnBlockQty(){
-    if (this._ss.CustomerInformation.UnBlockQty && this._ss.CustomerInformation.UnBlockQty !== '0') {
-      const { UnBlockQty } = this._ss.CustomerInformation,
-      { DocType } = this._ss
+	 if (this._ss.CustomerInformation.UnBlockQty && this._ss.CustomerInformation.UnBlockQty !== '0') {
+		const { UnBlockQty } = this._ss.CustomerInformation,
+		{ DocType } = this._ss
 
-      if (DocType === '74'){
-        if (UnBlockQty === '1' || UnBlockQty === '3') {
-          this.shouldOverrideAgentProductQuantities = true;
-        }
-        return
+		if (DocType === '74'){
+		  if (UnBlockQty === '1' || UnBlockQty === '3') {
+			 this.shouldOverrideAgentProductQuantities = true;
+		  }
+		  return
 
-      }
+		}
 
-      if (DocType === '7'){
-        if (UnBlockQty === '2' || UnBlockQty === '3') {
-          this.shouldOverrideAgentProductQuantities = true;
-        }
-        return
+		if (DocType === '7'){
+		  if (UnBlockQty === '2' || UnBlockQty === '3') {
+			 this.shouldOverrideAgentProductQuantities = true;
+		  }
+		  return
 
-      }
+		}
 
-    }
+	 }
   }
+
+	handleSortProducts(){
+		const {SortProductsBy} = this._ss.CustomerInformation,
+		opt:Intl.CollatorOptions = {numeric: true, sensitivity: 'base'}
+
+		if (SortProductsBy && SortProductsBy !== '0'){
+			let sortValue:string|string[] = ''
+
+			switch (SortProductsBy) {
+				case '1':
+					sortValue = 'ProductId'
+					break;
+				case '2':
+					sortValue = 'Product_Name'
+					break;
+				case '3':
+					sortValue = ['IGC','Product_Name']
+					break;
+				case '4':
+				sortValue = ['IGC','ProductId']
+
+					break;
+				case '5':
+					sortValue = 'DefaultOrderBY'
+					break;
+				case '6':
+					sortValue = 'ItemExtra5'
+					break;
+
+				default:
+					break;
+			}
+
+			const isArray = sortValue instanceof Array
+
+			this.AllProducts.sort((a,b)=>{
+				if (isArray){
+					const result = Intl.Collator('he-il',opt).compare(a[sortValue[0]] ,b[sortValue[0]] )
+					return result
+					? result
+					: Intl.Collator('he-il',opt).compare((a[sortValue[0]] + a[sortValue[1]]) ,(b[sortValue[0]] + b[sortValue[1]]) )
+				}
+
+				// typescript doesn't understand the logic here for some reason (4.9.4)
+				//@ts-ignore
+				return  Intl.Collator('he-il',opt).compare(a[sortValue] ,b[sortValue] )
+
+			})
+
+			console.log('AllProducts',this.AllProducts);
+
+			this.AllProductsSearch.sort((a,b)=>{
+				if (isArray){
+					const result = Intl.Collator('he-il',opt).compare(a[sortValue[0]] ,b[sortValue[0]] )
+					return result
+					? result
+					: Intl.Collator('he-il',opt).compare((a[sortValue[0]] + a[sortValue[1]]) ,(b[sortValue[0]] + b[sortValue[1]]) )
+				}
+
+				// typescript doesn't understand the logic here for some reason (4.9.4)
+				//@ts-ignore
+				return  Intl.Collator('he-il',opt).compare(a[sortValue] ,b[sortValue]  )
+
+			})
+
+			console.log('AllProductsSearch',this.AllProductsSearch);
+
+			if (this._ss.SpecPriceSs){
+				this._ss.SpecPriceSs.sort((a,b)=>{
+					if (isArray){
+						const result = Intl.Collator('he-il',opt).compare(a[sortValue[0]] ,b[sortValue[0]] )
+						return result
+						? result
+						: Intl.Collator('he-il',opt).compare((a[sortValue[0]] + a[sortValue[1]]) ,(b[sortValue[0]] + b[sortValue[1]]) )
+					}
+
+					// typescript doesn't understand the logic here for some reason (4.9.4)
+					//@ts-ignore
+					return  Intl.Collator('he-il',opt).compare(a[sortValue] ,b[sortValue]  )
+
+				})
+			console.log('_ss.SpecPriceSs',this._ss.SpecPriceSs);
+
+			}
+
+			if (this._ss.BackToProductsFromTeuda){
+				this._ss.BackToProductsFromTeuda.sort((a,b)=>{
+					if (isArray){
+						const result = Intl.Collator('he-il',opt).compare(a[sortValue[0]] ,b[sortValue[0]] )
+						return result
+						? result
+						: Intl.Collator('he-il',opt).compare((a[sortValue[0]] + a[sortValue[1]]) ,(b[sortValue[0]] + b[sortValue[1]]) )
+					}
+
+					// typescript doesn't understand the logic here for some reason (4.9.4)
+					//@ts-ignore
+					return  Intl.Collator('he-il',opt).compare(a[sortValue] ,b[sortValue]  )
+
+				})
+			console.log('_ss.BackToProductsFromTeuda',this._ss.BackToProductsFromTeuda);
+
+			}
+
+			if (this.SaveSectionSearch){
+				this.SaveSectionSearch.sort((a,b)=>{
+					if (isArray){
+						const result = Intl.Collator('he-il',opt).compare(a[sortValue[0]] ,b[sortValue[0]] )
+						return result
+						? result
+						: Intl.Collator('he-il',opt).compare((a[sortValue[0]] + a[sortValue[1]]) ,(b[sortValue[0]] + b[sortValue[1]]) )
+					}
+
+					// typescript doesn't understand the logic here for some reason (4.9.4)
+					//@ts-ignore
+					return  Intl.Collator('he-il',opt).compare(a[sortValue] ,b[sortValue]  )
+
+				})
+			console.log('SaveSectionSearch',this.SaveSectionSearch);
+
+			}
+
+			if (this.SaveSectionSearchOnlySpecPricessOrderByDate){
+				this.SaveSectionSearchOnlySpecPricessOrderByDate.sort((a,b)=>{
+					if (isArray){
+						const result = Intl.Collator('he-il',opt).compare(a[sortValue[0]] ,b[sortValue[0]] )
+						return result
+						? result
+						: Intl.Collator('he-il',opt).compare((a[sortValue[0]] + a[sortValue[1]]) ,(b[sortValue[0]] + b[sortValue[1]]) )
+					}
+
+					// typescript doesn't understand the logic here for some reason (4.9.4)
+					//@ts-ignore
+					return  Intl.Collator('he-il',opt).compare(a[sortValue] ,b[sortValue]  )
+
+				})
+			console.log('SaveSectionSearchOnlySpecPricessOrderByDate',this.SaveSectionSearchOnlySpecPricessOrderByDate);
+
+			}
+		}
+	}
 }
 
 
@@ -6796,16 +6827,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 })
 export class ProductInfoDialog {
   constructor(
-    public dialogRef: MatDialogRef<ProductInfoDialog>,
-    @Inject(MAT_DIALOG_DATA) public data: any,
-    public _ss:StoreService
+	 public dialogRef: MatDialogRef<ProductInfoDialog>,
+	 @Inject(MAT_DIALOG_DATA) public data: any,
+	 public _ss:StoreService
   ) {
-    setTimeout(() => {
-      this.data.loadingComments = false
-    }, 2000);
+	 setTimeout(() => {
+		this.data.loadingComments = false
+	 }, 2000);
   }
 
   onNoClick(): void {
-    this.dialogRef.close();
+	 this.dialogRef.close();
   }
 }

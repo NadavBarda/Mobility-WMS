@@ -363,14 +363,14 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 					alert(returnError());
 
 				}
+				this.shouldDisableSendButton = false;
 
 			},
 		 error:	err => {
+			 this.shouldDisableSendButton = false;
 				alert(returnError());
 
-			}, complete: () => {
-				this.shouldDisableSendButton = false;
-			}
+			}, 
 		});
 	}
 

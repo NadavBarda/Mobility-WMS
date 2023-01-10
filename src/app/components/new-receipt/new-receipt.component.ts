@@ -251,11 +251,13 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 		const DocRemark = this.form.controls.remarks.value || '';
 
+		const today = new Date()
+
 		const receiptArray: ReceiptArray[] = [];
 
 		const body = {
 			DocNum: this.receiptDocNum,
-			CreateDate: this.dates.min,
+			CreateDate: today,
 			DocTotal: totalCash + chequesTotal,
 			ClientID: this.OneClientInfo.ClientId,
 			AgentID: this._ss.AgentIdConnected,
@@ -273,7 +275,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 				Bank: '0',
 				Snif: '0',
 				AccountNum: '0',
-				PayDate: this.dates.min,
+				PayDate: today,
 				PayTotal: totalCash,
 				HeshNum: '0',
 				HeshType: '0',
@@ -307,7 +309,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 				Bank: '0',
 				Snif: '0',
 				AccountNum: '0',
-				PayDate: this.dates.min,
+				PayDate: today,
 				PayTotal: 0,
 				HeshNum: deb.debtObject.DebtDocNum + '',
 				HeshType: deb.debtObject.DebtDocType + '',
