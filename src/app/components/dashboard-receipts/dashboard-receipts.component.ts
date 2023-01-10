@@ -965,14 +965,14 @@ export class DashboardReceiptsComponent implements OnInit {
 	adminDeleteReceipt(DocNum) {
 		const decision = confirm('מחיקת קבלה הינה בלתי הפיכה, האם להמשיך?');
 		if (!decision) return
-
+		
 		this.LoaingConfirm = true;
 
 		this._receipt.deleteReceipt(DocNum).subscribe({
 			next: res => {
 				if (typeof res === 'object') {
 					this.receipts = this._receipt.receipts = this.receipts.filter(receipt => receipt[0].DocNum !== DocNum);
-					alert('מחיקת קבלה בוצעה בהצלחה');
+					alert('אישור קבלה בוצע בהצלחה');
 
 					return;
 				}
