@@ -168,9 +168,13 @@ export class HomeComponent implements OnInit {
 			if (this.Date.toString().slice(0, 10) !== this.DateUpdate.toISOString().toString().slice(0, 10)) {
 
 				this.ShowOptions = false;
-				
+
+				console.log(performance.now(), 'start');
+
 				await this.updateCustomerInformation();
 				await this.getUserInfo();
+
+				console.log(performance.now(), 'end');
 
 				this._ss.GetGroups().subscribe(
 					res => {
@@ -234,6 +238,14 @@ export class HomeComponent implements OnInit {
 			}
 		} else {
 			this.ShowOptions = false;
+
+			console.log(performance.now(), 'start');
+
+			await this.updateCustomerInformation();
+			await this.getUserInfo();
+
+			console.log(performance.now(), 'end');
+			
 			this._ss.GetGroups().subscribe(
 				res => {
 					this.GroupName = res;
@@ -341,6 +353,8 @@ export class HomeComponent implements OnInit {
 			if (username && password) {
 				this._ss.loginService(username, password).subscribe({
 					next: (res: any) => {
+				console.log(performance.now(),'user info');
+
 						if (res.recordset && !res.recordset.length) {
 							this.deleteAndReload();
 							return;
