@@ -952,11 +952,10 @@ export class DashboardReceiptsComponent implements OnInit {
 					return;
 				}
 				alert('שגיאת שרת');
+				this.LoaingConfirm = false;
 			},
 			error: err => {
 				alert('שגיאת שרת');
-			},
-			complete: () => {
 				this.LoaingConfirm = false;
 			},
 		});
@@ -970,9 +969,12 @@ export class DashboardReceiptsComponent implements OnInit {
 
 		this._receipt.deleteReceipt(DocNum).subscribe({
 			next: res => {
+				this.LoaingConfirm = false;
+
 				if (typeof res === 'object') {
 					this.receipts = this._receipt.receipts = this.receipts.filter(receipt => receipt[0].DocNum !== DocNum);
 					alert('אישור קבלה בוצע בהצלחה');
+
 
 					return;
 				}
@@ -980,9 +982,8 @@ export class DashboardReceiptsComponent implements OnInit {
 			},
 			error: err => {
 				alert('שגיאת שרת');
-			},
-			complete: () => {
 				this.LoaingConfirm = false;
+
 			},
 		});
 

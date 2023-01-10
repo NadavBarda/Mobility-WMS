@@ -231,7 +231,6 @@ export class HomeComponent implements OnInit {
 				);
 			}
 		} else {
-
 			this.ShowOptions = false;
 			this._ss.GetGroups().subscribe(
 				res => {
@@ -308,50 +307,51 @@ export class HomeComponent implements OnInit {
 		location.reload();
 	}
 
-async updateCustomerInformation() {
-	return await new Promise<void>(resolve=>{
+	async updateCustomerInformation() {
+		return await new Promise<void>(resolve => {
+			this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe({
+				next: (res: any) => {
+					console.log('got custinfo');
+					const custinfo = res.recordset;
 
-		this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe({
-			next: (res: any) => {
-				console.log('got custinfo');
-				const custinfo = res.recordset;
+					if (!custinfo?.length) {
+						alert('לא נמצאו פרטי לקוח, אנא התחבר מחדש');
+						this.deleteAndReload();
+						return;
+					}
 
-				if (!custinfo?.length) {
-					alert('לא נמצאו פרטי לקוח, אנא התחבר מחדש');
-					this.deleteAndReload()
-					return
-				}
-
-
-				this._ss.CustomerInformation = custinfo[0];
-				localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
-
-			},
-			complete: () => {
-				resolve();
-			}
+					this._ss.CustomerInformation = custinfo[0];
+					localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
+					resolve();
+				},
+				error: err => {
+					resolve();
+				},
+			});
 		});
-	})
 	}
 
 	async getUserInfo() {
-		return await new Promise<void>(resolve=>{
-
+		return await new Promise<void>(resolve => {
 			const username = localStorage.getItem('AgentId');
 			const password = localStorage.getItem('Password');
 
 			if (username && password) {
-			this._ss.loginService(username, password).subscribe({
-				next: (res: any) => {
-					if (res.recordset && !res.recordset.length) {
-						this.deleteAndReload();
-					}
-				},complete:()=>{
-					resolve();
-				}
-			});
-		}
-	})
+				this._ss.loginService(username, password).subscribe({
+					next: (res: any) => {
+						if (res.recordset && !res.recordset.length) {
+							this.deleteAndReload();
+							return;
+						}
+
+						resolve();
+					},
+					error: () => {
+						resolve();
+					},
+				});
+			}
+		});
 	}
 
 	async handleGetAllClients() {
@@ -655,12 +655,12 @@ async updateCustomerInformation() {
 		}, 100);
 	}
 
-	MoveToDohot(str='') {
+	MoveToDohot(str = '') {
 		if (localStorage.getItem('Updating') === null) {
 			this.Loading = true;
-			if (str){
-				this._router.navigate(['dohot-b2b'])
-				return
+			if (str) {
+				this._router.navigate(['dohot-b2b']);
+				return;
 			}
 			this._router.navigate(['dohot']);
 		} else {

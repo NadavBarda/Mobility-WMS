@@ -2507,149 +2507,73 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
+  // TODO refactor all search functions into one modular function. No need for 300 lines of the same thing
+
   SearchItemExtra() {
 
     this.ItemExtraOne = []
 
-    if (this.form.controls['ExtraSearch'].value === "" || this.form.controls['ExtraSearch'].value.length === 0) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
+      let searchInputValue = this.form.controls['ExtraSearch']?.value
 
-        this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
+      if (searchInputValue){
+        searchInputValue = searchInputValue.toLowerCase()
+      }
 
+      const arrayToSearch = this.ItemExtraOneSearch
+
+      const arrayForDisplay = this.ItemExtraOne
+
+      if (!searchInputValue){
+        this.ItemExtraOne = arrayToSearch
       }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 1) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 1) === this.form.controls['ExtraSearch'].value.toString().slice(0, 1)
+
+
+    if (searchInputValue && searchInputValue <= 2){
+      for (let i = 0; i < arrayToSearch.length; i++) {
+        if (arrayToSearch[i].ItemExtra1.toString().slice(0, searchInputValue).toLowerCase() === searchInputValue
         ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 2) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 2) === this.form.controls['ExtraSearch'].value.toString().slice(0, 2)
-        ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 3) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 3) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(1, 4) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(2, 5) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(3, 6) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(4, 7) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(5, 8) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(6, 9) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(7, 10) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(8, 11) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(9, 12) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(10, 13) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(11, 14) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(12, 15) === this.form.controls['ExtraSearch'].value.toString().slice(0, 3)
-        ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 4) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 4) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(1, 5) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(2, 6) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(3, 7) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(4, 8) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(5, 9) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(6, 10) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(7, 11) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(8, 12) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(9, 13) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(10, 14) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(11, 15) === this.form.controls['ExtraSearch'].value.toString().slice(0, 4)
-        ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 5) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 5) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(1, 6) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(2, 7) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(3, 8) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(4, 9) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(5, 10) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(6, 11) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(7, 12) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(8, 13) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(9, 14) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(10, 15) === this.form.controls['ExtraSearch'].value.toString().slice(0, 5)
-        ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 6) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 6) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(1, 7) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(2, 8) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(3, 9) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(4, 10) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(5, 11) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(6, 12) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(7, 13) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(8, 14) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(9, 15) === this.form.controls['ExtraSearch'].value.toString().slice(0, 6)
-        ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 7) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 7) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(1, 8) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(2, 9) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(3, 10) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(4, 11) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(5, 12) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(6, 13) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(7, 14) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(8, 15) === this.form.controls['ExtraSearch'].value.toString().slice(0, 7)
-        ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
-        }
-      }
-    }
-    if (this.form.controls['ExtraSearch'].value.length === 8) {
-      for (let x = 0; x < this.ItemExtraOneSearch.length; x++) {
-        if (this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(0, 8) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(1, 9) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(2, 10) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(3, 11) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(4, 12) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(5, 13) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(6, 14) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8) ||
-          this.ItemExtraOneSearch[x].ItemExtra1.toString().slice(7, 15) === this.form.controls['ExtraSearch'].value.toString().slice(0, 8)
-        ) {
-          this.ItemExtraOne.push(this.ItemExtraOneSearch[x])
+          arrayForDisplay.push(arrayToSearch[i])
         }
       }
     }
 
-    setTimeout(() => {
+    if (searchInputValue && searchInputValue > 2) {
+      const splitValue = searchInputValue.split(' ')
 
-      for (let x = 0; x < this.ItemRxtraSanenArray.length; x++) {
-        if (document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1) !== null) {
+        for (let i = 0; i < arrayToSearch.length; i++) {
+          let counter = 0
 
-          document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1).style.backgroundColor = "#38D88B"
+          const prodWithoutSpaces = (arrayToSearch[i].ItemExtra1 || "").replace(/\s/g, '').toLowerCase()
 
+
+          // V8 optimizes this if statement
+          if ( typeof prodWithoutSpaces === 'string'){
+            for (let j = 0; j < splitValue.length; j++) {
+              if ((prodWithoutSpaces &&
+                  prodWithoutSpaces.indexOf(splitValue[j]) > -1) ) {
+                counter++
+              }
+            }
+          }
+
+          if (counter === splitValue.length) {
+            arrayForDisplay.push(arrayToSearch[i])
+          }
         }
+
+
+    }
+
+  setTimeout(() => {
+
+    for (let x = 0; x < this.ItemRxtraSanenArray.length; x++) {
+      if (document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1) !== null) {
+
+        document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1).style.backgroundColor = "#38D88B"
+
       }
-    }, 150);
+    }
+  }, 150);
 
   }
 
@@ -5485,18 +5409,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
         this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
 
 
+        // might be ok to remove typeof check
         if (typeof this.Mode === 'boolean') {
           this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem =
             this.Mode ? "OFFLINE" : "ONLINE"
         }
-
-        // if (this.Mode === false) {
-        //   this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
-        // }
-
-        // if (this.Mode === true) {
-        //   this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
-        // }
 
 
         localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
@@ -6416,18 +6333,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   showHideMenu(value: boolean): void {
     this._ss.openMenuAndAnimateButton(document.querySelector('.hamburger-button'))
-    // this._ss.burgerMenu = value;
 
-    // if (value) {
-    //   this._ss.headerAbsolute = value;
-    //   this._ss.burgerMenuNoScroll = value;
-    //   this.scrollType = this.scrollTypes.Up;
-    // } else {
-    //   setTimeout(() => {
-    //     this._ss.headerAbsolute = value;
-    //     this._ss.burgerMenuNoScroll = value;
-    //   }, 1000);
-    // }
   }
 
   scrollTo(id: string, position?): void {
