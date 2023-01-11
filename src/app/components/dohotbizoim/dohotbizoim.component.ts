@@ -12,9 +12,11 @@ import { decompress } from 'lz-string';
 })
 export class DohotbizoimComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
-  ngOnInit(): void {
+  hasAgentSalesProductsQuantitiesDates = false;
+
+  async ngOnInit() {
 
     window.scrollTo(0, 0);
 
@@ -26,6 +28,11 @@ export class DohotbizoimComponent implements OnInit {
       }
     }
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+    const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`)
+    if (res.status === 400){
+      this.hasAgentSalesProductsQuantitiesDates = true;
+    }
 
   }
 

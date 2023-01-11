@@ -56,6 +56,7 @@ import { SpecialsComponent } from './components/specials/specials.component';
 import { DashboardReceiptsComponent } from './components/dashboard-receipts/dashboard-receipts.component';
 import { DeveloperInfoComponent } from './components/developer-info/developer-info.component';
 import { DohotBizoimAgentDivisionComponent } from './components/dohot-bizoim-agent-division/dohot-bizoim-agent-division.component';
+import { AgentSalesProductsQuantitiesDatesComponent } from './components/agent-sales-products-quantities-dates/agent-sales-products-quantities-dates.component';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
@@ -123,6 +124,9 @@ const routes: Routes = [
 	{ path: 'privacy', component: PrivacyComponent },
 	{ path: 'products', component: ProductsComponent },
 	{ path: 'teuda', component: TeudaComponent },
+	{ path: 'reports', children:[
+		{ path: 'agent-sales-products-quantities', component: AgentSalesProductsQuantitiesDatesComponent },
+	] },
 	{ path: 'specials', component: SpecialsComponent },
 	{ path: 'developer-info', component: DeveloperInfoComponent },
 	{ path: '**', redirectTo: '' },

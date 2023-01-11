@@ -94,6 +94,8 @@ import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 import { ReceiptTypePipe } from './Pipes/receipt-type.pipe';
 import { DeveloperInfoComponent } from './components/developer-info/developer-info.component';
 import { DohotBizoimAgentDivisionComponent } from './components/dohot-bizoim-agent-division/dohot-bizoim-agent-division.component';
+import { AgentSalesProductsQuantitiesDatesComponent } from './components/agent-sales-products-quantities-dates/agent-sales-products-quantities-dates.component';
+import { MatNativeDateModule } from '@angular/material/core';
 
 
 
@@ -184,6 +186,7 @@ import { DohotBizoimAgentDivisionComponent } from './components/dohot-bizoim-age
     ReceiptTypePipe,
     DeveloperInfoComponent,
     DohotBizoimAgentDivisionComponent,
+    AgentSalesProductsQuantitiesDatesComponent,
   ],
   imports: [
     BrowserModule,
@@ -204,6 +207,7 @@ import { DohotBizoimAgentDivisionComponent } from './components/dohot-bizoim-age
     }),
     MaterialModule,
     NgMultiSelectDropDownModule,
+    MatNativeDateModule,
 
   ],
   providers: [

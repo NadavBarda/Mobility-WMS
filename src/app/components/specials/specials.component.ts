@@ -115,7 +115,7 @@ type numberOrNull = number | null;
 	styleUrls: ['./specials.component.scss'],
 })
 export class SpecialsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	allSpecials = specialMock;
 	allSpecials$ = new BehaviorSubject<Special[]>([]);
@@ -228,8 +228,6 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		this._ss.CompanyNumForDuplicate = null;
 
 		window.scrollTo(0, 0);
-
-		this._date.setLocale('he-IL');
 
 		this._ss.Betipul = 0;
 		this._ss.TeudotDetailsEach = [];
