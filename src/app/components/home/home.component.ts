@@ -171,8 +171,8 @@ export class HomeComponent implements OnInit {
 
 				console.log(performance.now(), 'start');
 
-				await this.updateCustomerInformation();
-				await this.getUserInfo();
+				// await this.updateCustomerInformation();
+				// await this.getUserInfo();
 
 				console.log(performance.now(), 'end');
 
@@ -241,11 +241,11 @@ export class HomeComponent implements OnInit {
 
 			console.log(performance.now(), 'start');
 
-			await this.updateCustomerInformation();
-			await this.getUserInfo();
+			// await this.updateCustomerInformation();
+			// await this.getUserInfo();
 
 			console.log(performance.now(), 'end');
-			
+
 			this._ss.GetGroups().subscribe(
 				res => {
 					this.GroupName = res;
