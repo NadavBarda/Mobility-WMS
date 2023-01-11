@@ -2246,7 +2246,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	 this.ProductPackOptionsPop = false
   }
 
-  ChangeKamotProduct(ProductID, UnitPerPack, PriceChange) {
+  ChangeKamotProduct(ProductID, UnitPerPack, PriceChange,Unit) {
 
 	 if (PriceChange === 0) {
 		PriceChange = 1
@@ -2256,6 +2256,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	 for (let x = 0; x < this.AllProducts.length; x++) {
 		if (this.AllProducts[x].ProductId === ProductID) {
 		  this.AllProducts[x].ItemPack = UnitPerPack
+		  this.AllProducts[x].Unit = Unit
 		  this.AllProducts[x].Price *= PriceChange
 		  this.AllProducts[x].NetPrice *= PriceChange
 		}
@@ -2271,6 +2272,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	 for (let x = 0; x < this.AllProductsSearch.length; x++) {
 		if (this.AllProductsSearch[x].ProductId === ProductID) {
 		  this.AllProductsSearch[x].ItemPack = UnitPerPack
+		  this.AllProductsSearch[x].Unit = Unit
 		  this.AllProductsSearch[x].Price *= PriceChange
 		  this.AllProductsSearch[x].NetPrice *= PriceChange
 		}
@@ -2279,6 +2281,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	 for (let x = 0; x < this.SaveSectionSearch.length; x++) {
 		if (this.SaveSectionSearch[x].ProductId === ProductID) {
 		  this.SaveSectionSearch[x].ItemPack = UnitPerPack
+		  this.SaveSectionSearch[x].Unit = Unit
 		  this.SaveSectionSearch[x].Price *= PriceChange
 		  this.SaveSectionSearch[x].NetPrice *= PriceChange
 		}

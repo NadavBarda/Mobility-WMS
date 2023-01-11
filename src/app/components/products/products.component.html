@@ -691,6 +691,10 @@
 									</div>
 									<div class="product-detail__item-block row" [ngClass]="{ 'product-detail__item-block_center': windowWidth < 1100 }">
 										<div class="product-detail__item-more-block" *ngIf="showMoreDetails">
+											<div class="product-detail__item-more-block-row row" *ngIf="ap.Unit">
+												<div class="product-detail__item-more-block-title">{{ ap.ItemPack }} באריזה</div>
+												<div class="product-detail__item-more-block-text">{{ ap.Unit }}</div>
+											</div>
 											<div class="product-detail__item-more-block-row row" *ngIf="ShowProfit === '1'">
 												<div class="product-detail__item-more-block-title">רווחיות שורה</div>
 												<div class="product-detail__item-more-block-text">{{ ((ap.NetPrice - ap.CPP) / ap.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}</div>
@@ -1153,6 +1157,10 @@
 									</div>
 									<div class="product-detail__item-block row" [ngClass]="{ 'product-detail__item-block_center': windowWidth < 1100 }">
 										<div class="product-detail__item-more-block" *ngIf="showMoreDetails">
+											<div class="product-detail__item-more-block-row row" *ngIf="ap.Unit">
+												<div class="product-detail__item-more-block-title">{{ ap.ItemPack }} באריזה</div>
+												<div class="product-detail__item-more-block-text">{{ ap.Unit }}</div>
+											</div>
 											<div class="product-detail__item-more-block-row row" *ngIf="ShowProfit === '1'">
 												<div class="product-detail__item-more-block-title" style="font-size: 20px">רווחיות שורה</div>
 												<div class="product-detail__item-more-block-text" style="font-size: 20px">
@@ -1307,7 +1315,7 @@
 								<th>כמות באריזה</th>
 								<th>סוג אריזה</th>
 							</tr>
-							<tr *ngFor="let ppo of ProductPackOptions" (click)="ChangeKamotProduct(ppo.ProductID, ppo.UnitPerPack, ppo.PriceChange)">
+							<tr *ngFor="let ppo of ProductPackOptions" (click)="ChangeKamotProduct(ppo.ProductID, ppo.UnitPerPack, ppo.PriceChange, ppo.Unit)">
 								<td *ngIf="ppo.PriceChange !== 1" style="color: red">{{ ppo.UnitPerPack }}</td>
 								<td *ngIf="ppo.PriceChange === 1">{{ ppo.UnitPerPack }}</td>
 								<td>{{ ppo.Unit }}</td>

@@ -82,7 +82,7 @@ export class HomeComponent implements OnInit {
 
 	document = document;
 
-	 ngOnInit() {
+	async ngOnInit() {
 		//TODO Check if webview supports
 		if (!(location && window.location?.href && window.location.href.split(':')[0] == 'http') && !this._ss.isLocalhost) this._update.checkNewVersion();
 
@@ -158,15 +158,12 @@ export class HomeComponent implements OnInit {
 			this._router.navigate(['login']);
 		}
 
-
-
 		if (localStorage.getItem('lastupdate') !== null) {
 			this.Date = localStorage.getItem('lastupdate');
 			this.Date = JSON.parse(this.Date);
 			this.datedate = this.Date.toString().slice(0, 10);
 			this.datetime = this.Date.toString().slice(11, 20);
 			if (this.Date.toString().slice(0, 10) !== this.DateUpdate.toISOString().toString().slice(0, 10)) {
-
 				this.ShowOptions = false;
 
 				console.log(performance.now(), 'start');
@@ -350,23 +347,25 @@ export class HomeComponent implements OnInit {
 			const username = localStorage.getItem('AgentId');
 			const password = localStorage.getItem('Password');
 
-			if (username && password) {
-				this._ss.loginService(username, password).subscribe({
-					next: (res: any) => {
-				console.log(performance.now(),'user info');
-
-						if (res.recordset && !res.recordset.length) {
-							this.deleteAndReload();
-							return;
-						}
-
-						resolve();
-					},
-					error: () => {
-						resolve();
-					},
-				});
+			if (!username || !password) {
+				return resolve();
 			}
+
+			this._ss.loginService(username, password).subscribe({
+				next: (res: any) => {
+					console.log(performance.now(), 'user info');
+
+					if (res.recordset && !res.recordset.length) {
+						this.deleteAndReload();
+						return;
+					}
+
+					resolve();
+				},
+				error: () => {
+					resolve();
+				},
+			});
 		});
 	}
 
