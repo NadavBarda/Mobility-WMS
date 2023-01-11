@@ -8,7 +8,7 @@ import { catchError, timeout } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { decompress } from 'lz-string';
 
-type ResponseFromExpress<T> = SQLResponse<T> | SQLError
+export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
 // type LeanResponseFromExpress<T> = T[] | SQLErrorObject | SQLError | string
 
@@ -74,7 +74,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V625.5-fix"
+   VersionNumber = "V625.6"
 
    SaveTeudotDohot = null
 
@@ -1204,6 +1204,36 @@ export class StoreService {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-image-download/${file}`)
   }
 
+  getAgentSalesProductsQuantitiesDates(from?:Date|string,to?:Date|string,agents?:string|string[],groupAgents?:boolean){
+
+    const params:Partial<getAgentSalesProductsQuantitiesDatesBody> = {}
+
+    if(from){
+      if (from instanceof Date) {
+        from = from.toISOString()
+      }
+      params['from'] = from
+    }
+
+    if(to){
+      if (to instanceof Date) {
+        to = to.toISOString()
+      }
+      params['to'] = to
+    }
+
+    if(agents){
+      params['agents'] = agents
+    }
+
+    if(groupAgents){
+      params['groupAgents'] = true
+    }
+
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`,{params })
+
+  }
+
 
   //=====================================================================================================================================================================================================================================================================>
   //DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
@@ -1337,3 +1367,10 @@ function addAgentsQuery(agents) {
 }
 
 
+
+type getAgentSalesProductsQuantitiesDatesBody = {
+ agents: string|string[],
+ from: string,
+  to: string,
+  groupAgents: boolean
+}

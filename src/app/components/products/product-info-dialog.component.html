@@ -1,6 +1,10 @@
 <h1 mat-dialog-title dir="rtl">פרטים נוספים</h1>
 
 <div class="product-detail__item-more-block">
+	<div class="product-detail__item-more-block-row row" *ngIf="data.ap.Unit">
+		<div class="product-detail__item-more-block-title">{{ data.ap.ItemPack }} באריזה</div>
+		<div class="product-detail__item-more-block-text">{{ data.ap.Unit }}</div>
+	</div>
 	<div class="product-detail__item-more-block-row row" *ngIf="data.ShowProfit === '1'">
 		<div class="product-detail__item-more-block-title">רווחיות שורה</div>
 		<div class="product-detail__item-more-block-text">{{ ((data.ap.NetPrice - data.ap.CPP) / data.ap.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}</div>

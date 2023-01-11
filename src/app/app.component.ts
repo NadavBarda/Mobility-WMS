@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { DateAdapter } from '@angular/material/core';
 import { Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
 import { compress } from 'lz-string';
@@ -18,10 +19,14 @@ export class AppComponent implements OnInit {
   constructor(
     private _title: Title,
     private _ss: StoreService,
-    private _router: Router
+    private _router: Router,
+    private _date: DateAdapter<any, 'he-IL'>
   ) { }
 
   ngOnInit() {
+
+    this._date.setLocale('he-IL');
+
     if (window.location.href.includes('test.')) {
       this._title.setTitle('Test Env');
     } else {
