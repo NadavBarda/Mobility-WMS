@@ -192,9 +192,43 @@ export class DashboardReceiptsComponent implements OnInit {
 			this.form.controls['ToDate'].reset();
 
 			if (val) {
-				this.receipts = this._receipt.receipts.filter(rcp =>
-					new RegExp(val.toLowerCase().replace(/[\/*\+\-\?,]/g, ''), 'g').test(('' + rcp[0].Client_Name + rcp[0].DocNum + rcp[0].DocNewNum).toLowerCase().replace(/[\/*\+\-\?,]/g, '')),
-				);
+
+				const splitValue = val.split(' ');
+
+				for (let i = 0; i < this._receipt.receipts.length; i++) {
+					let counter = 0;
+
+					const { Client_Name, DocNewNum, DocNum } = this._receipt.receipts[i];
+
+					const Client_NameWithoutSpaces = (Client_Name || '').replace(/\s/g, '').toLowerCase(),
+						DocNewNumWithoutSpaces = (DocNewNum || '').replace(/\s/g, '').toLowerCase(),
+						DocNumWithoutSpaces = (DocNum || '').replace(/\s/g, '').toLowerCase(),
+						allStrings =
+							typeof Client_NameWithoutSpaces === 'string' &&
+							typeof DocNewNumWithoutSpaces === 'string' &&
+							typeof DocNumWithoutSpaces === 'string';
+
+					// V8 optimizes this if statement, maybe
+					if (allStrings) {
+						for (let j = 0; j < splitValue.length; j++) {
+							if (
+								(Client_NameWithoutSpaces && Client_NameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+								(DocNewNumWithoutSpaces && DocNewNumWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+								(DocNumWithoutSpaces && DocNumWithoutSpaces.indexOf(splitValue[j]) > -1)
+							) {
+								counter++;
+							}
+						}
+					}
+
+					if (counter === splitValue.length) {
+						this.receipts.push(this._receipt.receipts[i]);
+					}
+				}
+
+				// this.receipts = this._receipt.receipts.filter(rcp =>
+				// 	new RegExp(val.toLowerCase().replace(/[\/*\+\-\?,]/g, ''), 'g').test(('' + rcp[0].Client_Name + rcp[0].DocNum + rcp[0].DocNewNum).toLowerCase().replace(/[\/*\+\-\?,]/g, '')),
+				// );
 
 				for (let x = 0; x < this.receipts.length; x++) {
 					this.TotalArray += this.receipts[x].TeudaTotalSum;

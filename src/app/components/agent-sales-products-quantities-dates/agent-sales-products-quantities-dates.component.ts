@@ -7,11 +7,11 @@ import { SQLError } from 'src/app/Interfaces/sqlerror';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 
 type Bizoim = {
-  ProductId: string;
-  Product_Name: string;
-  totqty: number;
-  totsum: number;
-}
+	ProductId: string;
+	Product_Name: string;
+	totqty: number;
+	totsum: number;
+};
 
 @Component({
 	selector: 'app-agent-sales-products-quantities-dates',
@@ -40,8 +40,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 	AllProducts;
 	AllProductsSearch;
-	Bizoim:Bizoim[] = [];
-  Bizoim$ = new BehaviorSubject<Bizoim[]>(this.Bizoim);
+	Bizoim: Bizoim[] = [];
+	Bizoim$ = new BehaviorSubject<Bizoim[]>(this.Bizoim);
 
 	BizoimCompany;
 
@@ -55,6 +55,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 	bizoimTotal$ = new BehaviorSubject<number>(0);
 	bizoimAverage$ = new BehaviorSubject<number>(0);
+
+	loadingMainQuery = false;
 
 	ngOnInit(): void {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -109,79 +111,58 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 	public lYA = false;
 
 	handleClosePopup() {
-		history.back();
+		this.mustPickDatePopup = false;
 	}
 
 	handleFormSubmit() {
+		this.loadingMainQuery = true;
+
 		const { from, to } = this.form.value;
 
-		this._ss.getAgentSalesProductsQuantitiesDates(from, to, this._ss.AgentIdConnected).subscribe({ next: (res:ResponseFromExpress<Bizoim> | SQLError) => {
+		this._ss.getAgentSalesProductsQuantitiesDates(from, to, this._ss.AgentIdConnected).subscribe({
+			next: (res: ResponseFromExpress<Bizoim> | SQLError) => {
+				if (res === 'ConnectionError' || res === 'RequestError') {
+					this.handleError();
+					return;
+				}
 
+				this.Bizoim = res.recordset;
 
+				this.Bizoim$.next(this.Bizoim);
 
-      if (res === 'ConnectionError' || res === 'RequestError' ) {
-        alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר')
-        this.history.back();
-        return
-      }
+				this.mustPickDatePopup = false;
 
-      this.Bizoim = res.recordset;
+				this.refreshSubjects();
 
-      this.Bizoim$.next(this.Bizoim);
-
-      this.mustPickDatePopup = false;
-
-      this.refreshSubjects();
-    } });
+				this.loadingMainQuery = false;
+			},
+			error: err => {
+				this.handleError();
+			},
+		});
 	}
 
-	// public SortAhoz() {
-	// 	if (this.AH === false) {
-	// 		this.Bizoim.sort(function (a, b) {
-	// 			return b.Ahuz - a.Ahuz;
-	// 		});
+	handleError() {
+		alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
+		this.history.back();
+		return;
+	}
 
-	// 		this.AH = true;
-	// 	} else {
-	// 		this.Bizoim.sort(function (a, b) {
-	// 			return a.Ahuz - b.Ahuz;
-	// 		});
+	changeDateValue(val: 'month' | 'year') {
+		const { from, to } = this.form.value;
 
-	// 		this.AH = false;
-	// 	}
-	// }
+		if (val === 'month') {
+			from.setMonth(from.getMonth() - 1);
+			// to.setMonth(to.getMonth() - 1);
+		} else {
+			from.setFullYear(from.getFullYear() - 1);
+			// to.setFullYear(to.getFullYear() - 1);
+		}
 
-	// public SortThisYear() {
-	// 	if (this.TYA === false) {
-	// 		this.Bizoim.sort(function (a, b) {
-	// 			return b.Tot - a.Tot;
-	// 		});
+		this.form.patchValue({ from, to });
 
-	// 		this.TYA = true;
-	// 	} else {
-	// 		this.Bizoim.sort(function (a, b) {
-	// 			return a.Tot - b.Tot;
-	// 		});
-
-	// 		this.TYA = false;
-	// 	}
-	// }
-
-	// public SortLastYear() {
-	// 	if (this.lYA === false) {
-	// 		this.Bizoim.sort(function (a, b) {
-	// 			return b.Ltot - a.Ltot;
-	// 		});
-
-	// 		this.lYA = true;
-	// 	} else {
-	// 		this.Bizoim.sort(function (a, b) {
-	// 			return a.Ltot - b.Ltot;
-	// 		});
-
-	// 		this.lYA = false;
-	// 	}
-	// }
+		// this.handleFormSubmit();
+	}
 
 	public ChangeCompany() {
 		this.Bizoim = [];
@@ -198,5 +179,47 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 		this.bizoimTotal$.next(biz.length ? biz.reduce((p, c) => p + c.totqty, 0) : 0);
 		this.bizoimAverage$.next(biz.length ? biz.reduce((p, c) => p + c.totqty, 0) / this.Bizoim.length : 0);
+	}
+
+	sortArr = [false, false, false, false];
+
+	sort(valueToSortBy: string, arrayToSort: string) {
+		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
+
+		let bool: boolean, i: number;
+
+		switch (valueToSortBy) {
+			case 'ProductId':
+				i = 0;
+				break;
+			case 'Product_Name':
+				i = 1;
+				break;
+			case 'totqty':
+				i = 2;
+				break;
+			case 'totsum':
+				i = 3;
+				break;
+
+			default:
+				console.log('I should never return');
+				return;
+		}
+		bool = this.sortArr[i];
+		this.sortArr = this.sortArr.map(_ => false);
+
+		this.sortArr[0] = bool;
+
+
+
+			if (bool) {
+				this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(b[valueToSortBy], a[valueToSortBy]));
+			} else {
+				this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(a[valueToSortBy], b[valueToSortBy]));
+			}
+		
+
+		this.sortArr[i] = !bool;
 	}
 }

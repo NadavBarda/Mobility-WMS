@@ -70,8 +70,7 @@ import { ToMatrixPipe } from './Pipes/to-matrix.pipe';
 import { DetermineInputTypePipe } from './Pipes/determine-input-type.pipe';
 import { ReturnTimeFormattedPipe } from './Pipes/return-time-formatted.pipe';
 import { FormatStringWithEncodedSlashesPipe } from './Pipes/format-string-with-encoded-slashes.pipe';
-import { GetBackgroundDirective } from './Directives/get-background.directive';
-import { ItemExtraReportComponent } from './components/item-extra-report/item-extra-report.component';
+import { GetBackgroundDirective } from './Directives/get-background.directive'
 import { MenuButtonComponent } from './components/menu-button/menu-button.component';
 import { NewReceiptComponent } from './components/new-receipt/new-receipt.component';
 import { ShouldStockShowPipe } from './Pipes/should-stock-show.pipe';
@@ -165,7 +164,6 @@ import { MatNativeDateModule } from '@angular/material/core';
     ReturnTimeFormattedPipe,
     FormatStringWithEncodedSlashesPipe,
     GetBackgroundDirective,
-    ItemExtraReportComponent,
     MenuButtonComponent,
     NewReceiptComponent,
     ShouldStockShowPipe,

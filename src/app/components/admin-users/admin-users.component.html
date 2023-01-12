@@ -21,10 +21,10 @@
           <th class="dashboard-tables__table-big-column_name table__head-column sortable-clickable"
             (click)="sort('UserName','Agents')" #tableRight>שם סוכן</th>
           <th class="dashboard-tables__table-big-column_name table__head-column sortable-clickable"
-            (click)="sort('AgentID','Agents', true)">קוד סוכן</th>
+            (click)="sort('AgentID','Agents')">קוד סוכן</th>
           <th class="dashboard-tables__table-big-column_name table__head-column sortable-clickable"
           *ngIf="hasB2BAgentResponsibleColumnArrivingFromSQLTable"
-            (click)="sort('AgentID','Agents', true)">סוכן B2B</th>
+            (click)="sort('AgentID','Agents')">סוכן B2B</th>
           <th class="dashboard-tables__table-big-column_name table__head-column">סיסמה</th>
           <th class="dashboard-tables__table-big-column_name table__head-column sortable-clickable"
             (click)="sort('Logged','Agents')">סטטוס</th>

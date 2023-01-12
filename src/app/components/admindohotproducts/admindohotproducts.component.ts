@@ -146,8 +146,9 @@ export class AdmindohotproductsComponent implements OnInit {
   sortArr = [true, false, false]
 
   sortString(valueToSortBy:string,arrayToSort:string){
-    let bool
-    let i
+    const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
+
+    let bool: boolean, i: number;
 
     switch (valueToSortBy) {
       case 'ProductId':
@@ -171,9 +172,9 @@ export class AdmindohotproductsComponent implements OnInit {
 
 
     if (bool) {
-      this[arrayToSort].sort((a,b)=>new Intl.Collator('he').compare(b[valueToSortBy],a[valueToSortBy]));
+      this[arrayToSort].sort((a,b)=>new Intl.Collator('he',opt).compare(b[valueToSortBy],a[valueToSortBy]));
     } else {
-      this[arrayToSort].sort((a,b)=>new Intl.Collator('he').compare(a[valueToSortBy],b[valueToSortBy]));
+      this[arrayToSort].sort((a,b)=>new Intl.Collator('he',opt).compare(a[valueToSortBy],b[valueToSortBy]));
     }
 
     this.sortArr[i] = !bool

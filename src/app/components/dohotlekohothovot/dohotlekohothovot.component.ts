@@ -296,51 +296,42 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	MlayOne = false;
-	IdOne = false;
-	NameOne = false;
+	sortArr = [true, false, false]
 
-	SortMlay() {
-		this.IdOne = false;
-		this.NameOne = false;
+	sort(valueToSortBy:string,arrayToSort:string){
+	  const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
 
-		if (this.MlayOne === false) {
-			this.AllClients = [...this.AllClients].sort(function (a, b) {
-				return a.COD - b.COD;
-			});
-			this.MlayOne = true;
-		} else {
-			this.AllClients = [...this.AllClients].sort(function (a, b) {
-				return b.COD - a.COD;
-			});
-			this.MlayOne = false;
-		}
-	}
+	  let bool: boolean, i: number;
 
-	SortName() {
-		this.MlayOne = false;
-		this.IdOne = false;
+	  switch (valueToSortBy) {
+		 case 'COD':
+			i = 0
+			break;
+		 case 'Client_Name':
+			i = 1
+			break;
+		 case 'ClientId':
+			i = 2
+			break;
 
-		if (this.NameOne === false) {
-			this.AllClients.sort((a, b) => new Intl.Collator('he').compare(a.Client_Name, b.Client_Name));
-		} else {
-			this.AllClients.sort((a, b) => new Intl.Collator('he').compare(b.Client_Name, a.Client_Name));
-		}
+		 default:
+			console.log('I should never return');
+			return
+	  }
+	  bool = this.sortArr[i]
+	  this.sortArr = this.sortArr.map(_=>false)
 
-		this.NameOne = !this.NameOne;
-	}
+	  this.sortArr[0] = bool
 
-	SortId() {
-		this.MlayOne = false;
-		this.NameOne = false;
 
-		if (this.IdOne === false) {
-			this.AllClients.sort((a, b) => new Intl.Collator('he').compare(a.ClientId, b.ClientId));
-		} else {
-			this.AllClients.sort((a, b) => new Intl.Collator('he').compare(b.ClientId, a.ClientId));
-		}
+	  if (bool) {
+		 this[arrayToSort].sort((a,b)=>new Intl.Collator('he',opt).compare(b[valueToSortBy],a[valueToSortBy]));
+	  } else {
+		 this[arrayToSort].sort((a,b)=>new Intl.Collator('he',opt).compare(a[valueToSortBy],b[valueToSortBy]));
+	  }
 
-		this.IdOne = !this.IdOne;
+	  this.sortArr[i] = !bool
+
 	}
 
 	trackBy(index: number, client: any): string {

@@ -32,6 +32,8 @@ export class DailyreportComponent implements OnInit {
   Intl = Intl
   date = Date
 
+  docTypes = []
+
   ngOnInit(): void {
 
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -101,6 +103,8 @@ export class DailyreportComponent implements OnInit {
 
           const doctypes = this.doctypeNamesShrinked.map(dc => dc.DocType)
 
+          const docTypes = new Set<string>()
+
 
           for (let x = 0; x < this.Today.length; x++) {
             if (doctypesAvailable && doctypes.includes(this.Today[x].TeudaType)) {
@@ -108,6 +112,7 @@ export class DailyreportComponent implements OnInit {
             }
             if (this.Today[x].TeudaDate.toString().slice(0, 10) === this.DateUpdate.toISOString().toString().slice(0, 10)) {
               this.Teudot.push(this.Today[x])
+              docTypes.add(this.Today[x].TeudaType)
             }
           }
 
