@@ -1750,21 +1750,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					 this.GeneralFunction()
 				  }, 200);
 
-
-				//   this.AllProducts.sort((a, b) => {
-				// 	 return Intl.Collator('he').compare((a.DefaultOrderBY || ''), (b.DefaultOrderBY || ''))
-				//   })
-
 				} else {
 				  this.AllProducts = this.AllProductsSearch
 
 
 				  this.ExtraInfoClient = false
-
-
-				//   this.AllProducts.sort((a, b) => {
-				// 	 return Intl.Collator('he').compare((a.DefaultOrderBY || ''), (b.DefaultOrderBY || ''))
-				//   })
 
 				  setTimeout(() => {
 					 this.FilterProductName()
@@ -2653,35 +2643,41 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 this.NoAmount = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0)
 
-	 if (this.NoAmount.length !== 0) {
 
-		if (this._ss.OrderInProcess === false) {
 
-		  this.AllOrder = this.NoAmount
-		  for (let x = 0; x < this.AllOrder.length; x++) {
-			 for (let y = 0; y < this.AllProductsSearch.length; y++) {
-				if (this.AllOrder[x].ProductId === this.AllProductsSearch[y].ProductId) {
-				  this.AllOrder[x].PermPrice = this.AllProductsSearch[y].ShowPrice
-				}
-			 }
-		  }
-		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
-		  this.router.navigate(['teuda'])
-
-		} else {
-		  this.ShowMainTeudaIcon = true
-		  alert("תעודה בתהליך אנא המתן")
-
-		}
-
-	 } else {
-
-		alert(" חייב להזין כמות או בונוס ")
+	 if (!this.NoAmount.length) {
 		this.ShowMainTeudaIcon = true
-
+		alert("חייב להזין כמות או בונוס")
+		return
 	 }
 
+	 if (this._ss.DocType === 555 && this.AllOrder.length > 1) {
+		this.ShowMainTeudaIcon = true
+		this.InOrderProducts()
+		alert("הזמנת רקלמציה יכולה להכיל רק מוצר אחד, אנא בחר איזה מוצר להוריד")
+		return
+	 }
+
+
+	if (this._ss.OrderInProcess === false) {
+
+		this.AllOrder = this.NoAmount
+		for (let x = 0; x < this.AllOrder.length; x++) {
+			for (let y = 0; y < this.AllProductsSearch.length; y++) {
+			if (this.AllOrder[x].ProductId === this.AllProductsSearch[y].ProductId) {
+				this.AllOrder[x].PermPrice = this.AllProductsSearch[y].ShowPrice
+			}
+			}
+		}
+		localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+
+		this.router.navigate(['teuda'])
+
+	} else {
+		this.ShowMainTeudaIcon = true
+		alert("תעודה בתהליך אנא המתן")
+
+	}
 
   }
 
@@ -3124,6 +3120,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   Shchichim(num) {
 
+	const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
+
 	 this.virtualScroll.scrollToIndex(0);
 	 window.scrollTo(0, 0);
 	 this.ProductCard = false
@@ -3152,7 +3150,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (hasDefaultOrderBy) {
 		  this.SaveSectionSearch.sort((a, b) => {
-			 return Intl.Collator('he').compare((a.DefaultOrderBY || a.DefaultOrderBy), (b.DefaultOrderBY || b.DefaultOrderBy));
+			 return Intl.Collator('he',opt).compare((a.DefaultOrderBY || a.DefaultOrderBy), (b.DefaultOrderBY || b.DefaultOrderBy));
 		  });
 		} else {
 		  this.SaveSectionSearch.sort(function (a, b) {
@@ -3179,14 +3177,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	 }
 
 	 if (num === 2) {
-		this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he').compare(a.Product_Name, b.Product_Name))
+		this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he',opt).compare(a.Product_Name, b.Product_Name))
 
 		this.SearchProducts()
 
 	 }
 
 	 if (num === 3) {
-		this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he').compare(a.ProductId, b.ProductId))
+		this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he',opt).compare(a.ProductId, b.ProductId))
 
 		this.SearchProducts()
 
@@ -6713,7 +6711,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					break;
 			}
 
-			const isArray = sortValue instanceof Array
+			const isArray =  Array.isArray(sortValue)
 
 			this.AllProducts.sort((a,b)=>{
 				if (isArray){

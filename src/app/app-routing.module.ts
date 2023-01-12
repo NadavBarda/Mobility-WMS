@@ -49,7 +49,6 @@ import { BarcodeReaderComponent } from './components/barcode-reader/barcode-read
 import { DohotbizoimyaadimComponent } from './components/dohotbizoimyaadim/dohotbizoimyaadim.component';
 import { AdminUsersComponent } from './components/admin-users/admin-users.component';
 import { DohotAgentCategoriesPerformanceComponent } from './components/dohot-agent-categories-performance/dohot-agent-categories-performance.component';
-import { ItemExtraReportComponent } from './components/item-extra-report/item-extra-report.component';
 import { NewReceiptComponent } from './components/new-receipt/new-receipt.component';
 import { HelpFormComponent } from './components/help-form/help-form.component';
 import { SpecialsComponent } from './components/specials/specials.component';
@@ -113,7 +112,6 @@ const routes: Routes = [
 	{ path: 'graph', loadChildren: () => import('./modules/graph/graph.module').then(m => m.GraphModule) },
 	{ path: 'help', component: HelpFormComponent },
 	{ path: 'home', component: HomeComponent },
-	{ path: 'item-extra-report-component', component: ItemExtraReportComponent },
 	{ path: 'login', component: LoginComponent },
 	{ path: 'mobilitydashbord', component: MobilitydashbordComponent },
 	{ path: 'mobilitydashbord-B2B', component: MobilitydashbordComponent },

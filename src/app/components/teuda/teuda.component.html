@@ -315,7 +315,7 @@
 						<button class="order-step__block-button" (click)="showHideFirstStepFunctionNext()">המשך</button>
 					</div>
 				</div>
-				<div class="order-step__row row">
+				<div class="order-step__row row" *ngIf="!isReclamationOrder">
 					<div class="order-step__item" (click)="showHideSecondStepFunction()">
 						<div class="order-step__item-number">2</div>
 						<div class="order-step__item-title">פרטים נוספים</div>
@@ -447,7 +447,7 @@
 						<button class="order-step__block-button" (click)="showHideSecondStepFunctionNext()">המשך</button>
 					</div>
 				</div>
-				<div class="order-step__row row" *ngIf="_ss.CustomerInformation.FinishTeudaScreen !== '1'">
+				<div class="order-step__row row"  *ngIf="!isReclamationOrder">
 					<div class="order-step__item" (click)="showHideThreeStepFunction()">
 						<div class="order-step__item-number">3</div>
 						<div class="order-step__item-title">הערות</div>
@@ -555,35 +555,113 @@
 						<button class="order-step__block-button" (click)="showHideThreeStepFunctionNext()">המשך</button>
 					</div>
 				</div>
-				<div class="order-step__row row" *ngIf="_ss.CustomerInformation.FinishTeudaScreen !== '1'">
-					<div class="order-step__item" (click)="showHideFourStepFunction()">
+				<div class="order-step__row row" >
+					<div class="order-step__item" (click)="showHideFourStepFunction()" >
 						<div class="order-step__item-number">4</div>
-						<div class="order-step__item-title">חתימה</div>
+						<div class="order-step__item-title">{{isReclamationOrder ? 'פרטים' : 'חתימה'}}</div>
 						<div class="order-step__item-edit"></div>
 					</div>
 					<div class="order-step__block" *ngIf="showHideFourStep === true">
-						<div class="order-step__block-row">
-							<div class="order-step__block-row-title">חתימה</div>
-							<textarea class="order-step__block-row-textatea order-step__block-row-textatea_delete"></textarea>
-							<div class="order-step__block-row-delete"></div>
-						</div>
-						<div class="order-step__block-row order-step__block-row_border-none">
-							<div class="order-step__block-row-title">מאשר</div>
-							<input class="order-step__block-row-input" type="text" />
-						</div>
-						<div class="order-step__block-row" *ngIf="_ss.CustomerInformation.CustNum === '10093' && _ss.AgentIdConnected === '8011'">
-							<div class="order-step__block-row-title">תמונות רקלמציה</div>
-							<input class="order-step__block-row-input" [ngClass]="{'success':images.image1}" type="file" accept="image/*" capture="camera" (change)="setImage($event,1)">
-							<input class="order-step__block-row-input"  [ngClass]="{'success':images.image2}" type="file" accept="image/*" capture="camera" (change)="setImage($event,2)">
-							<input class="order-step__block-row-input"  [ngClass]="{'success':images.image3}" type="file" accept="image/*" capture="camera" (change)="setImage($event,3)">
-							<input class="order-step__block-row-input"  [ngClass]="{'success':images.image4}" type="file" accept="image/*" capture="camera" (change)="setImage($event,4)">
 
-							<!-- <button mat-raised-button color="primary" type="button" (click)="handleFileUpload()">העלה</button> -->
-						</div>
-						<div class="full-width-and-center">
-							<button class="order-cart-gray__block-button order-cart-gray__block-button_gray" (click)="SaveTeudaFunction()" *ngIf="!Mode">שמור</button>
-						</div>
-						<button [disabled]="_ss.CustomerInformation.CustNum === '10093' && _ss.AgentIdConnected === '8011' && !images.image1" [ngClass]="{'order-step__block-button_green':_ss.CustomerInformation.CustNum !== '10093' || (_ss.AgentIdConnected !== '8011' || images.image1)}" class="order-step__block-button order-step__block-button_green" *ngIf="Mode" (click)="SendTeudaFunction()">שלח {{ this._ss.DocTypeName }}</button>
+						<ng-container *ngIf="!isReclamationOrder;else reclamationBlock">
+							<div class="order-step__block-row">
+								<div class="order-step__block-row-title">חתימה</div>
+								<textarea class="order-step__block-row-textatea order-step__block-row-textatea_delete"></textarea>
+								<div class="order-step__block-row-delete"></div>
+							</div>
+							<div class="order-step__block-row order-step__block-row_border-none">
+								<div class="order-step__block-row-title">מאשר</div>
+								<input class="order-step__block-row-input" type="text" />
+							</div>
+						</ng-container>
+
+						<ng-template #reclamationBlock>
+							<form [formGroup]="reclamationForm" dir="rtl" autocomplete="off">
+
+								<mat-form-field appearance="fill" >
+									<mat-label>BODY</mat-label>
+									<select matNativeControl formControlName="BODY">
+									  <option value="" selected></option>
+									  <option *ngFor="let car of cars" [value]="car.value">
+										  {{car.viewValue}}
+									  </option>
+									</select>
+									<mat-error>שדה זה הינו חובה</mat-error>
+								</mat-form-field>
+								<mat-form-field appearance="fill">
+									<mat-label>LOCATION</mat-label>
+									<select matNativeControl  formControlName="LOCATION">
+									  <option value="" selected></option>
+									  <option *ngFor="let car of cars" [value]="car.value">
+										 {{car.viewValue}}
+										</option>
+									</select>
+									<mat-error>שדה זה הינו חובה</mat-error>
+								 </mat-form-field>
+								 <mat-form-field appearance="fill">
+									<mat-label>TAKALA</mat-label>
+									<select matNativeControl formControlName="TAKALA">
+									  <option value="" selected></option>
+									  <option *ngFor="let car of cars" [value]="car.value">
+										 {{car.viewValue}}
+									  </option>
+									</select>
+								 </mat-form-field>
+								 <mat-form-field appearance="fill">
+									<mat-label>ANS</mat-label>
+									<select matNativeControl formControlName="ANS">
+									  <option value="" selected></option>
+									  <option *ngFor="let car of cars" [value]="car.value">
+										  {{car.viewValue}}
+										</option>
+									</select>
+									<mat-error>שדה זה הינו חובה</mat-error>
+								 </mat-form-field>
+
+								 <mat-form-field appearance="fill" hintLabel="מקסימום 20 תווים">
+									<mat-label>CarNum</mat-label>
+									<input type="text" maxlength="20" #carNum matInput formControlName="CarNum" placeholder="CarNum">
+									<mat-error>שדה זה הינו חובה</mat-error>
+									<mat-hint align="end">{{carNum.value?.length || 0}}/20</mat-hint>
+								 </mat-form-field>
+								 <mat-form-field appearance="fill">
+									<mat-label>RDR</mat-label>
+									<input type="text" matInput formControlName="RDR" placeholder="RDR">
+									<mat-error>שדה זה הינו חובה</mat-error>
+								 </mat-form-field>
+								 <mat-form-field appearance="fill">
+									<mat-label>RDM</mat-label>
+									<input type="text" matInput formControlName="RDM" placeholder="RDM">
+									<mat-error>שדה זה הינו חובה</mat-error>
+								 </mat-form-field>
+								 <mat-form-field appearance="fill">
+									<mat-label>RDL</mat-label>
+									<input type="text" matInput formControlName="RDL" placeholder="RDL">
+									<mat-error>שדה זה הינו חובה</mat-error>
+								 </mat-form-field>
+								 <mat-form-field appearance="fill">
+									<mat-label>DOT</mat-label>
+									<input type="text" matInput formControlName="DOT" placeholder="DOT">
+									<mat-error>שדה זה הינו חובה</mat-error>
+								 </mat-form-field>
+								 <mat-form-field appearance="fill">
+									<mat-label>SN</mat-label>
+									<input type="text" matInput formControlName="SN" placeholder="CarNum">
+									<mat-error>שדה זה הינו חובה</mat-error>
+								 </mat-form-field>
+							</form>
+							<div class="order-step__block-row">
+								<div class="order-step__block-row-title">תמונות רקלמציה</div>
+								<input class="order-step__block-row-input" [ngClass]="{'success':images.image1}" type="file" accept="image/*" capture="camera" (change)="setImage($event,1)">
+								<input class="order-step__block-row-input"  [ngClass]="{'success':images.image2}" type="file" accept="image/*" capture="camera" (change)="setImage($event,2)">
+								<input class="order-step__block-row-input"  [ngClass]="{'success':images.image3}" type="file" accept="image/*" capture="camera" (change)="setImage($event,3)">
+								<input class="order-step__block-row-input"  [ngClass]="{'success':images.image4}" type="file" accept="image/*" capture="camera" (change)="setImage($event,4)">
+							</div>
+						</ng-template>
+							<div class="full-width-and-center">
+								<button class="order-cart-gray__block-button order-cart-gray__block-button_gray" (click)="SaveTeudaFunction()" *ngIf="!Mode">שמור</button>
+							</div>
+						<button [disabled]="isReclamationOrder && !images.image1 && reclamationForm.invalid" [ngClass]="{'order-step__block-button_green':!isReclamationOrder || (images.image1 && reclamationForm.valid)}" class="order-step__block-button order-step__block-button_green" *ngIf="Mode" (click)="SendTeudaFunction()">שלח {{ this._ss.DocTypeName }}</button>
 					</div>
 				</div>
 			</div>

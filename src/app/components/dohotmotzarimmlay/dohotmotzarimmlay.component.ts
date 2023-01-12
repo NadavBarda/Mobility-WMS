@@ -139,7 +139,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
           this.refreshSubjects()
 
           setTimeout(() => {
-            this.SortMlay()
+            this.sort('Stock','AllProducts')
             this.Loading = false
           }, 1000);
 
@@ -151,7 +151,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
           this.refreshSubjects()
 
           setTimeout(() => {
-            this.SortMlay()
+            this.sort('Stock','AllProducts')
             this.Loading = false
           }, 1000);
 
@@ -210,80 +210,45 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     this.router.navigate(['dohot-motzarim'])
   }
 
-  public SortMlay() {
+  sortArr = [true, true, false,false]
 
-    this.IdOne = false
-    this.NameOne = false
-    this.PriceOne = false
+  sort(valueToSortBy:string,arrayToSort:string){
+    const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
+
+    let bool: boolean, i: number;
+
+    switch (valueToSortBy) {
+      case 'Product_Name':
+        i = 0
+        break;
+      case 'Stock':
+        i = 1
+        break;
+      case 'Price':
+        i = 2
+        break;
+      case 'ProductId':
+        i = 3
+        break;
+
+      default:
+        console.log('I should never return');
+        return
+    }
+    bool = this.sortArr[i]
+    this.sortArr = this.sortArr.map(_=>false)
+
+    this.sortArr[0] = bool
 
 
-    if (this.MlayOne === false) {
-      this.AllProducts.sort(function (a, b) {
-        return a.Stock - b.Stock;
-      });
-      this.MlayOne = true
+    if (bool) {
+      this[arrayToSort].sort((a,b)=>new Intl.Collator('he',opt).compare(b[valueToSortBy],a[valueToSortBy]));
     } else {
-      this.AllProducts.sort(function (a, b) {
-        return b.Stock - a.Stock;
-      });
-      this.MlayOne = false
+      this[arrayToSort].sort((a,b)=>new Intl.Collator('he',opt).compare(a[valueToSortBy],b[valueToSortBy]));
     }
 
-  }
+    this.sortArr[i] = !bool
 
-  public SortName() {
-
-    this.MlayOne = false
-    this.IdOne = false
-    this.PriceOne = false
-
-
-    if (this.NameOne === false) {
-      this.AllProducts.sort((a, b) => new Intl.Collator('he').compare(a.Product_Name, b.Product_Name));
-    } else {
-      this.AllProducts.sort((a, b) => new Intl.Collator('he').compare(b.Product_Name, a.Product_Name));
-    }
-
-    this.NameOne = !this.NameOne
-
-  }
-
-  public SortId() {
-
-    this.MlayOne = false
-    this.NameOne = false
-    this.PriceOne = false
-
-
-    if (this.IdOne === false) {
-      this.AllProducts.sort((a, b) => new Intl.Collator('he').compare(a.ProductId, b.ProductId));
-    } else {
-      this.AllProducts.sort((a, b) => new Intl.Collator('he').compare(b.ProductId, a.ProductId));
-    }
-
-    this.IdOne = !this.IdOne
-
-  }
-
-  sortPrice() {
-
-    this.IdOne = false
-    this.NameOne = false
-    this.MlayOne = false
-
-
-    if (this.PriceOne === false) {
-      this.AllProducts.sort(function (a, b) {
-        return a.Price - b.Price;
-      });
-
-    } else {
-      this.AllProducts.sort(function (a, b) {
-        return b.Price - a.Price;
-      });
-    }
-
-    this.PriceOne = !this.PriceOne
   }
 
 

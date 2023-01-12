@@ -123,6 +123,24 @@ export class TeudaComponent implements OnInit {
 
 	shouldOverrideAgentProductQuantities = false;
 
+	isReclamationOrder = false;
+
+	reclamationForm = this._fb.group({
+		CarNum: [null, Validators.required],
+		BODY: [null, Validators.required],
+		LOCATION: [null, Validators.required],
+		TAKALA: [null, Validators.required],
+		ANS: [null, Validators.required],
+		RDR: [null, Validators.required],
+		RDM: [null, Validators.required],
+		RDL: [null, Validators.required],
+		DOT: [null, Validators.required],
+		SN: [null, Validators.required],
+	});
+
+	cars=[]
+
+
 	requestErrorAndAllOrderLength = 'קיימת בעיה בשליחת ' + this._ss.DocTypeName + '. תעודתך נשמרה ותוכל לנסות לשלוח אותה שוב במועד מאוחר יותר.';
 	requestDelayedButMaybePassed = this._ss.DocTypeName + ' מספר ' + this.teudanumToDisplay + ' מתעכבת בשליחה אך ייתכן שעברה בהצלחה. מומלץ לברר במערכת לגבי מצבה.';
 
@@ -136,7 +154,7 @@ export class TeudaComponent implements OnInit {
 
 		//TODO
 		//? Check why this is here. Was date pipe not known to developer?
-		//! Is necessary for db. don't know how to deal with datetime 
+		//! Is necessary for db. don't know how to deal with datetime
 		this.Date.setHours(this.Date.getHours() + 2);
 
 		console.log({ Doctype: this._ss.DocType });
@@ -156,6 +174,11 @@ export class TeudaComponent implements OnInit {
 		if (this._ss.DocType === null || this._ss.DocTypeName === null || this._ss.DocType === undefined || this._ss.DocTypeName === undefined) {
 			this.router.navigate(['clients']);
 		} else {
+
+			if (this._ss.DocType === 555) {
+				this.isReclamationOrder = true;
+			}
+
 			if (this._ss.CustNum === '10348') {
 				this._ss.Heara1 = 1;
 			}
@@ -1677,6 +1700,13 @@ export class TeudaComponent implements OnInit {
 
 	public showHideFirstStepFunctionNext() {
 		window.scrollTo(0, 0);
+
+		if (this.isReclamationOrder){
+			this.showHideFirstStep = false;
+			this.showHideFourStep = true;
+			return
+		}
+
 		this.showHideFirstStep = false;
 		this.showHideSecondStep = true;
 	}

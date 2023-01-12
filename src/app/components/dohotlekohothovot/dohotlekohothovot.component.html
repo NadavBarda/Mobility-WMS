@@ -96,11 +96,11 @@
 						<th
 							class="report-table__table-head-name sortable-clickable"
 							[style.width.px]="longestName > 24 ? (windowWidth > 768 ? longestName * 11 : longestName * 8) : null"
-							(click)="SortName()">
+							(click)="sort('Client_Name','AllClients')">
 							שם לקוח
 						</th>
-						<th class="report-table__table-head-code sortable-clickable" (click)="SortId()">קוד לקוח</th>
-						<th class="report-table__table-head-quantity sortable-clickable" (click)="SortMlay()">חוב</th>
+						<th class="report-table__table-head-code sortable-clickable" (click)="sort('ClientId','AllClients')">קוד לקוח</th>
+						<th class="report-table__table-head-quantity sortable-clickable" (click)="sort('COD','AllClients')">חוב</th>
 						<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys > 1">חברה</th>
 						<th class="report-table__table-head-quantity" *ngIf="isAdmin">סמן</th>
 					</tr>

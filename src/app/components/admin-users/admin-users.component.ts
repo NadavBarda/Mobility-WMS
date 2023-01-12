@@ -21,19 +21,19 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
-  public Teudot
-  public AllTeudotReset
+  Teudot
+  AllTeudotReset
 
-  public TeudotTableEach
-  public LoaingConfirm = false
-  public TotalArrayChecked = 0
-  public TotalArray = 0
-  public HasMultipleCompanys
-  public SeeTrucks = '0'
-  public Admin
+  TeudotTableEach
+  LoaingConfirm = false
+  TotalArrayChecked = 0
+  TotalArray = 0
+  HasMultipleCompanys
+  SeeTrucks = '0'
+  Admin
 
-  public AgentsForAdminArray
-  public FilterTeudot = []
+  AgentsForAdminArray
+  FilterTeudot = []
 
   showLogoutPopup = false;
   burgerMenu = false;
@@ -274,9 +274,9 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
   sortArr = [false, false, false, false]
 
-  sort(valueToSortBy: string, arrayToSort: string, numberInstead = false) {
-    let bool
-    let i
+  sort(valueToSortBy: string, arrayToSort: string) {
+    const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
+		let bool: boolean, i: number;
 
     switch (valueToSortBy) {
       case 'UserName':
@@ -301,23 +301,13 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
     this.sortArr[0] = bool
 
-    if (numberInstead) {
 
-      if (bool) {
-        this[arrayToSort].sort((a, b) => +a[valueToSortBy] - +b[valueToSortBy])
-      } else {
-        this[arrayToSort].sort((a, b) => +b[valueToSortBy] - +a[valueToSortBy])
-      }
+    if (bool) {
+      this[arrayToSort].sort((a, b) => new Intl.Collator('he',opt).compare(b[valueToSortBy], a[valueToSortBy]));
+    } else {
+      this[arrayToSort].sort((a, b) => new Intl.Collator('he',opt).compare(a[valueToSortBy], b[valueToSortBy]));
     }
 
-    if (!numberInstead) {
-
-      if (bool) {
-        this[arrayToSort].sort((a, b) => new Intl.Collator('he').compare(b[valueToSortBy], a[valueToSortBy]));
-      } else {
-        this[arrayToSort].sort((a, b) => new Intl.Collator('he').compare(a[valueToSortBy], b[valueToSortBy]));
-      }
-    }
 
     this.sortArr[i] = !bool
 
