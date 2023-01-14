@@ -283,6 +283,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		  this._ss.SeeArizot = false
 		}
 
+
+		if (this._ss.isLocalhost && this._ss.CustomerInformation.CustNum === '20520'){
+			this._ss.CustomerInformation.SkipRequest = '1'
+		}
+
 		// if (this._ss.CustomerInformation.CustNum === '20380'){
 		//   console.log('object');
 		//   this._ss.CustomerInformation.ShowProduct = '8'
