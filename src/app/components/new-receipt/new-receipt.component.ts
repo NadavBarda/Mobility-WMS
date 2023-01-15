@@ -283,6 +283,9 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			});
 		}
 
+		// Server doesn't work with timezones, so we add 2 hours to the date
+		const twoHoursInMiliseconds = 2 * 60 * 60 * 1000
+
 		for (const chq of this._receipt.chequesArray) {
 			body.receiptArray.push({
 				Sug: 2,
@@ -292,7 +295,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 				Bank: chq.bank + '',
 				Snif: chq.branch + '',
 				AccountNum: chq.accountNumber + '',
-				PayDate: chq.dueDate,
+				PayDate: new Date(chq.dueDate.getTime() + twoHoursInMiliseconds),
 				PayTotal: chq.amount,
 				HeshNum: '0',
 				HeshType: '0',

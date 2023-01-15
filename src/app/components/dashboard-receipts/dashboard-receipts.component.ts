@@ -64,8 +64,8 @@ export class DashboardReceiptsComponent implements OnInit {
 
 	minDate = new Date();
 
-	Doc: Set<string> = new Set();
-	DocArr = [];
+	// Doc: Set<string> = new Set();
+	// DocArr = [];
 
 	AgentSet: Set<string> = new Set();
 	AgentArray = [];
@@ -179,7 +179,7 @@ export class DashboardReceiptsComponent implements OnInit {
 			this.getAllReceipts();
 		}
 
-		this.form.controls['Search'].valueChanges.pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
+		this.form.controls['Search'].valueChanges.pipe( distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
 			this.TotalArray = 0;
 			this.TotalArrayChecked = 0;
 			this.ArrayChecked = [];
@@ -198,14 +198,16 @@ export class DashboardReceiptsComponent implements OnInit {
 				for (let i = 0; i < this._receipt.receipts.length; i++) {
 					let counter = 0;
 
-					const { Client_Name, DocNewNum, DocNum } = this._receipt.receipts[i];
+					const { Client_Name, DocNewNum, DocNum,ClientID } = this._receipt.receipts[i][0];
 
 					const Client_NameWithoutSpaces = (Client_Name || '').replace(/\s/g, '').toLowerCase(),
 						DocNewNumWithoutSpaces = (DocNewNum || '').replace(/\s/g, '').toLowerCase(),
 						DocNumWithoutSpaces = (DocNum || '').replace(/\s/g, '').toLowerCase(),
+						ClientIDWithoutSpaces = (ClientID || '').replace(/\s/g, '').toLowerCase(),
 						allStrings =
 							typeof Client_NameWithoutSpaces === 'string' &&
 							typeof DocNewNumWithoutSpaces === 'string' &&
+							typeof ClientIDWithoutSpaces === 'string' &&
 							typeof DocNumWithoutSpaces === 'string';
 
 					// V8 optimizes this if statement, maybe
@@ -214,6 +216,7 @@ export class DashboardReceiptsComponent implements OnInit {
 							if (
 								(Client_NameWithoutSpaces && Client_NameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
 								(DocNewNumWithoutSpaces && DocNewNumWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+								(ClientIDWithoutSpaces && ClientIDWithoutSpaces.indexOf(splitValue[j]) > -1) ||
 								(DocNumWithoutSpaces && DocNumWithoutSpaces.indexOf(splitValue[j]) > -1)
 							) {
 								counter++;
@@ -231,7 +234,7 @@ export class DashboardReceiptsComponent implements OnInit {
 				// );
 
 				for (let x = 0; x < this.receipts.length; x++) {
-					this.TotalArray += this.receipts[x].TeudaTotalSum;
+					this.TotalArray += this.receipts[x][0].DocTotal;
 				}
 				return;
 			}
@@ -239,7 +242,7 @@ export class DashboardReceiptsComponent implements OnInit {
 			this.receipts = this._receipt.receipts;
 
 			for (let x = 0; x < this.receipts.length; x++) {
-				this.TotalArray += this.receipts[x].TeudaTotalSum;
+				this.TotalArray += this.receipts[x][0].DocTotal;
 			}
 
 			this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
@@ -324,14 +327,14 @@ export class DashboardReceiptsComponent implements OnInit {
 				element.cheque = element.find(el => el.Sug === 2);
 
 				// Sets for search parameters
-				this.Doc.add(element[0].TeudaTypeName);
+				// this.Doc.add(element[0].TeudaTypeName);
 				this.AgentSet.add(element[0].AgentID);
 				this.statusSet.add(element[0].TeudaStatus);
 
 				this.TotalArray += element[0].PayTotal;
 			}
 
-			this.DocArr = [...this.Doc];
+			// this.DocArr = [...this.Doc];
 			this.AgentArray = [...this.AgentSet];
 			this.statusArray = [...this.statusSet];
 		} catch (error) {
@@ -341,70 +344,68 @@ export class DashboardReceiptsComponent implements OnInit {
 		}
 	}
 
-	// dateInvalid = false;
+	dateInvalid = false;
 
-	// handleDateChange(val) {
-	// 	console.log(val);
-	// 	if (val == 'from') {
-	// 		this.dateInvalid = this.form.controls['FromDate'].invalid || this.form.controls['ToDate'].invalid;
-	// 		console.log({ dateInvalid: this.dateInvalid, from: this.form.controls['FromDate'].invalid, to: this.form.controls['ToDate'].invalid });
-	// 	} else {
-	// 		if (!this.form.controls['FromDate'].value || new Date(this.form.controls['FromDate'].value).getTime() > new Date(this.form.controls['ToDate'].value).getTime()) {
-	// 			const msg = !this.form.controls['FromDate'].value ? "ערך 'מתאריך' אינו תקין" : "ערך 'עד תאריך' אינו יכול להיות קטן מערך 'מתאריך'";
-	// 			alert(msg);
-	// 			this.dateInvalid = true;
-	// 			this.form.controls['ToDate'].reset();
-	// 		} else {
-	// 			this.dateInvalid = false;
-	// 		}
-	// 	}
-	// }
+	handleDateChange(val) {
 
-	// handleAdvancedSearch() {
-	// 	// Make search input text disappear without triggering valueChanges()
-	// 	(this.document.querySelector('#search-Input') as HTMLInputElement).value = '';
+		if (val == 'from') {
+			this.dateInvalid = this.form.controls['FromDate'].invalid || this.form.controls['ToDate'].invalid;
 
-	// 	this.TotalArray = 0;
-	// 	this.TotalArrayChecked = 0;
-	// 	this.ArrayChecked = [];
+		} else {
+			if (!this.form.controls['FromDate'].value || new Date(this.form.controls['FromDate'].value).getTime() > new Date(this.form.controls['ToDate'].value).getTime()) {
+				const msg = !this.form.controls['FromDate'].value ? "ערך 'מתאריך' אינו תקין" : "ערך 'עד תאריך' אינו יכול להיות קטן מערך 'מתאריך'";
+				alert(msg);
+				this.dateInvalid = true;
+				this.form.controls['ToDate'].reset();
+			} else {
+				this.dateInvalid = false;
+			}
+		}
+	}
 
-	// 	const { FromDate, ToDate, DocType, Agent, Status } = this.form.value;
+	handleAdvancedSearch() {
+		// Make search input text disappear without triggering valueChanges()
+		(this.document.querySelector('#search-Input') as HTMLInputElement).value = '';
 
-	// 	console.log({ FromDate, ToDate, DocType, Agent, Status });
-	// 	console.log({ docarr: this.DocArr });
+		this.TotalArray = 0;
 
-	// 	this.Teudot = this.teudotOriginalResponse;
 
-	// 	const day = 1000 * 60 * 60 * 24;
 
-	// 	//Can't submit without both, but whatever
-	// 	if (FromDate && ToDate) {
-	// 		// Changed from TeudaSupplyDate
-	// 		const dateToSearch = this._ss.CustomerInformation.CustChange2 === '1' ? 'SupplyDate' : 'TeudaDate';
+		const { FromDate, ToDate, Agent, Status } = this.form.value;
 
-	// 		this.Teudot = this.Teudot.filter(td => new Date(td[dateToSearch]).getTime() >= new Date(FromDate).getTime() && new Date(td[dateToSearch]).getTime() <= new Date(ToDate).getTime() + day);
-	// 	}
+		console.log(this.form.value);
 
-	// 	if (DocType) {
-	// 		this.Teudot = this.Teudot.filter(td => DocType.includes(td.TeudaTypeName));
-	// 	}
 
-	// 	if (Agent) {
-	// 		this.Teudot = this.Teudot.filter(td => Agent.includes(td.AgentID));
-	// 	}
+		this.receipts = this._receipt.receipts;
 
-	// 	if (Status) {
-	// 		this.Teudot = this.Teudot.filter(td => Status.includes(td.Status));
-	// 	}
+		const day = 1000 * 60 * 60 * 24;
 
-	// 	this.showFilterPopup = false;
+		//Can't submit without both, but whatever
+		if (FromDate && ToDate) {
+			// Changed from TeudaSupplyDate
+			const dateToSearch = 'CreateDate';
 
-	// 	for (let x = 0; x < this.Teudot.length; x++) {
-	// 		this.TotalArray += this.Teudot[x].TeudaTotalSum;
-	// 	}
+			this.receipts = this.receipts.filter(td =>
+				new Date(td[0][dateToSearch]).getTime() >= new Date(FromDate).getTime() &&
+			new Date(td[0][dateToSearch]).getTime() <= new Date(ToDate).getTime() + day);
+		}
 
-	// 	this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
-	// }
+		if (Agent && Agent.length) {
+			this.receipts = this.receipts.filter(td => Agent.includes(td[0].AgentID));
+		}
+
+		if (Status && Status.length) {
+			this.receipts = this.receipts.filter(td => Status.includes(td[0].TeudaStatus));
+		}
+
+		this.showFilterPopup = false;
+
+		for (let x = 0; x < this.receipts.length; x++) {
+			this.TotalArray += this.receipts[x][0].PayTotal;
+		}
+
+
+	}
 
 	SearchClear() {
 		if (this.form.controls['Search'].value) {
@@ -426,15 +427,13 @@ export class DashboardReceiptsComponent implements OnInit {
 		this.TotalArray = 0;
 		this.TotalArrayChecked = 0;
 		this.ArrayChecked = [];
-		this.Teudot = [];
+		this.receipts = [];
 
-		this.Teudot = this.teudotOriginalResponse;
+		this.receipts = this._receipt.receipts;
 
-		for (let x = 0; x < this.Teudot.length; x++) {
-			this.TotalArray += this.Teudot[x].TeudaTotalSum;
+		for (let x = 0; x < this.receipts.length; x++) {
+			this.TotalArray += this.receipts[x][0].PayTotal;
 		}
-
-		this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
 	}
 
 	// public ProductsToEdit;

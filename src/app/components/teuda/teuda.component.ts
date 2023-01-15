@@ -140,12 +140,7 @@ export class TeudaComponent implements OnInit {
 
 	cars = [];
 
-	reclamationLists = {
-		BODY: [],
-		LOCATION: [],
-		TAKALA: [],
-		ANS: [],
-	}
+	reclamationLists: { BODY?: string[]; LOCATION?: string[]; TAKALA?: string[]; ANS?: string[] } = {};
 
 	requestErrorAndAllOrderLength = 'קיימת בעיה בשליחת ' + this._ss.DocTypeName + '. תעודתך נשמרה ותוכל לנסות לשלוח אותה שוב במועד מאוחר יותר.';
 	requestDelayedButMaybePassed = this._ss.DocTypeName + ' מספר ' + this.teudanumToDisplay + ' מתעכבת בשליחה אך ייתכן שעברה בהצלחה. מומלץ לברר במערכת לגבי מצבה.';
@@ -179,13 +174,32 @@ export class TeudaComponent implements OnInit {
 		if (this._ss.DocType === null || this._ss.DocTypeName === null || this._ss.DocType === undefined || this._ss.DocTypeName === undefined) {
 			this.router.navigate(['clients']);
 		} else {
-			if (this._ss.DocType === 555) {
+			if (this._ss.DocType === 555 || this.isReclamationOrder) {
 				this.isReclamationOrder = true;
 
-				this._ss.handleGetListsOfSelectForReclamation().subscribe({
-					next:(res) => {
-
-					}});
+				this._ss.handleGetReasonsOfSelectForReclamation().subscribe({
+					next: res => {
+						if (res.recordset && res.recordset.length > 0) {
+							res.recordset.reduce((acc, curr) => {
+								if (acc[curr.FieldId] === undefined) {
+									acc[curr.FieldId] = [];
+								}
+								acc[curr.FieldId].push(curr.Reason);
+								return acc;
+							}, this.reclamationLists);
+						} else {
+							alert('ישנה בעיה בטעינת סיבות רקלמציה. אנא נסה שוב מאוחר יותר.');
+							history.back();
+						}
+					},
+					error: err => {
+						alert('ישנה בעיה בטעינת סיבות רקלמציה. אנא נסה שוב מאוחר יותר.');
+						history.back();
+					},
+				});
+			}
+			if (this._ss.isLocalhost && this._ss.CustomerInformation.CustNum === '10093') {
+				this.isReclamationOrder = true;
 			}
 
 			if (this._ss.CustNum === '10348') {
@@ -736,28 +750,27 @@ export class TeudaComponent implements OnInit {
 
 	public YehidotPlus(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, qt, BS) {
 		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
-			return 
-		} 
+			return;
+		}
+		this.form.controls['Arizot'].reset();
+		this.form.controls['Yehidot'].reset();
+
+		let check =
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack +
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity;
+
+		if (BS === 1 && Stock === check) {
 			this.form.controls['Arizot'].reset();
 			this.form.controls['Yehidot'].reset();
-
-			let check =
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack +
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity;
-
-			if (BS === 1 && Stock === check) {
-				this.form.controls['Arizot'].reset();
-				this.form.controls['Yehidot'].reset();
-				this.StockAlert = true;
-			} else {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity += 1;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity *
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-			}
-			this.GeneralFunction();
-		
+			this.StockAlert = true;
+		} else {
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity += 1;
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity *
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
+			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+		}
+		this.GeneralFunction();
 	}
 
 	public YehidotMinus(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, qt, BS) {
@@ -1918,6 +1931,56 @@ export class TeudaComponent implements OnInit {
 				return;
 			}
 		}
+	}
+
+	handleReclamationOrder() {
+		console.log('object');
+		if (this.reclamationForm.invalid) {
+			this.reclamationForm.markAllAsTouched();
+			return;
+		}
+
+		const body = {
+			...this.reclamationForm.value,
+			RekID: this.AllOrder[0].TeudaNum,
+			PIC1: this.images.image1.name,
+			PIC2: this.images.image2.name,
+			PIC3: this.images.image3.name,
+			PIC4: this.images.image4.name,
+			ProductId: this.AllOrder[0].ProductId,
+			ProductQty: this.AllOrder[0].TeudaQuantity,
+			ClientId: this._ss.OneClientInfo.ClientId,
+			CreateDate: this.AllOrder[0].TeudaCreateDate,
+			AgentId: this._ss.AgentIdConnected,
+		};
+
+		this._ss.handleReclamationOrder(body).subscribe({
+			next: res => {
+				if (res === 'RequestError' || res === 'ConnectionError') {
+					alert('ישנה בעיה בשרת, אנא נסה שנית מאוחר יותר');
+					return;
+				}
+
+				this.BackArrowPop = true;
+				this.OrderGood = true;
+				this._ss.OrderInProcess = false;
+				this.Vorder = true;
+				this._ss.TeudotDetails = null;
+				this._ss.Teudot = null;
+				this._ss.TeudotAll = null;
+				this.AllOrder = [];
+				this.TotalSumOAllOrder = 0;
+
+				for (let x = 0; x < this.AllClients.length; x++) {
+					if (this._ss.OneClientInfo.ClientId === this.AllClients[x].ClientId) {
+						this._ss.OneClientInfo.CustDiscount = this.AllClients[x].CustDiscount;
+					}
+				}
+			},
+			error: err => {
+				alert('ישנה תקלת תקשורת, אנא נסה שנית');
+			},
+		});
 	}
 }
 

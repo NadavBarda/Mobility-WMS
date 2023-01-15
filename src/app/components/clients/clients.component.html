@@ -109,7 +109,7 @@
 							<div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
 
 							<div class="shop__card-block shop__card-block_center">
-								<p style="position: absolute; top: -21px" *ngIf="(ac.Azmana || ac.Ahzara || ac.Azaha) && _ss.CustomerInformation.CustSeePrice !== '1'">
+								<p style="position: absolute; top: -21px" *ngIf="(ac.Azmana || ac.Ahzara || ac.Azaha) && _ss.CustomerInformation.CustSeePrice !== '1' && ac.DSP !== 2">
 									<span style="color: var(--valid-color); margin: 0 5px" *ngIf="ac.Azmana">{{ ac.Azmana }}</span>
 									<span style="color: var(--invalid-color); margin: 0 5px" *ngIf="ac.Ahzara && !ac.Azmana">{{ ac.Ahzara }}</span>
 									<span style="color: var(--invalid-color); margin: 0 5px" *ngIf="ac.Azaha && !ac.Azmana && !ac.Ahzara">{{ ac.Azaha }}</span>
@@ -184,7 +184,7 @@
 							<div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
 
 							<div class="shop__card-block shop__card-block_center">
-								<p style="position: absolute; top: -21px" *ngIf="(ac.Azmana || ac.Ahzara || ac.Azaha) && _ss.CustomerInformation.CustSeePrice !== '1'">
+								<p style="position: absolute; top: -21px" *ngIf="(ac.Azmana || ac.Ahzara || ac.Azaha) && _ss.CustomerInformation.CustSeePrice !== '1' && ac.DSP !== 2">
 									<span style="color: var(--valid-color); margin: 0 5px" *ngIf="ac.Azmana">{{ ac.Azmana }}</span>
 									<span style="color: var(--invalid-color); margin: 0 5px" *ngIf="ac.Ahzara && !ac.Azmana">{{ ac.Ahzara }}</span>
 									<span style="color: var(--invalid-color); margin: 0 5px" *ngIf="ac.Azaha && !ac.Azmana && !ac.Ahzara">{{ ac.Azaha }}</span>

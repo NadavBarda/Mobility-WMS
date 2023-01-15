@@ -82,6 +82,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	windowWidth: number;
 	movingOffset = { x: 0, y: 0 };
 	document = document;
+	history = history;
 
 	agentsToGet = [];
 
@@ -108,7 +109,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	scrollY = 0;
 
-	history = history;
 
 	isB2BPage = location.pathname.includes('B2B');
 
@@ -155,6 +155,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			if (allClientsFromLS) {
 				this.allClients = JSON.parse(decompress(allClientsFromLS));
 			}
+
+			console.log(this.allClients);
 
 			if (localStorage.getItem('LocalSaveTrucksSent') !== null) {
 				this.LocalSaveTrucksSentHelp = localStorage.getItem('LocalSaveTrucksSent');
@@ -376,10 +378,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					this.AgentSet.add(this.Teudot[x].AgentID);
 					this.statusSet.add(this.Teudot[x].Status);
 				}
-
-				console.log('doc', this.Doc);
-				console.log('agentSet', this.AgentSet);
-				console.log('statusSet', this.statusSet);
 
 				this.HasMultipleCompanys = companiesSet.size > 1;
 

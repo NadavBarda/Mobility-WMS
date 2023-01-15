@@ -10,6 +10,11 @@ import { decompress } from 'lz-string';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
+type ReclamationReasonsResponse = {
+  FieldId: 'BODY' | 'LOCATION' | 'TAKALA' | 'ANS';
+	Reason: string;
+};
+
 // type LeanResponseFromExpress<T> = T[] | SQLErrorObject | SQLError | string
 
 
@@ -74,7 +79,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V625.7"
+   VersionNumber = "V625.8"
 
    SaveTeudotDohot = null
 
@@ -1234,8 +1239,8 @@ export class StoreService {
 
   }
 
-  handleGetListsOfSelectForReclamation() {
-    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reclamation/get-lists`)
+  handleGetReasonsOfSelectForReclamation() {
+    return this.http.get<SQLResponse<ReclamationReasonsResponse>>(`${this.CustomerInformation.CustServer}/mobil/reclamation/get-reasons`)
   }
 
   handleReclamationOrder(body) {

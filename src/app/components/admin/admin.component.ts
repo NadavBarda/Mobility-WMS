@@ -18,7 +18,9 @@ export class AdminComponent implements OnInit {
   public online
   public ShowCompanys
 
-  ngOnInit(): void {
+  hasAgentSalesProductsQuantitiesDates = false;
+
+  async ngOnInit() {
 
     window.scrollTo(0,0);
 
@@ -37,6 +39,11 @@ export class AdminComponent implements OnInit {
         this.router.navigate(['login'])
       }
  //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+ const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`)
+ if (res.status === 400){
+   this.hasAgentSalesProductsQuantitiesDates = true;
+ }
 
 
     this.HasMultipleCompanys = localStorage.getItem("HasMultipleCompanys")
