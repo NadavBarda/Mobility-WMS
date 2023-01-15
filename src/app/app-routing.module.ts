@@ -124,6 +124,7 @@ const routes: Routes = [
 	{ path: 'teuda', component: TeudaComponent },
 	{ path: 'reports', children:[
 		{ path: 'agent-sales-products-quantities', component: AgentSalesProductsQuantitiesDatesComponent },
+		{ path: 'agent-sales-products-quantities-admin', component: AgentSalesProductsQuantitiesDatesComponent },
 	] },
 	{ path: 'specials', component: SpecialsComponent },
 	{ path: 'developer-info', component: DeveloperInfoComponent },

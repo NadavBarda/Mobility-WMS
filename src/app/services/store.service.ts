@@ -10,6 +10,11 @@ import { decompress } from 'lz-string';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
+type ReclamationReasonsResponse = {
+  FieldId: 'BODY' | 'LOCATION' | 'TAKALA' | 'ANS';
+	Reason: string;
+};
+
 // type LeanResponseFromExpress<T> = T[] | SQLErrorObject | SQLError | string
 
 
@@ -74,7 +79,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V625.7"
+   VersionNumber = "V625.8"
 
    SaveTeudotDohot = null
 
@@ -1234,6 +1239,14 @@ export class StoreService {
 
   }
 
+  handleGetReasonsOfSelectForReclamation() {
+    return this.http.get<SQLResponse<ReclamationReasonsResponse>>(`${this.CustomerInformation.CustServer}/mobil/reclamation/get-reasons`)
+  }
+
+  handleReclamationOrder(body) {
+    return this.http.post(`${this.CustomerInformation.CustServer}/mobil/new-order/reclamation`, body)
+  }
+
 
   //=====================================================================================================================================================================================================================================================================>
   //DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
@@ -1276,16 +1289,17 @@ export class StoreService {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/editteuda/${value}`)
   }
 
-
    postTeudaProductEdits(body) {
     return this.http.post(this.CustomerInformation.CustServer + '/mobil/Editme', body, {
       headers: { 'Content-type': 'application/json' },
       responseType: "text"
     })
   }
+
    postTeudaStatusChange(value) {
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/editteudastatus/' + value)
   }
+
    postTeudaStatusChangeOnestring(value) {
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/edit-teuda-status-onestring/' + value)
   }
@@ -1293,6 +1307,7 @@ export class StoreService {
    deleteTeudaFromTeudaTable(teudaNum) {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-teuda-table/${teudaNum}`)
   }
+
    deleteTeudaFromOnestring(teudaNum) {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-onestring-table/${teudaNum}`)
   }

@@ -1179,6 +1179,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	OpenTeudaType(ClientId) {
 		this.shopFilterPop = true;
 
+								// הזמנה תמיד ראשונה ברשימת התעודות
+								this.DocTypePerClient.sort((a, b) => a.DocType === 11 ? -1 : 1);
+
 		this.AllProducts = decompress(localStorage.getItem('AllProducts'));
 		this.AllProducts = JSON.parse(this.AllProducts);
 
@@ -2879,7 +2882,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				} else {
 					this.AllOrder[x].TeudaDiscount = this._ss.OneClientInfo.CustDiscount || 0;
 				}
-				
+
 				let y = 100 - this._ss.OneClientInfo.CustDiscount;
 				y *= this.TotalSumOAllOrder;
 				y /= 100;

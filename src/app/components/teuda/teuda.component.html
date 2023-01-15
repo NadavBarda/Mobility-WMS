@@ -11,7 +11,7 @@
 									{{ this.AllOrder.length }}
 								</div>
 							</div>
-							<span class="header__basket-text" *ngIf="this._ss.SeeTotalPrice != 1">
+							<span class="header__basket-text" *ngIf="this._ss.SeeTotalPrice != 1&& _ss.OneClientInfo.DSP !== 2">
 								{{ this.TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}
 							</span>
 						</div>
@@ -77,7 +77,7 @@
 						<div class="order-cart-gray__block-title">סה“כ פריטים</div>
 						<div class="order-cart-gray__block-number">{{ this.AllOrder.length }}</div>
 					</div>
-					<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="this._ss.SeeTotalPrice != 1">
+					<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="this._ss.SeeTotalPrice != 1&& _ss.OneClientInfo.DSP !== 2">
 						<div class="order-cart-gray__block-title">סכום</div>
 						<div class="order-cart-gray__block-number order-cart-gray__block-number_price">{{ this.TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}</div>
 					</div>
@@ -177,16 +177,8 @@
 														placeholder="{{ ap.TeudaPackQuantity }}"
 														id="{{ ap.TeudaPackQuantity }}"
 														formControlName="Arizot"
-														*ngIf="ap.qt === 0 || ap.qt === 2 || shouldOverrideAgentProductQuantities" />
-													<input
-														class="order-product__product-block-count-input"
-														type="number"
-														min="0"
-														placeholder="{{ ap.TeudaPackQuantity }}"
-														id="{{ ap.TeudaPackQuantity }}"
-														formControlName="Arizot"
-														*ngIf="(ap.qt === 1 || ap.qt === 3) && !shouldOverrideAgentProductQuantities"
-														[attr.disabled]="true" />
+														[attr.disabled]="((ap.qt === 1 || ap.qt === 3) && !shouldOverrideAgentProductQuantities) || null" />
+
 												</form>
 												<button
 													class="order-product__product-block-count-button"
@@ -207,16 +199,7 @@
 														placeholder="{{ ap.TeudaQuantity }}"
 														id="Yehidot{{ ap.ProductId }}"
 														formControlName="Yehidot"
-														*ngIf="ap.qt === 0 || ap.qt === 3 || shouldOverrideAgentProductQuantities" />
-													<input
-														class="order-product__product-block-count-input"
-														type="number"
-														min="0"
-														placeholder="{{ ap.TeudaQuantity }}"
-														id="Yehidot{{ ap.ProductId }}"
-														formControlName="Yehidot"
-														*ngIf="(ap.qt === 1 || ap.qt === 2) && !shouldOverrideAgentProductQuantities"
-														[attr.disabled]="true" />
+														[attr.disabled]="(ap.qt === 1 || ap.qt === 2) && !shouldOverrideAgentProductQuantities"/>
 												</form>
 												<button
 													class="order-product__product-block-count-button"
@@ -225,7 +208,7 @@
 										</div>
 									</div>
 								</div>
-								<div class="order-step__product-block-row row">
+								<div class="order-step__product-block-row row"  *ngIf="_ss.OneClientInfo.DSP !== 2">
 									<div class="order-step__product-block-box">
 										<div class="order-step__product-block-box-title">מחיר יחידה</div>
 										<div class="order-step__product-block-box-price order-step__product-block-box-price_small">
@@ -242,14 +225,7 @@
 													type="number"
 													placeholder="{{ ap.PriceInInput | number : '1.0-2' : 'en-US' }}"
 													formControlName="ChangePrice"
-													*ngIf="(ap.BP === 0 && this.BlockChange === 0) || shouldOverrideAgentProductQuantities"
-													style="width: 70px; height: 30px; font-size: 15px" />
-												<input
-													type="number"
-													placeholder="{{ ap.PriceInInput | number : '1.0-2' : 'en-US' }}"
-													formControlName="ChangePrice"
-													*ngIf="(ap.BP === 1 || this.BlockChange === 1) && !shouldOverrideAgentProductQuantities"
-													[attr.disabled]="true"
+													[attr.disabled]="((ap.BP === 1 || this.BlockChange === 1) && !shouldOverrideAgentProductQuantities) || null"
 													style="width: 70px; height: 30px; font-size: 15px" />
 											</form>
 										</div>
@@ -277,19 +253,12 @@
 													type="number"
 													placeholder="{{ ap.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
 													formControlName="ChangeDiscount"
-													*ngIf="(ap.BD === 0 && this.BlockChange === 0) || shouldOverrideAgentProductQuantities"
-													style="width: 70px; height: 30px; font-size: 15px" />
-												<input
-													type="number"
-													placeholder="{{ ap.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
-													formControlName="ChangeDiscount"
-													*ngIf="(ap.BD === 1 || this.BlockChange === 1) && !shouldOverrideAgentProductQuantities"
-													[attr.disabled]="true"
+													[attr.disabled]="((ap.BD === 1 || this.BlockChange === 1) && !shouldOverrideAgentProductQuantities) || null"
 													style="width: 70px; height: 30px; font-size: 15px" />
 											</form>
 										</div>
 									</div>
-									<div class="order-step__product-block-box" *ngIf="this._ss.SeeTotalPrice != 1">
+									<div class="order-step__product-block-box" *ngIf="this._ss.SeeTotalPrice != 1 ">
 										<div class="order-step__product-block-box-title">סה"כ</div>
 										<div class="order-step__product-block-box-price order-step__product-block-box-price_green">
 											{{ ap.TeudaTotalRow | number : '1.0-2' : 'en-US' }}
@@ -357,9 +326,9 @@
 							</div>
 						</div>
 
-						<div class="order-step__block-row">
+						<div class="order-step__block-row"  *ngIf="_ss.OneClientInfo.DSP !== 2">
 							<div class="order-step__block-row-double">
-								<div class="order-step__block-row-title">סה“כ</div>
+								<div class="order-step__block-row-title">סה"כ</div>
 								<div class="order-step__block-row-text">{{ this.TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}</div>
 							</div>
 							<div class="order-step__block-row-double">
@@ -377,7 +346,7 @@
 								<div class="order-step__block-row-text">%{{ this.TotalSumOAllOrderProfit | number : '1.0-2' : 'en-US' }}</div>
 							</div>
 						</div>
-						<div class="order-step__block-row" *ngIf="Admin !== 'b2b'">
+						<div class="order-step__block-row" *ngIf="Admin !== 'b2b' && _ss.OneClientInfo.DSP !== 2">
 							<div class="order-step__block-row-double">
 								<div class="order-step__block-row-title">סה“כ לאחר הנחת לקוח</div>
 								<div class="order-step__block-row-text">{{ this.CustDiscountShow | number : '1.0-2' : 'en-US' }}</div>
@@ -576,14 +545,14 @@
 						</ng-container>
 
 						<ng-template #reclamationBlock>
-							<form [formGroup]="reclamationForm" dir="rtl" autocomplete="off">
+							<form [formGroup]="reclamationForm" dir="rtl" autocomplete="off" class="reclamation-form">
 
 								<mat-form-field appearance="fill" >
 									<mat-label>BODY</mat-label>
 									<select matNativeControl formControlName="BODY">
 									  <option value="" selected></option>
-									  <option *ngFor="let car of cars" [value]="car.value">
-										  {{car.viewValue}}
+									  <option *ngFor="let reason of reclamationLists.BODY" [value]="reason">
+										  {{reason}}
 									  </option>
 									</select>
 									<mat-error>שדה זה הינו חובה</mat-error>
@@ -592,8 +561,8 @@
 									<mat-label>LOCATION</mat-label>
 									<select matNativeControl  formControlName="LOCATION">
 									  <option value="" selected></option>
-									  <option *ngFor="let car of cars" [value]="car.value">
-										 {{car.viewValue}}
+									  <option *ngFor="let reason of reclamationLists.LOCATION" [value]="reason">
+										 {{reason}}
 										</option>
 									</select>
 									<mat-error>שדה זה הינו חובה</mat-error>
@@ -602,8 +571,8 @@
 									<mat-label>TAKALA</mat-label>
 									<select matNativeControl formControlName="TAKALA">
 									  <option value="" selected></option>
-									  <option *ngFor="let car of cars" [value]="car.value">
-										 {{car.viewValue}}
+									  <option *ngFor="let reason of reclamationLists.TAKALA" [value]="reason">
+										 {{reason}}
 									  </option>
 									</select>
 								 </mat-form-field>
@@ -611,8 +580,8 @@
 									<mat-label>ANS</mat-label>
 									<select matNativeControl formControlName="ANS">
 									  <option value="" selected></option>
-									  <option *ngFor="let car of cars" [value]="car.value">
-										  {{car.viewValue}}
+									  <option *ngFor="let reason of reclamationLists.ANS" [value]="reason">
+										  {{reason}}
 										</option>
 									</select>
 									<mat-error>שדה זה הינו חובה</mat-error>
@@ -622,7 +591,7 @@
 									<mat-label>CarNum</mat-label>
 									<input type="text" maxlength="20" #carNum matInput formControlName="CarNum" placeholder="CarNum">
 									<mat-error>שדה זה הינו חובה</mat-error>
-									<mat-hint align="end">{{carNum.value?.length || 0}}/20</mat-hint>
+									<!-- <mat-hint align="end">{{carNum.value?.length || 0}}/20</mat-hint> -->
 								 </mat-form-field>
 								 <mat-form-field appearance="fill">
 									<mat-label>RDR</mat-label>
@@ -661,7 +630,7 @@
 							<div class="full-width-and-center">
 								<button class="order-cart-gray__block-button order-cart-gray__block-button_gray" (click)="SaveTeudaFunction()" *ngIf="!Mode">שמור</button>
 							</div>
-						<button [disabled]="isReclamationOrder && !images.image1 && reclamationForm.invalid" [ngClass]="{'order-step__block-button_green':!isReclamationOrder || (images.image1 && reclamationForm.valid)}" class="order-step__block-button order-step__block-button_green" *ngIf="Mode" (click)="SendTeudaFunction()">שלח {{ this._ss.DocTypeName }}</button>
+						<button [ngClass]="{'order-step__block-button_green':!isReclamationOrder || (images.image1 && reclamationForm.valid)}" class="order-step__block-button order-step__block-button_green" *ngIf="Mode" (click)="isReclamationOrder ? handleReclamationOrder() :SendTeudaFunction()">שלח {{ this._ss.DocTypeName }}</button>
 					</div>
 				</div>
 			</div>

@@ -138,8 +138,9 @@ export class TeudaComponent implements OnInit {
 		SN: [null, Validators.required],
 	});
 
-	cars=[]
+	cars = [];
 
+	reclamationLists: { BODY?: string[]; LOCATION?: string[]; TAKALA?: string[]; ANS?: string[] } = {};
 
 	requestErrorAndAllOrderLength = 'קיימת בעיה בשליחת ' + this._ss.DocTypeName + '. תעודתך נשמרה ותוכל לנסות לשלוח אותה שוב במועד מאוחר יותר.';
 	requestDelayedButMaybePassed = this._ss.DocTypeName + ' מספר ' + this.teudanumToDisplay + ' מתעכבת בשליחה אך ייתכן שעברה בהצלחה. מומלץ לברר במערכת לגבי מצבה.';
@@ -147,7 +148,6 @@ export class TeudaComponent implements OnInit {
 	teudaRemark5ShowPrice;
 
 	ngOnInit(): void {
-
 		setTimeout(() => {
 			this.Mode = navigator.onLine;
 		}, 1000);
@@ -174,8 +174,31 @@ export class TeudaComponent implements OnInit {
 		if (this._ss.DocType === null || this._ss.DocTypeName === null || this._ss.DocType === undefined || this._ss.DocTypeName === undefined) {
 			this.router.navigate(['clients']);
 		} else {
+			if (this._ss.DocType === 555 || this.isReclamationOrder) {
+				this.isReclamationOrder = true;
 
-			if (this._ss.DocType === 555) {
+				this._ss.handleGetReasonsOfSelectForReclamation().subscribe({
+					next: res => {
+						if (res.recordset && res.recordset.length > 0) {
+							res.recordset.reduce((acc, curr) => {
+								if (acc[curr.FieldId] === undefined) {
+									acc[curr.FieldId] = [];
+								}
+								acc[curr.FieldId].push(curr.Reason);
+								return acc;
+							}, this.reclamationLists);
+						} else {
+							alert('ישנה בעיה בטעינת סיבות רקלמציה. אנא נסה שוב מאוחר יותר.');
+							history.back();
+						}
+					},
+					error: err => {
+						alert('ישנה בעיה בטעינת סיבות רקלמציה. אנא נסה שוב מאוחר יותר.');
+						history.back();
+					},
+				});
+			}
+			if (this._ss.isLocalhost && this._ss.CustomerInformation.CustNum === '10093') {
 				this.isReclamationOrder = true;
 			}
 
@@ -433,7 +456,6 @@ export class TeudaComponent implements OnInit {
 		this.AllOrderProfit = 0;
 
 		for (let x = 0; x < this.AllOrder.length; x++) {
-
 			this.AllOrderProfit += this.AllOrder[x].CPPTotalRow = (this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack + this.AllOrder[x].TeudaQuantity) * this.AllOrder[x].CPP;
 
 			if (this._ss.CustomerInformation.CopyRemark === '1') {
@@ -446,20 +468,20 @@ export class TeudaComponent implements OnInit {
 			}
 		}
 
-    if (this._ss.OneClientInfo.CustDiscount){
-      this.AllOrderProfit = this.AllOrderProfit - this.AllOrderProfit * this._ss.OneClientInfo.CustDiscount / 100;
+		if (this._ss.OneClientInfo.CustDiscount) {
+			this.AllOrderProfit = this.AllOrderProfit - (this.AllOrderProfit * this._ss.OneClientInfo.CustDiscount) / 100;
 
-      this.TotalSumOAllOrderProfit = this.TotalSumOAllOrderProfit || 1;
+			this.TotalSumOAllOrderProfit = this.TotalSumOAllOrderProfit || 1;
 
-      // this.Total
-    }
+			// this.Total
+		}
 
 		this.teudaRemark5ShowPrice = this.AllOrder?.[0]?.TeudaRemark5 || '';
 
-    // if 0
+		// if 0
 		this.TotalSumOAllOrderProfit = this.TotalSumOAllOrderProfit || 1;
 
-		this.TotalSumOAllOrderProfit = (this.TotalSumOAllOrderProfit - this.AllOrderProfit) / this.TotalSumOAllOrderProfit * 100
+		this.TotalSumOAllOrderProfit = ((this.TotalSumOAllOrderProfit - this.AllOrderProfit) / this.TotalSumOAllOrderProfit) * 100;
 	}
 
 	public SupplyDateFunction() {
@@ -728,209 +750,210 @@ export class TeudaComponent implements OnInit {
 
 	public YehidotPlus(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, qt, BS) {
 		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
-		} else {
+			return;
+		}
+		this.form.controls['Arizot'].reset();
+		this.form.controls['Yehidot'].reset();
+
+		let check =
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack +
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity;
+
+		if (BS === 1 && Stock === check) {
 			this.form.controls['Arizot'].reset();
 			this.form.controls['Yehidot'].reset();
-
-			let check =
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack +
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity;
-
-			if (BS === 1 && Stock === check) {
-				this.form.controls['Arizot'].reset();
-				this.form.controls['Yehidot'].reset();
-				this.StockAlert = true;
-			} else {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity += 1;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity *
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-			}
-			this.GeneralFunction();
+			this.StockAlert = true;
+		} else {
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity += 1;
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity *
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
+			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 		}
+		this.GeneralFunction();
 	}
 
 	public YehidotMinus(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, qt, BS) {
-		if ((qt === 1 || qt === 2)  && !this.shouldOverrideAgentProductQuantities) {
-		} else {
-			this.form.controls['Arizot'].reset();
-			this.form.controls['Yehidot'].reset();
+		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
+			return;
+		}
 
-			if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity !== 0) {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity -= 1;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * Price;
+		this.form.controls['Arizot'].reset();
+		this.form.controls['Yehidot'].reset();
+
+		if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity !== 0) {
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity -= 1;
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * Price;
+			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			if (
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 &&
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0
+			) {
+				this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+				this.AllProducts = this.AllOrder;
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-				if (
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 &&
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0
-				) {
-					this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
-					this.AllProducts = this.AllOrder;
-					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-					if (this.AllOrder.length === 0) {
-						localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-						if (localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-							localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-						}
-						if (localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-							localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-						}
-						if (localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-							localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-						}
-						if (localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-							localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-						}
-						if (localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-							localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-						}
-						if (localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-							localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-						}
-						this.BackToProducts();
+				if (this.AllOrder.length === 0) {
+					localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+					if (localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+						localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
 					}
+					if (localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+						localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+					}
+					if (localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+						localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+					}
+					if (localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+						localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+					}
+					if (localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+						localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+					}
+					if (localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+						localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+					}
+					this.BackToProducts();
 				}
-
-				this.GeneralFunction();
 			}
+
+			this.GeneralFunction();
 		}
 	}
 
 	public ArizotPlus(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, qt, BS) {
-		if ((qt === 1 || qt === 3)  && !this.shouldOverrideAgentProductQuantities) {
-		} else {
+		if ((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) {
+			return;
+		}
+		this.form.controls['Arizot'].reset();
+		this.form.controls['Yehidot'].reset();
+
+		const check =
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack +
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity +
+			ItemPack;
+
+		if (BS === 1 && Stock < check) {
 			this.form.controls['Arizot'].reset();
 			this.form.controls['Yehidot'].reset();
-
-			let check =
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack +
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity +
-				ItemPack;
-
-			if (BS === 1 && Stock < check) {
-				this.form.controls['Arizot'].reset();
-				this.form.controls['Yehidot'].reset();
-				this.StockAlert = true;
-			} else {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity += 1;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice *
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-			}
-			this.GeneralFunction();
+			this.StockAlert = true;
+		} else {
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity += 1;
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack;
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice *
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
+			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 		}
+		this.GeneralFunction();
 	}
 
 	public ArizotMinus(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, qt, BS) {
 		if ((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) {
-		} else {
-			this.form.controls['Arizot'].reset();
-			this.form.controls['Yehidot'].reset();
+			return;
+		}
+		this.form.controls['Arizot'].reset();
+		this.form.controls['Yehidot'].reset();
 
-			if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity !== 0) {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity -= 1;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * Price;
+		if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity !== 0) {
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity -= 1;
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack;
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * Price;
+			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+			if (
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 &&
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0
+			) {
+				this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+				this.AllProducts = this.AllOrder;
+
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-
-				if (
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 &&
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0
-				) {
-					this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
-					this.AllProducts = this.AllOrder;
-
-					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-					if (this.AllOrder.length === 0) {
-						localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-						if (localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-							localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-						}
-						if (localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-							localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-						}
-						if (localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-							localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-						}
-						if (localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-							localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-						}
-						if (localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-							localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-						}
-						if (localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-							localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-						}
-						this.BackToProducts();
+				if (this.AllOrder.length === 0) {
+					localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+					if (localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+						localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
 					}
+					if (localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+						localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+					}
+					if (localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+						localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+					}
+					if (localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+						localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+					}
+					if (localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+						localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+					}
+					if (localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+						localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+					}
+					this.BackToProducts();
 				}
-
-				this.GeneralFunction();
 			}
+
+			this.GeneralFunction();
 		}
 	}
 
 	public YehidotInput(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, qt, BS) {
 		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
-		} else {
-			if (BS === 1 && Stock < this.form.controls['Yehidot'].value + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack) {
-				this.StockAlert = true;
-				this.form.controls['Arizot'].reset();
-				this.form.controls['Yehidot'].reset();
-			} else {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = this.form.controls['Yehidot'].value;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
-					+this.form.controls['Yehidot'].value * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-			}
-			if (this.form.controls['Yehidot'].value === null) {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity *
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-			}
-
-			this.GeneralFunction();
+			return;
 		}
+		if (BS === 1 && Stock < this.form.controls['Yehidot'].value + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack) {
+			this.StockAlert = true;
+			this.form.controls['Arizot'].reset();
+			this.form.controls['Yehidot'].reset();
+		} else {
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = this.form.controls['Yehidot'].value;
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
+				+this.form.controls['Yehidot'].value * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
+			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+		}
+		if (this.form.controls['Yehidot'].value === null) {
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0;
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity *
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
+			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+		}
+
+		this.GeneralFunction();
 	}
 
 	public ArizotInput(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, qt, BS) {
 		if ((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) {
-		} else {
-			if (BS === 1 && Stock < +this.form.controls['Arizot'].value * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity) {
-				this.StockAlert = true;
-				this.form.controls['Arizot'].reset();
-				this.form.controls['Yehidot'].reset();
-			} else {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = this.form.controls['Arizot'].value;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice *
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-			}
-
-			if (this.form.controls['Arizot'].value === null) {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice *
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-			}
-
-			this.GeneralFunction();
+			return;
 		}
+		if (BS === 1 && Stock < +this.form.controls['Arizot'].value * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity) {
+			this.StockAlert = true;
+			this.form.controls['Arizot'].reset();
+			this.form.controls['Yehidot'].reset();
+		} else {
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = this.form.controls['Arizot'].value;
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack;
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice *
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
+			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+		}
+
+		if (this.form.controls['Arizot'].value === null) {
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0;
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack;
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice *
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
+			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+		}
+
+		this.GeneralFunction();
 	}
 
 	public GeneraldiscountClient() {
@@ -968,22 +991,16 @@ export class TeudaComponent implements OnInit {
 					}
 				}
 
-				const hasCustomRemarks = !!this._ss.HearotHeadForTeuda
+				const hasCustomRemarks = !!this._ss.HearotHeadForTeuda;
 
 				if (this._ss.Heara1 === 1 && this._ss.HearaNewOrder1 === '') {
 					alert('חייב להזין' + hasCustomRemarks ? 'הערה 1' : this._ss.HearotHeadForTeuda[0]?.NewHeadLine);
-
 				} else if (this._ss.Heara2 === 1 && this._ss.HearaNewOrder2 === '') {
 					alert('חייב להזין' + hasCustomRemarks ? 'הערה 2' : this._ss.HearotHeadForTeuda[1]?.NewHeadLine);
-
-
 				} else if (this._ss.Heara3 === 1 && this._ss.HearaNewOrder3 === '') {
 					alert('חייב להזין' + hasCustomRemarks ? 'הערה 3' : this._ss.HearotHeadForTeuda[2]?.NewHeadLine);
-
-
 				} else if (this._ss.Heara4 === 1 && this._ss.HearaNewOrder4 === '') {
 					alert('חייב להזין' + hasCustomRemarks ? 'הערה 4' : this._ss.HearotHeadForTeuda[3]?.NewHeadLine);
-
 				} else {
 					this.showHideFourStep = false;
 					this.SendOrder = false;
@@ -1539,8 +1556,8 @@ export class TeudaComponent implements OnInit {
 		this.PriceAhoz /= 100;
 		this.HelpCantChange = Price - this.PriceAhoz;
 
-		if ((MinPrice > this.HelpCantChange && BM === 1 && this._ss.CheckMinPrice !== 1) && !this.shouldOverrideAgentProductQuantities) {
-		} else if ((MinPrice > this.HelpCantChange && BM === 3 && this._ss.CheckMinPrice !== 1) && !this.shouldOverrideAgentProductQuantities) {
+		if (MinPrice > this.HelpCantChange && BM === 1 && this._ss.CheckMinPrice !== 1 && !this.shouldOverrideAgentProductQuantities) {
+		} else if (MinPrice > this.HelpCantChange && BM === 3 && this._ss.CheckMinPrice !== 1 && !this.shouldOverrideAgentProductQuantities) {
 		} else {
 			if (MinPrice > this.HelpCantChange && BM === 2) {
 			}
@@ -1701,10 +1718,10 @@ export class TeudaComponent implements OnInit {
 	public showHideFirstStepFunctionNext() {
 		window.scrollTo(0, 0);
 
-		if (this.isReclamationOrder){
+		if (this.isReclamationOrder) {
 			this.showHideFirstStep = false;
 			this.showHideFourStep = true;
-			return
+			return;
 		}
 
 		this.showHideFirstStep = false;
@@ -1895,29 +1912,76 @@ export class TeudaComponent implements OnInit {
 		}
 	}
 
-	handleUnBlockQty(){
+	handleUnBlockQty() {
 		if (this._ss.CustomerInformation.UnBlockQty && this._ss.CustomerInformation.UnBlockQty !== '0') {
-		  const { UnBlockQty } = this._ss.CustomerInformation,
-		  { DocType } = this._ss
+			const { UnBlockQty } = this._ss.CustomerInformation,
+				{ DocType } = this._ss;
 
-		  if (DocType === '74'){
-			if (UnBlockQty === '1' || UnBlockQty === '3') {
-			  this.shouldOverrideAgentProductQuantities = true;
+			if (DocType === '74') {
+				if (UnBlockQty === '1' || UnBlockQty === '3') {
+					this.shouldOverrideAgentProductQuantities = true;
+				}
+				return;
 			}
-			return
 
-		  }
-
-		  if (DocType === '7'){
-			if (UnBlockQty === '2' || UnBlockQty === '3') {
-			  this.shouldOverrideAgentProductQuantities = true;
+			if (DocType === '7') {
+				if (UnBlockQty === '2' || UnBlockQty === '3') {
+					this.shouldOverrideAgentProductQuantities = true;
+				}
+				return;
 			}
-			return
-
-		  }
-
 		}
-	  }
+	}
+
+	handleReclamationOrder() {
+		console.log('object');
+		if (this.reclamationForm.invalid) {
+			this.reclamationForm.markAllAsTouched();
+			return;
+		}
+
+		const body = {
+			...this.reclamationForm.value,
+			RekID: this.AllOrder[0].TeudaNum,
+			PIC1: this.images.image1.name,
+			PIC2: this.images.image2.name,
+			PIC3: this.images.image3.name,
+			PIC4: this.images.image4.name,
+			ProductId: this.AllOrder[0].ProductId,
+			ProductQty: this.AllOrder[0].TeudaQuantity,
+			ClientId: this._ss.OneClientInfo.ClientId,
+			CreateDate: this.AllOrder[0].TeudaCreateDate,
+			AgentId: this._ss.AgentIdConnected,
+		};
+
+		this._ss.handleReclamationOrder(body).subscribe({
+			next: res => {
+				if (res === 'RequestError' || res === 'ConnectionError') {
+					alert('ישנה בעיה בשרת, אנא נסה שנית מאוחר יותר');
+					return;
+				}
+
+				this.BackArrowPop = true;
+				this.OrderGood = true;
+				this._ss.OrderInProcess = false;
+				this.Vorder = true;
+				this._ss.TeudotDetails = null;
+				this._ss.Teudot = null;
+				this._ss.TeudotAll = null;
+				this.AllOrder = [];
+				this.TotalSumOAllOrder = 0;
+
+				for (let x = 0; x < this.AllClients.length; x++) {
+					if (this._ss.OneClientInfo.ClientId === this.AllClients[x].ClientId) {
+						this._ss.OneClientInfo.CustDiscount = this.AllClients[x].CustDiscount;
+					}
+				}
+			},
+			error: err => {
+				alert('ישנה תקלת תקשורת, אנא נסה שנית');
+			},
+		});
+	}
 }
 
 type Images = 'image1' | 'image2' | 'image3' | 'image4';

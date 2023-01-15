@@ -82,6 +82,10 @@ export class HomeComponent implements OnInit {
 
 	document = document;
 
+	battery:any = 0;
+
+	Updating = false;
+
 	async ngOnInit() {
 		//TODO Check if webview supports
 		if (!(location && window.location?.href && window.location.href.split(':')[0] == 'http') && !this._ss.isLocalhost) this._update.checkNewVersion();
@@ -101,9 +105,25 @@ export class HomeComponent implements OnInit {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
+		try {
+
+			// @ts-ignore
+			const batteryLevel = await window.navigator.getBattery();
+
+			if (batteryLevel) {
+				this.battery = batteryLevel.level * 100;
+
+				// alert('הסוללה שלך נמוכה, יש להחליף אותה');
+			}
+		} catch (error) {
+			this.battery = 'לא ניתן לקבל נתונים';
+		}
+
 		if (localStorage.getItem('Admin') !== null) {
 			this.Admin = localStorage.getItem('Admin');
 		}
+
+
 
 		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.Admin === 'b2b') {
 			const root: HTMLElement = document.querySelector(':root');
@@ -193,6 +213,7 @@ export class HomeComponent implements OnInit {
 										// localStorage.removeItem("AllProductsPricess")
 										// localStorage.removeItem("SpecPriceSs")
 										localStorage.setItem('Updating', 'true');
+										this.Updating = true;
 										// localStorage.removeItem("DailyOrder")
 										localStorage.removeItem('refresh');
 										localStorage.removeItem('SaveMainGroups');
@@ -600,6 +621,14 @@ export class HomeComponent implements OnInit {
 	ShowCompanys;
 
 	async MoveToClients() {
+		const updating = localStorage.getItem('Updating') !== 'false'
+
+
+		if (this.battery && this.battery < 16 && updating){
+			const userChoice = confirm('הסוללה נמוכה, האם ברצונך להמשיך עם העדכון?');
+			if (!userChoice) return;
+		}
+
 		this.ShowOptions = false;
 
 		setTimeout(async () => {

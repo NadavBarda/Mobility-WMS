@@ -512,7 +512,7 @@
 							<th style="background-color: white; width: 150px"><b>סה"כ</b></th>
 							<!-- <th style="background-color: white; width: 150px"><b>סומנו</b></th> -->
 							<th style="background-color: white; width: 150px"><b>שורות</b></th>
-							<!-- <th style="background-color: white; width: 150px"><b>סינון מתקדם</b></th> -->
+							<th style="background-color: white; width: 150px"><b>סינון מתקדם</b></th>
 						</tr>
 
 						<tr>
@@ -525,9 +525,9 @@
 							<td>
 								<b>{{ receipts.length }}</b>
 							</td>
-							<!-- <td class="justify-align-center">
+							<td class="justify-align-center">
 								<div class="report-table__button" (click)="showFilterPopup = true"></div>
-							</td> -->
+							</td>
 						</tr>
 					</table>
 
@@ -622,7 +622,7 @@
 </div>
 
 <!-- start sort popup -->
-<!-- <div class="popup" *ngIf="showFilterPopup">
+<div class="popup" *ngIf="showFilterPopup">
 	<div class="overlay"></div>
 	<div class="popup__close" (click)="showFilterPopup = false" style="top: 2em; z-index: 1002; box-shadow: inset 0px 0px 2px, 0 0 3px 2px" [style.left]="windowWidth > 768 ? '43%' : '2em'"></div>
 	<div class="report-table-popup report-table-popup_sort popup__content" style="overflow-y: scroll">
@@ -652,7 +652,7 @@
 							</label>
 						</div>
 					</div>
-					<div class="report-table-popup__box">
+					<!-- <div class="report-table-popup__box">
 						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
 							<span class="report-table-popup__content-title">סוג תעודה</span>
 						</div>
@@ -665,7 +665,7 @@
 								</mat-form-field>
 							</form>
 						</div>
-					</div>
+					</div> -->
 
 					<div class="report-table-popup__box">
 						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
@@ -689,7 +689,7 @@
 							<form [formGroup]="form" style="width: 150px">
 								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
 									<mat-select formControlName="Status" multiple>
-										<mat-option *ngFor="let s of statusArray" [value]="s">{{ s }}</mat-option>
+										<mat-option *ngFor="let s of statusArray" [value]="s">{{ s | getTeudaStatus }}</mat-option>
 									</mat-select>
 								</mat-form-field>
 							</form>
@@ -702,7 +702,7 @@
 			</div>
 		</div>
 	</div>
-</div> -->
+</div>
 <!-- end sort popup -->
 
 <!-- start clientcard popup -->

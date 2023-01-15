@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject } from 'rxjs';
+import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil } from 'rxjs';
 import { SQLError } from 'src/app/Interfaces/sqlerror';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 
@@ -11,6 +11,7 @@ type Bizoim = {
 	Product_Name: string;
 	totqty: number;
 	totsum: number;
+	AgentId?: string;
 };
 
 @Component({
@@ -32,8 +33,10 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 	form = this._fb.group({
 		// Company: ['', Validators.required],
+		Search: [''],
 		from: [new Date(), Validators.required],
 		to: [new Date(), Validators.required],
+		Agent:[null]
 	});
 
 	mustPickDatePopup = true;
@@ -58,6 +61,15 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 	loadingMainQuery = false;
 
+	windowWidth: number;
+
+	isAdmin = location.pathname.includes('admin');
+
+	AgentArray = [];
+
+	loadingAgents = false;
+
+
 	ngOnInit(): void {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -69,6 +81,9 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+
+		this.windowWidth = window.innerWidth;
+
 
 		if (this.HasMultipleCompanys === '2') {
 			if (localStorage.getItem('ShowCompanys') !== null) {
@@ -83,6 +98,28 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 			}
 		}
 
+		if (this.isAdmin) {
+			this.loadingAgents = true;
+
+			this._ss.GetAllAgents().subscribe({next:res => {
+
+				if (res === 'ConnectionError' || res === 'RequestError') {
+					alert('אירעה שגיאה בקבלת נתונים מהשרת, אנא נסה שנית');
+					history.back();
+					return
+				}
+
+				this.AgentArray = res.recordset;
+				this.loadingAgents = false;
+
+
+
+			},error:err => {
+				alert('אירעה שגיאה בקבלת נתונים מהשרת, אנא נסה שנית');
+				history.back();
+			}});
+		}
+
 		window.scrollTo(0, 0);
 
 		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
@@ -92,13 +129,51 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
-		// if (localStorage.getItem('AllProducts') !== null) {
-		// 	this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-		// 	this.AllProducts = JSON.parse(this.AllProducts);
-		// 	this.AllProductsSearch = this.AllProducts;
-		// } else {
-		// 	this.router.navigate(['clients']);
-		// }
+		this.form.controls['Search'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+
+			if (val) {
+				const splitValue = val.split(' ');
+				const arr = []
+
+				for (let i = 0; i < this.Bizoim.length; i++) {
+					let counter = 0;
+
+
+					const { ProductId,Product_Name } = this.Bizoim[i];
+
+					const ProductIdWithoutSpaces = (ProductId || '').replace(/\s/g, '').toLowerCase(),
+						Product_NameWithoutSpaces = (Product_Name || '').replace(/\s/g, '').toLowerCase(),
+						allStrings =
+							typeof ProductIdWithoutSpaces === 'string' &&
+							typeof Product_NameWithoutSpaces === 'string';
+
+					// V8 optimizes this if statement, maybe
+					if (allStrings) {
+						for (let j = 0; j < splitValue.length; j++) {
+							if (
+								(ProductIdWithoutSpaces && ProductIdWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+								(Product_NameWithoutSpaces && Product_NameWithoutSpaces.indexOf(splitValue[j]) > -1)
+							) {
+								counter++;
+							}
+						}
+					}
+
+					if (counter === splitValue.length) {
+						arr.push(this.Bizoim[i]);
+					}
+				}
+
+				// const
+
+				this.Bizoim$.next(arr);
+				this.refreshSubjects();
+				return;
+			}
+
+			this.Bizoim$.next(this.Bizoim);
+			this.refreshSubjects();
+		})
 	}
 
 	ngOnDestroy(): void {
@@ -117,9 +192,16 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 	handleFormSubmit() {
 		this.loadingMainQuery = true;
 
-		const { from, to } = this.form.value;
+		const { from, to,Agent } = this.form.value;
 
-		this._ss.getAgentSalesProductsQuantitiesDates(from, to, this._ss.AgentIdConnected).subscribe({
+		let toAdd = [this._ss.AgentIdConnected]
+
+		if (this.isAdmin && Agent) {
+			toAdd = [Agent,true]
+		}
+
+
+		this._ss.getAgentSalesProductsQuantitiesDates(from, to, ...toAdd).subscribe({
 			next: (res: ResponseFromExpress<Bizoim> | SQLError) => {
 				if (res === 'ConnectionError' || res === 'RequestError') {
 					this.handleError();
@@ -135,6 +217,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 				this.refreshSubjects();
 
 				this.loadingMainQuery = false;
+
+				this.form.controls.Search.setValue(this.form.controls.Search.value);
 			},
 			error: err => {
 				this.handleError();
@@ -164,6 +248,23 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 		// this.handleFormSubmit();
 	}
 
+	SearchClear() {
+		if (this.form.controls['Search'].value) {
+			this.form.controls['Search'].reset();
+
+		}
+
+		this.clearEverything();
+	}
+
+	//TODO refactor into two different methods
+
+	clearEverything() {
+		this.Bizoim$.next(this.Bizoim);
+
+		this.refreshSubjects();
+	}
+
 	public ChangeCompany() {
 		this.Bizoim = [];
 
@@ -188,6 +289,10 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 		let bool: boolean, i: number;
 
+		let arrOverride: Bizoim[]
+
+		if (this.form.controls.Search.value) arrOverride = this.Bizoim$.getValue()
+
 		switch (valueToSortBy) {
 			case 'ProductId':
 				i = 0;
@@ -211,14 +316,14 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 		this.sortArr[0] = bool;
 
-
+		const finalArr = arrOverride || this.Bizoim;
 
 			if (bool) {
-				this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(b[valueToSortBy], a[valueToSortBy]));
+				finalArr.sort((a, b) => new Intl.Collator('he', opt).compare(b[valueToSortBy+''], a[valueToSortBy+'']));
 			} else {
-				this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(a[valueToSortBy], b[valueToSortBy]));
+				finalArr.sort((a, b) => new Intl.Collator('he', opt).compare(a[valueToSortBy+''], b[valueToSortBy+'']));
 			}
-		
+
 
 		this.sortArr[i] = !bool;
 	}
