@@ -91,7 +91,7 @@
 										<td class="report-table__table-body-quantity">{{ t.Company }}</td>
 										<td class="report-table__table-body-quantity">{{ t.TuedaErpDocNum }}</td>
 										<td class="report-table__table-body-quantity">
-											<mat-checkbox color="primary" (change)="OrderChecked(t.TeudaNum, t.TeudaTotalSum)"></mat-checkbox>
+											<mat-checkbox color="primary" [checked]="checkedObject[t.TeudaNum]" (change)="OrderChecked(t.TeudaNum, t.TeudaTotalSum)"></mat-checkbox>
 											<!-- <input type="checkbox" style="height: 20px; width: 20px" (change)="OrderChecked(t.TeudaNum, t.TeudaTotalSum)" /> -->
 										</td>
 									</tr>
@@ -224,6 +224,14 @@
 									</mat-form-field>
 								</form>
 							</div>
+							<div class="report-table-popup__box with-border-bottom">
+								<div class="popup-select-title">סוג תעודה</div>
+									<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: scale(0.8) translateY(10px)">
+										<mat-select [formControl]="docTypesControl" multiple>
+											<mat-option *ngFor="let d of docTypes; let i = index" [value]="d" >{{ d.DocName }}</mat-option>
+										</mat-select>
+									</mat-form-field>
+							</div>
 							<div class="report-table-popup__box button-row">
 								<button mat-raised-button color="primary" (click)="resetSort()">אפס</button>
 							</div>
@@ -239,13 +247,9 @@
 		<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
 			{{ selectedTeudaToOpenPopup?.Client_Name }}
 		</div>
-		<div class="product-detail__title remarks" *ngIf="remarks.length && !isRemarkPopupOpen"><button mat-raised-button color="primary" (click)="isRemarkPopupOpen=true;">הצג הערות</button></div>
-		<div class="product-detail-popup popup__content" *ngIf="!isRemarkPopupOpen; else elseBlock;">
-			<div
-				class="popup__close"
-				(click)="handleClosePopup()"
-				style="width: 30px; height: 30px; background-color: black"
-				*ngIf="!LoadingSeeTeuda"></div>
+		<div class="product-detail__title remarks" *ngIf="remarks.length && !isRemarkPopupOpen"><button mat-raised-button color="primary" (click)="isRemarkPopupOpen = true">הצג הערות</button></div>
+		<div class="product-detail-popup popup__content" *ngIf="!isRemarkPopupOpen; else elseBlock">
+			<div class="popup__close" (click)="handleClosePopup()" style="width: 30px; height: 30px; background-color: black" *ngIf="!LoadingSeeTeuda"></div>
 			<div class="product-detail__wrapper">
 				<table *ngIf="SeeTeudaLoaded">
 					<tr>
@@ -304,5 +308,4 @@
 
 <div class="popup" *ngIf="isRemarkPopupOpen">
 	<div class="overlay"></div>
-
 </div>

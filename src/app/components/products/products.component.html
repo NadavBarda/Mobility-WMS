@@ -1516,7 +1516,13 @@
 								[ngClass]="{ active: product.TeudaBonusQuantity }"
 								*ngIf="product.present && product.present.icon && Admin !== 'b2b'"
 								style="font-size: larger">
-								+<span [attr.id]="'Bonus' + product.ProductId">{{ product.TeudaBonusQuantity }}</span>
+								+<span [attr.id]="'Bonus' + product.ProductId">{{
+									product.TeudaBonusQuantity
+										| getBonusNumber
+											: product.TeudaQuantity
+											: product.TeudaPackQuantity
+											: product.ItemPack
+								 }}</span>
 							</div>
 
 							<div
@@ -1835,7 +1841,13 @@
 								[ngClass]="{ active: product.TeudaBonusQuantity }"
 								*ngIf="product.present && product.present.icon && Admin !== 'b2b'"
 								style="font-size: larger">
-								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity }}</span>
+								+<span id="Bonus{{ product.ProductId }}">{{
+									product.TeudaBonusQuantity
+										| getBonusNumber
+											: product.TeudaQuantity
+											: product.TeudaPackQuantity
+											: product.ItemPack
+								 }}</span>
 							</div>
 
 							<div
@@ -2158,7 +2170,13 @@
 									[ngClass]="{ active: product.TeudaBonusQuantity }"
 									*ngIf="product.present && product.present.icon && Admin !== 'b2b'"
 									style="font-size: larger">
-									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity }} </span>
+									+<span id="Bonus{{ product.ProductId }}">{{
+										product.TeudaBonusQuantity
+											| getBonusNumber
+												: product.TeudaQuantity
+												: product.TeudaPackQuantity
+												: product.ItemPack
+									 }} </span>
 								</div>
 								<div
 									class="order-product__item-corner"
@@ -2537,7 +2555,13 @@
 									[ngClass]="{ active: product.TeudaBonusQuantity }"
 									*ngIf="product.present && product.present.icon && Admin !== 'b2b'"
 									style="font-size: larger">
-									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity }} </span>
+									+<span id="Bonus{{ product.ProductId }}">{{
+										product.TeudaBonusQuantity
+											| getBonusNumber
+												: product.TeudaQuantity
+												: product.TeudaPackQuantity
+												: product.ItemPack
+									 }} </span>
 								</div>
 								<div
 									class="order-product__item-corner"
@@ -2927,8 +2951,6 @@
 										>{{
 											product.TeudaBonusQuantity
 												| getBonusNumber
-													: _ss.CustomerInformation.ShowProduct
-													: _ss.CustomerInformation.SpecificCompanyVersion
 													: product.TeudaQuantity
 													: product.TeudaPackQuantity
 													: product.ItemPack
@@ -3111,7 +3133,13 @@
 									[ngClass]="{ active: product.TeudaBonusQuantity }"
 									*ngIf="product.present && product.present.icon && Admin !== 'b2b'"
 									style="font-size: larger">
-									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity }} </span>
+									+<span id="Bonus{{ product.ProductId }}">{{
+										product.TeudaBonusQuantity
+											| getBonusNumber
+												: product.TeudaQuantity
+												: product.TeudaPackQuantity
+												: product.ItemPack
+									 }} </span>
 								</div>
 								<div
 									class="order-product__item-corner"
@@ -3254,7 +3282,13 @@
 									[ngClass]="{ active: product.TeudaBonusQuantity }"
 									*ngIf="product.present && product.present.icon && Admin !== 'b2b'"
 									style="font-size: larger">
-									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity }} </span>
+									+<span id="Bonus{{ product.ProductId }}">{{
+										product.TeudaBonusQuantity
+											| getBonusNumber
+												: product.TeudaQuantity
+												: product.TeudaPackQuantity
+												: product.ItemPack
+									 }} </span>
 								</div>
 								<div
 									class="order-product__item-corner"
@@ -3365,7 +3399,13 @@
 								[ngClass]="{ active: product.TeudaBonusQuantity }"
 								*ngIf="product.present && product.present.icon && Admin !== 'b2b'"
 								style="font-size: larger">
-								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity }} </span>
+								+<span id="Bonus{{ product.ProductId }}">{{
+									product.TeudaBonusQuantity
+										| getBonusNumber
+											: product.TeudaQuantity
+											: product.TeudaPackQuantity
+											: product.ItemPack
+								}} </span>
 							</div>
 
 							<div
@@ -3685,7 +3725,13 @@
 								[ngClass]="{ active: product.TeudaBonusQuantity }"
 								*ngIf="product.present && product.present.icon && Admin !== 'b2b'"
 								style="font-size: larger">
-								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity }} </span>
+								+<span id="Bonus{{ product.ProductId }}">{{
+									product.TeudaBonusQuantity
+										| getBonusNumber
+											: product.TeudaQuantity
+											: product.TeudaPackQuantity
+											: product.ItemPack
+								 }} </span>
 							</div>
 
 							<div
@@ -3983,7 +4029,13 @@
 								[ngClass]="{ active: product.TeudaBonusQuantity }"
 								*ngIf="product.present && product.present.icon && Admin !== 'b2b'"
 								style="font-size: larger">
-								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity }} </span>
+								+<span id="Bonus{{ product.ProductId }}">{{
+									product.TeudaBonusQuantity
+										| getBonusNumber
+											: product.TeudaQuantity
+											: product.TeudaPackQuantity
+											: product.ItemPack
+								 }} </span>
 							</div>
 
 							<div

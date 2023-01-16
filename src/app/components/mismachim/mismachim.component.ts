@@ -1,10 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, FormControl } from '@angular/forms';
 import { Location } from '@angular/common';
 import { Receipt } from 'src/app/Interfaces/receipt';
 import { ReceiptsService } from 'src/app/services/receipts.service';
+import { MismachimDocTypes } from './Mismachim-DocTypes';
+import { BehaviorSubject } from 'rxjs';
+import { Mismachim } from 'src/app/Interfaces/mismachim';
+import { MatSelectChange } from '@angular/material/select';
 
 @Component({
   selector: 'app-mismachim',
@@ -15,13 +19,18 @@ export class MismachimComponent implements OnInit {
 
   constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _location: Location, public _receipts:ReceiptsService) { }
 
-  public AllMismachimClient
+  public AllMismachimClient = this._ss.AllMismachimClient
+  allMismachimClient$ = new BehaviorSubject<Mismachim[]>(this.AllMismachimClient)
 
   history = history
 
   shouldShowReceiptsInstead = this._location.path().includes('receipts')
 
   title = this.shouldShowReceiptsInstead ? 'קבלות' : 'תעודות ללקוח'
+
+  docTypes:MismachimDocTypes[] = []
+
+  docTypeControl = new FormControl<MismachimDocTypes[]>([]);
 
   ngOnInit(): void {
 
@@ -35,7 +44,7 @@ export class MismachimComponent implements OnInit {
       }
 
 
-      if (this._ss.AllMismachimClient === null) {
+      if (!this.AllMismachimClient) {
 
         this._ss.GetAllTeudotAgentNewClient(this._ss.OneClientInfo.ClientId).subscribe(
           res => {
@@ -44,13 +53,25 @@ export class MismachimComponent implements OnInit {
             this.AllMismachimClient = this.AllMismachimClient.recordset
             this._ss.AllMismachimClient = this.AllMismachimClient
 
+            this.allMismachimClient$.next(this.AllMismachimClient)
+
+            console.log(this.AllMismachimClient);
+
+            const set = new Set()
+
+            for (let i = 0; i < this.AllMismachimClient.length; i++) {
+              const element = this.AllMismachimClient[i];
+
+              if (!set.has(element.DocDocType)) {
+                set.add(element.DocDocType)
+                this.docTypes.push({DocDocType:element.DocDocType,DocTypeName:element.DocTypeName})
+              }
+            }
+
           }
         )
 
 
-      } else {
-
-        this.AllMismachimClient = this._ss.AllMismachimClient
       }
 
     }
@@ -79,5 +100,8 @@ export class MismachimComponent implements OnInit {
   }
 
 
-
+  handleSelectedDocTypesChange(ev:MatSelectChange) {
+    const nextValue = ev.value.length === 0 ? this.AllMismachimClient : this.AllMismachimClient.filter(doc => ev.value.includes(doc.DocDocType))
+    this.allMismachimClient$.next(nextValue)
+  }
 }

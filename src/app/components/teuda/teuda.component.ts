@@ -123,7 +123,7 @@ export class TeudaComponent implements OnInit {
 
 	shouldOverrideAgentProductQuantities = false;
 
-	isReclamationOrder = false;
+	isReclamationOrder = location.href.includes('test') || location.href.includes('localhost');
 
 	reclamationForm = this._fb.group({
 		CarNum: [null, Validators.required],
@@ -188,8 +188,18 @@ export class TeudaComponent implements OnInit {
 								return acc;
 							}, this.reclamationLists);
 						} else {
-							alert('ישנה בעיה בטעינת סיבות רקלמציה. אנא נסה שוב מאוחר יותר.');
-							history.back();
+							if (location.href.includes('test') || location.href.includes('localhost')){
+								this.reclamationLists = {
+									BODY: ['גוף', 'גוף 2'],
+									LOCATION: ['מיקום', 'מיקום 2'],
+									TAKALA: ['טקלה', 'טקלה 2'],
+									ANS: ['אנס', 'אנס 2'],
+								};
+							} else {
+
+								alert('ישנה בעיה בטעינת סיבות רקלמציה. אנא נסה שוב מאוחר יותר.');
+								history.back();
+							}
 						}
 					},
 					error: err => {
@@ -1940,13 +1950,21 @@ export class TeudaComponent implements OnInit {
 			return;
 		}
 
+		this.showHideFourStep = false;
+		this.SendOrder = false;
+		this.orderProcess = true;
+		this.orderSuccess = true;
+
+		this._ss.OrderInProcess = true;
+
 		const body = {
 			...this.reclamationForm.value,
+			CarNum:this.reclamationForm.value.CarNum.toString(),
 			RekID: this.AllOrder[0].TeudaNum,
 			PIC1: this.images.image1.name,
-			PIC2: this.images.image2.name,
-			PIC3: this.images.image3.name,
-			PIC4: this.images.image4.name,
+			PIC2: this.images.image2?.name || '',
+			PIC3: this.images.image3?.name || '',
+			PIC4: this.images.image4?.name || '',
 			ProductId: this.AllOrder[0].ProductId,
 			ProductQty: this.AllOrder[0].TeudaQuantity,
 			ClientId: this._ss.OneClientInfo.ClientId,
@@ -1957,9 +1975,36 @@ export class TeudaComponent implements OnInit {
 		this._ss.handleReclamationOrder(body).subscribe({
 			next: res => {
 				if (res === 'RequestError' || res === 'ConnectionError') {
-					alert('ישנה בעיה בשרת, אנא נסה שנית מאוחר יותר');
+					this.orderError = true;
+					this.OrderGood = false;
+					this.DrivingTruckPop = false;
+					this.BackArrowPop = true;
+					this._ss.OrderInProcess = false;
 					return;
 				}
+
+
+				localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+				if (localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+					localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+				}
+				if (localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+					localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+				}
+				if (localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+					localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+				}
+				if (localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+					localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+				}
+				if (localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+					localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+				}
+				if (localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
+					localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+				}
+
+
 
 				this.BackArrowPop = true;
 				this.OrderGood = true;

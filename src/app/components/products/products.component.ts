@@ -640,14 +640,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100)
 				product.MinPrice = mehiron.mn
-				product.discount = mehiron.dsc
+				product.discount =
+				Intl.NumberFormat('he-IL', {
+					minimumFractionDigits: 0,
+					maximumFractionDigits: 2,
+				}).format(+mehiron.dsc || 0);
 				product.CPP = mehiron.prof
 
 				if (mehiron.groupDiscount) {
 				  const isSameIDGRGroupDiscount = mehiron.groupDiscount.find(group => group.gr == product.IDGR)
 				  if (isSameIDGRGroupDiscount) {
 					counter++
-					 product.ChangeDiscount = product.discount = isSameIDGRGroupDiscount.dsc
+					 product.ChangeDiscount = product.discount = Intl.NumberFormat('he-IL', {
+						minimumFractionDigits: 0,
+						maximumFractionDigits: 2,
+					}).format(+isSameIDGRGroupDiscount.dsc || 0)
+
 					 product.NetPrice = product.Price * ((100 - isSameIDGRGroupDiscount.dsc) / 100)
 					 product.passedCustGroup = true
 
