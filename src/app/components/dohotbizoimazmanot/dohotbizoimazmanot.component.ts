@@ -1,10 +1,18 @@
 import { Component, OnInit, HostListener, Inject, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { compress, decompress } from 'lz-string';
 import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
+import { MatSelectChange } from '@angular/material/select';
+import { MatOptionSelectionChange } from '@angular/material/core';
+import { MatCheckbox } from '@angular/material/checkbox';
+
+type DocType = {
+	DocType: string;
+	DocName: string;
+};
 
 @Component({
 	selector: 'app-dohotbizoimazmanot',
@@ -50,8 +58,13 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	isRemarkPopupOpen = false;
 
+	docTypes;
+	docTypesControl = new FormControl<Array<DocType>>([]);
+
+	checkedObject:{[key:string]:boolean} = {};
+
 	ngOnInit(): void {
-	console.log({isB2b: this.isB2B});
+		console.log({ isB2b: this.isB2B });
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -69,13 +82,21 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 
-		let method = 'GetAllOrdersOneAgent'
+		const docTypes = localStorage.getItem('AllDocTypesSave');
 
-		if (this.isB2B){
+		if (docTypes) {
+			this.docTypes = JSON.parse(decompress(docTypes));
+		}
+
+		console.log(this.docTypes);
+
+		let method = 'GetAllOrdersOneAgent';
+
+		if (this.isB2B) {
 			method = 'getB2BOnlyOrders';
 		}
 
-		if (this.isB2BOnly){
+		if (this.isB2BOnly) {
 			method = 'getB2BOrders';
 		}
 
@@ -84,16 +105,30 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgent.recordset;
 			this.AllOrdersBitzoimPerAgentSave = this.AllOrdersBitzoimPerAgent;
 
+			const doctypeSet = new Set();
+
 			console.log(res);
 
 			for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
 				this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum;
+
+				doctypeSet.add(this.AllOrdersBitzoimPerAgent[x].TeudaType);
 
 				if (this.AllOrdersBitzoimPerAgent[x].TeudaDate) {
 					const monthOfOrder = new Date(this.AllOrdersBitzoimPerAgent[x].TeudaDate).getMonth();
 					this.monthArrWithExistingMonths[monthOfOrder] = true;
 				}
 			}
+
+			this.docTypes = Array.from(doctypeSet).map(type => {
+				const doc = this.docTypes.find(docType => docType.DocType === type);
+				if (doc) {
+					return { DocName: doc.DocName, DocType: type };
+				}
+				return { DocName: type, DocType: type };
+			});
+
+			console.log(this.docTypes);
 		});
 
 		window.scrollTo(0, 0);
@@ -103,7 +138,18 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			Search: [''],
 		});
 
-		this.form.controls['Search'].valueChanges.pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
+		this.docTypesControl.valueChanges.pipe(debounceTime(150), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
+			if (val && val.length) {
+				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(order => {
+					return val.find(docType => docType.DocType === order.TeudaType);
+				});
+			} else {
+				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
+			}
+
+		});
+
+		this.form.controls['Search'].valueChanges.pipe(debounceTime(150), takeUntil(this.destroy$)).subscribe(val => {
 			this.ArrayChecked = [];
 			this.TotalArrayChecked = 0;
 			this.TotalArray = 0;
@@ -119,6 +165,9 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 				this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
 
+				this.checkedObject = {};
+
+
 				for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
 					this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum;
 				}
@@ -131,7 +180,9 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 				this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum;
 			}
 
-			this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
+			this.document.querySelectorAll('.mat-checkbox').forEach(chckbx => ((chckbx as any as MatCheckbox).checked ? (chckbx as any as MatCheckbox).toggle() : null));
+
+			this.checkedObject = {}
 		});
 	}
 
@@ -141,8 +192,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		this.document.body.classList.remove('no-scroll');
 	}
 
-	//=====================================================================================================================================================================================================================================================================>
-	//=====================================================================================================================================================================================================================================================================>
 
 	public BackToDohotBizoim() {
 		window.scrollTo(0, 0);
@@ -156,6 +205,9 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	}
 
 	public OrderChecked(TeudaNum, TeudaTotalSum) {
+
+		this.checkedObject[TeudaNum] = !this.checkedObject[TeudaNum];
+
 		let data = this.ArrayChecked.find(ob => ob.TeudaNum === TeudaNum);
 
 		if (data !== undefined) {
@@ -175,13 +227,14 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	//=====================================================================================================================================================================================================================================================================>
 	public ChangeMonth() {
 		window.scrollTo(0, 0);
 		// this.AllOrdersBitzoimPerAgent = []
 		this.ArrayChecked = [];
 		this.TotalArrayChecked = 0;
 		this.TotalArray = 0;
+		this.checkedObject = {};
+
 
 		setTimeout(() => {
 			console.log(this.form.controls['Month'].value);
@@ -200,7 +253,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	SearchClear() {
 		this.form.controls['Search'].reset();
 	}
-	//=====================================================================================================================================================================================================================================================================>
 	public Loading = false;
 	public TeudotTableEach;
 	public TeudotEach;
@@ -236,7 +288,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 									this.TeudotEach[0].TeudaRemark5,
 								].filter(r => r.length);
 
-								console.log({remarks: this.remarks,teuda: this.TeudotEach});
+								console.log({ remarks: this.remarks, teuda: this.TeudotEach });
 
 								this.SeeTeudaLoaded = true;
 								this.LoadingSeeTeuda = false;
@@ -282,7 +334,10 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	resetSort() {
 		this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
 		this.form.controls['Month'].setValue([]);
+		this.docTypesControl.setValue([]);
 		this.showHideFilterPopup(false);
+
+		this.SearchClear();
 	}
 
 	showHideFilterPopup(val: boolean): void {

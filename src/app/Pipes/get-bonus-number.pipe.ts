@@ -1,19 +1,23 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { StoreService } from '../services/store.service';
 
 @Pipe({
-  name: 'getBonusNumber'
+	name: 'getBonusNumber',
 })
 export class GetBonusNumberPipe implements PipeTransform {
+	constructor(private _ss: StoreService) {}
 
-  transform(bonus: number, showProduct:string,specificCompanyVersion:string,teudaQty?:number,teudaPackQty?:number,unitsPerPack?:number): number {
+	transform(bonus: number, teudaQty?: number, teudaPackQty?: number, unitsPerPack?: number): number {
+		const custInfo = this._ss.CustomerInformation;
 
-    if (!showProduct || showProduct !== '7' && showProduct !== '8' && specificCompanyVersion !== '1') {
-      return bonus;
-    }
+		if (custInfo.ShowProduct !== '7' &&
+        custInfo.ShowProduct !== '8' &&
+        custInfo.SpecificCompanyVersion !== '1' &&
+        custInfo.BonusDisplay !== '1') {
+			return bonus;
+		}
 
-    if ((showProduct === '7' ||showProduct === '8' || specificCompanyVersion === '1') && !unitsPerPack) throw new Error('unitPerPack is required for showProduct 7 and specificCompanyVersion 1');
-      return bonus + teudaQty + teudaPackQty * unitsPerPack;
-
-  }
-
+		unitsPerPack ||= 1;
+		return bonus + teudaQty + teudaPackQty * unitsPerPack;
+	}
 }

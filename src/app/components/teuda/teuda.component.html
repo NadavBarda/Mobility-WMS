@@ -587,9 +587,9 @@
 									<mat-error>שדה זה הינו חובה</mat-error>
 								 </mat-form-field>
 
-								 <mat-form-field appearance="fill" hintLabel="מקסימום 20 תווים">
+								 <mat-form-field appearance="fill">
 									<mat-label>CarNum</mat-label>
-									<input type="text" maxlength="20" #carNum matInput formControlName="CarNum" placeholder="CarNum">
+									<input type="number" maxlength="20" #carNum matInput formControlName="CarNum" placeholder="CarNum">
 									<mat-error>שדה זה הינו חובה</mat-error>
 									<!-- <mat-hint align="end">{{carNum.value?.length || 0}}/20</mat-hint> -->
 								 </mat-form-field>

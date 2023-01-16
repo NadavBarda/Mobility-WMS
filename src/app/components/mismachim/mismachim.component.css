@@ -960,3 +960,7 @@
 .no-padding {
   padding: 0;
 }
+
+mat-form-field{
+  direction: rtl;
+}
