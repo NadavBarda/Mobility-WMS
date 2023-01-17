@@ -150,7 +150,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
   getAllTeudot() {
     if (this._ss.SaveTeudotDohot === null) {
-      this._ss.GetAllTeudotAdmin(this._ss.AdminCompanyTeudot, this.agentsToGet).subscribe(
+      this._ss.GetAllTeudotAdmin(this._ss.AdminCompanyChosen, this.agentsToGet).subscribe(
         res => {
 
           console.log(res)

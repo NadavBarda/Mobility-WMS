@@ -7,11 +7,14 @@ import { SQLErrorObject } from '../Interfaces/sqlerror';
 import { catchError, timeout } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { decompress } from 'lz-string';
+import { Mismachim } from '../Interfaces/mismachim';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
-type ReclamationReasonsResponse = {
-  FieldId: 'BODY' | 'LOCATION' | 'TAKALA' | 'ANS';
+export type ReclamationReasonsResponse = {
+	FieldId: 'BODY'|'LOCATION'|'TAKALA'|'ANS';
+	ResonCode: string;
+	ResonBody: string;
 	Reason: string;
 };
 
@@ -79,11 +82,11 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V625.9"
+   VersionNumber = "V626"
 
    SaveTeudotDohot = null
 
-   AdminCompanyTeudot = 1
+   AdminCompanyChosen = 1
 
    NoObligoCheck = 0
 
@@ -113,7 +116,6 @@ export class StoreService {
    ClientForRETURN = "null"
 
    BlockMlayParam3 = true
-   TeudaNumForMismachim
    AllMismachimClient
    SeeArizot = true
 
@@ -692,7 +694,7 @@ export class StoreService {
 
     ClientId = encodeURIComponent(ClientId)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/agenthistoryclient' + '/' + this.AgentIdConnected + '/' + ClientId + (this.CompanyNum ? '?cm=' + this.CompanyNum : ''))
+    return this.http.get<ResponseFromExpress<Mismachim>>(this.CustomerInformation.CustServer + '/mobil/user/agenthistoryclient' + '/' + this.AgentIdConnected + '/' + ClientId + (this.CompanyNum ? '?cm=' + this.CompanyNum : ''))
 
   }
 
@@ -700,9 +702,15 @@ export class StoreService {
   //==============================================================================================================================================>
   //Historya Agent teuda(35) ---> (היסטוריה סוכן תעודה)
 
-   GetOneTeudaAgentNew(DocDocNum, Company, AgentId = this.AgentIdConnected) {
+   GetOneTeudaAgentNew(docParams:{
+    DocDocType:string;
+    DocDocNum:string;}, Company, AgentId = this.AgentIdConnected) {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/teudahistory' + '/' + DocDocNum + '/' + Company + '/' + AgentId)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/teudahistory' + '/' + docParams.DocDocNum.replace(/\s/g, '') + '/' + Company + '/' + AgentId,{
+      params: {
+        DocDocType:docParams.DocDocType
+      }
+    })
 
   }
 

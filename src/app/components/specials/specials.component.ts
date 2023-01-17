@@ -8,10 +8,13 @@ import { BehaviorSubject, map, Observable, startWith, Subject, takeUntil } from 
 import { DateAdapter } from '@angular/material/core';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { AllProducts } from 'src/app/Interfaces/all-products';
+import { Users } from 'src/app/Interfaces/users';
+import { specialMock } from './specialMock';
+import { allocationMock } from './allocationMock';
 
 interface Product extends AllProducts {}
 
-type Special = {
+export type Special = {
 	id: number;
 	specialID: number;
 	name: string;
@@ -26,86 +29,21 @@ type Special = {
 	price: number;
 };
 
-type SpecialHash = {
-	[specialID: number]: Special;
+export type Allocation = {
+	id: number;
+	company: number;
+	agent: string;
+	productID: string;
+	units: number;
+	total: number;
+	startDate: Date;
+	endDate: Date;
+	status: '0' | '1' | '2';
 };
 
-const specialMock: Special[] = [
-	{
-		id: 1,
-		specialID: 1,
-		name: 'מבצע דמה 1',
-		startDate: new Date(),
-		endDate: new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 30),
-		status: false,
-		productID: '1031',
-		stock: 50,
-
-		company: 1,
-		packs: 0,
-		units: 10,
-		price: 10,
-	},
-	{
-		id: 2,
-		specialID: 1,
-		name: 'מבצע דמה 1',
-		startDate: new Date(),
-		endDate: new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 30),
-		status: false,
-		productID: '3102',
-		stock: 50,
-
-		company: 1,
-		packs: 0,
-		units: 5,
-		price: 20,
-	},
-	{
-		id: 3,
-		specialID: 2,
-		name: 'מבצע דמה 2',
-		startDate: new Date(),
-		endDate: new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 30),
-		status: true,
-		productID: '3102',
-		stock: 50,
-
-		company: 1,
-		packs: 0,
-		units: 5,
-		price: 20,
-	},
-	{
-		id: 4,
-		specialID: 2,
-		name: 'מבצע דמה 2',
-		startDate: new Date(),
-		endDate: new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 30),
-		status: true,
-		productID: '9060',
-		stock: 50,
-
-		company: 1,
-		packs: 0,
-		units: 2,
-		price: 20,
-	},
-	{
-		id: 5,
-		specialID: 3,
-		name: 'מבצע דמה 3',
-		startDate: new Date(),
-		endDate: new Date(new Date().getTime() + 1000 * 60 * 60 * 24 * 30),
-		status: true,
-		productID: '3102',
-		stock: 50,
-		company: 1,
-		packs: 2,
-		units: 0,
-		price: 20,
-	},
-];
+type ObjectHash<T> = {
+	[ID: number | string]: T;
+};
 
 type numberOrNull = number | null;
 
@@ -120,43 +58,36 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	allSpecials = specialMock;
 	allSpecials$ = new BehaviorSubject<Special[]>([]);
 
+	allAllocations = allocationMock;
+	allAllocations$ = new BehaviorSubject<Allocation[]>([]);
+
 	// allClients = [];
 	allProducts: Product[] = [];
 	allProductsSearch$ = new Observable<Product[]>();
 
-	allSpecialsSearch;
+	// Doc = new Set();
+	// DocArr = [];
 
-	OneTeudaAgent;
+	// AgentSet = new Set();
+	// AgentArray = [];
+	// FilterLoading = false;
 
-	UpdateSystem = false;
-
-	Loading = false;
-
-	Doc = new Set();
-	DocArr = [];
-
-	AgentSet = new Set();
-	AgentArray = [];
-	FilterLoading = false;
-
-	LoadingBack = false;
+	// LoadingBack = false;
 
 	Math = window.Math;
 
-	agents: FormControl;
+	// numOfItemsPerPage = 50;
+	// currentPage = 1;
 
-	numOfItemsPerPage = 50;
-	currentPage = 1;
+	// monthInMS = 1000 * 60 * 60 * 24 * 30;
 
-	monthInMS = 1000 * 60 * 60 * 24 * 30;
-
-	dateSortArr = [true, false, false, false, false];
+	// dateSortArr = [true, false, false, false, false];
 
 	year = 31_104_000_000;
 
 	dates = { min: new Date(), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
 
-	agentsToGet = [];
+	agents: Users[] = [];
 
 	destroy$: Subject<void> = new Subject();
 
@@ -190,6 +121,19 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	currentlyEdittedSpecial: Special[] | null = null;
 
+	isAllocationPage = location.pathname.includes('allocation');
+	allocationPopupOpen = false;
+	selectedAllocationProduct = new FormControl<Product | string>('');
+
+	allocationForm = this._fb.nonNullable.group({
+		agent: ['', [Validators.required]],
+		units: [this.num, [Validators.required, Validators.min(0)]],
+		status: [true, [Validators.required, Validators.min(0)]],
+		startDate: [this.getDate('min'), Validators.required],
+		endDate: [this.getDate('max'), Validators.required],
+		products: this.products,
+	});
+
 	ngOnInit(): void {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -211,6 +155,8 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		// this.allClients = JSON.parse(decompress(clients));
 		this.allProducts = JSON.parse(decompress(products));
 
+		this.allProducts = this.allProducts.filter(product => product.company === this._ss.AdminCompanyChosen);
+
 		console.log({ products: this.allProducts });
 
 		this.allProductsSearch$ = this.products.valueChanges.pipe(
@@ -221,9 +167,29 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			}),
 		);
 
+		this._ss.GetAllAgents().subscribe({
+			next: res => {
+				if (res === 'ConnectionError' || res === 'RequestError') {
+					alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
+					history.back();
+					return;
+				}
+
+				this.agents = res.recordset;
+			},
+			error: err => {
+				alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
+				history.back();
+			},
+		});
+
 		this.form.controls.company.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
 			this.selectedProducts.setValue([]);
 		});
+
+		if (this.isAllocationPage) {
+			this.allAllocations$.next(this.allAllocations);
+		}
 
 		this._ss.CompanyNumForDuplicate = null;
 
@@ -288,12 +254,11 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		this.selectedProducts.setValue([...this.selectedProducts.value, event.option.value]);
 		this.products.reset();
 		this.addProductPressed = false;
-		// console.log({event:event.option.value});
 	}
 
 	getAllSpecials() {
 		// if (this._ss.SaveTeudotDohot === null) {
-		// 	this._ss.GetAllTeudotAdmin(this._ss.AdminCompanyTeudot, this.agentsToGet).subscribe(res => {
+		// 	this._ss.GetAllTeudotAdmin(this._ss.AdminCompanyChosen, this.agentsToGet).subscribe(res => {
 		// 		console.log(res);
 		// 		this.Loading = false;
 		// 		this.allSpecialsSearch = res;
@@ -343,18 +308,14 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	handleEditExistingSpecial(id: Special['specialID']) {
 		const special = this.allSpecials.filter(item => item.specialID === id);
 
-		this.currentlyEdittedSpecial = special
+		this.currentlyEdittedSpecial = special;
 
 		this.form.controls.name.setValue(special[0].name);
 		this.form.controls.startDate.setValue(new Date(special[0].startDate));
 		this.form.controls.endDate.setValue(new Date(special[0].endDate));
 		this.form.controls.company.setValue(special[0].company);
 		this.form.controls.selectedProducts.setValue(
-			special.map(item => ({ ...this.allProducts.find(product => product.ProductId === item.productID),
-				NetPrice: item.price,
-				units: item.units,
-				packs: item.packs })),
-
+			special.map(item => ({ ...this.allProducts.find(product => product.ProductId === item.productID), NetPrice: item.price, units: item.units, packs: item.packs })),
 		);
 		this.isEdittingSpecial = true;
 		this.showHideFilterPopup(true);
@@ -390,7 +351,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	}
 
 	refreshSpecials() {
-		const hash: SpecialHash = this.allSpecials.reduce((acc, item) => {
+		const hash: ObjectHash<Special> = this.allSpecials.reduce((acc, item) => {
 			acc[item.specialID] = item;
 			return acc;
 		}, {});
@@ -423,6 +384,13 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		this.showFilterPopup = value;
 	}
 
+	getDate(val: 'min' | 'max') {
+		if (val === 'min') {
+			return new Date(this.dates.min);
+		}
+		return new Date(this.dates.max);
+	}
+
 	handleFormSubmit() {
 		this.form.markAllAsTouched();
 		console.log(this.form);
@@ -446,8 +414,12 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		// 	status: true,
 		// 	stock:50,
 
-
 		// }));
+	}
+
+	handleAllocationFormSubmit() {
+		alert('Form submitted successfully');
+		console.log(this.allocationForm.value);
 	}
 
 	handleAdvancedSearch() {
@@ -515,29 +487,29 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		// this.showFilterPopup = false;
 	}
 
-	HelpAllClients = [];
-	AgentFilter = [];
+	// HelpAllClients = [];
+	// AgentFilter = [];
 
-	FromDateVarMonth = 0;
-	FromDateVarDay = 0;
+	// FromDateVarMonth = 0;
+	// FromDateVarDay = 0;
 
-	ToDateVarMonth = 0;
-	ToDateVarDay = 0;
+	// ToDateVarMonth = 0;
+	// ToDateVarDay = 0;
 
-	PickMonth = 0;
-	PickDay = 0;
+	// PickMonth = 0;
+	// PickDay = 0;
 
-	TeudaClicked(DocDocNum, Company, AgentId) {
-		this.Loading = true;
+	// TeudaClicked(DocDocNum, Company, AgentId) {
+	// 	this.Loading = true;
 
-		this.HelpAllClients = [];
-		this._ss.GetOneTeudaAgentNew(DocDocNum, Company, AgentId).subscribe(res => {
-			this._ss.TeudotDetailsEach = res;
-			this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset;
+	// 	this.HelpAllClients = [];
+	// 	this._ss.GetOneTeudaAgentNew(DocDocNum, Company, AgentId).subscribe(res => {
+	// 		this._ss.TeudotDetailsEach = res;
+	// 		this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset;
 
-			this.router.navigate(['dohot-teudot-each']);
-		});
-	}
+	// 		this.router.navigate(['dohot-teudot-each']);
+	// 	});
+	// }
 	BackToDohot() {
 		history.back();
 	}

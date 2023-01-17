@@ -3184,7 +3184,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.SaveSectionSearch = this.SaveSectionSearchOnlySpecPricessOrderByDate
 		this.AllProducts = this.SaveSectionSearch
 
+
 		localStorage.setItem('SeeDateOrNumOfTimes', 'true')
+
+		this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0)
+
 
 		this.SearchProducts()
 
@@ -3193,12 +3197,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	 if (num === 2) {
 		this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he',opt).compare(a.Product_Name, b.Product_Name))
 
+				this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0)
+
+
 		this.SearchProducts()
 
-	 }
+	}
 
-	 if (num === 3) {
+	if (num === 3) {
 		this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he',opt).compare(a.ProductId, b.ProductId))
+
+				this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0)
+
 
 		this.SearchProducts()
 
@@ -3333,7 +3343,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.router.navigate(["clients"])
 		return
 	 }
-
 
 	 for (let x = 0; x < this.AllOrder.length; x++) {
 
@@ -4168,6 +4177,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 const changePriceInput = this.form.controls['ChangePrice']
 
+	 if (changePriceInput.value < 0) {
+		changePriceInput.setValue(0)
+	 }
+
 	 if (Price !== 0) {
 		this.dis = 1 - (changePriceInput.value / ShowPrice)
 		this.ShowDisAhuz = this.dis * 100
@@ -4337,6 +4350,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
   ChangeDiscountFunction(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, NetPrice, ItemPicName, BD, BP, BM, qt, BS) {
 
 	 this.form.controls['ChangePrice'].reset()
+	 if (this.form.controls['ChangeDiscount'].value > 100) {
+		this.form.controls['ChangeDiscount'].setValue(100)
+	 }
 	 this.PriceAhoz = Price * this.form.controls['ChangeDiscount'].value
 	 this.PriceAhoz /= 100
 	 this.dis = this.HelpCantChange = Price - this.PriceAhoz

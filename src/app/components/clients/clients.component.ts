@@ -1427,6 +1427,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 									document.getElementById('numofitems777').innerHTML = '[' + this.Vardisplaylength777.length + ']';
 								}
 							}
+
+							console.log({var:[this.Vardisplaylength7,
+								this.Vardisplaylength11,
+								this.Vardisplaylength74,
+								this.Vardisplaylength170,
+								this.Vardisplaylength171,
+								this.Vardisplaylength172,
+								this.Vardisplaylength777],docs:this.DocTypePerClient});
 						}, 200);
 					} else {
 						this._ss.GetDocTypePerClientAll().subscribe(

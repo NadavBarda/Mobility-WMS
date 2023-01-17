@@ -1,16 +1,16 @@
-import { Component, OnInit } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
+import { Component, OnInit ,OnDestroy} from '@angular/core';
+import { ReclamationReasonsResponse, StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, Validators, FormControl, FormGroup } from '@angular/forms';
 import { decompress } from 'lz-string';
-import { fromEvent, Observable, Subscription } from 'rxjs';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
 	selector: 'app-teuda',
 	templateUrl: './teuda.component.html',
 	styleUrls: ['./teuda.component.scss'],
 })
-export class TeudaComponent implements OnInit {
+export class TeudaComponent implements OnInit,OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	public AllOrder = [];
@@ -65,33 +65,7 @@ export class TeudaComponent implements OnInit {
 	public AAABBB = [];
 
 	public Admin;
-	public form = this._fb.group({
-		Yehidot: ['', Validators.required],
-		Arizot: ['', Validators.required],
-		OrderBy: ['', Validators.required],
-		OrderByProducts: ['', Validators.required],
-		HearaForOrder: ['', Validators.required],
-		HearaForOrder1: ['', Validators.required],
-		HearaForOrder2: ['', Validators.required],
-		HearaForOrder3: ['', Validators.required],
-		HearaForOrder4: ['', Validators.required],
-		HearaForOrder5: ['', Validators.required],
-		ChangePrice: ['', Validators.required],
-		ChangeDiscount: ['', Validators.required],
-		TotalPrecentAllOrderSum: ['', Validators.required],
-		HearaForOrderProduct: ['', Validators.required],
-		AspakaDateForOrder: ['', Validators.required],
-		Bonus: ['', Validators.required],
-		ProductSearch: ['', Validators.required],
-		Cd: ['', Validators.required],
-		SupplyDate: [this.SupplyDateTeuda, Validators.required],
-		HearaForOrderSelect: ['', Validators.required],
-		SupplyAdress: ['', Validators.required],
-		SelectHeara1: ['', Validators.required],
-		SelectHeara2: ['', Validators.required],
-		Email: ['', Validators.required],
-		SupplyAdressSelect: ['', Validators.required],
-	});
+	form:FormGroup
 
 	public ShowProfit;
 
@@ -117,20 +91,27 @@ export class TeudaComponent implements OnInit {
 
 	public SelectHearotRessupply;
 
+	destroy$= new Subject<void>()
+
 	Mode = true;
 
 	teudanumToDisplay = '';
 
 	shouldOverrideAgentProductQuantities = false;
 
-	isReclamationOrder = location.href.includes('test') || location.href.includes('localhost');
+	isReclamationOrder = (location.href.includes('test') || location.href.includes('localhost') && this._ss.CustomerInformation.CustNum === '10093');
+
+	BODY = new FormControl<string>(null, Validators.required);
+	LOCATION = new FormControl<string>(null, Validators.required);
+	TAKALA = new FormControl<string>(null, Validators.required);
+	ANS = new FormControl<string>(null, Validators.required);
 
 	reclamationForm = this._fb.group({
-		CarNum: [null, Validators.required],
-		BODY: [null, Validators.required],
-		LOCATION: [null, Validators.required],
-		TAKALA: [null, Validators.required],
-		ANS: [null, Validators.required],
+		CarNum: [null, [Validators.required, Validators.max(99999999999999999999), Validators.min(0)]],
+		BODY: this.BODY,
+		LOCATION: this.LOCATION,
+		TAKALA: this.TAKALA,
+		ANS: this.ANS,
 		RDR: [null, Validators.required],
 		RDM: [null, Validators.required],
 		RDL: [null, Validators.required],
@@ -138,9 +119,13 @@ export class TeudaComponent implements OnInit {
 		SN: [null, Validators.required],
 	});
 
-	cars = [];
+	reclamationLists: {
+		BODY?: ReclamationReasonsResponse[];
+		LOCATION?: ReclamationReasonsResponse[];
+		TAKALA?: ReclamationReasonsResponse[];
+		ANS?: ReclamationReasonsResponse[] } = {};
 
-	reclamationLists: { BODY?: string[]; LOCATION?: string[]; TAKALA?: string[]; ANS?: string[] } = {};
+	LOCATION$ = new Subject<ReclamationReasonsResponse[]>();
 
 	requestErrorAndAllOrderLength = 'קיימת בעיה בשליחת ' + this._ss.DocTypeName + '. תעודתך נשמרה ותוכל לנסות לשלוח אותה שוב במועד מאוחר יותר.';
 	requestDelayedButMaybePassed = this._ss.DocTypeName + ' מספר ' + this.teudanumToDisplay + ' מתעכבת בשליחה אך ייתכן שעברה בהצלחה. מומלץ לברר במערכת לגבי מצבה.';
@@ -184,22 +169,27 @@ export class TeudaComponent implements OnInit {
 								if (acc[curr.FieldId] === undefined) {
 									acc[curr.FieldId] = [];
 								}
-								acc[curr.FieldId].push(curr.Reason);
+								acc[curr.FieldId].push(curr);
 								return acc;
 							}, this.reclamationLists);
-						} else {
-							if (location.href.includes('test') || location.href.includes('localhost')){
-								this.reclamationLists = {
-									BODY: ['גוף', 'גוף 2'],
-									LOCATION: ['מיקום', 'מיקום 2'],
-									TAKALA: ['טקלה', 'טקלה 2'],
-									ANS: ['אנס', 'אנס 2'],
-								};
-							} else {
 
-								alert('ישנה בעיה בטעינת סיבות רקלמציה. אנא נסה שוב מאוחר יותר.');
-								history.back();
+							for (const key in this.reclamationLists) {
+								if (Object.prototype.hasOwnProperty.call(this.reclamationLists, key)) {
+									const element = this.reclamationLists[key];
+									element.sort((a, b) => Intl.Collator('he-il',{ sensitivity: 'base',numeric:true }).compare(a.Reason, b.Reason));
+								}
 							}
+
+							this.BODY.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({next: (val) => {
+								if (val) {
+
+									this.LOCATION$.next(this.reclamationLists.LOCATION.filter((item) => item.ResonBody === val));
+								}
+								this.LOCATION.reset();
+							}})
+						} else {
+							alert('ישנה בעיה בטעינת סיבות רקלמציה. אנא נסה שוב מאוחר יותר.');
+							history.back();
 						}
 					},
 					error: err => {
@@ -223,6 +213,34 @@ export class TeudaComponent implements OnInit {
 			if (localStorage.getItem('ShowProfit') !== null) {
 				this.ShowProfit = localStorage.getItem('ShowProfit');
 			}
+
+			this.form = this._fb.group({
+				Yehidot: ['', Validators.required],
+				Arizot: ['', Validators.required],
+				OrderBy: ['', Validators.required],
+				OrderByProducts: ['', Validators.required],
+				HearaForOrder: ['', Validators.required],
+				HearaForOrder1: ['', Validators.required],
+				HearaForOrder2: ['', Validators.required],
+				HearaForOrder3: ['', Validators.required],
+				HearaForOrder4: ['', Validators.required],
+				HearaForOrder5: ['', Validators.required],
+				ChangePrice: ['', Validators.required],
+				ChangeDiscount: ['', Validators.required],
+				TotalPrecentAllOrderSum: ['', Validators.required],
+				HearaForOrderProduct: ['', Validators.required],
+				AspakaDateForOrder: ['', Validators.required],
+				Bonus: ['', Validators.required],
+				ProductSearch: ['', Validators.required],
+				Cd: ['', Validators.required],
+				SupplyDate: [this.SupplyDateTeuda, Validators.required],
+				HearaForOrderSelect: ['', Validators.required],
+				SupplyAdress: ['', Validators.required],
+				SelectHeara1: ['', Validators.required],
+				SelectHeara2: ['', Validators.required],
+				Email: ['', Validators.required],
+				SupplyAdressSelect: ['', Validators.required],
+			});
 
 			const { AddToSupplyDate } = this._ss.CustomerInformation;
 
@@ -381,6 +399,11 @@ export class TeudaComponent implements OnInit {
 		}
 
 		console.log(this.AllOrder);
+	}
+
+	ngOnDestroy(): void {
+		this.destroy$.next();
+		this.destroy$.complete();
 	}
 
 	changeSupplyTeuda(e: Event) {
@@ -1562,6 +1585,9 @@ export class TeudaComponent implements OnInit {
 
 	public ChangeDiscountFunction(Stock, ProductId, Product_Name, PermPrice, ItemPack, ItemBarcode, MinPrice, BM, Price, BS) {
 		this.form.controls['ChangePrice'].reset();
+		if (this.form.controls['ChangeDiscount'].value > 100) {
+			this.form.controls['ChangeDiscount'].setValue(100)
+		 }
 		this.PriceAhoz = Price * +this.form.controls['ChangeDiscount'].value;
 		this.PriceAhoz /= 100;
 		this.HelpCantChange = Price - this.PriceAhoz;
@@ -1943,6 +1969,10 @@ export class TeudaComponent implements OnInit {
 		}
 	}
 
+	returnNewReclamationFormControl(){
+		return new FormControl<ReclamationReasonsResponse|null>(null, Validators.required);
+	}
+
 	handleReclamationOrder() {
 		console.log('object');
 		if (this.reclamationForm.invalid) {
@@ -1959,7 +1989,11 @@ export class TeudaComponent implements OnInit {
 
 		const body = {
 			...this.reclamationForm.value,
-			CarNum:this.reclamationForm.value.CarNum.toString(),
+			BODY: this.reclamationForm.controls.BODY.value,
+			ANS: this.reclamationForm.controls.ANS.value,
+			LOCATION: this.reclamationForm.controls.LOCATION.value,
+			TAKALA: this.reclamationForm.controls.TAKALA.value,
+			CarNum: this.reclamationForm.value.CarNum.toString(),
 			RekID: this.AllOrder[0].TeudaNum,
 			PIC1: this.images.image1.name,
 			PIC2: this.images.image2?.name || '',
@@ -1980,9 +2014,9 @@ export class TeudaComponent implements OnInit {
 					this.DrivingTruckPop = false;
 					this.BackArrowPop = true;
 					this._ss.OrderInProcess = false;
+
 					return;
 				}
-
 
 				localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
 				if (localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
@@ -2004,8 +2038,6 @@ export class TeudaComponent implements OnInit {
 					localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
 				}
 
-
-
 				this.BackArrowPop = true;
 				this.OrderGood = true;
 				this._ss.OrderInProcess = false;
@@ -2024,6 +2056,13 @@ export class TeudaComponent implements OnInit {
 			},
 			error: err => {
 				alert('ישנה תקלת תקשורת, אנא נסה שנית');
+				this.orderError = true;
+				this.OrderGood = false;
+				this.DrivingTruckPop = false;
+				this.BackArrowPop = true;
+				this._ss.OrderInProcess = false;
+
+				return;
 			},
 		});
 	}

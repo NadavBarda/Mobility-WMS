@@ -5,6 +5,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
+import { MismachimService } from 'src/app/services/mismachim.service';
 
 @Component({
   selector: 'app-clientcard',
@@ -13,7 +14,7 @@ import { ReceiptsService } from 'src/app/services/receipts.service';
 })
 export class ClientcardComponent implements OnInit,OnDestroy {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts:ReceiptsService) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts:ReceiptsService,public _mismachim:MismachimService) { }
 
   public form: FormGroup
   public OneClientInfo = this._ss.OneClientInfo
@@ -39,6 +40,12 @@ export class ClientcardComponent implements OnInit,OnDestroy {
   destroy$ = new Subject<void>()
 
   ngOnInit(): void {
+
+    this._mismachim.docTypes = []
+    this._mismachim.allMismachimClient = []
+    this._mismachim.scrollY = 0
+
+    this._mismachim.docTypeControl.reset()
 
 
 

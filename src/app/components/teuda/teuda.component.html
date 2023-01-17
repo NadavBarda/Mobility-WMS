@@ -550,73 +550,69 @@
 								<mat-form-field appearance="fill" >
 									<mat-label>BODY</mat-label>
 									<select matNativeControl formControlName="BODY">
-									  <option value="" selected></option>
-									  <option *ngFor="let reason of reclamationLists.BODY" [value]="reason">
-										  {{reason}}
+									  <option *ngFor="let reason of reclamationLists.BODY" [value]="reason.ResonCode">
+										  {{reason.Reason}}
 									  </option>
 									</select>
-									<mat-error>שדה זה הינו חובה</mat-error>
+									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field appearance="fill">
 									<mat-label>LOCATION</mat-label>
 									<select matNativeControl  formControlName="LOCATION">
-									  <option value="" selected></option>
-									  <option *ngFor="let reason of reclamationLists.LOCATION" [value]="reason">
-										 {{reason}}
+									  <option *ngFor="let reason of LOCATION$|async" [value]="reason.ResonCode">
+										 {{reason.Reason}}
 										</option>
 									</select>
-									<mat-error>שדה זה הינו חובה</mat-error>
+									<mat-error >שדה חסר או אינו תקין</mat-error>
 								 </mat-form-field>
 								 <mat-form-field appearance="fill">
 									<mat-label>TAKALA</mat-label>
 									<select matNativeControl formControlName="TAKALA">
-									  <option value="" selected></option>
-									  <option *ngFor="let reason of reclamationLists.TAKALA" [value]="reason">
-										 {{reason}}
+									  <option *ngFor="let reason of reclamationLists.TAKALA" [value]="reason.ResonCode">
+										 {{reason.Reason}}
 									  </option>
 									</select>
 								 </mat-form-field>
 								 <mat-form-field appearance="fill">
 									<mat-label>ANS</mat-label>
 									<select matNativeControl formControlName="ANS">
-									  <option value="" selected></option>
-									  <option *ngFor="let reason of reclamationLists.ANS" [value]="reason">
-										  {{reason}}
+									  <option *ngFor="let reason of reclamationLists.ANS" [value]="reason.ResonCode">
+										  {{reason.Reason}}
 										</option>
 									</select>
-									<mat-error>שדה זה הינו חובה</mat-error>
+									<mat-error *ngIf="ANS.invalid">שדה חסר או אינו תקין</mat-error>
 								 </mat-form-field>
 
 								 <mat-form-field appearance="fill">
 									<mat-label>CarNum</mat-label>
-									<input type="number" maxlength="20" #carNum matInput formControlName="CarNum" placeholder="CarNum">
-									<mat-error>שדה זה הינו חובה</mat-error>
+									<input type="number" #carNum matInput formControlName="CarNum" placeholder="CarNum">
+									<mat-error *ngIf="reclamationForm.controls.CarNum.invalid">שדה חסר או אינו תקין</mat-error>
 									<!-- <mat-hint align="end">{{carNum.value?.length || 0}}/20</mat-hint> -->
 								 </mat-form-field>
 								 <mat-form-field appearance="fill">
 									<mat-label>RDR</mat-label>
 									<input type="text" matInput formControlName="RDR" placeholder="RDR">
-									<mat-error>שדה זה הינו חובה</mat-error>
+									<mat-error>שדה חסר או אינו תקין</mat-error>
 								 </mat-form-field>
 								 <mat-form-field appearance="fill">
 									<mat-label>RDM</mat-label>
 									<input type="text" matInput formControlName="RDM" placeholder="RDM">
-									<mat-error>שדה זה הינו חובה</mat-error>
+									<mat-error>שדה חסר או אינו תקין</mat-error>
 								 </mat-form-field>
 								 <mat-form-field appearance="fill">
 									<mat-label>RDL</mat-label>
 									<input type="text" matInput formControlName="RDL" placeholder="RDL">
-									<mat-error>שדה זה הינו חובה</mat-error>
+									<mat-error>שדה חסר או אינו תקין</mat-error>
 								 </mat-form-field>
 								 <mat-form-field appearance="fill">
 									<mat-label>DOT</mat-label>
 									<input type="text" matInput formControlName="DOT" placeholder="DOT">
-									<mat-error>שדה זה הינו חובה</mat-error>
+									<mat-error>שדה חסר או אינו תקין</mat-error>
 								 </mat-form-field>
 								 <mat-form-field appearance="fill">
 									<mat-label>SN</mat-label>
-									<input type="text" matInput formControlName="SN" placeholder="CarNum">
-									<mat-error>שדה זה הינו חובה</mat-error>
+									<input type="text" matInput formControlName="SN" placeholder="SN">
+									<mat-error>שדה חסר או אינו תקין</mat-error>
 								 </mat-form-field>
 							</form>
 							<div class="order-step__block-row">

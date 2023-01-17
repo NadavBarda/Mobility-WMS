@@ -114,14 +114,33 @@ public BackToHome(){
 
   }
 
+  public CompanyChoosen(Company){
 
-  public MoveToadminbizoateudot(){
+    this._ss.AdminCompanyChosen = Company
+
+    setTimeout(() => {
+      this.router.navigate([this.waitingToMoveTo])
+
+    }, 0);
+
+  }
+
+  public NoChoose(){
+
+    this.HasMultiplleCompanysPop = false
+
+  }
+
+  waitingToMoveTo = '';
+
+  checkIfHasMultipleCompanys(navPath:string){
 
     this.online = window.navigator.onLine;
 
     if(this.HasMultipleCompanys === "2" && this.online === true){
 
       this.HasMultiplleCompanysPop = true
+      this.waitingToMoveTo = navPath;
 
       if(localStorage.getItem("ShowCompanys")!== null){
 
@@ -141,28 +160,9 @@ public BackToHome(){
 
     }else{
 
-      this.router.navigate(['admin-bizoa-teudot'])
+      this.router.navigate([navPath])
 
     }
-
-
-  }
-
-
-  public CompanyChoosen(Company){
-
-    this._ss.AdminCompanyTeudot = Company
-
-    setTimeout(() => {
-      this.router.navigate(['admin-bizoa-teudot'])
-
-    }, 100);
-
-  }
-
-  public NoChoose(){
-
-    this.HasMultiplleCompanysPop = false
 
   }
 
