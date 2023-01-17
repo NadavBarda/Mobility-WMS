@@ -59,7 +59,10 @@ import { AgentSalesProductsQuantitiesDatesComponent } from './components/agent-s
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
-	{ path: 'admin', component: AdminComponent },
+	{ path: 'admin',children:[
+		{ path: '', component: AdminComponent },
+		{ path: 'allocation-management', component: SpecialsComponent },
+	] },
 	{ path: 'admin-goals', component: AdminGoalsComponent },
 	{ path: 'admin-users', component: AdminUsersComponent },
 	{ path: 'admin-activ', component: AdminactivComponent },

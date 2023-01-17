@@ -632,10 +632,12 @@
 				<h3 style="text-align: center">{{ this._ss.OneClientInfo.Client_Name }}</h3>
 				<div
 					class="shop-filter__row"
+					style="position:relative"
 					*ngFor="let dtpc of DocTypePerClient"
 					(click)="
 						MoveToProductsOrderType(dtpc.DocType, dtpc.DocName, dtpc.IsShrion, dtpc.NoObligoCheck, dtpc.CheckMinPrice, dtpc.MustCustRem1, dtpc.MustCustRem2, dtpc.MustCustRem3, dtpc.MustCustRem4)
 					">
+					<!-- <button *ngIf="dtpc.DocType === 11" style="    position: absolute; right: -9%; top: 50%; translate: 0 -50%; scale: 0.7;" mat-raised-button color="warn">שכפל</button> -->
 					<label class="shop-filter__radio custom-radio" style="font-weight: bold" id="doc{{ dtpc.DocType }}"
 						>{{ dtpc.DocName }}
 						<span id="numofitems{{ dtpc.DocType }}"></span>

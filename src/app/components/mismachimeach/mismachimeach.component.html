@@ -44,18 +44,18 @@
             <div class="client-details__item-status client-details__item-status_green">סופק</div>
             <div class="client-details__item-row client-details__item-row_margin row">
               <span class="client-details__item-name client-details__item-name_bold">אסמכתא</span>
-              <span class="client-details__item-name" dir="ltr">{{this.EachClientEachOrder[0].DocDocNum}} #</span>
+              <span class="client-details__item-name" dir="ltr">{{this.EachClientEachOrder[0]?.DocDocNum}} #</span>
             </div>
             <div class="client-details__item-row row">
               <span class="client-details__item-title">תאריך אספקה:</span>
               <span class="client-details__item-text client-details__item-text_bold"></span>
-              <span class="client-details__item-text">{{this.EachClientEachOrder[0].DocSupplyDate |
+              <span class="client-details__item-text">{{this.EachClientEachOrder[0]?.DocSupplyDate |
                 date:'dd-MM-yyyy'}}</span>
             </div>
             <div class="client-details__item-row row">
               <span class="client-details__item-title">תאריך הזמנה:</span>
               <span class="client-details__item-text client-details__item-text_bold"
-                dir="rtl">{{this.EachClientEachOrder[0].DocCreateDate | date:'dd-MM-yyyy'}}</span>
+                dir="rtl">{{this.EachClientEachOrder[0]?.DocCreateDate | date:'dd-MM-yyyy'}}</span>
             </div>
             <div class="client-details__item-row client-details__item-row_margin row">
               <span class="client-details__item-title">כתובת:</span>
@@ -65,13 +65,13 @@
               <div class="client-details__item-col col">
                 <span class="client-details__item-title">סכום:</span>
                 <span
-                  class="client-details__item-text client-details__item-text_big client-details__item-text_price">{{this.EachClientEachOrder[0].DocTotalSum
+                  class="client-details__item-text client-details__item-text_big client-details__item-text_price">{{this.EachClientEachOrder[0]?.DocTotalSum
                   | number:'1.0-2':'en-US'}}</span>
               </div>
               <div class="client-details__item-col col">
                 <span class="client-details__item-title">סכום כולל מע"מ:</span>
                 <span
-                  class="client-details__item-text client-details__item-text_big client-details__item-text_price">{{this.EachClientEachOrder[0].DocTotalSumVat | number:'1.0-2':'en-US'}}</span>
+                  class="client-details__item-text client-details__item-text_big client-details__item-text_price">{{this.EachClientEachOrder[0]?.DocTotalSumVat | number:'1.0-2':'en-US'}}</span>
               </div>
               <div class="client-details__item-col col">
                 <span class="client-details__item-title">מספר שורות:</span>

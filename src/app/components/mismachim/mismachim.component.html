@@ -34,8 +34,8 @@
 			<div class="row" dir="rtl">
 				<mat-form-field appearance="fill" dir="rtl">
 					<mat-label>תעודות</mat-label>
-					<mat-select [formControl]="docTypeControl" multiple (selectionChange)="handleSelectedDocTypesChange($event)">
-						<mat-option *ngFor="let doc of docTypes" [value]="doc.DocDocType">{{ doc.DocTypeName }}</mat-option>
+					<mat-select [formControl]="_mismachim.docTypeControl" multiple (selectionChange)="handleSelectedDocTypesChange($event)">
+						<mat-option *ngFor="let doc of _mismachim.docTypes" [value]="doc.DocDocType">{{ doc.DocTypeName }}</mat-option>
 					</mat-select>
 				</mat-form-field>
 			</div>
@@ -45,7 +45,7 @@
 		<!-- start markup for client profile order page -->
 		<section class="client-order">
 			<div class="content" *ngIf="!shouldShowReceiptsInstead">
-				<div class="client-order__item row" *ngFor="let aodc of allMismachimClient$ | async">
+				<div class="client-order__item row" *ngFor="let aodc of _mismachim.allMismachimClient$ | async">
 					<div class="client-order__item-status client-order__item-status_green">טופל</div>
 					<!-- <div class="client-order__item-status client-order__item-status_green">בטיפול</div> -->
 					<div class="client-order__item-row row">
@@ -75,7 +75,7 @@
 							<span class="client-order__item-text client-order__item-text_big">{{ aodc.DocTypeName }}</span>
 						</div>
 						<div class="client-order__item-col col" style="align-items: center; display: flex">
-							<button class="client-order__item-button" (click)="MoveToMismachimEach(aodc.DocDocNum)">הצג תעודה</button>
+							<button class="client-order__item-button" (click)="MoveToMismachimEach(aodc.DocDocNum,aodc.DocDocType)">הצג תעודה</button>
 						</div>
 					</div>
 				</div>
