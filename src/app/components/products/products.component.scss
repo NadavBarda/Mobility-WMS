@@ -347,15 +347,6 @@
 					line-height: 16px;
 					letter-spacing: 0;
 
-					&:after {
-						content: '₪';
-						display: inline-block;
-						margin-right: 5px;
-						vertical-align: middle;
-						font-size: 12px;
-						font-weight: 400;
-					}
-
 					&.no-price::after{
 						display:none;
 					}
@@ -773,17 +764,6 @@
 				font-weight: 700;
 				line-height: 12px;
 				letter-spacing: 0;
-
-				&:after {
-					content: '₪';
-					display: inline-block;
-					margin-right: 5px;
-					font-size: 12px;
-					font-style: normal;
-					font-weight: 400;
-					line-height: 12px;
-					letter-spacing: 0;
-				}
 			}
 		}
 	}
@@ -1366,14 +1346,6 @@
 					font-weight: 700;
 					line-height: 14px;
 					letter-spacing: 0;
-
-					&:after {
-						content: '₪';
-						display: inline-block;
-						margin-right: 5px;
-						font-size: 10px;
-						font-weight: 400;
-					}
 				}
 
 				&-percent {

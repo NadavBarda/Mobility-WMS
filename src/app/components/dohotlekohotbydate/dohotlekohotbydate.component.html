@@ -73,7 +73,7 @@
             <td class="report-table__table-body-name">{{ac.Client_Name}}</td>
             <td class="report-table__table-body-code">{{ac.ClientId}}</td>
             <td class="report-table__table-body-quantity" [style.fontWeight]="ac.COD < 0 ? '700':null"
-              [style.color]="ac.COD < 0 ? 'red':null" dir="ltr">{{ac.COD | shekels}}</td>
+              [style.color]="ac.COD < 0 ? 'red':null" dir="ltr">{{ac.COD | number : '1.0-2'}}</td>
             <td class="report-table__table-body-code" *ngIf="HasMultipleCompanys > 1">{{ac.company}}</td>
 
           </tr>
@@ -118,7 +118,7 @@
 
             <td class="report-table__table-body-name">{{ac.yymm}}</td>
             <td class="report-table__table-body-code" [style.fontWeight]="ac.tot < 0 ? '700':null"
-              [style.color]="ac.tot < 0 ? 'red':null" dir="ltr">{{ac.tot | shekels}}</td>
+              [style.color]="ac.tot < 0 ? 'red':null" dir="ltr">{{ac.tot | number : '1.0-2'}}</td>
 
           </tr>
 

@@ -69,13 +69,13 @@
         <div class="box">
           <b>סה"כ</b>
           <span>
-            {{(this.bizoimTotal$ | async ) | shekels}}
+            {{(this.bizoimTotal$ | async ) | number : '1.0-2'}}
           </span>
         </div>
         <div class="box">
           <b>ממוצע</b>
           <span>
-            {{this.bizoimAverage$ | async | shekels}}
+            {{this.bizoimAverage$ | async | number : '1.0-2'}}
           </span>
         </div>
       </div>
@@ -107,9 +107,9 @@
             <td class="report-table__table-body-name" style="width: 150px;">{{b.Mm1}}-{{b.Yy1}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{b.Cl}}</td>
             <td class="report-table__table-body-name" style="width: 250px;">{{b.Cn}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Tot | shekels}}
+            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Tot | number : '1.0-2'}}
             </td>
-            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Ltot | shekels}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Ltot | number : '1.0-2'}}</td>
             <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Ahuz |
               number:'1.0-2':'en-US'}}</td>
             <td class="report-table__table-body-name" style="width: 150px;" *ngIf="HasMultipleCompanys > 1">{{b.cm}}
@@ -134,13 +134,13 @@
       <div class="box">
         <b>סה"כ</b>
         <span>
-          {{(bizoimEachTotal$ | async ) | shekels}}
+          {{(bizoimEachTotal$ | async ) | number : '1.0-2'}}
         </span>
       </div>
       <div class="box">
         <b>ממוצע</b>
         <span>
-          {{bizoimEachAverage$ | async | shekels}}
+          {{bizoimEachAverage$ | async | number : '1.0-2'}}
         </span>
       </div>
     </div>
@@ -162,7 +162,7 @@
 
             <td class="report-table__table-body-name" style="width: 150px;">{{b.dd}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{b.dn}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.tsum | shekels}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.tsum | number : '1.0-2'}}</td>
 
           </tr>
 
@@ -183,13 +183,13 @@
       <div class="box">
         <b>סה"כ</b>
         <span>
-          {{(oneTeudaInfoTotal$ | async ) | shekels}}
+          {{(oneTeudaInfoTotal$ | async ) | number : '1.0-2'}}
         </span>
       </div>
       <div class="box">
         <b>ממוצע</b>
         <span>
-          {{oneTeudaInfoAverage$ | async | shekels}}
+          {{oneTeudaInfoAverage$ | async | number : '1.0-2'}}
         </span>
       </div>
     </div>
@@ -213,7 +213,7 @@
 
             <td class="report-table__table-body-name" style="width: 150px;">{{b.pr}}</td>
             <td class="report-table__table-body-name" style="width: 250px;">{{b.pn}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;">{{b.prc | shekels}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;">{{b.prc | number : '1.0-2'}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{b.qu}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{b.ds}}</td>
 

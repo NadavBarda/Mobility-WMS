@@ -63,6 +63,7 @@
 										<th class="report-table__table-head-quantity">שורות</th>
 										<th class="report-table__table-head-quantity">סטטוס</th>
 										<th class="report-table__table-head-quantity">חברה</th>
+										<th class="report-table__table-head-quantity">סוג תעודה</th>
 										<th class="report-table__table-head-quantity">ERP סטטוס</th>
 										<th class="report-table__table-head-quantity">סמן</th>
 									</tr>
@@ -89,6 +90,7 @@
 										<td class="report-table__table-body-quantity">{{ t.TotalLines }}</td>
 										<td class="report-table__table-body-quantity">{{ t.Status }}</td>
 										<td class="report-table__table-body-quantity">{{ t.Company }}</td>
+										<td class="report-table__table-body-quantity">{{ t.TeudaType }}</td>
 										<td class="report-table__table-body-quantity">{{ t.TuedaErpDocNum }}</td>
 										<td class="report-table__table-body-quantity">
 											<mat-checkbox color="primary" [checked]="checkedObject[t.TeudaNum]" (change)="OrderChecked(t.TeudaNum, t.TeudaTotalSum)"></mat-checkbox>

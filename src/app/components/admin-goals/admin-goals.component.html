@@ -2,7 +2,9 @@
 <header class="header">
 	<div class="content">
 		<div class="header__block row">
-			<div class="header__arrow col image" (click)="history.back()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
+			<div class="header__arrow col image" (click)="history.back()"><img
+					src="/assets/images/header/back-arrow.svg" alt="arrow" /><span
+					style="color: white; font-size: 18px">חזרה</span></div>
 			<div class="header__title col">ניהול יעדי סוכנים</div>
 		</div>
 	</div>
@@ -29,12 +31,18 @@
 					<tr *ngFor="let g of goalsArrayDisplay">
 						<td class="report-table__table-body-name">{{ g.AgentCode }}</td>
 						<td class="report-table__table-body-name">{{ g.AgentName }}</td>
-						<td class="report-table__table-body-name">{{ (g.currentYearGoal | shekels) || 'אין נתון עדיין' }}</td>
-						<td class="report-table__table-body-name">{{ (g.total | shekels) || 'אין נתון עדיין' }}</td>
-						<td class="report-table__table-body-name">{{ ((g.advancementPercentage | number : '1.0-2') || 0) + '%' }}</td>
-						<td class="report-table__table-body-name">{{ (g.lastYearTotal | shekels) || 'אין נתון עדיין' }}</td>
-						<td class="report-table__table-body-name">{{ ((g.growthPercentage | number : '1.0-2') || 0) + '%' }}</td>
-						<td class="report-table__table-body-name"><button (click)="handleEditButton(g.AgentCode)">ערוך</button></td>
+						<td class="report-table__table-body-name">{{ (g.currentYearGoal | number : '1.0-2') || 'אין נתון
+							עדיין' }}</td>
+						<td class="report-table__table-body-name">{{ (g.total | number : '1.0-2') || 'אין נתון עדיין' }}
+						</td>
+						<td class="report-table__table-body-name">{{ ((g.advancementPercentage | number : '1.0-2') || 0)
+							+ '%' }}</td>
+						<td class="report-table__table-body-name">{{ (g.lastYearTotal | number : '1.0-2') || 'אין נתון
+							עדיין' }}</td>
+						<td class="report-table__table-body-name">{{ ((g.growthPercentage | number : '1.0-2') || 0) +
+							'%' }}</td>
+						<td class="report-table__table-body-name"><button
+								(click)="handleEditButton(g.AgentCode)">ערוך</button></td>
 					</tr>
 				</tbody>
 			</table>
@@ -45,17 +53,18 @@
 <div class="popup" *ngIf="shouldShowEditPopup" style="z-index: 555">
 	<div class="overlay"></div>
 	<div class="product-detail-popup popup__content">
-		<div
-			class="popup__close"
+		<div class="popup__close"
 			(click)="shouldShowEditPopup = false; isSendingInfo = false; selectedAgent = null; document.body.classList.remove('no-scroll')"
 			style="width: 30px; height: 30px; background-color: black"></div>
 		<div class="product-detail__wrapper">
 			<form [formGroup]="goalsForm" class="popup-form" (submit)="handleGoalsSubmit()">
 				<div class="product-detail__wrapper__send-changes-block">
-					<span *ngIf="goalsForm.invalid && goalsForm.touched" class="span-error">אחד הערכים אינו תקין או חסר</span>
+					<span *ngIf="goalsForm.invalid && goalsForm.touched" class="span-error">אחד הערכים אינו תקין או
+						חסר</span>
 					<span *ngIf="isSendingInfo" class="span-sending">{{ infoSendingMessage }}</span>
 					<button [disabled]="goalsForm.invalid">אשר יעדים</button>
-					<button class="cancel" (click)="shouldShowEditPopup = false; isSendingInfo = false; selectedAgent = null; document.body.classList.remove('no-scroll')">בטל</button>
+					<button class="cancel"
+						(click)="shouldShowEditPopup = false; isSendingInfo = false; selectedAgent = null; document.body.classList.remove('no-scroll')">בטל</button>
 				</div>
 
 				<table>
@@ -70,17 +79,19 @@
 					<tbody>
 						<tr *ngFor="let month of Months; let i = index">
 							<td>{{ month }}</td>
-							<td *ngIf="selectedAgent[i].Yaad">{{ selectedAgent[i].Yaad | shekels }}</td>
-							<td *ngIf="!selectedAgent[i].Yaad"><input type="number" [formControlName]="selectedAgent[i].Month" /></td>
-							<td>{{ selectedAgent[i].Ltot | shekels }}</td>
-							<td *ngIf="!isFirstTime"><input type="number" [formControlName]="selectedAgent[i].Month" /></td>
+							<td *ngIf="selectedAgent[i].Yaad">{{ selectedAgent[i].Yaad | number : '1.0-2' }}</td>
+							<td *ngIf="!selectedAgent[i].Yaad"><input type="number"
+									[formControlName]="selectedAgent[i].Month" /></td>
+							<td>{{ selectedAgent[i].Ltot | number : '1.0-2' }}</td>
+							<td *ngIf="!isFirstTime"><input type="number" [formControlName]="selectedAgent[i].Month" />
+							</td>
 						</tr>
 
 						<tr>
 							<td>סה"כ</td>
-							<td class="bold">{{ totalYaad | shekels }}</td>
-							<td class="bold">{{ totalLastYearSales | shekels }}</td>
-							<td class="bold" *ngIf="!isFirstTime">{{ totalYaad2 | shekels }}</td>
+							<td class="bold">{{ totalYaad | number : '1.0-2' }}</td>
+							<td class="bold">{{ totalLastYearSales | number : '1.0-2' }}</td>
+							<td class="bold" *ngIf="!isFirstTime">{{ totalYaad2 | number : '1.0-2' }}</td>
 						</tr>
 						<tr></tr>
 					</tbody>

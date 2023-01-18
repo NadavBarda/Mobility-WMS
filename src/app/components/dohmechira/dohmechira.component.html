@@ -115,7 +115,8 @@
             <td class="report-table__table-body-name">{{ap.ProductId}}</td>
             <td class="report-table__table-body-name">{{ap.Product_Name}}</td>
             <td class="report-table__table-body-name" *ngIf="hasUpdatedChart" dir="ltr">{{ap.sumqty}}</td>
-            <td class="report-table__table-body-name" *ngIf="hasUpdatedChart" dir="ltr">{{ap.sumtotalrows | shekels}}</td>
+            <td class="report-table__table-body-name" *ngIf="hasUpdatedChart" dir="ltr">{{ap.sumtotalrows | number :
+              '1.0-2'}}</td>
             <td class="report-table__table-body-name" *ngIf="!hasUpdatedChart" dir="ltr">{{ap.NumOfTimes}}</td>
 
           </tr>

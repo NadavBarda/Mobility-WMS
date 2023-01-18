@@ -105,9 +105,11 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgent.recordset;
 			this.AllOrdersBitzoimPerAgentSave = this.AllOrdersBitzoimPerAgent;
 
-			const doctypeSet = new Set();
+			// this.AllOrdersBitzoimPerAgentSave.sort((a,b)=>{
+			// 	if (new Date(a.TeudaDate).getTime() )
+			// })
 
-			console.log(res);
+			const doctypeSet = new Set();
 
 			for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
 				this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum;
@@ -119,6 +121,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 					this.monthArrWithExistingMonths[monthOfOrder] = true;
 				}
 			}
+			
 
 			this.docTypes = Array.from(doctypeSet).map(type => {
 				const doc = this.docTypes.find(docType => docType.DocType === type);
