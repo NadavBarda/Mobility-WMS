@@ -862,13 +862,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			timeZone: 'Israel',
 		}).format;
 
-		const shekels = Intl.NumberFormat('he-IL', {
-			style: 'currency',
-			currency: 'ILS',
-			minimumFractionDigits: 0,
-			maximumFractionDigits: 2,
-		}).format;
-
 		setTimeout(() => {
 			for (let x = 0; x < this.AllClients.length; x++) {
 				const { ClientId, company } = this.AllClients[x];
@@ -891,7 +884,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 					if (savedOrders.slice(2).includes(num)) {
 						const total = (JSON.parse(ls) as any[]).reduce((p, c) => +p + c.TeudaTotalRow, 0);
-						this.AllClients[x].Azmana = datetime(new Date(JSON.parse(ls)[0].TeudaCreateDate)) + ' - ' + shekels(total);
+						this.AllClients[x].Azmana = datetime(new Date(JSON.parse(ls)[0].TeudaCreateDate)) + ' - ' + total;
 						continue;
 					}
 				}

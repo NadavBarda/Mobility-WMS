@@ -625,6 +625,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
         let counter = 0
 
+		console.log({mehironim:this.FilterMehironim});
+
 		  for (const mehiron of this.FilterMehironim) {
 
 			 const product =  productHashMap[mehiron.it]
@@ -648,9 +650,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				product.CPP = mehiron.prof
 
 				if (mehiron.groupDiscount) {
-				  const isSameIDGRGroupDiscount = mehiron.groupDiscount.find(group => group.gr == product.IDGR)
+				  const isSameIDGRGroupDiscount = mehiron.groupDiscount.find(group => group.gr == product.IDGR && mehiron.pl === group.pl)
+
 				  if (isSameIDGRGroupDiscount) {
 					counter++
+					
+					//If discount is 0.0001, hack by Yossi to lock pricelist
 					 product.ChangeDiscount = product.discount = Intl.NumberFormat('he-IL', {
 						minimumFractionDigits: 0,
 						maximumFractionDigits: 2,
@@ -2900,6 +2905,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.AllProducts.push(this.SaveSectionSearch[x])
 		this.show[x] = false;
 	 }
+
+	 const allProductsSet = new Set(this.AllProducts.map(product => product.IGC))
+
+	 this.Groups  = this.GroupsSearch.filter(group => allProductsSet.has(group.GroupId))
 
 	 for (let x = 0; x < this.AllProducts.length; x++) {
 		this.AllProducts[x].present.showContent = false
@@ -6746,6 +6755,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.AllProducts.sort((a,b)=>{
 				if (isArray){
 					const result = Intl.Collator('he-il',opt).compare(a[sortValue[0]] ,b[sortValue[0]] )
+					// if not 0 - same sort, try to be more specific
 					return result
 					? result
 					: Intl.Collator('he-il',opt).compare((a[sortValue[0]] + a[sortValue[1]]) ,(b[sortValue[0]] + b[sortValue[1]]) )

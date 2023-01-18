@@ -352,14 +352,6 @@
     letter-spacing: 0
 }
 
-.product-detail__item-price-block-number:after {
-    content: "₪";
-    display: inline-block;
-    margin-right: 5px;
-    font-size: 10px;
-    font-weight: 400
-}
-
 .product-detail__item-price-block-percent {
     font-size: 14px;
     font-style: normal;

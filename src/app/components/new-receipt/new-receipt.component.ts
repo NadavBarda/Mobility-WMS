@@ -1,16 +1,12 @@
-import { Location } from '@angular/common';
-import { Component, OnInit, OnDestroy, Input, Output, LOCALE_ID, HostListener, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, LOCALE_ID, EventEmitter } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import addUpArrayWithReduce from 'src/app/Helpers/addUpArrayWithReduce';
 import { StoreService } from 'src/app/services/store.service';
-import { ShekelsPipe } from '../../Pipes/shekels.pipe';
 import { ToNormalNumberPipe } from '../../Pipes/to-normal-number.pipe';
 import { Subject, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
-import { MatChip, MatChipEvent } from '@angular/material/chips';
-import { Cheque, ReceiptsService } from 'src/app/services/receipts.service';
-import { NewReceiptBody, NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
+import { ReceiptsService } from 'src/app/services/receipts.service';
+import { NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
 import { compress, decompress } from 'lz-string';
 
 @Component({
@@ -284,7 +280,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		}
 
 		// Server doesn't work with timezones, so we add 2 hours to the date
-		const twoHoursInMiliseconds = 2 * 60 * 60 * 1000
+		// Adding 5, due to timezones
+		const fiveHoursInMiliseconds = 5 * 60 * 60 * 1000
 
 		for (const chq of this._receipt.chequesArray) {
 			body.receiptArray.push({
@@ -295,7 +292,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 				Bank: chq.bank + '',
 				Snif: chq.branch + '',
 				AccountNum: chq.accountNumber + '',
-				PayDate: new Date(chq.dueDate.getTime() + twoHoursInMiliseconds),
+				PayDate: new Date(chq.dueDate.getTime() + fiveHoursInMiliseconds),
 				PayTotal: chq.amount,
 				HeshNum: '0',
 				HeshType: '0',

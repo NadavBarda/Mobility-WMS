@@ -821,13 +821,6 @@ a {
   line-height: 12px;
   letter-spacing: 0;
 
-  &::before{
-    content: '₪';
-    position: absolute;
-    top: 5px;
-    left: -12px;
-  }
-
   &-VAT{
     bottom: -19px;
     left: 0;

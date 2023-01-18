@@ -160,14 +160,6 @@
     line-height: 18px;
   }
 
-  .client-order__item-text_price:after {
-    content: '₪';
-    display: inline-block;
-    margin-right: 5px;
-    font-size: 12px;
-    font-weight: 400;
-  }
-
   .client-order__item-button {
     width: 100%;
     max-width: 117px;

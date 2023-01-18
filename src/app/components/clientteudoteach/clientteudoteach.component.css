@@ -182,14 +182,6 @@ min-height: 24px;
   line-height: 18px;
 }
 
-.client-details__item-text_price:after {
-  content: '₪';
-  display: inline-block;
-  margin-right: 5px;
-  font-size: 14px;
-  font-weight: 400;
-}
-
 /*---------------------*/
 .client-details__block {
   padding: 20px;
@@ -331,15 +323,6 @@ min-height: 24px;
   font-weight: 700;
   line-height: 20px;
   letter-spacing: 0;
-}
-
-.client__product-block-box-price:after {
-  content: '₪';
-  display: inline-block;
-  margin-right: 5px;
-  vertical-align: middle;
-  font-size: 14px;
-  font-weight: 400;
 }
 
 .client__product-block-box-price_green {

@@ -136,15 +136,6 @@
   letter-spacing: 0;
 }
 
-.client__product-block-box-price:after {
-  content: '₪';
-  display: inline-block;
-  margin-right: 5px;
-  vertical-align: middle;
-  font-size: 12px;
-  font-weight: 400;
-}
-
 .client__product-block-box-price_green {
   color: #38D88B;
 }

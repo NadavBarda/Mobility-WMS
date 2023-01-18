@@ -7,7 +7,8 @@
 					<div class="header__arrow col image" (click)="history.back()">
 						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 					</div>
-					<div class="header__title col">{{isAdmin ?'ניהול קבלות - '+ _ss.CustomerInformation.CustName :'ביצועים קבלות'}}</div>
+					<div class="header__title col">{{isAdmin ?'ניהול קבלות - '+ _ss.CustomerInformation.CustName
+						:'ביצועים קבלות'}}</div>
 					<div class="header__burger col image" (click)="Restart()" style="text-decoration: underline">
 						<b> איפוס </b>
 					</div>
@@ -16,13 +17,9 @@
 			<div class="report-table__row">
 				<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
 					<form [formGroup]="form">
-						<input
-							class="header__search-input"
-							type="text"
+						<input class="header__search-input" type="text"
 							[placeholder]="windowWidth > 768 ? 'חפש לפי לקוח/תעודה/ERP' : 'חפש'"
-							formControlName="Search"
-							id="search-Input"
-							style="text-align: center; direction: rtl" />
+							formControlName="Search" id="search-Input" style="text-align: center; direction: rtl" />
 					</form>
 					<button class="header__clear-icon" (click)="SearchClear()"></button>
 				</div>
@@ -352,10 +349,10 @@
 				<p *ngIf="selectedReceipt[0].DocNewNum">קבלה מספר: {{ selectedReceipt[0].DocNewNum }}</p>
 				<p>סה"כ: {{ selectedReceipt[0].DocTotal }}</p>
 			</div>
-			<div class="product-detail__title remarks" *ngIf="selectedReceipt[0].DocRemark"><span style="font-weight: 700">הערת קבלה:</span> {{ selectedReceipt[0].DocRemark }}</div>
+			<div class="product-detail__title remarks" *ngIf="selectedReceipt[0].DocRemark"><span
+					style="font-weight: 700">הערת קבלה:</span> {{ selectedReceipt[0].DocRemark }}</div>
 			<div class="product-detail-popup popup__content">
-				<div
-					class="popup__close"
+				<div class="popup__close"
 					(click)="isReceiptPopupOpen = false; document.body.classList.remove('no-scroll')"
 					style="width: 30px; height: 30px; background-color: black"></div>
 				<div class="product-detail__wrapper">
@@ -390,10 +387,10 @@
 </h1> -->
 
 		<!-- <div *ngIf="Last === true" style="margin-top: 100px; margin-right: 20px" dir="rtl"> -->
-			<!-- <h3 style="text-align: center;font-weight: 600;"> הערה ראשית: {{TeudotTableEach[0].TeudaRemark}}</h3>
+		<!-- <h3 style="text-align: center;font-weight: 600;"> הערה ראשית: {{TeudotTableEach[0].TeudaRemark}}</h3>
   <h3 style="text-align: center;font-weight: 600;">  לקוח: {{TeudotTableEach[0].Client_Name}}</h3> -->
 
-			<!-- <div class="dashboard-tables__row dashboard-tables__row_scroll">
+		<!-- <div class="dashboard-tables__row dashboard-tables__row_scroll">
 				<table class="report-table__table" cellspacing="0" id="divId">
 					<thead class="report-table__table-head">
 						<tr>
@@ -404,8 +401,8 @@
 							<th class="report-table__table-head-quantity">בונוס</th>
 							<th class="report-table__table-head-quantity">מחיר</th>
 							<th class="report-table__table-head-quantity">נטו</th> -->
-							<!-- <th class="report-table__table-head-quantity">הנחה</th> -->
-							<!-- <th class="report-table__table-head-quantity">סכום</th>
+		<!-- <th class="report-table__table-head-quantity">הנחה</th> -->
+		<!-- <th class="report-table__table-head-quantity">סכום</th>
 							<th class="report-table__table-head-quantity">הערה</th>
 						</tr>
 					</thead>
@@ -432,8 +429,8 @@
 							<td class="report-table__table-head-quantity">
 								<b>{{ t.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}</b>
 							</td> -->
-							<!-- <td class="report-table__table-head-quantity"><b>{{t.TeudaItemDiscount | number:'1.0-2':'en-US'}}</b></td> -->
-							<!-- <td class="report-table__table-head-quantity">
+		<!-- <td class="report-table__table-head-quantity"><b>{{t.TeudaItemDiscount | number:'1.0-2':'en-US'}}</b></td> -->
+		<!-- <td class="report-table__table-head-quantity">
 								<b>{{ t.TeudaTotalRow | number : '1.0-2' : 'en-US' }}</b>
 							</td>
 							<td class="report-table__table-head-quantity">
@@ -446,10 +443,10 @@
 		<!-- </div> -->
 
 		<!-- <div *ngIf="Each === true" style="margin-top: 100px; margin-right: 20px" dir="rtl"> -->
-			<!-- <h3 style="text-align: center;font-weight: 600;"> הערה ראשית: {{TeudotEach[0].TeudaRemark}}</h3>
+		<!-- <h3 style="text-align: center;font-weight: 600;"> הערה ראשית: {{TeudotEach[0].TeudaRemark}}</h3>
   <h3 style="text-align: center;font-weight: 600;">  לקוח: {{TeudotEach[0].Client_Name}}</h3> -->
 
-			<!-- <div class="dashboard-tables__row dashboard-tables__row_scroll">
+		<!-- <div class="dashboard-tables__row dashboard-tables__row_scroll">
 				<table class="report-table__table" cellspacing="0" id="divId">
 					<thead class="report-table__table-head">
 						<tr>
@@ -460,8 +457,8 @@
 							<th class="report-table__table-head-quantity">בונוס</th>
 							<th class="report-table__table-head-quantity">מחיר</th>
 							<th class="report-table__table-head-quantity">נטו</th> -->
-							<!-- <th class="report-table__table-head-quantity">הנחה</th> -->
-							<!-- <th class="report-table__table-head-quantity">סכום</th>
+		<!-- <th class="report-table__table-head-quantity">הנחה</th> -->
+		<!-- <th class="report-table__table-head-quantity">סכום</th>
 							<th class="report-table__table-head-quantity">הערה</th>
 						</tr>
 					</thead>
@@ -488,8 +485,8 @@
 							<td class="report-table__table-head-quantity">
 								<b>{{ t.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}</b>
 							</td> -->
-							<!-- <td class="report-table__table-head-quantity"><b>{{t.TeudaItemDiscount | number:'1.0-2':'en-US'}}</b></td> -->
-							<!-- <td class="report-table__table-head-quantity">
+		<!-- <td class="report-table__table-head-quantity"><b>{{t.TeudaItemDiscount | number:'1.0-2':'en-US'}}</b></td> -->
+		<!-- <td class="report-table__table-head-quantity">
 								<b>{{ t.TeudaTotalRow | number : '1.0-2' : 'en-US' }}</b>
 							</td>
 							<td class="report-table__table-head-quantity">
@@ -505,8 +502,7 @@
 		<section class="dashboard-tables" style="margin-top: 30px">
 			<div class="content">
 				<div class="dashboard-tables__wrapper">
-					<table
-						style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
+					<table style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
 						[ngStyle]="{ 'z-index': isReceiptPopupOpen ? '99' : '999' }">
 						<tr>
 							<th style="background-color: white; width: 150px"><b>סה"כ</b></th>
@@ -549,17 +545,23 @@
 										<th class="report-table__table-head-quantity">תאריך</th>
 										<th class="report-table__table-head-quantity">תשלום</th>
 										<th class="report-table__table-head-quantity">סטטוס</th>
-										<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys === '2'">חברה</th>
+										<th class="report-table__table-head-quantity"
+											*ngIf="HasMultipleCompanys === '2'">חברה</th>
 										<th class="report-table__table-head-quantity">מספר קבלה</th>
-										<th class="report-table__table-head-quantity" *ngIf="isAdmin && _ss.CustomerInformation.CanProduceReceipt === '2'">אשר לביצוע</th>
-										<th class="report-table__table-head-quantity" *ngIf="isAdmin && _ss.CustomerInformation.CanProduceReceipt === '2'">מחק</th>
+										<th class="report-table__table-head-quantity"
+											*ngIf="isAdmin && _ss.CustomerInformation.CanProduceReceipt === '2'">אשר
+											לביצוע</th>
+										<th class="report-table__table-head-quantity"
+											*ngIf="isAdmin && _ss.CustomerInformation.CanProduceReceipt === '2'">מחק
+										</th>
 									</tr>
 								</thead>
 								<tbody class="report-table__table-body">
-									<tr
-										*ngFor="let r of receipts; let index = index"
+									<tr *ngFor="let r of receipts; let index = index"
 										[ngStyle]="{ 'box-shadow': r[0].TeudaStatus === 2 || r[0].TeudaStatus === 4 || r[0].TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }">
-										<td class="report-table__table-body-name-clickable" [ngStyle]="{'color': r[0].DocNewNum ? 'var(--valid-color)':'red'}" (click)="document.body.classList.add('no-scroll'); seeTeuda(index)">
+										<td class="report-table__table-body-name-clickable"
+											[ngStyle]="{'color': r[0].DocNewNum ? 'var(--valid-color)':'red'}"
+											(click)="document.body.classList.add('no-scroll'); seeTeuda(index)">
 											{{ r[0].DocNewNum ? r[0].DocNewNum : r[0].DocNum.toString().slice(7, 13) }}
 										</td>
 										<!-- <td class="report-table__table-body-name" *ngIf="_ss.CustomerInformation.EditTeuda === '1'">
@@ -570,12 +572,15 @@
 											</button>
 										</td> -->
 
-										<td class="report-table__table-body-name clickable" (click)="openClientCardPopup(r)">{{ r[0].Client_Name }}</td>
-										<td class="report-table__table-body-name" >{{ r[0].ClientID }}</td>
-										<td class="report-table__table-body-quantity" *ngIf="isAdmin">{{ r[0].AgentID }}</td>
+										<td class="report-table__table-body-name clickable"
+											(click)="openClientCardPopup(r)">{{ r[0].Client_Name }}</td>
+										<td class="report-table__table-body-name">{{ r[0].ClientID }}</td>
+										<td class="report-table__table-body-quantity" *ngIf="isAdmin">{{ r[0].AgentID }}
+										</td>
 
 										<!-- ! Do not change number to currency. Yaron wants to keep it as number. 14/11/22 -->
-										<td class="report-table__table-body-quantity" dir="ltr">{{ r[0].DocTotal | number : '1.0-2' }}</td>
+										<td class="report-table__table-body-quantity" dir="ltr">{{ r[0].DocTotal |
+											number : '1.0-2' }}</td>
 
 										<td class="report-table__table-body-quantity">
 											{{ r[0].CreateDate | date : 'dd/MM/yyyy' }}
@@ -584,11 +589,14 @@
 											{{ r.cheque ? 'צ\'ק' :'מזומן' }}
 										</td>
 
-										<td class="report-table__table-body-quantity">{{ r[0].TeudaStatus | getTeudaStatus}}</td>
+										<td class="report-table__table-body-quantity">{{ r[0].TeudaStatus |
+											getTeudaStatus}}</td>
 
-										<td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys === '2'">{{ r[0].Company_Name }}</td>
+										<td class="report-table__table-body-quantity"
+											*ngIf="HasMultipleCompanys === '2'">{{ r[0].Company_Name }}</td>
 
-										<td class="report-table__table-body-quantity" [ngStyle]="{ color: r[0].TeudaStatus === 1 ? '#36c836' : 'initial' }">
+										<td class="report-table__table-body-quantity"
+											[ngStyle]="{ color: r[0].TeudaStatus === 1 ? '#36c836' : 'initial' }">
 											{{ r[0].DocNewNum }}
 										</td>
 
@@ -596,16 +604,20 @@
 											<input type="checkbox" style="height: 20px; width: 20px" (change)="OrderChecked(r[0].TeudaNum, r[0].TeudaTotalSum)" />
 										</td> -->
 
-										<td class="report-table__table-body-quantity" *ngIf="isAdmin && _ss.CustomerInformation.CanProduceReceipt === '2'">
+										<td class="report-table__table-body-quantity"
+											*ngIf="isAdmin && _ss.CustomerInformation.CanProduceReceipt === '2'">
 											<div class="dashboard-tables__table-button" style="color: #38d88b"
-											*ngIf="!LoaingConfirm && r[0].TeudaStatus === 2" (click)="AdminConfirmOrder(r[0].DocNum)">
-											אישור
+												*ngIf="!LoaingConfirm && r[0].TeudaStatus === 2"
+												(click)="AdminConfirmOrder(r[0].DocNum)">
+												אישור
 											</div>
 										</td>
-										<td class="report-table__table-body-quantity" *ngIf="isAdmin && _ss.CustomerInformation.CanProduceReceipt === '2'">
+										<td class="report-table__table-body-quantity"
+											*ngIf="isAdmin && _ss.CustomerInformation.CanProduceReceipt === '2'">
 											<div class="dashboard-tables__table-button" style="color: red"
-											*ngIf="!LoaingConfirm && r[0].TeudaStatus === 2" (click)="adminDeleteReceipt(r[0].DocNum)">
-											מחק
+												*ngIf="!LoaingConfirm && r[0].TeudaStatus === 2"
+												(click)="adminDeleteReceipt(r[0].DocNum)">
+												מחק
 											</div>
 										</td>
 									</tr>
@@ -624,20 +636,25 @@
 <!-- start sort popup -->
 <div class="popup" *ngIf="showFilterPopup">
 	<div class="overlay"></div>
-	<div class="popup__close" (click)="showFilterPopup = false" style="top: 2em; z-index: 1002; box-shadow: inset 0px 0px 2px, 0 0 3px 2px" [style.left]="windowWidth > 768 ? '43%' : '2em'"></div>
+	<div class="popup__close" (click)="showFilterPopup = false"
+		style="top: 2em; z-index: 1002; box-shadow: inset 0px 0px 2px, 0 0 3px 2px"
+		[style.left]="windowWidth > 768 ? '43%' : '2em'"></div>
 	<div class="report-table-popup report-table-popup_sort popup__content" style="overflow-y: scroll">
 		<div class="report-table-popup__header">
 			<div class="report-table-popup__header-title">סינון מתקדם</div>
 		</div>
 		<div class="report-table-popup__wrapper">
 			<div class="report-table-popup__content">
-				<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding"></div>
+				<div
+					class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding">
+				</div>
 				<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
 					<div class="report-table-popup__box">
 						<span class="report-table-popup__content-title">בחירת תקופה</span>
 						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
 							<label class="report-table-popup__label">
-								<div class="report-table-popup__label-title report-table-popup__label-title_gray">מתאריך</div>
+								<div class="report-table-popup__label-title report-table-popup__label-title_gray">מתאריך
+								</div>
 								<form [formGroup]="form">
 									<input type="date" formControlName="FromDate" (change)="handleDateChange('from')" />
 								</form>
@@ -645,7 +662,8 @@
 						</div>
 						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
 							<label class="report-table-popup__label">
-								<div class="report-table-popup__label-title report-table-popup__label-title_gray">עד תאריך</div>
+								<div class="report-table-popup__label-title report-table-popup__label-title_gray">עד
+									תאריך</div>
 								<form [formGroup]="form">
 									<input type="date" formControlName="ToDate" (change)="handleDateChange('to')" />
 								</form>
@@ -668,12 +686,14 @@
 					</div> -->
 
 					<div class="report-table-popup__box">
-						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+						<div
+							class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
 							<span class="report-table-popup__content-title"> סוכנים</span>
 						</div>
 						<div style="float: right">
 							<form [formGroup]="form" style="width: 150px">
-								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
+								<mat-form-field color="primary" appearance="fill" dir="rtl"
+									style="transform: translateX(10%) scale(0.6); font-size: 22px">
 									<mat-select formControlName="Agent" multiple>
 										<mat-option *ngFor="let a of AgentArray" [value]="a">{{ a }}</mat-option>
 									</mat-select>
@@ -682,14 +702,17 @@
 						</div>
 					</div>
 					<div class="report-table-popup__box">
-						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+						<div
+							class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
 							<span class="report-table-popup__content-title">סטטוס</span>
 						</div>
 						<div style="float: right">
 							<form [formGroup]="form" style="width: 150px">
-								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
+								<mat-form-field color="primary" appearance="fill" dir="rtl"
+									style="transform: translateX(10%) scale(0.6); font-size: 22px">
 									<mat-select formControlName="Status" multiple>
-										<mat-option *ngFor="let s of statusArray" [value]="s">{{ s | getTeudaStatus }}</mat-option>
+										<mat-option *ngFor="let s of statusArray" [value]="s">{{ s | getTeudaStatus
+											}}</mat-option>
 									</mat-select>
 								</mat-form-field>
 							</form>
@@ -697,7 +720,8 @@
 					</div>
 				</div>
 				<div class="report-table-popup__button-wrapper">
-					<button class="report-table-popup__button" [attr.disabled]="dateInvalid ? true : null" [ngClass]="{ darken: dateInvalid }" (click)="handleAdvancedSearch()">הצג תוצאות</button>
+					<button class="report-table-popup__button" [attr.disabled]="dateInvalid ? true : null"
+						[ngClass]="{ darken: dateInvalid }" (click)="handleAdvancedSearch()">הצג תוצאות</button>
 				</div>
 			</div>
 		</div>
@@ -823,7 +847,7 @@
 			</div>
 			<div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">סכום</div>
 			<div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
-			  {{selectedReceipt[0].PayTotal | shekels}}
+			  {{selectedReceipt[0].PayTotal | number : '1.0-2'}}
 			</div>
 			<div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
 
@@ -835,7 +859,7 @@
 			</div>
 			<div class="client-profile__title col" style="font-size: 19px;font-weight: 600;">סכום הקבלה</div>
 			<div class="client-profile__value col justify-align-center" style="font-size: 19px;font-weight: 600;">
-			  {{selectedReceipt[0].DocTotal | shekels}}
+			  {{selectedReceipt[0].DocTotal | number : '1.0-2'}}
 			</div>
 			<div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
 
@@ -847,7 +871,7 @@
 	</div>
   </div> -->
 
-  <!-- {
+<!-- {
   "DocNum": "1670224452729000321",
   "DocType": 32,
   "CreateDate": "2022-12-05T00:00:00.000Z",

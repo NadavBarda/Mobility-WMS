@@ -111,7 +111,7 @@ export class DohotbizoimgviaComponent implements OnInit,OnDestroy {
             this.BizoimCompany = this.BizoimCompany.recordset
 
             for (let x = 0; x < this.BizoimCompany.length; x++) {
-              if (this.BizoimCompany[x].cm === 1) {
+              if (this.BizoimCompany[x].cm === 1 && new Date().getFullYear().toString() === this.BizoimCompany[x].yy1) {
                 this.Bizoim.push(this.BizoimCompany[x])
               }
             }

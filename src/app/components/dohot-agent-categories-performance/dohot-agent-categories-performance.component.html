@@ -73,11 +73,9 @@
             <td class="report-table__table-body-name" dir="ltr">{{b.totqty |
               number:'1.0-2':'en-US'}}
             </td>
-            <td class="report-table__table-body-name" dir="ltr">{{b.totsum |
-              shekels}}
+            <td class="report-table__table-body-name" dir="ltr">{{b.totsum | number : '1.0-2'}}
             </td>
-            <td class="report-table__table-body-name" dir="ltr">{{b.targetsum |
-              shekels}}
+            <td class="report-table__table-body-name" dir="ltr">{{b.targetsum | number : '1.0-2'}}
             </td>
             <td class="report-table__table-body-name" [style.color]="
               b.ahuz > 50

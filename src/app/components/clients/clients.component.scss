@@ -1865,14 +1865,6 @@ tr:nth-child(even) {
           font-weight: 700;
           line-height: 14px;
           letter-spacing: 0;
-
-          &:after {
-            content: "₪";
-            display: inline-block;
-            margin-right: 5px;
-            font-size: 10px;
-            font-weight: 400;
-          }
         }
 
         &-percent {

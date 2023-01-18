@@ -37,13 +37,13 @@
       <div class="box">
         <b>סה"כ</b>
         <span>
-          {{(bizoimTotal$ | async ) | shekels}}
+          {{(bizoimTotal$ | async ) | number : '1.0-2'}}
         </span>
       </div>
       <div class="box">
         <b>ממוצע</b>
         <span>
-          {{bizoimAverage$ | async | shekels}}
+          {{bizoimAverage$ | async | number : '1.0-2'}}
         </span>
       </div>
     </div>
@@ -74,10 +74,10 @@
 
             <td class="report-table__table-body-name" style="width: 100px;">{{b.MM}}-{{b.YY}}</td>
             <td class="report-table__table-body-name" [style.fontWeight]="b.Tot < 0 ? '700':null"
-              [style.color]="b.Tot < 0 ? 'red':null" style="width: 100px;" dir="ltr">{{b.Tot | currency:'ILS'}}
+              [style.color]="b.Tot < 0 ? 'red':null" style="width: 100px;" dir="ltr">{{b.Tot | number : '1.0-2'}}
             </td>
             <td class="report-table__table-body-name" style="width: 100px;" dir="ltr"
-              *ngIf="_ss.CustomerInformation.CustChange3 == '1'">{{(b.Yaad2||b.Yaad) | currency:'ILS'}}
+              *ngIf="_ss.CustomerInformation.CustChange3 == '1'">{{(b.Yaad2||b.Yaad) | number : '1.0-2'}}
             </td>
             <td class="report-table__table-body-name" style="width: 100px;" dir="ltr"
               *ngIf="_ss.CustomerInformation.CustChange3 == '1'">{{
@@ -85,7 +85,7 @@
               | number:'1.0-2':'en-US')+'%' : 'אין נתונים עדיין'}}
             </td>
             <td class="report-table__table-body-name" [style.fontWeight]="b.Ltot < 0 ? '700':null"
-              [style.color]="b.Ltot < 0 ? 'red':null" dir="ltr" style="width: 100px;">{{b.Ltot | currency:'ILS'}}</td>
+              [style.color]="b.Ltot < 0 ? 'red':null" dir="ltr" style="width: 100px;">{{b.Ltot | number : '1.0-2'}}</td>
             <td class="report-table__table-body-name" [style.fontWeight]="b.Ahuz < 0 ? '700':null"
               [style.color]="b.Ahuz < 0 ? 'red':null" style="width: 100px;" dir="ltr">{{(b.Ahuz |
               number:'1.0-2':'en-US')+'%'}}</td>

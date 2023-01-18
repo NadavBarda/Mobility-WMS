@@ -67,8 +67,7 @@
             <td class="report-table__table-body-name">{{ap.Product_Name}}</td>
             <td class="report-table__table-body-name">{{ap.ProductId}}</td>
             <td class="report-table__table-body-name" *ngIf="hasTDashKabalaQueries" dir="ltr">{{ap.sumqty}}</td>
-            <td class="report-table__table-body-name" *ngIf="hasTDashKabalaQueries" dir="ltr">{{ap.sumtotalrows |
-              shekels}}
+            <td class="report-table__table-body-name" *ngIf="hasTDashKabalaQueries" dir="ltr">{{ap.sumtotalrows | number : '1.0-2'}}
             </td>
 
           </tr>
@@ -102,7 +101,8 @@
       </div>
     </div> -->
     <h2 style="text-align: center;font-size: x-large;">{{this.ChoosenProduct}}</h2>
-    <h3 *ngIf="!AllClients.length" style="font-size:large;text-align: center;">{{loading ? 'טוען...' : 'אין נתונים להציג'}}</h3>
+    <h3 *ngIf="!AllClients.length" style="font-size:large;text-align: center;">{{loading ? 'טוען...' : 'אין נתונים
+      להציג'}}</h3>
     <div class="report-table__row report-table__row_full-width" *ngIf="AllClients.length">
 
       <table class="report-table__table" cellspacing="0">
@@ -127,7 +127,7 @@
 
             <td class="report-table__table-body-name" style="width: 150px;">{{ac.Client_Name}}</td>
             <td class="report-table__table-body-name" *ngIf="hasUpdatedChart" style="width: 150px;direction: ltr;">
-              {{ac.sumtotalrows | shekels}}</td>
+              {{ac.sumtotalrows | number : '1.0-2'}}</td>
             <td class="report-table__table-body-name" *ngIf="hasUpdatedChart" style="width: 150px;direction: ltr;">
               {{ac.sumqty | number}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{ac.NumOfTimes}}</td>

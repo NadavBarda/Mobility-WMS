@@ -5,7 +5,8 @@
 			<div class="content">
 				<div class="header__block row">
 					<div class="header__arrow col image" (click)="BackToDohot()" *ngIf="LoadingBack === false">
-						<img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span>
+						<img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span
+							style="color: white; font-size: 18px">חזרה</span>
 					</div>
 					<div class="header__title col">כל התעודות</div>
 					<div class="header__burger col image">
@@ -16,13 +17,13 @@
 
 			<div class="report-table__row">
 				<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
-					<button class="header__search-icon image" style="position: absolute; top: 50%; left: 5%" (click)="SearchClient()">
+					<button class="header__search-icon image" style="position: absolute; top: 50%; left: 5%"
+						(click)="SearchClient()">
 						<img src="/assets/images/header-search.svg" alt="search" />
 					</button>
 					<form [formGroup]="form" (ngSubmit)="SearchClient()">
-						<input class="header__search-input" type="text"
-						 placeholder="חפש לקוח" formControlName="ClientSearch"
-						 style="text-align: center" (input)="SearchClient()" />
+						<input class="header__search-input" type="text" placeholder="חפש לקוח"
+							formControlName="ClientSearch" style="text-align: center" (input)="SearchClient()" />
 					</form>
 					<button class="header__clear-icon" (click)="SearchClear()"></button>
 				</div>
@@ -51,13 +52,17 @@
 		<section class="report-table" *ngIf="Loading === false && LoadingBack === false" style="margin-top: 40px">
 			<div class="content">
 				<div class="row">
-					<div class="report-table__button" [ngClass]="{ 'report-table__button_active': searchActive }" (click)="showHideFilterPopup(true)">חיפוש מתקדם</div>
+					<div class="report-table__button" [ngClass]="{ 'report-table__button_active': searchActive }"
+						(click)="showHideFilterPopup(true)">חיפוש מתקדם</div>
 
 					<div class="pages-div">
-						<span class="left-arrow" (click)="changePage('+')" *ngIf="currentPage < Math.ceil(AllClients.length / (+numOfItemsPerPage || 50))"
-							><img src="assets/images/dashboard/scroll-arrow.svg" alt="" /></span
-						>עמוד {{ (!AllClients.length && '0') || currentPage }} מתוך {{ Math.ceil(AllClients.length / numOfItemsPerPage)
-						}}<span class="right-arrow" (click)="changePage('-')" *ngIf="currentPage > 1"><img src="assets/images/dashboard/scroll-arrow.svg" alt="" /></span>
+						<span class="left-arrow" (click)="changePage('+')"
+							*ngIf="currentPage < Math.ceil(AllClients.length / (+numOfItemsPerPage || 50))"><img
+								src="assets/images/dashboard/scroll-arrow.svg" alt="" /></span>עמוד {{
+						(!AllClients.length && '0') || currentPage }} מתוך {{ Math.ceil(AllClients.length /
+						numOfItemsPerPage)
+						}}<span class="right-arrow" (click)="changePage('-')" *ngIf="currentPage > 1"><img
+								src="assets/images/dashboard/scroll-arrow.svg" alt="" /></span>
 					</div>
 					<div class="pagination-title">
 						<form [formGroup]="form">
@@ -83,7 +88,8 @@
 						<thead class="report-table__table-head">
 							<tr>
 								<th class="report-table__table-head-name" style="width: 120px">קוד לקוח</th>
-								<th class="report-table__table-head-name" [style.width.px]="widthForClientName">שם לקוח</th>
+								<th class="report-table__table-head-name" [style.width.px]="widthForClientName">שם לקוח
+								</th>
 								<th class="report-table__table-head-name" style="width: 120px">סכום</th>
 								<th class="report-table__table-head-name" style="width: 120px">תאריך</th>
 								<th class="report-table__table-head-name" style="width: 120px">סוג תעודה</th>
@@ -92,8 +98,7 @@
 							</tr>
 						</thead>
 						<tbody class="report-table__table-body">
-							<tr
-								*ngFor="let ata of AllClients.slice(numOfItemsPerPage * currentPage - numOfItemsPerPage, numOfItemsPerPage * currentPage); trackBy: trackByFnClient"
+							<tr *ngFor="let ata of AllClients.slice(numOfItemsPerPage * currentPage - numOfItemsPerPage, numOfItemsPerPage * currentPage); trackBy: trackByFnClient"
 								(click)="TeudaClicked(ata.DocDocNum, ata.Company); document.body.classList.add('no-scroll')">
 								<!-- <tr
 								*ngFor="let ata of AllClients.slice(numOfItemsPerPage * currentPage - numOfItemsPerPage, numOfItemsPerPage * currentPage); trackBy: trackByFnClient"
@@ -103,12 +108,12 @@
 								<td class="report-table__table-body-name">{{ ata.Client_Name }}</td>
 								<!-- <td class="report-table__table-body-name">{{ ata.DocTypeName }}</td> -->
 								<!-- <td class="report-table__table-body-name">{{ ata.DocCreateDate }}</td> -->
-								<td
-									class="report-table__table-body-name"
+								<td class="report-table__table-body-name"
 									[style.color]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? 'red' : null"
 									[style.fontWeight]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? '900' : null"
 									dir="ltr">
-									{{ (_ss.CustomerInformation.DisplayWithVat === '2' ? ata.DocTotalSumVat : ata.DocTotalSum) | shekels }}
+									{{ (_ss.CustomerInformation.DisplayWithVat === '2' ? ata.DocTotalSumVat :
+									ata.DocTotalSum) | number : '1.0-2' }}
 								</td>
 								<td class="report-table__table-body-name">{{ ata.DocCreateDate }}</td>
 								<td class="report-table__table-body-name">{{ ata.DocTypeName }}</td>
@@ -150,13 +155,15 @@
 		</div>
 		<div class="report-table-popup__wrapper">
 			<div class="report-table-popup__content">
-				<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding">
+				<div
+					class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding">
 					<span class="report-table-popup__content-title">בחירת תקופה</span>
 				</div>
 				<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
 					<div class="report-table-popup__box">
 						<div class="report-table-popup__row">
-							<label class="report-table-popup__label custom-checkbox" (click)="AllTeudot()" (click)="showHideFilterPopup(false)">
+							<label class="report-table-popup__label custom-checkbox" (click)="AllTeudot()"
+								(click)="showHideFilterPopup(false)">
 								<div class="report-table-popup__label-title">הצג הכל</div>
 							</label>
 						</div>
@@ -175,7 +182,8 @@
 								<div class="report-table-popup__label-title">חודש קודם</div>
 							</label>
 						</div>
-						<div class="report-table-popup__row" (click)="ThirtyDays()" (click)="showHideFilterPopup(false)">
+						<div class="report-table-popup__row" (click)="ThirtyDays()"
+							(click)="showHideFilterPopup(false)">
 							<label class="report-table-popup__label custom-checkbox">
 								<div class="report-table-popup__label-title">30 יום</div>
 							</label>
@@ -183,16 +191,20 @@
 					</div>
 					<div class="report-table-popup__box">
 						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
-							<label class="report-table-popup__label" [ngClass]="{ 'report-table-popup__label_disabled': toogleInputDate }">
-								<div class="report-table-popup__label-title report-table-popup__label-title_gray">מתאריך</div>
+							<label class="report-table-popup__label"
+								[ngClass]="{ 'report-table-popup__label_disabled': toogleInputDate }">
+								<div class="report-table-popup__label-title report-table-popup__label-title_gray">מתאריך
+								</div>
 								<form [formGroup]="form" (change)="FromDateFunction()">
 									<input type="date" formControlName="FromDate" />
 								</form>
 							</label>
 						</div>
 						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
-							<label class="report-table-popup__label" [ngClass]="{ 'report-table-popup__label_disabled': toogleInputDate }">
-								<div class="report-table-popup__label-title report-table-popup__label-title_gray">עד תאריך</div>
+							<label class="report-table-popup__label"
+								[ngClass]="{ 'report-table-popup__label_disabled': toogleInputDate }">
+								<div class="report-table-popup__label-title report-table-popup__label-title_gray">עד
+									תאריך</div>
 								<form [formGroup]="form" (change)="ToDateFunction()">
 									<input type="date" formControlName="ToDate" />
 								</form>
@@ -200,7 +212,8 @@
 						</div>
 					</div>
 				</div>
-				<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+				<div
+					class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
 					<span class="report-table-popup__content-title">סוג תעודה</span>
 				</div>
 				<div style="float: right">
@@ -231,13 +244,12 @@
 	<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup.Client_Name">
 		{{ selectedTeudaToOpenPopup.Client_Name }}
 	</div>
-	<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup.DocRemark"><span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup.DocRemark }}</div>
+	<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup.DocRemark"><span
+			style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup.DocRemark }}</div>
 	<div class="product-detail-popup popup__content">
-		<div
-			class="popup__close"
+		<div class="popup__close"
 			(click)="SeeTeudaLoaded = false; LoadingSeeTeuda = false; TeudotEach = []; document.body.classList.remove('no-scroll'); selectedTeudaToOpenPopup = {}; shouldColorRedAndBolden = false"
-			style="width: 30px; height: 30px; background-color: black"
-			*ngIf="!LoadingSeeTeuda"></div>
+			style="width: 30px; height: 30px; background-color: black" *ngIf="!LoadingSeeTeuda"></div>
 		<div class="product-detail__wrapper">
 			<table *ngIf="SeeTeudaLoaded">
 				<tr>
@@ -256,13 +268,15 @@
 					<td>{{ pte.DocItemCode }}</td>
 					<td>{{ pte.DocQuantity }}</td>
 					<td>{{ pte.DocPackQuantity }}</td>
-					<td [style.fontWeight]="shouldColorRedAndBolden ? '600' : null" [style.color]="shouldColorRedAndBolden ? 'red' : null">
-						{{ pte.DocPrice | currency : 'ILS' : 'symbol' : '1.0-2' }}
+					<td [style.fontWeight]="shouldColorRedAndBolden ? '600' : null"
+						[style.color]="shouldColorRedAndBolden ? 'red' : null">
+						{{ pte.DocPrice | number : '1.0-2'}}
 					</td>
 					<!-- <td>{{pte.DocDiscount}}</td> -->
 					<!-- <td>{{pte.TeudaItemNetPrice | number: '1.0-2'}}</td> -->
-					<td [style.fontWeight]="shouldColorRedAndBolden ? '600' : null" [style.color]="shouldColorRedAndBolden ? 'red' : null">
-						{{ pte.DocTotalRow | currency : 'ILS' : 'symbol' : '1.0-2' }}
+					<td [style.fontWeight]="shouldColorRedAndBolden ? '600' : null"
+						[style.color]="shouldColorRedAndBolden ? 'red' : null">
+						{{ pte.DocTotalRow | number : '1.0-2'}}
 					</td>
 					<!-- <td>{{pte.DocItemRemark}}</td> -->
 				</tr>
