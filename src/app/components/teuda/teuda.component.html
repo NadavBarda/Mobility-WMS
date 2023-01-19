@@ -103,7 +103,7 @@
 				</div>
 				<div class="order-cart-gray__row order-cart-gray__row_button row">
 					<button class="order-cart-gray__block-button order-cart-gray__block-button_green"
-						(click)="SendTeudaFunction()" *ngIf="Mode">שלח {{ this._ss.DocTypeName }}</button>
+						(click)="SendTeudaFunction()" *ngIf="Mode && !isReclamationOrder">שלח {{ this._ss.DocTypeName }}</button>
 					<button class="order-cart-gray__block-button order-cart-gray__block-button_gray"
 						(click)="SaveTeudaFunction()">שמור</button>
 					<div class="order-cart-gray__block-void" (click)="CancelOrderFunction()">מחק</div>
@@ -636,8 +636,8 @@
 									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field appearance="fill">
-									<mat-label>RDL</mat-label>
-									<input type="text" matInput formControlName="RDL" placeholder="RDL">
+									<mat-label>RML</mat-label>
+									<input type="text" matInput formControlName="RDL" placeholder="RML">
 									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field appearance="fill">
@@ -708,7 +708,7 @@
 							בהצלחה</div>
 					</div>
 					<div class="row">
-						<div class="order-process__descrip" *ngIf="OrderGood === true">{{ this.NewCart }} מספר אישור
+						<div class="order-process__descrip" *ngIf="OrderGood === true">{{isReclamationOrder ? randomNumber : this.NewCart }} מספר אישור
 						</div>
 					</div>
 					<div class="row">

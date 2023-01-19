@@ -97,8 +97,9 @@
 							</tr>
 						</thead>
 						<tbody class="report-table__table-body">
-							<tr *ngFor="let ata of AllClients.slice(numOfItemsPerPage * currentPage - numOfItemsPerPage, numOfItemsPerPage * currentPage)"
-								(click)="TeudaClicked(ata.DocDocNum, ata.Company, ata.AgentId)">
+							<tr
+								*ngFor="let ata of AllClients.slice(numOfItemsPerPage * currentPage - numOfItemsPerPage, numOfItemsPerPage * currentPage)"
+								(click)="TeudaClicked(ata.DocDocNum,ata.DocDocType, ata.Company, ata.AgentId)">
 								<td class="report-table__table-body-name" style="width: 150px">{{ ata.AgentId }}</td>
 								<td class="report-table__table-body-name" style="width: 150px">{{ ata.DocCustCode }}
 								</td>

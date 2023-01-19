@@ -487,29 +487,6 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		// this.showFilterPopup = false;
 	}
 
-	// HelpAllClients = [];
-	// AgentFilter = [];
-
-	// FromDateVarMonth = 0;
-	// FromDateVarDay = 0;
-
-	// ToDateVarMonth = 0;
-	// ToDateVarDay = 0;
-
-	// PickMonth = 0;
-	// PickDay = 0;
-
-	// TeudaClicked(DocDocNum, Company, AgentId) {
-	// 	this.Loading = true;
-
-	// 	this.HelpAllClients = [];
-	// 	this._ss.GetOneTeudaAgentNew(DocDocNum, Company, AgentId).subscribe(res => {
-	// 		this._ss.TeudotDetailsEach = res;
-	// 		this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset;
-
-	// 		this.router.navigate(['dohot-teudot-each']);
-	// 	});
-	// }
 	BackToDohot() {
 		history.back();
 	}

@@ -60,6 +60,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	docTypes;
 	docTypesControl = new FormControl<Array<DocType>>([]);
+	docTypeHash:{[key:number]:string} = {};
 
 	checkedObject:{[key:string]:boolean} = {};
 
@@ -121,7 +122,9 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 					this.monthArrWithExistingMonths[monthOfOrder] = true;
 				}
 			}
-			
+
+			this.AllOrdersBitzoimPerAgentSave.sort((a, b) =>  new Date(a.TeudaDate).getTime() > new Date(b.TeudaDate).getTime());
+
 
 			this.docTypes = Array.from(doctypeSet).map(type => {
 				const doc = this.docTypes.find(docType => docType.DocType === type);
@@ -130,6 +133,11 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 				}
 				return { DocName: type, DocType: type };
 			});
+
+			this.docTypeHash = this.docTypes.reduce((acc, docType) => {
+				acc[docType.DocType] = docType.DocName;
+				return acc;
+			}, this.docTypeHash);
 
 			console.log(this.docTypes);
 		});

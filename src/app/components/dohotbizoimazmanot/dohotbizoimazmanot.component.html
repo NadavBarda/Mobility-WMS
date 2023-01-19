@@ -7,7 +7,7 @@
 					<div class="header__arrow col image" (click)="BackToDohotBizoim()">
 						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 					</div>
-					<div class="header__title col">ביצועים הזמנות</div>
+					<div class="header__title col">ביצועים תעודות</div>
 					<div class="header__burger col image">
 						<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
 					</div>
@@ -90,7 +90,7 @@
 										<td class="report-table__table-body-quantity">{{ t.TotalLines }}</td>
 										<td class="report-table__table-body-quantity">{{ t.Status }}</td>
 										<td class="report-table__table-body-quantity">{{ t.Company }}</td>
-										<td class="report-table__table-body-quantity">{{ t.TeudaType }}</td>
+										<td class="report-table__table-body-quantity">{{ docTypeHash[t.TeudaType] || 'אין נתון' }}</td>
 										<td class="report-table__table-body-quantity">{{ t.TuedaErpDocNum }}</td>
 										<td class="report-table__table-body-quantity">
 											<mat-checkbox color="primary" [checked]="checkedObject[t.TeudaNum]" (change)="OrderChecked(t.TeudaNum, t.TeudaTotalSum)"></mat-checkbox>

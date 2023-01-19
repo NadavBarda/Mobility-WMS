@@ -383,11 +383,11 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
   //==========================================================================================================================================================>
   //==========================================================================================================================================================>
-  public TeudaClicked(DocDocNum, Company, AgentId) {
+  public TeudaClicked(DocDocNum, DocDocType, Company, AgentId) {
     this.Loading = true
 
     this.HelpAllClients = []
-    this._ss.GetOneTeudaAgentNew(DocDocNum, Company, AgentId).subscribe(
+    this._ss.GetOneTeudaAgentNew({DocDocNum,DocDocType}, Company, AgentId).subscribe(
       res => {
 
         this._ss.TeudotDetailsEach = res

@@ -94,7 +94,7 @@
           <tr>
 
             <th class="report-table__table-head-name sortable-clickable" (click)="sortString('ProductId','AllProducts')"
-              style="width: 100px;">קוד מוצר</th>
+            [style.width.px]="longestProductId * 11">קוד מוצר</th>
             <th class="report-table__table-head-name sortable-clickable"
               (click)="sortString('Product_Name','AllProducts')" style="width: 200px;">שם מוצר</th>
             <th class="report-table__table-head-name sortable-clickable" (click)="sortNumber('sumqty','AllProducts')"
@@ -110,7 +110,7 @@
         </thead>
         <tbody class="report-table__table-body">
 
-          <tr *ngFor="let ap of AllProducts;trackBy:trackByFnProduct">
+          <tr *ngFor="let ap of AllProducts;trackBy:trackByFnProduct" (click)="hasUpdatedQueryWithDocNumAndDocType ? TeudaClicked(ap.docnum,ap.doctype, 1) : null">
 
             <td class="report-table__table-body-name">{{ap.ProductId}}</td>
             <td class="report-table__table-body-name">{{ap.Product_Name}}</td>
@@ -128,3 +128,66 @@
   </div>
 </section>
 <!-- end report table markup -->
+
+<div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 555">
+	<div class="overlay"></div>
+	<!-- <div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
+		{{ selectedTeudaToOpenPopup?.Client_Name}}
+		<br/>
+		קוד: {{selectedTeudaToOpenPopup.DocCustCode}}
+		<br/>
+		תעודה: {{selectedTeudaToOpenPopup.DocDocNum}}
+	</div> -->
+	<div class="product-detail__title">
+		{{ ChoosenClient }}
+	</div>
+	<!-- <div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup.DocRemark"><span
+			style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup.DocRemark }}</div> -->
+	<div class="product-detail-popup popup__content">
+		<div class="popup__close"
+			(click)="handleClosePopup()"
+			style="width: 30px; height: 30px; background-color: black"></div>
+		<div class="product-detail__wrapper">
+			<table *ngIf="SeeTeudaLoaded">
+				<tr>
+					<th #teudotTableNames>שם פריט</th>
+					<th>קוד פריט</th>
+					<th>יחידות</th>
+					<th>אריזות</th>
+					<th>מחיר יחידה</th>
+					<!-- <th> הנחה</th> -->
+					<!-- <th> מחיר נטו</th> -->
+					<th>סכום</th>
+					<!-- <th> הערה</th> -->
+				</tr>
+				<tr *ngFor="let pte of TeudotEach">
+					<td>{{ pte.DocItemName }}</td>
+					<td>{{ pte.DocItemCode }}</td>
+					<td>{{ pte.DocQuantity }}</td>
+					<td>{{ pte.DocPackQuantity }}</td>
+					<td [style.fontWeight]="shouldColorRedAndBolden ? '600' : null"
+						[style.color]="shouldColorRedAndBolden ? 'red' : null">
+						{{ pte.DocPrice | number : '1.0-2'}}
+					</td>
+					<!-- <td>{{pte.DocDiscount}}</td> -->
+					<!-- <td>{{pte.TeudaItemNetPrice | number: '1.0-2'}}</td> -->
+					<td [style.fontWeight]="shouldColorRedAndBolden ? '600' : null"
+						[style.color]="shouldColorRedAndBolden ? 'red' : null">
+						{{ pte.DocTotalRow | number : '1.0-2'}}
+					</td>
+					<!-- <td>{{pte.DocItemRemark}}</td> -->
+				</tr>
+			</table>
+			<div class="product-detail__wrapper__already-sent" *ngIf="LoadingSeeTeuda || errorLoadingTeuda">
+        <div class="product-detail__wrapper__already-sent__text" *ngIf="!errorLoadingTeuda; else errorBlock">
+          טוען תעודה, אנא המתינו...
+          <mat-spinner diameter="50" color="primary"></mat-spinner>
+        </div>
+				<ng-template #errorBlock>
+          <div class="product-detail__wrapper__already-sent__text error">
+           טעינת תעודה נכשלה, אנא נסה שנית מאוחר יותר
+          </div>
+        </ng-template>
+		</div>
+	</div>
+</div>

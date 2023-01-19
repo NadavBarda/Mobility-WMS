@@ -48,11 +48,11 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 
   destroy$ = new Subject<void>()
 
-  allProductsMoneyTotal$ = new BehaviorSubject<number>(0)
-  allProductsMoneyAverage$ = new BehaviorSubject<number>(0)
+  // allProductsMoneyTotal$ = new BehaviorSubject<number>(0)
+  // allProductsMoneyAverage$ = new BehaviorSubject<number>(0)
 
-  allProductsStockTotal$ = new BehaviorSubject<number>(0)
-  allProductsStockAverage$ = new BehaviorSubject<number>(0)
+  // allProductsStockTotal$ = new BehaviorSubject<number>(0)
+  // allProductsStockAverage$ = new BehaviorSubject<number>(0)
 
   ngOnInit(): void {
 
@@ -136,7 +136,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
           }
 
           this.AllProductsSearch = this.AllProducts
-          this.refreshSubjects()
+          // this.refreshSubjects()
 
           setTimeout(() => {
             this.sort('Stock','AllProducts')
@@ -148,7 +148,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 
           this.AllProductsSearch = this.AllProducts
 
-          this.refreshSubjects()
+          // this.refreshSubjects()
 
           setTimeout(() => {
             this.sort('Stock','AllProducts')
@@ -198,13 +198,13 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     })
   }
 
-  refreshSubjects() {
-    this.allProductsMoneyTotal$.next(this.AllProducts.reduce((c, p) => c + +p.Price, 0))
-    this.allProductsMoneyAverage$.next(this.AllProducts.reduce((c, p) => c + +p.Price, 0) / this.AllProducts.length)
+  // refreshSubjects() {
+  //   this.allProductsMoneyTotal$.next(this.AllProducts.reduce((c, p) => c + +p.Price, 0))
+  //   this.allProductsMoneyAverage$.next(this.AllProducts.reduce((c, p) => c + +p.Price, 0) / this.AllProducts.length)
 
-    this.allProductsStockTotal$.next(this.AllProducts.reduce((c, p) => c + +p.Stock, 0))
-    this.allProductsStockAverage$.next(this.AllProducts.reduce((c, p) => c + +p.Stock, 0) / this.AllProducts.length)
-  }
+  //   this.allProductsStockTotal$.next(this.AllProducts.reduce((c, p) => c + +p.Stock, 0))
+  //   this.allProductsStockAverage$.next(this.AllProducts.reduce((c, p) => c + +p.Stock, 0) / this.AllProducts.length)
+  // }
 
   public BackToDohot() {
     this.router.navigate(['dohot-motzarim'])
@@ -265,7 +265,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     this.toogleInputNew = false
     this.form.reset()
 
-    this.refreshSubjects()
+    // this.refreshSubjects()
 
 
   }
@@ -338,7 +338,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
       }
     }
 
-    this.refreshSubjects()
+    // this.refreshSubjects()
 
 
   }
