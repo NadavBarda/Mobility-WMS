@@ -96,33 +96,33 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 		// const MONTH_IN_MS = 1000 * 60 * 60 * 24 * 31 //  2629800000
 
-		if (this.isLocal) {
-			this.Loading = false;
+		// if (this.isLocal) {
+		// 	this.Loading = false;
 
-			this.AllClientsSearch = mockRes;
-			console.log(mockRes);
-			console.log(this._ss.CustomerInformation);
+		// 	this.AllClientsSearch = mockRes;
+		// 	console.log(mockRes);
+		// 	console.log(this._ss.CustomerInformation);
 
-			// this.AllClientsSearch = this.AllClientsSearch.recordset
-			this._ss.SaveTeudotDohot = this.AllClientsSearch;
+		// 	// this.AllClientsSearch = this.AllClientsSearch.recordset
+		// 	this._ss.SaveTeudotDohot = this.AllClientsSearch;
 
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].DocCustCode;
+		// 	for (let x = 0; x < this.AllClientsSearch.length; x++) {
+		// 		this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].DocCustCode;
 
-				let data = this.Doc.find(ob => ob.DocTypeName === this.AllClientsSearch[x].DocTypeName);
+		// 		let data = this.Doc.find(ob => ob.DocTypeName === this.AllClientsSearch[x].DocTypeName);
 
-				if (data === undefined) {
-					this.Doc.push({ DocTypeName: this.AllClientsSearch[x].DocTypeName });
-				}
+		// 		if (data === undefined) {
+		// 			this.Doc.push({ DocTypeName: this.AllClientsSearch[x].DocTypeName });
+		// 		}
 
-				this.AllClients.push(this.AllClientsSearch[x]);
-			}
+		// 		this.AllClients.push(this.AllClientsSearch[x]);
+		// 	}
 
-			this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length), 0);
-			this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 8 : this.longestClientName * 5.7);
-		}
+		// 	this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length), 0);
+		// 	this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 8 : this.longestClientName * 5.7);
+		// }
 
-		if (this._ss.SaveTeudotDohot === null) {
+		if (this._ss.SaveTeudotDohot === null || !this._ss.SaveTeudotDohot.length) {
 			this._ss.GetAllTeudotAgentNew().subscribe(res => {
 				this.Loading = false;
 
@@ -447,17 +447,17 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 	@ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>;
 	shouldColorRedAndBolden = false;
 
-	public TeudaClicked(DocDocNum, Company) {
+	public TeudaClicked(DocDocNum,DocDocType, Company) {
 		this.LoadingSeeTeuda = true;
 
 		this.HelpAllClients = [];
-		this._ss.GetOneTeudaAgentNew(DocDocNum, Company).subscribe(
+		this._ss.GetOneTeudaAgentNew({DocDocNum,DocDocType}, Company).subscribe(
 			(res: any) => {
 				this.TeudotEach = res.recordset;
 				// this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset
 
 				this.selectedTeudaToOpenPopup = this.TeudotEach[0];
-				this.shouldColorRedAndBolden = this.TeudotEach[0].DocDocType == '3' || this.TeudotEach[0].DocDocType == '5';
+				this.shouldColorRedAndBolden = this.TeudotEach[0]?.DocDocType == '3' || this.TeudotEach[0].DocDocType == '5';
 				setTimeout(() => {
 					this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
 				}, 10);

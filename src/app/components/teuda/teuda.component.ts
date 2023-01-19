@@ -1994,7 +1994,7 @@ export class TeudaComponent implements OnInit,OnDestroy {
 			LOCATION: this.reclamationForm.controls.LOCATION.value,
 			TAKALA: this.reclamationForm.controls.TAKALA.value,
 			CarNum: this.reclamationForm.value.CarNum.toString(),
-			RekID: this.AllOrder[0].TeudaNum,
+			RekID: new Date().getTime().toString(),
 			PIC1: this.images.image1.name,
 			PIC2: this.images.image2?.name || '',
 			PIC3: this.images.image3?.name || '',
