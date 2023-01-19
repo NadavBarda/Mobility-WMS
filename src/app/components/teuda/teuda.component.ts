@@ -1973,6 +1973,8 @@ export class TeudaComponent implements OnInit,OnDestroy {
 		return new FormControl<ReclamationReasonsResponse|null>(null, Validators.required);
 	}
 
+	randomNumber = new Date().getTime();
+
 	handleReclamationOrder() {
 		console.log('object');
 		if (this.reclamationForm.invalid) {
@@ -1994,7 +1996,7 @@ export class TeudaComponent implements OnInit,OnDestroy {
 			LOCATION: this.reclamationForm.controls.LOCATION.value,
 			TAKALA: this.reclamationForm.controls.TAKALA.value,
 			CarNum: this.reclamationForm.value.CarNum.toString(),
-			RekID: new Date().getTime().toString(),
+			RekID: this.randomNumber.toString(),
 			PIC1: this.images.image1.name,
 			PIC2: this.images.image2?.name || '',
 			PIC3: this.images.image3?.name || '',
