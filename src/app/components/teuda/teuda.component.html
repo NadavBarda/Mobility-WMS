@@ -103,7 +103,7 @@
 				</div>
 				<div class="order-cart-gray__row order-cart-gray__row_button row">
 					<button class="order-cart-gray__block-button order-cart-gray__block-button_green"
-						(click)="SendTeudaFunction()" *ngIf="Mode">שלח {{ this._ss.DocTypeName }}</button>
+						(click)="SendTeudaFunction()" *ngIf="Mode && !isReclamationOrder">שלח {{ this._ss.DocTypeName }}</button>
 					<button class="order-cart-gray__block-button order-cart-gray__block-button_gray"
 						(click)="SaveTeudaFunction()">שמור</button>
 					<div class="order-cart-gray__block-void" (click)="CancelOrderFunction()">מחק</div>
