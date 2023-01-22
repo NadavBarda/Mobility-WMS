@@ -399,17 +399,26 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
               // This is broken on localhost 30000. Names shouldn't appear! Don't bother Fixing!!
 
+              const usersHash = this.agentsFromV_Users.reduce((prev, curr) => {
+                prev[curr.AgentID] = {Admin:curr.Admin,UserName:curr.UserName}
+                return prev
+              }, {})
+
               if (this.agentsFromV_Users && this.agentsFromV_Users.length) {
                 this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.map(agent => (
                   {
                     ...agent,
-                    agn: (this.agentsFromV_Users.find(user => user.AgentID == agent.ag) || {}).UserName
+                    ...usersHash[agent.ag],
+                    agn: usersHash[agent.ag]?.UserName
                   }))
                 console.log(this.AgentsSalesAllSecond);
               }
 
+              this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.filter(ag => ag.Admin !== 'b2b')
+
               // this.AgentsSalesAllSecond.sort((a,b)=> (a.AgentCode ?? a.ag) - (b.AgentCode ?? b.ag))
 
+              console.log(this.AgentsSalesAllSecond);
 
             this.refreshSubjects('agentsSalesAllSecond')
 
