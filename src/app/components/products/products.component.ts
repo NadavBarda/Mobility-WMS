@@ -661,7 +661,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						maximumFractionDigits: 2,
 					}).format(+isSameIDGRGroupDiscount.dsc || 0)
 
-					if (product.ChangeDiscount === 0){
+					if (product.ChangeDiscount === '0'){
 						product.ChangeDiscount = product.discount = mehiron.dsc
 					}
 
@@ -4844,7 +4844,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount } = product
 
-	 if ((qt === 1 || qt === 2)  && !this.shouldOverrideAgentProductQuantities) return 
+	 if ((qt === 1 || qt === 2)  && !this.shouldOverrideAgentProductQuantities) return
 
 		const arizotInput = this.form.controls['Arizot']
 		const yehidotInput = this.form.controls['Yehidot']
@@ -4931,7 +4931,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.GeneralFunction()
 
-	 
+
 
 
 
