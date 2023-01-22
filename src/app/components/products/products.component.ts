@@ -665,7 +665,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						product.ChangeDiscount = product.discount = mehiron.dsc
 					}
 
-					 product.NetPrice = product.Price * ((100 - isSameIDGRGroupDiscount.dsc) / 100)
+					 product.NetPrice = product.Price * ((100 - product.ChangeDiscount) / 100)
 					 product.passedCustGroup = true
 
 				  }
