@@ -5,7 +5,7 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
-import {Subject, takeUntil,BehaviorSubject} from 'rxjs'
+import {Subject, takeUntil,BehaviorSubject, Observable} from 'rxjs'
 
 @Component({
   selector: 'app-dohotbizoimagent',
@@ -31,12 +31,16 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
   public ShowCompanys = null
   public HasMultipleCompanys
   reportSearch = null
-  history=history
+
+  monthly = [];
+  monthly$ = new BehaviorSubject<any[]>(this.monthly);
+
+  loading = false
 
   destroy$ = new Subject<void>()
 
-  bizoimTotal$:BehaviorSubject<number>
-  bizoimAverage$:BehaviorSubject<number>
+  total$:BehaviorSubject<number>
+  average$:BehaviorSubject<number>
 
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
@@ -100,8 +104,8 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
           }
 
           const biz = this.Bizoim
-          this.bizoimTotal$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0))
-          this.bizoimAverage$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length)
+          this.total$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0))
+          this.average$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length)
 
           // Bizoim With Only With Relevant Months
 
@@ -236,17 +240,74 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
         this.Bizoim.push(this.BizoimCompany[x])
       }
     }
+    this.refreshSubjects('bizoim')
+
+  }
+
+  First = true
+  Second = false
+
+
+  monthPicked(mm, YY, cm) {
+
+    this.First = false
+    this.Second = true
+
+    this.loading = true
+
+    this._ss.AdminAgentsSalesFourth(mm, YY, this._ss.AgentIdConnected, cm).subscribe(
+      (res:any) => {
+
+        this.monthly = res.recordset
+
+        for (let x = 0; x < this.monthly.length; x++) {
+          this.monthly[x].Client_Name = this.monthly[x].cn
+          this.monthly[x].ClientId = this.monthly[x].Cl
+        }
+        this.monthly$.next(this.monthly)
+
+        this.refreshSubjects('month')
+
+        this.loading = false
+
+      }, err => {
+        alert("ישנה תקלה בשרת")
+        history.back()
+      }
+    )
+
+
   }
 
 
-  refreshSubjects(){
+  refreshSubjects(val:'month'|'bizoim'){
 
+
+    if (val === 'month'){
+      this.total$.next(this.monthly.reduce((p, c) => p + c.tot, 0))
+      this.average$.next(this.monthly.reduce((p, c) => p + c.tot, 0) / this.monthly.length)
+
+    }
+
+    if (val === 'bizoim'){
     const biz = this.Bizoim.slice(0, new Date().getMonth()+1)
 
+    this.total$.next(biz.reduce((p, c) => p + c.Tot, 0))
+    this.average$.next(biz.reduce((p, c) => p + c.Tot, 0) / biz.length)
+    }
+  }
 
-    this.bizoimTotal$.next(biz.reduce((p, c) => p + c.Tot, 0))
-    this.bizoimAverage$.next(biz.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length)
+  handleBack(){
+    if (this.First === false){
+      this.First = true
+      this.Second = false
+      this.refreshSubjects('bizoim')
+      return
+    }
 
+    if (this.First === true){
+      history.back()
+    }
   }
 
 

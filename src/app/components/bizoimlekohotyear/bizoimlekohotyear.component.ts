@@ -220,7 +220,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
       this._ss.GetAllAgents().pipe(takeUntil(this.destroy$)).subscribe({
         next: res => {
           if (typeof res === 'object' && res.recordset) {
-            return resolve(res.recordset)
+            return resolve(res.recordset.filter(ag=>ag.Admin !== 'b2b'))
           }
 
           rej()

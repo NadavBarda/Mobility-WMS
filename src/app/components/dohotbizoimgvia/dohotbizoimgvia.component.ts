@@ -88,16 +88,21 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 				this._ss.UserNameConnected = localStorage.getItem('UserName');
 				this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
-				this._ss.GetBizoimGvia().subscribe(res => {
-					this.BizoimCompany = res;
-					this.BizoimCompany = this.BizoimCompany.recordset;
+				this.SeeOneYear(new Date().getFullYear().toString());
 
-					for (let x = 0; x < this.BizoimCompany.length; x++) {
-						if (this.BizoimCompany[x].cm === 1 && new Date().getFullYear().toString() === this.BizoimCompany[x].yy1) {
-							this.Bizoim.push(this.BizoimCompany[x]);
-						}
-					}
-				});
+				// this._ss.GetBizoimGvia().subscribe(res => {
+				// 	this.BizoimCompany = res;
+				// 	this.BizoimCompany = this.BizoimCompany.recordset;
+
+				// 	for (let x = 0; x < this.BizoimCompany.length; x++) {
+				// 		if (this.BizoimCompany[x].cm === 1 && new Date().getFullYear().toString() === this.BizoimCompany[x].yy1) {
+				// 			this.Bizoim.push(this.BizoimCompany[x]);
+				// 		}
+				// 	}
+
+				// 	this.SeeOneYear(new Date().getFullYear().toString());
+
+				// });
 			} else {
 				this.router.navigate(['login']);
 			}
@@ -123,6 +128,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 	}
 
 	gviaAdminRes = [];
+	totalSumMonths = 0;
 
 	async handleGetAdminStats() {
 		const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimGviaCustomAgent(ag.AgentID).pipe(catchError(err => of({}))));
@@ -143,17 +149,18 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 					this.Bizoim = this.gviaAdminRes.reduce((p, c) => {
 						if (!p.length) {
-							return c.recordset;
+							return [c.recordset[0]];
 						}
 
 						const y1 = c.recordset[0];
-						const y2 = c.recordset[1];
+						// const y2 = c.recordset[1];
 
 						p[0] = { ...p[0], tsum: (p?.[0]?.tsum || 0) + (+y1?.tsum || 0), cash: (p?.[0]?.cash || 0) + (+y1?.cash || 0) };
-						p[1] = { ...p[1], tsum: (p?.[1]?.tsum || 0) + (+y2?.tsum || 0), cash: (p?.[0]?.cash || 0) + (+y1?.cash || 0) };
+						// p[1] = { ...p[1], tsum: (p?.[1]?.tsum || 0) + (+y2?.tsum || 0), cash: (p?.[0]?.cash || 0) + (+y1?.cash || 0) };
 
 						return p;
 					}, []);
+
 				},
 			});
 	}
@@ -228,6 +235,8 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 		this._ss.GetBizoimGviaYearSelected(Year).subscribe((res: any) => {
 			this.YearCompany = res.recordset;
 			this.SelectedYear = this.YearCompany;
+			this.totalSumMonths = this.YearCompany.reduce((p, c) => p + +c.tsum, 0);
+
 		});
 	}
 
@@ -303,6 +312,9 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 		}
 
 		if (this.Second === true) {
+			if (!this.isInAdminPage){
+				history.back();
+			}
 			this.Second = false;
 			this.First = true;
 			this.SelectedYear = [];
