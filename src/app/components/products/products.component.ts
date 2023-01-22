@@ -661,6 +661,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						maximumFractionDigits: 2,
 					}).format(+isSameIDGRGroupDiscount.dsc || 0)
 
+					if (product.ChangeDiscount === 0){
+						product.ChangeDiscount = product.discount = mehiron.dsc
+					}
+
 					 product.NetPrice = product.Price * ((100 - isSameIDGRGroupDiscount.dsc) / 100)
 					 product.passedCustGroup = true
 
