@@ -636,8 +636,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				if (product.passedCustGroup) continue;
 
 				if (this._ss.CustomerInformation.BlockCopyCustPrice !== '1') {
-				  product.ShowPrice = mehiron.prc
-				  product.Price = mehiron.prc
+				  product.ShowPrice = product.Price = mehiron.prc
 				}
 
 				product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100)
@@ -901,7 +900,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						const product = this._ss.SpecPriceSs[i];
 
 						if (prodObj.has(product.ProductId)) {
-						  prodObj.set(product.ProductId, product)
+							const prod = prodObj.get(product.ProductId);
+							if (!prod.passedCustGroup){
+								prodObj.set(product.ProductId, product)
+							}
 						}
 					 }
 
