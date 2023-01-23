@@ -19,6 +19,10 @@
       <div class="header__title col" *ngIf="Fourth ===true">
         ביצועי סוכן לקוח חודשי
       </div>
+
+      <div class="header__title col" *ngIf="Fifth ===true">
+        תעודות ללקוח בחודש
+      </div>
       <div class="header__burger col image">
         <!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
       </div>
@@ -198,14 +202,14 @@
 <!-- start report table markup -->
 <section class="report-table" *ngIf="Third ===true">
   <div class="content" style="position: relative;">
-    <div class="agent-title">סוכן מס' {{selectedAgent + (agentName.length ? ', ' + agentName : '')}}</div>
 
-    <div class="report-table__row report-table__row_between" style="margin-top:80px;">
+    <div style="margin-top:80px;padding-bottom: 1rem;">
+      <h3 style="text-align:center;font-size: x-large;font-weight: 600;">סוכן מס' {{selectedAgent + (agentName.length ? ', ' + agentName : '')}}</h3>
       <div class="flex-row">
         <div class="box">
           <b>סה"כ</b>
           <span>
-            {{(agentsSalesAllThirdTotal$ | async ) | number : '1.0-2'}}
+            {{agentsSalesAllThirdTotal$ | async  | number : '1.0-2'}}
           </span>
         </div>
         <div class="box">
@@ -327,7 +331,7 @@
         </thead>
         <tbody class="report-table__table-body">
 
-          <tr *ngFor="let a of AgentsSalesAllFourth">
+          <tr *ngFor="let a of AgentsSalesAllFourth" (click)="MoveToDohotBizoimLekohotEach(a.Cl,a.cm,a.cn)">
 
             <td class="report-table__table-body-name" style="width: 150px;">{{a.Cl}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{a.cn}}</td>
@@ -346,6 +350,65 @@
 
       <h1 *ngIf="!AgentsSalesAllFourth.length && !loading">לא נמצאו תוצאות</h1>
       <h1 *ngIf="!AgentsSalesAllFourth.length && loading">טוען...</h1>
+
+    </div>
+  </div>
+</section>
+
+
+
+<section class="report-table" *ngIf="Fifth ===true">
+
+
+  <div class="content">
+
+    <div style="margin-top:100px;padding-bottom:1rem;">
+
+      <h2 style="text-align:center;">{{clientName}}</h2>
+      <div class="flex-row">
+        <div class="box">
+          <b>סה"כ</b>
+          <span>
+            {{(agentsSalesAllFifthTotal$ | async ) | number : '1.0-2'}}
+          </span>
+        </div>
+        <div class="box">
+          <b>ממוצע</b>
+          <span>
+            {{agentsSalesAllFifthAverage$ | async | number : '1.0-2'}}
+          </span>
+        </div>
+      </div>
+
+
+    </div>
+
+    <div class="report-table__row report-table__row_full-width" style="margin-right: 0px;">
+      <table class="report-table__table" cellspacing="0" *ngIf="AgentsSalesAllFifth.length">
+        <thead class="report-table__table-head">
+          <tr>
+
+            <th class="report-table__table-head-name" style="width: 150px;">תאריך</th>
+            <th class="report-table__table-head-name" style="width: 150px;">מס תעודה</th>
+            <th class="report-table__table-head-name" style="width: 150px;">סכום</th>
+
+          </tr>
+        </thead>
+        <tbody class="report-table__table-body">
+
+          <tr *ngFor="let b of AgentsSalesAllFifth">
+
+            <td class="report-table__table-body-name" style="width: 150px;">{{b.dd}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;">{{b.dn}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.tsum | number : '1.0-2'}}</td>
+
+          </tr>
+
+        </tbody>
+      </table>
+
+      <h1 *ngIf="!AgentsSalesAllFifth.length && !loading">לא נמצאו תוצאות</h1>
+      <h1 *ngIf="!AgentsSalesAllFifth.length && loading">טוען...</h1>
 
     </div>
   </div>

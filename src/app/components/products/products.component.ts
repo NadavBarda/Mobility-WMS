@@ -901,9 +901,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						if (prodObj.has(product.ProductId)) {
 							const prod = prodObj.get(product.ProductId);
-							if (!prod.passedCustGroup){
-								prodObj.set(product.ProductId, product)
+
+						// 	product.ShowPrice = product.Price = mehiron.prc
+
+						// product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100)
+						// product.MinPrice = mehiron.mn
+						// product.discount =
+						// product.CPP = mehiron.prof
+
+							// Don't overwrite product from custgroup, but keep history
+							let obj:any = {}
+							if (prod.passedCustGroup){
+								obj.ChangeDiscount = obj.discount = prod.discount
+								obj.Price = prod.Price
+								obj.NetPrice =  prod.NetPrice
+								obj.MinPrice = prod.MinPrice
+								obj.CPP = prod.CPP
+								obj.passedCustGroup = true
 							}
+							prodObj.set(product.ProductId, {...product,...obj})
 						}
 					 }
 
@@ -6550,10 +6566,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	 //TODO refactor after 613.3
 	 const isTeudaNumAlreadyExisting = this.AllOrder.find(ord => ord?.TeudaNum)
 
+	 let TeudaNum = new Date().getTime() + "000" + this._ss.AgentIdConnected
+
+	 // Reclamation can only have up to 16 digits
+	 if (this._ss.DocType === 555){
+		TeudaNum = "" + new Date().getTime()
+	 }
+
 	 if (isTeudaNumAlreadyExisting) {
 		this.AllOrder[this.AllOrder.length - 1].TeudaNum = isTeudaNumAlreadyExisting.TeudaNum
 	 } else {
-		const TeudaNum = new Date().getTime() + "000" + this._ss.AgentIdConnected
+
 		this.AllOrder.forEach(ord => { ord.TeudaNum = TeudaNum })
 	 }
   }

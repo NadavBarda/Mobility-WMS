@@ -20,6 +20,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
   public AgentsSalesAllSecond
   public AgentsSalesAllThird
   public AgentsSalesAllFourth
+  public AgentsSalesAllFifth = []
 
   public HasMultipleCompanys
   public ShowCompanys
@@ -28,6 +29,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
   public Second = false
   public Third = false
   public Fourth = false
+  public Fifth = false
 
   year = (new Date()).getFullYear()
 
@@ -50,6 +52,9 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
   agentsSalesAllFourthTotal$  = new BehaviorSubject<number>(0)
   agentsSalesAllFourthAverage$ = new BehaviorSubject<number>(0)
+
+  agentsSalesAllFifthTotal$  = new BehaviorSubject<number>(0)
+  agentsSalesAllFifthAverage$ = new BehaviorSubject<number>(0)
 
   //==============================================================================================================================================>
 
@@ -171,7 +176,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
   //==============================================================================================================================================>
 
-  refreshSubjects(mode: 'agentsSalesAll' | 'agentsSalesAllSecond' | 'agentsSalesAllThird' | 'agentsSalesAllFourth') {
+  refreshSubjects(mode: 'agentsSalesAll' | 'agentsSalesAllSecond' | 'agentsSalesAllThird' | 'agentsSalesAllFourth' | 'agentsSalesAllFifth') {
 
 
 
@@ -181,26 +186,32 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
       if (mode === 'agentsSalesAll') {
 
-        this.agentsSalesAllTotal$.next(this.AgentsSalesAll.reduce((p, c) => p + c.tot ?? c.Tot, 0))
-        this.agentsSalesAllAverage$.next(this.AgentsSalesAll.reduce((p, c) => p + c.tot ?? c.Tot, 0) / this.AgentsSalesAll.length)
+        this.agentsSalesAllTotal$.next(this.AgentsSalesAll.reduce((p, c) => p + (c.tot ?? c.Tot), 0))
+        this.agentsSalesAllAverage$.next(this.AgentsSalesAll.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / this.AgentsSalesAll.length)
         return
       }
 
       if (mode === 'agentsSalesAllSecond') {
         this.agentsSalesAllSecondTotal$.next(this.AgentsSalesAllSecond.reduce((p, c) => p + (c.total ?? c.Tot ?? c.tot), 0))
-        this.agentsSalesAllSecondAverage$.next((this.AgentsSalesAllSecond.reduce((p, c) => p + (c.total ?? c.Tot ?? c.tot), 0)) / this.AgentsSalesAllSecond.length)
+        this.agentsSalesAllSecondAverage$.next((this.AgentsSalesAllSecond.reduce((p, c) => p + (c.total ?? c.Tot ?? c.tot), 0)) / (this.AgentsSalesAllSecond.length || 1))
         return
       }
 
       if (mode === 'agentsSalesAllThird') {
-        this.agentsSalesAllThirdTotal$.next(this.AgentsSalesAllThird.reduce((p, c) => p + c.tot ?? c.Tot, 0))
-        this.agentsSalesAllThirdAverage$.next(this.AgentsSalesAllThird.reduce((p, c) => p + c.tot ?? c.Tot, 0) / this.AgentsSalesAllThird.length)
+        this.agentsSalesAllThirdTotal$.next(this.AgentsSalesAllThird.reduce((p, c) => p + (c.tot ?? c.Tot), 0))
+        this.agentsSalesAllThirdAverage$.next(this.AgentsSalesAllThird.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / (this.AgentsSalesAllThird.length ? new Date().getMonth() + 1 : 1))
         return
       }
 
       if (mode === 'agentsSalesAllFourth') {
-        this.agentsSalesAllFourthTotal$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + c.tot ?? c.Tot, 0))
-        this.agentsSalesAllFourthAverage$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + c.tot ?? c.Tot, 0) / this.AgentsSalesAllFourth.length)
+        this.agentsSalesAllFourthTotal$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + (c.tot ?? c.Tot), 0))
+        this.agentsSalesAllFourthAverage$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / (this.AgentsSalesAllFourth.length || 1))
+        return
+      }
+
+      if (mode === 'agentsSalesAllFifth') {
+        this.agentsSalesAllFifthTotal$.next(this.AgentsSalesAllFifth.reduce((p, c) => p + c.tsum , 0))
+        this.agentsSalesAllFifthAverage$.next(this.AgentsSalesAllFifth.reduce((p, c) => p + c.tsum , 0) / (this.AgentsSalesAllFifth.length || 1))
         return
       }
 
@@ -243,6 +254,14 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
       this.DayArray = []
 
       this.refreshSubjects('agentsSalesAllThird')
+
+    }
+
+    if (this.Fifth === true) {
+      this.Fourth = true
+      this.Fifth = false
+
+      // this.refreshSubjects('agentsSalesAllFourth')
 
     }
 
@@ -375,6 +394,9 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
     this.First = false
     this.Second = true
+
+    this.refreshSubjects('agentsSalesAllSecond')
+
 
 
     if (this._ss.CustomerInformation.CustChange3 !== '1') {
@@ -702,6 +724,42 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
       return b.mm - a.mm;
     });
 
+  }
+
+  Loading = false
+  clientName = ''
+
+
+  public MoveToDohotBizoimLekohotEach(ClientId, Company,name) {
+    this.clientName = name
+
+    console.log(this.DayArray);
+
+
+    const Month = this.DayArray.find(d=>d.mm).mm.toString().padStart(2, '0')
+    const Year = this.DayArray.find(d=>d.YY).YY
+
+    this.Loading = true
+    this.Fourth = false
+    this.Fifth = true
+    this._ss.EachClientDohot(ClientId, Company, Month, Year).subscribe({next:
+      (res:any) => {
+
+        // this.BizoimEach = res
+        this.AgentsSalesAllFifth = res.recordset
+
+        this.refreshSubjects('agentsSalesAllFifth')
+
+        this.Loading = false
+
+      },
+    error: err => {
+      alert("ישנה תקלה בשרת")
+      this.Fifth = false
+      this.Fourth = true
+      this.Loading = false
+    }}
+    )
   }
 
   //=====================================================================================================================================================================================================================================================================>
