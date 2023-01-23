@@ -82,7 +82,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V626.3"
+   VersionNumber = "V626.4"
 
    SaveTeudotDohot = null
 
@@ -659,7 +659,7 @@ export class StoreService {
 
     ClientId = encodeURIComponent(ClientId)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimeachclient' + '/' + ClientId + '/' + AgentId + '/' + Company + '/' + Month + '/' + Year)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimeachclient/' + ClientId + '/' + AgentId + '/' + Company + '/' + Month + '/' + Year)
 
   }
 

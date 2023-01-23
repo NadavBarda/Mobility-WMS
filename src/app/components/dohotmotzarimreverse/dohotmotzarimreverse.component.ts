@@ -131,6 +131,24 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
     this.AllClientsSearch = decompress(localStorage.getItem('AllClients'))
     this.AllClientsSearch = JSON.parse(this.AllClientsSearch)
 
+    if (!this.AllClientsSearch.length){
+      this._ss.GetAllClients().subscribe({
+        next: (res: any) => {
+          if (res && res !== 'RequestError' && res !== 'ConnectionError') {
+            this.AllClientsSearch = res.recordset;
+
+            localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClientsSearch)));
+
+          } else {
+            alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
+          }
+        },
+        error: err => {
+          alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
+        },
+      });
+    }
+
   }
 
   public MoveToDohotMotzarim() {
@@ -306,7 +324,7 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
 
     this.sortArr[i] = bool
 
-    
+
 
     if (bool) {
       this[arrayToSort].sort((a, b) => new Intl.Collator('he',opt).compare(b[valueToSortBy], a[valueToSortBy]));

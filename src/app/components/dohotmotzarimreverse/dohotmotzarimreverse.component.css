@@ -22,7 +22,7 @@
 .report-table__row_between {
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 15px;
+  padding-bottom: 1rem;
 }
 
 .report-table__type {

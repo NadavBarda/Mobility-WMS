@@ -560,7 +560,11 @@
 														id="ChangePrice{{ ap.ProductId }}"
 														style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
-														[attr.disabled]="shouldOverrideAgentProductQuantities ? null : ap.BP === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+														? true
+														: ap.BP === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -595,7 +599,11 @@
 														id="ChangeDiscount{{ ap.ProductId }}"
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 														style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities ? null : ap.BD === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+														? true
+														: ap.BD === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -610,7 +618,11 @@
 														id="Bonusqty{{ ap.ProductId }}"
 														style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
-														[attr.disabled]="shouldOverrideAgentProductQuantities ? null : ap.BB === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: shouldDisableChangingInputs
+														? true
+														: ap.BB === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -1008,7 +1020,11 @@
 														formControlName="ChangePrice"
 														id="ChangePrice{{ ap.ProductId }}"
 														style="width: 100px !important; height: 40px; margin-left: 2px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities ? null : ap.BP === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+														? true
+														: ap.BP === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -1043,7 +1059,11 @@
 														formControlName="ChangeDiscount"
 														id="ChangeDiscount{{ ap.ProductId }}"
 														style="width: 100px; height: 40px; margin-left: 2px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities ? null : ap.BD === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+														? true
+														: ap.BD === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -1058,7 +1078,11 @@
 														id="Bonusqty{{ ap.ProductId }}"
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 														style="width: 100px; height: 40px; margin-left: 2px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities ? null : ap.BB === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														:  shouldDisableChangingInputs
+														? true
+														: ap.BB === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -1553,7 +1577,7 @@
 									<div class="order-product__item-info-wrapper" *ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263'">
 										<div class="order-product__item-info-title">ת אחרון:</div>
 										<div class="order-product__item-info-number">{{ product.DocCreateDateDisplay }}</div>
-									</div>	
+									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="_ss.CustomerInformation.SeeProductId !== '1'">
 										<div class="order-product__item-info-title">קוד פריט:</div>
 										<div class="order-product__item-info-number">{{ product.ProductId }}</div>
@@ -1689,7 +1713,11 @@
 													formControlName="ChangePrice"
 													[attr.id]="'ChangePrice' + product.ProductId"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BP === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+													? true
+													: product.BP === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -1723,7 +1751,11 @@
 													formControlName="ChangeDiscount"
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BD === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+													? true
+													: product.BD === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -1737,7 +1769,11 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BB === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisableChangingInputs
+													? true
+													: product.BB === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -2003,7 +2039,11 @@
 													formControlName="ChangePrice"
 													id="ChangePrice{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BP === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+													? true
+													: product.BP === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -2037,7 +2077,11 @@
 													formControlName="ChangeDiscount"
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BD === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+													? true
+													: product.BD === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -2051,7 +2095,11 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BB === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisableChangingInputs
+													? true
+													: product.BB === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -2373,7 +2421,11 @@
 														formControlName="ChangePrice"
 														id="ChangePrice{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BP === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+														? true
+														: product.BP === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -2407,7 +2459,11 @@
 														formControlName="ChangeDiscount"
 														id="ChangeDiscount{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BD === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+														? true
+														: product.BD === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -2421,7 +2477,11 @@
 														formControlName="Bonus"
 														id="Bonusqty{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BB === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: shouldDisableChangingInputs
+														? true
+														: product.BB === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -2746,7 +2806,11 @@
 														id="ChangePrice{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
 														*ngIf="product.BP === 1"
-														[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BP === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+														? true
+														: product.BP === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -2780,7 +2844,11 @@
 														formControlName="ChangeDiscount"
 														id="ChangeDiscount{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BD === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+														? true
+														: product.BD === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -2794,7 +2862,11 @@
 														formControlName="Bonus"
 														id="Bonusqty{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BB === 1 || null" />
+														[attr.disabled]="shouldOverrideAgentProductQuantities
+														? null
+														: shouldDisableChangingInputs
+														? true
+														: product.BB === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -3501,7 +3573,11 @@
 													formControlName="ChangePrice"
 													id="ChangePrice{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BP === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+													? true
+													: product.BP === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -3535,7 +3611,11 @@
 													formControlName="ChangeDiscount"
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BD === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+													? true
+													: product.BD === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -3549,7 +3629,11 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BB === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisableChangingInputs
+													? true
+													: product.BB === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -3793,7 +3877,11 @@
 													formControlName="ChangePrice"
 													id="ChangePrice{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BP === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+													? true
+													 : product.BP === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -3827,7 +3915,11 @@
 													formControlName="ChangeDiscount"
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BD === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+													? true
+													: product.BD === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -3841,7 +3933,11 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BB === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisableChangingInputs
+													? true
+													: product.BB === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -4120,7 +4216,11 @@
 													formControlName="ChangePrice"
 													id="ChangePrice{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BP === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+													? true
+													: product.BP === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -4154,7 +4254,11 @@
 													formControlName="ChangeDiscount"
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BD === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+													? true
+													: product.BD === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -4168,7 +4272,11 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities ? null : product.BB === 1 || null" />
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisableChangingInputs
+													? true
+													: product.BB === 1 || null" />
 											</form>
 										</div>
 									</div>

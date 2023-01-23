@@ -19,7 +19,7 @@ export class AdminbizoaazmanotComponent implements OnInit {
 	public AgentPerDateOne;
 	public AdminSeeAgentsMain;
 	public form = this._fb.group({
-    Date: [''],
+    Date: [Intl.DateTimeFormat('en-IL',{year: 'numeric', month: 'numeric', day: 'numeric'}).format(new Date()).split('/').reverse().join('-')],
   });
 	public TodayDate = new Date();
 
@@ -96,6 +96,8 @@ export class AdminbizoaazmanotComponent implements OnInit {
 	public Total = 0;
 
 	public ChooseDate() {
+
+		console.log(this.form.controls['Date'].value);
 		this.Total = 0;
 
 		this.AdminSeeAgents = [];
@@ -168,24 +170,35 @@ export class AdminbizoaazmanotComponent implements OnInit {
 	}
 
 	getAgentList() {
-		this._ss.GetAgentsList(this.agentsToGet).subscribe(res => {
-			this.AdminSeeAgents = res;
-			this.AdminSeeAgents = this.AdminSeeAgents.recordset;
-			this.AdminSeeAgentsMain = this.AdminSeeAgents;
+		this._ss.GetAgentsList(this.agentsToGet).subscribe((res:any) => {
+			this.AdminSeeAgents = []
+			this.AdminSeeAgentsMain = res.recordset;
+			// this.AdminSeeAgentsMain = this.AdminSeeAgents;
 
 			const companiesSet: Set<number> = new Set();
 			const datesSet: Set<string> = new Set();
 
+			const todayCutDate = Intl.DateTimeFormat('en-IL',{year: 'numeric', month: 'numeric', day: 'numeric'}).format(new Date()).split('/').reverse().join('-')
+
 			for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
 				// Boy do I love Set. Much faster than .filter
 				companiesSet.add(this.AdminSeeAgentsMain[x].cm);
+
 				const fixedDate = new Date(this.AdminSeeAgentsMain[x].td);
 				fixedDate.setHours(-2);
 
+				const cutDate = fixedDate.toISOString().slice(0, 10);
+
 				datesSet.add(fixedDate.toISOString().slice(0, 10));
 
-				this.Total = this.AdminSeeAgents.reduce((a, b) => a + b.sum1, 0);
+				const unchangedDate = new Date(this.AdminSeeAgentsMain[x].td).toISOString().slice(0, 10);
+
+				if (unchangedDate === todayCutDate) {
+					this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
+				}
+
 			}
+			this.Total = this.AdminSeeAgents.reduce((a, b) => a + b.sum1, 0);
 
 			this.datesFilter = [...datesSet];
 

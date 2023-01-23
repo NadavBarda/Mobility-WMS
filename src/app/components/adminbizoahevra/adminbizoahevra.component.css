@@ -466,10 +466,10 @@
 
 .agent-title{
   position: absolute;
-  top: 11vh;
+  top: 10vh;
   text-align: center;
-  left: 50%;
-  transform: translateX(-50%);
+  /* left: 50%; */
+  /* transform: translateX(-50%); */
   font-weight: 700;
   font-size: 19px;
   width: 100%;
