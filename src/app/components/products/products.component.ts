@@ -136,6 +136,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
   shouldOverrideAgentProductQuantities = false
 
 
+  // logic comes from CustomerInformation.BlockChangingPriceBonusDiscountOrQuantities
+  // this.handleBlockInputs()
+  shouldDisablePriceAndDiscountInput = false;
+  shouldDisableChangingInputs = false;
+
+
   @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
   async ngOnInit() {
 
@@ -263,6 +269,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this.handleUnBlockQty()
+		this.handleBlockInputs()
 
 
 		if (this._ss.CustomerInformation.CustSeeImages === '1') {
@@ -3546,6 +3553,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		  if (this.AllOrder.length !== 0) {
 			 for (let x = 0; x < this.AllOrder.length; x++) {
 
+				// this.AllOrder[x].ArizotPrice = (this.AllOrder[x].NetPrice||this.AllOrder[x].Price) * (this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)
+				// this.AllOrder[x].YehidotPrice = (this.AllOrder[x].NetPrice||this.AllOrder[x].Price) * this.AllOrder[x].TeudaQuantity
 				this.AllOrder[x].ArizotPrice = this.AllOrder[x].Price * (this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)
 				this.AllOrder[x].YehidotPrice = this.AllOrder[x].Price * this.AllOrder[x].TeudaQuantity
 				this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].ArizotPrice + this.AllOrder[x].YehidotPrice
@@ -3559,6 +3568,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				for (let x = 0; x < this.AllOrder.length; x++) {
 
 				  const productInOrder = this.AllProducts.find(ob => ob.ProductId === this.AllOrder[x].ProductId)
+
+				//   console.log(productInOrder,this.AllOrder[x]);
 
 				  if (productInOrder) {
 					 productInOrder.TeudaTotalRow = this.AllOrder[x].TeudaTotalRow
@@ -3649,7 +3660,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 this.FormReset()
 
-	 if (((BD === 1 && BP === 1) || this._ss.CustomerInformation.BlockCopyCustPrice === '1' || (MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) )) return
+	 if ((BD === 1 && BP === 1) ||
+	  this._ss.CustomerInformation.BlockCopyCustPrice === '1' ||
+	  (MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) ||
+	  this.shouldDisablePriceAndDiscountInput ||
+	  this.shouldDisableChangingInputs) return
 
 
 
@@ -3755,7 +3770,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
 
-				/////
 
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
@@ -3935,7 +3949,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	const {Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP,ShowPrice} = product
 
-	 if (BD === 1 && BP === 1) return
+	 if ((BD === 1 && BP === 1) ||
+	 this.shouldDisablePriceAndDiscountInput ||
+	 this.shouldDisableChangingInputs) return
 
 		this.FormReset()
 
@@ -4073,7 +4089,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   LastAmount(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, NetPrice, ItemPicName, BD, BP, docquantity, BM, qt, BS) {
 
-	 if (qt !== 0 && qt !== 3) return
+	 if ((qt !== 0 && qt !== 3) ||
+	 this.shouldDisablePriceAndDiscountInput ||
+	 this.shouldDisableChangingInputs) return
 
 		const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
@@ -4544,9 +4562,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 this.FormReset()
 
-	 if ((BD === 1 && BP === 1) || (MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) || ( this._ss.CustomerInformation.ProductExtraInfo === '3' && this.Admin === 'true')) {
-		return
-	 }
+	 if ((BD === 1 && BP === 1) ||
+	 (MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) ||
+	  ( this._ss.CustomerInformation.ProductExtraInfo === '3' && this.Admin === 'true') ||
+	  this.shouldDisablePriceAndDiscountInput ||
+	  this.shouldDisableChangingInputs) return
+
 
 
 
@@ -6745,6 +6766,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 	 }
+  }
+
+  handleBlockInputs(){
+	if (this._ss.CustomerInformation.BlockChangingPriceBonusDiscountOrQuantities && this._ss.CustomerInformation.BlockChangingPriceBonusDiscountOrQuantities !== '0') {
+	  const { BlockChangingPriceBonusDiscountOrQuantities:block } = this._ss.CustomerInformation
+
+		if (block === '1') {
+		   this.shouldDisableChangingInputs = true;
+		}
+		if (block === '2') {
+		   this.shouldDisablePriceAndDiscountInput = true;
+		}
+	}
   }
 
 	handleSortProducts(){

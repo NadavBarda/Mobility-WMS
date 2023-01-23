@@ -44,7 +44,6 @@ export class HelpFormComponent implements OnInit {
       const observer = new IntersectionObserver(entry=>{
         if (entry[0].isIntersecting){
           this.isBottomReached = true
-          console.log(entry[0]);
         }
       })
 
@@ -68,7 +67,7 @@ export class HelpFormComponent implements OnInit {
     }
 
     if (this.customerInfo) {
-      this.form.controls.company.setValue(this.customerInfo.CustName)
+      this.form.controls.company.setValue(`${this.customerInfo.CustNum} - ${this.customerInfo.CustName}`)
     }
 
   }
@@ -83,7 +82,7 @@ export class HelpFormComponent implements OnInit {
 
     const sub = this.subjects[this.form.controls.subject.value]
 
-    this._ss.sendEmail({ ...this.form.value, subject: sub }).subscribe({next:() => {
+    this._ss.sendEmail({ ...this.form.value, reason: sub }).subscribe({next:() => {
 
       this.main = this.sending = false;
 
