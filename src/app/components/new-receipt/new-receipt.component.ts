@@ -13,7 +13,7 @@ import { compress, decompress } from 'lz-string';
 	selector: 'app-new-receipt',
 	templateUrl: './new-receipt.component.html',
 	styleUrls: ['./new-receipt.component.scss'],
-	providers: [{ provide: LOCALE_ID, useValue: 'he-IL' }],
+	providers: [{ provide: LOCALE_ID, useValue: 'en-IL' }],
 })
 export class NewReceiptComponent implements OnInit, OnDestroy {
 	constructor(

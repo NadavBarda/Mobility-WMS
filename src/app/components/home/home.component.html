@@ -13,7 +13,7 @@
             <img src="/assets/images/arrow-back.svg" alt="התנתק">
           </div>
           <a class="nav-button__link" (click)="DisconnectAndMoveToLogin()"> התנתק </a> -->
-					<div class="call-control" (click)="_router.navigate(['help'])" *ngIf="Admin !== 'b2b'">
+					<div class="call-control" (click)="_router.navigate(['help'])" *ngIf="Admin && Admin !== 'b2b'">
 						<span class="call-control__text"> קריאת שירות </span>
 						<img
 							width="auto"

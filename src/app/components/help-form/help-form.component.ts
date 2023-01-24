@@ -82,7 +82,13 @@ export class HelpFormComponent implements OnInit {
 
     const sub = this.subjects[this.form.controls.subject.value]
 
-    this._ss.sendEmail({ ...this.form.value, reason: sub }).subscribe({next:() => {
+    const obj = {...this.form.value}
+
+    if (this._ss.AgentIdConnected){
+      obj.company = `${obj.company} | נשלח מסוכן: ${this._ss.AgentIdConnected}`
+    }
+
+    this._ss.sendEmail({ ...obj, reason: sub }).subscribe({next:() => {
 
       this.main = this.sending = false;
 

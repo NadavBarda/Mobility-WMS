@@ -1,169 +1,139 @@
-import { Component,OnInit} from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from "@angular/router"
-import {  FormBuilder } from '@angular/forms';
-import {decompress} from 'lz-string';
+import { Router } from '@angular/router';
+import { FormBuilder } from '@angular/forms';
+import { decompress } from 'lz-string';
 
 @Component({
-  selector: 'app-admin',
-  templateUrl: './admin.component.html',
-  styleUrls: ['./admin.component.css']
+	selector: 'app-admin',
+	templateUrl: './admin.component.html',
+	styleUrls: ['./admin.component.css'],
 })
 export class AdminComponent implements OnInit {
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
-  constructor(public _ss:StoreService,public router:Router,public _fb:FormBuilder){}
+	public HasMultipleCompanys;
+	public HasMultiplleCompanysPop;
+	public online;
+	public ShowCompanys;
 
-  public HasMultipleCompanys
-  public HasMultiplleCompanysPop
-  public online
-  public ShowCompanys
+	hasAgentSalesProductsQuantitiesDates = false;
 
-  hasAgentSalesProductsQuantitiesDates = false;
+	hasBrandsTablesAndQuery = false;
 
-  async ngOnInit() {
+	async ngOnInit() {
+		window.scrollTo(0, 0);
 
-    window.scrollTo(0,0);
+		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+		if (this._ss.CustomerInformation === null) {
+			if (localStorage.getItem('CustomerInformation') !== null) {
+				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
+				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			}
+		}
+		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+			this._ss.UserNameConnected = localStorage.getItem('UserName');
+			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		} else {
+			this.router.navigate(['login']);
+		}
+		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-  //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-   if(this._ss.CustomerInformation === null){
-    if(localStorage.getItem("CustomerInformation") !== null){
-        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
-          this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
-        }
-      }
-      if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+		const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`);
+		if (res.status === 400) {
+			this.hasAgentSalesProductsQuantitiesDates = true;
+		}
 
-        this._ss.UserNameConnected = localStorage.getItem('UserName')
-        this._ss.AgentIdConnected = localStorage.getItem('AgentId')
-      } else {
-        this.router.navigate(['login'])
-      }
- //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+		const res2 = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/hasBrands`);
+		if (res2.ok) {
+			this.hasBrandsTablesAndQuery = true;
+		}
 
- const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`)
- if (res.status === 400){
-   this.hasAgentSalesProductsQuantitiesDates = true;
- }
+		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
+		if (this.HasMultipleCompanys === '2') {
+			if (localStorage.getItem('ShowCompanys') !== null) {
+				this.ShowCompanys = localStorage.getItem('ShowCompanys');
+				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			} else {
+				this._ss.GetComppanys().subscribe(res => {
+					this.ShowCompanys = res;
+					this.ShowCompanys = this.ShowCompanys.recordset;
+					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+				});
+			}
+		}
+	}
 
-    this.HasMultipleCompanys = localStorage.getItem("HasMultipleCompanys")
+	public MoveToClients() {
+		this.router.navigate(['clients']);
+	}
 
-    if(this.HasMultipleCompanys === "2"){
+	public BackToHome() {
+		this.router.navigate(['home']);
+	}
 
-      if(localStorage.getItem("ShowCompanys")!== null){
+	public BackToDohot() {
+		history.back();
+	}
 
-        this.ShowCompanys = localStorage.getItem('ShowCompanys')
-        this.ShowCompanys = JSON.parse(this.ShowCompanys)
+	public MoveToDashbord() {
+		this.router.navigate(['mobilitydashbord']);
+	}
 
-      }else{
-        this._ss.GetComppanys().subscribe(
-          res=>{
+	public MoveToadminbizoahevra() {
+		this.router.navigate(['admin-bizoa-hevra']);
+	}
 
-            this.ShowCompanys = res
-            this.ShowCompanys = this.ShowCompanys.recordset
-            localStorage.setItem('ShowCompanys',JSON.stringify(this.ShowCompanys))
+	public MoveToadminbizoaazmanot() {
+		this.router.navigate(['admin-bizoa-azmanot']);
+	}
 
-          }
-        )
-      }
+	public MoveToadmindohotproducts() {
+		this.router.navigate(['admin-dohot-products']);
+	}
 
-    }
+	public MoveToCake() {
+		this.router.navigate(['admin-cake']);
+	}
 
-  }
+	public MoveToAdminActiv() {
+		this.router.navigate(['admin-activ']);
+	}
 
-public MoveToClients(){
-  this.router.navigate(['clients'])
-}
+	public CompanyChoosen(Company) {
+		this._ss.AdminCompanyChosen = Company;
 
-public BackToHome(){
-  this.router.navigate(['home'])
-}
+		setTimeout(() => {
+			this.router.navigate([this.waitingToMoveTo]);
+		}, 0);
+	}
 
-  public BackToDohot(){
+	public NoChoose() {
+		this.HasMultiplleCompanysPop = false;
+	}
 
-    history.back()
+	waitingToMoveTo = '';
 
-  }
+	checkIfHasMultipleCompanys(navPath: string) {
+		this.online = window.navigator.onLine;
 
-  public MoveToDashbord(){
-    this.router.navigate(['mobilitydashbord'])
-  }
+		if (this.HasMultipleCompanys === '2' && this.online === true) {
+			this.HasMultiplleCompanysPop = true;
+			this.waitingToMoveTo = navPath;
 
-  public MoveToadminbizoahevra(){
-    this.router.navigate(['admin-bizoa-hevra'])
-  }
-
-  public MoveToadminbizoaazmanot(){
-    this.router.navigate(['admin-bizoa-azmanot'])
-  }
-
-  public MoveToadmindohotproducts(){
-
-    this.router.navigate(['admin-dohot-products'])
-
-  }
-
-  public MoveToCake(){
-    this.router.navigate(['admin-cake'])
-
-  }
-
-  public MoveToAdminActiv(){
-
-    this.router.navigate(['admin-activ'])
-
-  }
-
-  public CompanyChoosen(Company){
-
-    this._ss.AdminCompanyChosen = Company
-
-    setTimeout(() => {
-      this.router.navigate([this.waitingToMoveTo])
-
-    }, 0);
-
-  }
-
-  public NoChoose(){
-
-    this.HasMultiplleCompanysPop = false
-
-  }
-
-  waitingToMoveTo = '';
-
-  checkIfHasMultipleCompanys(navPath:string){
-
-    this.online = window.navigator.onLine;
-
-    if(this.HasMultipleCompanys === "2" && this.online === true){
-
-      this.HasMultiplleCompanysPop = true
-      this.waitingToMoveTo = navPath;
-
-      if(localStorage.getItem("ShowCompanys")!== null){
-
-        this.ShowCompanys = localStorage.getItem('ShowCompanys')
-        this.ShowCompanys = JSON.parse(this.ShowCompanys)
-
-      }else{
-        this._ss.GetComppanys().subscribe(
-          res=>{
-            this.ShowCompanys = res
-            this.ShowCompanys = this.ShowCompanys.recordset
-            localStorage.setItem('ShowCompanys',JSON.stringify(this.ShowCompanys))
-
-          }
-        )
-      }
-
-    }else{
-
-      this.router.navigate([navPath])
-
-    }
-
-  }
-
+			if (localStorage.getItem('ShowCompanys') !== null) {
+				this.ShowCompanys = localStorage.getItem('ShowCompanys');
+				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			} else {
+				this._ss.GetComppanys().subscribe(res => {
+					this.ShowCompanys = res;
+					this.ShowCompanys = this.ShowCompanys.recordset;
+					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+				});
+			}
+		} else {
+			this.router.navigate([navPath]);
+		}
+	}
 }

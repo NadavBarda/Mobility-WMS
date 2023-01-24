@@ -7,7 +7,7 @@
 					<div class="header__arrow col image" (click)="BackToDohotBizoim()">
 						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 					</div>
-					<div class="header__title col">ביצועים תעודות</div>
+					<div class="header__title col">{{title}}</div>
 					<div class="header__burger col image">
 						<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
 					</div>
@@ -30,7 +30,7 @@
 
 		<section class="dashboard-tables" *ngIf="Main === true" style="margin-top: 64px">
 			<div class="content">
-				<div style="display: flex; justify-content: center">
+				<div style="display: flex; justify-content: center" *ngIf="!isReclamations">
 					<div class="fixed-header">
 						<div class="report-table__button" (click)="showHideFilterPopup(true)">סינון</div>
 						<div class="box">
@@ -50,7 +50,7 @@
 				<div class="dashboard-tables__wrapper">
 					<div class="dashboard-tables__row dashboard-tables__row_scroll" style="width: 100%">
 						<b>
-							<table class="report-table__table" cellspacing="0" style="margin-top: 13vmax">
+							<table class="report-table__table" cellspacing="0" style="margin-top: 13vmax" *ngIf="!isReclamations;else reclamationsTable">
 								<thead class="report-table__table-head">
 									<tr>
 										<th class="report-table__table-head-name">תעודה</th>
@@ -99,6 +99,40 @@
 									</tr>
 								</tbody>
 							</table>
+
+							<ng-template  #reclamationsTable>
+								<table class="report-table__table" cellspacing="0" style="margin-top: 13vmax">
+									<thead class="report-table__table-head">
+										<tr>
+											<th class="report-table__table-head-name">תעודה</th>
+											<th class="report-table__table-head-code">שם לקוח</th>
+											<th class="report-table__table-head-quantity">תאריך</th>
+											<th class="report-table__table-head-quantity">שעה</th>
+											<th class="report-table__table-head-quantity">סטטוס</th>
+											<!-- <th class="report-table__table-head-quantity">סמן</th> -->
+										</tr>
+									</thead>
+									<tbody class="report-table__table-body">
+										<tr *ngFor="let t of AllOrdersBitzoimPerAgent; let i = index">
+											<!-- <td
+												class="report-table__table-body-name"
+												style="color: #38d88b"
+												(click)="seeTeuda(t.TeudaNum, i); document.body.classList.add('no-scroll')">
+												{{ t.TeudaNewNum }}
+											</td> -->
+											<td class="report-table__table-body-name" style="color: #38d88b">{{ t.RekID }} </td>
+											<td class="report-table__table-body-name">{{ t.Client_Name || 'אין נתון' }}</td>
+											<td class="report-table__table-body-quantity">{{ t.CreateDate | date : 'dd.MM.yyyy' }}</td>
+											<td class="report-table__table-body-quantity">{{ t.CreateDate | returnTimeFormatted:true }}</td>
+											<td class="report-table__table-body-quantity">{{ t.Status }}</td>
+											<!-- <td class="report-table__table-body-quantity">
+												<mat-checkbox color="primary" [checked]="checkedObject[t.TeudaNum]" (change)="OrderChecked(t.TeudaNum, t.TeudaTotalSum)"></mat-checkbox>
+
+											</td> -->
+										</tr>
+									</tbody>
+								</table>
+							</ng-template>
 						</b>
 					</div>
 				</div>

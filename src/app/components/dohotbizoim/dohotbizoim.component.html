@@ -60,6 +60,22 @@
 						<span class="report-dashboard__item-text">ביצועים תעודות</span>
 					</div>
 
+					<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="hasBrandsTablesAndQuery"
+										(click)="router.navigate(['reports/brands'])">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">ביצועים מותגים</span>
+					</div>
+
+					<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="canProduceReclamationOrders"
+										(click)="router.navigate(['dohot-bizoim-azmanot-reclamations'])">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">ביצועים תעודות רקלמציה</span>
+					</div>
+
 					<div
 						class="report-dashboard__item report-dashboard__item_products col"
 						*ngIf="_ss.CustomerInformation.B2BOptions === '1' || _ss.CustomerInformation.B2BOptions === '2'"

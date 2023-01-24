@@ -14,6 +14,7 @@ type DocType = {
 	DocName: string;
 };
 
+type Methods = 'GetAllOrdersOneAgent' | 'handleGetBrandTable' | 'getB2BOnlyOrders'|'getB2BOrders'|'handleGetAllReclamationOrders'|'handleGetBrandTableAdmin';
 @Component({
 	selector: 'app-dohotbizoimazmanot',
 	templateUrl: './dohotbizoimazmanot.component.html',
@@ -55,8 +56,13 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	isB2B = location.pathname.includes('b2b-to-agent');
 	isB2BOnly = location.pathname.includes('b2b-only');
+	isReclamations = location.pathname.includes('reclamation');
+	isBrands = location.pathname.includes('brands');
+	isBrandsAdmin = location.pathname.includes('brands-admin');
 
 	isRemarkPopupOpen = false;
+
+	title = 'ביצועים תעודות';
 
 	docTypes;
 	docTypesControl = new FormControl<Array<DocType>>([]);
@@ -65,7 +71,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	checkedObject:{[key:string]:boolean} = {};
 
 	ngOnInit(): void {
-		console.log({ isB2b: this.isB2B });
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -83,22 +88,40 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 
-		const docTypes = localStorage.getItem('AllDocTypesSave');
+		if (!this.isReclamations){
 
-		if (docTypes) {
-			this.docTypes = JSON.parse(decompress(docTypes));
+
+			const docTypes = localStorage.getItem('AllDocTypesSave');
+
+			if (docTypes) {
+				this.docTypes = JSON.parse(decompress(docTypes));
+			}
+
+			console.log(this.docTypes);
 		}
 
-		console.log(this.docTypes);
+		let method:Methods = 'GetAllOrdersOneAgent';
 
-		let method = 'GetAllOrdersOneAgent';
+		if (this.isBrands){
+			method = this.isBrandsAdmin ? 'handleGetBrandTableAdmin' : 'handleGetBrandTable';
+			this.title = 'ביצועים מותגים'
+		}
 
 		if (this.isB2B) {
 			method = 'getB2BOnlyOrders';
+			this.title = 'ביצועים תעודות B2B'
+
 		}
 
 		if (this.isB2BOnly) {
 			method = 'getB2BOrders';
+			this.title = 'ביצועים תעודות B2B'
+		}
+
+		if (this.isReclamations) {
+			method = 'handleGetAllReclamationOrders';
+			this.title = 'תעודות רקלמציה'
+
 		}
 
 		this._ss[method]().subscribe(res => {
@@ -110,36 +133,9 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			// 	if (new Date(a.TeudaDate).getTime() )
 			// })
 
-			const doctypeSet = new Set();
-
-			for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
-				this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum;
-
-				doctypeSet.add(this.AllOrdersBitzoimPerAgent[x].TeudaType);
-
-				if (this.AllOrdersBitzoimPerAgent[x].TeudaDate) {
-					const monthOfOrder = new Date(this.AllOrdersBitzoimPerAgent[x].TeudaDate).getMonth();
-					this.monthArrWithExistingMonths[monthOfOrder] = true;
-				}
+			if (!this.isReclamations && !this.isBrands){
+				this.handleMatchDoctypes();
 			}
-
-			this.AllOrdersBitzoimPerAgentSave.sort((a, b) =>  new Date(a.TeudaDate).getTime() > new Date(b.TeudaDate).getTime());
-
-
-			this.docTypes = Array.from(doctypeSet).map(type => {
-				const doc = this.docTypes.find(docType => docType.DocType === type);
-				if (doc) {
-					return { DocName: doc.DocName, DocType: type };
-				}
-				return { DocName: type, DocType: type };
-			});
-
-			this.docTypeHash = this.docTypes.reduce((acc, docType) => {
-				acc[docType.DocType] = docType.DocName;
-				return acc;
-			}, this.docTypeHash);
-
-			console.log(this.docTypes);
 		});
 
 		window.scrollTo(0, 0);
@@ -149,52 +145,16 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			Search: [''],
 		});
 
-		this.docTypesControl.valueChanges.pipe(debounceTime(150), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
-			if (val && val.length) {
-				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(order => {
-					return val.find(docType => docType.DocType === order.TeudaType);
-				});
-			} else {
-				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
-			}
 
-		});
+		if (!this.isReclamations){
+			this.initiateSearchObservable();
+		}
 
-		this.form.controls['Search'].valueChanges.pipe(debounceTime(150), takeUntil(this.destroy$)).subscribe(val => {
-			this.ArrayChecked = [];
-			this.TotalArrayChecked = 0;
-			this.TotalArray = 0;
-
-			this.form.controls['Month'].reset();
-
-			if (val) {
-				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(td =>
-					new RegExp(val.toLowerCase().replace(/[\/*\+\-\?,]/g, ''), 'g').test(
-						('' + td.Client_Name + td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')).toLowerCase().replace(/[\/*\+\-\?,]/g, ''),
-					),
-				);
-
-				this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
-
-				this.checkedObject = {};
+		if (this.isReclamations){
+			this.initiateReclamationSearchObservable();
+		}
 
 
-				for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
-					this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum;
-				}
-				return;
-			}
-
-			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
-
-			for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
-				this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum;
-			}
-
-			this.document.querySelectorAll('.mat-checkbox').forEach(chckbx => ((chckbx as any as MatCheckbox).checked ? (chckbx as any as MatCheckbox).toggle() : null));
-
-			this.checkedObject = {}
-		});
 	}
 
 	ngOnDestroy(): void {
@@ -357,5 +317,106 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	showHideLogoutPopup(value: boolean): void {
 		this.showLogoutPopup = value;
+	}
+
+	initiateSearchObservable() {
+		this.form.controls['Search'].valueChanges.pipe(debounceTime(150), takeUntil(this.destroy$)).subscribe(val => {
+			this.ArrayChecked = [];
+			this.TotalArrayChecked = 0;
+			this.TotalArray = 0;
+
+			this.form.controls['Month'].reset();
+
+			if (val) {
+				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(td =>
+					new RegExp(val.toLowerCase().replace(/[\/*\+\-\?,]/g, ''), 'g').test(
+						('' + td.Client_Name + td.TeudaNum + td.TeudaNewNum + (td.TuedaErpDocNum || '')).toLowerCase().replace(/[\/*\+\-\?,]/g, ''),
+					),
+				);
+
+				this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
+
+				this.checkedObject = {};
+
+
+				for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
+					this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum;
+				}
+				return;
+			}
+
+			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
+
+			for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
+				this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum;
+			}
+
+			this.document.querySelectorAll('.mat-checkbox').forEach(chckbx => ((chckbx as any as MatCheckbox).checked ? (chckbx as any as MatCheckbox).toggle() : null));
+
+			this.checkedObject = {}
+		});
+	}
+
+	initiateReclamationSearchObservable() {
+		this.form.controls['Search'].valueChanges.pipe(debounceTime(150), takeUntil(this.destroy$)).subscribe(val => {
+
+			if (val) {
+				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(td =>
+					new RegExp(val.toLowerCase().replace(/[\/*\+\-\?,]/g, ''), 'g').test(
+						('' + td.Client_Name + td.RekID).toLowerCase().replace(/[\/*\+\-\?,]/g, ''),
+					),
+				);
+
+				return;
+			}
+
+			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
+
+
+		});
+	}
+
+	handleMatchDoctypes(){
+		const doctypeSet = new Set();
+
+		for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
+			this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum;
+
+			doctypeSet.add(this.AllOrdersBitzoimPerAgent[x].TeudaType);
+
+			if (this.AllOrdersBitzoimPerAgent[x].TeudaDate) {
+				const monthOfOrder = new Date(this.AllOrdersBitzoimPerAgent[x].TeudaDate).getMonth();
+				this.monthArrWithExistingMonths[monthOfOrder] = true;
+			}
+		}
+
+		this.AllOrdersBitzoimPerAgentSave.sort((a, b) =>  new Date(a.TeudaDate).getTime() > new Date(b.TeudaDate).getTime());
+
+
+		this.docTypes = Array.from(doctypeSet).map(type => {
+			const doc = this.docTypes.find(docType => docType.DocType === type);
+			if (doc) {
+				return { DocName: doc.DocName, DocType: type };
+			}
+			return { DocName: type, DocType: type };
+		});
+
+		this.docTypeHash = this.docTypes.reduce((acc, docType) => {
+			acc[docType.DocType] = docType.DocName;
+			return acc;
+		}, this.docTypeHash);
+
+		console.log(this.docTypes);
+
+		this.docTypesControl.valueChanges.pipe(debounceTime(150), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
+			if (val && val.length) {
+				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(order => {
+					return val.find(docType => docType.DocType === order.TeudaType);
+				});
+			} else {
+				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
+			}
+
+		});
 	}
 }
