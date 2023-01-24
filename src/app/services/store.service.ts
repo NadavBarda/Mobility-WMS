@@ -8,15 +8,12 @@ import { catchError, timeout } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { decompress } from 'lz-string';
 import { Mismachim } from '../Interfaces/mismachim';
+import { AllReclamationsResponse, ReclamationReasonsResponse } from '../Interfaces/reclamations';
+import { BrandResponse } from '../Interfaces/brand-response';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
-export type ReclamationReasonsResponse = {
-	FieldId: 'BODY'|'LOCATION'|'TAKALA'|'ANS';
-	ResonCode: string;
-	ResonBody: string;
-	Reason: string;
-};
+
 
 // type LeanResponseFromExpress<T> = T[] | SQLErrorObject | SQLError | string
 
@@ -1251,10 +1248,25 @@ export class StoreService {
     return this.http.get<SQLResponse<ReclamationReasonsResponse>>(`${this.CustomerInformation.CustServer}/mobil/reclamation/get-reasons`)
   }
 
+  handleGetAllReclamationOrders(){
+    return this.http.get<SQLResponse<AllReclamationsResponse>>(`${this.CustomerInformation.CustServer}/mobil/reclamation/get-reclamations`)
+  }
+
+  handleGetLatestReclamationID(){
+    return this.http.get<SQLResponse<AllReclamationsResponse>>(`${this.CustomerInformation.CustServer}/mobil/reclamation/get-reclamations?getOnlyLastRekID=true`)
+  }
+
   handleReclamationOrder(body) {
     return this.http.post(`${this.CustomerInformation.CustServer}/mobil/new-order/reclamation`, body)
   }
 
+  handleGetBrandTable(){
+    return this.http.get<SQLResponse<BrandResponse>>(`${this.CustomerInformation.CustServer}/mobil/reports/brands/${this.AgentIdConnected}/${this.CompanyNum || 1}`)
+  }
+
+  handleGetBrandAdminTable(){
+    return this.http.get<SQLResponse<BrandResponse>>(`${this.CustomerInformation.CustServer}/mobil/reports/brands/admin/${this.AgentIdConnected}/${this.CompanyNum || 1}`)
+  }
 
   //=====================================================================================================================================================================================================================================================================>
   //DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD

@@ -56,13 +56,17 @@ import { DashboardReceiptsComponent } from './components/dashboard-receipts/dash
 import { DeveloperInfoComponent } from './components/developer-info/developer-info.component';
 import { DohotBizoimAgentDivisionComponent } from './components/dohot-bizoim-agent-division/dohot-bizoim-agent-division.component';
 import { AgentSalesProductsQuantitiesDatesComponent } from './components/agent-sales-products-quantities-dates/agent-sales-products-quantities-dates.component';
+import { BrandsTableComponent } from './components/brands-table/brands-table.component';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
-	{ path: 'admin',children:[
-		{ path: '', component: AdminComponent },
-		{ path: 'allocation-management', component: SpecialsComponent },
-	] },
+	{
+		path: 'admin',
+		children: [
+			{ path: '', component: AdminComponent },
+			{ path: 'allocation-management', component: SpecialsComponent },
+		],
+	},
 	{ path: 'admin-goals', component: AdminGoalsComponent },
 	{ path: 'admin-users', component: AdminUsersComponent },
 	{ path: 'admin-activ', component: AdminactivComponent },
@@ -107,6 +111,8 @@ const routes: Routes = [
 	{ path: 'dohot-bizoim-azmanot', component: DohotbizoimazmanotComponent },
 	{ path: 'dohot-bizoim-azmanot-b2b-to-agent', component: DohotbizoimazmanotComponent },
 	{ path: 'dohot-bizoim-azmanot-b2b-only', component: DohotbizoimazmanotComponent },
+	{ path: 'dohot-bizoim-azmanot-brands', component: DohotbizoimazmanotComponent },
+	{ path: 'dohot-bizoim-azmanot-reclamations', component: DohotbizoimazmanotComponent },
 	{ path: 'dohot-bizoim-gvia-admin', component: DohotbizoimgviaComponent },
 	{ path: 'dohot-teudot', component: DohotteudotComponent },
 	{ path: 'dohot-motzarim', component: DohotmotzarimComponent },
@@ -125,10 +131,15 @@ const routes: Routes = [
 	{ path: 'privacy', component: PrivacyComponent },
 	{ path: 'products', component: ProductsComponent },
 	{ path: 'teuda', component: TeudaComponent },
-	{ path: 'reports', children:[
-		{ path: 'agent-sales-products-quantities', component: AgentSalesProductsQuantitiesDatesComponent },
-		{ path: 'agent-sales-products-quantities-admin', component: AgentSalesProductsQuantitiesDatesComponent },
-	] },
+	{
+		path: 'reports',
+		children: [
+			{ path: 'agent-sales-products-quantities', component: AgentSalesProductsQuantitiesDatesComponent },
+			{ path: 'agent-sales-products-quantities-admin', component: AgentSalesProductsQuantitiesDatesComponent },
+			{ path: 'brands', component: BrandsTableComponent },
+			{ path: 'brands-admin', component: BrandsTableComponent },
+		],
+	},
 	{ path: 'specials', component: SpecialsComponent },
 	{ path: 'developer-info', component: DeveloperInfoComponent },
 	{ path: '**', redirectTo: '' },
@@ -136,6 +147,6 @@ const routes: Routes = [
 
 @NgModule({
 	imports: [RouterModule.forRoot(routes)],
-exports: [RouterModule],
+	exports: [RouterModule],
 })
 export class AppRoutingModule {}

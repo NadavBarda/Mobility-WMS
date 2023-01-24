@@ -395,7 +395,6 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
     this.First = false
     this.Second = true
 
-    this.refreshSubjects('agentsSalesAllSecond')
 
 
 
@@ -456,6 +455,9 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
           alert("ישנה תקלה בשרת")
         }
       )
+    } else {
+    this.refreshSubjects('agentsSalesAllSecond')
+
     }
   }
 

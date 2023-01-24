@@ -16,6 +16,10 @@ export class DohotbizoimComponent implements OnInit {
 
   hasAgentSalesProductsQuantitiesDates = false;
 
+  canProduceReclamationOrders = this._ss.AgentIdConnected === '8011' && this._ss.CustomerInformation.CustNum === '10093' ? true : false;
+
+  hasBrandsTablesAndQuery = false;
+
   async ngOnInit() {
 
     window.scrollTo(0, 0);
@@ -32,6 +36,11 @@ export class DohotbizoimComponent implements OnInit {
     const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`)
     if (res.status === 400){
       this.hasAgentSalesProductsQuantitiesDates = true;
+    }
+
+    const res2 = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/hasBrands`)
+    if (res2.ok){
+      this.hasBrandsTablesAndQuery = true;
     }
 
   }

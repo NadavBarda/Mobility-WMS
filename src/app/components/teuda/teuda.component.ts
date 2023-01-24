@@ -1,9 +1,10 @@
 import { Component, OnInit ,OnDestroy} from '@angular/core';
-import { ReclamationReasonsResponse, StoreService } from 'src/app/services/store.service';
+import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators, FormControl, FormGroup } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { Subject, takeUntil } from 'rxjs';
+import { ReclamationReasonsResponse } from 'src/app/Interfaces/reclamations';
 
 @Component({
 	selector: 'app-teuda',
@@ -132,6 +133,8 @@ export class TeudaComponent implements OnInit,OnDestroy {
 
 	teudaRemark5ShowPrice;
 
+	reclamationID
+
 	ngOnInit(): void {
 		setTimeout(() => {
 			this.Mode = navigator.onLine;
@@ -197,6 +200,32 @@ export class TeudaComponent implements OnInit,OnDestroy {
 						history.back();
 					},
 				});
+
+
+				this._ss.handleGetLatestReclamationID().subscribe({next: (res) => {
+
+					if (!res.recordset ) {
+						alert('ישנה בעיה בטעינת נתונים. אנא נסה שוב מאוחר יותר.');
+						history.back();
+						return
+					}
+
+					const {RekID} = res.recordset[0];
+
+					if (!RekID || RekID.slice(0, 2) !== 'MO'){
+						this.reclamationID = 'MO000000';
+						return
+					}
+
+
+					this.reclamationID = 'MO' + String(parseInt(RekID.slice(2))+1).padStart(6, '0')
+
+
+				}, error: (err) => {
+					alert('ישנה בעיה בטעינת נתונים. אנא נסה שוב מאוחר יותר.');
+					history.back();
+				}})
+
 			}
 			if (this._ss.isLocalhost && this._ss.CustomerInformation.CustNum === '10093') {
 				this.isReclamationOrder = true;
@@ -1906,7 +1935,7 @@ export class TeudaComponent implements OnInit,OnDestroy {
 		const input = event.target as HTMLInputElement;
 		input.classList.remove('error');
 		input.classList.add('uploading');
-		const file = new File(event.target.files, this.AllOrder[0].TeudaNum + ` - ${image}.jpg`, { type: event.target.files[0].type });
+		const file = new File(event.target.files, `${this.reclamationID}-${image}.jpg`, { type: event.target.files[0].type });
 		console.log('await');
 		const bool = await this.handleFileUpload(file);
 		console.log('bool', bool);
@@ -1973,8 +2002,6 @@ export class TeudaComponent implements OnInit,OnDestroy {
 		return new FormControl<ReclamationReasonsResponse|null>(null, Validators.required);
 	}
 
-	randomNumber = new Date().getTime();
-
 	handleReclamationOrder() {
 		console.log('object');
 		if (this.reclamationForm.invalid) {
@@ -1996,7 +2023,7 @@ export class TeudaComponent implements OnInit,OnDestroy {
 			LOCATION: this.reclamationForm.controls.LOCATION.value,
 			TAKALA: this.reclamationForm.controls.TAKALA.value,
 			CarNum: this.reclamationForm.value.CarNum.toString(),
-			RekID: this.AllOrder[0].TeudaNum,
+			RekID: this.reclamationID,
 			PIC1: this.images.image1.name,
 			PIC2: this.images.image2?.name || '',
 			PIC3: this.images.image3?.name || '',

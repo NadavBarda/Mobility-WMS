@@ -201,7 +201,7 @@
 													<input class="order-product__product-block-count-input"
 														type="number" min="0" placeholder="{{ ap.TeudaQuantity }}"
 														id="Yehidot{{ ap.ProductId }}" formControlName="Yehidot"
-														[attr.disabled]="(ap.qt === 1 || ap.qt === 2) && !shouldOverrideAgentProductQuantities" />
+														[attr.disabled]="((ap.qt === 1 || ap.qt === 2) && !shouldOverrideAgentProductQuantities) || null" />
 												</form>
 												<button class="order-product__product-block-count-button"
 													(click)="YehidotMinus(ap.Stock, ap.ProductId, ap.Product_Name, ap.Price, ap.ItemPack, ap.ItemBarcode, ap.qt, ap.BS)"></button>
@@ -708,7 +708,7 @@
 							בהצלחה</div>
 					</div>
 					<div class="row">
-						<div class="order-process__descrip" *ngIf="OrderGood === true">{{isReclamationOrder ? randomNumber : this.NewCart }} מספר אישור
+						<div class="order-process__descrip" *ngIf="OrderGood === true">{{isReclamationOrder ? reclamationID : this.NewCart }} מספר אישור
 						</div>
 					</div>
 					<div class="row">
