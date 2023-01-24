@@ -52,39 +52,45 @@
 		<!-- start shop/return markup -->
 		<section class="shop" *ngIf="Loading === false">
 			<div class="content">
-				<div class="shop__filters row" [ngClass]="{
+
+					<div class="shop__filters row flex-column" [ngClass]="{
 						'main-content_absolute': !_ss.headerAbsolute
 					}">
-					<div class="filter-sort__row" (click)="MaslulPickPop = true">
-						<span class="filter-sort__row-name">תכנון יומי</span>
-						<div class="filter-sort__row-img image">
-							<img src="/assets/images/filters/pointer.svg" alt="photo" />
+					<h3 style="text-align:center;" *ngIf="bizoimOfMonth">ביצועים החודש: {{bizoimOfMonth}}</h3>
+					<div class="header__block">
+
+						<div class="filter-sort__row" (click)="MaslulPickPop = true">
+							<span class="filter-sort__row-name">תכנון יומי</span>
+							<div class="filter-sort__row-img image">
+								<img src="/assets/images/filters/pointer.svg" alt="photo" />
 						</div>
 					</div>
 					<!-- <div
-              class="filter-sort__row"
-              (click)="showHidePopup(true, popupType.range)"
-            >
-              <span class="filter-sort__row-name">מרחק</span>
-              <div class="filter-sort__row-img image">
-                <img src="/assets/images/filters/cursor.svg" alt="photo">
-              </div>
+						class="filter-sort__row"
+						(click)="showHidePopup(true, popupType.range)"
+						>
+						<span class="filter-sort__row-name">מרחק</span>
+						<div class="filter-sort__row-img image">
+							<img src="/assets/images/filters/cursor.svg" alt="photo">
+						</div>
             </div> -->
 					<div class="filter-sort__row" *ngIf="this._ss.CompanyName !== null">
 						<span class="filter-sort__row-name">{{ this._ss.CompanyName }}</span>
 						<div class="filter-sort__row-img image"></div>
 					</div>
-					<div class="filter-sort__row filter-sort__row_double">
-						<div class="filter-sort__row-block" (click)="Sanen()">
-							<span class="filter-sort__row-name">סנן</span>
-							<div class="filter-sort__row-img image">
-								<img src="/assets/images/filters/filter.svg" alt="photo" />
+
+						<div class="filter-sort__row filter-sort__row_double">
+							<div class="filter-sort__row-block" (click)="Sanen()">
+								<span class="filter-sort__row-name">סנן</span>
+								<div class="filter-sort__row-img image">
+									<img src="/assets/images/filters/filter.svg" alt="photo" />
+								</div>
 							</div>
-						</div>
-						<div class="filter-sort__row-block" (click)="showHideSortPopup(true)">
-							<span class="filter-sort__row-name">מיין</span>
-							<div class="filter-sort__row-img image">
-								<img src="/assets/images/filters/arrows.svg" alt="photo" />
+							<div class="filter-sort__row-block" (click)="showHideSortPopup(true)">
+								<span class="filter-sort__row-name">מיין</span>
+								<div class="filter-sort__row-img image">
+									<img src="/assets/images/filters/arrows.svg" alt="photo" />
+								</div>
 							</div>
 						</div>
 					</div>
@@ -126,8 +132,7 @@
 									<!--            <div class="shop__card-title-info"></div>-->
 								</div>
 								<div class="shop__card-number">
-									<strong>{{ ac.ClientId }}</strong> - {{ ac.Address && ac.CustCity ? ac.Address + ',
-									' + ac.CustCity : ac.Address + ac.CustCity }}
+									<strong>{{ ac.ClientId }}</strong> - {{ ac.Address && ac.CustCity ? ac.Address + ',' + ac.CustCity : ac.Address + ac.CustCity }}
 								</div>
 							</div>
 							<div class="shop__card-chat" (click)="openSelect(i)"
@@ -189,7 +194,7 @@
 				</div>
 
 				<div class="shop__cards row" *ngIf="Admin !== 'b2b' && this.windowWidth < 768">
-					<cdk-virtual-scroll-viewport itemSize="149" class="example-viewport" style="top: 155px">
+					<cdk-virtual-scroll-viewport itemSize="149" class="example-viewport" [ngStyle]="{'top.px': bizoimOfMonth ? 200 : 155}">
 						<div class="shop__card" *cdkVirtualFor="let ac of AllClients; index as i">
 							<hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana"
 								[Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" />
@@ -223,8 +228,7 @@
 										ac.Client_Name }}</div>
 								</div>
 								<div class="shop__card-number">
-									<strong>{{ ac.ClientId }}</strong> - {{ ac.Address && ac.CustCity ? ac.Address + ',
-									' + ac.CustCity : ac.Address + ac.CustCity }}
+									<strong>{{ ac.ClientId }}</strong> - {{ ac.Address && ac.CustCity ? ac.Address + ',' + ac.CustCity : ac.Address + ac.CustCity }}
 								</div>
 							</div>
 							<div class="shop__card-chat" (click)="openSelect(i)"
@@ -979,8 +983,7 @@
 					(click)="shouldReceiptPopupShow = false"></div>
 
 				<div class="product-detail-add__popup-row" *ngIf="!_receipt.receiptsWaitingToBeSent.length">
-					<h2 class="product-detail-add__popup-title" dir="rtl">{{ allreceiptsSent ? 'כל הקבלות נשלחו!' : 'אין
-						קבלות לשלוח ' }}</h2>
+					<h2 class="product-detail-add__popup-title" dir="rtl">{{ allreceiptsSent ? 'כל הקבלות נשלחו!' : 'אין קבלות לשלוח ' }}</h2>
 				</div>
 
 				<table *ngIf="_receipt.receiptsWaitingToBeSent.length">

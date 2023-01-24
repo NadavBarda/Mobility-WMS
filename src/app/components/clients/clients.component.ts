@@ -119,6 +119,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	shouldClearCitySortButtonAppear = false;
 
+	bizoimOfMonth = '';
+
 	destroy$ = new Subject<void>();
 
 
@@ -713,9 +715,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					window.location.reload();
 				}, 1000);
 			}
-		}
+		} else {
 
-		for (let x = 0; x < this.AllClientsSearch.length; x++) {
+			this._ss.GetBizoim().subscribe({next:(res: any) => {
+				if (res.recordset) {
+					const bizoim = res.recordset.find(b=>b.MM === new Date().getMonth() + 1)
+					if (bizoim) {
+						this.bizoimOfMonth = bizoim.Tot;
+					}
+				}
+			}});
+
+
+			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			const doctypes = ['11', '170', '171', '172', '7', '74', '88'];
 
 			const { Client_Name, ClientId, company } = this.AllClientsSearch[x];
@@ -738,11 +750,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					});
 				}
 			}
-		}
+			}
 
-		if (this.Admin === 'b2b' && this.Updating === 'false') {
-			if (this.AllClients.length === 1){
-				this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company,this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
+			if (this.Admin === 'b2b') {
+				if (this.AllClients.length === 1){
+					this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company,this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
+				}
 			}
 		}
 	}

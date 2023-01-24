@@ -324,10 +324,10 @@
 									<button class="product-detail__button" (click)="showHideAddPopup(true)">הוספת פריט</button>
 								</div>
 								<div class="product-detail__item-wrapper row">
-									<div style="font-size: 17px; font-weight: 800" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
+									<div style="font-size: 17px; font-weight: 800" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'">
 										{{ ap.RE }}
 									</div>
-									<h2 *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'" style="text-align: center">{{ ap.RE }}</h2>
+									<h2 *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'" style="text-align: center">{{ ap.RE }}</h2>
 									<h2 class="product-detail__item-title">
 										{{ ap.Product_Name }}
 										<div class="product-detail__item-title-packaging" (click)="GetItemPackOptions(ap.ProductId, $event)" *ngIf="ap.qt === 0 || ap.qt === 2">{{ ap.ItemPack }} באריזה</div>
@@ -786,10 +786,10 @@
 									<button class="product-detail__button" (click)="showHideAddPopup(true)">הוספת פריט</button>
 								</div>
 								<div class="product-detail__item-wrapper row">
-									<div style="font-size: 17px; font-weight: 800" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
+									<div style="font-size: 17px; font-weight: 800" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'">
 										{{ ap.RE }}
 									</div>
-									<h2 *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'" style="text-align: center">{{ ap.RE }}</h2>
+									<h2 *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'" style="text-align: center">{{ ap.RE }}</h2>
 									<h1 class="product-detail__item-title">
 										{{ ap.Product_Name }}
 										<div class="product-detail__item-title-packaging" (click)="GetItemPackOptions(ap.ProductId, $event)" *ngIf="ap.qt === 0 || ap.qt === 2">{{ ap.ItemPack }} באריזה</div>
@@ -1519,7 +1519,7 @@
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
-							<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
+							<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'">
 								{{ product.RE }}
 							</div>
 
@@ -1547,7 +1547,7 @@
 								<img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 							</div>
 
-							<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'" style="width: 99%; margin: auto; text-align: center">
+							<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'" style="width: 99%; margin: auto; text-align: center">
 								{{ product.RE }}
 							</div>
 							<h2 class="order-product__item-title" style="height: 40px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
@@ -1839,7 +1839,7 @@
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
-							<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
+							<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'">
 								{{ product.RE }}
 							</div>
 
@@ -1867,7 +1867,7 @@
 								style="height: 300px; max-width: 245px; margin: auto; display: flex; justify-content: center">
 								<img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 							</div>
-							<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'" style="width: 99%; margin: auto; text-align: center">
+							<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'" style="width: 99%; margin: auto; text-align: center">
 								{{ product.RE }}
 							</div>
 							<h2 class="order-product__item-title" style="height: 40px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
@@ -2167,7 +2167,7 @@
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
-								<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
+								<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'">
 									{{ product.RE }}
 								</div>
 								<div
@@ -2194,7 +2194,7 @@
 									size="med">
 									<img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 								</div>
-								<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'" style="width: 99%; margin: auto; text-align: center">
+								<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'" style="width: 99%; margin: auto; text-align: center">
 									{{ product.RE }}
 								</div>
 								<h2 class="order-product__item-title" style="height: 50px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
@@ -2550,7 +2550,7 @@
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
-								<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
+								<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'">
 									{{ product.RE }}
 								</div>
 								<div
@@ -2577,7 +2577,7 @@
 									size="med">
 									<img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 								</div>
-								<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'" style="width: 99%; margin: auto; text-align: center">
+								<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'" style="width: 99%; margin: auto; text-align: center">
 									{{ product.RE }}
 								</div>
 								<h2 class="order-product__item-title" style="height: 50px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
@@ -2940,7 +2940,7 @@
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
-								<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
+								<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1' && _ss.CustomerInformation.DisplayRemark !== '2'">
 									{{ product.RE }}
 								</div>
 								<div
@@ -2969,7 +2969,7 @@
 									type="image">
 									<img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 								</div>
-								<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'" style="width: 99%; margin: auto; text-align: center">
+								<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'&& _ss.CustomerInformation.DisplayRemark !== '2'" style="width: 99%; margin: auto; text-align: center">
 									{{ product.RE }}
 								</div>
 								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
@@ -3122,7 +3122,7 @@
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
-								<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
+								<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'&& _ss.CustomerInformation.DisplayRemark !== '2'">
 									{{ product.RE }}
 								</div>
 								<div
@@ -3151,7 +3151,7 @@
 									type="image">
 									<img src="/assets/images/logo.svg" class="ItemPic" crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 								</div>
-								<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'" style="width: 99%; margin: auto; text-align: center">
+								<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'&& _ss.CustomerInformation.DisplayRemark !== '2'" style="width: 99%; margin: auto; text-align: center">
 									{{ product.RE }}
 								</div>
 								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
@@ -3265,10 +3265,10 @@
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
-								<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
+								<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'&& _ss.CustomerInformation.DisplayRemark !== '2'">
 									{{ product.RE }}
 								</div>
-								<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'" style="width: 99%; margin: auto; text-align: center">
+								<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'&& _ss.CustomerInformation.DisplayRemark !== '2'" style="width: 99%; margin: auto; text-align: center">
 									{{ product.RE }}
 								</div>
 								<h2
@@ -3381,7 +3381,7 @@
 								{{ product.RE }}
 							</div>
 
-							<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'" style="width: 99%; margin: auto; text-align: center">
+							<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'" style="width: 99%; margin: auto; text-align: center">
 								{{ product.RE }}
 							</div>
 							<h2 class="order-product__item-title" style="height: 50px; font-size: 17px">
@@ -3699,11 +3699,11 @@
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
-							<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
+							<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'">
 								{{ product.RE }}
 							</div>
 
-							<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'" style="width: 99%; margin: auto; text-align: center">
+							<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'" style="width: 99%; margin: auto; text-align: center">
 								{{ product.RE }}
 							</div>
 							<h2
@@ -4000,11 +4000,11 @@
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
-							<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
+							<div class="order-product__remarks" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'">
 								{{ product.RE }}
 							</div>
 
-							<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2'" style="width: 99%; margin: auto; text-align: center">
+							<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'" style="width: 99%; margin: auto; text-align: center">
 								{{ product.RE }}
 							</div>
 							<h2 class="order-product__item-title">
