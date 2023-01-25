@@ -45,6 +45,7 @@ export class GroupSalesAllComponent implements OnInit {
 
 	thisYear = new Date().getFullYear();
 	chosenMonth = null
+	chosenYear = null;
 
 	// total$: BehaviorSubject<number>;
 	// average$: BehaviorSubject<number>;
@@ -219,7 +220,7 @@ export class GroupSalesAllComponent implements OnInit {
 		});
 	}
 
-	handleGetThirdPage(year, month) {
+	handleGetThirdPage( month, year) {
 		// const method = this.isAdmin ? 'handleGetAllGroupSalesWithProductsAdmin' : 'handleGetAllGroupSalesWithProducts';
 		if (!this.isAdmin) {
 			return;
@@ -227,10 +228,11 @@ export class GroupSalesAllComponent implements OnInit {
 
 		this.loading = true;
 
-		this._ss.handleGetAllGroupSalesWithProductsAdmin(this.groupIDChosen, year, month).subscribe({
+		this._ss.handleGetAllGroupSalesWithProductsAdmin(this.groupIDChosen, month, year).subscribe({
 			next: (res: any) => {
 				if (res.recordset && res.recordset.length) {
-					this.chosenMonth = month - 1;
+					this.chosenMonth = month - 1 + '';
+					this.chosenYear = year;
 					this.productsOfGroup = res.recordset;
 					this.productsOfGroup$.next(this.productsOfGroup);
 					this.Third = true;

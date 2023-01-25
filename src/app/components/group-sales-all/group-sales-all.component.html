@@ -36,7 +36,7 @@
 				</span>
 			</div> -->
 			<h2 *ngIf="(Second || Third) && groupYearly && groupYearly.length && groupYearly[0].ItmsGrpNam">{{groupYearly[0].ItmsGrpNam}}</h2>
-			<h2 *ngIf="Third && chosenMonth">{{+chosenMonth | returnMonthHebrew}}</h2>
+			<h2 *ngIf="Third && chosenMonth && chosenYear">{{(chosenYear) + ' - ' + (+chosenMonth | returnMonthHebrew)}}</h2>
 		</div>
 
 		<!-- </div> -->
