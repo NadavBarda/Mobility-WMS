@@ -122,7 +122,7 @@
 						<div class="order-step__item-edit"></div>
 					</div>
 					<div class="order-step__block" *ngIf="showHideFirstStep === true">
-						<div class="order-step__product" *ngFor="let ap of AllProducts"
+						<div class="order-step__product" *ngFor="let ap of AllProducts; index as i"
 							style="touch-action: manipulation">
 							<!-- <div class="order-step__product-row order-step__product-row_gray">
             <div class="order-step__product-row-image image">
@@ -226,7 +226,11 @@
 												<input type="number"
 													placeholder="{{ ap.PriceInInput | number : '1.0-2' : 'en-US' }}"
 													formControlName="ChangePrice"
-													[attr.disabled]="((ap.BP === 1 || this.BlockChange === 1) && !shouldOverrideAgentProductQuantities) || null"
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+													? true
+													: ap.BP === 1 || null"
 													style="width: 70px; height: 30px; font-size: 15px" />
 											</form>
 										</div>
@@ -251,7 +255,11 @@
 												<input type="number"
 													placeholder="{{ ap.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
 													formControlName="ChangeDiscount"
-													[attr.disabled]="((ap.BD === 1 || this.BlockChange === 1) && !shouldOverrideAgentProductQuantities) || null"
+													[attr.disabled]="shouldOverrideAgentProductQuantities
+													? null
+													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
+													? true
+													: ap.BD === 1 || null"
 													style="width: 70px; height: 30px; font-size: 15px" />
 											</form>
 										</div>
@@ -265,17 +273,24 @@
 									</div>
 								</div>
 								<div class="order-step__product-block-row" *ngIf="Admin !== 'b2b'">
-									<div class="order-step__product-block-icon image">
-										<img src="/assets/images/basket/bonus-icon.svg" alt="photo" />
+									<div class="order-step__product-block-icon image bonus" [ngClass]="{ active: ap.TeudaBonusQuantity }">
+										<img src="/assets/images/order/present-icon.svg" alt="photo" />
 									</div>
-									<div class="order-step__product-block-title">{{ ap.TeudaBonusQuantity }} +</div>
+									<div class="order-step__product-block-title">{{ ap.TeudaBonusQuantity | getBonusNumber : ap.TeudaQuantity : ap.TeudaPackQuantity : ap.ItemPack }} +</div>
 								</div>
 								<div class="order-step__product-block-row">
-									<div class="order-step__product-block-icon image">
+									<div class="order-step__product-block-icon image"  (click)="remarkInput.focus()">
 										<img src="/assets/images/basket/chat-icon.svg" alt="photo" />
 									</div>
-									<div class="order-step__product-block-title">{{ ap.TeudaItemRemark }}</div>
-									<div class="order-step__product-block-edit"></div>
+									<!-- <div class="order-step__product-block-title">{{ ap.TeudaItemRemark }}</div> -->
+									<div class="order-step__product-block-box-input">
+										<input type="text"
+										[placeholder]="ap.TeudaItemRemark"
+										style="width: auto; height: 30px; font-size: 15px;"
+										#remarkInput
+										(input)="handleChangeRemark(ap,$event)">
+									</div>
+									<div class="order-step__product-block-edit" (click)="remarkInput.focus()"></div>
 								</div>
 							</div>
 						</div>

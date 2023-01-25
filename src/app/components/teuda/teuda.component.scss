@@ -678,6 +678,15 @@
 .order-step__product-block-icon {
 	max-width: 16px;
 	margin-left: 5px;
+
+	&.bonus{
+		background-color: var(--valid-color);
+		padding: 1px;
+		&.active {
+			background-color: red;
+		}
+	}
+
 }
 
 .order-step__product-block-title {

@@ -3672,7 +3672,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		  const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-		  if (order) {
+		  if (!order) {
 
 			 if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
 
