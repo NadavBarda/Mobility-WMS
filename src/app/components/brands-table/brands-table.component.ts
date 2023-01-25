@@ -37,8 +37,8 @@ export class BrandsTableComponent implements OnInit {
 
 	destroy$ = new Subject<void>();
 
-	total$: BehaviorSubject<number>;
-	average$: BehaviorSubject<number>;
+	// total$: BehaviorSubject<number>;
+	// average$: BehaviorSubject<number>;
 
 	//=====================================================================================================================================================================================================================================================================>
 	//=====================================================================================================================================================================================================================================================================>
@@ -87,8 +87,8 @@ export class BrandsTableComponent implements OnInit {
 					if (res.recordset && res.recordset.length) {
 						this.Brands = res.recordset;
 						this.Brands$.next(this.Brands);
-						this.total$ = new BehaviorSubject<number>(this.Brands.reduce((acc, curr) => acc + curr.Brand_Total, 0));
-						this.average$ = new BehaviorSubject<number>(this.Brands.reduce((acc, curr) => acc + curr.Brand_Total, 0) / this.Brands.length);
+						// this.total$ = new BehaviorSubject<number>(this.Brands.reduce((acc, curr) => acc + curr.Brand_Total, 0));
+						// this.average$ = new BehaviorSubject<number>(this.Brands.reduce((acc, curr) => acc + curr.Brand_Total, 0) / this.Brands.length);
 						return;
 					}
 

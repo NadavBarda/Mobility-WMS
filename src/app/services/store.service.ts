@@ -79,7 +79,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V626.5"
+   VersionNumber = "V626.6"
 
    SaveTeudotDohot = null
 
@@ -1266,6 +1266,43 @@ export class StoreService {
 
   handleGetBrandAdminTable(){
     return this.http.get<SQLResponse<BrandResponse>>(`${this.CustomerInformation.CustServer}/mobil/reports/brands/admin/${this.AgentIdConnected}/${this.CompanyNum || 1}`)
+  }
+
+  handleGetAllGroupSalesAdmin(){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments-admin`)
+  }
+  
+  handleGetAllGroupSalesPerOneAgent(){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments/${this.AgentIdConnected}`)
+  }
+
+  handleGetYearlyGroupSalesAdmin(groupID:string){
+
+    groupID = encodeURIComponent(groupID)
+
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments-admin/${groupID} `)
+  }
+
+  handleGetYearlyGroupSalesPerOneAgent(groupID:string){
+
+    groupID = encodeURIComponent(groupID)
+
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments/${this.AgentIdConnected}/${groupID}`)
+  }
+
+  handleGetAllGroupSalesWithProducts(groupID:string,month:string,year:string){
+
+    groupID = encodeURIComponent(groupID)
+
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments/${this.AgentIdConnected}/${groupID}/products`,{params:{month,year}})
+  }
+
+  handleGetAllGroupSalesWithProductsAdmin(groupID:string,month:string,year:string){
+
+    groupID = encodeURIComponent(groupID)
+
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments-admin/${groupID}/products`,{params:{month,year}})
+
   }
 
   //=====================================================================================================================================================================================================================================================================>

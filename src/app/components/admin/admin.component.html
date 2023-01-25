@@ -122,6 +122,13 @@
 						<span class="report-dashboard__item-text">ביצועים מותגים</span>
 					</div>
 
+					<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="_ss.CustomerInformation.CustNum === '20420'" (click)="router.navigate(['reports/group-sales-admin'])">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">ביצועים מחלקות</span>
+					</div>
+
 					<!-- <div class="report-dashboard__item report-dashboard__item_performence col"
             (click)="checkIfHasMultipleCompanys('admin/allocation-management')">
             <div class="report-dashboard__item-photo image">

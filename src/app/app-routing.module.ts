@@ -57,6 +57,7 @@ import { DeveloperInfoComponent } from './components/developer-info/developer-in
 import { DohotBizoimAgentDivisionComponent } from './components/dohot-bizoim-agent-division/dohot-bizoim-agent-division.component';
 import { AgentSalesProductsQuantitiesDatesComponent } from './components/agent-sales-products-quantities-dates/agent-sales-products-quantities-dates.component';
 import { BrandsTableComponent } from './components/brands-table/brands-table.component';
+import { GroupSalesAllComponent } from './components/group-sales-all/group-sales-all.component';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
@@ -138,6 +139,8 @@ const routes: Routes = [
 			{ path: 'agent-sales-products-quantities-admin', component: AgentSalesProductsQuantitiesDatesComponent },
 			{ path: 'brands', component: BrandsTableComponent },
 			{ path: 'brands-admin', component: BrandsTableComponent },
+			{ path: 'group-sales', component: GroupSalesAllComponent },
+			{ path: 'group-sales-admin', component: GroupSalesAllComponent },
 		],
 	},
 	{ path: 'specials', component: SpecialsComponent },

@@ -5,6 +5,7 @@ import { FormBuilder, Validators, FormControl, FormGroup } from '@angular/forms'
 import { decompress } from 'lz-string';
 import { Subject, takeUntil } from 'rxjs';
 import { ReclamationReasonsResponse } from 'src/app/Interfaces/reclamations';
+import { Product } from 'src/app/Interfaces/product';
 
 @Component({
 	selector: 'app-teuda',
@@ -76,8 +77,6 @@ export class TeudaComponent implements OnInit,OnDestroy {
 
 	public AllOrderProfit = 0;
 
-	public BlockChange = 0;
-
 	public SelectHearotRes;
 
 	public SelectHearotRes1 = [];
@@ -98,7 +97,14 @@ export class TeudaComponent implements OnInit,OnDestroy {
 
 	teudanumToDisplay = '';
 
+	// logic comes from CustomerInformation.UnBlockQty
+  // this.handleUnBlockQty()
 	shouldOverrideAgentProductQuantities = false;
+
+	// logic comes from CustomerInformation.BlockChangingPriceBonusDiscountOrQuantities
+  // this.handleBlockInputs()
+  shouldDisablePriceAndDiscountInput = false;
+  shouldDisableChangingInputs = false;
 
 	isReclamationOrder = (location.href.includes('test') || location.href.includes('localhost') && this._ss.CustomerInformation.CustNum === '10093');
 
@@ -1632,6 +1638,7 @@ export class TeudaComponent implements OnInit,OnDestroy {
 
 			let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
+			// TODO How can this be undefined if it has to be in the array? Needs refactoring
 			if (data === undefined) {
 				if (BS === 1 && Stock <= 0) {
 					this.StockAlert = true;
@@ -1714,6 +1721,22 @@ export class TeudaComponent implements OnInit,OnDestroy {
 				this.GeneralFunction();
 			}, 200);
 		}
+	}
+
+	handleChangeRemark(product,event:Event){
+		if (event.target instanceof HTMLInputElement){
+
+			const {value} = event.target;
+
+			console.log(value);
+
+			product.TeudaItemRemark = value ? value : 'אין הערה';
+			localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+		}
+	}
+
+	handleChangeBonus(i:number,event){
+
 	}
 
 	public showHideFirstStepFunction() {
@@ -1976,6 +1999,19 @@ export class TeudaComponent implements OnInit,OnDestroy {
 			return false;
 		}
 	}
+
+	handleBlockInputs(){
+		if (this._ss.CustomerInformation.BlockChangingPriceBonusDiscountOrQuantities && this._ss.CustomerInformation.BlockChangingPriceBonusDiscountOrQuantities !== '0') {
+		  const { BlockChangingPriceBonusDiscountOrQuantities:block } = this._ss.CustomerInformation
+
+			if (block === '1') {
+				this.shouldDisableChangingInputs = true;
+			}
+			if (block === '2') {
+				this.shouldDisablePriceAndDiscountInput = true;
+			}
+		}
+	  }
 
 	handleUnBlockQty() {
 		if (this._ss.CustomerInformation.UnBlockQty && this._ss.CustomerInformation.UnBlockQty !== '0') {
