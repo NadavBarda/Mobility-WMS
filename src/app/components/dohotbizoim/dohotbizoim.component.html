@@ -108,6 +108,14 @@
 						</div>
 						<span class="report-dashboard__item-text">מכירות מחלקות</span>
 					</div>
+					<div class="report-dashboard__item report-dashboard__item_products col"
+        			  (click)="router.navigate(['reports/group-sales'])"
+					  *ngIf="_ss.CustomerInformation.CustNum=== '20420'">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">מכירות מחלקות</span>
+					</div>
 					<div
 						class="report-dashboard__item report-dashboard__item_products col"
 						(click)="router.navigate(['dashboard-receipts-agent'])"

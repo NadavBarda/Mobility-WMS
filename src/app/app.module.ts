@@ -96,6 +96,7 @@ import { DohotBizoimAgentDivisionComponent } from './components/dohot-bizoim-age
 import { AgentSalesProductsQuantitiesDatesComponent } from './components/agent-sales-products-quantities-dates/agent-sales-products-quantities-dates.component';
 import { MatNativeDateModule } from '@angular/material/core';
 import { BrandsTableComponent } from './components/brands-table/brands-table.component';
+import { GroupSalesAllComponent } from './components/group-sales-all/group-sales-all.component';
 
 @NgModule({
 	declarations: [
@@ -183,6 +184,7 @@ import { BrandsTableComponent } from './components/brands-table/brands-table.com
 		DohotBizoimAgentDivisionComponent,
 		AgentSalesProductsQuantitiesDatesComponent,
 		BrandsTableComponent,
+  GroupSalesAllComponent,
 	],
 	imports: [
 		BrowserModule,
