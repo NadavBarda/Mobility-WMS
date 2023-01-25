@@ -15,7 +15,7 @@
 <section class="report-table">
 	<div class="content">
 		<!-- <div class="report-table__row report-table__row_between" style="margin-top:50px;"> -->
-		<div class="flex-row" style="margin-top: 50px">
+		<div style="margin-top: 50px">
 			<!-- <div *ngIf="ShowCompanys !== null && !Second">
 				<form [formGroup]="form" (change)="ChangeCompany()">
 					<select formControlName="Company" style="width: 150px; height: 35px">
@@ -35,7 +35,8 @@
 					{{ average$ | async | number : '1.0-2' }}
 				</span>
 			</div> -->
-			<h2 *ngIf="groupYearly && groupYearly.length && groupYearly[0].ItmsGrpNam">{{groupYearly[0].ItmsGrpNam}}</h2>
+			<h2 *ngIf="(Second || Third) && groupYearly && groupYearly.length && groupYearly[0].ItmsGrpNam">{{groupYearly[0].ItmsGrpNam}}</h2>
+			<h2 *ngIf="Third && chosenMonth">{{+chosenMonth | returnMonthHebrew}}</h2>
 		</div>
 
 		<!-- </div> -->
@@ -72,11 +73,11 @@
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
-					<tr *ngFor="let g of groupYearly$ | async; index as i" (click)="handleGetThirdPage(g.mm,g.yy)" >
+					<tr *ngFor="let g of groupYearly$ | async; index as i" >
 						<!-- <td class="report-table__table-body-name" *ngIf="isAdmin">{{ b.AgentID }} - {{b.AgentName}}</td> -->
 						<!-- <td class="report-table__table-body-name" dir="ltr">{{ g. }}</td> -->
-						<td class="report-table__table-body-name" dir="ltr">{{(i | returnMonthHebrew) + ' - ' + (g.yy1TotalQty | number : '1.0-2') }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{(i | returnMonthHebrew) + ' - ' + (g.yy2TotalQty | number : '1.0-2')}}</td>
+						<td class="report-table__table-body-name"  (click)="handleGetThirdPage(+i + 1,thisYear)" dir="ltr">{{(i | returnMonthHebrew) + ' - ' + (g.yy1TotalQty | number : '1.0-2') }}</td>
+						<td class="report-table__table-body-name"  (click)="handleGetThirdPage(+i + 1,thisYear - 1)" dir="ltr">{{(i | returnMonthHebrew) + ' - ' + (g.yy2TotalQty | number : '1.0-2')}}</td>
 						<!-- <td class="report-table__table-body-name" dir="ltr" *ngIf="ShowCompanys">{{ b.company }}</td> -->
 					</tr>
 				</tbody>
@@ -93,7 +94,7 @@
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
-					<tr *ngFor="let g of groupYearly$ | async" >
+					<tr *ngFor="let g of productsOfGroup$ | async" >
 						<!-- <td class="report-table__table-body-name" *ngIf="isAdmin">{{ b.AgentID }} - {{b.AgentName}}</td> -->
 						<td class="report-table__table-body-name" dir="ltr">{{ g.ProductName }}</td>
 						<td class="report-table__table-body-name" dir="ltr">{{ g.ProductID }}</td>
