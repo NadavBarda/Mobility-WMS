@@ -190,11 +190,12 @@ export class TeudaComponent implements OnInit,OnDestroy {
 							}
 
 							this.BODY.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({next: (val) => {
+								console.log(this.LOCATION.value);
 								if (val) {
 
 									this.LOCATION$.next(this.reclamationLists.LOCATION.filter((item) => item.ResonBody === val));
 								}
-								this.LOCATION.reset();
+								this.LOCATION.reset(this.LOCATION$[0]);
 							}})
 						} else {
 							alert('ישנה בעיה בטעינת סיבות רקלמציה. אנא נסה שוב מאוחר יותר.');
@@ -603,6 +604,7 @@ export class TeudaComponent implements OnInit,OnDestroy {
 	}
 
 	public SendTeudaFunction() {
+		if (this._ss.DocType === 555) return;
 		if (this._ss.DocType == 170 && +this.TotalSumOAllOrder < +this.AllOrder[0].TeudaRemark5) {
 			const decision = confirm('סכום התעודה אינו תואם את הסכום הנדרש. האם להמשיך בכל זאת?');
 			if (!decision) return;
@@ -2042,6 +2044,11 @@ export class TeudaComponent implements OnInit,OnDestroy {
 		console.log('object');
 		if (this.reclamationForm.invalid) {
 			this.reclamationForm.markAllAsTouched();
+			return;
+		}
+
+		if (!this.images.image1 && !this.images.image2 && !this.images.image3 && !this.images.image4){
+			alert('יש להעלות תמונה אחת לפחות')
 			return;
 		}
 

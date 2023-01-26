@@ -2901,11 +2901,11 @@
 				</cdk-virtual-scroll-viewport>
 
 				<cdk-virtual-scroll-viewport
-					itemSize="{{ _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8' ? 330 : 200 }}"
+					itemSize="{{ _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8'&& _ss.CustomerInformation.ShowProduct !== '9' ? 330 : 200 }}"
 					class="example-viewport"
 					*ngIf="productType === setProductSmallView() && windowWidth < 768 && SeeImagesGeneral === 0"
-					minBufferPx="{{ 330 * 2 * 2 }}"
-					maxBufferPx="{{ 330 * 2 * 2 * 2 * 2 }}"
+					minBufferPx="{{ (_ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8'&& _ss.CustomerInformation.ShowProduct !== '9' ? 330 : 200) * 2 * 2 }}"
+					maxBufferPx="{{ (_ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8'&& _ss.CustomerInformation.ShowProduct !== '9' ? 330 : 200) * 2 * 2 * 2 * 2 }}"
 					[style]="filterSortActive ? 'top:237px' : ''">
 					<div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
 						<div class="product-row product-row__small" *cdkVirtualFor="let row of AllProducts | toMatrix : 2; let idx = index">
@@ -2917,8 +2917,8 @@
 								id="Product{{ product.ProductId }}"
 								[ngStyle]="{
 									padding: _ss.CustomerInformation.ShowProduct === '1' ? '0' : null,
-									'min-height': _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8' ? '' : 'unset',
-									'height.px': _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8' ? 310 : 180
+									'min-height': _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8'&& _ss.CustomerInformation.ShowProduct !== '9' ? '' : 'unset',
+									'height.px': _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8'&& _ss.CustomerInformation.ShowProduct !== '9' ? 310 : 180
 								}">
 								<div
 									class="order-product__item-present"
@@ -2979,7 +2979,7 @@
 									appSetCardStyle
 									size="small"
 									type="info"
-									*ngIf="_ss.CustomerInformation.ShowProduct !== '1' && _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8'">
+									*ngIf="_ss.CustomerInformation.ShowProduct !== '1' && _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8'&& _ss.CustomerInformation.ShowProduct !== '9'">
 									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1' && _ss.CustomerInformation.SeeProductId !== '2'">
 										<div class="order-product__item-count-text">קוד:</div>
 										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
@@ -3006,7 +3006,7 @@
 										<div class="order-product__item-count-text">ת אחרון:</div>
 										<div class="order-product__item-count-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
-									<div class="order-product__item-count" *ngIf="_ss.OneClientInfo.DSP !== 2">
+									<div class="order-product__item-count" *ngIf="_ss.OneClientInfo.DSP !== 2 ">
 										<div class="order-product__item-count-text">מחיר:</div>
 										<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': product.NetPrice !== product.ShowPrice }">
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
@@ -3047,7 +3047,11 @@
 										</div>
 									</div>
 								</div>
-								<div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct === '8'">
+								<div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct === '8' ||  _ss.CustomerInformation.ShowProduct === '9'">
+									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.ShowProduct === '9'">
+										<div class="order-product__item-count-text">קוד:</div>
+										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
+									</div>
 									<div
 										class="order-product__item-count order-product__item-count_margin bigger-font"
 										(click)="openSelectMlay(2 * idx + +i)"

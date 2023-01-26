@@ -44,7 +44,7 @@ export class GroupSalesAllComponent implements OnInit {
 	destroy$ = new Subject<void>();
 
 	thisYear = new Date().getFullYear();
-	chosenMonth = null
+	chosenMonth = null;
 	chosenYear = null;
 
 	// total$: BehaviorSubject<number>;
@@ -95,34 +95,36 @@ export class GroupSalesAllComponent implements OnInit {
 					this.loading = false;
 
 					if (res.recordset && res.recordset.length) {
-						this.groupsQuantities = Object.values(res.recordset.reduce((prev, curr) => {
-							const year = curr.yy == new Date().getFullYear();
-							if (!prev[curr.ItmsGrpCod]) {
-								if (year) {
-									prev[curr.ItmsGrpCod] = {
-										ItmsGrpCod: curr.ItmsGrpCod,
-										ItmsGrpNam: curr.ItmsGrpNam,
-										yy1TotalQty: curr.TotalQty,
-										yy2TotalQty: 0,
-									};
+						this.groupsQuantities = Object.values(
+							res.recordset.reduce((prev, curr) => {
+								const year = curr.yy == new Date().getFullYear();
+								if (!prev[curr.ItmsGrpCod]) {
+									if (year) {
+										prev[curr.ItmsGrpCod] = {
+											ItmsGrpCod: curr.ItmsGrpCod,
+											ItmsGrpNam: curr.ItmsGrpNam,
+											yy1TotalQty: curr.TotalQty,
+											yy2TotalQty: 0,
+										};
+									} else {
+										prev[curr.ItmsGrpCod] = {
+											ItmsGrpCod: curr.ItmsGrpCod,
+											ItmsGrpNam: curr.ItmsGrpNam,
+											yy1TotalQty: 0,
+											yy2TotalQty: curr.TotalQty,
+										};
+									}
 								} else {
-									prev[curr.ItmsGrpCod] = {
-										ItmsGrpCod: curr.ItmsGrpCod,
-										ItmsGrpNam: curr.ItmsGrpNam,
-										yy1TotalQty: 0,
-										yy2TotalQty: curr.TotalQty,
-									};
+									if (year) {
+										prev[curr.ItmsGrpCod].yy1TotalQty += curr.TotalQty;
+									} else {
+										prev[curr.ItmsGrpCod].yy2TotalQty += curr.TotalQty;
+									}
 								}
-							} else{
-								if (year) {
-									prev[curr.ItmsGrpCod].yy1TotalQty += curr.TotalQty;
-								} else {
-									prev[curr.ItmsGrpCod].yy2TotalQty += curr.TotalQty;
-								}
-							}
-							return prev;
-						}, {}))
-						
+								return prev;
+							}, {}),
+						);
+
 						this.groupsQuantities$.next(this.groupsQuantities);
 						// this.total$ = new BehaviorSubject<number>(this.Brands.reduce((acc, curr) => acc + curr.Brand_Total, 0));
 						// this.average$ = new BehaviorSubject<number>(this.Brands.reduce((acc, curr) => acc + curr.Brand_Total, 0) / this.Brands.length);
@@ -171,35 +173,37 @@ export class GroupSalesAllComponent implements OnInit {
 		this._ss[method](groupID).subscribe({
 			next: (res: any) => {
 				if (res.recordset && res.recordset.length) {
-					this.groupYearly = Object.values(res.recordset.reduce((prev, curr) => {
-						const year = curr.yy == new Date().getFullYear();
-						if (!prev[curr.mm - 1]) {
-							if (year) {
-								prev[curr.mm - 1] = {
-									ItmsGrpCod: curr.ItmsGrpCod,
-									ItmsGrpNam: curr.ItmsGrpNam,
-									yy: curr.yy,
-									yy1TotalQty: curr.TotalQty,
-									yy2TotalQty: 0,
-								};
+					this.groupYearly = Object.values(
+						res.recordset.reduce((prev, curr) => {
+							const year = curr.yy == new Date().getFullYear();
+							if (!prev[curr.mm - 1]) {
+								if (year) {
+									prev[curr.mm - 1] = {
+										ItmsGrpCod: curr.ItmsGrpCod,
+										ItmsGrpNam: curr.ItmsGrpNam,
+										yy: curr.yy,
+										yy1TotalQty: curr.TotalQty,
+										yy2TotalQty: 0,
+									};
+								} else {
+									prev[curr.mm - 1] = {
+										ItmsGrpCod: curr.ItmsGrpCod,
+										ItmsGrpNam: curr.ItmsGrpNam,
+										yy: curr.yy,
+										yy1TotalQty: 0,
+										yy2TotalQty: curr.TotalQty,
+									};
+								}
 							} else {
-								prev[curr.mm - 1] = {
-									ItmsGrpCod: curr.ItmsGrpCod,
-									ItmsGrpNam: curr.ItmsGrpNam,
-									yy: curr.yy,
-									yy1TotalQty: 0,
-									yy2TotalQty: curr.TotalQty,
-								};
+								if (year) {
+									prev[curr.mm - 1].yy1TotalQty += curr.TotalQty;
+								} else {
+									prev[curr.mm - 1].yy2TotalQty += curr.TotalQty;
+								}
 							}
-						} else{
-							if (year) {
-								prev[curr.mm - 1].yy1TotalQty += curr.TotalQty;
-							} else {
-								prev[curr.mm - 1].yy2TotalQty += curr.TotalQty;
-							}
-						}
-						return prev;
-					},new Array(12)))
+							return prev;
+						}, new Array(12)),
+					);
 
 					this.groupYearly$.next(this.groupYearly);
 
@@ -220,15 +224,12 @@ export class GroupSalesAllComponent implements OnInit {
 		});
 	}
 
-	handleGetThirdPage( month, year) {
-		// const method = this.isAdmin ? 'handleGetAllGroupSalesWithProductsAdmin' : 'handleGetAllGroupSalesWithProducts';
-		if (!this.isAdmin) {
-			return;
-		}
+	handleGetThirdPage(month, year) {
+		const method = this.isAdmin ? 'handleGetAllGroupSalesWithProductsAdmin' : 'handleGetAllGroupSalesWithProducts';
 
 		this.loading = true;
 
-		this._ss.handleGetAllGroupSalesWithProductsAdmin(this.groupIDChosen, month, year).subscribe({
+		this._ss[method](this.groupIDChosen, month, year).subscribe({
 			next: (res: any) => {
 				if (res.recordset && res.recordset.length) {
 					this.chosenMonth = month - 1 + '';

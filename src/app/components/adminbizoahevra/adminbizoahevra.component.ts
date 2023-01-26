@@ -31,6 +31,9 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
   public Fourth = false
   public Fifth = false
 
+  loading = true
+
+
   year = (new Date()).getFullYear()
 
   agentResponseWithGoals = []
@@ -41,22 +44,9 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
   destroy$ = new Subject<void>()
 
-  agentsSalesAllTotal$  = new BehaviorSubject<number>(0)
-  agentsSalesAllAverage$ = new BehaviorSubject<number>(0)
+  displayTotal$  = new BehaviorSubject<number>(0)
+  displayAverage$ = new BehaviorSubject<number>(0)
 
-  agentsSalesAllSecondTotal$  = new BehaviorSubject<number>(0)
-  agentsSalesAllSecondAverage$ = new BehaviorSubject<number>(0)
-
-  agentsSalesAllThirdTotal$  = new BehaviorSubject<number>(0)
-  agentsSalesAllThirdAverage$ = new BehaviorSubject<number>(0)
-
-  agentsSalesAllFourthTotal$  = new BehaviorSubject<number>(0)
-  agentsSalesAllFourthAverage$ = new BehaviorSubject<number>(0)
-
-  agentsSalesAllFifthTotal$  = new BehaviorSubject<number>(0)
-  agentsSalesAllFifthAverage$ = new BehaviorSubject<number>(0)
-
-  //==============================================================================================================================================>
 
   ngOnInit(): void {
 
@@ -174,7 +164,6 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
     this.destroy$.complete()
   }
 
-  //==============================================================================================================================================>
 
   refreshSubjects(mode: 'agentsSalesAll' | 'agentsSalesAllSecond' | 'agentsSalesAllThird' | 'agentsSalesAllFourth' | 'agentsSalesAllFifth') {
 
@@ -186,32 +175,32 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
       if (mode === 'agentsSalesAll') {
 
-        this.agentsSalesAllTotal$.next(this.AgentsSalesAll.reduce((p, c) => p + (c.tot ?? c.Tot), 0))
-        this.agentsSalesAllAverage$.next(this.AgentsSalesAll.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / this.AgentsSalesAll.length)
+        this.displayTotal$.next(this.AgentsSalesAll.reduce((p, c) => p + (c.tot ?? c.Tot), 0))
+        this.displayAverage$.next(this.AgentsSalesAll.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / this.AgentsSalesAll.length)
         return
       }
 
       if (mode === 'agentsSalesAllSecond') {
-        this.agentsSalesAllSecondTotal$.next(this.AgentsSalesAllSecond.reduce((p, c) => p + (c.total ?? c.Tot ?? c.tot), 0))
-        this.agentsSalesAllSecondAverage$.next((this.AgentsSalesAllSecond.reduce((p, c) => p + (c.total ?? c.Tot ?? c.tot), 0)) / (this.AgentsSalesAllSecond.length || 1))
+        this.displayTotal$.next(this.AgentsSalesAllSecond.reduce((p, c) => p + (c.total ?? c.Tot ?? c.tot), 0))
+        this.displayAverage$.next((this.AgentsSalesAllSecond.reduce((p, c) => p + (c.total ?? c.Tot ?? c.tot), 0)) / (this.AgentsSalesAllSecond.length || 1))
         return
       }
 
       if (mode === 'agentsSalesAllThird') {
-        this.agentsSalesAllThirdTotal$.next(this.AgentsSalesAllThird.reduce((p, c) => p + (c.tot ?? c.Tot), 0))
-        this.agentsSalesAllThirdAverage$.next(this.AgentsSalesAllThird.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / (this.AgentsSalesAllThird.length ? new Date().getMonth() + 1 : 1))
+        this.displayTotal$.next(this.AgentsSalesAllThird.reduce((p, c) => p + (c.tot ?? c.Tot), 0))
+        this.displayAverage$.next(this.AgentsSalesAllThird.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / (this.AgentsSalesAllThird.length ? new Date().getMonth() + 1 : 1))
         return
       }
 
       if (mode === 'agentsSalesAllFourth') {
-        this.agentsSalesAllFourthTotal$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + (c.tot ?? c.Tot), 0))
-        this.agentsSalesAllFourthAverage$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / (this.AgentsSalesAllFourth.length || 1))
+        this.displayTotal$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + (c.tot ?? c.Tot), 0))
+        this.displayAverage$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / (this.AgentsSalesAllFourth.length || 1))
         return
       }
 
       if (mode === 'agentsSalesAllFifth') {
-        this.agentsSalesAllFifthTotal$.next(this.AgentsSalesAllFifth.reduce((p, c) => p + c.tsum , 0))
-        this.agentsSalesAllFifthAverage$.next(this.AgentsSalesAllFifth.reduce((p, c) => p + c.tsum , 0) / (this.AgentsSalesAllFifth.length || 1))
+        this.displayTotal$.next(this.AgentsSalesAllFifth.reduce((p, c) => p + c.tsum , 0))
+        this.displayAverage$.next(this.AgentsSalesAllFifth.reduce((p, c) => p + c.tsum , 0) / (this.AgentsSalesAllFifth.length || 1))
         return
       }
 
@@ -346,6 +335,8 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
             this.refreshSubjects('agentsSalesAll')
           }, 0);
 
+          this.loading = false;
+
 
         }, error: err => {
           alert('שגיאת תקשורת, אנא נסה שנית מאוחר יותר.')
@@ -375,12 +366,15 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
           }
 
+          this.loading = false
 
-            this.refreshSubjects('agentsSalesAll')
+          this.refreshSubjects('agentsSalesAll')
 
 
         }, error: err => {
           alert("ישנה תקלה בשרת")
+          history.back()
+          this.loading = false
         }
       }
       )
@@ -389,11 +383,12 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 
 
-  //==============================================================================================================================================>
   public SecondPageAdminAgentsSales(company) {
 
     this.First = false
     this.Second = true
+
+    this.loading = true
 
 
 
@@ -413,6 +408,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
             next: res => {
               if (typeof res == 'string') {
                 console.log("Couldn't get agents");
+                this.loading = false;
                 return
               }
 
@@ -442,10 +438,14 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
               console.log(this.AgentsSalesAllSecond);
 
             this.refreshSubjects('agentsSalesAllSecond')
+          this.loading = false
+
 
 
           }, error: err => {
             console.log("Couldn't get agents");
+          this.loading = false
+
             this.refreshSubjects('agentsSalesAllSecond')
             }
           })
@@ -453,15 +453,16 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
         }, err => {
           alert("ישנה תקלה בשרת")
+          history.back()
         }
       )
     } else {
     this.refreshSubjects('agentsSalesAllSecond')
+    this.loading = false;
 
     }
   }
 
-  //==============================================================================================================================================>
 
   public sortcm() {
 
@@ -502,12 +503,12 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
   }
 
-  //==============================================================================================================================================>
 
   selectedAgent = null;
   agentName = '';
 
   public ThirdPageAdminAgentsSales(ag, company, name = "") {
+    this.loading = true
     this.AgentsSalesAllThird = []
     this.Second = false
     this.Third = true
@@ -525,18 +526,25 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
           this.refreshSubjects('agentsSalesAllThird')
 
+          this.loading = false
+
+
         }, err => {
           alert("ישנה תקלה בשרת")
+          history.back()
         }
-      )
-    } else {
+        )
+      } else {
 
       this._ss.getBizoimOfAgent(ag).subscribe({
         next: (res: any) => {
           this.AgentsSalesAllThird = res.recordset
           this.refreshSubjects('agentsSalesAllThird')
-        }, error: err => {
+          this.loading = false
 
+        }, error: err => {
+          alert("ישנה תקלה בשרת")
+          history.back()
         }
       })
 
@@ -592,9 +600,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
   }
 
-  //==============================================================================================================================================>
 
-  loading = false
 
   public DayArray = []
   public FourthPageAdminAgentsSales(mm, YY, ag, cm) {
@@ -625,6 +631,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
       }, err => {
         alert("ישנה תקלה בשרת")
+        history.back()
       }
     )
 
@@ -741,32 +748,27 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
     const Month = this.DayArray.find(d=>d.mm).mm.toString().padStart(2, '0')
     const Year = this.DayArray.find(d=>d.YY).YY
 
-    this.Loading = true
+    this.Loading = this.loading = true
     this.Fourth = false
     this.Fifth = true
     this._ss.EachClientDohot(ClientId, Company, Month, Year).subscribe({next:
       (res:any) => {
 
-        // this.BizoimEach = res
         this.AgentsSalesAllFifth = res.recordset
 
         this.refreshSubjects('agentsSalesAllFifth')
 
-        this.Loading = false
+        this.Loading = this.loading = false
 
       },
     error: err => {
       alert("ישנה תקלה בשרת")
-      this.Fifth = false
-      this.Fourth = true
-      this.Loading = false
+      history.back()
+
     }}
     )
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
   public SearchClear() {
 
     this.AgentsSalesAllFourth = []
@@ -779,18 +781,13 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
       }
 
-
-
     }
 
     this.refreshSubjects('agentsSalesAllFourth')
 
-
     this.form.reset()
 
   }
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
 
   public SearchClient() {
 
@@ -801,6 +798,71 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
     this.refreshSubjects('agentsSalesAllFourth')
 
 
+
+  }
+
+  sortArr = [true]
+
+
+  sort(valueToSortBy: string, arrayToSort: string) {
+    const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
+		let bool: boolean, i: number;
+
+    switch (valueToSortBy) {
+      case 'tot':
+        i = 0
+        break;
+      case 'currentYearGoal':
+        i = 1
+        break;
+      case 'advancementPercentage':
+        i = 2
+        break;
+      case 'ltot':
+        i = 3
+        break;
+      case 'ahuz':
+        i = 4
+        break;
+      case 'cm':
+        i = 5
+        break;
+      case 'ag':
+        i = 6
+        break;
+
+      default:
+        console.log('I should never return');
+        return
+    }
+    bool = !!this.sortArr[i]
+    this.sortArr = this.sortArr.map(_ => false)
+
+    this.sortArr[0] = bool
+
+    if (this._ss.CustomerInformation.CustChange3 === '1'){
+      if (valueToSortBy === 'ag'){
+        valueToSortBy = 'AgentCode'
+      }
+      if (valueToSortBy === 'tot'){
+        valueToSortBy = 'total'
+      }
+      if (valueToSortBy === 'ltot'){
+        valueToSortBy = 'lastYearTotal'
+      }
+      if (valueToSortBy === 'ahuz'){
+        valueToSortBy = 'advancementPercentage'
+      }
+    }
+
+    if (bool) {
+      this[arrayToSort].sort((a, b) => new Intl.Collator('he',opt).compare(b[valueToSortBy], a[valueToSortBy]));
+    } else {
+      this[arrayToSort].sort((a, b) => new Intl.Collator('he',opt).compare(a[valueToSortBy], b[valueToSortBy]));
+    }
+
+
+    this.sortArr[i] = !bool
 
   }
 

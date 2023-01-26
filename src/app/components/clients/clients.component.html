@@ -194,7 +194,7 @@
 				</div>
 
 				<div class="shop__cards row" *ngIf="Admin !== 'b2b' && this.windowWidth < 768">
-					<cdk-virtual-scroll-viewport itemSize="149" class="example-viewport" [ngStyle]="{'top.px': bizoimOfMonth ? 200 : 155}">
+					<cdk-virtual-scroll-viewport itemSize="149" class="example-viewport" [ngStyle]="{'top.rem': bizoimOfMonth ? 12.1 : 9.6}">
 						<div class="shop__card" *cdkVirtualFor="let ac of AllClients; index as i">
 							<hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana"
 								[Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" />

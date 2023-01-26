@@ -147,6 +147,21 @@ padding: 20px 20px 35px;
 
 .report-table__row {
 display: flex;
+position:relative;
+}
+
+.report-table__row__totals{
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color:white;
+  /* font-weight: 700; */
+  font-size: 15px;
+}
+.report-table__row__totals span{
+  /* font-weight: 700; */
 }
 
 .report-table__row_full-width {
