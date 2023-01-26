@@ -79,7 +79,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V626.6"
+   VersionNumber = "V626.7"
 
    SaveTeudotDohot = null
 
@@ -683,7 +683,9 @@ export class StoreService {
 
    GetAllTeudotAgentNew() {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/agenthistory' + '/' + this.AgentIdConnected)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/agenthistory/' + this.AgentIdConnected,{
+      reportProgress: true,
+    })
 
   }
 
@@ -822,7 +824,9 @@ export class StoreService {
 
     const agentsToQuery = addAgentsQuery(agents)
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory' + '/' + Company + '/?' + agentsToQuery)
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory' + '/' + Company + '?' + agentsToQuery,{
+      reportProgress: true,
+    })
 
   }
 
@@ -1271,7 +1275,7 @@ export class StoreService {
   handleGetAllGroupSalesAdmin(){
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments-admin`)
   }
-  
+
   handleGetAllGroupSalesPerOneAgent(){
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments/${this.AgentIdConnected}`)
   }

@@ -105,7 +105,7 @@
 					<button class="order-cart-gray__block-button order-cart-gray__block-button_green"
 						(click)="SendTeudaFunction()" *ngIf="Mode && !isReclamationOrder">שלח {{ this._ss.DocTypeName }}</button>
 					<button class="order-cart-gray__block-button order-cart-gray__block-button_gray"
-						(click)="SaveTeudaFunction()">שמור</button>
+						(click)="SaveTeudaFunction()"  *ngIf="!isReclamationOrder">שמור</button>
 					<div class="order-cart-gray__block-void" (click)="CancelOrderFunction()">מחק</div>
 				</div>
 			</div>
@@ -680,10 +680,10 @@
 						</ng-template>
 						<div class="full-width-and-center">
 							<button class="order-cart-gray__block-button order-cart-gray__block-button_gray"
-								(click)="SaveTeudaFunction()" *ngIf="!Mode">שמור</button>
+								(click)="SaveTeudaFunction()"  *ngIf="!Mode && !isReclamationOrder">שמור</button>
 						</div>
 						<button
-							[ngClass]="{'order-step__block-button_green':!isReclamationOrder || (images.image1 && reclamationForm.valid)}"
+							[ngClass]="{'order-step__block-button_green':!isReclamationOrder || ((images.image1 || images.image2 || images.image3 || images.image4) && reclamationForm.valid)}"
 							class="order-step__block-button order-step__block-button_green" *ngIf="Mode"
 							(click)="isReclamationOrder ? handleReclamationOrder() :SendTeudaFunction()">שלח {{
 							this._ss.DocTypeName }}</button>

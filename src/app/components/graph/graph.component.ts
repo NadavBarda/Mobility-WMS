@@ -114,7 +114,7 @@ export class GraphComponent implements OnInit,OnDestroy {
               this.agentsToGet = res.recordset.map(obj => obj.Agent)
               this.agentsToGet.push(this._ss.AgentIdConnected)
 
-              this.getAgentList()
+              this.getInitialStats()
 
 
             },
@@ -125,12 +125,12 @@ export class GraphComponent implements OnInit,OnDestroy {
 
         } else {
           this.agentsToGet = this._ss.agentsOfSubmanager
-          this.getAgentList()
+          this.getInitialStats()
 
         }
 
       } else {
-        this.getAgentList()
+        this.getInitialStats()
       }
 
     } else {
@@ -158,7 +158,7 @@ export class GraphComponent implements OnInit,OnDestroy {
     })
   }
 
-  async getAgentList() {
+  async getInitialStats() {
     this._ss.GetAgentsList(this.agentsToGet).pipe(takeUntil(this.destroy$)).subscribe(
       async (res: any) => {
 
@@ -244,6 +244,9 @@ export class GraphComponent implements OnInit,OnDestroy {
 
       this._ss.AdminAgentsSalesSecond(1).pipe(takeUntil(this.destroy$)).subscribe({next:(res:any)=>{
         if (typeof res === 'object' && res.recordset){
+          if (this._ss.CustomerInformation.Graph === '1'){
+            return resolve(res.recordset.filter(obj=>obj.tot))
+          }
           return resolve(res.recordset)
         }
 

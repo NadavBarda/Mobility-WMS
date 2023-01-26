@@ -5,7 +5,7 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { FormControl } from '@angular/forms';
-import { Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 
 
 @Component({
@@ -55,6 +55,8 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
   agentsToGet = []
 
   destroy$: Subject<void> = new Subject()
+
+  total$:BehaviorSubject<number> = new BehaviorSubject(0)
 
   agentControl = new FormControl<string[]>([])
   docTypeControl = new FormControl<string[]>([])
@@ -151,9 +153,14 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
   getAllTeudot() {
     if (this._ss.SaveTeudotDohot === null) {
       this._ss.GetAllTeudotAdmin(this._ss.AdminCompanyChosen, this.agentsToGet).subscribe(
-        res => {
+        {next:(res:any) => {
 
-          console.log(res)
+          if (!res.recordset || !res.recordset.length) {
+            this.Loading = false
+            alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר')
+            history.back();
+            return
+          }
 
           this.Loading = false
 
@@ -172,7 +179,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
             this.AgentMap.set(this.AllClientsSearch[x].AgentId, this.AllClientsSearch[x].AgentId)
 
-
+            this.total$.next(this.total$.value + this.AllClientsSearch[x].DocTotalSum)
 
           }
 
@@ -192,7 +199,12 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
           this.AllClients = this.AllClientsSearch
 
-        }
+        },
+        error: (err) => {
+          this.Loading = false
+          alert("ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר")
+          history.back();
+        }}
       )
     } else {
       this.Loading = false
@@ -209,6 +221,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
         for (const client of this.AllClients) {
           this.AgentMap.set(client.AgentId, client.AgentId)
           this.Doc.set(client.DocTypeName, client.DocTypeName)
+          this.total$.next(this.total$.value + client.DocTotalSum)
         }
         for (const val of this.Doc.values()) {
           this.DocArr.push(val)
@@ -306,6 +319,8 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
     let searcher
 
+    this.total$.next(0)
+
     const startOfMonth = new Date()
     startOfMonth.setDate(0)
     const pastMonth = new Date()
@@ -344,6 +359,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
       for (let i = 0; i < searcher.length; i++) {
         if (agentArr.includes(searcher[i].AgentId) && docArr.includes(searcher[i].DocTypeName)) {
           this.AllClients.push(searcher[i])
+          this.total$.next(this.total$.value + searcher[i].DocTotalSum)
         }
 
       }
@@ -352,9 +368,12 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
       for (let i = 0; i < searcher.length; i++) {
         if (!agentArr.length && !docArr.length) {
           this.AllClients.push(searcher[i])
+          this.total$.next(this.total$.value + searcher.DocTotalSum)
         } else {
           if (agentArr.includes(searcher[i].AgentId) || docArr.includes(searcher[i].DocTypeName)) {
             this.AllClients.push(searcher[i])
+          this.total$.next(this.total$.value + searcher[i].DocTotalSum)
+
           }
 
         }
@@ -425,6 +444,8 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
     for (let x = 0; x < maxLoop; x++) {
 
       this.AllClients.push(this.AllClientsSearch[x])
+      this.total$.next(this.total$.value + this.AllClientsSearch[x].DocTotalSum)
+
 
     }
 
@@ -450,6 +471,9 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
       this.AllClients = this.AllClientsSearch.filter(client => pattern.test(client.Client_Name || "") || pattern.test(client.ClientId || ""))
     }
+
+    this.total$.next(0)
+    this.AllClients.forEach(client => this.total$.next(this.total$.value + client.DocTotalSum))
 
     this.currentPage = Math.ceil(this.AllClients.length / this.numOfItemsPerPage) < this.currentPage ? Math.ceil(this.AllClients.length / this.numOfItemsPerPage) : this.AllClients.length && !this.currentPage ? 1 : this.currentPage
 

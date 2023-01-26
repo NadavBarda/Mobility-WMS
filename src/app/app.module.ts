@@ -1,6 +1,6 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { LOCALE_ID, NgModule } from '@angular/core';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { LoginComponent } from './components/login/login.component';
@@ -97,6 +97,7 @@ import { AgentSalesProductsQuantitiesDatesComponent } from './components/agent-s
 import { MatNativeDateModule } from '@angular/material/core';
 import { BrandsTableComponent } from './components/brands-table/brands-table.component';
 import { GroupSalesAllComponent } from './components/group-sales-all/group-sales-all.component';
+import { DownloadProgressInterceptor } from './Interceptors/http-interceptor.interceptor';
 
 @NgModule({
 	declarations: [
@@ -208,7 +209,7 @@ import { GroupSalesAllComponent } from './components/group-sales-all/group-sales
 		MatNativeDateModule,
 	],
 	providers: [
-		// { provide: LOCALE_ID, useValue: "fr-CA" }
+		// {provide: HTTP_INTERCEPTORS, useClass: DownloadProgressInterceptor, multi:true},
 	],
 	bootstrap: [AppComponent],
 })
