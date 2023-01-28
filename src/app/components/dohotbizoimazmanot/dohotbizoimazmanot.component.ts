@@ -376,6 +376,18 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		});
 	}
 
+	isReclamationPopupOpen = false;
+	reclamationSelected = null;
+
+	openReclamationPopup(i:number) {
+
+		this.isReclamationPopupOpen = true;
+		this.reclamationSelected = this.AllOrdersBitzoimPerAgent[i];
+
+		console.log(this.reclamationSelected);
+
+	}
+
 	handleMatchDoctypes(){
 		const doctypeSet = new Set();
 

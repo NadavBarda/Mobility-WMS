@@ -1185,8 +1185,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	OpenTeudaType(ClientId) {
 		this.shopFilterPop = true;
 
-								// הזמנה תמיד ראשונה ברשימת התעודות
-								this.DocTypePerClient.sort((a, b) => a.DocType === 11 ? -1 : 1);
+		// הזמנה תמיד ראשונה ברשימת התעודות
+		this.DocTypePerClient.sort((a, b) => a.DocType === 11 ? -1 : 1);
 
 		this.AllProducts = decompress(localStorage.getItem('AllProducts'));
 		this.AllProducts = JSON.parse(this.AllProducts);
@@ -1209,6 +1209,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 		this._ss.ClientForRETURN = ClientId;
+
+		if (this.DocTypePerClient.length === 1){
+			this.MoveToProductsOrderType(this.DocTypePerClient[0].DocType, this.DocTypePerClient[0].DocName, this.DocTypePerClient[0].IsShrion, this.DocTypePerClient[0].NoObligoCheck, this.DocTypePerClient[0].CheckMinPrice, this.DocTypePerClient[0].MustCustRem1, this.DocTypePerClient[0].MustCustRem2, this.DocTypePerClient[0].MustCustRem3, this.DocTypePerClient[0].MustCustRem4);
+		}
 	}
 
 	CloseTeudaType() {

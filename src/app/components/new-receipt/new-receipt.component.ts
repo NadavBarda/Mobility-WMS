@@ -19,14 +19,13 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	constructor(
 		public _ss: StoreService,
 		private _fb: FormBuilder,
-
 		private _date: DateAdapter<any, 'he-IL'>,
 		public _receipt: ReceiptsService,
 	) {}
 
 	@Input() TotalSumDebtChecked: number;
 	@Input() DebtArray: any[];
-	@Output() closeMe = new EventEmitter<void>();
+	@Output() closeMe = new EventEmitter<number>();
 
 	refrenceNums;
 
@@ -96,20 +95,29 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	ngOnDestroy(): void {
 		document.body.classList.remove('no-scroll');
 
-		// this._receipt.isWritingNewReceipt = true;
-
 		this.destroy$.next();
 		this.destroy$.complete();
 	}
 
 	newCheque(val: boolean) {
 		this.mainScreen = val;
+		if (this._receipt.chequesArray.length){
+			const lastCheque = this._receipt.chequesArray[this._receipt.chequesArray.length - 1];
+			this.chequeForm.setValue({
+				bank: lastCheque.bank,
+				branch: lastCheque.branch,
+				accountNumber: lastCheque.accountNumber,
+				chequeNumber: Number(lastCheque.chequeNumber) + 1,
+				remark: null,
+				dueDate: new Date(),
+				amount: null,
+			});
+		}
 		if (this.isEdittingCheque) {
 			this.chequeForm.reset();
 			this.chequeIndex = -1;
 			this.isEdittingCheque = false;
 		}
-		// this._receipt.isWritingNewReceipt = true;
 	}
 
 	fillInputWithRest(val: 'cash' | 'amount') {
@@ -125,7 +133,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	handleBack(val: 'main' | 'cheque') {
 		if (val === 'main') {
-			history.back();
+			this.closeMe.emit(0);
 			return;
 		}
 		if (val === 'cheque') {
@@ -354,7 +362,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 					JSON.stringify([...arr, { ...body, Client_Name: this.OneClientInfo.Client_Name }]),
 				);
 
-				this.closeMe.emit();
+				this.closeMe.emit(1);
 			},
 		});
 	}

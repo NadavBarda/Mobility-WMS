@@ -1,8 +1,7 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
+import { FormBuilder } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { DateAdapter } from '@angular/material/core';
 
@@ -19,8 +18,8 @@ export class AdminbizoaazmanotComponent implements OnInit {
 	public AgentPerDateOne;
 	public AdminSeeAgentsMain;
 	public form = this._fb.group({
-    Date: [Intl.DateTimeFormat('en-IL',{year: 'numeric', month: 'numeric', day: 'numeric'}).format(new Date()).split('/').reverse().join('-')],
-  });
+		Date: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
+	});
 	public TodayDate = new Date();
 
 	shouldShowCompanies = 0;
@@ -58,7 +57,6 @@ export class AdminbizoaazmanotComponent implements OnInit {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
@@ -96,7 +94,6 @@ export class AdminbizoaazmanotComponent implements OnInit {
 	public Total = 0;
 
 	public ChooseDate() {
-
 		console.log(this.form.controls['Date'].value);
 		this.Total = 0;
 
@@ -152,9 +149,24 @@ export class AdminbizoaazmanotComponent implements OnInit {
 		this.Second = true;
 		this.AgentPerDate = [];
 
-		this._ss.GetSpecificAgentAndDayService(ag, td, cm).subscribe(res => {
-			this.AgentPerDate = res;
-			this.AgentPerDate = this.AgentPerDate.recordset;
+		this._ss.GetSpecificAgentAndDayService(ag, td, cm).subscribe({
+			next: (res: any) => {
+				if (!res.recordset || !res.recordset.length) {
+					alert('לא נמצאו נתונים לתאריך זה');
+					this.First = true;
+					this.Second = false;
+					return;
+				}
+
+				this.AgentPerDate = res;
+				this.AgentPerDate = this.AgentPerDate.recordset;
+			},
+			error: err => {
+				alert('שגיאת שרת');
+				this.First = true;
+				this.Second = false;
+				return;
+			},
 		});
 	}
 	//==============================================================================================================================================>
@@ -170,39 +182,49 @@ export class AdminbizoaazmanotComponent implements OnInit {
 	}
 
 	getAgentList() {
-		this._ss.GetAgentsList(this.agentsToGet).subscribe((res:any) => {
-			this.AdminSeeAgents = []
-			this.AdminSeeAgentsMain = res.recordset;
-			// this.AdminSeeAgentsMain = this.AdminSeeAgents;
-
-			const companiesSet: Set<number> = new Set();
-			const datesSet: Set<string> = new Set();
-
-			const todayCutDate = Intl.DateTimeFormat('en-IL',{year: 'numeric', month: 'numeric', day: 'numeric'}).format(new Date()).split('/').reverse().join('-')
-
-			for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
-				// Boy do I love Set. Much faster than .filter
-				companiesSet.add(this.AdminSeeAgentsMain[x].cm);
-
-				const fixedDate = new Date(this.AdminSeeAgentsMain[x].td);
-				fixedDate.setHours(-2);
-
-				const cutDate = fixedDate.toISOString().slice(0, 10);
-
-				datesSet.add(fixedDate.toISOString().slice(0, 10));
-
-				const unchangedDate = new Date(this.AdminSeeAgentsMain[x].td).toISOString().slice(0, 10);
-
-				if (unchangedDate === todayCutDate) {
-					this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
+		this._ss.GetAgentsList(this.agentsToGet).subscribe({
+			next: (res: any) => {
+				if (!res.recordset || !res.recordset.length) {
+					alert('ישנה תקלת תקשורת. נסו שנית מאוחר יותר');
+					history.back();
 				}
 
-			}
-			this.Total = this.AdminSeeAgents.reduce((a, b) => a + b.sum1, 0);
+				this.AdminSeeAgents = [];
+				this.AdminSeeAgentsMain = res.recordset;
+				// this.AdminSeeAgentsMain = this.AdminSeeAgents;
 
-			this.datesFilter = [...datesSet];
+				const companiesSet: Set<number> = new Set();
+				const datesSet: Set<string> = new Set();
 
-			this.shouldShowCompanies = [...companiesSet].length;
+				const todayCutDate = Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-');
+
+				for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
+					// Boy do I love Set. Much faster than .filter
+					companiesSet.add(this.AdminSeeAgentsMain[x].cm);
+
+					const fixedDate = new Date(this.AdminSeeAgentsMain[x].td);
+					fixedDate.setHours(-2);
+
+					const cutDate = fixedDate.toISOString().slice(0, 10);
+
+					datesSet.add(fixedDate.toISOString().slice(0, 10));
+
+					const unchangedDate = new Date(this.AdminSeeAgentsMain[x].td).toISOString().slice(0, 10);
+
+					if (unchangedDate === todayCutDate) {
+						this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
+					}
+				}
+				this.Total = this.AdminSeeAgents.reduce((a, b) => a + b.sum1, 0);
+
+				this.datesFilter = [...datesSet];
+
+				this.shouldShowCompanies = [...companiesSet].length;
+			},
+			error: err => {
+				alert('ישנה תקלת תקשורת. נסו שנית מאוחר יותר');
+				history.back();
+			},
 		});
 	}
 }
