@@ -113,7 +113,7 @@
 										</tr>
 									</thead>
 									<tbody class="report-table__table-body">
-										<tr *ngFor="let t of AllOrdersBitzoimPerAgent; let i = index">
+										<tr *ngFor="let t of AllOrdersBitzoimPerAgent; let i = index" (click)="openReclamationPopup(i)">
 											<!-- <td
 												class="report-table__table-body-name"
 												style="color: #38d88b"

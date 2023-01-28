@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
@@ -9,6 +9,11 @@ import reduceToNumber from 'src/app/Helpers/addUpArrayWithReduce';
 import { Location } from '@angular/common';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+
+export interface DialogData {
+	clientEmail: string;
+  }
 
 interface OCIDWithRowNum extends OneClientInfoDebt {
 	rownum?: number;
@@ -27,6 +32,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		private _location: Location,
 		public _receipt: ReceiptsService,
 		private _snackBar: MatSnackBar,
+		private _dialog: MatDialog,
 	) {}
 
 	form = this._fb.group({
@@ -208,14 +214,17 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	}
 
 	closeReceiptPopup() {
-		if (!this._receipt.receiptSent) {
+		if (!this._receipt.receiptSent && this._receipt.chequesArray.length) {
 			const decision = confirm('האם אתה בטוח שתרצה לסגור את מסך הקבלות? הפרטים שהוכנסו לא יישמרו');
 			if (!decision) return;
 		}
 
+		history.back();
+
 		this.isNewReceiptPopupOpen = false;
 		this._receipt.lastDocnumSent = null;
 		this._receipt.receiptSent = false;
+		this._receipt.chequesArray = [];
 		document.body.classList.remove('no-scroll');
 	}
 
@@ -237,6 +246,16 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	receiptSendFailed() {
 		alert('ישנה תקלה בשרת או בחיבור שלכם, אנא נסו לשלוח קבלה זו ממסך הלקוחות במועד מאוחר יותר.');
 		history.back();
+	}
+
+	handleCloseMeEvent(num:number){
+		if (num === 0){
+			this.closeReceiptPopup();
+		}
+
+		if (num === 1){
+			this.receiptSendFailed();
+		}
 	}
 
 	ChosenTeuda = null;
@@ -374,8 +393,45 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		});
 	}
 
+	handleIfShouldChooseEmail() {
+		// if (this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail) {
+		// 	this.createPdfInServer();
+		// } else {
+			this.openDialog();
+		// }
+	}
+
+	openDialog(): void {
+		const dialogRef = this._dialog.open(EmailPickDialog, {
+		  width: '250px',
+		  data: {clientEmail: this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail},
+		});
+	
+		dialogRef.afterClosed().subscribe(result => {
+		  console.log('The dialog was closed');
+		//   this.animal = result;
+		});
+	  }
+	
+
 }
 
 function returnError():string {
 	return 'ישנה תקלת שרת, אנא נסה שנית מאוחר יותר...'
 }
+
+
+@Component({
+	selector: 'email-choice-before-sending',
+	templateUrl: 'email-choice-before-sending.html',
+  })
+  export class EmailPickDialog {
+	constructor(
+	  public dialogRef: MatDialogRef<EmailPickDialog>,
+	  @Inject(MAT_DIALOG_DATA) public data: DialogData,
+	) {}
+  
+	onNoClick(): void {
+	  this.dialogRef.close();
+	}
+  }

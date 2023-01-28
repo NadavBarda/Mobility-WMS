@@ -3,7 +3,7 @@
     "tasks": [
         {
             "type": "npm",
-            "script": "start",
+            "script": "start:open",
             "group": "none",
             "label": "client",
             "detail": "ng serve -o",
