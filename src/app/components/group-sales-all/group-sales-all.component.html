@@ -9,13 +9,21 @@
 			</div>
 		</div>
 	</div>
+	<div class="report-table__row" *ngIf="First || Third">
+		<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
+			<form [formGroup]="form" (keyup)="search()">
+				<input class="header__search-input" type="text" [placeholder]="First ? 'חפש מחלקה' : 'חפש מוצר'" formControlName="search" style="text-align: center" />
+			</form>
+			<button class="header__clear-icon" (click)="searchClear()"></button>
+		</div>
+	</div>
 </header>
 
 <!-- start report table markup -->
 <section class="report-table">
 	<div class="content">
 		<!-- <div class="report-table__row report-table__row_between" style="margin-top:50px;"> -->
-		<div style="margin-top: 50px">
+		<div style="margin-top: 96px">
 			<!-- <div *ngIf="ShowCompanys !== null && !Second">
 				<form [formGroup]="form" (change)="ChangeCompany()">
 					<select formControlName="Company" style="width: 150px; height: 35px">

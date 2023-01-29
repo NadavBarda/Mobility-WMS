@@ -36,13 +36,13 @@
 		<h2 style="text-align: center" *ngIf="Fifth">{{ clientName }}</h2>
 
 		<div class="report-table__row report-table__row_between" style="margin-top: 50px">
-			<div *ngIf="HasMultipleCompanys === 2">
+			<!-- <div *ngIf="HasMultipleCompanys > 1">
 				<form [formGroup]="form">
 					<select formControlName="Company" style="width: 150px; height: 35px">
 						<option *ngFor="let c of ShowCompanys" value="{{ c.Company }}">{{ c.CompanyName }}</option>
 					</select>
 				</form>
-			</div>
+			</div> -->
 
 			<div class="flex-row" *ngIf="!loading">
 				<div class="box">
@@ -82,7 +82,7 @@
 						<th class="report-table__table-head-name sortable-clickable" (click)="sort('advancementPercentage','AgentsSalesAll') " *ngIf="_ss.CustomerInformation.CustChange3 === '1'" style="width: 150px">קצב התקדמות</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="sort('ltot','AgentsSalesAll') " style="width: 150px">מכירות אשתקד</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="sort('ahuz','AgentsSalesAll') " style="width: 150px">גידול שנתי</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="sort('cm','AgentsSalesAll') " style="width: 150px" *ngIf="HasMultipleCompanys === '2'">חברה</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="sort('cm','AgentsSalesAll') " style="width: 150px" *ngIf="HasMultipleCompanys > 1">חברה</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
@@ -94,7 +94,7 @@
 						</td>
 						<td class="report-table__table-body-name">{{ a.ltot | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name">{{ (a.ahuz | number : '1.0-2' : 'en-US') + '%' }}</td>
-						<td class="report-table__table-body-name" *ngIf="HasMultipleCompanys === '2'">{{ a.cm + ' - ' + a.CompanyName }}</td>
+						<td class="report-table__table-body-name" *ngIf="HasMultipleCompanys > 1">{{ a.cm + ' - ' + a.CompanyName }}</td>
 					</tr>
 				</tbody>
 			</table>
@@ -104,16 +104,16 @@
 					<tr>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="sort('cm','AgentsSalesAllSecond')" *ngIf="HasMultipleCompanys === 2">חברה</th>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 250px" (click)="sort('ag','AgentsSalesAllSecond')">סוכן</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" *ngIf="_ss.CustomerInformation.CustChange3 == '1'" (click)="sort('currentYearGoal', 'AgentsSalesAllSecond')">יעד שנתי</th>
+						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" *ngIf="_ss.CustomerInformation.CustChange3 === '1'" (click)="sort('currentYearGoal', 'AgentsSalesAllSecond')">יעד שנתי</th>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="sort('tot','AgentsSalesAllSecond')">מכירות השנה</th>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="sort('ahuz','AgentsSalesAllSecond')">התקדמות באחוזים</th>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="sort('ltot','AgentsSalesAllSecond')">מכירות אשתקד</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" *ngIf="_ss.CustomerInformation.CustChange3 == '1'" (click)="sort('growthPercentage','AgentsSalesAllSecond')">גידול שנתי</th>
+						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" *ngIf="_ss.CustomerInformation.CustChange3 === '1'" (click)="sort('growthPercentage','AgentsSalesAllSecond')">גידול שנתי</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body" *ngIf="_ss.CustomerInformation.CustChange3 !== '1';else goalsTableBlockSecond">
 					<tr *ngFor="let a of AgentsSalesAllSecond" (click)="ThirdPageAdminAgentsSales(a.ag, a.cm, a.agn)">
-						<td class="report-table__table-body-name" *ngIf="HasMultipleCompanys === 2">{{ a.cm }}</td>
+						<td class="report-table__table-body-name" *ngIf="HasMultipleCompanys > 1">{{ a.cm }}</td>
 						<td class="report-table__table-body-name">{{ a.ag + (a.agn ? ' - ' + a.agn : '') }}</td>
 						<td class="report-table__table-body-name">{{ a.tot | number : '1.0-2' : 'en-US' }}</td>
 						<td class="report-table__table-body-name">{{ a.ahuz | number : '1.0-2' : 'en-US' }}</td>
@@ -122,7 +122,8 @@
 				</tbody>
 				<ng-template #goalsTableBlockSecond>
           <tbody class="report-table__table-body">
-            <tr *ngFor="let a of AgentsSalesAllSecond" (click)="ThirdPageAdminAgentsSales(a.AgentCode, 1, a.AgentName)">
+            <tr *ngFor="let a of AgentsSalesAllSecondWithGoals$ | async" (click)="ThirdPageAdminAgentsSales(a.AgentCode, a.cm, a.AgentName)">
+					<td class="report-table__table-body-name" *ngIf="HasMultipleCompanys > 1">{{ a.cm + ' - ' + a.CompanyName }}</td>
               <td class="report-table__table-body-name">{{ a.AgentCode + (a.AgentName ? ' - ' + a.AgentName : '') }}</td>
               <td class="report-table__table-body-name">{{ (a.currentYearGoal | number : '1.0-2') || 'אין נתון עדיין' }}</td>
               <td class="report-table__table-body-name">{{ (a.total | number : '1.0-2') || 'אין נתון עדיין' }}</td>
@@ -138,7 +139,7 @@
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name" style="width: 150px" (click)="sort('','AgentsSalesAllThird')">חודש</th>
-				
+
 						<th class="report-table__table-head-name" style="width: 150px" (click)="sort('','AgentsSalesAllThird')">מכירות השנה</th>
 						<th class="report-table__table-head-name" style="width: 150px" *ngIf="_ss.CustomerInformation.CustChange3 == '1'" (click)="sort('','AgentsSalesAllThird')">יעד</th>
 						<th class="report-table__table-head-name" style="width: 150px" (click)="sort('','AgentsSalesAllThird')">קצב התקדמות</th>
@@ -158,7 +159,7 @@
 				</tbody>
 				<ng-template #goalsTableBlockThird>
           <tbody class="report-table__table-body">
-            <tr *ngFor="let a of AgentsSalesAllThird" (click)="FourthPageAdminAgentsSales(a.MM, a.YY, a.ag, 1)">
+            <tr *ngFor="let a of AgentsSalesAllThird" (click)="FourthPageAdminAgentsSales(a.MM, a.YY, a.ag, a.cm)">
               <td class="report-table__table-body-name" style="width: 100px">{{ a.MM }}-{{ a.YY }}</td>
               <td class="report-table__table-body-name" style="width: 100px" dir="ltr">{{ a.Tot | number : '1.0-2' }}</td>
               <td class="report-table__table-body-name" style="width: 100px" dir="ltr">{{ a.Yaad2 || a.Yaad ? (a.Yaad2 || a.Yaad | number : '1.0-2') : 'אין נתונים עדיין' }}</td>
@@ -178,11 +179,9 @@
 					<tr>
 						<th class="report-table__table-head-name" style="width: 150px" (click)="sortmm3()">קוד לקוח</th>
 						<th class="report-table__table-head-name" style="width: 150px" (click)="sortmm3()">שם לקוח</th>
-
 						<th class="report-table__table-head-name" style="width: 150px" (click)="sorttot3()">מכירות השנה</th>
 						<th class="report-table__table-head-name" style="width: 150px" (click)="sortltot3()">מכירות אשתקד</th>
 						<th class="report-table__table-head-name" style="width: 150px" (click)="sortahuz3()">קצב התקדמות באחוזים</th>
-
 						<th class="report-table__table-head-name" style="width: 150px" (click)="sortcm3()" *ngIf="HasMultipleCompanys === 2">חברה</th>
 					</tr>
 				</thead>

@@ -63,8 +63,8 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
   bizoimEachTotal$ = new Subject<number>()
   bizoimEachAverage$ = new Subject<number>()
 
-  oneTeudaInfoTotal$ = new Subject<number>()
-  oneTeudaInfoAverage$ = new Subject<number>()
+  // oneTeudaInfoTotal$ = new Subject<number>()
+  // oneTeudaInfoAverage$ = new Subject<number>()
 
 
   //=====================================================================================================================================================================================================================================================================>
@@ -276,11 +276,11 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
     this.bizoimEachAverage$.next((this.BizoimEach.reduce((p, c) => p + c.tsum, 0) / this.BizoimEach.length) || 0)
   }
 
-  refreshOneTeudaInfoSubjects() {
+  // refreshOneTeudaInfoSubjects() {
 
-    this.oneTeudaInfoTotal$.next(this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0))
-    this.oneTeudaInfoAverage$.next((this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0) / this.OneTeudaInfo.length) || 0)
-  }
+  //   this.oneTeudaInfoTotal$.next(this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0))
+  //   this.oneTeudaInfoAverage$.next((this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0) / this.OneTeudaInfo.length) || 0)
+  // }
 
 
   public ChangeCompany() {
@@ -351,9 +351,9 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
         this.OneTeudaInfo = res
         this.OneTeudaInfo = this.OneTeudaInfo.recordset
 
-          setTimeout(() => {
-            this.refreshOneTeudaInfoSubjects()
-          }, 0);
+          // setTimeout(() => {
+          //   this.refreshOneTeudaInfoSubjects()
+          // }, 0);
 
       }
     )

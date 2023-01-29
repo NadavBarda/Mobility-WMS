@@ -77,8 +77,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
   bizoimEach2Total$ = new Subject<number>()
   bizoimEach2Average$ = new Subject<number>()
 
-  oneTeudaInfoTotal$ = new Subject<number>()
-  oneTeudaInfoAverage$ = new Subject<number>()
+  // oneTeudaInfoTotal$ = new Subject<number>()
+  // oneTeudaInfoAverage$ = new Subject<number>()
 
   async ngOnInit() {
 
@@ -341,7 +341,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
   }
 
-  refreshSubjects(mode: 'bizoim' | 'bizoimEach' | 'bizoimEach2' | 'oneTeudaInfo') {
+  refreshSubjects(mode: 'bizoim' | 'bizoimEach' | 'bizoimEach2') {
 
     setTimeout(() => {
 
@@ -364,11 +364,11 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
         return
       }
 
-      if (mode === 'oneTeudaInfo') {
-        this.oneTeudaInfoTotal$.next(this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0))
-        this.oneTeudaInfoAverage$.next((this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0) / this.OneTeudaInfo.length) || 0)
-        return
-      }
+      // if (mode === 'oneTeudaInfo') {
+      //   this.oneTeudaInfoTotal$.next(this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0))
+      //   this.oneTeudaInfoAverage$.next((this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0) / this.OneTeudaInfo.length) || 0)
+      //   return
+      // }
     }, 0);
 
   }
@@ -535,7 +535,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
         this.OneTeudaInfo = res
         this.OneTeudaInfo = this.OneTeudaInfo.recordset
 
-        this.refreshSubjects('oneTeudaInfo')
+        // this.refreshSubjects('oneTeudaInfo')
 
 
       }
