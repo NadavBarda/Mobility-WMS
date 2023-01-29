@@ -6,6 +6,7 @@ import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
 import { catchError, debounceTime, distinctUntilChanged, Subject, takeUntil, throwError } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
+import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -897,7 +898,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 					if (savedOrders.slice(2).includes(num)) {
 						const total = (JSON.parse(ls) as any[]).reduce((p, c) => +p + c.TeudaTotalRow, 0);
-						this.AllClients[x].Azmana = datetime(new Date(JSON.parse(ls)[0].TeudaCreateDate)) + ' - ' + total;
+						this.AllClients[x].Azmana = datetime(new Date(JSON.parse(ls)[0].TeudaCreateDate)) + ' - ' + new ToNormalNumberPipe().transform( total, 0, true);
 						continue;
 					}
 				}

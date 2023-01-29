@@ -18,7 +18,10 @@ export class GroupSalesAllComponent implements OnInit {
 	showFilterPopup = false;
 	searchActive = false;
 
-	public form: FormGroup;
+	form = this._fb.group({
+		search: [''],
+	});
+
 	public AllProducts;
 	public AllProductsSearch;
 	groupsQuantities: any[] = [];
@@ -79,10 +82,6 @@ export class GroupSalesAllComponent implements OnInit {
 		}
 
 		window.scrollTo(0, 0);
-
-		this.form = this._fb.group({
-			Company: ['', Validators.required],
-		});
 
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
@@ -168,6 +167,7 @@ export class GroupSalesAllComponent implements OnInit {
 
 	handleGetSecondPage(groupID) {
 		this.loading = true;
+		this.form.controls.search.setValue('');
 		this.groupIDChosen = groupID;
 		const method = this.isAdmin ? 'handleGetYearlyGroupSalesAdmin' : 'handleGetYearlyGroupSalesPerOneAgent';
 		this._ss[method](groupID).subscribe({
@@ -225,6 +225,7 @@ export class GroupSalesAllComponent implements OnInit {
 	}
 
 	handleGetThirdPage(month, year) {
+		this.form.controls.search.setValue('');
 		const method = this.isAdmin ? 'handleGetAllGroupSalesWithProductsAdmin' : 'handleGetAllGroupSalesWithProducts';
 
 		this.loading = true;
@@ -252,68 +253,71 @@ export class GroupSalesAllComponent implements OnInit {
 		});
 	}
 
-	// public SortAhoz() {
+	search(){
 
-	//   if (this.AH === false) {
-	//     this.Bizoim.sort(function (a, b) {
-	//       return b.Ahuz - a.Ahuz;
-	//     });
+		if (this.First){
+			this.handleActualSearch('groupsQuantities', 'ItmsGrpNam')
+		}
 
-	//     this.AH = true
+		if (this.Third){
+			this.handleActualSearch('productsOfGroup', 'ProductName', 'ProductID')
+		}
+	}
 
-	//   } else {
+	handleActualSearch(arr:'productsOfGroup'|'groupsQuantities',val:string, val2?:string){
+		const inputValue = this.form.controls.search.value
 
-	//     this.Bizoim.sort(function (a, b) {
-	//       return a.Ahuz - b.Ahuz;
-	//     });
+		if (inputValue){
+			const splitValue = inputValue.split(' ')
+			const arrayToSearch = this[arr]
+			const filteredArray = []
+			for (let i = 0; i < arrayToSearch.length; i++) {
+				let counter = 0, otherVal = ""
 
-	//     this.AH = false
+				const prodWithoutSpaces = (arrayToSearch[i][val] || "").replace(/\s/g, '').toLowerCase()
 
-	//   }
+				if (val2){
+				  otherVal = (arrayToSearch[i][val2] || "").replace(/\s/g, '').toLowerCase()
+				}
 
-	// }
+				// V8 optimizes this if statement
+				if (typeof otherVal === 'string' && typeof prodWithoutSpaces === 'string'){
+				  for (let j = 0; j < splitValue.length; j++) {
+					 if ((prodWithoutSpaces &&
+						  prodWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+						  (otherVal &&
+						  otherVal.indexOf(splitValue[j]) > -1)) {
+						counter++
+					 }
+				  }
+				}
 
-	// public SortThisYear() {
+				if (counter === splitValue.length) {
+					filteredArray.push(arrayToSearch[i])
+				}
+			 }
 
-	//   if (this.TYA === false) {
-	//     this.Bizoim.sort(function (a, b) {
-	//       return b.Tot - a.Tot;
-	//     });
+			 this[arr+'$'].next(filteredArray)
+			return
+		}
+		this[arr+'$'].next(this[arr]);
 
-	//     this.TYA = true
 
-	//   } else {
+	}
 
-	//     this.Bizoim.sort(function (a, b) {
-	//       return a.Tot - b.Tot;
-	//     });
+	searchClear(){
+		this.form.controls.search.setValue('');
 
-	//     this.TYA = false
+		if (this.First){
+			this.groupsQuantities$.next(this.groupsQuantities);
+		}
 
-	//   }
+		if (this.Third){
+			this.productsOfGroup$.next(this.productsOfGroup);
+		}
 
-	// }
+	}
 
-	// public SortLastYear() {
-
-	//   if (this.lYA === false) {
-	//     this.Bizoim.sort(function (a, b) {
-	//       return b.Ltot - a.Ltot;
-	//     });
-
-	//     this.lYA = true
-
-	//   } else {
-
-	//     this.Bizoim.sort(function (a, b) {
-	//       return a.Ltot - b.Ltot;
-	//     });
-
-	//     this.lYA = false
-
-	//   }
-
-	// }
 
 	// public ChangeCompany() {
 
@@ -390,7 +394,7 @@ export class GroupSalesAllComponent implements OnInit {
 			this.Second = true;
 			this.Third = false;
 			this.chosenMonth = null;
-			// this.refreshSubjects('bizoim')
+			this.form.controls.search.setValue('');
 			return;
 		}
 

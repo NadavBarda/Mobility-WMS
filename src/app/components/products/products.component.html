@@ -476,7 +476,7 @@
 												</div>
 												<div
 													class="order-product__item-present-block-input order-product__item-present-block-input_big"
-													*ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88">
+													*ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 && Admin !== 'b2b'">
 													מחיר: <span>{{ ap.ItemExtra4 | number : '1.0-2' : 'en-US' }} </span>
 												</div>
 											</div>
@@ -937,7 +937,7 @@
 												</div>
 												<div
 													class="order-product__item-present-block-input order-product__item-present-block-input_big"
-													*ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88">
+													*ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 && Admin !== 'b2b'">
 													מחיר: <span>{{ ap.ItemExtra4 | number : '1.0-2' : 'en-US' }} </span>
 												</div>
 											</div>
@@ -3429,7 +3429,7 @@
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
-									<div *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88">
+									<div *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 && Admin !== 'b2b'">
 										<div class="order-product__item-price-title">מחיר</div>
 										<div class="order-product__item-count-number">{{ product.ItemExtra4 | number : '1.0-2' : 'en-US' }}</div>
 									</div>
@@ -3754,7 +3754,7 @@
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
-									<div *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88">
+									<div *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 && Admin !== 'b2b'">
 										<div class="order-product__item-price-title">מחיר</div>
 										<div class="order-product__item-count-number">{{ product.ItemExtra4 | number : '1.0-2' : 'en-US' }}</div>
 									</div>
@@ -4091,7 +4091,7 @@
 										{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 									</div>
 								</div>
-								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88">
+								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 && Admin !== 'b2b'">
 									<div class="order-product__item-price-title">מחיר</div>
 									<div class="order-product__item-count-number">{{ product.ItemExtra4 | number : '1.0-2' : 'en-US' }}</div>
 								</div>

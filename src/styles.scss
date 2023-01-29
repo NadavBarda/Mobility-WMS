@@ -1611,7 +1611,6 @@ a {
 
   & button{
     color:white;
-    // background
   }
 }
 
@@ -1625,4 +1624,10 @@ a {
 
 .rtl{
 direction:rtl;
+}
+
+.report-dashboard{
+  & .container{
+    background:var(--main-color)
+  }
 }
