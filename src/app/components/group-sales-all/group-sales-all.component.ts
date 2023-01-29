@@ -167,6 +167,7 @@ export class GroupSalesAllComponent implements OnInit {
 
 	handleGetSecondPage(groupID) {
 		this.loading = true;
+		this.form.controls.search.setValue('');
 		this.groupIDChosen = groupID;
 		const method = this.isAdmin ? 'handleGetYearlyGroupSalesAdmin' : 'handleGetYearlyGroupSalesPerOneAgent';
 		this._ss[method](groupID).subscribe({
@@ -224,6 +225,7 @@ export class GroupSalesAllComponent implements OnInit {
 	}
 
 	handleGetThirdPage(month, year) {
+		this.form.controls.search.setValue('');
 		const method = this.isAdmin ? 'handleGetAllGroupSalesWithProductsAdmin' : 'handleGetAllGroupSalesWithProducts';
 
 		this.loading = true;
@@ -252,58 +254,55 @@ export class GroupSalesAllComponent implements OnInit {
 	}
 
 	search(){
-		const inputValue = this.form.controls.search.value
-
-		/*
-
-		const splitValue = productSearchValue.split(' ')
-
-				for (let i = 0; i < arrayToSearch.length; i++) {
-				  let counter = 0, otherVal = ""
-
-				  const prodWithoutSpaces = (arrayToSearch[i][val] || "").replace(/\s/g, '').toLowerCase()
-
-				  if (val2){
-					 otherVal = (arrayToSearch[i][val2] || "").replace(/\s/g, '').toLowerCase()
-				  }
-
-				  // V8 optimizes this if statement
-				  if (typeof otherVal === 'string' && typeof prodWithoutSpaces === 'string'){
-					 for (let j = 0; j < splitValue.length; j++) {
-						if ((prodWithoutSpaces &&
-							 prodWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-							 (otherVal &&
-							 otherVal.indexOf(splitValue[j]) > -1)) {
-						  counter++
-						}
-					 }
-				  }
-
-				  if (counter === splitValue.length) {
-					 this.AllProducts.push(arrayToSearch[i])
-				  }
-				}
-		*/
-
 
 		if (this.First){
-			if (inputValue){
-				const splitValue = inputValue.split(' ')
-				this.groupsQuantities$.next(this.groupsQuantities.filter(g => g.ItmsGrpNam.replace(/\s/g, '').toLowerCase().includes(inputValue.toLowerCase().split(' '))));
-				return
-			}
-			this.groupsQuantities$.next(this.groupsQuantities);
+			this.handleActualSearch('groupsQuantities', 'ItmsGrpNam')
 		}
 
 		if (this.Third){
-			if (inputValue){
-				const splitValue = inputValue.split(' ')
-
-				this.productsOfGroup$.next(this.productsOfGroup.filter(p => (p.ProductName+p.ProductID).replace(/\s/g, '').toLowerCase().includes(inputValue.toLowerCase().split(' '))));
-				return
-			}
-			this.productsOfGroup$.next(this.productsOfGroup);
+			this.handleActualSearch('productsOfGroup', 'ProductName', 'ProductID')
 		}
+	}
+
+	handleActualSearch(arr:'productsOfGroup'|'groupsQuantities',val:string, val2?:string){
+		const inputValue = this.form.controls.search.value
+
+		if (inputValue){
+			const splitValue = inputValue.split(' ')
+			const arrayToSearch = this[arr]
+			const filteredArray = []
+			for (let i = 0; i < arrayToSearch.length; i++) {
+				let counter = 0, otherVal = ""
+
+				const prodWithoutSpaces = (arrayToSearch[i][val] || "").replace(/\s/g, '').toLowerCase()
+
+				if (val2){
+				  otherVal = (arrayToSearch[i][val2] || "").replace(/\s/g, '').toLowerCase()
+				}
+
+				// V8 optimizes this if statement
+				if (typeof otherVal === 'string' && typeof prodWithoutSpaces === 'string'){
+				  for (let j = 0; j < splitValue.length; j++) {
+					 if ((prodWithoutSpaces &&
+						  prodWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+						  (otherVal &&
+						  otherVal.indexOf(splitValue[j]) > -1)) {
+						counter++
+					 }
+				  }
+				}
+
+				if (counter === splitValue.length) {
+					filteredArray.push(arrayToSearch[i])
+				}
+			 }
+
+			 this[arr+'$'].next(filteredArray)
+			return
+		}
+		this[arr+'$'].next(this[arr]);
+
+
 	}
 
 	searchClear(){
@@ -395,7 +394,7 @@ export class GroupSalesAllComponent implements OnInit {
 			this.Second = true;
 			this.Third = false;
 			this.chosenMonth = null;
-			// this.refreshSubjects('bizoim')
+			this.form.controls.search.setValue('');
 			return;
 		}
 
