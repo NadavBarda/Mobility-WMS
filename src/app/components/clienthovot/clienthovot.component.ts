@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { OneClientInfoDebt } from 'src/app/Interfaces/one-client-info-debt';
 import { Subject, takeUntil } from 'rxjs';
 import { decompress } from 'lz-string';
@@ -9,11 +9,6 @@ import reduceToNumber from 'src/app/Helpers/addUpArrayWithReduce';
 import { Location } from '@angular/common';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-
-export interface DialogData {
-	clientEmail: string;
-  }
 
 interface OCIDWithRowNum extends OneClientInfoDebt {
 	rownum?: number;
@@ -32,7 +27,6 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		private _location: Location,
 		public _receipt: ReceiptsService,
 		private _snackBar: MatSnackBar,
-		private _dialog: MatDialog,
 	) {}
 
 	form = this._fb.group({
@@ -81,6 +75,9 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
 	locSub$;
 
+	emailRadios = new FormControl(false);
+	emailInput = new FormControl('', [Validators.required]);
+
 	ngOnInit(): void {
 		window.scrollTo(0, 0);
 
@@ -102,6 +99,11 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		}
 
 		this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false
+
+		if (this.clientHasEmail) {
+			// this.emailInput.setValue(this.OneClientInfo.CustEMail || this.OneClientInfo.CustEmail)
+			this.emailRadios.setValue(true)
+		}
 
 		console.log({ oneClientInfo: this._ss.OneClientInfo, OneClientInfoDebt: this._ss.OneClientInfoDebt });
 
@@ -325,8 +327,22 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
 	shouldDisableSendButton = false;
 
+	isEmailPickPopupOpen = false;
+
+	directToSendThroughEmail(){
+		if (this._ss.CustomerInformation.CanSendEmail === '2'){
+			this.isEmailPickPopupOpen = true;
+			return
+		}
+
+		this.createPdfInServer();
+	}
+
 	createPdfInServer() {
 		if (this.shouldDisableSendButton) return;
+
+		this.isEmailPickPopupOpen = false;
+
 		this.shouldDisableSendButton = true;
 		const returnWithCurrency = number =>
 			Intl.NumberFormat('he-IL', {
@@ -340,7 +356,12 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 			{ PTN, Address, ClientId, Client_Name, CustCity, Phone, CustEMail, CustEmail } = this.OneClientInfo,
 			{ CustName } = this._ss.CustomerInformation;
 
-		const to = CustEMail || CustEmail;
+		// const to = CustEMail || CustEmail;
+
+		const to =
+		this._ss.CustomerInformation.CanSendEmail === '2' &&
+		!this.emailRadios.value &&
+		 this.emailInput.valid ? this.emailInput.value : CustEMail || CustEmail;
 
 		const replyTo = ' ';
 
@@ -389,49 +410,16 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 			 this.shouldDisableSendButton = false;
 				alert(returnError());
 
-			}, 
+			},
 		});
 	}
 
-	handleIfShouldChooseEmail() {
-		// if (this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail) {
-		// 	this.createPdfInServer();
-		// } else {
-			this.openDialog();
-		// }
+	handleSubmitEmail(){
+		this.	createPdfInServer();
 	}
-
-	openDialog(): void {
-		const dialogRef = this._dialog.open(EmailPickDialog, {
-		  width: '250px',
-		  data: {clientEmail: this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail},
-		});
-	
-		dialogRef.afterClosed().subscribe(result => {
-		  console.log('The dialog was closed');
-		//   this.animal = result;
-		});
-	  }
-	
 
 }
 
 function returnError():string {
 	return 'ישנה תקלת שרת, אנא נסה שנית מאוחר יותר...'
 }
-
-
-@Component({
-	selector: 'email-choice-before-sending',
-	templateUrl: 'email-choice-before-sending.html',
-  })
-  export class EmailPickDialog {
-	constructor(
-	  public dialogRef: MatDialogRef<EmailPickDialog>,
-	  @Inject(MAT_DIALOG_DATA) public data: DialogData,
-	) {}
-  
-	onNoClick(): void {
-	  this.dialogRef.close();
-	}
-  }

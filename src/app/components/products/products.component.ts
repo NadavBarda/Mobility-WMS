@@ -140,6 +140,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   // this.handleBlockInputs()
   shouldDisablePriceAndDiscountInput = false;
   shouldDisableChangingInputs = false;
+  shouldDisableChangingClickingFunctions = false;
 
 
   @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
@@ -916,17 +917,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						// product.discount =
 						// product.CPP = mehiron.prof
 
-							// Don't overwrite product from custgroup, but keep history
-							let obj:any = {}
+							// let obj:any = {}
 							if (prod.passedCustGroup){
-								obj.ChangeDiscount = obj.discount = prod.discount
-								obj.ShowPrice = obj.Price =  prod.Price
-								obj.NetPrice = obj.ChangePrice = prod.NetPrice
-								obj.MinPrice = prod.MinPrice
-								obj.CPP = prod.CPP
-								obj.passedCustGroup = true
+								// obj.ChangeDiscount = obj.discount = prod.discount
+								// obj.ShowPrice = obj.Price =  prod.Price
+								// obj.NetPrice = obj.ChangePrice = prod.NetPrice
+								// obj.MinPrice = prod.MinPrice
+								// obj.CPP = prod.CPP
+								product.passedCustGroup = true
 							}
-							prodObj.set(product.ProductId, {...product,...obj})
+							prodObj.set(product.ProductId, product)
 						}
 					 }
 
@@ -2304,6 +2304,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (this.AllOrder[x].ProductId === ProductID) {
 		  this.AllOrder[x].ItemPack = UnitPerPack
 		  this.AllOrder[x].Price *= PriceChange
+		  this.AllOrder[x].Unit = Unit
 		}
 	 }
 
@@ -3585,6 +3586,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						productInOrder.Price = this.AllOrder[x].PriceInInput
 					 }
 
+					 if (this.AllOrder[x].Unit){
+						productInOrder.Unit = this.AllOrder[x].Unit
+					}
+
 				  }
 
 				  const productInPopup = this.testpop.find(ob => ob.ProductId === this.AllOrder[x].ProductId)
@@ -3602,6 +3607,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					 if (this.AllOrder[x].PriceInInput !== undefined) {
 						productInPopup.Price = this.AllOrder[x].PriceInInput
 					 }
+					 if (this.AllOrder[x].Unit){
+						productInPopup.Unit = this.AllOrder[x].Unit
+					}
 
 				  }
 
@@ -3664,7 +3672,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	  this._ss.CustomerInformation.BlockCopyCustPrice === '1' ||
 	  (MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) ||
 	  this.shouldDisablePriceAndDiscountInput ||
-	  this.shouldDisableChangingInputs) return
+	  this.shouldDisableChangingInputs ||
+	  this.shouldDisableChangingClickingFunctions) return
 
 
 
@@ -3951,7 +3960,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 if ((BD === 1 && BP === 1) ||
 	 this.shouldDisablePriceAndDiscountInput ||
-	 this.shouldDisableChangingInputs) return
+	 this.shouldDisableChangingInputs ||
+	 this.shouldDisableChangingClickingFunctions) return
 
 		this.FormReset()
 
@@ -4087,11 +4097,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
 
-  LastAmount(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, NetPrice, ItemPicName, BD, BP, docquantity, BM, qt, BS) {
+  LastAmount(product) {
+
+	const {Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, docquantity, BM, qt, BS,PKD,CPP } = product
 
 	 if ((qt !== 0 && qt !== 3) ||
 	 this.shouldDisablePriceAndDiscountInput ||
-	 this.shouldDisableChangingInputs) return
+	 this.shouldDisableChangingInputs ||
+	 this.shouldDisableChangingClickingFunctions) return
 
 		const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
@@ -4133,9 +4146,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			 const order = this.AllOrder[this.AllOrder.length - 1]
 
-			 order.PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-			 order.CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
+			 order.PKD =PKD
+			 order.CPP = CPP
 
+			 // TODO typeof check might be redundant, needs checking
 			 if (typeof this.Mode === 'boolean'){
 				order.StatusInsertItem = this.Mode ? "ONLINE" : "OFFLINE"
 			 }
@@ -4566,7 +4580,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	 (MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) ||
 	  ( this._ss.CustomerInformation.ProductExtraInfo === '3' && this.Admin === 'true') ||
 	  this.shouldDisablePriceAndDiscountInput ||
-	  this.shouldDisableChangingInputs) return
+	  this.shouldDisableChangingInputs ||
+	  this.shouldDisableChangingClickingFunctions) return
 
 
 
@@ -6777,6 +6792,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 		if (block === '2') {
 		   this.shouldDisablePriceAndDiscountInput = true;
+		}
+		if (block === '3'){
+			this.shouldDisableChangingClickingFunctions = true;
 		}
 	}
   }

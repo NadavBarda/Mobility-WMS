@@ -72,11 +72,14 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 			if (localStorage.getItem('ShowCompanys') !== null) {
 				this.ShowCompanys = localStorage.getItem('ShowCompanys');
 				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+				this.ShowCompanys.sort((a,b)=>a.Company - b.Company)
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
 					this.ShowCompanys = res;
 					this.ShowCompanys = this.ShowCompanys.recordset;
+					this.ShowCompanys.sort((a,b)=>a.Company - b.Company)
 					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+
 				});
 			}
 		}
@@ -231,9 +234,12 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 				next: (res: any) => {
 					this.AgentsSalesAllSecond = res.recordset.reduce((prev, curr) => {
 						const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode && arr.cm === (curr.cm || 1));
-            let cmName;
-            if (this.HasMultipleCompanys > 1){
-              cmName = this.ShowCompanys.find(c => c.Company === curr.cm).CompanyName;
+            let cmName = 'ללא שם';
+            if (this.ShowCompanys && this.ShowCompanys.length && this.HasMultipleCompanys > 1){
+					const company = this.ShowCompanys[curr.cm - 1]
+              if (company) {
+					cmName = company.CompanyName;
+				  }
             }
 						if (agent) {
 							agent.currentYearGoal += curr.Year === currentYear ? curr.Yaad2 || curr.Yaad : null;
@@ -268,6 +274,14 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 					this.AgentsSalesAll = res.recordset.reduce((prev, curr) => {
 						const cm = curr.cm || 1;
 
+						let cmName = 'ללא שם';
+						if (this.ShowCompanys && this.ShowCompanys.length && this.HasMultipleCompanys > 1){
+							const company = this.ShowCompanys[cm - 1]
+						  if (company) {
+							cmName = company.CompanyName;
+						  }
+						}
+
 						if (prev[cm]) {
 							prev[cm].tot += curr.Tot;
 							prev[cm].ltot += curr.Ltot;
@@ -282,6 +296,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 								ltot: curr.Ltot || 0,
 								currentYearGoal: curr.Yaad2 || curr.Yaad || 0,
 								cm,
+								CompanyName: cmName,
 							};
 						}
 
