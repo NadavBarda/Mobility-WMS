@@ -58,8 +58,9 @@
 								התעודות</span>
 						</div>
 						<div class="client-indebt__button client-indebt__button_active"
-							*ngIf="(_ss.CustomerInformation.CanSendEmail === '1' && clientHasEmail) || document.location.origin.match('test.mobilityltd')"
-							style="margin: 0 0.7rem" (click)="createPdfInServer()">
+							*ngIf="(_ss.CustomerInformation.CanSendEmail === '1' && clientHasEmail) ||
+							_ss.CustomerInformation.CanSendEmail === '2'"
+							style="margin: 0 0.7rem" (click)="directToSendThroughEmail()">
 							<span class="client-indebt__button-text client-indebt__button-text_message">{{
 								shouldDisableSendButton ? 'שולח...' : 'שלח חובות' }}</span>
 						</div>
@@ -234,6 +235,45 @@
 					<button class="product-detail-add__popup-button valid-background"
 						(click)="closeReceiptPopup()">קיבלתי</button>
 				</div>
+				<div class="product-detail-add__popup-row"></div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="popup" *ngIf="isEmailPickPopupOpen" style="z-index: 556">
+	<div class="overlay"></div>
+	<div class="product-detail-popup popup__content fixed wrapper">
+		<div class="product-detail__item">
+			<div class="popup__close" (click)="isEmailPickPopupOpen = false"
+				style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
+
+
+			<div>
+				<h2 class="product-detail-add__popup-title">בחר כתובת דוא"ל לשליחה</h2>
+
+				<div style="padding:1rem;">
+					<form (ngSubmit)="handleSubmitEmail()">
+
+						<mat-radio-group color="primary" dir="rtl" [formControl]="emailRadios">
+							<mat-radio-button [value]="true" [disabled]="!clientHasEmail">{{OneClientInfo.CustEmail || OneClientInfo.CustEMail || 'לא נמצאה כתובת לקוח'}}</mat-radio-button>
+							<mat-radio-button [value]="false">
+								<mat-form-field>
+									<mat-label>כתובת דוא"ל</mat-label>
+									<input matInput [formControl]="emailInput" dir="rtl" placeholder='כתובת דוא"ל' />
+								</mat-form-field>
+							</mat-radio-button>
+						</mat-radio-group>
+						<div style="text-align:center;">
+							<button mat-raised-button color="primary" [disabled]="emailInput.invalid && !emailRadios.value">שלח</button>
+						</div>
+					</form>
+
+				</div>
+
+				<!-- <h3 style="text-align: center">{{ this._ss.OneClientInfo.Client_Name }}</h3>
+				<h4 style="text-align: center">מספר אישור: {{ _receipt.lastDocnumSent }}</h4> -->
+
 				<div class="product-detail-add__popup-row"></div>
 			</div>
 		</div>

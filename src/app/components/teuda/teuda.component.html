@@ -137,7 +137,8 @@
 								<h2 class="order-step__product-title">
 									{{ ap.Product_Name }}<br />
 									<span class="order-step__product-title-brackets" *ngIf="ap.qt === 0 || ap.qt === 2">
-										{{ ap.ItemPack }} באריזה</span>
+										{{ ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? ap.Unit : 'באריזה '  + ap.ItemPack}}
+									</span>
 								</h2>
 								<div class="order-step__product-block-row">
 									<div

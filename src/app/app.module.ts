@@ -7,7 +7,7 @@ import { LoginComponent } from './components/login/login.component';
 import { HomeComponent } from './components/home/home.component';
 import { ClientcardComponent } from './components/clientcard/clientcard.component';
 import { ClientsComponent } from './components/clients/clients.component';
-import { ClienthovotComponent, EmailPickDialog } from './components/clienthovot/clienthovot.component';
+import { ClienthovotComponent } from './components/clienthovot/clienthovot.component';
 import { ClientteudotComponent } from './components/clientteudot/clientteudot.component';
 import { ProductsComponent, ProductInfoDialog } from './components/products/products.component';
 import { TeudaComponent } from './components/teuda/teuda.component';
@@ -186,7 +186,6 @@ import { DownloadProgressInterceptor } from './Interceptors/http-interceptor.int
 		AgentSalesProductsQuantitiesDatesComponent,
 		BrandsTableComponent,
 		GroupSalesAllComponent,
-		EmailPickDialog,
 	],
 	imports: [
 		BrowserModule,

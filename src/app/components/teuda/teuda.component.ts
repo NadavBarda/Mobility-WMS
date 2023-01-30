@@ -1179,6 +1179,10 @@ export class TeudaComponent implements OnInit,OnDestroy {
 						if (this._ss.CustomerInformation.SeeDeliveryOptions === 1) {
 							this.AllOrder[x].TeudaDeliveryAddr = this.SupplyAdressTeuda;
 						}
+
+						if (this.AllOrder[x].Unit){
+							delete this.AllOrder[x].Unit;
+						}
 					}
 
 					for (let x = 0; x < this.AllOrder.length; x++) {
