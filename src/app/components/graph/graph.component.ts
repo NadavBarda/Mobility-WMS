@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
@@ -71,7 +71,7 @@ export class GraphComponent implements OnInit,OnDestroy {
   timeoutID
 
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _zone:NgZone) { }
 
   ngOnInit(): void {
 
@@ -360,7 +360,20 @@ export class GraphComponent implements OnInit,OnDestroy {
         data: {...firstChartData,
           onclick: (d, element) => {
 
-            this.router.navigate(['admin-bizoa-azmanot'])
+            console.log({d,element,day:this.dailyForm.controls.date.value});
+
+
+
+            this._zone.run(() => {
+              this.router.navigate(['admin-bizoa-azmanot'],{
+                queryParams:{
+                  date:typeof this.dailyForm.controls.date.value === 'object'
+                  ? this.dailyForm.controls.date.value.toISOString().slice(0, 10)
+                  : this.dailyForm.controls.date.value,
+                  agent:d.id}})
+            })
+
+
 
           },},
         ...basicCurrencySetup,

@@ -2874,11 +2874,11 @@
 				</cdk-virtual-scroll-viewport>
 
 				<cdk-virtual-scroll-viewport
-					itemSize="{{ _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8'&& _ss.CustomerInformation.ShowProduct !== '9' ? 330 : 200 }}"
+					itemSize="{{ !(_ss.CustomerInformation.ShowProduct | showProduct) ? 330 : 200 }}"
 					class="example-viewport"
 					*ngIf="productType === setProductSmallView() && windowWidth < 768 && SeeImagesGeneral === 0"
-					minBufferPx="{{ (_ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8'&& _ss.CustomerInformation.ShowProduct !== '9' ? 330 : 200) * 2 * 2 }}"
-					maxBufferPx="{{ (_ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8'&& _ss.CustomerInformation.ShowProduct !== '9' ? 330 : 200) * 2 * 2 * 2 * 2 }}"
+					minBufferPx="{{ (!(_ss.CustomerInformation.ShowProduct | showProduct) ? 330 : 200) * 2 * 2 }}"
+					maxBufferPx="{{ (!(_ss.CustomerInformation.ShowProduct | showProduct) ? 330 : 200) * 2 * 2 * 2 * 2 }}"
 					[style]="filterSortActive ? 'top:237px' : ''">
 					<div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
 						<div class="product-row product-row__small" *cdkVirtualFor="let row of AllProducts | toMatrix : 2; let idx = index">
@@ -2890,8 +2890,8 @@
 								id="Product{{ product.ProductId }}"
 								[ngStyle]="{
 									padding: _ss.CustomerInformation.ShowProduct === '1' ? '0' : null,
-									'min-height': _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8'&& _ss.CustomerInformation.ShowProduct !== '9' ? '' : 'unset',
-									'height.px': _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8'&& _ss.CustomerInformation.ShowProduct !== '9' ? 310 : 180
+									'min-height': !(_ss.CustomerInformation.ShowProduct | showProduct) ? '' : 'unset',
+									'height.px': !(_ss.CustomerInformation.ShowProduct | showProduct) ? 310 : 180
 								}">
 								<div
 									class="order-product__item-present"
@@ -2952,7 +2952,7 @@
 									appSetCardStyle
 									size="small"
 									type="info"
-									*ngIf="_ss.CustomerInformation.ShowProduct !== '1' && _ss.CustomerInformation.ShowProduct !== '7' && _ss.CustomerInformation.ShowProduct !== '8'&& _ss.CustomerInformation.ShowProduct !== '9'">
+									*ngIf="_ss.CustomerInformation.ShowProduct !== '1' && !( _ss.CustomerInformation.ShowProduct | showProduct) ">
 									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1' && _ss.CustomerInformation.SeeProductId !== '2'">
 										<div class="order-product__item-count-text">קוד:</div>
 										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
@@ -3020,10 +3020,16 @@
 										</div>
 									</div>
 								</div>
-								<div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct === '8' ||  _ss.CustomerInformation.ShowProduct === '9'">
+								<div appSetCardStyle size="small" type="info" *ngIf="_ss.CustomerInformation.ShowProduct === '8' ||  _ss.CustomerInformation.ShowProduct === '9'||  _ss.CustomerInformation.ShowProduct === '10'">
 									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.ShowProduct === '9'">
 										<div class="order-product__item-count-text">קוד:</div>
 										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
+									</div>
+									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.ShowProduct === '10'">
+										<div class="order-product__item-count-text">מחיר:</div>
+										<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': product.NetPrice !== product.ShowPrice }">
+											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
+										</div>
 									</div>
 									<div
 										class="order-product__item-count order-product__item-count_margin bigger-font"
@@ -3322,7 +3328,7 @@
 				<!-- INLINE VIEW -->
 
 				<cdk-virtual-scroll-viewport
-					itemSize="276"
+					[itemSize]="_ss.CustomerInformation.ShowInlineProduct === '1' || _ss.CustomerInformation.ShowInlineProduct === '2' ? 156 : 276"
 					class="example-viewport"
 					*ngIf="productType === viewTypes.Inline && windowWidth < 768 && SeeImagesGeneral === 0"
 					[style]="filterSortBlock ? 'top:237px' : ''">
@@ -3330,7 +3336,7 @@
 						<div
 							class="order-product__item"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
-							[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && Admin === 'b2b' }"
+							[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && Admin === 'b2b','without-quantities':_ss.CustomerInformation.ShowInlineProduct === '1' || _ss.CustomerInformation.ShowInlineProduct === '2' }"
 							style="touch-action: manipulation"
 							id="Product{{ product.ProductId }}">
 							<div
@@ -3361,13 +3367,39 @@
 							<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'" style="width: 99%; margin: auto; text-align: center">
 								{{ product.RE }}
 							</div>
-							<h2 class="order-product__item-title" style="height: 50px; font-size: 17px">
+
+							<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" *ngIf="_ss.CustomerInformation.ShowInlineProduct !== '2'; else alternativeInlineBlock">
 								{{ product.Product_Name.toString().slice(0, product.qt === 0 || product.qt === 2 ? 60 : 90) }}
 								<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="product.qt === 0 || product.qt === 2">
 									{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה '  + product.ItemPack}}
 
 								</div>
 							</h2>
+							<ng-template #alternativeInlineBlock>
+								<div class="order-product__item-title-alternative">
+									<div class="order-product__item-title-alternative-right order-product__item-title">
+										{{ product.Product_Name.toString().slice(0, product.qt === 0 || product.qt === 2 ? 60 : 90) }}
+										<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="product.qt === 0 || product.qt === 2">
+											{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה '  + product.ItemPack}}
+										</div>
+									</div>
+									<div class="order-product__item-title-alternative-left">
+											<img
+											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+											class="ItemPic"
+											(click)="picname = product.ItemPicName; showHideProductDetailPopup(true)"
+											(click)="MoveToProductCard(product.ProductId, 0)"
+											fallbackSrc
+											alt="photo"
+											crossorigin
+											style="width: 100%; object-fit: contain; margin: auto" />
+
+										<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" style="width: 100px; height: 100px; margin: auto; display: flex; justify-content: center">
+											<img src="/assets/images/logo.svg" class="ItemPic" crossorigin fallbackSrc alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
+										</div>
+									</div>
+								</div>
+							</ng-template>
 							<div class="order-product__item-block">
 								<div class="order-product__item-info">
 									<div class="order-product__item-info-wrapper" *ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && _ss.CustomerInformation.SeeBarcode !== '5'">
@@ -3394,7 +3426,8 @@
 								</div>
 								<div
 									class="order-product__item-price"
-									[ngClass]="{ 'flex justify-evenly pad0': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 }"
+									[ngClass]="{ 'flex justify-evenly pad0': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88,
+								'without-quantities': _ss.CustomerInformation.ShowInlineProduct === '1' || _ss.CustomerInformation.ShowInlineProduct === '2' }"
 									(click)="showPresentContent(i)"
 									*ngIf="_ss.OneClientInfo.DSP !== 2">
 									<div>
@@ -3407,9 +3440,17 @@
 										<div class="order-product__item-price-title">מחיר</div>
 										<div class="order-product__item-count-number">{{ product.ItemExtra4 | number : '1.0-2' : 'en-US' }}</div>
 									</div>
+									<app-stock-flag
+										[product]="product"
+										[Stock]="product.Stock"
+										[Admin]="Admin"
+										class="order-product__item-count order-product__item-count_margin bigger-font"
+										(click)="openSelectMlay(i)"
+										[ShowMlay]="ShowMlay[i]"
+										*ngIf="_ss.CustomerInformation.ShowInlineProduct === '1' || _ss.CustomerInformation.ShowInlineProduct === '2'"></app-stock-flag>
 								</div>
 							</div>
-							<div class="order-product__item-block">
+							<div class="order-product__item-block" *ngIf="_ss.CustomerInformation.ShowInlineProduct !== '1' && _ss.CustomerInformation.ShowInlineProduct !== '2'">
 								<div class="order-product__item-info-count order-product__item-info-count_big">
 									<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot === true">אריזות</h3>
 									<div class="order-product__item-info-count-box" style="position: relative; right: 20px" *ngIf="_ss.SeeArizot === true">

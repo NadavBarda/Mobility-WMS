@@ -320,6 +320,8 @@ export class DashboardReceiptsComponent implements OnInit {
 				}, {}),
 			);
 
+			this.receipts.sort((a,b)=> new Date(b[0].CreateDate).getTime() - new Date(a[0].CreateDate).getTime())
+
 			for (let i = 0; i < this.receipts.length; i++) {
 				const element = this.receipts[i];
 

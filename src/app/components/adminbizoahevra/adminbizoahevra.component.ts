@@ -20,6 +20,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	public AgentsSalesAllThird;
 	public AgentsSalesAllFourth;
 	public AgentsSalesAllFifth = [];
+	public OneTeudaInfo = [];
 
 	public HasMultipleCompanys;
 	public ShowCompanys;
@@ -29,6 +30,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	public Third = false;
 	public Fourth = false;
 	public Fifth = false;
+	public Sixth = false;
 
 	loading = true;
 
@@ -45,7 +47,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	displayTotal$ = new BehaviorSubject<number>(0);
 	displayAverage$ = new BehaviorSubject<number>(0);
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
@@ -69,17 +71,31 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		}
 
 		if (this.HasMultipleCompanys > 1) {
+			await new Promise<void>(resolve => {
+				this._ss.GetCompaniesWithoutAgent().subscribe({
+					next: res => {
+						if (typeof res !== 'string' && res.recordset && res.recordset.length) {
+							this.ShowCompanys = res.recordset;
+							localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+						}
+						resolve();
+					},
+					error: err => {
+						resolve();
+					},
+				});
+			});
+
 			if (localStorage.getItem('ShowCompanys') !== null) {
 				this.ShowCompanys = localStorage.getItem('ShowCompanys');
 				this.ShowCompanys = JSON.parse(this.ShowCompanys);
-				this.ShowCompanys.sort((a,b)=>a.Company - b.Company)
+				this.ShowCompanys.sort((a, b) => a.Company - b.Company);
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
 					this.ShowCompanys = res;
 					this.ShowCompanys = this.ShowCompanys.recordset;
-					this.ShowCompanys.sort((a,b)=>a.Company - b.Company)
+					this.ShowCompanys.sort((a, b) => a.Company - b.Company);
 					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
-
 				});
 			}
 		}
@@ -211,7 +227,15 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 			this.Fourth = true;
 			this.Fifth = false;
 
-			// this.refreshSubjects('agentsSalesAllFourth')
+			this.refreshSubjects('agentsSalesAllFourth')
+		}
+
+		if (this.Sixth === true) {
+			this.Fifth = true;
+			this.Sixth = false;
+
+			this.refreshSubjects('agentsSalesAllFifth');
+
 		}
 	}
 
@@ -227,20 +251,21 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 			this.agentsFromV_Users = res.recordset;
 		});
 
-
-
 		if (this._ss.CustomerInformation.CustChange3 === '1') {
-			this._ss.getGoals(this.agentsToGet).subscribe({
+			const cm = this.ShowCompanys && this.ShowCompanys.length ? this.ShowCompanys.length : 1;
+			this._ss.getGoals(this.agentsToGet, cm).subscribe({
 				next: (res: any) => {
 					this.AgentsSalesAllSecond = res.recordset.reduce((prev, curr) => {
 						const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode && arr.cm === (curr.cm || 1));
-            let cmName = 'ללא שם';
-            if (this.ShowCompanys && this.ShowCompanys.length && this.HasMultipleCompanys > 1){
-					const company = this.ShowCompanys[curr.cm - 1]
-              if (company) {
-					cmName = company.CompanyName;
-				  }
-            }
+						let cmName = 'ללא שם';
+
+						if (this.ShowCompanys && this.ShowCompanys.length && this.HasMultipleCompanys > 1) {
+							const company = this.ShowCompanys[curr.cm - 1];
+							if (company) {
+								cmName = company.CompanyName;
+							}
+						}
+
 						if (agent) {
 							agent.currentYearGoal += curr.Year === currentYear ? curr.Yaad2 || curr.Yaad : null;
 							agent.previousYearGoal += curr.Year === currentYear ? null : curr.Yaad2 || curr.Yaad;
@@ -255,7 +280,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 								total: curr.Tot || 0,
 								lastYearTotal: curr.Ltot || 0,
 								cm: curr.cm || 1,
-                CompanyName: cmName,
+								CompanyName: cmName,
 							});
 						}
 						return prev;
@@ -275,11 +300,11 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 						const cm = curr.cm || 1;
 
 						let cmName = 'ללא שם';
-						if (this.ShowCompanys && this.ShowCompanys.length && this.HasMultipleCompanys > 1){
-							const company = this.ShowCompanys[cm - 1]
-						  if (company) {
-							cmName = company.CompanyName;
-						  }
+						if (this.ShowCompanys && this.ShowCompanys.length && this.HasMultipleCompanys > 1) {
+							const company = this.ShowCompanys[cm - 1];
+							if (company) {
+								cmName = company.CompanyName;
+							}
 						}
 
 						if (prev[cm]) {
@@ -370,11 +395,11 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 		this.loading = true;
 
-    let cm;
+		let cm;
 
-    if (this.ShowCompanys.length > 1) {
-      cm = this.ShowCompanys.find(c => c.Company === company);
-    }
+		if (this.ShowCompanys && this.ShowCompanys.length > 1) {
+			cm = this.ShowCompanys.find(c => c.Company === company);
+		}
 
 		if (this._ss.CustomerInformation.CustChange3 !== '1') {
 			this._ss.AdminAgentsSalesSecond(company, this.agentsToGet).subscribe(
@@ -433,7 +458,6 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 				},
 			);
 		} else {
-
 			this.AgentsSalesAllSecondWithGoals$.next(this.AgentsSalesAllSecond.filter(obj => obj.cm === company));
 			this.refreshSubjects('agentsSalesAllSecond');
 			this.loading = false;
@@ -474,7 +498,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	agentName = '';
 
 	public ThirdPageAdminAgentsSales(ag, company, name = '') {
-    console.log(company);
+		console.log(company);
 		this.loading = true;
 		this.AgentsSalesAllThird = [];
 		this.Second = false;
@@ -650,6 +674,46 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 			return b.mm - a.mm;
 		});
 	}
+
+	teudaNum = '';
+
+	public OneTeuda(number) {
+
+		this.loading = true;
+
+		this.teudaNum = number;
+
+		this.Fifth = false
+		this.Sixth = true
+
+		try {
+
+
+			this._ss.GetOneTeudaDohot(number).subscribe(
+				{next: (res:any) => {
+
+					if (!res.recordset) {
+						throw new Error('No recordset')
+					}
+
+					this.OneTeudaInfo = res.recordset
+
+					this.loading = false
+
+				}, error: (err) => {
+					throw new Error(err)
+				}}
+				)
+			} catch (error) {
+				alert('ישנה תקלה בשרת, אנא נסה שנית מאוחר יותר');
+				this.Fifth = true;
+				this.Sixth = false;
+				this.loading = false
+			}
+
+	 }
+
+
 
 	Loading = false;
 	clientName = '';

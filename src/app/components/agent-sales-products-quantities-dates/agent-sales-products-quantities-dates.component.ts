@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
+import { DateAdapter } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil } from 'rxjs';
@@ -20,7 +21,9 @@ type Bizoim = {
 	styleUrls: ['./agent-sales-products-quantities-dates.component.scss'],
 })
 export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder,private _date: DateAdapter<any, 'he-IL'>) {}
+
+
 
 	dates = {
 		min: (() => {
@@ -71,6 +74,9 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 
 	ngOnInit(): void {
+
+		this._date.setLocale('he-IL');
+		
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {

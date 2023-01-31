@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { DateAdapter } from '@angular/material/core';
@@ -11,7 +11,7 @@ import { DateAdapter } from '@angular/material/core';
 	styleUrls: ['./adminbizoaazmanot.component.css'],
 })
 export class AdminbizoaazmanotComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>,private _acr:ActivatedRoute) {}
 
 	public AdminSeeAgents;
 	public AgentPerDate;
@@ -38,7 +38,10 @@ export class AdminbizoaazmanotComponent implements OnInit {
 
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
-		this._date;
+
+		// this._acr.queryParams.subscribe(params => {
+		// 	console.log(params);
+		// })
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
