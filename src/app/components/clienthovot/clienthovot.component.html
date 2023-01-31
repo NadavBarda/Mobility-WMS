@@ -58,8 +58,8 @@
 								התעודות</span>
 						</div>
 						<div class="client-indebt__button client-indebt__button_active"
-							*ngIf="(_ss.CustomerInformation.CanSendEmail === '1' && clientHasEmail) ||
-							_ss.CustomerInformation.CanSendEmail === '2'"
+							*ngIf="((_ss.CustomerInformation.CanSendEmail === '1' && clientHasEmail) ||
+							_ss.CustomerInformation.CanSendEmail === '2') && OneClientInfoDebt && OneClientInfoDebt.length"
 							style="margin: 0 0.7rem" (click)="directToSendThroughEmail()">
 							<span class="client-indebt__button-text client-indebt__button-text_message">{{
 								shouldDisableSendButton ? 'שולח...' : 'שלח חובות' }}</span>

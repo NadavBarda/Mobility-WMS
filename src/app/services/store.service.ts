@@ -10,6 +10,7 @@ import { decompress } from 'lz-string';
 import { Mismachim } from '../Interfaces/mismachim';
 import { AllReclamationsResponse, ReclamationReasonsResponse } from '../Interfaces/reclamations';
 import { BrandResponse } from '../Interfaces/brand-response';
+import { CompaniesResponse } from '../Interfaces/companies';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
@@ -79,7 +80,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V627"
+   VersionNumber = "V627.1"
 
    SaveTeudotDohot = null
 
@@ -546,6 +547,11 @@ export class StoreService {
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/companys/' + this.AgentIdConnected)
 
+  }
+
+  GetCompaniesWithoutAgent(){
+
+      return this.http.get<ResponseFromExpress<CompaniesResponse>>(this.CustomerInformation.CustServer + '/mobil/admin/companies/all/')
   }
   //==============================================================================================================================================>
   //get doctypes per client(26) ---> ( סוגי תעודות ללקוח)
@@ -1163,9 +1169,9 @@ export class StoreService {
   }
 
 
-   getGoals(agents = []) {
+   getGoals(agents = [],cm = 0) {
 
-    const params = new HttpParams({fromObject: {agents}})
+    const params = new HttpParams({fromObject: {agents,cm}})
 
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/admin-goals`, {params} )
   }
@@ -1378,6 +1384,10 @@ export class StoreService {
   getObligoTeudaDashboard() {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-teudot-obligo/`)
 
+  }
+
+  sendPostRequestToChangeTeudaPrintStatus(TeudaNum) {
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/dashboard/edit-teuda-print-status-onestring/${TeudaNum}`)
   }
 
 

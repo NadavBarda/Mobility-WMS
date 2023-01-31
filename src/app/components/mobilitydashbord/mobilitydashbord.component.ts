@@ -1248,6 +1248,24 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		);
 	}
 
+	changeTeudaPrintStatus(TeudaNum:string){
+		this.LoaingConfirm = true;
+		this._ss.sendPostRequestToChangeTeudaPrintStatus(TeudaNum).subscribe({next:res=>{
+			if(res !== 'RequestError' && res === 'ConnectionError'){
+				let data = this.Teudot.find(ob => ob.TeudaNum === TeudaNum);
+				if(data !== undefined){
+					this.Teudot[this.Teudot.indexOf(this.Teudot.find(ob => ob.TeudaNum === TeudaNum))].PrintStatus = '1';
+				}
+				alert('תעודה נשלחה להדפסה');
+			}else{
+				alert('ישנה בעיה בהדפסת תעודה');
+			}
+			this.LoaingConfirm = false
+		},error:err=>{
+			alert('ישנה בעיית תקשורת עם השרת');
+			this.LoaingConfirm = false;}});
+	}
+
 	public MonthCondition = false;
 	public ChangeMonth() {
 		window.scrollTo(0, 0);

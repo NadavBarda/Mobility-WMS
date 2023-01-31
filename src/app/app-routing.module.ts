@@ -71,7 +71,10 @@ const routes: Routes = [
 	{ path: 'admin-goals', component: AdminGoalsComponent },
 	{ path: 'admin-users', component: AdminUsersComponent },
 	{ path: 'admin-activ', component: AdminactivComponent },
-	{ path: 'admin-bizoa-azmanot', component: AdminbizoaazmanotComponent },
+	{ path: 'admin-bizoa-azmanot', children:[
+		{ path: '', component: AdminbizoaazmanotComponent },
+		{ path: ':day', component: AdminbizoaazmanotComponent },
+	] },
 	{ path: 'admin-bizoa-hevra', component: AdminbizoahevraComponent },
 	{ path: 'admin-bizoa-teudot', component: AdminbizoateudotComponent },
 	{ path: 'admin-cake', component: AdmincakeComponent },

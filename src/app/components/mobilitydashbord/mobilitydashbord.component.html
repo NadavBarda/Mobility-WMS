@@ -162,9 +162,9 @@
 									[disabled]="supplyDateForm.invalid">
 									שמור
 								</button>
-								<span [ngStyle]="{ visibility: shouldShowButtonRow && supplyDateForm.invalid ? 'visible' : 'hidden' }" style="color: red; position: absolute; bottom: 0"
-									>תאריך אינו תקין או מוקדם מתאריך יצירת תעודה</span
-								>
+								<span [ngStyle]="{ visibility: shouldShowButtonRow && supplyDateForm.invalid ? 'visible' : 'hidden' }"
+								 style="color: red; position: absolute; bottom: 0"
+									>תאריך אינו תקין או מוקדם מתאריך יצירת תעודה</span>
 								<button
 									class="product-detail-add__popup-button"
 									[ngStyle]="{ visibility: shouldShowButtonRow ? 'visible' : 'hidden' }"
@@ -590,7 +590,7 @@
 										<!-- <th class="report-table__table-head-quantity" > הורד קובץ</th> -->
 										<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1' && Admin === 'true'"><button (click)="ChooseTruckPopAll = true">בחר משאית</button></th>
 										<th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1'">סמן</th>
-										<!-- <th class="report-table__table-head-quantity">אשר לביצוע</th> -->
+										<th class="report-table__table-head-quantity"  *ngIf="_ss.CustomerInformation.PrintOrder === '1'">הדפס</th>
 									</tr>
 								</thead>
 								<tbody class="report-table__table-body">
@@ -660,6 +660,11 @@
 
 										<td class="report-table__table-body-quantity" *ngIf="t.Status === 2 && LoaingConfirm === false && Admin === 'true'" (click)="AdminConfirmOrder(t.TeudaNum)">
 											<div class="dashboard-tables__table-button" style="color: #38d88b">הגדר</div>
+										</td>
+										<td class="report-table__table-body-quantity" *ngIf="_ss.CustomerInformation.PrintOrder === '1'">
+											<button mat-raised-button color="primary"
+											(click)="changeTeudaPrintStatus(t.TeudaNum)"
+											 *ngIf="t.PrintStatus === '1' && LoaingConfirm === false && Admin === 'true'"><mat-icon>print</mat-icon></button>
 										</td>
 									</tr>
 								</tbody>

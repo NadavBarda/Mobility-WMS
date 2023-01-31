@@ -98,6 +98,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { BrandsTableComponent } from './components/brands-table/brands-table.component';
 import { GroupSalesAllComponent } from './components/group-sales-all/group-sales-all.component';
 import { DownloadProgressInterceptor } from './Interceptors/http-interceptor.interceptor';
+import { ShowProductPipe } from './Pipes/show-product.pipe';
 
 @NgModule({
 	declarations: [
@@ -186,6 +187,7 @@ import { DownloadProgressInterceptor } from './Interceptors/http-interceptor.int
 		AgentSalesProductsQuantitiesDatesComponent,
 		BrandsTableComponent,
 		GroupSalesAllComponent,
+  ShowProductPipe,
 	],
 	imports: [
 		BrowserModule,

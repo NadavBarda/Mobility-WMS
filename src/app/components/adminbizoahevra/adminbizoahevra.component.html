@@ -33,7 +33,8 @@
 <section class="report-table" style="margin-top: 50px">
 	<div class="content">
 		<h3 style="text-align: center; font-size: x-large; font-weight: 600" *ngIf="Third">סוכן מס' {{ selectedAgent + (agentName.length ? ', ' + agentName : '') }}</h3>
-		<h2 style="text-align: center" *ngIf="Fifth">{{ clientName }}</h2>
+		<h2 style="text-align: center" *ngIf="Fifth || Sixth">{{ clientName }}</h2>
+		<h2 style="text-align: center" *ngIf="Sixth">תעודה מספר {{ teudaNum }}</h2>
 
 		<div class="report-table__row report-table__row_between" style="margin-top: 50px">
 			<!-- <div *ngIf="HasMultipleCompanys > 1">
@@ -44,7 +45,7 @@
 				</form>
 			</div> -->
 
-			<div class="flex-row" *ngIf="!loading">
+			<div class="flex-row" *ngIf="!loading && !Sixth">
 				<div class="box">
 					<b>סה"כ</b>
 					<span>
@@ -65,16 +66,19 @@
 			<h1
 				*ngIf="
 					!loading &&
-					((First && AgentsSalesAll && !AgentsSalesAll.length) ||
+					(
+						(First && AgentsSalesAll && !AgentsSalesAll.length) ||
 						(Second && AgentsSalesAllSecond && !AgentsSalesAllSecond.length) ||
 						(Third && AgentsSalesAllThird && !AgentsSalesAllThird.length) ||
 						(Fourth && AgentsSalesAllFourth && !AgentsSalesAllFourth.length) ||
-						(Fifth && AgentsSalesAllFifth && !AgentsSalesAllFifth.length))
+						(Fifth && AgentsSalesAllFifth && !AgentsSalesAllFifth.length) ||
+						(Sixth && OneTeudaInfo && !OneTeudaInfo.length)
+					)
 				">
 				לא נמצאו תוצאות
 			</h1>
 
-			<table class="report-table__table" cellspacing="0" *ngIf="First && AgentsSalesAll && AgentsSalesAll.length">
+			<table class="report-table__table" cellspacing="0" *ngIf="!loading && First && AgentsSalesAll && AgentsSalesAll.length">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name sortable-clickable" (click)="sort('tot','AgentsSalesAll') " style="width: 150px">מכירות השנה</th>
@@ -99,7 +103,7 @@
 				</tbody>
 			</table>
 
-			<table class="report-table__table" cellspacing="0" *ngIf="Second && AgentsSalesAllSecond && AgentsSalesAllSecond.length">
+			<table class="report-table__table" cellspacing="0" *ngIf="!loading && Second && AgentsSalesAllSecond && AgentsSalesAllSecond.length">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="sort('cm','AgentsSalesAllSecond')" *ngIf="HasMultipleCompanys === 2">חברה</th>
@@ -135,7 +139,7 @@
         </ng-template>
 			</table>
 
-			<table class="report-table__table" cellspacing="0" *ngIf="Third && AgentsSalesAllThird && AgentsSalesAllThird.length">
+			<table class="report-table__table" cellspacing="0" *ngIf="!loading && Third && AgentsSalesAllThird && AgentsSalesAllThird.length">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name" style="width: 150px" (click)="sort('','AgentsSalesAllThird')">חודש</th>
@@ -174,7 +178,7 @@
         </ng-template>
 			</table>
 
-			<table class="report-table__table" cellspacing="0" *ngIf="Fourth && AgentsSalesAllFourth && AgentsSalesAllFourth.length">
+			<table class="report-table__table" cellspacing="0" *ngIf="!loading && Fourth && AgentsSalesAllFourth && AgentsSalesAllFourth.length">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name" style="width: 150px" (click)="sortmm3()">קוד לקוח</th>
@@ -198,7 +202,7 @@
 				</tbody>
 			</table>
 
-			<table class="report-table__table" cellspacing="0" *ngIf="Fifth && AgentsSalesAllFifth && AgentsSalesAllFifth.length">
+			<table class="report-table__table" cellspacing="0" *ngIf="!loading && Fifth && AgentsSalesAllFifth && AgentsSalesAllFifth.length">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name" style="width: 150px">תאריך</th>
@@ -207,11 +211,34 @@
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
-					<tr *ngFor="let b of AgentsSalesAllFifth">
+					<tr *ngFor="let b of AgentsSalesAllFifth"  (click)="OneTeuda(b.dn)">
 						<td class="report-table__table-body-name" style="width: 150px">{{ b.dd }}</td>
 						<td class="report-table__table-body-name" style="width: 150px">{{ b.dn }}</td>
 						<td class="report-table__table-body-name" style="width: 150px" dir="ltr">{{ b.tsum | number : '1.0-2' }}</td>
 					</tr>
+				</tbody>
+			</table>
+
+			<table class="report-table__table" cellspacing="0" *ngIf="!loading && Sixth && OneTeudaInfo && OneTeudaInfo.length">
+				<thead class="report-table__table-head">
+					<tr>
+						<th class="report-table__table-head-name" style="width: 150px;">קוד פריט </th>
+						<th class="report-table__table-head-name" style="width: 250px;">שם פריט </th>
+						<th class="report-table__table-head-name" style="width: 150px;">מחיר</th>
+						<th class="report-table__table-head-name" style="width: 150px;">כמות</th>
+						<th class="report-table__table-head-name" style="width: 150px;">הנחה</th>
+					</tr>
+				</thead>
+				<tbody class="report-table__table-body">
+					<tr *ngFor="let b of OneTeudaInfo">
+
+						<td class="report-table__table-body-name">{{b.pr}}</td>
+						<td class="report-table__table-body-name">{{b.pn}}</td>
+						<td class="report-table__table-body-name">{{b.prc | number : '1.0-2'}}</td>
+						<td class="report-table__table-body-name">{{b.qu}}</td>
+						<td class="report-table__table-body-name">{{b.ds ? (b.ds | number:'1.0-2':'en-US') + '%' : b.ds}}</td>
+
+					 </tr>
 				</tbody>
 			</table>
 		</div>

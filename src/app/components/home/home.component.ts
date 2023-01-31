@@ -621,7 +621,7 @@ export class HomeComponent implements OnInit {
 	ShowCompanys;
 
 	async MoveToClients() {
-		const updating = localStorage.getItem('Updating') !== 'false'
+		const updating = localStorage.getItem('Updating') !== 'false';
 
 
 		if (this.battery && this.battery < 16 && updating){

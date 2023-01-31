@@ -287,7 +287,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			if (this.Datee.toString().slice(0, 13) !== this.DateUpdate.toISOString().toString().slice(0, 13)) {
 				localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
 
-				if (this._ss.CustNum === '10143' || this._ss.CustomerInformation.CustChangeCss6 === '1') {
+				if (this._ss.CustomerInformation.CustChangeCss6 === '1') {
 					localStorage.setItem('lastupdate', '0');
 					localStorage.setItem('ManualUpdate', 'true');
 				}
