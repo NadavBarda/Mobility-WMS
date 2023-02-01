@@ -221,6 +221,10 @@ export class LoginComponent implements OnInit {
 		this.showSuccessBlock = true;
 	}
 
+	loginSuccessful(){
+		
+	}
+
 	showHideForm(): void {
 		this.showHelpForm = !this.showHelpForm;
 	}
