@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { DateAdapter } from '@angular/material/core';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 
 @Component({
 	selector: 'app-adminbizoaazmanot',
@@ -34,14 +35,26 @@ export class AdminbizoaazmanotComponent implements OnInit {
 		return date ? dates.includes(date.toISOString().slice(0, 10)) : false;
 	};
 
+	destroy$ = new Subject<void>();
+
+	goToDateOfAgent:{agent?:string;date?:string;} = {}
+
 	//==============================================================================================================================================>
 
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
 
-		// this._acr.queryParams.subscribe(params => {
-		// 	console.log(params);
-		// })
+	 this._acr.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
+			for (const key in params) {
+				if (Object.prototype.hasOwnProperty.call(params, key)) {
+					this.goToDateOfAgent[key] = params[key];
+				}
+			}
+
+			this.form.controls.Date.setValue(this.goToDateOfAgent.date);
+
+			// console.log(this.goToDateOfAgent);
+		})
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -93,17 +106,27 @@ export class AdminbizoaazmanotComponent implements OnInit {
 		}
 	}
 
+	ngOnDestroy(): void {
+		this.destroy$.next();
+		this.destroy$.complete();
+	}
+
 	//==============================================================================================================================================>
 	public Total = 0;
 
 	public ChooseDate() {
-		console.log(this.form.controls['Date'].value);
 		this.Total = 0;
 
 		this.AdminSeeAgents = [];
 
-		const fixedDate = new Date(this.form.controls['Date'].value);
-		fixedDate.setHours(+2);
+		let fixedDate;
+
+		if (!this.goToDateOfAgent.date) {	
+			fixedDate = new Date(this.form.controls['Date'].value);
+			fixedDate.setHours(+2);
+		} else {
+			fixedDate = new Date(this.goToDateOfAgent.date);
+		}
 
 		for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
 			if (this.AdminSeeAgentsMain[x].td.toString().slice(0, 10) === fixedDate.toISOString().slice(0, 10)) {
@@ -223,6 +246,13 @@ export class AdminbizoaazmanotComponent implements OnInit {
 				this.datesFilter = [...datesSet];
 
 				this.shouldShowCompanies = [...companiesSet].length;
+
+				if (this.goToDateOfAgent.agent && this.goToDateOfAgent.date) {
+					this.ChooseDate();
+					this.GetSpecificAgentAndDay(this.goToDateOfAgent.agent, new Date(this.goToDateOfAgent.date).toISOString(), 1);
+				}
+
+				
 			},
 			error: err => {
 				alert('ישנה תקלת תקשורת. נסו שנית מאוחר יותר');

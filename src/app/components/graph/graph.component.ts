@@ -178,7 +178,7 @@ export class GraphComponent implements OnInit,OnDestroy {
 
             this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x])
             this.Total += this.AdminSeeAgentsMain[x].sum1
-            data.columns.push([this.AdminSeeAgentsMain[x].agn, this.AdminSeeAgentsMain[x].sum1])
+            data.columns.push([this.AdminSeeAgentsMain[x].ag + ' - ' + this.AdminSeeAgentsMain[x].agn, this.AdminSeeAgentsMain[x].sum1])
 
           }
 
@@ -358,11 +358,14 @@ export class GraphComponent implements OnInit,OnDestroy {
           text: "מכירות יומי"
         },
         data: {...firstChartData,
-          onclick: (d, element) => {
+          onclick: (d, element, i) => {
 
-            console.log({d,element,day:this.dailyForm.controls.date.value});
+            const {name} = d
+
+            // console.log({d:d.name.split(' - ')[0],element,i});
 
 
+            console.log(this.chart.data())
 
             this._zone.run(() => {
               this.router.navigate(['admin-bizoa-azmanot'],{
@@ -370,7 +373,7 @@ export class GraphComponent implements OnInit,OnDestroy {
                   date:typeof this.dailyForm.controls.date.value === 'object'
                   ? this.dailyForm.controls.date.value.toISOString().slice(0, 10)
                   : this.dailyForm.controls.date.value,
-                  agent:d.id}})
+                  agent:name.split(' - ')[0]}})
             })
 
 
@@ -450,7 +453,7 @@ export class GraphComponent implements OnInit,OnDestroy {
 
           this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x])
           this.Total += this.AdminSeeAgentsMain[x].sum1
-          columns.push([this.AdminSeeAgentsMain[x].agn, this.AdminSeeAgentsMain[x].sum1])
+          columns.push([this.AdminSeeAgentsMain[x].ag + ' - ' + this.AdminSeeAgentsMain[x].agn, this.AdminSeeAgentsMain[x].sum1])
 
         }
 

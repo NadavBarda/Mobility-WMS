@@ -15,6 +15,10 @@ interface Product extends AllProducts {
   ChangeDiscount?: number;
   ChangePrice?: number;
 	ShowPrice?: number|string;
+	ItemExtra2?: number|string;
+	ItemExtra3?: number|string;
+	ItemExtra4?: number|string;
+	ItemExtra5?: number|string;
 	DocNetPrice:number|string;
 	passedCustGroup?:boolean;
 }
@@ -3675,21 +3679,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	  this.shouldDisableChangingInputs ||
 	  this.shouldDisableChangingClickingFunctions) return
 
-
-
+	  const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88
 
 
 		  const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 		  if (!order) {
 
-			 if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
+			 if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0)) ) {
 
 				this.StockAlert = true
 
 			 }
 
-			 if ((BS === 2 || BS === 4) && Stock <= 0) {
+			 if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
 
 				this.StockAlert = true
 
@@ -3965,18 +3968,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.FormReset()
 
+		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88
+
 
 		const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 		if (!order) {
 
-		  if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 &&  this._ss.BlockMlayParam3 === true)) && Stock <= 0) {
+		  if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 &&  this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
 
 			 this.StockAlert = true
 
 		  }
 
-		  if ((BS === 2 || BS === 4) && Stock <= 0) {
+		  if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
 
 			 this.StockAlert = true
 
@@ -4005,11 +4010,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			 this.handleTeudaCreateDate()
 
 			 const order = this.AllOrder[this.AllOrder.length - 1]
-
-			 // TODO remove these lines after version V626.2
-			 order.PKD = PKD
-			 order.CPP = CPP
-
 
 			 product.Price = MinPrice
 			 order.ChangeDiscount = 0
@@ -4109,15 +4109,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
+		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88
+
 		if (!order) {
 
-		  if ((BS === 1 || BS === 6|| BS === 5 || (BS === 3 &&  this._ss.BlockMlayParam3 === true)) && Stock < docquantity) {
+		  if ((BS === 1 || BS === 6|| BS === 5 || (BS === 3 &&  this._ss.BlockMlayParam3 === true)) && (Stock < docquantity || (isRallyanceWithDoctype88 && product.ItemExtra5 < docquantity))) {
 
 			 this.StockAlert = true
 
 		  }
 
-		  if ((BS === 2 || BS === 4) && Stock < docquantity) {
+		  if ((BS === 2 || BS === 4) && (Stock < docquantity || (isRallyanceWithDoctype88 && product.ItemExtra5 < docquantity))) {
 
 			 this.StockAlert = true
 
@@ -4161,7 +4163,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		} else {
 
-		  if (BS === 1 && Stock < docquantity) {
+		  if (BS === 1 && (Stock < docquantity || (isRallyanceWithDoctype88 && product.ItemExtra5 < docquantity))) {
 			 this.StockAlert = true
 		  } else {
 			 order.TeudaQuantity = docquantity
@@ -4236,6 +4238,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.dis = 0
 	 }
 
+	 const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88
+
+
 	 const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 	 if (MinPrice > changePriceInput.value && (BM === 1 || BM === 3 ) &&changePriceInput.value && this._ss.CheckMinPrice !== 1  && !this.shouldOverrideAgentProductQuantities) {
@@ -4265,13 +4270,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (!order ) {
 
-		  if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock <= 0) {
+		  if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
 
 			 this.StockAlert = true
 
 		  }
 
-		  if ((BS === 2 || BS === 4) && Stock <= 0  && !this.shouldOverrideAgentProductQuantities) {
+		  if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))  && !this.shouldOverrideAgentProductQuantities) {
 
 			 this.StockAlert = true
 
@@ -4392,7 +4397,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   MinAlertChangeDiscount = false
-  ChangeDiscountFunction(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, NetPrice, ItemPicName, BD, BP, BM, qt, BS) {
+  ChangeDiscountFunction(Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, NetPrice, ItemPicName, BD, BP, BM, qt, BS,ItemExtra5) {
 
 	 this.form.controls['ChangePrice'].reset()
 	 if (this.form.controls['ChangeDiscount'].value > 100) {
@@ -4444,17 +4449,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
+		const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
+
 
 
 		if (!order) {
 
-		  if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
+		  if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && ItemExtra5 <= 0))) {
 
 			 this.StockAlert = true
 
 		  }
 
-		  if ((BS === 2 || BS === 4) && Stock <= 0  && !this.shouldOverrideAgentProductQuantities) {
+		  if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && ItemExtra5 <= 0))  && !this.shouldOverrideAgentProductQuantities) {
 
 			 this.StockAlert = true
 
@@ -4587,16 +4594,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		  const existingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
+		  const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
+
 		  if (!existingOrder) {
 
-			 if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock <= 0) {
+			 if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
 
 				this.StockAlert = true
 
 			 }
 
 
-			 if ((BS === 2||BS === 4) && Stock <= 0) {
+			 if ((BS === 2||BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
 
 				this.StockAlert = true
 
@@ -4706,26 +4715,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   HearaProduct(product) {
 
-	const {Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS} = product
+	const {Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP} = product
 
 	 const existingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
+	 const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
+
 	 if (!existingOrder) {
 
-		if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
+		if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) &&  (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
 
 		  this.StockAlert = true
 
 		}
 
-		if ((BS === 2 || BS === 4) && Stock <= 0) {
+		if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
 
 		  this.StockAlert = true
 
 		} else {
 
 		  this.AllOrder.push({
-			 Stock, ProductId, Product_Name, Price, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemPack, ItemBarcode,
+			 Stock, ProductId, Product_Name, Price, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemPack, ItemBarcode,PKD, CPP,
 			 TeudaQuantity: 0,
 			 TeudaPackQuantity: 0,
 			 TeudaBonusQuantity: 0,
@@ -4741,42 +4752,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			 IfChangePriceOrDisc: 0,
 			 PermPrice: Price,
 			 PriceInInput: Price,
+			 StatusInsertItem: this.Mode === false ? "OFFLINE" : "ONLINE",
 		  })
 
 		  this.handleTeudaNum()
 		  this.handleTeudaCreateDate()
-
-		  const order = this.AllOrder[this.AllOrder.length - 1];
-
-		  order.PKD = product.PKD
-		  order.CPP = product.CPP
-
-		  order.StatusInsertItem = this.Mode === false ? "OFFLINE" : "ONLINE"
-
-
-		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
-
 		}
-
 
 	 } else {
-
-		if (this.form.controls['HearaForProduct'].value !== null) {
-		  if (this.form.controls['HearaForProduct'].value.length === 0) {
-
-			 existingOrder.TeudaItemRemark = "אין הערה"
-			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
-		  } else {
-
-			 existingOrder.TeudaItemRemark = this.form.controls['HearaForProduct'].value
-			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
-		  }
-		}
-
+		existingOrder.TeudaItemRemark = this.form.controls['HearaForProduct'].value ? this.form.controls['HearaForProduct'].value : "אין הערה"
 	 }
+
+	 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
 	 setTimeout(() => {
 		this.GeneralFunction()
@@ -4790,15 +4777,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 const data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
+	 const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
+
 	 if (data === undefined) {
 
-		if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
+		if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
 
 		  this.StockAlert = true
 
 		}
 
-		if ((BS === 2 || BS === 4) && Stock <= 0 && !this.shouldOverrideAgentProductQuantities) {
+		if ((BS === 2 || BS === 4) &&  (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
 
 		  this.StockAlert = true
 
@@ -4887,17 +4876,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
+		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88
+
 		if (!data) {
 
 
 		  // TODO does this logic need to be separated from other one?
-		  if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && Stock <= 0) {
+		  if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) &&  (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
 
 			 this.StockAlert = true
 
 		  }
 
-		  if ((BS === 2 || BS === 4) && Stock <= 0 && !this.shouldOverrideAgentProductQuantities) {
+		  if ((BS === 2 || BS === 4) &&  (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
 
 			 this.StockAlert = true
 
@@ -4945,7 +4936,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		  let check = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity
 
-		  if (BS === 1 && Stock === check) {
+		  if (BS === 1 && (Stock === check || (isRallyanceWithDoctype88 && product.ItemExtra5 === check))) {
 			 this.StockAlert = true
 			 yehidotInput.reset()
 			 arizotInput.reset()
@@ -5080,16 +5071,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
+		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88
+
+
 		if (data === undefined) {
 
-		  if ((BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock < ItemPack && !this.shouldOverrideAgentProductQuantities) {
+		  if ((BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) &&  (Stock < ItemPack || (isRallyanceWithDoctype88 && product.ItemExtra5 < ItemPack)) && !this.shouldOverrideAgentProductQuantities) {
 
 			 this.StockAlert = true
 			 yehidotInput.reset()
 			 arizotInput.reset()
 		  }
 
-		  if ((BS === 1 || BS === 4) && Stock < ItemPack && !this.shouldOverrideAgentProductQuantities) {
+		  if ((BS === 1 || BS === 4) &&  (Stock < ItemPack || (isRallyanceWithDoctype88 && product.ItemExtra5 < ItemPack)) && !this.shouldOverrideAgentProductQuantities) {
 
 			 this.StockAlert = true
 			 yehidotInput.reset()
@@ -5138,8 +5132,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		  let check = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity + ItemPack
 
-		  if (BS === 1 && Stock < check && !this.shouldOverrideAgentProductQuantities) {
-
+		  if (BS === 1 && (Stock < check || (isRallyanceWithDoctype88 && product.ItemExtra5 < check)) && !this.shouldOverrideAgentProductQuantities) {
 			 this.StockAlert = true
 			 yehidotInput.reset()
 			 arizotInput.reset()
@@ -5267,9 +5260,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 } else {
 
-		let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
-
-		const yehidotInput = this.form.controls['Yehidot']
+		 
+		 const yehidotInput = this.form.controls['Yehidot']
 		const arizotInput = this.form.controls['Arizot']
 
 
@@ -5287,17 +5279,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		}
 
-		if (!data) {
+		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88
+
+		const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
+
+		if (!order) {
 
 
-		  if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock < yehidotInput.value  && !this.shouldOverrideAgentProductQuantities) {
-
+			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock < yehidotInput.value || (isRallyanceWithDoctype88 && product.ItemExtra5 < yehidotInput.value))  && !this.shouldOverrideAgentProductQuantities) {
+				
 			 this.StockAlert = true
 			 yehidotInput.reset()
 			 arizotInput.reset()
 		  }
 
-		  if ((BS === 2 || BS === 4) && Stock < yehidotInput.value  && !this.shouldOverrideAgentProductQuantities) {
+		  if ((BS === 2 || BS === 4) && (Stock < yehidotInput.value || (isRallyanceWithDoctype88 && product.ItemExtra5 < yehidotInput.value))  && !this.shouldOverrideAgentProductQuantities) {
 
 			 this.StockAlert = true
 			 yehidotInput.reset()
@@ -5345,7 +5341,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		} else {
 
-		  if (BS === 1 && Stock < yehidotInput.value + (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack)  && !this.shouldOverrideAgentProductQuantities) {
+			const quantitiesCheck = yehidotInput.value + (order.TeudaPackQuantity * ItemPack) 
+
+		  if (BS === 1 && (Stock < quantitiesCheck || (isRallyanceWithDoctype88 && product.ItemExtra5 < quantitiesCheck))  && !this.shouldOverrideAgentProductQuantities) {
 			 this.StockAlert = true
 			 yehidotInput.reset()
 			 arizotInput.reset()
@@ -5463,16 +5461,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 }
 
+	 const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88
+
+
 	 if (!order) {
 
-		if ((BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && Stock < ArizotInput.value * ItemPack) {
+		if ((BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock < ArizotInput.value * ItemPack || (isRallyanceWithDoctype88 && product.ItemExtra5 < ArizotInput.value * ItemPack))) {
 		  this.StockAlert = true
 		  YehidotInput.reset()
 		  ArizotInput.reset()
 		}
 
 
-		if ((BS === 1 || BS === 4) && Stock < ArizotInput.value * ItemPack) {
+		if ((BS === 1 || BS === 4) &&  (Stock < ArizotInput.value * ItemPack || (isRallyanceWithDoctype88 && product.ItemExtra5 < ArizotInput.value * ItemPack))) {
 		  this.StockAlert = true
 		  YehidotInput.reset()
 		  ArizotInput.reset()
@@ -5519,7 +5520,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 } else {
 
-		if (BS === 1 && Stock < ArizotInput.value * ItemPack + order.TeudaQuantity) {
+		const calculatedQuantities = ArizotInput.value * ItemPack + order.TeudaQuantity
+
+		if (BS === 1 && (Stock < calculatedQuantities || (isRallyanceWithDoctype88 && product.ItemExtra5 < calculatedQuantities) )) {
 		  this.StockAlert = true
 		  YehidotInput.reset()
 		  ArizotInput.reset()
@@ -5912,6 +5915,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			 const splitValue = productSearchValue.split(' ')
 
+			 const tempArr = []
+
 				for (let i = 0; i < arrayToSearch.length; i++) {
 				  let counter = 0;
 
@@ -5944,12 +5949,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						  counter++
 						}
 					 }
-				  }
-
-				  if (counter === splitValue.length) {
-					 this.AllProducts.push(arrayToSearch[i])
-				  }
+					 
+					 if (counter >= splitValue.length) {
+						// rank exact matches higher in search
+						if (Product_Name.indexOf(productSearchValue) > -1 && this._ss.CustomerInformation.SearchLogic === '1'){
+							tempArr.push(arrayToSearch[i])
+						} else {
+							this.AllProducts.push(arrayToSearch[i])
+						}
 				}
+			}
+		}
+
+		// rank exact matches higher in search
+		if (tempArr.length){
+			this.AllProducts = [...tempArr,...this.AllProducts]
+		}
 
 			 }
 
