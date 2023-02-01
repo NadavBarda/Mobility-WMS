@@ -82,7 +82,7 @@
           </div>
           <div class="client-order__item-row row" *ngIf="t.Docname">
             <span class="client-order__item-title">סוג תעודה:</span>
-            <span class="client-order__item-text client-order__item-text_bold" dir="rtl">{{t.Docname}}</span>
+            <span class="client-order__item-text client-order__item-text_bold" dir="rtl" [ngStyle]="{color:t.TeudaType === 7 ? 'red':null}">{{t.Docname}}</span>
             <span class="client-order__item-text"></span>
           </div>
           <div class="client-order__item-row row">
