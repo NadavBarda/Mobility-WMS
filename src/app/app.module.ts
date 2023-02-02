@@ -99,6 +99,7 @@ import { BrandsTableComponent } from './components/brands-table/brands-table.com
 import { GroupSalesAllComponent } from './components/group-sales-all/group-sales-all.component';
 import { DownloadProgressInterceptor } from './Interceptors/http-interceptor.interceptor';
 import { ShowProductPipe } from './Pipes/show-product.pipe';
+import { DailyInvoicesComponent } from './components/daily-invoices/daily-invoices.component';
 
 @NgModule({
 	declarations: [
@@ -188,6 +189,7 @@ import { ShowProductPipe } from './Pipes/show-product.pipe';
 		BrandsTableComponent,
 		GroupSalesAllComponent,
   ShowProductPipe,
+  DailyInvoicesComponent,
 	],
 	imports: [
 		BrowserModule,

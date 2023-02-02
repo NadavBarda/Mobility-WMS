@@ -32,6 +32,14 @@
 						<span class="report-dashboard__item-text">ביצועים חברה</span>
 					</div>
 
+					<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="hasInvoiceQuery"
+					 (click)="router.navigate(['daily-invoices-admin'])">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">ביצועים חשבוניות</span>
+					</div>
+
 					<div class="report-dashboard__item report-dashboard__item_products col" (click)="checkIfHasMultipleCompanys('admin-bizoa-teudot')">
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/performence-icon.svg" alt="photo" />

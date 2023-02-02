@@ -255,7 +255,7 @@
 				<div style="padding:1rem;">
 					<form (ngSubmit)="handleSubmitEmail()">
 
-						<mat-radio-group color="primary" dir="rtl" [formControl]="emailRadios">
+						<mat-radio-group color="primary" [ngClass]="{'radio-group': windowWidth > 768}" dir="rtl" [formControl]="emailRadios">
 							<mat-radio-button [value]="true" [disabled]="!clientHasEmail">{{OneClientInfo.CustEmail || OneClientInfo.CustEMail || 'לא נמצאה כתובת לקוח'}}</mat-radio-button>
 							<mat-radio-button [value]="false">
 								<mat-form-field>

@@ -1,10 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { DateAdapter } from '@angular/material/core';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { IDropdownSettings } from 'ng-multiselect-dropdown';
+import { Users } from 'src/app/Interfaces/users';
 
 @Component({
 	selector: 'app-adminbizoaazmanot',
@@ -18,9 +20,17 @@ export class AdminbizoaazmanotComponent implements OnInit {
 	public AgentPerDate;
 	public AgentPerDateOne;
 	public AdminSeeAgentsMain;
+
+	agents = new FormControl<{ AgentID: string; UserName: string }[]>([]);
+
+
 	public form = this._fb.group({
 		Date: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
+		ClientSearch: ['', Validators.required],
+		Company: ['', Validators.required],
+		agents: this.agents,
 	});
+
 	public TodayDate = new Date();
 
 	shouldShowCompanies = 0;
@@ -38,6 +48,12 @@ export class AdminbizoaazmanotComponent implements OnInit {
 	destroy$ = new Subject<void>();
 
 	goToDateOfAgent:{agent?:string;date?:string;} = {}
+
+	dropdownList: Users[] = [];
+	dropdownSettings: IDropdownSettings = {};
+
+	checkedArray = [];
+	checkedArray$ = new BehaviorSubject(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
 
 	//==============================================================================================================================================>
 
@@ -75,6 +91,14 @@ export class AdminbizoaazmanotComponent implements OnInit {
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+
+			this.dropdownSettings = {
+				idField: 'AgentID',
+				textField: 'UserName',
+				selectAllText: 'סמן הכל',
+				unSelectAllText: 'הוצא סימון',
+				itemsShowLimit: 1,
+			};
 
 			if (this._ss.CustomerInformation.Submanagers == '1') {
 				if (!this._ss.agentsOfSubmanager.length) {
@@ -121,7 +145,7 @@ export class AdminbizoaazmanotComponent implements OnInit {
 
 		let fixedDate;
 
-		if (!this.goToDateOfAgent.date) {	
+		if (!this.goToDateOfAgent.date) {
 			fixedDate = new Date(this.form.controls['Date'].value);
 			fixedDate.setHours(+2);
 		} else {
@@ -207,7 +231,8 @@ export class AdminbizoaazmanotComponent implements OnInit {
 		});
 	}
 
-	getAgentList() {
+	async getAgentList() {
+		// await this.handleGetAgentsList();
 		this._ss.GetAgentsList(this.agentsToGet).subscribe({
 			next: (res: any) => {
 				if (!res.recordset || !res.recordset.length) {
@@ -252,7 +277,7 @@ export class AdminbizoaazmanotComponent implements OnInit {
 					this.GetSpecificAgentAndDay(this.goToDateOfAgent.agent, new Date(this.goToDateOfAgent.date).toISOString(), 1);
 				}
 
-				
+
 			},
 			error: err => {
 				alert('ישנה תקלת תקשורת. נסו שנית מאוחר יותר');
@@ -260,4 +285,67 @@ export class AdminbizoaazmanotComponent implements OnInit {
 			},
 		});
 	}
+
+
+	async handleGetAgentsList() {
+		try {
+			this.dropdownList = await this.getAgentsList();
+		} catch (error) {}
+	}
+
+	async getAgentsList() {
+		return await new Promise<Users[]>((resolve, rej) => {
+			this._ss
+				.GetAllAgents()
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'object' && res.recordset) {
+							res.recordset.sort((a, b) => +a.AgentID - +b.AgentID);
+							return resolve(res.recordset);
+						}
+
+						rej();
+					},
+					error: err => {
+						console.log({ err });
+						rej();
+					},
+				});
+		});
+	}
+
+
+	handleAdvancedSearch(action: 'clear' | 'all' | 'single') {
+		this.form.controls['ClientSearch'].setValue('');
+
+		// if (action !== 'single') {
+		// 	this.AllClients = this.AllClientsSearch;
+		// } else {
+		// 	if (this.agents.value && this.agents.value.length) {
+		// 		this.AllClients = this.AllClientsSearch.filter(client => {
+		// 			for (const a of client.agent) {
+		// 				if (this.agents.value.find(ag => ag.AgentID === a)) {
+		// 					return true;
+		// 				}
+		// 			}
+		// 			return false;
+		// 		});
+		// 	}
+		// }
+
+		// this.refreshSubjects('allClientsSum');
+	}
+
+
+	handleCheck(client) {
+		const included = this.checkedArray.findIndex(checked => checked.ClientId === client.ClientId);
+		if (included > -1) {
+			this.checkedArray.splice(included, 1);
+		} else {
+			this.checkedArray.push(client);
+		}
+		this.checkedArray$.next(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
+	}
+
 }

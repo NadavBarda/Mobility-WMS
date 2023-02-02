@@ -11,6 +11,7 @@ import { Mismachim } from '../Interfaces/mismachim';
 import { AllReclamationsResponse, ReclamationReasonsResponse } from '../Interfaces/reclamations';
 import { BrandResponse } from '../Interfaces/brand-response';
 import { CompaniesResponse } from '../Interfaces/companies';
+import { Invoices } from '../Interfaces/invoices';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
@@ -80,7 +81,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V627.2"
+   VersionNumber = "V627.3"
 
    SaveTeudotDohot = null
 
@@ -1315,6 +1316,16 @@ export class StoreService {
 
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments-admin/${groupID}/products`,{params:{month,year}})
 
+  }
+
+  getDailyInvoices(agents=[],Company=0){
+    const params = {Company}
+
+    if(agents.length){
+      params['agents'] = agents.join(',')
+    }
+
+    return this.http.get<ResponseFromExpress<Invoices>>(`${this.CustomerInformation.CustServer}/mobil/admin/reports/daily-invoices/`,{params})
   }
 
   //=====================================================================================================================================================================================================================================================================>
