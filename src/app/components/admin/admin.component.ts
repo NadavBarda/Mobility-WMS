@@ -21,6 +21,8 @@ export class AdminComponent implements OnInit {
 
 	hasBrandsTablesAndQuery = false;
 
+	hasInvoiceQuery = false;
+
 	async ngOnInit() {
 		window.scrollTo(0, 0);
 
@@ -48,6 +50,11 @@ export class AdminComponent implements OnInit {
 		if (res2.ok) {
 			this.hasBrandsTablesAndQuery = true;
 		}
+
+		// const res3 = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/admin/reports/daily-invoices`);
+		// if (res3.status === 400) {
+		// 	this.hasInvoiceQuery = true;
+		// }
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 

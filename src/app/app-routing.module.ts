@@ -58,6 +58,7 @@ import { DohotBizoimAgentDivisionComponent } from './components/dohot-bizoim-age
 import { AgentSalesProductsQuantitiesDatesComponent } from './components/agent-sales-products-quantities-dates/agent-sales-products-quantities-dates.component';
 import { BrandsTableComponent } from './components/brands-table/brands-table.component';
 import { GroupSalesAllComponent } from './components/group-sales-all/group-sales-all.component';
+import { DailyInvoicesComponent } from './components/daily-invoices/daily-invoices.component';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
@@ -91,6 +92,8 @@ const routes: Routes = [
 	{ path: 'clients', component: ClientsComponent },
 	{ path: 'client-teudot', component: ClientteudotComponent },
 	{ path: 'client-teudot-each', component: ClientteudoteachComponent },
+	{ path: 'daily-invoices', component: DailyInvoicesComponent },
+	{ path: 'daily-invoices-admin', component: DailyInvoicesComponent },
 	{ path: 'daily-report', component: DailyreportComponent },
 	{ path: 'daily-report-each', component: DailyreporteachComponent },
 	{ path: 'dashboard-receipts', component: DashboardReceiptsComponent },

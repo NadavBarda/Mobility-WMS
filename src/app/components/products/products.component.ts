@@ -5260,7 +5260,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 } else {
 
-		 
+
 		 const yehidotInput = this.form.controls['Yehidot']
 		const arizotInput = this.form.controls['Arizot']
 
@@ -5287,7 +5287,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
 			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock < yehidotInput.value || (isRallyanceWithDoctype88 && product.ItemExtra5 < yehidotInput.value))  && !this.shouldOverrideAgentProductQuantities) {
-				
+
 			 this.StockAlert = true
 			 yehidotInput.reset()
 			 arizotInput.reset()
@@ -5341,7 +5341,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		} else {
 
-			const quantitiesCheck = yehidotInput.value + (order.TeudaPackQuantity * ItemPack) 
+			const quantitiesCheck = yehidotInput.value + (order.TeudaPackQuantity * ItemPack)
 
 		  if (BS === 1 && (Stock < quantitiesCheck || (isRallyanceWithDoctype88 && product.ItemExtra5 < quantitiesCheck))  && !this.shouldOverrideAgentProductQuantities) {
 			 this.StockAlert = true
@@ -5533,17 +5533,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 		}
 
-	 }
+	}
 
 
-	 if (ArizotInput.value === null || ArizotInput.value === 0) {
+		if (ArizotInput.value === null || ArizotInput.value === 0) {
 
-		this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0
 		this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
 		this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
 		localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-	 }
+	}
 
 	 if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity === 0) {
 		//
@@ -5949,7 +5949,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						  counter++
 						}
 					 }
-					 
+
 					 if (counter >= splitValue.length) {
 						// rank exact matches higher in search
 						if (Product_Name.indexOf(productSearchValue) > -1 && this._ss.CustomerInformation.SearchLogic === '1'){
