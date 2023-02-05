@@ -33,3 +33,12 @@ export interface InvoicesDisplay {
 	agent:string;
 	agentname:string;
  }
+
+ export interface InvoicesDisplay2 extends InvoicesDisplay {
+	clientID:string;
+	clientName:string;
+	totalSum:number;
+	invoiceID:string;
+	invoiceType:number;
+	invoiceTypeName:string;
+ }

@@ -3,8 +3,8 @@ import { FormBuilder } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Subject, takeUntil } from 'rxjs';
-import { Invoices, InvoicesDisplay } from 'src/app/Interfaces/invoices';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { Invoices, InvoicesDisplay, InvoicesDisplay2 } from 'src/app/Interfaces/invoices';
 import { StoreService } from 'src/app/services/store.service';
 
 @Component({
@@ -13,8 +13,12 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./daily-invoices.component.scss'],
 })
 export class DailyInvoicesComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>) //  private _acr:ActivatedRoute
-	{}
+	constructor(
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		private _date: DateAdapter<any, 'he-IL'>, //  private _acr:ActivatedRoute
+	) {}
 
 	public AdminSeeAgents;
 	public AgentPerDate;
@@ -30,7 +34,10 @@ export class DailyInvoicesComponent implements OnInit {
 	invoicesMapped: { [DocDocNum: string]: Invoices[] } = {};
 
 	invoicesDisplay: InvoicesDisplay[] = [];
-	invoicesDisplay$ = new Subject<InvoicesDisplay[]>();
+	invoicesDisplay$ = new BehaviorSubject<InvoicesDisplay[]>(this.invoicesDisplay);
+
+	secondPage: InvoicesDisplay2[] = [];
+	secondPage$ = new BehaviorSubject<InvoicesDisplay2[]>(this.secondPage);
 
 	shouldShowCompanies = 0;
 
@@ -51,6 +58,8 @@ export class DailyInvoicesComponent implements OnInit {
 	isAdmin = location.pathname.includes('admin');
 
 	agents = [];
+
+	loading = true;
 
 	//==============================================================================================================================================>
 
@@ -283,21 +292,19 @@ export class DailyInvoicesComponent implements OnInit {
 				console.log({ next });
 
 				this.invoicesDisplay$.next(next);
+
+				this.loading = false;
 			},
+			error: err => {
+				alert('ישנה תקלת תקשורת, נסו שנית מאוחר יותר');
+				console.log(err);
+				history.back();
+			}
 		});
 
 		return;
 		this._ss.GetAgentsList(this.agentsToGet).subscribe({
 			next: (res: any) => {
-				if (!res.recordset || !res.recordset.length) {
-					alert('ישנה תקלת תקשורת. נסו שנית מאוחר יותר');
-					history.back();
-				}
-
-				this.AdminSeeAgents = [];
-				this.AdminSeeAgentsMain = res.recordset;
-				// this.AdminSeeAgentsMain = this.AdminSeeAgents;
-
 				const companiesSet: Set<number> = new Set();
 				const datesSet: Set<string> = new Set();
 
@@ -336,5 +343,30 @@ export class DailyInvoicesComponent implements OnInit {
 				history.back();
 			},
 		});
+	}
+
+	showInvoices(agent: string) {
+		const date = new Date().toISOString().slice(0, 10);
+
+		console.log({ agent });
+
+		this.secondPage = this.invoicesDisplay
+			.filter(invoice => invoice.agent === agent && invoice.date.toString().slice(0, 10) === date)
+			.map(invoice => ({
+				...invoice,
+				clientID: invoice.Invoice[0].ClientId,
+				clientName: invoice.Invoice[0].Client_Name,
+				invoiceID: invoice.Invoice[0].DocDocNum,
+				invoiceType: invoice.Invoice[0].DocDocType,
+				invoiceTypeName: invoice.Invoice[0].DocName,
+				totalSum: invoice.Invoice[0].DocTotalSum,
+			}));
+
+		this.First = false;
+		this.Second = true;
+
+		console.log(this.secondPage);
+
+		this.secondPage$.next(this.secondPage);
 	}
 }

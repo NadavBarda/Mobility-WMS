@@ -31,8 +31,10 @@
 			  <mat-datepicker #picker ></mat-datepicker>
 			</mat-form-field> -->
 			<!-- <button mat-raised-button (click)="ResetDate()" style="height:50%;align-self: center;" color="primary">כל המכירות</button> -->
-			<div style="margin-top: 10px;font-size: 15.5px;font-weight: 425;">סה"כ: {{this.Total | number:'1.0-2':'en-US'}}
+			<div style="margin-top: 10px;font-size: 15.5px;font-weight: 425;" *ngIf="First">
+				סה"כ: {{this.Total | number:'1.0-2':'en-US'}}
 			</div>
+			<h1 *ngIf="loading">טוען...</h1>
 		 </div>
 	  </form>
 
@@ -54,7 +56,7 @@
 			  </tr>
 			</thead>
 			<tbody class="report-table__table-body">
-			  <tr *ngFor="let inv of invoicesDisplay$ | async">
+			  <tr *ngFor="let inv of invoicesDisplay$ | async" (click)="showInvoices(inv.agent)">
 				 <td class="report-table__table-body-quantity">{{inv.agent + ' - ' + inv.agentname}}</td>
 				 <td class="report-table__table-body-quantity">{{inv.sum | number:'1.0-2':'en-US'}}</td>
 				 <td class="report-table__table-body-quantity">{{inv.date}}</td>
@@ -62,27 +64,23 @@
 			  </tr>
 			</tbody>
 		 </table>
-	  </div>
 
-	  <div class="report-table__row report-table__row_full-width" *ngIf="Second === true">
-		 <table class="report-table__table" cellspacing="0">
+		 <table class="report-table__table" cellspacing="0" *ngIf="Second === true">
 			<thead class="report-table__table-head">
 			  <tr>
-				 <th class="report-table__table-head-quantity">שם לקוח</th>
-				 <th class="report-table__table-head-quantity">קוד לקוח</th>
+				 <th class="report-table__table-head-quantity">לקוח</th>
 				 <th class="report-table__table-head-quantity">סה"כ תעודות</th>
 				 <th class="report-table__table-head-quantity">מספר תעודה</th>
 				 <th class="report-table__table-head-quantity">סוג תעודה</th>
 			  </tr>
 			</thead>
 			<tbody class="report-table__table-body">
-			  <tr *ngFor="let asa of AgentPerDate">
+			  <tr *ngFor="let inv of secondPage$ | async">
 			  <!-- <tr *ngFor="let asa of AgentPerDate" (click)="GetOneAzmanaAgentAdmonDate(asa.tn)"> -->
-				 <td class="report-table__table-body-quantity">{{asa.cn}}</td>
-				 <td class="report-table__table-body-quantity">{{asa.cl}}</td>
-				 <td class="report-table__table-body-quantity">{{asa.sum1 | number:'1.0-2':'en-US'}}</td>
-				 <td class="report-table__table-body-quantity">{{asa.tn}}</td>
-				 <td class="report-table__table-body-quantity">{{asa.dn}}</td>
+				 <td class="report-table__table-body-quantity">{{inv.clientID + ' - ' + inv.clientName}}</td>
+				 <td class="report-table__table-body-quantity">{{inv.totalSum | number:'1.0-2':'en-US'}}</td>
+				 <td class="report-table__table-body-quantity">{{inv.invoiceID}}</td>
+				 <td class="report-table__table-body-quantity">{{inv.invoiceTypeName}}</td>
 			  </tr>
 			</tbody>
 		 </table>
