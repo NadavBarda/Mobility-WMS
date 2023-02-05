@@ -25,9 +25,8 @@
 <!-- start report table markup -->
 <section class="report-table">
 	<div class="content">
-		<div class="report-table__row report-table__row_between" style="margin-top: 200px; justify-content: center"
-			[ngStyle]="{ 'margin-top.px': isAdmin ? 200 : 100 }">
-			<div class="fixed-header" *ngIf="isAdmin">
+		<div class="report-table__row report-table__row_between" style="margin-top: 200px; justify-content: center">
+			<div class="fixed-header" *ngIf="isAdmin;else nonAdminBlock">
 				<!-- <div class="report-table__button" (click)="showFilterPopup = true">סינון</div> -->
 				<div class="box" style="max-height:60px">
 					<form [formGroup]="form" style="width: 150px">
@@ -44,10 +43,17 @@
 				</div>
 				<div class="box">
 					<div class="report-table-popup__label-title">סה"כ סומנו</div>
-					<strong style="direction: ltr">{{ this.checkedArray$ | async | number : '1.0-2' : 'en-US'
-						}}</strong>
+					<strong style="direction: ltr">{{ this.checkedArray$ | async | number : '1.0-2' : 'en-US' }}</strong>
 				</div>
 			</div>
+			<ng-template #nonAdminBlock>
+				<div class="fixed-header">
+					<div class="box" style="border:none;">
+						<div class="report-table-popup__label-title">סה"כ חובות</div>
+						<strong>{{ this.allClientsSum$ | async | number : '1.0-2' : 'en-US' }}</strong>
+					</div>
+				</div>
+			</ng-template>
 
 			<!-- <table style="font-size: 17px; position: fixed; top: 170px; z-index: 999; max-width: 430px" [ngStyle]="{ 'z-index': showFilterPopup ? '99' : '999' }" *ngIf="isAdmin">
 				<tr>

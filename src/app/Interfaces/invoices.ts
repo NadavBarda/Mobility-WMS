@@ -30,4 +30,6 @@ export interface InvoicesDisplay {
 	Invoice: Invoices[];
 	date: string;
 	sum: number;
+	agent:string;
+	agentname:string;
  }

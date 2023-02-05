@@ -7,7 +7,7 @@
 			  style="color:white;font-size: 18px;">חזרה</span>
 		 </div>
 		 <div class="header__title col">
-			מכירות יומי
+			חשבוניות יומי
 		 </div>
 		 <div class="header__burger col image">
 			<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
@@ -24,24 +24,17 @@
 	  <form [formGroup]="form" dir="rtl">
 		 <div class="row flex gap">
 
-			<mat-form-field color="primary" style="max-width:30%">
+			<!-- <mat-form-field color="primary" style="max-width:30%">
 			  <mat-label>לפי תאריך</mat-label>
 			  <input readonly="true" formControlName="Date" (dateChange)="ChooseDate()" matInput [matDatepicker]="picker" [matDatepickerFilter]="dateFilterFunction" (click)="picker.open()" />
 			  <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
 			  <mat-datepicker #picker ></mat-datepicker>
-			</mat-form-field>
-			<button mat-raised-button (click)="ResetDate()" style="height:50%;align-self: center;" color="primary">כל המכירות</button>
+			</mat-form-field> -->
+			<!-- <button mat-raised-button (click)="ResetDate()" style="height:50%;align-self: center;" color="primary">כל המכירות</button> -->
 			<div style="margin-top: 10px;font-size: 15.5px;font-weight: 425;">סה"כ: {{this.Total | number:'1.0-2':'en-US'}}
 			</div>
 		 </div>
 	  </form>
-
-	  <!-- <form [formGroup]="form" (change)="ChooseDate()" style="margin-top: 10px;">
-		 <input type="date" > <button (click)="ResetDate()" style="margin-right: 10px;">כל
-			המכירות</button>
-		 <div style="margin-top: 10px;font-size: 15.5px;font-weight: 425;">סה"כ: {{this.Total | number:'1.0-2':'en-US'}}
-		 </div>
-	  </form> -->
 
 
 	  <div class="report-table__row report-table__row_between">
@@ -50,12 +43,11 @@
 	  <div class="report-table__row">
 	  </div>
 
-	  <div class="report-table__row report-table__row_full-width" *ngIf="First === true">
-		 <table class="report-table__table" cellspacing="0">
+	  <div class="report-table__row report-table__row_full-width">
+		 <table class="report-table__table" cellspacing="0" *ngIf="First">
 			<thead class="report-table__table-head">
 			  <tr>
-				 <!-- <th class="report-table__table-head-quantity">שם סוכן</th> -->
-				 <!-- <th class="report-table__table-head-quantity">קוד סוכן</th> -->
+				 <th class="report-table__table-head-quantity">סוכן</th>
 				 <th class="report-table__table-head-quantity">סה"כ יומי</th>
 				 <th class="report-table__table-head-quantity">תאריך</th>
 				 <th class="report-table__table-head-quantity" *ngIf="shouldShowCompanies>1">חברה</th>
@@ -63,11 +55,9 @@
 			</thead>
 			<tbody class="report-table__table-body">
 			  <tr *ngFor="let inv of invoicesDisplay$ | async">
-				 <!-- <td class="report-table__table-body-quantity">{{inv.agn.toString().slice(0,10)}}</td> -->
-				 <!-- <td class="report-table__table-body-quantity">{{inv.}}</td> -->
+				 <td class="report-table__table-body-quantity">{{inv.agent + ' - ' + inv.agentname}}</td>
 				 <td class="report-table__table-body-quantity">{{inv.sum | number:'1.0-2':'en-US'}}</td>
-				 <td class="report-table__table-body-quantity">
-					{{inv.date.toString().slice(8,10)}}.{{inv.date.toString().slice(5,7)}}.{{inv.date.toString().slice(0,4)}}</td>
+				 <td class="report-table__table-body-quantity">{{inv.date}}</td>
 				 <!-- <td class="report-table__table-body-quantity" *ngIf="shouldShowCompanies>1">{{inv.cm}}</td> -->
 			  </tr>
 			</tbody>
@@ -86,7 +76,8 @@
 			  </tr>
 			</thead>
 			<tbody class="report-table__table-body">
-			  <tr *ngFor="let asa of AgentPerDate" (click)="GetOneAzmanaAgentAdmonDate(asa.tn)">
+			  <tr *ngFor="let asa of AgentPerDate">
+			  <!-- <tr *ngFor="let asa of AgentPerDate" (click)="GetOneAzmanaAgentAdmonDate(asa.tn)"> -->
 				 <td class="report-table__table-body-quantity">{{asa.cn}}</td>
 				 <td class="report-table__table-body-quantity">{{asa.cl}}</td>
 				 <td class="report-table__table-body-quantity">{{asa.sum1 | number:'1.0-2':'en-US'}}</td>

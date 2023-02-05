@@ -124,6 +124,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	destroy$ = new Subject<void>();
 
+	totalOpenTeudot:{count:number,sum:number} = {count:0,sum:0}
+
 
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
@@ -737,6 +739,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				const ls = localStorage.getItem('AllOrder' + ClientId + doc + company);
 
 				if (ls) {
+					const parsed = JSON.parse(ls);
+					console.log({parsed});
+					this.totalOpenTeudot.sum += parsed.reduce((a,b)=> a + +b.TeudaTotalRow, 0);
+					this.totalOpenTeudot.count += 1
 					let Type = 'הזמנה';
 					if (doc === '7') Type = 'הצעת מחיר';
 					if (doc === '74') Type = 'ת. החזרה';

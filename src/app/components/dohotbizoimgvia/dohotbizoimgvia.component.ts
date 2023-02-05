@@ -43,6 +43,8 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 	agentsForAdmin = [];
 
+	allClients = [];
+
 	//=====================================================================================================================================================================================================================================================================>
 	//=====================================================================================================================================================================================================================================================================>
 
@@ -114,6 +116,10 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 			this.AllProductsSearch = this.AllProducts;
 		} else {
 			this.router.navigate(['clients']);
+		}
+
+		if (localStorage.getItem('AllClients')){
+			this.allClients = JSON.parse(decompress(localStorage.getItem('AllClients')));
 		}
 	}
 
