@@ -51,10 +51,10 @@ export class AdminComponent implements OnInit {
 			this.hasBrandsTablesAndQuery = true;
 		}
 
-		// const res3 = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/admin/reports/daily-invoices`);
-		// if (res3.status === 400) {
-		// 	this.hasInvoiceQuery = true;
-		// }
+		const res3 = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/daily-invoices`);
+		if (res3.status === 400) {
+			this.hasInvoiceQuery = true;
+		}
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 

@@ -310,6 +310,44 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
     }
   }
 
+  sortArr = [true, true, true, false];
+
+	sort(valueToSortBy: string, arrayToSort: string) {
+		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
+		let bool: boolean, i: number;
+
+		switch (valueToSortBy) {
+			case 'tot':
+				i = 0;
+				break;
+			case 'ltot':
+				i = 1;
+				break;
+			case 'ahuz':
+				i = 2;
+				break;
+			case 'cn':
+				i = 3;
+				break;
+
+			default:
+				console.log('I should never return');
+				return;
+		}
+		bool = this.sortArr[i];
+		this.sortArr = this.sortArr.map(_ => false);
+
+		this.sortArr[0] = bool;
+
+		if (bool) {
+			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(b[valueToSortBy], a[valueToSortBy]));
+		} else {
+			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(a[valueToSortBy], b[valueToSortBy]));
+		}
+
+		this.sortArr[i] = !bool;
+	}
+
 
 }
 //=====================================================================================================================================================================================================================================================================>

@@ -81,7 +81,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V627.3"
+   VersionNumber = "V627.4"
 
    SaveTeudotDohot = null
 
@@ -1325,7 +1325,7 @@ export class StoreService {
       params['agents'] = agents.join(',')
     }
 
-    return this.http.get<ResponseFromExpress<Invoices>>(`${this.CustomerInformation.CustServer}/mobil/admin/reports/daily-invoices/`,{params})
+    return this.http.get<ResponseFromExpress<Invoices>>(`${this.CustomerInformation.CustServer}/mobil/reports/daily-invoices/`,{params})
   }
 
   //=====================================================================================================================================================================================================================================================================>
