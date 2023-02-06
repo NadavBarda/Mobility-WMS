@@ -34,6 +34,8 @@ export class DailyreportComponent implements OnInit {
 
   docTypes = []
 
+  docTypeControl = this._fb.control('')
+
   ngOnInit(): void {
 
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -86,7 +88,7 @@ export class DailyreportComponent implements OnInit {
       for (const name of this.allDoctypeNames) {
         teudaNames.add(name.DocName)
 
-        if ([...teudaNames].length > len) {
+        if (teudaNames.size > len) {
           this.doctypeNamesShrinked.push({ DocName: name.DocName, DocType: name.DocType })
           len++
         }
@@ -137,9 +139,6 @@ export class DailyreportComponent implements OnInit {
           //      )
 
           this.Loading = false
-          setTimeout(() => {
-            this.GeneralFunction()
-          }, 100);
 
         }
       )
@@ -150,13 +149,9 @@ export class DailyreportComponent implements OnInit {
       for (let x = 0; x < this.Teudot.length; x++) {
         this.TotalDay += this.Teudot[x].TeudaTotalSum
       }
-      setTimeout(() => {
-        this.GeneralFunction()
-      }, 100);
     }
 
   }
-  //==========================================================================================================================================================>
   public Changedatatest
   public MoveToTeudaEach(TeudaNum, Status, Company) {
     this.Loading = true
@@ -193,23 +188,19 @@ export class DailyreportComponent implements OnInit {
 
   }
 
-  //==========================================================================================================================================================>
+
+  filterByDocType(doctype){
+
+    this.form.controls['Date'].setValue('')
+
+    this.Teudot = this.Today.filter(td => td.TeudaType === +doctype.target.value)
+  }
 
 
   public BackToHome() {
 
     this.router.navigate(['home'])
 
-  }
-
-  public GeneralFunction() {
-    // for(let x =0;x<this.Teudot.length;x++){
-    //   if(this.Teudot[x].Status === 0){
-    //     this.document.getElementById("Status"+this.Teudot[x].TeudaNum).innerHTML = "בטיפול"
-    //     this.document.getElementById("Status"+this.Teudot[x].TeudaNum).style.color = " #59C4F2"
-
-    //   }
-    // }
   }
 
   public Refresh() {
@@ -240,6 +231,8 @@ export class DailyreportComponent implements OnInit {
     for (let x = 0; x < this.Teudot.length; x++) {
       this.TotalDay += this.Teudot[x].TeudaTotalSum
     }
+
+    this.docTypeControl.setValue(null)
 
   }
 

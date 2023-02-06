@@ -147,6 +147,16 @@ export class HomeComponent implements OnInit {
 
 		this.online = window.navigator.onLine;
 
+		(async ()=>{
+			if (this.online) return;
+
+			const res = await fetch('https://www.bankhapoalim.co.il');
+
+			if (res.ok){
+				this.online = true;
+			}
+		})()
+
 		// if (this.CustomerInformation?.CustNum == '19998' || this._ss.CustomerInformation?.CustNum == '19998'){
 		//   localStorage.clear()
 		//   alert('חברה חסומה')
