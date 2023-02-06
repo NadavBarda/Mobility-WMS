@@ -404,13 +404,24 @@
 					<div class="order-popup__header-title">בחר</div>
 				</div>
 				<div class="order-popup__content">
-					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px">
-						<div class="order-popup__row-first" (click)="OpenOrdersClients()">
-							<div class="order-popup__content-title">תעודות פתוחות ({{this.totalOpenTeudot.count}})</div>
-							<div class="order-popup__content-title" *ngIf="this.totalOpenTeudot.sum"> - {{this.totalOpenTeudot.sum}}</div>
+					<div class="order-popup__row" style="margin-top: 25px">
+					<!-- <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px"> -->
+
+						<!-- don't show arrow and don't react to click if no open teudot -->
+						<div class="order-popup__row-first" (click)="isOpenTeudotMenuOpen = !this.totalOpenTeudot.count.all ? false : !isOpenTeudotMenuOpen">
+						<!-- <div class="order-popup__row-first" (click)="OpenOrdersClients()"> -->
+							<div class="order-popup__content-title">תעודות פתוחות ({{this.totalOpenTeudot.count.all}})</div>
+							<!-- <div class="order-popup__content-title" *ngIf="this.totalOpenTeudot.sum"> - {{this.totalOpenTeudot.sum}}</div> -->
 							<!-- <div class="order-popup__content-number"></div> -->
-							<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+							<div class="order-popup__content-arrow" *ngIf="this.totalOpenTeudot.count.all" [ngClass]="{'open':isOpenTeudotMenuOpen}"></div>
 						</div>
+					</div>
+					<div class="order-popup__row-drawer" [ngClass]="{'expanded':isOpenTeudotMenuOpen}">
+						<div>
+								<h3 (click)="OpenOrdersClients()">סה"כ: {{this.totalOpenTeudot.sum.all}}</h3>
+								<h3 (click)="OpenOrdersClients('orders')">רגילות: {{this.totalOpenTeudot.sum.orders}}</h3>
+								<h3 (click)="OpenOrdersClients('returns')">החזרות: {{this.totalOpenTeudot.sum.returns}}</h3>
+							</div>
 					</div>
 
 					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px">

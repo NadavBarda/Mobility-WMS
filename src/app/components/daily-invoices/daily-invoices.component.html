@@ -22,7 +22,7 @@
 	<div class="content">
 
 	  <form [formGroup]="form" dir="rtl">
-		 <div class="row flex gap">
+		 <div class="row flex gap flex-wrap">
 
 			<!-- <mat-form-field color="primary" style="max-width:30%">
 			  <mat-label>לפי תאריך</mat-label>
@@ -30,28 +30,40 @@
 			  <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
 			  <mat-datepicker #picker ></mat-datepicker>
 			</mat-form-field> -->
+			<mat-form-field color="primary">
+				<mat-label>תקופה</mat-label>
+				<mat-error *ngIf="form.controls.from.invalid">תאריך אינו תקין</mat-error>
+				<mat-date-range-input [rangePicker]="picker" [min]="dates.min" [max]="dates.max" (click)="picker.open()" [disabled]="loading || Second || Third">
+					<input matStartDate readonly="true" formControlName="from" />
+					<input matEndDate readonly="true" formControlName="to" (dateChange)="changeDate()" />
+				</mat-date-range-input>
+				<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+				<mat-date-range-picker #picker></mat-date-range-picker>
+			</mat-form-field>
+
+			<button mat-raised-button  [disabled]="loading || Second || Third" (click)="ResetDate()" style="height:50%;align-self: center;" color="primary">היום</button>
 			<!-- <button mat-raised-button (click)="ResetDate()" style="height:50%;align-self: center;" color="primary">כל המכירות</button> -->
-			<div style="margin-top: 10px;font-size: 15.5px;font-weight: 425;" *ngIf="First">
+			<div style="margin-top: 10px;font-size: 15.5px;font-weight: 425;" *ngIf="!loading">
 				סה"כ: {{this.Total | number:'1.0-2':'en-US'}}
 			</div>
-			<h1 *ngIf="loading">טוען...</h1>
-		 </div>
-	  </form>
+		</div>
+	</form>
 
 
-	  <div class="report-table__row report-table__row_between">
+	<div class="report-table__row report-table__row_between">
 
-	  </div>
-	  <div class="report-table__row">
-	  </div>
+	</div>
+	<div class="report-table__row">
+	</div>
 
-	  <div class="report-table__row report-table__row_full-width">
-		 <table class="report-table__table" cellspacing="0" *ngIf="First">
+	<div class="report-table__row report-table__row_full-width">
+		  <h1 *ngIf="loading">טוען...</h1>
+		 <table class="report-table__table" cellspacing="0" *ngIf="First && !loading">
 			<thead class="report-table__table-head">
 			  <tr>
 				 <th class="report-table__table-head-quantity">סוכן</th>
-				 <th class="report-table__table-head-quantity">סה"כ יומי</th>
-				 <th class="report-table__table-head-quantity">תאריך</th>
+				 <th class="report-table__table-head-quantity">סה"כ {{customDate ? 'תקופה' : 'יומי'}}</th>
+				 <th class="report-table__table-head-quantity" *ngIf="!customDate">תאריך</th>
 				 <th class="report-table__table-head-quantity" *ngIf="shouldShowCompanies>1">חברה</th>
 			  </tr>
 			</thead>
@@ -59,7 +71,7 @@
 			  <tr *ngFor="let inv of invoicesDisplay$ | async" (click)="showInvoices(inv.agent)">
 				 <td class="report-table__table-body-quantity">{{inv.agent + ' - ' + inv.agentname}}</td>
 				 <td class="report-table__table-body-quantity">{{inv.sum | number:'1.0-2':'en-US'}}</td>
-				 <td class="report-table__table-body-quantity">{{inv.date}}</td>
+				 <td class="report-table__table-body-quantity" *ngIf="!customDate">{{inv.date}}</td>
 				 <!-- <td class="report-table__table-body-quantity" *ngIf="shouldShowCompanies>1">{{inv.cm}}</td> -->
 			  </tr>
 			</tbody>
@@ -68,15 +80,14 @@
 		 <table class="report-table__table" cellspacing="0" *ngIf="Second === true">
 			<thead class="report-table__table-head">
 			  <tr>
-				 <th class="report-table__table-head-quantity">לקוח</th>
+				 <th class="report-table__table-head-quantity" style="width:150px;">לקוח</th>
 				 <th class="report-table__table-head-quantity">סה"כ תעודות</th>
 				 <th class="report-table__table-head-quantity">מספר תעודה</th>
 				 <th class="report-table__table-head-quantity">סוג תעודה</th>
 			  </tr>
 			</thead>
 			<tbody class="report-table__table-body">
-			  <tr *ngFor="let inv of secondPage$ | async">
-			  <!-- <tr *ngFor="let asa of AgentPerDate" (click)="GetOneAzmanaAgentAdmonDate(asa.tn)"> -->
+			  <tr *ngFor="let inv of secondPage$ | async" (click)="showOneInvoice(inv.invoiceID)">
 				 <td class="report-table__table-body-quantity">{{inv.clientID + ' - ' + inv.clientName}}</td>
 				 <td class="report-table__table-body-quantity">{{inv.totalSum | number:'1.0-2':'en-US'}}</td>
 				 <td class="report-table__table-body-quantity">{{inv.invoiceID}}</td>
@@ -84,39 +95,38 @@
 			  </tr>
 			</tbody>
 		 </table>
-	  </div>
 
-	  <div class="report-table__row report-table__row_full-width" *ngIf="Third === true">
-		 <table class="report-table__table" cellspacing="0">
+		 <table class="report-table__table" cellspacing="0" *ngIf="Third === true">
 			<thead class="report-table__table-head">
 			  <tr>
-				 <th class="report-table__table-head-code">שם פריט</th>
-				 <th class="report-table__table-head-code">קוד פריט</th>
-				 <th class="report-table__table-head-code"> יח</th>
-				 <th class="report-table__table-head-code"> אר</th>
-				 <th class="report-table__table-head-code"> כ. אר</th>
-				 <th class="report-table__table-head-code"> מחיר</th>
-				 <th class="report-table__table-head-code"> הנחה</th>
-				 <th class="report-table__table-head-code"> בונוס</th>
+				 <th class="report-table__table-head-code" style="width:150px;">שם פריט</th>
+				 <th class="report-table__table-head-code" style="width:150px;">קוד פריט</th>
+				 <th class="report-table__table-head-code" style="width:80px;"> יח</th>
+				 <th class="report-table__table-head-code" style="width:80px;"> אר</th>
+				 <!-- <th class="report-table__table-head-code"> כ. אר</th> -->
+				 <th class="report-table__table-head-code" style="width:90px;"> מחיר</th>
+				 <th class="report-table__table-head-code" style="width:80px;"> הנחה</th>
+				 <!-- <th class="report-table__table-head-code"> בונוס</th> -->
 				 <th class="report-table__table-head-code">הערה </th>
 
 			  </tr>
 			</thead>
 			<tbody class="report-table__table-body">
-			  <tr *ngFor="let asa of AgentPerDateOne">
-				 <td class="report-table__table-body-code">{{asa.itn}}</td>
-				 <td class="report-table__table-body-code">{{asa.it}}</td>
-				 <td class="report-table__table-body-code">{{asa.qt}}</td>
-				 <td class="report-table__table-body-code">{{asa.pk}}</td>
-				 <td class="report-table__table-body-code">{{asa.unt}}</td>
-				 <td class="report-table__table-body-code">{{asa.prc}}</td>
-				 <td class="report-table__table-body-code">{{asa.dsc}}</td>
-				 <td class="report-table__table-body-code">{{asa.bns}}</td>
-				 <td class="report-table__table-body-code">{{asa.rem}}</td>
+			  <tr *ngFor="let inv of thirdPage$ | async">
+				 <td class="report-table__table-body-code">{{inv.DocItemName}}</td>
+				 <td class="report-table__table-body-code">{{inv.DocItemCode}}</td>
+				 <td class="report-table__table-body-code">{{inv.DocQuantity}}</td>
+				 <td class="report-table__table-body-code">{{inv.DocPackQuantity}}</td>
+				 <!-- <td class="report-table__table-body-code">{{inv.doc}}</td> -->
+				 <td class="report-table__table-body-code">{{inv.DocTotalRow}}</td>
+				 <td class="report-table__table-body-code">{{inv.DocDiscount}}</td>
+				 <!-- <td class="report-table__table-body-code">{{inv.bonus}}</td> -->
+				 <td class="report-table__table-body-code">{{inv.DocItemRemark}}</td>
 			  </tr>
 			</tbody>
 		 </table>
 	  </div>
+
 	</div>
  </section>
  <!-- end report table markup -->

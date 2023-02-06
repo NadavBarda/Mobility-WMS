@@ -2185,6 +2185,11 @@
 	letter-spacing: 0;
 	background-color: #38d88b;
 	cursor: pointer;
+
+	&.invalid{
+		background:var(--invalid-color);
+		color:white;
+	}
 }
 
 .order-cart__popup-button_send {

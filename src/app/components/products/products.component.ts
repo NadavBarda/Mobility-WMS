@@ -4125,7 +4125,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		  } else {
 
-			 this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
+			 this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS,PKD,CPP,
 				PermPrice: Price,
 				TeudaQuantity: docquantity,
 				TeudaPackQuantity: 0,
@@ -4148,9 +4148,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			 this.handleTeudaCreateDate()
 
 			 const order = this.AllOrder[this.AllOrder.length - 1]
-
-			 order.PKD =PKD
-			 order.CPP = CPP
 
 			 // TODO typeof check might be redundant, needs checking
 			 if (typeof this.Mode === 'boolean'){
@@ -4794,7 +4791,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		} else {
 
 		  this.AllOrder.push({
-			 Stock, ProductId, Product_Name, Price, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemBarcode,
+			 Stock, ProductId, Product_Name, Price, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemBarcode,PKD,CPP,
 			 TeudaQuantity: 0,
 			 TeudaPackQuantity: 0,
 			 TeudaBonusPackQuantity: 0,
@@ -4817,9 +4814,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		  this.handleTeudaCreateDate()
 
 		  const order = this.AllOrder[this.AllOrder.length - 1];
-
-		  order.PKD = PKD
-		  order.CPP = CPP
 
 		  if (typeof this.Mode === 'boolean'){
 			order.StatusInsertItem = this.Mode ? "ONLINE" : "OFFLINE"
@@ -4862,9 +4856,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   YehidotPlus(product:Product) {
 
-	 const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount ,ChangePrice, passedCustGroup } = product
-
-	//  console.log(product.ChangePrice);
+	 const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount ,ChangePrice, passedCustGroup, PKD, CPP } = product
 
 	 if ((qt === 1 || qt === 2)  && !this.shouldOverrideAgentProductQuantities) return
 
@@ -4874,30 +4866,31 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		yehidotInput.reset()
 		arizotInput.reset()
 
-		let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88
 
-		if (!data) {
+		if (!order) {
 
 
 		  // TODO does this logic need to be separated from other one?
-		  if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) &&  (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
+		  if ((  BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) &&  (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
 
 			 this.StockAlert = true
 
 		  }
 
-		  if ((BS === 2 || BS === 4) &&  (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
+		  if ((BS === 1 || BS === 2 || BS === 4) &&  (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
 
 			 this.StockAlert = true
 
 		  } else {
+
 			 this.AllOrder.push({
-				Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
+				Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, PKD, CPP,
 				ArizotPrice: 0,
 				ChangePrice: 0,
-				TeudaQuantity: 1,
+				TeudaQuantity: BS === 1 ? 0 : 1,
 				ChangeDiscount: 0,
 				TeudaPackQuantity: 0,
 				TeudaBonusQuantity: 0,
@@ -4911,22 +4904,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				YehidotPrice: Price,
 				PriceInInput: Price,
 				PermPrice: Price,
+				StatusInsertItem: this.Mode ? "ONLINE" : "OFFLINE",
 			 })
 
 			 this.handleTeudaNum()
 			 this.handleTeudaCreateDate()
-
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
-
-			 if (this.Mode === false) {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
-			 }
-
-			 if (this.Mode === true) {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
-			 }
-
 
 			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 		  }
@@ -4934,17 +4916,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		} else {
 
-		  let check = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity
+		  const check = order.TeudaPackQuantity * ItemPack + order.TeudaQuantity
 
 		  if (BS === 1 && (Stock === check || (isRallyanceWithDoctype88 && product.ItemExtra5 === check))) {
+
 			 this.StockAlert = true
 			 yehidotInput.reset()
 			 arizotInput.reset()
 
 		  } else {
 
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity += 1
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+			 order.TeudaQuantity += 1
+			 order.YehidotPrice = order.TeudaQuantity * order.Price
 
 			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
@@ -5057,7 +5040,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   ArizotPlus(product:Product) {
 
-	 const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS,ChangeDiscount,ChangePrice } = product;
+	 const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS,ChangeDiscount,ChangePrice,PKD,CPP } = product;
 
 	 const arizotInput = this.form.controls['Arizot']
 	 const yehidotInput = this.form.controls['Yehidot']
@@ -5069,12 +5052,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		yehidotInput.reset()
 		arizotInput.reset()
 
-		let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88
 
 
-		if (data === undefined) {
+		if (!order) {
 
 		  if ((BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) &&  (Stock < ItemPack || (isRallyanceWithDoctype88 && product.ItemExtra5 < ItemPack)) && !this.shouldOverrideAgentProductQuantities) {
 
@@ -5088,9 +5071,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			 this.StockAlert = true
 			 yehidotInput.reset()
 			 arizotInput.reset()
+
 		  } else {
+
 			 this.AllOrder.push({
-				Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
+				Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS,PKD,CPP,
 				TeudaQuantity: 0,
 				TeudaPackQuantity: 1,
 				TeudaBonusQuantity: 0,
@@ -5107,22 +5092,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				DuplicateOrder: "false",
 				PermPrice: Price,
 				PriceInInput: Price,
+				StatusInsertItem: this.Mode ? "ONLINE" : "OFFLINE",
 			 })
 
 			 this.handleTeudaNum()
 			 this.handleTeudaCreateDate()
-
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
-
-			 if (this.Mode === false) {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
-			 }
-
-			 if (this.Mode === true) {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
-			 }
-
 
 			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
@@ -5130,16 +5104,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		} else {
 
-		  let check = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity + ItemPack
+		  const check = order.TeudaPackQuantity * ItemPack + order.TeudaQuantity + ItemPack
 
 		  if (BS === 1 && (Stock < check || (isRallyanceWithDoctype88 && product.ItemExtra5 < check)) && !this.shouldOverrideAgentProductQuantities) {
 			 this.StockAlert = true
 			 yehidotInput.reset()
 			 arizotInput.reset()
 		  } else {
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity += 1
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+			 order.TeudaPackQuantity += 1
+			 order.ArizotPrice = order.TeudaPackQuantity * ItemPack * order.Price
+
 			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
 		  }
@@ -5158,26 +5132,27 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 const { ProductId, ItemPack, qt, BD } = product
 
+	 const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-	 if ((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) {
+	 if (((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) || !order) return
 
-	 } else {
 
 		this.form.controls['Yehidot'].reset()
 		this.form.controls['Arizot'].reset()
 
-		let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		if (order.TeudaPackQuantity <= 0){
+			order.TeudaPackQuantity = 0
+			return
+		}
 
-		if (data !== undefined) {
 
-		  if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity !== 0) {
 
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity -= 1
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+			 order.TeudaPackQuantity -= 1
+			 order.ArizotPrice = order.TeudaPackQuantity * ItemPack * order.Price
+
 			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
-			 if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity === 0 && this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity === 0) {
+			 if (order.TeudaQuantity === 0 && order.TeudaPackQuantity === 0) {
 
 				const product = this.AllProducts.find(ob => ob.ProductId === ProductId);
 				if (product) {
@@ -5243,10 +5218,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			 setTimeout(() => {
 				this.GeneralFunction()
 			 }, 100);
-		  }
-		}
 
-	 }
+
+
+
 
 
   }
@@ -5254,7 +5229,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   YehidotInput(product:Product) {
 
-	 const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS,ChangeDiscount,ChangePrice } = product;
+	 const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS,ChangeDiscount,ChangePrice ,PKD,CPP} = product;
 
 	 if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
 
@@ -5286,7 +5261,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (!order) {
 
 
-			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock < yehidotInput.value || (isRallyanceWithDoctype88 && product.ItemExtra5 < yehidotInput.value))  && !this.shouldOverrideAgentProductQuantities) {
+			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)|| BS === 6) && (Stock < yehidotInput.value || (isRallyanceWithDoctype88 && product.ItemExtra5 < yehidotInput.value))  && !this.shouldOverrideAgentProductQuantities) {
 
 			 this.StockAlert = true
 			 yehidotInput.reset()
@@ -5295,13 +5270,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		  if ((BS === 2 || BS === 4) && (Stock < yehidotInput.value || (isRallyanceWithDoctype88 && product.ItemExtra5 < yehidotInput.value))  && !this.shouldOverrideAgentProductQuantities) {
 
+			console.log({BS,Stock});
+
 			 this.StockAlert = true
 			 yehidotInput.reset()
 			 arizotInput.reset()
 		  } else {
 
 			 this.AllOrder.push({
-				Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemPack,
+				Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemPack,PKD,CPP,
 				PermPrice: Price,
 				PriceInInput: Price,
 				ArizotPrice: 0,
@@ -5318,22 +5295,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				Ptve: this._ss.VersionNumber,
 				TeudaQuantity: yehidotInput.value,
 				YehidotPrice: Price * yehidotInput.value,
+				StatusInsertItem: this.Mode ? "ONLINE":"OFFLINE",
 			 })
 
 			 this.handleTeudaNum()
 			 this.handleTeudaCreateDate()
-
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP
-
-			 if (this.Mode === false) {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "OFFLINE"
-			 }
-
-			 if (this.Mode === true) {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].StatusInsertItem = "ONLINE"
-			 }
-
 
 			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
@@ -5348,8 +5314,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			 yehidotInput.reset()
 			 arizotInput.reset()
 		  } else {
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = yehidotInput.value
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = yehidotInput.value * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+			 order.TeudaQuantity = yehidotInput.value
+			 order.YehidotPrice = yehidotInput.value * order.Price
 			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 		  }
 
@@ -5378,26 +5344,26 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		  }, 2000);
 
 		  //
-		  let data = this.AllProducts.find(ob => ob.ProductId === ProductId);
-		  let data2 = this.testpop.find(ob => ob.ProductId === ProductId);
-		  if (data !== undefined) {
-			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaTotalRow = 0
-			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0
-			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0
-			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = 0
-			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ChangePrice = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].NetPrice
-			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].discount
+		  const product = this.AllProducts.find(ob => ob.ProductId === ProductId);
+		  const productInPopup = this.testpop.find(ob => ob.ProductId === ProductId);
+		  if (product) {
+			 product.TeudaTotalRow = 0
+			 product.TeudaQuantity = 0
+			 product.TeudaPackQuantity = 0
+			 product.TeudaBonusQuantity = 0
+			 product.ChangePrice = product.NetPrice
+			 product.ChangeDiscount = product.discount
 			 // if (BD === 0) {
 			 //   this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].NetPrice = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price
 			 // }
 		  }
-		  if (data2 !== undefined) {
-			 this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaTotalRow = 0
-			 this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0
-			 this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0
-			 this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].TeudaBonusQuantity = 0
-			 this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].ChangePrice = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].NetPrice
-			 this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].discount
+		  if (productInPopup) {
+			 productInPopup.TeudaTotalRow = 0
+			 productInPopup.TeudaQuantity = 0
+			 productInPopup.TeudaPackQuantity = 0
+			 productInPopup.TeudaBonusQuantity = 0
+			 productInPopup.ChangePrice = productInPopup.NetPrice
+			 productInPopup.ChangeDiscount = productInPopup.discount
 			 // if (BD === 0) {
 			 //   this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].NetPrice = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].Price
 			 // }
