@@ -147,6 +147,8 @@ export class HomeComponent implements OnInit {
 
 		this.online = window.navigator.onLine;
 
+		console.log(this.online);
+
 		(async ()=>{
 			if (this.online) return;
 
@@ -540,13 +542,7 @@ export class HomeComponent implements OnInit {
 	DisCode = false;
 
 	DisCodeFun() {
-		if (this.numberOfTimesPressed > 6) {
-			localStorage.clear();
-			setTimeout(() => {
-				window.location.reload();
-			}, 1000);
-			return;
-		}
+
 
 		const disCodeValue = this.form.controls['DisCodeForm'].value;
 		const customCode = this._ss.CustomerInformation.CustomLogoutCode;
@@ -741,10 +737,17 @@ export class HomeComponent implements OnInit {
 
 	numberOfTimesPressed = 0;
 	handleSecretDisconnect() {
-		if (this.numberOfTimesPressed < 6) {
+		if (this.numberOfTimesPressed < 12) {
 			this.numberOfTimesPressed++;
 		} else {
-			this.DisCode = true;
+			this.LoggoutPop = true;
+
+			localStorage.clear();
+			setTimeout(() => {
+				window.location.reload();
+
+			}, 1000);
+
 		}
 	}
 
