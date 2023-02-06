@@ -894,6 +894,28 @@
   width: 100%;
 }
 
+.order-popup__row-drawer{
+  max-height: 0;
+  // display: flex;
+  width:100%;
+  background: #e8e8e8;
+  transition: all .3s;
+  overflow: hidden;
+
+
+  &.expanded{
+    max-height: 50vh;
+  }
+
+  & h3{
+    direction:rtl;
+    border-bottom: 1px solid white;
+    margin: 0;
+    padding:10px 3rem;
+    cursor: pointer;
+  }
+}
+
 .order-popup__content-image {
   width: 32px;
   height: 32px;
@@ -903,7 +925,7 @@
 }
 
 .order-popup__content-title {
-  max-width: 120px;
+  max-width: 160px;
   margin-left: 5px;
   font-size: 14px;
   font-style: normal;
@@ -966,16 +988,20 @@
 
 .order-popup__content-arrow {
   position: absolute;
-  top: 20px;
-  left: 15px;
-  width: 14px;
-  height: 8px;
+  bottom: 1rem;
+  left: 1rem;
+  width: 16px;
+  height: 9px;
   background-image: url("/assets/images/select-arrow.svg");
   background-repeat: no-repeat;
   background-size: cover;
-  transform: rotate(0deg);
+  transform: rotate(90deg);
   transition: all 0.3s;
   cursor: pointer;
+
+  &.open{
+    transform: rotate(0);
+  }
 }
 
 .order-popup__content-arrow_gray {

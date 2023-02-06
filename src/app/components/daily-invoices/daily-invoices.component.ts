@@ -17,7 +17,8 @@ export class DailyInvoicesComponent implements OnInit {
 		public _ss: StoreService,
 		public router: Router,
 		public _fb: FormBuilder,
-		private _date: DateAdapter<any, 'he-IL'>, //  private _acr:ActivatedRoute
+		private _date: DateAdapter<any, 'he-IL'>,
+		//  private _acr:ActivatedRoute,
 	) {}
 
 	public AdminSeeAgents;
@@ -25,7 +26,8 @@ export class DailyInvoicesComponent implements OnInit {
 	public AgentPerDateOne;
 	public AdminSeeAgentsMain;
 	public form = this._fb.group({
-		Date: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
+		from: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
+		to: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
 	});
 	public TodayDate = new Date();
 
@@ -39,9 +41,18 @@ export class DailyInvoicesComponent implements OnInit {
 	secondPage: InvoicesDisplay2[] = [];
 	secondPage$ = new BehaviorSubject<InvoicesDisplay2[]>(this.secondPage);
 
+	thirdPage: Invoices[] = [];
+	thirdPage$ = new BehaviorSubject<Invoices[]>(this.thirdPage);
+
 	shouldShowCompanies = 0;
 
 	agentsToGet = [];
+
+	dates = {max: new Date().toISOString().slice(0, 10), min: (()=> {
+		const date = new Date();
+		date.setDate(-60);
+		return date.toISOString().slice(0, 10);
+	})()}
 
 	datesFilter = [new Date().toISOString().slice(0, 10)];
 
@@ -60,6 +71,8 @@ export class DailyInvoicesComponent implements OnInit {
 	agents = [];
 
 	loading = true;
+
+	customDate = false;
 
 	//==============================================================================================================================================>
 
@@ -136,33 +149,37 @@ export class DailyInvoicesComponent implements OnInit {
 	//==============================================================================================================================================>
 	public Total = 0;
 
-	// public ChooseDate() {
-	// 	this.Total = 0;
+	public ResetDate() {
+		this.loading = true;
+		const date = new Date().toISOString().slice(0, 10);
 
-	// 	this.AdminSeeAgents = [];
+		const next: InvoicesDisplay[] = Object.values(
+			this.invoicesDisplay
+				.filter(invoice => invoice.date.toString().slice(0, 10) === date)
+				.reduce((acc, invoice) => {
+					if (!acc[invoice.agent]) {
+						acc[invoice.agent] = {};
+						acc[invoice.agent].sum = 0 + invoice.sum;
+						acc[invoice.agent].date = invoice.date.toString().slice(0, 10).split('-').reverse().join('/');
+						acc[invoice.agent].agent = invoice.agent;
+						acc[invoice.agent].agentname = invoice.agentname;
+					} else {
+						acc[invoice.agent].sum += invoice.sum;
+					}
+					return acc;
+				}, {}),
+		);
 
-	// 	let fixedDate;
+		this.Total = next.reduce((a, b) => a + b.sum, 0);
 
-	// 	if (!this.goToDateOfAgent.date) {
-	// 		fixedDate = new Date(this.form.controls['Date'].value);
-	// 		fixedDate.setHours(+2);
-	// 	} else {
-	// 		fixedDate = new Date(this.goToDateOfAgent.date);
-	// 	}
+		this.invoicesDisplay$.next(next);
 
-	// 	for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
-	// 		if (this.AdminSeeAgentsMain[x].td.toString().slice(0, 10) === fixedDate.toISOString().slice(0, 10)) {
-	// 			this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
-	// 			this.Total += this.AdminSeeAgentsMain[x].sum1;
-	// 		}
-	// 	}
-	// }
+		this.form.controls.from.setValue(this.dates.max)
+		this.form.controls.to.setValue(this.dates.max)
 
-	// public ResetDate() {
-	// 	this.AdminSeeAgents = this.AdminSeeAgentsMain;
-	// 	this.form.controls['Date'].reset();
-	// 	this.Total = this.AdminSeeAgents.reduce((a, b) => a + b.sum1, 0);
-	// }
+		this.loading = false;
+		this.customDate = false;
+	}
 
 	public First = true;
 	public Second = false;
@@ -178,11 +195,25 @@ export class DailyInvoicesComponent implements OnInit {
 		if (this.Second === true) {
 			this.First = true;
 			this.Second = false;
+
+			const sub = this.invoicesDisplay$.subscribe(
+				res => {
+					this.Total = res.reduce((a, b) => a + b.sum, 0);
+					sub.unsubscribe();
+				}
+			)
 		}
 
 		if (this.Third === true) {
 			this.Second = true;
 			this.Third = false;
+
+			const sub = this.secondPage$.subscribe(
+				res => {
+					this.Total = res.reduce((a, b) => a + b.sum, 0);
+					sub.unsubscribe();
+				}
+			)
 		}
 
 		if (this.Fourth === true) {
@@ -190,44 +221,7 @@ export class DailyInvoicesComponent implements OnInit {
 			this.Fourth = false;
 		}
 	}
-	//==============================================================================================================================================>
 
-	// public GetSpecificAgentAndDay(ag, td, cm) {
-	// 	this.First = false;
-	// 	this.Second = true;
-	// 	this.AgentPerDate = [];
-
-	// 	this._ss.GetSpecificAgentAndDayService(ag, td, cm).subscribe({
-	// 		next: (res: any) => {
-	// 			if (!res.recordset || !res.recordset.length) {
-	// 				alert('לא נמצאו נתונים לתאריך זה');
-	// 				this.First = true;
-	// 				this.Second = false;
-	// 				return;
-	// 			}
-
-	// 			this.AgentPerDate = res;
-	// 			this.AgentPerDate = this.AgentPerDate.recordset;
-	// 		},
-	// 		error: err => {
-	// 			alert('שגיאת שרת');
-	// 			this.First = true;
-	// 			this.Second = false;
-	// 			return;
-	// 		},
-	// 	});
-	// }
-	//==============================================================================================================================================>
-	// public GetOneAzmanaAgentAdmonDate(tn) {
-	// 	this.Second = false;
-	// 	this.Third = true;
-	// 	this.AgentPerDateOne = [];
-
-	// 	this._ss.GetOneAzmanaAgentAdmonDateService(tn).subscribe(res => {
-	// 		this.AgentPerDateOne = res;
-	// 		this.AgentPerDateOne = this.AgentPerDateOne.recordset;
-	// 	});
-	// }
 
 	getInvoices() {
 		this._ss.getDailyInvoices(this.agentsToGet).subscribe({
@@ -240,10 +234,19 @@ export class DailyInvoicesComponent implements OnInit {
 
 				this.invoices = res.recordset;
 
-				const agentsSet = new Set();
+				const agentsSet: Set<string> = new Set();
+				const datesSet: Set<string> = new Set();
+
 
 				this.invoices.reduce((acc, invoice) => {
 					agentsSet.add(invoice.AgentID);
+
+					const fixedDate = new Date(invoice.DocCreateDate);
+					// fixedDate.setHours(-2);
+
+					const cutDate = fixedDate.toISOString().slice(0, 10);
+
+					datesSet.add(fixedDate.toISOString().slice(0, 10));
 
 					if (agentsSet.size > this.agents.length) {
 						this.agents.push({ agentid: invoice.AgentID, agentname: invoice.AgentName });
@@ -255,6 +258,8 @@ export class DailyInvoicesComponent implements OnInit {
 					return acc;
 				}, this.invoicesMapped);
 
+				this.datesFilter = [...datesSet];
+
 				console.log(this.agents);
 
 				this.invoicesDisplay = Object.entries(this.invoicesMapped).map(([key, entry]) => ({
@@ -263,7 +268,7 @@ export class DailyInvoicesComponent implements OnInit {
 					date: entry[0].DocCreateDate,
 					agent: entry[0].AgentID,
 					agentname: entry[0].AgentName,
-					sum: entry.reduce((a, b) => a + b.DocTotalRow, 0),
+					sum: entry[0].DocTotalSum,
 				}));
 
 				console.log(this.invoicesDisplay);
@@ -301,57 +306,22 @@ export class DailyInvoicesComponent implements OnInit {
 				history.back();
 			}
 		});
-
-		return;
-		this._ss.GetAgentsList(this.agentsToGet).subscribe({
-			next: (res: any) => {
-				const companiesSet: Set<number> = new Set();
-				const datesSet: Set<string> = new Set();
-
-				const todayCutDate = Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-');
-
-				for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
-					// Boy do I love Set. Much faster than .filter
-					companiesSet.add(this.AdminSeeAgentsMain[x].cm);
-
-					const fixedDate = new Date(this.AdminSeeAgentsMain[x].td);
-					fixedDate.setHours(-2);
-
-					const cutDate = fixedDate.toISOString().slice(0, 10);
-
-					datesSet.add(fixedDate.toISOString().slice(0, 10));
-
-					const unchangedDate = new Date(this.AdminSeeAgentsMain[x].td).toISOString().slice(0, 10);
-
-					if (unchangedDate === todayCutDate) {
-						this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
-					}
-				}
-				this.Total = this.AdminSeeAgents.reduce((a, b) => a + b.sum1, 0);
-
-				this.datesFilter = [...datesSet];
-
-				this.shouldShowCompanies = [...companiesSet].length;
-
-				if (this.goToDateOfAgent.agent && this.goToDateOfAgent.date) {
-					// this.ChooseDate();
-					// this.GetSpecificAgentAndDay(this.goToDateOfAgent.agent, new Date(this.goToDateOfAgent.date).toISOString(), 1);
-				}
-			},
-			error: err => {
-				alert('ישנה תקלת תקשורת. נסו שנית מאוחר יותר');
-				history.back();
-			},
-		});
 	}
 
 	showInvoices(agent: string) {
 		const date = new Date().toISOString().slice(0, 10);
 
+		this.Total = 0;
+
 		console.log({ agent });
 
+		const twoHours = 1000 * 60 * 60 * 2;
+
 		this.secondPage = this.invoicesDisplay
-			.filter(invoice => invoice.agent === agent && invoice.date.toString().slice(0, 10) === date)
+			.filter(invoice => invoice.agent === agent &&
+				(this.customDate
+					? new Date(invoice.date).getTime() >= new Date(this.form.controls.from.value).getTime() - twoHours && new Date(invoice.date).getTime() <= new Date(this.form.controls.to.value).getTime() + twoHours
+					: invoice.date.toString().slice(0, 10) === date))
 			.map(invoice => ({
 				...invoice,
 				clientID: invoice.Invoice[0].ClientId,
@@ -362,11 +332,71 @@ export class DailyInvoicesComponent implements OnInit {
 				totalSum: invoice.Invoice[0].DocTotalSum,
 			}));
 
+			this.Total = this.secondPage.reduce((a, b) => a + b.totalSum, 0);
+
 		this.First = false;
 		this.Second = true;
 
 		console.log(this.secondPage);
 
 		this.secondPage$.next(this.secondPage);
+	}
+
+	showOneInvoice(invoiceID: string) {
+
+		const arr = this.secondPage.find(invoice => invoice.invoiceID === invoiceID);
+
+		if (!arr) {
+			alert('ישנה תקלה, לא ניתן להציג פרטים')
+			return;
+		}
+
+		this.thirdPage = arr.Invoice;
+
+		this.Total = arr.totalSum;
+
+		this.Second = false;
+		this.Third = true;
+
+		console.log(this.thirdPage);
+
+		this.thirdPage$.next(this.thirdPage);
+
+	}
+
+	changeDate(){
+		if (!this.form.controls.to.value) return
+
+		this.customDate = new Date(this.form.controls.from.value).getTime() !== new Date(this.form.controls.to.value).getTime();
+
+		this.loading = true;
+		// const date = new Date().toISOString().slice(0, 10);
+
+		const twoHours = 1000 * 60 * 60 * 2;
+
+		const next: InvoicesDisplay[] = Object.values(
+			this.invoicesDisplay
+				.filter(invoice => new Date(invoice.date).getTime() >= new Date(this.form.controls.from.value).getTime() - twoHours && new Date(invoice.date).getTime() <= new Date(this.form.controls.to.value).getTime() + twoHours)
+				.reduce((acc, invoice) => {
+					if (!acc[invoice.agent]) {
+						acc[invoice.agent] = {};
+						acc[invoice.agent].sum = 0 + invoice.sum;
+						acc[invoice.agent].date = invoice.date.toString().slice(0, 10).split('-').reverse().join('/');
+						acc[invoice.agent].agent = invoice.agent;
+						acc[invoice.agent].agentname = invoice.agentname;
+					} else {
+						acc[invoice.agent].sum += invoice.sum;
+					}
+					return acc;
+				}, {}),
+		);
+
+		this.Total = next.reduce((a, b) => a + b.sum, 0);
+
+		this.invoicesDisplay$.next(next);
+
+		this.loading = false;
+
+		console.log({next,date:[new Date(this.form.controls.from.value).toISOString(),new Date(this.form.controls.to.value).toISOString()]});
 	}
 }
