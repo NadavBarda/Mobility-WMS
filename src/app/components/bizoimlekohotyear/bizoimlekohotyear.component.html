@@ -192,6 +192,15 @@
           {{bizoimEach2Average$ | async | number : '1.0-2'}}
         </span>
       </div>
+      <!-- <div class="box">
+        <mat-form-field color="primary" appearance="fill" dir="rtl">
+          <mat-label>סוכנים</mat-label>
+            <mat-select [formControl]="agentsControl" multiple>
+              <mat-option *ngFor="let a of agents" value="{{ a }}">{{ a }}</mat-option>
+            </mat-select>
+
+        </mat-form-field>
+      </div> -->
     </div>
 
     <div class="report-table__row report-table__row_full-width" style="margin-right: 0px;">

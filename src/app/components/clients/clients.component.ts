@@ -134,6 +134,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
+		console.log('ngOnInit', performance.now());
 		if (localStorage.getItem('AllClients') === null) {
 			alert('אנא עדכן נתונים');
 			this.router.navigate(['home']);
@@ -167,7 +168,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.WorkOfflineShow = true;
 		}
 
-		if (localStorage.getItem('UserName') === null && localStorage.getItem('AgentId') === null) this.router.navigate(['login']);
+		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId') ) this.router.navigate(['login']);
+
+		console.log('before ls check', performance.now());
 
 		if (localStorage.getItem('Updating') === null) {
 			const ls = localStorage.getItem('SpecPriceSs');
@@ -178,35 +181,47 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this._ss.AllProductsPricess = JSON.parse(decompress(ls2));
 			}
 
-			this._ss.FilterMigvan = [];
+			console.log('ls check 1', performance.now());
+			
+			if (!this._ss.FilterMigvan || !this._ss.FilterMigvan.length){
+				this._ss.FilterMigvan = [];
 
-			const ls3 = localStorage.getItem('_ss.FilterMigvan');
-
-			if (ls3 !== null) {
-				this._ss.FilterMigvan = JSON.parse(decompress(ls3));
+				
+				const ls3 = localStorage.getItem('_ss.FilterMigvan');
+				
+				console.log('ls check 1.5', performance.now());
+				
+				if (ls3 !== null) {
+					this._ss.FilterMigvan = JSON.parse(decompress(ls3));
+					console.log(this._ss.FilterMigvan);
+				}
 			}
-
+			
+			console.log('ls check 2', performance.now());
 			this._ss.Mehironim = [];
-
+			
 			const ls4 = localStorage.getItem('_ss.Mehironim');
 
 			if (ls4 !== null) {
 				this._ss.Mehironim = JSON.parse(decompress(ls4));
 			}
-
+			console.log('ls check 3', performance.now());
+			
 			const ls5 = localStorage.getItem('AllProducts');
-
+			
 			if (ls5 !== null) {
 				this._ss.ProductCompany = JSON.parse(decompress(ls5));
 			}
+			console.log('ls check 4', performance.now());
 		}
-
+		
 		const docTypeFromLS = localStorage.getItem('AllDocTypesSave');
-
+		
 		if (docTypeFromLS) {
 			this.AllDocTypesSave = JSON.parse(decompress(docTypeFromLS));
 		}
-
+		
+		console.log('ls check 5', performance.now());
 		if (localStorage.getItem('Admin') !== null) {
 			// if (this._ss?.CustomerInformation?.CustNum == '30000'){
 			//   this.Admin = true
@@ -275,6 +290,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 
 		if (localStorage.getItem('lastupdate') === null) this.router.navigate(['home']);
+
+		console.log('after ls check', performance.now());
 
 		this.Datetwo = JSON.parse(localStorage.getItem('lastupdate'));
 		this.datedate = this.Date.toString().slice(0, 10);

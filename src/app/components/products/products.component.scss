@@ -195,8 +195,8 @@
 			&__item {
 				min-height: 184px;
 
-				&.without-quantities{
-					min-height:130px
+				&.without-quantities {
+					min-height: 130px;
 				}
 
 				&-info {
@@ -351,8 +351,8 @@
 					line-height: 16px;
 					letter-spacing: 0;
 
-					&.no-price::after{
-						display:none;
+					&.no-price::after {
+						display: none;
 					}
 				}
 
@@ -364,8 +364,8 @@
 					line-height: 16px;
 					letter-spacing: 0;
 
-					&.no-percentage::before{
-						display:none;
+					&.no-percentage::before {
+						display: none;
 					}
 
 					&:before {
@@ -476,19 +476,18 @@
 				}
 			}
 
-			&-alternative{
+			&-alternative {
 				display: flex;
-				height:50px;
-				margin-bottom:16px;
+				height: 50px;
+				margin-bottom: 16px;
 
-				&-left{
-					flex:1;
+				&-left {
+					flex: 1;
 				}
-				&-right{
-					flex:3;
+				&-right {
+					flex: 3;
 					font-size: 17px;
 				}
-
 			}
 		}
 
@@ -698,6 +697,12 @@
 						appearance: none;
 						-webkit-appearance: none;
 					}
+
+					&.active{
+						box-shadow: 0 0 9px 2px #00ff00ad, inset 0 0 2px 1px #00ff00ad;
+						border-radius: 3px;
+						padding-top: 1px;
+					}
 				}
 
 				&-button {
@@ -744,7 +749,7 @@
 				padding: 0;
 			}
 
-			&.without-quantities{
+			&.without-quantities {
 				padding-right: 10px;
 				justify-content: space-between;
 			}
@@ -2062,6 +2067,16 @@
 			}
 		}
 	}
+
+	.filter-sort {
+		&__box {
+			& .filter-sort {
+				&__row {
+					margin-left: 10px;
+				}
+			}
+		}
+	}
 	// end product detail popup styles
 }
 
@@ -2186,9 +2201,9 @@
 	background-color: #38d88b;
 	cursor: pointer;
 
-	&.invalid{
-		background:var(--invalid-color);
-		color:white;
+	&.invalid {
+		background: var(--invalid-color);
+		color: white;
 	}
 }
 
@@ -2326,25 +2341,25 @@ tr:nth-child(even) {
 
 .mat-radio-button ~ .mat-radio-button {
 	margin-right: 16px;
-  }
+}
 
-.expand-icon{
+.expand-icon {
 	position: absolute;
 	top: -7px;
-    right: -7px;
-	scale:0.7;
-    transform: rotate(315deg);
+	right: -7px;
+	scale: 0.7;
+	transform: rotate(315deg);
 }
 
-.search-info{
+.search-info {
 	position: absolute;
-    color: white;
-    width: 100%;
-    text-align: center;
+	color: white;
+	width: 100%;
+	text-align: center;
 }
 
-*.no-after{
-	&::after{
+*.no-after {
+	&::after {
 		display: none;
 	}
 }

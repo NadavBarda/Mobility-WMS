@@ -6,12 +6,12 @@
 				<div class="header__block row">
 					<div class="header__box">
 						<div class="header__basket">
-							<div class="header__basket-image">
+							<div class="header__basket-image" [ngClass]="{bigger:_ss.CustomerInformation.HeaderDisplay === '1'}">
 								<div class="header__basket-image-number">
 									{{ this.AllOrder.length }}
 								</div>
 							</div>
-							<span class="header__basket-text"
+							<span class="header__basket-text" [ngClass]="{bigger:_ss.CustomerInformation.HeaderDisplay === '1'}"
 								*ngIf="this._ss.SeeTotalPrice != 1&& _ss.OneClientInfo.DSP !== 2">
 								{{ this.TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}
 							</span>

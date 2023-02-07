@@ -81,7 +81,7 @@
 			<thead class="report-table__table-head">
 			  <tr>
 				 <th class="report-table__table-head-quantity" style="width:150px;">לקוח</th>
-				 <th class="report-table__table-head-quantity">סה"כ תעודות</th>
+				 <th class="report-table__table-head-quantity">סה"כ</th>
 				 <th class="report-table__table-head-quantity">מספר תעודה</th>
 				 <th class="report-table__table-head-quantity">סוג תעודה</th>
 			  </tr>
@@ -106,7 +106,7 @@
 				 <!-- <th class="report-table__table-head-code"> כ. אר</th> -->
 				 <th class="report-table__table-head-code" style="width:90px;"> מחיר</th>
 				 <th class="report-table__table-head-code" style="width:80px;"> הנחה</th>
-				 <!-- <th class="report-table__table-head-code"> בונוס</th> -->
+				 <th class="report-table__table-head-code">סה"כ</th>
 				 <th class="report-table__table-head-code">הערה </th>
 
 			  </tr>
@@ -118,9 +118,9 @@
 				 <td class="report-table__table-body-code">{{inv.DocQuantity}}</td>
 				 <td class="report-table__table-body-code">{{inv.DocPackQuantity}}</td>
 				 <!-- <td class="report-table__table-body-code">{{inv.doc}}</td> -->
-				 <td class="report-table__table-body-code">{{inv.DocTotalRow}}</td>
+				 <td class="report-table__table-body-code">{{inv.DocPrice}}</td>
 				 <td class="report-table__table-body-code">{{inv.DocDiscount}}</td>
-				 <!-- <td class="report-table__table-body-code">{{inv.bonus}}</td> -->
+				 <td class="report-table__table-body-code">{{inv.DocTotalRow}}</td>
 				 <td class="report-table__table-body-code">{{inv.DocItemRemark}}</td>
 			  </tr>
 			</tbody>

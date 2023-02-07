@@ -572,9 +572,18 @@
 
 /* end styrle for popup */
 
+
+.performance-line{
+  text-align: center;
+}
+
 // start responsive style
 /* styles for tablet */
 @media (min-width: 768px) {
+  .performance-line{
+    font-size: 20px;
+    font-weight: 600;
+  }
   .shop__filters {
     top: 104px;
     justify-content: flex-end;

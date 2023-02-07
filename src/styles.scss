@@ -781,6 +781,14 @@ a {
   position: relative;
   margin-right: 15px;
   cursor: pointer;
+
+  & .expand-click-area{
+    position: absolute;
+    right:-1rem;
+    top:0;
+    width: 2rem;
+    height:100%;
+  }
 }
 
 .header__basket-image {
@@ -790,6 +798,11 @@ a {
   background-image: url('./assets/images/header/basket-icon.svg');
   background-repeat: no-repeat;
   background-size: cover;
+
+  &.bigger{
+    width: 30px;
+    height: 28px;
+  }
 }
 
 .header__basket-image-number {
@@ -825,6 +838,12 @@ a {
     bottom: -19px;
     left: 0;
     // direction: ltr;
+  }
+
+  &.bigger{
+    width:100%;
+    text-align: center;
+    font-size: 12px;
   }
 }
 

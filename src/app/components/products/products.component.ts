@@ -261,17 +261,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		this.FilterMigvanFilter = this._ss.FilterMigvan
+		const {Cm,company} = this._ss.OneClientInfo
 
-		this._ss.FilterMigvan = []
-
-		for (let x = 0; x < this.FilterMigvanFilter.length; x++) {
-
-		  if (this._ss.OneClientInfo.Cm === this.FilterMigvanFilter[x].mig && this._ss.OneClientInfo.company === this.FilterMigvanFilter[x].cm) {
-			 this._ss.FilterMigvan.push(this.FilterMigvanFilter[x])
-		  }
-
-		}
+		this.FilterMigvanFilter = this._ss.FilterMigvan.filter(migvan=> migvan.mig === Cm && migvan.cm === company)
 
 		this.handleUnBlockQty()
 		this.handleBlockInputs()
@@ -950,10 +942,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 					 if (this._ss.OneClientInfo.Cm !== "0") {
 
-						for (let m = 0; m < this._ss.FilterMigvan.length; m++) {
+						for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 
-						  let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
-						  let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
+						  let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
+						  let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
 
 						  if (data === undefined && data2 !== undefined) {
 
@@ -1288,10 +1280,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						if (this._ss.OneClientInfo.Cm !== "0") {
 
-						  for (let m = 0; m < this._ss.FilterMigvan.length; m++) {
+						  for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 
-							 let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
-							 let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
+							 let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
+							 let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
 
 							 if (data === undefined && data2 !== undefined) {
 
@@ -1632,10 +1624,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				  if (this._ss.OneClientInfo.Cm !== "0") {
 
-					 for (let m = 0; m < this._ss.FilterMigvan.length; m++) {
+					 for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 
-						let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
-						let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
+						let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
+						let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
 
 						if (data === undefined && data2 !== undefined) {
 
@@ -1930,10 +1922,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (this._ss.OneClientInfo.Cm !== "0") {
 
-		  for (let m = 0; m < this._ss.FilterMigvan.length; m++) {
+		  for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 
-			 let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
-			 let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this._ss.FilterMigvan[m].it);
+			 let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
+			 let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
 
 			 if (data === undefined && data2 !== undefined) {
 
@@ -3147,7 +3139,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
-  handleFilterButton(){
+  handleFilterButton(mode:'popularOrAll'|'basket'){
+
+	if (mode === 'basket'){
+		this.InOrderProducts()
+		return
+	}
 
 	 if (this.LastBoughtOn){
 		this.KolHamozarim()
@@ -4627,15 +4624,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					PriceInInput: Price,
 				 }
 
-				//  if (isDiscount){
-				// 	obj.Price = obj.ChangePrice = Price - ((Price * DocDiscount) / 100);
-				// 	obj.ChangeDiscount = DocDiscount;
-				// 	obj.IfChangePriceOrDisc = 2;
-				//  }
-
-				this.AllOrder.push(obj)
-
-				this.handleTeudaNum()
+				 
+				 this.AllOrder.push(obj)
+				 
+				 this.handleTeudaNum()
 				this.handleTeudaCreateDate()
 
 				const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
@@ -4643,6 +4635,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				product.Price = DocNetPrice
 				order.ChangeDiscount = 0
 				order.PriceInInput = DocNetPrice
+
+				if (isDiscount && this._ss.CustomerInformation.DiscountLogic === '1'){
+				   obj.Price = obj.ChangePrice = Price - ((Price * DocDiscount) / 100);
+				   obj.ChangeDiscount = DocDiscount;
+				   obj.IfChangePriceOrDisc = 2;
+				}
 
 				order.StatusInsertItem = this.Mode === false ? "OFFLINE" : "ONLINE"
 
