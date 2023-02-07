@@ -15,20 +15,21 @@
 					</span>
 					<div class="header__box" *ngIf="_ss.OrderInProcess === false && ShowMainTeudaIcon === true">
 						<div class="header__basket" (click)="MoveToTeuda()">
-							<div class="header__basket-image">
+							<div class="expand-click-area" *ngIf="_ss.CustomerInformation.HeaderDisplay === '1'"></div>
+							<div class="header__basket-image" [ngClass]="{'bigger':_ss.CustomerInformation.HeaderDisplay === '1'}">
 								<div class="header__basket-image-number">
 									{{ AllOrder.length }}
 								</div>
+								<span class="header__basket-text" [ngClass]="{'bigger':_ss.CustomerInformation.HeaderDisplay === '1'}" *ngIf="_ss.CustomerInformation.CustSeePrice !== '1' && _ss.OneClientInfo.DSP !== 2">
+									{{ TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}
+								</span>
 							</div>
-							<span class="header__basket-text" *ngIf="_ss.CustomerInformation.CustSeePrice !== '1' && _ss.OneClientInfo.DSP !== 2">
-								{{ TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}
-							</span>
 						</div>
 						<!-- <div class="header__barcode"></div> -->
 
 						<div style="text-decoration: underline" (click)="ShowTotal()" *ngIf="_ss.CustNum === '10259'">סה"כ</div>
 
-						<div *ngIf="_ss.CustNum !== '10259'">
+						<div *ngIf="_ss.CustNum !== '10259' && _ss.CustomerInformation.HeaderDisplay !== '1'">
 							<form [formGroup]="form" (change)="SearchProducts()">
 								<select formControlName="SearchOptions" style="height: 20px; background: white">
 									<option value="" selected>הכל</option>
@@ -4697,6 +4698,30 @@
 				</div>
 			</div>
 
+			<div class="order-popup__row" *ngIf="_ss.CustomerInformation.HeaderDisplay === '1'">
+				<div class="order-popup__row-first">
+					<div class="order-popup__content-image image">
+						<img src="{{ _ss.CustomerInformation.CustImageDomain }}/companylogo.jpg" alt="photo" crossorigin fallbackSrc />
+					</div>
+					<div class="order-popup__content-title">חפש לפי:</div>
+					<div class="filter-sort__row-img image">
+						<!-- <img src="/assets/images/filters/arrows.svg" alt="photo" /> -->
+
+						<form [formGroup]="form" (change)="SearchProducts()">
+							<select formControlName="SearchOptions" style="height: 20px; background: white">
+								<option value="" selected>הכל</option>
+								<option value="Name">שם</option>
+								<option value="Code">קוד</option>
+								<option value="Barcode">ברקוד</option>
+							</select>
+						</form>
+
+					</div>
+					<!-- <div class="order-popup__content-number"></div> -->
+					<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+				</div>
+			</div>
+
 			<!-- <div class="order-popup__row" (click)="showHideSortPopup(false, 'remember')">
 				<div class="order-popup__row-first" (click)="CalculaterPopOpen()">
 					<div class="order-popup__content-image image">
@@ -4742,7 +4767,7 @@
 		<h2 class="order-cart__popup-title">חסר במלאי!</h2>
 
 		<br />
-		<div class="order-cart__popup-block row justify-align-center">
+		<div class="order-cart__popup-block row" style="justify-content:center;">
 			<button class="order-cart__popup-button invalid" (click)="CloseStockAlert()">קיבלתי</button>
 		</div>
 	</div>
