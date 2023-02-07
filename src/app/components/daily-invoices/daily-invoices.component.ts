@@ -329,7 +329,7 @@ export class DailyInvoicesComponent implements OnInit {
 				invoiceID: invoice.Invoice[0].DocDocNum,
 				invoiceType: invoice.Invoice[0].DocDocType,
 				invoiceTypeName: invoice.Invoice[0].DocName,
-				totalSum: invoice.Invoice[0].DocTotalSum,
+				totalSum: invoice.Invoice.reduce((a, b) => a + b.DocTotalRow, 0),
 			}));
 
 			this.Total = this.secondPage.reduce((a, b) => a + b.totalSum, 0);

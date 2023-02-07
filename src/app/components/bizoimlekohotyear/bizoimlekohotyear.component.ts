@@ -1,7 +1,7 @@
 import { Component, OnInit, Inject, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
@@ -79,6 +79,9 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
   // oneTeudaInfoTotal$ = new Subject<number>()
   // oneTeudaInfoAverage$ = new Subject<number>()
+
+  agents:string[] = [];
+  agentsControl = new FormControl<string[]>(['']);
 
   async ngOnInit() {
 
@@ -332,12 +335,16 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
         console.log(this.BizoimEach2);
 
+        // this.agents = this.BizoimEach2.map(bz=>bz.ag).filter((v,i,a)=>a.indexOf(v)===i)
+        // console.log(this.agents);
+
         this.BizoimEach2.sort((a,b)=>new Date(a.dd.split('-').reverse().join('-')).getTime() - new Date(b.dd.split('-').reverse().join('-')).getTime() )
         return
       }
 
 
     }
+
 
   }
 

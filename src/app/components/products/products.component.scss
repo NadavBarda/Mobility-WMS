@@ -697,6 +697,12 @@
 						appearance: none;
 						-webkit-appearance: none;
 					}
+
+					&.active{
+						box-shadow: 0 0 9px 2px #00ff00ad, inset 0 0 2px 1px #00ff00ad;
+						border-radius: 3px;
+						padding-top: 1px;
+					}
 				}
 
 				&-button {
