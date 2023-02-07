@@ -268,7 +268,7 @@ export class DailyInvoicesComponent implements OnInit {
 					date: entry[0].DocCreateDate,
 					agent: entry[0].AgentID,
 					agentname: entry[0].AgentName,
-					sum: entry[0].DocTotalSum,
+					sum: entry[0].DocTotalSum - entry[0].DocTotalSumVat,
 				}));
 
 				console.log(this.invoicesDisplay);

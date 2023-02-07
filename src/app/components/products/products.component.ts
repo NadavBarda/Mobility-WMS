@@ -3139,7 +3139,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
-  handleFilterButton(){
+  handleFilterButton(mode:'popularOrAll'|'basket'){
+
+	if (mode === 'basket'){
+		this.InOrderProducts()
+		return
+	}
 
 	 if (this.LastBoughtOn){
 		this.KolHamozarim()

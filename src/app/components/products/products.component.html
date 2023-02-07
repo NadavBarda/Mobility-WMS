@@ -178,7 +178,7 @@
 							<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 						</div>
 					</div>
-					<div class="filter-sort__row" *ngIf="windowWidth < 768 && !ItemExtraOne.length" (click)="handleFilterButton()">
+					<div class="filter-sort__row" *ngIf="windowWidth < 768 && !ItemExtraOne.length" (click)="handleFilterButton('popularOrAll')">
 						<span class="filter-sort__row-name">{{ LastBoughtOn ? (windowWidth < 400 ? 'מוצרים' : 'כל המוצרים') : 'פופולרי' }}</span>
 						<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
 							<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
@@ -209,8 +209,14 @@
 								<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 							</div>
 						</div>
-						<div class="filter-sort__row" *ngIf="!ItemExtraOne.length" (click)="handleFilterButton()">
+						<div class="filter-sort__row" (click)="handleFilterButton('popularOrAll')">
 							<span class="filter-sort__row-name">{{ LastBoughtOn ? 'כל המוצרים' : 'פופולרי' }}</span>
+							<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+								<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
+							</div>
+						</div>
+						<div class="filter-sort__row" (click)="handleFilterButton('basket')">
+							<span class="filter-sort__row-name">סל</span>
 							<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
 								<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 							</div>
