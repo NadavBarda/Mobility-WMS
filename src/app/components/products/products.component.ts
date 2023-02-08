@@ -2507,16 +2507,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	 this.showSortPopupSanen = true
 
-	 console.log(this.ItemExtraOne)
+	//  console.log(this.ItemExtraOne)
 
 	 setTimeout(() => {
 
-
 		for (let x = 0; x < this.ItemRxtraSanenArray.length; x++) {
 		  if (document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1) !== null) {
-
 			 document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1).style.backgroundColor = "#38D88B"
-
 		  }
 		}
 	 }, 150);
@@ -4624,9 +4621,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					PriceInInput: Price,
 				 }
 
-				 
+
 				 this.AllOrder.push(obj)
-				 
+
 				 this.handleTeudaNum()
 				this.handleTeudaCreateDate()
 

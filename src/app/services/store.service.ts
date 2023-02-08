@@ -52,6 +52,7 @@ export class StoreService {
    VCust = null
 
    ItemExtra = []
+   itemExtraObject:{[key:string]:string[]} = {}
 
    BackFromClientCard = false
 

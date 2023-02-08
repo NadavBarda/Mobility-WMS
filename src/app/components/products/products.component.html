@@ -4494,11 +4494,11 @@
 			<span class="filter-sort__row-name">סנן</span>
 			<!-- <div class="order-popup__header-description">נקה הכל</div> -->
 		</div>
-		<div class="order-popup__content">
+		<div class="order-popup__content" *ngIf="_ss.CustomerInformation.ItemExtrasFilter !== '1';else itemExtrasBlock">
 			<div class="order-popup__row" *ngFor="let ix of ItemExtraOne" style="margin-top: 25px">
 				<div class="order-popup__row-first">
-					<div class="order-popup__content-title">{{ ix.ItemExtra1 }}</div>
-					<div style="width: 12px; height: 12px; border: 1px solid rgb(0, 255, 55)" (click)="SanenChecked(ix.ItemExtra1)" id="{{ ix.ItemExtra1 }}" class="ItemExtra1"></div>
+					<div class="order-popup__content-title">{{ ix }}</div>
+					<div style="width: 12px; height: 12px; border: 1px solid rgb(0, 255, 55)" (click)="SanenChecked(ix)" id="{{ ix }}" class="ItemExtra1"></div>
 
 					<!-- <input type="checkbox" (change)="SanenChecked(ix.ItemExtra1)" style="text-align: left;"> -->
 					<!-- <div class="order-popup__content-number"></div> -->
@@ -4506,6 +4506,25 @@
 				</div>
 			</div>
 		</div>
+			<ng-template #itemExtrasBlock>
+				<div class="order-popup__content">
+					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra1">
+						<div class="order-popup__row-first">itemExtra1</div>
+					</div>
+					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra2">
+						<div class="order-popup__row-first">itemExtra2</div>
+					</div>
+					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra3">
+						<div class="order-popup__row-first">itemExtra3</div>
+					</div>
+					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra4">
+						<div class="order-popup__row-first">itemExtra4</div>
+					</div>
+					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra5">
+						<div class="order-popup__row-first">itemExtra5</div>
+					</div>
+				</div>
+			</ng-template>
 	</div>
 </div>
 <!-- end markup for sort popup sanen-->
