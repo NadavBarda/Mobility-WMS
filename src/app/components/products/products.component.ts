@@ -1205,20 +1205,32 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						  return prdprice.ClientId == this._ss.OneClientInfo.ClientId
 						})
 
+
+
 						// TODO - refactor to use a map instead of a loop
 						for (let x = 0; x < this.AllProductsSearch.length; x++) {
 						  for (let y = 0; y < relevantPrices.length; y++) {
 							 // let strid = relevantPrices[y].it
 							 // relevantPrices[y].it = strid.toString().toLowerCase()
 							 if (relevantPrices[y].ClientId === this._ss.OneClientInfo.ClientId && relevantPrices[y].it === this.AllProductsSearch[x].ProductId) {
+
 								this.AllProductsSearch[x].Price = relevantPrices[y].prc
+
+								if (this._ss.CustomerInformation.OfflineLogic === '1'){
+									this.AllProductsSearch[x].NetPrice = relevantPrices[y].prc
+									this.AllProductsSearch[x].Price = relevantPrices[y].prc / ((100 - relevantPrices[y].dsc) / 100)
+								}
+
 								this.AllProductsSearch[x].discount = relevantPrices[y].dsc
 								this.AllProductsSearch[x].MinPrice = relevantPrices[y].mn
 								this.AllProductsSearch[x].CPP = relevantPrices[y].prof
 								this._ss.SpecPriceSs.push(this.AllProductsSearch[x])
+
 							 }
 						  }
 						}
+
+
 
 						for (let x = 0; x < this._ss.AllProductsInfo.length; x++) {
 						  if (this._ss.AllProductsInfo[x].ClientId === this._ss.OneClientInfo.ClientId && this._ss.AllProductsInfo[x].company === this._ss.OneClientInfo.company) {
@@ -1847,13 +1859,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		  return prdprice.ClientId == this._ss.OneClientInfo.ClientId
 		})
 
+
+
 		// TODO - refactor to use a map instead of a loop
 		for (let x = 0; x < this.AllProductsSearch.length; x++) {
 		  for (let y = 0; y < relevantPrices.length; y++) {
 			 // let strid = relevantPrices[y].it
 			 // relevantPrices[y].it = strid.toString().toLowerCase()
 			 if (relevantPrices[y].ClientId === this._ss.OneClientInfo.ClientId && relevantPrices[y].it === this.AllProductsSearch[x].ProductId) {
+
 				this.AllProductsSearch[x].Price = relevantPrices[y].prc
+
+				if (this._ss.CustomerInformation.OfflineLogic === '1'){
+					this.AllProductsSearch[x].NetPrice = relevantPrices[y].prc
+					this.AllProductsSearch[x].Price = relevantPrices[y].prc / ((100 - relevantPrices[y].dsc) / 100)
+				}
 				this.AllProductsSearch[x].discount = relevantPrices[y].dsc
 				this.AllProductsSearch[x].MinPrice = relevantPrices[y].mn
 				this.AllProductsSearch[x].CPP = relevantPrices[y].prof
@@ -1861,6 +1881,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			 }
 		  }
 		}
+
 
 		for (let x = 0; x < this._ss.AllProductsInfo.length; x++) {
 		  if (this._ss.AllProductsInfo[x].ClientId === this._ss.OneClientInfo.ClientId && this._ss.AllProductsInfo[x].company === this._ss.OneClientInfo.company) {
@@ -2519,6 +2540,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	 }, 150);
 
   }
+
+  itemExtraObject = {
+	itemExtra1:[],
+	itemExtra2:[],
+	itemExtra3:[],
+	itemExtra4:[],
+	itemExtra5:[],
+  }
+
+  itemExtraChosen = 0
 
   SanenChecked(ItemExtra1) {
 

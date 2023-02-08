@@ -1209,6 +1209,7 @@ export class TeudaComponent implements OnInit,OnDestroy {
 							y /= this.AllOrder[x].PermPrice;
 							y *= 100;
 							this.AllOrder[x].TeudaItemDiscount = y > 100 ? 100 : y;
+							this.AllOrder[x].TeudaItemDiscount = y < 0 ? 0 : y
 							// this.AllOrder[x].IfChangePriceOrDisc = 1
 							if (this.OrderStatusNumber === '2') {
 								this.OrderStatusNumberSend = '2';

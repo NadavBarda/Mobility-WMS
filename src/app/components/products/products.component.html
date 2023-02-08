@@ -4507,23 +4507,24 @@
 			</div>
 		</div>
 			<ng-template #itemExtrasBlock>
-				<div class="order-popup__content">
-					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra1">
-						<div class="order-popup__row-first">itemExtra1</div>
+				<div class="order-popup__content" *ngIf="!itemExtraChosen">
+					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra1" (click)="itemExtraChosen = 1">
+						<div class="order-popup__row-first" [ngClass]="{active:itemExtraObject.itemExtra1.length}">itemExtra1</div>
 					</div>
-					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra2">
-						<div class="order-popup__row-first">itemExtra2</div>
+					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra2" (click)="itemExtraChosen = 2">
+						<div class="order-popup__row-first" [ngClass]="{active:itemExtraObject.itemExtra2.length}">itemExtra2</div>
 					</div>
-					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra3">
-						<div class="order-popup__row-first">itemExtra3</div>
+					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra3" (click)="itemExtraChosen = 3">
+						<div class="order-popup__row-first" [ngClass]="{active:itemExtraObject.itemExtra3.length}">itemExtra3</div>
 					</div>
-					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra4">
-						<div class="order-popup__row-first">itemExtra4</div>
+					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra4" (click)="itemExtraChosen = 4">
+						<div class="order-popup__row-first" [ngClass]="{active:itemExtraObject.itemExtra4.length}">itemExtra4</div>
 					</div>
-					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra5">
-						<div class="order-popup__row-first">itemExtra5</div>
+					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra5" (click)="itemExtraChosen = 5">
+						<div class="order-popup__row-first" [ngClass]="{active:itemExtraObject.itemExtra5.length}">itemExtra5</div>
 					</div>
 				</div>
+				<ng-template></ng-template>
 			</ng-template>
 	</div>
 </div>
