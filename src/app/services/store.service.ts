@@ -52,6 +52,7 @@ export class StoreService {
    VCust = null
 
    ItemExtra = []
+   itemExtraObject:{[key:string]:string[]} = {}
 
    BackFromClientCard = false
 
@@ -81,7 +82,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V627.6"
+   VersionNumber = "V627.7"
 
    SaveTeudotDohot = null
 

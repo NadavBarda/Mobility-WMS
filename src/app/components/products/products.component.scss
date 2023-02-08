@@ -691,6 +691,7 @@
 					text-align: center;
 					-moz-appearance: textfield;
 					appearance: textfield;
+					padding-top: 1px;
 
 					&::-webkit-outer-spin-button,
 					&::-webkit-inner-spin-button {
@@ -701,7 +702,6 @@
 					&.active{
 						box-shadow: 0 0 9px 2px #00ff00ad, inset 0 0 2px 1px #00ff00ad;
 						border-radius: 3px;
-						padding-top: 1px;
 					}
 				}
 
@@ -951,6 +951,10 @@
 	display: flex;
 	align-items: center;
 	width: 100%;
+
+	&.active{
+		border: 1px solid rgb(0, 255, 55)
+	}
 }
 
 .order-popup__content-image {

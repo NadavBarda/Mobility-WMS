@@ -182,45 +182,45 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 
 			console.log('ls check 1', performance.now());
-			
+
 			if (!this._ss.FilterMigvan || !this._ss.FilterMigvan.length){
 				this._ss.FilterMigvan = [];
 
-				
+
 				const ls3 = localStorage.getItem('_ss.FilterMigvan');
-				
+
 				console.log('ls check 1.5', performance.now());
-				
+
 				if (ls3 !== null) {
 					this._ss.FilterMigvan = JSON.parse(decompress(ls3));
 					console.log(this._ss.FilterMigvan);
 				}
 			}
-			
+
 			console.log('ls check 2', performance.now());
 			this._ss.Mehironim = [];
-			
+
 			const ls4 = localStorage.getItem('_ss.Mehironim');
 
 			if (ls4 !== null) {
 				this._ss.Mehironim = JSON.parse(decompress(ls4));
 			}
 			console.log('ls check 3', performance.now());
-			
+
 			const ls5 = localStorage.getItem('AllProducts');
-			
+
 			if (ls5 !== null) {
 				this._ss.ProductCompany = JSON.parse(decompress(ls5));
 			}
 			console.log('ls check 4', performance.now());
 		}
-		
+
 		const docTypeFromLS = localStorage.getItem('AllDocTypesSave');
-		
+
 		if (docTypeFromLS) {
 			this.AllDocTypesSave = JSON.parse(decompress(docTypeFromLS));
 		}
-		
+
 		console.log('ls check 5', performance.now());
 		if (localStorage.getItem('Admin') !== null) {
 			// if (this._ss?.CustomerInformation?.CustNum == '30000'){
@@ -297,7 +297,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.datedate = this.Date.toString().slice(0, 10);
 		this.datetime = this.Date.toString().slice(11, 20);
 
-		if (this.Datetwo.toString().slice(0, 10) !== this.Date.toISOString().toString().slice(0, 10)) this.router.navigate(['home']);
+		if (this.Datetwo?.toString().slice(0, 10) !== this.Date.toISOString().toString().slice(0, 10)) this.router.navigate(['home']);
 
 		if (localStorage.getItem('Updating') === null && this.online && localStorage.getItem('refresh') !== null) {
 			this.Datee = localStorage.getItem('refresh');
@@ -1225,19 +1225,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		// הזמנה תמיד ראשונה ברשימת התעודות
 		this.DocTypePerClient.sort((a, b) => (a.DocType === 11 ? -1 : 1));
 
-		this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-		this.AllProducts = JSON.parse(this.AllProducts);
-
-		for (let x = 0; x < this.AllProducts.length; x++) {
-			if (this.AllProducts[x].ItemExtra1 !== null) {
-				let data = this.ItemExtraOne.find(ob => ob.ItemExtra1 === this.AllProducts[x].ItemExtra1);
-				if (data === undefined && this.AllProducts[x].ItemExtra1.length > 1) {
-					this.ItemExtraOne.push(this.AllProducts[x]);
-				}
-			}
-		}
-
-		this._ss.ItemExtra = this.ItemExtraOne;
+		this.handleSettingUpItemExtraArrays();
 
 		for (let x = 0; x < this.AllClients.length; x++) {
 			if (this.AllClients[x].ClientId === ClientId) {
@@ -1328,19 +1316,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				//  this.LoadingClient = true
 
 				setTimeout(() => {
-					this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-					this.AllProducts = JSON.parse(this.AllProducts);
 
-					for (let x = 0; x < this.AllProducts.length; x++) {
-						if (this.AllProducts[x].ItemExtra1 !== null) {
-							let data = this.ItemExtraOne.find(ob => ob.ItemExtra1 === this.AllProducts[x].ItemExtra1);
-							if (data === undefined && this.AllProducts[x].ItemExtra1.length > 1) {
-								this.ItemExtraOne.push(this.AllProducts[x]);
-							}
-						}
-					}
-
-					this._ss.ItemExtra = this.ItemExtraOne;
+					this.handleSettingUpItemExtraArrays()
 
 					setTimeout(() => {
 						for (let x = 0; x < this.AllClients.length; x++) {
@@ -1963,19 +1940,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					} else {
 						//  this.LoadingClient = true
 
-						this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-						this.AllProducts = JSON.parse(this.AllProducts);
-
-						for (let x = 0; x < this.AllProducts.length; x++) {
-							if (this.AllProducts[x].ItemExtra1 !== null) {
-								let data = this.ItemExtraOne.find(ob => ob.ItemExtra1 === this.AllProducts[x].ItemExtra1);
-								if (data === undefined && this.AllProducts[x].ItemExtra1.length > 1) {
-									this.ItemExtraOne.push(this.AllProducts[x]);
-								}
-							}
-						}
-
-						this._ss.ItemExtra = this.ItemExtraOne;
+						this.handleSettingUpItemExtraArrays()
 
 						setTimeout(() => {
 							for (let x = 0; x < this.AllClients.length; x++) {
@@ -2006,19 +1971,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			alert('מצטערים ארעה שגיאה,אנא נסה שנית');
 			window.location.reload();
 		} else {
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
 
-			for (let x = 0; x < this.AllProducts.length; x++) {
-				if (this.AllProducts[x].ItemExtra1 !== null) {
-					let data = this.ItemExtraOne.find(ob => ob.ItemExtra1 === this.AllProducts[x].ItemExtra1);
-					if (data === undefined && this.AllProducts[x].ItemExtra1.length > 1) {
-						this.ItemExtraOne.push(this.AllProducts[x]);
-					}
-				}
-			}
-
-			this._ss.ItemExtra = this.ItemExtraOne;
+			this.handleSettingUpItemExtraArrays()
 
 			for (let x = 0; x < this.AllClients.length; x++) {
 				if (this.AllClients[x].ClientId === ClientId) {
@@ -2040,19 +1994,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	MoveToProductsShrion(ClientId) {
-		this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-		this.AllProducts = JSON.parse(this.AllProducts);
 
-		for (let x = 0; x < this.AllProducts.length; x++) {
-			if (this.AllProducts[x].ItemExtra1 !== null) {
-				let data = this.ItemExtraOne.find(ob => ob.ItemExtra1 === this.AllProducts[x].ItemExtra1);
-				if (data === undefined) {
-					this.ItemExtraOne.push(this.AllProducts[x]);
-				}
-			}
-		}
-
-		this._ss.ItemExtra = this.ItemExtraOne;
+		this.handleSettingUpItemExtraArrays()
 
 		for (let x = 0; x < this.AllClients.length; x++) {
 			if (this.AllClients[x].ClientId === ClientId) {
@@ -2077,19 +2020,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			alert('מצטערים ארעה שגיאה,אנא נסה שנית');
 			window.location.reload();
 		} else {
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
 
-			for (let x = 0; x < this.AllProducts.length; x++) {
-				if (this.AllProducts[x].ItemExtra1 !== null) {
-					let data = this.ItemExtraOne.find(ob => ob.ItemExtra1 === this.AllProducts[x].ItemExtra1);
-					if (data === undefined && this.AllProducts[x].ItemExtra1.length > 1) {
-						this.ItemExtraOne.push(this.AllProducts[x]);
-					}
-				}
-			}
-
-			this._ss.ItemExtra = this.ItemExtraOne;
+			this.handleSettingUpItemExtraArrays()
 
 			for (let x = 0; x < this.AllClients.length; x++) {
 				if (this.AllClients[x].ClientId === ClientId) {
@@ -2111,19 +2043,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			alert('מצטערים ארעה שגיאה,אנא נסה שנית');
 			window.location.reload();
 		} else {
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
 
-			for (let x = 0; x < this.AllProducts.length; x++) {
-				if (this.AllProducts[x].ItemExtra1 !== null) {
-					let data = this.ItemExtraOne.find(ob => ob.ItemExtra1 === this.AllProducts[x].ItemExtra1);
-					if (data === undefined && this.AllProducts[x].ItemExtra1.length > 1) {
-						this.ItemExtraOne.push(this.AllProducts[x]);
-					}
-				}
-			}
-
-			this._ss.ItemExtra = this.ItemExtraOne;
+			this.handleSettingUpItemExtraArrays()
 
 			for (let x = 0; x < this.AllClients.length; x++) {
 				if (this.AllClients[x].ClientId === ClientId) {
@@ -3760,5 +3681,46 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					}, 1500);
 				});
 		}, 200);
+	}
+
+
+	handleSettingUpItemExtraArrays(){
+
+		if (!this.AllProducts || !this.AllProducts.length){
+			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
+			this.AllProducts = JSON.parse(this.AllProducts);
+		}
+
+			const itemExtraObject:{[key:string]:Set<string>} = {}
+			const numArr = ['1','2','3','4','5']
+
+			// ItemExtra1, ItemExtra2...
+			for (const num of numArr) {
+				itemExtraObject[`itemExtra${num}Set`] = new Set();
+			}
+
+			for (let x = 0; x < this.AllProducts.length; x++) {
+				for (const num of numArr) {
+
+					const itemExtra = this.AllProducts[x][`ItemExtra${num}`]
+
+					if (itemExtra && itemExtra.replaceAll(' ','')) {
+						itemExtraObject[`itemExtra${num}Set`].add(this.AllProducts[x][`ItemExtra${num}`]);
+					}
+				}
+			}
+
+			for (const num of numArr) {
+				this._ss.itemExtraObject[`itemExtra${num}`] = [...itemExtraObject[`itemExtra${num}Set`]]
+
+				const currentItemExtra = this._ss.itemExtraObject[`itemExtra${num}`]
+
+				if (!currentItemExtra.length || !currentItemExtra[0]){
+					delete this._ss.itemExtraObject[`itemExtra${num}`]
+				}
+			}
+
+			this._ss.ItemExtra = [...itemExtraObject['itemExtra1Set']];
+			console.log(this._ss.itemExtraObject);
 	}
 }
