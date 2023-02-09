@@ -4596,14 +4596,19 @@
 			</mat-radio-group>
 		</div>
 		<div class="order-popup__content" *ngIf="!showDepartmentsList" style="padding-bottom: 100px">
-			<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)">
+			<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)" style="justify-content:space-between;">
 			<!-- [ngStyle]="{border: gn.visitedThisSession ? 'lime 1px solid' : ''}"> -->
+			<div class="right flex" >
 				<div class="order-popup__content-image image">
 					<img src="{{ _ss.CustomerInformation.CustImageDomain }}/mahlaka/{{ gn.GroupId }}.jpg" alt="photo" crossorigin fallbackSrc />
 				</div>
 				<div class="order-popup__content-title">{{ gn.GroupName }}</div>
 				<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>
-				<span style="position:absolute;left:0;" *ngIf="gn.visitedThisSession"><img src="assets/check-green.svg"/></span>
+			</div>
+			<div class="left">
+
+				<img *ngIf="gn.visitedThisSession" src="/assets/images/check-green.svg"/>
+			</div>
 			</div>
 		</div>
 		<div class="order-popup__content" *ngIf="showDepartmentsList">
