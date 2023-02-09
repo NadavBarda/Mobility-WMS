@@ -2367,3 +2367,12 @@ tr:nth-child(even) {
 		display: none;
 	}
 }
+
+input:disabled{
+	background:rgb(89 0 0 / 25%);
+	border:none !important;
+	
+	&::placeholder{
+		color:#244e00;
+	}
+}
