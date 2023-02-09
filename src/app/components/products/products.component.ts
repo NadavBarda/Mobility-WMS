@@ -3081,6 +3081,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
   ShowChosenMahlaka(GroupId, GroupName) {
 	 this.selectedGroup = { GroupId, GroupName }
 	 this.virtualScroll.scrollToIndex(0);
+	 const sectionSearchValue = this.form.controls['SectionSearch'].value
+	 
+	const grp = this.GroupsSearch.find(gs=>gs.GroupId === GroupId)
+
+	if (grp){
+		grp.visitedThisSession = true;
+	}
+
 	 if (this.HasMahlakotMain === 1) {
 
 		this.FilterGroups(GroupId)
@@ -3102,6 +3110,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.form.reset()
 
 		this.form.controls['SearchOptions'].reset('')
+
+		this.form.controls['SectionSearch'].setValue(sectionSearchValue)
 
 
 		if (this.LastBoughtOn === false) {
@@ -5962,6 +5972,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   }
 
+  SectionSearchClear(){
+	this.Groups = this.GroupsSearch
+	this.form.controls['SectionSearch'].reset()
+  }
 
   //TODO refactor this mess of a function
 

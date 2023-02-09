@@ -4580,8 +4580,9 @@
 		<div class="popup__close" (click)="showHideDepartmentsPopup(false)"></div>
 		<div class="order-popup__header">
 			<div class="order-popup__header-search">
-				<form [formGroup]="form" (keyup)="SearchSection()">
-					<input type="text" class="order-popup__header-input" placeholder="חפש שם או קוד מחלקה" formControlName="SectionSearch" />
+				<form [formGroup]="form" (keyup)="SearchSection()" style="position:relative;">
+					<button class="header__clear-icon" style="right: 8px;" (click)="SectionSearchClear()"></button>
+					<input type="text" class="order-popup__header-input" [placeholder]="form.controls['SectionSearch'].value ? form.controls['SectionSearch'].value : 'חפש שם או קוד'" formControlName="SectionSearch" />
 				</form>
 			</div>
 
@@ -4596,11 +4597,13 @@
 		</div>
 		<div class="order-popup__content" *ngIf="!showDepartmentsList" style="padding-bottom: 100px">
 			<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)">
+			<!-- [ngStyle]="{border: gn.visitedThisSession ? 'lime 1px solid' : ''}"> -->
 				<div class="order-popup__content-image image">
 					<img src="{{ _ss.CustomerInformation.CustImageDomain }}/mahlaka/{{ gn.GroupId }}.jpg" alt="photo" crossorigin fallbackSrc />
 				</div>
 				<div class="order-popup__content-title">{{ gn.GroupName }}</div>
 				<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>
+				<span style="position:absolute;left:0;" *ngIf="gn.visitedThisSession"><img src="assets/check-green.svg"/></span>
 			</div>
 		</div>
 		<div class="order-popup__content" *ngIf="showDepartmentsList">
