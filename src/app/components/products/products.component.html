@@ -485,10 +485,13 @@
 													<span *ngIf="_ss.CustomerInformation.ProductExtraInfo === '2'">({{ 100 - (ap.NetPrice / profitNumber) * 100 | number : '1.0-2' : 'en-US' }}%)</span>
 												</div>
 												<div
-													class="order-product__item-present-block-input order-product__item-present-block-input_big"
-													*ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 && Admin !== 'b2b'">
-													מחיר: <span>{{ ap.ItemExtra4 | number : '1.0-2' : 'en-US' }} </span>
-												</div>
+												class="order-product__item-present-block-input order-product__item-present-block-input_big"
+												*ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 && Admin !== 'b2b'">
+												מחיר: <span>{{ ap.ItemExtra4 | number : '1.0-2' : 'en-US' }} </span>
+											</div>
+											<!-- <div class="order-product__item-present-block-input" *ngIf="ap.NetPrice < ap.ShowPrice">
+												הנחה מחושבת: {{((ap.NetPrice / ap.ShowPrice) - 1 ) * -100 | number: '1.0-2'}}%
+											</div> -->
 											</div>
 											<div
 												class="order-product__item-present-block order-product__item-present-block_big"
@@ -4580,8 +4583,9 @@
 		<div class="popup__close" (click)="showHideDepartmentsPopup(false)"></div>
 		<div class="order-popup__header">
 			<div class="order-popup__header-search">
-				<form [formGroup]="form" (keyup)="SearchSection()">
-					<input type="text" class="order-popup__header-input" placeholder="חפש שם או קוד מחלקה" formControlName="SectionSearch" />
+				<form [formGroup]="form" (keyup)="SearchSection()" style="position:relative;">
+					<button class="header__clear-icon" style="right: 8px;" (click)="SectionSearchClear()"></button>
+					<input type="text" class="order-popup__header-input" [placeholder]="form.controls['SectionSearch'].value ? form.controls['SectionSearch'].value : 'חפש שם או קוד'" formControlName="SectionSearch" />
 				</form>
 			</div>
 
@@ -4595,12 +4599,17 @@
 			</mat-radio-group>
 		</div>
 		<div class="order-popup__content" *ngIf="!showDepartmentsList" style="padding-bottom: 100px">
-			<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)">
+			<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)" style="justify-content:space-between;">
+			<div class="right flex justify-align-center">
 				<div class="order-popup__content-image image">
 					<img src="{{ _ss.CustomerInformation.CustImageDomain }}/mahlaka/{{ gn.GroupId }}.jpg" alt="photo" crossorigin fallbackSrc />
 				</div>
 				<div class="order-popup__content-title">{{ gn.GroupName }}</div>
 				<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>
+			</div>
+			<div class="left">
+				<img *ngIf="gn.visitedThisSession" src="/assets/images/check-green.svg"/>
+			</div>
 			</div>
 		</div>
 		<div class="order-popup__content" *ngIf="showDepartmentsList">

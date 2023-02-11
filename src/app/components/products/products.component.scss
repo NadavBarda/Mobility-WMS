@@ -846,7 +846,7 @@
 	font-weight: 400;
 	line-height: 12px;
 	letter-spacing: 0;
-	text-align: right;
+	text-align: center;
 }
 
 .order-popup__header-input::placeholder {
@@ -2365,5 +2365,14 @@ tr:nth-child(even) {
 *.no-after {
 	&::after {
 		display: none;
+	}
+}
+
+input:disabled{
+	background:rgb(89 0 0 / 25%);
+	border:none !important;
+	
+	&::placeholder{
+		color:#244e00;
 	}
 }
