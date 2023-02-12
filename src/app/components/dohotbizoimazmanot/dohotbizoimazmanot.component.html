@@ -7,7 +7,7 @@
 					<div class="header__arrow col image" (click)="BackToDohotBizoim()">
 						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 					</div>
-					<div class="header__title col">{{title}}</div>
+					<div class="header__title col">{{ title }}</div>
 					<div class="header__burger col image">
 						<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
 					</div>
@@ -50,7 +50,7 @@
 				<div class="dashboard-tables__wrapper">
 					<div class="dashboard-tables__row dashboard-tables__row_scroll" style="width: 100%">
 						<b>
-							<table class="report-table__table" cellspacing="0" style="margin-top: 13vmax" *ngIf="!isReclamations;else reclamationsTable">
+							<table class="report-table__table" cellspacing="0" style="margin-top: 13vmax" *ngIf="!isReclamations; else reclamationsTable">
 								<thead class="report-table__table-head">
 									<tr>
 										<th class="report-table__table-head-name">תעודה</th>
@@ -58,7 +58,7 @@
 
 										<th class="report-table__table-head-quantity">סכום</th>
 
-										<th class="report-table__table-head-quantity">תאריך</th>
+										<th class="report-table__table-head-quantity" style="min-width: 100px;">תאריך</th>
 										<th class="report-table__table-head-quantity">שעה</th>
 										<th class="report-table__table-head-quantity">שורות</th>
 										<th class="report-table__table-head-quantity">סטטוס</th>
@@ -83,9 +83,7 @@
 										<td class="report-table__table-body-name">{{ t.Client_Name }}</td>
 
 										<td class="report-table__table-body-quantity" dir="ltr">{{ t.TeudaTotalSum | number : '1.0-2' : 'en-US' }}</td>
-										<td class="report-table__table-body-quantity">
-											{{ t.TeudaDate | date : 'dd.MM.yyyy' }}
-										</td>
+										<td class="report-table__table-body-quantity">{{ t.TeudaShowDate  }}</td>
 										<td class="report-table__table-body-quantity">{{ t.TeudaShowTime }}</td>
 										<td class="report-table__table-body-quantity">{{ t.TotalLines }}</td>
 										<td class="report-table__table-body-quantity">{{ t.Status }}</td>
@@ -100,7 +98,7 @@
 								</tbody>
 							</table>
 
-							<ng-template  #reclamationsTable>
+							<ng-template #reclamationsTable>
 								<table class="report-table__table" cellspacing="0" style="margin-top: 13vmax">
 									<thead class="report-table__table-head">
 										<tr>
@@ -120,10 +118,10 @@
 												(click)="seeTeuda(t.TeudaNum, i); document.body.classList.add('no-scroll')">
 												{{ t.TeudaNewNum }}
 											</td> -->
-											<td class="report-table__table-body-name" style="color: #38d88b">{{ t.RekID }} </td>
+											<td class="report-table__table-body-name" style="color: #38d88b">{{ t.RekID }}</td>
 											<td class="report-table__table-body-name">{{ t.Client_Name || 'אין נתון' }}</td>
 											<td class="report-table__table-body-quantity">{{ t.CreateDate | date : 'dd.MM.yyyy' }}</td>
-											<td class="report-table__table-body-quantity">{{ t.CreateDate | returnTimeFormatted:true }}</td>
+											<td class="report-table__table-body-quantity">{{ t.CreateDate | returnTimeFormatted : true }}</td>
 											<td class="report-table__table-body-quantity">{{ t.Status }}</td>
 											<!-- <td class="report-table__table-body-quantity">
 												<mat-checkbox color="primary" [checked]="checkedObject[t.TeudaNum]" (change)="OrderChecked(t.TeudaNum, t.TeudaTotalSum)"></mat-checkbox>
@@ -248,25 +246,26 @@
 					<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding"></div>
 					<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
 						<div class="report-table-popup__box" style="width: 100%">
-							<div class="report-table-popup__box with-border-bottom">
-								<div class="popup-select-title">חודשים</div>
-								<form [formGroup]="form">
-									<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: scale(0.8) translateY(10px)">
-										<mat-select formControlName="Month" multiple>
-											<mat-option *ngFor="let d of monthsArrWithValues; let i = index" [value]="i" [disabled]="!monthArrWithExistingMonths[i]" (onSelectionChange)="ChangeMonth()">{{
-												d
-											}}</mat-option>
-										</mat-select>
+							<form [formGroup]="form" dir="rtl">
+								<div class="report-table-popup__box with-border-bottom">
+									<div class="popup-select-title">חודשים</div>
+									<mat-form-field color="primary" appearance="fill" style="scale: 0.8; max-width: 75%">
+										<mat-date-range-input [rangePicker]="picker" [dateFilter]="dateFilterFunction" (click)="picker.open()">
+											<input matStartDate readonly="true" formControlName="from" />
+											<input matEndDate readonly="true" formControlName="to" (dateChange)="ChooseDate()" />
+										</mat-date-range-input>
+										<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+										<mat-date-range-picker #picker></mat-date-range-picker>
 									</mat-form-field>
-								</form>
-							</div>
+								</div>
+							</form>
 							<div class="report-table-popup__box with-border-bottom">
 								<div class="popup-select-title">סוג תעודה</div>
-									<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: scale(0.8) translateY(10px)">
-										<mat-select [formControl]="docTypesControl" multiple>
-											<mat-option *ngFor="let d of docTypes; let i = index" [value]="d" >{{ d.DocName }}</mat-option>
-										</mat-select>
-									</mat-form-field>
+								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: scale(0.8) translateY(10px)">
+									<mat-select [formControl]="docTypesControl" multiple (valueChange)="handleChangeDoctype($event)">
+										<mat-option *ngFor="let d of docTypes; let i = index" [value]="d">{{ d.DocName }}</mat-option>
+									</mat-select>
+								</mat-form-field>
 							</div>
 							<div class="report-table-popup__box button-row">
 								<button mat-raised-button color="primary" (click)="resetSort()">אפס</button>

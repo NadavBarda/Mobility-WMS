@@ -1,12 +1,10 @@
-import { Component, OnInit, HostListener, Inject, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
-import { compress, decompress } from 'lz-string';
-import { debounceTime, distinctUntilChanged, Subject, takeUntil } from 'rxjs';
-import { MatSelectChange } from '@angular/material/select';
-import { MatOptionSelectionChange } from '@angular/material/core';
+import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
+import { decompress } from 'lz-string';
+import { debounceTime, Subject, takeUntil } from 'rxjs';
+import { DateAdapter } from '@angular/material/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 
 type DocType = {
@@ -14,14 +12,14 @@ type DocType = {
 	DocName: string;
 };
 
-type Methods = 'GetAllOrdersOneAgent' | 'handleGetBrandTable' | 'getB2BOnlyOrders'|'getB2BOrders'|'handleGetAllReclamationOrders'|'handleGetBrandTableAdmin';
+type Methods = 'GetAllOrdersOneAgent' | 'handleGetBrandTable' | 'getB2BOnlyOrders' | 'getB2BOrders' | 'handleGetAllReclamationOrders' | 'handleGetBrandTableAdmin';
 @Component({
 	selector: 'app-dohotbizoimazmanot',
 	templateUrl: './dohotbizoimazmanot.component.html',
 	styleUrls: ['./dohotbizoimazmanot.component.scss'],
 })
 export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>) {}
 
 	public form: FormGroup;
 	public AllOrdersBitzoimPerAgent;
@@ -44,8 +42,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	document = document;
 
-	monthsArrWithValues = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
-
 	destroy$: Subject<void> = new Subject();
 
 	monthArrWithExistingMonths = new Array(12);
@@ -66,11 +62,14 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	docTypes;
 	docTypesControl = new FormControl<Array<DocType>>([]);
-	docTypeHash:{[key:number]:string} = {};
+	docTypeHash: { [key: number]: string } = {};
 
-	checkedObject:{[key:string]:boolean} = {};
+	checkedObject: { [key: string]: boolean } = {};
+
+	datesFilter = [];
 
 	ngOnInit(): void {
+		this._date.setLocale('he-IL');
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -88,9 +87,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 
-		if (!this.isReclamations){
-
-
+		if (!this.isReclamations) {
 			const docTypes = localStorage.getItem('AllDocTypesSave');
 
 			if (docTypes) {
@@ -100,40 +97,41 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			console.log(this.docTypes);
 		}
 
-		let method:Methods = 'GetAllOrdersOneAgent';
+		let method: Methods = 'GetAllOrdersOneAgent';
 
-		if (this.isBrands){
+		if (this.isBrands) {
 			method = this.isBrandsAdmin ? 'handleGetBrandTableAdmin' : 'handleGetBrandTable';
-			this.title = 'ביצועים מותגים'
-		}
-
-		if (this.isB2B) {
-			method = 'getB2BOnlyOrders';
-			this.title = 'ביצועים תעודות B2B'
-
+			this.title = 'ביצועים מותגים';
 		}
 
 		if (this.isB2BOnly) {
+			method = 'getB2BOnlyOrders';
+			this.title = 'ביצועים תעודות B2B';
+		}
+
+		if (this.isB2B) {
 			method = 'getB2BOrders';
-			this.title = 'ביצועים תעודות B2B'
+			this.title = 'ביצועים תעודות B2B';
 		}
 
 		if (this.isReclamations) {
 			method = 'handleGetAllReclamationOrders';
-			this.title = 'תעודות רקלמציה'
-
+			this.title = 'תעודות רקלמציה';
 		}
 
-		this._ss[method]().subscribe(res => {
-			this.AllOrdersBitzoimPerAgent = res;
-			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgent.recordset;
-			this.AllOrdersBitzoimPerAgentSave = this.AllOrdersBitzoimPerAgent;
+		this._ss[method]().subscribe((res: any) => {
+			if (!res.recordset) {
+				alert('ישנה תקלת תקשורת, נסה שנית מאוחר יותר');
+				return;
+			}
 
-			// this.AllOrdersBitzoimPerAgentSave.sort((a,b)=>{
-			// 	if (new Date(a.TeudaDate).getTime() )
-			// })
+			this.AllOrdersBitzoimPerAgentSave = this.AllOrdersBitzoimPerAgent = res.recordset;
 
-			if (!this.isReclamations && !this.isBrands){
+			const datesSet: Set<string> = new Set(this.AllOrdersBitzoimPerAgent.map(perAgent => perAgent.TeudaDate.slice(0, 10)));
+
+			this.datesFilter = [...datesSet];
+
+			if (!this.isReclamations && !this.isBrands) {
 				this.handleMatchDoctypes();
 			}
 		});
@@ -141,20 +139,18 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		window.scrollTo(0, 0);
 
 		this.form = this._fb.group({
-			Month: [[]],
 			Search: [''],
+			from: [''],
+			to: [''],
 		});
 
-
-		if (!this.isReclamations){
+		if (!this.isReclamations) {
 			this.initiateSearchObservable();
 		}
 
-		if (this.isReclamations){
+		if (this.isReclamations) {
 			this.initiateReclamationSearchObservable();
 		}
-
-
 	}
 
 	ngOnDestroy(): void {
@@ -162,7 +158,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 		this.document.body.classList.remove('no-scroll');
 	}
-
 
 	public BackToDohotBizoim() {
 		window.scrollTo(0, 0);
@@ -175,8 +170,42 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	public OrderChecked(TeudaNum, TeudaTotalSum) {
+	dateFilterFunction = (date: Date): boolean => {
+		const dates = this.datesFilter;
 
+		const actualDate = new Date(date.getTime() + 1000 * 60 * 60 * 2);
+
+		return date ? dates.includes(actualDate.toISOString().slice(0, 10)) : false;
+	};
+
+	public ChooseDate() {
+
+		if (!this.form.controls['from'].value || !this.form.controls['to'].value) return
+
+		this.ArrayChecked = [];
+		this.TotalArrayChecked = 0;
+
+		const threeHours = 1000 * 60 * 60 * 3;
+
+		this.docTypesControl.setValue([]);
+
+		this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(biz => {
+			const teudaDate = new Date(biz.TeudaDate.slice(0, 10)).getTime();
+
+			if (this.form.controls['from'].value.toISOString().slice(0, 10) === this.form.controls['to'].value.toISOString().slice(0, 10)) {
+				return new Date(teudaDate).toISOString().slice(0, 10) === new Date(this.form.controls['from'].value.getTime() + threeHours).toISOString().slice(0, 10);
+			}
+
+			return (
+				teudaDate >= new Date(new Date(this.form.controls['from'].value.getTime() + threeHours).toISOString().slice(0, 10)).getTime() &&
+				teudaDate <= new Date(new Date(this.form.controls['to'].value.getTime() + threeHours).toISOString().slice(0, 10)).getTime()
+			);
+		});
+
+		this.TotalArray = this.AllOrdersBitzoimPerAgent.reduce((prev, curr) => prev + +curr.TeudaTotalSum, 0);
+	}
+
+	public OrderChecked(TeudaNum, TeudaTotalSum) {
 		this.checkedObject[TeudaNum] = !this.checkedObject[TeudaNum];
 
 		let data = this.ArrayChecked.find(ob => ob.TeudaNum === TeudaNum);
@@ -205,7 +234,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		this.TotalArrayChecked = 0;
 		this.TotalArray = 0;
 		this.checkedObject = {};
-
 
 		setTimeout(() => {
 			console.log(this.form.controls['Month'].value);
@@ -304,7 +332,8 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	resetSort() {
 		this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
-		this.form.controls['Month'].setValue([]);
+		this.form.controls['from'].setValue([]);
+		this.form.controls['to'].setValue([]);
 		this.docTypesControl.setValue([]);
 		this.showHideFilterPopup(false);
 
@@ -325,7 +354,9 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			this.TotalArrayChecked = 0;
 			this.TotalArray = 0;
 
-			this.form.controls['Month'].reset();
+			this.form.controls['from'].reset();
+			this.form.controls['to'].reset();
+			this.docTypesControl.reset();
 
 			if (val) {
 				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(td =>
@@ -337,7 +368,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 				this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
 
 				this.checkedObject = {};
-
 
 				for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
 					this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum;
@@ -353,42 +383,35 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 			this.document.querySelectorAll('.mat-checkbox').forEach(chckbx => ((chckbx as any as MatCheckbox).checked ? (chckbx as any as MatCheckbox).toggle() : null));
 
-			this.checkedObject = {}
+			this.checkedObject = {};
 		});
 	}
 
 	initiateReclamationSearchObservable() {
 		this.form.controls['Search'].valueChanges.pipe(debounceTime(150), takeUntil(this.destroy$)).subscribe(val => {
-
 			if (val) {
 				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(td =>
-					new RegExp(val.toLowerCase().replace(/[\/*\+\-\?,]/g, ''), 'g').test(
-						('' + td.Client_Name + td.RekID).toLowerCase().replace(/[\/*\+\-\?,]/g, ''),
-					),
+					new RegExp(val.toLowerCase().replace(/[\/*\+\-\?,]/g, ''), 'g').test(('' + td.Client_Name + td.RekID).toLowerCase().replace(/[\/*\+\-\?,]/g, '')),
 				);
 
 				return;
 			}
 
 			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
-
-
 		});
 	}
 
 	isReclamationPopupOpen = false;
 	reclamationSelected = null;
 
-	openReclamationPopup(i:number) {
-
+	openReclamationPopup(i: number) {
 		this.isReclamationPopupOpen = true;
 		this.reclamationSelected = this.AllOrdersBitzoimPerAgent[i];
 
 		console.log(this.reclamationSelected);
-
 	}
 
-	handleMatchDoctypes(){
+	handleMatchDoctypes() {
 		const doctypeSet = new Set();
 
 		for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
@@ -402,8 +425,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		this.AllOrdersBitzoimPerAgentSave.sort((a, b) =>  new Date(a.TeudaDate).getTime() > new Date(b.TeudaDate).getTime());
-
+		this.AllOrdersBitzoimPerAgentSave.sort((a, b) => new Date(a.TeudaDate).getTime() > new Date(b.TeudaDate).getTime());
 
 		this.docTypes = Array.from(doctypeSet).map(type => {
 			const doc = this.docTypes.find(docType => docType.DocType === type);
@@ -418,17 +440,31 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			return acc;
 		}, this.docTypeHash);
 
-		console.log(this.docTypes);
+		// this.docTypesControl.valueChanges.pipe(debounceTime(150), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
+		// 	if (val && val.length) {
+		// 		this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(order => {
+		// 			return val.find(docType => docType.DocType === order.TeudaType);
+		// 		});
+		// 	} else {
+		// 		this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
+		// 	}
 
-		this.docTypesControl.valueChanges.pipe(debounceTime(150), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
-			if (val && val.length) {
-				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(order => {
-					return val.find(docType => docType.DocType === order.TeudaType);
-				});
-			} else {
-				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
-			}
+		// 	this.form.controls['from'].reset()
+		// 	this.form.controls['to'].reset()
 
-		});
+		// });
+	}
+
+	handleChangeDoctype(val) {
+		if (val && val.length) {
+			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(order => {
+				return val.find(docType => docType.DocType === order.TeudaType);
+			});
+		} else {
+			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
+		}
+
+		this.form.controls['from'].reset();
+		this.form.controls['to'].reset();
 	}
 }

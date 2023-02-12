@@ -3196,9 +3196,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				this.TotalSumOAllOrder = 0;
 				for (let x = 0; x < this.AllOrder.length; x++) {
-					this.TotalSumOAllOrder += this.AllOrder[x].YehidotPrice;
-					this.TotalSumOAllOrder += this.AllOrder[x].ArizotPrice;
 					this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].ArizotPrice + this.AllOrder[x].YehidotPrice;
+					this.TotalSumOAllOrder += this.AllOrder[x].TeudaTotalRow;
 				}
 
 				this.TotalSumOAllOrderPlusVat = this.TotalSumOAllOrder;
