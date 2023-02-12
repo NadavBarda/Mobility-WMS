@@ -248,7 +248,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 									p[client.cl].agent = client.ag
 								} else {
 									console.log({p:p[client.cl],cl:client.cl});
-									p[client.cl].agents.add(client.ag);
+									// p[client.cl].agents.add(client.ag);
 								}
 							}
 

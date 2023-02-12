@@ -489,9 +489,9 @@
 												*ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 && Admin !== 'b2b'">
 												מחיר: <span>{{ ap.ItemExtra4 | number : '1.0-2' : 'en-US' }} </span>
 											</div>
-											<!-- <div class="order-product__item-present-block-input" *ngIf="ap.NetPrice < ap.ShowPrice">
+											<div class="order-product__item-present-block-input" *ngIf="ap.NetPrice < ap.ShowPrice">
 												הנחה מחושבת: {{((ap.NetPrice / ap.ShowPrice) - 1 ) * -100 | number: '1.0-2'}}%
-											</div> -->
+											</div>
 											</div>
 											<div
 												class="order-product__item-present-block order-product__item-present-block_big"
@@ -938,6 +938,9 @@
 													class="order-product__item-present-block-input order-product__item-present-block-input_big"
 													*ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 && Admin !== 'b2b'">
 													מחיר: <span>{{ ap.ItemExtra4 | number : '1.0-2' : 'en-US' }} </span>
+												</div>
+												<div class="order-product__item-present-block-input" *ngIf="ap.NetPrice < ap.ShowPrice">
+													הנחה מחושבת: {{((ap.NetPrice / ap.ShowPrice) - 1 ) * -100 | number: '1.0-2'}}%
 												</div>
 											</div>
 

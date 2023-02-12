@@ -3082,7 +3082,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	 this.selectedGroup = { GroupId, GroupName }
 	 this.virtualScroll.scrollToIndex(0);
 	 const sectionSearchValue = this.form.controls['SectionSearch'].value
-	 
+
 	const grp = this.GroupsSearch.find(gs=>gs.GroupId === GroupId)
 
 	if (grp){
@@ -4252,7 +4252,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
   ShowDisAhuz = 0
 
   ChangePriceFunction(product:any) {
-	 this.form.controls['ChangeDiscount'].reset()
+
+		this.form.controls['ChangeDiscount'].reset()
+
 
 	 const {ShowPrice, Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice,  ItemPicName, BD, BP, BM, qt, BS,PKD,CPP} = product
 
@@ -4273,7 +4275,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	 const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88
 
 
-	 const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
+	 let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 	 if (MinPrice > changePriceInput.value && (BM === 1 || BM === 3 ) &&changePriceInput.value && this._ss.CheckMinPrice !== 1  && !this.shouldOverrideAgentProductQuantities) {
 
@@ -4338,10 +4340,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			 this.handleTeudaNum()
 			 this.handleTeudaCreateDate()
 
-			 const order = this.AllOrder[this.AllOrder.length - 1]
+			order = this.AllOrder[this.AllOrder.length - 1]
 
-			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = changePriceInput.value
-			 if (this._ss.CustomerInformation.CustChange1 === '1') {
+			 product.Price = changePriceInput.value
+			 if (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.DiscountLogic === '2' || this._ss.CustomerInformation.DiscountLogic === '3') {
 				order.ChangeDiscount = this.dis
 			 } else {
 				order.ChangeDiscount = 0
@@ -4357,25 +4359,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		  if (changePriceInput.value !== null) {
 			 if (changePriceInput.value.length === 0 || changePriceInput.value === 0 || changePriceInput.value === "" || changePriceInput.value === undefined || changePriceInput.value === "") {
+
 				order.IfChangePriceOrDisc = 0
 				order.ChangePrice = Price
 				order.ChangeDiscount = 0
-				order.Price = Price
 
-
-
-				order.Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-				order.PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-
-
-
-				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
+				order.Price = order.PriceInInput = product.Price = ShowPrice
 
 			 } else {
+
 				order.IfChangePriceOrDisc = 1
 				order.ChangePrice = changePriceInput.value
-				if (this._ss.CustomerInformation.CustChange1 === '1') {
+
+				if (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.DiscountLogic === '2' || this._ss.CustomerInformation.DiscountLogic === '3') {
 				  order.ChangeDiscount = this.dis
 				} else {
 				  order.ChangeDiscount = 0
@@ -4383,31 +4379,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				order.Price = changePriceInput.value
 
-
-
-				this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = changePriceInput.value
+				product.Price = changePriceInput.value
 				order.PriceInInput = changePriceInput.value
 
+			}
 
-
-				localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
-
-			 }
+			localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 		  }
 
 		}
 
 		setTimeout(() => {
 		  if (changePriceInput.value === null) {
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
+			 order.IfChangePriceOrDisc = 0
+			 order.ChangePrice = 0
+			 order.ChangeDiscount = 0
 
-
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-			 this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-			 this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
+			 order.Price = order.PriceInInput = product.Price = ShowPrice
 
 
 			 localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
@@ -4417,10 +4405,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		setTimeout(() => {
 
-		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
-		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+		  order.ArizotPrice = order.TeudaPackQuantity * ItemPack * order.Price
 
-		  this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+		  order.YehidotPrice = order.TeudaQuantity * order.Price
 		  localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 		  this.GeneralFunction()
 
@@ -4612,7 +4599,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	const isDiscount = val === 'discount';
 
-	const {Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, DocNetPrice, ItemPicName, BD, BP, BM, qt, BS,DocDiscount,PKD,CPP} = product;
+	const {Stock, ProductId, Product_Name, Price, ItemPack,ShowPrice, ItemBarcode, MinPrice, DocNetPrice, ItemPicName, BD, BP, BM, qt, BS,DocDiscount,PKD,CPP} = product;
 
 	 this.FormReset()
 
@@ -4624,11 +4611,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	  this.shouldDisableChangingClickingFunctions) return
 
 
-		  const existingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		  let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 		  const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
 
-		  if (!existingOrder) {
+		  if (!order) {
 
 			 if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
 
@@ -4662,22 +4649,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					PriceInInput: Price,
 				 }
 
+				this.AllOrder.push(obj)
 
-				 this.AllOrder.push(obj)
-
-				 this.handleTeudaNum()
+				this.handleTeudaNum()
 				this.handleTeudaCreateDate()
 
-				const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
+				order = obj
 
 				product.Price = DocNetPrice
 				order.ChangeDiscount = 0
 				order.PriceInInput = DocNetPrice
 
-				if (isDiscount && this._ss.CustomerInformation.DiscountLogic === '1'){
-				   obj.Price = obj.ChangePrice = Price - ((Price * DocDiscount) / 100);
-				   obj.ChangeDiscount = DocDiscount;
-				   obj.IfChangePriceOrDisc = 2;
+				if (isDiscount && (this._ss.CustomerInformation.DiscountLogic === '1' || this._ss.CustomerInformation.DiscountLogic === '3')){
+				   order.Price = order.ChangePrice = Price - ((Price * DocDiscount) / 100);
+				   order.ChangeDiscount = DocDiscount;
+				   order.IfChangePriceOrDisc = 2;
+
+					order.PriceInInput = product.Price = Price
 				}
 
 				order.StatusInsertItem = this.Mode === false ? "OFFLINE" : "ONLINE"
@@ -4690,23 +4678,33 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			 if (DocNetPrice !== null) {
 
-				const product = this.AllProducts.find(ob => ob.ProductId === ProductId);
+				if (isDiscount && (this._ss.CustomerInformation.DiscountLogic === '1' || this._ss.CustomerInformation.DiscountLogic === '3')){
+					order.Price = order.ChangePrice = order.PriceInInput - ((order.PriceInInput * DocDiscount) / 100);
+				   order.ChangeDiscount = DocDiscount;
+				   order.IfChangePriceOrDisc = 2;
+
+				} else {
+
+
+
+				// const product = this.AllProducts.find(ob => ob.ProductId === ProductId);
 
 				if (DocNetPrice === 0 || DocNetPrice === "" || DocNetPrice === undefined) {
 
-				  existingOrder.IfChangePriceOrDisc = 0
+					order.IfChangePriceOrDisc = 0
 
-				  existingOrder.ChangePrice = existingOrder.Price = Price
+					order.ChangePrice = order.Price = Price
 
-				  existingOrder.Price = existingOrder.PriceInInput = product.Price = product.ShowPrice
+					order.Price = order.PriceInInput = product.Price = ShowPrice
 
 				} else {
-				  existingOrder.IfChangePriceOrDisc = 1
+					order.IfChangePriceOrDisc = 1
 
-				  existingOrder.ChangeDiscount = 0
+					order.ChangeDiscount = 0
 
-				  existingOrder.ChangePrice = existingOrder.Price = product.Price = existingOrder.PriceInInput = DocNetPrice
+					order.ChangePrice = order.Price = product.Price = order.PriceInInput = DocNetPrice
 
+				}
 				}
 					localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 			 }
@@ -4715,17 +4713,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		setTimeout(() => {
 			if (DocNetPrice === null || DocNetPrice === undefined) {
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price
 
+			order.IfChangePriceOrDisc = 0
+			order.ChangePrice = 0
 
-
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-			this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].ShowPrice
-
-
+			order.Price = order.PriceInInput = product.Price = product.ShowPrice
 
 			localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 			}
@@ -4734,10 +4726,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		setTimeout(() => {
 
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+			order.ArizotPrice = order.TeudaPackQuantity * ItemPack * order.Price
 
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice = this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price
+			order.YehidotPrice = order.TeudaQuantity * order.Price
+
 			localStorage.setItem("AllOrder" + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder))
 
 			this.GeneralFunction()
