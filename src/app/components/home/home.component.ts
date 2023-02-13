@@ -146,8 +146,9 @@ export class HomeComponent implements OnInit {
 		}
 
 			this._ss.checkConnection().subscribe({
-				next:res=>{
-					if (res === 'RequestError'){
+				next:res=>{ },
+				error:err => {
+					if (err.status === 200){
 						this.online = true;
 					}
 				}
@@ -632,7 +633,9 @@ export class HomeComponent implements OnInit {
 		this.ShowOptions = false;
 
 		setTimeout(async () => {
-			this.online = window.navigator.onLine;
+			if (!this.online){
+				this.online = window.navigator.onLine;
+			}
 
 			this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
