@@ -145,7 +145,7 @@ export class HomeComponent implements OnInit {
 			this.erra = JSON.parse(this.erra);
 		}
 
-		this.online = false;
+		this.online = window.navigator.onLine;
 
 
 		if (this.online || !this._ss.CustomerInformation?.CustServer) return;
