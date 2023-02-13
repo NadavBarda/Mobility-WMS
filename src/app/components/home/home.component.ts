@@ -145,19 +145,21 @@ export class HomeComponent implements OnInit {
 			this.erra = JSON.parse(this.erra);
 		}
 
-		this.online = window.navigator.onLine;
+		this.online = false;
+
+
+		if (this.online || !this._ss.CustomerInformation?.CustServer) return;
+
+		const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobility/custinfo/${this._ss.CustomerInformation.CustNum}`,{
+			// mode:'no-cors'
+		});
+
+		if (res.ok){
+			this.online = true;
+		}
+
 
 		console.log(this.online);
-
-		(async ()=>{
-			if (this.online) return;
-
-			const res = await fetch('https://www.bankhapoalim.co.il');
-
-			if (res.ok){
-				this.online = true;
-			}
-		})()
 
 		// if (this.CustomerInformation?.CustNum == '19998' || this._ss.CustomerInformation?.CustNum == '19998'){
 		//   localStorage.clear()

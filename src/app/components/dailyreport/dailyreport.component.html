@@ -87,6 +87,11 @@
 						<span class="client-order__item-text client-order__item-text_bold" dir="rtl" [ngStyle]="{ color: t.TeudaType === 7 ? 'red' : null }">{{ t.Docname }}</span>
 						<span class="client-order__item-text"></span>
 					</div>
+					<div class="client-order__item-row row" *ngIf="isMultiCompany">
+						<span class="client-order__item-title">חברה:</span>
+						<span class="client-order__item-text client-order__item-text_bold" dir="rtl">{{ t.CompanyName }}</span>
+						<span class="client-order__item-text"></span>
+					</div>
 					<div class="client-order__item-row row">
 						<span class="client-order__item-title">הערה:</span>
 						<span class="client-order__item-text client-order__item-text_bold" dir="rtl">{{ t.TeudaRemark }}</span>

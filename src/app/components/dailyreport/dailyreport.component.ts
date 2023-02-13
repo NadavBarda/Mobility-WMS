@@ -4,6 +4,7 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
+import { CompaniesResponse } from 'src/app/Interfaces/companies';
 
 @Component({
   selector: 'app-dailyreport',
@@ -35,6 +36,7 @@ export class DailyreportComponent implements OnInit {
   isMultiCompany:boolean = false;
 
   docTypes = []
+	companies:CompaniesResponse[] = [];
 
   docTypeControl = this._fb.control('')
 
@@ -100,7 +102,7 @@ export class DailyreportComponent implements OnInit {
     if (this._ss.Teudot === null) {
 
       this._ss.GetAllOrdersOneAgent().subscribe(
-        (res: any) => {
+        async (res: any) => {
 
           this._ss.AllTeudotAgent = this.Today = res.recordset
           this._ss.Teudot = this.Teudot = []
@@ -120,6 +122,35 @@ export class DailyreportComponent implements OnInit {
             if (this.Today[x].TeudaDate.toString().slice(0, 10) === this.DateUpdate.toISOString().toString().slice(0, 10)) {
               this.Teudot.push(this.Today[x])
               docTypes.add(this.Today[x].TeudaType)
+            }
+          }
+
+          await new Promise<void>(resolve => {
+            if (!this.isMultiCompany) {
+              resolve();
+            }
+            if (localStorage.getItem('ShowCompanys') !== null) {
+              this.companies = JSON.parse(localStorage.getItem('ShowCompanys'));
+              resolve();
+            } else {
+              this._ss.GetComppanys().subscribe((res: any) => {
+                if (res.recordset && res.recordset.length > 0) {
+                  localStorage.setItem('ShowCompanys', JSON.stringify(res.recordset));
+                  resolve();
+                }
+              });
+            }
+          });
+
+          console.log(this.companies);
+
+          if (this.companies.length){
+            for (let i = 0; i < this._ss.AllTeudotAgent.length; i++) {
+              const element = this._ss.AllTeudotAgent[i];
+              const company = this.companies.find(cm => cm.Company === element.Company)
+              if (company){
+                element.CompanyName = company.CompanyName
+              }
             }
           }
 
