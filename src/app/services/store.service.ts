@@ -209,6 +209,10 @@ export class StoreService {
 
   }
 
+  checkConnection(){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobility/custinfo/${this.CustomerInformation.CustNum}`)
+  }
+
 
 
   ////////////////////////////////

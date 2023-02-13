@@ -39,6 +39,7 @@ export class DailyreportComponent implements OnInit {
 	companies:CompaniesResponse[] = [];
 
   docTypeControl = this._fb.control('')
+  companyControl = this._fb.control('')
 
   ngOnInit(): void {
 
@@ -228,8 +229,22 @@ export class DailyreportComponent implements OnInit {
   filterByDocType(doctype){
 
     this.form.controls['Date'].setValue('')
+    this.companyControl.reset();
 
     this.Teudot = this.Today.filter(td => td.TeudaType === +doctype.target.value)
+
+    this.TotalDay = this.Teudot.reduce((prev,curr)=> prev + +curr.TeudaTotalSum, 0)
+  }
+
+  filterByCompany(company){
+
+    this.form.controls['Date'].setValue('')
+    this.docTypeControl.reset();
+
+    this.Teudot = this.Today.filter(td => td.Company === +company.target.value)
+
+    this.TotalDay = this.Teudot.reduce((prev,curr)=> prev + +curr.TeudaTotalSum, 0)
+
   }
 
 
@@ -268,7 +283,9 @@ export class DailyreportComponent implements OnInit {
       this.TotalDay += this.Teudot[x].TeudaTotalSum
     }
 
-    this.docTypeControl.setValue(null)
+    this.docTypeControl.reset()
+    this.companyControl.reset();
+
 
   }
 
