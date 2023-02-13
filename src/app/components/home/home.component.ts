@@ -148,18 +148,18 @@ export class HomeComponent implements OnInit {
 		this.online = window.navigator.onLine;
 
 
-		if (this.online || !this._ss.CustomerInformation?.CustServer) return;
+		if (!this.online && this._ss.CustomerInformation?.CustServer){
 
-		const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobility/custinfo/${this._ss.CustomerInformation.CustNum}`,{
-			// mode:'no-cors'
-		});
 
-		if (res.ok){
-			this.online = true;
+			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobility/custinfo/${this._ss.CustomerInformation.CustNum}`,{
+				// mode:'no-cors'
+			});
+
+			if (res.ok){
+				this.online = true;
+			}
+
 		}
-
-
-		console.log(this.online);
 
 		// if (this.CustomerInformation?.CustNum == '19998' || this._ss.CustomerInformation?.CustNum == '19998'){
 		//   localStorage.clear()
