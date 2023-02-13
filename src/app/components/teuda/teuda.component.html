@@ -172,7 +172,7 @@
 										</div>
 									</div>
 									<div class="order-step__product-block-col order-step__product-block-col_input">
-										<div class="row"
+										<div class="row" [ngClass]="{expandable:ap.TeudaQuantity > 9999}"
 											*ngIf="this._ss.SeeArizot === true || shouldOverrideAgentProductQuantities">
 											<h3 class="order-product__product-block-count-title">אריזות</h3>
 											<div class="order-product__product-block-count-row">
@@ -191,7 +191,7 @@
 													(click)="ArizotMinus(ap.Stock, ap.ProductId, ap.Product_Name, ap.Price, ap.ItemPack, ap.ItemBarcode, ap.qt, ap.BS)"></button>
 											</div>
 										</div>
-										<div class="row">
+										<div class="row" [ngClass]="{expandable:ap.TeudaQuantity > 9999}">
 											<h3 class="order-product__product-block-count-title">יחידות</h3>
 											<div class="order-product__product-block-count-row">
 												<button

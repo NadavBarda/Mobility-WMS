@@ -22,12 +22,12 @@ export class AdminbizoaazmanotComponent implements OnInit {
 	public AdminSeeAgentsMain;
 
 	agents = new FormControl<{ AgentID: string; UserName: string }[]>([]);
+	companyControl = new FormControl<number>(0)
 
 
 	public form = this._fb.group({
 		Date: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
 		ClientSearch: ['', Validators.required],
-		Company: ['', Validators.required],
 		agents: this.agents,
 	});
 
@@ -48,6 +48,9 @@ export class AdminbizoaazmanotComponent implements OnInit {
 	destroy$ = new Subject<void>();
 
 	goToDateOfAgent:{agent?:string;date?:string;} = {}
+
+	currentlyViewedAgent = '';
+	currentlyViewedClientTeuda = '';
 
 	dropdownList: Users[] = [];
 	dropdownSettings: IDropdownSettings = {};
@@ -145,6 +148,11 @@ export class AdminbizoaazmanotComponent implements OnInit {
 
 		let fixedDate;
 
+		this.First = true;
+		this.Second = false;
+		this.Third = false;
+		this.Fourth = false;
+
 		if (!this.goToDateOfAgent.date) {
 			fixedDate = new Date(this.form.controls['Date'].value);
 			fixedDate.setHours(+2);
@@ -194,10 +202,13 @@ export class AdminbizoaazmanotComponent implements OnInit {
 	}
 	//==============================================================================================================================================>
 
-	public GetSpecificAgentAndDay(ag, td, cm) {
+
+	public GetSpecificAgentAndDay(ag,agn, td, cm) {
 		this.First = false;
 		this.Second = true;
 		this.AgentPerDate = [];
+
+		this.currentlyViewedAgent = `${ag} - ${agn}`
 
 		this._ss.GetSpecificAgentAndDayService(ag, td, cm).subscribe({
 			next: (res: any) => {
@@ -220,7 +231,8 @@ export class AdminbizoaazmanotComponent implements OnInit {
 		});
 	}
 	//==============================================================================================================================================>
-	public GetOneAzmanaAgentAdmonDate(tn) {
+	public GetOneAzmanaAgentAdmonDate(tn, cn) {
+		this.currentlyViewedClientTeuda = cn;
 		this.Second = false;
 		this.Third = true;
 		this.AgentPerDateOne = [];
@@ -249,6 +261,8 @@ export class AdminbizoaazmanotComponent implements OnInit {
 
 				const todayCutDate = Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-');
 
+				let agentName;
+
 				for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
 					// Boy do I love Set. Much faster than .filter
 					companiesSet.add(this.AdminSeeAgentsMain[x].cm);
@@ -273,8 +287,9 @@ export class AdminbizoaazmanotComponent implements OnInit {
 				this.shouldShowCompanies = [...companiesSet].length;
 
 				if (this.goToDateOfAgent.agent && this.goToDateOfAgent.date) {
+					const ag = this.AdminSeeAgentsMain.find(am => am.ag === this.goToDateOfAgent.agent)
 					this.ChooseDate();
-					this.GetSpecificAgentAndDay(this.goToDateOfAgent.agent, new Date(this.goToDateOfAgent.date).toISOString(), 1);
+					this.GetSpecificAgentAndDay(this.goToDateOfAgent.agent, ag.agn, new Date(this.goToDateOfAgent.date).toISOString(), 1);
 				}
 
 

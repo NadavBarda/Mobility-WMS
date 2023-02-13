@@ -82,7 +82,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V627.9"
+   VersionNumber = "V628"
 
    SaveTeudotDohot = null
 
@@ -207,6 +207,10 @@ export class StoreService {
   sendEmail(body) {
     return this.http.post(this.environmentApiUrl + '/mobil/send-email', body)
 
+  }
+
+  checkConnection(){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobility/custinfo/${this.CustomerInformation.CustNum}`)
   }
 
 

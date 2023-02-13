@@ -145,19 +145,14 @@ export class HomeComponent implements OnInit {
 			this.erra = JSON.parse(this.erra);
 		}
 
-		this.online = window.navigator.onLine;
-
-		console.log(this.online);
-
-		(async ()=>{
-			if (this.online) return;
-
-			const res = await fetch('https://www.bankhapoalim.co.il');
-
-			if (res.ok){
-				this.online = true;
-			}
-		})()
+			this._ss.checkConnection().subscribe({
+				next:res=>{ },
+				error:err => {
+					if (err.status === 200){
+						this.online = true;
+					}
+				}
+			})
 
 		// if (this.CustomerInformation?.CustNum == '19998' || this._ss.CustomerInformation?.CustNum == '19998'){
 		//   localStorage.clear()
@@ -638,7 +633,9 @@ export class HomeComponent implements OnInit {
 		this.ShowOptions = false;
 
 		setTimeout(async () => {
-			this.online = window.navigator.onLine;
+			if (!this.online){
+				this.online = window.navigator.onLine;
+			}
 
 			this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 

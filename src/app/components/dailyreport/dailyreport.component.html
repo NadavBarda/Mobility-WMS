@@ -36,20 +36,25 @@
 					</div>
 				</div>
 				<div class="row rtl flex">
-					<div class="col"  (click)="AskRefresh()">
+					<div class="col flex justify-align-center" (click)="AskRefresh()">
 						<div class="client-info__certificate">
 							<h3 class="client-info__certificate-text"><u>עדכן דו"ח יומי</u></h3>
 							<h4 class="client-info__certificate-text">סה"כ : {{ this.TotalDay | number : '1.0-2' : 'en-US' }}</h4>
 						</div>
 					</div>
 					<div class="client-info__certificate col">
-            <div class="grid">
-
-              <label for="doctype">לפי תעודה</label>
-              <select name="doctype" id="doctype" (change)="filterByDocType($event)" [formControl]="docTypeControl">
-                <option *ngFor="let doc of doctypeNamesShrinked" [value]="doc.DocType">{{ doc.DocName }}</option>
-              </select>
-            </div>
+						<div class="grid padding-1" >
+							<label for="doctype">לפי תעודה</label>
+							<select name="doctype" id="doctype" (change)="filterByDocType($event)" [formControl]="docTypeControl">
+								<option *ngFor="let doc of doctypeNamesShrinked" [value]="doc.DocType">{{ doc.DocName }}</option>
+							</select>
+						</div>
+						<div class="grid padding-1" *ngIf="isMultiCompany">
+							<label for="doctype">לפי חברה</label>
+							<select name="doctype" id="doctype" (change)="filterByCompany($event)" [formControl]="companyControl">
+								<option *ngFor="let doc of companies" [value]="doc.Company">{{ doc.CompanyName }}</option>
+							</select>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -85,6 +90,11 @@
 					<div class="client-order__item-row row" *ngIf="t.Docname">
 						<span class="client-order__item-title">סוג תעודה:</span>
 						<span class="client-order__item-text client-order__item-text_bold" dir="rtl" [ngStyle]="{ color: t.TeudaType === 7 ? 'red' : null }">{{ t.Docname }}</span>
+						<span class="client-order__item-text"></span>
+					</div>
+					<div class="client-order__item-row row" *ngIf="isMultiCompany">
+						<span class="client-order__item-title">חברה:</span>
+						<span class="client-order__item-text client-order__item-text_bold" dir="rtl">{{ t.CompanyName }}</span>
 						<span class="client-order__item-text"></span>
 					</div>
 					<div class="client-order__item-row row">

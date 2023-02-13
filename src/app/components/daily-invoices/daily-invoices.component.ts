@@ -3,7 +3,7 @@ import { FormBuilder } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, Subscription, takeUntil } from 'rxjs';
 import { Invoices, InvoicesDisplay, InvoicesDisplay2 } from 'src/app/Interfaces/invoices';
 import { StoreService } from 'src/app/services/store.service';
 
@@ -30,6 +30,9 @@ export class DailyInvoicesComponent implements OnInit {
 		to: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
 	});
 	public TodayDate = new Date();
+	public Total = 0;
+
+	Total$:Subscription
 
 	invoices: Invoices[] = [];
 
@@ -147,7 +150,6 @@ export class DailyInvoicesComponent implements OnInit {
 	}
 
 	//==============================================================================================================================================>
-	public Total = 0;
 
 	public ResetDate() {
 		this.loading = true;
@@ -196,10 +198,10 @@ export class DailyInvoicesComponent implements OnInit {
 			this.First = true;
 			this.Second = false;
 
-			const sub = this.invoicesDisplay$.subscribe(
+			this.Total$ = this.invoicesDisplay$.pipe(takeUntil(this.destroy$)).subscribe(
 				res => {
 					this.Total = res.reduce((a, b) => a + b.sum, 0);
-					sub.unsubscribe();
+					if (this.Total$) this.Total$.unsubscribe();
 				}
 			)
 		}
@@ -208,10 +210,10 @@ export class DailyInvoicesComponent implements OnInit {
 			this.Second = true;
 			this.Third = false;
 
-			const sub = this.secondPage$.subscribe(
+			this.Total$ = this.secondPage$.pipe(takeUntil(this.destroy$)).subscribe(
 				res => {
 					this.Total = res.reduce((a, b) => a + b.sum, 0);
-					sub.unsubscribe();
+					if (this.Total$) this.Total$.unsubscribe();
 				}
 			)
 		}
