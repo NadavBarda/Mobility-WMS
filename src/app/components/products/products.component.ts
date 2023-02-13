@@ -3399,7 +3399,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   openSelectMlay(index: number) {
 
-	 if (this._ss.CustomerInformation.HideStock === '4') return
+	if (this._ss.CustomerInformation.HideStock === '4' || (this._ss.CustomerInformation.HideStock === '5' && this.Admin === 'b2b'))return
+
 
 
 	 if (this.ShowMlay[index] !== true) {
@@ -6373,6 +6374,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   showPresentContent(index): void {
+
+
 	 this.AllProducts.forEach((product, i) => {
 		product.present.showContent = index === i && !product.present.showContent;
 	 });

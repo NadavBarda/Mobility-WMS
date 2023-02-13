@@ -98,6 +98,7 @@ const routes: Routes = [
 	{ path: 'daily-report-each', component: DailyreporteachComponent },
 	{ path: 'dashboard-receipts', component: DashboardReceiptsComponent },
 	{ path: 'dashboard-receipts-agent', component: DashboardReceiptsComponent },
+	{ path: 'developer-info', component: DeveloperInfoComponent },
 	{ path: 'dohot-agent-categories-performance', component: DohotAgentCategoriesPerformanceComponent },
 	{ path: 'doh-bakara', component: DohbakaraComponent },
 	{ path: 'doh-mechira', component: DohmechiraComponent },
@@ -137,6 +138,7 @@ const routes: Routes = [
 	{ path: 'new-receipt', component: NewReceiptComponent },
 	{ path: 'privacy', component: PrivacyComponent },
 	{ path: 'products', component: ProductsComponent },
+	{ path: 'tests', component: BarcodeReaderComponent },
 	{ path: 'teuda', component: TeudaComponent },
 	{
 		path: 'reports',
@@ -150,7 +152,6 @@ const routes: Routes = [
 		],
 	},
 	{ path: 'specials', component: SpecialsComponent },
-	{ path: 'developer-info', component: DeveloperInfoComponent },
 	{ path: '**', redirectTo: '' },
 ];
 

@@ -203,6 +203,8 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		});
 
 		this.TotalArray = this.AllOrdersBitzoimPerAgent.reduce((prev, curr) => prev + +curr.TeudaTotalSum, 0);
+
+		this.showFilterPopup = !this.showFilterPopup
 	}
 
 	public OrderChecked(TeudaNum, TeudaTotalSum) {

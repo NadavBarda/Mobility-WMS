@@ -1234,3 +1234,13 @@
 mat-form-field {
 	flex: 1;
 }
+
+.expandable{
+	& input{
+		transition: .2s;
+		&:focus{
+			max-width: 100px;
+
+		}
+	}
+}

@@ -756,7 +756,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					if (ls) {
 						const parsed = JSON.parse(ls);
 						console.log({ parsed });
-						// this.totalOpenTeudot.sum += parsed.reduce((a,b)=> a + +b.TeudaTotalRow, 0);
 						this.totalOpenTeudot.count.all += 1;
 						let Type = 'הזמנה';
 						if (doc === '7') {
