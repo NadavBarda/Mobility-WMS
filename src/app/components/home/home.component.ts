@@ -37,7 +37,7 @@ export class HomeComponent implements OnInit {
 		ChangeCustNumCode: ['', Validators.required],
 	});
 
-	online;
+	online = navigator.onLine
 	DocsType;
 	GroupName;
 	AllClients = null;
