@@ -418,9 +418,9 @@
 					</div>
 					<div class="order-popup__row-drawer" [ngClass]="{'expanded':isOpenTeudotMenuOpen}">
 						<div>
-								<h3 (click)="OpenOrdersClients()">סה"כ: {{this.totalOpenTeudot.sum.all}}</h3>
-								<h3 (click)="OpenOrdersClients('orders')">רגילות: {{this.totalOpenTeudot.sum.orders}}</h3>
-								<h3 (click)="OpenOrdersClients('returns')">החזרות: {{this.totalOpenTeudot.sum.returns}}</h3>
+								<h3 (click)="OpenOrdersClients()">סה"כ: {{this.totalOpenTeudot.sum.all | number:'1.0-2'}}</h3>
+								<h3 (click)="OpenOrdersClients('orders')">רגילות: {{this.totalOpenTeudot.sum.orders | number:'1.0-2'}}</h3>
+								<h3 (click)="OpenOrdersClients('returns')">החזרות: {{this.totalOpenTeudot.sum.returns | number:'1.0-2'}}</h3>
 							</div>
 					</div>
 
