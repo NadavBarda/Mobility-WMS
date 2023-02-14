@@ -172,8 +172,6 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 	}
 
-	agentsSet = new Set<string>();
-
 	getSalesVsReturnsPerAgent(agentcode, yy) {
 		this.Loading = true;
 		this._ss.getSalesVsReturnsPerAgentAdmin(agentcode, yy).subscribe({
@@ -189,7 +187,7 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 
 				this.selectedYear = yy;
 
-				if (res.recordset.length) this.selectedAgent = res.recordset[0].agentname
+				if (res.recordset.length) this.selectedAgent = res.recordset[0].agentname;
 
 				this.BizoimEach = res.recordset;
 			},
@@ -242,7 +240,6 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 					return;
 				}
 
-
 				this.BizoimEach3 = res.recordset;
 
 				this.Loading = this.Third = false;
@@ -267,75 +264,25 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 			this.Second = false;
 			this.First = true;
 			this.BizoimEach = null;
+			this.selectedYear = 0;
+			this.selectedAgent = '';
 		}
 
 		if (this.Third === true) {
 			this.Loading = false;
 			this.Third = false;
 			this.Second = true;
-			this.BizoimEach2 = null;
+			
 		}
 
 		if (this.Fourth === true) {
 			this.Loading = false;
 			this.Fourth = false;
 			this.Third = true;
-			this.OneTeudaInfo = null;
 		}
 	}
 
-	OneTeuda(number) {
-		this.Third = false;
-		this.Fourth = true;
-
-		this._ss.GetOneTeudaDohot(number).subscribe(res => {
-			this.OneTeudaInfo = res;
-			this.OneTeudaInfo = this.OneTeudaInfo.recordset;
-
-			// this.refreshSubjects('oneTeudaInfo')
-		});
-	}
-
-	//THIS IS IN THE SAME  NOT IN NEW PAGE
-	async MoveToDohotBizoimLekohotEachYear({ ClientId, AgentId, Company, Year, Client_Name }) {
-		//cl,b.ag,b.cm,b.Yy1
-
-		this.currentClientNameAndID = `${ClientId}${Client_Name ? ' - ' + Client_Name : ''}`;
-
-		this.Loading = true;
-		this.First = false;
-		this.Second = true;
-
-		// if (this.admin && this.isInAdminPage) {
-		// 	await this.handleGetAdminStatsMonths({ ClientId, Company, Year });
-		// 	return;
-		// }
-
-		this._ss.EachClientDohotYear(ClientId, Company, Year, AgentId).subscribe((res: any) => {
-			// this.BizoimEach = res
-			this.BizoimEach = res.recordset;
-
-			this.Loading = false;
-		});
-	}
-
-	async MoveToDohotBizoimLekohotEach(ClientId, Company, Month, Year) {
-		this.Loading = true;
-		this.Second = false;
-		this.Third = true;
-
-		// if (this.admin && this.isInAdminPage) {
-		// 	await this.handleGetAdminStatsMonthsSingle({ ClientId, Company, Year, Month });
-		// 	return;
-		// }
-
-		this._ss.EachClientDohot(ClientId, Company, Month, Year).subscribe((res: any) => {
-			this.BizoimEach2 = res.recordset;
-
-			this.Loading = false;
-		});
-	}
-
+	
 	SearchClear() {
 		this.Bizoim = this.BizoimSwitch;
 
