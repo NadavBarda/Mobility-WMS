@@ -40,6 +40,14 @@
 						<span class="report-dashboard__item-text">ביצועים חשבוניות</span>
 					</div>
 
+					<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="_ss.CustomerInformation.ReportsOptions === '2' || _ss.CustomerInformation.ReportsOptions === '3'"
+					 (click)="router.navigate(['reports/sales-vs-returns'])">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">הזמנות מול חזרות</span>
+					</div>
+
 					<div class="report-dashboard__item report-dashboard__item_products col" (click)="checkIfHasMultipleCompanys('admin-bizoa-teudot')">
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
@@ -130,7 +138,7 @@
 						<span class="report-dashboard__item-text">ביצועים מותגים</span>
 					</div>
 
-					<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="_ss.CustomerInformation.ReportsOptions === '1'" (click)="router.navigate(['reports/group-sales-admin'])">
+					<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="_ss.CustomerInformation.ReportsOptions === '1' || _ss.CustomerInformation.ReportsOptions === '3'" (click)="router.navigate(['reports/group-sales-admin'])">
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 						</div>
