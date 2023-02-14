@@ -1960,6 +1960,7 @@ export class TeudaComponent implements OnInit,OnDestroy {
 	}
 
 	images: { [K in Images]?: File } = {};
+	imagesArr:string[] = []
 
 	async setImage(event, image) {
 		const input = event.target as HTMLInputElement;
@@ -1971,6 +1972,7 @@ export class TeudaComponent implements OnInit,OnDestroy {
 		console.log('bool', bool);
 		if (bool) {
 			this.images['image' + image] = file;
+			this.imagesArr[image] = `${this.reclamationID}-${image}.jpg`
 		} else {
 			input.classList.add('error');
 		}

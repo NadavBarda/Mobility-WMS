@@ -9,3 +9,17 @@ export interface SalesVsReturns {
 	ltotreturn?:number;
 	ltotsale?:number;
 }
+
+export interface SalesVsReturnsPerAgent extends SalesVsReturns{
+	clientid: string;
+	clientname: string;
+}
+
+export interface SalesVsReturnsPerAgentPerClient extends SalesVsReturnsPerAgent {
+	mm: number;
+}
+
+export interface SalesVsReturnsPerAgentPerClientPerMonth extends SalesVsReturnsPerAgentPerClient {
+	productname: string;
+	productid: string;
+}

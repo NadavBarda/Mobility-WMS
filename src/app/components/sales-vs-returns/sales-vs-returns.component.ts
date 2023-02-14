@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
 import formatStringWithEncodedSlashes from 'src/app/Helpers/formatStringWithEncodedSlashes';
-import { SalesVsReturns } from 'src/app/Interfaces/sales-vs-returns';
+import { SalesVsReturns, SalesVsReturnsPerAgent, SalesVsReturnsPerAgentPerClient, SalesVsReturnsPerAgentPerClientPerMonth } from 'src/app/Interfaces/sales-vs-returns';
 import { Users } from 'src/app/Interfaces/users';
 import { StoreService } from 'src/app/services/store.service';
 
@@ -15,52 +15,47 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./sales-vs-returns.component.scss'],
 })
 export class SalesVsReturnsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
 
-	toogleInput = false;
-	showFilterPopup = false;
-	searchActive = false;
+	form: FormGroup;
+	AllProducts;
+	AllProductsSearch;
+	Bizoim: SalesVsReturns[] = [];
+	BizoimSwitch;
+	BizoimSwitchMain;
+	DateToday = new Date();
 
-	public form: FormGroup;
-	public AllProducts;
-	public AllProductsSearch;
-	public Bizoim:SalesVsReturns[] = [];
-	public BizoimSwitch;
-	public BizoimSwitchMain;
-	public DateToday = new Date();
+	toogleInputNew = false;
 
-	public toogleInputNew = false;
+	AllClientsSearch;
 
-	public AllClientsSearch;
+	test;
+	test2;
 
-	public test;
-	public test2;
+	First = true;
+	Second = false;
+	Third = false;
+	Fourth = false;
 
-	public First = true;
-	public Second = false;
-	public Third = false;
-	public Fourth = false;
+	BizoimEach: SalesVsReturnsPerAgent[] = [];
+	BizoimEach2: SalesVsReturnsPerAgentPerClient[] = [];
+	BizoimEach3: SalesVsReturnsPerAgentPerClientPerMonth[] = [];
 
-	public BizoimEach = [];
-	public BizoimEach2 = [];
+	ShowCompanys;
 
-	public ShowCompanys;
+	HasMultipleCompanys;
 
-	public HasMultipleCompanys;
+	CompanyChoosen = 1;
 
-	public CompanyChoosen = 1;
+	OneTeudaInfo;
 
-	public OneTeudaInfo;
+	Loading = false;
 
-	public Loading = false;
-
-	public LastPage2 = false;
+	LastPage2 = false;
 
 	currentClientNameAndID;
 
-	// admin = localStorage.getItem('Admin');
-
-	// isInAdminPage = location.href.includes('admin');
+	year = new Date().getFullYear();
 
 	agentsForAdmin = [];
 
@@ -80,6 +75,9 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 
 	agents: any[] = [];
 	agentsControl = new FormControl<string[]>(['']);
+
+	selectedYear = 0;
+	selectedAgent = '';
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -119,81 +117,52 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-    this.Loading = true;
+		this.Loading = true;
 
+		this._ss.getSalesVsReturnsAdmin().subscribe({
+			next: res => {
+				if (res === 'ConnectionError' || res === 'RequestError') {
+					alert('ישנה תקלת שרת, אנא נסה שנית מאוחר יותר');
+					history.back();
+					return;
+				}
 
+				this.Bizoim = res.recordset;
 
-    this._ss.getSalesVsReturnsAdmin().subscribe({next:res=>{
-      if (res === 'ConnectionError' || res === 'RequestError' ){
-        alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר')
-        history.back();
-        return;
-      }
+				this.Bizoim = Object.values(
+					this.Bizoim.reduce((prev, curr): { [key: string]: SalesVsReturns } => {
+						if (!prev[curr.agentcode]) {
+							prev[curr.agentcode] = {
+								...curr,
+								totreturn: +curr.yy === this.year ? curr.totreturn : 0,
+								ltotreturn: +curr.yy === this.year ? 0 : curr.totreturn,
+								totsale: +curr.yy === this.year ? curr.totsale : 0,
+								ltotsale: +curr.yy === this.year ? 0 : curr.totsale,
+							};
 
-      this.Bizoim = res.recordset
+							return prev;
+						}
 
-      this.Loading = false;
+						prev[curr.agentcode] = {
+							...prev[curr.agentcode],
+							totreturn: +curr.yy === this.year ? curr.totreturn : prev[curr.agentcode].totreturn,
+							ltotreturn: +curr.yy === this.year ? prev[curr.agentcode].ltotreturn : curr.totreturn,
+							totsale: +curr.yy === this.year ? curr.totsale : prev[curr.agentcode].totsale,
+							ltotsale: +curr.yy === this.year ? prev[curr.agentcode].ltotsale : curr.totsale,
+						};
 
-    }})
+						return prev;
+					}, {}),
+				);
 
-
-		// if (this.admin && this.isInAdminPage) {
-		// 	await this.handleGetAgents();
-		// 	await this.handleGetAdminStats();
-		// } else {
-		// 	this._ss.UserNameConnected = localStorage.getItem('UserName');
-		// 	this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-
-		// 	this._ss.GetBizoimLekohotYear().subscribe(res => {
-		// 		this.AllClientsSearch = res;
-		// 		this.AllClientsSearch = this.AllClientsSearch.recordset;
-		// 		this.BizoimSwitch = this.AllClientsSearch;
-
-		// 		this.test = this.DateToday.toISOString().toString().slice(5, 7);
-		// 		this.test2 = this.DateToday.toISOString().toString().slice(0, 4);
-
-		// 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
-		// 			this.AllClientsSearch[x].Yy1 = JSON.stringify(this.AllClientsSearch[x].Yy1);
-		// 			this.AllClientsSearch[x].Client_Name = this.AllClientsSearch[x].cn;
-		// 			this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].cl;
-
-		// 			this.Bizoim.push(this.AllClientsSearch[x]);
-		// 		}
-
-		// 		this.BizoimSwitch = this.AllClientsSearch;
-
-		// 		this.AllClientsSearch = this.Bizoim;
-
-		// 		this.Bizoim.sort(function (a, b) {
-		// 			return b.ahuz - a.ahuz;
-		// 		});
-
-		// 		this.Loading = false;
-
-		// 		setTimeout(() => {
-		// 			this.refreshSubjects('bizoim');
-		// 		}, 0);
-
-		// 		if (this._ss.ParamBitzoimClientCard !== null) {
-		// 			console.log(this._ss.ParamBitzoimClientCard);
-
-		// 			let data = this.Bizoim.find(ob => ob.cl === this._ss.ParamBitzoimClientCard);
-		// 			if (data !== undefined) {
-		// 				console.log(data);
-
-		// 				this.MoveToDohotBizoimLekohotEachYear({ ClientId: data.cl, AgentId: data.ag, Company: data.cm, Year: data.Yy1, Client_Name: data.Client_Name });
-		// 			}
-		// 		}
-		// 	});
-		// }
-
-		// if (localStorage.getItem('AllProducts') !== null) {
-		// 	this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-		// 	this.AllProducts = JSON.parse(this.AllProducts);
-		// 	this.AllProductsSearch = this.AllProducts;
-		// } else {
-		// 	this.router.navigate(['clients']);
-		// }
+				this.Loading = false;
+			},
+			error: err => {
+				alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
+				history.back();
+				return;
+			},
+		});
 	}
 
 	ngOnDestroy(): void {
@@ -203,264 +172,91 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 	}
 
-	async getAgentsList() {
-		return await new Promise<Users[]>((resolve, rej) => {
-			this._ss
-				.GetAllAgents()
-				.pipe(takeUntil(this.destroy$))
-				.subscribe({
-					next: res => {
-						if (typeof res === 'object' && res.recordset) {
-							return resolve(res.recordset.filter(ag => ag.Admin !== 'b2b'));
-						}
+	agentsSet = new Set<string>();
 
-						rej();
-					},
-					error: err => {
-						console.log({ err });
-						rej();
-					},
-				});
+	getSalesVsReturnsPerAgent(agentcode, yy) {
+		this.Loading = true;
+		this._ss.getSalesVsReturnsPerAgentAdmin(agentcode, yy).subscribe({
+			next: res => {
+				if (res === 'ConnectionError' || res === 'RequestError') {
+					alert('ישנה תקלת שרת, אנא נסו שנית מאוחר יותר.');
+					history.back();
+					return;
+				}
+
+				this.Loading = this.First = false;
+				this.Second = true;
+
+				this.selectedYear = yy;
+
+				if (res.recordset.length) this.selectedAgent = res.recordset[0].agentname
+
+				this.BizoimEach = res.recordset;
+			},
+			error: err => {
+				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר.');
+				history.back();
+				return;
+			},
 		});
 	}
 
-	async handleGetAgents() {
-		try {
-			this.agentsForAdmin = await this.getAgentsList();
-		} catch (error) {}
-	}
+	getSalesVsReturnsPerAgentPerClient(agentcode, yy, clientid) {
+		this.Loading = true;
+		this._ss.getSalesVsReturnsPerAgentPerClientAdmin(agentcode, yy, clientid).subscribe({
+			next: res => {
+				if (res === 'ConnectionError' || res === 'RequestError') {
+					alert('ישנה תקלת שרת, אנא נסו שנית מאוחר יותר.');
+					history.back();
+					return;
+				}
 
-	agentsSet = new Set<string>();
+				const arr: SalesVsReturnsPerAgentPerClient[] = new Array(12).fill({ totreturn: 0, totsale: 0, ahuz: 0 }).map((obj, i) => ({ ...obj, mm: +i + 1 }));
 
-	// async handleGetAdminStats() {
-	// 	const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimLekohotYearCustomAgent(ag.AgentID).pipe(catchError(err => of({}))));
+				for (const obj of res.recordset) {
+					arr[obj.mm - 1] = obj;
+				}
 
-	// 	this.agents = this.agentsForAdmin.map(agent => ({ id: agent.AgentID, name: agent.UserName }));
+				console.log({ arr });
 
-	// 	const MAX_PARALLEL_QUERIES = 1;
-	// 	const observables = agentsArr$;
-	// 	from(observables)
-	// 		.pipe(
-	// 			mergeMap(observable => observable, MAX_PARALLEL_QUERIES),
-	// 			takeUntil(this.destroy$),
-	// 		)
-	// 		.subscribe({
-	// 			next: partialResults => {
-	// 				this.Bizoim = this.Bizoim.concat(partialResults);
-	// 			},
-	// 			complete: () => {
-	// 				console.log({ result: this.Bizoim });
+				this.BizoimEach2 = arr;
 
-	// 				this.Bizoim = Object.values(
-	// 					this.Bizoim.reduce((p, c) => {
-	// 						for (const client of c.recordset) {
-	// 							this.agentsSet.add(client.ag);
-	// 							if (!p[client.cl]) {
-	// 								p[client.cl] = client;
-	// 								p[client.cl].Client_Name = client.cn;
-	// 								p[client.cl].ClientId = client.cl;
-	// 								p[client.cl].agent = client.ag;
-	// 							}
-	// 						}
-
-	// 						return p;
-	// 					}, {}),
-	// 				);
-
-	// 				this.BizoimSwitch = this.AllClientsSearch = [...this.Bizoim];
-
-	// 				this.Bizoim.sort(function (a, b) {
-	// 					return b.ahuz - a.ahuz;
-	// 				});
-
-	// 				// console.log({ bizSorted: this.Bizoim.map(bz => bz.cl).sort() });
-	// 				console.log({ agents: this.agentsSet });
-
-	// 				this.Loading = false;
-
-	// 				this.agents = this.agents.filter(ag => this.agentsSet.has(ag.id));
-
-	// 				// setTimeout(() => {
-	// 				this.refreshSubjects('bizoim');
-	// 				// }, 0);
-	// 			},
-	// 		});
-	// }
-
-	handleMatSelectChange(agentsArr) {
-		if (agentsArr.length) {
-			this.Bizoim = this.BizoimSwitch.filter(b => agentsArr.includes(b.agent));
-		} else {
-			this.Bizoim = this.BizoimSwitch;
-		}
-
-		this.refreshSubjects('bizoim');
-	}
-
-	async handleGetAdminStatsMonths({ ClientId, Company, Year }) {
-		ClientId = formatStringWithEncodedSlashes(ClientId);
-
-		this.BizoimEach = [];
-
-		for (const agent of this.agentsForAdmin) {
-			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/user/bizoimeachclientyear/${ClientId}/${agent.AgentID}/${Company}/${Year}`);
-
-			const body = await res.json();
-
-			if (body.recordset?.length) {
-				this.BizoimEach = body.recordset;
-
-				this.refreshSubjects('bizoimEach');
+				this.Loading = this.Second = false;
+				this.Third = true;
+			},
+			error: err => {
+				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר.');
+				history.back();
 				return;
-			}
-		}
+			},
+		});
 	}
-	async handleGetAdminStatsMonthsSingle({ ClientId, Company, Year, Month }) {
-		ClientId = formatStringWithEncodedSlashes(ClientId);
 
-		this.BizoimEach2 = [];
+	getSalesVsReturnsPerAgentPerClientPerMonth(agentcode, yy, clientid, mm) {
+		this.Loading = true;
+		this._ss.getSalesVsReturnsPerAgentPerClientMonthAdmin(agentcode, yy, clientid, mm).subscribe({
+			next: res => {
+				if (res === 'ConnectionError' || res === 'RequestError') {
+					alert('ישנה תקלת שרת, אנא נסו שנית מאוחר יותר.');
+					history.back();
+					return;
+				}
 
-		for (const agent of this.agentsForAdmin) {
-			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/user/bizoimeachclient/${ClientId}/${agent.AgentID}/${Company}/${Month}/${Year}`);
 
-			const body = await res.json();
+				this.BizoimEach3 = res.recordset;
 
-			if (body.recordset?.length) {
-				this.BizoimEach2 = body.recordset;
-
-				this.refreshSubjects('bizoimEach2');
-
-				console.log(this.BizoimEach2);
-
-				// this.agents = this.BizoimEach2.map(bz=>bz.ag).filter((v,i,a)=>a.indexOf(v)===i)
-				// console.log(this.agents);
-
-				this.BizoimEach2.sort((a, b) => new Date(a.dd.split('-').reverse().join('-')).getTime() - new Date(b.dd.split('-').reverse().join('-')).getTime());
+				this.Loading = this.Third = false;
+				this.Fourth = true;
+			},
+			error: err => {
+				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר.');
+				history.back();
 				return;
-			}
-		}
+			},
+		});
 	}
 
-	refreshSubjects(mode: 'bizoim' | 'bizoimEach' | 'bizoimEach2') {
-		setTimeout(() => {
-			if (mode === 'bizoim') {
-				// this.bizoimTotal$.next(this.Bizoim.reduce((p, c) => p + c.Tot, 0));
-				// this.bizoimAverage$.next(this.Bizoim.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length);
-				return;
-			}
-
-			if (mode === 'bizoimEach') {
-				// this.bizoimEachTotal$.next(this.BizoimEach.reduce((p, c) => p + c.Tot, 0));
-				// this.bizoimEachAverage$.next(this.BizoimEach.reduce((p, c) => p + c.Tot, 0) / this.BizoimEach.length || 0);
-				return;
-			}
-
-			if (mode === 'bizoimEach2') {
-				// this.bizoimEach2Total$.next(this.BizoimEach2.reduce((p, c) => p + c.tsum, 0));
-				// this.bizoimEach2Average$.next(this.BizoimEach2.reduce((p, c) => p + c.tsum, 0) / this.BizoimEach2.length || 0);
-				return;
-			}
-
-			// if (mode === 'oneTeudaInfo') {
-			//   this.oneTeudaInfoTotal$.next(this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0))
-			//   this.oneTeudaInfoAverage$.next((this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0) / this.OneTeudaInfo.length) || 0)
-			//   return
-			// }
-		}, 0);
-	}
-
-	changeMode(makeActiveElm: HTMLDivElement, disableActive: HTMLDivElement) {
-		disableActive.classList.remove('active');
-		makeActiveElm.classList.add('active');
-	}
-
-	public AH = false;
-	public TYA = false;
-	public lYA = false;
-
-	// public SortAhoz() {
-	// 	if (this.AH === false) {
-	// 		this.Bizoim.sort(function (a, b) {
-	// 			return b.Ahuz - a.Ahuz;
-	// 		});
-
-	// 		this.AH = true;
-	// 	} else {
-	// 		this.Bizoim.sort(function (a, b) {
-	// 			return a.Ahuz - b.Ahuz;
-	// 		});
-
-	// 		this.AH = false;
-	// 	}
-	// }
-
-	// public SortThisYear() {
-	// 	if (this.TYA === false) {
-	// 		this.Bizoim.sort(function (a, b) {
-	// 			return b.Tot - a.Tot;
-	// 		});
-
-	// 		this.TYA = true;
-	// 	} else {
-	// 		this.Bizoim.sort(function (a, b) {
-	// 			return a.Tot - b.Tot;
-	// 		});
-
-	// 		this.TYA = false;
-	// 	}
-	// }
-
-	// public SortLastYear() {
-	// 	if (this.lYA === false) {
-	// 		this.Bizoim.sort(function (a, b) {
-	// 			return b.Ltot - a.Ltot;
-	// 		});
-
-	// 		this.lYA = true;
-	// 	} else {
-	// 		this.Bizoim.sort(function (a, b) {
-	// 			return a.Ltot - b.Ltot;
-	// 		});
-
-	// 		this.lYA = false;
-	// 	}
-	// }
-
-	public ChangeMonth() {
-		this.Bizoim = [];
-
-		for (let x = 0; x < this.BizoimSwitch.length; x++) {
-			if (this.BizoimSwitch[x].Mm1 === this.form.controls['Month'].value && this.BizoimSwitch[x].Yy1 === this.test2 && this.BizoimSwitch[x].cm === this.CompanyChoosen) {
-				this.Bizoim.push(this.BizoimSwitch[x]);
-			}
-		}
-
-		this.AllClientsSearch = this.Bizoim;
-	}
-
-	public ChangeCompany() {
-		this.form.controls['Month'].reset();
-
-		const companyChosen = JSON.parse(this.form.controls['Company'].value);
-
-		this.CompanyChoosen = JSON.parse(this.form.controls['Company'].value);
-
-		this.AllClientsSearch = [];
-
-		// console.log(this.BizoimSwitch[0].cm, JSON.parse(this.form.controls['Company'].value), this.BizoimSwitch[0].Yy1, this.test2);
-
-		for (let x = 0; x < this.BizoimSwitch.length; x++) {
-			if (this.BizoimSwitch[x].cm === JSON.parse(this.form.controls['Company'].value)) {
-				this.AllClientsSearch.push(this.BizoimSwitch[x]);
-			}
-		}
-
-		this.Bizoim = this.AllClientsSearch;
-
-		this.refreshSubjects('bizoim');
-	}
-
-	public BackToDohotBizoim() {
+	BackToDohotBizoim() {
 		if (this.First === true) {
 			// this.router.navigate(['dohotbizoim'])
 			window.history.back();
@@ -471,7 +267,6 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 			this.Second = false;
 			this.First = true;
 			this.BizoimEach = null;
-			this.refreshSubjects('bizoim');
 		}
 
 		if (this.Third === true) {
@@ -479,7 +274,6 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 			this.Third = false;
 			this.Second = true;
 			this.BizoimEach2 = null;
-			this.refreshSubjects('bizoimEach');
 		}
 
 		if (this.Fourth === true) {
@@ -487,11 +281,10 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 			this.Fourth = false;
 			this.Third = true;
 			this.OneTeudaInfo = null;
-			this.refreshSubjects('bizoimEach2');
 		}
 	}
 
-	public OneTeuda(number) {
+	OneTeuda(number) {
 		this.Third = false;
 		this.Fourth = true;
 
@@ -523,8 +316,6 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 			this.BizoimEach = res.recordset;
 
 			this.Loading = false;
-
-			this.refreshSubjects('bizoimEach');
 		});
 	}
 
@@ -542,26 +333,20 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 			this.BizoimEach2 = res.recordset;
 
 			this.Loading = false;
-
-			this.refreshSubjects('bizoimEach2');
 		});
 	}
 
-	public SearchClear() {
+	SearchClear() {
 		this.Bizoim = this.BizoimSwitch;
 
 		this.form.reset();
-
-		this.refreshSubjects('bizoim');
 	}
 
-	public SearchClient() {
+	SearchClient() {
 		const searchInput = this.form.controls['ClientSearch'].value?.toLowerCase?.();
 		const searchInputLength = searchInput?.length;
 
 		this.Bizoim = [];
-
-		this.refreshSubjects('bizoim');
 
 		if (!searchInput) {
 			this.Bizoim = this.BizoimSwitch;
