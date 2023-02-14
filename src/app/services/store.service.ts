@@ -12,6 +12,7 @@ import { AllReclamationsResponse, ReclamationReasonsResponse } from '../Interfac
 import { BrandResponse } from '../Interfaces/brand-response';
 import { CompaniesResponse } from '../Interfaces/companies';
 import { Invoices } from '../Interfaces/invoices';
+import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
@@ -1331,6 +1332,13 @@ export class StoreService {
     }
 
     return this.http.get<ResponseFromExpress<Invoices>>(`${this.CustomerInformation.CustServer}/mobil/reports/daily-invoices/`,{params})
+  }
+
+  getSalesVsReturnsAdmin(){
+
+    const params = {company:this.CompanyNum || 1}
+
+    return this.http.get<ResponseFromExpress<SalesVsReturns>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns`, {params})
   }
 
   //=====================================================================================================================================================================================================================================================================>

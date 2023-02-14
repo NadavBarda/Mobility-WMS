@@ -1,0 +1,599 @@
+import { DOCUMENT } from '@angular/common';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { decompress } from 'lz-string';
+import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
+import formatStringWithEncodedSlashes from 'src/app/Helpers/formatStringWithEncodedSlashes';
+import { SalesVsReturns } from 'src/app/Interfaces/sales-vs-returns';
+import { Users } from 'src/app/Interfaces/users';
+import { StoreService } from 'src/app/services/store.service';
+
+@Component({
+	selector: 'app-sales-vs-returns',
+	templateUrl: './sales-vs-returns.component.html',
+	styleUrls: ['./sales-vs-returns.component.scss'],
+})
+export class SalesVsReturnsComponent implements OnInit, OnDestroy {
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+
+	toogleInput = false;
+	showFilterPopup = false;
+	searchActive = false;
+
+	public form: FormGroup;
+	public AllProducts;
+	public AllProductsSearch;
+	public Bizoim:SalesVsReturns[] = [];
+	public BizoimSwitch;
+	public BizoimSwitchMain;
+	public DateToday = new Date();
+
+	public toogleInputNew = false;
+
+	public AllClientsSearch;
+
+	public test;
+	public test2;
+
+	public First = true;
+	public Second = false;
+	public Third = false;
+	public Fourth = false;
+
+	public BizoimEach = [];
+	public BizoimEach2 = [];
+
+	public ShowCompanys;
+
+	public HasMultipleCompanys;
+
+	public CompanyChoosen = 1;
+
+	public OneTeudaInfo;
+
+	public Loading = false;
+
+	public LastPage2 = false;
+
+	currentClientNameAndID;
+
+	// admin = localStorage.getItem('Admin');
+
+	// isInAdminPage = location.href.includes('admin');
+
+	agentsForAdmin = [];
+
+	destroy$ = new Subject<void>();
+
+	// bizoimTotal$ = new Subject<number>();
+	// bizoimAverage$ = new Subject<number>();
+
+	// bizoimEachTotal$ = new Subject<number>();
+	// bizoimEachAverage$ = new Subject<number>();
+
+	// bizoimEach2Total$ = new Subject<number>();
+	// bizoimEach2Average$ = new Subject<number>();
+
+	// oneTeudaInfoTotal$ = new Subject<number>()
+	// oneTeudaInfoAverage$ = new Subject<number>()
+
+	agents: any[] = [];
+	agentsControl = new FormControl<string[]>(['']);
+
+	async ngOnInit() {
+		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+		if (this._ss.CustomerInformation === null) {
+			if (localStorage.getItem('CustomerInformation') !== null) {
+				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
+				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			}
+		}
+		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+
+		if (this.HasMultipleCompanys === '2') {
+			if (localStorage.getItem('ShowCompanys') !== null) {
+				this.ShowCompanys = localStorage.getItem('ShowCompanys');
+				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			} else {
+				this._ss.GetComppanys().subscribe(res => {
+					this.ShowCompanys = res;
+					this.ShowCompanys = this.ShowCompanys.recordset;
+					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+				});
+			}
+		}
+
+		window.scrollTo(0, 0);
+
+		this.form = this._fb.group({
+			Month: ['', Validators.required],
+			ClientSearch: ['', Validators.required],
+			Company: ['', Validators.required],
+		});
+
+		if (!localStorage.getItem('UserName') || !localStorage.getItem('AgentId')) {
+			this.router.navigate(['login']);
+			return;
+		}
+
+    this.Loading = true;
+
+
+
+    this._ss.getSalesVsReturnsAdmin().subscribe({next:res=>{
+      if (res === 'ConnectionError' || res === 'RequestError' ){
+        alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר')
+        history.back();
+        return;
+      }
+
+      this.Bizoim = res.recordset
+
+      this.Loading = false;
+
+    }})
+
+
+		// if (this.admin && this.isInAdminPage) {
+		// 	await this.handleGetAgents();
+		// 	await this.handleGetAdminStats();
+		// } else {
+		// 	this._ss.UserNameConnected = localStorage.getItem('UserName');
+		// 	this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+
+		// 	this._ss.GetBizoimLekohotYear().subscribe(res => {
+		// 		this.AllClientsSearch = res;
+		// 		this.AllClientsSearch = this.AllClientsSearch.recordset;
+		// 		this.BizoimSwitch = this.AllClientsSearch;
+
+		// 		this.test = this.DateToday.toISOString().toString().slice(5, 7);
+		// 		this.test2 = this.DateToday.toISOString().toString().slice(0, 4);
+
+		// 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
+		// 			this.AllClientsSearch[x].Yy1 = JSON.stringify(this.AllClientsSearch[x].Yy1);
+		// 			this.AllClientsSearch[x].Client_Name = this.AllClientsSearch[x].cn;
+		// 			this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].cl;
+
+		// 			this.Bizoim.push(this.AllClientsSearch[x]);
+		// 		}
+
+		// 		this.BizoimSwitch = this.AllClientsSearch;
+
+		// 		this.AllClientsSearch = this.Bizoim;
+
+		// 		this.Bizoim.sort(function (a, b) {
+		// 			return b.ahuz - a.ahuz;
+		// 		});
+
+		// 		this.Loading = false;
+
+		// 		setTimeout(() => {
+		// 			this.refreshSubjects('bizoim');
+		// 		}, 0);
+
+		// 		if (this._ss.ParamBitzoimClientCard !== null) {
+		// 			console.log(this._ss.ParamBitzoimClientCard);
+
+		// 			let data = this.Bizoim.find(ob => ob.cl === this._ss.ParamBitzoimClientCard);
+		// 			if (data !== undefined) {
+		// 				console.log(data);
+
+		// 				this.MoveToDohotBizoimLekohotEachYear({ ClientId: data.cl, AgentId: data.ag, Company: data.cm, Year: data.Yy1, Client_Name: data.Client_Name });
+		// 			}
+		// 		}
+		// 	});
+		// }
+
+		// if (localStorage.getItem('AllProducts') !== null) {
+		// 	this.AllProducts = decompress(localStorage.getItem('AllProducts'));
+		// 	this.AllProducts = JSON.parse(this.AllProducts);
+		// 	this.AllProductsSearch = this.AllProducts;
+		// } else {
+		// 	this.router.navigate(['clients']);
+		// }
+	}
+
+	ngOnDestroy(): void {
+		this._ss.ParamBitzoimClientCard = null;
+
+		this.destroy$.next();
+		this.destroy$.complete();
+	}
+
+	async getAgentsList() {
+		return await new Promise<Users[]>((resolve, rej) => {
+			this._ss
+				.GetAllAgents()
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'object' && res.recordset) {
+							return resolve(res.recordset.filter(ag => ag.Admin !== 'b2b'));
+						}
+
+						rej();
+					},
+					error: err => {
+						console.log({ err });
+						rej();
+					},
+				});
+		});
+	}
+
+	async handleGetAgents() {
+		try {
+			this.agentsForAdmin = await this.getAgentsList();
+		} catch (error) {}
+	}
+
+	agentsSet = new Set<string>();
+
+	// async handleGetAdminStats() {
+	// 	const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimLekohotYearCustomAgent(ag.AgentID).pipe(catchError(err => of({}))));
+
+	// 	this.agents = this.agentsForAdmin.map(agent => ({ id: agent.AgentID, name: agent.UserName }));
+
+	// 	const MAX_PARALLEL_QUERIES = 1;
+	// 	const observables = agentsArr$;
+	// 	from(observables)
+	// 		.pipe(
+	// 			mergeMap(observable => observable, MAX_PARALLEL_QUERIES),
+	// 			takeUntil(this.destroy$),
+	// 		)
+	// 		.subscribe({
+	// 			next: partialResults => {
+	// 				this.Bizoim = this.Bizoim.concat(partialResults);
+	// 			},
+	// 			complete: () => {
+	// 				console.log({ result: this.Bizoim });
+
+	// 				this.Bizoim = Object.values(
+	// 					this.Bizoim.reduce((p, c) => {
+	// 						for (const client of c.recordset) {
+	// 							this.agentsSet.add(client.ag);
+	// 							if (!p[client.cl]) {
+	// 								p[client.cl] = client;
+	// 								p[client.cl].Client_Name = client.cn;
+	// 								p[client.cl].ClientId = client.cl;
+	// 								p[client.cl].agent = client.ag;
+	// 							}
+	// 						}
+
+	// 						return p;
+	// 					}, {}),
+	// 				);
+
+	// 				this.BizoimSwitch = this.AllClientsSearch = [...this.Bizoim];
+
+	// 				this.Bizoim.sort(function (a, b) {
+	// 					return b.ahuz - a.ahuz;
+	// 				});
+
+	// 				// console.log({ bizSorted: this.Bizoim.map(bz => bz.cl).sort() });
+	// 				console.log({ agents: this.agentsSet });
+
+	// 				this.Loading = false;
+
+	// 				this.agents = this.agents.filter(ag => this.agentsSet.has(ag.id));
+
+	// 				// setTimeout(() => {
+	// 				this.refreshSubjects('bizoim');
+	// 				// }, 0);
+	// 			},
+	// 		});
+	// }
+
+	handleMatSelectChange(agentsArr) {
+		if (agentsArr.length) {
+			this.Bizoim = this.BizoimSwitch.filter(b => agentsArr.includes(b.agent));
+		} else {
+			this.Bizoim = this.BizoimSwitch;
+		}
+
+		this.refreshSubjects('bizoim');
+	}
+
+	async handleGetAdminStatsMonths({ ClientId, Company, Year }) {
+		ClientId = formatStringWithEncodedSlashes(ClientId);
+
+		this.BizoimEach = [];
+
+		for (const agent of this.agentsForAdmin) {
+			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/user/bizoimeachclientyear/${ClientId}/${agent.AgentID}/${Company}/${Year}`);
+
+			const body = await res.json();
+
+			if (body.recordset?.length) {
+				this.BizoimEach = body.recordset;
+
+				this.refreshSubjects('bizoimEach');
+				return;
+			}
+		}
+	}
+	async handleGetAdminStatsMonthsSingle({ ClientId, Company, Year, Month }) {
+		ClientId = formatStringWithEncodedSlashes(ClientId);
+
+		this.BizoimEach2 = [];
+
+		for (const agent of this.agentsForAdmin) {
+			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/user/bizoimeachclient/${ClientId}/${agent.AgentID}/${Company}/${Month}/${Year}`);
+
+			const body = await res.json();
+
+			if (body.recordset?.length) {
+				this.BizoimEach2 = body.recordset;
+
+				this.refreshSubjects('bizoimEach2');
+
+				console.log(this.BizoimEach2);
+
+				// this.agents = this.BizoimEach2.map(bz=>bz.ag).filter((v,i,a)=>a.indexOf(v)===i)
+				// console.log(this.agents);
+
+				this.BizoimEach2.sort((a, b) => new Date(a.dd.split('-').reverse().join('-')).getTime() - new Date(b.dd.split('-').reverse().join('-')).getTime());
+				return;
+			}
+		}
+	}
+
+	refreshSubjects(mode: 'bizoim' | 'bizoimEach' | 'bizoimEach2') {
+		setTimeout(() => {
+			if (mode === 'bizoim') {
+				// this.bizoimTotal$.next(this.Bizoim.reduce((p, c) => p + c.Tot, 0));
+				// this.bizoimAverage$.next(this.Bizoim.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length);
+				return;
+			}
+
+			if (mode === 'bizoimEach') {
+				// this.bizoimEachTotal$.next(this.BizoimEach.reduce((p, c) => p + c.Tot, 0));
+				// this.bizoimEachAverage$.next(this.BizoimEach.reduce((p, c) => p + c.Tot, 0) / this.BizoimEach.length || 0);
+				return;
+			}
+
+			if (mode === 'bizoimEach2') {
+				// this.bizoimEach2Total$.next(this.BizoimEach2.reduce((p, c) => p + c.tsum, 0));
+				// this.bizoimEach2Average$.next(this.BizoimEach2.reduce((p, c) => p + c.tsum, 0) / this.BizoimEach2.length || 0);
+				return;
+			}
+
+			// if (mode === 'oneTeudaInfo') {
+			//   this.oneTeudaInfoTotal$.next(this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0))
+			//   this.oneTeudaInfoAverage$.next((this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0) / this.OneTeudaInfo.length) || 0)
+			//   return
+			// }
+		}, 0);
+	}
+
+	changeMode(makeActiveElm: HTMLDivElement, disableActive: HTMLDivElement) {
+		disableActive.classList.remove('active');
+		makeActiveElm.classList.add('active');
+	}
+
+	public AH = false;
+	public TYA = false;
+	public lYA = false;
+
+	// public SortAhoz() {
+	// 	if (this.AH === false) {
+	// 		this.Bizoim.sort(function (a, b) {
+	// 			return b.Ahuz - a.Ahuz;
+	// 		});
+
+	// 		this.AH = true;
+	// 	} else {
+	// 		this.Bizoim.sort(function (a, b) {
+	// 			return a.Ahuz - b.Ahuz;
+	// 		});
+
+	// 		this.AH = false;
+	// 	}
+	// }
+
+	// public SortThisYear() {
+	// 	if (this.TYA === false) {
+	// 		this.Bizoim.sort(function (a, b) {
+	// 			return b.Tot - a.Tot;
+	// 		});
+
+	// 		this.TYA = true;
+	// 	} else {
+	// 		this.Bizoim.sort(function (a, b) {
+	// 			return a.Tot - b.Tot;
+	// 		});
+
+	// 		this.TYA = false;
+	// 	}
+	// }
+
+	// public SortLastYear() {
+	// 	if (this.lYA === false) {
+	// 		this.Bizoim.sort(function (a, b) {
+	// 			return b.Ltot - a.Ltot;
+	// 		});
+
+	// 		this.lYA = true;
+	// 	} else {
+	// 		this.Bizoim.sort(function (a, b) {
+	// 			return a.Ltot - b.Ltot;
+	// 		});
+
+	// 		this.lYA = false;
+	// 	}
+	// }
+
+	public ChangeMonth() {
+		this.Bizoim = [];
+
+		for (let x = 0; x < this.BizoimSwitch.length; x++) {
+			if (this.BizoimSwitch[x].Mm1 === this.form.controls['Month'].value && this.BizoimSwitch[x].Yy1 === this.test2 && this.BizoimSwitch[x].cm === this.CompanyChoosen) {
+				this.Bizoim.push(this.BizoimSwitch[x]);
+			}
+		}
+
+		this.AllClientsSearch = this.Bizoim;
+	}
+
+	public ChangeCompany() {
+		this.form.controls['Month'].reset();
+
+		const companyChosen = JSON.parse(this.form.controls['Company'].value);
+
+		this.CompanyChoosen = JSON.parse(this.form.controls['Company'].value);
+
+		this.AllClientsSearch = [];
+
+		// console.log(this.BizoimSwitch[0].cm, JSON.parse(this.form.controls['Company'].value), this.BizoimSwitch[0].Yy1, this.test2);
+
+		for (let x = 0; x < this.BizoimSwitch.length; x++) {
+			if (this.BizoimSwitch[x].cm === JSON.parse(this.form.controls['Company'].value)) {
+				this.AllClientsSearch.push(this.BizoimSwitch[x]);
+			}
+		}
+
+		this.Bizoim = this.AllClientsSearch;
+
+		this.refreshSubjects('bizoim');
+	}
+
+	public BackToDohotBizoim() {
+		if (this.First === true) {
+			// this.router.navigate(['dohotbizoim'])
+			window.history.back();
+		}
+
+		if (this.Second === true) {
+			this.Loading = false;
+			this.Second = false;
+			this.First = true;
+			this.BizoimEach = null;
+			this.refreshSubjects('bizoim');
+		}
+
+		if (this.Third === true) {
+			this.Loading = false;
+			this.Third = false;
+			this.Second = true;
+			this.BizoimEach2 = null;
+			this.refreshSubjects('bizoimEach');
+		}
+
+		if (this.Fourth === true) {
+			this.Loading = false;
+			this.Fourth = false;
+			this.Third = true;
+			this.OneTeudaInfo = null;
+			this.refreshSubjects('bizoimEach2');
+		}
+	}
+
+	public OneTeuda(number) {
+		this.Third = false;
+		this.Fourth = true;
+
+		this._ss.GetOneTeudaDohot(number).subscribe(res => {
+			this.OneTeudaInfo = res;
+			this.OneTeudaInfo = this.OneTeudaInfo.recordset;
+
+			// this.refreshSubjects('oneTeudaInfo')
+		});
+	}
+
+	//THIS IS IN THE SAME  NOT IN NEW PAGE
+	async MoveToDohotBizoimLekohotEachYear({ ClientId, AgentId, Company, Year, Client_Name }) {
+		//cl,b.ag,b.cm,b.Yy1
+
+		this.currentClientNameAndID = `${ClientId}${Client_Name ? ' - ' + Client_Name : ''}`;
+
+		this.Loading = true;
+		this.First = false;
+		this.Second = true;
+
+		// if (this.admin && this.isInAdminPage) {
+		// 	await this.handleGetAdminStatsMonths({ ClientId, Company, Year });
+		// 	return;
+		// }
+
+		this._ss.EachClientDohotYear(ClientId, Company, Year, AgentId).subscribe((res: any) => {
+			// this.BizoimEach = res
+			this.BizoimEach = res.recordset;
+
+			this.Loading = false;
+
+			this.refreshSubjects('bizoimEach');
+		});
+	}
+
+	async MoveToDohotBizoimLekohotEach(ClientId, Company, Month, Year) {
+		this.Loading = true;
+		this.Second = false;
+		this.Third = true;
+
+		// if (this.admin && this.isInAdminPage) {
+		// 	await this.handleGetAdminStatsMonthsSingle({ ClientId, Company, Year, Month });
+		// 	return;
+		// }
+
+		this._ss.EachClientDohot(ClientId, Company, Month, Year).subscribe((res: any) => {
+			this.BizoimEach2 = res.recordset;
+
+			this.Loading = false;
+
+			this.refreshSubjects('bizoimEach2');
+		});
+	}
+
+	public SearchClear() {
+		this.Bizoim = this.BizoimSwitch;
+
+		this.form.reset();
+
+		this.refreshSubjects('bizoim');
+	}
+
+	public SearchClient() {
+		const searchInput = this.form.controls['ClientSearch'].value?.toLowerCase?.();
+		const searchInputLength = searchInput?.length;
+
+		this.Bizoim = [];
+
+		this.refreshSubjects('bizoim');
+
+		if (!searchInput) {
+			this.Bizoim = this.BizoimSwitch;
+			return;
+		}
+
+		if (searchInputLength <= 2) {
+			for (let x = 0; x < this.AllClientsSearch.length; x++) {
+				if (
+					this.AllClientsSearch[x].Client_Name.toString().slice(0, searchInputLength).toLowerCase() === searchInput ||
+					this.AllClientsSearch[x].ClientId.toString().slice(0, searchInputLength).toLowerCase() === searchInput
+				) {
+					this.Bizoim.push(this.AllClientsSearch[x]);
+				}
+			}
+			return;
+		}
+
+		for (let x = 0; x < this.AllClientsSearch.length; x++) {
+			for (let z = 0; z < 50; z++) {
+				const len = searchInputLength + z;
+
+				if (this.AllClientsSearch[x].Client_Name.toString().slice(z, len) === searchInput) {
+					this.Bizoim.push(this.AllClientsSearch[x]);
+					break;
+				}
+
+				if (this.AllClientsSearch[x].ClientId.toString().slice(z, len) === searchInput) {
+					this.Bizoim.push(this.AllClientsSearch[x]);
+					break;
+				}
+			}
+		}
+	}
+}

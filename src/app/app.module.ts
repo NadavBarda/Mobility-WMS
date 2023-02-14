@@ -100,6 +100,7 @@ import { GroupSalesAllComponent } from './components/group-sales-all/group-sales
 import { DownloadProgressInterceptor } from './Interceptors/http-interceptor.interceptor';
 import { ShowProductPipe } from './Pipes/show-product.pipe';
 import { DailyInvoicesComponent } from './components/daily-invoices/daily-invoices.component';
+import { SalesVsReturnsComponent } from './components/sales-vs-returns/sales-vs-returns.component';
 
 @NgModule({
 	declarations: [
@@ -190,6 +191,7 @@ import { DailyInvoicesComponent } from './components/daily-invoices/daily-invoic
 		GroupSalesAllComponent,
   ShowProductPipe,
   DailyInvoicesComponent,
+  SalesVsReturnsComponent,
 	],
 	imports: [
 		BrowserModule,
