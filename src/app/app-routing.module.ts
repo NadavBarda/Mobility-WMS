@@ -59,6 +59,7 @@ import { AgentSalesProductsQuantitiesDatesComponent } from './components/agent-s
 import { BrandsTableComponent } from './components/brands-table/brands-table.component';
 import { GroupSalesAllComponent } from './components/group-sales-all/group-sales-all.component';
 import { DailyInvoicesComponent } from './components/daily-invoices/daily-invoices.component';
+import { SalesVsReturnsComponent } from './components/sales-vs-returns/sales-vs-returns.component';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
@@ -149,6 +150,7 @@ const routes: Routes = [
 			{ path: 'brands-admin', component: BrandsTableComponent },
 			{ path: 'group-sales', component: GroupSalesAllComponent },
 			{ path: 'group-sales-admin', component: GroupSalesAllComponent },
+			{ path: 'sales-vs-returns', component: SalesVsReturnsComponent },
 		],
 	},
 	{ path: 'specials', component: SpecialsComponent },

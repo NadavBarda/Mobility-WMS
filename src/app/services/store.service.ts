@@ -12,6 +12,7 @@ import { AllReclamationsResponse, ReclamationReasonsResponse } from '../Interfac
 import { BrandResponse } from '../Interfaces/brand-response';
 import { CompaniesResponse } from '../Interfaces/companies';
 import { Invoices } from '../Interfaces/invoices';
+import { SalesVsReturns, SalesVsReturnsPerAgent, SalesVsReturnsPerAgentPerClient, SalesVsReturnsPerAgentPerClientPerMonth } from '../Interfaces/sales-vs-returns';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
@@ -82,7 +83,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V628"
+   VersionNumber = "V628.1"
 
    SaveTeudotDohot = null
 
@@ -1331,6 +1332,34 @@ export class StoreService {
     }
 
     return this.http.get<ResponseFromExpress<Invoices>>(`${this.CustomerInformation.CustServer}/mobil/reports/daily-invoices/`,{params})
+  }
+
+  getSalesVsReturnsAdmin(){
+
+    const params = {company:this.CompanyNum || 1}
+
+    return this.http.get<ResponseFromExpress<SalesVsReturns>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns`, {params})
+  }
+
+  getSalesVsReturnsPerAgentAdmin(agentcode, yy){
+
+    const params = {company:this.CompanyNum || 1,agentcode,yy}
+
+    return this.http.get<ResponseFromExpress<SalesVsReturnsPerAgent>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent`, {params})
+  }
+
+  getSalesVsReturnsPerAgentPerClientAdmin(agentcode, yy, clientid){
+
+    const params = {company:this.CompanyNum || 1,agentcode,yy,clientid}
+
+    return this.http.get<ResponseFromExpress<SalesVsReturnsPerAgentPerClient>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent/clients`, {params})
+  }
+
+  getSalesVsReturnsPerAgentPerClientMonthAdmin(agentcode, yy, clientid,mm){
+
+    const params = {company:this.CompanyNum || 1,agentcode,yy,clientid,mm}
+
+    return this.http.get<ResponseFromExpress<SalesVsReturnsPerAgentPerClientPerMonth>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent/clients/month`, {params})
   }
 
   //=====================================================================================================================================================================================================================================================================>

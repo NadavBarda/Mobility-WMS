@@ -49,7 +49,8 @@ export class GetBorderColorDirective implements OnChanges {
         color = this.NumOfTimes ? 'blue' : (this.IC || null);
         // Override color if sql says. Blue meaning any color other than red
         // Editted for zanlacolyahin - want purple
-        if (this._ss.CustomerInformation.BlueOrRed == '1' && (this.IC == 'red' || this.IC == 'purple')) color = this.IC
+        if (this._ss.CustomerInformation.BlueOrRed === '1' && (this.IC == 'red' || this.IC == 'purple')) color = this.IC
+        if (this._ss.CustomerInformation.BlueOrRed === '2' && (this.IC == 'pink' || this.IC == 'orange')) color = this.IC
       }
 
       if (el && el instanceof HTMLDivElement) {
