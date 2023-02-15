@@ -326,6 +326,9 @@
 									[TeudaBonusQuantity]="ap.TeudaBonusQuantity"
 									[NumOfTimes]="ap.NumOfTimes"
 									[IC]="ap.IC"></div>
+									<button mat-icon-button class="expand-icon" (click)="openDialog(ap)" *ngIf="Admin !== 'b2b'">
+										<mat-icon>unfold_more</mat-icon>
+									</button>
 
 								<div class="product-detail__item-wrapper row" *ngIf="AddProductTrueOrFalse === '1'">
 									<button class="product-detail__button" (click)="showHideAddPopup(true)">הוספת פריט</button>
@@ -777,6 +780,9 @@
 									[TeudaBonusQuantity]="ap.TeudaBonusQuantity"
 									[NumOfTimes]="ap.NumOfTimes"
 									[IC]="ap.IC"></div>
+									<button mat-icon-button class="expand-icon" (click)="openDialog(ap)" *ngIf="Admin !== 'b2b'">
+										<mat-icon>unfold_more</mat-icon>
+									</button>
 
 								<div class="product-detail__item-wrapper row" *ngIf="AddProductTrueOrFalse === '1'">
 									<button class="product-detail__button" (click)="showHideAddPopup(true)">הוספת פריט</button>

@@ -124,6 +124,7 @@ export class TeudaComponent implements OnInit,OnDestroy {
 		RDL: [null, Validators.required],
 		DOT: [null, Validators.required],
 		SN: [null, Validators.required],
+		RekRemark: [null],
 	});
 
 	reclamationLists: {
@@ -170,6 +171,8 @@ export class TeudaComponent implements OnInit,OnDestroy {
 		} else {
 			if (this._ss.DocType === 555 || this.isReclamationOrder) {
 				this.isReclamationOrder = true;
+
+				this.showHideFourStep = true;
 
 				this._ss.handleGetReasonsOfSelectForReclamation().subscribe({
 					next: res => {
@@ -1208,9 +1211,14 @@ export class TeudaComponent implements OnInit,OnDestroy {
 							let y = this.AllOrder[x].PermPrice - this.AllOrder[x].Price;
 							y /= this.AllOrder[x].PermPrice;
 							y *= 100;
-							this.AllOrder[x].TeudaItemDiscount = y > 100 ? 100 : y;
-							this.AllOrder[x].TeudaItemDiscount = y < 0 ? 0 : y
-							// this.AllOrder[x].IfChangePriceOrDisc = 1
+							
+							this.AllOrder[x].TeudaItemDiscount = 
+							y > 100 
+							? 100 
+							: y < 0 
+							? 0 
+							: y
+
 							if (this.OrderStatusNumber === '2') {
 								this.OrderStatusNumberSend = '2';
 							}
@@ -1799,6 +1807,9 @@ export class TeudaComponent implements OnInit,OnDestroy {
 	}
 
 	public showHideFourStepFunction() {
+
+		if (this.isReclamationOrder) return;
+
 		window.scrollTo(0, 0);
 		if (this.showHideFourStep === false) {
 			this.showHideFourStep = true;
@@ -1960,7 +1971,6 @@ export class TeudaComponent implements OnInit,OnDestroy {
 	}
 
 	images: { [K in Images]?: File } = {};
-	imagesArr:string[] = []
 
 	async setImage(event, image) {
 		const input = event.target as HTMLInputElement;
@@ -1972,7 +1982,6 @@ export class TeudaComponent implements OnInit,OnDestroy {
 		console.log('bool', bool);
 		if (bool) {
 			this.images['image' + image] = file;
-			this.imagesArr[image] = `${this.reclamationID}-${image}.jpg`
 		} else {
 			input.classList.add('error');
 		}
@@ -1981,14 +1990,6 @@ export class TeudaComponent implements OnInit,OnDestroy {
 	}
 
 	async handleFileUpload(file: File) {
-		// const images = [this.image1,this.image2,this.image3,this.image4]
-
-		// console.log(this.image1.size);
-
-		// const file = new File(event.target.files, this.AllOrder[0].TeudaNum + ` - ${image}.jpg`, { type: event.target.files[0].type });
-		// console.log(file);
-		// this['image' + image] = file
-		// const images = [this.image1,this.image2,this.image3,this.image4]
 
 		const fd = new FormData();
 
@@ -2073,11 +2074,12 @@ export class TeudaComponent implements OnInit,OnDestroy {
 			LOCATION: this.reclamationForm.controls.LOCATION.value,
 			TAKALA: this.reclamationForm.controls.TAKALA.value,
 			CarNum: this.reclamationForm.value.CarNum.toString(),
+			RekRemark: this.reclamationForm.value.RekRemark,
 			RekID: this.reclamationID,
-			PIC1: this.images.image1.name,
-			PIC2: this.images.image2?.name || '',
-			PIC3: this.images.image3?.name || '',
-			PIC4: this.images.image4?.name || '',
+			PIC1: this.reclamationID+'-1.jpg',
+			PIC2: this.reclamationID+'-2.jpg',
+			PIC3: this.reclamationID+'-3.jpg',
+			PIC4: this.reclamationID+'-4.jpg',
 			ProductId: this.AllOrder[0].ProductId,
 			ProductQty: this.AllOrder[0].TeudaQuantity,
 			ClientId: this._ss.OneClientInfo.ClientId,

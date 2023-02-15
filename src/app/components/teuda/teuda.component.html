@@ -115,7 +115,7 @@
 		<!-- order step section -->
 		<section class="order-step" *ngIf="orderProcess === false">
 			<div class="content">
-				<div class="order-step__row row">
+				<div class="order-step__row row" *ngIf="!isReclamationOrder">
 					<div class="order-step__item" (click)="showHideFirstStepFunction()">
 						<div class="order-step__item-number">1</div>
 						<div class="order-step__item-title">סיכום {{ this._ss.DocTypeName }}</div>
@@ -575,7 +575,7 @@
 				</div>
 				<div class="order-step__row row">
 					<div class="order-step__item" (click)="showHideFourStepFunction()">
-						<div class="order-step__item-number">4</div>
+						<div class="order-step__item-number"  *ngIf="!isReclamationOrder">4</div>
 						<div class="order-step__item-title">{{isReclamationOrder ? 'פרטים' : 'חתימה'}}</div>
 						<div class="order-step__item-edit"></div>
 					</div>
@@ -664,6 +664,11 @@
 								<mat-form-field appearance="fill">
 									<mat-label>SN</mat-label>
 									<input type="text" matInput formControlName="SN" placeholder="SN">
+									<mat-error>שדה חסר או אינו תקין</mat-error>
+								</mat-form-field>
+								<mat-form-field appearance="fill">
+									<mat-label>הערה</mat-label>
+									<input type="text" matInput formControlName="RekRemark" maxlength="100" placeholder="הערה">
 									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 							</form>

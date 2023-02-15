@@ -2152,22 +2152,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 			this.GroupsSearch = this.Groups;
 		}
-
-		// this._ss.SecondGroup(mg).subscribe(
-		//   res=>{
-
-		//     this.Groups = res
-		//     this.Groups = this.Groups.recordset
-		//     this.GroupsSearch = this.Groups
-
-		//   }
-		// )
 	}
 
 	OpenSanen() {
 		this.showSortPopupSanen = true;
-
-		//  console.log(this.ItemExtraOne)
 
 		setTimeout(() => {
 			for (let x = 0; x < this.ItemRxtraSanenArray.length; x++) {
@@ -5997,10 +5985,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			maxHeight: '80vh',
 		});
 
-		const sub = this.dialog.afterAllClosed.subscribe(() => {
-			this.testpop = null;
-			sub.unsubscribe();
-		});
+		if (!this.showProductDetailPopup){
+
+			
+			const sub = this.dialog.afterAllClosed.subscribe(() => {
+				this.testpop = null;
+				sub.unsubscribe();
+			});
+		}
 	}
 
 	doesImageExist = '';
