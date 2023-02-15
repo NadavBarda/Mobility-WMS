@@ -14,67 +14,34 @@ import { AllClients } from 'src/app/Interfaces/all-clients';
 	styleUrls: ['./mobilitydashbord.component.scss'],
 })
 export class MobilitydashbordComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
 
-	// versionHistoryNotes = [
-	//   "V607 - Improved offline products wait times",
-	//   "V607.2 - Can delete item in teuda edit",
-	//   "V607.5 - Added goals edit per agent for admin",
-	//   "V607.8 - Bug fixes.",
-	//   "V607.9 - General optimizations.",
-	//   "V608 - Discount disappearing when changing quantities fixed. Added supply date in Teuda page.",
-	//   "V609 - Offline behaviour improved. App performance increased. Images save, and fetch new if changed.",
-	//   "V609.3 - Can edit supply date in dashboard",
-	//   "V609.6 - Unchecking sort option shows all products",
-	//   "V609.7 - Slight optimizations",
-	//   "V609.9 - Can choose initial search sort. Small fixes.",
-	//   "V610 - Admin client performance add goals",
-	//   "V610.5 - Teuda pages render faster",
-	//   "V611 - Admin Bizoa teuda refactored, improved all teudot startup speed",
-	//   "V611.5 - Cleaned some unused CSS. Can move product barcode. Can hide price and quantities. Add Email to clientcard. Search can be numeric if search is on barcode",
-	//   "V611.8 - Client sort by city improved. Inline products aren't hidden when departments filter is active.",
-	//   "V612 - Can enter cart if offline but can't send. Agent can watch all remarks in daily report. Products page adjusts if sort row is visible.",
-	//   "V612.2 - Added animation for sort/filter drawers in clients page",
-	//   "V612.7 - Fix agent performance table. Change header to drawer in performance orders. Added debt remark.",
-	//   "V612.8 - Bonus input border red only when bonus active.",
-	//   "V613 - Added total Obligo used in clientcard.",
-	//   "V613.2 - Added remark and changed style at client-debt screen",
-	//   "V613.3 - Change table style for product history and report at products page. Fix teudanum not constant when starting new order. Fix '/' and 'r' filter in motzarimmlay page.",
-	//   "V613.5 - Fixed font in clienthovot. Added client blocking.",
-	//   "V613.8 - Implemented Group Discounts.",
-	//   "V613.9 - Trucknum minimum length is 6. mismachimeach font expanded and boldened",
-	//   "V614.2 - Disconnection reworked. Clients page polish. Stock sort fixed. Made search case-insensitive."
-	// ]
-
-	// public DateUpdateCommet = "30.08.22"
-	// public TimeUpdateCommet = "23:20"
-
-	public form: FormGroup;
-	public Teudot;
+	form: FormGroup;
+	Teudot;
 	teudotOriginalResponse;
-	public AllTeudotReset;
-	public TeudotEach;
-	public TeudotEachString;
-	public Main = true;
-	public Each = false;
-	public Last = false;
-	public Loading = true;
-	public LoadingSeeTeuda = false;
-	public SeeTeudaLoaded = false;
-	public Agents;
-	public TeudotTableEach;
-	public LoaingConfirm = false;
-	public TotalArrayChecked = 0;
-	public TotalArray = 0;
-	public ArrayChecked = [];
-	public HasMultipleCompanys;
-	public SeeTrucks = '0';
-	public Admin;
-	public LocalSaveTrucksSent = [];
-	public LocalSaveTrucksSentHelp;
+	AllTeudotReset;
+	TeudotEach;
+	TeudotEachString;
+	Main = true;
+	Each = false;
+	Last = false;
+	Loading = true;
+	LoadingSeeTeuda = false;
+	SeeTeudaLoaded = false;
+	Agents;
+	TeudotTableEach;
+	LoaingConfirm = false;
+	TotalArrayChecked = 0;
+	TotalArray = 0;
+	ArrayChecked = [];
+	HasMultipleCompanys;
+	SeeTrucks = '0';
+	Admin;
+	LocalSaveTrucksSent = [];
+	LocalSaveTrucksSentHelp;
 
-	public AgentsForAdminArray;
-	public FilterTeudot = [];
+	AgentsForAdminArray;
+	FilterTeudot = [];
 
 	showLogoutPopup = false;
 
@@ -108,7 +75,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	allClients: AllClients[] = [];
 
 	scrollY = 0;
-
 
 	isB2BPage = location.pathname.includes('B2B');
 
@@ -585,23 +551,23 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
 	}
 
-	public ChooseTruckPopAll = false;
-	public TeudaNumChoosenAll;
-	public ConfirmTruckPopAll = false;
-	public ErrorTruckPopAll = false;
-	public ShowConformButtonTruckAll = true;
+	ChooseTruckPopAll = false;
+	TeudaNumChoosenAll;
+	ConfirmTruckPopAll = false;
+	ErrorTruckPopAll = false;
+	ShowConformButtonTruckAll = true;
 
-	public SendTrucks = [];
-	public SendTrucksSendOnly = [];
+	SendTrucks = [];
+	SendTrucksSendOnly = [];
 
-	public ChooseTruckCloseAll() {
+	ChooseTruckCloseAll() {
 		this.ChooseTruckPopAll = false;
 		this.ErrorTruckPopAll = false;
 		this.ConfirmTruckPopAll = false;
 		this.ShowConformButtonTruckAll = true;
 	}
 
-	public SubmitTruckAll() {
+	SubmitTruckAll() {
 		if (this.ArrayChecked.length < 51) {
 			this.SendTrucks = [];
 			this.SendTrucksSendOnly = [];
@@ -663,22 +629,22 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	public ClosePopsAll() {
+	ClosePopsAll() {
 		this.ErrorTruckPopAll = false;
 		this.ConfirmTruckPopAll = false;
 	}
 
-	public ProductsToEdit;
-	public EditTrueFalse = false;
-	public teudaProductsAfterEdit;
-	public TeudaNumToEdit;
-	public TDataOneStringChangeStatusTeudaNum;
-	public indexOfCurrentlyOpenedTeuda;
-	public shouldShowTeudaAlreadyChangedPopup;
+	ProductsToEdit;
+	EditTrueFalse = false;
+	teudaProductsAfterEdit;
+	TeudaNumToEdit;
+	TDataOneStringChangeStatusTeudaNum;
+	indexOfCurrentlyOpenedTeuda;
+	shouldShowTeudaAlreadyChangedPopup;
 
 	@ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>;
 
-	public EditTeuda(value, valueOriginalNum, TeudaIndex) {
+	EditTeuda(value, valueOriginalNum, TeudaIndex) {
 		this.indexOfCurrentlyOpenedTeuda = TeudaIndex;
 		this.TDataOneStringChangeStatusTeudaNum = valueOriginalNum;
 		this.document.body.classList.add('no-scroll');
@@ -713,9 +679,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		);
 	}
 
-	public MyProductId = null;
-	public productIndex = null;
-	public openProductofTeudaToEdit(ProductId) {
+	MyProductId = null;
+	productIndex = null;
+	openProductofTeudaToEdit(ProductId) {
 		this.productIndex = this.ProductsToEdit.findIndex(prd => prd.ProductId == ProductId);
 		this.selectedProductToEdit = this.ProductsToEdit[this.productIndex];
 
@@ -746,21 +712,21 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	public selectedProductToEdit;
-	public shouldShowButtonRow;
+	selectedProductToEdit;
+	shouldShowButtonRow;
 
-	public sendEditedProductStatus;
+	sendEditedProductStatus;
 
-	public changesToTeudaMade = false;
+	changesToTeudaMade = false;
 
-	public teudaStatusChangeMadeBoolean = false;
+	teudaStatusChangeMadeBoolean = false;
 
-	public shouldAllowClosingPopup = true;
+	shouldAllowClosingPopup = true;
 
 	//TODO Might be irrelevant, leftover from editting both onestring and teuda
-	public messageToShowAfterEdit = 'תעודה זו כבר נערכה ואושרה';
+	messageToShowAfterEdit = 'תעודה זו כבר נערכה ואושרה';
 
-	public SendEditedProduct() {
+	SendEditedProduct() {
 		this._ss
 			.postTeudaProductEdits({
 				ProductId: this.MyProductId,
@@ -902,7 +868,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		);
 	}
 
-	public ChangeTeudaStatusAfterFinishEditting() {
+	ChangeTeudaStatusAfterFinishEditting() {
 		this._ss.postTeudaStatusChange(this.TeudaNumToEdit).subscribe(
 			res => {
 				this._ss.postTeudaStatusChangeOnestring(this.TDataOneStringChangeStatusTeudaNum).subscribe(
@@ -923,10 +889,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		);
 	}
 
-	public teudaDeletePopupConfirmation = false;
-	public messageToShowAfterDelete = 'מחיקת תעודה הינה בלתי הפיכה. להמשיך?';
+	teudaDeletePopupConfirmation = false;
+	messageToShowAfterDelete = 'מחיקת תעודה הינה בלתי הפיכה. להמשיך?';
 
-	public deleteTeudaFromTeudaTable() {
+	deleteTeudaFromTeudaTable() {
 		this._ss.deleteTeudaFromTeudaTable(this.TeudaNumToEdit).subscribe(
 			res => {
 				this._ss.deleteTeudaFromOnestring(this.TDataOneStringChangeStatusTeudaNum).subscribe(
@@ -956,7 +922,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		);
 	}
 
-	public deleteProductFromTeuda(e: Event, ProductId) {
+	deleteProductFromTeuda(e: Event, ProductId) {
 		e.stopPropagation();
 		const decision = confirm('פעולה זו תנטרל את הפריט. האם להמשיך?');
 		if (decision) {
@@ -995,17 +961,17 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	public handleProductEditPopupClose() {
+	handleProductEditPopupClose() {
 		this.selectedProductToEdit = this.MyProductId = this.sendEditedProductStatus = this.productIndex = null;
 	}
 
-	public ChooseTruckPop = false;
-	public TeudaNumChoosen;
-	public ConfirmTruckPop = false;
-	public ErrorTruckPop = false;
-	public ShowConformButtonTruck = true;
+	ChooseTruckPop = false;
+	TeudaNumChoosen;
+	ConfirmTruckPop = false;
+	ErrorTruckPop = false;
+	ShowConformButtonTruck = true;
 
-	public ChooseTruck(TeudaNum) {
+	ChooseTruck(TeudaNum) {
 		this.form.controls['Truck'].reset();
 
 		this.ShowConformButtonTruck = true;
@@ -1018,14 +984,14 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}, 50);
 	}
 
-	public ChooseTruckClose() {
+	ChooseTruckClose() {
 		this.ChooseTruckPop = false;
 		this.ErrorTruckPop = false;
 		this.ConfirmTruckPop = false;
 		this.ShowConformButtonTruck = true;
 	}
 
-	public SubmitTruck() {
+	SubmitTruck() {
 		if (this.form.controls['Truck'].value.length > 0) {
 			this.ErrorTruckPop = false;
 			this.ConfirmTruckPop = false;
@@ -1053,12 +1019,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	public ClosePops() {
+	ClosePops() {
 		this.ErrorTruckPop = false;
 		this.ConfirmTruckPop = false;
 	}
 
-	public StatusChoosen() {
+	StatusChoosen() {
 		this.Teudot = [];
 
 		for (let x = 0; x < this.AllTeudotReset.length; x++) {
@@ -1068,9 +1034,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	public ShortAgents = true;
+	ShortAgents = true;
 
-	public ShortAgentOrders() {
+	ShortAgentOrders() {
 		if (this.ShortAgents === true) {
 			this.Teudot.sort(function (a, b) {
 				return b.AgentID - a.AgentID;
@@ -1085,12 +1051,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	public Restart() {
+	Restart() {
 		window.location.reload();
 	}
 
-	public selectedTeudaToOpenPopup = null;
-	public seeTeuda(TeudaNum, index) {
+	selectedTeudaToOpenPopup = null;
+	seeTeuda(TeudaNum, index) {
 		console.log(this.Teudot);
 		console.log(index);
 
@@ -1138,8 +1104,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		);
 	}
 
-	public PdfName;
-	public DownLoadPdf = false;
+	PdfName;
+	DownLoadPdf = false;
 
 	showHideLogoutPopup(value: boolean): void {
 		this.showLogoutPopup = value;
@@ -1156,7 +1122,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this.movingOffset.y = y;
 	}
 
-	public Back() {
+	Back() {
 		if (this.Each === true || this.Last === true) {
 			this.Main = true;
 			this.Each = false;
@@ -1167,7 +1133,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	public AdminAgentLoggout(AgentID) {
+	AdminAgentLoggout(AgentID) {
 		this.Loading = true;
 		this._ss.UpdateUserLogged({ AgentID: AgentID }).subscribe(
 			res => {
@@ -1179,7 +1145,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		);
 	}
 
-	public OneAgent(AgentID) {
+	OneAgent(AgentID) {
 		this.Teudot = [];
 		for (let x = 0; x < this.AllTeudotReset.length; x++) {
 			if (this.AllTeudotReset[x].AgentID === AgentID) {
@@ -1188,7 +1154,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	public AdminAgent(AgentID) {
+	AdminAgent(AgentID) {
 		this.Loading = true;
 		this._ss.UpdateAdminOn({ AgentID: AgentID }).subscribe(
 			res => {
@@ -1200,7 +1166,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		);
 	}
 
-	public AdminAgentFalse(AgentID) {
+	AdminAgentFalse(AgentID) {
 		this.Loading = true;
 		this._ss.UpdateAdminOff({ AgentID: AgentID }).subscribe(
 			res => {
@@ -1212,19 +1178,19 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		);
 	}
 
-	public SeeAll() {
+	SeeAll() {
 		this.Teudot = this.AllTeudotReset;
 	}
 
-	public exitdashbord() {
+	exitdashbord() {
 		this.router.navigate(['admin']);
 	}
 
-	public closepopup() {
+	closepopup() {
 		this.showLogoutPopup = false;
 	}
 
-	public AdminConfirmOrder(num) {
+	AdminConfirmOrder(num) {
 		this.LoaingConfirm = true;
 		this._ss.ConfirmOrderAdmin({ num: num }).subscribe(
 			res => {
@@ -1248,26 +1214,30 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		);
 	}
 
-	changeTeudaPrintStatus(TeudaNum:string){
+	changeTeudaPrintStatus(TeudaNum: string) {
 		this.LoaingConfirm = true;
-		this._ss.sendPostRequestToChangeTeudaPrintStatus(TeudaNum).subscribe({next:res=>{
-			if(res !== 'RequestError' && res === 'ConnectionError'){
-				let data = this.Teudot.find(ob => ob.TeudaNum === TeudaNum);
-				if(data !== undefined){
-					this.Teudot[this.Teudot.indexOf(this.Teudot.find(ob => ob.TeudaNum === TeudaNum))].PrintStatus = '1';
+		this._ss.sendPostRequestToChangeTeudaPrintStatus(TeudaNum).subscribe({
+			next: res => {
+				if (res !== 'RequestError' && res === 'ConnectionError') {
+					let data = this.Teudot.find(ob => ob.TeudaNum === TeudaNum);
+					if (data !== undefined) {
+						this.Teudot[this.Teudot.indexOf(this.Teudot.find(ob => ob.TeudaNum === TeudaNum))].PrintStatus = '1';
+					}
+					alert('תעודה נשלחה להדפסה');
+				} else {
+					alert('ישנה בעיה בהדפסת תעודה');
 				}
-				alert('תעודה נשלחה להדפסה');
-			}else{
-				alert('ישנה בעיה בהדפסת תעודה');
-			}
-			this.LoaingConfirm = false
-		},error:err=>{
-			alert('ישנה בעיית תקשורת עם השרת');
-			this.LoaingConfirm = false;}});
+				this.LoaingConfirm = false;
+			},
+			error: err => {
+				alert('ישנה בעיית תקשורת עם השרת');
+				this.LoaingConfirm = false;
+			},
+		});
 	}
 
-	public MonthCondition = false;
-	public ChangeMonth() {
+	MonthCondition = false;
+	ChangeMonth() {
 		window.scrollTo(0, 0);
 		this.MonthCondition = true;
 		this.Teudot = [];
@@ -1288,7 +1258,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}, 100);
 	}
 
-	public ChangeDay() {
+	ChangeDay() {
 		window.scrollTo(0, 0);
 		this.MonthCondition = true;
 		this.Teudot = [];
@@ -1309,7 +1279,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}, 100);
 	}
 
-	public ChangeAgent() {
+	ChangeAgent() {
 		this.Teudot = [];
 		this.TotalArray = 0;
 		this.TotalArrayChecked = 0;
@@ -1336,7 +1306,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}, 100);
 	}
 
-	public OrderChecked(TeudaNum, TeudaTotalSum) {
+	OrderChecked(TeudaNum, TeudaTotalSum) {
 		let data = this.ArrayChecked.find(ob => ob.TeudaNum === TeudaNum);
 
 		if (data !== undefined) {

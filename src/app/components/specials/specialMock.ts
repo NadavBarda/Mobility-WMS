@@ -1,6 +1,6 @@
 import { Special } from "./specials.component";
 
-export const specialMock: Special[] = [
+export const specialMock: any[] = [
 	{
 		id: 1,
 		specialID: 1,

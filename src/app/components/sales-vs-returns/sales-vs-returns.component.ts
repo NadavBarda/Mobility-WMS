@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
 import formatStringWithEncodedSlashes from 'src/app/Helpers/formatStringWithEncodedSlashes';
-import { SalesVsReturns, SalesVsReturnsPerAgent, SalesVsReturnsPerAgentPerClient, SalesVsReturnsPerAgentPerClientPerMonth } from 'src/app/Interfaces/sales-vs-returns';
+import { SalesVsReturns } from 'src/app/Interfaces/sales-vs-returns';
 import { Users } from 'src/app/Interfaces/users';
 import { StoreService } from 'src/app/services/store.service';
 
@@ -20,7 +20,7 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 	form: FormGroup;
 	AllProducts;
 	AllProductsSearch;
-	Bizoim: SalesVsReturns[] = [];
+	Bizoim: SalesVsReturns.Main[] = [];
 	BizoimSwitch;
 	BizoimSwitchMain;
 	DateToday = new Date();
@@ -37,9 +37,9 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 	Third = false;
 	Fourth = false;
 
-	BizoimEach: SalesVsReturnsPerAgent[] = [];
-	BizoimEach2: SalesVsReturnsPerAgentPerClient[] = [];
-	BizoimEach3: SalesVsReturnsPerAgentPerClientPerMonth[] = [];
+	BizoimEach: SalesVsReturns.PerAgent[] = [];
+	BizoimEach2: SalesVsReturns.PerClient[] = [];
+	BizoimEach3: SalesVsReturns.PerMonth[] = [];
 
 	ShowCompanys;
 
@@ -60,18 +60,6 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 	agentsForAdmin = [];
 
 	destroy$ = new Subject<void>();
-
-	// bizoimTotal$ = new Subject<number>();
-	// bizoimAverage$ = new Subject<number>();
-
-	// bizoimEachTotal$ = new Subject<number>();
-	// bizoimEachAverage$ = new Subject<number>();
-
-	// bizoimEach2Total$ = new Subject<number>();
-	// bizoimEach2Average$ = new Subject<number>();
-
-	// oneTeudaInfoTotal$ = new Subject<number>()
-	// oneTeudaInfoAverage$ = new Subject<number>()
 
 	agents: any[] = [];
 	agentsControl = new FormControl<string[]>(['']);
@@ -130,7 +118,7 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 				this.Bizoim = res.recordset;
 
 				this.Bizoim = Object.values(
-					this.Bizoim.reduce((prev, curr): { [key: string]: SalesVsReturns } => {
+					this.Bizoim.reduce((prev, curr): { [key: string]: SalesVsReturns.Main } => {
 						if (!prev[curr.agentcode]) {
 							prev[curr.agentcode] = {
 								...curr,
@@ -138,6 +126,8 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 								ltotreturn: +curr.yy === this.year ? 0 : curr.totreturn,
 								totsale: +curr.yy === this.year ? curr.totsale : 0,
 								ltotsale: +curr.yy === this.year ? 0 : curr.totsale,
+								ahuz: curr.ahuz || 0,
+
 							};
 
 							return prev;
@@ -149,6 +139,7 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 							ltotreturn: +curr.yy === this.year ? prev[curr.agentcode].ltotreturn : curr.totreturn,
 							totsale: +curr.yy === this.year ? curr.totsale : prev[curr.agentcode].totsale,
 							ltotsale: +curr.yy === this.year ? prev[curr.agentcode].ltotsale : curr.totsale,
+							ahuz: prev[curr.agentcode].ahuz || curr.ahuz || 0,
 						};
 
 						return prev;
@@ -199,7 +190,10 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 		});
 	}
 
+
 	getSalesVsReturnsPerAgentPerClient(agentcode, yy, clientid) {
+
+
 		this.Loading = true;
 		this._ss.getSalesVsReturnsPerAgentPerClientAdmin(agentcode, yy, clientid).subscribe({
 			next: res => {
@@ -209,7 +203,7 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 					return;
 				}
 
-				const arr: SalesVsReturnsPerAgentPerClient[] = new Array(12).fill({ totreturn: 0, totsale: 0, ahuz: 0 }).map((obj, i) => ({ ...obj, mm: +i + 1 }));
+				const arr: SalesVsReturns.PerClient[] = new Array(12).fill({ totreturn: 0, totsale: 0, ahuz: 0 }).map((obj, i) => ({ ...obj, mm: +i + 1 }));
 
 				for (const obj of res.recordset) {
 					arr[obj.mm - 1] = obj;
@@ -231,6 +225,14 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 	}
 
 	getSalesVsReturnsPerAgentPerClientPerMonth(agentcode, yy, clientid, mm) {
+
+		if (!agentcode || !yy || !clientid){
+			this.BizoimEach3 = []
+			this.Loading = this.Third = false;
+			this.Fourth = true;
+			return;
+		}
+
 		this.Loading = true;
 		this._ss.getSalesVsReturnsPerAgentPerClientMonthAdmin(agentcode, yy, clientid, mm).subscribe({
 			next: res => {
@@ -272,7 +274,7 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 			this.Loading = false;
 			this.Third = false;
 			this.Second = true;
-			
+
 		}
 
 		if (this.Fourth === true) {
@@ -282,50 +284,100 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	
-	SearchClear() {
-		this.Bizoim = this.BizoimSwitch;
 
-		this.form.reset();
+	// SearchClear() {
+	// 	this.Bizoim = this.BizoimSwitch;
+
+	// 	this.form.reset();
+	// }
+
+	// SearchClient() {
+	// 	const searchInput = this.form.controls['ClientSearch'].value?.toLowerCase?.();
+	// 	const searchInputLength = searchInput?.length;
+
+	// 	this.Bizoim = [];
+
+	// 	if (!searchInput) {
+	// 		this.Bizoim = this.BizoimSwitch;
+	// 		return;
+	// 	}
+
+	// 	if (searchInputLength <= 2) {
+	// 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
+	// 			if (
+	// 				this.AllClientsSearch[x].Client_Name.toString().slice(0, searchInputLength).toLowerCase() === searchInput ||
+	// 				this.AllClientsSearch[x].ClientId.toString().slice(0, searchInputLength).toLowerCase() === searchInput
+	// 			) {
+	// 				this.Bizoim.push(this.AllClientsSearch[x]);
+	// 			}
+	// 		}
+	// 		return;
+	// 	}
+
+	// 	for (let x = 0; x < this.AllClientsSearch.length; x++) {
+	// 		for (let z = 0; z < 50; z++) {
+	// 			const len = searchInputLength + z;
+
+	// 			if (this.AllClientsSearch[x].Client_Name.toString().slice(z, len) === searchInput) {
+	// 				this.Bizoim.push(this.AllClientsSearch[x]);
+	// 				break;
+	// 			}
+
+	// 			if (this.AllClientsSearch[x].ClientId.toString().slice(z, len) === searchInput) {
+	// 				this.Bizoim.push(this.AllClientsSearch[x]);
+	// 				break;
+	// 			}
+	// 		}
+	// 	}
+	// }
+
+
+	sortArr = [true];
+
+
+	sort(valueToSortBy: string, arrayToSort: string) {
+		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
+		let bool: boolean, i: number;
+
+		switch (valueToSortBy) {
+			case 'agentcode':
+			case 'clientname':
+			case 'mm':
+				i = 0;
+				break;
+			case 'totsale':
+				i = 1;
+				break;
+			case 'ltotsale':
+				i = 2;
+				break;
+			case 'totreturn':
+				i = 3;
+				break;
+			case 'ltotreturn':
+				i = 4;
+				break;
+			case 'ahuz':
+				i = 5;
+				break;
+
+			default:
+				console.log('I should never return');
+				return;
+		}
+
+		bool = this.sortArr[i];
+		this.sortArr = this.sortArr.map(_ => false);
+
+		this.sortArr[0] = bool;
+
+		if (bool) {
+			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(b[valueToSortBy], a[valueToSortBy]));
+		} else {
+			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(a[valueToSortBy], b[valueToSortBy]));
+		}
+
+		this.sortArr[i] = !bool;
 	}
 
-	SearchClient() {
-		const searchInput = this.form.controls['ClientSearch'].value?.toLowerCase?.();
-		const searchInputLength = searchInput?.length;
-
-		this.Bizoim = [];
-
-		if (!searchInput) {
-			this.Bizoim = this.BizoimSwitch;
-			return;
-		}
-
-		if (searchInputLength <= 2) {
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (
-					this.AllClientsSearch[x].Client_Name.toString().slice(0, searchInputLength).toLowerCase() === searchInput ||
-					this.AllClientsSearch[x].ClientId.toString().slice(0, searchInputLength).toLowerCase() === searchInput
-				) {
-					this.Bizoim.push(this.AllClientsSearch[x]);
-				}
-			}
-			return;
-		}
-
-		for (let x = 0; x < this.AllClientsSearch.length; x++) {
-			for (let z = 0; z < 50; z++) {
-				const len = searchInputLength + z;
-
-				if (this.AllClientsSearch[x].Client_Name.toString().slice(z, len) === searchInput) {
-					this.Bizoim.push(this.AllClientsSearch[x]);
-					break;
-				}
-
-				if (this.AllClientsSearch[x].ClientId.toString().slice(z, len) === searchInput) {
-					this.Bizoim.push(this.AllClientsSearch[x]);
-					break;
-				}
-			}
-		}
-	}
 }

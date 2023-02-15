@@ -120,7 +120,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 			this.Loading = true;
 
-			if (this.admin && this.isInAdminPage) {
+			if (this.admin !== 'false' && this.isInAdminPage) {
 				await this.handleGetAgents();
 				await this.handleGetAdminStats();
 			} else {
