@@ -61,18 +61,6 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 
 	destroy$ = new Subject<void>();
 
-	// bizoimTotal$ = new Subject<number>();
-	// bizoimAverage$ = new Subject<number>();
-
-	// bizoimEachTotal$ = new Subject<number>();
-	// bizoimEachAverage$ = new Subject<number>();
-
-	// bizoimEach2Total$ = new Subject<number>();
-	// bizoimEach2Average$ = new Subject<number>();
-
-	// oneTeudaInfoTotal$ = new Subject<number>()
-	// oneTeudaInfoAverage$ = new Subject<number>()
-
 	agents: any[] = [];
 	agentsControl = new FormControl<string[]>(['']);
 
@@ -272,7 +260,7 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 			this.Loading = false;
 			this.Third = false;
 			this.Second = true;
-			
+
 		}
 
 		if (this.Fourth === true) {
@@ -282,7 +270,7 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	
+
 	SearchClear() {
 		this.Bizoim = this.BizoimSwitch;
 
@@ -328,4 +316,45 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 			}
 		}
 	}
+
+
+	sortArr = [false, false, false, false];
+
+	sort(valueToSortBy: string, arrayToSort: string) {
+		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
+		let bool: boolean, i: number;
+
+		switch (valueToSortBy) {
+			case 'UserName':
+				i = 0;
+				break;
+			case 'AgentID':
+				i = 1;
+				break;
+			case 'Logged':
+				i = 2;
+				break;
+			case 'Admin':
+				i = 3;
+				break;
+
+			default:
+				console.log('I should never return');
+				return;
+		}
+		
+		bool = this.sortArr[i];
+		this.sortArr = this.sortArr.map(_ => false);
+
+		this.sortArr[0] = bool;
+
+		if (bool) {
+			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(b[valueToSortBy], a[valueToSortBy]));
+		} else {
+			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(a[valueToSortBy], b[valueToSortBy]));
+		}
+
+		this.sortArr[i] = !bool;
+	}
+
 }
