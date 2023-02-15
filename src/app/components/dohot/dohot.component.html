@@ -58,7 +58,7 @@
 					</div>
 					<div
 						class="report-dashboard__item report-dashboard__item_performence col"
-						*ngIf="Admin === 'false' && _ss.CustomerInformation.AgentSeeDashboard === '1'"
+						*ngIf="(Admin === 'false' && _ss.CustomerInformation.AgentSeeDashboard === '1') || (Admin === 'dashboard' && _ss.CustomerInformation.AgentSeeDashboard === '2') "
 						(click)="router.navigate(['mobilitydashbord'])">
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
