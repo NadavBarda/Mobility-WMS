@@ -124,7 +124,7 @@ export class TeudaComponent implements OnInit,OnDestroy {
 		RDL: [null, Validators.required],
 		DOT: [null, Validators.required],
 		SN: [null, Validators.required],
-		RekRemark: [null],
+		RekRemark: [''],
 	});
 
 	reclamationLists: {
@@ -1211,12 +1211,12 @@ export class TeudaComponent implements OnInit,OnDestroy {
 							let y = this.AllOrder[x].PermPrice - this.AllOrder[x].Price;
 							y /= this.AllOrder[x].PermPrice;
 							y *= 100;
-							
-							this.AllOrder[x].TeudaItemDiscount = 
-							y > 100 
-							? 100 
-							: y < 0 
-							? 0 
+
+							this.AllOrder[x].TeudaItemDiscount =
+							y > 100
+							? 100
+							: y < 0
+							? 0
 							: y
 
 							if (this.OrderStatusNumber === '2') {
@@ -2074,7 +2074,7 @@ export class TeudaComponent implements OnInit,OnDestroy {
 			LOCATION: this.reclamationForm.controls.LOCATION.value,
 			TAKALA: this.reclamationForm.controls.TAKALA.value,
 			CarNum: this.reclamationForm.value.CarNum.toString(),
-			RekRemark: this.reclamationForm.value.RekRemark,
+			RekRemark: this.reclamationForm.value.RekRemark || '',
 			RekID: this.reclamationID,
 			PIC1: this.reclamationID+'-1.jpg',
 			PIC2: this.reclamationID+'-2.jpg',
