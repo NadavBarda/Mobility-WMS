@@ -12,21 +12,30 @@ import { Users } from 'src/app/Interfaces/users';
 import { specialMock } from './specialMock';
 import { allocationMock } from './allocationMock';
 
-interface Product extends AllProducts {}
+interface Product extends AllProducts {
+	TeudaQuantity: number;
+	TeudaPackQuantity: number;
+	TeudaBonusQuantity: number;
+	TeudaItemNetPrice: number;
+}
 
 export type Special = {
-	id: number;
-	specialID: number;
-	name: string;
-	startDate: Date;
-	endDate: Date;
-	status: boolean;
-	productID: string;
-	stock: number;
-	company: number;
-	packs: number;
-	units: number;
-	price: number;
+	ID: number;
+	SpecialID: number;
+	Name: string;
+	StartDate: Date;
+	EndDate: Date;
+	SpecialStatus: boolean;
+	ProductID: string;
+	Client_Id: string;
+	Stock: number;
+	Company: number;
+	TeudaPackQuantity: number;
+	TeudaQuantity: number;
+	TeudaBonusQuantity: number;
+	TeudaItemNetPrice: number;
+	MaxInCart: number;
+	PriceCode: string;
 };
 
 export type Allocation = {
@@ -45,7 +54,7 @@ type ObjectHash<T> = {
 	[ID: number | string]: T;
 };
 
-type numberOrNull = number | null;
+// type numberOrNull = number | null;
 
 @Component({
 	selector: 'app-specials',
@@ -53,7 +62,7 @@ type numberOrNull = number | null;
 	styleUrls: ['./specials.component.scss'],
 })
 export class SpecialsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _date:DateAdapter<any, 'he-il'>) {}
 
 	allSpecials = specialMock;
 	allSpecials$ = new BehaviorSubject<Special[]>([]);
@@ -102,16 +111,16 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	allowedCompanies = [1, 2];
 
-	num: numberOrNull = null;
+	companyNum: number = 1;
+
+	multiCompany = false;
 
 	form = this._fb.nonNullable.group({
 		name: ['', Validators.required],
 		startDate: [this.dates.min, Validators.required],
 		endDate: [this.dates.min, Validators.required],
-
 		status: [true, Validators.required],
-		company: [this.num, [Validators.required, isCompanyValid(this.allowedCompanies)]],
-		// clients: this.clients,
+		company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
 		selectedProducts: this.selectedProducts,
 	});
 
@@ -127,7 +136,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	allocationForm = this._fb.nonNullable.group({
 		agent: ['', [Validators.required]],
-		units: [this.num, [Validators.required, Validators.min(0)]],
+		units: [null, [Validators.required, Validators.min(0)]],
 		status: [true, [Validators.required, Validators.min(0)]],
 		startDate: [this.getDate('min'), Validators.required],
 		endDate: [this.getDate('max'), Validators.required],
@@ -135,14 +144,23 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	});
 
 	ngOnInit(): void {
+
+		this._date.setLocale('he-il')
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
+			if (localStorage.getItem('CustomerInformation')) {
 				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
 				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			} else {
+				this.router.navigate(['login'])
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+		if (this._ss.CustomerInformation.HasMultipleCompanies === '1'){
+			this.multiCompany = true;
+			this.companyNum = 0;
+		}
 
 		const clients = localStorage.getItem('AllClients'),
 			products = localStorage.getItem('AllProducts');
@@ -152,7 +170,6 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			this.router.navigate(['home']);
 		}
 
-		// this.allClients = JSON.parse(decompress(clients));
 		this.allProducts = JSON.parse(decompress(products));
 
 		this.allProducts = this.allProducts.filter(product => product.company === this._ss.AdminCompanyChosen);
@@ -205,39 +222,6 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		}
 
 		this.refreshSpecials();
-
-		// if (this._ss.CustomerInformation.Submanagers == '1') {
-
-		//   if (!this._ss.agentsOfSubmanager.length) {
-
-		//     this._ss.getAdminAgents().subscribe({
-		//       next: res => {
-
-		//         if (typeof res == 'string') {
-		//           alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית')
-		//           return
-		//         }
-
-		//         this.agentsToGet = res.recordset.map(obj => obj.Agent)
-		//         this.agentsToGet.push(this._ss.AgentIdConnected)
-
-		//         this.getAllTeudot()
-
-		//       },
-		//       error: (err) => {
-		//         alert("שגיאת שרת")
-		//       },
-		//     })
-
-		//   } else {
-		//     this.agentsToGet = this._ss.agentsOfSubmanager
-		//     this.getAllTeudot()
-		//   }
-
-		// } else {
-
-		//   this.getAllTeudot()
-		// }
 	}
 
 	private _filter(name: string): any[] {
@@ -251,71 +235,44 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	}
 
 	handleProductSelect(event: MatAutocompleteSelectedEvent): void {
-		this.selectedProducts.setValue([...this.selectedProducts.value, event.option.value]);
+		this.selectedProducts.setValue([...this.selectedProducts.value, {...event.option.value,TeudaBonusQuantity:0,TeudaPackQuantity:0,TeudaQuantity:0}]);
 		this.products.reset();
 		this.addProductPressed = false;
 	}
 
-	getAllSpecials() {
-		// if (this._ss.SaveTeudotDohot === null) {
-		// 	this._ss.GetAllTeudotAdmin(this._ss.AdminCompanyChosen, this.agentsToGet).subscribe(res => {
-		// 		console.log(res);
-		// 		this.Loading = false;
-		// 		this.allSpecialsSearch = res;
-		// 		this.allSpecialsSearch = this.allSpecialsSearch.recordset;
-		// 		this._ss.SaveTeudotDohot = this.allSpecialsSearch;
-		// 		for (let x = 0; x < this.allSpecialsSearch.length; x++) {
-		// 			this.allSpecialsSearch[x].ClientId = this.allSpecialsSearch[x].DocCustCode;
-		// 			this.Doc.add(this.allSpecialsSearch[x].DocTypeName);
-		// 			this.AgentSet.add(this.allSpecialsSearch[x].AgentId);
-		// 		}
-		// 		for (const val of this.Doc.values()) {
-		// 			this.DocArr.push(val);
-		// 		}
-		// 		for (const val of this.AgentSet.values()) {
-		// 			this.AgentArray.push(val);
-		// 		}
-		// 		this.AgentArray.sort((a, b) => a - b);
-		// 		this._ss.adminBizoaSearchArrays = {
-		// 			DocArr: this.DocArr,
-		// 			AgentArray: this.AgentArray,
-		// 		};
-		// 		this.allSpecials = this.allSpecialsSearch;
-		// 	});
-		// } else {
-		// 	this.Loading = false;
-		// 	this.LoadingBack = true;
-		// 	this.allSpecials = this.allSpecialsSearch = this._ss.SaveTeudotDohot;
-		// 	if (this._ss.adminBizoaSearchArrays?.DocArr.length && this._ss.adminBizoaSearchArrays?.AgentArray.length) {
-		// 		this.AgentArray = this._ss.adminBizoaSearchArrays.AgentArray;
-		// 		this.DocArr = this._ss.adminBizoaSearchArrays.DocArr;
-		// 	} else {
-		// 		for (const client of this.allSpecials) {
-		// 			this.AgentSet.add(client.AgentId);
-		// 			this.Doc.add(client.DocTypeName);
-		// 		}
-		// 		for (const val of this.Doc.values()) {
-		// 			this.DocArr.push(val);
-		// 		}
-		// 		for (const val of this.AgentSet.values()) {
-		// 			this.AgentArray.push(val);
-		// 		}
-		// 	}
-		// 	this.LoadingBack = false;
-		// }
+	// productsForm = new FormGroup({})
+
+	productInputsChanged(origin:'TeudaQuantity'|'TeudaPackQuantity'|'TeudaBonusQuantity',event:KeyboardEvent,i){
+		const isNum = /\d/.test(event.key)
+		console.log(isNum);
+		if (!isNum){
+			if (event.target instanceof HTMLInputElement){
+				event.target.value = null;
+				this.selectedProducts.updateValueAndValidity({onlySelf:true,emitEvent:false})
+			}
+			return;
+		}
+
+		this.selectedProducts.value[i][origin] = +(event.target as HTMLInputElement).value
+
+		this.selectedProducts.updateValueAndValidity({onlySelf:true,emitEvent:false})
 	}
 
-	handleEditExistingSpecial(id: Special['specialID']) {
-		const special = this.allSpecials.filter(item => item.specialID === id);
+	getAllSpecials() {
+
+	}
+
+	handleEditExistingSpecial(id: Special['SpecialID']) {
+		const special = this.allSpecials.filter(item => item.SpecialID === id);
 
 		this.currentlyEdittedSpecial = special;
 
-		this.form.controls.name.setValue(special[0].name);
-		this.form.controls.startDate.setValue(new Date(special[0].startDate));
-		this.form.controls.endDate.setValue(new Date(special[0].endDate));
-		this.form.controls.company.setValue(special[0].company);
+		this.form.controls.name.setValue(special[0].Name);
+		this.form.controls.startDate.setValue(new Date(special[0].StartDate));
+		this.form.controls.endDate.setValue(new Date(special[0].EndDate));
+		this.form.controls.company.setValue(special[0].Company);
 		this.form.controls.selectedProducts.setValue(
-			special.map(item => ({ ...this.allProducts.find(product => product.ProductId === item.productID), NetPrice: item.price, units: item.units, packs: item.packs })),
+			special.map(item => ({ ...this.allProducts.find(product => product.ProductId === item.ProductID), NetPrice: item.TeudaItemNetPrice, units: item.TeudaQuantity, packs: item.TeudaPackQuantity })),
 		);
 		this.isEdittingSpecial = true;
 		this.showHideFilterPopup(true);
@@ -339,12 +296,13 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	handleProductSubmit() {
 		this.isProductsPopupOpen = false;
+
 	}
 
 	activateSpecial(id: number) {
 		this.allSpecials = specialMock.map(item => {
-			if (item.specialID == id) {
-				item.status = !item.status;
+			if (item.SpecialID == id) {
+				item.SpecialStatus = !item.SpecialStatus;
 			}
 			return item;
 		});
@@ -352,15 +310,35 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	refreshSpecials() {
 		const hash: ObjectHash<Special> = this.allSpecials.reduce((acc, item) => {
-			acc[item.specialID] = item;
+			acc[item.SpecialID] = item;
 			return acc;
 		}, {});
 
 		this.allSpecials$.next(Object.values(hash));
 	}
 
-	resetClientSelection() {
-		// this.form.controls.clients.setValue([]);
+	handleCloseProductsPopup() {
+		console.log(this.selectedProducts.value);
+		if (this.selectedProducts.value?.length) {
+			const allZero = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity < 1 && prd.TeudaPackQuantity < 1 && prd.TeudaQuantity < 1)
+			let msg = 'אחד או יותר מהפריטים בכמות ';
+			let originMsg = msg;
+
+			if (allZero.length){
+				msg += ' 0. '
+			}
+			const illegalQuantity = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity < 0 || prd.TeudaPackQuantity < 0 || prd.TeudaQuantity < 0)
+
+			if (illegalQuantity.length){
+				msg += ' שלילית. '
+			}
+
+			if (msg !== originMsg){
+				alert(msg + 'אנא הכניסו כמות או הורידו את הפריט')
+				return
+			}
+		}
+		this.isProductsPopupOpen = false;
 	}
 
 	handleProductPopupOpen() {
@@ -422,122 +400,11 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		console.log(this.allocationForm.value);
 	}
 
-	handleAdvancedSearch() {
-		// this.allSpecials = [];
-		// this.FilterLoading = true;
-		// this.currentPage = 1;
-		// const dateFilter = this.dateSortArr.findIndex(d => d);
-		// let searcher;
-		// const startOfMonth = new Date();
-		// startOfMonth.setDate(0);
-		// const pastMonth = new Date();
-		// pastMonth.setDate(1);
-		// pastMonth.setMonth(new Date().getMonth() - 1 > -1 ? new Date().getMonth() - 1 : 11);
-		// const today = new Date();
-		// switch (dateFilter) {
-		// 	case 0:
-		// 		searcher = this.allSpecialsSearch;
-		// 		break;
-		// 	case 1:
-		// 		searcher = this.allSpecialsSearch.slice(0, 20);
-		// 		break;
-		// 	case 2:
-		// 		searcher = this.allSpecialsSearch.filter(client => new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() >= startOfMonth.getTime());
-		// 		break;
-		// 	case 3:
-		// 		searcher = this.allSpecialsSearch.filter(
-		// 			client =>
-		// 				new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() >= pastMonth.getTime() &&
-		// 				new Date(client.DocCreateDate.split('-').reverse().join('-')).getTime() < startOfMonth.getTime(),
-		// 		);
-		// 		break;
-		// 	case 4:
-		// 		searcher = this.allSpecialsSearch.filter(client => new Date(client.dtorder).getTime() > today.getTime() - this.monthInMS && new Date(client.dtorder).getTime() < today.getTime());
-		// 		break;
-		// 	case -1:
-		// 		searcher = this.allSpecialsSearch.filter(
-		// 			client =>
-		// 				new Date(client.dtorder).getTime() >= new Date(this.form.controls['FromDate'].value).getTime() &&
-		// 				new Date(client.dtorder).getTime() <= new Date(this.form.controls['ToDate'].value).getTime(),
-		// 		);
-		// 		break;
-		// 	default:
-		// 		break;
-		// }
-		// if (agentArr.length && docArr.length) {
-		// 	for (let i = 0; i < searcher.length; i++) {
-		// 		if (agentArr.includes(searcher[i].AgentId) && docArr.includes(searcher[i].DocTypeName)) {
-		// 			this.allSpecials.push(searcher[i]);
-		// 		}
-		// 	}
-		// 	console.log({ searcher, clients: this.allSpecials });
-		// } else {
-		// 	for (let i = 0; i < searcher.length; i++) {
-		// 		if (!agentArr.length && !docArr.length) {
-		// 			this.allSpecials.push(searcher[i]);
-		// 		} else {
-		// 			if (agentArr.includes(searcher[i].AgentId) || docArr.includes(searcher[i].DocTypeName)) {
-		// 				this.allSpecials.push(searcher[i]);
-		// 			}
-		// 		}
-		// 	}
-		// 	// this.allSpecials = this.allSpecialsSearch
-		// }
-		// this.FilterLoading = false;
-		// this.showFilterPopup = false;
-	}
+	handleAdvancedSearch() {}
 
 	BackToDohot() {
 		history.back();
 	}
-
-	// SearchClear() {
-	// 	window.scrollTo(0, 0);
-
-	// 	const numOfItems = this.form.controls['Page'].value;
-
-	// 	this.form.reset();
-	// 	this.form.controls['Page'].setValue(numOfItems);
-	// 	this.form.controls.Agent.setValue([]);
-	// 	this.form.controls.DocType.setValue([]);
-	// 	this.currentPage = 1;
-
-	// 	this.HelpAllClients = [];
-	// 	this.allSpecials = [];
-
-	// 	this.dateSortArr = this.dateSortArr.map((bool, i) => i < 1);
-
-	// 	let maxLoop = this.allSpecialsSearch.length;
-	// 	for (let x = 0; x < maxLoop; x++) {
-	// 		this.allSpecials.push(this.allSpecialsSearch[x]);
-	// 	}
-	// }
-	// SearchClient() {
-	// 	window.scrollTo(0, 0);
-
-	// 	this.HelpAllClients = this.allSpecials = [];
-
-	// 	this.currentPage = 1;
-
-	// 	const value = this.form.controls['ClientSearch'].value?.toLowerCase?.();
-
-	// 	if (!value) {
-	// 		this.allSpecials = this.allSpecialsSearch;
-	// 	} else {
-	// 		const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
-
-	// 		this.allSpecials = this.allSpecialsSearch.filter(
-	// 			client => pattern.test(client.Client_Name || '') || pattern.test(client.ClientId || ''),
-	// 		);
-	// 	}
-
-	// 	this.currentPage =
-	// 		Math.ceil(this.allSpecials.length / this.numOfItemsPerPage) < this.currentPage
-	// 			? Math.ceil(this.allSpecials.length / this.numOfItemsPerPage)
-	// 			: this.allSpecials.length && !this.currentPage
-	// 			? 1
-	// 			: this.currentPage;
-	// }
 }
 
 function ValidateArrayLength(control: AbstractControl<any[]>) {
