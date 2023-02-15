@@ -12,7 +12,7 @@ import { AllReclamationsResponse, ReclamationReasonsResponse } from '../Interfac
 import { BrandResponse } from '../Interfaces/brand-response';
 import { CompaniesResponse } from '../Interfaces/companies';
 import { Invoices } from '../Interfaces/invoices';
-import { SalesVsReturns, SalesVsReturnsPerAgent, SalesVsReturnsPerAgentPerClient, SalesVsReturnsPerAgentPerClientPerMonth } from '../Interfaces/sales-vs-returns';
+import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
@@ -793,7 +793,6 @@ export class StoreService {
   }
 
   //==============================================================================================================================================>
-  //Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin
   //admin get sales all agents(40) ---> ( מנהל מכירות כל הסוכנים)
 
    AdminAgentsSales(agents = []) {
@@ -848,7 +847,6 @@ export class StoreService {
 
   //==============================================================================================================================================>
 
-  //Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin Admin
   //==============================================================================================================================================>
   //itempack (44) ---> ( אריזות )
    GetPackOptionsService(ProductId) {
@@ -1338,28 +1336,28 @@ export class StoreService {
 
     const params = {company:this.CompanyNum || 1}
 
-    return this.http.get<ResponseFromExpress<SalesVsReturns>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns`, {params})
+    return this.http.get<ResponseFromExpress<SalesVsReturns.Main>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns`, {params})
   }
 
   getSalesVsReturnsPerAgentAdmin(agentcode, yy){
 
     const params = {company:this.CompanyNum || 1,agentcode,yy}
 
-    return this.http.get<ResponseFromExpress<SalesVsReturnsPerAgent>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent`, {params})
+    return this.http.get<ResponseFromExpress<SalesVsReturns.PerAgent>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent`, {params})
   }
 
   getSalesVsReturnsPerAgentPerClientAdmin(agentcode, yy, clientid){
 
     const params = {company:this.CompanyNum || 1,agentcode,yy,clientid}
 
-    return this.http.get<ResponseFromExpress<SalesVsReturnsPerAgentPerClient>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent/clients`, {params})
+    return this.http.get<ResponseFromExpress<SalesVsReturns.PerClient>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent/clients`, {params})
   }
 
   getSalesVsReturnsPerAgentPerClientMonthAdmin(agentcode, yy, clientid,mm){
 
     const params = {company:this.CompanyNum || 1,agentcode,yy,clientid,mm}
 
-    return this.http.get<ResponseFromExpress<SalesVsReturnsPerAgentPerClientPerMonth>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent/clients/month`, {params})
+    return this.http.get<ResponseFromExpress<SalesVsReturns.PerMonth>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent/clients/month`, {params})
   }
 
   //=====================================================================================================================================================================================================================================================================>

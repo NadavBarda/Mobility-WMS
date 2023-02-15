@@ -634,14 +634,8 @@
       </div> -->
 
 			<div class="main-menu__border"></div>
-			<div class="main-menu__col" *ngIf="Admin !== 'b2b'">
-				<div class="main-menu__col-title">{{ this._ss.VersionNumber }}-{{ this._ss.CustomerInformation.CustName
-					}}</div>
-			</div>
-
-			<div class="main-menu__col" *ngIf="Admin === 'b2b'">
-				<div class="main-menu__col-title">{{ this._ss.VersionNumber }}-b2b-{{
-					this._ss.CustomerInformation.CustName }}</div>
+			<div class="main-menu__col">
+				<div class="main-menu__col-title">{{ _ss.VersionNumber }}-{{Admin === 'b2b' && 'b2b-'}}{{ _ss.CustomerInformation.CustName}}</div>
 			</div>
 		</div>
 	</div>

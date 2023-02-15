@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
 import formatStringWithEncodedSlashes from 'src/app/Helpers/formatStringWithEncodedSlashes';
-import { SalesVsReturns, SalesVsReturnsPerAgent, SalesVsReturnsPerAgentPerClient, SalesVsReturnsPerAgentPerClientPerMonth } from 'src/app/Interfaces/sales-vs-returns';
+import { SalesVsReturns } from 'src/app/Interfaces/sales-vs-returns';
 import { Users } from 'src/app/Interfaces/users';
 import { StoreService } from 'src/app/services/store.service';
 
@@ -20,7 +20,7 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 	form: FormGroup;
 	AllProducts;
 	AllProductsSearch;
-	Bizoim: SalesVsReturns[] = [];
+	Bizoim: SalesVsReturns.Main[] = [];
 	BizoimSwitch;
 	BizoimSwitchMain;
 	DateToday = new Date();
@@ -37,9 +37,9 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 	Third = false;
 	Fourth = false;
 
-	BizoimEach: SalesVsReturnsPerAgent[] = [];
-	BizoimEach2: SalesVsReturnsPerAgentPerClient[] = [];
-	BizoimEach3: SalesVsReturnsPerAgentPerClientPerMonth[] = [];
+	BizoimEach: SalesVsReturns.PerAgent[] = [];
+	BizoimEach2: SalesVsReturns.PerClient[] = [];
+	BizoimEach3: SalesVsReturns.PerMonth[] = [];
 
 	ShowCompanys;
 
@@ -118,7 +118,7 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 				this.Bizoim = res.recordset;
 
 				this.Bizoim = Object.values(
-					this.Bizoim.reduce((prev, curr): { [key: string]: SalesVsReturns } => {
+					this.Bizoim.reduce((prev, curr): { [key: string]: SalesVsReturns.Main } => {
 						if (!prev[curr.agentcode]) {
 							prev[curr.agentcode] = {
 								...curr,
@@ -203,7 +203,7 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 					return;
 				}
 
-				const arr: SalesVsReturnsPerAgentPerClient[] = new Array(12).fill({ totreturn: 0, totsale: 0, ahuz: 0 }).map((obj, i) => ({ ...obj, mm: +i + 1 }));
+				const arr: SalesVsReturns.PerClient[] = new Array(12).fill({ totreturn: 0, totsale: 0, ahuz: 0 }).map((obj, i) => ({ ...obj, mm: +i + 1 }));
 
 				for (const obj of res.recordset) {
 					arr[obj.mm - 1] = obj;

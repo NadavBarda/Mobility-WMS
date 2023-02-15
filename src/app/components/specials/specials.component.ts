@@ -393,11 +393,11 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	handleFormSubmit() {
 		this.form.markAllAsTouched();
-		console.log(this.form);
 		if (!this.selectedProducts.value.length) {
 			this.shouldShowNoProductsError = true;
 			return;
 		}
+		if (this.form.invalid) return;
 
 		alert('Form submitted successfully');
 
