@@ -39,7 +39,7 @@
 		background-position: 12px 52%;
 		-moz-appearance: none;
 		-webkit-appearance: none;
-		
+
 		&::-ms-expand {
 			display: none;
 		}
@@ -121,7 +121,8 @@
 .report-table__table th,
 .report-table__table td {
 	height: 36px;
-	padding: 0 10px;
+	padding: 0 16px;
+	// margin: 0 10px;
 	font-size: 14px;
 	font-style: normal;
 	font-weight: 400;
@@ -144,7 +145,7 @@
 	position: absolute;
 	display: inline-block;
 	top: 50%;
-	right: -4px;
+	right: 2px;
 	width: 0;
 	height: 0;
 	margin-left: 5px;
@@ -623,4 +624,8 @@
 
 .m-top {
 	margin-top: 100px;
+}
+
+.report-table__table-head  :not(.sortable-clickable)::before{
+	display: none;
 }
