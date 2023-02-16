@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { DateAdapter } from '@angular/material/core';
 import { Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
-import { compress } from 'lz-string';
+import { compress, decompress } from 'lz-string';
 import { filter, fromEvent, merge } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { OnlineStatusService } from './services/online-status.service';
@@ -25,6 +25,26 @@ export class AppComponent implements OnInit {
   ) { }
 
   ngOnInit() {
+
+    if (!this._ss.CustomerInformation){
+      const ls = localStorage.getItem('CustomerInformation')
+
+      if (ls){
+        this._ss.CustomerInformation = JSON.parse(decompress(ls))
+      }
+    }
+
+    if (this._ss.CustomerInformation?.MainColor && this._ss.CustomerInformation.MainColor !== '#f65944'){
+      // if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.Admin === 'b2b') {
+        const root: HTMLElement = document.querySelector(':root');
+
+        if (root) {
+          root.style.setProperty('--main-color', this._ss.CustomerInformation.MainColor);
+          // root.style.setProperty('--main-color-alpha', '#4545ff70');
+          // root.style.setProperty('--secondary-color', '#fff');
+        }
+      // }
+    }
 
     if (window.location.href.includes('test.')) {
       this._title.setTitle('Test Env');

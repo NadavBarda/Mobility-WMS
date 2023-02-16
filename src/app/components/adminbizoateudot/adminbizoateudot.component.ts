@@ -179,7 +179,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
             this.AgentMap.set(this.AllClientsSearch[x].AgentId, this.AllClientsSearch[x].AgentId)
 
-            this.total$.next(this.total$.value + this.AllClientsSearch[x].DocTotalSum)
+            // this.total$.next(this.total$.value + this.AllClientsSearch[x].DocTotalSum)
 
           }
 
@@ -221,7 +221,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
         for (const client of this.AllClients) {
           this.AgentMap.set(client.AgentId, client.AgentId)
           this.Doc.set(client.DocTypeName, client.DocTypeName)
-          this.total$.next(this.total$.value + client.DocTotalSum)
+          // this.total$.next(this.total$.value + client.DocTotalSum)
         }
         for (const val of this.Doc.values()) {
           this.DocArr.push(val)
@@ -319,7 +319,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
     let searcher
 
-    this.total$.next(0)
+    // this.total$.next(0)
 
     const startOfMonth = new Date()
     startOfMonth.setDate(0)
@@ -359,7 +359,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
       for (let i = 0; i < searcher.length; i++) {
         if (agentArr.includes(searcher[i].AgentId) && docArr.includes(searcher[i].DocTypeName)) {
           this.AllClients.push(searcher[i])
-          this.total$.next(this.total$.value + searcher[i].DocTotalSum)
+          // this.total$.next(this.total$.value + searcher[i].DocTotalSum)
         }
 
       }
@@ -368,11 +368,11 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
       for (let i = 0; i < searcher.length; i++) {
         if (!agentArr.length && !docArr.length) {
           this.AllClients.push(searcher[i])
-          this.total$.next(this.total$.value + searcher.DocTotalSum)
+          // this.total$.next(this.total$.value + searcher.DocTotalSum)
         } else {
           if (agentArr.includes(searcher[i].AgentId) || docArr.includes(searcher[i].DocTypeName)) {
             this.AllClients.push(searcher[i])
-          this.total$.next(this.total$.value + searcher[i].DocTotalSum)
+          // this.total$.next(this.total$.value + searcher[i].DocTotalSum)
 
           }
 
@@ -444,7 +444,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
     for (let x = 0; x < maxLoop; x++) {
 
       this.AllClients.push(this.AllClientsSearch[x])
-      this.total$.next(this.total$.value + this.AllClientsSearch[x].DocTotalSum)
+      // this.total$.next(this.total$.value + this.AllClientsSearch[x].DocTotalSum)
 
 
     }
@@ -472,8 +472,8 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
       this.AllClients = this.AllClientsSearch.filter(client => pattern.test(client.Client_Name || "") || pattern.test(client.ClientId || ""))
     }
 
-    this.total$.next(0)
-    this.AllClients.forEach(client => this.total$.next(this.total$.value + client.DocTotalSum))
+    // this.total$.next(0)
+    // this.AllClients.forEach(client => this.total$.next(this.total$.value + client.DocTotalSum))
 
     this.currentPage = Math.ceil(this.AllClients.length / this.numOfItemsPerPage) < this.currentPage ? Math.ceil(this.AllClients.length / this.numOfItemsPerPage) : this.AllClients.length && !this.currentPage ? 1 : this.currentPage
 

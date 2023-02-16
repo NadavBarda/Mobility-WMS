@@ -37,7 +37,7 @@ export class HomeComponent implements OnInit {
 		ChangeCustNumCode: ['', Validators.required],
 	});
 
-	online = navigator.onLine
+	online = navigator.onLine;
 	DocsType;
 	GroupName;
 	AllClients = null;
@@ -82,7 +82,7 @@ export class HomeComponent implements OnInit {
 
 	document = document;
 
-	battery:any = 0;
+	battery: any = 0;
 
 	Updating = false;
 
@@ -106,7 +106,6 @@ export class HomeComponent implements OnInit {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		try {
-
 			// @ts-ignore
 			const batteryLevel = await window.navigator.getBattery();
 
@@ -123,15 +122,21 @@ export class HomeComponent implements OnInit {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-
-
-		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.Admin === 'b2b') {
+		if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1' && this.Admin === 'b2b') {
 			const root: HTMLElement = document.querySelector(':root');
 
 			if (root) {
 				root.style.setProperty('--main-color', '#4040fb');
 				root.style.setProperty('--main-color-alpha', '#4545ff70');
 				root.style.setProperty('--secondary-color', '#fff');
+			}
+		}
+
+		if (this._ss.CustomerInformation?.MainColor && this._ss.CustomerInformation.MainColor !== '#f65944') {
+			const root: HTMLElement = document.querySelector(':root');
+
+			if (root) {
+				root.style.setProperty('--main-color', this._ss.CustomerInformation.MainColor);
 			}
 		}
 
@@ -145,14 +150,14 @@ export class HomeComponent implements OnInit {
 			this.erra = JSON.parse(this.erra);
 		}
 
-			this._ss.checkConnection().subscribe({
-				next:res=>{ },
-				error:err => {
-					if (err.status === 200){
-						this.online = true;
-					}
+		this._ss.checkConnection().subscribe({
+			next: res => {},
+			error: err => {
+				if (err.status === 200) {
+					this.online = true;
 				}
-			})
+			},
+		});
 
 		// if (this.CustomerInformation?.CustNum == '19998' || this._ss.CustomerInformation?.CustNum == '19998'){
 		//   localStorage.clear()
@@ -537,8 +542,6 @@ export class HomeComponent implements OnInit {
 	DisCode = false;
 
 	DisCodeFun() {
-
-
 		const disCodeValue = this.form.controls['DisCodeForm'].value;
 		const customCode = this._ss.CustomerInformation.CustomLogoutCode;
 
@@ -624,8 +627,7 @@ export class HomeComponent implements OnInit {
 	async MoveToClients() {
 		const updating = localStorage.getItem('Updating') !== 'false';
 
-
-		if (this.battery && this.battery < 16 && updating){
+		if (this.battery && this.battery < 16 && updating) {
 			const userChoice = confirm('הסוללה נמוכה, האם ברצונך להמשיך עם העדכון?');
 			if (!userChoice) return;
 		}
@@ -633,7 +635,7 @@ export class HomeComponent implements OnInit {
 		this.ShowOptions = false;
 
 		setTimeout(async () => {
-			if (!this.online){
+			if (!this.online) {
 				this.online = window.navigator.onLine;
 			}
 
@@ -742,9 +744,7 @@ export class HomeComponent implements OnInit {
 			localStorage.clear();
 			setTimeout(() => {
 				window.location.reload();
-
 			}, 1000);
-
 		}
 	}
 
