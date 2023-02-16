@@ -21,7 +21,7 @@ export class AppComponent implements OnInit {
     private _title: Title,
     private _ss: StoreService,
     private _router: Router,
-    // public _online:OnlineStatusService
+    private _online:OnlineStatusService
   ) { }
 
   ngOnInit() {
@@ -35,15 +35,11 @@ export class AppComponent implements OnInit {
     }
 
     if (this._ss.CustomerInformation?.MainColor && this._ss.CustomerInformation.MainColor !== '#f65944'){
-      // if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.Admin === 'b2b') {
         const root: HTMLElement = document.querySelector(':root');
 
         if (root) {
           root.style.setProperty('--main-color', this._ss.CustomerInformation.MainColor);
-          // root.style.setProperty('--main-color-alpha', '#4545ff70');
-          // root.style.setProperty('--secondary-color', '#fff');
         }
-      // }
     }
 
     if (window.location.href.includes('test.')) {
@@ -100,13 +96,5 @@ export class AppComponent implements OnInit {
       }
     }, hour + minute * 5);
 
-    //  console.log(this._router.getCurrentNavigation())
-
-    // this._ss.onlineObs$ = fromEvent(window, 'online')
-    // this._ss.offlineObs$ = fromEvent(window, 'offline')
-
-    // this._ss.connectionChangeSub$ = merge(this._ss.onlineObs$,this._ss.offlineObs$).subscribe(e=>{
-    //   this._ss.isOnline = e.type == 'online' ? true : false;
-    // })
   }
 }

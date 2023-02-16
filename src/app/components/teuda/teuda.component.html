@@ -63,6 +63,11 @@
 					<div class="order-cart-gray__title">
 						{{ this._ss.DocTypeName }} - <span [ngStyle]="{ color: Mode ? 'green' : 'red' }">{{ Mode ?
 							'ONLINE' : 'OFFLINE' }}</span>
+						<!-- {{ this._ss.DocTypeName }} -
+						<span *ngIf="_online.networkStatus$ | async;else offline" style="color:green">ONLINE</span>
+						<ng-template #offline>
+							<span style="color:red">OFFLINE</span>
+						</ng-template> -->
 					</div>
 					<div class="order-cart-gray__descrip">{{ this._ss.OneClientInfo.Client_Name }}</div>
 				</div>

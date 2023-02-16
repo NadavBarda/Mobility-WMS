@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { NgUpdateService } from 'src/app/services/ng-update.service';
+import { OnlineStatusService } from 'src/app/services/online-status.service';
 
 @Component({
 	selector: 'app-home',
@@ -12,7 +13,7 @@ import { NgUpdateService } from 'src/app/services/ng-update.service';
 })
 //, OnDestroy
 export class HomeComponent implements OnInit {
-	constructor(public _ss: StoreService, public _fb: FormBuilder, public _update: NgUpdateService, public _router: Router) {}
+	constructor(public _ss: StoreService, private _fb: FormBuilder, public _update: NgUpdateService, public _router: Router,public _online:OnlineStatusService) {}
 
 	form = this._fb.group({
 		Client_Name: ['', Validators.required],
@@ -52,8 +53,6 @@ export class HomeComponent implements OnInit {
 
 	datedate = '';
 	datetime = 'לא מעודכן';
-
-	// version = "V612"
 
 	Loading = false;
 
@@ -158,6 +157,8 @@ export class HomeComponent implements OnInit {
 				}
 			},
 		});
+
+
 
 		// if (this.CustomerInformation?.CustNum == '19998' || this._ss.CustomerInformation?.CustNum == '19998'){
 		//   localStorage.clear()

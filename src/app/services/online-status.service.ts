@@ -4,14 +4,13 @@ import { BehaviorSubject, fromEvent, map, merge, of, Subscription } from 'rxjs';
 @Injectable({
 	providedIn: 'root',
 })
-export class OnlineStatusService implements OnDestroy, OnInit {
+export class OnlineStatusService implements OnDestroy {
 	networkStatusSub$: Subscription;
 	networkStatus$ = new BehaviorSubject<boolean>(navigator.onLine);
 
-	constructor() {}
-
-	ngOnInit(): void {
-		// this.checkNetworkStatus();
+	constructor() {
+		this.checkNetworkStatus();
+		console.log('network status service up');
 	}
 
 	ngOnDestroy(): void {
