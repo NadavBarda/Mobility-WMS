@@ -115,7 +115,9 @@ export class DailyreportComponent implements OnInit {
 
           for (let x = 0; x < this.Today.length; x++) {
 
-            this.isMultiCompany = this.Today[x].Company !== 1
+            if (!this.isMultiCompany){
+              this.isMultiCompany = this.Today[x].Company !== 1
+            }
 
             if (doctypesAvailable && doctypes.includes(this.Today[x].TeudaType)) {
               this.Today[x].Docname = this.doctypeNamesShrinked.find(nm => this.Today[x].TeudaType === nm.DocType).DocName

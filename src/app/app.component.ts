@@ -5,12 +5,13 @@ import { NavigationEnd, Router } from '@angular/router';
 import { compress } from 'lz-string';
 import { filter, fromEvent, merge } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { OnlineStatusService } from './services/online-status.service';
 import { StoreService } from './services/store.service';
 
 @Component({
   selector: 'app-root',
   styles: [''],
-  template: '<router-outlet></router-outlet>',
+  template: `<router-outlet></router-outlet>`,
 })
 export class AppComponent implements OnInit {
   router$;
@@ -20,6 +21,7 @@ export class AppComponent implements OnInit {
     private _title: Title,
     private _ss: StoreService,
     private _router: Router,
+    // public _online:OnlineStatusService
   ) { }
 
   ngOnInit() {
