@@ -485,25 +485,20 @@ export class TeudaComponent implements OnInit,OnDestroy {
 		for (let x = 0; x < this.AllOrder.length; x++) {
 			this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].ArizotPrice + this.AllOrder[x].YehidotPrice;
 			this.TotalSumOAllOrder += this.AllOrder[x].TeudaTotalRow;
-			this.Pikadon = this.Pikadon + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack * this.AllOrder[x].PKD;
-			this.Pikadon = this.Pikadon + this.AllOrder[x].TeudaQuantity * this.AllOrder[x].PKD;
+			this.Pikadon += (this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack) * this.AllOrder[x].PKD;
 		}
 
 		// this.TotalSumOAllOrder = this.TotalSumOAllOrder+this.Pikadon
 		this.TotalSumOAllOrderPlusVat = this.TotalSumOAllOrder;
-		let y = 0;
-		y = this.TotalSumOAllOrder * this._ss.OneClientInfo.CustVat;
-		y /= 100;
+		const y = this.TotalSumOAllOrder * this._ss.OneClientInfo.CustVat / 100;
 		this.TotalSumOAllOrderPlusVat += y;
 
 		this.CustDiscountShow = this.TotalSumOAllOrder;
-		let aa = this._ss.OneClientInfo.CustDiscount * this.TotalSumOAllOrder;
-		aa /= 100;
+		const aa = this._ss.OneClientInfo.CustDiscount * this.TotalSumOAllOrder / 100
 		this.CustDiscountShow -= aa;
 
 		this.CustDiscountShowVat = this.CustDiscountShow;
-		let bb = this.CustDiscountShow * this._ss.OneClientInfo.CustVat;
-		bb /= 100;
+		const bb = this.CustDiscountShow * this._ss.OneClientInfo.CustVat / 100;
 		this.CustDiscountShowVat += y;
 
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {

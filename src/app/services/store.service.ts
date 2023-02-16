@@ -13,6 +13,7 @@ import { BrandResponse } from '../Interfaces/brand-response';
 import { CompaniesResponse } from '../Interfaces/companies';
 import { Invoices } from '../Interfaces/invoices';
 import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
+import { Special } from '../components/specials/specials.component';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
@@ -1358,6 +1359,11 @@ export class StoreService {
     const params = {company:this.CompanyNum || 1,agentcode,yy,clientid,mm}
 
     return this.http.get<ResponseFromExpress<SalesVsReturns.PerMonth>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent/clients/month`, {params})
+  }
+
+  getAllSpecials(){
+
+    return this.http.get<ResponseFromExpress<Special>>(`${this.CustomerInformation.CustServer}/mobil/get-specials/all`)
   }
 
   //=====================================================================================================================================================================================================================================================================>

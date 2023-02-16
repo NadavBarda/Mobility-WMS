@@ -235,14 +235,14 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	}
 
 	handleProductSelect(event: MatAutocompleteSelectedEvent): void {
-		this.selectedProducts.setValue([...this.selectedProducts.value, {...event.option.value,TeudaBonusQuantity:0,TeudaPackQuantity:0,TeudaQuantity:0}]);
+		this.selectedProducts.setValue([...this.selectedProducts.value, {...event.option.value,TeudaBonusQuantity:0,TeudaPackQuantity:0,TeudaQuantity:0,TeudaItemNetPrice:event.option.value.Price}]);
 		this.products.reset();
 		this.addProductPressed = false;
 	}
 
 	// productsForm = new FormGroup({})
 
-	productInputsChanged(origin:'TeudaQuantity'|'TeudaPackQuantity'|'TeudaBonusQuantity',event:KeyboardEvent,i){
+	productInputsChanged(origin:'TeudaQuantity'|'TeudaPackQuantity'|'TeudaBonusQuantity'|'TeudaItemNetPrice',event:KeyboardEvent,i){
 		const isNum = /\d/.test(event.key)
 		console.log(isNum);
 		if (!isNum){
