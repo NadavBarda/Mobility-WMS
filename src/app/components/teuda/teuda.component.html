@@ -12,7 +12,7 @@
 								</div>
 							</div>
 							<span class="header__basket-text" [ngClass]="{bigger:_ss.CustomerInformation.HeaderDisplay === '1'}"
-								*ngIf="this._ss.SeeTotalPrice != 1&& _ss.OneClientInfo.DSP !== 2">
+								*ngIf="this._ss.SeeTotalPrice != 1 && _ss.OneClientInfo.DSP !== 2">
 								{{ this.TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}
 							</span>
 						</div>
@@ -183,9 +183,9 @@
 											<div class="order-product__product-block-count-row">
 												<button
 													class="order-product__product-block-count-button order-product__product-block-count-button_add"
-													(click)="ArizotPlus(ap.Stock, ap.ProductId, ap.Product_Name, ap.Price, ap.ItemPack, ap.ItemBarcode, ap.qt, ap.BS)"></button>
+													(click)="ArizotPlus(ap)"></button>
 												<form [formGroup]="form"
-													(keyup)="ArizotInput(ap.Stock, ap.ProductId, ap.Product_Name, ap.Price, ap.ItemPack, ap.ItemBarcode, ap.qt, ap.BS)">
+													(keyup)="ArizotInput(ap)">
 													<input class="order-product__product-block-count-input"
 														type="number" min="0" placeholder="{{ ap.TeudaPackQuantity }}"
 														id="{{ ap.TeudaPackQuantity }}" formControlName="Arizot"
@@ -193,7 +193,7 @@
 
 												</form>
 												<button class="order-product__product-block-count-button"
-													(click)="ArizotMinus(ap.Stock, ap.ProductId, ap.Product_Name, ap.Price, ap.ItemPack, ap.ItemBarcode, ap.qt, ap.BS)"></button>
+													(click)="ArizotMinus(ap)"></button>
 											</div>
 										</div>
 										<div class="row" [ngClass]="{expandable:ap.TeudaQuantity > 9999}">
@@ -201,16 +201,17 @@
 											<div class="order-product__product-block-count-row">
 												<button
 													class="order-product__product-block-count-button order-product__product-block-count-button_add"
-													(click)="YehidotPlus(ap.Stock, ap.ProductId, ap.Product_Name, ap.Price, ap.ItemPack, ap.ItemBarcode, ap.qt, ap.BS)"></button>
+													(click)="YehidotPlus(ap
+													)"></button>
 												<form [formGroup]="form"
-													(keyup)="YehidotInput(ap.Stock, ap.ProductId, ap.Product_Name, ap.Price, ap.ItemPack, ap.ItemBarcode, ap.qt, ap.BS)">
+													(keyup)="YehidotInput(ap)">
 													<input class="order-product__product-block-count-input"
 														type="number" min="0" placeholder="{{ ap.TeudaQuantity }}"
 														id="Yehidot{{ ap.ProductId }}" formControlName="Yehidot"
 														[attr.disabled]="((ap.qt === 1 || ap.qt === 2) && !shouldOverrideAgentProductQuantities) || null" />
 												</form>
 												<button class="order-product__product-block-count-button"
-													(click)="YehidotMinus(ap.Stock, ap.ProductId, ap.Product_Name, ap.Price, ap.ItemPack, ap.ItemBarcode, ap.qt, ap.BS)"></button>
+													(click)="YehidotMinus(ap)"></button>
 											</div>
 										</div>
 									</div>
@@ -228,7 +229,7 @@
 										<div
 											class="order-step__product-block-box-input order-step__product-block-box-input_active">
 											<form [formGroup]="form"
-												(keyup)="ChangePriceFunction(ap.Stock, ap.ProductId, ap.Product_Name, ap.PermPrice, ap.ItemPack, ap.ItemBarcode, ap.MinPrice, ap.BM)">
+												(keyup)="ChangePriceFunction(ap)">
 												<input type="number"
 													placeholder="{{ ap.PriceInInput | number : '1.0-2' : 'en-US' }}"
 													formControlName="ChangePrice"
@@ -244,20 +245,7 @@
 									<div class="order-step__product-block-box" *ngIf="Admin !== 'b2b'">
 										<div class="order-step__product-block-box-title">עדכן הנחה</div>
 										<div class="order-step__product-block-box-input">
-											<form [formGroup]="form" (keyup)="
-													ChangeDiscountFunction(
-														ap.Stock,
-														ap.ProductId,
-														ap.Product_Name,
-														ap.PermPrice,
-														ap.ItemPack,
-														ap.ItemBarcode,
-														ap.MinPrice,
-														ap.BM,
-														ap.PriceInInput,
-														ap.BS
-													)
-												">
+											<form [formGroup]="form" (keyup)="ChangeDiscountFunction(ap)">
 												<input type="number"
 													placeholder="{{ ap.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
 													formControlName="ChangeDiscount"
