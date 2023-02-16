@@ -2318,6 +2318,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		if (this._ss.CustomerInformation?.MinimumTotalOrderB2B && this._ss.CustomerInformation.MinimumTotalOrderB2B !== '0' && this.Admin === 'b2b'){
+
+			const {MinimumTotalOrderB2B:amount}:{MinimumTotalOrderB2B:string|undefined} = this._ss.CustomerInformation
+
+			const {CustDiscount}:{CustDiscount:string} = this._ss.OneClientInfo
+
+			if (+amount.replace('!','') < this.TotalSumOAllOrder - (+CustDiscount * this.TotalSumOAllOrder / 100) ){
+				const hasExclamationMark = amount.includes('!')
+
+				if (!hasExclamationMark) {
+					alert('סכום ההזמנה קטן מדי. יש להגיע לסכום '+amount)
+					return
+				}
+
+				const promp = prompt('סכום ההזמנה קטן מדי. האם להמשיך?')
+				if (!promp) return;
+			}
+		}
+
 		if (this._ss.OrderInProcess === false) {
 			this.AllOrder = this.NoAmount;
 			for (let x = 0; x < this.AllOrder.length; x++) {
@@ -2342,7 +2361,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	MoveToClientCard() {
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
-		this._ss.BackFromClientCard = true; 
+		this._ss.BackFromClientCard = true;
 		this.router.navigate(['client-card']);
 	}
 
@@ -5987,7 +6006,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (!this.showProductDetailPopup){
 
-			
+
 			const sub = this.dialog.afterAllClosed.subscribe(() => {
 				this.testpop = null;
 				sub.unsubscribe();

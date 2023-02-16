@@ -105,7 +105,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		if (this.Admin !== 'true' && this._ss.CustomerInformation.AgentSeeDashboard !== '1') {
+		if ((this.Admin !== 'true' && this._ss.CustomerInformation.AgentSeeDashboard !== '1') &&(this.Admin !== 'dashboard' && this._ss.CustomerInformation.AgentSeeDashboard !== '2') ) {
 			this.router.navigate(['clients']);
 		} else {
 			if (localStorage.getItem('CustNum') !== null) {

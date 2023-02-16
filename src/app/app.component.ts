@@ -2,15 +2,16 @@ import { Component, OnInit } from '@angular/core';
 import { DateAdapter } from '@angular/material/core';
 import { Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
-import { compress } from 'lz-string';
+import { compress, decompress } from 'lz-string';
 import { filter, fromEvent, merge } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { OnlineStatusService } from './services/online-status.service';
 import { StoreService } from './services/store.service';
 
 @Component({
   selector: 'app-root',
   styles: [''],
-  template: '<router-outlet></router-outlet>',
+  template: `<router-outlet></router-outlet>`,
 })
 export class AppComponent implements OnInit {
   router$;
@@ -20,9 +21,26 @@ export class AppComponent implements OnInit {
     private _title: Title,
     private _ss: StoreService,
     private _router: Router,
+    private _online:OnlineStatusService
   ) { }
 
   ngOnInit() {
+
+    if (!this._ss.CustomerInformation){
+      const ls = localStorage.getItem('CustomerInformation')
+
+      if (ls){
+        this._ss.CustomerInformation = JSON.parse(decompress(ls))
+      }
+    }
+
+    if (this._ss.CustomerInformation?.MainColor && this._ss.CustomerInformation.MainColor !== '#f65944'){
+        const root: HTMLElement = document.querySelector(':root');
+
+        if (root) {
+          root.style.setProperty('--main-color', this._ss.CustomerInformation.MainColor);
+        }
+    }
 
     if (window.location.href.includes('test.')) {
       this._title.setTitle('Test Env');
@@ -78,13 +96,5 @@ export class AppComponent implements OnInit {
       }
     }, hour + minute * 5);
 
-    //  console.log(this._router.getCurrentNavigation())
-
-    // this._ss.onlineObs$ = fromEvent(window, 'online')
-    // this._ss.offlineObs$ = fromEvent(window, 'offline')
-
-    // this._ss.connectionChangeSub$ = merge(this._ss.onlineObs$,this._ss.offlineObs$).subscribe(e=>{
-    //   this._ss.isOnline = e.type == 'online' ? true : false;
-    // })
   }
 }

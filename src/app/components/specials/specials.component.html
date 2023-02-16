@@ -243,7 +243,7 @@
 						</td>
 						<td>
 							<mat-form-field appearance="outline">
-								<input matInput type="number"  [placeholder]="''+product.NetPrice" min="0" />
+								<input matInput type="number"  [placeholder]="''+product.TeudaItemNetPrice" (keyup)="productInputsChanged('TeudaItemNetPrice',$event, i)" min="0" />
 							</mat-form-field>
 							<span>({{ product.Price }})</span>
 						</td>
