@@ -10,7 +10,7 @@
             <label class="form-control__label" for="username"> מספר חברה </label>
             <div class="form-control__input form-control__input--error">
               <input (keyup)="KeyUpCustomerNumber()" formControlName="CustomerNumber" id="customernumber" type="text"
-                class="form-control form-control--error" autocomplete="off" />
+                class="form-control form-control--error" autocomplete="off" inputmode="numeric" />
               <div class="form-control__input--error-info" *ngIf="CompanyNotFilled === true"></div>
               <div class="form-control__validation-message form-control__validation-message--error"
                 *ngIf="CompanyNotFilled === true">
@@ -22,7 +22,7 @@
             <label class="form-control__label" for="username"> מספר סוכן </label>
             <div class="form-control__input form-control__input--error">
               <input (keyup)="KeyUpAgentId()" formControlName="AgentId" id="agentid" type="text"
-                class="form-control form-control--error" autocomplete="off" />
+                class="form-control form-control--error" autocomplete="off" inputmode="numeric"  />
               <div class="form-control__input--error-info" *ngIf="AgentIdNotFilled === true"></div>
               <div class="form-control__validation-message form-control__validation-message--error"
                 *ngIf="AgentIdNotFilled === true">
@@ -77,7 +77,7 @@
         </div>
       </div>
     </form>
-   
+
     <div class="auth__help" *ngIf="showSuccessBlock">
       <h2 class="auth__help-title">תודה שפנית אלינו, נחזור אליך בהקדם!</h2>
       <div class="auth__help-image image">
