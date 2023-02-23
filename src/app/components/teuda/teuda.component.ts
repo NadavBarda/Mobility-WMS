@@ -274,7 +274,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			SupplyAdress: ['', Validators.required],
 			SelectHeara1: ['', Validators.required],
 			SelectHeara2: ['', Validators.required],
-			Email: ['', Validators.required],
+			Email: [''],
 			SupplyAdressSelect: ['', Validators.required],
 		});
 
@@ -1044,7 +1044,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						this.AllOrder[x].TeudaStatus = '';
 						this.AllOrder[x].PrintStatus = '';
 						this.AllOrder[x].EmailStatus = '';
-						this.AllOrder[x].CustEmail = '';
+						this.AllOrder[x].CustEmail = this.form.controls['Email'].value;
 						this.AllOrder[x].TeudaNumDupFrom = '';
 						this.AllOrder[x].TuedaErpDocNum = '';
 						this.AllOrder[x].TeuddaErpErrMessage = '';
@@ -1214,17 +1214,17 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 										this.clearLocalStorageOfOrder();
 
-										if (this.form.controls['Email'].value.length > 5) {
-											this._ss
-												.Email({
-													Email: this.form.controls['Email'].value,
-													TeudaNum: this.NewCart,
-													Total: this.TotalSumOAllOrder,
-													Teuda: JSON.stringify(this.AllOrder),
-													CompanyName: this._ss.CustomerInformation.CustName,
-												})
-												.subscribe(res => {});
-										}
+										// if (this.form.controls['Email'].value.length > 5) {
+										// 	this._ss
+										// 		.Email({
+										// 			Email: this.form.controls['Email'].value,
+										// 			TeudaNum: this.NewCart,
+										// 			Total: this.TotalSumOAllOrder,
+										// 			Teuda: JSON.stringify(this.AllOrder),
+										// 			CompanyName: this._ss.CustomerInformation.CustName,
+										// 		})
+										// 		.subscribe(res => {});
+										// }
 
 										this.BackArrowPop = true;
 										this.OrderGood = true;
@@ -1324,17 +1324,17 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 										this.clearLocalStorageOfOrder();
 
-										if (this.form.controls['Email'].value.length > 5) {
-											this._ss
-												.Email({
-													Email: this.form.controls['Email'].value,
-													TeudaNum: this.NewCart,
-													Total: this.TotalSumOAllOrder,
-													Teuda: JSON.stringify(this.AllOrder),
-													CompanyName: this._ss.CustomerInformation.CustName,
-												})
-												.subscribe(res => {});
-										}
+										// if (this.form.controls['Email'].value.length > 5) {
+										// 	this._ss
+										// 		.Email({
+										// 			Email: this.form.controls['Email'].value,
+										// 			TeudaNum: this.NewCart,
+										// 			Total: this.TotalSumOAllOrder,
+										// 			Teuda: JSON.stringify(this.AllOrder),
+										// 			CompanyName: this._ss.CustomerInformation.CustName,
+										// 		})
+										// 		.subscribe(res => {});
+										// }
 
 										this.BackArrowPop = true;
 										this.OrderGood = true;

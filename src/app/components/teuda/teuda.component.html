@@ -77,16 +77,23 @@
 						<div class="order-cart-gray__block-number">{{ this.AllOrder.length }}</div>
 					</div>
 					<div class="order-cart-gray__block order-cart-gray__block_double"
-						*ngIf="this._ss.SeeTotalPrice != 1&& _ss.OneClientInfo.DSP !== 2">
+						*ngIf="_ss.SeeTotalPrice != 1 && _ss.OneClientInfo.DSP !== 2">
 						<div class="order-cart-gray__block-title">סכום</div>
 						<div class="order-cart-gray__block-number order-cart-gray__block-number_price">{{
-							this.TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}</div>
+							TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}</div>
 					</div>
 
 					<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="this.TotalArizot !== 0">
 						<div class="order-cart-gray__block-title">סה“כ אריזות</div>
-						<div class="order-cart-gray__block-number">{{ this.TotalArizot | number : '1.0-2' : 'en-US' }}
+						<div class="order-cart-gray__block-number">{{ TotalArizot | number : '1.0-2' : 'en-US' }}
 						</div>
+					</div>
+
+					<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="_ss.CustomerInformation.CanSendEmail === '3'">
+						<div class="order-cart-gray__block-title">דוא"ל</div>
+						<form [formGroup]="form">
+							<input type="text" inputmode="email" class="order-cart-gray__block-number" formControlName="Email"/>
+						</form>
 					</div>
 
 					<div class="order-cart-gray__block order-cart-gray__block_double">
@@ -413,14 +420,16 @@
 								<input class="order-step__block-row-input" type="text" />
 							</div>
 						</div>
+						<!-- 
 						<div class="order-step__block-row">
-							<div class="order-step__block-row-double">
+								<div class="order-step__block-row-double">
 								<div class="order-step__block-row-title">דוא"ל</div>
 								<form [formGroup]="form">
 									<input class="order-step__block-row-input" type="text" formControlName="Email" />
 								</form>
 							</div>
 						</div>
+					-->
 						<!-- <div class="order-step__block-row">
           <label class="order-step__block-row-checkbox custom-checkbox">
             <input type="checkbox">

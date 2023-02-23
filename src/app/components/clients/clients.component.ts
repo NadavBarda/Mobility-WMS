@@ -734,16 +734,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				}, 1000);
 			}
 		} else {
-			this._ss.GetBizoim().subscribe({
-				next: (res: any) => {
-					if (res.recordset) {
-						const bizoim = res.recordset.find(b => b.MM === new Date().getMonth() + 1);
-						if (bizoim) {
-							this.bizoimOfMonth = bizoim.Tot;
+			if (this._ss.CustomerInformation.ClientsPageExtraInfo !== '1'){
+
+				this._ss.GetBizoim().subscribe({
+					next: (res: any) => {
+						if (res.recordset) {
+							const bizoim = res.recordset.find(b => b.MM === new Date().getMonth() + 1);
+							if (bizoim) {
+								this.bizoimOfMonth = bizoim.Tot;
+							}
 						}
-					}
-				},
-			});
+					},
+				});
+			}
 
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				const doctypes = ['11', '170', '171', '172', '7', '74', '88'];
@@ -2013,6 +2016,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	MoveToClientCard(ClientId) {
+
+		if (this.Admin === 'b2b') return
 		if (this._ss.SpecPriceSs !== null) {
 			alert('מצטערים ארעה שגיאה,אנא נסה שנית');
 			window.location.reload();

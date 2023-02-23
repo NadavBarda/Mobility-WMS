@@ -24,7 +24,7 @@
 		<!-- start content of report page -->
 		<section class="report-dashboard" *ngIf="Loading === false">
 			<div class="container">
-				<div class="report-dashboard__row row" style="position: relative; bottom: 55px" *ngIf="!isB2B;else elseBlock;">
+				<div class="report-dashboard__row row" style="position: relative; bottom: 55px" *ngIf="!isB2B;else b2bBlock;">
 					<div class="report-dashboard__item report-dashboard__item_products col" (click)="MoveToDohotMotzarim()">
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/products-icon.svg" alt="photo" />
@@ -66,7 +66,7 @@
 						<span class="report-dashboard__item-text">תמונת מצב</span>
 					</div>
 				</div>
-				<ng-template #elseBlock>
+				<ng-template #b2bBlock>
 					<div class="report-dashboard__row row" style="position: relative; bottom: 55px">
 						<div class="report-dashboard__item report-dashboard__item_products col" (click)="handleNavigation()">
 							<div class="report-dashboard__item-photo image">

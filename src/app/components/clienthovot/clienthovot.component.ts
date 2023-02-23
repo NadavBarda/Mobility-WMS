@@ -263,24 +263,25 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	ChosenTeuda = null;
 
 	MoveToHovEach(DocNum, i) {
-		this._ss.currentlyChosenDebt = this._ss.OneClientInfoDebt[i];
-
-		this.LoadingHov = true;
-
-		window.scrollTo(0, 0);
-		this.ChosenTeuda = DocNum;
-		this.Loading1 = true;
-
+		this.LoadingHov = this.Loading1 = true;
+		
 		this._ss.SeeOneHovTeudaService(this.OneClientInfo.ClientId, DocNum).subscribe(
 			res => {
 				this._ss.EachClientEachHov = res;
 				this._ss.EachClientEachHov = this._ss.EachClientEachHov.recordset;
 
+				this._ss.currentlyChosenDebt = this._ss.OneClientInfoDebt[i];
+		
+				window.scrollTo(0, 0);
+				this.ChosenTeuda = DocNum;
+
 				this.router.navigate(['client-hovot-each']);
 			},
 			err => {
-				alert('ישנה תקלה בשרת');
-				this.router.navigate(['client-card']);
+				alert('ישנה תקלה בשרת, לא היה ניתן להביא פירוט חובות');
+				this.LoadingHov = this.Loading1 = false;
+				// this.router.navigate(['client-card']);
+				// history.back()
 			},
 		);
 	}

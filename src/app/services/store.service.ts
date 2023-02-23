@@ -14,6 +14,7 @@ import { CompaniesResponse } from '../Interfaces/companies';
 import { Invoices } from '../Interfaces/invoices';
 import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
 import { Special } from '../components/specials/specials.component';
+import { specialPostBody } from './../Interfaces/special';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
@@ -84,7 +85,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V628.3"
+   VersionNumber = "V628.4"
 
    SaveTeudotDohot = null
 
@@ -1364,6 +1365,11 @@ export class StoreService {
   getAllSpecials(){
 
     return this.http.get<ResponseFromExpress<Special>>(`${this.CustomerInformation.CustServer}/mobil/get-specials/all`)
+  }
+
+  postNewSpecial(body:specialPostBody){
+
+    return this.http.post(`${this.CustomerInformation.CustServer}/mobil/update-specials/new`, body)
   }
 
   //=====================================================================================================================================================================================================================================================================>

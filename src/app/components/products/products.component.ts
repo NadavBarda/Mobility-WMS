@@ -2318,25 +2318,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		if (this._ss.CustomerInformation?.MinimumTotalOrderB2B && this._ss.CustomerInformation.MinimumTotalOrderB2B !== '0' && this.Admin === 'b2b'){
-
-			const {MinimumTotalOrderB2B:amount}:{MinimumTotalOrderB2B:string|undefined} = this._ss.CustomerInformation
-
-			const {CustDiscount}:{CustDiscount:string} = this._ss.OneClientInfo
-
-			if (+amount.replace('!','') < this.TotalSumOAllOrder - (+CustDiscount * this.TotalSumOAllOrder / 100) ){
-				const hasExclamationMark = amount.includes('!')
-
-				if (!hasExclamationMark) {
-					alert('סכום ההזמנה קטן מדי. יש להגיע לסכום '+amount)
-					return
-				}
-
-				const promp = prompt('סכום ההזמנה קטן מדי. האם להמשיך?')
-				if (!promp) return;
-			}
-		}
-
 		if (this._ss.OrderInProcess === false) {
 			this.AllOrder = this.NoAmount;
 			for (let x = 0; x < this.AllOrder.length; x++) {
@@ -2359,9 +2340,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.router.navigate(['clients']);
 	}
 
+	MoveToHovot(){
+		this._ss.BackToProductsFromTeuda = this.AllProducts;
+		this._ss.BackFromClientCard = true; 
+		
+		this._ss.GetOneClientInfoDebt(this._ss.OneClientInfo.ClientId).subscribe((res: any) => {
+			this._ss.OneClientInfoDebt = res.recordset;
+
+			this.router.navigate(['client-hovot']);
+		});
+	}
+
 	MoveToClientCard() {
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
-		this._ss.BackFromClientCard = true;
+		this._ss.BackFromClientCard = true; 
+		if (this.Admin === 'b2b'){
+			this._ss.AutoMoveHovot = 1
+		}
 		this.router.navigate(['client-card']);
 	}
 
@@ -2757,7 +2752,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.ProductCard = false;
 		this.SearchErrorPop = false;
 		this.SearchProductInAllProducts = true;
-		this.ChoosenSection = 'נקנו לאחרונה';
 		this.AllProducts = [];
 
 		this.FormReset();
@@ -2789,6 +2783,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.AllProducts = this.SaveSectionSearch;
 
+			this.ChoosenSection = 'פופולרי';
+
+
 			localStorage.setItem('SeeDateOrNumOfTimes', 'false');
 
 			this.SearchProducts();
@@ -2800,6 +2797,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			localStorage.setItem('SeeDateOrNumOfTimes', 'true');
 
+			this.ChoosenSection = 'תאריך';
+			
+			
 			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0);
 
 			this.SearchProducts();
@@ -2810,13 +2810,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0);
 
+			this.ChoosenSection = 'א\'-ב\'';
 			this.SearchProducts();
 		}
-
+		
 		if (num === 3) {
 			this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he', opt).compare(a.ProductId, b.ProductId));
-
+			
 			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0);
+			this.ChoosenSection = 'מק"ט';
 
 			this.SearchProducts();
 		}
@@ -6006,7 +6008,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (!this.showProductDetailPopup){
 
-
+			
 			const sub = this.dialog.afterAllClosed.subscribe(() => {
 				this.testpop = null;
 				sub.unsubscribe();
