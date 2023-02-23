@@ -200,6 +200,10 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			},
 		});
 
+		this._ss.getAllSpecials().subscribe({next:res=>{
+			console.log(res);
+		}})
+
 		this.form.controls.company.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
 			this.selectedProducts.setValue([]);
 		});
@@ -376,6 +380,8 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			return;
 		}
 		if (this.form.invalid) return;
+
+		
 
 		alert('Form submitted successfully');
 

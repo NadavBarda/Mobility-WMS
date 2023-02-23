@@ -179,7 +179,7 @@
 						</div>
 					</div>
 					<div class="filter-sort__row" *ngIf="windowWidth < 768 && !ItemExtraOne.length" (click)="handleFilterButton('popularOrAll')">
-						<span class="filter-sort__row-name">{{ LastBoughtOn ? (windowWidth < 400 ? 'מוצרים' : 'כל המוצרים') : 'פופולרי' }}</span>
+						<span class="filter-sort__row-name">{{ LastBoughtOn ? (windowWidth < 900 ? 'מוצרים' : 'כל המוצרים') : 'פופולרי' }}</span>
 						<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
 							<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 						</div>
@@ -4406,7 +4406,8 @@
 					<div class="main-menu__logo-col-descrip">{{ _ss.AgentIdConnected }}</div>
 				</div>
 			</div>
-			<div class="main-menu__row">
+			
+			<div class="main-menu__row" *ngIf="Admin !== 'b2b'; else b2bBlock">
 				<div class="main-menu__col" (click)="MoveToClientCard()">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/burger/icon-person.svg" alt="icon" />
@@ -4414,26 +4415,39 @@
 					<div class="main-menu__col-title">כרטיס לקוח - {{ _ss.OneClientInfo.Client_Name.toString().slice(0, 25) }}</div>
 				</div>
 				<div class="main-menu__border"></div>
-				<div class="main-menu__col" (click)="BackToClients()" *ngIf="Admin !== 'b2b'">
+				<div class="main-menu__col" (click)="BackToClients()">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/burger/icon-person.svg" alt="icon" />
 					</div>
 					<div class="main-menu__col-title">לקוחות</div>
 				</div>
-				<div class="main-menu__col" (click)="BackToClients()" *ngIf="Admin === 'b2b'">
-					<div class="main-menu__col-icon image">
-						<img src="/assets/images/burger/icon-person.svg" alt="icon" />
-					</div>
-					<div class="main-menu__col-title">חזרה</div>
-				</div>
 				<div class="main-menu__border"></div>
-				<div class="main-menu__col" (click)="MoveToDohot()" *ngIf="Admin !== 'b2b'">
+				<div class="main-menu__col" (click)="MoveToDohot()">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
 					</div>
 					<div class="main-menu__col-title">דוחות</div>
 				</div>
 			</div>
+
+			<ng-template #b2bBlock>
+				<div class="main-menu__row">
+					<!-- <div class="main-menu__col" (click)="BackToClients()">
+						<div class="main-menu__col-icon image">
+						<img src="/assets/images/burger/icon-person.svg" alt="icon" />
+					</div>
+					<div class="main-menu__col-title">חזרה</div>
+				</div> -->
+					<div class="main-menu__col" (click)="MoveToHovot()">
+						<div class="main-menu__col-icon image">
+							<img src="/assets/images/burger/icon-person.svg" alt="icon" />
+						</div>
+						<div class="main-menu__col-title">חובות</div>
+					</div>
+				</div>
+				<div class="main-menu__border"></div>	
+			</ng-template>
+
 			<div class="main-menu__border" *ngIf="Admin !== 'b2b'"></div>
 			<div class="main-menu__row" *ngIf="Admin !== 'b2b'">
 				<div class="main-menu__col" (click)="MoveToDailyReport()">
@@ -4443,6 +4457,7 @@
 					<div class="main-menu__col-title">דו"ח יומי</div>
 				</div>
 			</div>
+			
 
 			<div class="main-menu__border" *ngIf="Admin !== 'b2b'"></div>
 			<div class="main-menu__row">

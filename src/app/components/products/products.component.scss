@@ -2328,6 +2328,7 @@ tr:nth-child(even) {
 	width: 100%;
 	max-width: 99vw;
 	gap: 1.5em;
+	flex-direction: row-reverse;
 }
 
 .secondary-color,

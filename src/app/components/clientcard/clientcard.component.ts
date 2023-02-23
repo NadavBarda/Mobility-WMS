@@ -106,8 +106,6 @@ export class ClientcardComponent implements OnInit,OnDestroy {
               }
             }
 
-            // alert("ישנה תקלת תקשורת, לא ניתן להביא חובות");
-
             this.hovotStatus = "לא ניתן להביא חובות חדשים בשל תקלת תקשורת"
 
             // this.LoadingHovot = true
