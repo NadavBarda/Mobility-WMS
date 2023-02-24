@@ -62,10 +62,8 @@ export class SetCardStyleDirective implements OnInit {
 
 		if (!this.type && this.size === 'med') {
 			obj['max-width'] = areAllDetailsHidden ? '300px' : null;
-			(obj['max-height'] = areAllDetailsHidden ? '300px' : null),
-				// obj['width'] = areAllDetailsHidden ? null : '150px',
-				(obj['height'] = areAllDetailsHidden ? null : '150px'),
-				(obj['margin'] = 'auto');
+			(obj['max-height'] = areAllDetailsHidden ? '300px' : null), (obj['height'] = areAllDetailsHidden ? null : '150px');
+			obj['margin'] = 'auto';
 			obj['display'] = 'flex';
 			obj['justify-content'] = 'center';
 

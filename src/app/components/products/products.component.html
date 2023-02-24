@@ -4460,7 +4460,7 @@
 			
 
 			<div class="main-menu__border" *ngIf="Admin !== 'b2b'"></div>
-			<div class="main-menu__row">
+			<div class="main-menu__row" *ngIf="Admin !== 'b2b'">
 				<div class="main-menu__col" (click)="RefreshMlay()">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/burger/icon-settings.svg" alt="icon" />
