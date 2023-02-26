@@ -1214,14 +1214,14 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		);
 	}
 
-	changeTeudaPrintStatus(TeudaNum: string) {
+	changeTeudaPrintStatus(TeudaNewNum: string) {
 		this.LoaingConfirm = true;
-		this._ss.sendPostRequestToChangeTeudaPrintStatus(TeudaNum).subscribe({
+		this._ss.sendPostRequestToChangeTeudaPrintStatus(TeudaNewNum).subscribe({
 			next: res => {
-				if (res !== 'RequestError' && res === 'ConnectionError') {
-					let data = this.Teudot.find(ob => ob.TeudaNum === TeudaNum);
+				if (res !== 'RequestError' && res !== 'ConnectionError') {
+					let data = this.Teudot.find(ob => ob.TeudaNewNum === TeudaNewNum);
 					if (data !== undefined) {
-						this.Teudot[this.Teudot.indexOf(this.Teudot.find(ob => ob.TeudaNum === TeudaNum))].PrintStatus = '1';
+						this.Teudot[this.Teudot.indexOf(this.Teudot.find(ob => ob.TeudaNewNum === TeudaNewNum))].PrintStatus = 0;
 					}
 					alert('תעודה נשלחה להדפסה');
 				} else {

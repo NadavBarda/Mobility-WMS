@@ -663,8 +663,8 @@
 										</td>
 										<td class="report-table__table-body-quantity" *ngIf="_ss.CustomerInformation.PrintOrder === '1'">
 											<button mat-raised-button color="primary"
-											(click)="changeTeudaPrintStatus(t.TeudaNum)"
-											 *ngIf="t.PrintStatus === 1 && LoaingConfirm === false && Admin === 'true'"><mat-icon>print</mat-icon></button>
+											(click)="changeTeudaPrintStatus(t.TeudaNewNum)"
+											 *ngIf="t.PrintStatus === 1 && LoaingConfirm === false && Admin === 'true' && t.TeudaNewNum"><mat-icon>print</mat-icon></button>
 										</td>
 									</tr>
 								</tbody>

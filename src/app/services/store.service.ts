@@ -85,7 +85,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V628.4"
+   VersionNumber = "V628.5"
 
    SaveTeudotDohot = null
 
@@ -1367,9 +1367,17 @@ export class StoreService {
     return this.http.get<ResponseFromExpress<Special>>(`${this.CustomerInformation.CustServer}/mobil/get-specials/all`)
   }
 
-  postNewSpecial(body:specialPostBody){
+  postNewSpecial(body:specialPostBody[]){
 
     return this.http.post(`${this.CustomerInformation.CustServer}/mobil/update-specials/new`, body)
+  }
+
+  getLastSpecial(){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-specials/all/last-id`)
+  }
+  
+  deleteItemFromSpecial(ID:number){
+    return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/specials/delete-one/${ID}`)
   }
 
   //=====================================================================================================================================================================================================================================================================>
