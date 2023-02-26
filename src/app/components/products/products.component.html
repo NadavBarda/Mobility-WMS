@@ -3018,7 +3018,7 @@
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
-									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1'">
+									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' && _ss.CustomerInformation.ShowProduct !== '11'">
 										<div class="order-product__item-count-number" style="color: green">אר :{{ product.TeudaPackQuantity }} \ יח :{{ product.TeudaQuantity }}</div>
 									</div>
 									<div
