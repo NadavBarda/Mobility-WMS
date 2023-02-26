@@ -11,6 +11,7 @@ import { AllProducts } from 'src/app/Interfaces/all-products';
 import { Users } from 'src/app/Interfaces/users';
 import { specialMock } from './specialMock';
 import { allocationMock } from './allocationMock';
+import { specialPostBody } from './../../Interfaces/special';
 
 interface Product extends AllProducts {
 	TeudaQuantity: number;
@@ -62,9 +63,9 @@ type ObjectHash<T> = {
 	styleUrls: ['./specials.component.scss'],
 })
 export class SpecialsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _date:DateAdapter<any, 'he-il'>) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _date: DateAdapter<any, 'he-il'>) { }
 
-	allSpecials = specialMock;
+	allSpecials: Special[] = [];
 	allSpecials$ = new BehaviorSubject<Special[]>([]);
 
 	allAllocations = allocationMock;
@@ -82,6 +83,8 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	// FilterLoading = false;
 
 	// LoadingBack = false;
+
+	loading = true;
 
 	Math = window.Math;
 
@@ -116,11 +119,12 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	multiCompany = false;
 
 	form = this._fb.nonNullable.group({
-		name: ['', Validators.required],
-		startDate: [this.dates.min, Validators.required],
-		endDate: [this.dates.min, Validators.required],
-		status: [true, Validators.required],
-		company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
+		Name: ['', Validators.required],
+		StartDate: [this.dates.min, Validators.required],
+		EndDate: [this.dates.min, Validators.required],
+		Status: [true, Validators.required],
+		Company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
+		MaxInCart: [0, Validators.min(0)],
 		selectedProducts: this.selectedProducts,
 	});
 
@@ -157,7 +161,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		if (this._ss.CustomerInformation.HasMultipleCompanies === '1'){
+		if (this._ss.CustomerInformation.HasMultipleCompanies === '1') {
 			this.multiCompany = true;
 			this.companyNum = 0;
 		}
@@ -180,7 +184,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			startWith(''),
 			map(value => {
 				const name = typeof value === 'string' ? value : value?.Product_Name;
-				return name ? this._filter(name as string) : this.allProducts.filter(product => product.company === this.form.controls.company.value).slice(0, 50);
+				return name ? this._filter(name as string) : this.allProducts.filter(product => product.company === this.form.controls.Company.value).slice(0, 50);
 			}),
 		);
 
@@ -200,11 +204,9 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			},
 		});
 
-		this._ss.getAllSpecials().subscribe({next:res=>{
-			console.log(res);
-		}})
+		this.getAllSpecials()
 
-		this.form.controls.company.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
+		this.form.controls.Company.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
 			this.selectedProducts.setValue([]);
 		});
 
@@ -239,30 +241,44 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	}
 
 	handleProductSelect(event: MatAutocompleteSelectedEvent): void {
-		this.selectedProducts.setValue([...this.selectedProducts.value, {...event.option.value,TeudaBonusQuantity:0,TeudaPackQuantity:0,TeudaQuantity:0,TeudaItemNetPrice:event.option.value.Price}]);
+		this.selectedProducts.setValue([...this.selectedProducts.value, { ...event.option.value, TeudaBonusQuantity: 0, TeudaPackQuantity: 0, TeudaQuantity: 0, TeudaItemNetPrice: event.option.value.Price }]);
 		this.products.reset();
 		this.addProductPressed = false;
 	}
 
 	// productsForm = new FormGroup({})
 
-	productInputsChanged(origin:'TeudaQuantity'|'TeudaPackQuantity'|'TeudaBonusQuantity'|'TeudaItemNetPrice',event:KeyboardEvent,i){
+	productInputsChanged(origin: 'TeudaQuantity' | 'TeudaPackQuantity' | 'TeudaBonusQuantity' | 'TeudaItemNetPrice', event: KeyboardEvent, i) {
 		const isNum = /\d/.test(event.key)
 		console.log(isNum);
-		if (!isNum){
-			if (event.target instanceof HTMLInputElement){
+		if (!isNum && event.key !== '.') {
+			if (event.target instanceof HTMLInputElement) {
 				event.target.value = null;
-				this.selectedProducts.updateValueAndValidity({onlySelf:true,emitEvent:false})
+				this.selectedProducts.updateValueAndValidity({ onlySelf: true, emitEvent: false })
 			}
 			return;
 		}
 
 		this.selectedProducts.value[i][origin] = +(event.target as HTMLInputElement).value
 
-		this.selectedProducts.updateValueAndValidity({onlySelf:true,emitEvent:false})
+		this.selectedProducts.updateValueAndValidity({ onlySelf: true, emitEvent: false })
 	}
 
 	getAllSpecials() {
+		this.loading = true;
+
+		this._ss.getAllSpecials().subscribe({
+			next: (res) => {
+				if (res === 'ConnectionError' || res === 'RequestError') {
+					alert('ישנה תקלת תקשורת')
+					return
+				}
+
+				this.allSpecials = res.recordset
+				console.log(res);
+				this.refreshSpecials()
+			}
+		})
 
 	}
 
@@ -271,31 +287,37 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 		this.currentlyEdittedSpecial = special;
 
-		this.form.controls.name.setValue(special[0].Name);
-		this.form.controls.startDate.setValue(new Date(special[0].StartDate));
-		this.form.controls.endDate.setValue(new Date(special[0].EndDate));
-		this.form.controls.company.setValue(special[0].Company);
+		this.form.controls.Name.setValue(special[0].Name);
+		this.form.controls.StartDate.setValue(new Date(special[0].StartDate));
+		this.form.controls.EndDate.setValue(new Date(special[0].EndDate));
+		this.form.controls.Company.setValue(special[0].Company);
 		this.form.controls.selectedProducts.setValue(
-			special.map(item => ({ ...this.allProducts.find(product => product.ProductId === item.ProductID), NetPrice: item.TeudaItemNetPrice, units: item.TeudaQuantity, packs: item.TeudaPackQuantity })),
+			special.map(item => ({ ...this.allProducts.find(product => product.ProductId === item.ProductID), TeudaItemNetPrice: item.TeudaItemNetPrice, TeudaQuantity: item.TeudaQuantity, TeudaPackQuantity: item.TeudaPackQuantity,TeudaBonusQuantity:item.TeudaBonusQuantity, ID:item.ID })),
 		);
 		this.isEdittingSpecial = true;
 		this.showHideFilterPopup(true);
 	}
 
 	handleDateChange(val: 'month' | 'year') {
-		const start = new Date(this.form.controls.startDate.value);
+		const start = new Date(this.form.controls.StartDate.value);
 
 		if (val === 'month') {
 			start.setMonth(start.getMonth() + 1);
 		}
 
-		const date = val === 'month' ? start : new Date(new Date(this.form.controls.startDate.value).getTime() + 1000 * 60 * 60 * 24 * 365);
-		this.form.controls.endDate.setValue(date);
+		const date = val === 'month' ? start : new Date(new Date(this.form.controls.StartDate.value).getTime() + 1000 * 60 * 60 * 24 * 365);
+		this.form.controls.EndDate.setValue(date);
 	}
 
 	removeItem(i: number) {
-		this.selectedProducts.value.splice(i, 1);
-		this.selectedProducts.setValue(this.selectedProducts.value);
+			this.selectedProducts.value.splice(i, 1);
+			this.selectedProducts.setValue(this.selectedProducts.value);
+	}
+
+	removeItemFromDB(product:any){
+		this.loading = true;
+
+		this._ss.deleteItemFromSpecial(product.ID).subscribe({next:res=>{},error:err=>{}})
 	}
 
 	handleProductSubmit() {
@@ -313,31 +335,41 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	}
 
 	refreshSpecials() {
+		this.loading = true;
 		const hash: ObjectHash<Special> = this.allSpecials.reduce((acc, item) => {
 			acc[item.SpecialID] = item;
 			return acc;
 		}, {});
 
 		this.allSpecials$.next(Object.values(hash));
+
+		this.loading = false;
 	}
 
 	handleCloseProductsPopup() {
 		console.log(this.selectedProducts.value);
 		if (this.selectedProducts.value?.length) {
 			const allZero = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity < 1 && prd.TeudaPackQuantity < 1 && prd.TeudaQuantity < 1)
-			let msg = 'אחד או יותר מהפריטים בכמות ';
+			let msg = 'אחד או יותר מהפריטים  ';
 			let originMsg = msg;
 
-			if (allZero.length){
-				msg += ' 0. '
+			if (allZero.length) {
+				msg += 'בכמות 0. '
 			}
 			const illegalQuantity = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity < 0 || prd.TeudaPackQuantity < 0 || prd.TeudaQuantity < 0)
 
-			if (illegalQuantity.length){
-				msg += ' שלילית. '
+			if (illegalQuantity.length) {
+				msg += 'בכמות שלילית. '
 			}
 
-			if (msg !== originMsg){
+			const illegalNumber = this.selectedProducts.value.filter(prd => isNaN(+prd.TeudaBonusQuantity) || isNaN(+prd.TeudaItemNetPrice) || isNaN(+prd.TeudaPackQuantity) || isNaN(+prd.TeudaQuantity))
+
+			if (illegalNumber.length){
+				msg += 'בעייתי'
+				console.log(illegalNumber);
+			}
+
+			if (msg !== originMsg) {
 				alert(msg + 'אנא הכניסו כמות או הורידו את הפריט')
 				return
 			}
@@ -347,9 +379,9 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	handleProductPopupOpen() {
 		this.shouldShowNoProductsError = false;
-		if (this.form.controls.company.invalid) {
-			this.form.controls.company.setErrors({ needsValueForProductPopup: true });
-			this.form.controls.company.markAsTouched();
+		if (this.form.controls.Company.invalid) {
+			this.form.controls.Company.setErrors({ needsValueForProductPopup: true });
+			this.form.controls.Company.markAsTouched();
 			return;
 		}
 		this.isProductsPopupOpen = true;
@@ -373,7 +405,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		return new Date(this.dates.max);
 	}
 
-	handleFormSubmit() {
+	async handleFormSubmit() {
 		this.form.markAllAsTouched();
 		if (!this.selectedProducts.value.length) {
 			this.shouldShowNoProductsError = true;
@@ -381,24 +413,42 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		}
 		if (this.form.invalid) return;
 
-		
+		this.loading = true;
 
-		alert('Form submitted successfully');
+		const lastID = await this.getLastID()
 
-		// const newSpecial: Special[] = this.selectedProducts.value.map(item => ({
-		// 	specialID: this.isEdittingSpecial ? this.currentlyEdittedSpecial[0].specialID : this.allSpecials[this.allSpecials.length - 1].specialID + 1,
-		// 	name: this.form.controls.name.value,
-		// 	startDate: this.form.controls.startDate.value,
-		// 	endDate: this.form.controls.endDate.value,
-		// 	company: this.form.controls.company.value,
-		// 	productID: item.ProductId,
-		// 	price: item.NetPrice,
-		// 	units: item.ItemPack,
-		// 	packs: item.packs,
-		// 	status: true,
-		// 	stock:50,
 
-		// }));
+		const { Name, Company, EndDate, StartDate, Status, selectedProducts, MaxInCart } = this.form.value
+
+		console.log(+lastID + 1);
+
+		const body: specialPostBody[] = selectedProducts.map(prd => ({
+			Name, Company, EndDate, StartDate,
+			MaxInCart: isNaN(+MaxInCart) ? 0 : MaxInCart,
+			SpecialID: (+lastID || 0) + 1,
+			SpecialStatus: +Status,
+			ProductID: prd.ProductId,
+			TeudaItemNetPrice: prd.TeudaItemNetPrice,
+			TeudaQuantity: prd.TeudaQuantity,
+			TeudaBonusQuantity: prd.TeudaBonusQuantity,
+			TeudaPackQuantity: prd.TeudaPackQuantity,
+			Stock: 0,
+			Client_Id: '0',
+		}))
+
+		// const body = {Name,Company} = this.form.value
+
+		this._ss.postNewSpecial(body).subscribe({
+			next: (res) => {
+				console.log(res);
+				alert('Success')
+				this.loading = false;
+			}, error: err => {
+				console.log(err);
+				alert('Error')
+				this.loading = false;
+			}
+		})
 	}
 
 	handleAllocationFormSubmit() {
@@ -406,10 +456,24 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		console.log(this.allocationForm.value);
 	}
 
-	handleAdvancedSearch() {}
+	handleAdvancedSearch() { }
 
 	BackToDohot() {
 		history.back();
+	}
+
+	async getLastID() {
+		return await new Promise<void | number>((resolve) => {
+			this._ss.getLastSpecial().subscribe({
+				next: (res: any) => {
+					console.log(res);
+					return resolve(res.recordset[0].SpecialID)
+				}, error: err => {
+					console.log(err);
+					return resolve();
+				}
+			})
+		})
 	}
 }
 

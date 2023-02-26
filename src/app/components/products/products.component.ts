@@ -2230,27 +2230,30 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const arrayToSearch = this.ItemExtraOneSearch;
 
+		
 		const arrayForDisplay = this.ItemExtraOne;
 
 		if (!searchInputValue) {
 			this.ItemExtraOne = arrayToSearch;
 		}
 
-		if (searchInputValue && searchInputValue <= 2) {
+		console.log('object');
+
+		if (searchInputValue && searchInputValue.length <= 2) {
 			for (let i = 0; i < arrayToSearch.length; i++) {
-				if (arrayToSearch[i].ItemExtra1.toString().slice(0, searchInputValue).toLowerCase() === searchInputValue) {
+				if (arrayToSearch[i].slice(0, searchInputValue.length).toLowerCase() === searchInputValue) {
 					arrayForDisplay.push(arrayToSearch[i]);
 				}
 			}
 		}
 
-		if (searchInputValue && searchInputValue > 2) {
+		if (searchInputValue && searchInputValue.length > 2) {
 			const splitValue = searchInputValue.split(' ');
 
 			for (let i = 0; i < arrayToSearch.length; i++) {
 				let counter = 0;
 
-				const prodWithoutSpaces = (arrayToSearch[i].ItemExtra1 || '').replace(/\s/g, '').toLowerCase();
+				const prodWithoutSpaces = arrayToSearch[i].replace(/\s/g, '').toLowerCase();
 
 				// V8 optimizes this if statement
 				if (typeof prodWithoutSpaces === 'string') {

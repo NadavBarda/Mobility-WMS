@@ -27,5 +27,5 @@ export interface specialPostBody {
 
 	TeudaItemNetPrice: number;
 
-	PriceCode: number;
+	// PriceCode: number;
 }
