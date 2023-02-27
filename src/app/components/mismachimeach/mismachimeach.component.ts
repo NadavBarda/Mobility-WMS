@@ -1,50 +1,98 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from "@angular/router"
-import { FormBuilder } from '@angular/forms';
+import { Router } from '@angular/router';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { MismachimService } from 'src/app/services/mismachim.service';
 
 @Component({
-  selector: 'app-mismachimeach',
-  templateUrl: './mismachimeach.component.html',
-  styleUrls: ['./mismachimeach.component.css']
+	selector: 'app-mismachimeach',
+	templateUrl: './mismachimeach.component.html',
+	styleUrls: ['./mismachimeach.component.css'],
 })
 export class MismachimeachComponent implements OnInit {
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _mismachim: MismachimService) {}
 
-  constructor(public _ss:StoreService,public router:Router,public _fb:FormBuilder,public _mismachim:MismachimService) { }
+	public EachClientEachOrder: any = [];
 
-  public EachClientEachOrder:any = []
-  addressToDisplay = this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
-  ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
-  : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || ''
-  // If both undefined for some reason
+	OneClientInfo = this._ss.OneClientInfo;
 
-  history = history
+	addressToDisplay =
+		this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
+			? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
+			: this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || '';
+	// If both undefined for some reason
 
-  ngOnInit(): void {
+	doesPDFExistInServer = false;
+	pdfFolderLookup = this._ss.CustomerInformation.PDFDirectory;
+	pdfFilepath;
 
-    if(this._ss.OneClientInfo === null){
-      this.router.navigate(['clients'])
-    }else{
+	history = history;
 
-      this._ss.GetOneTeudaAgentNew(this._mismachim.chosenMismachParameters,this._ss.OneClientInfo.company).subscribe(
-        res=>{
+	isEmailPickPopupOpen = false;
 
-          this.EachClientEachOrder = res
-          this.EachClientEachOrder = this.EachClientEachOrder.recordset
+	clientHasEmail = false;
 
-        }
-      )
+	windowWidth = 0;
 
-    }
+	emailRadios = new FormControl(false);
+	emailInput = new FormControl('', [Validators.required]);
 
-  }
+	ngOnInit(): void {
+		this.windowWidth = window.innerWidth;
 
-  public BackToMismachim(){
-    this.router.navigate(['mismachim'])
-  }
+		if (this._ss.OneClientInfo === null) {
+			this.router.navigate(['clients']);
+		} else {
+			this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false;
 
+			if (this.clientHasEmail) {
+				this.emailRadios.setValue(true);
+			}
 
+			this._ss.GetOneTeudaAgentNew(this._mismachim.chosenMismachParameters, this._ss.OneClientInfo.company).subscribe(res => {
+				this.EachClientEachOrder = res;
+				this.EachClientEachOrder = this.EachClientEachOrder.recordset;
 
+				if (this._ss.CustomerInformation.CanSendEmail === '4') {
+					this._ss.checkIfPDFExistInServer(this.pdfFolderLookup, this.EachClientEachOrder?.[0]?.DocPicName).subscribe({
+						next: (value: any) => {
+							this.doesPDFExistInServer = true;
+							this.pdfFilepath = this.formatStringWithEncodedSlashes(value.pdf);
+						},
+					});
+				}
+			});
+		}
+	}
 
+	formatStringWithEncodedSlashes(str: string) {
+		return str.replace(/\//g, '%2F').replace(/\\/g, '%5C');
+	}
+
+	handleClosePopup() {
+		this.isEmailPickPopupOpen = this.emailSentSuccessfully = false;
+	}
+
+	loadingEmailSend = false;
+	emailSentSuccessfully = false;
+
+	handleSubmitEmail() {
+		this.loadingEmailSend = true;
+		const email = this.emailRadios.value ? this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail : this.emailInput.value;
+
+		this._ss.sendPDFThroughEmail(email, this.pdfFilepath, this.EachClientEachOrder[0].DocDocNum).subscribe({
+			next: res => {
+				this.loadingEmailSend = false;
+				this.emailSentSuccessfully = true;
+			},
+			error: err => {
+				alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
+				this.loadingEmailSend = false;
+			},
+		});
+	}
+
+	public BackToMismachim() {
+		this.router.navigate(['mismachim']);
+	}
 }

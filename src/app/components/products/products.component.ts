@@ -1976,6 +1976,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		});
 	}
 
+
+
 	CloseProductKmotPop() {
 		this.ProductPackOptionsPop = false;
 	}
@@ -2319,6 +2321,29 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.InOrderProducts();
 			alert('הזמנת רקלמציה יכולה להכיל רק מוצר אחד, אנא בחר איזה מוצר להוריד');
 			return;
+		}
+
+		if (this.Admin === 'b2b' && this._ss.CustomerInformation.MinimumTotalOrderB2B){
+
+			const shouldPrompt = /\?/.test(this._ss.CustomerInformation.MinimumTotalOrderB2B)
+
+			const shouldCalculateCustDiscount = /%/.test(this._ss.CustomerInformation.MinimumTotalOrderB2B)
+
+			const calc:string|number = shouldCalculateCustDiscount ? this._ss.OneClientInfo.CustDiscount : 0
+
+			const checkAgainst:string = this._ss.CustomerInformation.MinimumTotalOrderB2B.replace(/%\?/g,'')
+
+			if ((this.TotalSumOAllOrder * (1 - (+calc / 100))) < +checkAgainst){
+
+				if (shouldPrompt){
+					const q = prompt('סכום התעודה קטן מסכום מינימום הנדרש, האם להמשיך?')
+					if (!q) return
+				} else {
+					alert('סכום התעודה קטן מהסכום המינימלי: ' + checkAgainst + '. אנא הוסף מוצרים כדי להשלים את התעודה.')
+				}
+
+			}
+
 		}
 
 		if (this._ss.OrderInProcess === false) {
@@ -2874,6 +2899,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		setTimeout(() => {
 			this.GeneralFunction();
 		}, 100);
+	}
+
+	handleLastBoughtOnFilter(range:30|60){
+
+		const dateRange = new Date(new Date().getTime() - (1000 * 60 * 60 * 24 * range))
+		this.AllProducts = this.AllProductsSearch.filter(ap => new Date((ap.DocCreateDateDisplay && ap.DocCreateDateDisplay.split('-').reverse().join('-')) || 0).getTime() < dateRange.getTime() && ap.docquantity > 0)
+
+		// this.AllClients.sort((a,b) => new Date(b.Ldt || 0).getTime() - new Date(a.Ldt || 0).getTime())
+
+		// this._ss.AllClientsHoldSearch = range+' יום';
+
 	}
 
 	show: { [key: number]: boolean } = {};

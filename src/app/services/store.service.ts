@@ -85,7 +85,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V628.5"
+   VersionNumber = "V628.6"
 
    SaveTeudotDohot = null
 
@@ -1209,11 +1209,12 @@ export class StoreService {
   }
 
   checkIfPDFExistInServer(directory, filename) {
-    return this.http.post(`${this.CustomerInformation.CustServer}/mobil/does-pdf-exist/`, { directory, filename }, {
-
-    }
-    )
+    return this.http.post(`${this.CustomerInformation.CustServer}/mobil/does-pdf-exist/`, { directory, filename })
   }
+
+  sendPDFThroughEmail(to,path,filename){
+    return this.http.post(`${this.CustomerInformation.CustServer}/mobil/send-pdf-email/`, { to,path,filename })
+}
 
   changeSupplyDateTeudaTable(body) {
     return this.http.patch(`${this.CustomerInformation.CustServer}/mobil/changeTeudaSupplyDateTeudaTable`, body, {
@@ -1375,7 +1376,7 @@ export class StoreService {
   getLastSpecial(){
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-specials/all/last-id`)
   }
-  
+
   deleteItemFromSpecial(ID:number){
     return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/specials/delete-one/${ID}`)
   }

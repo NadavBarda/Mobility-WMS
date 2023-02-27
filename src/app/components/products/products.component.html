@@ -4406,7 +4406,7 @@
 					<div class="main-menu__logo-col-descrip">{{ _ss.AgentIdConnected }}</div>
 				</div>
 			</div>
-			
+
 			<div class="main-menu__row" *ngIf="Admin !== 'b2b'; else b2bBlock">
 				<div class="main-menu__col" (click)="MoveToClientCard()">
 					<div class="main-menu__col-icon image">
@@ -4445,7 +4445,7 @@
 						<div class="main-menu__col-title">חובות</div>
 					</div>
 				</div>
-				<div class="main-menu__border"></div>	
+				<div class="main-menu__border"></div>
 			</ng-template>
 
 			<div class="main-menu__border" *ngIf="Admin !== 'b2b'"></div>
@@ -4457,7 +4457,7 @@
 					<div class="main-menu__col-title">דו"ח יומי</div>
 				</div>
 			</div>
-			
+
 
 			<div class="main-menu__border" *ngIf="Admin !== 'b2b'"></div>
 			<div class="main-menu__row" *ngIf="Admin !== 'b2b'">
@@ -4728,6 +4728,28 @@
 						<img src="{{ _ss.CustomerInformation.CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
 					</div>
 					<div class="order-popup__content-title">מוצרים במבצע</div>
+					<!-- <div class="order-popup__content-number"></div> -->
+					<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+				</div>
+			</div>
+
+			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
+				<div class="order-popup__row-first" (click)="handleLastBoughtOnFilter(30)">
+					<div class="order-popup__content-image image">
+						<img src="{{ _ss.CustomerInformation.CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+					</div>
+					<div class="order-popup__content-title">לא נקנו במשך 30 יום</div>
+					<!-- <div class="order-popup__content-number"></div> -->
+					<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+				</div>
+			</div>
+
+			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
+				<div class="order-popup__row-first" (click)="handleLastBoughtOnFilter(60)">
+					<div class="order-popup__content-image image">
+						<img src="{{ _ss.CustomerInformation.CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+					</div>
+					<div class="order-popup__content-title">לא נקנו במשך 60 יום</div>
 					<!-- <div class="order-popup__content-number"></div> -->
 					<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
 				</div>

@@ -579,11 +579,11 @@
 										<th class="report-table__table-head-quantity" *ngIf="hasTeudaProfitColumn">רווחיות תעודה</th>
 										<th class="report-table__table-head-quantity">תאריך</th>
 										<th class="report-table__table-head-quantity">שעה</th>
+										<th class="report-table__table-head-quantity" *ngIf="hasTeudaSupplyDateColumn">ת.אספקה</th>
 										<th class="report-table__table-head-quantity">שורות</th>
 										<th class="report-table__table-head-quantity">סוג תעודה</th>
 										<th class="report-table__table-head-quantity">סטטוס</th>
-										<th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.CustChange2 === '1'">עיר</th>
-										<th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.CustChange2 === '1'">ת.אספקה</th>
+										<th class="report-table__table-head-quantity" *ngIf="hasTeudaDeliveryCityColumn">עיר</th>
 										<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys">חברה</th>
 										<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'">משאית</th>
 										<th class="report-table__table-head-quantity">ERP סטטוס</th>
@@ -630,14 +630,14 @@
 											{{ t.TeudaShowDate.toString().slice(0, 2) }}.{{ t.TeudaShowDate.toString().slice(3, 5) }}.{{ t.TeudaShowDate.toString().slice(6, 10) }}
 										</td>
 										<td class="report-table__table-body-quantity">{{ t.TeudaShowTime }}</td>
+										<td class="report-table__table-body-quantity" *ngIf="hasTeudaSupplyDateColumn">
+											{{ t.SupplyDate ? (t.SupplyDate | date : 'dd.MM.yyyy') : t.TeudaSupplyDate }}
+										</td>
 										<td class="report-table__table-body-quantity">{{ t.TotalLines }}</td>
 										<td class="report-table__table-body-quantity">{{ t.TeudaTypeName }}</td>
 										<td class="report-table__table-body-quantity">{{ t.TeudaStatus || t.Status }}</td>
-										<td class="report-table__table-body-quantity" *ngIf="_ss.CustomerInformation.CustChange2 === '1'">
+										<td class="report-table__table-body-quantity" *ngIf="hasTeudaDeliveryCityColumn">
 											{{ t.TeudaDeliveryCity }}
-										</td>
-										<td class="report-table__table-body-quantity" *ngIf="_ss.CustomerInformation.CustChange2 === '1'">
-											{{ (t.SupplyDate ? t.SupplyDate : t.TeudaSupplyDate) | date : 'dd.MM.yyyy' }}
 										</td>
 										<td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys">{{ t.Company + ( t.CompanyName ? ' - ' + t.CompanyName:'' )}}</td>
 										<td class="report-table__table-body-quantity" (click)="ChooseTruck(t.TeudaNum)" *ngIf="SeeTrucks === '1' && t.TruckNum === '' && Admin === 'true'" style="color: red">

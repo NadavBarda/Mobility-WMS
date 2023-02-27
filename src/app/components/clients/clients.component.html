@@ -477,6 +477,22 @@
 					</div>
 
 					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px">
+						<div class="order-popup__row-first" (click)="filterByLastDateTeuda(30)">
+							<div class="order-popup__content-title">30 יום</div>
+							<!-- <div class="order-popup__content-number"></div> -->
+							<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+						</div>
+					</div>
+
+					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px">
+						<div class="order-popup__row-first" (click)="filterByLastDateTeuda(60)">
+							<div class="order-popup__content-title">60 יום</div>
+							<!-- <div class="order-popup__content-number"></div> -->
+							<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+						</div>
+					</div>
+
+					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px" *ngIf="Admin !== 'b2b' || !_ss.CustomerInformation.MinimumTotalOrderB2B">
 						<div class="order-popup__row-first" (click)="SendOpenTeudotOne()">
 							<div class="order-popup__content-title">שלח תעודות פתוחות</div>
 							<!-- <div class="order-popup__content-number"></div> -->
@@ -497,7 +513,7 @@
 						</div>
 					</div>
 
-					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px">
+					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px" *ngIf="Admin !== 'b2b' || !_ss.CustomerInformation.MinimumTotalOrderB2B">
 						<div class="order-popup__row-first" (click)="SendOpenTeudot()">
 							<div class="order-popup__content-title">שלח תעודות פתוחות (לפי סוג תעודה)</div>
 							<!-- <div class="order-popup__content-number"></div> -->

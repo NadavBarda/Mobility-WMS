@@ -80,6 +80,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	hasTeudaProfitColumn = false;
 
+	hasTeudaSupplyDateColumn = false;
+	hasTeudaDeliveryCityColumn = false;
+
 	// @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
 	ngOnInit(): void {
@@ -294,6 +297,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				console.log(res);
 
 				this.hasTeudaProfitColumn = res.recordset.some(teuda => teuda.TeudaProfit != undefined);
+				this.hasTeudaDeliveryCityColumn = res.recordset.some(teuda => teuda.TeudaDeliveryCity)
+				this.hasTeudaSupplyDateColumn = res.recordset.some(teuda => teuda.TeudaSupplyDate || teuda.SupplyDate)
 
 				//Respect query order in index.js
 				if (this._ss.CustomerInformation?.OrderByInDashboard == '1') {

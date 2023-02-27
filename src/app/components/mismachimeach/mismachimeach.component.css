@@ -9,10 +9,10 @@
 
   .client-info__title {
     color: #000000;
-    font-size: 20px;
+    font-size: 16px;
     font-style: normal;
     font-weight: 700;
-    line-height: 20px;
+    line-height: 16px;
     letter-spacing: 0;
     text-align: right;
   }
@@ -23,10 +23,10 @@
 
   .client-info__number {
     order: 2;
-    font-size: 16px;
+    font-size: 14px;
     font-style: normal;
     font-weight: 400;
-    line-height: 16px;
+    line-height: 14px;
     letter-spacing: 0;
     text-align: right;
   }
@@ -498,3 +498,18 @@
     }
   }
   /* end styles for tablet */
+
+  .row-title{
+    display: flex;
+      direction: rtl;
+  }
+  .row-title>*{
+    flex: 1;
+  }
+
+
+.radio-group{
+  display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+}

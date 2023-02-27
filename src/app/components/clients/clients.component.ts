@@ -995,6 +995,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.form.controls['CitySearch'].reset();
 	}
 
+	filterByLastDateTeuda(range:30|60){
+		const dateRange = new Date(new Date().getTime() - (1000 * 60 * 60 * 24 * range))
+		this.AllClients = this.AllClientsSearch.filter(ac => new Date(ac.Ldt || 0).getTime() < dateRange.getTime())
+
+		this.AllClients.sort((a,b) => new Date(b.Ldt || 0).getTime() - new Date(a.Ldt || 0).getTime())
+
+		this._ss.AllClientsHoldSearch = range+' יום';
+	}
+
 	CityChecked(City) {
 		let data = this.CityCheckedArray.find(ob => ob.City === City);
 
