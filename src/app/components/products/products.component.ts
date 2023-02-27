@@ -835,7 +835,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									}
 								}
 
-								if (this._ss.OneClientInfo.Cm !== '0') {
+								if (this._ss.OneClientInfo.Cm !== '0' || [89,90,91].includes(this._ss.DocType)) {
 									for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 										let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
 										let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
@@ -1128,7 +1128,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 										}
 									}
 
-									if (this._ss.OneClientInfo.Cm !== '0') {
+									if (this._ss.OneClientInfo.Cm !== '0' || [89,90,91].includes(this._ss.DocType)) {
 										for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 											let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
 											let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
@@ -1420,7 +1420,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 						}
 
-						if (this._ss.OneClientInfo.Cm !== '0') {
+						if (this._ss.OneClientInfo.Cm !== '0' || [89,90,91].includes(this._ss.DocType)) {
 							for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 								let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
 								let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
@@ -1690,7 +1690,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 
-			if (this._ss.OneClientInfo.Cm !== '0') {
+			if (this._ss.OneClientInfo.Cm !== '0' || [89,90,91].includes(this._ss.DocType)) {
 				for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 					let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
 					let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
@@ -2230,7 +2230,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const arrayToSearch = this.ItemExtraOneSearch;
 
-		
+
 		const arrayForDisplay = this.ItemExtraOne;
 
 		if (!searchInputValue) {
@@ -2345,8 +2345,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	MoveToHovot(){
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
-		this._ss.BackFromClientCard = true; 
-		
+		this._ss.BackFromClientCard = true;
+
 		this._ss.GetOneClientInfoDebt(this._ss.OneClientInfo.ClientId).subscribe((res: any) => {
 			this._ss.OneClientInfoDebt = res.recordset;
 
@@ -2356,7 +2356,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	MoveToClientCard() {
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
-		this._ss.BackFromClientCard = true; 
+		this._ss.BackFromClientCard = true;
 		if (this.Admin === 'b2b'){
 			this._ss.AutoMoveHovot = 1
 		}
@@ -2801,8 +2801,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			localStorage.setItem('SeeDateOrNumOfTimes', 'true');
 
 			this.ChoosenSection = 'תאריך';
-			
-			
+
+
 			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0);
 
 			this.SearchProducts();
@@ -2816,10 +2816,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.ChoosenSection = 'א\'-ב\'';
 			this.SearchProducts();
 		}
-		
+
 		if (num === 3) {
 			this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he', opt).compare(a.ProductId, b.ProductId));
-			
+
 			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0);
 			this.ChoosenSection = 'מק"ט';
 
@@ -6011,7 +6011,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (!this.showProductDetailPopup){
 
-			
+
 			const sub = this.dialog.afterAllClosed.subscribe(() => {
 				this.testpop = null;
 				sub.unsubscribe();
