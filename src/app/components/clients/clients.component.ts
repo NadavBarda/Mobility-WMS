@@ -578,6 +578,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				await new Promise<void>((resolve, reject) => {
 					this._ss
+					
 						.GetAllClientsInfoDebt()
 						.pipe(catchError(() => throwError(() => reject())))
 						.subscribe({
@@ -661,7 +662,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						});
 				});
 
-				if (this.ManualUpdate !== 'false') {
+				// if (this.ManualUpdate !== 'false') {
 					await new Promise<void>((resolve, reject) => {
 						this._ss
 							.GetCustInfo(this._ss.CustomerInformation.CustNum)
@@ -678,7 +679,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 								},
 							});
 					});
-				}
+				// }
+
 				await new Promise<void>((resolve, reject) => {
 					this._ss
 						.GetGroupDiscounts()
@@ -996,10 +998,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	filterByLastDateTeuda(range:30|60){
-		const dateRange = new Date(new Date().getTime() - (1000 * 60 * 60 * 24 * range))
-		this.AllClients = this.AllClientsSearch.filter(ac => new Date(ac.Ldt || 0).getTime() < dateRange.getTime())
+		const dateRange = new Date().getTime() - (1000 * 60 * 60 * 24 * range)
+		this.AllClients = this.AllClientsSearch.filter(ac => ac.Ldt && (new Date(ac.Ldt.split('-').reverse().join('-')).getTime() < dateRange))
 
-		this.AllClients.sort((a,b) => new Date(b.Ldt || 0).getTime() - new Date(a.Ldt || 0).getTime())
+		this.AllClients.sort((a,b) => new Date(b.Ldt.split('-').reverse().join('-')).getTime() - new Date( a.Ldt.split('-').reverse().join('-')).getTime())
 
 		this._ss.AllClientsHoldSearch = range+' יום';
 	}

@@ -101,6 +101,7 @@ import { DownloadProgressInterceptor } from './Interceptors/http-interceptor.int
 import { ShowProductPipe } from './Pipes/show-product.pipe';
 import { DailyInvoicesComponent } from './components/daily-invoices/daily-invoices.component';
 import { SalesVsReturnsComponent } from './components/sales-vs-returns/sales-vs-returns.component';
+import { VehiclesTableComponent } from './components/vehicles-table/vehicles-table.component';
 
 @NgModule({
 	declarations: [
@@ -192,6 +193,7 @@ import { SalesVsReturnsComponent } from './components/sales-vs-returns/sales-vs-
   ShowProductPipe,
   DailyInvoicesComponent,
   SalesVsReturnsComponent,
+  VehiclesTableComponent,
 	],
 	imports: [
 		BrowserModule,
