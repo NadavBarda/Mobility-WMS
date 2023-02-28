@@ -476,17 +476,17 @@
 						</div>
 					</div>
 
-					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px">
+					<div class="order-popup__row" *ngIf="_ss.CustomerInformation.SortByLastDateTeuda === '1'" (click)="showHideSortPopup(false)" style="margin-top: 25px">
 						<div class="order-popup__row-first" (click)="filterByLastDateTeuda(30)">
-							<div class="order-popup__content-title">30 יום</div>
+							<div class="order-popup__content-title">לא קנו 30 יום</div>
 							<!-- <div class="order-popup__content-number"></div> -->
 							<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
 						</div>
 					</div>
 
-					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px">
+					<div class="order-popup__row" *ngIf="_ss.CustomerInformation.SortByLastDateTeuda === '1'" (click)="showHideSortPopup(false)" style="margin-top: 25px">
 						<div class="order-popup__row-first" (click)="filterByLastDateTeuda(60)">
-							<div class="order-popup__content-title">60 יום</div>
+							<div class="order-popup__content-title">לא קנו 60 יום</div>
 							<!-- <div class="order-popup__content-number"></div> -->
 							<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
 						</div>

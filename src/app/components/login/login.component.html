@@ -22,7 +22,7 @@
             <label class="form-control__label" for="username"> מספר סוכן </label>
             <div class="form-control__input form-control__input--error">
               <input (keyup)="KeyUpAgentId()" formControlName="AgentId" id="agentid" type="text"
-                class="form-control form-control--error" autocomplete="off" inputmode="numeric"  />
+                class="form-control form-control--error" autocomplete="off" />
               <div class="form-control__input--error-info" *ngIf="AgentIdNotFilled === true"></div>
               <div class="form-control__validation-message form-control__validation-message--error"
                 *ngIf="AgentIdNotFilled === true">

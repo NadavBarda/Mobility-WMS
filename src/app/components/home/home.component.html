@@ -100,7 +100,7 @@
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">דוחות</div>
 						</div>
-						<div class="menu__item menu__item_right" (click)="MoveToClients()">
+						<div class="menu__item menu__item_right" *ngIf="Admin !== 'b2b'" (click)="MoveToClients()">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text">לקוחות</div>
 						</div>

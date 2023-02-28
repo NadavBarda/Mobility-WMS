@@ -60,6 +60,7 @@ import { BrandsTableComponent } from './components/brands-table/brands-table.com
 import { GroupSalesAllComponent } from './components/group-sales-all/group-sales-all.component';
 import { DailyInvoicesComponent } from './components/daily-invoices/daily-invoices.component';
 import { SalesVsReturnsComponent } from './components/sales-vs-returns/sales-vs-returns.component';
+import { VehiclesTableComponent } from './components/vehicles-table/vehicles-table.component';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
@@ -154,6 +155,7 @@ const routes: Routes = [
 		],
 	},
 	{ path: 'specials', component: SpecialsComponent },
+	{ path: 'vehicles', component: VehiclesTableComponent },
 	{ path: '**', redirectTo: '' },
 ];
 
