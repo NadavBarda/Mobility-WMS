@@ -37,15 +37,15 @@
 						<mat-form-field appearance="fill" color="primary" dir="rtl" style="text-align: right;max-height:40px">
 							<mat-label dir="rtl">סוג כלי רכב</mat-label>
 							<mat-select dir="rtl" multiple>
-								<mat-option *ngFor="let car of carTypes" [value]="car" dir="rtl">
-									{{ car }}
+								<mat-option *ngFor="let car of carTypes" [value]="car.value" dir="rtl">
+									{{ car.name }}
 								</mat-option>
 							</mat-select>
 						</mat-form-field>
 
 						<div class="flex justify-evenly checkboxes" style="flex: 1">
 							<div class="flex checkboxes-wrapper justify-align-evenly" style="gap: 0.5rem" *ngFor="let check of checkboxes">
-								<mat-checkbox color="primary" labelPosition="after" dir="rtl">{{ check }}</mat-checkbox>
+								<mat-checkbox color="primary" labelPosition="after" [value]="check.value" dir="rtl">{{ check.name }}</mat-checkbox>
 							</div>
 						</div>
 					</div>

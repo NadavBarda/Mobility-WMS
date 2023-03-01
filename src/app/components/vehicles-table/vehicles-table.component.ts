@@ -10,7 +10,10 @@ import { ReceiptsService } from 'src/app/services/receipts.service';
 import { StoreService } from 'src/app/services/store.service';
 import filterCharacters from '../../Helpers/removeProblematicCharacters'
 
-
+type filterType = {
+	name:string;
+	value:string
+}
 @Component({
   selector: 'app-vehicles-table',
   templateUrl: './vehicles-table.component.html',
@@ -67,9 +70,26 @@ export class VehiclesTableComponent implements OnInit {
 
 	isOpenTeudotMenuOpen = false;
 
-  carTypes = ['מכונית1','מכונית2','מכונית3','מכונית4']
+  carTypes:filterType[] = [
+	{
+	name:'פרטי',
+	value:'privet'
+  },
+	{
+	name:'4x4',
+	value:'suv'
+  },
+	{
+	name:'משאית',
+	value:'truck'
+  },
+	{
+	name:'מצ"ה',
+	value:'traktor'
+  },
+]
 
-  checkboxes = ['חילוץ','שינוע','פרונט','TPMS']
+  checkboxes:filterType[] = [{name:'חילוץ', value:'recue'},{name:'שינוע',value:'shinua'},{name:'פרונט',value:'front'},{name:'TPMS',value:'tpms'},{name:'שבת',value:'shabat'}]
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
