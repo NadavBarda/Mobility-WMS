@@ -67,7 +67,7 @@ export class VehiclesTableComponent implements OnInit {
 
 	isOpenTeudotMenuOpen = false;
 
-  typesList = ['מכונית1','מכונית2','מכונית3','מכונית4']
+  carTypes = ['מכונית1','מכונית2','מכונית3','מכונית4']
 
   checkboxes = ['חילוץ','שינוע','פרונט','TPMS']
 
@@ -103,46 +103,12 @@ export class VehiclesTableComponent implements OnInit {
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-		this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
-		this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
+		this._ss.getBranches().subscribe({next:(res:any)=>{
+			this.AllClients = res.recordset
+		},error:err=>{
 
+		}})
 
-		if (this.AllClientsSearch === undefined || this.AllClientsSearch === 'undefined' || this.AllClientsSearch === null) this.router.navigate(['home']);
-
-		this.AllClients = this.AllClientsSearch
-
-		setTimeout(() => {
-			const selectedIndex = this.AllClients.findIndex(elem => elem.ClientId === this._ss.ClientForRETURN);
-			if (this.virtualScroll && selectedIndex > -1) {
-				this.virtualScroll.scrollToIndex(selectedIndex);
-			}
-
-			this.GeneralFunction();
-		}, 101);
-
-		for (let x = 0; x < this.AllClientsSearch.length; x++) {
-			if (this.AllClientsSearch[x].CustCity) {
-				this.cityHolderSet.add(this.AllClientsSearch[x].CustCity);
-			}
-		}
-
-		console.log(this.AllClientsSearch);
-
-		this.CustCitySearch = this.CustCity = [...this.cityHolderSet];
-
-		this.form.controls.CitySearch.valueChanges.pipe(debounceTime(100), takeUntil(this.destroy$)).subscribe(val => {
-			this.CustCity = val
-				? this.CustCitySearch.filter(city => city.toLowerCase().includes(val.toLowerCase()))
-				: [...this.CustCitySearch].sort(a => (this.CityCheckedArray.map(c => c.City).includes(a) ? -1 : 1));
-
-			setTimeout(() => {
-				for (let x = 0; x < this.CityCheckedArray.length; x++) {
-					if (document.getElementById(this.CityCheckedArray[x].City) !== null) {
-						document.getElementById(this.CityCheckedArray[x].City).classList.add('city-check-checked');
-					}
-				}
-			}, 150);
-		});
 	}
 
 	ngOnDestroy(): void {

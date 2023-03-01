@@ -37,7 +37,7 @@
 						<mat-form-field appearance="fill" color="primary" dir="rtl" style="text-align: right;max-height:40px">
 							<mat-label dir="rtl">סוג כלי רכב</mat-label>
 							<mat-select dir="rtl" multiple>
-								<mat-option *ngFor="let car of typesList" [value]="car" dir="rtl">
+								<mat-option *ngFor="let car of carTypes" [value]="car" dir="rtl">
 									{{ car }}
 								</mat-option>
 							</mat-select>
@@ -52,36 +52,34 @@
 				</div>
 				<div class="shop__cards row">
 					<!-- <div class="shop__cards row" *ngIf="Admin !== 'b2b' && this.windowWidth >= 768" > -->
-					<cdk-virtual-scroll-viewport itemSize="225" class="example-viewport" [ngStyle]="{ 'top.px': bizoimOfMonth ? 245 : null }">
+					<cdk-virtual-scroll-viewport itemSize="225" class="example-viewport" >
 						<div class="shop__card" *cdkVirtualFor="let ac of AllClients; index as i" style="margin: 15px auto">
-							<!-- <hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana"
-								[Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" /> -->
 
 							<div class="flex rtl" style="height: 48px">
 								<div class="shop__card-title" style="flex: 3">
-									<div class="shop__card-title-text">{{ ac.Client_Name }}</div>
+									<div class="shop__card-title-text">{{ ac.mikumname }}</div>
 								</div>
 								<div style="flex: 5; text-align: center; font-size: 20px">
-									{{ ac.Address && ac.CustCity ? ac.Address + ',' + ac.CustCity : ac.Address + ac.CustCity }}
+									{{ ac.address + ',' + ac.city }}
 								</div>
 							</div>
 							<div class="flex gap info-box-wrapper rtl">
 								<div class="info-box">
-									<div class="flex info-box-line"><strong>טלפון</strong><span>phone</span></div>
-									<div class="flex info-box-line"><strong>נייד</strong><span>mobilephone</span></div>
-									<div class="flex info-box-line"><strong>פקס</strong><span>faxnum</span></div>
-									<div class="flex info-box-line"><strong>מייל</strong><span>email</span></div>
+									<div class="flex info-box-line"><strong>טלפון</strong><span>{{ac.phone}}</span></div>
+									<div class="flex info-box-line"><strong>נייד</strong><span>{{ac.mobilephone}}</span></div>
+									<div class="flex info-box-line"><strong>פקס</strong><span>{{ac.faxnum}}</span></div>
+									<div class="flex info-box-line"><strong>מייל</strong><span>{{ac.email}}</span></div>
 								</div>
 								<div class="info-box">
 									<div class="info-box-title">שעות פתיחה</div>
-									<div class="flex info-box-line"><strong>א'-ה'</strong><span>week</span></div>
-									<div class="flex info-box-line"><strong>ו'</strong><span>friday</span></div>
-									<div class="flex info-box-line"><strong>שבת</strong><span>shabat</span></div>
+									<div class="flex info-box-line"><strong>א'-ה'</strong><span>{{ac.week}}</span></div>
+									<div class="flex info-box-line"><strong>ו'</strong><span>{{ac.friday}}</span></div>
+									<div class="flex info-box-line"><strong>שבת</strong><span>{{ac.shabat !== 'Y' ? 'סגור' : 'פתוח - בתיאום טלפוני'}}</span></div>
 								</div>
 								<div class="info-box">
 									<div class="cars-wrapper">
 										<div class="flex cars-wrapper-images">
-											<svg class="active" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" xml:space="preserve">
+											<svg [ngClass]="{active:ac.privet === 'Y'}" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" xml:space="preserve">
 												<g>
 													<path
 														d="M98.025,317.265c1.919,0,3.839-0.732,5.303-2.196l11.336-11.337c2.929-2.929,2.929-7.677,0-10.606
@@ -122,7 +120,7 @@
 												</g>
 											</svg>
 
-											<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" xml:space="preserve">
+											<svg  [ngClass]="{active:ac.suv === 'Y'}"  version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" xml:space="preserve">
 												<g>
 													<path
 														d="M104.058,301.141l-11.336,11.336c-2.929,2.929-2.929,7.678,0,10.606c1.464,1.464,3.384,2.197,5.303,2.197
@@ -149,7 +147,7 @@
 												</g>
 											</svg>
 
-											<svg class="active" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" xml:space="preserve">
+											<svg  [ngClass]="{active:ac.truck === 'Y'}"  version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" xml:space="preserve">
 												<g>
 													<path
 														d="M80.01,325.19l-11.336,11.337c-2.929,2.929-2.929,7.678,0,10.607c1.464,1.464,3.384,2.197,5.303,2.197
@@ -210,7 +208,7 @@
 												</g>
 											</svg>
 
-											<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" xml:space="preserve">
+											<svg  [ngClass]="{active:ac.traktor === 'Y'}" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" xml:space="preserve">
 												<g>
 													<path
 														d="M104.209,312.113c0,12.976,10.557,23.532,23.532,23.532c12.976,0,23.533-10.557,23.533-23.532
@@ -268,10 +266,10 @@
 
 
 										</div>
-										<mat-checkbox class="cars-wrapper-checkbox" style="    margin-left: 8px;" color="primary" dir="rtl" disabled="true" checked="true" (change)="preventInteraction($event)">חילוץ</mat-checkbox>
-										<mat-checkbox class="cars-wrapper-checkbox" style="    margin-left: 3px;" color="primary" dir="rtl" disabled="true" (change)="preventInteraction($event)">שינוע</mat-checkbox>
-										<mat-checkbox class="cars-wrapper-checkbox" style="margin-top:-16px"  color="primary" checked="true" dir="rtl" (change)="preventInteraction($event)">TPMS</mat-checkbox>
-										<mat-checkbox class="cars-wrapper-checkbox" style="margin-top:-16px" color="primary" dir="rtl" (change)="preventInteraction($event)">פרונט</mat-checkbox>
+										<mat-checkbox class="cars-wrapper-checkbox" style="    margin-left: 8px;" color="primary" dir="rtl" [checked]="ac.recue === 'Y'" (change)="preventInteraction($event)">חילוץ</mat-checkbox>
+										<mat-checkbox  [checked]="ac.shinua === 'Y'" class="cars-wrapper-checkbox" style="    margin-left: 3px;" color="primary" dir="rtl" (change)="preventInteraction($event)">שינוע</mat-checkbox>
+										<mat-checkbox class="cars-wrapper-checkbox" style="margin-top:-16px"  color="primary"  [checked]="ac.tpms === 'Y'"  dir="rtl" (change)="preventInteraction($event)">TPMS</mat-checkbox>
+										<mat-checkbox  [checked]="ac.front === 'Y'" class="cars-wrapper-checkbox" style="margin-top:-16px" color="primary" dir="rtl" (change)="preventInteraction($event)">פרונט</mat-checkbox>
 									</div>
 								</div>
 							</div>

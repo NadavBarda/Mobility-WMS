@@ -1381,6 +1381,12 @@ export class StoreService {
     return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/specials/delete-one/${ID}`)
   }
 
+  //Autolux vehicles איתור סניף
+  getBranches(){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/branches/all`)
+  }
+
+
   //=====================================================================================================================================================================================================================================================================>
   //DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
    GetTeudotDashbord(agents = []) {

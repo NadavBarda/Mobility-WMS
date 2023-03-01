@@ -7,20 +7,20 @@
 	width: 99%;
 	margin: auto;
 	position: absolute;
-	top: 180px;
+	top: 186px;
 	left: 0px;
 	transition: all 0.2s ease-in-out;
-//   // .container {
-    -ms-overflow-style: none;  /* Internet Explorer 10+ */
-    scrollbar-width: none;  /* Firefox */
-// }
-&::-webkit-scrollbar {
-    display: none;  /* Safari and Chrome */
-}
-}
+	-ms-overflow-style: none; /* Internet Explorer 10+ */
+	scrollbar-width: none; /* Firefox */
 
-/* start shop/return styles */
-.shop {
+	&::-webkit-scrollbar {
+    background: transparent;
+    width:8px;
+	}
+  &::-webkit-scrollbar-thumb {
+    background: var(--main-color);
+    border-radius:10px;
+}
 }
 
 /* start filters style */
@@ -2229,7 +2229,7 @@ tr {
 	grid-template-rows: repeat(3, 1fr);
 	grid-column-gap: 0px;
 	grid-row-gap: 0px;
-  place-items: center;
+	place-items: center;
 }
 
 .cars-wrapper-images {
@@ -2238,17 +2238,17 @@ tr {
 
 	& svg {
 		width: 50px;
-    padding: 0 0.4rem;
+		padding: 0 0.4rem;
 
 		& path {
-			fill: grey;
+			fill: #d5d5d5;
 			stroke: black;
-      // border: black 1px solid;
+			// border: black 1px solid;
 		}
 
 		&.active {
-      border: black 1px solid;
-      border-radius: 50%;
+			border: black 1px solid;
+			border-radius: 50%;
 
 			& path {
 				fill: var(--main-color);
@@ -2257,6 +2257,6 @@ tr {
 	}
 }
 
-.main-wrapper{
-  height:66%;
+.main-wrapper {
+	height: 65%;
 }
