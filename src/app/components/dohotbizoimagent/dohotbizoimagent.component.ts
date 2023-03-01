@@ -14,7 +14,7 @@ import {Subject, takeUntil,BehaviorSubject, Observable} from 'rxjs'
 })
 export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
 
   toogleInput = false;
   showFilterPopup = false;
@@ -36,6 +36,8 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
   monthly$ = new BehaviorSubject<any[]>(this.monthly);
 
   loading = false
+
+  month = new Date().getMonth()
 
   destroy$ = new Subject<void>()
 

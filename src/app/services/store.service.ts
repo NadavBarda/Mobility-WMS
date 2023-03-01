@@ -85,7 +85,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V628.6"
+   VersionNumber = "V628.7"
 
    SaveTeudotDohot = null
 
@@ -1380,6 +1380,16 @@ export class StoreService {
   deleteItemFromSpecial(ID:number){
     return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/specials/delete-one/${ID}`)
   }
+
+  //Autolux vehicles branches איתור סניף
+  getBranches(){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/branches/all`)
+  }
+
+  getB2BAutoluxDashboard(agent:string){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/alt-dashboard/${agent}`)
+  }
+
 
   //=====================================================================================================================================================================================================================================================================>
   //DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
