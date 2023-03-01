@@ -2241,17 +2241,17 @@ tr {
 		padding: 0 0.4rem;
 
 		& path {
-			fill: #d5d5d5;
-			stroke: black;
+			fill: transparent;
 			// border: black 1px solid;
 		}
 
 		&.active {
-			border: black 1px solid;
-			border-radius: 50%;
+      // border: black 1px solid;
+		// 	border-radius: 50%;
 
 			& path {
-				fill: var(--main-color);
+        fill: var(--main-color);
+        stroke: black;
 			}
 		}
 	}

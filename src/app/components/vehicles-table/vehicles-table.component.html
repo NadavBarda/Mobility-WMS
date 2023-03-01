@@ -7,7 +7,7 @@
 		}"
 		(click)="_ss.closeMenu()">
 		<!-- global markup for header -->
-		<header class="header header_app-shop-return" style="    padding: 15px; " [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
+		<header class="header header_app-shop-return" style="padding: 15px" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
 				<div class="header__block row" style="direction: ltr">
 					<div class="header__arrow col image"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
@@ -18,10 +18,8 @@
 				</div>
 
 				<div class="report-table__row">
-					<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
-						<form [formGroup]="form" (keyup)="searchOutlet()">
-							<input class="header__search-input" type="text" placeholder=" חיפוש" style="text-align: center" />
-						</form>
+					<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px; direction: rtl">
+						<input class="header__search-input" [formControl]="searchBranchControl" (keyup)="searchBranches()" type="text" placeholder=" חיפוש" style="text-align: center" />
 						<button class="header__clear-icon" (click)="clearSearch()"></button>
 					</div>
 				</div>
@@ -34,9 +32,9 @@
 			<div class="content">
 				<div class="shop__filters row flex-column" [ngClass]="{ 'main-content_absolute': !_ss.headerAbsolute }">
 					<div class="header__block">
-						<mat-form-field appearance="fill" color="primary" dir="rtl" style="text-align: right;max-height:40px">
+						<mat-form-field appearance="fill" color="primary" dir="rtl" style="text-align: right; max-height: 40px">
 							<mat-label dir="rtl">סוג כלי רכב</mat-label>
-							<mat-select dir="rtl" multiple>
+							<mat-select dir="rtl" multiple [formControl]="carTypeControl" (selectionChange)="searchBranches()">
 								<mat-option *ngFor="let car of carTypes" [value]="car.value" dir="rtl">
 									{{ car.name }}
 								</mat-option>
@@ -44,17 +42,25 @@
 						</mat-form-field>
 
 						<div class="flex justify-evenly checkboxes" style="flex: 1">
-							<div class="flex checkboxes-wrapper justify-align-evenly" style="gap: 0.5rem" *ngFor="let check of checkboxes">
-								<mat-checkbox color="primary" labelPosition="after" [value]="check.value" dir="rtl">{{ check.name }}</mat-checkbox>
-							</div>
+							<!-- <form > -->
+								<div class="flex checkboxes-wrapper justify-align-evenly" style="gap: 0.5rem" *ngFor="let check of checkboxes" [formGroup]="checkboxesFormGroup">
+									<!-- <mat-form-field [formControlName]="checkboxesFormGroup.controls[check.value].control"> -->
+										<mat-checkbox color="primary"
+										labelPosition="after"
+										 [value]="check.value"
+										 dir="rtl"
+										 [formControlName]="check.value"
+										 (change)="searchBranches()">{{ check.name }}</mat-checkbox>
+									<!-- </mat-form-field> -->
+								</div>
+							<!-- </form> -->
 						</div>
 					</div>
 				</div>
 				<div class="shop__cards row">
 					<!-- <div class="shop__cards row" *ngIf="Admin !== 'b2b' && this.windowWidth >= 768" > -->
-					<cdk-virtual-scroll-viewport itemSize="225" class="example-viewport" >
-						<div class="shop__card" *cdkVirtualFor="let ac of AllClients; index as i" style="margin: 15px auto">
-
+					<cdk-virtual-scroll-viewport itemSize="225" class="example-viewport">
+						<div class="shop__card" *cdkVirtualFor="let ac of AllClients$ | async; index as i" style="margin: 15px auto">
 							<div class="flex rtl" style="height: 48px">
 								<div class="shop__card-title" style="flex: 3">
 									<div class="shop__card-title-text">{{ ac.mikumname }}</div>
@@ -65,21 +71,43 @@
 							</div>
 							<div class="flex gap info-box-wrapper rtl">
 								<div class="info-box">
-									<div class="flex info-box-line"><strong>טלפון</strong><span>{{ac.phone}}</span></div>
-									<div class="flex info-box-line"><strong>נייד</strong><span>{{ac.mobilephone}}</span></div>
-									<div class="flex info-box-line"><strong>פקס</strong><span>{{ac.faxnum}}</span></div>
-									<div class="flex info-box-line"><strong>מייל</strong><span>{{ac.email}}</span></div>
+									<div class="flex info-box-line">
+										<strong>טלפון</strong><span>{{ ac.phone }}</span>
+									</div>
+									<div class="flex info-box-line">
+										<strong>נייד</strong><span>{{ ac.mobilephone }}</span>
+									</div>
+									<div class="flex info-box-line">
+										<strong>פקס</strong><span>{{ ac.faxnum }}</span>
+									</div>
+									<div class="flex info-box-line">
+										<strong>מייל</strong><span>{{ ac.email }}</span>
+									</div>
 								</div>
 								<div class="info-box">
 									<div class="info-box-title">שעות פתיחה</div>
-									<div class="flex info-box-line"><strong>א'-ה'</strong><span>{{ac.week}}</span></div>
-									<div class="flex info-box-line"><strong>ו'</strong><span>{{ac.friday}}</span></div>
-									<div class="flex info-box-line"><strong>שבת</strong><span>{{ac.shabat !== 'Y' ? 'סגור' : 'פתוח - בתיאום טלפוני'}}</span></div>
+									<div class="flex info-box-line">
+										<strong>א'-ה'</strong><span>{{ ac.week }}</span>
+									</div>
+									<div class="flex info-box-line">
+										<strong>ו'</strong><span>{{ ac.friday }}</span>
+									</div>
+									<div class="flex info-box-line">
+										<strong>שבת</strong><span>{{ ac.shabat !== 'Y' ? 'סגור' : 'פתוח - בתיאום טלפוני' }}</span>
+									</div>
 								</div>
 								<div class="info-box">
 									<div class="cars-wrapper">
 										<div class="flex cars-wrapper-images">
-											<svg [ngClass]="{active:ac.privet === 'Y'}" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" xml:space="preserve">
+											<svg
+												[ngClass]="{ active: ac.privet === 'Y' }"
+												version="1.1"
+												xmlns="http://www.w3.org/2000/svg"
+												xmlns:xlink="http://www.w3.org/1999/xlink"
+												x="0px"
+												y="0px"
+												viewBox="0 0 512 512"
+												xml:space="preserve">
 												<g>
 													<path
 														d="M98.025,317.265c1.919,0,3.839-0.732,5.303-2.196l11.336-11.337c2.929-2.929,2.929-7.677,0-10.606
@@ -90,8 +118,6 @@
 																l-11.336-11.337c-2.929-2.929-7.678-2.929-10.606,0c-2.929,2.929-2.929,7.678,0,10.606L416.688,315.068z" />
 													<path
 														class="chasis"
-														fill="var(--main-color)"
-														stroke="black"
 														d="M489.383,238.186c-42.36-19.672-106.078-21.554-118.944-21.731l-60.762-38.667c-17.955-11.426-38.693-17.465-59.974-17.465
 																h-71.419c-18.49,0-37.005,4.371-53.543,12.64l-38.043,19.021c-11.461,5.731-23.72,9.442-36.436,11.032l-29.648,3.706
 																C8.862,208.19,0,218.229,0,230.072v47.869c0,14.011,9.409,26.485,22.881,30.334l35.431,10.123
@@ -113,14 +139,20 @@
 																L126.259,210.967z M231.436,175.322h18.267c18.423,0,36.377,5.229,51.921,15.12l40.847,25.994H231.436V175.322z" />
 													<path
 														class="bumper"
-														fill="var(--main-color)"
-														stroke="black"
 														d="M175.839,280.564c-4.142,0-7.5,3.358-7.5,7.5s3.358,7.5,7.5,7.5h168.338c4.142,0,7.5-3.358,7.5-7.5s-3.358-7.5-7.5-7.5
 																H175.839z" />
 												</g>
 											</svg>
 
-											<svg  [ngClass]="{active:ac.suv === 'Y'}"  version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" xml:space="preserve">
+											<svg
+												[ngClass]="{ active: ac.suv === 'Y' }"
+												version="1.1"
+												xmlns="http://www.w3.org/2000/svg"
+												xmlns:xlink="http://www.w3.org/1999/xlink"
+												x="0px"
+												y="0px"
+												viewBox="0 0 512 512"
+												xml:space="preserve">
 												<g>
 													<path
 														d="M104.058,301.141l-11.336,11.336c-2.929,2.929-2.929,7.678,0,10.606c1.464,1.464,3.384,2.197,5.303,2.197
@@ -147,7 +179,15 @@
 												</g>
 											</svg>
 
-											<svg  [ngClass]="{active:ac.truck === 'Y'}"  version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" xml:space="preserve">
+											<svg
+												[ngClass]="{ active: ac.truck === 'Y' }"
+												version="1.1"
+												xmlns="http://www.w3.org/2000/svg"
+												xmlns:xlink="http://www.w3.org/1999/xlink"
+												x="0px"
+												y="0px"
+												viewBox="0 0 512 512"
+												xml:space="preserve">
 												<g>
 													<path
 														d="M80.01,325.19l-11.336,11.337c-2.929,2.929-2.929,7.678,0,10.607c1.464,1.464,3.384,2.197,5.303,2.197
@@ -208,7 +248,15 @@
 												</g>
 											</svg>
 
-											<svg  [ngClass]="{active:ac.traktor === 'Y'}" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 512 512" xml:space="preserve">
+											<svg
+												[ngClass]="{ active: ac.traktor === 'Y' }"
+												version="1.1"
+												xmlns="http://www.w3.org/2000/svg"
+												xmlns:xlink="http://www.w3.org/1999/xlink"
+												x="0px"
+												y="0px"
+												viewBox="0 0 512 512"
+												xml:space="preserve">
 												<g>
 													<path
 														d="M104.209,312.113c0,12.976,10.557,23.532,23.532,23.532c12.976,0,23.533-10.557,23.533-23.532
@@ -263,234 +311,24 @@
 																c1.868-17.741-2.315-35.791-11.781-50.823C192.924,266.242,188.293,265.189,184.789,267.396z" />
 												</g>
 											</svg>
-
-
 										</div>
-										<mat-checkbox class="cars-wrapper-checkbox" style="    margin-left: 8px;" color="primary" dir="rtl" [checked]="ac.recue === 'Y'" (change)="preventInteraction($event)">חילוץ</mat-checkbox>
-										<mat-checkbox  [checked]="ac.shinua === 'Y'" class="cars-wrapper-checkbox" style="    margin-left: 3px;" color="primary" dir="rtl" (change)="preventInteraction($event)">שינוע</mat-checkbox>
-										<mat-checkbox class="cars-wrapper-checkbox" style="margin-top:-16px"  color="primary"  [checked]="ac.tpms === 'Y'"  dir="rtl" (change)="preventInteraction($event)">TPMS</mat-checkbox>
-										<mat-checkbox  [checked]="ac.front === 'Y'" class="cars-wrapper-checkbox" style="margin-top:-16px" color="primary" dir="rtl" (change)="preventInteraction($event)">פרונט</mat-checkbox>
+										<mat-checkbox class="cars-wrapper-checkbox" style="margin-left: 8px" color="primary" dir="rtl" [checked]="ac.recue === 'Y'" (change)="preventInteraction($event)"
+											>חילוץ</mat-checkbox
+										>
+										<mat-checkbox [checked]="ac.shinua === 'Y'" class="cars-wrapper-checkbox" style="margin-left: 3px" color="primary" dir="rtl" (change)="preventInteraction($event)"
+											>שינוע</mat-checkbox
+										>
+										<mat-checkbox class="cars-wrapper-checkbox" style="margin-top: -16px" color="primary" [checked]="ac.tpms === 'Y'" dir="rtl" (change)="preventInteraction($event)"
+											>TPMS</mat-checkbox
+										>
+										<mat-checkbox [checked]="ac.front === 'Y'" class="cars-wrapper-checkbox" style="margin-top: -16px" color="primary" dir="rtl" (change)="preventInteraction($event)"
+											>פרונט</mat-checkbox
+										>
 									</div>
-								</div>
-							</div>
-							<!-- <div class="shop__card-chat" (click)="openSelect(i)"
-								*ngIf="ac.Hearot && ac.Hearot.replaceAll(' ', '').length"></div> -->
-							<!-- <div class="shop__card-block">
-								<div class="shop__card-basket shop__card-basket_refresh"
-									*ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1"
-									(click)="MoveToProductsAhzara(ac.ClientId)"></div>
-								<div class="shop__card-basket shop__card-basket_refresh"
-									*ngIf="ac.DocType === 0 || ac.AO === 1 || ac.AM === 1"></div>
-								<div class="shop__card-info">
-									<div class="shop__card-info-block"
-										*ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1'; else elseBlock"
-										(click)="MoveToDailyReport()">
-										<div class="shop__card-info-text shop__card-info-text_title">הזמנה אחרונה:</div>
-										<div class="shop__card-info-text">{{ ac.Ldt }}</div>
-									</div>
-									<ng-template #elseBlock>
-										<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)"
-											[ngStyle]="{ border: (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) >= 0 ? 'initial' : '3px solid red' }">
-											<div class="shop__card-info-text shop__card-info-text_title">אובליגו זמין:
-											</div>
-											<div class="shop__card-info-text"
-												[ngStyle]="{ color: (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) >= 0 ? '#38D88B' : 'black' }"
-												style="direction: ltr">
-												{{ (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) }}
-											</div>
-										</div>
-									</ng-template>
-									<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)">
-										<div class="shop__card-info-text shop__card-info-text_title">חוב פתוח:</div>
-										<div class="shop__card-info-text shop__card-info-text_title" *ngIf="ac.COD <= 0"
-											dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
-										<div class="shop__card-info-text shop__card-info-text_title" style="color: red"
-											*ngIf="ac.COD > 0" dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
-									</div>
-								</div>
-								<div class="shop__card-basket"
-									(click)="MoveToProductsAzmana(ac.ClientId, ac.company, ac.DocType, ac.DocTypeName)">
-								</div>
-							</div> -->
-							<!-- <div class="shop__card-block shop__card-block_comment" *ngIf="show[i]">
-								<div class="shop__card-comment-row">
-									<div class="shop__card-comment-text">הערות</div>
-								</div>
-								<div class="shop__card-comment-row shop__card-comment-row_left row"
-									(click)="MoveToClientCard(ac.ClientId)">
-									<div class="shop__card-comment-button">
-										{{ ac.Hearot }}
-									</div>
-								</div>
-								<div class="shop__card-comment-row row">
-									<div class="shop__card-comment-button shop__card-comment-button_close"
-										(click)="openSelectClose(i)">סגור</div>
-								</div>
-							</div> -->
-						</div>
-					</cdk-virtual-scroll-viewport>
-				</div>
-
-				<!-- <div class="shop__cards row" *ngIf="Admin !== 'b2b' && this.windowWidth < 768">
-					<cdk-virtual-scroll-viewport itemSize="149" class="example-viewport" [ngStyle]="{'top.rem': bizoimOfMonth ? 16 : 13.2}">
-						<div class="shop__card" *cdkVirtualFor="let ac of AllClients; index as i">
-							<hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana"
-								[Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" />
-
-							<div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
-
-							<div class="shop__card-block shop__card-block_center">
-								<p style="position: absolute; top: -21px"
-									*ngIf="(ac.Azmana || ac.Ahzara || ac.Azaha) && _ss.CustomerInformation.CustSeePrice !== '1' && ac.DSP !== 2">
-									<span style="color: var(--valid-color); margin: 0 5px" *ngIf="ac.Azmana">{{
-										ac.Azmana }}</span>
-									<span style="color: var(--invalid-color); margin: 0 5px"
-										*ngIf="ac.Ahzara && !ac.Azmana">{{ ac.Ahzara }}</span>
-									<span style="color: var(--invalid-color); margin: 0 5px"
-										*ngIf="ac.Azaha && !ac.Azmana && !ac.Ahzara">{{ ac.Azaha }}</span>
-								</p>
-
-								<div class="shop__card-title">
-									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)"
-										*ngIf="ac.Knisa === 'false' && ac.Exit === 'false'">{{ ac.Client_Name }}</div>
-									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)"
-										*ngIf="ac.Knisa === 'true' && ac.Exit === 'false'" style="color: orange">
-										{{ ac.Client_Name }}
-									</div>
-									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)"
-										*ngIf="ac.Knisa === 'false' && ac.Exit === 'true'" style="color: #38d88b">
-										{{ ac.Client_Name }}
-									</div>
-									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)"
-										*ngIf="ac.Knisa === 'true' && ac.Exit === 'true'" style="color: red">{{
-										ac.Client_Name }}</div>
-								</div>
-								<div class="shop__card-number">
-									<strong>{{ ac.ClientId }}</strong> - {{ ac.Address && ac.CustCity ? ac.Address + ',' + ac.CustCity : ac.Address + ac.CustCity }}
-								</div>
-							</div>
-							<div class="shop__card-chat" (click)="openSelect(i)"
-								*ngIf="ac.Hearot && ac.Hearot.replaceAll(' ', '').length"></div>
-							<div class="shop__card-block">
-								<div class="shop__card-basket shop__card-basket_refresh"
-									*ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1"
-									(click)="MoveToProductsAhzara(ac.ClientId)"></div>
-								<div class="shop__card-basket shop__card-basket_refresh"
-									*ngIf="ac.DocType === 0 || ac.AO === 1 || ac.AM === 1"></div>
-								<div class="shop__card-info">
-									<div class="shop__card-info-block"
-										*ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1'; else elseBlock"
-										(click)="MoveToDailyReport()">
-										<div class="shop__card-info-text shop__card-info-text_title">הזמנה אחרונה:</div>
-										<div class="shop__card-info-text">{{ ac.Ldt }}</div>
-									</div>
-									<ng-template #elseBlock>
-										<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)"
-											[ngStyle]="{ border: (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) >= 0 ? 'initial' : '3px solid red' }">
-											<div class="shop__card-info-text shop__card-info-text_title">אובליגו זמין:
-											</div>
-											<div class="shop__card-info-text"
-												[ngStyle]="{ color: (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) >= 0 ? '#38D88B' : 'black' }"
-												style="direction: ltr">
-												{{ (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) }}
-											</div>
-										</div>
-									</ng-template>
-									<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)">
-										<div class="shop__card-info-text shop__card-info-text_title">חוב פתוח:</div>
-										<div class="shop__card-info-text shop__card-info-text_title" *ngIf="ac.COD <= 0"
-											dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
-										<div class="shop__card-info-text shop__card-info-text_title" style="color: red"
-											*ngIf="ac.COD > 0" dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
-									</div>
-								</div>
-								<div class="shop__card-basket"
-									(click)="MoveToProductsAzmana(ac.ClientId, ac.company, ac.DocType, ac.DocTypeName)">
-								</div>
-							</div>
-							<div class="shop__card-block shop__card-block_comment" *ngIf="show[i]">
-								<div class="shop__card-comment-row">
-									<div class="shop__card-comment-text">הערות</div>
-								</div>
-								<div class="shop__card-comment-row shop__card-comment-row_left row"
-									(click)="MoveToClientCard(ac.ClientId)">
-									<div class="shop__card-comment-button">
-										{{ ac.Hearot }}
-									</div>
-								</div>
-								<div class="shop__card-comment-row row">
-									<div class="shop__card-comment-button shop__card-comment-button_close"
-										(click)="openSelectClose(i)">סגור</div>
 								</div>
 							</div>
 						</div>
 					</cdk-virtual-scroll-viewport>
-				</div> -->
-				<!--======================================================================================================================================================================-->
-				<!--===b2b start==b2b start==b2b start===============================================================================================================================================================-->
-				<!-- <div class="shop__cards row" *ngIf="Admin === 'b2b'">
-					<div class="shop__card"
-						[ngClass]="{ 'main-background': _ss.CustomerInformation.SpecificCompanyVersion === '1' }"
-						*ngFor="let ac of AllClients; index as i">
-						<hr style="height: 5px; bottom: 22px" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara"
-							[Azaha]="ac.Azaha" *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" />
-
-						<div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
-
-						<div class="shop__card-block shop__card-block_center">
-							<div class="shop__card-title">
-								<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)">{{
-									ac.Client_Name }}</div>
-							</div>
-							<div class="shop__card-number">{{ ac.ClientId }}</div>
-						</div>
-						<div class="shop__card-block">
-							<div class="shop__card-info">
-								<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)">
-									<div class="shop__card-info-text shop__card-info-text_title">חוב פתוח:</div>
-									<div class="shop__card-info-text shop__card-info-text_title" *ngIf="ac.COD <= 0"
-										dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
-									<div class="shop__card-info-text shop__card-info-text_title" style="color: red"
-										*ngIf="ac.COD > 0" dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
-								</div>
-							</div>
-							<div class="shop__card-basket"
-								(click)="MoveToProductsAzmana(ac.ClientId, ac.company, ac.DocType, ac.DocTypeName)">
-							</div>
-						</div>
-						<div class="shop__card-block shop__card-block_comment" *ngIf="show[i]">
-							<div class="shop__card-comment-row">
-								<div class="shop__card-comment-text">הערות</div>
-							</div>
-							<div class="shop__card-comment-row shop__card-comment-row_left row"
-								(click)="MoveToClientCard(ac.ClientId)">
-								<div class="shop__card-comment-button">
-									{{ ac.Hearot }}
-								</div>
-							</div>
-							<div class="shop__card-comment-row row">
-								<div class="shop__card-comment-button shop__card-comment-button_close"
-									(click)="openSelectClose(i)">סגור</div>
-							</div>
-						</div>
-					</div>
-				</div> -->
-
-				<!--=b2b end == b2b end ==b2b end=================================================================================================================================================================-->
-				<!--======================================================================================================================================================================-->
-			</div>
-		</section>
-		<!-- end shop/return markup -->
-
-		<section class="shop-delivery" *ngIf="Loading === true">
-			<div class="container">
-				<div class="shop-delivery__row row">
-					<div class="shop-delivery__photo image">
-						<img src="/assets/images/shop-return/delivery-icon.gif" alt="photo" />
-					</div>
-					<h2 class="shop-delivery__title shop-delivery__title_margin">{{ this.Status }}</h2>
-					<h2 class="shop-delivery__title">{{ this.Date }}</h2>
-					<h2 class="shop-delivery__title"><span class="shop-delivery__title-bold">נא לא לסגור את הדפדפן</span> סגירת הדפדפן תצריך סנכרון חדש</h2>
 				</div>
 			</div>
 		</section>
@@ -518,7 +356,7 @@
 
 		<!-- end markup for product popup -->
 		<!-- start if didn't heve filters result -->
-		<section class="shop-filter-empty" *ngIf="SearchErrorPop === true">
+		<section class="shop-filter-empty" *ngIf="!AllClients.length">
 			<div class="container">
 				<div class="shop-filter-empty__row row">
 					<div class="shop-filter-empty__photo image">
@@ -529,37 +367,6 @@
 				</div>
 			</div>
 		</section>
-		<!-- end if didn't heve filters result -->
-
-		<!-- markup for sort popup -->
-		<div class="popup" *ngIf="showSortPopup">
-			<div class="overlay"></div>
-			<div class="order-popup order-popup_sort popup__content">
-				<div class="popup__close" (click)="showHideSortPopup(false)"></div>
-				<div class="order-popup__header" style="flex-direction: row-reverse">
-					<div class="order-popup__header-title">בחר</div>
-				</div>
-				<div class="order-popup__content">
-					<div class="order-popup__row" style="margin-top: 25px">
-						<!-- <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px"> -->
-
-						<!-- don't show arrow and don't react to click if no open teudot -->
-						<!-- <div class="order-popup__row-first" (click)="OpenOrdersClients()"> -->
-						<!-- <div class="order-popup__content-title" *ngIf="this.totalOpenTeudot.sum"> - {{this.totalOpenTeudot.sum}}</div> -->
-						<!-- <div class="order-popup__content-number"></div> -->
-					</div>
-				</div>
-				<div class="order-popup__row-drawer" [ngClass]="{ expanded: isOpenTeudotMenuOpen }"></div>
-
-				<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px">
-					<div class="order-popup__row-first" (click)="ClearClientSearch()">
-						<div class="order-popup__content-title">כל הלקוחות - {{ this.AllClientsSearch.length }}</div>
-						<!-- <div class="order-popup__content-number"></div> -->
-						<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
-					</div>
-				</div>
-			</div>
-		</div>
 	</div>
 	<!-- end markup for sort popup -->
 </div>
@@ -575,35 +382,6 @@
 			<div class="main-menu__logo-col">
 				<div class="main-menu__logo-col-title">{{ this._ss.UserNameConnected }}</div>
 				<div class="main-menu__logo-col-descrip">{{ this._ss.AgentIdConnected }}</div>
-			</div>
-		</div>
-
-		<div class="main-menu__border" *ngIf="Admin !== 'b2b'"></div>
-		<div class="main-menu__row">
-			<div class="main-menu__col" (click)="MoveToDohot()" *ngIf="Admin !== 'b2b'">
-				<div class="main-menu__col-icon image">
-					<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
-				</div>
-				<div class="main-menu__col-title">דוחות</div>
-			</div>
-		</div>
-		<div class="main-menu__border" *ngIf="Admin !== 'b2b'"></div>
-		<div class="main-menu__row" *ngIf="Admin !== 'b2b'">
-			<div class="main-menu__col" (click)="MoveToDailyReport()">
-				<div class="main-menu__col-icon image">
-					<img src="/assets/images/burger/icon-calendar.svg" alt="icon" />
-				</div>
-				<div class="main-menu__col-title">דו"ח יומי</div>
-			</div>
-		</div>
-
-		<div class="main-menu__border"></div>
-		<div class="main-menu__row">
-			<div class="main-menu__col" (click)="BackToHome()">
-				<div class="main-menu__col-icon image">
-					<img src="/assets/images/arrow-back.svg" alt="icon" />
-				</div>
-				<div class="main-menu__col-title">דף הבית</div>
 			</div>
 		</div>
 
@@ -627,38 +405,7 @@
 		</div>
 	</div>
 </section>
-<!-- end if didn't heve filters result -->
 
-<!-- markup for popup -->
-<div class="popup" *ngIf="showPopup">
-	<div class="overlay"></div>
-	<!-- markup for range popup -->
-	<div class="shop-range__popup popup__content" *ngIf="shopRange">
-		<div class="popup__close" (click)="showHidePopup(false)"></div>
-		<h2 class="shop-range__popup-title">חפש לקוחות קרובים</h2>
-		<div class="shop-range__block">
-			<div class="shop-range__box">
-				<input class="shop-range__input" type="range" min="0" max="50" value="0" step="10" orient="vertical" />
-				<ul class="shop-range__list">
-					<li class="shop-range__list-item">0 ק"מ</li>
-					<li class="shop-range__list-item shop-range__list-item_active">10 ק"מ</li>
-					<li class="shop-range__list-item">20 ק"מ</li>
-					<li class="shop-range__list-item">30 ק"מ</li>
-					<li class="shop-range__list-item">40 ק"מ</li>
-					<li class="shop-range__list-item">50 ק"מ</li>
-				</ul>
-			</div>
-		</div>
-		<div class="shop-range__block">
-			<button class="shop-range__button" (click)="showHidePopup(false)">צא לדרך</button>
-		</div>
-	</div>
-	<!-- end markup for range popup -->
-</div>
-<!-- end markup for popup -->
-
-<!-- button back to top -->
 <div class="back-top" (click)="ScrollUp()" style="z-index: 300"></div>
-<!-- end button back to top -->
 
-<app-menu-button [showSortPopup]="showSortPopup" [LoadingClient]="LoadingClient"></app-menu-button>
+<app-menu-button></app-menu-button>
