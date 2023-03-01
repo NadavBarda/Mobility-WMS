@@ -1381,9 +1381,13 @@ export class StoreService {
     return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/specials/delete-one/${ID}`)
   }
 
-  //Autolux vehicles איתור סניף
+  //Autolux vehicles branches איתור סניף
   getBranches(){
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/branches/all`)
+  }
+
+  getB2BAutoluxDashboard(agent:string){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/alt-dashboard/${agent}`)
   }
 
 

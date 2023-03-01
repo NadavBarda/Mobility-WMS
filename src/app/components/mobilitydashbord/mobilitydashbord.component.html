@@ -392,126 +392,9 @@
 						<mat-spinner diameter="50" color="primary"></mat-spinner>
 					</div>
 				</div>
-				<!-- <button class="product-detail__wrapper__send-changes-button" *ngIf="SeeTeudaLoaded" (click)="SeeTeudaLoaded = false;LoadingSeeTeuda = false;document.body.classList.remove('no-scroll');TeudotTableEach = [];TeudotEach=[]">אוקי</button> -->
 			</div>
 		</div>
-		<!-- end markup for see teuda after teuda num press -->
 
-		<!-- <h1 style="width: 99%;margin: auto;margin-top: 150px;text-align: center;" *ngIf="DownLoadPdf === true" >
-  מכין קובץ אנא המתן
-</h1> -->
-
-		<!-- <div *ngIf="Last === true" style="margin-top: 100px; margin-right: 20px" dir="rtl"> -->
-			<!-- <h3 style="text-align: center;font-weight: 600;"> הערה ראשית: {{TeudotTableEach[0].TeudaRemark}}</h3>
-  <h3 style="text-align: center;font-weight: 600;">  לקוח: {{TeudotTableEach[0].Client_Name}}</h3> -->
-
-			<!-- <div class="dashboard-tables__row dashboard-tables__row_scroll">
-				<table class="report-table__table" cellspacing="0" id="divId">
-					<thead class="report-table__table-head">
-						<tr>
-							<th class="report-table__table-head-quantity" style="width: 300px">שם פריט</th>
-							<th class="report-table__table-head-quantity">קוד פריט</th>
-							<th class="report-table__table-head-quantity">יחידות</th>
-							<th class="report-table__table-head-quantity">אריזות</th>
-							<th class="report-table__table-head-quantity">בונוס</th>
-							<th class="report-table__table-head-quantity">מחיר</th>
-							<th class="report-table__table-head-quantity">נטו</th> -->
-							<!-- <th class="report-table__table-head-quantity">הנחה</th> -->
-							<!-- <th class="report-table__table-head-quantity">סכום</th>
-							<th class="report-table__table-head-quantity">הערה</th>
-						</tr>
-					</thead>
-					<tbody class="report-table__table-body">
-						<tr class="dashboard-tables__table-big-row dashboard-tables__table-big-row_active" *ngFor="let t of TeudotTableEach">
-							<td class="report-table__table-head-quantity" style="width: 300px">
-								<b>{{ t.ProductName }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.ProductId }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaQuantity }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaPackQuantity }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaBonusQuantity }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaPrice | number : '1.0-2' : 'en-US' }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}</b>
-							</td> -->
-							<!-- <td class="report-table__table-head-quantity"><b>{{t.TeudaItemDiscount | number:'1.0-2':'en-US'}}</b></td> -->
-							<!-- <td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaTotalRow | number : '1.0-2' : 'en-US' }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaItemRemark }}</b>
-							</td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
-		</div> -->
-
-		<!-- <div *ngIf="Each === true" style="margin-top: 100px; margin-right: 20px" dir="rtl"> -->
-			<!-- <h3 style="text-align: center;font-weight: 600;"> הערה ראשית: {{TeudotEach[0].TeudaRemark}}</h3>
-  <h3 style="text-align: center;font-weight: 600;">  לקוח: {{TeudotEach[0].Client_Name}}</h3> -->
-
-			<!-- <div class="dashboard-tables__row dashboard-tables__row_scroll">
-				<table class="report-table__table" cellspacing="0" id="divId">
-					<thead class="report-table__table-head">
-						<tr>
-							<th class="report-table__table-head-quantity" style="width: 300px">שם פריט</th>
-							<th class="report-table__table-head-quantity">קוד פריט</th>
-							<th class="report-table__table-head-quantity">יחידות</th>
-							<th class="report-table__table-head-quantity">אריזות</th>
-							<th class="report-table__table-head-quantity">בונוס</th>
-							<th class="report-table__table-head-quantity">מחיר</th>
-							<th class="report-table__table-head-quantity">נטו</th> -->
-							<!-- <th class="report-table__table-head-quantity">הנחה</th> -->
-							<!-- <th class="report-table__table-head-quantity">סכום</th>
-							<th class="report-table__table-head-quantity">הערה</th>
-						</tr>
-					</thead>
-					<tbody class="report-table__table-body">
-						<tr class="dashboard-tables__table-big-row dashboard-tables__table-big-row_active" *ngFor="let t of TeudotEach">
-							<td class="report-table__table-head-quantity" style="width: 300px">
-								<b>{{ t.ProductName }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.ProductId }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaQuantity }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaPackQuantity }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaBonusQuantity }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaPrice | number : '1.0-2' : 'en-US' }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}</b>
-							</td> -->
-							<!-- <td class="report-table__table-head-quantity"><b>{{t.TeudaItemDiscount | number:'1.0-2':'en-US'}}</b></td> -->
-							<!-- <td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaTotalRow | number : '1.0-2' : 'en-US' }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaItemRemark }}</b>
-							</td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
-		</div> -->
 
 		<!--  dashboard-tables markup  -->
 		<section class="dashboard-tables" style="margin-top: 30px">
@@ -536,14 +419,14 @@
 				<!-- end markup for logout popup -->
 
 				<div class="dashboard-tables__wrapper">
-					<table
+					<table 
 						style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
 						[ngStyle]="{ 'z-index': EditTrueFalse || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup || teudaDeletePopupConfirmation ? '99' : '999' }">
 						<tr>
 							<!-- <th style="background-color: white; width: 150px"><b>סה"כ</b></th> -->
 							<th style="background-color: white; width: 150px"><b>סומנו</b></th>
 							<th style="background-color: white; width: 150px"><b>שורות</b></th>
-							<th style="background-color: white; width: 150px"><b>סינון מתקדם</b></th>
+							<th style="background-color: white; width: 150px" ><b>סינון מתקדם</b></th>
 						</tr>
 
 						<tr>
@@ -568,7 +451,7 @@
 					<br />
 					<div class="dashboard-tables__row dashboard-tables__row_scroll">
 						<b>
-							<table class="report-table__table" cellspacing="0">
+							<table class="report-table__table" cellspacing="0" *ngIf="!isAutoluxb2bDashboard; else autoluxTableBlock">
 								<thead class="report-table__table-head">
 									<tr>
 										<th class="report-table__table-head-name">תעודה</th>
@@ -669,6 +552,30 @@
 									</tr>
 								</tbody>
 							</table>
+
+							<ng-template #autoluxTableBlock>
+								<table class="report-table__table" cellspacing="0">
+									<thead class="report-table__table-head">
+										<tr>
+											<th class="report-table__table-head-name">מס רכב</th>
+											<th class="report-table__table-head-code">מס תעודה</th>
+											<th class="report-table__table-head-quantity">מיקום הרכבה</th>
+											<th class="report-table__table-head-quantity">תאריך</th>
+											<th class="report-table__table-head-quantity">סטטוס</th>
+										</tr>
+									</thead>
+									<tbody class="report-table__table-body">
+										<tr *ngFor="let t of autoluxDisplayArray; let index = index" >
+											<!-- [ngStyle]="{ 'box-shadow': t.TeudaStatus === 2 || t.TeudaStatus === 4 || t.TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"> -->
+											<td class="report-table__table-body-name-clickable"> {{ t.CARNUM }} </td>
+											<td class="report-table__table-body-name-clickable"> {{ t.ORDNAME }} </td>
+											<td class="report-table__table-body-name"> {{t.MIKUM}} </td>
+											<td class="report-table__table-body-name clickable">{{ t.CREATEDATE.split('T')[0] }}</td>
+											<td class="report-table__table-body-quantity">{{ t.ORDSTATUSDES }}</td>
+										</tr>
+									</tbody>
+								</table>
+							</ng-template>
 						</b>
 					</div>
 				</div>

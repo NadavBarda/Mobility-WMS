@@ -79,16 +79,19 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	isB2BPage = location.pathname.includes('B2B');
 	isAutoluxb2bDashboard = location.pathname.includes('mobilitydashbord-B2B-autolux');
 
-
 	hasTeudaProfitColumn = false;
 
 	hasTeudaSupplyDateColumn = false;
 	hasTeudaDeliveryCityColumn = false;
 
+	autoluxDisplayArray: any[] = [];
+
 	// @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
 	ngOnInit(): void {
 		this._ss.OneClientInfoDebt = null;
+
+		// this.isAutoluxb2bDashboard = true;
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -110,7 +113,15 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		if ((this.Admin !== 'true' && this._ss.CustomerInformation.AgentSeeDashboard !== '1') &&(this.Admin !== 'dashboard' && this._ss.CustomerInformation.AgentSeeDashboard !== '2') ) {
+		if (
+			this.Admin !== 'true' &&
+			this._ss.CustomerInformation.AgentSeeDashboard !== '1' &&
+			this.Admin !== 'dashboard' &&
+			this._ss.CustomerInformation.AgentSeeDashboard !== '2' &&
+			this.Admin !== 'b2bL' &&
+			this.Admin !== 'b2bLM' &&
+			!this.isAutoluxb2bDashboard
+		) {
 			this.router.navigate(['clients']);
 		} else {
 			if (localStorage.getItem('CustNum') !== null) {
@@ -290,17 +301,22 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	companies = [];
 
 	getAllTeudot() {
+		if (this.isAutoluxb2bDashboard) {
+			this.getAutoluxB2BDashboardInstead();
+			return;
+		}
 		if (this.isB2BPage) {
 			this.getB2BInstead();
 			return;
 		}
+
 		this._ss.GetTeudotDashbord(this.agentsToGet).subscribe(
 			async (res: any) => {
 				console.log(res);
 
 				this.hasTeudaProfitColumn = res.recordset.some(teuda => teuda.TeudaProfit != undefined);
-				this.hasTeudaDeliveryCityColumn = res.recordset.some(teuda => teuda.TeudaDeliveryCity)
-				this.hasTeudaSupplyDateColumn = res.recordset.some(teuda => teuda.TeudaSupplyDate || teuda.SupplyDate)
+				this.hasTeudaDeliveryCityColumn = res.recordset.some(teuda => teuda.TeudaDeliveryCity);
+				this.hasTeudaSupplyDateColumn = res.recordset.some(teuda => teuda.TeudaSupplyDate || teuda.SupplyDate);
 
 				//Respect query order in index.js
 				if (this._ss.CustomerInformation?.OrderByInDashboard == '1') {
@@ -460,6 +476,18 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				}
 			},
 			error: err => alert('שגיאת שרת'),
+		});
+	}
+
+	getAutoluxB2BDashboardInstead() {
+		this._ss.getB2BAutoluxDashboard('43181060').subscribe({
+			next: (res: any) => {
+				this.autoluxDisplayArray = res.recordset;
+			},
+			error: err => {
+				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
+				this.history.back();
+			},
 		});
 	}
 
