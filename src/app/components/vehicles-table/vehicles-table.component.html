@@ -4,13 +4,15 @@
 		[ngClass]="{
 			'main-content_active': _ss.burgerMenu,
 			'main-content_no-scroll': _ss.burgerMenuNoScroll
-		}"
-		(click)="_ss.closeMenu()">
+		}">
 		<!-- global markup for header -->
 		<header class="header header_app-shop-return" style="padding: 15px" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
 				<div class="header__block row" style="direction: ltr">
-					<div class="header__arrow col image"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
+					<div class="header__arrow col image" (click)="history.back()">
+						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
+						<span style="color: white; font-size: 18px">חזרה</span>
+					</div>
 					<div class="header__title col">איתור סניפים</div>
 					<div class="header__burger col image">
 						<!-- <img src="/assets/images/header/burger.svg" alt="burger">  -->
@@ -42,23 +44,13 @@
 						</mat-form-field>
 
 						<div class="flex justify-evenly checkboxes" style="flex: 1">
-							<!-- <form > -->
-								<div class="flex checkboxes-wrapper justify-align-evenly" style="gap: 0.5rem" *ngFor="let check of checkboxes" [formGroup]="checkboxesFormGroup">
-									<!-- <mat-form-field [formControlName]="checkboxesFormGroup.controls[check.value].control"> -->
-										<mat-checkbox color="primary"
-										labelPosition="after"
-										 [value]="check.value"
-										 dir="rtl"
-										 [formControlName]="check.value"
-										 (change)="searchBranches()">{{ check.name }}</mat-checkbox>
-									<!-- </mat-form-field> -->
-								</div>
-							<!-- </form> -->
+							<div class="flex checkboxes-wrapper justify-align-evenly" style="gap: 0.5rem" *ngFor="let check of checkboxes" [formGroup]="checkboxesFormGroup">
+								<mat-checkbox color="primary" labelPosition="after" [value]="check.value" dir="rtl" [formControlName]="check.value" (change)="searchBranches()">{{ check.name }}</mat-checkbox>
+							</div>
 						</div>
 					</div>
 				</div>
 				<div class="shop__cards row">
-					<!-- <div class="shop__cards row" *ngIf="Admin !== 'b2b' && this.windowWidth >= 768" > -->
 					<cdk-virtual-scroll-viewport itemSize="225" class="example-viewport">
 						<div class="shop__card" *cdkVirtualFor="let ac of AllClients$ | async; index as i" style="margin: 15px auto">
 							<div class="flex rtl" style="height: 48px">
@@ -66,7 +58,7 @@
 									<div class="shop__card-title-text">{{ ac.mikumname }}</div>
 								</div>
 								<div style="flex: 5; text-align: center; font-size: 20px">
-									{{ ac.address + ',' + ac.city }}
+									{{ ac.address && ac.city ? ac.address + ',' + ac.city : ac.address || ac.city || 'ללא כתובת' }}
 								</div>
 							</div>
 							<div class="flex gap info-box-wrapper rtl">
@@ -87,10 +79,10 @@
 								<div class="info-box">
 									<div class="info-box-title">שעות פתיחה</div>
 									<div class="flex info-box-line">
-										<strong>א'-ה'</strong><span>{{ ac.week !== '00:00-00:00'  ? ac.week : ''}}</span>
+										<strong>א'-ה'</strong><span>{{ ac.week !== '00:00-00:00' ? ac.week : '' }}</span>
 									</div>
 									<div class="flex info-box-line">
-										<strong>ו'</strong><span>{{ ac.friday !== '00:00-00:00'  ? ac.friday : ''}}</span>
+										<strong>ו'</strong><span>{{ ac.friday !== '00:00-00:00' ? ac.friday : '' }}</span>
 									</div>
 									<div class="flex info-box-line">
 										<strong>שבת</strong><span>{{ ac.shabat !== 'Y' ? 'סגור' : 'פתוח - בתיאום טלפוני' }}</span>
@@ -371,28 +363,6 @@
 	<!-- end markup for sort popup -->
 </div>
 
-<!-- main menu markup -->
-<div class="main-menu" [ngClass]="{ 'main-menu_active': _ss.burgerMenu }">
-	<div class="empty-line"></div>
-	<div class="main-menu__content">
-		<div class="main-menu__row main-menu__logo">
-			<div class="main-menu__logo-image image">
-				<img src="{{ this._ss.CustomerInformation.CustImageDomain }}/companylogo.jpg" crossorigin="anonymous" alt="mobility" onerror="this.onerror=null; this.src='/assets/images/logo.svg'" />
-			</div>
-			<div class="main-menu__logo-col">
-				<div class="main-menu__logo-col-title">{{ this._ss.UserNameConnected }}</div>
-				<div class="main-menu__logo-col-descrip">{{ this._ss.AgentIdConnected }}</div>
-			</div>
-		</div>
-
-		<div class="main-menu__border"></div>
-		<div class="main-menu__col">
-			<div class="main-menu__col-title">{{ _ss.VersionNumber }}-{{ Admin === 'b2b' && 'b2b-' }}{{ _ss.CustomerInformation.CustName }}</div>
-		</div>
-	</div>
-</div>
-<!-- end main menu markup -->
-
 <!-- if didn't heve filters result -->
 <section class="shop-filter-empty" *ngIf="emptyResult">
 	<div class="container">
@@ -408,4 +378,4 @@
 
 <div class="back-top" (click)="ScrollUp()" style="z-index: 300"></div>
 
-<app-menu-button></app-menu-button>
+<!-- <app-menu-button></app-menu-button> -->

@@ -77,6 +77,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	scrollY = 0;
 
 	isB2BPage = location.pathname.includes('B2B');
+	isAutoluxb2bDashboard = location.pathname.includes('mobilitydashbord-B2B-autolux');
+
 
 	hasTeudaProfitColumn = false;
 

@@ -1,14 +1,11 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
+import { FormBuilder, FormControl } from '@angular/forms';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { Router } from '@angular/router';
-import { decompress, compress } from 'lz-string';
-import { Subject, debounceTime, takeUntil, catchError, throwError, BehaviorSubject } from 'rxjs';
-import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
-import { ReceiptsService } from 'src/app/services/receipts.service';
+import { decompress } from 'lz-string';
+import { Subject, BehaviorSubject } from 'rxjs';
 import { StoreService } from 'src/app/services/store.service';
-import filterCharacters from '../../Helpers/removeProblematicCharacters';
 
 type filterType = {
 	name: string;
@@ -30,15 +27,12 @@ export class VehiclesTableComponent implements OnInit {
 	Date = new Date();
 	Status;
 
+	history = history;
+
 	SearchStyleHelp;
 
 	HasMultipleCompanys;
-	online;
-
-	Datetwo;
-
-	datedate = '';
-	datetime = '';
+	online
 
 	Admin;
 
@@ -105,7 +99,10 @@ export class VehiclesTableComponent implements OnInit {
 				this.AllClients = res.recordset;
 				this.AllClients$.next(this.AllClients);
 			},
-			error: err => {},
+			error: err => {
+				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר')
+				this.history.back(	)
+			},
 		});
 	}
 
@@ -114,12 +111,6 @@ export class VehiclesTableComponent implements OnInit {
 		this.destroy$.complete();
 	}
 
-	BackToHome() {
-		this.router.navigate(['home']);
-	}
-
-	GeneralFunction() {}
-
 	AllClientsHelpSort = [];
 
 	ScrollUp() {
@@ -127,9 +118,6 @@ export class VehiclesTableComponent implements OnInit {
 		this.virtualScroll.scrollToIndex(0);
 	}
 
-	showPopup = false;
-	shopRange = false;
-	shopFilter = false;
 	emptyResult = false;
 	delivery = false;
 
@@ -137,28 +125,12 @@ export class VehiclesTableComponent implements OnInit {
 		this.emptyResult = true;
 	}
 
-	showDelivery(): void {
-		this.delivery = true;
-	}
 
-	showHideMenu(value: boolean): void {
-		this._ss.burgerMenu = value;
-
-		if (value) {
-			this._ss.headerAbsolute = value;
-			this._ss.burgerMenuNoScroll = value;
-		} else {
-			setTimeout(() => {
-				this._ss.headerAbsolute = value;
-				this._ss.burgerMenuNoScroll = value;
-			}, 1000);
-		}
-	}
 
 	AllClientsHelp;
 
 	searchBranches() {
-		this.AllClients$.next(!this.searchBranchControl.value ? this.AllClients : this.AllClients.filter(ac => ac.mikumname.includes(this.searchBranchControl.value)));
+		this.AllClients$.next(!this.searchBranchControl.value ? this.AllClients : this.AllClients.filter(ac => (ac.mikumname && ac.mikumname.includes(this.searchBranchControl.value)) || (ac.city && ac.city.includes(this.searchBranchControl.value))));
 
 		if (this.carTypeControl.value.length) {
 			console.log('object');
