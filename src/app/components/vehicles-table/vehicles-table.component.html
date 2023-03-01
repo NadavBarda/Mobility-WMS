@@ -87,10 +87,10 @@
 								<div class="info-box">
 									<div class="info-box-title">שעות פתיחה</div>
 									<div class="flex info-box-line">
-										<strong>א'-ה'</strong><span>{{ ac.week }}</span>
+										<strong>א'-ה'</strong><span>{{ ac.week !== '00:00-00:00'  ? ac.week : ''}}</span>
 									</div>
 									<div class="flex info-box-line">
-										<strong>ו'</strong><span>{{ ac.friday }}</span>
+										<strong>ו'</strong><span>{{ ac.friday !== '00:00-00:00'  ? ac.friday : ''}}</span>
 									</div>
 									<div class="flex info-box-line">
 										<strong>שבת</strong><span>{{ ac.shabat !== 'Y' ? 'סגור' : 'פתוח - בתיאום טלפוני' }}</span>
