@@ -68,11 +68,29 @@
 				</div>
 				<ng-template #b2bBlock>
 					<div class="report-dashboard__row row" style="position: relative; bottom: 55px">
-						<div class="report-dashboard__item report-dashboard__item_products col" (click)="handleNavigation()">
+						<div class="report-dashboard__item report-dashboard__item_products col"
+						 (click)="handleNavigation()"
+						 *ngIf="!isB2BL">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/products-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">חובות</span>
+						</div>
+						<div class="report-dashboard__item report-dashboard__item_products col"
+						 (click)="handleNavigation('dashboard')"
+						 *ngIf="isB2BL || isB2BLM">
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/products-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">ניהול הזמנות</span>
+						</div>
+						<div class="report-dashboard__item report-dashboard__item_products col"
+						 (click)="handleNavigation('branches')"
+						 *ngIf="isB2BL || isB2BLM">
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/products-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">איתור סניפים</span>
 						</div>
 						<div class="report-dashboard__item report-dashboard__item_products col" (click)="_router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])">
 							<div class="report-dashboard__item-photo image">

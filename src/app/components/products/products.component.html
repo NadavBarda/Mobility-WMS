@@ -4421,8 +4421,8 @@
 					</div>
 					<div class="main-menu__col-title">לקוחות</div>
 				</div>
-				<div class="main-menu__border"></div>
-				<div class="main-menu__col" (click)="MoveToDohot()">
+				<div class="main-menu__border" *ngIf="Admin !== 'simple'"></div>
+				<div class="main-menu__col" *ngIf="Admin !== 'simple'" (click)="MoveToDohot()">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
 					</div>

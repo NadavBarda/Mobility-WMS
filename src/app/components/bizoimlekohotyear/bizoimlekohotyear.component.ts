@@ -14,7 +14,7 @@ import formatStringWithEncodedSlashes from 'src/app/Helpers/formatStringWithEnco
 	styleUrls: ['./bizoimlekohotyear.component.css'],
 })
 export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
+	constructor(public _ss: StoreService, public router: Router, private _fb: FormBuilder) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -81,6 +81,9 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 	agents: any[] = [];
 	agentsControl = new FormControl<string[]>(['']);
+
+	month = new Date().getMonth()
+
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////

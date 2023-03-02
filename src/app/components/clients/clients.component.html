@@ -56,7 +56,12 @@
 					<div class="shop__filters row flex-column" [ngClass]="{
 						'main-content_absolute': !_ss.headerAbsolute
 					}">
-					<h3 class="performance-line" *ngIf="bizoimOfMonth">ביצועים החודש: {{bizoimOfMonth | number: '1.0-2'}}</h3>
+					<h3 class="performance-line" *ngIf="bizoimOfMonth">ביצועים החודש:
+						<span style="position: relative;">
+							<img  *ngIf="bizoimReflect" [src]="bizoimReflect === 'down' ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow">
+							{{bizoimOfMonth | number: '1.0-2'}}
+						</span>
+						</h3>
 					<div class="header__block">
 
 						<div class="filter-sort__row" (click)="MaslulPickPop = true">
@@ -583,9 +588,9 @@
 					<div class="main-menu__col-title">ספקים</div>
 				</div>
 			</div>
-			<div class="main-menu__border" *ngIf="Admin !== 'b2b'"></div>
+			<div class="main-menu__border" *ngIf="Admin !== 'b2b' && Admin !== 'simple'"></div>
 			<div class="main-menu__row">
-				<div class="main-menu__col" (click)="MoveToDohot()" *ngIf="Admin !== 'b2b'">
+				<div class="main-menu__col" (click)="MoveToDohot()" *ngIf="Admin !== 'b2b' && Admin !== 'simple'">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
 					</div>

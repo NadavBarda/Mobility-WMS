@@ -86,6 +86,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	long;
 	alt;
 	Admin;
+	isB2B = false;
 	ShowProfit;
 	windowHeight = 0;
 	AddProductTrueOrFalse;
@@ -308,6 +309,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.Admin = localStorage.getItem('Admin') ?? this.Admin;
 
+		if (this.Admin && this.Admin.includes('b2b')){
+			this.isB2B = true;
+		}
+
 		if (this.Admin === 'b2b') {
 			this._ss.AutoMoveHovot = 1;
 		}
@@ -420,6 +425,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (localStorage.getItem('work') !== null) {
 			this.Mode = false;
 			this.online = false;
+		}
+
+		if (this._ss.CustomerInformation.AlertHearotWhenEnter === '1' && this._ss.OneClientInfo.Hearot){
+			alert(this._ss.OneClientInfo.Hearot)
 		}
 
 		if (this._ss.SpecPriceSs !== null) {
@@ -3189,6 +3198,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (
 			(BD === 1 && BP === 1) ||
+
 			this._ss.CustomerInformation.BlockCopyCustPrice === '1' ||
 			(MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) ||
 			this.shouldDisablePriceAndDiscountInput ||
@@ -4043,6 +4053,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (
 			(BD === 1 && BP === 1) ||
 			(MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) ||
+			(this._ss.CustomerInformation.BlockCopyCustPrice === '2' && !isDiscount) ||
 			(this._ss.CustomerInformation.ProductExtraInfo === '3' && this.Admin === 'true' && isDiscount) ||
 			this.shouldDisablePriceAndDiscountInput ||
 			this.shouldDisableChangingInputs ||

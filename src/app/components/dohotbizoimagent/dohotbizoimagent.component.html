@@ -55,13 +55,9 @@
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let b of Bizoim" (click)="monthPicked(b.MM, b.YY, b.cm)">
 						<td class="report-table__table-body-name" style="width: 100px">{{ b.MM }}-{{ b.YY }}</td>
-						<td class="report-table__table-body-name" [style.fontWeight]="b.Tot < 0 ? '700' : null" [style.color]="b.Tot < 0 ? 'red' : null" style="width: 100px; position: relative" dir="ltr">
-							<svg viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg" class="arrow" [ngClass]="{up:b.Ahuz > 100, down:b.Ahuz < 100}" *ngIf="b.Ahuz != 0 && b.MM <= month + 1">
-								<path
-									d="M -246.599 -265.307 L 0.85 0 L -494.048 0 L -246.599 -265.307 Z"
-									transform="matrix(-1, 0, 0, -1, 0, 0)"
-									bx:shape="triangle -494.048 -265.307 494.898 265.307 0.5 0 1@25b857d1" />
-							</svg>
+						<td class="report-table__table-body-name" [style.fontWeight]="b.Tot < 0 ? '700' : null" [style.color]="b.Tot < 0 ? 'red' : null" style="width: 100px; position: relative" dir="ltr"
+						>
+							<img  *ngIf="b.Ahuz != 0 && b.MM <= month + 1" [src]="b.Ahuz < 100 ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow">
 
 							{{ b.Tot | number : '1.0-2' }}
 						</td>

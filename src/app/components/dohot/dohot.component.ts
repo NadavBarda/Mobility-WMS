@@ -23,6 +23,9 @@ export class DohotComponent implements OnInit {
 
   isB2B = location.href.includes('b2b')
 
+  isB2BL = false;
+  isB2BLM = false;
+
   client = null
 
   ngOnInit(): void {
@@ -48,14 +51,19 @@ export class DohotComponent implements OnInit {
 
 
     if (localStorage.getItem("Admin") !== null) {
-
       this.Admin = localStorage.getItem("Admin")
-
     }
 
-    if (this.Admin === 'b2b' && !this.isB2B){
-      this._router.navigate(['dohot-b2b'],{replaceUrl:true})
+    if (this.Admin && this.Admin.includes('b2b')){
+      if (!this.isB2B){
+        this._router.navigate(['dohot-b2b'],{replaceUrl:true})
+      }
+
+      this.isB2BL = this.Admin === 'b2bL'
+      this.isB2BLM = this.Admin === 'b2bLM'
     }
+
+
 
     if (localStorage.getItem('AgentId') === null) {
       this.router.navigate(['clients'])
@@ -93,8 +101,18 @@ export class DohotComponent implements OnInit {
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
-  handleNavigation() {
+  handleNavigation(route:''|'branches'|'dashboard' = '') {
 
+    if (route){
+      if (route === 'branches'){
+        this._router.navigate(['branches-lookup'])
+        return
+      }
+      if (route === 'dashboard'){
+        this._router.navigate(['mobilitydashbord-B2B-autolux'])
+        return
+      }
+    }
     if (!this.client){
       alert('ישנה בעיה בקבלת נתוני לקוח, אנא נסה שנית מאוחר יותר')
       return
