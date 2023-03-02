@@ -14,7 +14,7 @@
             <img src="/assets/images/arrow-back.svg" alt="התנתק">
           </div>
           <a class="nav-button__link" (click)="DisconnectAndMoveToLogin()"> התנתק </a> -->
-					<div class="call-control" (click)="_router.navigate(['help'])" *ngIf="Admin && Admin !== 'b2b'">
+					<div class="call-control" (click)="_router.navigate(['help'])" *ngIf="Admin && Admin !== 'b2b' && Admin !== 'b2bL' &&Admin !== 'b2bLM' ">
 						<span class="call-control__text"> קריאת שירות </span>
 						<img
 							width="auto"
@@ -92,15 +92,17 @@
 							ShowOptions === true &&
 							Loading === false &&
 							Admin !== 'b2b' &&
+							Admin !== 'b2bL' &&
+							Admin !== 'b2bLM' &&
 							_update.isNewVersionDetected === false &&
 							_update.isUpdateReadyAndInstalled === false &&
 							_update.hasVersionUpdateFailed === false
 						">
-						<div class="menu__item" (click)="MoveToDohot()">
+						<div class="menu__item" *ngIf="Admin !== 'simple'" (click)="MoveToDohot()">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">דוחות</div>
 						</div>
-						<div class="menu__item menu__item_right" *ngIf="Admin !== 'b2b'" (click)="MoveToClients()">
+						<div class="menu__item menu__item_right" (click)="MoveToClients()">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text">לקוחות</div>
 						</div>
@@ -111,7 +113,7 @@
 						*ngIf="
 							ShowOptions === true &&
 							Loading === false &&
-							Admin === 'b2b' &&
+							(Admin === 'b2b'|| Admin === 'b2bL' ||Admin === 'b2bLM') &&
 							_update.isNewVersionDetected === false &&
 							_update.isUpdateReadyAndInstalled === false &&
 							_update.hasVersionUpdateFailed === false
@@ -253,16 +255,16 @@
 						</div>
 						<div class="main-menu__col-title">לקוחות</div>
 					</div>
-					<div class="main-menu__border" *ngIf="Admin !== 'b2b'"></div>
-					<div class="main-menu__col" (click)="MoveToDohot()" *ngIf="Admin !== 'b2b'">
+					<div class="main-menu__border" *ngIf="Admin !== 'b2b'&& Admin !== 'b2bL' &&Admin !== 'b2bLM'"></div>
+					<div class="main-menu__col" (click)="MoveToDohot()" *ngIf="Admin !== 'b2b'&& Admin !== 'b2bL' &&Admin !== 'b2bLM' && Admin !== 'simple'">
 						<div class="main-menu__col-icon image">
 							<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
 						</div>
 						<div class="main-menu__col-title">דוחות</div>
 					</div>
 				</div>
-				<div class="main-menu__border" *ngIf="Admin !== 'b2b'"></div>
-				<div class="main-menu__row" *ngIf="Admin !== 'b2b'">
+				<div class="main-menu__border" *ngIf="Admin !== 'b2b'&& Admin !== 'b2bL' &&Admin !== 'b2bLM'"></div>
+				<div class="main-menu__row" *ngIf="Admin !== 'b2b'&& Admin !== 'b2bL' &&Admin !== 'b2bLM'">
 					<div class="main-menu__col" (click)="MoveToDailyReport()">
 						<div class="main-menu__col-icon image">
 							<img src="/assets/images/burger/icon-calendar.svg" alt="icon" />
@@ -283,7 +285,7 @@
 
 				<div class="main-menu__border"></div>
 				<div class="main-menu__col">
-					<div class="main-menu__col-title">{{ _ss.VersionNumber }}-{{Admin === 'b2b' ? 'b2b-' : ''}}{{ _ss.CustomerInformation.CustName
+					<div class="main-menu__col-title">{{ _ss.VersionNumber }}-{{Admin === 'b2b' || Admin === 'b2bL' || Admin === 'b2bLM' ? Admin +'-' : ''}}{{ _ss.CustomerInformation.CustName
 						}}</div>
 				</div>
 

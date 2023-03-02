@@ -30,7 +30,7 @@
 		<!-- end global markup for header -->
 
 		<!-- start shop/return markup -->
-		<section class="shop" *ngIf="Loading === false">
+		<section class="shop" *ngIf="!Loading; else loadBlock">
 			<div class="content">
 				<div class="shop__filters row flex-column" [ngClass]="{ 'main-content_absolute': !_ss.headerAbsolute }">
 					<div class="header__block">
@@ -325,6 +325,10 @@
 			</div>
 		</section>
 
+		<ng-template #loadBlock>
+			<h1 style="margin-top:300px;text-align:center;direction: rtl;">טוען אנא המתן....</h1>
+		</ng-template>
+
 		<!-- markup for product popup -->
 		<div class="popup" *ngIf="LoadingClient === true" style="z-index: 333">
 			<div class="overlay"></div>
@@ -348,7 +352,7 @@
 
 		<!-- end markup for product popup -->
 		<!-- start if didn't heve filters result -->
-		<section class="shop-filter-empty" *ngIf="!AllClients.length">
+		<section class="shop-filter-empty" *ngIf="!AllClients.length && !Loading">
 			<div class="container">
 				<div class="shop-filter-empty__row row">
 					<div class="shop-filter-empty__photo image">
@@ -362,19 +366,6 @@
 	</div>
 	<!-- end markup for sort popup -->
 </div>
-
-<!-- if didn't heve filters result -->
-<section class="shop-filter-empty" *ngIf="emptyResult">
-	<div class="container">
-		<div class="shop-filter-empty__row row">
-			<div class="shop-filter-empty__photo image">
-				<img src="/assets/images/shop-return/no-filters-result.gif" alt="photo" />
-			</div>
-			<h2 class="shop-filter-empty__title">אופס, לא מצאנו את מה שחיפשתם</h2>
-			<h2 class="shop-filter-empty__title">כדאי לבדוק איות או לנסות לחפש לפי פרמטר אחר</h2>
-		</div>
-	</div>
-</section>
 
 <div class="back-top" (click)="ScrollUp()" style="z-index: 300"></div>
 

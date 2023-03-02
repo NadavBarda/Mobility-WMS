@@ -45,7 +45,7 @@ button {
 
 :root{
   // eitans colors
-  
+
   --main-color: #660552;
   --main-color: #f65944;
   --main-color-alpha: #f6594470;
@@ -1660,4 +1660,14 @@ direction:rtl;
 
 .padding-1{
   padding:1rem;
+}
+
+
+.arrow{
+  position: absolute;
+  height: 10px;
+  width: 10px;
+  right: -5px;
+  top: 50%;
+  transform: translateY(-50%);
 }

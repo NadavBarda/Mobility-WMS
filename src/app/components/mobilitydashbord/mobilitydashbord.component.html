@@ -7,7 +7,11 @@
 					<div class="header__arrow col image" (click)="history.back()">
 						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 					</div>
-					<div class="header__title col">תמונת מצב - {{ _ss.CustomerInformation.CustName }}</div>
+					<div class="header__title col" *ngIf="!isAutoluxb2bDashboard; else altTitleBlock">תמונת מצב - {{ _ss.CustomerInformation.CustName }}</div>
+					<ng-template #altTitleBlock>
+
+						<div class="header__title col">ניהול הזמנות</div>
+					</ng-template>
 					<div class="header__burger col image" (click)="Restart()" style="text-decoration: underline">
 						<b> איפוס </b>
 					</div>
@@ -19,7 +23,7 @@
 						<input
 							class="header__search-input"
 							type="text"
-							[placeholder]="windowWidth > 768 ? 'חפש לפי לקוח/תעודה/ERP' : 'חפש'"
+							placeholder='חפש'
 							formControlName="Search"
 							id="search-Input"
 							style="text-align: center; direction: rtl" />
@@ -419,7 +423,8 @@
 				<!-- end markup for logout popup -->
 
 				<div class="dashboard-tables__wrapper">
-					<table 
+					<table
+						*ngIf="!isAutoluxb2bDashboard"
 						style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
 						[ngStyle]="{ 'z-index': EditTrueFalse || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup || teudaDeletePopupConfirmation ? '99' : '999' }">
 						<tr>
@@ -565,12 +570,14 @@
 										</tr>
 									</thead>
 									<tbody class="report-table__table-body">
-										<tr *ngFor="let t of autoluxDisplayArray; let index = index" >
+										<tr *ngFor="let t of autoluxDisplayArray$ | async; let index = index" >
 											<!-- [ngStyle]="{ 'box-shadow': t.TeudaStatus === 2 || t.TeudaStatus === 4 || t.TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"> -->
 											<td class="report-table__table-body-name-clickable"> {{ t.CARNUM }} </td>
 											<td class="report-table__table-body-name-clickable"> {{ t.ORDNAME }} </td>
+											<!-- <td class="report-table__table-body-name-clickable"
+											(click)="seeTeuda(t.ORDNAME, index); document.body.classList.add('no-scroll')"> {{ t.ORDNAME }} </td> -->
 											<td class="report-table__table-body-name"> {{t.MIKUM}} </td>
-											<td class="report-table__table-body-name clickable">{{ t.CREATEDATE.split('T')[0] }}</td>
+											<td class="report-table__table-body-name clickable">{{ t.CREATEDATE.split('T')[0].split('-').reverse().join('-') }}</td>
 											<td class="report-table__table-body-quantity">{{ t.ORDSTATUSDES }}</td>
 										</tr>
 									</tbody>

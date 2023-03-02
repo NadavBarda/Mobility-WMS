@@ -111,7 +111,7 @@ export class ClientcardComponent implements OnInit,OnDestroy {
             // this.LoadingHovot = true
 
             if (this._ss.AutoMoveHovot === 1) {
-              this.router.navigate(['client-hovot'])
+              this.router.navigate(['client-hovot'], {replaceUrl:true})
             }
           }else {
             this.hovotStatus = "ישנה תקלת תקשורת, לא ניתן לראות חובות"
@@ -138,7 +138,7 @@ export class ClientcardComponent implements OnInit,OnDestroy {
 
 
           if (this._ss.AutoMoveHovot === 1) {
-            this.router.navigate(['client-hovot'])
+            this.router.navigate(['client-hovot'],{replaceUrl:true})
           }
 
         } else {
@@ -153,7 +153,7 @@ export class ClientcardComponent implements OnInit,OnDestroy {
               this.LoadingHovot = true
 
               if (this._ss.AutoMoveHovot === 1) {
-                this.router.navigate(['client-hovot'])
+                this.router.navigate(['client-hovot'],{replaceUrl:true})
               }
             }, err => {
               clearTimeout(this.timeoutID)
@@ -187,6 +187,7 @@ export class ClientcardComponent implements OnInit,OnDestroy {
         }
 
       }
+
       if (this._ss.CustomerInformation.CustGetInfoWhenEnter !== '1' && this.isNotPartOfPopup) {
 
 
@@ -220,6 +221,9 @@ export class ClientcardComponent implements OnInit,OnDestroy {
                 }
               }
               this._ss.TeudotPerClient = this.TeudotPerClient
+              if (this._ss.AutoMoveHovot === 1) {
+                this.router.navigate(['client-hovot'], {replaceUrl:true})
+              }
             }, err => {
               // alert( "ישנה תקלה בשרת, לא התקבלו תעודות לקוח");
               // this.router.navigate(['clients'])
@@ -238,6 +242,9 @@ export class ClientcardComponent implements OnInit,OnDestroy {
             }
           }
           this._ss.TeudotPerClient = this.TeudotPerClient
+          if (this._ss.AutoMoveHovot === 1) {
+            this.router.navigate(['client-hovot'], {replaceUrl:true})
+          }
         }
       }
     }

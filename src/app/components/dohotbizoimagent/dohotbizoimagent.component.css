@@ -612,23 +612,4 @@
     display: none;
   }
 
-  .arrow{
-    position: absolute;
-    height: 11px;
-    width: 11px;
-    right: -7px;
-    top: 50%;
-    transform: translateY(-20%);
-    stroke:black;
-    stroke-width: 6%;
-  }
-
-  .up{
-    fill:lime;
-    transform: rotate(180deg) translateY(75%);
-  }
-
-  .down{
-    fill:red;
-  }
 

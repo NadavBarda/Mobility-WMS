@@ -89,12 +89,12 @@
         <thead class="report-table__table-head">
           <tr>
 
-            <th class="report-table__table-head-name" style="width: 150px;">חודש</th>
-            <th class="report-table__table-head-name" style="width: 150px;">קוד לקוח</th>
+            <th class="report-table__table-head-name" style="width: 100px;">חודש</th>
+            <th class="report-table__table-head-name" style="width: 130px;">קוד לקוח</th>
             <th class="report-table__table-head-name" style="width: 250px;">שם לקוח</th>
-            <th class="report-table__table-head-name" style="width: 150px;" (click)="SortThisYear()">מכירות השנה</th>
-            <th class="report-table__table-head-name" style="width: 150px;" (click)="SortLastYear()"> מכירות אשתקד</th>
-            <th class="report-table__table-head-name" style="width: 150px;" (click)="SortAhoz()">קצב התקדמות באחוזים
+            <th class="report-table__table-head-name" style="width: 130px;" (click)="SortThisYear()">מכירות השנה</th>
+            <th class="report-table__table-head-name" style="width: 130px;" (click)="SortLastYear()"> מכירות אשתקד</th>
+            <th class="report-table__table-head-name" style="width: 175px;" (click)="SortAhoz()">קצב התקדמות באחוזים
             </th>
             <th class="report-table__table-head-name" style="width: 150px;" *ngIf="HasMultipleCompanys > 1">חברה</th>
 
@@ -107,7 +107,8 @@
             <td class="report-table__table-body-name" style="width: 150px;">{{b.Mm1}}-{{b.Yy1}}</td>
             <td class="report-table__table-body-name" style="width: 150px;">{{b.Cl}}</td>
             <td class="report-table__table-body-name" style="width: 250px;">{{b.Cn}}</td>
-            <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Tot | number : '1.0-2'}}
+            <td class="report-table__table-body-name" style="width: 150px;position: relative;" dir="ltr">{{b.Tot | number : '1.0-2'}}
+              <img  *ngIf="b.Ahuz != 0 && b.Mm1 <= month + 1" [src]="b.Ahuz < 100 ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow">
             </td>
             <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Ltot | number : '1.0-2'}}</td>
             <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Ahuz |

@@ -12,18 +12,18 @@ type filterType = {
 	value: string;
 };
 @Component({
-	selector: 'app-vehicles-table',
-	templateUrl: './vehicles-table.component.html',
-	styleUrls: ['./vehicles-table.component.scss'],
+	selector: 'app-branches-lookup',
+	templateUrl: './branches-lookup.component.html',
+	styleUrls: ['./branches-lookup.component.scss'],
 })
-export class VehiclesTableComponent implements OnInit {
+export class BranchesLookupComponent implements OnInit {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	AllClients = [];
 	AllClients$ = new BehaviorSubject(this.AllClients);
 	AllClientsSearch;
 
-	Loading = false;
+	Loading = true;
 	Date = new Date();
 	Status;
 
@@ -57,11 +57,11 @@ export class VehiclesTableComponent implements OnInit {
 		{ name: 'שבת', value: 'shabat' },
 	];
 
-	searchBranchControl = new FormControl<string>('');
-	carTypeControl = new FormControl<string[]>([]);
+	searchBranchControl = new FormControl<string>('',{nonNullable:true});
+	carTypeControl = new FormControl<string[]>([],{nonNullable:true});
 	checkboxesFormGroup = this._fb.group({
 		...this.checkboxes.reduce((prev, curr) => {
-			prev[curr.value] = new FormControl<boolean>(false);
+			prev[curr.value] = new FormControl<boolean>(false,{nonNullable:true});
 			return prev;
 		}, {}),
 	});
@@ -98,6 +98,7 @@ export class VehiclesTableComponent implements OnInit {
 			next: (res: any) => {
 				this.AllClients = res.recordset;
 				this.AllClients$.next(this.AllClients);
+				this.Loading = false;
 			},
 			error: err => {
 				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר')
@@ -117,15 +118,6 @@ export class VehiclesTableComponent implements OnInit {
 		window.scrollTo(0, 0);
 		this.virtualScroll.scrollToIndex(0);
 	}
-
-	emptyResult = false;
-	delivery = false;
-
-	showEmptyResult(): void {
-		this.emptyResult = true;
-	}
-
-
 
 	AllClientsHelp;
 

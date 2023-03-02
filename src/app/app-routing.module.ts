@@ -60,7 +60,7 @@ import { BrandsTableComponent } from './components/brands-table/brands-table.com
 import { GroupSalesAllComponent } from './components/group-sales-all/group-sales-all.component';
 import { DailyInvoicesComponent } from './components/daily-invoices/daily-invoices.component';
 import { SalesVsReturnsComponent } from './components/sales-vs-returns/sales-vs-returns.component';
-import { VehiclesTableComponent } from './components/vehicles-table/vehicles-table.component';
+import { BranchesLookupComponent } from './components/vehicles-table/branches-lookup.component';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
@@ -74,10 +74,13 @@ const routes: Routes = [
 	{ path: 'admin-goals', component: AdminGoalsComponent },
 	{ path: 'admin-users', component: AdminUsersComponent },
 	{ path: 'admin-activ', component: AdminactivComponent },
-	{ path: 'admin-bizoa-azmanot', children:[
-		{ path: '', component: AdminbizoaazmanotComponent },
-		{ path: ':day', component: AdminbizoaazmanotComponent },
-	] },
+	{
+		path: 'admin-bizoa-azmanot',
+		children: [
+			{ path: '', component: AdminbizoaazmanotComponent },
+			{ path: ':day', component: AdminbizoaazmanotComponent },
+		],
+	},
 	{ path: 'admin-bizoa-hevra', component: AdminbizoahevraComponent },
 	{ path: 'admin-bizoa-teudot', component: AdminbizoateudotComponent },
 	{ path: 'admin-cake', component: AdmincakeComponent },
@@ -85,6 +88,7 @@ const routes: Routes = [
 	{ path: 'barcode-reader', component: BarcodeReaderComponent },
 	{ path: 'bizoim-lekohot-year', component: BizoimlekohotyearComponent },
 	{ path: 'bizoim-lekohot-year-admin', component: BizoimlekohotyearComponent },
+	{ path: 'branches-lookup', component: BranchesLookupComponent },
 	{ path: 'client-activ', component: ClientactivComponent },
 	{ path: 'client-activ2', component: Clientactiv2Component },
 	{ path: 'client-activ3', component: Clientactiv3Component },
@@ -156,7 +160,6 @@ const routes: Routes = [
 		],
 	},
 	{ path: 'specials', component: SpecialsComponent },
-	{ path: 'vehicles', component: VehiclesTableComponent },
 	{ path: '**', redirectTo: '' },
 ];
 

@@ -5,7 +5,7 @@ import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/fo
 import { decompress } from 'lz-string';
 // import jspdf from 'jspdf';
 // import html2canvas from 'html2canvas';
-import { debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
+import { BehaviorSubject, debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { AllClients } from 'src/app/Interfaces/all-clients';
 
 @Component({
@@ -85,6 +85,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	hasTeudaDeliveryCityColumn = false;
 
 	autoluxDisplayArray: any[] = [];
+	autoluxDisplayArray$ = new BehaviorSubject(this.autoluxDisplayArray)
 
 	// @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
@@ -203,6 +204,55 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			}
 
 			this.form.controls['Search'].valueChanges.pipe(debounceTime(200), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
+
+
+
+				if (this.isAutoluxb2bDashboard){
+					if (!val){
+
+						this.autoluxDisplayArray$.next(this.autoluxDisplayArray);
+						return
+					}
+
+					
+
+					const splitValue = val.split(' ');
+					const arr = []
+
+					for (let i = 0; i < this.autoluxDisplayArray.length; i++) {
+						let counter = 0;
+
+						const { CARNUM, ORDNAME, MIKUM } = this.autoluxDisplayArray[i];
+
+						const CARNUMWithoutSpaces = (CARNUM || '').replace(/\s/g, '').toLowerCase(),
+							ORDNAMEWithoutSpaces = (ORDNAME || '').replace(/\s/g, '').toLowerCase(),
+							MIKUMWithoutSpaces = (MIKUM || '').replace(/\s/g, '').toLowerCase(),
+							allStrings =
+								typeof CARNUMWithoutSpaces === 'string' &&
+								typeof ORDNAMEWithoutSpaces === 'string' &&
+								typeof MIKUMWithoutSpaces === 'string';
+
+						// V8 optimizes this if statement, maybe
+						if (allStrings) {
+							for (let j = 0; j < splitValue.length; j++) {
+								if (
+									(CARNUMWithoutSpaces && CARNUMWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+									(ORDNAMEWithoutSpaces && ORDNAMEWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+									(MIKUMWithoutSpaces && MIKUMWithoutSpaces.indexOf(splitValue[j]) > -1)
+								) {
+									counter++;
+								}
+							}
+						}
+
+						if (counter === splitValue.length) {
+							arr.push(this.autoluxDisplayArray[i]);
+						}
+					}
+					this.autoluxDisplayArray$.next(arr)
+					return;
+				}
+
 				this.TotalArray = 0;
 				this.TotalArrayChecked = 0;
 				this.ArrayChecked = [];
@@ -480,9 +530,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	}
 
 	getAutoluxB2BDashboardInstead() {
-		this._ss.getB2BAutoluxDashboard('43181060').subscribe({
+		this._ss.getB2BAutoluxDashboard(this._ss.AgentIdConnected.replaceAll('M','')).subscribe({
 			next: (res: any) => {
 				this.autoluxDisplayArray = res.recordset;
+				this.autoluxDisplayArray$.next(this.autoluxDisplayArray)
 			},
 			error: err => {
 				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
@@ -1092,10 +1143,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	selectedTeudaToOpenPopup = null;
 	seeTeuda(TeudaNum, index) {
-		console.log(this.Teudot);
-		console.log(index);
 
-		this.selectedTeudaToOpenPopup = this.Teudot[index];
+		this.selectedTeudaToOpenPopup = (this.isAutoluxb2bDashboard ? this.autoluxDisplayArray$.value : this.Teudot)[index];
 		console.log(this.selectedTeudaToOpenPopup);
 		this.LoadingSeeTeuda = true;
 		this._ss.GetTeudotFirst(TeudaNum).subscribe(

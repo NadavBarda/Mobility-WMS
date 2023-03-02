@@ -63,6 +63,9 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
   bizoimEachTotal$ = new Subject<number>()
   bizoimEachAverage$ = new Subject<number>()
 
+  month = new Date().getMonth()
+
+
   // oneTeudaInfoTotal$ = new Subject<number>()
   // oneTeudaInfoAverage$ = new Subject<number>()
 
