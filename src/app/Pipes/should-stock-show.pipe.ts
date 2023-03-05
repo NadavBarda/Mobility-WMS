@@ -14,7 +14,7 @@ export class ShouldStockShowPipe implements PipeTransform {
 		admin?: 'b2b' | 'b2bL' | 'b2bLM' | 'simple' | 'true' | 'false' | null,
 	): boolean {
 		const HideStock = HideStockParameterFromCUSTOMERSDB;
-		const isB2BAgent = admin && admin.includes('b2b')
+		const isB2BAgent = admin && admin.includes('b2b');
 
 		if (place === 'StockToggle2' && (value === 3 || (HideStock && HideStock !== '0' && HideStock !== '1' && HideStock !== '2' && value === 0))) {
 			if (HideStock === '5' || HideStock === '6') return false;

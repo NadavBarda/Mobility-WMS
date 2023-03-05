@@ -913,7 +913,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 														this._ss.MivzaA.push({
 															ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
 															FromQty: 1,
-															ToQty: 9999,
+															ToQty: 99999999,
 															PriceGet: this.OnlyRespondVAllProducts[x].Price,
 															NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
 															DiscountGet: this.OnlyRespondVAllProducts[x].discount,
@@ -947,7 +947,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 												this._ss.MivzaA.push({
 													ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
 													FromQty: 1,
-													ToQty: 9999,
+													ToQty: 99999999,
 													PriceGet: this.OnlyRespondVAllProducts[x].Price,
 													NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
 													DiscountGet: this.OnlyRespondVAllProducts[x].discount,
@@ -1185,7 +1185,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 											this._ss.MivzaA.push({
 												ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
 												FromQty: 1,
-												ToQty: 9999,
+												ToQty: 99999999,
 												PriceGet: this.OnlyRespondVAllProducts[x].Price,
 												NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
 												DiscountGet: this.OnlyRespondVAllProducts[x].discount,
@@ -1477,7 +1477,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								this._ss.MivzaA.push({
 									ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
 									FromQty: 1,
-									ToQty: 9999,
+									ToQty: 99999999,
 									PriceGet: this.OnlyRespondVAllProducts[x].Price,
 									NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
 									DiscountGet: this.OnlyRespondVAllProducts[x].discount,
@@ -1747,7 +1747,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this._ss.MivzaA.push({
 						ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
 						FromQty: 1,
-						ToQty: 9999,
+						ToQty: 99999999,
 						PriceGet: this.OnlyRespondVAllProducts[x].Price,
 						NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
 						DiscountGet: this.OnlyRespondVAllProducts[x].discount,

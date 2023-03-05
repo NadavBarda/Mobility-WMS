@@ -6,7 +6,8 @@
 			'main-content_no-scroll': _ss.burgerMenuNoScroll
 		}">
 		<!-- global markup for header -->
-		<header class="header header_app-shop-return" style="padding: 15px" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
+		<header class="header header_app-shop-return" style="padding: 15px" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }"
+		*ngIf="!isPartOfOtherPage">
 			<div class="content">
 				<div class="header__block row" style="direction: ltr">
 					<div class="header__arrow col image" (click)="history.back()">
@@ -51,8 +52,11 @@
 					</div>
 				</div>
 				<div class="shop__cards row">
-					<cdk-virtual-scroll-viewport itemSize="225" class="example-viewport">
-						<div class="shop__card" *cdkVirtualFor="let ac of AllClients$ | async; index as i" style="margin: 15px auto">
+					<cdk-virtual-scroll-viewport itemSize="225" class="example-viewport" [ngClass]="{'override-height':isPartOfOtherPage}">
+						<div class="shop__card" *cdkVirtualFor="let ac of AllClients$ | async; index as i"
+						style="margin: 15px auto"
+						(click)="handleCardClicked(ac.mikum)"
+						[ngClass]="{'override-padding-and-width':isPartOfOtherPage, selected:mikumSelected === ac.mikum}">
 							<div class="flex rtl" style="height: 48px">
 								<div class="shop__card-title" style="flex: 3">
 									<div class="shop__card-title-text">{{ ac.mikumname }}</div>
@@ -367,6 +371,6 @@
 	<!-- end markup for sort popup -->
 </div>
 
-<div class="back-top" (click)="ScrollUp()" style="z-index: 300"></div>
+<div *ngIf="!isPartOfOtherPage" class="back-top" (click)="ScrollUp()" style="z-index: 300"></div>
 
 <!-- <app-menu-button></app-menu-button> -->

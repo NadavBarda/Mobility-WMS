@@ -115,7 +115,7 @@
 				</div>
 				<div class="order-cart-gray__row order-cart-gray__row_button row">
 					<button class="order-cart-gray__block-button order-cart-gray__block-button_green"
-						(click)="SendTeudaFunction()" *ngIf="Mode && !isReclamationOrder">שלח {{ this._ss.DocTypeName }}</button>
+						(click)="SendTeudaFunction()" *ngIf="Mode && !isReclamationOrder">שלח תעודה</button>
 					<button class="order-cart-gray__block-button order-cart-gray__block-button_gray"
 						(click)="SaveTeudaFunction()"  *ngIf="!isReclamationOrder">שמור</button>
 					<div class="order-cart-gray__block-void" (click)="CancelOrderFunction()">מחק</div>
@@ -125,8 +125,8 @@
 		<!-- end order cart gray section -->
 
 		<!-- order step section -->
-		<section class="order-step" *ngIf="orderProcess === false">
-			<div class="content">
+		<section class="order-step" [ngClass]="{'keep-page-to-right':isLeasingOrder}" *ngIf="orderProcess === false">
+			<div class="content" *ngIf="!isLeasingOrder;else leasingBlock">
 				<div class="order-step__row row" *ngIf="!isReclamationOrder">
 					<div class="order-step__item" (click)="showHideFirstStepFunction()">
 						<div class="order-step__item-number">1</div>
@@ -698,6 +698,9 @@
 					</div>
 				</div>
 			</div>
+			<ng-template #leasingBlock>
+				<app-branches-lookup [searchString]="searchString" (mikumCode)="mikumSelected($event)"></app-branches-lookup>
+			</ng-template>
 		</section>
 		<!-- end order step section -->
 

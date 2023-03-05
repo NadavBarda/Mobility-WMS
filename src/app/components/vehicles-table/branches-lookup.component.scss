@@ -21,6 +21,9 @@
     background: var(--main-color);
     border-radius:10px;
 }
+&.override-height{
+	height:66vh;
+}
 }
 
 /* start filters style */
@@ -756,6 +759,18 @@
 	.shop {
 		&__card {
 			padding: 30px 70px;
+			transition: all .2s;
+			
+			&.override-padding-and-width{
+				&:hover{
+					cursor:pointer;
+				}
+				padding:30px;
+				width:calc(95% - 12px);
+			}
+			&.selected{
+				box-shadow: 0 0 3px 10px var(--valid-color);
+			}
 		}
 	}
 }
