@@ -231,7 +231,7 @@
 											{{ ap.PermPrice | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
-									<div class="order-step__product-block-box" *ngIf="Admin !== 'b2b'">
+									<div class="order-step__product-block-box" *ngIf="!isB2BAgent">
 										<div class="order-step__product-block-box-title">עדכן מחיר</div>
 										<div
 											class="order-step__product-block-box-input order-step__product-block-box-input_active">
@@ -249,7 +249,7 @@
 											</form>
 										</div>
 									</div>
-									<div class="order-step__product-block-box" *ngIf="Admin !== 'b2b'">
+									<div class="order-step__product-block-box" *ngIf="!isB2BAgent">
 										<div class="order-step__product-block-box-title">עדכן הנחה</div>
 										<div class="order-step__product-block-box-input">
 											<form [formGroup]="form" (keyup)="ChangeDiscountFunction(ap)">
@@ -273,7 +273,7 @@
 										</div>
 									</div>
 								</div>
-								<div class="order-step__product-block-row" *ngIf="Admin !== 'b2b'">
+								<div class="order-step__product-block-row" *ngIf="!isB2BAgent">
 									<div class="order-step__product-block-icon image bonus" [ngClass]="{ active: ap.TeudaBonusQuantity }">
 										<img src="/assets/images/order/present-icon.svg" alt="photo" />
 									</div>
@@ -327,7 +327,7 @@
 						</div>
 						<div class="order-step__block-row">
 							<div class="order-step__block-row-double"
-								*ngIf="Admin !== 'b2b' && this._ss.CustomerInformation.CustExtra3 === '1'">
+								*ngIf="!isB2BAgent && this._ss.CustomerInformation.CustExtra3 === '1'">
 								<div class="order-step__block-row-title">הנחה כללית</div>
 								<form [formGroup]="form" (keyup)="GeneraldiscountClient()">
 									<input class="order-step__block-row-input order-step__block-row-input_small"
@@ -354,7 +354,7 @@
 									'1.0-2' : 'en-US' }}</div>
 							</div>
 						</div>
-						<div class="order-step__block-row" *ngIf="Admin !== 'b2b'">
+						<div class="order-step__block-row" *ngIf="!isB2BAgent">
 							<div class="order-step__block-row-double">
 								<div class="order-step__block-row-title">הנחת לקוח</div>
 								<div class="order-step__block-row-text">%{{ this._ss.OneClientInfo.CustDiscount | number
@@ -366,7 +366,7 @@
 									'1.0-2' : 'en-US' }}</div>
 							</div>
 						</div>
-						<div class="order-step__block-row" *ngIf="Admin !== 'b2b' && _ss.OneClientInfo.DSP !== 2">
+						<div class="order-step__block-row" *ngIf="!isB2BAgent && _ss.OneClientInfo.DSP !== 2">
 							<div class="order-step__block-row-double">
 								<div class="order-step__block-row-title">סה“כ לאחר הנחת לקוח</div>
 								<div class="order-step__block-row-text">{{ this.CustDiscountShow | number : '1.0-2' :
@@ -420,7 +420,7 @@
 								<input class="order-step__block-row-input" type="text" />
 							</div>
 						</div>
-						<!-- 
+						<!--
 						<div class="order-step__block-row">
 								<div class="order-step__block-row-double">
 								<div class="order-step__block-row-title">דוא"ל</div>
@@ -753,13 +753,13 @@
 					</div>
 					<div class="row">
 						<button class="order-process__button" (click)="ClientsPage()"
-							*ngIf="OrderGood === true && Admin !== 'b2b'">המשך ללקוח הבא</button>
+							*ngIf="OrderGood === true && !isB2BAgent">המשך ללקוח הבא</button>
 						<button class="order-process__button" (click)="ClientsPage()"
-							*ngIf="OrderGood === true && Admin === 'b2b'">חזרה</button>
+							*ngIf="OrderGood === true && isB2BAgent">חזרה</button>
 					</div>
 					<div class="row">
 						<button class="order-process__button" (click)="MoveToDailyReport()"
-							*ngIf="OrderGood === true && Admin !== 'b2b'">צפה בתעודה</button>
+							*ngIf="OrderGood === true && !isB2BAgent">צפה בתעודה</button>
 					</div>
 					<!-- <div class="row">
         <div class="order-process__text">הצג את {{this._ss.DocTypeName}}</div>

@@ -37,6 +37,8 @@ export class ClientcardComponent implements OnInit,OnDestroy {
   receipts = []
   receiptsPopupOpen = false
 
+  isB2BAgent = false;
+
   destroy$ = new Subject<void>()
 
   ngOnInit(): void {
@@ -53,6 +55,10 @@ export class ClientcardComponent implements OnInit,OnDestroy {
 
     if (localStorage.getItem("Admin") !== null) {
       this.Admin = localStorage.getItem("Admin")
+    }
+
+    if (this.Admin && this.Admin.includes('b2b')){
+      this.isB2BAgent = true;
     }
 
     window.scrollTo(0, 0);

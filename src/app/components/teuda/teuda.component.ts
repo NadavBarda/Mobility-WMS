@@ -69,6 +69,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	public AAABBB = [];
 
 	public Admin;
+	isB2BAgent = false;
 	form: FormGroup;
 
 	public ShowProfit;
@@ -244,6 +245,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		if (localStorage.getItem('Admin') !== null) {
 			this.Admin = localStorage.getItem('Admin');
+		}
+
+		if (this.Admin && this.Admin.includes('b2b')){
+			this.isB2BAgent = true;
 		}
 
 		if (localStorage.getItem('ShowProfit') !== null) {
