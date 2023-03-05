@@ -458,7 +458,7 @@ export class StoreService {
 
    GetAllPricesDohot(ClientId, company) {
 
-    const agent = this.AgentIdConnected 
+    const agent = this.AgentIdConnected
     ClientId = encodeURIComponent(ClientId)
 
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/specprice/${ClientId}/${agent}/${company}`)
@@ -1382,8 +1382,8 @@ export class StoreService {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-specials/all/last-id`)
   }
 
-  deleteItemFromSpecial(ID:number){
-    return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/specials/delete-one/${ID}`)
+  deactivateSpecial(SpecialID:number){
+    return this.http.delete(`${this.CustomerInformation.CustServer}/specials/deactivate-special/${SpecialID}`)
   }
 
   //Autolux vehicles branches איתור סניף

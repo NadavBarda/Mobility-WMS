@@ -314,11 +314,11 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			this.selectedProducts.setValue(this.selectedProducts.value);
 	}
 
-	removeItemFromDB(product:any){
-		this.loading = true;
+	// removeItemFromDB(product:any){
+	// 	this.loading = true;
 
-		this._ss.deleteItemFromSpecial(product.ID).subscribe({next:res=>{},error:err=>{}})
-	}
+	// 	this._ss.deleteItemFromSpecial(product.ID).subscribe({next:res=>{},error:err=>{}})
+	// }
 
 	handleProductSubmit() {
 		this.isProductsPopupOpen = false;
