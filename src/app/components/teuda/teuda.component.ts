@@ -1097,7 +1097,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						}
 
 						if (this.isLeasingOrder){
-							this.AllOrder[x].mikum = this.mikum;
+							this.AllOrder[x].TeudaRemark3 = this.mikum;
 						}
 					}
 
