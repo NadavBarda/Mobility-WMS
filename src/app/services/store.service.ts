@@ -85,7 +85,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V628.8"
+   VersionNumber = "V628.9"
 
    SaveTeudotDohot = null
 
@@ -300,7 +300,9 @@ export class StoreService {
 
    GetVCust() {
     const client = encodeURIComponent(this.OneClientInfo.ClientId)
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/productsbyuser/' + client + "/" + this.AgentIdConnected)
+    const agent = this.AgentIdConnected
+
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/client/productsbyuser/${client}/${agent}`)
   }
   //==============================================================================================================================================>
 
@@ -308,8 +310,10 @@ export class StoreService {
 
    GetAllProductsnumoftimes() {
     const client = encodeURIComponent(this.OneClientInfo.ClientId)
+    const agent = this.AgentIdConnected
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/numoftimes/' + client + "/" + this.AgentIdConnected + '/' + this.OneClientInfo.company)
+
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/products/byclientid/numoftimes/${client}/${agent}/${this.OneClientInfo.company}`)
   }
 
   //==============================================================================================================================================>
@@ -454,9 +458,10 @@ export class StoreService {
 
    GetAllPricesDohot(ClientId, company) {
 
+    const agent = this.AgentIdConnected
     ClientId = encodeURIComponent(ClientId)
 
-    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/specprice/${ClientId}/${this.AgentIdConnected}/${company}`)
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/specprice/${ClientId}/${agent}/${company}`)
 
   }
 
@@ -1377,8 +1382,8 @@ export class StoreService {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-specials/all/last-id`)
   }
 
-  deleteItemFromSpecial(ID:number){
-    return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/specials/delete-one/${ID}`)
+  deactivateSpecial(SpecialID:number){
+    return this.http.delete(`${this.CustomerInformation.CustServer}/specials/deactivate-special/${SpecialID}`)
   }
 
   //Autolux vehicles branches איתור סניף

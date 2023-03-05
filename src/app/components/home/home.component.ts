@@ -65,6 +65,7 @@ export class HomeComponent implements OnInit {
 
 	LoggoutPop = false;
 	Admin;
+	isB2BAgent = false;
 
 	Doh = false;
 
@@ -121,7 +122,12 @@ export class HomeComponent implements OnInit {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1' && this.Admin === 'b2b') {
+
+		if (this.Admin && this.Admin.includes('b2b')){
+			this.isB2BAgent = true;
+		}
+
+		if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1' && this.isB2BAgent) {
 			const root: HTMLElement = document.querySelector(':root');
 
 			if (root) {

@@ -85,6 +85,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	Admin;
 
+	isB2BAgent = false;
+
 	NavigateToClientSection = null;
 
 	ShowSapakim = false;
@@ -230,7 +232,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.Admin === 'b2b') {
+		if (this.Admin && this.Admin.includes('b2b')){
+			this.isB2BAgent = true;
+			this._ss.AutoMoveHovot = 1;
+		}
+
+		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.isB2BAgent) {
 			const root: HTMLElement = document.querySelector(':root');
 
 			if (root) {
@@ -345,10 +352,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._ss.BackFromClientCard = this._ss.FromProductsToDohot = false;
 
 		this._ss.AutoMoveHovot = this._ss.NoObligoCheck = this._ss.CheckMinPrice = 0;
-
-		if (this.Admin && this.Admin.includes('b2b')) {
-			this._ss.AutoMoveHovot = 1;
-		}
 
 		this._ss.HearaNewOrder1 = this._ss.HearaNewOrder2 = this._ss.HearaNewOrder3 = this._ss.HearaNewOrder4 = '';
 
@@ -514,7 +517,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				if (this._ss.isMovingToDohot) {
 					let route = 'dohot';
 
-					if (this.Admin && this.Admin.includes('b2b')) {
+					if (this.isB2BAgent) {
 						route += '-b2b';
 					}
 
@@ -721,7 +724,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 									if (this._ss.isMovingToDohot) {
 										let route = 'dohot';
 
-										if (this.Admin && this.Admin.includes('b2b')) {
+										if (this.isB2BAgent) {
 											route += '-b2b';
 										}
 
@@ -742,7 +745,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					if (this._ss.isMovingToDohot) {
 						let route = 'dohot';
 
-						if (this.Admin && this.Admin.includes('b2b')) {
+						if (this.isB2BAgent) {
 							route += '-b2b';
 						}
 
@@ -810,7 +813,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				}
 			}
 
-			if (this.Admin && this.Admin.includes('b2b')) {
+			if (this.isB2BAgent) {
 				if (this.AllClients.length === 1) {
 					this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
 				}
@@ -2044,7 +2047,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	MoveToClientCard(ClientId) {
-		if (this.Admin && this.Admin.includes('b2b')) return;
+		if (this.isB2BAgent) return;
 		if (this._ss.SpecPriceSs !== null) {
 			alert('מצטערים ארעה שגיאה,אנא נסה שנית');
 			window.location.reload();

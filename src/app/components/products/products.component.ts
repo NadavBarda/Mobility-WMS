@@ -86,7 +86,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	long;
 	alt;
 	Admin;
-	isB2B = false;
+	isB2BAgent = false;
 	ShowProfit;
 	windowHeight = 0;
 	AddProductTrueOrFalse;
@@ -310,10 +310,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.Admin = localStorage.getItem('Admin') ?? this.Admin;
 
 		if (this.Admin && this.Admin.includes('b2b')){
-			this.isB2B = true;
-		}
-
-		if (this.Admin === 'b2b') {
+			this.isB2BAgent = true;
 			this._ss.AutoMoveHovot = 1;
 		}
 
@@ -916,7 +913,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 														this._ss.MivzaA.push({
 															ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
 															FromQty: 1,
-															ToQty: 9999,
+															ToQty: 99999999,
 															PriceGet: this.OnlyRespondVAllProducts[x].Price,
 															NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
 															DiscountGet: this.OnlyRespondVAllProducts[x].discount,
@@ -950,7 +947,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 												this._ss.MivzaA.push({
 													ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
 													FromQty: 1,
-													ToQty: 9999,
+													ToQty: 99999999,
 													PriceGet: this.OnlyRespondVAllProducts[x].Price,
 													NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
 													DiscountGet: this.OnlyRespondVAllProducts[x].discount,
@@ -1188,7 +1185,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 											this._ss.MivzaA.push({
 												ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
 												FromQty: 1,
-												ToQty: 9999,
+												ToQty: 99999999,
 												PriceGet: this.OnlyRespondVAllProducts[x].Price,
 												NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
 												DiscountGet: this.OnlyRespondVAllProducts[x].discount,
@@ -1480,7 +1477,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								this._ss.MivzaA.push({
 									ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
 									FromQty: 1,
-									ToQty: 9999,
+									ToQty: 99999999,
 									PriceGet: this.OnlyRespondVAllProducts[x].Price,
 									NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
 									DiscountGet: this.OnlyRespondVAllProducts[x].discount,
@@ -1750,7 +1747,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this._ss.MivzaA.push({
 						ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
 						FromQty: 1,
-						ToQty: 9999,
+						ToQty: 99999999,
 						PriceGet: this.OnlyRespondVAllProducts[x].Price,
 						NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
 						DiscountGet: this.OnlyRespondVAllProducts[x].discount,
@@ -2332,7 +2329,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		if (this.Admin === 'b2b' && this._ss.CustomerInformation.MinimumTotalOrderB2B){
+		if (this.isB2BAgent && this._ss.CustomerInformation.MinimumTotalOrderB2B){
 
 			const shouldPrompt = /\?/.test(this._ss.CustomerInformation.MinimumTotalOrderB2B)
 
@@ -2391,7 +2388,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	MoveToClientCard() {
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
 		this._ss.BackFromClientCard = true;
-		if (this.Admin === 'b2b'){
+		if (this.isB2BAgent){
 			this._ss.AutoMoveHovot = 1
 		}
 		this.router.navigate(['client-card']);
@@ -2960,7 +2957,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	ShowMlay: { [key: number]: boolean } = {};
 
 	openSelectMlay(index: number) {
-		if (this._ss.CustomerInformation.HideStock === '4' || (this._ss.CustomerInformation.HideStock === '5' && this.Admin === 'b2b')) return;
+		if (this._ss.CustomerInformation.HideStock === '4' || (this._ss.CustomerInformation.HideStock === '5' && this.isB2BAgent)) return;
 
 		if (this.ShowMlay[index] !== true) {
 			this.ShowMlay[index] = true;
@@ -4053,7 +4050,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (
 			(BD === 1 && BP === 1) ||
 			(MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) ||
-			(this._ss.CustomerInformation.BlockCopyCustPrice === '2' && !isDiscount) ||
+			this._ss.CustomerInformation.BlockCopyCustPrice === '2' ||
 			(this._ss.CustomerInformation.ProductExtraInfo === '3' && this.Admin === 'true' && isDiscount) ||
 			this.shouldDisablePriceAndDiscountInput ||
 			this.shouldDisableChangingInputs ||

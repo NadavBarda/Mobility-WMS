@@ -1,5 +1,5 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { Router } from '@angular/router';
@@ -16,12 +16,20 @@ type filterType = {
 	templateUrl: './branches-lookup.component.html',
 	styleUrls: ['./branches-lookup.component.scss'],
 })
-export class BranchesLookupComponent implements OnInit {
+export class BranchesLookupComponent implements OnInit, OnChanges {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+
+	@Input() searchString:string|null
+
+	@Output() mikumCode = new EventEmitter<string>();
+
+	// searchString$ = new BehaviorSubject(this.searchString)
 
 	AllClients = [];
 	AllClients$ = new BehaviorSubject(this.AllClients);
 	AllClientsSearch;
+
+	mikumSelected = '';
 
 	Loading = true;
 	Date = new Date();
@@ -56,6 +64,8 @@ export class BranchesLookupComponent implements OnInit {
 		{ name: 'TPMS', value: 'tpms' },
 		{ name: 'שבת', value: 'shabat' },
 	];
+
+	isPartOfOtherPage = !location.pathname.includes('branches')
 
 	searchBranchControl = new FormControl<string>('',{nonNullable:true});
 	carTypeControl = new FormControl<string[]>([],{nonNullable:true});
@@ -94,6 +104,8 @@ export class BranchesLookupComponent implements OnInit {
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
+
+
 		this._ss.getBranches().subscribe({
 			next: (res: any) => {
 				this.AllClients = res.recordset;
@@ -105,6 +117,13 @@ export class BranchesLookupComponent implements OnInit {
 				this.history.back(	)
 			},
 		});
+	}
+
+	ngOnChanges(changes:SimpleChanges){
+		if (this.isPartOfOtherPage){
+
+			this.searchBranches(changes['searchString'].currentValue)
+		}
 	}
 
 	ngOnDestroy(): void {
@@ -121,8 +140,8 @@ export class BranchesLookupComponent implements OnInit {
 
 	AllClientsHelp;
 
-	searchBranches() {
-		this.AllClients$.next(!this.searchBranchControl.value ? this.AllClients : this.AllClients.filter(ac => (ac.mikumname && ac.mikumname.includes(this.searchBranchControl.value)) || (ac.city && ac.city.includes(this.searchBranchControl.value))));
+	searchBranches(value = this.searchBranchControl.value) {
+		this.AllClients$.next(!value ? this.AllClients : this.AllClients.filter(ac => (ac.mikumname && ac.mikumname.includes(value)) || (ac.city && ac.city.includes(value))));
 
 		if (this.carTypeControl.value.length) {
 			console.log('object');
@@ -177,6 +196,11 @@ export class BranchesLookupComponent implements OnInit {
 		this.carTypeControl.reset();
 		this.checkboxesFormGroup.reset();
 		this.AllClients$.next(this.AllClients);
+	}
+
+	handleCardClicked(value:string){
+		this.mikumSelected = value
+		this.mikumCode.emit(value);
 	}
 
 	preventInteraction(e: MatCheckboxChange) {

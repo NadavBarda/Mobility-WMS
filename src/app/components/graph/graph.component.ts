@@ -228,7 +228,7 @@ export class GraphComponent implements OnInit,OnDestroy {
 
       this._ss.GetAllAgents().pipe(takeUntil(this.destroy$)).subscribe({next:res=>{
         if (typeof res === 'object' && res.recordset){
-          return resolve(res.recordset.filter(user=>user.Admin !== 'b2b'))
+          return resolve(res.recordset.filter(user=> !['b2b','b2bL','b2bLM'].includes(user.Admin)))
         }
 
         rej()

@@ -159,8 +159,8 @@ export class LoginComponent implements OnInit {
 
 						if (
 							verifiedUser.Logged === '1' &&
-							(this._ss.CustomerInformation.CustExtra4 === '1'||
-							this._ss.CustomerInformation.CustExtra4 === '2' && verifiedUser.Admin !== 'true' && verifiedUser.Admin !== 'b2b')
+							(this._ss.CustomerInformation.CustExtra4 === '1' ||
+							(this._ss.CustomerInformation.CustExtra4 === '2' && !['b2b', 'b2bL', 'b2bLM', 'true'].includes(verifiedUser.Admin)))
 						) {
 							this.AlreadyLogged = true;
 							this.Loading = false;
@@ -221,9 +221,7 @@ export class LoginComponent implements OnInit {
 		this.showSuccessBlock = true;
 	}
 
-	loginSuccessful(){
-		
-	}
+	loginSuccessful() {}
 
 	showHideForm(): void {
 		this.showHelpForm = !this.showHelpForm;

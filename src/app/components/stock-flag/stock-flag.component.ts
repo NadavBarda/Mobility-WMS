@@ -13,7 +13,7 @@ export class StockFlagComponent {
 	@Input() product: Product;
 	@Input() Stock: number;
 	@Input() ShowMlay: boolean = false;
-	@Input() Admin:'b2b'|'true'|'false';
+	@Input() Admin:'b2b' | 'b2bL' | 'b2bLM' | 'simple' |'true'|'false' | null;
 
 	constructor(public _ss: StoreService) {}
 

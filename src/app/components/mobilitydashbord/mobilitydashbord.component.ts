@@ -114,17 +114,18 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		if (
-			this.Admin !== 'true' &&
-			this._ss.CustomerInformation.AgentSeeDashboard !== '1' &&
-			this.Admin !== 'dashboard' &&
-			this._ss.CustomerInformation.AgentSeeDashboard !== '2' &&
-			this.Admin !== 'b2bL' &&
-			this.Admin !== 'b2bLM' &&
-			!this.isAutoluxb2bDashboard
-		) {
-			this.router.navigate(['clients']);
+		// I bet this can be refactored to if one statemnt, but i'm too lazy for it right now
+		if (this.Admin === 'true' ||
+		this._ss.CustomerInformation.AgentSeeDashboard === '1'  ||
+		(this._ss.CustomerInformation.AgentSeeDashboard === '2' && this.Admin === 'dashboard') ||
+		(['b2bL','b2bLM'].includes(this.Admin) && this.isAutoluxb2bDashboard)){
+
 		} else {
+			this.router.navigate(['clients']);
+			return;
+		}
+
+
 			if (localStorage.getItem('CustNum') !== null) {
 				this._ss.CustNum = localStorage.getItem('CustNum');
 			}
@@ -214,7 +215,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 						return
 					}
 
-					
+
 
 					const splitValue = val.split(' ');
 					const arr = []
@@ -321,7 +322,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 				this.minDate = new Date(val);
 			});
-		}
+
 	}
 
 	ngOnDestroy(): void {

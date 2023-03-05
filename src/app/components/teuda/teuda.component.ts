@@ -69,6 +69,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	public AAABBB = [];
 
 	public Admin;
+	isB2BAgent = false;
+	isLeasingOrder = false;
+
+	searchString:string|null = ''
 	form: FormGroup;
 
 	public ShowProfit;
@@ -108,7 +112,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	shouldDisablePriceAndDiscountInput = false;
 	shouldDisableChangingInputs = false;
 
-	isReclamationOrder = location.href.includes('test') || (location.href.includes('localhost') && this._ss.CustomerInformation.CustNum === '10093');
+	isReclamationOrder = false;
+	// location.href.includes('test') || (location.href.includes('localhost') && this._ss.CustomerInformation.CustNum === '10093');
 
 	BODY = new FormControl<string>(null, Validators.required);
 	LOCATION = new FormControl<string>(null, Validators.required);
@@ -234,9 +239,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				},
 			});
 		}
-		if (this._ss.isLocalhost && this._ss.CustomerInformation.CustNum === '10093') {
-			this.isReclamationOrder = true;
-		}
 
 		if (this._ss.CustNum === '10348') {
 			this._ss.Heara1 = 1;
@@ -244,6 +246,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		if (localStorage.getItem('Admin') !== null) {
 			this.Admin = localStorage.getItem('Admin');
+		}
+
+		if (this.Admin && this.Admin.includes('b2b')){
+			this.isB2BAgent = true;
+			this.isLeasingOrder = ['b2bL','b2bLM'].includes(this.Admin)
 		}
 
 		if (localStorage.getItem('ShowProfit') !== null) {
@@ -386,6 +393,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 
 		this.GeneralFunction();
+
+		this.form.controls['ProductSearch'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe({next:val=>{
+			this.searchString = val
+		}})
 
 		if (localStorage.getItem('SelectHearot') === null) {
 			this._ss.SelectHearot().subscribe({
@@ -586,6 +597,12 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	public SendTeudaFunction() {
 		if (this._ss.DocType === 555) return;
+
+		if (this.isLeasingOrder && !this.mikum){
+			alert('חייב לבחור מיקום לפני שליחת תעודה')
+			return;
+		}
+
 		if (this._ss.DocType == 170 && +this.TotalSumOAllOrder < +this.AllOrder[0].TeudaRemark5) {
 			const decision = confirm('סכום התעודה אינו תואם את הסכום הנדרש. האם להמשיך בכל זאת?');
 			if (!decision) return;
@@ -1077,6 +1094,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 						if (this.AllOrder[x].Unit) {
 							delete this.AllOrder[x].Unit;
+						}
+
+						if (this.isLeasingOrder){
+							this.AllOrder[x].TeudaRemark3 = this.mikum;
 						}
 					}
 
@@ -1743,6 +1764,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	public AllProducts;
 	public SearchErrorPop;
 	public SearchProducts() {
+		if (this.isLeasingOrder) return
 		this.FormReset();
 
 		window.scrollTo(0, 0);
@@ -1870,6 +1892,12 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				return;
 			}
 		}
+	}
+
+	mikum = '';
+
+	mikumSelected(val:string){
+		this.mikum = val;
 	}
 
 	returnNewReclamationFormControl() {

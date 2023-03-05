@@ -11,9 +11,10 @@ export class ShouldStockShowPipe implements PipeTransform {
 		HideStockParameterFromCUSTOMERSDB: '0' | '1' | '2' | '3' | '4' | '5' | '6' | undefined,
 		place: 'productPopup' | 'productBrowser' | 'StockToggle1' | 'StockToggle2',
 		showMlay?: boolean,
-		admin?: 'b2b' | 'true' | 'false',
+		admin?: 'b2b' | 'b2bL' | 'b2bLM' | 'simple' | 'true' | 'false' | null,
 	): boolean {
 		const HideStock = HideStockParameterFromCUSTOMERSDB;
+		const isB2BAgent = admin && admin.includes('b2b');
 
 		if (place === 'StockToggle2' && (value === 3 || (HideStock && HideStock !== '0' && HideStock !== '1' && HideStock !== '2' && value === 0))) {
 			if (HideStock === '5' || HideStock === '6') return false;
@@ -21,18 +22,18 @@ export class ShouldStockShowPipe implements PipeTransform {
 			return !!showMlay;
 		}
 		if (place === 'StockToggle1' && (value === 3 || (HideStock && HideStock !== '0' && HideStock !== '1' && HideStock !== '2' && value === 0))) {
-			if ((HideStock === '5' && admin !== 'b2b') || HideStock === '6') return false;
+			if ((HideStock === '5' && !isB2BAgent) || HideStock === '6') return false;
 			return !showMlay;
 		}
 
 		if (place === 'productPopup' && (value === 1 || value === 6 || (HideStock !== '1' && HideStock !== '3' && HideStock !== '4' && value === 0))) {
-			if ((HideStock === '5' && admin === 'b2b') || HideStock === '6') return false;
+			if ((HideStock === '5' && isB2BAgent) || HideStock === '6') return false;
 
 			return true;
 		}
 
 		if (place === 'productBrowser' && (value === 1 || value === 6 || (HideStock !== '1' && HideStock !== '2' && HideStock !== '3' && HideStock !== '4' && value === 0))) {
-			if ((HideStock === '5' && admin === 'b2b') || HideStock === '6') return false;
+			if ((HideStock === '5' && isB2BAgent) || HideStock === '6') return false;
 
 			return true;
 		}
