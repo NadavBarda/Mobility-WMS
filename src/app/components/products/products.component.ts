@@ -324,6 +324,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.IsHistFirst = '1';
 		}
 
+		if ([89,90,91,92].includes(this._ss.DocType)){
+			this.IsHistFirst = null;
+		}
+
 		this._ss.SeeTotalPrice = localStorage.getItem('SeeTotalPrice') ?? this._ss.SeeTotalPrice;
 
 		this.productType = localStorage.getItem('view') ?? this.productType;
@@ -6129,6 +6133,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.AllProductsSearch = this.AllProductsSearch.filter(prd => set.has(prd.ProductId))
 			this.AllProducts = this.AllProducts.filter(prd => set.has(prd.ProductId))
+
+			const byDate = this.SaveSectionSearchOnlySpecPricessOrderByDate
+
+			if (byDate && byDate.length){
+				this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate.filter(prd => set.has(prd.ProductId))
+			}
 	}
 
 	handleSortProducts() {
