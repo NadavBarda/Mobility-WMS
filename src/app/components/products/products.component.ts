@@ -87,6 +87,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	alt;
 	Admin;
 	isB2BAgent = false;
+	isB2BLeasing = false;
 	ShowProfit;
 	windowHeight = 0;
 	AddProductTrueOrFalse;
@@ -311,6 +312,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (this.Admin && this.Admin.includes('b2b')){
 			this.isB2BAgent = true;
+			this.isB2BLeasing = this.Admin === 'b2bL' || this.Admin === 'b2bLM'
 			this._ss.AutoMoveHovot = 1;
 		}
 
@@ -428,6 +430,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			alert(this._ss.OneClientInfo.Hearot)
 		}
 
+
+
 		if (this._ss.SpecPriceSs !== null) {
 			this.AllProductsSearch = this._ss.SpecPriceSs;
 
@@ -441,9 +445,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.ExtraInfoClient = false;
 			setTimeout(() => {
-				this.FilterProductName();
-				this.handleSortProducts();
-				this.GeneralFunction();
+				this.postOnInitFunctions()
 			}, 200);
 		} else {
 			if (this._ss.CustomerInformation.RecvVproductsWhenEnter === '1') {
@@ -470,7 +472,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								},
 							});
 					});
-					
+
 				} catch (error) {
 					alert('לא היה ניתן לעדכן את המוצרים, אנא נסה שנית מאוחר יותר');
 					location.reload();
@@ -672,9 +674,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice;
 							}
 							setTimeout(() => {
-								this.FilterProductName();
-								this.handleSortProducts();
-								this.GeneralFunction();
+								this.postOnInitFunctions()
 							}, 200);
 						},
 						error: err => {
@@ -728,9 +728,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice;
 								}
 								setTimeout(() => {
-									this.FilterProductName();
-									this.handleSortProducts();
-									this.GeneralFunction();
+									this.postOnInitFunctions();
 								}, 200);
 							} else {
 								alert('תקלה בקבלת שריון ');
@@ -842,7 +840,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									}
 								}
 
-								if (this._ss.OneClientInfo.Cm !== '0' || [89,90,91].includes(this._ss.DocType)) {
+								if (this._ss.OneClientInfo.Cm !== '0' ) {
 									for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 										let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
 										let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
@@ -1039,9 +1037,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 								this.performance.push({ name: 'before filter', time: performance.now() });
 								setTimeout(() => {
-									this.FilterProductName();
-									this.handleSortProducts();
-									this.GeneralFunction();
+									this.postOnInitFunctions();
 								}, 200);
 							},
 							error: err => {
@@ -1270,18 +1266,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 										this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice;
 									}
 									setTimeout(() => {
-										this.FilterProductName();
-										this.handleSortProducts();
-										this.GeneralFunction();
+										this.postOnInitFunctions();
 									}, 200);
 								} else {
 									this.AllProducts = this.AllProductsSearch;
 
 									this.ExtraInfoClient = false;
 									setTimeout(() => {
-										this.FilterProductName();
-										this.handleSortProducts();
-										this.GeneralFunction();
+										this.postOnInitFunctions();
 									}, 200);
 								}
 							},
@@ -1339,9 +1331,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice;
 						}
 						setTimeout(() => {
-							this.FilterProductName();
-							this.handleSortProducts();
-							this.GeneralFunction();
+							this.postOnInitFunctions();
 						}, 200);
 					} else {
 						alert('תקלה בקבלת שריון ');
@@ -1564,9 +1554,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice;
 						}
 						setTimeout(() => {
-							this.FilterProductName();
-							this.handleSortProducts();
-							this.GeneralFunction();
+							this.postOnInitFunctions();
 						}, 200);
 					} else {
 						this.AllProducts = this.AllProductsSearch;
@@ -1574,9 +1562,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						this.ExtraInfoClient = false;
 
 						setTimeout(() => {
-							this.FilterProductName();
-							this.handleSortProducts();
-							this.GeneralFunction();
+							this.postOnInitFunctions();
 						}, 200);
 					}
 				}
@@ -1832,18 +1818,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice;
 			}
 			setTimeout(() => {
-				this.FilterProductName();
-				this.handleSortProducts();
-				this.GeneralFunction();
+				this.postOnInitFunctions();
 			}, 200);
 		} else {
 			this.AllProducts = this.AllProductsSearch;
 
 			this.ExtraInfoClient = false;
 			setTimeout(() => {
-				this.FilterProductName();
-				this.handleSortProducts();
-				this.GeneralFunction();
+				this.postOnInitFunctions();
 			}, 200);
 		}
 	}
@@ -5045,6 +5027,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	NewHearotParitWithClientId;
 
 	MoveToProductCard(ProductId, number) {
+
+		if (this.isB2BLeasing) return
+
+		this.showHideProductDetailPopup(true)
+
 		this.MinAlertChangePrice = false;
 		this.MinAlertChangeDiscount = false;
 
@@ -6113,6 +6100,35 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.shouldDisableChangingClickingFunctions = true;
 			}
 		}
+	}
+
+	postOnInitFunctions(){
+		this.FilterProductName();
+		this.handleSortProducts();
+		this.handleSpecialDoctype();
+		this.GeneralFunction();
+	}
+
+	handleSpecialDoctype(){
+		// if (this._ss.DocType !== 92) return
+
+			const ls = localStorage.getItem('DocSpecialProducts')
+
+			const specialDocProductIDs = ls ? JSON.parse(decompress(ls)) : ls;
+
+			console.log({specialDocProductIDs})
+
+			if (!specialDocProductIDs) return
+
+			const filteredWithDoctype = specialDocProductIDs
+			.filter(special => special.DocType === this._ss.DocType)
+
+			if (!filteredWithDoctype.length) return
+
+			const set = new Set(filteredWithDoctype.map(spc=>spc.ProductID))
+
+			this.AllProductsSearch = this.AllProductsSearch.filter(prd => set.has(prd.ProductId))
+			this.AllProducts = this.AllProducts.filter(prd => set.has(prd.ProductId))
 	}
 
 	handleSortProducts() {

@@ -10,7 +10,7 @@
 					<div class="header__title col" *ngIf="!isAutoluxb2bDashboard; else altTitleBlock">תמונת מצב - {{ _ss.CustomerInformation.CustName }}</div>
 					<ng-template #altTitleBlock>
 
-						<div class="header__title col">ניהול הזמנות</div>
+						<div class="header__title col">מעקב הזמנות</div>
 					</ng-template>
 					<div class="header__burger col image" (click)="Restart()" style="text-decoration: underline">
 						<b> איפוס </b>
@@ -563,7 +563,8 @@
 									<thead class="report-table__table-head">
 										<tr>
 											<th class="report-table__table-head-name">מס רכב</th>
-											<th class="report-table__table-head-code">מס תעודה</th>
+											<th class="report-table__table-head-code">הזמנת לקוח</th>
+											<th class="report-table__table-head-code">מס אישור</th>
 											<th class="report-table__table-head-quantity">מיקום הרכבה</th>
 											<th class="report-table__table-head-quantity">תאריך</th>
 											<th class="report-table__table-head-quantity">סטטוס</th>
@@ -573,7 +574,8 @@
 										<tr *ngFor="let t of autoluxDisplayArray$ | async; let index = index" >
 											<!-- [ngStyle]="{ 'box-shadow': t.TeudaStatus === 2 || t.TeudaStatus === 4 || t.TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"> -->
 											<td class="report-table__table-body-name-clickable"> {{ t.CARNUM }} </td>
-											<td class="report-table__table-body-name-clickable"> {{ t.ORDNAME }} </td>
+											<td class="report-table__table-body-name-clickable"> {{ t.LEASINGORDER }} </td>
+											<td class="report-table__table-body-name-clickable"> {{ t.CONFIRMNUM }} </td>
 											<!-- <td class="report-table__table-body-name-clickable"
 											(click)="seeTeuda(t.ORDNAME, index); document.body.classList.add('no-scroll')"> {{ t.ORDNAME }} </td> -->
 											<td class="report-table__table-body-name"> {{t.MIKUM}} </td>

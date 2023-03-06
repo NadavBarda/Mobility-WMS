@@ -12,7 +12,7 @@
 								</div>
 							</div>
 							<span class="header__basket-text" [ngClass]="{bigger:_ss.CustomerInformation.HeaderDisplay === '1'}"
-								*ngIf="this._ss.SeeTotalPrice != 1 && _ss.OneClientInfo.DSP !== 2">
+								*ngIf="this._ss.SeeTotalPrice != 1 && _ss.OneClientInfo.DSP !== 2 && !isLeasingOrder">
 								{{ this.TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}
 							</span>
 						</div>
@@ -77,7 +77,7 @@
 						<div class="order-cart-gray__block-number">{{ this.AllOrder.length }}</div>
 					</div>
 					<div class="order-cart-gray__block order-cart-gray__block_double"
-						*ngIf="_ss.SeeTotalPrice != 1 && _ss.OneClientInfo.DSP !== 2">
+						*ngIf="_ss.SeeTotalPrice != 1 && _ss.OneClientInfo.DSP !== 2 && !isLeasingOrder">
 						<div class="order-cart-gray__block-title">סכום</div>
 						<div class="order-cart-gray__block-number order-cart-gray__block-number_price">{{
 							TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}</div>
