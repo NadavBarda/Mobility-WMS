@@ -89,7 +89,7 @@
 						</div>
 					</div>
 
-					<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="_ss.CustomerInformation.CanSendEmail === '3'">
+					<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="_ss.CustomerInformation.CanSendEmail && _ss.CustomerInformation.CanSendEmail.includes('3')">
 						<div class="order-cart-gray__block-title">דוא"ל</div>
 						<form [formGroup]="form">
 							<input type="text" inputmode="email" class="order-cart-gray__block-number" formControlName="Email"/>

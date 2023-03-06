@@ -4431,14 +4431,14 @@
 					</div>
 					<div class="main-menu__col-title">חזרה</div>
 				</div> -->
-					<div class="main-menu__col" (click)="MoveToHovot()">
+					<div class="main-menu__col" *ngIf="Admin !== 'b2bL'" (click)="MoveToHovot()">
 						<div class="main-menu__col-icon image">
 							<img src="/assets/images/burger/icon-person.svg" alt="icon" />
 						</div>
 						<div class="main-menu__col-title">חובות</div>
 					</div>
 				</div>
-				<div class="main-menu__border"></div>
+				<!-- <div class="main-menu__border"></div> -->
 			</ng-template>
 
 			<div class="main-menu__border" *ngIf="!isB2BAgent"></div>
@@ -4489,7 +4489,7 @@
 
 			<div class="main-menu__border"></div>
 			<div class="main-menu__col">
-				<div class="main-menu__col-title">{{ _ss.VersionNumber + (isB2BAgent ? '-b2b-' : '-') + _ss.CustomerInformation.CustName }}</div>
+				<div class="main-menu__col-title">{{ _ss.VersionNumber + '-'+(isB2BAgent ? Admin+'-' : '') + _ss.CustomerInformation.CustName }}</div>
 			</div>
 		</div>
 	</div>

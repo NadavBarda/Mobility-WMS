@@ -144,10 +144,8 @@
 								*ngIf="ac.Hearot && ac.Hearot.replaceAll(' ', '').length"></div>
 							<div class="shop__card-block">
 								<div class="shop__card-basket shop__card-basket_refresh"
-									*ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1"
-									(click)="MoveToProductsAhzara(ac.ClientId)"></div>
-								<div class="shop__card-basket shop__card-basket_refresh"
-									*ngIf="ac.DocType === 0 || ac.AO === 1 || ac.AM === 1"></div>
+								*ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1"
+									(click)="MoveToProductsAhzara(ac)"></div>
 								<div class="shop__card-info">
 									<div class="shop__card-info-block"
 										*ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1'; else elseBlock"
@@ -240,10 +238,8 @@
 								*ngIf="ac.Hearot && ac.Hearot.replaceAll(' ', '').length"></div>
 							<div class="shop__card-block">
 								<div class="shop__card-basket shop__card-basket_refresh"
-									*ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1"
-									(click)="MoveToProductsAhzara(ac.ClientId)"></div>
-								<div class="shop__card-basket shop__card-basket_refresh"
-									*ngIf="ac.DocType === 0 || ac.AO === 1 || ac.AM === 1"></div>
+								*ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1"
+									(click)="MoveToProductsAhzara(ac)"></div>
 								<div class="shop__card-info">
 									<div class="shop__card-info-block"
 										*ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1'; else elseBlock"

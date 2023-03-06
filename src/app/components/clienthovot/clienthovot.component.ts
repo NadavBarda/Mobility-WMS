@@ -264,14 +264,14 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
 	MoveToHovEach(DocNum, i) {
 		this.LoadingHov = this.Loading1 = true;
-		
+
 		this._ss.SeeOneHovTeudaService(this.OneClientInfo.ClientId, DocNum).subscribe(
 			res => {
 				this._ss.EachClientEachHov = res;
 				this._ss.EachClientEachHov = this._ss.EachClientEachHov.recordset;
 
 				this._ss.currentlyChosenDebt = this._ss.OneClientInfoDebt[i];
-		
+
 				window.scrollTo(0, 0);
 				this.ChosenTeuda = DocNum;
 
@@ -331,7 +331,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	isEmailPickPopupOpen = false;
 
 	directToSendThroughEmail(){
-		if (this._ss.CustomerInformation.CanSendEmail === '2'){
+		if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('2')){
 			this.isEmailPickPopupOpen = true;
 			return
 		}
@@ -360,7 +360,8 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		// const to = CustEMail || CustEmail;
 
 		const to =
-		this._ss.CustomerInformation.CanSendEmail === '2' &&
+		this._ss.CustomerInformation.CanSendEmail &&
+		this._ss.CustomerInformation.CanSendEmail.includes('2') &&
 		!this.emailRadios.value &&
 		 this.emailInput.valid ? this.emailInput.value : CustEMail || CustEmail;
 

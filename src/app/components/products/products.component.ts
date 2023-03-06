@@ -470,6 +470,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								},
 							});
 					});
+					
 				} catch (error) {
 					alert('לא היה ניתן לעדכן את המוצרים, אנא נסה שנית מאוחר יותר');
 					location.reload();

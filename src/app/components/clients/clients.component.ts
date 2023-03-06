@@ -1999,7 +1999,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	MoveToProductsAhzara(ClientId) {
+	MoveToProductsAhzara(client) {
+
+		const {ClientId,DocType,AO,AM} = client
+		
+		if (DocType === 0 || AO === 1 || AM === 1)return
+
 		if (this._ss.SpecPriceSs !== null) {
 			alert('מצטערים ארעה שגיאה,אנא נסה שנית');
 			window.location.reload();
