@@ -6166,7 +6166,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	handleOnlyInPriceListParameter(){
 
-		// if (this._ss.CustomerInformation.OnlyInPriceList !== '1') return
+		if (this._ss.CustomerInformation.OnlyInClientPriceList !== '1') return
 
 
 		const priceListSet = new Set(this.FilterMehironim.map(mehiron => mehiron.it))
