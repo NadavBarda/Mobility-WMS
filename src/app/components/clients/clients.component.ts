@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, HostListener, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -780,6 +780,20 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							if (bizoim) {
 								this.bizoimOfMonth = bizoim.Tot;
 								this.bizoimReflect = bizoim.Tot > bizoim.Ltot ? 'up' : 'down'
+
+								// setTimeout(() => {
+
+								// 	if (this.virtualScroll){
+								// 		const element = this.virtualScroll.elementRef.nativeElement
+
+								// 		const {y} = element.getBoundingClientRect()
+
+								// 		element.style.height = `calc( 100vh - ${y}px)`
+
+
+								// 	}
+
+								// }, 300);
 							}
 						}
 					},
@@ -834,8 +848,24 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
 				}
 			}
+
+			// setTimeout(() => {
+
+			// 	if (this.virtualScroll){
+			// 		const element = this.virtualScroll.elementRef.nativeElement
+
+			// 		const {y} = element.getBoundingClientRect()
+
+			// 		element.style.height = `calc( 100vh - ${y}px)`
+
+
+			// 	}
+
+			// }, 300);
 		}
 	}
+
+
 
 	ngOnDestroy(): void {
 		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88) {

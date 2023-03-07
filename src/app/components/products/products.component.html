@@ -1463,7 +1463,9 @@
 					</div>
 				</div>
 				<!-- end markup for product detail popup -->
-				<cdk-virtual-scroll-viewport itemSize="644" class="example-viewport" *ngIf="productType === viewTypes.Big && windowWidth < 768">
+				<cdk-virtual-scroll-viewport itemSize="644" class="example-viewport"
+				*ngIf="productType === viewTypes.Big && windowWidth < 768"
+				>
 					<div class="order-product order-product_big" *ngIf="productType === viewTypes.Big" [style]="filterSortActive ? 'top:237px' : ''">
 						<div
 							class="order-product__item"

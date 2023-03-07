@@ -66,6 +66,8 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 	isLocal = location.hostname.includes('localhost');
 
+	isAlternativeView = true;
+
 	ngOnInit(): void {
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy, ElementRef, Input, Inject } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, ElementRef, Input, Inject, AfterViewInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
@@ -569,12 +569,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			let counter = 0;
 
-			console.log({ mehironim: this.FilterMehironim });
+			// console.log({ mehironim: this.FilterMehironim });
 
 			for (const mehiron of this.FilterMehironim) {
 				const product = productHashMap[mehiron.it];
 
-				if (product) {
+				if (!product) continue
+
+
+
 					if (product.passedCustGroup) continue;
 
 					if (this._ss.CustomerInformation.BlockCopyCustPrice !== '1') {
@@ -589,27 +592,33 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					}).format(+mehiron.dsc || 0);
 					product.CPP = mehiron.prof;
 
-					if (mehiron.groupDiscount) {
-						const isSameIDGRGroupDiscount = mehiron.groupDiscount.find(group => group.gr == product.IDGR && mehiron.pl === group.pl);
 
-						if (isSameIDGRGroupDiscount) {
-							counter++;
+					if (!mehiron.groupDiscount) continue;
 
-							//If discount is 0.0001, hack by Yossi to lock pricelist
-							product.ChangeDiscount = product.discount = +Intl.NumberFormat('he-IL', {
-								minimumFractionDigits: 0,
-								maximumFractionDigits: 2,
-							}).format(+isSameIDGRGroupDiscount.dsc || 0);
 
-							if (product.ChangeDiscount === 0) {
-								product.ChangeDiscount = product.discount = mehiron.dsc;
-							}
 
-							product.NetPrice = product.ChangePrice = product.Price * ((100 - product.ChangeDiscount) / 100);
-							product.passedCustGroup = true;
-						}
+					const isSameIDGRGroupDiscount = mehiron.groupDiscount.find(group => group.gr == product.IDGR && mehiron.pl === group.pl);
+
+					if (!isSameIDGRGroupDiscount) continue;
+
+
+
+					counter++;
+
+					//If discount is 0.0001, hack by Yossi to lock pricelist
+					product.ChangeDiscount = product.discount = +Intl.NumberFormat('he-IL', {
+						minimumFractionDigits: 0,
+						maximumFractionDigits: 2,
+					}).format(+isSameIDGRGroupDiscount.dsc || 0);
+
+					if (product.ChangeDiscount === 0) {
+						product.ChangeDiscount = product.discount = mehiron.dsc;
 					}
-				}
+
+					product.NetPrice = product.ChangePrice = product.Price * ((100 - product.ChangeDiscount) / 100);
+					product.passedCustGroup = true;
+
+
 			}
 
 			console.log('passed through groupdiscounts: ', counter);
@@ -6110,8 +6119,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.FilterProductName();
 		this.handleSortProducts();
 		this.handleSpecialDoctype();
+		this.handleOnlyInPriceListParameter();
 		this.GeneralFunction();
+
+		if (this.virtualScroll){
+			// const element = this.virtualScroll.elementRef.nativeElement
+
+			// const {y} = element.getBoundingClientRect()
+
+			// element.style.height = `calc( 100vh - ${y}px)`
+
+			// this.virtualScrollHeight = this.virtualScroll.elementRef.nativeElement.getBoundingClientRect().y
+		}
 	}
+
+	virtualScrollHeight = 0;
+
 
 	handleSpecialDoctype(){
 		// if (this._ss.DocType !== 92) return
@@ -6139,6 +6162,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if (byDate && byDate.length){
 				this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate.filter(prd => set.has(prd.ProductId))
 			}
+	}
+
+	handleOnlyInPriceListParameter(){
+
+		// if (this._ss.CustomerInformation.OnlyInPriceList !== '1') return
+
+
+		const priceListSet = new Set(this.FilterMehironim.map(mehiron => mehiron.it))
+
+		this.AllProductsSearch = this.AllProductsSearch.filter(prd => priceListSet.has(prd.ProductId))
+		this.AllProducts = this.AllProducts.filter(prd => priceListSet.has(prd.ProductId))
+
+		const byDate = this.SaveSectionSearchOnlySpecPricessOrderByDate
+
+		if (byDate && byDate.length){
+			this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate.filter(prd => priceListSet.has(prd.ProductId))
+		}
+
+		console.log('handled only in price list',priceListSet);
 	}
 
 	handleSortProducts() {
