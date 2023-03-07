@@ -101,7 +101,7 @@
 					</div>
 				</div>
 				<div class="shop__cards row" *ngIf="!isB2BAgent && this.windowWidth >= 768" >
-					<cdk-virtual-scroll-viewport itemSize="228.6" class="example-viewport" [ngStyle]="{'top.px': bizoimOfMonth ? 245 : null}">
+					<cdk-virtual-scroll-viewport itemSize="228.6" class="example-viewport" [ngStyle]="{'top.px': bizoimOfMonth ? 245 : null,height: 'calc( 100vh - ' + (bizoimOfMonth ? '245' : '218')+'px)'}">
 						<div class="shop__card" *cdkVirtualFor="let ac of AllClients; index as i">
 							<hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana"
 								[Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" />
@@ -144,10 +144,8 @@
 								*ngIf="ac.Hearot && ac.Hearot.replaceAll(' ', '').length"></div>
 							<div class="shop__card-block">
 								<div class="shop__card-basket shop__card-basket_refresh"
-									*ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1"
-									(click)="MoveToProductsAhzara(ac.ClientId)"></div>
-								<div class="shop__card-basket shop__card-basket_refresh"
-									*ngIf="ac.DocType === 0 || ac.AO === 1 || ac.AM === 1"></div>
+								*ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1"
+									(click)="MoveToProductsAhzara(ac)"></div>
 								<div class="shop__card-info">
 									<div class="shop__card-info-block"
 										*ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1'; else elseBlock"
@@ -199,7 +197,7 @@
 				</div>
 
 				<div class="shop__cards row" *ngIf="!isB2BAgent && this.windowWidth < 768">
-					<cdk-virtual-scroll-viewport itemSize="149" class="example-viewport" [ngStyle]="{'top.rem': bizoimOfMonth ? 13.1 : 9.6}">
+					<cdk-virtual-scroll-viewport itemSize="149" class="example-viewport" [ngStyle]="{'top.rem': bizoimOfMonth ? 13.1 : 9.6, height: 'calc( 100vh - ' + (bizoimOfMonth ? '13.1' : '9.6')+'rem)'}">
 						<div class="shop__card" *cdkVirtualFor="let ac of AllClients; index as i">
 							<hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana"
 								[Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" />
@@ -240,10 +238,8 @@
 								*ngIf="ac.Hearot && ac.Hearot.replaceAll(' ', '').length"></div>
 							<div class="shop__card-block">
 								<div class="shop__card-basket shop__card-basket_refresh"
-									*ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1"
-									(click)="MoveToProductsAhzara(ac.ClientId)"></div>
-								<div class="shop__card-basket shop__card-basket_refresh"
-									*ngIf="ac.DocType === 0 || ac.AO === 1 || ac.AM === 1"></div>
+								*ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1"
+									(click)="MoveToProductsAhzara(ac)"></div>
 								<div class="shop__card-info">
 									<div class="shop__card-info-block"
 										*ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1'; else elseBlock"

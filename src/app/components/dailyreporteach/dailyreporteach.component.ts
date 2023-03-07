@@ -220,7 +220,7 @@ export class DailyreporteachComponent implements OnInit {
         ArizotPrice: 0,
         ItemBarcode: this._ss.TeudotDetailsEach[x].ItemBarcode,
         TeudaItemRemark: this._ss.TeudotDetailsEach[x].TeudaItemRemark,
-        TeudaRemark: "תעודה משוכפלת",
+        TeudaRemark: this.TeudotDetailsEach[x].TeudaRemark,
         ChangePrice: this._ss.TeudotDetailsEach[x].ChangePrice,
         ChangeDiscount: this._ss.TeudotDetailsEach[x].ChangeDiscount,
         ItemPicName: this._ss.TeudotDetailsEach[x].ItemPicName,

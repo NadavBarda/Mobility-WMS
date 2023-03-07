@@ -89,6 +89,19 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			this.refrenceNums = this.DebtArray.map(deb => deb.debtObject.DebtDocNum).join(', ') + '.';
 		}
 
+		if (this.OneClientInfo.CustAccountNum){
+			this.chequeForm.controls.accountNumber.setValue(this.OneClientInfo.CustAccountNum)
+		}
+
+		if (this.OneClientInfo.CustBank){
+
+			this.chequeForm.controls.bank.setValue(this.OneClientInfo.CustBank)
+		}
+
+		if (this.OneClientInfo.CustBranch){
+			this.chequeForm.controls.branch.setValue(this.OneClientInfo.CustBranch)
+		}
+
 		console.log({ info: this.OneClientInfo, debts: this.DebtArray });
 	}
 

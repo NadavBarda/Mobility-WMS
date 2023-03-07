@@ -81,8 +81,16 @@ export class LoginComponent implements OnInit {
 		document.getElementById('customernumber').style.border = null;
 	}
 
-	public Login() {
+	public Login(bool = false) {
 		this.AlreadyLogged = false;
+
+		if (this.isLocalhost && bool){
+			this.form.setValue({
+				AgentId:'10',
+			Password: '0',
+			CustomerNumber:'.30000',
+			})
+		}
 
 		const [customerNumberInput, agentIdInput, passwordInput] = ['CustomerNumber', 'AgentId', 'Password'].map(key => this.form.controls[key].value);
 

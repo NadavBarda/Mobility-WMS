@@ -85,7 +85,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V628.9"
+   VersionNumber = "V629"
 
    SaveTeudotDohot = null
 
@@ -1395,6 +1395,9 @@ export class StoreService {
     return this.http.get(`${this.CustomerInformation.CustServer}/mobil/alt-dashboard/${agent}`)
   }
 
+  getDocSpecialProducts(agent = this.AgentIdConnected, company = this.CompanyNum){
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-products/doc-special/${agent}/${company}`)
+  }
 
   //=====================================================================================================================================================================================================================================================================>
   //DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD

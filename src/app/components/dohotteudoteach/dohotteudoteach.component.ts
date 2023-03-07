@@ -30,7 +30,8 @@ export class DohotteudoteachComponent implements OnInit {
 
   ngOnInit(): void {
     if (this._ss.TeudotDetailsEach === undefined) {
-      this.router.navigate(['dohot-teudot']);
+      // this.router.navigate(['dohot-teudot']);
+      history.back();
     } else {
       this.TeudotDetailsEach = this._ss.TeudotDetailsEach;
 
@@ -90,8 +91,8 @@ export class DohotteudoteachComponent implements OnInit {
         YehidotPrice: 0,
         ArizotPrice: 0,
         ItemBarcode: this._ss.TeudotDetailsEach[x].ItemBarcode,
-        TeudaItemRemark: '',
-        TeudaRemark: '',
+        TeudaItemRemark: this._ss.TeudotDetailsEach[x].TeudaItemRemark || '',
+        TeudaRemark: this._ss.TeudotDetailsEach[x].TeudaRemark || '',
         ChangePrice: this._ss.TeudotDetailsEach[x].TeudaItemNetPrice,
         ChangeDiscount: this._ss.TeudotDetailsEach[x].TeudaItemDiscount,
         ItemPicName: this._ss.TeudotDetailsEach[x].ItemPicName,

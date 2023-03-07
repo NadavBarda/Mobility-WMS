@@ -30,6 +30,7 @@
 								<th class="report-table__table-head-name" style="width: 150px">יחידות</th>
 								<th class="report-table__table-head-name" style="width: 150px">אריזות</th>
 								<th class="report-table__table-head-name" style="width: 150px">מחיר יחידה</th>
+								<th class="report-table__table-head-name" style="width: 150px">מחיר נטו</th>
 								<th class="report-table__table-head-name" style="width: 150px">סכום</th>
 							</tr>
 						</thead>
@@ -48,6 +49,11 @@
 									[style.fontWeight]="shouldColorRedAndBolden ? '600' : null"
 									[style.color]="shouldColorRedAndBolden ? 'red' : null">
 									{{ eceo.DocPrice | number : '1.0-2' }}
+								</td>
+								<td class="report-table__table-body-name" style="width: 150px"
+									[style.fontWeight]="shouldColorRedAndBolden ? '600' : null"
+									[style.color]="shouldColorRedAndBolden ? 'red' : null">
+									{{ (eceo.DocPrice * (1 - (eceo.DocDiscount / 100))) | number : '1.0-2' }}
 								</td>
 								<td class="report-table__table-body-name" style="width: 150px"
 									[style.fontWeight]="shouldColorRedAndBolden ? '600' : null"

@@ -692,6 +692,8 @@
 					-moz-appearance: textfield;
 					appearance: textfield;
 					padding-top: 1px;
+					display: grid;
+					place-items: center;
 
 					&::-webkit-outer-spin-button,
 					&::-webkit-inner-spin-button {
@@ -2372,7 +2374,7 @@ tr:nth-child(even) {
 input:disabled{
 	background:rgb(89 0 0 / 25%);
 	border:none !important;
-	
+
 	&::placeholder{
 		color:#244e00;
 	}

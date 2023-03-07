@@ -66,6 +66,8 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 	isLocal = location.hostname.includes('localhost');
 
+	isAlternativeView = false;
+
 	ngOnInit(): void {
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
@@ -76,6 +78,9 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 		this._ss.CompanyNumForDuplicate = null;
 
+		if (this._ss.CustomerInformation.DisplayDohotTeudot === '1'){
+			this.isAlternativeView = true;
+		}
 		window.scrollTo(0, 0);
 
 		this._ss.Betipul = 0;

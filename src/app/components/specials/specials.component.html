@@ -236,7 +236,7 @@
 						<th style="min-width: 50px">יחידות</th>
 						<th style="min-width: 50px">מחיר</th>
 						<th style="min-width: 50px">בונוס</th>
-						<th style="min-width: 50px">מחק</th>
+						<th style="min-width: 50px" *ngIf="!isEdittingSpecial">מחק</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -265,10 +265,10 @@
 								<input matInput type="number" [placeholder]="''+product.TeudaBonusQuantity" min="0" (keyup)="productInputsChanged('TeudaBonusQuantity',$event, i)" />
 							</mat-form-field>
 						</td>
-						<td>
-							<!-- <button mat-icon-button (click)="isEdittingSpecial ? removeItemFromDB(product) : removeItem(i)">
+						<td *ngIf="!isEdittingSpecial">
+							<button mat-icon-button (click)="removeItem(i)">
 								<mat-icon color="primary">delete</mat-icon>
-							</button> -->
+							</button>
 						</td>
 					</tr>
 				</tbody>

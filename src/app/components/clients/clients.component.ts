@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, HostListener, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -661,7 +661,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => reject())))
 						.subscribe({
 							next: (res: any) => {
-								if (this.ManualUpdate !== 'false' && !res.recordset) return reject();
+								if (this.ManualUpdate !== 'false' && !res.recordset) return resolve();
 
 								localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
 
@@ -676,7 +676,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				await new Promise<void>((resolve, reject) => {
 					this._ss
 						.GetCustInfo(this._ss.CustomerInformation.CustNum)
-						.pipe(catchError(() => throwError(() => reject())))
+						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
 								if (!res.recordset || !res.recordset.length) return reject();
@@ -694,10 +694,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				await new Promise<void>((resolve, reject) => {
 					this._ss
 						.GetGroupDiscounts()
-						.pipe(catchError(() => throwError(() => reject())))
+						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (this.ManualUpdate !== 'false' && !res.recordset) return reject();
+								if (this.ManualUpdate !== 'false' && !res.recordset) return resolve();
 
 								localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(res.recordset)));
 
@@ -711,33 +711,49 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				await new Promise<void>((resolve, reject) => {
 					this._ss
 						.SelectHearot(this._ss.CompanyNum)
-						.pipe(catchError(() => throwError(() => reject())))
+						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
+								if (this.ManualUpdate !== 'false' && !res.recordset) return resolve();
+
 								this._ss.selectHearotForTeuda = [];
 								this._ss.selectHearotForTeuda = res.recordset;
 
 								localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
 
-								this.Status = 'מייד מסיימים...';
-								setTimeout(() => {
-									if (this._ss.isMovingToDohot) {
-										let route = 'dohot';
+								resolve();
+							},
+						});
+				});
 
-										if (this.isB2BAgent) {
-											route += '-b2b';
-										}
-
-										this.router.navigate([route], { replaceUrl: true });
-										return;
-									}
-									window.location.reload();
-								}, 1000);
+				await new Promise<void>((resolve, reject) => {
+					this._ss
+						.getDocSpecialProducts()
+						.pipe(catchError(() => throwError(() => resolve())))
+						.subscribe({
+							next: (res: any) => {
+								localStorage.setItem('DocSpecialProducts', compress(JSON.stringify(res.recordset)));
 
 								resolve();
 							},
 						});
 				});
+
+				this.Status = 'מייד מסיימים...';
+				setTimeout(() => {
+					if (this._ss.isMovingToDohot) {
+						let route = 'dohot';
+
+						if (this.isB2BAgent) {
+							route += '-b2b';
+						}
+
+						this.router.navigate([route], { replaceUrl: true });
+						return;
+					}
+					window.location.reload();
+				}, 700);
+
 			} catch (error) {
 				this.Status = 'מייד מסיימים...';
 
@@ -764,6 +780,20 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							if (bizoim) {
 								this.bizoimOfMonth = bizoim.Tot;
 								this.bizoimReflect = bizoim.Tot > bizoim.Ltot ? 'up' : 'down'
+
+								// setTimeout(() => {
+
+								// 	if (this.virtualScroll){
+								// 		const element = this.virtualScroll.elementRef.nativeElement
+
+								// 		const {y} = element.getBoundingClientRect()
+
+								// 		element.style.height = `calc( 100vh - ${y}px)`
+
+
+								// 	}
+
+								// }, 300);
 							}
 						}
 					},
@@ -818,8 +848,24 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
 				}
 			}
+
+			// setTimeout(() => {
+
+			// 	if (this.virtualScroll){
+			// 		const element = this.virtualScroll.elementRef.nativeElement
+
+			// 		const {y} = element.getBoundingClientRect()
+
+			// 		element.style.height = `calc( 100vh - ${y}px)`
+
+
+			// 	}
+
+			// }, 300);
 		}
 	}
+
+
 
 	ngOnDestroy(): void {
 		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88) {
@@ -1999,7 +2045,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	MoveToProductsAhzara(ClientId) {
+	MoveToProductsAhzara(client) {
+
+		const {ClientId,DocType,AO,AM} = client
+
+		if (DocType === 0 || AO === 1 || AM === 1)return
+
 		if (this._ss.SpecPriceSs !== null) {
 			alert('מצטערים ארעה שגיאה,אנא נסה שנית');
 			window.location.reload();

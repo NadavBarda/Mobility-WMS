@@ -163,7 +163,7 @@ export class ClientteudoteachComponent implements OnInit {
         ArizotPrice: 0,
         ItemBarcode: this.canReplicateTeuda[x].ItemBarcode,
         TeudaItemRemark: this.canReplicateTeuda[x].TeudaItemRemark,
-        TeudaRemark: "תעודה משוכפלת",
+        TeudaRemark: this.canReplicateTeuda[x].TeudaRemark,
         ChangePrice: this.canReplicateTeuda[x].ChangePrice,
         ChangeDiscount: this.canReplicateTeuda[x].ChangeDiscount,
         ItemPicName: this.canReplicateTeuda[x].ItemPicName,
