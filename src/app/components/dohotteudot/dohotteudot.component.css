@@ -152,6 +152,13 @@
   overflow-x: auto;
 }
 
+@media screen and (min-width:500px) {
+.report-table__row__alternate{
+  justify-content: center;
+
+}
+}
+
 .report-table__row_between {
   align-items: center;
   justify-content: space-between;
@@ -241,6 +248,12 @@
   width: 100%;
   margin: 0;
   table-layout: fixed;
+}
+
+@media screen and (min-width:500px) {
+  .report-table__table-alternate{
+    width:auto;
+  }
 }
 
 .report-table__table-head {
@@ -911,7 +924,7 @@
 }
 
 .body-tr{
-height: 6rem;
+height: 7rem;
 position: relative;
 }
 
@@ -926,7 +939,7 @@ position: relative;
 .absolute.name{
   top: 0;
   font-weight: 700;
-  width: 100%;
+  width: 90vw;
 }
 
 .absolute.remark{

@@ -146,6 +146,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	shouldDisableChangingInputs = false;
 	shouldDisableChangingClickingFunctions = false;
 
+	isDuplicateOrder = false;
+	duplicateOrderTeudaRemark = '';
+
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
 		this.performance.push({ name: 'products', time: performance.now() });
@@ -310,9 +313,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.Admin = localStorage.getItem('Admin') ?? this.Admin;
 
-		if (this.Admin && this.Admin.includes('b2b')){
+		if (this.Admin && this.Admin.includes('b2b')) {
 			this.isB2BAgent = true;
-			this.isB2BLeasing = this.Admin === 'b2bL' || this.Admin === 'b2bLM'
+			this.isB2BLeasing = this.Admin === 'b2bL' || this.Admin === 'b2bLM';
 			this._ss.AutoMoveHovot = 1;
 		}
 
@@ -324,7 +327,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.IsHistFirst = '1';
 		}
 
-		if ([89,90,91,92].includes(this._ss.DocType)){
+		if ([89, 90, 91, 92].includes(this._ss.DocType)) {
 			this.IsHistFirst = null;
 		}
 
@@ -336,8 +339,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const isAnOrder = localStorage.getItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
 
-		if (isAnOrder !== null) {
+		if (isAnOrder) {
 			this.AllOrder = this.AllOrderSwitch = JSON.parse(isAnOrder);
+			const dup = this.AllOrder.find(ao => ao.DuplicateOrder === 'true');
+
+			if (dup){
+				this.isDuplicateOrder = true;
+				this.duplicateOrderTeudaRemark = dup.TeudaRemark
+			}
 		}
 
 		if (!this._ss.allGroupDiscounts.length) {
@@ -430,11 +439,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.online = false;
 		}
 
-		if (this._ss.CustomerInformation.AlertHearotWhenEnter === '1' && this._ss.OneClientInfo.Hearot){
-			alert(this._ss.OneClientInfo.Hearot)
+		if (this._ss.CustomerInformation.AlertHearotWhenEnter === '1' && this._ss.OneClientInfo.Hearot) {
+			alert(this._ss.OneClientInfo.Hearot);
 		}
-
-
 
 		if (this._ss.SpecPriceSs !== null) {
 			this.AllProductsSearch = this._ss.SpecPriceSs;
@@ -449,7 +456,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.ExtraInfoClient = false;
 			setTimeout(() => {
-				this.postOnInitFunctions()
+				this.postOnInitFunctions();
 			}, 200);
 		} else {
 			if (this._ss.CustomerInformation.RecvVproductsWhenEnter === '1') {
@@ -476,7 +483,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								},
 							});
 					});
-
 				} catch (error) {
 					alert('לא היה ניתן לעדכן את המוצרים, אנא נסה שנית מאוחר יותר');
 					location.reload();
@@ -574,51 +580,42 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			for (const mehiron of this.FilterMehironim) {
 				const product = productHashMap[mehiron.it];
 
-				if (!product) continue
+				if (!product) continue;
 
+				if (product.passedCustGroup) continue;
 
+				if (this._ss.CustomerInformation.BlockCopyCustPrice !== '1') {
+					product.ShowPrice = product.Price = mehiron.prc;
+				}
 
-					if (product.passedCustGroup) continue;
+				product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100);
+				product.MinPrice = mehiron.mn;
+				product.discount = +Intl.NumberFormat('he-IL', {
+					minimumFractionDigits: 0,
+					maximumFractionDigits: 2,
+				}).format(+mehiron.dsc || 0);
+				product.CPP = mehiron.prof;
 
-					if (this._ss.CustomerInformation.BlockCopyCustPrice !== '1') {
-						product.ShowPrice = product.Price = mehiron.prc;
-					}
+				if (!mehiron.groupDiscount) continue;
 
-					product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100);
-					product.MinPrice = mehiron.mn;
-					product.discount = +Intl.NumberFormat('he-IL', {
-						minimumFractionDigits: 0,
-						maximumFractionDigits: 2,
-					}).format(+mehiron.dsc || 0);
-					product.CPP = mehiron.prof;
+				const isSameIDGRGroupDiscount = mehiron.groupDiscount.find(group => group.gr == product.IDGR && mehiron.pl === group.pl);
 
+				if (!isSameIDGRGroupDiscount) continue;
 
-					if (!mehiron.groupDiscount) continue;
+				counter++;
 
+				//If discount is 0.0001, hack by Yossi to lock pricelist
+				product.ChangeDiscount = product.discount = +Intl.NumberFormat('he-IL', {
+					minimumFractionDigits: 0,
+					maximumFractionDigits: 2,
+				}).format(+isSameIDGRGroupDiscount.dsc || 0);
 
+				if (product.ChangeDiscount === 0) {
+					product.ChangeDiscount = product.discount = mehiron.dsc;
+				}
 
-					const isSameIDGRGroupDiscount = mehiron.groupDiscount.find(group => group.gr == product.IDGR && mehiron.pl === group.pl);
-
-					if (!isSameIDGRGroupDiscount) continue;
-
-
-
-					counter++;
-
-					//If discount is 0.0001, hack by Yossi to lock pricelist
-					product.ChangeDiscount = product.discount = +Intl.NumberFormat('he-IL', {
-						minimumFractionDigits: 0,
-						maximumFractionDigits: 2,
-					}).format(+isSameIDGRGroupDiscount.dsc || 0);
-
-					if (product.ChangeDiscount === 0) {
-						product.ChangeDiscount = product.discount = mehiron.dsc;
-					}
-
-					product.NetPrice = product.ChangePrice = product.Price * ((100 - product.ChangeDiscount) / 100);
-					product.passedCustGroup = true;
-
-
+				product.NetPrice = product.ChangePrice = product.Price * ((100 - product.ChangeDiscount) / 100);
+				product.passedCustGroup = true;
 			}
 
 			console.log('passed through groupdiscounts: ', counter);
@@ -687,7 +684,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice;
 							}
 							setTimeout(() => {
-								this.postOnInitFunctions()
+								this.postOnInitFunctions();
 							}, 200);
 						},
 						error: err => {
@@ -853,7 +850,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									}
 								}
 
-								if (this._ss.OneClientInfo.Cm !== '0' ) {
+								if (this._ss.OneClientInfo.Cm !== '0') {
 									for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 										let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
 										let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
@@ -1144,7 +1141,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 										}
 									}
 
-									if (this._ss.OneClientInfo.Cm !== '0' || [89,90,91].includes(this._ss.DocType)) {
+									if (this._ss.OneClientInfo.Cm !== '0') {
 										for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 											let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
 											let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
@@ -1430,7 +1427,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 						}
 
-						if (this._ss.OneClientInfo.Cm !== '0' || [89,90,91].includes(this._ss.DocType)) {
+						if (this._ss.OneClientInfo.Cm !== '0') {
 							for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 								let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
 								let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
@@ -1592,8 +1589,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.cleanupOrFilterOrder();
 	}
 
-	cleanupOrFilterOrder(){
-
+	cleanupOrFilterOrder() {
 		if (this._ss.OneClientInfo) {
 			const { ClientId, company } = this._ss.OneClientInfo;
 
@@ -1696,7 +1692,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 
-			if (this._ss.OneClientInfo.Cm !== '0' || [89,90,91].includes(this._ss.DocType)) {
+			if (this._ss.OneClientInfo.Cm !== '0') {
 				for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 					let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
 					let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
@@ -1978,8 +1974,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-
-
 	CloseProductKmotPop() {
 		this.ProductPackOptionsPop = false;
 	}
@@ -2234,7 +2228,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const arrayToSearch = this.ItemExtraOneSearch;
 
-
 		const arrayForDisplay = this.ItemExtraOne;
 
 		if (!searchInputValue) {
@@ -2325,27 +2318,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		if (this.isB2BAgent && this._ss.CustomerInformation.MinimumTotalOrderB2B){
+		if (this.isB2BAgent && this._ss.CustomerInformation.MinimumTotalOrderB2B) {
+			const shouldPrompt = /\?/.test(this._ss.CustomerInformation.MinimumTotalOrderB2B);
 
-			const shouldPrompt = /\?/.test(this._ss.CustomerInformation.MinimumTotalOrderB2B)
+			const shouldCalculateCustDiscount = /%/.test(this._ss.CustomerInformation.MinimumTotalOrderB2B);
 
-			const shouldCalculateCustDiscount = /%/.test(this._ss.CustomerInformation.MinimumTotalOrderB2B)
+			const calc: string | number = shouldCalculateCustDiscount ? this._ss.OneClientInfo.CustDiscount : 0;
 
-			const calc:string|number = shouldCalculateCustDiscount ? this._ss.OneClientInfo.CustDiscount : 0
+			const checkAgainst: string = this._ss.CustomerInformation.MinimumTotalOrderB2B.replace(/%\?/g, '');
 
-			const checkAgainst:string = this._ss.CustomerInformation.MinimumTotalOrderB2B.replace(/%\?/g,'')
-
-			if ((this.TotalSumOAllOrder * (1 - (+calc / 100))) < +checkAgainst){
-
-				if (shouldPrompt){
-					const q = prompt('סכום התעודה קטן מסכום מינימום הנדרש, האם להמשיך?')
-					if (!q) return
+			if (this.TotalSumOAllOrder * (1 - +calc / 100) < +checkAgainst) {
+				if (shouldPrompt) {
+					const q = prompt('סכום התעודה קטן מסכום מינימום הנדרש, האם להמשיך?');
+					if (!q) return;
 				} else {
-					alert('סכום התעודה קטן מהסכום המינימלי: ' + checkAgainst + '. אנא הוסף מוצרים כדי להשלים את התעודה.')
+					alert('סכום התעודה קטן מהסכום המינימלי: ' + checkAgainst + '. אנא הוסף מוצרים כדי להשלים את התעודה.');
 				}
-
 			}
-
 		}
 
 		if (this._ss.OrderInProcess === false) {
@@ -2370,7 +2359,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.router.navigate(['clients']);
 	}
 
-	MoveToHovot(){
+	MoveToHovot() {
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
 		this._ss.BackFromClientCard = true;
 
@@ -2384,8 +2373,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	MoveToClientCard() {
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
 		this._ss.BackFromClientCard = true;
-		if (this.isB2BAgent){
-			this._ss.AutoMoveHovot = 1
+		if (this.isB2BAgent) {
+			this._ss.AutoMoveHovot = 1;
 		}
 		this.router.navigate(['client-card']);
 	}
@@ -2815,7 +2804,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.ChoosenSection = 'פופולרי';
 
-
 			localStorage.setItem('SeeDateOrNumOfTimes', 'false');
 
 			this.SearchProducts();
@@ -2829,7 +2817,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.ChoosenSection = 'תאריך';
 
-
 			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0);
 
 			this.SearchProducts();
@@ -2840,7 +2827,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0);
 
-			this.ChoosenSection = 'א\'-ב\'';
+			this.ChoosenSection = "א'-ב'";
 			this.SearchProducts();
 		}
 
@@ -2903,15 +2890,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 100);
 	}
 
-	handleLastBoughtOnFilter(range:30|60){
-
-		const dateRange = new Date(new Date().getTime() - (1000 * 60 * 60 * 24 * range))
-		this.AllProducts = this.AllProductsSearch.filter(ap => new Date((ap.DocCreateDateDisplay && ap.DocCreateDateDisplay.split('-').reverse().join('-')) || 0).getTime() < dateRange.getTime() && ap.docquantity > 0)
+	handleLastBoughtOnFilter(range: 30 | 60) {
+		const dateRange = new Date(new Date().getTime() - 1000 * 60 * 60 * 24 * range);
+		this.AllProducts = this.AllProductsSearch.filter(
+			ap => new Date((ap.DocCreateDateDisplay && ap.DocCreateDateDisplay.split('-').reverse().join('-')) || 0).getTime() < dateRange.getTime() && ap.docquantity > 0,
+		);
 
 		// this.AllClients.sort((a,b) => new Date(b.Ldt || 0).getTime() - new Date(a.Ldt || 0).getTime())
 
 		// this._ss.AllClientsHoldSearch = range+' יום';
-
 	}
 
 	show: { [key: number]: boolean } = {};
@@ -3191,7 +3178,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (
 			(BD === 1 && BP === 1) ||
-
 			this._ss.CustomerInformation.BlockCopyCustPrice === '1' ||
 			(MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) ||
 			this.shouldDisablePriceAndDiscountInput ||
@@ -3231,11 +3217,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					YehidotPrice: 0,
 					ArizotPrice: 0,
 					TeudaItemRemark: '',
-					TeudaRemark: '',
+					TeudaRemark: this.duplicateOrderTeudaRemark || '',
 					ChangeDiscount: 0,
 					Ptve: this._ss.VersionNumber,
 					Duplicate: 'false',
-					DuplicateOrder: 'false',
+					DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
 					IfChangePriceOrDisc: 1,
 					ChangePrice: DocNetPrice,
 					Price: DocNetPrice,
@@ -3404,12 +3390,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				ArizotPrice: this.AddArizot * (ItemPack * this.HelpCantChangeAdd),
 				ItemBarcode: ItemBarcode,
 				TeudaItemRemark: this.form.controls['NewProductAddHeara'].value,
-				TeudaRemark: '',
+				TeudaRemark: this.duplicateOrderTeudaRemark || '',
+
 				ChangePrice: this.HelpCantChangeAdd,
 				ChangeDiscount: this.AddAhuz,
 				Ptve: this._ss.VersionNumber,
 				Duplicate: ProductId,
-				DuplicateOrder: 'false',
+				DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+
 				IfChangePriceOrDisc: 0,
 				PriceInInput: this.form.controls['NewProductAddPrice'].value,
 			});
@@ -3511,12 +3499,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					YehidotPrice: 0,
 					ArizotPrice: 0,
 					TeudaItemRemark: '',
-					TeudaRemark: '',
+					TeudaRemark: this.duplicateOrderTeudaRemark || '',
+
 					ChangePrice: MinPrice,
 					ChangeDiscount: 0,
 					Ptve: this._ss.VersionNumber,
 					Duplicate: 'false',
-					DuplicateOrder: 'false',
+					DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+
 					IfChangePriceOrDisc: 1,
 					PriceInInput: MinPrice,
 				});
@@ -3635,12 +3625,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					YehidotPrice: Price * docquantity,
 					ArizotPrice: 0,
 					TeudaItemRemark: '',
-					TeudaRemark: '',
+					TeudaRemark: this.duplicateOrderTeudaRemark || '',
+
 					ChangePrice: 0,
 					ChangeDiscount: 0,
 					Ptve: this._ss.VersionNumber,
 					Duplicate: 'false',
-					DuplicateOrder: 'false',
+					DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+
 					IfChangePriceOrDisc: 0,
 					PriceInInput: Price,
 				});
@@ -3788,12 +3780,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					YehidotPrice: 0,
 					ArizotPrice: 0,
 					TeudaItemRemark: '',
-					TeudaRemark: '',
+					TeudaRemark: this.duplicateOrderTeudaRemark || '',
+
 					ChangePrice: changePriceInput.value,
 					ChangeDiscount: this.dis,
 					Ptve: this._ss.VersionNumber,
 					Duplicate: 'false',
-					DuplicateOrder: 'false',
+					DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+
 					IfChangePriceOrDisc: 1,
 					PriceInInput: changePriceInput.value,
 					StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
@@ -3950,12 +3944,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					YehidotPrice: 0,
 					ArizotPrice: 0,
 					TeudaItemRemark: '',
-					TeudaRemark: '',
+					TeudaRemark: this.duplicateOrderTeudaRemark || '',
+
 					ChangePrice: Price - this.PriceAhoz,
 					ChangeDiscount: this.form.controls['ChangeDiscount'].value,
 					Ptve: this._ss.VersionNumber,
 					Duplicate: 'false',
-					DuplicateOrder: 'false',
+					DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+
 					IfChangePriceOrDisc: 2,
 					PriceInInput: Price,
 				});
@@ -4089,12 +4085,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					YehidotPrice: 0,
 					ArizotPrice: 0,
 					TeudaItemRemark: '',
-					TeudaRemark: '',
+					TeudaRemark: this.duplicateOrderTeudaRemark || '',
+
 					ChangePrice: DocNetPrice,
 					ChangeDiscount: 0,
 					Ptve: this._ss.VersionNumber,
 					Duplicate: 'false',
-					DuplicateOrder: 'false',
+					DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+
 					IfChangePriceOrDisc: 1,
 					PriceInInput: Price,
 				};
@@ -4208,12 +4206,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					YehidotPrice: 0,
 					ArizotPrice: 0,
 					TeudaItemRemark: this.form.controls['HearaForProduct'].value,
-					TeudaRemark: '',
+					TeudaRemark: this.duplicateOrderTeudaRemark || '',
+
 					ChangePrice: 0,
 					ChangeDiscount: 0,
 					Ptve: this._ss.VersionNumber,
 					Duplicate: 'false',
-					DuplicateOrder: 'false',
+					DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+
 					IfChangePriceOrDisc: 0,
 					PermPrice: Price,
 					PriceInInput: Price,
@@ -4273,10 +4273,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					ChangePrice: 0,
 					ChangeDiscount: 0,
 					IfChangePriceOrDisc: 0,
-					TeudaRemark: '',
+					TeudaRemark: this.duplicateOrderTeudaRemark || '',
+
 					Duplicate: 'false',
 					TeudaItemRemark: '',
-					DuplicateOrder: 'false',
+					DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+
 					TeudaBonusQuantity: this.form.controls['Bonus'].value,
 					Ptve: this._ss.VersionNumber,
 					PermPrice: Price,
@@ -4364,10 +4366,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					TeudaBonusQuantity: 0,
 					IfChangePriceOrDisc: 0,
 					TeudaBonusPackQuantity: 0,
-					TeudaRemark: '',
+					TeudaRemark: this.duplicateOrderTeudaRemark || '',
+
 					Duplicate: 'false',
 					TeudaItemRemark: '',
-					DuplicateOrder: 'false',
+					DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+
 					Ptve: this._ss.VersionNumber,
 					YehidotPrice: Price,
 					PriceInInput: Price,
@@ -4532,10 +4536,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						IfChangePriceOrDisc: 0,
 						ArizotPrice: Price * ItemPack,
 						TeudaItemRemark: '',
-						TeudaRemark: '',
+						TeudaRemark: this.duplicateOrderTeudaRemark || '',
+
 						Ptve: this._ss.VersionNumber,
 						Duplicate: 'false',
-						DuplicateOrder: 'false',
+						DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+
 						PermPrice: Price,
 						PriceInInput: Price,
 						StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
@@ -4705,10 +4711,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						TeudaBonusQuantity: 0,
 						IfChangePriceOrDisc: 0,
 						TeudaBonusPackQuantity: 0,
-						TeudaRemark: '',
+						TeudaRemark: this.duplicateOrderTeudaRemark || '',
+
 						TeudaItemRemark: '',
 						Duplicate: 'false',
-						DuplicateOrder: 'false',
+						DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
 						Ptve: this._ss.VersionNumber,
 						TeudaQuantity: yehidotInput.value,
 						YehidotPrice: Price * yehidotInput.value,
@@ -4858,20 +4865,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				YehidotInput.reset();
 				ArizotInput.reset();
 			} else {
-				this.AllOrder.push({
-					Stock,
-					ProductId,
-					Product_Name,
-					Price,
-					ItemPack,
-					ItemBarcode,
-					ItemPicName,
-					BD,
-					BP,
-					BM,
-					MinPrice,
-					qt,
-					BS,
+				this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
 					ChangePrice: 0,
 					YehidotPrice: 0,
 					TeudaQuantity: 0,
@@ -4879,10 +4873,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					TeudaBonusQuantity: 0,
 					IfChangePriceOrDisc: 0,
 					TeudaBonusPackQuantity: 0,
-					TeudaRemark: '',
+					TeudaRemark: this.duplicateOrderTeudaRemark || '',
+
 					TeudaItemRemark: '',
 					Duplicate: 'false',
-					DuplicateOrder: 'false',
+					DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
 					PermPrice: Price,
 					PriceInInput: Price,
 					Ptve: this._ss.VersionNumber,
@@ -5040,10 +5035,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	NewHearotParitWithClientId;
 
 	MoveToProductCard(ProductId, number) {
+		if (this.isB2BLeasing) return;
 
-		if (this.isB2BLeasing) return
-
-		this.showHideProductDetailPopup(true)
+		this.showHideProductDetailPopup(true);
 
 		this.MinAlertChangePrice = false;
 		this.MinAlertChangeDiscount = false;
@@ -6054,9 +6048,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			maxHeight: '80vh',
 		});
 
-		if (!this.showProductDetailPopup){
-
-
+		if (!this.showProductDetailPopup) {
 			const sub = this.dialog.afterAllClosed.subscribe(() => {
 				this.testpop = null;
 				sub.unsubscribe();
@@ -6115,72 +6107,65 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	postOnInitFunctions(){
+	postOnInitFunctions() {
 		this.FilterProductName();
 		this.handleSortProducts();
 		this.handleSpecialDoctype();
 		this.handleOnlyInPriceListParameter();
 		this.GeneralFunction();
 
-		if (this.virtualScroll){
+		if (this.virtualScroll) {
 			// const element = this.virtualScroll.elementRef.nativeElement
-
 			// const {y} = element.getBoundingClientRect()
-
 			// element.style.height = `calc( 100vh - ${y}px)`
-
 			// this.virtualScrollHeight = this.virtualScroll.elementRef.nativeElement.getBoundingClientRect().y
 		}
 	}
 
 	virtualScrollHeight = 0;
 
-
-	handleSpecialDoctype(){
+	handleSpecialDoctype() {
 		// if (this._ss.DocType !== 92) return
 
-			const ls = localStorage.getItem('DocSpecialProducts')
+		const ls = localStorage.getItem('DocSpecialProducts');
 
-			const specialDocProductIDs = ls ? JSON.parse(decompress(ls)) : ls;
+		const specialDocProductIDs = ls ? JSON.parse(decompress(ls)) : ls;
 
-			console.log({specialDocProductIDs})
+		console.log({ specialDocProductIDs });
 
-			if (!specialDocProductIDs) return
+		if (!specialDocProductIDs) return;
 
-			const filteredWithDoctype = specialDocProductIDs
-			.filter(special => special.DocType === this._ss.DocType)
+		const filteredWithDoctype = specialDocProductIDs.filter(special => special.DocType === this._ss.DocType);
 
-			if (!filteredWithDoctype.length) return
+		if (!filteredWithDoctype.length) return;
 
-			const set = new Set(filteredWithDoctype.map(spc=>spc.ProductID))
+		const set = new Set(filteredWithDoctype.map(spc => spc.ProductID));
 
-			this.AllProductsSearch = this.AllProductsSearch.filter(prd => set.has(prd.ProductId))
-			this.AllProducts = this.AllProducts.filter(prd => set.has(prd.ProductId))
+		this.AllProductsSearch = this.AllProductsSearch.filter(prd => set.has(prd.ProductId));
+		this.AllProducts = this.AllProducts.filter(prd => set.has(prd.ProductId));
 
-			const byDate = this.SaveSectionSearchOnlySpecPricessOrderByDate
+		const byDate = this.SaveSectionSearchOnlySpecPricessOrderByDate;
 
-			if (byDate && byDate.length){
-				this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate.filter(prd => set.has(prd.ProductId))
-			}
+		if (byDate && byDate.length) {
+			this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate.filter(prd => set.has(prd.ProductId));
+		}
 	}
 
-	handleOnlyInPriceListParameter(){
+	handleOnlyInPriceListParameter() {
+		if (this._ss.CustomerInformation.OnlyInClientPriceList !== '1') return;
 
-		if (this._ss.CustomerInformation.OnlyInClientPriceList !== '1') return
+		const priceListSet = new Set(this.FilterMehironim.map(mehiron => mehiron.it));
 
+		this.AllProductsSearch = this.AllProductsSearch.filter(prd => priceListSet.has(prd.ProductId));
+		this.AllProducts = this.AllProducts.filter(prd => priceListSet.has(prd.ProductId));
 
-		const priceListSet = new Set(this.FilterMehironim.map(mehiron => mehiron.it))
+		const byDate = this.SaveSectionSearchOnlySpecPricessOrderByDate;
 
-		this.AllProductsSearch = this.AllProductsSearch.filter(prd => priceListSet.has(prd.ProductId))
-		this.AllProducts = this.AllProducts.filter(prd => priceListSet.has(prd.ProductId))
-
-		const byDate = this.SaveSectionSearchOnlySpecPricessOrderByDate
-
-		if (byDate && byDate.length){
-			this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate.filter(prd => priceListSet.has(prd.ProductId))
+		if (byDate && byDate.length) {
+			this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate.filter(prd => priceListSet.has(prd.ProductId));
 		}
 
-		console.log('handled only in price list',priceListSet);
+		// console.log('handled only in price list',priceListSet);
 	}
 
 	handleSortProducts() {

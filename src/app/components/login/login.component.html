@@ -2,9 +2,13 @@
 
   <div class="page-background">
     <img src="/assets/images/logo.svg" alt="mobility" class="logo" />
+
     <form [formGroup]="form" (ngSubmit)="Login()" *ngIf="showLoginForm" class="auth__form-base">
       <fieldset class="auth__form">
-        <div class="auth__avatar image"></div>
+        <div class="auth__avatar image" *ngIf="!isLocalhost;else localhost"></div>
+        <ng-template  #localhost>
+          <button mat-raised-button color="primary" type="button" (click)="Login(true)">Login .30000</button>
+        </ng-template>
         <div class="auth__form-controls">
           <div class="auth__form-block">
             <label class="form-control__label" for="username"> מספר חברה </label>
