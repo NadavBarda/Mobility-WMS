@@ -627,7 +627,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.ExtraInfoClient = true;
 
 					// doctype 888 for autolux
-					const overrideClientForDoctype888 = this._ss.DocType === 888 ? 999 : undefined;
+					const overrideClientForDoctype888 = this._ss.DocType === 888 ? 99999999 : undefined;
 
 					this._ss.GetAllPricesShirion(overrideClientForDoctype888).subscribe({
 						next: (res: any) => {
