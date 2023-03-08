@@ -4876,27 +4876,18 @@
 				<!-- <table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false && allSpecials.length"> -->
 				<thead class="report-table__table-head">
 					<tr>
-						<!-- <th class="report-table__table-head-name" style="width: 40px">קוד</th> -->
 						<th class="report-table__table-head-name" style="width: 200px">שם</th>
 						<th class="report-table__table-head-name" style="width: 100px">פריטים</th>
 						<th class="report-table__table-head-name" style="width: 100px">כמות מוגבלת</th>
 						<th class="report-table__table-head-name" style="width: 100px">הוסף לסל</th>
-						<!-- <th class="report-table__table-head-name" style="width: 100px">חברה</th> -->
-						<!-- <th class="report-table__table-head-name" style="width: 100px">סטטוס</th> -->
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let ata of allSpecials$ | async; index as i">
-						<!-- <td class="report-table__table-body-name">{{ ata.SpecialID }}</td> -->
 						<td class="report-table__table-body-name">{{ ata.Name }}</td>
 						<td class="report-table__table-body-name">{{ ata.length}}</td>
 						<td class="report-table__table-body-name">{{ ata.MaxInCart ? 'כן - ' + ata.MaxInCart : 'לא'}}</td>
-						<td class="report-table__table-body-name"><button class="order-cart__popup-button" (click)="CloseAddedSuccess()">הוסף</button></td>
-						<!-- <td class="report-table__table-body-name">{{ ata.EndDate | date : 'dd/MM/yy' }}</td> -->
-						<!-- <td class="report-table__table-body-name">{{ ata.Company }}</td> -->
-						<!-- <td class="report-table__table-body-name bold" [ngStyle]="{ color: ata.SpecialStatus ? 'var(--valid-color)' : 'var(--invalid-color)' }">
-							{{ ata.SpecialStatus ? 'פעיל' : 'לא פעיל' }}
-						</td> -->
+						<td class="report-table__table-body-name"><button class="order-cart__popup-button" (click)="handleAddSpecialToCart(ata.SpecialID)">הוסף</button></td>
 					</tr>
 				</tbody>
 			</table>
@@ -4904,33 +4895,6 @@
 		<ng-template #noSpecialsBlock>
 			<h1 style="text-align:center;">אין מבצעים להציג</h1>
 		</ng-template>
-		<!--
-						<div class="product-detail__wrapper2">
-							<table *ngIf="HistoryaParitVar?.length">
-								<thead>
-									<tr>
-										<th #historyaTableStart [ngStyle]="{ 'width.px': teudaLength && teudaLength > 6 ? teudaLength * 10 : 75 }">תעודה</th>
-										<th style="width: 100px">תאריך</th>
-										<th style="width: 60px">סוג תעודה</th>
-										<th style="width: 50px" *ngIf="_ss.OneClientInfo.DSP !== 2">סכום שורה</th>
-									</tr>
-								</thead>
-								<tbody>
-									<tr *ngFor="let hp of HistoryaParitVar" (click)="HeshbonitClick(hp.DocDocNum, hp.DocDocType, hp.Company)">
-										<td>{{ hp.DocDocNum }}</td>
-										<td>{{ hp.DocCreateDate | date : 'dd-MM-yyyy' }}</td>
-										<td>{{ hp.DocTypeName }}</td>
-										<td *ngIf="_ss.OneClientInfo.DSP !== 2">{{ hp.DocTotalRow | number : '1.0-2' }}</td>
-									</tr>
-								</tbody>
-							</table>
-							<div class="product-detail__wrapper2__loading" *ngIf="!HistoryaParitVar?.length">
-								{{ loadingHistoryaParit ? 'טוען דו"ח פריט, אנא המתינו...' : 'אין נתונים להציג' }}
-								<mat-spinner diameter="50" color="primary" *ngIf="loadingHistoryaParit"></mat-spinner>
-							</div>
-						</div>
-					</div>
-				</div> -->
 	</div>
 </div>
 

@@ -2977,7 +2977,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		for (let x = 0; x < this.AllOrder.length; x++) {
-			if (this._ss.MivzaA !== null && !this.AllOrder[x].passedCustGroup) {
+			if (this._ss.MivzaA !== null && !this.AllOrder[x].passedCustGroup && !this.AllOrder[x].isPartOfSpecial ) {
 				console.log('is MivzaA');
 
 				for (let y = 0; y < this._ss.MivzaA.length; y++) {
@@ -3389,20 +3389,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			var number = JSON.stringify(rand) + '12345';
 
-			this.AllOrder.push({
-				Stock,
-				ItemPicName,
-				BD,
-				BP,
-				BM,
-				MinPrice,
-				qt,
-				BS,
+			this.AllOrder.push({ Stock, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemPack,
 				ProductId: number,
 				Product_Name: name,
 				Price: this.HelpCantChangeAdd,
 				PermPrice: Price,
-				ItemPack: ItemPack,
 				TeudaQuantity: this.AddKamot,
 				TeudaPackQuantity: this.AddArizot,
 				TeudaBonusQuantity: 0,
@@ -6260,13 +6251,52 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.allSpecials$.next(Object.values(hash));
 	}
 
-	handleAddSpecialToCart(specialID:string){
+	handleAddSpecialToCart(specialID:number){
 		if (!Object.getOwnPropertyNames(this.productsHash).length){
 
 			this.productsHash = this.AllProductsSearch.reduce((prev, curr)=>{
 				prev[curr.ProductId] = curr
+				return prev
 			},{})
 		}
+
+		const special = this.allSpecials.filter(sp => sp.SpecialID === specialID)
+
+
+
+		for (const sp of special) {
+			const {Stock, Product_Name, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemBarcode,PKD,CPP,Price} = this.productsHash[sp.ProductID]
+
+			const {ProductID,TeudaItemNetPrice,TeudaPackQuantity,TeudaBonusQuantity,TeudaQuantity,} = sp
+
+			this.AllOrder.push({ Stock, Product_Name, ItemBarcode, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, PKD, CPP,
+
+				ProductId:ProductID,
+				Price:TeudaItemNetPrice,
+				ArizotPrice: TeudaItemNetPrice * TeudaPackQuantity,
+				ChangePrice: TeudaItemNetPrice,
+				TeudaQuantity: TeudaQuantity,
+				ChangeDiscount: 0,
+				TeudaPackQuantity: TeudaPackQuantity,
+				TeudaBonusQuantity: TeudaBonusQuantity,
+				IfChangePriceOrDisc: 0,
+				TeudaBonusPackQuantity: 0,
+				TeudaRemark: this.duplicateOrderTeudaRemark || '',
+
+				Duplicate: 'false',
+				TeudaItemRemark: '',
+				DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+
+				Ptve: this._ss.VersionNumber,
+				YehidotPrice: TeudaItemNetPrice * TeudaQuantity,
+				PriceInInput: TeudaItemNetPrice,
+				PermPrice: Price,
+				StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
+				isPartOfSpecial:true,
+			});
+		}
+
+		this.GeneralFunction()
 	}
 
 	handleSortProducts() {
