@@ -10,6 +10,8 @@ import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
 import { AllProducts } from 'src/app/Interfaces/all-products';
+import { Special, SpecialObjectHash } from 'src/app/Interfaces/special';
+import ChangedDate from 'src/app/Helpers/changedDate';
 
 interface Product extends AllProducts {
 	ChangeDiscount?: number;
@@ -115,6 +117,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	IgnorMinPrice;
 
 	updatingProducts = false;
+	updatingSpecials = false;
 
 	allGroupDiscounts: AllGroupDiscounts[] = [];
 
@@ -148,6 +151,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	isDuplicateOrder = false;
 	duplicateOrderTeudaRemark = '';
+
+
+	allSpecials: Special[] = [];
+	allSpecials$ = new BehaviorSubject<Special[]>(this.allSpecials);
+
+	isSpecialsPopupOpen = false;
+
+	productsHash:{[key:string]:any} = {}
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
@@ -623,9 +634,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if (this.online === true && this._ss.CustomerInformation.SkipRequest !== '1') {
 				this.performance.push({ name: 'start online', time: performance.now() });
 
-				if (this._ss.DocType === 88) {
+				if ([88, 888].includes(this._ss.DocType)) {
 					this.ExtraInfoClient = true;
-					this._ss.GetAllPricesShirion().subscribe({
+
+					// doctype 888 for autolux
+					const overrideClientForDoctype888 = this._ss.DocType === 888 ? 99999999 : undefined;
+
+					this._ss.GetAllPricesShirion(overrideClientForDoctype888).subscribe({
 						next: (res: any) => {
 							console.log(res.recordset);
 
@@ -1299,8 +1314,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						this.ShirionProducts = decompress(localStorage.getItem('ShirionProducts'));
 						this.ShirionProducts = JSON.parse(this.ShirionProducts);
 
+							// doctype 888 for autolux
+							const overrideClientForDoctype888 = this._ss.DocType === 888 ? 99999999 : undefined;
+
+
+
 						for (let x = 0; x < this.ShirionProducts.length; x++) {
-							if (this.ShirionProducts[x].ClientId === this._ss.OneClientInfo.ClientId && this.ShirionProducts[x].company === this._ss.OneClientInfo.company) {
+							if (this.ShirionProducts[x].ClientId === (overrideClientForDoctype888 || this._ss.OneClientInfo.ClientId) && this.ShirionProducts[x].company === this._ss.OneClientInfo.company) {
 								this._ss.SpecPriceSs.push(this.ShirionProducts[x]);
 							}
 						}
@@ -2957,7 +2977,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		for (let x = 0; x < this.AllOrder.length; x++) {
-			if (this._ss.MivzaA !== null && !this.AllOrder[x].passedCustGroup) {
+			if (this._ss.MivzaA !== null && !this.AllOrder[x].passedCustGroup && !this.AllOrder[x].isPartOfSpecial ) {
 				console.log('is MivzaA');
 
 				for (let y = 0; y < this._ss.MivzaA.length; y++) {
@@ -3369,20 +3389,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			var number = JSON.stringify(rand) + '12345';
 
-			this.AllOrder.push({
-				Stock,
-				ItemPicName,
-				BD,
-				BP,
-				BM,
-				MinPrice,
-				qt,
-				BS,
+			this.AllOrder.push({ Stock, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemPack,
 				ProductId: number,
 				Product_Name: name,
 				Price: this.HelpCantChangeAdd,
 				PermPrice: Price,
-				ItemPack: ItemPack,
 				TeudaQuantity: this.AddKamot,
 				TeudaPackQuantity: this.AddArizot,
 				TeudaBonusQuantity: 0,
@@ -6107,11 +6118,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	postOnInitFunctions() {
+	async postOnInitFunctions() {
 		this.FilterProductName();
 		this.handleSortProducts();
 		this.handleSpecialDoctype();
 		this.handleOnlyInPriceListParameter();
+
+		if (this._ss.CustomerInformation.HasSpecials === '1'){
+			await this.handleGetSpecials()
+		}
+
 		this.GeneralFunction();
 
 		if (this.virtualScroll) {
@@ -6125,7 +6141,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	virtualScrollHeight = 0;
 
 	handleSpecialDoctype() {
-		// if (this._ss.DocType !== 92) return
 
 		const ls = localStorage.getItem('DocSpecialProducts');
 
@@ -6152,7 +6167,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleOnlyInPriceListParameter() {
-		if (this._ss.CustomerInformation.OnlyInClientPriceList !== '1') return;
+		if (this._ss.CustomerInformation.OnlyInClientPriceList !== '1' && this._ss.DocType !== 74) return;
 
 		const priceListSet = new Set(this.FilterMehironim.map(mehiron => mehiron.it));
 
@@ -6165,7 +6180,123 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate.filter(prd => priceListSet.has(prd.ProductId));
 		}
 
-		// console.log('handled only in price list',priceListSet);
+	}
+
+	async handleGetSpecials(){
+
+		this.updatingSpecials = true;
+
+		 await new Promise<void>((resolve) => {
+		this._ss
+		.getAllSpecials()
+		.pipe(catchError(() => throwError(() => resolve())))
+			.subscribe({
+				next: (res) => {
+					if (res === 'ConnectionError' || res === 'RequestError') {
+
+						if (this._ss.allSpecials.length){
+							this.allSpecials = this._ss.allSpecials
+
+							return resolve();
+						}
+
+						const ls = localStorage.getItem('allSpecials')
+						if (ls){
+							this._ss.allSpecials = this.allSpecials = JSON.parse(decompress(ls))
+
+						}
+						return resolve();
+					}
+
+					this._ss.allSpecials = this.allSpecials = res.recordset;
+
+					localStorage.setItem('allSpecials', JSON.stringify(this._ss.allSpecials));
+
+					resolve();
+				},
+			});
+		});
+
+
+		if (this.allSpecials.length){
+			const today = new ChangedDate().getChangedTime().getTime();
+			this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(sp => sp.SpecialStatus !== 0 && new Date(sp.StartDate).getTime() >= today && new Date(sp.EndDate).getTime() >= today )
+
+			this.refreshSpecials()
+			this.isSpecialsPopupOpen = true;
+		}
+
+		this.updatingSpecials = false;
+
+		console.log({specials:this.allSpecials, display:this.allSpecials$.value});
+
+		return
+
+	}
+
+
+	refreshSpecials() {
+		const hash: SpecialObjectHash<Special> = this.allSpecials.reduce((acc:SpecialObjectHash<Special>, item) => {
+
+			if (!acc[item.SpecialID]){
+				acc[item.SpecialID] = {...item,length:1};
+
+				return acc;
+			}
+
+				acc[item.SpecialID].length++
+				return acc
+		}, {});
+
+		this.allSpecials$.next(Object.values(hash));
+	}
+
+	handleAddSpecialToCart(specialID:number){
+		if (!Object.getOwnPropertyNames(this.productsHash).length){
+
+			this.productsHash = this.AllProductsSearch.reduce((prev, curr)=>{
+				prev[curr.ProductId] = curr
+				return prev
+			},{})
+		}
+
+		const special = this.allSpecials.filter(sp => sp.SpecialID === specialID)
+
+
+
+		for (const sp of special) {
+			const {Stock, Product_Name, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemBarcode,PKD,CPP,Price} = this.productsHash[sp.ProductID]
+
+			const {ProductID,TeudaItemNetPrice,TeudaPackQuantity,TeudaBonusQuantity,TeudaQuantity,} = sp
+
+			this.AllOrder.push({ Stock, Product_Name, ItemBarcode, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, PKD, CPP,
+
+				ProductId:ProductID,
+				Price:TeudaItemNetPrice,
+				ArizotPrice: TeudaItemNetPrice * TeudaPackQuantity,
+				ChangePrice: TeudaItemNetPrice,
+				TeudaQuantity: TeudaQuantity,
+				ChangeDiscount: 0,
+				TeudaPackQuantity: TeudaPackQuantity,
+				TeudaBonusQuantity: TeudaBonusQuantity,
+				IfChangePriceOrDisc: 0,
+				TeudaBonusPackQuantity: 0,
+				TeudaRemark: this.duplicateOrderTeudaRemark || '',
+
+				Duplicate: 'false',
+				TeudaItemRemark: '',
+				DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+
+				Ptve: this._ss.VersionNumber,
+				YehidotPrice: TeudaItemNetPrice * TeudaQuantity,
+				PriceInInput: TeudaItemNetPrice,
+				PermPrice: Price,
+				StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
+				isPartOfSpecial:true,
+			});
+		}
+
+		this.GeneralFunction()
 	}
 
 	handleSortProducts() {

@@ -691,7 +691,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				});
 				// }
 
-				await new Promise<void>((resolve, reject) => {
+				await new Promise<void>((resolve) => {
 					this._ss
 						.GetGroupDiscounts()
 						.pipe(catchError(() => throwError(() => resolve())))
@@ -708,10 +708,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						});
 				});
 
-				await new Promise<void>((resolve, reject) => {
+				await new Promise<void>((resolve) => {
 					this._ss
-						.SelectHearot(this._ss.CompanyNum)
-						.pipe(catchError(() => throwError(() => resolve())))
+					.SelectHearot(this._ss.CompanyNum)
+					.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
 								if (this.ManualUpdate !== 'false' && !res.recordset) return resolve();
@@ -721,12 +721,33 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 								localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
 
+								this.Status = 'מעדכן מבצעים...';
+
+								return resolve();
+							},
+						});
+				});
+
+				await new Promise<void>((resolve) => {
+					this._ss
+					.getAllSpecials()
+						.pipe(catchError(() => throwError(() => resolve())))
+						.subscribe({
+							next: (res) => {
+								if (res === 'ConnectionError' || res === 'RequestError' || (this.ManualUpdate !== 'false' && !res.recordset)) return resolve();
+
+								this._ss.allSpecials = res.recordset;
+
+								localStorage.setItem('allSpecials', JSON.stringify(this._ss.allSpecials));
+
+								this.Status = 'מעדכן תעודות מיוחדות...';
+
 								resolve();
 							},
 						});
 				});
 
-				await new Promise<void>((resolve, reject) => {
+				await new Promise<void>((resolve) => {
 					this._ss
 						.getDocSpecialProducts()
 						.pipe(catchError(() => throwError(() => resolve())))
@@ -2074,27 +2095,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.router.navigate(['products']);
 			}, 100);
 		}
-	}
-
-	MoveToProductsShrion(ClientId) {
-		this.handleSettingUpItemExtraArrays();
-
-		for (let x = 0; x < this.AllClients.length; x++) {
-			if (this.AllClients[x].ClientId === ClientId) {
-				this._ss.OneClientInfo = this.AllClients[x];
-				break;
-			}
-		}
-		this._ss.ClientForRETURN = ClientId;
-
-		this._ss.DocTypeName = 'הזמנה משריון';
-		this._ss.DocType = 88;
-		this._ss.DocTypeShrion = 0;
-		this._ss.AllClientsHold = this.AllClients;
-		this.LoadingClient = true;
-		setTimeout(() => {
-			this.router.navigate(['products']);
-		}, 100);
 	}
 
 	MoveToClientCard(ClientId) {

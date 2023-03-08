@@ -13,8 +13,7 @@ import { BrandResponse } from '../Interfaces/brand-response';
 import { CompaniesResponse } from '../Interfaces/companies';
 import { Invoices } from '../Interfaces/invoices';
 import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
-import { Special } from '../components/specials/specials.component';
-import { specialPostBody } from './../Interfaces/special';
+import { specialPostBody, specialPatchBodyEdit, Special } from './../Interfaces/special';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
@@ -85,7 +84,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V629"
+   VersionNumber = "V629.1"
 
    SaveTeudotDohot = null
 
@@ -181,6 +180,8 @@ export class StoreService {
   adminAllClientsWithDebt = []
 
   performance = []
+
+  allSpecials:Special[] = []
 
 
 
@@ -540,9 +541,9 @@ export class StoreService {
   //==============================================================================================================================================>
   //get shirion(24) ---> (שריון)
 
-   GetAllPricesShirion() {
+   GetAllPricesShirion(client = this.OneClientInfo.ClientId) {
 
-    const client = encodeURIComponent(this.OneClientInfo.ClientId)
+    client = encodeURIComponent(client)
 
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/shirion/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
@@ -1375,7 +1376,12 @@ export class StoreService {
 
   postNewSpecial(body:specialPostBody[]){
 
-    return this.http.post(`${this.CustomerInformation.CustServer}/mobil/update-specials/new`, body)
+    return this.http.post<ResponseFromExpress<Special>>(`${this.CustomerInformation.CustServer}/mobil/update-specials`, body)
+  }
+
+  patchEditSpecial(body:specialPatchBodyEdit){
+
+    return this.http.patch<ResponseFromExpress<Special>>(`${this.CustomerInformation.CustServer}/mobil/update-specials`, body)
   }
 
   getLastSpecial(){

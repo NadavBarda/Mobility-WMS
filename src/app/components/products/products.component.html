@@ -1208,7 +1208,7 @@
 				<!-- end markup for product detail popup -->
 
 				<!-- markup for product popup -->
-				<div class="popup" *ngIf="OnMivza || updatingProducts" style="z-index: 333">
+				<div class="popup" *ngIf="OnMivza || updatingProducts||updatingSpecials" style="z-index: 333">
 					<div class="overlay"></div>
 					<div class="product-popup popup__content">
 						<div class="order-product__item">
@@ -1216,6 +1216,7 @@
 								<div class="row">
 									<h2 class="order-process__title" *ngIf="OnMivza" style="text-align: center">מעדכן מבצעים ומחירים</h2>
 									<h2 class="order-process__title" *ngIf="updatingProducts" style="text-align: center">מעדכן מוצרים</h2>
+									<h2 class="order-process__title" *ngIf="updatingSpecials" style="text-align: center">מעדכן מבצעים</h2>
 								</div>
 								<div class="row"></div>
 								<div class="row">
@@ -4862,6 +4863,40 @@
 	</div>
 </div>
 <!-- end markup for popup -->
+
+
+<div class="popup" *ngIf="isSpecialsPopupOpen" style="z-index: 555">
+	<div class="overlay"></div>
+	<div class="product-detail__title">מבצעים</div>
+	<div class="product-detail-popup popup__content">
+		<div class="popup__close" (click)="isSpecialsPopupOpen = false" style="width: 30px; height: 30px; background-color: black"></div>
+
+		<div class="product-detail__wrapper2" >
+			<table class="report-table__table" cellspacing="0" *ngIf="allSpecials.length;else noSpecialsBlock" style="display:table;">
+				<!-- <table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false && allSpecials.length"> -->
+				<thead class="report-table__table-head">
+					<tr>
+						<th class="report-table__table-head-name" style="width: 200px">שם</th>
+						<th class="report-table__table-head-name" style="width: 100px">פריטים</th>
+						<th class="report-table__table-head-name" style="width: 100px">כמות מוגבלת</th>
+						<th class="report-table__table-head-name" style="width: 100px">הוסף לסל</th>
+					</tr>
+				</thead>
+				<tbody class="report-table__table-body">
+					<tr *ngFor="let ata of allSpecials$ | async; index as i">
+						<td class="report-table__table-body-name">{{ ata.Name }}</td>
+						<td class="report-table__table-body-name">{{ ata.length}}</td>
+						<td class="report-table__table-body-name">{{ ata.MaxInCart ? 'כן - ' + ata.MaxInCart : 'לא'}}</td>
+						<td class="report-table__table-body-name"><button class="order-cart__popup-button" (click)="handleAddSpecialToCart(ata.SpecialID)">הוסף</button></td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<ng-template #noSpecialsBlock>
+			<h1 style="text-align:center;">אין מבצעים להציג</h1>
+		</ng-template>
+	</div>
+</div>
 
 <app-menu-button
 	[showSortPopupSanen]="showSortPopupSanen"
