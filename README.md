@@ -1,27 +1,32 @@
-# Client
+# Mobility Client
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 14.0.2.
+## CI/CD
 
-## Development server
+- This repo gets built and hosted on [cloudflare](https://dash.cloudflare.com) with each `main` push.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+- A github action automatically merges any open PRs (pull request), thanks to `Merge Schedule`. It is recommended to save the reply `/schedule 2023-XX-XXT20:00:00.000Z`, otherwise it won't work.
 
-## Code scaffolding
+- The `/schedule` reply must be in the PR description otherwise the workflow won't recognize it.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- If you can find a way to automate the comment (or maybe add a `pre-production` branch, and commit to it instead of `develop`), it can save having to worry about the process. Unfortunately, I couldn't adjust to the working culture and keep developing this process, as the management didn't see the importance of it.
 
-## Build
+## Key Notes
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+- 02/11/22: Yaron doesn't want to see any shekel sign in the app ( `₪` )
 
-## Running unit tests
+- `localstorage` capacity can and will be reached. It is fundamental to the continuation of the development that the storage solution be based instead on `IndexedDB`.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+- Angular 15 update - needs to revise input disable, as the check is changed.
 
-## Running end-to-end tests
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+## Links
 
-## Further help
+- [Figma Design and Layouts](https://www.figma.com/file/YPzZDhRUkNfLIKrzilm7uD/Mobility?node-id=711-0&t=ra08PwM4JJRmOzo0-0)
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+- [Cloudflare Page](https://dash.cloudflare.com/f8d269011e595a6accc50a86f0b7d021/pages/view/mobility-client)
+
+- [Mobility Dashboard](https://dashbord.mobilityltd.net/)
+
+- [AWS S3](https://s3.console.aws.amazon.com/s3/buckets?region=us-east-2)
+
+- [Excel Parameters](https://mobilityis-my.sharepoint.com/:x:/g/personal/ron_mobility-ltd_com/EX1HTf0IcIZHkH0XA_7dEokB3cnZjjFXF5ujSSV31x9gaQ?e=5cBeRe)

@@ -6125,7 +6125,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	virtualScrollHeight = 0;
 
 	handleSpecialDoctype() {
-		// if (this._ss.DocType !== 92) return
 
 		const ls = localStorage.getItem('DocSpecialProducts');
 
@@ -6152,7 +6151,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleOnlyInPriceListParameter() {
-		if (this._ss.CustomerInformation.OnlyInClientPriceList !== '1') return;
+		if (this._ss.CustomerInformation.OnlyInClientPriceList !== '1' && this._ss.DocType !== 74) return;
 
 		const priceListSet = new Set(this.FilterMehironim.map(mehiron => mehiron.it));
 
@@ -6165,7 +6164,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate.filter(prd => priceListSet.has(prd.ProductId));
 		}
 
-		// console.log('handled only in price list',priceListSet);
 	}
 
 	handleSortProducts() {
