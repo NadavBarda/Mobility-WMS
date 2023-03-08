@@ -109,7 +109,7 @@
 <div class="popup" *ngIf="showFilterPopup">
 	<div class="overlay"></div>
 	<div class="report-table-popup report-table-popup_sort popup__content">
-		<div class="popup__close" (click)="showHideFilterPopup(false)"></div>
+		<div class="popup__close" (click)="closeDrawer()"></div>
 		<div class="report-table-popup__header">
 			<div class="report-table-popup__header-search"></div>
 			<div class="report-table-popup__header-title">{{ isEdittingSpecial ? 'עריכת מבצע' : 'מבצע חדש' }}</div>
@@ -186,15 +186,18 @@
 						</mat-form-field> -->
 
 						<button mat-raised-button color="primary" type="button" (click)="handleProductPopupOpen()">
-							הוסף מוצרים<span *ngIf="selectedProducts.value.length">({{ selectedProducts.value.length }})</span>
+							{{isEdittingSpecial ? '' : "הוסף"}} מוצרים <span *ngIf="selectedProducts.value.length">({{ selectedProducts.value.length }})</span>
 						</button>
 
-						<div class="report-table-popup__button-wrapper" style="position: relative">
+						<div class="report-table-popup__button-wrapper" style="position: relative" *ngIf="!loading; else loadingBlock">
 							<span style="position: absolute; bottom: -20px; color: var(--invalid-color)" *ngIf="!selectedProducts.value.length && shouldShowNoProductsError">
 								חייב לבחור מוצרים לפני אישור מבצע
 							</span>
 							<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">{{isEdittingSpecial ? 'ערוך' : 'אשר'}}</button>
 						</div>
+						<ng-template #loadingBlock>
+							<h3 dir="rtl">טוען... </h3>
+						</ng-template>
 					</form>
 				</div>
 			</div>
@@ -209,10 +212,10 @@
 	<!-- <div class="popup__close" (click)="isProductsPopupOpen = false"></div> -->
 	<div class="order-cart__popup popup__content products">
 		<div class="order-cart__popup-block row">
-			<button class="order-cart__popup-button" (click)="handleCloseProductsPopup()">אשר</button>
+			<button class="order-cart__popup-button" *ngIf="!isEdittingSpecial" (click)="handleCloseProductsPopup()">אשר</button>
 			<button class="order-cart__popup-button order-cart__popup-button_send" (click)="handleCloseProductsPopup()">סגור</button>
 		</div>
-		<div class="order-cart__popup-block row">
+		<div class="order-cart__popup-block row" *ngIf="!isEdittingSpecial">
 			<div class="product-detail__button flex justify-align-center" (click)="addProductPressed = true">הוסף פריט</div>
 		</div>
 
@@ -244,25 +247,25 @@
 						<td>{{ product.ProductId + ' - ' + product.Product_Name }}</td>
 						<td>
 							<mat-form-field appearance="outline">
-								<input matInput type="number" [placeholder]="''+product.TeudaPackQuantity" min="0"
+								<input matInput type="number" [disabled]="isEdittingSpecial"   [placeholder]="''+product.TeudaPackQuantity" min="0"
 								 (keyup)="productInputsChanged('TeudaPackQuantity',$event, i)" />
 							</mat-form-field>
 							<span>({{ product.ItemPack }})</span>
 						</td>
 						<td>
 							<mat-form-field appearance="outline">
-								<input matInput type="number"  [placeholder]="''+product.TeudaQuantity" min="0" (keyup)="productInputsChanged('TeudaQuantity',$event, i)" />
+								<input matInput type="number" [disabled]="isEdittingSpecial"  [placeholder]="''+product.TeudaQuantity" min="0" (keyup)="productInputsChanged('TeudaQuantity',$event, i)" />
 							</mat-form-field>
 						</td>
 						<td>
 							<mat-form-field appearance="outline">
-								<input matInput type="number"  [placeholder]="''+product.TeudaItemNetPrice" (keyup)="productInputsChanged('TeudaItemNetPrice',$event, i)" min="0" />
+								<input matInput type="number" [disabled]="isEdittingSpecial"    [placeholder]="''+product.TeudaItemNetPrice" (keyup)="productInputsChanged('TeudaItemNetPrice',$event, i)" min="0" />
 							</mat-form-field>
 							<span>({{ product.Price }})</span>
 						</td>
 						<td>
 							<mat-form-field appearance="outline">
-								<input matInput type="number" [placeholder]="''+product.TeudaBonusQuantity" min="0" (keyup)="productInputsChanged('TeudaBonusQuantity',$event, i)" />
+								<input matInput type="number" [disabled]="isEdittingSpecial"   [placeholder]="''+product.TeudaBonusQuantity" min="0" (keyup)="productInputsChanged('TeudaBonusQuantity',$event, i)" />
 							</mat-form-field>
 						</td>
 						<td *ngIf="!isEdittingSpecial">

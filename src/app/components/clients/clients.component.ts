@@ -2076,27 +2076,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	MoveToProductsShrion(ClientId) {
-		this.handleSettingUpItemExtraArrays();
-
-		for (let x = 0; x < this.AllClients.length; x++) {
-			if (this.AllClients[x].ClientId === ClientId) {
-				this._ss.OneClientInfo = this.AllClients[x];
-				break;
-			}
-		}
-		this._ss.ClientForRETURN = ClientId;
-
-		this._ss.DocTypeName = 'הזמנה משריון';
-		this._ss.DocType = 88;
-		this._ss.DocTypeShrion = 0;
-		this._ss.AllClientsHold = this.AllClients;
-		this.LoadingClient = true;
-		setTimeout(() => {
-			this.router.navigate(['products']);
-		}, 100);
-	}
-
 	MoveToClientCard(ClientId) {
 		if (this.isB2BAgent) return;
 		if (this._ss.SpecPriceSs !== null) {

@@ -85,7 +85,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V629"
+   VersionNumber = "V629.1"
 
    SaveTeudotDohot = null
 
@@ -540,9 +540,9 @@ export class StoreService {
   //==============================================================================================================================================>
   //get shirion(24) ---> (שריון)
 
-   GetAllPricesShirion() {
+   GetAllPricesShirion(client = this.OneClientInfo.ClientId) {
 
-    const client = encodeURIComponent(this.OneClientInfo.ClientId)
+    client = encodeURIComponent(this.OneClientInfo.ClientId)
 
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/shirion/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)

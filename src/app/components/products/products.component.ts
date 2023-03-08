@@ -623,9 +623,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if (this.online === true && this._ss.CustomerInformation.SkipRequest !== '1') {
 				this.performance.push({ name: 'start online', time: performance.now() });
 
-				if (this._ss.DocType === 88) {
+				if ([88, 888].includes(this._ss.DocType)) {
 					this.ExtraInfoClient = true;
-					this._ss.GetAllPricesShirion().subscribe({
+
+					// doctype 888 for autolux
+					const overrideClientForDoctype888 = this._ss.DocType === 888 ? 999 : undefined;
+
+					this._ss.GetAllPricesShirion(overrideClientForDoctype888).subscribe({
 						next: (res: any) => {
 							console.log(res.recordset);
 
@@ -1299,8 +1303,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						this.ShirionProducts = decompress(localStorage.getItem('ShirionProducts'));
 						this.ShirionProducts = JSON.parse(this.ShirionProducts);
 
+							// doctype 888 for autolux
+							const overrideClientForDoctype888 = this._ss.DocType === 888 ? 999 : undefined;
+
+
+
 						for (let x = 0; x < this.ShirionProducts.length; x++) {
-							if (this.ShirionProducts[x].ClientId === this._ss.OneClientInfo.ClientId && this.ShirionProducts[x].company === this._ss.OneClientInfo.company) {
+							if (this.ShirionProducts[x].ClientId === (overrideClientForDoctype888 || this._ss.OneClientInfo.ClientId) && this.ShirionProducts[x].company === this._ss.OneClientInfo.company) {
 								this._ss.SpecPriceSs.push(this.ShirionProducts[x]);
 							}
 						}

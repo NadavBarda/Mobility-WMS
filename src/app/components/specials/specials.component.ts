@@ -86,6 +86,8 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	loading = true;
 
+	specialSuccess = false;
+
 	Math = window.Math;
 
 	// numOfItemsPerPage = 50;
@@ -106,7 +108,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	// clients = new FormControl<string[]>([],Validators.required);
 	products = new FormControl<Product | string>('');
 
-	selectedProducts = new FormControl<Product[]>([], [ValidateArrayLength]);
+	selectedProducts = new FormControl<Product[]>([], {nonNullable:true,validators: ValidateArrayLength});
 
 	isEdittingSpecial = false;
 
@@ -325,6 +327,13 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	}
 
+	closeDrawer(){
+		this.isEdittingSpecial = false;
+		this.form.reset();
+		this.selectedProducts.reset();
+		this.showHideFilterPopup(false);
+	}
+
 	activateSpecial(id: number) {
 		this.allSpecials = specialMock.map(item => {
 			if (item.SpecialID == id) {
@@ -440,12 +449,12 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 		this._ss.postNewSpecial(body).subscribe({
 			next: (res) => {
-				console.log(res);
-				alert('Success')
+				this.specialSuccess = true;
 				this.loading = false;
 			}, error: err => {
 				console.log(err);
-				alert('Error')
+				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר')
+				this.specialSuccess = false;
 				this.loading = false;
 			}
 		})
