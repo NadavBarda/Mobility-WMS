@@ -542,7 +542,7 @@ export class StoreService {
 
    GetAllPricesShirion(client = this.OneClientInfo.ClientId) {
 
-    client = encodeURIComponent(this.OneClientInfo.ClientId)
+    client = encodeURIComponent(client)
 
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/shirion/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
