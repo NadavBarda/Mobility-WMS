@@ -1,4 +1,4 @@
-import { Special } from "./specials.component";
+
 
 export const specialMock: any[] = [
 	{

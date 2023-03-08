@@ -691,7 +691,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				});
 				// }
 
-				await new Promise<void>((resolve, reject) => {
+				await new Promise<void>((resolve) => {
 					this._ss
 						.GetGroupDiscounts()
 						.pipe(catchError(() => throwError(() => resolve())))
@@ -708,10 +708,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						});
 				});
 
-				await new Promise<void>((resolve, reject) => {
+				await new Promise<void>((resolve) => {
 					this._ss
-						.SelectHearot(this._ss.CompanyNum)
-						.pipe(catchError(() => throwError(() => resolve())))
+					.SelectHearot(this._ss.CompanyNum)
+					.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
 								if (this.ManualUpdate !== 'false' && !res.recordset) return resolve();
@@ -721,12 +721,33 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 								localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
 
+								this.Status = 'מעדכן מבצעים...';
+
+								return resolve();
+							},
+						});
+				});
+
+				await new Promise<void>((resolve) => {
+					this._ss
+					.getAllSpecials()
+						.pipe(catchError(() => throwError(() => resolve())))
+						.subscribe({
+							next: (res) => {
+								if (res === 'ConnectionError' || res === 'RequestError' || (this.ManualUpdate !== 'false' && !res.recordset)) return resolve();
+
+								this._ss.allSpecials = res.recordset;
+
+								localStorage.setItem('allSpecials', JSON.stringify(this._ss.allSpecials));
+
+								this.Status = 'מעדכן תעודות מיוחדות...';
+
 								resolve();
 							},
 						});
 				});
 
-				await new Promise<void>((resolve, reject) => {
+				await new Promise<void>((resolve) => {
 					this._ss
 						.getDocSpecialProducts()
 						.pipe(catchError(() => throwError(() => resolve())))

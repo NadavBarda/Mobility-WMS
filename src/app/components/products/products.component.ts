@@ -10,6 +10,8 @@ import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
 import { AllProducts } from 'src/app/Interfaces/all-products';
+import { Special, SpecialObjectHash } from 'src/app/Interfaces/special';
+import ChangedDate from 'src/app/Helpers/changedDate';
 
 interface Product extends AllProducts {
 	ChangeDiscount?: number;
@@ -115,6 +117,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	IgnorMinPrice;
 
 	updatingProducts = false;
+	updatingSpecials = false;
 
 	allGroupDiscounts: AllGroupDiscounts[] = [];
 
@@ -148,6 +151,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	isDuplicateOrder = false;
 	duplicateOrderTeudaRemark = '';
+
+
+	allSpecials: Special[] = [];
+	allSpecials$ = new BehaviorSubject<Special[]>(this.allSpecials);
+
+	isSpecialsPopupOpen = false;
+
+	productsHash:{[key:string]:any} = {}
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
@@ -6116,11 +6127,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	postOnInitFunctions() {
+	async postOnInitFunctions() {
 		this.FilterProductName();
 		this.handleSortProducts();
 		this.handleSpecialDoctype();
 		this.handleOnlyInPriceListParameter();
+
+		if (this._ss.CustomerInformation.HasSpecials === '1'){
+			await this.handleGetSpecials()
+		}
+
 		this.GeneralFunction();
 
 		if (this.virtualScroll) {
@@ -6173,6 +6189,84 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate.filter(prd => priceListSet.has(prd.ProductId));
 		}
 
+	}
+
+	async handleGetSpecials(){
+
+		this.updatingSpecials = true;
+
+		 await new Promise<void>((resolve) => {
+		this._ss
+		.getAllSpecials()
+		.pipe(catchError(() => throwError(() => resolve())))
+			.subscribe({
+				next: (res) => {
+					if (res === 'ConnectionError' || res === 'RequestError') {
+
+						if (this._ss.allSpecials.length){
+							this.allSpecials = this._ss.allSpecials
+
+							return resolve();
+						}
+
+						const ls = localStorage.getItem('allSpecials')
+						if (ls){
+							this._ss.allSpecials = this.allSpecials = JSON.parse(decompress(ls))
+
+						}
+						return resolve();
+					}
+
+					this._ss.allSpecials = this.allSpecials = res.recordset;
+
+					localStorage.setItem('allSpecials', JSON.stringify(this._ss.allSpecials));
+
+					resolve();
+				},
+			});
+		});
+
+
+		if (this.allSpecials.length){
+			const today = new ChangedDate().getChangedTime().getTime();
+			this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(sp => sp.SpecialStatus !== 0 && new Date(sp.StartDate).getTime() >= today && new Date(sp.EndDate).getTime() >= today )
+
+			this.refreshSpecials()
+			this.isSpecialsPopupOpen = true;
+		}
+
+		this.updatingSpecials = false;
+
+		console.log({specials:this.allSpecials, display:this.allSpecials$.value});
+
+		return
+
+	}
+
+
+	refreshSpecials() {
+		const hash: SpecialObjectHash<Special> = this.allSpecials.reduce((acc:SpecialObjectHash<Special>, item) => {
+
+			if (!acc[item.SpecialID]){
+				acc[item.SpecialID] = {...item,length:1};
+
+				return acc;
+			}
+
+				acc[item.SpecialID].length++
+				return acc
+		}, {});
+
+		this.allSpecials$.next(Object.values(hash));
+	}
+
+	handleAddSpecialToCart(specialID:string){
+		if (!Object.getOwnPropertyNames(this.productsHash).length){
+
+			this.productsHash = this.AllProductsSearch.reduce((prev, curr)=>{
+				prev[curr.ProductId] = curr
+			},{})
+		}
 	}
 
 	handleSortProducts() {
