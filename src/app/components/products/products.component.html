@@ -4882,20 +4882,15 @@
 
 		<div class="product-detail__wrapper2 custom-scrollbar">
 			<table class="report-table__table" cellspacing="0" *ngIf="allSpecials.length;else noSpecialsBlock" style="display:table;">
-				<!-- <table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false && allSpecials.length"> -->
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name" style="width: 200px">שם</th>
-						<!-- <th class="report-table__table-head-name" style="width: 100px">פריטים</th> -->
-						<!-- <th class="report-table__table-head-name" style="width: 100px">כמות מוגבלת</th> -->
 						<th class="report-table__table-head-name" style="width: 100px">הוסף לסל</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let ata of allSpecials$ | async; index as i">
-						<td class="report-table__table-body-name" (click)="handleOpenSpecialDialog(ata.SpecialID)">{{ ata.Name }}</td>
-						<!-- <td class="report-table__table-body-name">{{ ata.length}}</td> -->
-						<!-- <td class="report-table__table-body-name">{{ ata.MaxInCart ? 'כן - ' + ata.MaxInCart : 'לא'}}</td> -->
+						<td class="report-table__table-body-name clickable" (click)="handleOpenSpecialDialog(ata.SpecialID)">{{ ata.Name }}</td>
 						<td class="report-table__table-body-name"><button class="order-cart__popup-button" (click)="handleAddSpecialToCart(ata.SpecialID)">הוסף</button></td>
 					</tr>
 				</tbody>

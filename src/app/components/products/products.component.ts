@@ -23,7 +23,7 @@ interface Product extends AllProducts {
 	ItemExtra5?: number | string;
 	DocNetPrice: number | string;
 	passedCustGroup?: boolean;
-	isPartOfSpecial?: boolean;
+	SpecialID?: number;
 }
 
 @Component({
@@ -160,6 +160,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	isSpecialsPopupOpen = false;
 
 	productsHash:{[key:string]:any} = {}
+
+	specialsInCart:Special[] = [];
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
@@ -2979,7 +2981,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		for (let x = 0; x < this.AllOrder.length; x++) {
-			if (this._ss.MivzaA !== null && !this.AllOrder[x].passedCustGroup && !this.AllOrder[x].isPartOfSpecial ) {
+			if (this._ss.MivzaA !== null && !this.AllOrder[x].passedCustGroup && !this.AllOrder[x].SpecialID ) {
 				console.log('is MivzaA');
 
 				for (let y = 0; y < this._ss.MivzaA.length; y++) {
@@ -4332,9 +4334,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	YehidotPlus(product: Product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, passedCustGroup, PKD, CPP, isPartOfSpecial } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, passedCustGroup, PKD, CPP, SpecialID } = product;
 
-		if (((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) || isPartOfSpecial) return;
+		if (((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) || SpecialID) return;
 
 		const arizotInput = this.form.controls['Arizot'];
 		const yehidotInput = this.form.controls['Yehidot'];
@@ -4493,12 +4495,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	ArizotPlus(product: Product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP,isPartOfSpecial } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP,SpecialID } = product;
 
 		const arizotInput = this.form.controls['Arizot'];
 		const yehidotInput = this.form.controls['Yehidot'];
 
-		if (((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) || isPartOfSpecial) {
+		if (((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) || SpecialID) {
 		} else {
 			yehidotInput.reset();
 			arizotInput.reset();
@@ -6269,7 +6271,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	showSpecialsInCart(){
-		this.AllProducts = this.AllOrder.filter(ord => ord.isPartOfSpecial).map(ord => ({...this.productsHash[ord.Duplicate],...ord,present:{icon: true,showContent:false}}))
+		this.AllProducts = this.AllOrder.filter(ord => ord.specialID).map(ord => ({...this.productsHash[ord.Duplicate],...ord,present:{icon: true,showContent:false}}))
 	}
 
 	handlePopulateProductHash(){
@@ -6293,27 +6295,30 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const special = this.allSpecials.filter(sp => sp.SpecialID === specialID)
 
+		const specialInCart = this.specialsInCart.filter(spc => spc.SpecialID === specialID)
+
+		if (specialInCart.length && specialInCart[0].MaxInCart >= specialInCart.length){
+			alert('אין אפשרות להוסיף מבצע זה מכיוון שהוא הגיע למכסה')
+			return;
+		}
 
 
 		for (const sp of special) {
 			const {Stock, Product_Name, ItemPack, ItemPicName, BM, MinPrice, qt, BS, ItemBarcode,PKD,CPP,Price,} = this.productsHash[sp.ProductID]
 
-			const {ProductID,TeudaItemNetPrice,TeudaPackQuantity,TeudaBonusQuantity,TeudaQuantity,} = sp
+			const {ProductID,TeudaItemNetPrice,TeudaPackQuantity,TeudaBonusQuantity,TeudaQuantity,SpecialID} = sp
 
-			this.AllOrder.push({ Stock, Product_Name, ItemBarcode, ItemPack, ItemPicName,
+			this.AllOrder.push({ Stock, Product_Name, ItemBarcode, ItemPack, ItemPicName, BM, MinPrice, qt, BS, PKD, CPP, SpecialID, TeudaPackQuantity, TeudaBonusQuantity,
+
 				BD:1,
 				BP:1,
 				BB:1,
-				BM, MinPrice, qt, BS, PKD, CPP,
-
 				ProductId: "SPECIAL-"+sp.ID,
 				Price:TeudaItemNetPrice,
 				ArizotPrice: TeudaItemNetPrice * TeudaPackQuantity,
 				ChangePrice: TeudaItemNetPrice,
 				TeudaQuantity: TeudaQuantity,
 				ChangeDiscount: 0,
-				TeudaPackQuantity: TeudaPackQuantity,
-				TeudaBonusQuantity: TeudaBonusQuantity,
 				IfChangePriceOrDisc: 0,
 				TeudaBonusPackQuantity: 0,
 				TeudaRemark: this.duplicateOrderTeudaRemark || '',
@@ -6327,7 +6332,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				PriceInInput: TeudaItemNetPrice,
 				PermPrice: Price,
 				StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
-				isPartOfSpecial:true,
 			});
 		}
 
