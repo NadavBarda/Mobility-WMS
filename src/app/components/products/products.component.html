@@ -4891,7 +4891,7 @@
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let ata of allSpecials$ | async; index as i">
 						<td class="report-table__table-body-name clickable" (click)="handleOpenSpecialDialog(ata.SpecialID)">{{ ata.Name }}</td>
-						<td class="report-table__table-body-name"><button class="order-cart__popup-button" (click)="handleAddSpecialToCart(ata.SpecialID)">הוסף</button></td>
+						<td class="report-table__table-body-name"><button class="order-cart__popup-button" (click)="handleAddSpecialToCart(ata)">הוסף</button></td>
 					</tr>
 				</tbody>
 			</table>

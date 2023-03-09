@@ -6284,7 +6284,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleAddSpecialToCart(specialID:number){
+	handleAddSpecialToCart(specialObj:Special){
+		const {SpecialID:specialID} = specialObj
 		if (!Object.getOwnPropertyNames(this.productsHash).length){
 
 			this.productsHash = this.AllProductsSearch.reduce((prev, curr)=>{
@@ -6297,10 +6298,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const specialInCart = this.specialsInCart.filter(spc => spc.SpecialID === specialID)
 
-		if (specialInCart.length && specialInCart[0].MaxInCart >= specialInCart.length){
+		if (specialInCart.length && specialInCart[0].MaxInCart && specialInCart[0].MaxInCart <= specialInCart.length){
 			alert('אין אפשרות להוסיף מבצע זה מכיוון שהוא הגיע למכסה')
+
+			// If somehow goes over maxincart
+			this.specialsInCart.splice(special[0].MaxInCart)
 			return;
 		}
+
+
 
 
 		for (const sp of special) {
