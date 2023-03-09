@@ -9,7 +9,7 @@ import { ClientcardComponent } from './components/clientcard/clientcard.componen
 import { ClientsComponent } from './components/clients/clients.component';
 import { ClienthovotComponent } from './components/clienthovot/clienthovot.component';
 import { ClientteudotComponent } from './components/clientteudot/clientteudot.component';
-import { ProductsComponent, ProductInfoDialog } from './components/products/products.component';
+import { ProductsComponent, ProductInfoDialog, SpecialInfoDialog } from './components/products/products.component';
 import { TeudaComponent } from './components/teuda/teuda.component';
 import { ClientteudoteachComponent } from './components/clientteudoteach/clientteudoteach.component';
 import { ClienthovoteachComponent } from './components/clienthovoteach/clienthovoteach.component';
@@ -102,6 +102,7 @@ import { ShowProductPipe } from './Pipes/show-product.pipe';
 import { DailyInvoicesComponent } from './components/daily-invoices/daily-invoices.component';
 import { SalesVsReturnsComponent } from './components/sales-vs-returns/sales-vs-returns.component';
 import { BranchesLookupComponent } from './components/vehicles-table/branches-lookup.component';
+import { OrderWithoutSpecialPipe } from './Pipes/order-without-special.pipe';
 
 @NgModule({
 	declarations: [
@@ -194,6 +195,8 @@ import { BranchesLookupComponent } from './components/vehicles-table/branches-lo
 		DailyInvoicesComponent,
 		SalesVsReturnsComponent,
 		BranchesLookupComponent,
+  OrderWithoutSpecialPipe,
+  SpecialInfoDialog,
 	],
 	imports: [
 		BrowserModule,

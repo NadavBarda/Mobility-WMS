@@ -23,6 +23,7 @@ interface Product extends AllProducts {
 	ItemExtra5?: number | string;
 	DocNetPrice: number | string;
 	passedCustGroup?: boolean;
+	isPartOfSpecial?: boolean;
 }
 
 @Component({
@@ -2564,6 +2565,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			for (let y = 0; y < this.AllProductsSearch.length; y++) {
 				if (this.AllProductsSearch[y].ProductId === this.AllOrder[x].ProductId) {
 					this.SaveSectionSearch.push(this.AllProductsSearch[y]);
+					break;
 				}
 			}
 		}
@@ -4330,9 +4332,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	YehidotPlus(product: Product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, passedCustGroup, PKD, CPP } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, passedCustGroup, PKD, CPP, isPartOfSpecial } = product;
 
-		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) return;
+		if (((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) || isPartOfSpecial) return;
 
 		const arizotInput = this.form.controls['Arizot'];
 		const yehidotInput = this.form.controls['Yehidot'];
@@ -4491,12 +4493,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	ArizotPlus(product: Product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP,isPartOfSpecial } = product;
 
 		const arizotInput = this.form.controls['Arizot'];
 		const yehidotInput = this.form.controls['Yehidot'];
 
-		if ((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) {
+		if (((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) || isPartOfSpecial) {
 		} else {
 			yehidotInput.reset();
 			arizotInput.reset();
@@ -4838,7 +4840,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	ArizotInput(product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice,PKD,CPP } = product;
 
 		this.HelpPriceArizot = ItemPack * (product.NetPrice || product.Price);
 
@@ -4876,7 +4878,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				YehidotInput.reset();
 				ArizotInput.reset();
 			} else {
-				this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS,
+				this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS,PKD,CPP,
 					ChangePrice: 0,
 					YehidotPrice: 0,
 					TeudaQuantity: 0,
@@ -4900,9 +4902,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				this.handleTeudaNum();
 				this.handleTeudaCreateDate();
-
-				order.PKD = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].PKD;
-				order.CPP = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].CPP;
 
 				// might be ok to remove typeof check
 				if (typeof this.Mode === 'boolean') {
@@ -6251,6 +6250,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.allSpecials$.next(Object.values(hash));
 	}
 
+	showSpecialsInCart(){
+		this.AllProducts = this.AllOrder.filter(ord => ord.isPartOfSpecial).map(ord => ({...this.productsHash[ord.Duplicate],...ord,present:{icon: true,showContent:false}}))
+	}
+
+	handlePopulateProductHash(){
+		if (!Object.getOwnPropertyNames(this.productsHash).length){
+
+			this.productsHash = this.AllProductsSearch.reduce((prev, curr)=>{
+				prev[curr.ProductId] = curr
+				return prev
+			},{})
+		}
+	}
+
 	handleAddSpecialToCart(specialID:number){
 		if (!Object.getOwnPropertyNames(this.productsHash).length){
 
@@ -6265,13 +6278,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 
 		for (const sp of special) {
-			const {Stock, Product_Name, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemBarcode,PKD,CPP,Price} = this.productsHash[sp.ProductID]
+			const {Stock, Product_Name, ItemPack, ItemPicName, BM, MinPrice, qt, BS, ItemBarcode,PKD,CPP,Price,} = this.productsHash[sp.ProductID]
 
 			const {ProductID,TeudaItemNetPrice,TeudaPackQuantity,TeudaBonusQuantity,TeudaQuantity,} = sp
 
-			this.AllOrder.push({ Stock, Product_Name, ItemBarcode, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, PKD, CPP,
+			this.AllOrder.push({ Stock, Product_Name, ItemBarcode, ItemPack, ItemPicName,
+				BD:1,
+				BP:1,
+				BB:1,
+				BM, MinPrice, qt, BS, PKD, CPP,
 
-				ProductId:ProductID,
+				ProductId: "SPECIAL-"+sp.ID,
 				Price:TeudaItemNetPrice,
 				ArizotPrice: TeudaItemNetPrice * TeudaPackQuantity,
 				ChangePrice: TeudaItemNetPrice,
@@ -6283,8 +6300,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				TeudaBonusPackQuantity: 0,
 				TeudaRemark: this.duplicateOrderTeudaRemark || '',
 
-				Duplicate: 'false',
-				TeudaItemRemark: '',
+				Duplicate: ProductID,
+				TeudaItemRemark: sp.Name,
 				DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
 
 				Ptve: this._ss.VersionNumber,
@@ -6296,7 +6313,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			});
 		}
 
+		this.handleTeudaNum();
+		this.handleTeudaCreateDate();
+
 		this.GeneralFunction()
+	}
+
+	handleOpenSpecialDialog(specialID:number){
+		this.handlePopulateProductHash()
+
+		const special = this.allSpecials.filter(spc => spc.SpecialID === specialID).map(spc => ({...this.productsHash[spc.ProductID],...spc}))
+
+		this.dialog.open(SpecialInfoDialog, {
+			data: { special },
+			maxHeight: '80vh',
+		});
 	}
 
 	handleSortProducts() {
@@ -6420,7 +6451,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 }
 
 @Component({
-	selector: 'dialog-overview-example-dialog',
+	selector: 'product-info-dialog',
 	templateUrl: 'product-info-dialog.component.html',
 	styleUrls: ['./products.component.scss'],
 })
@@ -6435,3 +6466,21 @@ export class ProductInfoDialog {
 		this.dialogRef.close();
 	}
 }
+
+@Component({
+	selector: 'special-dialog',
+	templateUrl: 'special-dialog.component.html',
+	styleUrls: ['./products.component.scss'],
+})
+export class SpecialInfoDialog {
+	constructor(public dialogRef: MatDialogRef<SpecialInfoDialog>, @Inject(MAT_DIALOG_DATA) public data: any, public _ss: StoreService) {
+		// setTimeout(() => {
+		// 	this.data.loadingComments = false;
+		// }, 2000);
+	}
+
+	onNoClick(): void {
+		this.dialogRef.close();
+	}
+}
+

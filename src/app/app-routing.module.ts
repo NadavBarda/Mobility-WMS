@@ -68,7 +68,7 @@ const routes: Routes = [
 		path: 'admin',
 		children: [
 			{ path: '', component: AdminComponent },
-			{ path: 'allocation-management', component: SpecialsComponent },
+			// { path: 'allocation-management', component: SpecialsComponent },
 		],
 	},
 	{ path: 'admin-goals', component: AdminGoalsComponent },

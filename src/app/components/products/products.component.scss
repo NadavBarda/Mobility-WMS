@@ -2379,3 +2379,14 @@ input:disabled{
 		color:#244e00;
 	}
 }
+
+.custom-scrollbar{
+	&::-webkit-scrollbar {
+		background: transparent;
+		width:8px;
+	  }
+	 &::-webkit-scrollbar-thumb {
+		background: var(--main-color);
+		border-radius:10px;
+	}
+}

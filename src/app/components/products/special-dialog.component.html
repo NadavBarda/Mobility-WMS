@@ -1,0 +1,12 @@
+<h2 mat-dialog-title align="end">{{ data.special[0].Name }}</h2>
+<mat-dialog-content class="mat-typography" dir="rtl">
+	<section *ngFor="let special of data.special">
+		<p> פריט: {{special.Product_Name}} </p>
+		<p> כמות: {{special.TeudaQuantity + (special.TeudaPackQuantity * special.ItemPack)}} </p>
+		<p> מחיר: {{special.TeudaItemNetPrice + (special.TeudaQuantity + (special.TeudaPackQuantity * special.ItemPack))}} </p>
+		<p *ngIf="special.TeudaBonusQuantity"> בונוס: {{special.TeudaBonusQuantity}} </p>
+	</section>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+	<button mat-button [mat-dialog-close]="true" cdkFocusInitial>סגור</button>
+</mat-dialog-actions>

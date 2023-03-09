@@ -76,7 +76,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 	ngOnInit(): void {
 
 		this._date.setLocale('he-IL');
-		
+
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
@@ -325,9 +325,9 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 		const finalArr = arrOverride || this.Bizoim;
 
 			if (bool) {
-				finalArr.sort((a, b) => new Intl.Collator('he', opt).compare(b[valueToSortBy+''], a[valueToSortBy+'']));
+				finalArr.sort((a, b) => new Intl.Collator('he', opt).compare(b[String(valueToSortBy)], a[String(valueToSortBy)]));
 			} else {
-				finalArr.sort((a, b) => new Intl.Collator('he', opt).compare(a[valueToSortBy+''], b[valueToSortBy+'']));
+				finalArr.sort((a, b) => new Intl.Collator('he', opt).compare(a[String(valueToSortBy)], b[String(valueToSortBy)]));
 			}
 
 
