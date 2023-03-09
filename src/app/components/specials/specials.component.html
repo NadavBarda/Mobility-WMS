@@ -5,7 +5,8 @@
 			<div class="content">
 				<div class="header__block row">
 					<div class="header__arrow col image" (click)="BackToDohot()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
-					<div class="header__title col">{{ isAllocationPage ? 'ניהול הקצאות' : 'ניהול מבצעים' }}</div>
+					<div class="header__title col">{{ 'ניהול מבצעים' }}</div>
+					<!-- <div class="header__title col">{{ isAllocationPage ? 'ניהול הקצאות' : 'ניהול מבצעים' }}</div> -->
 					<div class="header__burger col image">
 						<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
 					</div>
@@ -18,18 +19,16 @@
 		<section class="report-table" style="margin-top: 40px">
 			<div class="content">
 				<div style="display: flex; justify-content: space-between; align-items: center">
-					<div class="product-detail__button flex justify-align-center" *ngIf="!isAllocationPage; else allocationButton" (click)="showHideFilterPopup(true)">מבצע חדש</div>
-					<ng-template #allocationButton>
-						<div class="product-detail__button flex justify-align-center" (click)="allocationPopupOpen = !allocationPopupOpen">הקצאה חדשה</div>
-					</ng-template>
+					<div class="product-detail__button flex justify-align-center" (click)="showHideFilterPopup(true)">מבצע חדש</div>
 				</div>
 
 				<div class="report-table__row report-table__row_between"></div>
 
-				<div class="report-table__row report-table__row_full-width" style="margin-right: 0px" *ngIf="!isAllocationPage; else allocationTable">
+				<div class="report-table__row report-table__row_full-width" style="margin-right: 0px">
 					<div class="loading" *ngIf="loading">
 						<mat-spinner color="primary"></mat-spinner>
 					</div>
+					<mat-progress-bar *ngIf="isLoadingProgressBarShowing" style="position: absolute" mode="indeterminate"></mat-progress-bar>
 					<table class="report-table__table" cellspacing="0" *ngIf="allSpecials.length && !loading">
 						<!-- <table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false && allSpecials.length"> -->
 						<thead class="report-table__table-head">
@@ -39,8 +38,8 @@
 								<th class="report-table__table-head-name" style="width: 100px">התחלה</th>
 								<th class="report-table__table-head-name" style="width: 100px">סיום</th>
 								<th class="report-table__table-head-name" style="width: 100px">חברה</th>
-								<th class="report-table__table-head-name" style="width: 100px">עריכה</th>
-								<th class="report-table__table-head-name" style="width: 100px">סטטוס</th>
+								<!-- <th class="report-table__table-head-name" style="width: 100px">עריכה</th> -->
+								<th class="report-table__table-head-name" style="width: 300px">סטטוס</th>
 							</tr>
 						</thead>
 						<tbody class="report-table__table-body">
@@ -50,11 +49,12 @@
 								<td class="report-table__table-body-name">{{ ata.StartDate | date : 'dd/MM/yy' }}</td>
 								<td class="report-table__table-body-name">{{ ata.EndDate | date : 'dd/MM/yy' }}</td>
 								<td class="report-table__table-body-name">{{ ata.Company }}</td>
-								<td class="report-table__table-body-name">
-									<button mat-icon-button (click)="handleEditExistingSpecial(ata.SpecialID)"><mat-icon>edit_note</mat-icon></button>
-								</td>
-								<td class="report-table__table-body-name bold" [ngStyle]="{ color: ata.SpecialStatus ? 'var(--valid-color)' : 'var(--invalid-color)' }">
-									{{ ata.SpecialStatus ? 'פעיל' : 'לא פעיל' }}
+								<td class="report-table__table-body-name bold">
+									<mat-button-toggle-group name="specialStatus" (change)="handleChangeSpecialStatus($event,ata.SpecialID,ata.SpecialStatus)" [value]="ata.SpecialStatus">
+										<mat-button-toggle #button0 [value]="0" >פעיל</mat-button-toggle >
+										<mat-button-toggle #button1 [value]="1" >לא פעיל</mat-button-toggle >
+										<mat-button-toggle #button2 [value]="2" >פעיל ללא הגבלה</mat-button-toggle >
+									</mat-button-toggle-group>
 								</td>
 							</tr>
 						</tbody>
@@ -63,10 +63,10 @@
 					<h1 *ngIf="!allSpecials.length">אין נתונים להציג</h1>
 					<!-- <h1 *ngIf="FilterLoading === false && !allSpecials.length">אין נתונים להציג</h1> -->
 				</div>
-				<ng-template #allocationTable>
+				<!-- <ng-template #allocationTable>
 					<div class="report-table__row report-table__row_full-width" style="margin-right: 0px">
 						<table class="report-table__table" cellspacing="0" *ngIf="allAllocations.length">
-							<!-- <table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false && allSpecials.length"> -->
+
 							<thead class="report-table__table-head">
 								<tr>
 									<th class="report-table__table-head-name" style="width: 40px">קוד</th>
@@ -76,7 +76,7 @@
 									<th class="report-table__table-head-name" style="width: 100px">מתוך</th>
 									<th class="report-table__table-head-name" style="width: 100px">התחלה</th>
 									<th class="report-table__table-head-name" style="width: 100px">סיום</th>
-									<!-- <th class="report-table__table-head-name" style="width: 100px">עריכה</th> -->
+
 									<th class="report-table__table-head-name" style="width: 100px">סטטוס</th>
 								</tr>
 							</thead>
@@ -89,9 +89,6 @@
 									<td class="report-table__table-body-name">{{ ata.total }}</td>
 									<td class="report-table__table-body-name">{{ ata.startDate | date : 'dd/MM/yy' }}</td>
 									<td class="report-table__table-body-name">{{ ata.endDate | date : 'dd/MM/yy' }}</td>
-									<!-- <td class="report-table__table-body-name">
-										<button mat-icon-button (click)="handleEditExistingSpecial(ata.specialID)"><mat-icon>edit_note</mat-icon></button>
-									</td> -->
 									<td class="report-table__table-body-name bold" [ngStyle]="{ color: ata.status === '0' ? 'var(--valid-color)' : 'var(--invalid-color)' }">
 										{{ ata.status === '0' ? 'פעיל' : 'לא פעיל' }}
 									</td>
@@ -99,9 +96,9 @@
 							</tbody>
 						</table>
 						<h1 *ngIf="!allAllocations.length">אין נתונים להציג</h1>
-						<!-- <h1 *ngIf="FilterLoading === false && !allSpecials.length">אין נתונים להציג</h1> -->
+
 					</div>
-				</ng-template>
+				</ng-template> -->
 			</div>
 		</section>
 	</div>
@@ -124,9 +121,9 @@
 				</div>
 				<ng-template #formBlock>
 					<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
-						<div *ngIf="specialSuccess;else specialChangeBlock" style="width:100%;display: grid;place-items: center;">
-							<h3 style="text-align:center;color:var(--valid-color)">מבצע {{ isEdittingSpecial ? 'עודכן' : 'נוסף' }} בהצלחה!</h3>
-							<button mat-raised-button color="primary"  (click)="closeDrawer()">סגור</button>
+						<div *ngIf="specialSuccess; else specialChangeBlock" style="width: 100%; display: grid; place-items: center">
+							<h3 style="text-align: center; color: var(--valid-color)">מבצע {{ isEdittingSpecial ? 'עודכן' : 'נוסף' }} בהצלחה!</h3>
+							<button mat-raised-button color="primary" (click)="closeDrawer()">סגור</button>
 						</div>
 
 						<ng-template #specialChangeBlock>
@@ -166,8 +163,9 @@
 								<div class="flex radio-row">
 									<label>סטטוס: </label>
 									<mat-radio-group formControlName="Status" color="primary">
-										<mat-radio-button [value]="true">פעיל</mat-radio-button>
-										<mat-radio-button [value]="false">לא פעיל</mat-radio-button>
+										<mat-radio-button [value]="0">פעיל</mat-radio-button>
+										<mat-radio-button [value]="1">לא פעיל</mat-radio-button>
+										<mat-radio-button [value]="2">פעיל ללא תאריך</mat-radio-button>
 									</mat-radio-group>
 								</div>
 								<!--
@@ -210,7 +208,6 @@
 <!-- markup for  products popup popup -->
 <div class="popup" *ngIf="isProductsPopupOpen">
 	<div class="overlay"></div>
-	<!-- <div class="popup__close" (click)="isProductsPopupOpen = false"></div> -->
 	<div class="order-cart__popup popup__content products">
 		<div class="order-cart__popup-block row">
 			<button class="order-cart__popup-button" *ngIf="!isEdittingSpecial" (click)="handleCloseProductsPopup()">אשר</button>
@@ -299,7 +296,7 @@
 </div>
 <!-- end markup for products popup  popup -->
 
-<div class="popup" *ngIf="allocationPopupOpen">
+<!-- <div class="popup" *ngIf="allocationPopupOpen">
 	<div class="overlay"></div>
 	<div class="report-table-popup report-table-popup_sort popup__content">
 		<div class="popup__close" (click)="allocationPopupOpen = !allocationPopupOpen"></div>
@@ -332,11 +329,6 @@
 							<mat-date-range-picker #picker></mat-date-range-picker>
 						</mat-form-field>
 
-						<!-- <div class="flex justify-evenly">
-							<button mat-stroked-button color="primary" type="button" (click)="handleDateChange('month')">חודש</button>
-							<button mat-stroked-button color="primary" type="button" (click)="handleDateChange('year')">שנה</button>
-						</div> -->
-
 						<mat-form-field color="primary" appearance="fill">
 							<mat-error *ngIf="products.invalid">שדה חסר</mat-error>
 							<input type="text" placeholder="בחר מוצר" matInput [formControl]="products" [matAutocomplete]="auto" />
@@ -363,7 +355,6 @@
 						</div>
 
 						<div class="report-table-popup__button-wrapper" style="position: relative">
-							<!-- <span style="position:absolute;bottom:-20px;color:var(--invalid-color)" *ngIf="!selectedProducts.value.length && shouldShowNoProductsError"> חייב לבחור מוצרים לפני אישור מבצע </span> -->
 							<button class="report-table-popup__button" [ngClass]="{ darken: allocationForm.invalid }">{{ isEdittingSpecial ? 'ערוך' : 'אשר' }}</button>
 						</div>
 					</form>
@@ -371,4 +362,4 @@
 			</div>
 		</div>
 	</div>
-</div>
+</div> -->

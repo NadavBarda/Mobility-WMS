@@ -1498,6 +1498,8 @@
 		font-size: 28px;
 		width: 70%;
 		line-height: 3rem;
+		border-radius: 3px;
+
 	}
 	&__wrapper2 {
 		max-height: 50vh;
@@ -2204,12 +2206,18 @@
 	font-weight: 700;
 	line-height: 44px;
 	letter-spacing: 0;
-	background-color: #38d88b;
+	background-color: var(--valid-color);
 	cursor: pointer;
+	transition: all .4s;
 
 	&.invalid {
 		background: var(--invalid-color);
 		color: white;
+	}
+
+	&:hover{
+		box-shadow: 0 0 10px 4px var(--valid-color-rgba);
+		transition: all .2s;
 	}
 }
 
@@ -2377,5 +2385,16 @@ input:disabled{
 
 	&::placeholder{
 		color:#244e00;
+	}
+}
+
+.custom-scrollbar{
+	&::-webkit-scrollbar {
+		background: transparent;
+		width:8px;
+	  }
+	 &::-webkit-scrollbar-thumb {
+		background: var(--main-color);
+		border-radius:10px;
 	}
 }

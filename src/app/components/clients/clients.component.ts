@@ -1007,24 +1007,24 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		setTimeout(() => {
 			for (let x = 0; x < this.AllClients.length; x++) {
 				const { ClientId, company } = this.AllClients[x];
-				const AOID = 'AllOrder' + ClientId;
+				const string = 'AllOrder' + ClientId;
 
-				const savedOrders = ['74', '7', '88', '11', '170', '171', '172', '777'];
+				const teudaTypes = ['74', '7', '88', '11', '170', '171', '172', '777'];
 
-				for (const num of savedOrders) {
-					const ls = localStorage.getItem(AOID + num + company);
+				for (const teudaType of teudaTypes) {
+					const ls = localStorage.getItem(string + teudaType + company);
 
 					if (!ls) continue;
 
-					if (num === '7') {
+					if (teudaType === '7') {
 						this.AllClients[x].Azaha = datetime(new Date(JSON.parse(ls)[0].TeudaCreateDate));
 					}
 
-					if (num === '74') {
+					if (teudaType === '74') {
 						this.AllClients[x].Ahzara = datetime(new Date(JSON.parse(ls)[0].TeudaCreateDate));
 					}
 
-					if (savedOrders.slice(2).includes(num)) {
+					if (teudaTypes.slice(2).includes(teudaType)) {
 						const total = (JSON.parse(ls) as any[]).reduce((p, c) => +p + c.TeudaTotalRow, 0);
 						this.AllClients[x].Azmana = datetime(new Date(JSON.parse(ls)[0].TeudaCreateDate)) + ' - ' + new ToNormalNumberPipe().transform(total, 0, true);
 						continue;

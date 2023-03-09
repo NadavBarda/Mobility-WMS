@@ -283,7 +283,7 @@
 
 				<div class="main-menu__border"></div>
 				<div class="main-menu__col">
-					<div class="main-menu__col-title">{{ _ss.VersionNumber }}-{{isB2BAgent ? Admin +'-' : ''}}{{ _ss.CustomerInformation.CustName
+					<div class="main-menu__col-title" *ngIf="_ss.CustomerInformation">{{ _ss.VersionNumber }}-{{isB2BAgent ? Admin +'-' : ''}}{{ _ss.CustomerInformation.CustName
 						}}</div>
 				</div>
 

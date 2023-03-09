@@ -437,7 +437,7 @@
 															[attr.id]="'Arizot' + ap.ProductId"
 															formControlName="Arizot"
 															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
-															[attr.disabled]="shouldOverrideAgentProductQuantities ? null : ap.qt === 1 || ap.qt === 3 || null"
+															[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities ? null : ap.isPartOfSpecial || ap.qt === 1 || ap.qt === 3 || null"
 															style="font-size: 15px; font-weight: bold; border: #38d88b solid 1px; width: 50px" />
 													</form>
 												</div>
@@ -454,7 +454,7 @@
 															[attr.id]="'Yehidot' + ap.ProductId"
 															formControlName="Yehidot"
 															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
-															[attr.disabled]="shouldOverrideAgentProductQuantities ? null : ap.qt === 1 || ap.qt === 2 || null"
+															[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities ? null : ap.isPartOfSpecial || ap.qt === 1 || ap.qt === 2 || null"
 															style="font-size: 15px; font-weight: bold; border: #38d88b solid 1px; width: 50px" />
 													</form>
 												</div>
@@ -554,7 +554,7 @@
 														id="ChangePrice{{ ap.ProductId }}"
 														style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
-														[attr.disabled]="shouldOverrideAgentProductQuantities
+														[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities
 														? null
 														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 														? true
@@ -594,7 +594,7 @@
 														id="ChangeDiscount{{ ap.ProductId }}"
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 														style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities
+														[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities
 														? null
 														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 														? true
@@ -613,7 +613,7 @@
 														id="Bonusqty{{ ap.ProductId }}"
 														style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
-														[attr.disabled]="shouldOverrideAgentProductQuantities
+														[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities
 														? null
 														: shouldDisableChangingInputs
 														? true
@@ -887,7 +887,7 @@
 															id="Arizot{{ ap.ProductId }}"
 															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 															formControlName="Arizot"
-															[attr.disabled]="shouldOverrideAgentProductQuantities ? null : ap.qt === 1 || ap.qt === 3 || null"
+															[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities ? null : ap.isPartOfSpecial || ap.qt === 1 || ap.qt === 3 || null"
 															style="font-size: 23px; font-weight: bold; border: #38d88b solid 1px; width: 70px; height: 30px" />
 													</form>
 												</div>
@@ -905,7 +905,7 @@
 															formControlName="Yehidot"
 															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 															style="font-size: 23px; font-weight: bold; border: #38d88b solid 1px; width: 70px; height: 30px"
-															[attr.disabled]="shouldOverrideAgentProductQuantities ? null : ap.qt === 1 || ap.qt === 2 || null" />
+															[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities ? null : ap.isPartOfSpecial || ap.qt === 1 || ap.qt === 2 || null" />
 													</form>
 												</div>
 											</div>
@@ -1003,7 +1003,7 @@
 														formControlName="ChangePrice"
 														id="ChangePrice{{ ap.ProductId }}"
 														style="width: 100px !important; height: 40px; margin-left: 2px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities
+														[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities
 														? null
 														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 														? true
@@ -1043,7 +1043,7 @@
 														formControlName="ChangeDiscount"
 														id="ChangeDiscount{{ ap.ProductId }}"
 														style="width: 100px; height: 40px; margin-left: 2px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities
+														[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities
 														? null
 														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 														? true
@@ -1062,7 +1062,7 @@
 														id="Bonusqty{{ ap.ProductId }}"
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 														style="width: 100px; height: 40px; margin-left: 2px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities
+														[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities
 														? null
 														:  shouldDisableChangingInputs
 														? true
@@ -1476,7 +1476,7 @@
 							[attr.id]="'Product' + product.ProductId">
 							<div
 								class="order-product__item-present"
-								[ngClass]="{ active: product.TeudaBonusQuantity }"
+								[ngClass]="{ active: product.TeudaBonusQuantity, 'invalid-color':product.isPartOfSpecial }"
 								*ngIf="product.present && product.present.icon && !isB2BAgent"
 								style="font-size: larger">
 								+<span [attr.id]="'Bonus' + product.ProductId">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }}</span>
@@ -1575,7 +1575,7 @@
 											class="order-product__item-info-count-input"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
-											[ngClass]="{active:product.TeudaPackQuantity}"
+											[ngClass]="{active:product.TeudaPackQuantity, 'invalid-color':product.isPartOfSpecial}"
 											style="font-weight: 700; font-size: 20px;">
 											{{ product.TeudaPackQuantity }}
 										</div>
@@ -1627,7 +1627,7 @@
 											class="order-product__item-info-count-input"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
 											*ngIf="product.qt === 0 || product.qt === 3"
-											[ngClass]="{active:product.TeudaQuantity}"
+											[ngClass]="{active:product.TeudaQuantity, 'invalid-color':product.isPartOfSpecial}"
 											style="font-weight: 700; font-size: 20px">
 											{{ product.TeudaQuantity }}
 										</div>
@@ -1688,7 +1688,7 @@
 													formControlName="ChangePrice"
 													[attr.id]="'ChangePrice' + product.ProductId"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities
+													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 													? null
 													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 													? true
@@ -1727,7 +1727,7 @@
 													formControlName="ChangeDiscount"
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities
+													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 													? null
 													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 													? true
@@ -1745,7 +1745,7 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities
+													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 													? null
 													: shouldDisableChangingInputs
 													? true
@@ -1796,7 +1796,7 @@
 							id="Product{{ product.ProductId }}">
 							<div
 								class="order-product__item-present"
-								[ngClass]="{ active: product.TeudaBonusQuantity }"
+								[ngClass]="{ active: product.TeudaBonusQuantity, 'invalid-color':product.isPartOfSpecial }"
 								*ngIf="product.present && product.present.icon && !isB2BAgent"
 								style="font-size: larger">
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }}</span>
@@ -1896,7 +1896,7 @@
 											class="order-product__item-info-count-input"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
-											[ngClass]="{active:product.TeudaPackQuantity}"
+											[ngClass]="{active:product.TeudaPackQuantity, 'invalid-color':product.isPartOfSpecial}"
 											style="font-weight: 700; font-size: 20px">
 											{{ product.TeudaPackQuantity }}
 										</div>
@@ -1948,7 +1948,7 @@
 											class="order-product__item-info-count-input"
 											(click)="picname = product.ItemPicName;MoveToProductCard(product.ProductId, 1)"
 											*ngIf="product.qt === 0 || product.qt === 3"
-											[ngClass]="{active:product.TeudaQuantity}"
+											[ngClass]="{active:product.TeudaQuantity, 'invalid-color':product.isPartOfSpecial}"
 											style="font-weight: 700; font-size: 20px">
 											{{ product.TeudaQuantity }}
 										</div>
@@ -2015,7 +2015,7 @@
 													formControlName="ChangePrice"
 													id="ChangePrice{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities
+													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 													? null
 													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 													? true
@@ -2054,7 +2054,7 @@
 													formControlName="ChangeDiscount"
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities
+													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 													? null
 													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 													? true
@@ -2072,7 +2072,7 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities
+													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 													? null
 													: shouldDisableChangingInputs
 													? true
@@ -2126,7 +2126,7 @@
 								id="Product{{ product.ProductId }}">
 								<div
 									class="order-product__item-present"
-									[ngClass]="{ active: product.TeudaBonusQuantity }"
+									[ngClass]="{ active: product.TeudaBonusQuantity, 'invalid-color':product.isPartOfSpecial }"
 									*ngIf="product.present && product.present.icon && !isB2BAgent"
 									style="font-size: larger">
 									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -2318,7 +2318,7 @@
 												class="order-product__item-info-count-input"
 												(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
 												*ngIf="product.qt === 0 || product.qt === 2"
-												[ngClass]="{active:product.TeudaPackQuantity}"
+												[ngClass]="{active:product.TeudaPackQuantity, 'invalid-color':product.isPartOfSpecial}"
 												style="font-weight: 700; font-size: 20px">
 												{{ product.TeudaPackQuantity }}
 											</div>
@@ -2336,7 +2336,7 @@
 												class="order-product__item-info-count-input"
 												(click)="picname = product.ItemPicName;MoveToProductCard(product.ProductId, 1)"
 												*ngIf="product.qt === 0 || product.qt === 3"
-												[ngClass]="{active:product.TeudaQuantity}"
+												[ngClass]="{active:product.TeudaQuantity, 'invalid-color':product.isPartOfSpecial}"
 												style="font-weight: 700; font-size: 20px">
 												{{ product.TeudaQuantity }}
 											</div>
@@ -2399,7 +2399,7 @@
 														formControlName="ChangePrice"
 														id="ChangePrice{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities
+														[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 														? null
 														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 														? true
@@ -2438,7 +2438,7 @@
 														formControlName="ChangeDiscount"
 														id="ChangeDiscount{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities
+														[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 														? null
 														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 														? true
@@ -2456,7 +2456,7 @@
 														formControlName="Bonus"
 														id="Bonusqty{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities
+														[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 														? null
 														: shouldDisableChangingInputs
 														? true
@@ -2511,7 +2511,7 @@
 								id="Product{{ product.ProductId }}">
 								<div
 									class="order-product__item-present"
-									[ngClass]="{ active: product.TeudaBonusQuantity }"
+									[ngClass]="{ active: product.TeudaBonusQuantity, 'invalid-color':product.isPartOfSpecial }"
 									*ngIf="product.present && product.present.icon && !isB2BAgent"
 									style="font-size: larger">
 									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -2703,7 +2703,7 @@
 												class="order-product__item-info-count-input"
 												(click)="picname = product.ItemPicName;MoveToProductCard(product.ProductId, 2)"
 												*ngIf="product.qt === 0 || product.qt === 2"
-												[ngClass]="{active:product.TeudaPackQuantity}"
+												[ngClass]="{active:product.TeudaPackQuantity, 'invalid-color':product.isPartOfSpecial}"
 												style="font-weight: 700; font-size: 20px">
 												{{ product.TeudaPackQuantity }}
 											</div>
@@ -2721,7 +2721,7 @@
 												class="order-product__item-info-count-input"
 												(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
 												*ngIf="product.qt === 0 || product.qt === 3"
-												[ngClass]="{active:product.TeudaQuantity}"
+												[ngClass]="{active:product.TeudaQuantity, 'invalid-color':product.isPartOfSpecial}"
 												style="font-weight: 700; font-size: 20px">
 												{{ product.TeudaQuantity }}
 											</div>
@@ -2785,7 +2785,7 @@
 														id="ChangePrice{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
 														*ngIf="product.BP === 1"
-														[attr.disabled]="shouldOverrideAgentProductQuantities
+														[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 														? null
 														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 														? true
@@ -2824,7 +2824,7 @@
 														formControlName="ChangeDiscount"
 														id="ChangeDiscount{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities
+														[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 														? null
 														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 														? true
@@ -2842,7 +2842,7 @@
 														formControlName="Bonus"
 														id="Bonusqty{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="shouldOverrideAgentProductQuantities
+														[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 														? null
 														: shouldDisableChangingInputs
 														? true
@@ -2902,7 +2902,7 @@
 								}">
 								<div
 									class="order-product__item-present"
-									[ngClass]="{ active: product.TeudaBonusQuantity }"
+									[ngClass]="{ active: product.TeudaBonusQuantity, 'invalid-color':product.isPartOfSpecial }"
 									*ngIf="product.present && product.present.icon && !isB2BAgent"
 									style="font-size: larger">
 									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -3092,7 +3092,7 @@
 								[ngStyle]="{ padding: _ss.CustomerInformation.ShowProduct == '1' ? '0' : null }">
 								<div
 									class="order-product__item-present"
-									[ngClass]="{ active: product.TeudaBonusQuantity }"
+									[ngClass]="{ active: product.TeudaBonusQuantity, 'invalid-color':product.isPartOfSpecial }"
 									*ngIf="product.present && product.present.icon && !isB2BAgent"
 									style="font-size: larger">
 									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -3233,7 +3233,7 @@
 								id="Product{{ product.ProductId }}">
 								<div
 									class="order-product__item-present"
-									[ngClass]="{ active: product.TeudaBonusQuantity }"
+									[ngClass]="{ active: product.TeudaBonusQuantity, 'invalid-color':product.isPartOfSpecial }"
 									*ngIf="product.present && product.present.icon && !isB2BAgent"
 									style="font-size: larger">
 									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -3343,7 +3343,7 @@
 							id="Product{{ product.ProductId }}">
 							<div
 								class="order-product__item-present"
-								[ngClass]="{ active: product.TeudaBonusQuantity }"
+								[ngClass]="{ active: product.TeudaBonusQuantity, 'invalid-color':product.isPartOfSpecial }"
 								*ngIf="product.present && product.present.icon && !isB2BAgent"
 								style="font-size: larger">
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -3466,7 +3466,7 @@
 											class="order-product__item-info-count-input"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
-											[ngClass]="{active:product.TeudaPackQuantity}"
+											[ngClass]="{active:product.TeudaPackQuantity, 'invalid-color':product.isPartOfSpecial}"
 											style="font-weight: 600; font-size: 18px">
 											{{ product.TeudaPackQuantity }}
 										</div>
@@ -3519,7 +3519,7 @@
 											class="order-product__item-info-count-input"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
 											*ngIf="product.qt === 0 || product.qt === 3"
-											[ngClass]="{active:product.TeudaQuantity}"
+											[ngClass]="{active:product.TeudaQuantity, 'invalid-color':product.isPartOfSpecial}"
 											style="font-weight: 600; font-size: 18px">
 											{{ product.TeudaQuantity }}
 										</div>
@@ -3594,7 +3594,7 @@
 													formControlName="ChangePrice"
 													id="ChangePrice{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities
+													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 													? null
 													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 													? true
@@ -3633,7 +3633,7 @@
 													formControlName="ChangeDiscount"
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities
+													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 													? null
 													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 													? true
@@ -3651,7 +3651,7 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities
+													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 													? null
 													: shouldDisableChangingInputs
 													? true
@@ -3702,7 +3702,7 @@
 							id="Product{{ product.ProductId }}">
 							<div
 								class="order-product__item-present"
-								[ngClass]="{ active: product.TeudaBonusQuantity }"
+								[ngClass]="{ active: product.TeudaBonusQuantity, 'invalid-color':product.isPartOfSpecial }"
 								*ngIf="product.present && product.present.icon && !isB2BAgent"
 								style="font-size: larger">
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -3791,7 +3791,7 @@
 											class="order-product__item-info-count-input"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
-											[ngClass]="{active:product.TeudaPackQuantity}"
+											[ngClass]="{active:product.TeudaPackQuantity, 'invalid-color':product.isPartOfSpecial}"
 											style="font-weight: 600; font-size: 18px">
 											{{ product.TeudaPackQuantity }}
 										</div>
@@ -3824,7 +3824,7 @@
 											class="order-product__item-info-count-input"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
 											*ngIf="product.qt === 0 || product.qt === 3"
-											[ngClass]="{active:product.TeudaQuantity}"
+											[ngClass]="{active:product.TeudaQuantity, 'invalid-color':product.isPartOfSpecial}"
 											style="font-weight: 600; font-size: 18px">
 											{{ product.TeudaQuantity }}
 										</div>
@@ -3899,7 +3899,7 @@
 													formControlName="ChangePrice"
 													id="ChangePrice{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities
+													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 													? null
 													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 													? true
@@ -3938,7 +3938,7 @@
 													formControlName="ChangeDiscount"
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities
+													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 													? null
 													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 													? true
@@ -3956,7 +3956,7 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities
+													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 													? null
 													: shouldDisableChangingInputs
 													? true
@@ -4004,7 +4004,7 @@
 							id="Product{{ product.ProductId }}">
 							<div
 								class="order-product__item-present"
-								[ngClass]="{ active: product.TeudaBonusQuantity }"
+								[ngClass]="{ active: product.TeudaBonusQuantity, 'invalid-color':product.isPartOfSpecial }"
 								*ngIf="product.present && product.present.icon && !isB2BAgent"
 								style="font-size: larger">
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -4135,7 +4135,7 @@
 											class="order-product__item-info-count-input"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
-											[ngClass]="{active:product.TeudaPackQuantity}"
+											[ngClass]="{active:product.TeudaPackQuantity, 'invalid-color':product.isPartOfSpecial}"
 											style="font-weight: 700; font-size: 20px">
 											{{ product.TeudaPackQuantity }}
 										</div>
@@ -4176,7 +4176,7 @@
 											class="order-product__item-info-count-input"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
 											*ngIf="product.qt === 0 || product.qt === 3"
-											[ngClass]="{active:product.TeudaQuantity}"
+											[ngClass]="{active:product.TeudaQuantity, 'invalid-color':product.isPartOfSpecial}"
 											style="font-weight: 700; font-size: 20px">
 											{{ product.TeudaQuantity }}
 										</div>
@@ -4243,7 +4243,7 @@
 													formControlName="ChangePrice"
 													id="ChangePrice{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities
+													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 													? null
 													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 													? true
@@ -4282,7 +4282,7 @@
 													formControlName="ChangeDiscount"
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities
+													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 													? null
 													: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 													? true
@@ -4300,7 +4300,7 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="shouldOverrideAgentProductQuantities
+													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
 													? null
 													: shouldDisableChangingInputs
 													? true
@@ -4712,6 +4712,29 @@
 					<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
 				</div>
 			</div>
+
+			<div class="order-popup__row" *ngIf="_ss.CustomerInformation.HasSpecials === '1'" (click)="showHideSortPopup(false, 'forget')">
+				<div class="order-popup__row-first" (click)="isSpecialsPopupOpen = true">
+					<div class="order-popup__content-image image">
+						<img src="{{ _ss.CustomerInformation.CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+					</div>
+					<div class="order-popup__content-title">מבצעים</div>
+					<!-- <div class="order-popup__content-number"></div> -->
+					<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+				</div>
+			</div>
+
+			<div class="order-popup__row" *ngIf="_ss.CustomerInformation.HasSpecials === '1'" (click)="showHideSortPopup(false, 'forget')">
+				<div class="order-popup__row-first" (click)="showSpecialsInCart()">
+					<div class="order-popup__content-image image">
+						<img src="{{ _ss.CustomerInformation.CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+					</div>
+					<div class="order-popup__content-title">מבצעים בסל</div>
+					<!-- <div class="order-popup__content-number"></div> -->
+					<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+				</div>
+			</div>
+
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'remember')">
 				<div class="order-popup__row-first" (click)="OpenAreYouSureDeletePop()">
 					<div class="order-popup__content-image image">
@@ -4723,24 +4746,10 @@
 				</div>
 			</div>
 
-			<div class="order-popup__row" *ngIf="MlayReg === false" (click)="MlayMinusPlus()">
+			<div class="order-popup__row" *ngIf="MlayReg === false || MlayReg === true" (click)="MlayMinusPlus()">
 				<div class="order-popup__row-first">
 					<div class="order-popup__content-image image">
 						<img src="{{ _ss.CustomerInformation.CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
-					</div>
-					<div class="order-popup__content-title">מלאי</div>
-					<div class="filter-sort__row-img image">
-						<img src="/assets/images/filters/arrows.svg" alt="photo" />
-					</div>
-					<!-- <div class="order-popup__content-number"></div> -->
-					<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
-				</div>
-			</div>
-
-			<div class="order-popup__row" *ngIf="MlayReg === true" (click)="MlayMinusPlus()">
-				<div class="order-popup__row-first">
-					<div class="order-popup__content-image image">
-						<img src="{{ _ss.CustomerInformation.CustImageDomain }}/companylogo.jpg" alt="photo" crossorigin fallbackSrc />
 					</div>
 					<div class="order-popup__content-title">מלאי</div>
 					<div class="filter-sort__row-img image">
@@ -4871,23 +4880,18 @@
 	<div class="product-detail-popup popup__content">
 		<div class="popup__close" (click)="isSpecialsPopupOpen = false" style="width: 30px; height: 30px; background-color: black"></div>
 
-		<div class="product-detail__wrapper2" >
+		<div class="product-detail__wrapper2 custom-scrollbar">
 			<table class="report-table__table" cellspacing="0" *ngIf="allSpecials.length;else noSpecialsBlock" style="display:table;">
-				<!-- <table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false && allSpecials.length"> -->
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name" style="width: 200px">שם</th>
-						<th class="report-table__table-head-name" style="width: 100px">פריטים</th>
-						<th class="report-table__table-head-name" style="width: 100px">כמות מוגבלת</th>
 						<th class="report-table__table-head-name" style="width: 100px">הוסף לסל</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let ata of allSpecials$ | async; index as i">
-						<td class="report-table__table-body-name">{{ ata.Name }}</td>
-						<td class="report-table__table-body-name">{{ ata.length}}</td>
-						<td class="report-table__table-body-name">{{ ata.MaxInCart ? 'כן - ' + ata.MaxInCart : 'לא'}}</td>
-						<td class="report-table__table-body-name"><button class="order-cart__popup-button" (click)="handleAddSpecialToCart(ata.SpecialID)">הוסף</button></td>
+						<td class="report-table__table-body-name clickable" (click)="handleOpenSpecialDialog(ata.SpecialID)">{{ ata.Name }}</td>
+						<td class="report-table__table-body-name"><button class="order-cart__popup-button" (click)="handleAddSpecialToCart(ata)">הוסף</button></td>
 					</tr>
 				</tbody>
 			</table>

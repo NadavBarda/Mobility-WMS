@@ -8,10 +8,12 @@ import { BehaviorSubject, map, Observable, startWith, Subject, takeUntil } from 
 import { DateAdapter } from '@angular/material/core';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { AllProducts } from 'src/app/Interfaces/all-products';
-import { Users } from 'src/app/Interfaces/users';
+// import { Users } from 'src/app/Interfaces/users';
 import { specialMock } from './specialMock';
-import { allocationMock } from './allocationMock';
+// import { allocationMock } from './allocationMock';
 import { specialPostBody, specialPatchBodyEdit, Special, SpecialObjectHash } from './../../Interfaces/special';
+import { MatButtonToggleChange } from '@angular/material/button-toggle';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 interface Product extends AllProducts {
 	TeudaQuantity: number;
@@ -20,20 +22,17 @@ interface Product extends AllProducts {
 	TeudaItemNetPrice: number;
 }
 
-
-
-export type Allocation = {
-	id: number;
-	company: number;
-	agent: string;
-	productID: string;
-	units: number;
-	total: number;
-	startDate: Date;
-	endDate: Date;
-	status: '0' | '1' | '2';
-};
-
+// export type Allocation = {
+// 	id: number;
+// 	company: number;
+// 	agent: string;
+// 	productID: string;
+// 	units: number;
+// 	total: number;
+// 	startDate: Date;
+// 	endDate: Date;
+// 	status: '0' | '1' | '2';
+// };
 
 // type numberOrNull = number | null;
 
@@ -43,45 +42,23 @@ export type Allocation = {
 	styleUrls: ['./specials.component.scss'],
 })
 export class SpecialsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _date: DateAdapter<any, 'he-il'>) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _date: DateAdapter<any, 'he-il'>,private _snackBar: MatSnackBar) {}
 
 	allSpecials: Special[] = [];
 	allSpecials$ = new BehaviorSubject<Special[]>([]);
 
-	allAllocations = allocationMock;
-	allAllocations$ = new BehaviorSubject<Allocation[]>([]);
-
-	// allClients = [];
 	allProducts: Product[] = [];
 	allProductsSearch$ = new Observable<Product[]>();
-
-	// Doc = new Set();
-	// DocArr = [];
-
-	// AgentSet = new Set();
-	// AgentArray = [];
-	// FilterLoading = false;
-
-	// LoadingBack = false;
 
 	loading = true;
 
 	specialSuccess = false;
 
-	Math = window.Math;
-
-	// numOfItemsPerPage = 50;
-	// currentPage = 1;
-
-	// monthInMS = 1000 * 60 * 60 * 24 * 30;
-
-	// dateSortArr = [true, false, false, false, false];
-
 	year = 31_104_000_000;
 
 	dates = { min: new Date(), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
 
-	agents: Users[] = [];
+	// agents: Users[] = [];
 
 	destroy$: Subject<void> = new Subject();
 
@@ -89,6 +66,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	products = new FormControl<Product | string>('');
 
 	selectedProducts = new FormControl<Product[]>([], { nonNullable: true, validators: ValidateArrayLength });
+	specialStatusControl = new FormControl<0 | 1 | 2>(0, { nonNullable: true, validators: Validators.required });
 
 	isEdittingSpecial = false;
 
@@ -104,7 +82,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		Name: ['', Validators.required],
 		StartDate: [this.dates.min, Validators.required],
 		EndDate: [this.dates.min, Validators.required],
-		Status: [true, Validators.required],
+		Status: this.specialStatusControl,
 		Company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
 		MaxInCart: [0, Validators.min(0)],
 		selectedProducts: this.selectedProducts,
@@ -116,18 +94,20 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	currentlyEdittedSpecial: Special[] | null = null;
 
-	isAllocationPage = location.pathname.includes('allocation');
-	allocationPopupOpen = false;
-	selectedAllocationProduct = new FormControl<Product | string>('');
+	isLoadingProgressBarShowing = false;
 
-	allocationForm = this._fb.nonNullable.group({
-		agent: ['', [Validators.required]],
-		units: [null, [Validators.required, Validators.min(0)]],
-		status: [true, [Validators.required, Validators.min(0)]],
-		startDate: [this.getDate('min'), Validators.required],
-		endDate: [this.getDate('max'), Validators.required],
-		products: this.products,
-	});
+	// isAllocationPage = location.pathname.includes('allocation');
+	// allocationPopupOpen = false;
+	// selectedAllocationProduct = new FormControl<Product | string>('');
+
+	// allocationForm = this._fb.nonNullable.group({
+	// 	agent: ['', [Validators.required]],
+	// 	units: [null, [Validators.required, Validators.min(0)]],
+	// 	status: [true, [Validators.required, Validators.min(0)]],
+	// 	startDate: [this.getDate('min'), Validators.required],
+	// 	endDate: [this.getDate('max'), Validators.required],
+	// 	products: this.products,
+	// });
 
 	ngOnInit(): void {
 		this._date.setLocale('he-il');
@@ -169,21 +149,36 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			}),
 		);
 
-		this._ss.GetAllAgents().subscribe({
-			next: res => {
-				if (res === 'ConnectionError' || res === 'RequestError') {
-					alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
-					history.back();
+		this.form.controls.Status.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
+			next: val => {
+				if (val === 2) {
+					this.form.controls.StartDate.reset();
+					this.form.controls.StartDate.disable();
+					this.form.controls.EndDate.reset();
+					this.form.controls.EndDate.disable();
 					return;
 				}
 
-				this.agents = res.recordset;
-			},
-			error: err => {
-				alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
-				history.back();
+				this.form.controls.StartDate.enable();
+				this.form.controls.EndDate.enable();
 			},
 		});
+
+		// this._ss.GetAllAgents().subscribe({
+		// 	next: res => {
+		// 		if (res === 'ConnectionError' || res === 'RequestError') {
+		// 			alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
+		// 			history.back();
+		// 			return;
+		// 		}
+
+		// 		this.agents = res.recordset;
+		// 	},
+		// 	error: err => {
+		// 		alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
+		// 		history.back();
+		// 	},
+		// });
 
 		this.getAllSpecials();
 
@@ -191,9 +186,9 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			this.selectedProducts.setValue([]);
 		});
 
-		if (this.isAllocationPage) {
-			this.allAllocations$.next(this.allAllocations);
-		}
+		// if (this.isAllocationPage) {
+		// 	this.allAllocations$.next(this.allAllocations);
+		// }
 
 		this._ss.CompanyNumForDuplicate = null;
 
@@ -276,7 +271,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		this.form.controls.EndDate.setValue(new Date(special[0].EndDate));
 		this.form.controls.EndDate.disable();
 		this.form.controls.Company.setValue(special[0].Company);
-		this.form.controls.Status.setValue(Boolean(special[0].SpecialStatus))
+		this.form.controls.Status.setValue(special[0].SpecialStatus);
 		this.form.controls.selectedProducts.setValue(
 			special.map(item => ({
 				...this.allProducts.find(product => product.ProductId === item.ProductID),
@@ -416,10 +411,10 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 		this.loading = true;
 
-		if (this.isEdittingSpecial) {
-			await this.handlePostEditSpecial();
-			return;
-		}
+		// if (this.isEdittingSpecial) {
+		// 	await this.handlePostEditSpecial();
+		// 	return;
+		// }
 
 		let lastID;
 
@@ -432,8 +427,8 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		const body: specialPostBody[] = selectedProducts.map(prd => ({
 			Name,
 			Company,
-			EndDate,
-			StartDate,
+			EndDate: EndDate || new Date(),
+			StartDate: StartDate || new Date(),
 			MaxInCart: isNaN(+MaxInCart) ? 0 : MaxInCart,
 			SpecialID: (+lastID || 0) + 1,
 			SpecialStatus: +Status,
@@ -472,20 +467,18 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	handleAllocationFormSubmit() {
-		alert('Form submitted successfully');
-		console.log(this.allocationForm.value);
-	}
+	// handleAllocationFormSubmit() {
+	// 	alert('Form submitted successfully');
+	// 	console.log(this.allocationForm.value);
+	// }
 
 	// handleAdvancedSearch() {}
 
-	handlePostEditSpecial() {
-		return new Promise<void>(resolve => {
+	handlePostEditSpecial(specialID:number, newStatus: number) {
+		return new Promise<void>((resolve, reject) => {
 			const body: specialPatchBodyEdit = {
-				Name: this.form.controls.Name.value,
-				SpecialID: this.currentlyEdittedSpecial[0].SpecialID,
-				SpecialStatus: +this.form.controls.Status.value,
-				MaxInCart: this.form.controls.MaxInCart.value,
+				SpecialID: specialID,
+				SpecialStatus: newStatus,
 			};
 			this._ss.patchEditSpecial(body).subscribe({
 				next: res => {
@@ -494,25 +487,49 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 					if (res === 'ConnectionError' || res === 'RequestError') {
 						console.log(res);
 						alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-						this.specialSuccess = false;
-						return;
+						return reject();
 					}
 
 					this.specialSuccess = true;
 
 					this.allSpecials = res.recordset;
-					this.form.reset();
 					this.refreshSpecials();
 					resolve();
 				},
 				error: err => {
 					console.log(err);
 					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-					this.specialSuccess = this.loading = false;
-					resolve();
+					// this.specialSuccess = this.loading = false;
+					reject();
 				},
 			});
 		});
+	}
+
+	async handleChangeSpecialStatus(e: MatButtonToggleChange,specialID:number, status: number) {
+
+
+		const newStatus = e.value;
+		// e.source.checked = false;
+		e.source.buttonToggleGroup.value = status;
+
+		if (this.isLoadingProgressBarShowing) return;
+
+		this.isLoadingProgressBarShowing = true;
+
+		try {
+			await this.handlePostEditSpecial(specialID, newStatus);
+			this.isLoadingProgressBarShowing = false;
+			e.source.buttonToggleGroup.value = newStatus
+
+			this._snackBar.open('סטטוס מבצע הוחלף בהצלחה', undefined,{
+				duration: 3000,
+				direction:'rtl',
+				panelClass: ['snack-bar']
+			 })
+		} catch (error) {
+			return;
+		}
 	}
 
 	BackToDohot() {

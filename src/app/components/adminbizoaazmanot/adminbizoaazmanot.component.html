@@ -120,12 +120,13 @@
           <tr>
             <th class="report-table__table-head-code">שם פריט</th>
             <th class="report-table__table-head-code">קוד פריט</th>
-            <th class="report-table__table-head-code"> יח</th>
-            <th class="report-table__table-head-code"> אר</th>
-            <th class="report-table__table-head-code"> כ. אר</th>
-            <th class="report-table__table-head-code"> מחיר</th>
-            <th class="report-table__table-head-code"> הנחה</th>
-            <th class="report-table__table-head-code"> בונוס</th>
+            <th class="report-table__table-head-code">יח</th>
+            <th class="report-table__table-head-code">אר</th>
+            <th class="report-table__table-head-code">כ. אר</th>
+            <th class="report-table__table-head-code">מחיר</th>
+            <th class="report-table__table-head-code">הנחה</th>
+            <th class="report-table__table-head-code">נטו</th>
+            <th class="report-table__table-head-code">בונוס</th>
             <th class="report-table__table-head-code">הערה </th>
 
           </tr>
@@ -139,6 +140,7 @@
             <td class="report-table__table-body-code">{{asa.unt}}</td>
             <td class="report-table__table-body-code">{{asa.prc}}</td>
             <td class="report-table__table-body-code">{{asa.dsc}}</td>
+            <td class="report-table__table-body-code">{{(asa.prc * (1 - (asa.dsc / 100))) | number : '1.0-3' : 'en-US'}}</td>
             <td class="report-table__table-body-code">{{asa.bns}}</td>
             <td class="report-table__table-body-code">{{asa.rem}}</td>
           </tr>

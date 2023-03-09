@@ -4,7 +4,7 @@ export type Special = {
 	Name: string;
 	StartDate: Date;
 	EndDate: Date;
-	SpecialStatus: number;
+	SpecialStatus: 0 | 1 | 2;
 	ProductID: string;
 	Client_Id: string;
 	Stock: number;
@@ -41,13 +41,13 @@ export interface specialPostBody extends specialPatchBodyEdit {
 	TeudaItemNetPrice: number;
 
 	// PriceCode: number;
+	MaxInCart: number;
+	Name: string;
 }
 
 export interface specialPatchBodyEdit {
 	SpecialID: number;
-	Name: string;
 	SpecialStatus: number;
-	MaxInCart: number;
 
 }
 
