@@ -1,11 +1,25 @@
 <h2 mat-dialog-title align="end">{{ data.special[0].Name }}</h2>
 <mat-dialog-content class="mat-typography" dir="rtl">
-	<section *ngFor="let special of data.special">
-		<p> פריט: {{special.Product_Name}} </p>
-		<p> כמות: {{special.TeudaQuantity + (special.TeudaPackQuantity * special.ItemPack)}} </p>
-		<p> מחיר: {{special.TeudaItemNetPrice + (special.TeudaQuantity + (special.TeudaPackQuantity * special.ItemPack))}} </p>
-		<p *ngIf="special.TeudaBonusQuantity"> בונוס: {{special.TeudaBonusQuantity}} </p>
-	</section>
+	<div class="product-detail__wrapper2 custom-scrollbar">
+	<table class="report-table__table" cellspacing="0">
+				<thead class="report-table__table-head">
+					<tr>
+						<th class="report-table__table-head-name" style="width: 200px">פריט</th>
+						<th class="report-table__table-head-name" style="width: 100px">כמות</th>
+						<th class="report-table__table-head-name" style="width: 100px">מחיר</th>
+						<th class="report-table__table-head-name" style="width: 100px">בונוס</th>
+					</tr>
+				</thead>
+				<tbody class="report-table__table-body">
+					<tr *ngFor="let special of data.special">
+						<td class="report-table__table-body-name">{{ special.Product_Name }}</td>
+						<td class="report-table__table-body-name">{{special.TeudaQuantity + (special.TeudaPackQuantity * special.ItemPack)}}</td>
+						<td class="report-table__table-body-name">{{special.TeudaItemNetPrice * (special.TeudaQuantity + (special.TeudaPackQuantity * special.ItemPack))}}</td>
+						<td class="report-table__table-body-name">{{special.TeudaBonusQuantity}} </td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
 	<button mat-button [mat-dialog-close]="true" cdkFocusInitial>סגור</button>

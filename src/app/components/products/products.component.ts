@@ -2785,7 +2785,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	Shchichim(num) {
+	Shchichim(num:number) {
 		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
 
 		this.virtualScroll.scrollToIndex(0);
@@ -6122,6 +6122,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.handleSortProducts();
 		this.handleSpecialDoctype();
 		this.handleOnlyInPriceListParameter();
+		this.handleSortWhenEnter();
 
 		if (this._ss.CustomerInformation.HasSpecials === '1'){
 			await this.handleGetSpecials()
@@ -6138,6 +6139,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	virtualScrollHeight = 0;
+
+	handleSortWhenEnter(){
+
+		if (!this._ss.CustomerInformation.SortWhenEnter || this._ss.CustomerInformation.SortWhenEnter === '0') return
+
+		if (['1','2','3'].includes(this._ss.CustomerInformation.SortWhenEnter)){
+			this.Shchichim(+this._ss.CustomerInformation.SortWhenEnter)
+			return
+		}
+
+		//4 or 5. typescript doesn't calculate numbers
+		//@ts-ignore
+		this.handleLastBoughtOnFilter((+this._ss.CustomerInformation.SortWhenEnter - 3) * 30)
+
+
+
+	}
 
 	handleSpecialDoctype() {
 
