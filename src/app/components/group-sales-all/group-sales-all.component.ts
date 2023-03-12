@@ -90,7 +90,7 @@ export class GroupSalesAllComponent implements OnInit {
 			const method = this.isAdmin ? 'handleGetAllGroupSalesAdmin' : 'handleGetAllGroupSalesPerOneAgent';
 
 			this._ss[method]().subscribe({
-				next: (res: any) => {
+				next: (res) => {
 					this.loading = false;
 
 					if (res.recordset && res.recordset.length) {
@@ -104,6 +104,8 @@ export class GroupSalesAllComponent implements OnInit {
 											ItmsGrpNam: curr.ItmsGrpNam,
 											yy1TotalQty: curr.TotalQty,
 											yy2TotalQty: 0,
+											yy1TotalMoney: curr.TotalMoney,
+											yy2TotalMoney: 0,
 										};
 									} else {
 										prev[curr.ItmsGrpCod] = {
@@ -111,13 +113,17 @@ export class GroupSalesAllComponent implements OnInit {
 											ItmsGrpNam: curr.ItmsGrpNam,
 											yy1TotalQty: 0,
 											yy2TotalQty: curr.TotalQty,
+											yy1TotalMoney: 0,
+											yy2TotalMoney: curr.TotalMoney,
 										};
 									}
 								} else {
 									if (year) {
 										prev[curr.ItmsGrpCod].yy1TotalQty += curr.TotalQty;
+										prev[curr.ItmsGrpCod].yy1TotalMoney += curr.TotalMoney;
 									} else {
 										prev[curr.ItmsGrpCod].yy2TotalQty += curr.TotalQty;
+										prev[curr.ItmsGrpCod].yy2TotalMoney += curr.TotalMoney;
 									}
 								}
 								return prev;
@@ -184,6 +190,8 @@ export class GroupSalesAllComponent implements OnInit {
 										yy: curr.yy,
 										yy1TotalQty: curr.TotalQty,
 										yy2TotalQty: 0,
+										yy1TotalMoney: curr.TotalMoney,
+										yy2TotalMoney: 0,
 									};
 								} else {
 									prev[curr.mm - 1] = {
@@ -192,13 +200,17 @@ export class GroupSalesAllComponent implements OnInit {
 										yy: curr.yy,
 										yy1TotalQty: 0,
 										yy2TotalQty: curr.TotalQty,
+										yy1TotalMoney: 0,
+										yy2TotalMoney: curr.TotalMoney,
 									};
 								}
 							} else {
 								if (year) {
 									prev[curr.mm - 1].yy1TotalQty += curr.TotalQty;
+									prev[curr.mm - 1].yy1TotalMoney += curr.TotalMoney;
 								} else {
 									prev[curr.mm - 1].yy2TotalQty += curr.TotalQty;
+									prev[curr.mm - 1].yy2TotaMoney += curr.TotaMoney;
 								}
 							}
 							return prev;

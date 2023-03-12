@@ -1652,6 +1652,11 @@ snack-bar-container.snack-bar{
 direction:rtl;
 }
 
+
+.fixed {
+  position: fixed;
+}
+
 .report-dashboard{
   & .container{
     background:var(--main-color)

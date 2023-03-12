@@ -1,9 +1,9 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, Inject, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {decompress} from 'lz-string';
-import { fromEvent, Observable, Subscription } from 'rxjs';
+import { BehaviorSubject, fromEvent, Observable, Subscription } from 'rxjs';
 import { StoreService } from 'src/app/services/store.service';
 
 @Component({
@@ -13,10 +13,12 @@ import { StoreService } from 'src/app/services/store.service';
 })
 export class AdminGoalsComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) public document: Document) { }
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr:ActivatedRoute) { }
 
-  goalsArrayResponse
   goalsArrayDisplay
+
+  goals = []
+  goals$ = new BehaviorSubject(this.goals)
   year = (new Date()).getFullYear()
   shouldShowEditPopup = false
   goalsForm: FormGroup
@@ -36,11 +38,20 @@ export class AdminGoalsComponent implements OnInit {
 
   agentsToGet = []
 
+  isAgents = location.pathname.includes('agents')
+  isClients = location.pathname.includes('clients')
+
+  document = document
+
   Months = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]
 
   history=history
 
   ngOnInit(): void {
+
+    this.isAgents = this._acr.snapshot.queryParamMap.get('type') === 'agents'
+    this.isClients = this._acr.snapshot.queryParamMap.get('type') === 'clients'
+
     if (this._ss.CustomerInformation === null) {
       if (localStorage.getItem("CustomerInformation") !== null) {
         this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
@@ -104,9 +115,9 @@ export class AdminGoalsComponent implements OnInit {
 }
 
   handleEditButton(agentCode) {
-    this.document.body.classList.add('no-scroll')
+    document.body.classList.add('no-scroll')
 
-    this.selectedAgent = this.goalsArrayResponse.filter(agents => agents.AgentCode == agentCode)
+    this.selectedAgent = this.goals.filter(agents => agents.AgentCode == agentCode)
 
     this.totalYaad = this.selectedAgent.reduce((a, b) => a + b.Yaad, 0)
     this.totalLastYearSales = this.selectedAgent.reduce((a, b) => a + b.Ltot, 0)
@@ -125,100 +136,15 @@ export class AdminGoalsComponent implements OnInit {
 
         controlsObject[agent.Month] = ["", [Validators.required, Validators.min(0)]]
 
-        // switch (agent.Month.trim()) {
-        //   case '01':
-        //     controlsObject.january = ["", [Validators.required, Validators.min(0)]]
-        //     break;
-        //   case '02':
-        //     controlsObject.february = ["", [Validators.required, Validators.min(0)]]
-        //     break;
-        //   case '03':
-        //     controlsObject.march = ["", [Validators.required, Validators.min(0)]]
-        //     break;
-        //   case '04':
-        //     controlsObject.april = ["", [Validators.required, Validators.min(0)]]
-        //     break;
-        //   case '05':
-        //     controlsObject.may = ["", [Validators.required, Validators.min(0)]]
-        //     break;
-        //   case '06':
-        //     controlsObject.june = ["", [Validators.required, Validators.min(0)]]
-        //     break;
-        //   case '07':
-        //     controlsObject.july = ["", [Validators.required, Validators.min(0)]]
-        //     break;
-        //   case '08':
-        //     controlsObject.august = ["", [Validators.required, Validators.min(0)]]
-        //     break;
-        //   case '09':
-        //     controlsObject.september = ["", [Validators.required, Validators.min(0)]]
-        //     break;
-        //   case '10':
-        //     controlsObject.october = ["", [Validators.required, Validators.min(0)]]
-        //     break;
-        //   case '11':
-        //     controlsObject.november = ["", [Validators.required, Validators.min(0)]]
-        //     break;
-        //   case '12':
-        //     controlsObject.december = ["", [Validators.required, Validators.min(0)]]
-        //     break;
-
-        //   default:
-        //     break;
-        //}
       } else {
         if (!this.isFirstTime) {
           controlsObject[agent.Month] = [agent.Yaad2 || 0, [Validators.min(0)]]
         }
       }
-      console.log(controlsObject)
       this.goalsForm = this._fb.group(controlsObject)
     }
+    console.log(controlsObject)
 
-    // public getFormControlName(i) {
-    //   let returnValue
-    //   switch (i) {
-    //     case 0:
-    //       returnValue = 'january'
-    //       break;
-    //     case 1:
-    //       returnValue = 'february'
-    //       break;
-    //     case 2:
-    //       returnValue = 'march'
-    //       break;
-    //     case 3:
-    //       returnValue = 'april'
-    //       break;
-    //     case 4:
-    //       returnValue = 'may'
-    //       break;
-    //     case 5:
-    //       returnValue = 'june'
-    //       break;
-    //     case 6:
-    //       returnValue = 'july'
-    //       break;
-    //     case 7:
-    //       returnValue = 'august'
-    //       break;
-    //     case 8:
-    //       returnValue = 'september'
-    //       break;
-    //     case 9:
-    //       returnValue = 'october'
-    //       break;
-    //     case 10:
-    //       returnValue = 'november'
-    //       break;
-    //     case 11:
-    //       returnValue = 'december'
-    //       break;
-
-    //     default:
-    //       break;
-    //   }
-    //   return returnValue
   }
 
   async handleGoalsSubmit() {
@@ -240,21 +166,30 @@ export class AdminGoalsComponent implements OnInit {
           return
         }
       }
-      // this._ss.putGoals(val[0],val[1],this.selectedAgent[0].AgentCode).subscribe(res=>{
-      //   this.infoSendingMessage = this.infoSendingMessage.length < 9 ? this.infoSendingMessage + '.' : 'מעדכן';
-      // },err=>{})
     }
+
     this.infoSendingMessage = 'נתונים עודכנו בהצלחה! ניתן לסגור את החלון כעת.'
     this.getGoalsAndUpdate()
 
   }
 
   getGoalsAndUpdate() {
-    this._ss.getGoals(this.agentsToGet).subscribe({next:(res: any) => {
-      console.log(res.recordset)
-      this.goalsArrayResponse = res.recordset
-      this.goalsArrayDisplay =
-        this.goalsArrayResponse.reduce((prev, curr) => {
+
+    if (this.isAgents){
+      this.getAgentGoals()
+      return
+    }
+
+    this.getClientsGoals();
+
+  }
+
+  getAgentGoals(){
+    this._ss.getAgentsGoals(this.agentsToGet).subscribe({next:(res: any) => {
+
+     this.goals = res.recordset
+      let arr  =
+        this.goals.reduce((prev, curr) => {
 
           const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode)
           if (agent) {
@@ -274,7 +209,7 @@ export class AdminGoalsComponent implements OnInit {
           }
           return prev
         }, [])
-      this.goalsArrayDisplay = this.goalsArrayDisplay.map(gl => {
+      arr = arr.map(gl => {
         if (gl.total && gl.currentYearGoal) {
           gl.advancementPercentage = (gl.total / gl.currentYearGoal) * 100
         }
@@ -284,9 +219,16 @@ export class AdminGoalsComponent implements OnInit {
         return gl
       })
 
+      this.goals$.next(arr)
+
 
     }, error:err => {
       alert('שגיאת תקשורת, אנא נסה שנית מאוחר יותר.')
+      this.history.back();
     }})
+  }
+
+  getClientsGoals(){
+
   }
 }

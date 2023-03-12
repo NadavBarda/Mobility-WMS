@@ -78,8 +78,15 @@ export class DohotComponent implements OnInit {
       setTimeout(() => {
         this.Status = "...מוריד נתונים"
 
-        this._ss.GetAllProducts().subscribe(
+        this._ss.GetAllProducts().subscribe({next:
           res => {
+
+
+            if (res === 'ConnectionError' || res === 'RequestError'){
+              alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר')
+              this.router.navigate(['home'],{replaceUrl:true})
+            }
+
             this.AllProducts = res
             this.AllProducts = this.AllProducts.recordset
 
@@ -91,8 +98,12 @@ export class DohotComponent implements OnInit {
 
             }, 4000);
 
+          },error:()=>{
+            alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר')
+            this.router.navigate(['home'],{replaceUrl:true})
           }
-        )
+
+        })
       }, 500);
     }
 

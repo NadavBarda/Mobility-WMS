@@ -88,14 +88,6 @@
 						<div class="order-cart-gray__block-number">{{ TotalArizot | number : '1.0-2' : 'en-US' }}
 						</div>
 					</div>
-
-					<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="_ss.CustomerInformation.CanSendEmail && _ss.CustomerInformation.CanSendEmail.includes('3')">
-						<div class="order-cart-gray__block-title">דוא"ל</div>
-						<form [formGroup]="form">
-							<input type="text" inputmode="email" class="order-cart-gray__block-number" formControlName="Email"/>
-						</form>
-					</div>
-
 					<div class="order-cart-gray__block order-cart-gray__block_double">
 						<div class="order-cart-gray__block-title">תאריך אספקה</div>
 						<form [formGroup]="form">
@@ -119,6 +111,15 @@
 					<button class="order-cart-gray__block-button order-cart-gray__block-button_gray"
 						(click)="SaveTeudaFunction()"  *ngIf="!isReclamationOrder">שמור</button>
 					<div class="order-cart-gray__block-void" (click)="CancelOrderFunction()">מחק</div>
+				</div>
+				<div class="order-cart-gray__row row" style=" flex-direction: column;   justify-content: center; margin: 1rem 0;" *ngIf="_ss.CustomerInformation.CanSendEmail && _ss.CustomerInformation.CanSendEmail.includes('3')" (click)="isEmailPickPopupOpen = true">
+					<button class="order-cart-gray__block-button order-cart-gray__block-button_gray">דוא"ל</button>
+					<form [formGroup]="form">
+						<input type="text" class="order-cart-gray__block-number" formControlName="Email" *ngIf="!form.controls['emailRadio'].value;else clientHasEmailBlock" readonly style="background: unset; border: unset; user-select: none;"/>
+						<ng-template #clientHasEmailBlock>
+							<h3>{{clientHasEmail}}</h3>
+						</ng-template>
+					</form>
 				</div>
 			</div>
 		</section>
@@ -898,5 +899,45 @@
 			</div>
 		</div>
 		<!-- end markup for popup -->
+	</div>
+</div>
+
+
+<div class="popup" *ngIf="isEmailPickPopupOpen" style="z-index: 556">
+	<div class="overlay"></div>
+	<div class="product-detail-popup popup__content fixed wrapper">
+		<div class="product-detail__item">
+			<div class="popup__close" (click)="isEmailPickPopupOpen = false"
+				style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
+
+
+			<div>
+				<h2 class="product-detail-add__popup-title">בחר כתובת דוא"ל לשליחה</h2>
+
+				<div style="padding:1rem;">
+					<form [formGroup]="form" (ngSubmit)="isEmailPickPopupOpen = false">
+
+						<mat-radio-group color="primary" [ngClass]="{'radio-group': windowWidth > 768}" dir="rtl" formControlName="emailRadio">
+							<mat-radio-button [value]="true" [disabled]="!clientHasEmail">{{clientHasEmail || 'לא נמצאה כתובת לקוח'}}</mat-radio-button>
+							<mat-radio-button [value]="false">
+								<mat-form-field>
+									<mat-label>כתובת דוא"ל</mat-label>
+									<input matInput inputmode="email" #input (input)="form.controls['Email'].setValue(input.value)" formControlName="Email" dir="rtl" placeholder='כתובת דוא"ל' />
+								</mat-form-field>
+							</mat-radio-button>
+						</mat-radio-group>
+						<div style="text-align:center;">
+							<button mat-raised-button color="primary" [disabled]="form.controls['Email'].invalid && !form.controls['emailRadio'].value">אשר</button>
+						</div>
+					</form>
+
+				</div>
+
+				<!-- <h3 style="text-align: center">{{ this._ss.OneClientInfo.Client_Name }}</h3>
+				<h4 style="text-align: center">מספר אישור: {{ _receipt.lastDocnumSent }}</h4> -->
+
+				<div class="product-detail-add__popup-row"></div>
+			</div>
+		</div>
 	</div>
 </div>

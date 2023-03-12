@@ -1249,3 +1249,50 @@ mat-form-field {
 	max-width: 60vw;
 	margin: 20px 0 0 auto;
 }
+
+
+div .valid-background{
+	background-color: var(--valid-color);
+	box-shadow: 1px 4px 14px var(--valid-color-rgba);
+ }
+
+ .radio-group{
+	display: flex;
+	  justify-content: space-evenly;
+	  align-items: center;
+ }
+
+ .product-detail{
+	&__item{
+
+		max-height: 80vh;
+		direction: rtl;
+		position: relative;
+		width: 100%;
+		padding: 0;
+		border-radius: 7px;
+	}
+
+	&-add{
+		&__popup{
+			&-title{
+				width: 100%;
+				padding: 20px 0;
+				text-align: center;
+				color: #212121;
+				font-size: 20px;
+				font-style: normal;
+				font-weight: 700;
+				line-height: 20px;
+				letter-spacing: 0;
+
+			}
+		}
+	}
+
+	&-detail{
+		&-popup{
+			padding: 0;
+		}
+	}
+ }

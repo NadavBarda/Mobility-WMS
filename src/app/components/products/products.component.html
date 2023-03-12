@@ -3539,7 +3539,7 @@
 										*ngIf="_ss.CustomerInformation.CustSeeArizot === '2' &&!isB2BLeasing"></app-stock-flag>
 								</div>
 							</div>
-							<div class="order-product__item-block order-product__item-block_present" id="{{ 'product-present-' + i }}" *ngIf="product.present.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing">
+							<div class="order-product__item-block order-product__item-block_present" id="{{ 'product-present-' + i }}" *ngIf="product.present?.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing">
 								<div class="order-product__item-present-row row">
 									<div class="order-product__item-present-block" (click)="Mehiron(product)">
 										<div class="order-product__item-present-block-title">מחירון</div>

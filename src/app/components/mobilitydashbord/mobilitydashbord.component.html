@@ -460,7 +460,7 @@
 								<thead class="report-table__table-head">
 									<tr>
 										<th class="report-table__table-head-name">תעודה</th>
-										<th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.EditTeuda === '1' && Admin === 'true'">ערוך תעודה</th>
+										<th class="report-table__table-head-quantity" *ngIf="((_ss.CustomerInformation.EditTeuda === '1' && !isB2BPage) || (_ss.CustomerInformation.EditTeuda === '2' && isB2BPage)) && Admin === 'true'">ערוך תעודה</th>
 										<th class="report-table__table-head-code">שם לקוח</th>
 										<th class="report-table__table-head-quantity">סוכן</th>
 										<th class="report-table__table-head-quantity">סכום</th>
