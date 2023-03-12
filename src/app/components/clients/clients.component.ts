@@ -19,6 +19,8 @@ const staticDoctypeProps = {
 	DocCheckMinPrice: 0,
 };
 
+export const TEUDA_TYPES = ['74', '7', '88','89','90','91','92', '11', '170', '171', '172', '777'];
+
 type TeudotStat = { all: number; orders: number; returns: number };
 
 @Component({
@@ -593,6 +595,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => reject())))
 						.subscribe({
 							next: (res: any) => {
+
+								if (!res.recordset) return reject();
 								this.AllHovotHeaders = res.recordset;
 
 								localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));
@@ -610,6 +614,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => reject())))
 						.subscribe({
 							next: (res: any) => {
+								if (!res.recordset) return reject();
 								this.SpecPriceSs = res.recordset;
 
 								localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
@@ -822,11 +827,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				const doctypes = ['11', '170', '171', '172', '7', '74', '88'];
 
 				const { Client_Name, ClientId, company } = this.AllClientsSearch[x];
 
-				for (const doc of doctypes) {
+				for (const doc of TEUDA_TYPES) {
 					const ls = localStorage.getItem('AllOrder' + ClientId + doc + company);
 
 					if (ls) {
@@ -1009,9 +1013,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				const { ClientId, company } = this.AllClients[x];
 				const string = 'AllOrder' + ClientId;
 
-				const teudaTypes = ['74', '7', '88', '11', '170', '171', '172', '777'];
-
-				for (const teudaType of teudaTypes) {
+				for (const teudaType of TEUDA_TYPES) {
 					const ls = localStorage.getItem(string + teudaType + company);
 
 					if (!ls) continue;
@@ -1024,7 +1026,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						this.AllClients[x].Ahzara = datetime(new Date(JSON.parse(ls)[0].TeudaCreateDate));
 					}
 
-					if (teudaTypes.slice(2).includes(teudaType)) {
+					if (TEUDA_TYPES.slice(2).includes(teudaType)) {
 						const total = (JSON.parse(ls) as any[]).reduce((p, c) => +p + c.TeudaTotalRow, 0);
 						this.AllClients[x].Azmana = datetime(new Date(JSON.parse(ls)[0].TeudaCreateDate)) + ' - ' + new ToNormalNumberPipe().transform(total, 0, true);
 						continue;
@@ -1320,6 +1322,52 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}, 1000);
 	}
 
+	paintTeudaTypesPopup(ClientId,company){
+
+		setTimeout(() => {
+
+			for (const TeudaNum of TEUDA_TYPES) {
+
+				const doesOrderExistInLocalStorage = localStorage.getItem('AllOrder' + ClientId + TeudaNum + company)
+
+				if (!doesOrderExistInLocalStorage) continue;
+
+
+				let color = 'var(--valid-color)'
+
+
+				if (TeudaNum === '74'){
+					color = 'red'
+				}
+
+				if (TeudaNum === '7'){
+					color='blue';
+				}
+
+				const doc = 'doc'+TeudaNum
+				const numofitems = 'numofitems'+TeudaNum
+
+				const docnameElement = document.getElementById(doc)
+				const docLengthElement = document.getElementById(numofitems)
+
+				const order = JSON.parse(doesOrderExistInLocalStorage)
+
+				if (TeudaNum !== '88'){
+
+					if (docLengthElement){
+						docLengthElement.innerHTML = '[' + order.length +']'
+					}
+
+				}
+
+				if (docnameElement){
+					docnameElement.style.color = color
+				}
+
+			}
+
+		}, 200);
+	}
 	OpenTeudaType(ClientId) {
 		this.shopFilterPop = true;
 
@@ -1378,14 +1426,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}, 100);
 	}
 
-	Vardisplaylength7;
-	Vardisplaylength11;
-	Vardisplaylength74;
-	Vardisplaylength170;
-	Vardisplaylength171;
-	Vardisplaylength172;
-	Vardisplaylength777;
-	VardisplaylengthHelp;
 	DocTypePerClient;
 
 	Hazaonvar;
@@ -1393,13 +1433,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	Retonvar;
 
 	MoveToProductsAzmana(ClientId, company, DocType, DocTypeName) {
-		this.Vardisplaylength7 = [];
-		this.Vardisplaylength11 = [];
-		this.Vardisplaylength74 = [];
-		this.Vardisplaylength170 = [];
-		this.Vardisplaylength171 = [];
-		this.Vardisplaylength172 = [];
-		this.Vardisplaylength777 = [];
 
 		for (let x = 0; x < this.AllClients.length; x++) {
 			if (this.AllClients[x].ClientId === ClientId) {
@@ -1474,107 +1507,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 						this.OpenTeudaType(ClientId);
 
-						setTimeout(() => {
-							if (localStorage.getItem('AllOrder' + ClientId + '88' + company) !== null) {
-								if (document.getElementById('doc88') !== null) {
-									document.getElementById('doc88').style.color = '#38D88B';
-								}
-							}
+						this.paintTeudaTypesPopup(ClientId,company);
 
-							if (localStorage.getItem('AllOrder' + ClientId + '74' + company) !== null) {
-								if (document.getElementById('doc74') !== null) {
-									document.getElementById('doc74').style.color = 'red';
-								}
-
-								this.Vardisplaylength74 = localStorage.getItem('AllOrder' + ClientId + '74' + company);
-								this.Vardisplaylength74 = JSON.parse(this.Vardisplaylength74);
-								if (document.getElementById('numofitems74') !== null) {
-									document.getElementById('numofitems74').innerHTML = '[' + this.Vardisplaylength74.length + ']';
-								}
-							}
-
-							if (localStorage.getItem('AllOrder' + ClientId + '11' + company) !== null) {
-								if (document.getElementById('doc11') !== null) {
-									document.getElementById('doc11').style.color = '#38D88B';
-								}
-
-								this.Vardisplaylength11 = localStorage.getItem('AllOrder' + ClientId + '11' + company);
-								this.Vardisplaylength11 = JSON.parse(this.Vardisplaylength11);
-								if (document.getElementById('numofitems11') !== null) {
-									document.getElementById('numofitems11').innerHTML = '[' + this.Vardisplaylength11.length + ']';
-								}
-							}
-
-							if (localStorage.getItem('AllOrder' + ClientId + '7' + company) !== null) {
-								if (document.getElementById('doc7') !== null) {
-									document.getElementById('doc7').style.color = 'blue';
-								}
-
-								this.Vardisplaylength7 = localStorage.getItem('AllOrder' + ClientId + '7' + company);
-								this.Vardisplaylength7 = JSON.parse(this.Vardisplaylength7);
-								if (document.getElementById('numofitems7') !== null) {
-									document.getElementById('numofitems7').innerHTML = '[' + this.Vardisplaylength7.length + ']';
-								}
-							}
-
-							if (localStorage.getItem('AllOrder' + ClientId + '170' + company) !== null) {
-								if (document.getElementById('doc170') !== null) {
-									document.getElementById('doc170').style.color = '#38D88B';
-								}
-
-								this.Vardisplaylength170 = localStorage.getItem('AllOrder' + ClientId + '170' + company);
-								this.Vardisplaylength170 = JSON.parse(this.Vardisplaylength170);
-								if (document.getElementById('numofitems170') !== null) {
-									document.getElementById('numofitems170').innerHTML = '[' + this.Vardisplaylength170.length + ']';
-								}
-							}
-							if (localStorage.getItem('AllOrder' + ClientId + '171' + company) !== null) {
-								if (document.getElementById('doc171') !== null) {
-									document.getElementById('doc171').style.color = '#38D88B';
-								}
-
-								this.Vardisplaylength171 = localStorage.getItem('AllOrder' + ClientId + '171' + company);
-								this.Vardisplaylength171 = JSON.parse(this.Vardisplaylength171);
-								if (document.getElementById('numofitems171') !== null) {
-									document.getElementById('numofitems171').innerHTML = '[' + this.Vardisplaylength171.length + ']';
-								}
-							}
-							if (localStorage.getItem('AllOrder' + ClientId + '172' + company) !== null) {
-								if (document.getElementById('doc172') !== null) {
-									document.getElementById('doc172').style.color = '#38D88B';
-								}
-
-								this.Vardisplaylength172 = localStorage.getItem('AllOrder' + ClientId + '172' + company);
-								this.Vardisplaylength172 = JSON.parse(this.Vardisplaylength172);
-								if (document.getElementById('numofitems172') !== null) {
-									document.getElementById('numofitems172').innerHTML = '[' + this.Vardisplaylength172.length + ']';
-								}
-							}
-							if (localStorage.getItem('AllOrder' + ClientId + '777' + company) !== null) {
-								if (document.getElementById('doc777') !== null) {
-									document.getElementById('doc777').style.color = '#38D88B';
-								}
-
-								this.Vardisplaylength777 = localStorage.getItem('AllOrder' + ClientId + '777' + company);
-								this.Vardisplaylength777 = JSON.parse(this.Vardisplaylength777);
-								if (document.getElementById('numofitems777') !== null) {
-									document.getElementById('numofitems777').innerHTML = '[' + this.Vardisplaylength777.length + ']';
-								}
-							}
-
-							console.log({
-								var: [
-									this.Vardisplaylength7,
-									this.Vardisplaylength11,
-									this.Vardisplaylength74,
-									this.Vardisplaylength170,
-									this.Vardisplaylength171,
-									this.Vardisplaylength172,
-									this.Vardisplaylength777,
-								],
-								docs: this.DocTypePerClient,
-							});
-						}, 200);
 					} else {
 						this._ss.GetDocTypePerClientAll().subscribe(
 							res => {
@@ -1596,83 +1530,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 								this.OpenTeudaType(ClientId);
 
-								setTimeout(() => {
-									if (localStorage.getItem('AllOrder' + ClientId + '88' + company) !== null) {
-										if (document.getElementById('doc88') !== null) {
-											document.getElementById('doc88').style.color = '#38D88B';
-										}
-									}
-
-									if (localStorage.getItem('AllOrder' + ClientId + '74' + company) !== null) {
-										if (document.getElementById('doc74') !== null) {
-											document.getElementById('doc74').style.color = 'red';
-										}
-
-										this.Vardisplaylength74 = localStorage.getItem('AllOrder' + ClientId + '74' + company);
-										this.Vardisplaylength74 = JSON.parse(this.Vardisplaylength74);
-										if (document.getElementById('numofitems74') !== null) {
-											document.getElementById('numofitems74').innerHTML = '[' + this.Vardisplaylength74.length + ']';
-										}
-									}
-
-									if (localStorage.getItem('AllOrder' + ClientId + '11' + company) !== null) {
-										if (document.getElementById('doc11') !== null) {
-											document.getElementById('doc11').style.color = '#38D88B';
-										}
-
-										this.Vardisplaylength11 = localStorage.getItem('AllOrder' + ClientId + '11' + company);
-										this.Vardisplaylength11 = JSON.parse(this.Vardisplaylength11);
-										if (document.getElementById('numofitems11') !== null) {
-											document.getElementById('numofitems11').innerHTML = '[' + this.Vardisplaylength11.length + ']';
-										}
-									}
-
-									if (localStorage.getItem('AllOrder' + ClientId + '7' + company) !== null) {
-										if (document.getElementById('doc7') !== null) {
-											document.getElementById('doc7').style.color = 'blue';
-										}
-
-										this.Vardisplaylength7 = localStorage.getItem('AllOrder' + ClientId + '7' + company);
-										this.Vardisplaylength7 = JSON.parse(this.Vardisplaylength7);
-										if (document.getElementById('numofitems7') !== null) {
-											document.getElementById('numofitems7').innerHTML = '[' + this.Vardisplaylength7.length + ']';
-										}
-									}
-
-									if (localStorage.getItem('AllOrder' + ClientId + '170' + company) !== null) {
-										if (document.getElementById('doc170') !== null) {
-											document.getElementById('doc170').style.color = '#38D88B';
-										}
-
-										this.Vardisplaylength170 = localStorage.getItem('AllOrder' + ClientId + '170' + company);
-										this.Vardisplaylength170 = JSON.parse(this.Vardisplaylength170);
-										if (document.getElementById('numofitems170') !== null) {
-											document.getElementById('numofitems170').innerHTML = '[' + this.Vardisplaylength170.length + ']';
-										}
-									}
-									if (localStorage.getItem('AllOrder' + ClientId + '171' + company) !== null) {
-										if (document.getElementById('doc171') !== null) {
-											document.getElementById('doc171').style.color = '#38D88B';
-										}
-
-										this.Vardisplaylength171 = localStorage.getItem('AllOrder' + ClientId + '171' + company);
-										this.Vardisplaylength171 = JSON.parse(this.Vardisplaylength171);
-										if (document.getElementById('numofitems171') !== null) {
-											document.getElementById('numofitems171').innerHTML = '[' + this.Vardisplaylength171.length + ']';
-										}
-									}
-									if (localStorage.getItem('AllOrder' + ClientId + '172' + company) !== null) {
-										if (document.getElementById('doc172') !== null) {
-											document.getElementById('doc172').style.color = '#38D88B';
-										}
-
-										this.Vardisplaylength172 = localStorage.getItem('AllOrder' + ClientId + '172' + company);
-										this.Vardisplaylength172 = JSON.parse(this.Vardisplaylength172);
-										if (document.getElementById('numofitems172') !== null) {
-											document.getElementById('numofitems172').innerHTML = '[' + this.Vardisplaylength172.length + ']';
-										}
-									}
-								}, 200);
+								this.paintTeudaTypesPopup(ClientId,company);
 							},
 							err => {
 								this._ss.GetDoTypePerClient(ClientId, company).subscribe(
@@ -1686,83 +1544,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 										this.OpenTeudaType(ClientId);
 
-										setTimeout(() => {
-											if (localStorage.getItem('AllOrder' + ClientId + '88' + company) !== null) {
-												if (document.getElementById('doc88') !== null) {
-													document.getElementById('doc88').style.color = '#38D88B';
-												}
-											}
-
-											if (localStorage.getItem('AllOrder' + ClientId + '74' + company) !== null) {
-												if (document.getElementById('doc74') !== null) {
-													document.getElementById('doc74').style.color = 'red';
-												}
-
-												this.Vardisplaylength74 = localStorage.getItem('AllOrder' + ClientId + '74' + company);
-												this.Vardisplaylength74 = JSON.parse(this.Vardisplaylength74);
-												if (document.getElementById('numofitems74') !== null) {
-													document.getElementById('numofitems74').innerHTML = '[' + this.Vardisplaylength74.length + ']';
-												}
-											}
-
-											if (localStorage.getItem('AllOrder' + ClientId + '11' + company) !== null) {
-												if (document.getElementById('doc11') !== null) {
-													document.getElementById('doc11').style.color = '#38D88B';
-												}
-
-												this.Vardisplaylength11 = localStorage.getItem('AllOrder' + ClientId + '11' + company);
-												this.Vardisplaylength11 = JSON.parse(this.Vardisplaylength11);
-												if (document.getElementById('numofitems11') !== null) {
-													document.getElementById('numofitems11').innerHTML = '[' + this.Vardisplaylength11.length + ']';
-												}
-											}
-
-											if (localStorage.getItem('AllOrder' + ClientId + '7' + company) !== null) {
-												if (document.getElementById('doc7') !== null) {
-													document.getElementById('doc7').style.color = 'blue';
-												}
-
-												this.Vardisplaylength7 = localStorage.getItem('AllOrder' + ClientId + '7' + company);
-												this.Vardisplaylength7 = JSON.parse(this.Vardisplaylength7);
-												if (document.getElementById('numofitems7') !== null) {
-													document.getElementById('numofitems7').innerHTML = '[' + this.Vardisplaylength7.length + ']';
-												}
-											}
-
-											if (localStorage.getItem('AllOrder' + ClientId + '170' + company) !== null) {
-												if (document.getElementById('doc170') !== null) {
-													document.getElementById('doc170').style.color = '#38D88B';
-												}
-
-												this.Vardisplaylength170 = localStorage.getItem('AllOrder' + ClientId + '170' + company);
-												this.Vardisplaylength170 = JSON.parse(this.Vardisplaylength170);
-												if (document.getElementById('numofitems170') !== null) {
-													document.getElementById('numofitems170').innerHTML = '[' + this.Vardisplaylength170.length + ']';
-												}
-											}
-											if (localStorage.getItem('AllOrder' + ClientId + '171' + company) !== null) {
-												if (document.getElementById('doc171') !== null) {
-													document.getElementById('doc171').style.color = '#38D88B';
-												}
-
-												this.Vardisplaylength171 = localStorage.getItem('AllOrder' + ClientId + '171' + company);
-												this.Vardisplaylength171 = JSON.parse(this.Vardisplaylength171);
-												if (document.getElementById('numofitems171') !== null) {
-													document.getElementById('numofitems171').innerHTML = '[' + this.Vardisplaylength171.length + ']';
-												}
-											}
-											if (localStorage.getItem('AllOrder' + ClientId + '172' + company) !== null) {
-												if (document.getElementById('doc172') !== null) {
-													document.getElementById('doc172').style.color = '#38D88B';
-												}
-
-												this.Vardisplaylength172 = localStorage.getItem('AllOrder' + ClientId + '172' + company);
-												this.Vardisplaylength172 = JSON.parse(this.Vardisplaylength172);
-												if (document.getElementById('numofitems172') !== null) {
-													document.getElementById('numofitems172').innerHTML = '[' + this.Vardisplaylength172.length + ']';
-												}
-											}
-										}, 200);
+										this.paintTeudaTypesPopup(ClientId,company);
 									},
 									err => {
 										this.DocTypePerClient = [];
@@ -1820,83 +1602,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 										this.OpenTeudaType(ClientId);
 
-										setTimeout(() => {
-											if (localStorage.getItem('AllOrder' + ClientId + '88' + company) !== null) {
-												if (document.getElementById('doc88') !== null) {
-													document.getElementById('doc88').style.color = '#38D88B';
-												}
-											}
-
-											if (localStorage.getItem('AllOrder' + ClientId + '74' + company) !== null) {
-												if (document.getElementById('doc74') !== null) {
-													document.getElementById('doc74').style.color = 'red';
-												}
-
-												this.Vardisplaylength74 = localStorage.getItem('AllOrder' + ClientId + '74' + company);
-												this.Vardisplaylength74 = JSON.parse(this.Vardisplaylength74);
-												if (document.getElementById('numofitems74') !== null) {
-													document.getElementById('numofitems74').innerHTML = '[' + this.Vardisplaylength74.length + ']';
-												}
-											}
-
-											if (localStorage.getItem('AllOrder' + ClientId + '11' + company) !== null) {
-												if (document.getElementById('doc11') !== null) {
-													document.getElementById('doc11').style.color = '#38D88B';
-												}
-
-												this.Vardisplaylength11 = localStorage.getItem('AllOrder' + ClientId + '11' + company);
-												this.Vardisplaylength11 = JSON.parse(this.Vardisplaylength11);
-												if (document.getElementById('numofitems11') !== null) {
-													document.getElementById('numofitems11').innerHTML = '[' + this.Vardisplaylength11.length + ']';
-												}
-											}
-
-											if (localStorage.getItem('AllOrder' + ClientId + '7' + company) !== null) {
-												if (document.getElementById('doc7') !== null) {
-													document.getElementById('doc7').style.color = 'blue';
-												}
-
-												this.Vardisplaylength7 = localStorage.getItem('AllOrder' + ClientId + '7' + company);
-												this.Vardisplaylength7 = JSON.parse(this.Vardisplaylength7);
-												if (document.getElementById('numofitems7') !== null) {
-													document.getElementById('numofitems7').innerHTML = '[' + this.Vardisplaylength7.length + ']';
-												}
-											}
-
-											if (localStorage.getItem('AllOrder' + ClientId + '170' + company) !== null) {
-												if (document.getElementById('doc170') !== null) {
-													document.getElementById('doc170').style.color = '#38D88B';
-												}
-
-												this.Vardisplaylength170 = localStorage.getItem('AllOrder' + ClientId + '170' + company);
-												this.Vardisplaylength170 = JSON.parse(this.Vardisplaylength170);
-												if (document.getElementById('numofitems170') !== null) {
-													document.getElementById('numofitems170').innerHTML = '[' + this.Vardisplaylength170.length + ']';
-												}
-											}
-											if (localStorage.getItem('AllOrder' + ClientId + '171' + company) !== null) {
-												if (document.getElementById('doc171') !== null) {
-													document.getElementById('doc171').style.color = '#38D88B';
-												}
-
-												this.Vardisplaylength171 = localStorage.getItem('AllOrder' + ClientId + '171' + company);
-												this.Vardisplaylength171 = JSON.parse(this.Vardisplaylength171);
-												if (document.getElementById('numofitems171') !== null) {
-													document.getElementById('numofitems171').innerHTML = '[' + this.Vardisplaylength171.length + ']';
-												}
-											}
-											if (localStorage.getItem('AllOrder' + ClientId + '172' + company) !== null) {
-												if (document.getElementById('doc172') !== null) {
-													document.getElementById('doc172').style.color = '#38D88B';
-												}
-
-												this.Vardisplaylength172 = localStorage.getItem('AllOrder' + ClientId + '172' + company);
-												this.Vardisplaylength172 = JSON.parse(this.Vardisplaylength172);
-												if (document.getElementById('numofitems172') !== null) {
-													document.getElementById('numofitems172').innerHTML = '[' + this.Vardisplaylength172.length + ']';
-												}
-											}
-										}, 200);
+										this.paintTeudaTypesPopup(ClientId,company);
 									},
 								);
 							},
@@ -1960,83 +1666,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 						this.OpenTeudaType(ClientId);
 
-						setTimeout(() => {
-							if (localStorage.getItem('AllOrder' + ClientId + '88' + company) !== null) {
-								if (document.getElementById('doc88') !== null) {
-									document.getElementById('doc88').style.color = '#38D88B';
-								}
-							}
-
-							if (localStorage.getItem('AllOrder' + ClientId + '74' + company) !== null) {
-								if (document.getElementById('doc74') !== null) {
-									document.getElementById('doc74').style.color = 'red';
-								}
-
-								this.Vardisplaylength74 = localStorage.getItem('AllOrder' + ClientId + '74' + company);
-								this.Vardisplaylength74 = JSON.parse(this.Vardisplaylength74);
-								if (document.getElementById('numofitems74') !== null) {
-									document.getElementById('numofitems74').innerHTML = '[' + this.Vardisplaylength74.length + ']';
-								}
-							}
-
-							if (localStorage.getItem('AllOrder' + ClientId + '11' + company) !== null) {
-								if (document.getElementById('doc11') !== null) {
-									document.getElementById('doc11').style.color = '#38D88B';
-								}
-
-								this.Vardisplaylength11 = localStorage.getItem('AllOrder' + ClientId + '11' + company);
-								this.Vardisplaylength11 = JSON.parse(this.Vardisplaylength11);
-								if (document.getElementById('numofitems11') !== null) {
-									document.getElementById('numofitems11').innerHTML = '[' + this.Vardisplaylength11.length + ']';
-								}
-							}
-
-							if (localStorage.getItem('AllOrder' + ClientId + '7' + company) !== null) {
-								if (document.getElementById('doc7') !== null) {
-									document.getElementById('doc7').style.color = 'blue';
-								}
-
-								this.Vardisplaylength7 = localStorage.getItem('AllOrder' + ClientId + '7' + company);
-								this.Vardisplaylength7 = JSON.parse(this.Vardisplaylength7);
-								if (document.getElementById('numofitems7') !== null) {
-									document.getElementById('numofitems7').innerHTML = '[' + this.Vardisplaylength7.length + ']';
-								}
-							}
-
-							if (localStorage.getItem('AllOrder' + ClientId + '170' + company) !== null) {
-								if (document.getElementById('doc170') !== null) {
-									document.getElementById('doc170').style.color = '#38D88B';
-								}
-
-								this.Vardisplaylength170 = localStorage.getItem('AllOrder' + ClientId + '170' + company);
-								this.Vardisplaylength170 = JSON.parse(this.Vardisplaylength170);
-								if (document.getElementById('numofitems170') !== null) {
-									document.getElementById('numofitems170').innerHTML = '[' + this.Vardisplaylength170.length + ']';
-								}
-							}
-							if (localStorage.getItem('AllOrder' + ClientId + '171' + company) !== null) {
-								if (document.getElementById('doc171') !== null) {
-									document.getElementById('doc171').style.color = '#38D88B';
-								}
-
-								this.Vardisplaylength171 = localStorage.getItem('AllOrder' + ClientId + '171' + company);
-								this.Vardisplaylength171 = JSON.parse(this.Vardisplaylength171);
-								if (document.getElementById('numofitems171') !== null) {
-									document.getElementById('numofitems171').innerHTML = '[' + this.Vardisplaylength171.length + ']';
-								}
-							}
-							if (localStorage.getItem('AllOrder' + ClientId + '172' + company) !== null) {
-								if (document.getElementById('doc172') !== null) {
-									document.getElementById('doc172').style.color = '#38D88B';
-								}
-
-								this.Vardisplaylength172 = localStorage.getItem('AllOrder' + ClientId + '172' + company);
-								this.Vardisplaylength172 = JSON.parse(this.Vardisplaylength172);
-								if (document.getElementById('numofitems172') !== null) {
-									document.getElementById('numofitems172').innerHTML = '[' + this.Vardisplaylength172.length + ']';
-								}
-							}
-						}, 200);
+						this.paintTeudaTypesPopup(ClientId,company);
 					} else {
 						//  this.LoadingClient = true
 
@@ -2255,7 +1885,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			const { ClientId, company } = this.AllClientsSearch[x];
 
-			let lsString = ['11', '170', '171', '172', '88', '7'];
+			let lsString = ['11', '170', '171', '172', '88','89','90','91','92', '7'];
 
 			if (val === 'returns') {
 				lsString = ['74'];

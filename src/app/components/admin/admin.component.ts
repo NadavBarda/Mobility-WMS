@@ -120,6 +120,10 @@ export class AdminComponent implements OnInit {
 		this.HasMultiplleCompanysPop = false;
 	}
 
+	navigateAdminGoals(to:'agents'|'clients'){
+		this.router.navigate(['admin-goals'],{queryParams:{type:to}})
+	}
+
 	waitingToMoveTo = '';
 
 	checkIfHasMultipleCompanys(navPath: string) {

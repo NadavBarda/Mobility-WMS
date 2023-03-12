@@ -14,6 +14,7 @@ import { CompaniesResponse } from '../Interfaces/companies';
 import { Invoices } from '../Interfaces/invoices';
 import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
 import { specialPostBody, specialPatchBodyEdit, Special } from './../Interfaces/special';
+import { GroupSales } from '../components/group-sales-all/GroupSales';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
@@ -84,7 +85,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V629.2"
+   VersionNumber = "V629.3"
 
    SaveTeudotDohot = null
 
@@ -1182,7 +1183,7 @@ export class StoreService {
   }
 
 
-   getGoals(agents = [],cm = 0) {
+   getAgentsGoals(agents = [],cm = 0) {
 
     const params = new HttpParams({fromObject: {agents,cm}})
 
@@ -1295,11 +1296,11 @@ export class StoreService {
   }
 
   handleGetAllGroupSalesAdmin(){
-    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments-admin`)
+    return this.http.get<SQLResponse<GroupSales>>(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments-admin`)
   }
 
   handleGetAllGroupSalesPerOneAgent(){
-    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments/${this.AgentIdConnected}`)
+    return this.http.get<SQLResponse<GroupSales>>(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments/${this.AgentIdConnected}`)
   }
 
   handleGetYearlyGroupSalesAdmin(groupID:string){

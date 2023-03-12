@@ -253,7 +253,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 		if (this._ss.CustomerInformation.CustChange3 === '1') {
 			const cm = this.ShowCompanys && this.ShowCompanys.length ? this.ShowCompanys.length : 1;
-			this._ss.getGoals(this.agentsToGet, cm).subscribe({
+			this._ss.getAgentsGoals(this.agentsToGet, cm).subscribe({
 				next: (res: any) => {
 					this.AgentsSalesAllSecond = res.recordset.reduce((prev, curr) => {
 						const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode && arr.cm === (curr.cm || 1));

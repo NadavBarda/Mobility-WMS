@@ -75,6 +75,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	searchString:string|null = ''
 	form: FormGroup;
 
+	// emailRadios = new FormControl(false);
+
+
 	public ShowProfit;
 
 	public StockAlert = false;
@@ -102,6 +105,12 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	Mode = navigator.onLine;
 
 	teudanumToDisplay = '';
+
+	clientHasEmail = '';
+	isEmailPickPopupOpen = false;
+
+	windowWidth;
+
 
 	// logic comes from CustomerInformation.UnBlockQty
 	// this.handleUnBlockQty()
@@ -283,6 +292,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			SelectHeara2: ['', Validators.required],
 			Email: [''],
 			SupplyAdressSelect: ['', Validators.required],
+			emailRadio:[false]
 		});
 
 		const { AddToSupplyDate } = this._ss.CustomerInformation;
@@ -308,6 +318,16 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		if (this._ss.OneClientInfo === null) {
 			this.router.navigate(['clients']);
 		}
+
+
+
+		let doesClientHaveEmail = !!this._ss.OneClientInfo.CustEMail || !!this._ss.OneClientInfo.CustEmail || false
+
+		if (doesClientHaveEmail) {
+			this.clientHasEmail = this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail
+			this.form.controls['emailRadio'].setValue(true)
+		}
+
 
 		this.AllClientsHelp = decompress(localStorage.getItem('AllClients'));
 		this.AllClientsHelp = JSON.parse(this.AllClientsHelp);
@@ -1878,14 +1898,14 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			const { UnBlockQty } = this._ss.CustomerInformation,
 				{ DocType } = this._ss;
 
-			if (DocType === '74') {
+			if (DocType === 74) {
 				if (UnBlockQty === '1' || UnBlockQty === '3') {
 					this.shouldOverrideAgentProductQuantities = true;
 				}
 				return;
 			}
 
-			if (DocType === '7') {
+			if (DocType === 7) {
 				if (UnBlockQty === '2' || UnBlockQty === '3') {
 					this.shouldOverrideAgentProductQuantities = true;
 				}

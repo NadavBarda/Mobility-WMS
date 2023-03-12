@@ -6087,14 +6087,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const { UnBlockQty } = this._ss.CustomerInformation,
 				{ DocType } = this._ss;
 
-			if (DocType === '74') {
+			if (DocType === 74) {
 				if (UnBlockQty === '1' || UnBlockQty === '3') {
 					this.shouldOverrideAgentProductQuantities = true;
 				}
 				return;
 			}
 
-			if (DocType === '7') {
+			if (DocType === 7) {
 				if (UnBlockQty === '2' || UnBlockQty === '3') {
 					this.shouldOverrideAgentProductQuantities = true;
 				}
@@ -6239,7 +6239,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (this.allSpecials.length){
 			const today = new ChangedDate().getChangedTime().getTime();
-			this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(sp => sp.SpecialStatus !== 0 && new Date(sp.StartDate).getTime() >= today && new Date(sp.EndDate).getTime() >= today )
+			this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(sp => (sp.SpecialStatus !== 1 && new Date(sp.StartDate).getTime() >= today && new Date(sp.EndDate).getTime() >= today) || sp.SpecialStatus === 2 )
 
 			this.refreshSpecials()
 			this.isSpecialsPopupOpen = true;
@@ -6267,7 +6267,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				return acc
 		}, {});
 
-		this.allSpecials$.next(Object.values(hash));
+		const specialsArr = Object.values(hash)
+
+		this.allSpecials$.next(specialsArr);
+
+		this.AllProducts = this.AllProducts.concat(specialsArr)
 	}
 
 	showSpecialsInCart(){

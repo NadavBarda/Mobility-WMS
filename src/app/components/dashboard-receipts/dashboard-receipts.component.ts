@@ -333,7 +333,7 @@ export class DashboardReceiptsComponent implements OnInit {
 				this.AgentSet.add(element[0].AgentID);
 				this.statusSet.add(element[0].TeudaStatus);
 
-				this.TotalArray += element[0].PayTotal;
+				this.TotalArray += element[0].DocTotal;
 			}
 
 			// this.DocArr = [...this.Doc];
@@ -403,7 +403,7 @@ export class DashboardReceiptsComponent implements OnInit {
 		this.showFilterPopup = false;
 
 		for (let x = 0; x < this.receipts.length; x++) {
-			this.TotalArray += this.receipts[x][0].PayTotal;
+			this.TotalArray += this.receipts[x][0].DocTotal;
 		}
 
 
@@ -972,6 +972,9 @@ export class DashboardReceiptsComponent implements OnInit {
 
 		this._receipt.changeStatusOfReceipt(num, 3).subscribe({
 			next: res => {
+
+				this.LoaingConfirm = false
+
 				if (typeof res === 'object') {
 					this.receipts = this._receipt.receipts = this.receipts.map(receipt => {
 						if (receipt[0].DocNum === num) {
@@ -987,7 +990,6 @@ export class DashboardReceiptsComponent implements OnInit {
 					return;
 				}
 				alert('שגיאת שרת');
-				this.LoaingConfirm = false;
 			},
 			error: err => {
 				alert('שגיאת שרת');
