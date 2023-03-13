@@ -15,6 +15,7 @@ import { Invoices } from '../Interfaces/invoices';
 import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
 import { specialPostBody, specialPatchBodyEdit, Special } from './../Interfaces/special';
 import { GroupSales } from '../components/group-sales-all/GroupSales';
+import { ClientGoals } from '../Interfaces/goals';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
@@ -85,7 +86,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V629.3"
+   VersionNumber = "V629.4"
 
    SaveTeudotDohot = null
 
@@ -670,6 +671,11 @@ export class StoreService {
 
   getBizoimYaadim(cm = 1) {
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/goals-agent-yaadim/' + this.AgentIdConnected + '/' + cm)
+  }
+
+  getGoalsClients(cm = 1){
+
+    return this.http.get<ResponseFromExpress<ClientGoals>>(this.CustomerInformation.CustServer + '/mobil/admin/get-goals-clients/' + cm)
   }
 
 

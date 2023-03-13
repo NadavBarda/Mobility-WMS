@@ -532,6 +532,8 @@ tr:nth-child(even) {
   .report-table__table td {
     font-size: 16px;
     border: unset;
+    line-height: 16px;
+
   }
 
   .report-table-popup__header-search {
@@ -1263,4 +1265,21 @@ input.ng-invalid.ng-touched {
       box-shadow: 0px 0px 5px 0.5px;
     }
   }
+}
+
+.virtual-viewport{
+
+    height: 78%;
+    width: 99%;
+    margin: auto;
+    position: absolute;
+    top: 200px;
+    left: 0px;
+    transition: 0.3s;
+
+}
+
+
+.report-table__table-head  :not(.sortable-clickable)::before{
+  display: none;
 }
