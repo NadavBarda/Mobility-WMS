@@ -5,7 +5,7 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { compress, decompress } from 'lz-string';
-import { from, Observable, of, Subject, Subscriber, Subscription, takeUntil } from 'rxjs';
+import { BehaviorSubject, from, Observable, of, Subject, Subscriber, Subscription, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-dohotbizoimlekohot.component',
@@ -57,21 +57,17 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
 
   destroy$ = new Subject<void>()
 
-  bizoimTotal$ = new Subject<number>()
-  bizoimAverage$ = new Subject<number>()
+  bizoimTotal$ = new BehaviorSubject<number>(0)
+  bizoimAverage$ = new BehaviorSubject<number>(0)
 
-  bizoimEachTotal$ = new Subject<number>()
-  bizoimEachAverage$ = new Subject<number>()
+  bizoimEachTotal$ = new BehaviorSubject<number>(0)
+  bizoimEachAverage$ = new BehaviorSubject<number>(0)
 
   month = new Date().getMonth()
 
-
-  // oneTeudaInfoTotal$ = new Subject<number>()
-  // oneTeudaInfoAverage$ = new Subject<number>()
+  hasYaad = false;
 
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
   ngOnInit(): void {
 
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -113,6 +109,10 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
       Company: ["", Validators.required],
     })
 
+    if (this._ss.CustomerInformation.YaadClients === '1'){
+      this.hasYaad = true;
+    }
+
     if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
       this.Loading = true
       this._ss.UserNameConnected = localStorage.getItem('UserName')
@@ -129,11 +129,20 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
           this.test2 = this.DateToday.toISOString().toString().slice(0, 4)
 
           for (let x = 0; x < this.AllClientsSearch.length; x++) {
-            this.AllClientsSearch[x].Yy1 = JSON.stringify(this.AllClientsSearch[x].Yy1)
-            this.AllClientsSearch[x].Client_Name = this.AllClientsSearch[x].Cn
-            this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].Cl
-            if (this.AllClientsSearch[x].Mm1 === this.test && this.AllClientsSearch[x].Yy1 === this.test2 && this.AllClientsSearch[x].cm === 1) {
-              this.Bizoim.push(this.AllClientsSearch[x])
+            const client = this.AllClientsSearch[x]
+
+            client.Yy1 = JSON.stringify(client.Yy1)
+            client.Client_Name = client.Cn
+            client.ClientId = client.Cl
+
+            if (client.Mm1 === this.test && client.Yy1 === this.test2 && client.cm === 1) {
+              this.Bizoim.push(client)
+            }
+
+            if (this.hasYaad){
+              if (client.Tot && (client.Yaad1 || client.Yaad2)){
+                client.advancementPercentage =  (client.total / client.currentYearGoal) * 100
+              }
             }
           }
 
@@ -144,6 +153,7 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
           this.Bizoim.sort(function (a, b) {
             return b.Ahuz - a.Ahuz;
           });
+
 
           this.refreshBizoimSubjects()
 
@@ -175,8 +185,6 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
     this.destroy$.complete()
 
   }
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
 
   public AH = false
   public TYA = false
@@ -253,12 +261,6 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
       this.Bizoim = this.Bizoim.filter(bz => bz.Client_Name.includes(this.form.controls['ClientSearch'].value) || bz.ClientId.includes(this.form.controls['ClientSearch'].value))
     }
 
-    // for (let x = 0; x < this.BizoimSwitch.length; x++) {
-    //   if (this.BizoimSwitch[x].Mm1 === this.form.controls['Month'].value && this.BizoimSwitch[x].Yy1 === this.test2 && this.BizoimSwitch[x].cm === this.CompanyChoosen) {
-    //     this.Bizoim.push(this.BizoimSwitch[x])
-    //   }
-    // }
-
     this.AllClientsSearch = this.Bizoim
 
     this.refreshBizoimSubjects()
@@ -278,12 +280,6 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
     this.bizoimEachTotal$.next(this.BizoimEach.reduce((p, c) => p + c.tsum, 0))
     this.bizoimEachAverage$.next((this.BizoimEach.reduce((p, c) => p + c.tsum, 0) / this.BizoimEach.length) || 0)
   }
-
-  // refreshOneTeudaInfoSubjects() {
-
-  //   this.oneTeudaInfoTotal$.next(this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0))
-  //   this.oneTeudaInfoAverage$.next((this.OneTeudaInfo.reduce((p, c) => p + c.prc, 0) / this.OneTeudaInfo.length) || 0)
-  // }
 
 
   public ChangeCompany() {
@@ -308,8 +304,6 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
 
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
 
   public BackToDohotBizoim() {
 
@@ -341,8 +335,6 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
     }
 
   }
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
   public OneTeuda(number) {
 
 
@@ -354,17 +346,11 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
         this.OneTeudaInfo = res
         this.OneTeudaInfo = this.OneTeudaInfo.recordset
 
-          // setTimeout(() => {
-          //   this.refreshOneTeudaInfoSubjects()
-          // }, 0);
-
       }
     )
 
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
 
 
   //THIS IS IN THE SAME PAGE NOT IN NEW PAGE
@@ -391,7 +377,6 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
   }
 
 
-  //=====================================================================================================================================================================================================================================================================>
   public SearchClear() {
 
     this.Bizoim = []
@@ -409,8 +394,6 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
 
 
   }
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
 
 
   public SearchClient() {
@@ -465,5 +448,4 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
     this.refreshBizoimSubjects()
 
   }
-  //=====================================================================================================================================================================================================================================================================>
 }

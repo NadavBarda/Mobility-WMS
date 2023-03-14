@@ -1,10 +1,10 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { DOCUMENT } from '@angular/common';
-import { Component, Inject, OnInit, ViewChild } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, fromEvent, Observable, Subscription } from 'rxjs';
+import { BehaviorSubject, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { ClientGoals, ClientGoalsDisplay } from 'src/app/Interfaces/goals';
 import { StoreService } from 'src/app/services/store.service';
 
@@ -13,7 +13,7 @@ import { StoreService } from 'src/app/services/store.service';
 	templateUrl: './admin-goals.component.html',
 	styleUrls: ['./admin-goals.component.scss'],
 })
-export class AdminGoalsComponent implements OnInit {
+export class AdminGoalsComponent implements OnInit,OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute) {}
 
 	goalsArrayDisplay;
@@ -52,10 +52,14 @@ export class AdminGoalsComponent implements OnInit {
 
 	Loading = true;
 
-	clientSearchControl = new FormControl<string>('', {nonNullable:true})
+	clientSearchControl = new FormControl<string>('', { nonNullable: true });
+
+	destroy$ = new Subject<void>();
+
+	percentageInputControl = new FormControl<number>(null,[Validators.min(1), Validators.max(99)])
+	totalInputControl = new FormControl<number>(null,[Validators.min(12)])
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
-
 
 	ngOnInit(): void {
 		this.isAgents = this._acr.snapshot.queryParamMap.get('type') === 'agents';
@@ -111,6 +115,11 @@ export class AdminGoalsComponent implements OnInit {
 		}
 	}
 
+	ngOnDestroy(): void {
+		this.destroy$.next();
+		this.destroy$.complete();
+	}
+
 	handleEditButton(identifier: string) {
 		document.body.classList.add('no-scroll');
 
@@ -133,8 +142,8 @@ export class AdminGoalsComponent implements OnInit {
 	handleEditAgent() {
 		this.isFirstTime = this.selectedToEdit.filter(selected => selected.Year == this.year && selected.Yaad).length !== 12;
 
+		// column name different so inside function
 		this.totalYaad = this.selectedToEdit.reduce((a, b) => a + b.Yaad, 0);
-
 
 		const controlsObject: any = {};
 
@@ -150,12 +159,18 @@ export class AdminGoalsComponent implements OnInit {
 			}
 			this.goalsForm = this._fb.group(controlsObject);
 		}
+
+		this.goalsForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+			console.log(val);
+		})
 		console.log(controlsObject);
 	}
 
 	handleClientEdit() {
+		console.log(this.selectedToEdit);
 		this.isFirstTime = (this.selectedToEdit as ClientGoals[]).filter(selected => selected.Yy1 == this.year && selected.Yaad1).length !== 12;
 
+		// column name different so inside function
 		this.totalYaad = this.selectedToEdit.reduce((a, b) => a + b.Yaad1, 0);
 
 		const controlsObject: any = {};
@@ -164,14 +179,24 @@ export class AdminGoalsComponent implements OnInit {
 
 		for (const client of this.selectedToEdit) {
 			if (!client.Yaad1) {
-				controlsObject[client.Mm1] = ['', [Validators.required, Validators.min(0)]];
+				controlsObject[client.Mm1] = [null, [Validators.required, Validators.min(0)]];
 			} else {
 				if (!this.isFirstTime) {
-					controlsObject[client.Mm1] = [client.Yaad2 || 0, [Validators.min(0)]];
+					controlsObject[client.Mm1] = [null, [Validators.min(0)]];
 				}
 			}
 			this.goalsForm = this._fb.group(controlsObject);
 		}
+
+		this.goalsForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val:null|number) => {
+			if (this.isFirstTime){
+				this.totalYaad = Object.values(val).reduce((prev:number, curr:null|number) => prev + +curr, 0)
+				return
+			}
+			this.totalYaad2 = Object.values(val).reduce((prev:number, curr:null|number, i:number) => prev + +(curr || this.selectedToEdit[i].Yaad2 || this.selectedToEdit[i].Yaad1), 0)
+
+			return
+		})
 		console.log(controlsObject);
 	}
 
@@ -183,10 +208,14 @@ export class AdminGoalsComponent implements OnInit {
 				try {
 					let custServer = this._ss.CustomerInformation.CustServer;
 					let url = this.isFirstTime ? '/mobil/admin-goals' : '/mobil/admin-goals-update';
-					if (this.isClients) url += '-clients'
+					let identifier = 'AgentCode';
+					if (this.isClients) {
+						url += `-clients/${this.year}`;
+						identifier = 'Cl';
+					}
 					custServer = custServer + url;
 
-					const res = await fetch(`${custServer}/${val[0].trim()}/${val[1]}/${this.selectedToEdit[0].AgentCode}`);
+					const res = await fetch(`${custServer}/${val[0].trim()}/${val[1]}/${this.selectedToEdit[0][identifier]}`);
 					const data = await res.json();
 					if (!data?.rowsAffected[0]) throw Error();
 					this.infoSendingMessage = this.infoSendingMessage.length < 9 ? this.infoSendingMessage + '.' : 'מעדכן';
@@ -245,7 +274,7 @@ export class AdminGoalsComponent implements OnInit {
 						return gl;
 					});
 
-					this.Loading = false;
+				this.Loading = false;
 				this.goalsAgent$.next(arr);
 			},
 			error: err => {
@@ -311,26 +340,21 @@ export class AdminGoalsComponent implements OnInit {
 		});
 	}
 
-	SearchClient(){
+	SearchClient() {
+		this.virtualScroll.scrollToIndex(0);
 
-		this.virtualScroll.scrollToIndex(0)
+		const value = this.clientSearchControl.value?.toLowerCase?.();
 
+		if (!value) {
+			this.goalsClient$.next(this.goalsClientFormatted);
+		} else {
+			const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
 
-    const value = this.clientSearchControl.value?.toLowerCase?.()
-
-    if (!value) {
-      this.goalsClient$.next(this.goalsClientFormatted)
-
-    } else {
-
-      const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i')
-
-      this.goalsClient$.next(this.goalsClientFormatted.filter(client => pattern.test(client.Cn || "") || pattern.test(client.Cl || "")))
-    }
-
+			this.goalsClient$.next(this.goalsClientFormatted.filter(client => pattern.test(client.Cn || '') || pattern.test(client.Cl || '')));
+		}
 	}
 
-	SearchClear(){
+	SearchClear() {
 		this.clientSearchControl.reset();
 		this.SearchClient();
 	}

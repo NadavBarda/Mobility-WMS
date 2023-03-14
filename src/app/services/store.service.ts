@@ -86,7 +86,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V629.4"
+   VersionNumber = "V629.5"
 
    SaveTeudotDohot = null
 
@@ -184,8 +184,6 @@ export class StoreService {
   performance = []
 
   allSpecials:Special[] = []
-
-
 
   //===========================================================================================================================================>
   //Email
@@ -655,10 +653,25 @@ export class StoreService {
 
   }
 
-   GetBizoimLekohotYear() {
+  GetBizoimLekohotYear() {
 
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimlekohotyear/' + this.AgentIdConnected)
+
+  }
+
+
+  GetBizoimLekohotYearWithYaad() {
+
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimlekohotyear/with-yaad/' + this.AgentIdConnected)
+
+  }
+
+  GetBizoimLekohotYearWithYaadAdmin() {
+
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimlekohotyear/with-yaad/admin')
 
   }
 
@@ -696,6 +709,15 @@ export class StoreService {
     ClientId = encodeURIComponent(ClientId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimeachclientyear/' + ClientId + '/' + AgentId + '/' + Company + '/' + Year)
+
+  }
+
+
+   EachClientDohotYearWithYaad(ClientId, Company, Year, AgentId = this.AgentIdConnected) {
+
+    ClientId = encodeURIComponent(ClientId)
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimeachclientyear/with-yaad/' + ClientId + '/' + AgentId + '/' + Company + '/' + Year)
 
   }
 

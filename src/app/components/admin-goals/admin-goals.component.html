@@ -105,6 +105,16 @@
 					<button [disabled]="goalsForm.invalid">אשר יעדים</button>
 					<button class="cancel" (click)="shouldShowEditPopup = false; isSendingInfo = false; selectedToEdit = null; document.body.classList.remove('no-scroll')">בטל</button>
 				</div>
+				<!-- <div class="grid rtl gap">
+					<div class="flex gap justify-align-center">
+						<input [formControl]="percentageInputControl" type="number" min="0" max="99" name="percentage" id="percentage" placeholder="עדכון אחוז למכירות אשתקד">
+						<button type="button" [disabled]="percentageInputControl.invalid">עדכן</button>
+					</div>
+					<div class="flex gap justify-align-center">
+						<input [formControl]="totalInputControl" type="number" name="yearly" id="yearly" placeholder="עדכון יעד שנתי">
+						<button type="button" [disabled]="totalInputControl.invalid">עדכן</button>
+					</div>
+				</div> -->
 
 				<table>
 					<thead>
@@ -138,9 +148,9 @@
 							<tr *ngFor="let month of Months; let i = index">
 								<td>{{ month }}</td>
 								<td *ngIf="selectedToEdit[i].Yaad1">{{ selectedToEdit[i].Yaad1 | number : '1.0-2' }}</td>
-								<td *ngIf="!selectedToEdit[i].Yaad1"><input type="number" [formControlName]="selectedToEdit[i].Mm1" /></td>
+								<td *ngIf="!selectedToEdit[i].Yaad1"><input placeholder="0" type="number" [formControlName]="selectedToEdit[i].Mm1" /></td>
 								<td>{{ selectedToEdit[i].Ltot | number : '1.0-2' }}</td>
-								<td *ngIf="!isFirstTime"><input type="number" [formControlName]="selectedToEdit[i].Mm1" /></td>
+								<td *ngIf="!isFirstTime"><input type="number" [placeholder]="selectedToEdit[i].Yaad2 || 0" [formControlName]="selectedToEdit[i].Mm1" /></td>
 							</tr>
 
 							<tr>

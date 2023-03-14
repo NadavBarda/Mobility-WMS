@@ -76,14 +76,12 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 	bizoimEach2Total$ = new Subject<number>();
 	bizoimEach2Average$ = new Subject<number>();
 
-	// oneTeudaInfoTotal$ = new Subject<number>()
-	// oneTeudaInfoAverage$ = new Subject<number>()
-
 	agents: any[] = [];
 	agentsControl = new FormControl<string[]>(['']);
 
-	month = new Date().getMonth()
+	month = new Date().getMonth();
 
+	hasYaad = false;
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -123,54 +121,26 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 			this.Loading = true;
 
+			if (this._ss.CustomerInformation.YaadClients === '1') {
+				this.hasYaad = true;
+			}
+
 			if (this.admin !== 'false' && this.isInAdminPage) {
 				await this.handleGetAgents();
-				await this.handleGetAdminStats();
+				if (!this.hasYaad) {
+					await this.handleGetAdminStats();
+				} else {
+					await this.handleGetAdminStatsWithYaad();
+				}
 			} else {
 				this._ss.UserNameConnected = localStorage.getItem('UserName');
 				this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
-				this._ss.GetBizoimLekohotYear().subscribe(res => {
-					this.AllClientsSearch = res;
-					this.AllClientsSearch = this.AllClientsSearch.recordset;
-					this.BizoimSwitch = this.AllClientsSearch;
-
-					this.test = this.DateToday.toISOString().toString().slice(5, 7);
-					this.test2 = this.DateToday.toISOString().toString().slice(0, 4);
-
-					for (let x = 0; x < this.AllClientsSearch.length; x++) {
-						this.AllClientsSearch[x].Yy1 = JSON.stringify(this.AllClientsSearch[x].Yy1);
-						this.AllClientsSearch[x].Client_Name = this.AllClientsSearch[x].cn;
-						this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].cl;
-
-						this.Bizoim.push(this.AllClientsSearch[x]);
-					}
-
-					this.BizoimSwitch = this.AllClientsSearch;
-
-					this.AllClientsSearch = this.Bizoim;
-
-					this.Bizoim.sort(function (a, b) {
-						return b.ahuz - a.ahuz;
-					});
-
-					this.Loading = false;
-
-					setTimeout(() => {
-						this.refreshSubjects('bizoim');
-					}, 0);
-
-					if (this._ss.ParamBitzoimClientCard !== null) {
-						console.log(this._ss.ParamBitzoimClientCard);
-
-						let data = this.Bizoim.find(ob => ob.cl === this._ss.ParamBitzoimClientCard);
-						if (data !== undefined) {
-							console.log(data);
-
-							this.MoveToDohotBizoimLekohotEachYear({ ClientId: data.cl, AgentId: data.ag, Company: data.cm, Year: data.Yy1, Client_Name: data.Client_Name });
-						}
-					}
-				});
+				if (this.hasYaad) {
+					this.getBizoimLekohotWithYaad();
+				} else {
+					this.getBizoimLekohotWithoutYaad();
+				}
 			}
 		} else {
 			this.router.navigate(['login']);
@@ -248,7 +218,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 									p[client.cl] = client;
 									p[client.cl].Client_Name = client.cn;
 									p[client.cl].ClientId = client.cl;
-									p[client.cl].agent = client.ag
+									p[client.cl].agent = client.ag;
 								}
 							}
 
@@ -276,6 +246,48 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 			});
 	}
 
+	async handleGetAdminStatsWithYaad() {
+		this.agents = this.agentsForAdmin.map(agent => ({ id: agent.AgentID, name: agent.UserName }));
+
+		this._ss.GetBizoimLekohotYearWithYaadAdmin().subscribe({
+			next: (res: any) => {
+				if (res === 'RequestError' || res === 'ConnectionError') {
+					alert('ישנה תקלת שרת, אנא נסו שנית מאוחר יותר');
+					return;
+				}
+
+				this.Bizoim = Object.values(
+					res.recordset.reduce((prev, curr) => {
+						const { ag, Cl } = curr;
+
+						this.agentsSet.add(ag);
+
+						if (!prev[Cl]) {
+							prev[Cl] = curr;
+							prev[Cl].agent = curr.ag;
+						}
+
+						return prev;
+					}, {}),
+				);
+
+				this.BizoimSwitch = this.AllClientsSearch = [...this.Bizoim];
+
+				this.Bizoim.sort(function (a, b) {
+					return b.ahuz - a.ahuz;
+				});
+
+				console.log({ agents: this.agentsSet });
+
+				this.Loading = false;
+
+				this.agents = this.agents.filter(ag => this.agentsSet.has(ag.id));
+
+				this.refreshSubjects('bizoim');
+			},
+		});
+	}
+
 	handleMatSelectChange(agentsArr) {
 		if (agentsArr.length) {
 			this.Bizoim = this.BizoimSwitch.filter(b => agentsArr.includes(b.agent));
@@ -283,8 +295,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 			this.Bizoim = this.BizoimSwitch;
 		}
 
-    this.refreshSubjects('bizoim');
-
+		this.refreshSubjects('bizoim');
 	}
 
 	async handleGetAdminStatsMonths({ ClientId, Company, Year }) {
@@ -503,8 +514,31 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		this.FirstPage = false;
 		this.SecondPage = true;
 
-		if (this.admin && this.isInAdminPage) {
+		if (this.admin && this.isInAdminPage && !this.hasYaad) {
 			await this.handleGetAdminStatsMonths({ ClientId, Company, Year });
+			return;
+		}
+
+		if (this._ss.CustomerInformation.YaadClients === '1') {
+			const sendAgent = this.hasYaad ? AgentId : undefined;
+			this._ss.EachClientDohotYearWithYaad(ClientId, Company, Year,sendAgent).subscribe({
+				next: (res: any) => {
+					this.BizoimEach = res.recordset;
+
+					this.BizoimEach = this.BizoimEach.map(gl => {
+						if (gl.Tot && (gl.Yaad2 || gl.Yaad1)) {
+							gl.advancementPercentage = (gl.Tot / (gl.Yaad2 || gl.Yaad1)) * 100;
+						}
+						return gl;
+					});
+
+					console.log(this.BizoimEach);
+
+					this.Loading = false;
+
+					this.refreshSubjects('bizoimEach');
+				},
+			});
 			return;
 		}
 
@@ -585,5 +619,96 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 				}
 			}
 		}
+	}
+
+	getBizoimLekohotWithoutYaad() {
+		this._ss.GetBizoimLekohotYear().subscribe(res => {
+			this.AllClientsSearch = res;
+			this.AllClientsSearch = this.AllClientsSearch.recordset;
+			this.BizoimSwitch = this.AllClientsSearch;
+
+			this.test = this.DateToday.toISOString().toString().slice(5, 7);
+			this.test2 = this.DateToday.toISOString().toString().slice(0, 4);
+
+			for (let x = 0; x < this.AllClientsSearch.length; x++) {
+				this.AllClientsSearch[x].Yy1 = JSON.stringify(this.AllClientsSearch[x].Yy1);
+				this.AllClientsSearch[x].Client_Name = this.AllClientsSearch[x].cn;
+				this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].cl;
+
+				this.Bizoim.push(this.AllClientsSearch[x]);
+			}
+
+			this.BizoimSwitch = this.AllClientsSearch;
+
+			this.AllClientsSearch = this.Bizoim;
+
+			this.Bizoim.sort(function (a, b) {
+				return b.ahuz - a.ahuz;
+			});
+
+			this.Loading = false;
+
+			setTimeout(() => {
+				this.refreshSubjects('bizoim');
+			}, 0);
+
+			if (this._ss.ParamBitzoimClientCard !== null) {
+				console.log(this._ss.ParamBitzoimClientCard);
+
+				let data = this.Bizoim.find(ob => ob.cl === this._ss.ParamBitzoimClientCard);
+				if (data !== undefined) {
+					console.log(data);
+
+					this.MoveToDohotBizoimLekohotEachYear({ ClientId: data.cl, AgentId: data.ag, Company: data.cm, Year: data.Yy1, Client_Name: data.Client_Name });
+				}
+			}
+		});
+	}
+
+	getBizoimLekohotWithYaad() {
+		this._ss.GetBizoimLekohotYearWithYaad().subscribe(res => {
+			this.AllClientsSearch = res;
+			this.AllClientsSearch = this.AllClientsSearch.recordset;
+			this.BizoimSwitch = this.AllClientsSearch;
+
+			this.test = this.DateToday.toISOString().toString().slice(5, 7);
+			this.test2 = this.DateToday.toISOString().toString().slice(0, 4);
+
+			for (let x = 0; x < this.AllClientsSearch.length; x++) {
+				const client = this.AllClientsSearch[x];
+				client.Yy1 = JSON.stringify(client.Yy1);
+				client.Client_Name = client.cn;
+				client.ClientId = client.cl;
+
+				if (client.Tot && client.Yaad1) {
+					client.advancementPercentage = (client.Tot / client.Yaad1) * 100;
+				}
+
+				this.Bizoim.push(this.AllClientsSearch[x]);
+			}
+
+			this.AllClientsSearch = this.Bizoim;
+
+			this.Bizoim.sort(function (a, b) {
+				return b.Ahuz - a.Ahuz;
+			});
+
+			this.Loading = false;
+
+			setTimeout(() => {
+				this.refreshSubjects('bizoim');
+			}, 0);
+
+			if (this._ss.ParamBitzoimClientCard !== null) {
+				console.log(this._ss.ParamBitzoimClientCard);
+
+				let data = this.Bizoim.find(ob => ob.cl === this._ss.ParamBitzoimClientCard);
+				if (data !== undefined) {
+					console.log(data);
+
+					this.MoveToDohotBizoimLekohotEachYear({ ClientId: data.cl, AgentId: data.ag, Company: data.cm, Year: data.Yy1, Client_Name: data.Client_Name });
+				}
+			}
+		});
 	}
 }

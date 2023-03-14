@@ -462,6 +462,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.AllProducts = this._ss.BackToProductsFromTeuda;
 
+			this.ChoosenSection = this._ss.BackToProductsFromTeudaSectionName
+
 			for (const product of this.AllProducts) {
 				product.TeudaTotalRow = product.TeudaQuantity = product.TeudaPackQuantity = product.TeudaBonusQuantity = 0;
 				product.ChangePrice = product.Price;
@@ -499,7 +501,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					});
 				} catch (error) {
 					alert('לא היה ניתן לעדכן את המוצרים, אנא נסה שנית מאוחר יותר');
-					location.reload();
+					// location.reload();
+					// this._ss.reloadWhenEnterClientsPage = true;
+
+					this.router.navigate(['clients'],{replaceUrl:true})
+					return
 				}
 			}
 
@@ -2305,6 +2311,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	MoveToDohot() {
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
+		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection
+
 		this._ss.FromProductsToDohot = true;
 		this.router.navigate(['dohot']);
 	}
@@ -2322,25 +2330,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	MoveToTeuda() {
 		console.log(this.AllOrder);
 
-		this._ss.BackToProductsFromTeuda = this.AllProducts;
-		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
-		this.ShowMainTeudaIcon = false;
-
-		this.NoAmount = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0);
-
-		if (!this.NoAmount.length) {
-			this.ShowMainTeudaIcon = true;
-			alert('חייב להזין כמות או בונוס');
-			return;
-		}
-
-		if (this._ss.DocType === 555 && this.AllOrder.length > 1) {
-			this.ShowMainTeudaIcon = true;
-			this.InOrderProducts();
-			alert('הזמנת רקלמציה יכולה להכיל רק מוצר אחד, אנא בחר איזה מוצר להוריד');
-			return;
-		}
-
 		if (this.isB2BAgent && this._ss.CustomerInformation.MinimumTotalOrderB2B) {
 			const shouldPrompt = /\?/.test(this._ss.CustomerInformation.MinimumTotalOrderB2B);
 
@@ -2356,9 +2345,33 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					if (!q) return;
 				} else {
 					alert('סכום התעודה קטן מהסכום המינימלי: ' + checkAgainst + '. אנא הוסף מוצרים כדי להשלים את התעודה.');
+					return
 				}
 			}
 		}
+
+		this.NoAmount = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0);
+
+		if (!this.NoAmount.length) {
+			this.ShowMainTeudaIcon = true;
+			alert('חייב להזין כמות או בונוס');
+			return;
+		}
+
+		this._ss.BackToProductsFromTeuda = this.AllProducts;
+		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
+		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection
+
+		this.ShowMainTeudaIcon = false;
+
+
+		if (this._ss.DocType === 555 && this.AllOrder.length > 1) {
+			this.ShowMainTeudaIcon = true;
+			this.InOrderProducts();
+			alert('הזמנת רקלמציה יכולה להכיל רק מוצר אחד, אנא בחר איזה מוצר להוריד');
+			return;
+		}
+
 
 		if (this._ss.OrderInProcess === false) {
 			this.AllOrder = this.NoAmount;
@@ -2384,6 +2397,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	MoveToHovot() {
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
+		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection
+
 		this._ss.BackFromClientCard = true;
 
 		this._ss.GetOneClientInfoDebt(this._ss.OneClientInfo.ClientId).subscribe((res: any) => {
@@ -2395,6 +2410,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	MoveToClientCard() {
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
+		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection
+
 		this._ss.BackFromClientCard = true;
 		if (this.isB2BAgent) {
 			this._ss.AutoMoveHovot = 1;
@@ -6144,6 +6161,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	handleSortWhenEnter(){
 
+		if (this._ss.BackToProductsFromTeuda) {
+			this.ChoosenSection = this._ss.BackToProductsFromTeudaSectionName
+			return
+		}
+
 		if (!this._ss.CustomerInformation.SortWhenEnter || this._ss.CustomerInformation.SortWhenEnter === '0') return
 
 		if (['1','2','3'].includes(this._ss.CustomerInformation.SortWhenEnter)){
@@ -6435,20 +6457,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
 				});
 				console.log('_ss.SpecPriceSs', this._ss.SpecPriceSs);
-			}
-
-			if (this._ss.BackToProductsFromTeuda) {
-				this._ss.BackToProductsFromTeuda.sort((a, b) => {
-					if (isArray) {
-						const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
-						return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
-					}
-
-					// typescript doesn't understand the logic here for some reason (4.9.4)
-					//@ts-ignore
-					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
-				});
-				console.log('_ss.BackToProductsFromTeuda', this._ss.BackToProductsFromTeuda);
 			}
 
 			if (this.SaveSectionSearch) {

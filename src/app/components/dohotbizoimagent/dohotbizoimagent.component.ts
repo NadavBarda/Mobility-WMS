@@ -109,35 +109,6 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
           this.total$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0))
           this.average$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length)
 
-          // Bizoim With Only With Relevant Months
-
-
-          // this.Bizoim.push({
-          //   MM:'ממוצע',
-          //   Tot:biz.reduce((prev,curr)=>prev + +(curr.Tot||0), 0) / biz.length,
-          //   Ltot:biz.reduce((prev,curr)=>prev + +(curr.Ltot||0), 0) / biz.length,
-          //   Ahuz:biz.reduce((prev,curr)=>prev + +(curr.Ahuz||0), 0) / biz.length,
-          // })
-
-          // if (this._ss.CustomerInformation.CustChange3 === '1'){
-          //   this.Bizoim[this.Bizoim.length - 1].Yaad2 = biz.reduce((prev,curr)=>prev + +(curr.Yaad2||curr.Yaad||0), 0) / (biz.length)
-          // }
-
-
-
-          // this.Bizoim.push({
-          //   MM:'סה"כ',
-          //   Tot:biz.reduce((prev,curr)=>prev + +(curr.Tot||0), 0),
-          //   Ltot:biz.reduce((prev,curr)=>prev + +(curr.Ltot||0), 0),
-          //   Ahuz:biz.reduce((prev,curr)=>prev + +(curr.Ahuz||0), 0),
-          // })
-
-          // if (this._ss.CustomerInformation.CustChange3 === '1'){
-          //   this.Bizoim[this.Bizoim.length - 1].Yaad2 = biz.reduce((prev,curr)=>prev + +(curr.Yaad2||curr.Yaad||0), 0)
-          // }
-
-
-
         }
       )
 
