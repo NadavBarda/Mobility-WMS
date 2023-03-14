@@ -15,6 +15,7 @@ import { Invoices } from '../Interfaces/invoices';
 import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
 import { specialPostBody, specialPatchBodyEdit, Special } from './../Interfaces/special';
 import { GroupSales } from '../components/group-sales-all/GroupSales';
+import { ClientGoals } from '../Interfaces/goals';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 
@@ -85,7 +86,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V629.3"
+   VersionNumber = "V629.5"
 
    SaveTeudotDohot = null
 
@@ -183,8 +184,6 @@ export class StoreService {
   performance = []
 
   allSpecials:Special[] = []
-
-
 
   //===========================================================================================================================================>
   //Email
@@ -654,10 +653,25 @@ export class StoreService {
 
   }
 
-   GetBizoimLekohotYear() {
+  GetBizoimLekohotYear() {
 
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimlekohotyear/' + this.AgentIdConnected)
+
+  }
+
+
+  GetBizoimLekohotYearWithYaad() {
+
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimlekohotyear/with-yaad/' + this.AgentIdConnected)
+
+  }
+
+  GetBizoimLekohotYearWithYaadAdmin() {
+
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimlekohotyear/with-yaad/admin')
 
   }
 
@@ -670,6 +684,11 @@ export class StoreService {
 
   getBizoimYaadim(cm = 1) {
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/goals-agent-yaadim/' + this.AgentIdConnected + '/' + cm)
+  }
+
+  getGoalsClients(cm = 1){
+
+    return this.http.get<ResponseFromExpress<ClientGoals>>(this.CustomerInformation.CustServer + '/mobil/admin/get-goals-clients/' + cm)
   }
 
 
@@ -690,6 +709,15 @@ export class StoreService {
     ClientId = encodeURIComponent(ClientId)
 
     return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimeachclientyear/' + ClientId + '/' + AgentId + '/' + Company + '/' + Year)
+
+  }
+
+
+   EachClientDohotYearWithYaad(ClientId, Company, Year, AgentId = this.AgentIdConnected) {
+
+    ClientId = encodeURIComponent(ClientId)
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimeachclientyear/with-yaad/' + ClientId + '/' + AgentId + '/' + Company + '/' + Year)
 
   }
 

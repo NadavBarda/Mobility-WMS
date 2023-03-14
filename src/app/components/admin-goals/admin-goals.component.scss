@@ -532,6 +532,8 @@ tr:nth-child(even) {
   .report-table__table td {
     font-size: 16px;
     border: unset;
+    line-height: 16px;
+
   }
 
   .report-table-popup__header-search {
@@ -742,15 +744,7 @@ tr:nth-child(even) {
     }
 
     &__send-changes-block {
-      // position: absolute;
       font-weight: bold;
-      // bottom: -6rem;
-      // width: 100%;
-      // font-size: 14px;
-      // font-style: normal;
-      // line-height: 44px;
-      // letter-spacing: 0;
-      // display: flex;
       direction: rtl;
       display: flex;
       justify-content: center;
@@ -1263,4 +1257,21 @@ input.ng-invalid.ng-touched {
       box-shadow: 0px 0px 5px 0.5px;
     }
   }
+}
+
+.virtual-viewport{
+
+    height: 78%;
+    width: 99%;
+    margin: auto;
+    position: absolute;
+    top: 200px;
+    left: 0px;
+    transition: 0.3s;
+
+}
+
+
+.report-table__table-head  :not(.sortable-clickable)::before{
+  display: none;
 }

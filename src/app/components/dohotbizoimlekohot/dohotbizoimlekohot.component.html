@@ -93,9 +93,10 @@
             <th class="report-table__table-head-name" style="width: 130px;">קוד לקוח</th>
             <th class="report-table__table-head-name" style="width: 250px;">שם לקוח</th>
             <th class="report-table__table-head-name" style="width: 130px;" (click)="SortThisYear()">מכירות השנה</th>
+            <th class="report-table__table-head-name" *ngIf="hasYaad" style="width: 130px;">יעד</th>
+            <th class="report-table__table-head-name" *ngIf="hasYaad"  style="width: 130px;">אחוז התקדמות</th>
             <th class="report-table__table-head-name" style="width: 130px;" (click)="SortLastYear()"> מכירות אשתקד</th>
-            <th class="report-table__table-head-name" style="width: 175px;" (click)="SortAhoz()">קצב התקדמות באחוזים
-            </th>
+            <th class="report-table__table-head-name" style="width: 175px;" (click)="SortAhoz()">גידול שנתי</th>
             <th class="report-table__table-head-name" style="width: 150px;" *ngIf="HasMultipleCompanys > 1">חברה</th>
 
           </tr>
@@ -110,6 +111,8 @@
             <td class="report-table__table-body-name" style="width: 150px;position: relative;" dir="ltr">{{b.Tot | number : '1.0-2'}}
               <img  *ngIf="b.Ahuz != 0 && b.Mm1 <= month + 1" [src]="b.Ahuz < 100 ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow">
             </td>
+            <td class="report-table__table-body-name" style="width: 150px;" *ngIf="hasYaad" dir="ltr">{{b.Yaad2 || b.Yaad1 ? ((b.Yaad2 || b.Yaad1) | number : '1.0-2') : 'אין נתון'}}</td>
+            <td class="report-table__table-body-name" style="width: 150px;" *ngIf="hasYaad" dir="ltr">{{b.advancementPercentage ? (b.advancementPercentage | number : '1.0-2') : 'אין נתון'}}</td>
             <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Ltot | number : '1.0-2'}}</td>
             <td class="report-table__table-body-name" style="width: 150px;" dir="ltr">{{b.Ahuz |
               number:'1.0-2':'en-US'}}</td>

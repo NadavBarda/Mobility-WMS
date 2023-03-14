@@ -140,6 +140,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
+
 		console.log('ngOnInit', performance.now());
 		if (localStorage.getItem('AllClients') === null) {
 			alert('אנא עדכן נתונים');
@@ -347,8 +348,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this._ss.MivzaA =
 			this._ss.HearotHeadForTeuda =
 			this._ss.BackToProductsFromTeuda =
+			this._ss.BackToProductsFromTeudaSectionName =
 			this._ss.ParamBitzoimClientCard =
 			this._ss.DocTypeShrion =
+
 				null;
 
 		this._ss.BackFromClientCard = this._ss.FromProductsToDohot = false;
@@ -534,9 +537,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				await new Promise<void>((resolve, reject) => {
 					this._ss
 						.GetDocTypePerClientAll()
-						.pipe(catchError(() => throwError(() => reject())))
+						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
+
+								if (!res.recordset) return resolve()
+
 								this.DocTypePerClient = [];
 
 								this.AllDocTypesSave = this._ss.allDoctypeNames = res.recordset;
@@ -557,9 +563,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				await new Promise<void>((resolve, reject) => {
 					this._ss
 						.GetAllProductsandpricesnew()
-						.pipe(catchError(() => throwError(() => reject())))
+						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
+								if (!res.recordset) return resolve()
+
 								this.AllProductsPricess = res.recordset;
 
 								localStorage.setItem('AllProductsPricess', compress(JSON.stringify(this.AllProductsPricess)));
@@ -574,9 +582,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				await new Promise<void>((resolve, reject) => {
 					this._ss
 						.GetAllPricesShirionAll()
-						.pipe(catchError(() => throwError(() => reject())))
+						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
+								if (!res.recordset) return resolve()
+
 								this.ShirionProducts = res.recordset;
 
 								localStorage.setItem('ShirionProducts', compress(JSON.stringify(this.ShirionProducts)));
@@ -592,11 +602,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this._ss
 
 						.GetAllClientsInfoDebt()
-						.pipe(catchError(() => throwError(() => reject())))
+						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
 
-								if (!res.recordset) return reject();
+								if (!res.recordset) return resolve();
 								this.AllHovotHeaders = res.recordset;
 
 								localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));
@@ -611,10 +621,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				await new Promise<void>((resolve, reject) => {
 					this._ss
 						.GetAllPricesAll()
-						.pipe(catchError(() => throwError(() => reject())))
+						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (!res.recordset) return reject();
+								if (!res.recordset) return resolve();
 								this.SpecPriceSs = res.recordset;
 
 								localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
@@ -629,10 +639,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				await new Promise<void>((resolve, reject) => {
 					this._ss
 						.GetPricesNew()
-						.pipe(catchError(() => throwError(() => reject())))
+						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (!res.recordset) return reject();
+								if (!res.recordset) return resolve();
 
 								localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(res.recordset)));
 
@@ -646,10 +656,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				await new Promise<void>((resolve, reject) => {
 					this._ss
 						.GetMigvanFilterNew()
-						.pipe(catchError(() => throwError(() => reject())))
+						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (this.ManualUpdate !== 'false' && !res.recordset) return reject();
+								if (!res.recordset) return resolve();
 
 								localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(res.recordset)));
 
@@ -663,10 +673,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				await new Promise<void>((resolve, reject) => {
 					this._ss
 						.GetMaslol()
-						.pipe(catchError(() => throwError(() => reject())))
+						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (this.ManualUpdate !== 'false' && !res.recordset) return resolve();
+								if (!res.recordset) return resolve();
 
 								localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
 
@@ -677,14 +687,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						});
 				});
 
-				// if (this.ManualUpdate !== 'false') {
-				await new Promise<void>((resolve, reject) => {
+
+				await new Promise<void>((resolve) => {
 					this._ss
 						.GetCustInfo(this._ss.CustomerInformation.CustNum)
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (!res.recordset || !res.recordset.length) return reject();
+								if (!res.recordset || !res.recordset.length) return resolve();
 
 								localStorage.setItem('CustomerInformation', compress(JSON.stringify(res.recordset[0])));
 
@@ -694,7 +704,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							},
 						});
 				});
-				// }
+
 
 				await new Promise<void>((resolve) => {
 					this._ss
@@ -739,7 +749,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res) => {
-								if (res === 'ConnectionError' || res === 'RequestError' || (this.ManualUpdate !== 'false' && !res.recordset)) return resolve();
+								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
 
 								this._ss.allSpecials = res.recordset;
 
