@@ -20,7 +20,9 @@
     "module": "es2020",
     "lib": [
       "ES2022",
-      "dom"
+      "dom",
+      "DOM.Iterable",
+      "ES6"
     ]
   },
   "angularCompilerOptions": {

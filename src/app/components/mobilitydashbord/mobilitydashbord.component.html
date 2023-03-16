@@ -477,7 +477,7 @@
 										<th class="report-table__table-head-quantity">ERP סטטוס</th>
 										<!-- <th class="report-table__table-head-quantity" > הורד קובץ</th> -->
 										<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1' && Admin === 'true'"><button (click)="ChooseTruckPopAll = true">בחר משאית</button></th>
-										<th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1'">סמן</th>
+										<th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1'"><button (click)="checkAllOrders()">סמן</button></th>
 										<th class="report-table__table-head-quantity"  *ngIf="_ss.CustomerInformation.PrintOrder === '1'">הדפס</th>
 									</tr>
 								</thead>
@@ -536,11 +536,7 @@
 											{{ t.TuedaErpDocNum }}
 										</td>
 
-										<td class="report-table__table-body-quantity" *ngIf="SeeTrucks !== '1'">
-											<input type="checkbox" style="height: 20px; width: 20px" (change)="OrderChecked(t.TeudaNum, t.TeudaTotalSum)" />
-										</td>
-
-										<td class="report-table__table-body-quantity" *ngIf="SeeTrucks === '1' && t.TruckNum === ''">
+										<td class="report-table__table-body-quantity" *ngIf="SeeTrucks !== '1' || (SeeTrucks === '1' && t.TruckNum === '')">
 											<input type="checkbox" style="height: 20px; width: 20px" (change)="OrderChecked(t.TeudaNum, t.TeudaTotalSum)" />
 										</td>
 

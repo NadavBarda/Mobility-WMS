@@ -61,7 +61,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	title = 'ביצועים תעודות';
 
 	docTypes;
-	docTypesControl = new FormControl<Array<DocType>>([]);
+	docTypesControl = new FormControl<Array<DocType>>([], {nonNullable:true});
 	docTypeHash: { [key: number]: string } = {};
 
 	checkedObject: { [key: string]: boolean } = {};
@@ -187,8 +187,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 		const threeHours = 1000 * 60 * 60 * 3;
 
-		this.docTypesControl.setValue([]);
-
 		this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(biz => {
 			const teudaDate = new Date(biz.TeudaDate.slice(0, 10)).getTime();
 
@@ -201,6 +199,48 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 				teudaDate <= new Date(new Date(this.form.controls['to'].value.getTime() + threeHours).toISOString().slice(0, 10)).getTime()
 			);
 		});
+
+		if (this.docTypesControl.value.length){
+			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgent.filter(order => {
+				return this.docTypesControl.value.find(docType => docType.DocType === order.TeudaType);
+			});
+		}
+
+		this.TotalArray = this.AllOrdersBitzoimPerAgent.reduce((prev, curr) => prev + +curr.TeudaTotalSum, 0);
+
+		this.showFilterPopup = !this.showFilterPopup
+	}
+
+
+	handleChangeDoctype(val) {
+
+		if (val && val.length) {
+			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(order => {
+				return val.find(docType => docType.DocType === order.TeudaType);
+			});
+		} else {
+			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
+		}
+
+		if (this.form.controls['from'].value || this.form.controls['to'].value){
+
+
+			const threeHours = 1000 * 60 * 60 * 3;
+
+			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgent.filter(biz => {
+				const teudaDate = new Date(biz.TeudaDate.slice(0, 10)).getTime();
+
+				if (this.form.controls['from'].value.toISOString().slice(0, 10) === this.form.controls['to'].value.toISOString().slice(0, 10)) {
+					return new Date(teudaDate).toISOString().slice(0, 10) === new Date(this.form.controls['from'].value.getTime() + threeHours).toISOString().slice(0, 10);
+				}
+
+			return (
+				teudaDate >= new Date(new Date(this.form.controls['from'].value.getTime() + threeHours).toISOString().slice(0, 10)).getTime() &&
+				teudaDate <= new Date(new Date(this.form.controls['to'].value.getTime() + threeHours).toISOString().slice(0, 10)).getTime()
+				);
+			});
+
+		}
 
 		this.TotalArray = this.AllOrdersBitzoimPerAgent.reduce((prev, curr) => prev + +curr.TeudaTotalSum, 0);
 
@@ -457,16 +497,4 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		// });
 	}
 
-	handleChangeDoctype(val) {
-		if (val && val.length) {
-			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(order => {
-				return val.find(docType => docType.DocType === order.TeudaType);
-			});
-		} else {
-			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
-		}
-
-		this.form.controls['from'].reset();
-		this.form.controls['to'].reset();
-	}
 }

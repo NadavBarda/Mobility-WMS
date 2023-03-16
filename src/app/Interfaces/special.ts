@@ -16,6 +16,7 @@ export type Special = {
 	MaxInCart: number;
 	PriceCode: string;
 	length?:number;
+	background?:string;
 };
 
 export interface specialPostBody extends specialPatchBodyEdit {
