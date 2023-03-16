@@ -1,8 +1,8 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { fromEvent, Observable, Subscription } from 'rxjs';
+import { BehaviorSubject, fromEvent, Observable, Subscription } from 'rxjs';
 import { StoreService } from 'src/app/services/store.service';
 
 type AgentParams = { AgentID: string; UserName: string; Password: string };
@@ -13,11 +13,13 @@ type AgentParams = { AgentID: string; UserName: string; Password: string };
 	styleUrls: ['./admin-users.component.css'],
 })
 export class AdminUsersComponent implements OnInit, OnDestroy {
-	Agents;
+
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+
+	agents = [];
+	agents$ = new BehaviorSubject([])
 	Loading = true;
 	history = history;
-
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	Teudot;
 	AllTeudotReset;
@@ -52,6 +54,8 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 	});
 
 	hasB2BAgentResponsibleColumnArrivingFromSQLTable = false;
+
+	searchControl = new FormControl<string>('', {nonNullable:true})
 
 	@ViewChild('tableRight') rightSideOfTable: ElementRef<HTMLTableCellElement>;
 	@ViewChild('header') header: ElementRef<HTMLHeadElement>;
@@ -124,66 +128,6 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 			} else {
 				this.getAllAgents();
 			}
-
-			// } else {
-
-			//   this._ss.GetTeudotDashbord().subscribe(
-			//     (res: any) => {
-
-			//       this.Teudot = res.recordset
-
-			//       for (let x = 0; x < this.Teudot.length; x++) {
-
-			//         const { TeudaType } = this.Teudot[x]
-
-			//         if (TeudaType === 11 || TeudaType === 170 || TeudaType === 171 || TeudaType === 172) {
-			//           this.Teudot[x].TeudaTypeName = "הזמנה"
-			//         }
-			//         if (TeudaType === 74) {
-			//           this.Teudot[x].TeudaTypeName = "ת. החזרה"
-			//         }
-			//         if (TeudaType === 7) {
-			//           this.Teudot[x].TeudaTypeName = "הצעת מחיר"
-			//         }
-			//         if (TeudaType === 88) {
-			//           this.Teudot[x].TeudaTypeName = "הזמנה משריון"
-			//         }
-			//         if (TeudaType === 17) {
-			//           this.Teudot[x].TeudaTypeName = "הזמנת רכש"
-			//         }
-
-			//       }
-
-			//       this.AllTeudotReset = this.Teudot
-
-			//       if (this._ss.CustomerInformation.CustNum === '10052') {
-			//         console.log(this.Teudot);
-
-			//         this._ss.AgentsForAdmin().subscribe(
-			//           res => {
-			//             console.log(res);
-
-			//             this.AgentsForAdminArray = res
-			//             this.AgentsForAdminArray = this.AgentsForAdminArray.recordset
-			//             for (let x = 0; x < this.Teudot.length; x++) {
-			//               for (let y = 0; y < this.AgentsForAdminArray.length; y++) {
-			//                 if (this.AgentsForAdminArray[y].ag === this.Teudot[x].AgentID) {
-			//                   this.FilterTeudot.push(this.Teudot[x].Agent)
-			//                 }
-			//               }
-			//             }
-			//             this.Teudot = this.FilterTeudot
-			//             this.AllTeudotReset = this.FilterTeudot
-			//             this.TotalArray = 0
-
-			//             console.log(this.Teudot);
-
-			//           }
-			//         )
-			//       }
-			//     }, err => { alert("שגיאת שרת") }
-			//   )
-			// }
 		}
 	}
 
@@ -325,11 +269,12 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
 	getAllAgents() {
 		this._ss.GetAllAgents(this.agentsToGet).subscribe((res: any) => {
-			this.Agents = res.recordset;
+			this.agents = res.recordset;
+			this.agents$.next(this.agents)
 
-			this.hasB2BAgentResponsibleColumnArrivingFromSQLTable = this.Agents.some(agent => agent.ClientAgent);
+			this.hasB2BAgentResponsibleColumnArrivingFromSQLTable = this.agents.some(agent => agent.ClientAgent);
 
-			this.Agents.sort((a, b) => a.AgentID - b.AgentID);
+			this.agents.sort((a, b) => a.AgentID - b.AgentID);
 			setTimeout(() => {
 				this.rightSideOfTable.nativeElement.scrollIntoView();
 				const heights = [this.header.nativeElement.offsetHeight, this.thead.nativeElement.offsetHeight];
@@ -342,5 +287,27 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 			}, 10);
 			this.Loading = false;
 		});
+	}
+
+	search() {
+		// if (this.isClients) this.virtualScroll.scrollToIndex(0);
+
+		window.scroll(0, 0)
+
+		const value = this.searchControl.value?.toLowerCase?.();
+
+		if (!value) {
+			this.agents$.next(this.agents)
+
+		} else {
+			const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
+
+			this.agents$.next(this.agents.filter(agent => pattern.test(agent.UserName || '') || pattern.test(agent.AgentID || '')))
+		}
+	}
+
+	searchClear() {
+		this.searchControl.reset();
+		this.search();
 	}
 }

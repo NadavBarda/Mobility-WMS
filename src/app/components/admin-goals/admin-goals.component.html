@@ -10,14 +10,14 @@
 		</div>
 	</div>
 
-	<div class="report-table__row" *ngIf="isClients">
+	<div class="report-table__row">
 		<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
 			<button class="header__search-icon image" style="position: absolute; top: 50%; left: 5%"
-				(click)="SearchClient()">
+				(click)="search()">
 				<img src="/assets/images/header-search.svg" alt="search" />
 			</button>
-				<input dir="rtl" class="header__search-input"  (keyup)="SearchClient()" type="text" placeholder="חפש לקוח"
-					[formControl]="clientSearchControl" style="text-align: center" />
+				<input dir="rtl" class="header__search-input"  (keyup)="search()" type="text" [placeholder]=" isClients ? 'חפש לקוח' : 'חפש סוכן'"
+					[formControl]="searchControl" style="text-align: center" />
 			<button class="header__clear-icon" (click)="SearchClear()"></button>
 		</div>
 		<!-- <h3 class="report-table__row__totals" *ngIf="!Loading">סה"כ: <span>{{total$ | async | number : '1.0-2'}}</span></h3> -->
@@ -95,26 +95,24 @@
 	<div class="product-detail-popup popup__content">
 		<div
 			class="popup__close"
-			(click)="shouldShowEditPopup = false; isSendingInfo = false; selectedToEdit = null; document.body.classList.remove('no-scroll')"
+			(click)="closeEditPopup()"
 			style="width: 30px; height: 30px; background-color: black"></div>
 		<div class="product-detail__wrapper">
 			<form [formGroup]="goalsForm" class="popup-form" (submit)="handleGoalsSubmit()">
 				<div class="product-detail__wrapper__send-changes-block">
 					<span *ngIf="goalsForm.invalid && goalsForm.touched" class="span-error">אחד הערכים אינו תקין או חסר</span>
 					<span *ngIf="isSendingInfo" class="span-sending">{{ infoSendingMessage }}</span>
-					<button [disabled]="goalsForm.invalid">אשר יעדים</button>
-					<button class="cancel" (click)="shouldShowEditPopup = false; isSendingInfo = false; selectedToEdit = null; document.body.classList.remove('no-scroll')">בטל</button>
+					<button class="product-detail__wrapper__send-changes-block__button" [disabled]="goalsForm.invalid">אשר יעדים</button>
+					<button class="product-detail__wrapper__send-changes-block__button cancel" (click)="closeEditPopup()">בטל</button>
 				</div>
-				<!-- <div class="grid rtl gap">
+				<div class="grid rtl gap">
 					<div class="flex gap justify-align-center">
-						<input [formControl]="percentageInputControl" type="number" min="0" max="99" name="percentage" id="percentage" placeholder="עדכון אחוז למכירות אשתקד">
-						<button type="button" [disabled]="percentageInputControl.invalid">עדכן</button>
+						<input [formControl]="percentageInputControl" (input)="affectAllInputs('percentage')" type="number" name="percentage" id="percentage" placeholder="לפי אחוז למכירות אשתקד">
 					</div>
 					<div class="flex gap justify-align-center">
-						<input [formControl]="totalInputControl" type="number" name="yearly" id="yearly" placeholder="עדכון יעד שנתי">
-						<button type="button" [disabled]="totalInputControl.invalid">עדכן</button>
+						<input [formControl]="yearlyInputControl" (input)="affectAllInputs('yearly')" type="number" name="yearly" id="yearly" placeholder="לפי יעד שנתי">
 					</div>
-				</div> -->
+				</div>
 
 				<table>
 					<thead>

@@ -23,6 +23,8 @@ export class AdminComponent implements OnInit {
 
 	hasInvoiceQuery = false;
 
+	windowWidth = innerWidth;
+
 	async ngOnInit() {
 		window.scrollTo(0, 0);
 

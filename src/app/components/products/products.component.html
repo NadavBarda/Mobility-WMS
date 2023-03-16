@@ -178,17 +178,22 @@
 							<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 						</div>
 					</div>
-					<div class="filter-sort__row" *ngIf="windowWidth < 768 && !ItemExtraOne.length" (click)="handleFilterButton('popularOrAll')">
+					<div class="filter-sort__row" *ngIf="windowWidth < 768 && (!ItemExtraOne.length || (isB2BAgent && _ss.CustomerInformation.ProductsFilterRow === '1'))"
+					(click)="handleFilterButton('popularOrAll')">
 						<span class="filter-sort__row-name">{{ LastBoughtOn ? (windowWidth < 900 ? 'מוצרים' : 'כל המוצרים') : 'פופולרי' }}</span>
 						<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
 							<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 						</div>
 					</div>
-					<!-- <div class="filter-sort__row" style="gap: 0.2rem;">
-            <span class="filter-sort__row-name">סריקה</span>
-              <mat-icon fontIcon="qr_code_scanner"></mat-icon>
-          </div> -->
-					<div class="filter-sort__row filter-sort__row_double" *ngIf="windowWidth < 768">
+					<div class="filter-sort__row"
+					*ngIf="windowWidth < 768 &&isB2BAgent && _ss.CustomerInformation.ProductsFilterRow === '1'"
+					(click)="SanenChecked('חדש')">
+						<span class="filter-sort__row-name">חדש</span>
+						<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+							<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
+						</div>
+					</div>
+					<div class="filter-sort__row filter-sort__row_double" *ngIf="windowWidth < 768 && (!isB2BAgent || _ss.CustomerInformation.ProductsFilterRow !== '1')">
 						<div class="filter-sort__row-block" (click)="OpenSanen()" *ngIf="ItemExtraOne && ItemExtraOne.length">
 							<span class="filter-sort__row-name">סנן</span>
 							<div class="filter-sort__row-img image">
@@ -4479,7 +4484,8 @@
 			<span class="filter-sort__row-name">סנן</span>
 			<!-- <div class="order-popup__header-description">נקה הכל</div> -->
 		</div>
-		<div class="order-popup__content" *ngIf="_ss.CustomerInformation.ItemExtrasFilter !== '1';else itemExtrasBlock">
+		<!-- <div class="order-popup__content" *ngIf="_ss.CustomerInformation.ItemExtrasFilter !== '1';else itemExtrasBlock"> -->
+		<div class="order-popup__content">
 			<div class="order-popup__row" *ngFor="let ix of ItemExtraOne" style="margin-top: 25px">
 				<div class="order-popup__row-first">
 					<div class="order-popup__content-title">{{ ix }}</div>
@@ -4491,7 +4497,7 @@
 				</div>
 			</div>
 		</div>
-			<ng-template #itemExtrasBlock>
+			<!-- <ng-template #itemExtrasBlock>
 				<div class="order-popup__content" *ngIf="!itemExtraChosen">
 					<div class="order-popup__row" *ngIf="_ss.itemExtraObject.itemExtra1" (click)="itemExtraChosen = 1">
 						<div class="order-popup__row-first" [ngClass]="{active:itemExtraObject.itemExtra1.length}">itemExtra1</div>
@@ -4509,8 +4515,8 @@
 						<div class="order-popup__row-first" [ngClass]="{active:itemExtraObject.itemExtra5.length}">itemExtra5</div>
 					</div>
 				</div>
-				<ng-template></ng-template>
-			</ng-template>
+
+			</ng-template> -->
 	</div>
 </div>
 <!-- end markup for sort popup sanen-->
@@ -4724,16 +4730,16 @@
 				</div>
 			</div>
 
-			<div class="order-popup__row" *ngIf="_ss.CustomerInformation.HasSpecials === '1'" (click)="showHideSortPopup(false, 'forget')">
+			<!-- <div class="order-popup__row" *ngIf="_ss.CustomerInformation.HasSpecials === '1'" (click)="showHideSortPopup(false, 'forget')">
 				<div class="order-popup__row-first" (click)="showSpecialsInCart()">
 					<div class="order-popup__content-image image">
 						<img src="{{ _ss.CustomerInformation.CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
 					</div>
 					<div class="order-popup__content-title">מבצעים בסל</div>
-					<!-- <div class="order-popup__content-number"></div> -->
+
 					<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
 				</div>
-			</div>
+			</div> -->
 
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'remember')">
 				<div class="order-popup__row-first" (click)="OpenAreYouSureDeletePop()">
@@ -4890,8 +4896,8 @@
 				</thead>
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let ata of allSpecials$ | async; index as i">
-						<td class="report-table__table-body-name clickable" (click)="handleOpenSpecialDialog(ata.SpecialID)">{{ ata.Name }}</td>
-						<td class="report-table__table-body-name"><button class="order-cart__popup-button" (click)="handleAddSpecialToCart(ata)">הוסף</button></td>
+						<td class="report-table__table-body-name clickable" (click)="handleOpenSpecialDialog(ata.SpecialID)">{{ata.Name}} <span *ngIf="ata.quantity">( {{ata.quantity}} )</span></td>
+						<td class="report-table__table-body-name"><button class="order-cart__popup-button" (click)="handleChangeSpecialInCart(ata,'increment',1)">הוסף</button></td>
 					</tr>
 				</tbody>
 			</table>
