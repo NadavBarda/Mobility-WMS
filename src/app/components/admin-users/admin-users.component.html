@@ -14,6 +14,19 @@
 
       </div>
     </div>
+
+    <div class="report-table__row">
+      <div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
+        <button class="header__search-icon image" style="position: absolute; top: 50%; left: 5%"
+          (click)="search()">
+          <img src="/assets/images/header-search.svg" alt="search" />
+        </button>
+          <input dir="rtl" class="header__search-input"  (keyup)="search()" type="text" placeholder="חפש סוכן"
+            [formControl]="searchControl" style="text-align: center" />
+        <button class="header__clear-icon" (click)="searchClear()"></button>
+      </div>
+      <!-- <h3 class="report-table__row__totals" *ngIf="!Loading">סה"כ: <span>{{total$ | async | number : '1.0-2'}}</span></h3> -->
+    </div>
   </header>
 
   <div class="dashboard-tables__row dashboard-tables__row_scroll">
@@ -41,7 +54,7 @@
         </tr>
       </thead>
       <tbody id="first-table" class="table__body">
-        <tr *ngFor="let a of Agents">
+        <tr *ngFor="let a of agents$ | async">
           <td class="dashboard-tables__table-big-column_name table__head-column">{{a.UserName}}</td>
           <td class="dashboard-tables__table-big-column_name table__head-column">{{a.AgentID}}</td>
           <td class="dashboard-tables__table-big-column_name table__head-column"

@@ -753,7 +753,7 @@ tr:nth-child(even) {
       margin: 1rem;
       gap: 2rem;
 
-      & button {
+      &__button {
         background-color: rgb(56, 216, 139);
         box-shadow: 1px 4px 14px rgba(56, 216, 139, 0.45);
         height: 44px;

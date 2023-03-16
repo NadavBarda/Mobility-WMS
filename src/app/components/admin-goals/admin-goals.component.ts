@@ -13,7 +13,7 @@ import { StoreService } from 'src/app/services/store.service';
 	templateUrl: './admin-goals.component.html',
 	styleUrls: ['./admin-goals.component.scss'],
 })
-export class AdminGoalsComponent implements OnInit,OnDestroy {
+export class AdminGoalsComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute) {}
 
 	goalsArrayDisplay;
@@ -52,12 +52,12 @@ export class AdminGoalsComponent implements OnInit,OnDestroy {
 
 	Loading = true;
 
-	clientSearchControl = new FormControl<string>('', { nonNullable: true });
+	searchControl = new FormControl<string>('', { nonNullable: true });
 
 	destroy$ = new Subject<void>();
 
-	percentageInputControl = new FormControl<number>(null,[Validators.min(1), Validators.max(99)])
-	totalInputControl = new FormControl<number>(null,[Validators.min(12)])
+	percentageInputControl = new FormControl<number>(null, [Validators.min(1), Validators.max(99)]);
+	yearlyInputControl = new FormControl<number>(null, [Validators.min(12)]);
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
@@ -84,7 +84,7 @@ export class AdminGoalsComponent implements OnInit,OnDestroy {
 
 		this.windowWidth = window.innerWidth;
 		this.resizeObservable$ = fromEvent(window, 'resize');
-		this.resizeSubscription$ = this.resizeObservable$.subscribe((evt: any) => {
+		this.resizeSubscription$ = this.resizeObservable$.pipe(takeUntil(this.destroy$)).subscribe((evt: any) => {
 			this.windowWidth = evt.currentTarget.innerWidth;
 		});
 
@@ -142,7 +142,7 @@ export class AdminGoalsComponent implements OnInit,OnDestroy {
 	handleEditAgent() {
 		this.isFirstTime = this.selectedToEdit.filter(selected => selected.Year == this.year && selected.Yaad).length !== 12;
 
-		// column name different so inside function
+		// column name different so its inside a function
 		this.totalYaad = this.selectedToEdit.reduce((a, b) => a + b.Yaad, 0);
 
 		const controlsObject: any = {};
@@ -162,7 +162,7 @@ export class AdminGoalsComponent implements OnInit,OnDestroy {
 
 		this.goalsForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
 			console.log(val);
-		})
+		});
 		console.log(controlsObject);
 	}
 
@@ -188,15 +188,15 @@ export class AdminGoalsComponent implements OnInit,OnDestroy {
 			this.goalsForm = this._fb.group(controlsObject);
 		}
 
-		this.goalsForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val:null|number) => {
-			if (this.isFirstTime){
-				this.totalYaad = Object.values(val).reduce((prev:number, curr:null|number) => prev + +curr, 0)
-				return
+		this.goalsForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: null | number) => {
+			if (this.isFirstTime) {
+				this.totalYaad = Object.values(val).reduce((prev: number, curr: null | number) => prev + +curr, 0);
+				return;
 			}
-			this.totalYaad2 = Object.values(val).reduce((prev:number, curr:null|number, i:number) => prev + +(curr || this.selectedToEdit[i].Yaad2 || this.selectedToEdit[i].Yaad1), 0)
+			this.totalYaad2 = Object.values(val).reduce((prev: number, curr: null | number, i: number) => prev + +(curr || this.selectedToEdit[i].Yaad2 || this.selectedToEdit[i].Yaad1), 0);
 
-			return
-		})
+			return;
+		});
 		console.log(controlsObject);
 	}
 
@@ -244,35 +244,7 @@ export class AdminGoalsComponent implements OnInit,OnDestroy {
 		this._ss.getAgentsGoals(this.agentsToGet).subscribe({
 			next: (res: any) => {
 				this.goals = res.recordset;
-				const arr = this.goals
-					.reduce((prev, curr) => {
-						const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode);
-						if (agent) {
-							agent.currentYearGoal += curr.Year == this.year ? curr.Yaad2 || curr.Yaad : null;
-							agent.previousYearGoal += curr.Year == this.year ? null : curr.Yaad2 || curr.Yaad;
-							agent.total += curr.Tot || 0;
-							agent.lastYearTotal += curr.Ltot || 0;
-						} else {
-							prev.push({
-								AgentCode: curr.AgentCode,
-								AgentName: curr.AgentName,
-								currentYearGoal: curr.Year == this.year ? curr.Yaad2 || curr.Yaad : 0,
-								previousYearGoal: curr.Year == this.year ? 0 : curr.Yaad2 || curr.Yaad,
-								total: curr.Tot || 0,
-								lastYearTotal: curr.Ltot || 0,
-							});
-						}
-						return prev;
-					}, [])
-					.map(gl => {
-						if (gl.total && gl.currentYearGoal) {
-							gl.advancementPercentage = (gl.total / gl.currentYearGoal) * 100;
-						}
-						if (gl.total && gl.lastYearTotal) {
-							gl.growthPercentage = (gl.total / gl.lastYearTotal) * 100;
-						}
-						return gl;
-					});
+				const arr = this.getAgentsGoalsFormatted();
 
 				this.Loading = false;
 				this.goalsAgent$.next(arr);
@@ -282,6 +254,38 @@ export class AdminGoalsComponent implements OnInit,OnDestroy {
 				this.history.back();
 			},
 		});
+	}
+
+	getAgentsGoalsFormatted() {
+		return this.goals
+			.reduce((prev, curr) => {
+				const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode);
+				if (agent) {
+					agent.currentYearGoal += curr.Year == this.year ? curr.Yaad2 || curr.Yaad : null;
+					agent.previousYearGoal += curr.Year == this.year ? null : curr.Yaad2 || curr.Yaad;
+					agent.total += curr.Tot || 0;
+					agent.lastYearTotal += curr.Ltot || 0;
+				} else {
+					prev.push({
+						AgentCode: curr.AgentCode,
+						AgentName: curr.AgentName,
+						currentYearGoal: curr.Year == this.year ? curr.Yaad2 || curr.Yaad : 0,
+						previousYearGoal: curr.Year == this.year ? 0 : curr.Yaad2 || curr.Yaad,
+						total: curr.Tot || 0,
+						lastYearTotal: curr.Ltot || 0,
+					});
+				}
+				return prev;
+			}, [])
+			.map(gl => {
+				if (gl.total && gl.currentYearGoal) {
+					gl.advancementPercentage = (gl.total / gl.currentYearGoal) * 100;
+				}
+				if (gl.total && gl.lastYearTotal) {
+					gl.growthPercentage = (gl.total / gl.lastYearTotal) * 100;
+				}
+				return gl;
+			});
 	}
 
 	getClientsGoals() {
@@ -340,22 +344,73 @@ export class AdminGoalsComponent implements OnInit,OnDestroy {
 		});
 	}
 
-	SearchClient() {
-		this.virtualScroll.scrollToIndex(0);
+	search() {
+		if (this.isClients) this.virtualScroll.scrollToIndex(0);
 
-		const value = this.clientSearchControl.value?.toLowerCase?.();
+		const value = this.searchControl.value?.toLowerCase?.();
 
 		if (!value) {
-			this.goalsClient$.next(this.goalsClientFormatted);
+			if (this.isClients) {
+				this.goalsClient$.next(this.goalsClientFormatted);
+				return;
+			}
+
+			this.goalsAgent$.next(this.getAgentsGoalsFormatted());
 		} else {
 			const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
 
-			this.goalsClient$.next(this.goalsClientFormatted.filter(client => pattern.test(client.Cn || '') || pattern.test(client.Cl || '')));
+			if (this.isClients) {
+				this.goalsClient$.next(this.goalsClientFormatted.filter(client => pattern.test(client.Cn || '') || pattern.test(client.Cl || '')));
+				return;
+			}
+
+			this.goalsAgent$.next(this.getAgentsGoalsFormatted().filter(agent => pattern.test(agent.AgentName || '')));
 		}
 	}
 
 	SearchClear() {
-		this.clientSearchControl.reset();
-		this.SearchClient();
+		this.searchControl.reset();
+		this.search();
+	}
+
+	affectAllInputs(by: 'percentage' | 'yearly') {
+		if (by === 'percentage') {
+			this.yearlyInputControl.reset();
+
+			const val = this.percentageInputControl.value;
+
+			if (this.percentageInputControl.invalid) return;
+
+			for (const selected of this.selectedToEdit) {
+				this.goalsForm.controls[this.isAgents ? selected.Month : selected.Mm1].setValue(
+					Intl.NumberFormat('en-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2, useGrouping: false }).format(selected.Ltot * (1 + val / 100)),
+				);
+			}
+		}
+
+		if (by === 'yearly') {
+			this.percentageInputControl.reset();
+
+			const val = this.yearlyInputControl.value;
+
+			if (isNaN(+val) || val < 12) return;
+
+			for (const selected of this.selectedToEdit) {
+				this.goalsForm.controls[this.isAgents ? selected.Month : selected.Mm1].setValue(
+					Intl.NumberFormat('en-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2, useGrouping: false }).format(val / 12),
+				);
+			}
+		}
+	}
+
+	closeEditPopup() {
+		this.shouldShowEditPopup = this.isSendingInfo = false;
+
+		this.selectedToEdit = null;
+
+		document.body.classList.remove('no-scroll');
+
+		this.yearlyInputControl.reset();
+		this.percentageInputControl.reset();
 	}
 }
