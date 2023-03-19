@@ -47,6 +47,8 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	displayTotal$ = new BehaviorSubject<number>(0);
 	displayAverage$ = new BehaviorSubject<number>(0);
 
+	hasAgentsGoals = false;
+
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -104,6 +106,10 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 			ClientSearch: ['', Validators.required],
 			Company: ['', Validators.required],
 		});
+
+		if (this._ss.CustomerInformation.YaadAgents === '1'){
+			this.hasAgentsGoals = true;
+		}
 
 		if (this._ss.openDohotThirdOnAgent) {
 			const { ag, agn } = this._ss.openDohotThirdOnAgent;

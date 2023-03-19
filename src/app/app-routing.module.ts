@@ -61,6 +61,7 @@ import { GroupSalesAllComponent } from './components/group-sales-all/group-sales
 import { DailyInvoicesComponent } from './components/daily-invoices/daily-invoices.component';
 import { SalesVsReturnsComponent } from './components/sales-vs-returns/sales-vs-returns.component';
 import { BranchesLookupComponent } from './components/vehicles-table/branches-lookup.component';
+import { PasswordForBypassComponent } from './components/password-for-bypass/password-for-bypass.component';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
@@ -143,6 +144,7 @@ const routes: Routes = [
 	{ path: 'mismachim-each', component: MismachimeachComponent },
 	{ path: 'mismachim-receipts', component: MismachimComponent },
 	{ path: 'new-receipt', component: NewReceiptComponent },
+	{ path: 'temporary-password', component: PasswordForBypassComponent },
 	{ path: 'privacy', component: PrivacyComponent },
 	{ path: 'products', component: ProductsComponent },
 	{ path: 'tests', component: BarcodeReaderComponent },

@@ -10,7 +10,7 @@ import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
 import { AllProducts } from 'src/app/Interfaces/all-products';
-import { Special, SpecialObjectHash } from 'src/app/Interfaces/special';
+import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 
 interface Product extends AllProducts {
@@ -24,6 +24,8 @@ interface Product extends AllProducts {
 	DocNetPrice: number | string;
 	passedCustGroup?: boolean;
 	SpecialID?: number;
+	dontTouchPriceOrDiscount?:boolean;
+	PermPrice?:number;
 }
 
 @Component({
@@ -160,7 +162,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	productsHash: { [key: string]: any } = {};
 
-	specialsInCart: { [key: string]: { special: Special[]; quantity: number } } = {};
+	specialsInCart: SpecialInCartObj = {};
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
@@ -1916,6 +1918,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		//   product.Product_NameFilterd = product.Product_Name.replace(/[\/r]/gi,"")
 		// }
 
+		if (this._ss.BackToProductsFromTeuda) return
+
 		const shouldSkipCharacter = (str: string): boolean => ['/', 'r', 'x', '+', '-', '*', '.'].includes(str);
 
 		for (let x = 0; x < this.AllProductsSearch.length; x++) {
@@ -2349,7 +2353,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		this.NoAmount = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0);
+		this.NoAmount = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0 || order.SpecialID);
 
 		if (!this.NoAmount.length) {
 			this.ShowMainTeudaIcon = true;
@@ -2995,7 +2999,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		for (let x = 0; x < this.AllOrder.length; x++) {
-			if (this._ss.MivzaA !== null && !this.AllOrder[x].passedCustGroup && typeof this.AllOrder[x].SpecialID !== 'number') {
+			if (this._ss.MivzaA !== null && !this.AllOrder[x].passedCustGroup && typeof this.AllOrder[x].SpecialID !== 'number' && !this.AllOrder[x].dontTouchPriceOrDiscount) {
 				console.log('is MivzaA');
 
 				for (let y = 0; y < this._ss.MivzaA.length; y++) {
@@ -3144,7 +3148,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.TotalSumOAllOrder += order.TeudaTotalRow;
 				}
 
-				this.refreshSpecials();
+
 
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
@@ -3198,6 +3202,30 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 					// localStorage.setItem("AllProducts", compress(JSON.stringify(this.AllProducts)))
 				}, 100);
+			} else {
+
+				const lsIdentifier = '' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company;
+
+				const existing = localStorage.getItem('AllOrder' + lsIdentifier);
+
+				if (existing){
+
+
+					localStorage.removeItem('AllOrder' + lsIdentifier);
+
+					const localStorageArrToCheck = ['HearaNewOrder', 'HearaNewOrder1', 'HearaNewOrder2', 'HearaNewOrder3', 'HearaNewOrder4', 'SupplyDateTeuda'];
+
+					for (const string of localStorageArrToCheck) {
+						localStorage.removeItem(string + lsIdentifier);
+					}
+
+					this.FormReset();
+				}
+
+			}
+
+			if (this._ss.CustomerInformation.HasSpecials === '1') {
+				this.refreshSpecials();
 			}
 		}, 100);
 	}
@@ -3205,7 +3233,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	DeleteTeudaProducts() {
 		this.AreYouSureDeletePop = false;
 
-		localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
 		this.AllOrder = [];
 		this.specialsInCart = {};
 		for (let x = 0; x < this.AllProducts.length; x++) {
@@ -3638,7 +3665,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	LastAmount(product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, docquantity, BM, qt, BS, PKD, CPP } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, docquantity, BM, qt, BS, PKD, CPP,dontTouchPriceOrDiscount } = product;
 
 		if ((qt !== 0 && qt !== 3) || this.shouldDisablePriceAndDiscountInput || this.shouldDisableChangingInputs || this.shouldDisableChangingClickingFunctions) return;
 
@@ -3695,6 +3722,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				const order = this.AllOrder[this.AllOrder.length - 1];
 
+
+				if (dontTouchPriceOrDiscount){
+					order.dontTouchPriceOrDiscount = true;
+				}
+
+
 				// TODO typeof check might be redundant, needs checking
 				if (typeof this.Mode === 'boolean') {
 					order.StatusInsertItem = this.Mode ? 'ONLINE' : 'OFFLINE';
@@ -3723,30 +3756,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (existingOrder.TeudaQuantity === 0 && existingOrder.TeudaPackQuantity === 0) {
 			this.AllOrder.splice(orderIndex, 1);
-
-			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-			if (this.AllOrder.length === 0) {
-				localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-				if (localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-					localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-				}
-				if (localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-					localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-				}
-				if (localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-					localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-				}
-				if (localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-					localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-				}
-				if (localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-					localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-				}
-				if (localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-					localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-				}
-				this.TotalSumOAllOrder = 0;
-			}
 		}
 
 		this.GeneralFunction();
@@ -4223,7 +4232,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	HearaProduct(product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP,dontTouchPriceOrDiscount } = product;
 
 		const existingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
@@ -4273,6 +4282,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					StatusInsertItem: this.Mode === false ? 'OFFLINE' : 'ONLINE',
 				});
 
+
+				const order = this.AllOrder[this.AllOrder.length - 1]
+
+				if (dontTouchPriceOrDiscount){
+					order.dontTouchPriceOrDiscount = true;
+				}
+
+
 				this.handleTeudaNum();
 				this.handleTeudaCreateDate();
 			}
@@ -4288,7 +4305,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	Bonus(product: Product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP,dontTouchPriceOrDiscount } = product;
 
 		const data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
@@ -4343,6 +4360,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				const order = this.AllOrder[this.AllOrder.length - 1];
 
+
+				if (dontTouchPriceOrDiscount){
+					order.dontTouchPriceOrDiscount = true;
+				}
+
+
 				if (typeof this.Mode === 'boolean') {
 					order.StatusInsertItem = this.Mode ? 'ONLINE' : 'OFFLINE';
 				}
@@ -4372,7 +4395,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	YehidotPlus(product: Product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, passedCustGroup, PKD, CPP, SpecialID } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, passedCustGroup, PKD, CPP, SpecialID,dontTouchPriceOrDiscount,PermPrice } = product;
 
 		if (((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) || SpecialID) return;
 
@@ -4412,9 +4435,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					PKD,
 					CPP,
 					ArizotPrice: 0,
-					ChangePrice: 0,
+					ChangePrice:ChangePrice || 0,
 					TeudaQuantity: BS === 1 ? 0 : 1,
-					ChangeDiscount: 0,
+					ChangeDiscount:ChangeDiscount || 0,
 					TeudaPackQuantity: 0,
 					TeudaBonusQuantity: 0,
 					IfChangePriceOrDisc: 0,
@@ -4428,12 +4451,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					Ptve: this._ss.VersionNumber,
 					YehidotPrice: Price,
 					PriceInInput: Price,
-					PermPrice: Price,
+					PermPrice: PermPrice || Price,
 					StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
 				});
 
 				this.handleTeudaNum();
 				this.handleTeudaCreateDate();
+
+
+				const order = this.AllOrder[this.AllOrder.length - 1]
+
+				if (dontTouchPriceOrDiscount){
+					order.dontTouchPriceOrDiscount = true;
+
+				}
+
+				console.log({dontTouchPriceOrDiscount});
+
 
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
@@ -4506,22 +4540,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
 
-						const lsIdentifier = '' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company;
-
-						localStorage.setItem('AllOrder' + lsIdentifier, JSON.stringify(this.AllOrder));
-
-						if (this.AllOrder.length === 0) {
-							localStorage.removeItem('AllOrder' + lsIdentifier);
-
-							const localStorageArrToCheck = ['HearaNewOrder', 'HearaNewOrder1', 'HearaNewOrder2', 'HearaNewOrder3', 'HearaNewOrder4', 'SupplyDateTeuda'];
-
-							for (const string of localStorageArrToCheck) {
-								localStorage.removeItem(string + lsIdentifier);
-							}
-
-							this.TotalSumOAllOrder = 0;
-							this.FormReset();
-						}
 					}
 				}
 
@@ -4533,7 +4551,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	ArizotPlus(product: Product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP, SpecialID } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP, SpecialID,dontTouchPriceOrDiscount } = product;
 
 		const arizotInput = this.form.controls['Arizot'];
 		const yehidotInput = this.form.controls['Yehidot'];
@@ -4602,6 +4620,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 					this.handleTeudaNum();
 					this.handleTeudaCreateDate();
+
+
+				const order = this.AllOrder[this.AllOrder.length - 1]
+
+				if (dontTouchPriceOrDiscount){
+					order.dontTouchPriceOrDiscount = true;
+				}
 
 					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 				}
@@ -4698,7 +4723,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	YehidotInput(product: Product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP,dontTouchPriceOrDiscount } = product;
 
 		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
 		} else {
@@ -4758,8 +4783,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						PermPrice: Price,
 						PriceInInput: Price,
 						ArizotPrice: 0,
-						ChangePrice: 0,
-						ChangeDiscount: 0,
+						ChangePrice: ChangePrice || 0,
+						ChangeDiscount: ChangeDiscount || 0,
 						TeudaPackQuantity: 0,
 						TeudaBonusQuantity: 0,
 						IfChangePriceOrDisc: 0,
@@ -4774,6 +4799,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						YehidotPrice: Price * yehidotInput.value,
 						StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
 					});
+
+
+				const order = this.AllOrder[this.AllOrder.length - 1]
+
+				if (dontTouchPriceOrDiscount){
+					order.dontTouchPriceOrDiscount = true;
+				}
 
 					this.handleTeudaNum();
 					this.handleTeudaCreateDate();
@@ -4850,29 +4882,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				//
 
 				this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-				if (this.AllOrder.length === 0) {
-					localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-					if (localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-						localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-					}
-					if (localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-						localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-					}
-					if (localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-						localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-					}
-					if (localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-						localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-					}
-					if (localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-						localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-					}
-					if (localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-						localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-					}
-					this.TotalSumOAllOrder = 0;
-				}
+
 			}
 
 			this.GeneralFunction();
@@ -4880,7 +4890,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	ArizotInput(product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP,dontTouchPriceOrDiscount } = product;
 
 		this.HelpPriceArizot = ItemPack * (product.NetPrice || product.Price);
 
@@ -4955,6 +4965,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				const order = this.AllOrder[this.AllOrder.length - 1];
 
+				if (dontTouchPriceOrDiscount){
+					order.dontTouchPriceOrDiscount = true;
+				}
+
 				this.handleTeudaNum();
 				this.handleTeudaCreateDate();
 
@@ -5027,30 +5041,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			//
 
 			this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
-
-			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-			if (this.AllOrder.length === 0) {
-				localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-				if (localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-					localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-				}
-				if (localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-					localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-				}
-				if (localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-					localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-				}
-				if (localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-					localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-				}
-				if (localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-					localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-				}
-				if (localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-					localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-				}
-				this.TotalSumOAllOrder = 0;
-			}
 		}
 
 		this.GeneralFunction();
@@ -6228,18 +6218,68 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const set = new Set(filteredWithDoctype.map(spc => spc.ProductID));
 
-		this.AllProductsSearch = this.AllProductsSearch.filter(prd => set.has(prd.ProductId));
-		this.AllProducts = this.AllProducts.filter(prd => set.has(prd.ProductId));
+		const filteredWithDoctypeHash = filteredWithDoctype.reduce((prev,curr)=> {
+			prev[curr.ProductID] = curr
+			return prev
+		}, {})
+
+		this.AllProductsSearch = this.AllProductsSearch.filter(prd => filteredWithDoctypeHash[prd.ProductId])
+		.map(prd => {
+			const {price,discount,extra5} = filteredWithDoctypeHash[prd.ProductId]
+
+			if (extra5 === '1'){
+				prd.PermPrice = prd.ShowPrice = prd.Price
+				prd.PriceInInput = prd.ChangePrice = price
+
+				prd.ChangeDiscount = prd.discount = discount
+
+				prd.BD =
+				prd.BP = 1
+
+				prd.Price = prd.NetPrice = price * (1 - (discount / 100))
+				prd.dontTouchPriceOrDiscount = true
+			}
+			return prd
+		})
+		this.AllProducts = this.AllProducts.filter(prd => filteredWithDoctypeHash[prd.ProductId])
+		.map(prd => {
+			const {price,discount,extra5} = filteredWithDoctypeHash[prd.ProductId]
+
+			if (extra5 === '1'){
+				prd.PermPrice = prd.Price
+				prd.PriceInInput = prd.ChangePrice = price
+
+				prd.ChangeDiscount = prd.discount = discount
+
+				prd.Price = prd.NetPrice = price * (1 - (discount / 100))
+				prd.dontTouchPriceOrDiscount = true
+			}
+			return prd
+		})
 
 		const byDate = this.SaveSectionSearchOnlySpecPricessOrderByDate;
 
 		if (byDate && byDate.length) {
-			this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate.filter(prd => set.has(prd.ProductId));
+			this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate.filter(prd => filteredWithDoctypeHash[prd.ProductId])
+			.map(prd => {
+				const {price,discount,extra5} = filteredWithDoctypeHash[prd.ProductId]
+
+				if (extra5 === '1'){
+					prd.PermPrice = prd.Price
+					prd.PriceInInput = prd.ChangePrice = price
+
+					prd.ChangeDiscount = prd.discount = discount
+
+					prd.Price = prd.NetPrice = price * (1 - (discount / 100))
+					prd.dontTouchPriceOrDiscount = true
+				}
+				return prd
+			})
 		}
 	}
 
 	handleOnlyInPriceListParameter() {
-		if (this._ss.CustomerInformation.OnlyInClientPriceList !== '1' || this._ss.DocType === 74) return;
+		if (this._ss.CustomerInformation.OnlyInClientPriceList !== '1' || this._ss.DocType === 74||this._ss.BackToProductsFromTeuda) return;
 
 		const priceListSet = new Set(this.FilterMehironim.map(mehiron => mehiron.it));
 
@@ -6296,8 +6336,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
 				}
 			}
-
-			this.refreshSpecials();
 			this.isSpecialsPopupOpen = true;
 		}
 
@@ -6349,49 +6387,80 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const special = this.allSpecials.filter(sp => sp.SpecialID === specialID);
 
-		const specialReference = { special, quantity };
-
 		const specialInCart = this.specialsInCart[specialID];
 
 		if (action === 'increment') {
-			if (specialInCart && specialInCart.special[0].MaxInCart && specialInCart.special[0].MaxInCart <= specialInCart.quantity) {
-				alert('אין אפשרות להוסיף מבצע זה מכיוון שהוא הגיע למכסה');
-
-				// If somehow goes over maxincart
-				specialInCart.quantity = quantity;
-				return;
-			}
-
-			if (!specialInCart) {
-				const addToAllOrder = this.returnSpecialObject(special[0], quantity);
-
-				for (const sp of special) {
-					const { ProductID, TeudaItemNetPrice, TeudaPackQuantity, TeudaQuantity } = sp;
-
-					const { ItemPack } = this.productsHash[ProductID];
-
-					addToAllOrder.IDs.push(sp.ID);
-
-					addToAllOrder.TeudaItemNetPrice += (TeudaQuantity + TeudaPackQuantity * ItemPack) * TeudaItemNetPrice;
-				}
-				this.AllOrder.push(addToAllOrder);
-
-				this.specialsInCart[specialID] = specialReference;
-
-				alert('מבצע ' + special[0].Name + ' נוסף בהצלחה');
-
-				this.handleTeudaNum();
-				this.handleTeudaCreateDate();
-				this.GeneralFunction();
-				this.refreshSpecials();
-				return;
-			}
-
-			const order = this.AllOrder.find(ord => ord.SpecialID === specialID);
-			order.quantity += quantity;
-			this.GeneralFunction();
-			this.refreshSpecials();
+			this.handleIncrementSpecialInCart(special,specialInCart,quantity)
 		}
+
+		if (action === 'decrement') {
+
+			this.handleDecrementSpecialInCart(special,specialInCart,quantity)
+		}
+	}
+
+	handleIncrementSpecialInCart(special:Special[],specialInCart:SpecialInCart, quantity:number){
+		const {SpecialID:specialID } = special[0]
+		if (specialInCart && specialInCart.special[0].MaxInCart && specialInCart.special[0].MaxInCart <= specialInCart.quantity) {
+			alert('אין אפשרות להוסיף מבצע זה מכיוון שהוא הגיע למכסה');
+
+			// If somehow goes over maxincart
+			specialInCart.quantity = quantity;
+			return;
+		}
+
+		if (!specialInCart) {
+			const addToAllOrder = this.returnSpecialObject(special[0], quantity);
+
+			for (const sp of special) {
+				const { ProductID, TeudaItemNetPrice, TeudaPackQuantity, TeudaQuantity } = sp;
+
+				const { ItemPack } = this.productsHash[ProductID];
+
+				addToAllOrder.IDs.push(sp.ID);
+
+				addToAllOrder.TeudaItemNetPrice += (TeudaQuantity + TeudaPackQuantity * ItemPack) * TeudaItemNetPrice;
+			}
+			this.AllOrder.push(addToAllOrder);
+
+			this.specialsInCart[specialID] = specialInCart;
+
+			alert('מבצע ' + special[0].Name + ' נוסף בהצלחה');
+
+			this.handleTeudaNum();
+			this.handleTeudaCreateDate();
+			this.GeneralFunction();
+			return;
+		}
+
+		const order = this.AllOrder.find(ord => ord.SpecialID === specialID);
+		order.quantity += quantity;
+		this.GeneralFunction();
+	}
+
+	handleDecrementSpecialInCart(special:Special[],specialInCart:SpecialInCart, quantity:number){
+
+		if (!specialInCart || !specialInCart.quantity) return
+
+		const {SpecialID:specialID } = special[0]
+
+		const order = this.AllOrder.find(ord => ord.SpecialID === specialID);
+
+
+		if (specialInCart.quantity < quantity) {
+			console.log('illegal quantity for special');
+			return
+		}
+
+		order.quantity = specialInCart.quantity -= quantity;
+
+
+		if (!order.quantity){
+			delete this.specialsInCart[specialID]
+			this.AllOrder = this.AllOrder.filter(ord => ord.SpecialID !== specialID)
+		}
+
+		this.GeneralFunction();
 	}
 
 	handleOpenSpecialDialog(specialID: number) {

@@ -763,12 +763,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				});
 
 				await new Promise<void>((resolve) => {
+
 					this._ss
 						.getDocSpecialProducts()
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
+
+								if (res !== 'ConnectionError' || res !== 'RequestError'){
 								localStorage.setItem('DocSpecialProducts', compress(JSON.stringify(res.recordset)));
+							}
 
 								resolve();
 							},

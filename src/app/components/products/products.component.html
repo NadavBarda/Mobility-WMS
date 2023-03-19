@@ -352,11 +352,11 @@
 									</h2>
 									<div class="product-detail__item-block">
 										<div class="product-detail__item-info">
-											<div class="product-detail__item-info-wrapper">
+											<div class="product-detail__item-info-wrapper" style="display:grid;">
 												<div class="product-detail__item-info-title" style="font-size: 15px; font-weight: bold">מק"ט:</div>
 												<div class="product-detail__item-info-number" style="font-size: 15px; font-weight: bold">{{ ap.ProductId }}</div>
 											</div>
-											<div class="product-detail__item-info-wrapper" *ngIf="_ss.CustomerInformation.SeeBarcode !== '5'">
+											<div class="product-detail__item-info-wrapper" style="display:grid;" *ngIf="_ss.CustomerInformation.SeeBarcode !== '5'">
 												<div
 													class="product-detail__item-info-title"
 													style="font-size: 15px; font-weight: bold"
@@ -370,11 +370,21 @@
 													{{
 														_ss.CustomerInformation.SeeBarcode === '2'
 															? ap.RE.split(':')[1]
+															: ap.ItemBarcode
+													}}
+												</div>
+												<!-- <div
+													class="product-detail__item-info-number"
+													style="font-size: 15px; font-weight: bold"
+													[style.color]="_ss.CustomerInformation.SeeBarcode === '2' ? 'blue' : 'black'">
+													{{
+														_ss.CustomerInformation.SeeBarcode === '2'
+															? ap.RE.split(':')[1]
 															: ap.ItemBarcode.length > 10 && _ss.CustomerInformation.SeeBarcode !== '3' && _ss.CustomerInformation.SeeBarcode !== '4'
 															? ap.ItemBarcode.substring(5)
 															: ap.ItemBarcode
 													}}
-												</div>
+												</div> -->
 											</div>
 
 											<div
@@ -4405,7 +4415,7 @@
 					</div>
 					<div class="main-menu__col-title">חזרה</div>
 				</div> -->
-					<div class="main-menu__col" *ngIf="Admin !== 'b2bL'" (click)="MoveToHovot()">
+					<div class="main-menu__col" *ngIf="Admin !== 'b2bL' && _ss.CustomerInformation.B2BOptions !== '3'" (click)="MoveToHovot()">
 						<div class="main-menu__col-icon image">
 							<img src="/assets/images/burger/icon-person.svg" alt="icon" />
 						</div>
@@ -4897,7 +4907,13 @@
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let ata of allSpecials$ | async; index as i">
 						<td class="report-table__table-body-name clickable" (click)="handleOpenSpecialDialog(ata.SpecialID)">{{ata.Name}} <span *ngIf="ata.quantity">( {{ata.quantity}} )</span></td>
-						<td class="report-table__table-body-name"><button class="order-cart__popup-button" (click)="handleChangeSpecialInCart(ata,'increment',1)">הוסף</button></td>
+						<td class="report-table__table-body-name">
+							<button class="order-cart__popup-button" *ngIf="!ata.quantity;else incrementOrDecrementBlock" (click)="handleChangeSpecialInCart(ata,'increment',1)">הוסף</button>
+							<ng-template #incrementOrDecrementBlock>
+								<button  (click)="handleChangeSpecialInCart(ata,'increment',1)">+</button>
+								<button  (click)="handleChangeSpecialInCart(ata,'decrement',1)">-</button>
+							</ng-template>
+						</td>
 					</tr>
 				</tbody>
 			</table>
