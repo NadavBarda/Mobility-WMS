@@ -3,11 +3,12 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators, FormControl, FormGroup } from '@angular/forms';
 import { decompress } from 'lz-string';
-import { Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { ReclamationReasonsResponse } from 'src/app/Interfaces/reclamations';
 import { Product } from 'src/app/Interfaces/product';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import removeProblematicCharacters from 'src/app/Helpers/removeProblematicCharacters';
+import { Special, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 
 @Component({
 	selector: 'app-teuda',
@@ -74,9 +75,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	searchString:string|null = ''
 	form: FormGroup;
-
-	// emailRadios = new FormControl(false);
-
 
 	public ShowProfit;
 
@@ -158,6 +156,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	teudaRemark5ShowPrice;
 
 	reclamationID;
+
+	allSpecials = this._ss.allSpecials
+	allSpecials$ = new BehaviorSubject<Special[]>(this.allSpecials);
+	specialsInCart: SpecialInCartObj = {};
 
 	ngOnInit(): void {
 		//TODO
@@ -414,6 +416,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		this.GeneralFunction();
 
+		if (this._ss.CustomerInformation.HasSpecials === '1'){
+			this.populateSpecials()
+		}
+
 		this.form.controls['ProductSearch'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe({next:val=>{
 			this.searchString = val
 		}})
@@ -462,6 +468,16 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 	}
 
+	populateSpecials(){
+		for (const ord of this.AllOrder) {
+			if (typeof ord.SpecialID === 'number') {
+				this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
+				const special = this.specialsInCart[ord.SpecialID]
+				ord.SpecialName = special.special[0].Name
+			}
+		}
+	}
+
 	changeSupplyTeuda(e: Event) {
 		if (e.target instanceof HTMLInputElement) {
 			this.SupplyDateTeuda = e.target.value;
@@ -506,7 +522,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		this.Pikadon = 0;
 		this.TotalSumOAllOrder = 0;
 		for (let x = 0; x < this.AllOrder.length; x++) {
-			this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].ArizotPrice + this.AllOrder[x].YehidotPrice;
+			const order = this.AllOrder[x]
+			if (typeof order.SpecialID !== 'number'){
+				this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].ArizotPrice + this.AllOrder[x].YehidotPrice;
+			}
 			this.TotalSumOAllOrder += this.AllOrder[x].TeudaTotalRow;
 			this.Pikadon += (this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack) * this.AllOrder[x].PKD;
 		}
@@ -1839,6 +1858,23 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 		if (this.AllProducts.length === 0) {
 		}
+	}
+
+	refreshSpecials() {
+		const hash: SpecialObjectHash<Special> = this.allSpecials.reduce((acc: SpecialObjectHash<Special>, item) => {
+			if (!acc[item.SpecialID]) {
+				acc[item.SpecialID] = { ...item, length: 1 };
+
+				return acc;
+			}
+
+			acc[item.SpecialID].length++;
+			return acc;
+		}, {});
+
+		const specialsArr = Object.values(hash).map(spc => ({ ...spc, Product_Name: '', quantity: this.specialsInCart[spc.SpecialID]?.quantity || 0 }));
+
+		this.allSpecials$.next(specialsArr);
 	}
 
 	images: { [K in Images]?: File } = {};

@@ -15,8 +15,8 @@ export type Special = {
 	TeudaItemNetPrice: number;
 	MaxInCart: number;
 	PriceCode: string;
-	length?:number;
-	background?:string;
+	length?: number;
+	background?: string;
 };
 
 export interface specialPostBody extends specialPatchBodyEdit {
@@ -29,7 +29,6 @@ export interface specialPostBody extends specialPatchBodyEdit {
 	Client_Id: string;
 
 	Company: number;
-
 
 	Stock: number;
 
@@ -45,14 +44,20 @@ export interface specialPostBody extends specialPatchBodyEdit {
 	MaxInCart: number;
 	Name: string;
 }
-
 export interface specialPatchBodyEdit {
 	SpecialID: number;
 	SpecialStatus: number;
-
 }
-
 
 export type SpecialObjectHash<T> = {
 	[ID: number | string]: T;
+};
+
+export type SpecialInCartObj = {
+	[key: string]: SpecialInCart
+
+}
+
+export type SpecialInCart = {
+	special: Special[]; quantity: number
 };

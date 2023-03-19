@@ -103,6 +103,7 @@ import { DailyInvoicesComponent } from './components/daily-invoices/daily-invoic
 import { SalesVsReturnsComponent } from './components/sales-vs-returns/sales-vs-returns.component';
 import { BranchesLookupComponent } from './components/vehicles-table/branches-lookup.component';
 import { OrderWithoutSpecialPipe } from './Pipes/order-without-special.pipe';
+import { PasswordForBypassComponent } from './components/password-for-bypass/password-for-bypass.component';
 
 @NgModule({
 	declarations: [
@@ -197,6 +198,7 @@ import { OrderWithoutSpecialPipe } from './Pipes/order-without-special.pipe';
 		BranchesLookupComponent,
   OrderWithoutSpecialPipe,
   SpecialInfoDialog,
+  PasswordForBypassComponent,
 	],
 	imports: [
 		BrowserModule,

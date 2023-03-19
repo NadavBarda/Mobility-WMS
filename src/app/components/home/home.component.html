@@ -122,6 +122,12 @@
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">דוחות</div>
 						</div>
+						<div class="menu__item menu__item_right"
+						*ngIf="_ss.CustomerInformation.B2BOptions === '3'"
+						(click)="_router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])">
+							<img src="/assets/images/reports.svg" alt="mobility" />
+							<div class="menu__item-text">מעקב הזמנות</div>
+						</div>
 						<div class="menu__item menu__item_right" (click)="MoveToClients()">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text">הזמנה</div>

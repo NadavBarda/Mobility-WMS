@@ -122,7 +122,6 @@ export class HomeComponent implements OnInit {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-
 		if (this.Admin && this.Admin.includes('b2b')){
 			this.isB2BAgent = true;
 		}
@@ -163,8 +162,6 @@ export class HomeComponent implements OnInit {
 				}
 			},
 		});
-
-
 
 		// if (this.CustomerInformation?.CustNum == '19998' || this._ss.CustomerInformation?.CustNum == '19998'){
 		//   localStorage.clear()
