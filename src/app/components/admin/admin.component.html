@@ -136,7 +136,7 @@
 						<span class="report-dashboard__item-text">ניהול יעדי סוכנים</span>
 					</div>
 
-					<!-- add this later -->
+
 					<div
 						class="report-dashboard__item report-dashboard__item_performence col"
 						*ngIf="_ss.CustomerInformation.YaadClients === '1' && windowWidth > 700"
@@ -182,6 +182,16 @@
 							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 						</div>
 						<span class="report-dashboard__item-text">ביצועים מכירות לפי פריטים</span>
+					</div>
+
+					<div
+						class="report-dashboard__item report-dashboard__item_performence col"
+						(click)="router.navigate(['temporary-password'])"
+						*ngIf="_ss.CustomerInformation.TemporaryPassword === '1'">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">סיסמה זמנית</span>
 					</div>
 
 					<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['specials'])" *ngIf="_ss.CustomerInformation.HasSpecials === '1'">

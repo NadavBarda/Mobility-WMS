@@ -194,6 +194,7 @@ export class HomeComponent implements OnInit {
 			this._router.navigate(['login']);
 		}
 
+
 		if (localStorage.getItem('lastupdate') !== null) {
 			this.Date = localStorage.getItem('lastupdate');
 			this.Date = JSON.parse(this.Date);
@@ -304,6 +305,16 @@ export class HomeComponent implements OnInit {
 									localStorage.removeItem('refresh');
 									localStorage.removeItem('SaveMainGroups');
 									localStorage.removeItem('AllSavedMahlakot');
+
+									// if (document.location.origin.match('localhost')){
+									// 	console.log('localhost');
+									// 	this.AllClients = this.AllClients.map(ac => {
+									// 		if (ac.ClientId == '6404'){
+									// 			ac.BCU = 1
+									// 		}
+									// 		return ac
+									// 	})
+									// }
 
 									localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
 									localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));

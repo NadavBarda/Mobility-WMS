@@ -12,6 +12,7 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 import { AllProducts } from 'src/app/Interfaces/all-products';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
+import getPasswordPin from 'src/app/Helpers/getPasswordPin';
 
 interface Product extends AllProducts {
 	ChangeDiscount?: number;
@@ -206,9 +207,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		console.log(this._ss.OneClientInfo);
 
 		if (this._ss.OneClientInfo.BCU === 1) {
-			alert('לקוח חסום');
-			this.router.navigate(['clients']);
-			return;
+
+			if (this._ss.CustomerInformation.TemporaryPassword === '1'){
+				const input = prompt('לקוח זה חסום. אם ידועה לך סיסמה אנא הקש אותה כעת.');
+
+				(async()=>{
+					if (input != await getPasswordPin(this._ss.AgentIdConnected, this._ss.OneClientInfo.ClientId,this._ss.CompanyNum,1)){
+						alert('סיסמה שגויה');
+						this.router.navigate(['clients']);
+						return;
+
+					}
+
+				})();
+
+			} else {
+				alert('לקוח חסום');
+				this.router.navigate(['clients']);
+				return;
+			}
 		}
 
 		// TODO Figure out how to denest this. Last Time I tried it broke the app for some users
