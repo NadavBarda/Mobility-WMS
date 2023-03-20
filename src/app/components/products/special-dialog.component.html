@@ -13,8 +13,8 @@
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let special of data.special">
 						<td class="report-table__table-body-name">{{ special.Product_Name }}</td>
-						<td class="report-table__table-body-name">{{special.TeudaQuantity + (special.TeudaPackQuantity * special.ItemPack)}}</td>
-						<td class="report-table__table-body-name">{{special.TeudaItemNetPrice * (special.TeudaQuantity + (special.TeudaPackQuantity * special.ItemPack))}}</td>
+						<td class="report-table__table-body-name">{{(special.TeudaQuantity + (special.TeudaPackQuantity * special.ItemPack)) | number:'1.0-2'}}</td>
+						<td class="report-table__table-body-name">{{(special.TeudaItemNetPrice * (special.TeudaQuantity + (special.TeudaPackQuantity * special.ItemPack))) | number:'1.0-2'}}</td>
 						<td class="report-table__table-body-name">{{special.TeudaBonusQuantity}} </td>
 					</tr>
 				</tbody>

@@ -9,25 +9,10 @@ import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
-import { AllProducts } from 'src/app/Interfaces/all-products';
+import { AllProducts, Product } from 'src/app/Interfaces/all-products';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import getPasswordPin from 'src/app/Helpers/getPasswordPin';
-
-interface Product extends AllProducts {
-	ChangeDiscount?: number;
-	ChangePrice?: number;
-	ShowPrice?: number | string;
-	ItemExtra2?: number | string;
-	ItemExtra3?: number | string;
-	ItemExtra4?: number | string;
-	ItemExtra5?: number | string;
-	DocNetPrice: number | string;
-	passedCustGroup?: boolean;
-	SpecialID?: number;
-	dontTouchPriceOrDiscount?:boolean;
-	PermPrice?:number;
-}
 
 @Component({
 	selector: 'app-products',
@@ -35,7 +20,7 @@ interface Product extends AllProducts {
 	styleUrls: ['./products.component.scss'],
 })
 export class ProductsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public dialog: MatDialog) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private dialog: MatDialog) {}
 
 	form: FormGroup;
 	AllProductsSearch = [];
@@ -164,6 +149,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	productsHash: { [key: string]: any } = {};
 
 	specialsInCart: SpecialInCartObj = {};
+	showOnlyTheseSpecials:number[]|null = null;
+
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
@@ -6188,6 +6175,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (this._ss.CustomerInformation.HasSpecials === '1') {
 			await this.handleGetSpecials();
+			this.markProductsAsPartOfSpecial();
 		}
 
 		this.GeneralFunction();
@@ -6233,7 +6221,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (!filteredWithDoctype.length) return;
 
-		const set = new Set(filteredWithDoctype.map(spc => spc.ProductID));
+		// const set = new Set(filteredWithDoctype.map(spc => spc.ProductID));
 
 		const filteredWithDoctypeHash = filteredWithDoctype.reduce((prev,curr)=> {
 			prev[curr.ProductID] = curr
@@ -6251,7 +6239,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				prd.ChangeDiscount = prd.discount = discount
 
 				prd.BD =
-				prd.BP = 1
+				prd.BP =
+				prd.BB = 1
 
 				prd.Price = prd.NetPrice = price * (1 - (discount / 100))
 				prd.dontTouchPriceOrDiscount = true
@@ -6259,20 +6248,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return prd
 		})
 		this.AllProducts = this.AllProducts.filter(prd => filteredWithDoctypeHash[prd.ProductId])
-		.map(prd => {
-			const {price,discount,extra5} = filteredWithDoctypeHash[prd.ProductId]
+		// .map(prd => {
+		// 	const {price,discount,extra5} = filteredWithDoctypeHash[prd.ProductId]
 
-			if (extra5 === '1'){
-				prd.PermPrice = prd.Price
-				prd.PriceInInput = prd.ChangePrice = price
+		// 	if (extra5 === '1'){
+		// 		prd.PermPrice = prd.Price
+		// 		prd.PriceInInput = prd.ChangePrice = price
 
-				prd.ChangeDiscount = prd.discount = discount
+		// 		prd.ChangeDiscount = prd.discount = discount
 
-				prd.Price = prd.NetPrice = price * (1 - (discount / 100))
-				prd.dontTouchPriceOrDiscount = true
-			}
-			return prd
-		})
+		// 		prd.Price = prd.NetPrice = price * (1 - (discount / 100))
+		// 		prd.dontTouchPriceOrDiscount = true
+		// 	}
+		// 	return prd
+		// })
 
 		const byDate = this.SaveSectionSearchOnlySpecPricessOrderByDate;
 
@@ -6363,6 +6352,40 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		return;
 	}
 
+	markProductsAsPartOfSpecial(){
+		const hash = this.allSpecials.reduce((prev,curr)=>{
+
+			if (!prev[curr.ProductID]){
+				prev[curr.ProductID] = [curr.SpecialID]
+			} else {
+				prev[curr.ProductID].push(curr.SpecialID)
+			}
+
+			return prev
+		},{})
+
+		this.AllProductsSearch = this.AllProductsSearch.map(prd => {
+			if (hash[prd.ProductId]){
+				prd.inSpecial = [...hash[prd.ProductId]]
+			}
+			return prd
+		})
+	}
+
+
+	openSpecialsPopupFiltered(specialIDs:number[]){
+		this.showOnlyTheseSpecials = specialIDs
+		this.refreshSpecials();
+		this.isSpecialsPopupOpen = true;
+
+	}
+
+	handleCloseSpecialsPopup(){
+
+		this.showOnlyTheseSpecials = null;
+		this.isSpecialsPopupOpen = false;
+	}
+
 	refreshSpecials() {
 		const hash: SpecialObjectHash<Special> = this.allSpecials.reduce((acc: SpecialObjectHash<Special>, item) => {
 			if (!acc[item.SpecialID]) {
@@ -6375,11 +6398,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return acc;
 		}, {});
 
-		const specialsArr = Object.values(hash).map(spc => ({ ...spc, Product_Name: '', quantity: this.specialsInCart[spc.SpecialID]?.quantity || 0 }));
+		let specialsArr = Object.values(hash).map(spc => ({ ...spc, Product_Name: '', quantity: this.specialsInCart[spc.SpecialID]?.quantity || 0 }));
+
+		if (this.showOnlyTheseSpecials?.length){
+			specialsArr = specialsArr.filter(spc => this.showOnlyTheseSpecials.includes(spc.SpecialID))
+		}
 
 		this.allSpecials$.next(specialsArr);
 
-		// this.AllProducts = specialsArr.concat(this.AllProducts);
+		// this.AllProducts = specialsArr.concat(this.AllProducts.filter(prd => typeof prd.SpecialID !== 'number'));
 	}
 
 	// showSpecialsInCart(){
@@ -6417,12 +6444,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleIncrementSpecialInCart(special:Special[],specialInCart:SpecialInCart, quantity:number){
-		const {SpecialID:specialID } = special[0]
-		if (specialInCart && specialInCart.special[0].MaxInCart && specialInCart.special[0].MaxInCart <= specialInCart.quantity) {
+		const {SpecialID:specialID,MaxInCart } = special[0]
+		if (specialInCart && MaxInCart && MaxInCart <= specialInCart.quantity) {
 			alert('אין אפשרות להוסיף מבצע זה מכיוון שהוא הגיע למכסה');
 
 			// If somehow goes over maxincart
-			specialInCart.quantity = quantity;
+			specialInCart.quantity = MaxInCart;
 			return;
 		}
 
@@ -6441,8 +6468,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.AllOrder.push(addToAllOrder);
 
 			this.specialsInCart[specialID] = specialInCart;
-
-			alert('מבצע ' + special[0].Name + ' נוסף בהצלחה');
 
 			this.handleTeudaNum();
 			this.handleTeudaCreateDate();
@@ -6601,7 +6626,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			IDs: [],
 			SpecialID: special.SpecialID,
 			TeudaItemNetPrice: 0,
-			background: special.background,
+			color: special.color,
 			StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
 			Ptve: this._ss.VersionNumber,
 			DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
@@ -6636,9 +6661,6 @@ export class ProductInfoDialog {
 })
 export class SpecialInfoDialog {
 	constructor(public dialogRef: MatDialogRef<SpecialInfoDialog>, @Inject(MAT_DIALOG_DATA) public data: any, public _ss: StoreService) {
-		// setTimeout(() => {
-		// 	this.data.loadingComments = false;
-		// }, 2000);
 	}
 
 	onNoClick(): void {

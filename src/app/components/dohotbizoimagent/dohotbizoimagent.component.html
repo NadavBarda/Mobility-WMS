@@ -45,8 +45,8 @@
 					<tr>
 						<th class="report-table__table-head-name" style="width: 85px">חודש</th>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="SortThisYear()">מכירות השנה</th>
-						<th class="report-table__table-head-name" style="width: 150px" *ngIf="_ss.CustomerInformation.CustChange3 == '1'">יעד שנתי</th>
-						<th class="report-table__table-head-name" style="width: 150px" *ngIf="_ss.CustomerInformation.CustChange3 == '1'">אחוז התקדמות</th>
+						<th class="report-table__table-head-name" style="width: 150px" *ngIf="_ss.CustomerInformation.CustChange3 == '1' || _ss.CustomerInformation.YaadAgents == '1'">יעד שנתי</th>
+						<th class="report-table__table-head-name" style="width: 150px" *ngIf="_ss.CustomerInformation.CustChange3 == '1' || _ss.CustomerInformation.YaadAgents == '1'">אחוז התקדמות</th>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="SortLastYear()">מכירות אשתקד</th>
 						<th class="report-table__table-head-name" style="width: 150px" (click)="SortAhoz()">גידול שנתי</th>
 						<th class="report-table__table-head-name" style="width: 100px" *ngIf="ShowCompanys">חברה</th>
@@ -61,8 +61,8 @@
 
 							{{ b.Tot | number : '1.0-2' }}
 						</td>
-						<td class="report-table__table-body-name" style="width: 100px" dir="ltr" *ngIf="_ss.CustomerInformation.CustChange3 == '1'">{{ b.Yaad2 || b.Yaad | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" style="width: 100px" dir="ltr" *ngIf="_ss.CustomerInformation.CustChange3 == '1'">
+						<td class="report-table__table-body-name" style="width: 100px" dir="ltr" *ngIf="_ss.CustomerInformation.CustChange3 == '1' || _ss.CustomerInformation.YaadAgents == '1'">{{ b.Yaad2 || b.Yaad | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" style="width: 100px" dir="ltr" *ngIf="_ss.CustomerInformation.CustChange3 == '1' || _ss.CustomerInformation.YaadAgents == '1'">
 							{{ b.Yaad2 || b.Yaad ? ((b.Tot / (b.Yaad2 || b.Yaad)) * 100 | number : '1.0-2' : 'en-US') + '%' : 'אין נתונים עדיין' }}
 						</td>
 						<td class="report-table__table-body-name" [style.fontWeight]="b.Ltot < 0 ? '700' : null" [style.color]="b.Ltot < 0 ? 'red' : null" dir="ltr" style="width: 100px">

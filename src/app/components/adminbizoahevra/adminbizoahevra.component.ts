@@ -161,7 +161,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	}
 
 	refreshSubjects(mode: 'agentsSalesAll' | 'agentsSalesAllSecond' | 'agentsSalesAllThird' | 'agentsSalesAllFourth' | 'agentsSalesAllFifth') {
-		let t = this._ss.CustomerInformation.CustChange3 == '1';
+		let t = this._ss.CustomerInformation.CustChange3 == '1' || this._ss.CustomerInformation.YaadAgents == '1';
 
 		if (mode === 'agentsSalesAll') {
 			this.displayTotal$.next(this.AgentsSalesAll.reduce((p, c) => p + (c.tot ?? c.Tot), 0));
@@ -257,7 +257,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 			this.agentsFromV_Users = res.recordset;
 		});
 
-		if (this._ss.CustomerInformation.CustChange3 === '1') {
+		if (this._ss.CustomerInformation.CustChange3 === '1' || this._ss.CustomerInformation.YaadAgents == '1') {
 			const cm = this.ShowCompanys && this.ShowCompanys.length ? this.ShowCompanys.length : 1;
 			this._ss.getAgentsGoals(this.agentsToGet, cm).subscribe({
 				next: (res: any) => {
@@ -407,7 +407,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 			cm = this.ShowCompanys.find(c => c.Company === company);
 		}
 
-		if (this._ss.CustomerInformation.CustChange3 !== '1') {
+		if (this._ss.CustomerInformation.CustChange3 !== '1' && this._ss.CustomerInformation.YaadAgents !== '1') {
 			this._ss.AdminAgentsSalesSecond(company, this.agentsToGet).subscribe(
 				res => {
 					this.AgentsSalesAllSecond = res;
@@ -512,7 +512,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		this.selectedAgent = ag;
 		this.agentName = name;
 
-		if (this._ss.CustomerInformation.CustChange3 != '1') {
+		if (this._ss.CustomerInformation.CustChange3 !== '1' && this._ss.CustomerInformation.YaadAgents !== '1') {
 			this._ss.AdminAgentsSalesThird(ag, company).subscribe(
 				res => {
 					this.AgentsSalesAllThird = res;
@@ -812,7 +812,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 		this.sortArr[0] = bool;
 
-		if (this._ss.CustomerInformation.CustChange3 === '1') {
+		if (this._ss.CustomerInformation.CustChange3 === '1' || this._ss.CustomerInformation.YaadAgents == '1') {
 			if (valueToSortBy === 'ag') {
 				valueToSortBy = 'AgentCode';
 			}
