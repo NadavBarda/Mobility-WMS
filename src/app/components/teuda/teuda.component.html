@@ -298,17 +298,16 @@
 							<ng-template #specialBlock>
 								<div class="order-step__product-block">
 									<div class="order-step__product-close"
-										(click)="DeleteProductFromTeuda(ap.ProductId, ap.Product_Name)"></div>
+										></div>
+										<!-- (click)="DeleteProductFromTeuda(ap.ProductId, ap.Product_Name)"></div> -->
 									<h2 class="order-step__product-title">
 										{{ ap.SpecialName }}<br />
-										<span class="order-step__product-title-brackets" *ngIf="ap.qt === 0 || ap.qt === 2">
-											{{ ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? ap.Unit : 'באריזה '  + ap.ItemPack}}
-										</span>
 									</h2>
 									<div class="order-step__product-block-row">
 										<div
-											class="order-step__product-block-col order-step__product-block-col_image image">
-											<img src="{{ this._ss.CustomerInformation.CustImageDomain }}/SPECIAL-{{ ap.SpecialID | encodeURI }}.jpg"
+											class="order-step__product-block-col order-step__product-block-col_image image"
+											(click)="handleOpenSpecialDialog(ap.SpecialID)">
+											<img src="{{ this._ss.CustomerInformation.CustImageDomain }}/SPECIAL{{ ap.SpecialID | encodeURI }}.jpg"
 												class="ItemPic"
 												onerror="this.onerror=null; this.src='/assets/images/logo.svg'"
 												alt="photo" />
@@ -343,16 +342,14 @@
 												<div class="order-product__product-block-count-row">
 													<button
 														class="order-product__product-block-count-button order-product__product-block-count-button_add"
-														(click)="ArizotPlus(ap)"></button>
-													<form [formGroup]="form"
-														(keyup)="ArizotInput(ap)">
-														<input class="order-product__product-block-count-input"
-															type="number" min="0" placeholder="{{ ap.quantity }}"
-															id="Special{{ ap.SpecialID }}" formControlName="Arizot" [attr.disabled]="true">
+														(click)="changeSpecialQuantity(ap.SpecialID,'increment',1)"></button>
 
-													</form>
+														<input class="order-product__product-block-count-input"
+															type="number" placeholder="{{ ap.quantity }}"
+															id="Special{{ ap.SpecialID }}" [attr.disabled]="true">
+
 													<button class="order-product__product-block-count-button"
-														(click)="ArizotMinus(ap)"></button>
+														(click)="changeSpecialQuantity(ap.SpecialID,'decrement',1)"></button>
 												</div>
 											</div>
 											<!-- <div class="row" [ngClass]="{expandable:ap.TeudaQuantity > 9999}">
@@ -380,7 +377,7 @@
 											<div class="order-step__product-block-box-title">מחיר מבצע</div>
 											<div
 												class="order-step__product-block-box-price order-step__product-block-box-price_small">
-												{{ ap.PermPrice | number : '1.0-2' : 'en-US' }}
+												{{ ap.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}
 											</div>
 										</div>
 										<!-- <div class="order-step__product-block-box" *ngIf="!isB2BAgent">
@@ -425,17 +422,16 @@
 											</div>
 										</div>
 									</div>
-									<div class="order-step__product-block-row" *ngIf="!isB2BAgent">
+									<!-- <div class="order-step__product-block-row" *ngIf="!isB2BAgent">
 										<div class="order-step__product-block-icon image bonus" [ngClass]="{ active: ap.TeudaBonusQuantity }">
 											<img src="/assets/images/order/present-icon.svg" alt="photo" />
 										</div>
 										<div class="order-step__product-block-title">{{ ap.TeudaBonusQuantity | getBonusNumber : ap.TeudaQuantity : ap.TeudaPackQuantity : ap.ItemPack }} +</div>
-									</div>
-									<div class="order-step__product-block-row">
+									</div> -->
+									<!-- <div class="order-step__product-block-row">
 										<div class="order-step__product-block-icon image"  (click)="remarkInput.focus()">
 											<img src="/assets/images/basket/chat-icon.svg" alt="photo" />
 										</div>
-										<!-- <div class="order-step__product-block-title">{{ ap.TeudaItemRemark }}</div> -->
 										<div class="order-step__product-block-box-input">
 											<input type="text"
 											[placeholder]="ap.TeudaItemRemark"
@@ -444,7 +440,7 @@
 											(input)="handleChangeRemark(ap,$event)">
 										</div>
 										<div class="order-step__product-block-edit" (click)="remarkInput.focus()"></div>
-									</div>
+									</div> -->
 								</div>
 							</ng-template>
 						</div>

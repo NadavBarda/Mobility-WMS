@@ -113,7 +113,7 @@
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" *ngIf="hasAgentsGoals" (click)="sort('growthPercentage', 'AgentsSalesAllSecond')">גידול שנתי</th>
 					</tr>
 				</thead>
-				<tbody class="report-table__table-body" *ngIf="_ss.CustomerInformation.CustChange3 !== '1'; else goalsTableBlockSecond">
+				<tbody class="report-table__table-body" *ngIf="_ss.CustomerInformation.CustChange3 !== '1' && _ss.CustomerInformation.YaadAgents !== '1'; else goalsTableBlockSecond">
 					<tr *ngFor="let a of AgentsSalesAllSecond" (click)="ThirdPageAdminAgentsSales(a.ag, a.cm, a.agn)">
 						<td class="report-table__table-body-name" *ngIf="HasMultipleCompanys > 1">{{ a.cm }}</td>
 						<td class="report-table__table-body-name">{{ a.ag + (a.agn ? ' - ' + a.agn : '') }}</td>
