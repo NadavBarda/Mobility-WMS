@@ -1676,3 +1676,8 @@ direction:rtl;
   top: 50%;
   transform: translateY(-50%);
 }
+
+
+.override-bidi .mat-option-text{
+	unicode-bidi: isolate-override;
+}

@@ -13,6 +13,7 @@ import { AllProducts, Product } from 'src/app/Interfaces/all-products';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import getPasswordPin from 'src/app/Helpers/getPasswordPin';
+import { SpecialInfoDialog } from '../specials/special-dialog.component';
 
 @Component({
 	selector: 'app-products',
@@ -2329,7 +2330,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	BackToHome() {
-		this.router.navigate(['home']);
+		this.router.navigate(['home'], {replaceUrl:true});
 	}
 
 	NoAmount = [];
@@ -6230,7 +6231,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.AllProductsSearch = this.AllProductsSearch.filter(prd => filteredWithDoctypeHash[prd.ProductId])
 		.map(prd => {
-			const {price,discount,extra5} = filteredWithDoctypeHash[prd.ProductId]
+			const {price,discount,extra5,stock,Stock} = filteredWithDoctypeHash[prd.ProductId]
 
 			if (extra5 === '1'){
 				prd.PermPrice = prd.ShowPrice = prd.Price
@@ -6241,6 +6242,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				prd.BD =
 				prd.BP =
 				prd.BB = 1
+
+				// I dont remember if the name of the column is capitalized
+				prd.Stock = stock ?? Stock
 
 				prd.Price = prd.NetPrice = price * (1 - (discount / 100))
 				prd.dontTouchPriceOrDiscount = true
@@ -6334,7 +6338,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (this.allSpecials.length) {
 			const today = new ChangedDate().getChangedTime().getTime();
 			this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(
-				sp => (sp.SpecialStatus !== 1 && new Date(sp.StartDate).getTime() >= today && new Date(sp.EndDate).getTime() >= today) || sp.SpecialStatus === 2,
+				sp => (sp.SpecialStatus !== 1 && (new Date(sp.StartDate).getTime() >= today && new Date(sp.EndDate).getTime() >= today) || sp.SpecialStatus === 2),
 			);
 
 			for (const ord of this.AllOrder) {
@@ -6398,7 +6402,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return acc;
 		}, {});
 
-		let specialsArr = Object.values(hash).map(spc => ({ ...spc, Product_Name: '', quantity: this.specialsInCart[spc.SpecialID]?.quantity || 0 }));
+		let specialsArr = Object.values(hash).map(spc => ({ ...spc, quantity: this.specialsInCart[spc.SpecialID]?.quantity || 0 }));
 
 		if (this.showOnlyTheseSpecials?.length){
 			specialsArr = specialsArr.filter(spc => this.showOnlyTheseSpecials.includes(spc.SpecialID))
@@ -6626,7 +6630,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			IDs: [],
 			SpecialID: special.SpecialID,
 			TeudaItemNetPrice: 0,
-			color: special.color,
+			Color: special.Color,
 			StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
 			Ptve: this._ss.VersionNumber,
 			DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
@@ -6647,20 +6651,6 @@ export class ProductInfoDialog {
 		setTimeout(() => {
 			this.data.loadingComments = false;
 		}, 2000);
-	}
-
-	onNoClick(): void {
-		this.dialogRef.close();
-	}
-}
-
-@Component({
-	selector: 'special-dialog',
-	templateUrl: 'special-dialog.component.html',
-	styleUrls: ['./products.component.scss'],
-})
-export class SpecialInfoDialog {
-	constructor(public dialogRef: MatDialogRef<SpecialInfoDialog>, @Inject(MAT_DIALOG_DATA) public data: any, public _ss: StoreService) {
 	}
 
 	onNoClick(): void {

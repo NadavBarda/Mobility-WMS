@@ -56,7 +56,7 @@
 					<div class="shop__filters row flex-column" [ngClass]="{
 						'main-content_absolute': !_ss.headerAbsolute
 					}">
-					<h3 class="performance-line" *ngIf="bizoimOfMonth">ביצועים החודש:
+					<h3 class="performance-line clickable" *ngIf="bizoimOfMonth" (click)="router.navigate(['dohot-bizoim-agent'])">ביצועים החודש:
 						<span style="position: relative;">
 							<img  *ngIf="bizoimReflect" [src]="bizoimReflect === 'down' ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow">
 							{{bizoimOfMonth | number: '1.0-2'}}
@@ -717,7 +717,7 @@
 					<!-- <button *ngIf="dtpc.DocType === 11" style="    position: absolute; right: -9%; top: 50%; translate: 0 -50%; scale: 0.7;" mat-raised-button color="warn">שכפל</button> -->
 					<label class="shop-filter__radio custom-radio" style="font-weight: bold"
 						id="doc{{ dtpc.DocType }}">{{ dtpc.DocName }}
-						<span id="numofitems{{ dtpc.DocType }}"></span>
+						<span id="numofitems{{ dtpc.DocType }}"></span><span *ngIf="OpenOrder[dtpc.DocType] && _ss.CustomerInformation.CustSeePrice !== '1' && _ss.OneClientInfo.DSP !== 2"> - {{OpenOrder[dtpc.DocType].total}}</span>
 						<input type="radio" name="shop-filter" />
 						<span class="custom-radio__checkmark"></span>
 					</label>

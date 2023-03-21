@@ -63,6 +63,15 @@
 						<span class="report-dashboard__item-text">ביצועים תעודות</span>
 					</div>
 
+					<div class="report-dashboard__item report-dashboard__item_products col"
+					*ngIf="hasUndeliveredEndpoint"
+					(click)="checkIfHasMultipleCompanys('admin-bizoa-teudot-undelivered')">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">דוח לא סופק</span>
+					</div>
+
 					<div class="report-dashboard__item report-dashboard__item_performence col" (click)="MoveToadminbizoaazmanot()">
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
@@ -186,7 +195,7 @@
 
 					<div
 						class="report-dashboard__item report-dashboard__item_performence col"
-						(click)="router.navigate(['temporary-password'])"
+						(click)="checkIfHasMultipleCompanys('temporary-password')"
 						*ngIf="_ss.CustomerInformation.TemporaryPassword === '1'">
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/performence-icon.svg" alt="photo" />

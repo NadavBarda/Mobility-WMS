@@ -86,7 +86,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V629.8"
+   VersionNumber = "V629.9"
 
    SaveTeudotDohot = null
 
@@ -741,6 +741,12 @@ export class StoreService {
 
   }
 
+   GetAllTeudotAgentNewUndelivered() {
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/agenthistory-undelivered/' + this.AgentIdConnected)
+
+  }
+
    GetAllTeudotAgentNewClient(ClientId) {
 
     ClientId = encodeURIComponent(ClientId)
@@ -881,6 +887,19 @@ export class StoreService {
 
   }
 
+  getAllTeudotUndeliveredAdmin(poll:boolean,Company:number, agents = []) {
+
+    const obj:any = {};
+
+    if (poll){
+      obj.params = {checkIfExistsInIndex: true}
+    }
+
+    const agentsToQuery = addAgentsQuery(agents)
+
+    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory-undelivered/' + Company + '?' + agentsToQuery,obj)
+
+  }
 
   //==============================================================================================================================================>
 

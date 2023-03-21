@@ -10,7 +10,8 @@ import { OnlineStatusService } from 'src/app/services/online-status.service';
 import removeProblematicCharacters from 'src/app/Helpers/removeProblematicCharacters';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import { MatDialog } from '@angular/material/dialog';
-import { SpecialInfoDialog } from '../products/products.component';
+import { SpecialInfoDialog } from '../specials/special-dialog.component';
+// import { SpecialInfoDialog } from '../products/products.component';
 
 @Component({
 	selector: 'app-teuda',
@@ -1293,16 +1294,17 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					}
 
 					for (let x = 0; x < this.AllOrder.length; x++) {
-						if (this.AllOrder[x].DuplicateOrder === 'true') {
+						const order = this.AllOrder[x]
+						if (order.DuplicateOrder === 'true') {
 							this.OrderStatusNumberSend = '5';
 						}
 
-						if (this.AllOrder[x].Price !== this.AllOrder[x].PermPrice) {
-							let y = this.AllOrder[x].PermPrice - this.AllOrder[x].Price;
-							y /= this.AllOrder[x].PermPrice;
+						if (order.Price !== order.PermPrice) {
+							let y = order.PermPrice - order.Price;
+							y /= order.PermPrice;
 							y *= 100;
 
-							this.AllOrder[x].TeudaItemDiscount = y > 100 ? 100 : y < 0 ? 0 : y;
+							order.TeudaItemDiscount = y > 100 ? 100 : y < 0 ? 0 : y;
 
 							if (this.OrderStatusNumber === '2') {
 								this.OrderStatusNumberSend = '2';
@@ -1311,6 +1313,17 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 						if (this._ss.DocType === '17') {
 							this.OrderStatusNumberSend = '0';
+						}
+
+						if (this._ss.CustomerInformation.SendDiscount === '1'){
+							if (order.ChangeDiscount){
+								order.TeudaItemDiscount = order.ChangeDiscount
+							}
+
+							if (order.PriceInInput){
+
+								order.TeudaPrice = order.PriceInInput
+							}
 						}
 					}
 
