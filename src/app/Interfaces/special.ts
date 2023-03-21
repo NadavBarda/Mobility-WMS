@@ -14,9 +14,13 @@ export type Special = {
 	TeudaBonusQuantity: number;
 	TeudaItemNetPrice: number;
 	MaxInCart: number;
+	SpecialType: number;
 	PriceCode: string;
+	SpecialExtra1: string;
+	SpecialExtra2: string;
+	SpecialDescription:string;
 	length?: number;
-	color?: string;
+	Color?: string;
 };
 
 export interface specialPostBody extends specialPatchBodyEdit {

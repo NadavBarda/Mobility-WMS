@@ -134,6 +134,11 @@
 									<mat-error *ngIf="form.controls.Name.invalid">שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary">
+									<mat-label>תיאור</mat-label>
+									<input matInput placeholder="תיאור" type="text" formControlName="SpecialDescription" required />
+									<mat-error *ngIf="form.controls.SpecialDescription.invalid">שדה חסר או אינו תקין</mat-error>
+								</mat-form-field>
+								<mat-form-field color="primary">
 									<mat-label>משך המבצע</mat-label>
 									<mat-error *ngIf="form.controls.StartDate.invalid">תאריך אינו תקין</mat-error>
 									<mat-date-range-input [rangePicker]="picker" [min]="dates.min" [max]="dates.max" (click)="picker.open()">
@@ -221,9 +226,9 @@
 			<mat-form-field class="example-full-width" appearance="fill" style="width: 100%">
 				<mat-label>מוצרים</mat-label>
 				<input type="text" matInput [formControl]="products" [matAutocomplete]="auto" />
-				<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleProductSelect($event)">
-					<mat-option *ngFor="let product of allProductsSearch$ | async" [value]="product">
-						{{ product.Product_Name }}
+				<mat-autocomplete   #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleProductSelect($event)">
+					<mat-option *ngFor="let product of allProductsSearch$ | async" [value]="product" style="direction: rtl;">
+						<span style=" unicode-bidi: isolate;">{{product.ProductId}}</span> - <span style=" unicode-bidi: isolate;">{{product.Product_Name}}</span>
 					</mat-option>
 				</mat-autocomplete>
 			</mat-form-field>

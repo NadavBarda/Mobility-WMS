@@ -10,7 +10,8 @@ import { OnlineStatusService } from 'src/app/services/online-status.service';
 import removeProblematicCharacters from 'src/app/Helpers/removeProblematicCharacters';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import { MatDialog } from '@angular/material/dialog';
-import { SpecialInfoDialog } from '../products/products.component';
+import { SpecialInfoDialog } from '../specials/special-dialog.component';
+// import { SpecialInfoDialog } from '../products/products.component';
 
 @Component({
 	selector: 'app-teuda',

@@ -297,13 +297,11 @@
 							</div>
 							<ng-template #specialBlock>
 								<div class="order-step__product-block">
-									<div class="order-step__product-close"
-										></div>
-										<!-- (click)="DeleteProductFromTeuda(ap.ProductId, ap.Product_Name)"></div> -->
+									<!-- <div class="order-step__product-close" ></div> -->
 									<h2 class="order-step__product-title">
 										{{ ap.SpecialName }}<br />
 									</h2>
-									<div class="order-step__product-block-row">
+									<div class="order-step__product-block-row justify-evenly">
 										<div
 											class="order-step__product-block-col order-step__product-block-col_image image"
 											(click)="handleOpenSpecialDialog(ap.SpecialID)">
@@ -312,29 +310,6 @@
 												onerror="this.onerror=null; this.src='/assets/images/logo.svg'"
 												alt="photo" />
 										</div>
-										<!-- <div class="order-step__product-block-col order-step__product-block-col_text">
-											<div class="row">
-												<div
-													class="order-step__product-block-text order-step__product-block-text_gray">
-													ברקוד:</div>
-												<div class="order-step__product-block-text">{{ ap.ItemBarcode }}</div>
-											</div>
-											<div class="row">
-												<div
-													class="order-step__product-block-text order-step__product-block-text_gray">
-													קוד פריט:</div>
-												<div class="order-step__product-block-text">{{ ap.ProductId }}</div>
-											</div>
-											<div class="row" *ngIf="ap.BS === 0 || ap.BS === 1">
-												<div
-													class="order-step__product-block-text order-step__product-block-text_gray">
-													מלאי</div>
-												<div class="order-step__product-block-text order-step__product-block-text_bold"
-													dir="ltr">
-													{{ ap.Stock | number : '1.0-2' : 'en-US' }}
-												</div>
-											</div>
-										</div> -->
 										<div class="order-step__product-block-col order-step__product-block-col_input">
 											<div class="row" [ngClass]="{expandable:ap.TeudaQuantity > 9999}"
 												>
@@ -352,27 +327,9 @@
 														(click)="changeSpecialQuantity(ap.SpecialID,'decrement',1)"></button>
 												</div>
 											</div>
-											<!-- <div class="row" [ngClass]="{expandable:ap.TeudaQuantity > 9999}">
-												<h3 class="order-product__product-block-count-title">יחידות</h3>
-												<div class="order-product__product-block-count-row">
-													<button
-														class="order-product__product-block-count-button order-product__product-block-count-button_add"
-														(click)="YehidotPlus(ap
-														)"></button>
-													<form [formGroup]="form"
-														(keyup)="YehidotInput(ap)">
-														<input class="order-product__product-block-count-input"
-															type="number" min="0" placeholder="{{ ap.TeudaQuantity }}"
-															id="Yehidot{{ ap.ProductId }}" formControlName="Yehidot"
-															[attr.disabled]="((ap.qt === 1 || ap.qt === 2) && !shouldOverrideAgentProductQuantities) || null" />
-													</form>
-													<button class="order-product__product-block-count-button"
-														(click)="YehidotMinus(ap)"></button>
-												</div>
-											</div> -->
 										</div>
 									</div>
-									<div class="order-step__product-block-row row">
+									<div class="order-step__product-block-row row justify-evenly">
 										<div class="order-step__product-block-box">
 											<div class="order-step__product-block-box-title">מחיר מבצע</div>
 											<div
@@ -380,40 +337,6 @@
 												{{ ap.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}
 											</div>
 										</div>
-										<!-- <div class="order-step__product-block-box" *ngIf="!isB2BAgent">
-											<div class="order-step__product-block-box-title">עדכן מחיר</div>
-											<div
-												class="order-step__product-block-box-input order-step__product-block-box-input_active">
-												<form [formGroup]="form"
-													(keyup)="ChangePriceFunction(ap)">
-													<input type="number"
-														placeholder="{{ ap.PriceInInput | number : '1.0-2' : 'en-US' }}"
-														formControlName="ChangePrice"
-														[attr.disabled]="shouldOverrideAgentProductQuantities
-														? null
-														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
-														? true
-														: ap.BP === 1 || null"
-														style="width: 70px; height: 30px; font-size: 15px" />
-												</form>
-											</div>
-										</div> -->
-										<!-- <div class="order-step__product-block-box" *ngIf="!isB2BAgent">
-											<div class="order-step__product-block-box-title">עדכן הנחה</div>
-											<div class="order-step__product-block-box-input">
-												<form [formGroup]="form" (keyup)="ChangeDiscountFunction(ap)">
-													<input type="number"
-														placeholder="{{ ap.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
-														formControlName="ChangeDiscount"
-														[attr.disabled]="shouldOverrideAgentProductQuantities
-														? null
-														: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
-														? true
-														: ap.BD === 1 || null"
-														style="width: 70px; height: 30px; font-size: 15px" />
-												</form>
-											</div>
-										</div> -->
 										<div class="order-step__product-block-box" *ngIf="this._ss.SeeTotalPrice != 1 ">
 											<div class="order-step__product-block-box-title">סה"כ</div>
 											<div
@@ -422,25 +345,6 @@
 											</div>
 										</div>
 									</div>
-									<!-- <div class="order-step__product-block-row" *ngIf="!isB2BAgent">
-										<div class="order-step__product-block-icon image bonus" [ngClass]="{ active: ap.TeudaBonusQuantity }">
-											<img src="/assets/images/order/present-icon.svg" alt="photo" />
-										</div>
-										<div class="order-step__product-block-title">{{ ap.TeudaBonusQuantity | getBonusNumber : ap.TeudaQuantity : ap.TeudaPackQuantity : ap.ItemPack }} +</div>
-									</div> -->
-									<!-- <div class="order-step__product-block-row">
-										<div class="order-step__product-block-icon image"  (click)="remarkInput.focus()">
-											<img src="/assets/images/basket/chat-icon.svg" alt="photo" />
-										</div>
-										<div class="order-step__product-block-box-input">
-											<input type="text"
-											[placeholder]="ap.TeudaItemRemark"
-											style="width: auto; height: 30px; font-size: 15px;"
-											#remarkInput
-											(input)="handleChangeRemark(ap,$event)">
-										</div>
-										<div class="order-step__product-block-edit" (click)="remarkInput.focus()"></div>
-									</div> -->
 								</div>
 							</ng-template>
 						</div>

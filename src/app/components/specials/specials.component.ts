@@ -80,6 +80,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	form = this._fb.nonNullable.group({
 		Name: ['', Validators.required],
+		SpecialDescription: ['', Validators.required],
 		StartDate: [this.dates.min, Validators.required],
 		EndDate: [this.dates.min, Validators.required],
 		Status: this.specialStatusControl,
@@ -209,7 +210,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	private _filter(name: string): any[] {
 		const filterValue = name.toLowerCase();
 
-		return this.allProducts.filter(product => product.Product_Name.toLowerCase().includes(filterValue));
+		return this.allProducts.filter(product => product.Product_Name.toLowerCase().includes(filterValue) || product.ProductId.toLowerCase().includes(filterValue));
 	}
 
 	displayFn(product: any): string {
@@ -422,11 +423,12 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			lastID = await this.getLastID();
 		}
 
-		const { Name, Company, EndDate, StartDate, Status, selectedProducts, MaxInCart } = this.form.value;
+		const { Name, Company, EndDate, StartDate, Status, selectedProducts, MaxInCart,SpecialDescription } = this.form.value;
 
 		const body: specialPostBody[] = selectedProducts.map(prd => ({
 			Name,
 			Company,
+			SpecialDescription,
 			EndDate: EndDate || new Date(),
 			StartDate: StartDate || new Date(),
 			MaxInCart: isNaN(+MaxInCart) ? 0 : MaxInCart,
@@ -465,8 +467,9 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 				this.specialSuccess = this.loading = false;
 			},
 		});
-	}
 
+
+	}
 	// handleAllocationFormSubmit() {
 	// 	alert('Form submitted successfully');
 	// 	console.log(this.allocationForm.value);

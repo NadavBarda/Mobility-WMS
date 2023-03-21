@@ -68,6 +68,8 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 	isAlternativeView = false;
 
+	isUndelivered = location.pathname.includes('undelivered')
+
 	ngOnInit(): void {
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
@@ -128,7 +130,19 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 		// }
 
 		if (this._ss.SaveTeudotDohot === null || !this._ss.SaveTeudotDohot.length) {
-			this._ss.GetAllTeudotAgentNew().subscribe(res => {
+
+			const method = this.isUndelivered ? this._ss.GetAllTeudotAgentNewUndelivered() : this._ss.GetAllTeudotAgentNew()
+
+			method.subscribe({next:(res:any) => {
+
+
+				if (!res.recordset || !res.recordset.length) {
+					this.Loading = false
+					alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר')
+					history.back();
+					return
+				 }
+
 				this.Loading = false;
 
 				this.AllClientsSearch = res;
@@ -153,7 +167,15 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 				this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length), 0);
 				this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 8 : this.longestClientName * 5.7);
 				console.log(this.longestClientName);
-			});
+			},
+		error:err=>{
+
+            this.Loading = false
+            alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר')
+            history.back();
+            
+
+		}});
 		} else {
 			this.Loading = false;
 			this.LoadingBack = true;

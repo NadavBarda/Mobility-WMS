@@ -20,6 +20,8 @@ export class DohotbizoimComponent implements OnInit {
 
   hasBrandsTablesAndQuery = false;
 
+	hasUndeliveredEndpoint = false;
+
   async ngOnInit() {
 
     window.scrollTo(0, 0);
@@ -42,6 +44,12 @@ export class DohotbizoimComponent implements OnInit {
     if (res2.ok){
       this.hasBrandsTablesAndQuery = true;
     }
+
+
+		const res3 = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/user/agenthistory-undelivered/1?checkIfExistsInIndex=true`);
+		if (res3.ok) {
+			this.hasUndeliveredEndpoint = true;
+		}
 
   }
 

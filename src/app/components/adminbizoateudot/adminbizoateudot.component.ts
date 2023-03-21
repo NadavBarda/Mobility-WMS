@@ -61,7 +61,9 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
   agentControl = new FormControl<string[]>([])
   docTypeControl = new FormControl<string[]>([])
 
-  public form = this._fb.group({
+  isUndelivered = location.pathname.includes('undelivered')
+
+   form = this._fb.group({
     ClientSearch: ["", Validators.required],
     FromDate: ["", Validators.required],
     ToDate: ["", [Validators.required, Validators.min(this.minDate.getTime())]],
@@ -150,7 +152,12 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
   //==========================================================================================================================================================>
 
-  getAllTeudot() {
+  async getAllTeudot() {
+    if (this.isUndelivered){
+      await this.getOnlyUndeliveredTeudot();
+      return
+    }
+
     if (this._ss.SaveTeudotDohot === null) {
       this._ss.GetAllTeudotAdmin(this._ss.AdminCompanyChosen, this.agentsToGet).subscribe(
         {next:(res:any) => {
@@ -234,6 +241,99 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
       this.LoadingBack = false
 
     }
+  }
+
+  async getOnlyUndeliveredTeudot(){
+    return await new Promise<void>((resolve)=>{
+
+      if (this._ss.SaveTeudotDohot === null) {
+        this._ss.getAllTeudotUndeliveredAdmin(false,this._ss.AdminCompanyChosen, this.agentsToGet).subscribe(
+        {next:(res:any) => {
+
+          if (!res.recordset || !res.recordset.length) {
+            this.Loading = false
+            alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר')
+            history.back();
+            return
+          }
+
+          this.Loading = false
+
+          this.AllClientsSearch = res
+          this.AllClientsSearch = this.AllClientsSearch.recordset
+          this._ss.SaveTeudotDohot = this.AllClientsSearch
+
+
+
+          for (let x = 0; x < this.AllClientsSearch.length; x++) {
+
+            this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].DocCustCode
+            // if (this.Doc instanceof Map)
+            this.Doc.set(this.AllClientsSearch[x].DocTypeName, this.AllClientsSearch[x].DocTypeName)
+
+
+            this.AgentMap.set(this.AllClientsSearch[x].AgentId, this.AllClientsSearch[x].AgentId)
+
+            // this.total$.next(this.total$.value + this.AllClientsSearch[x].DocTotalSum)
+
+          }
+
+          for (const val of this.Doc.values()) {
+            this.DocArr.push(val)
+          }
+          for (const val of this.AgentMap.values()) {
+            this.AgentArray.push(val)
+          }
+
+          this.AgentArray.sort((a,b)=>a - b)
+
+          this._ss.adminBizoaSearchArrays = {
+            DocArr: this.DocArr,
+            AgentArray: this.AgentArray
+          }
+
+          this.AllClients = this.AllClientsSearch
+
+          resolve();
+
+        },
+        error: (err) => {
+          this.Loading = false
+          alert("ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר")
+          history.back();
+        }}
+      )
+    } else {
+      this.Loading = false
+      this.LoadingBack = true
+
+
+      this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot
+
+
+      if (this._ss.adminBizoaSearchArrays?.DocArr.length && this._ss.adminBizoaSearchArrays?.AgentArray.length) {
+        this.AgentArray = this._ss.adminBizoaSearchArrays.AgentArray
+        this.DocArr = this._ss.adminBizoaSearchArrays.DocArr
+      } else {
+        for (const client of this.AllClients) {
+          this.AgentMap.set(client.AgentId, client.AgentId)
+          this.Doc.set(client.DocTypeName, client.DocTypeName)
+          // this.total$.next(this.total$.value + client.DocTotalSum)
+        }
+        for (const val of this.Doc.values()) {
+          this.DocArr.push(val)
+        }
+        for (const val of this.AgentMap.values()) {
+          this.AgentArray.push(val)
+        }
+      }
+
+      this.LoadingBack = false
+      resolve();
+
+
+    }
+  })
   }
 
   dateInvalid = false

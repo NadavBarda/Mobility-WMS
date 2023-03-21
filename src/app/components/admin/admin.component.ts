@@ -23,6 +23,8 @@ export class AdminComponent implements OnInit {
 
 	hasInvoiceQuery = false;
 
+	hasUndeliveredEndpoint = false;
+
 	windowWidth = innerWidth;
 
 	async ngOnInit() {
@@ -56,6 +58,11 @@ export class AdminComponent implements OnInit {
 		const res3 = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/daily-invoices`);
 		if (res3.status === 400) {
 			this.hasInvoiceQuery = true;
+		}
+
+		const res4 = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/user/adminhistory-undelivered/1?checkIfExistsInIndex=true`);
+		if (res4.ok) {
+			this.hasUndeliveredEndpoint = true;
 		}
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
@@ -151,6 +158,6 @@ export class AdminComponent implements OnInit {
 	}
 
 	handleNavigateTemporaryPassword(){
-		
+
 	}
 }

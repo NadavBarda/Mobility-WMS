@@ -97,7 +97,7 @@
 									<th class="report-table__table-head-name" [style.width.px]="widthForClientName">שם לקוח </th>
 									<th class="report-table__table-head-name" style="width: 120px">סכום כולל מע"מ</th>
 									<th class="report-table__table-head-name" style="width: 120px">תאריך</th>
-									<th class="report-table__table-head-name" style="width: 120px">סוג תעודה</th>
+									<th class="report-table__table-head-name" *ngIf="!isUndelivered" style="width: 120px">סוג תעודה</th>
 									<th class="report-table__table-head-name" style="width: 120px">הערה</th>
 									<th class="report-table__table-head-name" style="width: 120px">מס תעודה</th>
 								</tr>
@@ -122,7 +122,7 @@
 										ata.DocTotalSum) | number : '1.0-2' }}
 									</td>
 									<td class="report-table__table-body-name">{{ ata.DocCreateDate }}</td>
-									<td class="report-table__table-body-name">{{ ata.DocTypeName }}</td>
+									<td class="report-table__table-body-name" *ngIf="!isUndelivered" >{{ ata.DocTypeName }}</td>
 									<td class="report-table__table-body-name" dir="ltr">{{ ata.DocRemark }}</td>
 									<td class="report-table__table-body-name">{{ ata.DocDocNum }}</td>
 									<!-- <span class="absolute name">{{ata.Client_Name}}</span> -->
@@ -133,13 +133,9 @@
 						<ng-template #alternativeViewBlock>
 							<thead class="report-table__table-head">
 								<tr>
-									<!-- <th class="report-table__table-head-name" style="width: 120px">קוד לקוח</th> -->
-									<!-- <th class="report-table__table-head-name" [style.width.px]="widthForClientName">שם לקוח </th> -->
 									<th class="report-table__table-head-name" style="width: 120px">סכום כולל מע"מ</th>
 									<th class="report-table__table-head-name" style="width: 120px">תאריך</th>
 									<th class="report-table__table-head-name" style="width: 120px">סוג תעודה</th>
-									<!-- <th class="report-table__table-head-name" style="width: 120px">הערה</th> -->
-									<!-- <th class="report-table__table-head-name" style="width: 120px">מס תעודה</th> -->
 								</tr>
 							</thead>
 							<tbody class="report-table__table-body">
@@ -147,10 +143,6 @@
 									*ngFor="let ata of AllClients.slice(numOfItemsPerPage * currentPage - numOfItemsPerPage, numOfItemsPerPage * currentPage); trackBy: trackByFnClient"
 									(click)="TeudaClicked(ata.DocDocNum,ata.DocDocType, ata.Company); document.body.classList.add('no-scroll')"
 									class='body-tr'>
-									<!-- <td class="report-table__table-body-name">{{ ata.DocCustCode }}</td> -->
-									<!-- <td class="report-table__table-body-name">{{ ata.Client_Name }}</td> -->
-									<!-- <td class="report-table__table-body-name">{{ ata.DocTypeName }}</td> -->
-									<!-- <td class="report-table__table-body-name">{{ ata.DocCreateDate }}</td> -->
 									<td class="report-table__table-body-name"
 										[style.color]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? 'red' : null"
 										[style.fontWeight]="ata.DocTypeName == 'החזרה' || ata.DocTypeName == 'חשבונית מס זיכוי' ? '900' : null"
@@ -160,8 +152,6 @@
 									</td>
 									<td class="report-table__table-body-name">{{ ata.DocCreateDate }}</td>
 									<td class="report-table__table-body-name">{{ ata.DocTypeName }}</td>
-									<!-- <td class="report-table__table-body-name" dir="ltr">{{ ata.DocRemark }}</td> -->
-									<!-- <td class="report-table__table-body-name">{{ ata.DocDocNum }}</td> -->
 									<span class="absolute name">{{ata.Client_Name}}</span>
 									<span class="absolute remark">מס' <strong>{{ata.DocDocNum}}</strong></span>
 								</tr>
@@ -257,17 +247,19 @@
 						</div>
 					</div>
 				</div>
-				<div
-					class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-					<span class="report-table-popup__content-title">סוג תעודה</span>
-				</div>
-				<div style="float: right">
-					<form [formGroup]="form" (change)="DocTypeSelect()" style="width: 150px; margin-bottom: 30px">
-						<select formControlName="DocType" style="width: 120px; height: 30px">
-							<option *ngFor="let d of Doc" value="{{ d.DocTypeName }}">{{ d.DocTypeName }}</option>
-						</select>
-					</form>
-				</div>
+				<ng-container *ngIf="!isUndelivered">
+					<div
+						class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+						<span class="report-table-popup__content-title">סוג תעודה</span>
+					</div>
+					<div style="float: right">
+						<form [formGroup]="form" (change)="DocTypeSelect()" style="width: 150px; margin-bottom: 30px">
+							<select formControlName="DocType" style="width: 120px; height: 30px">
+								<option *ngFor="let d of Doc" value="{{ d.DocTypeName }}">{{ d.DocTypeName }}</option>
+							</select>
+						</form>
+					</div>
+				</ng-container>
 			</div>
 			<div class="report-table-popup__button-wrapper" (click)="showHideFilterPopup(false)">
 				<button class="report-table-popup__button">הצג תוצאות</button>

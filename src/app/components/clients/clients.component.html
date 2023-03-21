@@ -56,7 +56,7 @@
 					<div class="shop__filters row flex-column" [ngClass]="{
 						'main-content_absolute': !_ss.headerAbsolute
 					}">
-					<h3 class="performance-line" *ngIf="bizoimOfMonth">ביצועים החודש:
+					<h3 class="performance-line clickable" *ngIf="bizoimOfMonth" (click)="router.navigate(['dohot-bizoim-agent'])">ביצועים החודש:
 						<span style="position: relative;">
 							<img  *ngIf="bizoimReflect" [src]="bizoimReflect === 'down' ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow">
 							{{bizoimOfMonth | number: '1.0-2'}}

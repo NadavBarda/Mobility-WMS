@@ -102,7 +102,7 @@
   display: flex;
   align-items: center;
   flex-flow: column;
-  width: 100vw;
+  width: 100%;
   min-height: 100%;
   padding-bottom: 40px;
   background: linear-gradient(0deg, #f65944 50%, #f65944 50%) no-repeat;
