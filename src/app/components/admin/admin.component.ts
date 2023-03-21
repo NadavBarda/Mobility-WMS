@@ -67,7 +67,7 @@ export class AdminComponent implements OnInit {
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-		if (this.HasMultipleCompanys === '2') {
+		if (this.HasMultipleCompanys === '2' || this._ss.CustomerInformation.HasMultipleCompanies > 1) {
 			if (localStorage.getItem('ShowCompanys') !== null) {
 				this.ShowCompanys = localStorage.getItem('ShowCompanys');
 				this.ShowCompanys = JSON.parse(this.ShowCompanys);
@@ -117,11 +117,11 @@ export class AdminComponent implements OnInit {
 		this.router.navigate(['admin-activ']);
 	}
 
-	public CompanyChoosen(Company) {
-		this._ss.AdminCompanyChosen = Company;
+	public CompanyChoosen(company) {
+		this._ss.AdminCompanyChosen = company;
 
 		setTimeout(() => {
-			this.router.navigate([this.waitingToMoveTo]);
+			this.router.navigate([this.waitingToMoveTo],{queryParams:{company}});
 		}, 0);
 	}
 
@@ -138,7 +138,7 @@ export class AdminComponent implements OnInit {
 	checkIfHasMultipleCompanys(navPath: string) {
 		this.online = window.navigator.onLine;
 
-		if (this.HasMultipleCompanys === '2' && this.online === true) {
+		if ((this.HasMultipleCompanys === '2'  || this._ss.CustomerInformation.HasMultipleCompanies > 1)&& this.online === true) {
 			this.HasMultiplleCompanysPop = true;
 			this.waitingToMoveTo = navPath;
 

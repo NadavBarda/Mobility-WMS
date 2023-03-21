@@ -840,6 +840,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				});
 			}
 
+			// TODO think of a way to utilize this much much faster algorithm. need to change localstorage allorder keys to use separators ({clientid}-{doc}-{company})
+			// const allOrdersInLocalStorage = Object.keys(localStorage).filter(key => key.includes('AllOrder'))
+
+			// for (const order of allOrdersInLocalStorage) {
+			// 	const ls = localStorage.getItem(order)
+			// }
+
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 
 				const { Client_Name, ClientId, company } = this.AllClientsSearch[x];
@@ -1014,7 +1021,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	OpenOrder;
 	GeneralFunction() {
-		this.OpenOrder = [];
 
 		const datetime = Intl.DateTimeFormat('en-IL', {
 			dateStyle: 'short',
@@ -1031,21 +1037,23 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					const ls = localStorage.getItem(string + teudaType + company);
 
 					if (!ls) continue;
+					const parsed:any[] = JSON.parse(ls)
 
 					if (teudaType === '7') {
-						this.AllClients[x].Azaha = datetime(new Date(JSON.parse(ls)[0].TeudaCreateDate));
+						this.AllClients[x].Azaha = datetime(new Date(parsed[0].TeudaCreateDate));
 					}
 
 					if (teudaType === '74') {
-						this.AllClients[x].Ahzara = datetime(new Date(JSON.parse(ls)[0].TeudaCreateDate));
+						this.AllClients[x].Ahzara = datetime(new Date(parsed[0].TeudaCreateDate));
 					}
 
 					if (TEUDA_TYPES.slice(2).includes(teudaType)) {
-						const total = (JSON.parse(ls) as any[]).reduce((p, c) => +p + c.TeudaTotalRow, 0);
-						this.AllClients[x].Azmana = datetime(new Date(JSON.parse(ls)[0].TeudaCreateDate)) + ' - ' + new ToNormalNumberPipe().transform(total, 0, true);
+						const total = parsed.reduce((p, c) => +p + c.TeudaTotalRow, 0);
+						this.AllClients[x].Azmana = datetime(new Date(parsed[0].TeudaCreateDate)) + ' - ' + new ToNormalNumberPipe().transform(total, 0, true);
 						continue;
 					}
 				}
+
 			}
 		}, 200);
 	}
@@ -1338,6 +1346,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	paintTeudaTypesPopup(ClientId,company){
 
+		this.OpenOrder = {}
 		setTimeout(() => {
 
 			for (const TeudaNum of TEUDA_TYPES) {
@@ -1346,6 +1355,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				if (!doesOrderExistInLocalStorage) continue;
 
+				const order = JSON.parse(doesOrderExistInLocalStorage)
+
+				this.OpenOrder[TeudaNum] = {order, total:order.reduce((p, c) => +p + c.TeudaTotalRow, 0)}
 
 				let color = 'var(--valid-color)'
 
@@ -1364,9 +1376,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				const docnameElement = document.getElementById(doc)
 				const docLengthElement = document.getElementById(numofitems)
 
-				const order = JSON.parse(doesOrderExistInLocalStorage)
-
 				if (TeudaNum !== '88'){
+
 
 					if (docLengthElement){
 						docLengthElement.innerHTML = '[' + order.length +']'
@@ -1380,7 +1391,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			}
 
-		}, 200);
+			console.log(this.OpenOrder);
+
+		}, 0);
 	}
 	OpenTeudaType(ClientId) {
 		this.shopFilterPop = true;
@@ -2534,110 +2547,125 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			//--------------------------------------------------->
 			for (let x = 0; x < this.AllOrder.length; x++) {
-				if (this.AllOrder[x].Duplicate !== 'false') {
-					this.AllOrder[x].ProductId = this.AllOrder[x].Duplicate;
+				const order = this.AllOrder[x]
+				if (order.Duplicate !== 'false') {
+					order.ProductId = order.Duplicate;
 				}
 
-				this.AllOrder[x].TeudaType = this._ss.DocType;
-				this.AllOrder[x].Client_Id = this._ss.OneClientInfo.ClientId;
+				order.TeudaType = this._ss.DocType;
+				order.Client_Id = this._ss.OneClientInfo.ClientId;
 				//TODO refactor after figuring out why are 3 hours being added to date ??
 				// * The hours are added because the sql can't convert time to fit israeli time
-				this.AllOrder[x].TeudaCreateDate = this.Date;
-				// this.AllOrder[x].TeudaCreateDate = this.AllOrder[x].TeudaCreateDate ?? this.Date
-				// this.AllOrder[x].ProductId =  this.AllOrder[x].ProductIdNoChange
-				this.AllOrder[x].TeudaLineNum = x + 1;
-				this.AllOrder[x].ProductName = filterCharacters(this.AllOrder[x].Product_Name || '');
-				this.AllOrder[x].TeudaQuantity = this.AllOrder[x].TeudaQuantity;
-				this.AllOrder[x].TeudaPackQuantity = this.AllOrder[x].TeudaPackQuantity;
-				this.AllOrder[x].TeudaBonusQuantity = this.AllOrder[x].TeudaBonusQuantity;
-				this.AllOrder[x].TeudaBonusPackQuantity = 0;
-				this.AllOrder[x].TeudaPrice = this.AllOrder[x].PermPrice;
-				this.AllOrder[x].TeudaItemNetPrice = this.AllOrder[x].Price;
-				this.AllOrder[x].TeudaItemProfit = 0;
-				this.AllOrder[x].TeudaItemDiscount = 0;
-				this.AllOrder[x].TeudaItemRemark = filterCharacters(this.AllOrder[x].TeudaItemRemark || '');
-				this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].YehidotPrice + this.AllOrder[x].ArizotPrice;
-				this.AllOrder[x].TeudaTotalSumBrouto = 0;
-				this.AllOrder[x].TeudaTotalSumBeforeVat = 0;
-				this.AllOrder[x].TeudaTotalSumVat = this.TotalSumOAllOrderPlusVat - this.TotalSumOAllOrder;
-				this.AllOrder[x].TeudaTotalSum = 0;
-				this.AllOrder[x].TeudaProfit = 0;
-				this.AllOrder[x].TeudaSupplyDate = this.SupplyDateTeuda;
-				this.AllOrder[x].TeudaVat = this._ss.OneClientInfo.CustVat;
-				this.AllOrder[x].TeudaDiscount = this.AllOrder[x].TeudaDiscount ?? 0;
-				this.AllOrder[x].TeudaAgent = this._ss.AgentIdConnected;
-				this.AllOrder[x].CartId = 0;
-				this.AllOrder[x].Client_Name = filterCharacters(this._ss.OneClientInfo.Client_Name || '');
-				this.AllOrder[x].Arizot = this.AllOrder[x].TeudaPackQuantity;
-				this.AllOrder[x].Amount = this.AllOrder[x].TeudaQuantity;
-				this.AllOrder[x].User_Name = this._ss.UserNameConnected;
-				this.AllOrder[x].TeudaStatus = '';
-				this.AllOrder[x].PrintStatus = '';
-				this.AllOrder[x].EmailStatus = '';
-				this.AllOrder[x].CustEmail = '';
-				this.AllOrder[x].TeudaNumDupFrom = '';
-				this.AllOrder[x].TuedaErpDocNum = '';
-				this.AllOrder[x].TeuddaErpErrMessage = '';
-				this.AllOrder[x].TeudaRemark = filterCharacters(this.AllOrder[x].TeudaRemark || this.HearaNewOrder || '');
-				this.AllOrder[x].TeudaRemark1 = filterCharacters(this.AllOrder[x].TeudaRemark1 || this._ss.HearaNewOrder1 || '');
-				this.AllOrder[x].TeudaRemark2 = filterCharacters(this.AllOrder[x].TeudaRemark2 || this._ss.HearaNewOrder2 || '');
-				this.AllOrder[x].TeudaRemark3 = filterCharacters(this.AllOrder[x].TeudaRemark3 || this._ss.HearaNewOrder3 || '');
-				this.AllOrder[x].TeudaRemark4 = filterCharacters(this.AllOrder[x].TeudaRemark4 || this._ss.HearaNewOrder4 || '');
-				this.AllOrder[x].TeudaRemark5 = filterCharacters(this.AllOrder[x].TeudaRemark5 || '');
-				this.AllOrder[x].TeudaDeliveryAddr = filterCharacters(this._ss.OneClientInfo.Address || '');
-				this.AllOrder[x].TeudaDeliveryCity = filterCharacters(this._ss.OneClientInfo.CustCity || '');
-				this.AllOrder[x].TeudaRef = '';
-				this.AllOrder[x].TeudaCompany = '';
-				this.AllOrder[x].TeudaUnitPerPack = this.AllOrder[x].ItemPack;
-				// this.AllOrder[x].IfChangePriceOrDisc = 0
-				this.AllOrder[x].TotalLines = this.AllOrder.length;
-				this.AllOrder[x].PicName = '';
-				this.AllOrder[x].Stock = this.AllOrder[x].Stock;
-				this.AllOrder[x].Longitude = '';
-				this.AllOrder[x].Latitude = '';
-				this.AllOrder[x].TeudaUnitPerPack = this.AllOrder[x].ItemPack;
-				this.AllOrder[x].ItemBarcode = this.AllOrder[x].ItemBarcode;
-				this.AllOrder[x].TeudaTypeName = this._ss.DocTypeName;
-				this.AllOrder[x].TeudaCompany = this._ss.OneClientInfo.company;
-				this.AllOrder[x].Tve = this._ss.VersionNumber;
-				this.AllOrder[x].Sent = 'Auto';
+				order.TeudaCreateDate = this.Date;
+				// order.TeudaCreateDate = order.TeudaCreateDate ?? this.Date
+				// order.ProductId =  order.ProductIdNoChange
+				order.TeudaLineNum = x + 1;
+				order.ProductName = filterCharacters(order.Product_Name || '');
+				order.TeudaQuantity = order.TeudaQuantity;
+				order.TeudaPackQuantity = order.TeudaPackQuantity;
+				order.TeudaBonusQuantity = order.TeudaBonusQuantity;
+				order.TeudaBonusPackQuantity = 0;
+				order.TeudaPrice = order.PermPrice;
+				order.TeudaItemNetPrice = order.Price;
+				order.TeudaItemProfit = 0;
+				order.TeudaItemDiscount = 0;
+				order.TeudaItemRemark = filterCharacters(order.TeudaItemRemark || '');
+				order.TeudaTotalRow = order.YehidotPrice + order.ArizotPrice;
+				order.TeudaTotalSumBrouto = 0;
+				order.TeudaTotalSumBeforeVat = 0;
+				order.TeudaTotalSumVat = this.TotalSumOAllOrderPlusVat - this.TotalSumOAllOrder;
+				order.TeudaTotalSum = 0;
+				order.TeudaProfit = 0;
+				order.TeudaSupplyDate = this.SupplyDateTeuda;
+				order.TeudaVat = this._ss.OneClientInfo.CustVat;
+				order.TeudaDiscount = order.TeudaDiscount ?? 0;
+				order.TeudaAgent = this._ss.AgentIdConnected;
+				order.CartId = 0;
+				order.Client_Name = filterCharacters(this._ss.OneClientInfo.Client_Name || '');
+				order.Arizot = order.TeudaPackQuantity;
+				order.Amount = order.TeudaQuantity;
+				order.User_Name = this._ss.UserNameConnected;
+				order.TeudaStatus = '';
+				order.PrintStatus = '';
+				order.EmailStatus = '';
+				order.CustEmail = '';
+				order.TeudaNumDupFrom = '';
+				order.TuedaErpDocNum = '';
+				order.TeuddaErpErrMessage = '';
+				order.TeudaRemark = filterCharacters(order.TeudaRemark || this.HearaNewOrder || '');
+				order.TeudaRemark1 = filterCharacters(order.TeudaRemark1 || this._ss.HearaNewOrder1 || '');
+				order.TeudaRemark2 = filterCharacters(order.TeudaRemark2 || this._ss.HearaNewOrder2 || '');
+				order.TeudaRemark3 = filterCharacters(order.TeudaRemark3 || this._ss.HearaNewOrder3 || '');
+				order.TeudaRemark4 = filterCharacters(order.TeudaRemark4 || this._ss.HearaNewOrder4 || '');
+				order.TeudaRemark5 = filterCharacters(order.TeudaRemark5 || '');
+				order.TeudaDeliveryAddr = filterCharacters(this._ss.OneClientInfo.Address || '');
+				order.TeudaDeliveryCity = filterCharacters(this._ss.OneClientInfo.CustCity || '');
+				order.TeudaRef = '';
+				order.TeudaCompany = '';
+				order.TeudaUnitPerPack = order.ItemPack;
+				// order.IfChangePriceOrDisc = 0
+				order.TotalLines = this.AllOrder.length;
+				order.PicName = '';
+				order.Stock = order.Stock;
+				order.Longitude = '';
+				order.Latitude = '';
+				order.TeudaUnitPerPack = order.ItemPack;
+				order.ItemBarcode = order.ItemBarcode;
+				order.TeudaTypeName = this._ss.DocTypeName;
+				order.TeudaCompany = this._ss.OneClientInfo.company;
+				order.Tve = this._ss.VersionNumber;
+				order.Sent = 'Auto';
 			}
 
 			const doesHaveDiscountButMissingInSomeItems = this.AllOrder.find(ord => ord.TeudaDiscount);
 
 			for (let x = 0; x < this.AllOrder.length; x++) {
-				this.AllOrder[x].TeudaTotalSumBrouto = this.TotalSumOAllOrder;
+				const order = this.AllOrder[x]
+				order.TeudaTotalSumBrouto = this.TotalSumOAllOrder;
 
 				if (doesHaveDiscountButMissingInSomeItems) {
-					this.AllOrder[x].TeudaDiscount = doesHaveDiscountButMissingInSomeItems.TeudaDiscount;
+					order.TeudaDiscount = doesHaveDiscountButMissingInSomeItems.TeudaDiscount;
 				} else {
-					this.AllOrder[x].TeudaDiscount = this._ss.OneClientInfo.CustDiscount || 0;
+					order.TeudaDiscount = this._ss.OneClientInfo.CustDiscount || 0;
 				}
 
 				let y = 100 - this._ss.OneClientInfo.CustDiscount;
 				y *= this.TotalSumOAllOrder;
 				y /= 100;
-				this.AllOrder[x].TeudaTotalSumBeforeVat = y;
+				order.TeudaTotalSumBeforeVat = y;
 
 				let z = this._ss.OneClientInfo.CustVat / 100;
-				z *= this.AllOrder[x].TeudaTotalSumBeforeVat;
-				this.AllOrder[x].TeudaTotalSumVat = z;
-				this.AllOrder[x].TeudaTotalSum = this.AllOrder[x].TeudaTotalSumBeforeVat + this.AllOrder[x].TeudaTotalSumVat;
+				z *= order.TeudaTotalSumBeforeVat;
+				order.TeudaTotalSumVat = z;
+				order.TeudaTotalSum = order.TeudaTotalSumBeforeVat + order.TeudaTotalSumVat;
 			}
 
 			for (let x = 0; x < this.AllOrder.length; x++) {
-				if (this.AllOrder[x].DuplicateOrder === 'true') {
+				const order = this.AllOrder[x]
+				if (order.DuplicateOrder === 'true') {
 					this.OrderStatusNumberSend = '5';
 				}
 
-				if (this.AllOrder[x].Price !== this.AllOrder[x].PermPrice) {
-					let y = this.AllOrder[x].PermPrice - this.AllOrder[x].Price;
-					y /= this.AllOrder[x].PermPrice;
+				if (order.Price !== order.PermPrice) {
+					let y = order.PermPrice - order.Price;
+					y /= order.PermPrice;
 					y *= 100;
-					this.AllOrder[x].TeudaItemDiscount = y;
+					order.TeudaItemDiscount = y;
 					// this.AllOrder[x].IfChangePriceOrDisc = 1
 					if (this.OrderStatusNumber === '2') {
 						this.OrderStatusNumberSend = '2';
+					}
+				}
+
+
+				if (this._ss.CustomerInformation.SendDiscount === '1'){
+					if (order.ChangeDiscount){
+						order.TeudaItemDiscount = order.ChangeDiscount
+					}
+
+					if (order.PriceInInput){
+
+						order.TeudaPrice = order.PriceInInput
 					}
 				}
 			}

@@ -223,7 +223,7 @@
 		</div>
 
 		<form [formGroup]="form" style="width: 100%" dir="rtl" *ngIf="addProductPressed">
-			<mat-form-field class="example-full-width" appearance="fill" style="width: 100%">
+			<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
 				<mat-label>מוצרים</mat-label>
 				<input type="text" matInput [formControl]="products" [matAutocomplete]="auto" />
 				<mat-autocomplete   #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleProductSelect($event)">

@@ -717,7 +717,7 @@
 					<!-- <button *ngIf="dtpc.DocType === 11" style="    position: absolute; right: -9%; top: 50%; translate: 0 -50%; scale: 0.7;" mat-raised-button color="warn">שכפל</button> -->
 					<label class="shop-filter__radio custom-radio" style="font-weight: bold"
 						id="doc{{ dtpc.DocType }}">{{ dtpc.DocName }}
-						<span id="numofitems{{ dtpc.DocType }}"></span>
+						<span id="numofitems{{ dtpc.DocType }}"></span><span *ngIf="OpenOrder[dtpc.DocType] && _ss.CustomerInformation.CustSeePrice !== '1' && _ss.OneClientInfo.DSP !== 2"> - {{OpenOrder[dtpc.DocType].total}}</span>
 						<input type="radio" name="shop-filter" />
 						<span class="custom-radio__checkmark"></span>
 					</label>

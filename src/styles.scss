@@ -1678,6 +1678,6 @@ direction:rtl;
 }
 
 
-.mat-option-text{
+.override-bidi .mat-option-text{
 	unicode-bidi: isolate-override;
 }

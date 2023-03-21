@@ -5,6 +5,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, Observable, Subscription, Subject, fromEvent, takeUntil } from 'rxjs';
 import getPasswordPin from 'src/app/Helpers/getPasswordPin';
+import { AllClients } from 'src/app/Interfaces/all-clients';
 import { ClientGoalsDisplay, ClientGoals } from 'src/app/Interfaces/goals';
 import { StoreService } from 'src/app/services/store.service';
 
@@ -16,8 +17,8 @@ import { StoreService } from 'src/app/services/store.service';
 export class PasswordForBypassComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute) {}
 
-	allClients = [];
-	allClients$ = new BehaviorSubject<ClientGoalsDisplay[]>(this.allClients);
+	allClients:AllClients[] = [];
+	allClients$ = new BehaviorSubject<AllClients[]>(this.allClients);
 	year = new Date().getFullYear();
 	month = new Date().getMonth();
 	shouldShowAgentSelectPopup = false;
@@ -84,6 +85,9 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 			this._ss.GetAllClients().subscribe({
 				next: (res: any) => {
 					this.allClients = res.recordset;
+					if (this.company){
+						this.allClients = this.allClients.filter(ac => ac.company == this.company)
+					}
 					this.allClients$.next(this.allClients);
 					this.Loading = false;
 					console.log(this.allClients);
@@ -91,6 +95,9 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 			});
 		} else {
 			this.allClients = JSON.parse(decompress(clientsFromStorage));
+			if (this.company){
+				this.allClients = this.allClients.filter(ac => ac.company == this.company)
+			}
 			this.allClients$.next(this.allClients);
 			this.Loading = false;
 			console.log(this.allClients);

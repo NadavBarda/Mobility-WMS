@@ -358,7 +358,7 @@
 									</h2>
 									<h2 class="product-detail__item-title">
 										{{ ap.Product_Name }}
-										<div class="product-detail__item-title-packaging" (click)="GetItemPackOptions(ap.ProductId, $event)" *ngIf="ap.qt === 0 || ap.qt === 2">
+										<div class="product-detail__item-title-packaging" (click)="GetItemPackOptions(ap.ProductId, $event)" *ngIf="(ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || ap.ItemPack">
 											{{ ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? ap.Unit : 'באריזה ' + ap.ItemPack }}
 										</div>
 										<div class="product-detail__item-title-packaging" *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{ ap.ItemPack * ap.NetPrice | number : '1.0-2' }}</div>
@@ -820,7 +820,7 @@
 									</h2>
 									<h1 class="product-detail__item-title">
 										{{ ap.Product_Name }}
-										<div class="product-detail__item-title-packaging" (click)="GetItemPackOptions(ap.ProductId, $event)" *ngIf="ap.qt === 0 || ap.qt === 2">
+										<div class="product-detail__item-title-packaging" (click)="GetItemPackOptions(ap.ProductId, $event)" *ngIf="(ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || ap.ItemPack">
 											{{ ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? ap.Unit : 'באריזה ' + ap.ItemPack }}
 										</div>
 										<div class="product-detail__item-title-packaging" *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{ ap.ItemPack * ap.NetPrice | number : '1.0-2' }}</div>
@@ -1562,7 +1562,7 @@
 							</div>
 							<h2 class="order-product__item-title" style="height: 40px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1' && _ss.CustomerInformation.SeeBarcode !== '2'">
 								{{ product.Product_Name }}
-								<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="product.qt === 0 || product.qt === 2">
+								<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack">
 									{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
 								</div>
 							</h2>
@@ -1894,7 +1894,7 @@
 							</div>
 							<h2 class="order-product__item-title" style="height: 40px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
 								{{ product.Product_Name }}
-								<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="product.qt === 0 || product.qt === 2">
+								<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack">
 									{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
 								</div>
 							</h2>
@@ -2226,7 +2226,7 @@
 								</div>
 								<h2 class="order-product__item-title" style="height: 50px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
 									{{ product.Product_Name.toString().slice(0, 39) }}
-									<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="product.qt === 0 || product.qt === 2">
+									<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack">
 										{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
 									</div>
 								</h2>
@@ -2617,7 +2617,7 @@
 								</div>
 								<h2 class="order-product__item-title" style="height: 50px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
 									{{ product.Product_Name.toString().slice(0, 39) }}
-									<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="product.qt === 0 || product.qt === 2">
+									<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack">
 										{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
 									</div>
 								</h2>
@@ -3484,16 +3484,16 @@
 								[ngStyle]="{margin: _ss.CustomerInformation.HasSpecials === '1' ? '28px 0 0 0' : null}"
 								*ngIf="_ss.CustomerInformation.ShowInlineProduct !== '2'; else alternativeInlineBlock"
 								(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)">
-								{{  !product.SpecialID ? product.Product_Name.toString().slice(0, product.qt === 0 || product.qt === 2 ? 60 : 90)  : ''}}
-								<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="product.qt === 0 || product.qt === 2">
+								{{  !product.SpecialID ? product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? 60 : 90)  : ''}}
+								<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack">
 									{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
 								</div>
 							</h2>
 							<ng-template #alternativeInlineBlock>
 								<div class="order-product__item-title-alternative">
 									<div class="order-product__item-title-alternative-right order-product__item-title">
-										{{ product.Product_Name.toString().slice(0, product.qt === 0 || product.qt === 2 ? 60 : 90) }}
-										<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="product.qt === 0 || product.qt === 2">
+										{{ product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? 60 : 90) }}
+										<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack">
 											{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
 										</div>
 									</div>
@@ -3851,7 +3851,7 @@
 							(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
 							>
 								{{ product.Product_Name }}
-								<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="product.qt === 0 || product.qt === 2">
+								<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack">
 									{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
 								</div>
 							</h2>
@@ -4159,8 +4159,8 @@
 							<h2 class="order-product__item-title"
 							[ngStyle]="{margin: _ss.CustomerInformation.HasSpecials === '1' ? '28px 0 0 0' : null}"
 							>
-								{{ product.Product_Name.toString().slice(0, product.qt === 0 || product.qt === 2 ? 60 : 90) }}
-								<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="product.qt === 0 || product.qt === 2">
+								{{ product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? 60 : 90) }}
+								<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack">
 									{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
 								</div>
 							</h2>
