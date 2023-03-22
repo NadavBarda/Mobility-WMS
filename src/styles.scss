@@ -1659,7 +1659,15 @@ direction:rtl;
 
 .report-dashboard{
   & .container{
-    background:var(--main-color)
+    background:var(--main-color);
+    &::-webkit-scrollbar {
+      background: transparent;
+      width:8px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: var(--main-color);
+      border-radius:10px;
+  }
   }
 }
 

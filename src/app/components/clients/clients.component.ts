@@ -2418,9 +2418,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	BackArrowPop = true;
 	OrderInProgressLine;
 
-	timeLeft: number = 60;
-	interval;
-
 	ResForConfirmedOrder;
 
 	SendingTeuda() {
@@ -2496,14 +2493,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			this.OrderInProgressLine = 'מכין נתונים';
 
-			this.interval = setInterval(() => {
-				if (this.timeLeft > 0) {
-					this.timeLeft--;
-				} else {
-					this.timeLeft = 60;
-				}
-			}, 1000);
-
 			this.BackArrowPop = false;
 			setTimeout(() => {
 				if (this.orderError === false && this.OrderGood === false) {
@@ -2513,7 +2502,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.BackArrowPop = true;
 					this._ss.OrderInProcess = false;
 				}
-			}, 60000);
+			}, 1000 * 60 * 3);
 
 			if (localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
 				this.HearaNewOrder = localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
@@ -2992,14 +2981,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			this.OrderInProgressLine = 'מכין נתונים';
 
-			this.interval = setInterval(() => {
-				if (this.timeLeft > 0) {
-					this.timeLeft--;
-				} else {
-					this.timeLeft = 60;
-				}
-			}, 1000);
-
 			this.BackArrowPop = false;
 			setTimeout(() => {
 				if (this.orderError === false && this.OrderGood === false) {
@@ -3009,7 +2990,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.BackArrowPop = true;
 					this._ss.OrderInProcess = false;
 				}
-			}, 60000);
+			}, 1000 * 60 * 3);
 
 			if (localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
 				this.HearaNewOrder = localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);

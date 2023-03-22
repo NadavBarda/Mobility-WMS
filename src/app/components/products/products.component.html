@@ -104,6 +104,7 @@
 						{{ _ss.DocTypeName }} - <span [ngStyle]="{ color: Mode ? 'green' : 'red' }">{{ Mode ? 'ONLINE' : 'OFFLINE' }}</span>
 					</div>
 					<div class="order-gray__title">{{ _ss.OneClientInfo?.Client_Name }}</div>
+					<div class="order-gray__title"><span>סה"כ אריזות: {{totalQuantities.packQuantity}}</span> |<span> סה"כ יחידות: {{totalQuantities.quantity}}</span></div>
 				</div>
 			</div>
 		</section>
@@ -464,7 +465,7 @@
 															[attr.id]="'Arizot' + ap.ProductId"
 															formControlName="Arizot"
 															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
-															[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities ? null : ap.isPartOfSpecial || ap.qt === 1 || ap.qt === 3 || null"
+															[attr.disabled]=" shouldOverrideAgentProductQuantities ? null :  ap.qt === 1 || ap.qt === 3 || null"
 															style="font-size: 15px; font-weight: bold; border: #38d88b solid 1px; width: 50px" />
 													</form>
 												</div>
@@ -481,7 +482,7 @@
 															[attr.id]="'Yehidot' + ap.ProductId"
 															formControlName="Yehidot"
 															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
-															[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities ? null : ap.isPartOfSpecial || ap.qt === 1 || ap.qt === 2 || null"
+															[attr.disabled]=" shouldOverrideAgentProductQuantities ? null :  ap.qt === 1 || ap.qt === 2 || null"
 															style="font-size: 15px; font-weight: bold; border: #38d88b solid 1px; width: 50px" />
 													</form>
 												</div>
@@ -583,7 +584,7 @@
 														style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 														[attr.disabled]="
-															!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities
+															 shouldOverrideAgentProductQuantities
 																? null
 																: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 																? true
@@ -625,7 +626,7 @@
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 														style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 														[attr.disabled]="
-															!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities
+															 shouldOverrideAgentProductQuantities
 																? null
 																: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 																? true
@@ -645,7 +646,7 @@
 														id="Bonusqty{{ ap.ProductId }}"
 														style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
-														[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities ? null : shouldDisableChangingInputs ? true : ap.BB === 1 || null" />
+														[attr.disabled]=" shouldOverrideAgentProductQuantities ? null : shouldDisableChangingInputs ? true : ap.BB === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -676,7 +677,7 @@
 										</div>
 									</div>
 
-									<div class="order-product__item-present-block order-product__item-present-block_big">
+									<div class="order-product__item-present-block order-product__item-present-block_big" *ngIf="_ss.CustomerInformation.TeudaItemRemark !== '1' || !isB2BAgent">
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
 											<form [formGroup]="form" (keyup)="HearaProduct(ap)">
 												<input
@@ -919,7 +920,7 @@
 															id="Arizot{{ ap.ProductId }}"
 															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 															formControlName="Arizot"
-															[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities ? null : ap.isPartOfSpecial || ap.qt === 1 || ap.qt === 3 || null"
+															[attr.disabled]=" shouldOverrideAgentProductQuantities ? null :  ap.qt === 1 || ap.qt === 3 || null"
 															style="font-size: 23px; font-weight: bold; border: #38d88b solid 1px; width: 70px; height: 30px" />
 													</form>
 												</div>
@@ -937,7 +938,7 @@
 															formControlName="Yehidot"
 															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 															style="font-size: 23px; font-weight: bold; border: #38d88b solid 1px; width: 70px; height: 30px"
-															[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities ? null : ap.isPartOfSpecial || ap.qt === 1 || ap.qt === 2 || null" />
+															[attr.disabled]=" shouldOverrideAgentProductQuantities ? null :  ap.qt === 1 || ap.qt === 2 || null" />
 													</form>
 												</div>
 											</div>
@@ -1037,7 +1038,7 @@
 														id="ChangePrice{{ ap.ProductId }}"
 														style="width: 100px !important; height: 40px; margin-left: 2px"
 														[attr.disabled]="
-															!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities
+															 shouldOverrideAgentProductQuantities
 																? null
 																: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 																? true
@@ -1079,7 +1080,7 @@
 														id="ChangeDiscount{{ ap.ProductId }}"
 														style="width: 100px; height: 40px; margin-left: 2px"
 														[attr.disabled]="
-															!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities
+															 shouldOverrideAgentProductQuantities
 																? null
 																: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 																? true
@@ -1099,7 +1100,7 @@
 														id="Bonusqty{{ ap.ProductId }}"
 														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 														style="width: 100px; height: 40px; margin-left: 2px"
-														[attr.disabled]="!ap.isPartOfSpecial && shouldOverrideAgentProductQuantities ? null : shouldDisableChangingInputs ? true : ap.BB === 1 || null" />
+														[attr.disabled]=" shouldOverrideAgentProductQuantities ? null : shouldDisableChangingInputs ? true : ap.BB === 1 || null" />
 												</form>
 											</div>
 										</div>
@@ -1130,7 +1131,7 @@
 										</div>
 									</div>
 
-									<div class="order-product__item-present-block order-product__item-present-block_big" style="padding-bottom: 15px">
+									<div class="order-product__item-present-block order-product__item-present-block_big" style="padding-bottom: 15px" *ngIf="_ss.CustomerInformation.TeudaItemRemark !== '1' || !isB2BAgent">
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
 											<form [formGroup]="form" (keyup)="HearaProduct(ap)">
 												<input
@@ -1497,7 +1498,7 @@
 				</div>
 				<!-- end markup for product detail popup -->
 				<cdk-virtual-scroll-viewport itemSize="644" class="example-viewport" *ngIf="productType === viewTypes.Big && windowWidth < 768">
-					<div class="order-product order-product_big" *ngIf="productType === viewTypes.Big" [style]="filterSortActive ? 'top:237px' : ''">
+					<div class="order-product order-product_big" *ngIf="productType === viewTypes.Big" [style]="filterSortActive ? 'top:253px' : ''">
 						<div
 							class="order-product__item"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
@@ -1506,7 +1507,7 @@
 							[attr.id]="'Product' + product.ProductId">
 							<div
 								class="order-product__item-present"
-								[ngClass]="{ active: product.TeudaBonusQuantity, 'invalid-color': product.isPartOfSpecial }"
+								[ngClass]="{ active: product.TeudaBonusQuantity }"
 								*ngIf="product.present && product.present.icon && !isB2BAgent"
 								style="font-size: larger">
 								+<span [attr.id]="'Bonus' + product.ProductId">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }}</span>
@@ -1611,7 +1612,7 @@
 											class="order-product__item-info-count-input"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
-											[ngClass]="{ active: product.TeudaPackQuantity, 'invalid-color': product.isPartOfSpecial }"
+											[ngClass]="{ active: product.TeudaPackQuantity }"
 											style="font-weight: 700; font-size: 20px">
 											{{ product.TeudaPackQuantity }}
 										</div>
@@ -1663,7 +1664,7 @@
 											class="order-product__item-info-count-input"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
 											*ngIf="product.qt === 0 || product.qt === 3"
-											[ngClass]="{ active: product.TeudaQuantity, 'invalid-color': product.isPartOfSpecial }"
+											[ngClass]="{ active: product.TeudaQuantity }"
 											style="font-weight: 700; font-size: 20px">
 											{{ product.TeudaQuantity }}
 										</div>
@@ -1731,7 +1732,7 @@
 													[attr.id]="'ChangePrice' + product.ProductId"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 													[attr.disabled]="
-														!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
+														 shouldOverrideAgentProductQuantities
 															? null
 															: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 															? true
@@ -1772,7 +1773,7 @@
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 													[attr.disabled]="
-														!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
+														 shouldOverrideAgentProductQuantities
 															? null
 															: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 															? true
@@ -1791,7 +1792,7 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities ? null : shouldDisableChangingInputs ? true : product.BB === 1 || null" />
+													[attr.disabled]=" shouldOverrideAgentProductQuantities ? null : shouldDisableChangingInputs ? true : product.BB === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -1803,7 +1804,7 @@
 									</div>
 								</div>
 								<div class="order-product__item-present-row row" *ngIf="addComment">
-									<div class="order-product__item-present-block order-product__item-present-block_big">
+									<div class="order-product__item-present-block order-product__item-present-block_big" *ngIf="_ss.CustomerInformation.TeudaItemRemark !== '1' || !isB2BAgent">
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
 											<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
 												<input type="text" placeholder="{{ product.Heara }}" formControlName="HearaForProduct" maxlength="99" />
@@ -1828,7 +1829,7 @@
 					[itemSize]="_ss.CustomerInformation.SeeProductName !== '1' ? 644 : 604"
 					class="example-viewport"
 					*ngIf="productType === viewTypes.Big && windowWidth >= 768"
-					[style]="filterSortActive ? 'top:285px' : ''">
+					[style]="filterSortActive ? 'top:301px' : ''">
 					<div class="order-product order-product_big" *ngIf="productType === viewTypes.Big">
 						<div
 							class="order-product__item"
@@ -1838,7 +1839,7 @@
 							id="Product{{ product.ProductId }}">
 							<div
 								class="order-product__item-present"
-								[ngClass]="{ active: product.TeudaBonusQuantity, 'invalid-color': product.isPartOfSpecial }"
+								[ngClass]="{ active: product.TeudaBonusQuantity }"
 								*ngIf="product.present && product.present.icon && !isB2BAgent"
 								style="font-size: larger">
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }}</span>
@@ -1943,7 +1944,7 @@
 											class="order-product__item-info-count-input"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
-											[ngClass]="{ active: product.TeudaPackQuantity, 'invalid-color': product.isPartOfSpecial }"
+											[ngClass]="{ active: product.TeudaPackQuantity }"
 											style="font-weight: 700; font-size: 20px">
 											{{ product.TeudaPackQuantity }}
 										</div>
@@ -1995,7 +1996,7 @@
 											class="order-product__item-info-count-input"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
 											*ngIf="product.qt === 0 || product.qt === 3"
-											[ngClass]="{ active: product.TeudaQuantity, 'invalid-color': product.isPartOfSpecial }"
+											[ngClass]="{ active: product.TeudaQuantity }"
 											style="font-weight: 700; font-size: 20px">
 											{{ product.TeudaQuantity }}
 										</div>
@@ -2065,7 +2066,7 @@
 													id="ChangePrice{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 													[attr.disabled]="
-														!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
+														 shouldOverrideAgentProductQuantities
 															? null
 															: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 															? true
@@ -2106,7 +2107,7 @@
 													id="ChangeDiscount{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 													[attr.disabled]="
-														!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
+														 shouldOverrideAgentProductQuantities
 															? null
 															: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 															? true
@@ -2125,7 +2126,7 @@
 													formControlName="Bonus"
 													id="Bonusqty{{ product.ProductId }}"
 													style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-													[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities ? null : shouldDisableChangingInputs ? true : product.BB === 1 || null" />
+													[attr.disabled]=" shouldOverrideAgentProductQuantities ? null : shouldDisableChangingInputs ? true : product.BB === 1 || null" />
 											</form>
 										</div>
 									</div>
@@ -2137,7 +2138,7 @@
 									</div>
 								</div>
 								<div class="order-product__item-present-row row" *ngIf="addComment">
-									<div class="order-product__item-present-block order-product__item-present-block_big">
+									<div class="order-product__item-present-block order-product__item-present-block_big" *ngIf="_ss.CustomerInformation.TeudaItemRemark !== '1' || !isB2BAgent">
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
 											<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
 												<input type="text" placeholder="{{ product.Heara }}" formControlName="HearaForProduct" maxlength="99" />
@@ -2155,17 +2156,17 @@
 							</div>
 						</div>
 					</div>
-					<div style="height: 350px"></div>
+					<div style="height: 150px"></div>
 				</cdk-virtual-scroll-viewport>
 
 				<cdk-virtual-scroll-viewport
 					itemSize="{{ 588 }}"
 					class="example-viewport"
-					*ngIf="productType === setProductMediumView() && AllProductsSearch.length >= 2500"
-					minBufferPx="{{ 588 * productsPerRowMedium * productsPerRowMedium }}"
-					maxBufferPx="{{ 588 * productsPerRowMedium * productsPerRowMedium * productsPerRowMedium }}"
-					[style]="filterSortActive ? 'top:285px' : ''">
-					<div class="order-product order-product_medium" *ngIf="productType === setProductMediumView()">
+					*ngIf="productType === setProductMediumView()"
+					minBufferPx="{{ 588 * 2 }}"
+					maxBufferPx="{{ 588 * 6 }}"
+					[style]="filterSortActive ? 'top:301px' : ''">
+					<div class="order-product order-product_medium order-product_medium_over2500" *ngIf="productType === setProductMediumView()">
 						<div class="product-row" *cdkVirtualFor="let row of AllProducts | toMatrix : productsPerRowMedium; let idx = index">
 							<div
 								class="order-product__item"
@@ -2175,7 +2176,7 @@
 								id="Product{{ product.ProductId }}">
 								<div
 									class="order-product__item-present"
-									[ngClass]="{ active: product.TeudaBonusQuantity, 'invalid-color': product.isPartOfSpecial }"
+									[ngClass]="{ active: product.TeudaBonusQuantity }"
 									*ngIf="product.present && product.present.icon && !isB2BAgent"
 									style="font-size: larger">
 									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -2290,398 +2291,6 @@
 										</div>
 									</div>
 									<div
-										class="order-product__item-count order-product__item-count_margin justify-align-center bigger-font"
-										(click)="openSelectMlay(productsPerRowMedium * idx + +i)"
-										*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'StockToggle2' : ShowMlay[productsPerRowMedium * idx + +i] : Admin">
-										<div class="order-product__item-count margin-bottom">
-											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
-											<div class="order-product__item-count-text">מלאי</div>
-											<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': product.Stock <= 0 }">
-												{{ product.Stock | number : '1.0-2' : 'en-US' }}
-											</div>
-										</div>
-										<div
-											class="order-product__item-count"
-											*ngIf="
-												_ss.CustomerInformation.SeeBarcode !== '1' &&
-												_ss.CustomerInformation.SeeBarcode !== '4' &&
-												_ss.CustomerInformation.SeeBarcode !== '5' &&
-												(_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3') &&
-												!isB2BLeasing
-											">
-											<div class="order-product__item-info-title" *ngIf="_ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.SeeBarcode !== '6'">ברקוד:</div>
-											<div class="order-product__item-info-number" *ngIf="_ss.CustomerInformation.SeeBarcode !== '2'">
-												{{ product.ItemBarcode }}
-											</div>
-											<div class="order-product__item-info-title" style="color: blue" *ngIf="_ss.CustomerInformation.SeeBarcode === '2'">
-												{{ product.RE.split(':')[0] + ': ' }}
-											</div>
-											<div class="order-product__item-info-number" style="color: blue" *ngIf="_ss.CustomerInformation.SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
-										</div>
-									</div>
-									<div
-										class="order-product__item-count order-product__item-count_margin justify-align-center bigger-font"
-										*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser' : false : Admin">
-										<div class="order-product__item-count margin-bottom">
-											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
-											<div class="order-product__item-count-text">מלאי</div>
-											<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': product.Stock <= 0 }">
-												{{ product.Stock | number : '1.0-2' : 'en-US' }}
-											</div>
-										</div>
-										<div
-											class="order-product__item-count"
-											*ngIf="
-												_ss.CustomerInformation.SeeBarcode !== '1' &&
-												_ss.CustomerInformation.SeeBarcode !== '4' &&
-												_ss.CustomerInformation.SeeBarcode !== '5' &&
-												(_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3') &&
-												!isB2BLeasing
-											">
-											<div class="order-product__item-info-title" *ngIf="_ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.SeeBarcode !== '6'">ברקוד:</div>
-											<div class="order-product__item-info-number" *ngIf="_ss.CustomerInformation.SeeBarcode !== '2'">
-												{{ product.ItemBarcode }}
-											</div>
-											<div class="order-product__item-info-title" style="color: blue" *ngIf="_ss.CustomerInformation.SeeBarcode === '2'">
-												{{ product.RE.split(':')[0] + ': ' }}
-											</div>
-											<div class="order-product__item-info-number" style="color: blue" *ngIf="_ss.CustomerInformation.SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
-										</div>
-									</div>
-									<div
-										class="order-product__item-price"
-										(click)="showPresentContent(productsPerRowMedium * idx + +i)"
-										*ngIf="_ss.CustomerInformation.ShowProduct !== '5' && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing">
-										<div class="order-product__item-price-title">מחיר</div>
-										<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': product.NetPrice !== product.ShowPrice }">
-											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
-										</div>
-									</div>
-									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.ShowProduct === '5'">
-										<div class="order-product__item-count-text">קוד:</div>
-										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
-									</div>
-								</div>
-								<div class="order-product__item-block">
-									<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot === true">
-										<h3 class="order-product__item-info-count-title">אריזות</h3>
-										<div class="order-product__item-info-count-box">
-											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="ArizotPlus(product)"></button>
-											<div
-												class="order-product__item-info-count-input"
-												(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
-												*ngIf="product.qt === 0 || product.qt === 2"
-												[ngClass]="{ active: product.TeudaPackQuantity, 'invalid-color': product.isPartOfSpecial }"
-												style="font-weight: 700; font-size: 20px">
-												{{ product.TeudaPackQuantity }}
-											</div>
-											<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 3" style="font-weight: 700; font-size: 20px; color: red">
-												{{ product.TeudaPackQuantity }}
-											</div>
-											<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)"></button>
-										</div>
-									</div>
-									<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
-										<h3 class="order-product__item-info-count-title">יחידות</h3>
-										<div class="order-product__item-info-count-box">
-											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
-											<div
-												class="order-product__item-info-count-input"
-												(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
-												*ngIf="product.qt === 0 || product.qt === 3"
-												[ngClass]="{ active: product.TeudaQuantity, 'invalid-color': product.isPartOfSpecial }"
-												style="font-weight: 700; font-size: 20px">
-												{{ product.TeudaQuantity }}
-											</div>
-											<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 2" style="font-weight: 700; font-size: 20px; color: red">
-												{{ product.TeudaQuantity }}
-											</div>
-											<button class="order-product__item-info-count-button" (click)="YehidotMinus(product)"></button>
-										</div>
-									</div>
-								</div>
-								<div
-									class="order-product__item-block order-product__item-block_present"
-									id="{{ 'product-present-' + i }}"
-									*ngIf="product.present.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing">
-									<div class="order-product__item-present-row row">
-										<div class="order-product__item-present-block">
-											<div class="order-product__item-present-block-title" (click)="Mehiron(product)">מחירון</div>
-											<div class="order-product__item-present-block-price">{{ product.ShowPrice }}</div>
-										</div>
-										<div class="order-product__item-present-block" (click)="ChangePriceClickLastPriceFunction(product, 'price')" *ngIf="!isB2BAgent">
-											<div class="order-product__item-present-block-title">מח אחרון</div>
-											<div class="order-product__item-present-block-price">{{ product.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
-										</div>
-										<div
-											class="order-product__item-present-block"
-											(click)="ChangePriceClickLastPriceFunction(product, 'discount')"
-											*ngIf="!isB2BAgent && _ss.CustomerInformation.CustChangeCss === '0'">
-											<div class="order-product__item-present-block-title">{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר בדיקה' : 'הנחה אחרונה' }}</div>
-											<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' }">
-												{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
-											</div>
-										</div>
-										<div
-											class="order-product__item-present-block"
-											(click)="ChangePriceClickLastPriceFunctionMinPrice(product)"
-											*ngIf="!isB2BAgent && _ss.CustomerInformation.CustChangeCss === '1'">
-											<div class="order-product__item-present-block-title">מחיר מינימום</div>
-											<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
-										</div>
-										<div class="order-product__item-present-block" *ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
-											<div class="order-product__item-present-block-title">רווחיות שורה</div>
-											<div class="order-product__item-present-block-price no-price">
-												{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
-											</div>
-										</div>
-										<ng-template #remarkElseBlock>
-											<div class="order-product__item-present-block order-product__item-present-block_icon" [ngClass]="{ 'order-product__item-present-block_active': addComment }">
-												<div class="order-product__item-present-block-title">הערה</div>
-												<div class="order-product__item-present-block-icon image" (click)="addComment = true">
-													<img src="/assets/images/order/comment-active-icon.svg" alt="icon" />
-												</div>
-											</div>
-										</ng-template>
-									</div>
-									<div class="order-product__item-present-row row">
-										<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
-											<div class="order-product__item-present-block-title">מחיר</div>
-											<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
-												<form [formGroup]="form" (keyup)="ChangePriceFunction(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
-													<input
-														type="number"
-														placeholder="{{ product.Price | number : '1.0-2' : 'en-US' }}"
-														formControlName="ChangePrice"
-														id="ChangePrice{{ product.ProductId }}"
-														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="
-															!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
-																? null
-																: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
-																? true
-																: product.BP === 1 || null
-														" />
-												</form>
-											</div>
-										</div>
-										<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
-											<div class="order-product__item-present-block-title">הנחה</div>
-											<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
-												<form
-													[formGroup]="form"
-													(keyup)="
-														ChangeDiscountFunction(
-															product.Stock,
-															product.ProductId,
-															product.Product_Name,
-															product.Price,
-															product.ItemPack,
-															product.ItemBarcode,
-															product.MinPrice,
-															product.NetPrice,
-															product.ItemPicName,
-															product.BD,
-															product.BP,
-															product.BM,
-															product.qt,
-															product.BS,
-															product.ItemExtra5
-														)
-													"
-													(keyup.enter)="CloseKeybord(product.ProductId, i)">
-													<input
-														type="number"
-														placeholder="{{ product.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
-														formControlName="ChangeDiscount"
-														id="ChangeDiscount{{ product.ProductId }}"
-														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="
-															!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
-																? null
-																: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
-																? true
-																: product.BD === 1 || null
-														" />
-												</form>
-											</div>
-										</div>
-										<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
-											<div class="order-product__item-present-block-title">בונוס</div>
-											<div [ngClass]="{ 'bonus-input': product.TeudaBonusQuantity }" class="order-product__item-present-block-input order-product__item-present-block-input_active">
-												<form [formGroup]="form" (keyup)="Bonus(product)" (keyup.enter)="CloseKeybord(product.ProductId, productsPerRowMedium * idx + +i)">
-													<input
-														type="number"
-														placeholder="{{ product.TeudaBonusQuantity }}"
-														formControlName="Bonus"
-														id="Bonusqty{{ product.ProductId }}"
-														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities ? null : shouldDisableChangingInputs ? true : product.BB === 1 || null" />
-												</form>
-											</div>
-										</div>
-										<div class="product-detail__item-price-block" *ngIf="_ss.SeeTotalPrice != 1">
-											<div class="product-detail__item-price-block-title">סכום שורה</div>
-											<div class="product-detail__item-price-block-number" id="RowPrice{{ product.ProductId }}">
-												{{ product.TeudaTotalRow | number : '1.0-2' : 'en-US' }}
-											</div>
-										</div>
-									</div>
-									<div class="order-product__item-present-row row" *ngIf="addComment">
-										<div class="order-product__item-present-block order-product__item-present-block_big">
-											<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
-												<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(product.ProductId, productsPerRowMedium * idx + +i)">
-													<input type="text" placeholder="{{ product.Heara }}" formControlName="HearaForProduct" maxlength="99" />
-												</form>
-											</div>
-										</div>
-									</div>
-									<div class="order-product__item-present-row row" *ngIf="addComment">
-										<div class="order-product__item-present-block order-product__item-present-block_big">
-											<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
-												<button class="order-product__item-present-block-button" (click)="addComment = false">סגור</button>
-											</div>
-										</div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<div style="height: 350px"></div>
-				</cdk-virtual-scroll-viewport>
-
-				<cdk-virtual-scroll-viewport
-					itemSize="{{ 588 }}"
-					class="example-viewport"
-					*ngIf="productType === setProductMediumView() && AllProductsSearch.length < 2500"
-					minBufferPx="{{ 588 * productsPerRowMedium }}"
-					maxBufferPx="{{ 588 * productsPerRowMedium * productsPerRowMedium * productsPerRowMedium * productsPerRowMedium }}"
-					[style]="filterSortActive ? 'top:285px' : ''">
-					<div class="order-product order-product_medium" *ngIf="productType === setProductMediumView()">
-						<div class="product-row" *cdkVirtualFor="let row of AllProducts | toMatrix : productsPerRowMedium; let idx = index">
-							<div
-								class="order-product__item"
-								*ngFor="let product of row; let i = index"
-								[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && isB2BAgent }"
-								style="touch-action: manipulation; min-height: 470px"
-								id="Product{{ product.ProductId }}">
-								<div
-									class="order-product__item-present"
-									[ngClass]="{ active: product.TeudaBonusQuantity, 'invalid-color': product.isPartOfSpecial }"
-									*ngIf="product.present && product.present.icon && !isB2BAgent"
-									style="font-size: larger">
-									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
-								</div>
-
-								<img src="../../../assets/images/ribbon.svg" *ngIf="product.inSpecial" (click)="openSpecialsPopupFiltered(product.inSpecial)"  style="width:200px;position:absolute;top:0;left:50%;transform:translateX(-50%)" />
-
-								<div
-									class="order-product__item-corner"
-									[attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder' + product.ProductId"
-									appGetBorderColor
-									[TeudaPackQuantity]="product.TeudaPackQuantity"
-									[TeudaQuantity]="product.TeudaQuantity"
-									[TeudaBonusQuantity]="product.TeudaBonusQuantity"
-									[NumOfTimes]="product.NumOfTimes"
-									[IC]="product.IC"></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent">
-									<mat-icon>unfold_more</mat-icon>
-								</button>
-
-								<div
-									class="order-product__remarks"
-									*ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'">
-									{{ product.RE }}
-								</div>
-								<div
-									*ngIf="SeeImages === 0"
-									class="order-product__item-info-count-image image"
-									(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
-									appSetCardStyle
-									size="med">
-									<img
-										src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
-										class="ItemPic"
-										crossorigin
-										fallbackSrc
-										alt="photo"
-										style="height: 100%; object-fit: contain; margin: auto" />
-								</div>
-								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product.ProductId, 0)" appSetCardStyle size="med">
-									<img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
-								</div>
-								<div
-									*ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'"
-									style="width: 99%; margin: auto; text-align: center">
-									{{ product.RE }}
-								</div>
-								<h2 class="order-product__item-title" style="height: 50px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
-									{{ product.Product_Name.toString().slice(0, 39) }}
-									<div class="order-product__item-title-packaging" (click)="GetItemPackOptions(product.ProductId, $event)" *ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack">
-										{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
-									</div>
-								</h2>
-								<div class="order-product__item-block" *ngIf="_ss.CustomerInformation.SeeProductId !== '1' && _ss.CustomerInformation.ShowProduct !== '5'">
-									<div class="order-product__item-count">
-										<div class="order-product__item-count-text">קוד:</div>
-										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
-									</div>
-								</div>
-								<div
-									class="order-product__item-block"
-									*ngIf="
-										(_ss.CustomerInformation.SeeBarcode !== '1' &&
-											!isB2BLeasing &&
-											_ss.CustomerInformation.SeeBarcode !== '4' &&
-											_ss.CustomerInformation.SeeBarcode !== '5' &&
-											_ss.CustomerInformation?.ShowProduct !== '2' &&
-											_ss.CustomerInformation?.ShowProduct !== '3') ||
-										_ss.CustNum === '10391' ||
-										_ss.CustNum === '10263'
-									">
-									<div class="order-product__item-count" *ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263'">
-										<div class="order-product__item-count-text">ת אחרון:</div>
-										<div class="order-product__item-count-number">{{ product.DocCreateDateDisplay }}</div>
-									</div>
-									<div
-										class="order-product__item-count"
-										*ngIf="_ss.CustomerInformation.SeeBarcode !== '1' && _ss.CustomerInformation.SeeBarcode !== '4' && _ss.CustomerInformation.SeeBarcode !== '5'">
-										<div class="order-product__item-info-title" *ngIf="_ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.SeeBarcode !== '6'">ברקוד:</div>
-										<div class="order-product__item-info-number" *ngIf="_ss.CustomerInformation.SeeBarcode !== '2'">
-											{{ product.ItemBarcode }}
-										</div>
-										<div class="order-product__item-info-title" style="color: blue" *ngIf="_ss.CustomerInformation.SeeBarcode === '2'">{{ product.RE.split(':')[0] + ': ' }}</div>
-										<div class="order-product__item-info-number" style="color: blue" *ngIf="_ss.CustomerInformation.SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
-									</div>
-								</div>
-								<div class="order-product__item-block">
-									<div
-										class="order-product__item-count order-product__item-count_margin flex-column"
-										(click)="openSelectMlay(productsPerRowMedium * idx + +i)"
-										*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'StockToggle1' : ShowMlay[productsPerRowMedium * idx + +i] : Admin">
-										<div class="order-product__item-count margin-bottom">
-											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
-										</div>
-										<div
-											class="order-product__item-count"
-											*ngIf="
-												_ss.CustomerInformation.SeeBarcode !== '1' &&
-												_ss.CustomerInformation.SeeBarcode !== '4' &&
-												_ss.CustomerInformation.SeeBarcode !== '5' &&
-												(_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3') &&
-												!isB2BLeasing
-											">
-											<div class="order-product__item-info-title" *ngIf="_ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.SeeBarcode !== '6'">ברקוד:</div>
-											<div class="order-product__item-info-number" *ngIf="_ss.CustomerInformation.SeeBarcode !== '2'">
-												{{ product.ItemBarcode }}
-											</div>
-											<div class="order-product__item-info-title" style="color: blue" *ngIf="_ss.CustomerInformation.SeeBarcode === '2'">
-												{{ product.RE.split(':')[0] + ': ' }}
-											</div>
-											<div class="order-product__item-info-number" style="color: blue" *ngIf="_ss.CustomerInformation.SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
-										</div>
-									</div>
-									<div
 										class="order-product__item-count order-product__item-count_margin flex-column justify-align-center bigger-font"
 										(click)="openSelectMlay(productsPerRowMedium * idx + +i)"
 										*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'StockToggle2' : ShowMlay[productsPerRowMedium * idx + +i] : Admin">
@@ -2712,7 +2321,7 @@
 										</div>
 									</div>
 									<div
-										class="order-product__item-count order-product__item-count_margin flex-column bigger-font"
+										class="order-product__item-count order-product__item-count_margin flex-column justify-align-center bigger-font"
 										*ngIf="product.BS | shouldStockShow : _ss.CustomerInformation.HideStock : 'productBrowser' : false : Admin">
 										<div class="order-product__item-count margin-bottom">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
@@ -2763,7 +2372,7 @@
 												class="order-product__item-info-count-input"
 												(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
 												*ngIf="product.qt === 0 || product.qt === 2"
-												[ngClass]="{ active: product.TeudaPackQuantity, 'invalid-color': product.isPartOfSpecial }"
+												[ngClass]="{ active: product.TeudaPackQuantity }"
 												style="font-weight: 700; font-size: 20px">
 												{{ product.TeudaPackQuantity }}
 											</div>
@@ -2781,7 +2390,7 @@
 												class="order-product__item-info-count-input"
 												(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
 												*ngIf="product.qt === 0 || product.qt === 3"
-												[ngClass]="{ active: product.TeudaQuantity, 'invalid-color': product.isPartOfSpecial }"
+												[ngClass]="{ active: product.TeudaQuantity }"
 												style="font-weight: 700; font-size: 20px">
 												{{ product.TeudaQuantity }}
 											</div>
@@ -2847,9 +2456,8 @@
 														formControlName="ChangePrice"
 														id="ChangePrice{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														*ngIf="product.BP === 1"
 														[attr.disabled]="
-															!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
+															 shouldOverrideAgentProductQuantities
 																? null
 																: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 																? true
@@ -2890,7 +2498,7 @@
 														id="ChangeDiscount{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
 														[attr.disabled]="
-															!product.isPartOfSpecial && shouldOverrideAgentProductQuantities
+															 shouldOverrideAgentProductQuantities
 																? null
 																: shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs
 																? true
@@ -2902,28 +2510,28 @@
 										<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 											<div class="order-product__item-present-block-title">בונוס</div>
 											<div [ngClass]="{ 'bonus-input': product.TeudaBonusQuantity }" class="order-product__item-present-block-input order-product__item-present-block-input_active">
-												<form [formGroup]="form" (keyup)="Bonus(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+												<form [formGroup]="form" (keyup)="Bonus(product)" (keyup.enter)="CloseKeybord(product.ProductId, productsPerRowMedium * idx + +i)">
 													<input
 														type="number"
 														placeholder="{{ product.TeudaBonusQuantity }}"
 														formControlName="Bonus"
 														id="Bonusqty{{ product.ProductId }}"
 														style="width: 55px; height: 30px; font-size: 15px"
-														[attr.disabled]="!product.isPartOfSpecial && shouldOverrideAgentProductQuantities ? null : shouldDisableChangingInputs ? true : product.BB === 1 || null" />
+														[attr.disabled]=" shouldOverrideAgentProductQuantities ? null : shouldDisableChangingInputs ? true : product.BB === 1 || null" />
 												</form>
 											</div>
 										</div>
 										<div class="product-detail__item-price-block" *ngIf="_ss.SeeTotalPrice != 1">
 											<div class="product-detail__item-price-block-title">סכום שורה</div>
 											<div class="product-detail__item-price-block-number" id="RowPrice{{ product.ProductId }}">
-												{{ product.TeudaTotalRow }}
+												{{ product.TeudaTotalRow | number : '1.0-2' : 'en-US' }}
 											</div>
 										</div>
 									</div>
 									<div class="order-product__item-present-row row" *ngIf="addComment">
-										<div class="order-product__item-present-block order-product__item-present-block_big">
+										<div class="order-product__item-present-block order-product__item-present-block_big" *ngIf="_ss.CustomerInformation.TeudaItemRemark !== '1' || !isB2BAgent">
 											<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
-												<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+												<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(product.ProductId, productsPerRowMedium * idx + +i)">
 													<input type="text" placeholder="{{ product.Heara }}" formControlName="HearaForProduct" maxlength="99" />
 												</form>
 											</div>
@@ -2940,7 +2548,6 @@
 							</div>
 						</div>
 					</div>
-					<div style="height: 350px"></div>
 				</cdk-virtual-scroll-viewport>
 
 				<cdk-virtual-scroll-viewport
@@ -2949,7 +2556,7 @@
 					*ngIf="productType === setProductSmallView() && windowWidth < 768 && SeeImagesGeneral === 0"
 					minBufferPx="{{ (!(_ss.CustomerInformation.ShowProduct | showProduct) ? 330 : 200) * 2 * 2 }}"
 					maxBufferPx="{{ (!(_ss.CustomerInformation.ShowProduct | showProduct) ? 330 : 200) * 2 * 2 * 2 * 2 }}"
-					[style]="filterSortActive ? 'top:237px' : ''">
+					[style]="filterSortActive ? 'top:253px' : ''">
 					<div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
 						<div class="product-row product-row__small" *cdkVirtualFor="let row of AllProducts | toMatrix : 2; let idx = index">
 							<div
@@ -3061,7 +2668,7 @@
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
-									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' && _ss.CustomerInformation.ShowProduct !== '11'">
+									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' && _ss.CustomerInformation.ShowProduct !== '11' && _ss.CustomerInformation.BonusDisplay !== '1'">
 										<div class="order-product__item-count-number" style="color: green">אר :{{ product.TeudaPackQuantity }} \ יח :{{ product.TeudaQuantity }}</div>
 									</div>
 									<div
@@ -3146,7 +2753,7 @@
 							</div>
 						</div>
 					</div>
-					<div style="height: 350px"></div>
+					<div style="height: 150px"></div>
 				</cdk-virtual-scroll-viewport>
 
 				<cdk-virtual-scroll-viewport
@@ -3155,7 +2762,7 @@
 					*ngIf="productType === setProductSmallView() && windowWidth >= 768"
 					minBufferPx="0"
 					maxBufferPx="{{ 402 * 3 * 3 * 3 }}"
-					[style]="filterSortActive ? 'top:285px' : ''">
+					[style]="filterSortActive ? 'top:301px' : ''">
 					<div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
 						<div class="product-row product-row__small" *cdkVirtualFor="let row of AllProducts | toMatrix : 3; let idx = index">
 							<div
@@ -3262,7 +2869,7 @@
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
-									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation?.ShowProduct !== '1'">
+									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation?.ShowProduct !== '1' && _ss.CustomerInformation.BonusDisplay !== '1'">
 										<div class="order-product__item-count-number" style="color: green">אר :{{ product.TeudaPackQuantity }} \ יח :{{ product.TeudaQuantity }}</div>
 									</div>
 									<div
@@ -3309,7 +2916,7 @@
 					*ngIf="productType === setProductSmallView() && windowWidth < 768 && SeeImagesGeneral === 1"
 					minBufferPx="{{ 330 * 2 * 2 }}"
 					maxBufferPx="{{ 250 * 2 * 2 * 2 * 2 }}"
-					[style]="filterSortActive ? 'top:237px' : ''">
+					[style]="filterSortActive ? 'top:253px' : ''">
 					<div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
 						<div class="product-row" *cdkVirtualFor="let row of AllProducts | toMatrix : 2; index as idx">
 							<div
@@ -3387,7 +2994,7 @@
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
-									<div class="order-product__item-count">
+									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.BonusDisplay !== '1'">
 										<div class="order-product__item-count-number" style="color: green">אר :{{ product.TeudaPackQuantity }} \ יח :{{ product.TeudaQuantity }}</div>
 									</div>
 									<div
@@ -3434,7 +3041,7 @@
 					[itemSize]="_ss.CustomerInformation.ShowInlineProduct === '1' || _ss.CustomerInformation.ShowInlineProduct === '2' ? 156 : 276"
 					class="example-viewport"
 					*ngIf="productType === viewTypes.Inline && windowWidth < 768 && SeeImagesGeneral === 0"
-					[style]="filterSortBlock ? 'top:237px' : ''">
+					[style]="filterSortBlock ? 'top:253px' : ''">
 					<div class="order-product order-product_inline" *ngIf="productType === viewTypes.Inline && windowWidth < 768">
 						<div
 							class="order-product__item inline-under768-general0"
@@ -3778,7 +3385,7 @@
 									</div>
 								</div>
 								<div class="order-product__item-present-row row" *ngIf="addComment">
-									<div class="order-product__item-present-block order-product__item-present-block_big">
+									<div class="order-product__item-present-block order-product__item-present-block_big" *ngIf="_ss.CustomerInformation.TeudaItemRemark !== '1' || !isB2BAgent">
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
 											<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
 												<input type="text" placeholder="{{ product.Heara }}" formControlName="HearaForProduct" maxlength="99" />
@@ -3803,7 +3410,7 @@
 					itemSize="276"
 					class="example-viewport"
 					*ngIf="productType === viewTypes.Inline && windowWidth < 768 && SeeImagesGeneral === 1"
-					[style]="filterSortBlock ? 'top:237px' : ''">
+					[style]="filterSortBlock ? 'top:253px' : ''">
 					<div class="order-product order-product_inline" *ngIf="productType === viewTypes.Inline && windowWidth < 768">
 						<div
 							class="order-product__item inline-under768-general1"
@@ -4091,7 +3698,7 @@
 									</div>
 								</div>
 								<div class="order-product__item-present-row row" *ngIf="addComment">
-									<div class="order-product__item-present-block order-product__item-present-block_big">
+									<div class="order-product__item-present-block order-product__item-present-block_big" *ngIf="_ss.CustomerInformation.TeudaItemRemark !== '1' || !isB2BAgent">
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
 											<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
 												<input type="text" placeholder="{{ product.Heara }}" formControlName="HearaForProduct" maxlength="99" />
@@ -4112,7 +3719,7 @@
 					<div style="height: 350px"></div>
 				</cdk-virtual-scroll-viewport>
 
-				<cdk-virtual-scroll-viewport itemSize="309" class="example-viewport" *ngIf="productType === viewTypes.Inline && windowWidth >= 768" [style]="filterSortBlock ? 'top:285px' : ''">
+				<cdk-virtual-scroll-viewport itemSize="309" class="example-viewport" *ngIf="productType === viewTypes.Inline && windowWidth >= 768" [style]="filterSortBlock ? 'top:301px' : ''">
 					<div class="order-product order-product_inline" *ngIf="productType === viewTypes.Inline && windowWidth >= 768">
 						<div
 							class="order-product__item inline-over768"
@@ -4436,7 +4043,7 @@
 									</div>
 								</div>
 								<div class="order-product__item-present-row row" *ngIf="addComment">
-									<div class="order-product__item-present-block order-product__item-present-block_big">
+									<div class="order-product__item-present-block order-product__item-present-block_big" *ngIf="_ss.CustomerInformation.TeudaItemRemark !== '1' || !isB2BAgent">
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
 											<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
 												<input type="text" placeholder="{{ product.Heara }}" formControlName="HearaForProduct" maxlength="99" />

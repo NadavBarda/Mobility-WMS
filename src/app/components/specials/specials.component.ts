@@ -261,31 +261,31 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	handleEditExistingSpecial(id: Special['SpecialID']) {
-		const special = this.allSpecials.filter(item => item.SpecialID === id);
+	// handleEditExistingSpecial(id: Special['SpecialID']) {
+	// 	const special = this.allSpecials.filter(item => item.SpecialID === id);
 
-		this.currentlyEdittedSpecial = special;
+	// 	this.currentlyEdittedSpecial = special;
 
-		this.form.controls.Name.setValue(special[0].Name);
-		this.form.controls.StartDate.setValue(new Date(special[0].StartDate));
-		this.form.controls.StartDate.disable();
-		this.form.controls.EndDate.setValue(new Date(special[0].EndDate));
-		this.form.controls.EndDate.disable();
-		this.form.controls.Company.setValue(special[0].Company);
-		this.form.controls.Status.setValue(special[0].SpecialStatus);
-		this.form.controls.selectedProducts.setValue(
-			special.map(item => ({
-				...this.allProducts.find(product => product.ProductId === item.ProductID),
-				TeudaItemNetPrice: item.TeudaItemNetPrice,
-				TeudaQuantity: item.TeudaQuantity,
-				TeudaPackQuantity: item.TeudaPackQuantity,
-				TeudaBonusQuantity: item.TeudaBonusQuantity,
-				ID: item.ID,
-			})),
-		);
-		this.isEdittingSpecial = true;
-		this.showHideFilterPopup(true);
-	}
+	// 	this.form.controls.Name.setValue(special[0].Name);
+	// 	this.form.controls.StartDate.setValue(new Date(special[0].StartDate));
+	// 	this.form.controls.StartDate.disable();
+	// 	this.form.controls.EndDate.setValue(new Date(special[0].EndDate));
+	// 	this.form.controls.EndDate.disable();
+	// 	this.form.controls.Company.setValue(special[0].Company);
+	// 	this.form.controls.Status.setValue(special[0].SpecialStatus);
+	// 	this.form.controls.selectedProducts.setValue(
+	// 		special.map(item => ({
+	// 			...this.allProducts.find(product => product.ProductId === item.ProductID),
+	// 			TeudaItemNetPrice: item.TeudaItemNetPrice,
+	// 			TeudaQuantity: item.TeudaQuantity,
+	// 			TeudaPackQuantity: item.TeudaPackQuantity,
+	// 			TeudaBonusQuantity: item.TeudaBonusQuantity,
+	// 			ID: item.ID,
+	// 		})),
+	// 	);
+	// 	this.isEdittingSpecial = true;
+	// 	this.showHideFilterPopup(true);
+	// }
 
 	handleDateChange(val: 'month' | 'year') {
 		const start = new Date(this.form.controls.StartDate.value);

@@ -173,7 +173,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
             this.Loading = false
             alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר')
             history.back();
-            
+
 
 		}});
 		} else {

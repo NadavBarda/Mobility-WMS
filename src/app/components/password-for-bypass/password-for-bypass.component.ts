@@ -52,7 +52,7 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 
 	actions = [
 		{ value: 1, text: 'פתח לקוח להזמנה' },
-		{ value: 2, text: 'פתח אפשרות לשנות מחיר' },
+		// { value: 2, text: 'פתח אפשרות לשנות מחיר' },
 	];
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
@@ -112,7 +112,7 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 
 					control.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(async val => {
 						if (val) {
-							const pass = await getPasswordPin(ag.AgentID, this.selectedToEdit, this._ss.AdminCompanyChosen, +val);
+							const pass = await getPasswordPin(ag.AgentID, this.selectedToEdit.ClientId, this._ss.AdminCompanyChosen, +val);
 							this.passwordObject[ag.AgentID] = pass;
 						}
 					});
