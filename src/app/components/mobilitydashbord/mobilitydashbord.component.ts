@@ -118,7 +118,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		if (
 			this.Admin === 'true' ||
 			this._ss.CustomerInformation.AgentSeeDashboard === '1' ||
-			(this._ss.CustomerInformation.AgentSeeDashboard === '2' && this.Admin === 'dashboard') ||
+			(this._ss.CustomerInformation.AgentSeeDashboard === '2' && (this.Admin && this.Admin.includes( 'dashboard'))) ||
 			(['b2bL', 'b2bLM'].includes(this.Admin) && this.isAutoluxb2bDashboard)
 		) {
 		} else {

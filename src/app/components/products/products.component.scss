@@ -1,13 +1,28 @@
 @import '../../../mixins';
 
 .example-viewport {
-	height: 110%;
+	height: 80%;
 	width: 99%;
 	margin: auto;
 	position: absolute;
 	top: 230px;
 	left: 0px;
 	transition: 0.3s;
+
+	&::-webkit-scrollbar {
+		background: transparent;
+		width:8px;
+	  }
+	 &::-webkit-scrollbar-thumb {
+		background: var(--main-color);
+		border-radius:10px;
+  }
+}
+
+@media screen and (min-width:768px){
+	.example-viewport{
+		top:248px;
+	}
 }
 
 /* order style */
@@ -49,7 +64,7 @@
 /* order filters style */
 .order-filters {
 	position: fixed;
-	top: 124px;
+	top: 140px;
 	left: 0;
 	right: 0;
 	background-color: #ffffff;
@@ -120,7 +135,7 @@
 .order-product {
 	display: flex;
 	flex-wrap: wrap;
-	justify-content: space-between;
+	justify-content: center;
 
 	&__remarks {
 		padding: 0 1rem 0 0;
@@ -799,6 +814,12 @@
 		}
 	}
 }
+
+// @media screen and (max-width:786px){
+// 	.order-product{
+// 		width:95%;
+// 	}
+// }
 /* end order product style */
 
 /* popup departments style */
@@ -1643,7 +1664,7 @@
 	}
 
 	.order-filters {
-		top: 151px;
+		top: 169px;
 	}
 
 	.order-products {
@@ -2094,7 +2115,7 @@
 	}
 
 	.order-filters {
-		top: 136px;
+		top: 154px;
 	}
 
 	.order-product {
@@ -2397,4 +2418,8 @@ input:disabled{
 		background: var(--main-color);
 		border-radius:10px;
 	}
+}
+
+.product-row__small{
+	max-width:96vw;
 }

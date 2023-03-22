@@ -6,7 +6,17 @@
   top: 215px;
   left: 0px;
   transition: all .2s ease-in-out;
+  &::-webkit-scrollbar {
+    background: transparent;
+    width:8px;
+	}
+  &::-webkit-scrollbar-thumb {
+    background: var(--main-color);
+    border-radius:10px;
 }
+}
+
+
 
 /* start shop/return styles */
 .shop {

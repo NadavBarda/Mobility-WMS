@@ -280,11 +280,10 @@
 									</div>
 									<div class="order-step__product-block-title">{{ ap.TeudaBonusQuantity | getBonusNumber : ap.TeudaQuantity : ap.TeudaPackQuantity : ap.ItemPack }} +</div>
 								</div>
-								<div class="order-step__product-block-row">
+								<div class="order-step__product-block-row"  *ngIf="_ss.CustomerInformation.TeudaItemRemark !== '1' || !isB2BAgent">
 									<div class="order-step__product-block-icon image"  (click)="remarkInput.focus()">
 										<img src="/assets/images/basket/chat-icon.svg" alt="photo" />
 									</div>
-									<!-- <div class="order-step__product-block-title">{{ ap.TeudaItemRemark }}</div> -->
 									<div class="order-step__product-block-box-input">
 										<input type="text"
 										[placeholder]="ap.TeudaItemRemark"

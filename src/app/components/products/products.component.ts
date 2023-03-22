@@ -152,6 +152,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	specialsInCart: SpecialInCartObj = {};
 	showOnlyTheseSpecials:number[]|null = null;
 
+	totalQuantities = {
+		quantity:0,
+		packQuantity:0
+	}
+
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
@@ -3134,6 +3139,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		setTimeout(() => {
 			this.TotalSumOAllOrder = 0;
 			if (this.AllOrder.length !== 0) {
+
+				this.totalQuantities.quantity = 0
+				this.totalQuantities.packQuantity = 0
+
 				for (let x = 0; x < this.AllOrder.length; x++) {
 					const order = this.AllOrder[x];
 
@@ -3142,7 +3151,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						if (!this.specialsInCart[order.SpecialID]) {
 							this.specialsInCart[order.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === order.SpecialID), quantity: 0 };
 						}
-						this.specialsInCart[order.SpecialID].quantity = order.quantity;
+
+						const inCart = this.specialsInCart[order.SpecialID]
+
+						inCart.quantity = order.quantity;
+
+						this.handlePopulateProductHash()
+
+						const teudaQuantities = inCart.special.map(spc => ({
+							ItemPack:this.productsHash[spc.ProductID].ItemPack,
+							TeudaQuantity:spc.TeudaQuantity,
+							TeudaPackQuantity:spc.TeudaPackQuantity,
+						}))
+
+						this.totalQuantities.packQuantity += (teudaQuantities.reduce((p,c)=> p + +c.TeudaPackQuantity, 0) * inCart.quantity)
+
+						this.totalQuantities.quantity += (teudaQuantities.reduce((p,c)=> p + +c.TeudaQuantity + c.TeudaPackQuantity * c.ItemPack, 0) * inCart.quantity)
 
 						continue;
 					}
@@ -3151,6 +3175,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					order.YehidotPrice = order.Price * order.TeudaQuantity;
 					order.TeudaTotalRow = order.ArizotPrice + order.YehidotPrice;
 					this.TotalSumOAllOrder += order.TeudaTotalRow;
+
+					if (order.TeudaQuantity || (order.TeudaPackQuantity && order.ItemPack)){
+						this.totalQuantities.quantity += order.TeudaQuantity + (order.TeudaPackQuantity * order.ItemPack);
+					}
+					this.totalQuantities.packQuantity += order.TeudaPackQuantity || 0;
 				}
 
 
@@ -3178,6 +3207,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							if (order.PriceInInput !== undefined) {
 								productInAllProducts.Price = order.PriceInInput;
 							}
+
+
 
 							if (order.Unit) {
 								productInAllProducts.Unit = order.Unit;
@@ -6337,8 +6368,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (this.allSpecials.length) {
 			const today = new ChangedDate().getChangedTime().getTime();
+
 			this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(
-				sp => (sp.SpecialStatus !== 1 && (new Date(sp.StartDate).getTime() >= today && new Date(sp.EndDate).getTime() >= today) || sp.SpecialStatus === 2),
+				sp => (sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= today && new Date(sp.EndDate).getTime() >= today) || sp.SpecialStatus === 2)),
 			);
 
 			for (const ord of this.AllOrder) {
@@ -6579,7 +6611,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
 			});
 
-			console.log('AllProductsSearch', this.AllProductsSearch);
+
 
 			if (this._ss.SpecPriceSs) {
 				this._ss.SpecPriceSs.sort((a, b) => {
@@ -6592,7 +6624,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					//@ts-ignore
 					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
 				});
-				console.log('_ss.SpecPriceSs', this._ss.SpecPriceSs);
+
 			}
 
 			if (this.SaveSectionSearch) {
@@ -6606,7 +6638,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					//@ts-ignore
 					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
 				});
-				console.log('SaveSectionSearch', this.SaveSectionSearch);
+
 			}
 
 			if (this.SaveSectionSearchOnlySpecPricessOrderByDate) {
@@ -6620,7 +6652,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					//@ts-ignore
 					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
 				});
-				console.log('SaveSectionSearchOnlySpecPricessOrderByDate', this.SaveSectionSearchOnlySpecPricessOrderByDate);
+
 			}
 		}
 	}
