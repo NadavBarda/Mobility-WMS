@@ -141,7 +141,7 @@
 								</div>
 							</div>
 							<div class="shop__card-chat" (click)="openSelect(i)"
-								*ngIf="ac.Hearot && ac.Hearot.replaceAll(' ', '').length"></div>
+								*ngIf="ac.Hearot && ac.Hearot.trim().length"></div>
 							<div class="shop__card-block">
 								<div class="shop__card-basket shop__card-basket_refresh"
 								*ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1"
@@ -235,7 +235,7 @@
 								</div>
 							</div>
 							<div class="shop__card-chat" (click)="openSelect(i)"
-								*ngIf="ac.Hearot && ac.Hearot.replaceAll(' ', '').length"></div>
+								*ngIf="ac.Hearot && ac.Hearot.trim().length"></div>
 							<div class="shop__card-block">
 								<div class="shop__card-basket shop__card-basket_refresh"
 								*ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1"
