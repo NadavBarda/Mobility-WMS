@@ -157,6 +157,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		packQuantity:0
 	}
 
+	// orderProductsMargin = '';
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
@@ -6211,6 +6212,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this.GeneralFunction();
+
+		// const orderProducts = document.querySelector('.order-products')
+
+		// if (orderProducts){
+
+		// 	const margin = getComputedStyle(orderProducts).marginTop
+
+		// 	this.virtualScroll.elementRef.nativeElement.style.height = `calc(100vh - ${margin})`
+		// }
+
 
 		if (this.virtualScroll) {
 			// const element = this.virtualScroll.elementRef.nativeElement

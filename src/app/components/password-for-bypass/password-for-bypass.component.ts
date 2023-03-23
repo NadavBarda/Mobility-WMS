@@ -60,7 +60,7 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 	passwordObject: { [agentid: string]: string } = {};
 
 	ngOnInit(): void {
-		this.company = this._acr.snapshot.queryParamMap.get('company');
+		this.company = this._acr.snapshot.queryParamMap.get('company') || 1
 
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
@@ -112,7 +112,7 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 
 					control.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(async val => {
 						if (val) {
-							const pass = await getPasswordPin(ag.AgentID, this.selectedToEdit.ClientId, this._ss.AdminCompanyChosen, +val);
+							const pass = await getPasswordPin(ag.AgentID, this.selectedToEdit.ClientId, this.company, +val);
 							this.passwordObject[ag.AgentID] = pass;
 						}
 					});
