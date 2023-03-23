@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy, AfterViewInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
@@ -13,7 +13,7 @@ import { AllClients } from 'src/app/Interfaces/all-clients';
 	templateUrl: './mobilitydashbord.component.html',
 	styleUrls: ['./mobilitydashbord.component.scss'],
 })
-export class MobilitydashbordComponent implements OnInit, OnDestroy {
+export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewInit {
 	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
 
 	form: FormGroup;
@@ -86,6 +86,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	autoluxDisplayArray: any[] = [];
 	autoluxDisplayArray$ = new BehaviorSubject(this.autoluxDisplayArray);
+
+	tableHeight = '';
 
 	// @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
@@ -319,6 +321,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this.destroy$.next();
 		this.destroy$.complete();
 		this.document.body.classList.remove('no-scroll');
+	}
+
+	ngAfterViewInit(): void {
+		const [header,filterRow] = document.querySelectorAll('header, .filter-row')
+
+		this.tableHeight = header.getBoundingClientRect().height + filterRow.getBoundingClientRect().height + 'px'
 	}
 
 	shouldClientCardPopupShow = false;

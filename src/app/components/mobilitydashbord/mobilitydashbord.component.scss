@@ -1517,3 +1517,74 @@ tr:nth-child(even) {
 //     z-index: 10;
 //   }
 // }
+
+.sticky-headers table {
+  display: block;
+  // width: 98vw;
+  width: fit-content;
+  margin:auto;
+}
+
+section.sticky-headers {
+  overflow: hidden;
+  position: relative;
+  overflow-x: auto;
+
+}
+
+
+.sticky-headers thead,
+.sticky-headers tbody {
+  display: block;
+}
+
+.sticky-headers tbody {
+  height: 550px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  &::-webkit-scrollbar {
+    background: transparent;
+    width:8px;
+	}
+  &::-webkit-scrollbar-thumb {
+    background: var(--main-color);
+    border-radius:10px;
+}
+}
+
+.sticky-headers tr {
+  display: table;
+  border-collapse: collapse;
+  // width: 98vw;
+  table-layout: fixed;
+}
+
+// .sticky-headers th,
+// .sticky-headers td,
+// .sticky-headers th div {
+//   box-shadow: 0 0 0 1px;
+// }
+
+.sticky-headers th div {
+  position: absolute;
+  top: 0;
+  left: auto;
+  width: fit-content;
+  background: gray;
+}
+
+.client-name{
+  max-width: 100px;
+}
+
+
+.margin-top{
+  margin-top:65px;
+}
+@media screen and (min-width:768px) {
+
+  .margin-top{
+    margin-top:15px;
+  }
+
+}
