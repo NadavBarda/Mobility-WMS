@@ -5744,10 +5744,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		window.scrollTo(0, 0);
 		this.virtualScroll.scrollToIndex(0);
 
+
 		localStorage.setItem('view', type);
 
 		setTimeout(() => {
 			this.GeneralFunction();
+			this.handleAdjustVirtualViewportHeight();
 		}, 50);
 		this.FormReset();
 	}
@@ -6200,6 +6202,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	async postOnInitFunctions() {
+		this.handleAdjustVirtualViewportHeight();
+
 		this.FilterProductName();
 		this.handleSortProducts();
 		this.handleSpecialDoctype();
@@ -6213,26 +6217,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.GeneralFunction();
 
-		// const orderProducts = document.querySelector('.order-products')
-
-		// if (orderProducts){
-
-		// 	const margin = getComputedStyle(orderProducts).marginTop
-
-		// 	this.virtualScroll.elementRef.nativeElement.style.height = `calc(100vh - ${margin})`
-		// }
-
-
-		if (this.virtualScroll) {
-			// const element = this.virtualScroll.elementRef.nativeElement
-			// const {y} = element.getBoundingClientRect()
-			// element.style.height = `calc( 100vh - ${y}px)`
-			// this.virtualScrollHeight = this.virtualScroll.elementRef.nativeElement.getBoundingClientRect().y
-		}
 	}
 
-	virtualScrollHeight = 0;
-
+	handleAdjustVirtualViewportHeight(){
+		if (this.virtualScroll) {
+			const element = this.virtualScroll.elementRef.nativeElement
+			const {y} = element.getBoundingClientRect()
+			element.style.height = `calc( 100vh - ${y}px)`
+		}
+	}
 	handleSortWhenEnter() {
 		if (this._ss.BackToProductsFromTeuda) {
 			this.ChoosenSection = this._ss.BackToProductsFromTeudaSectionName;
