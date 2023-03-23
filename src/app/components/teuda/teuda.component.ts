@@ -820,6 +820,15 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	public HearaExtra = [];
 
+	hearotArray = [
+		{text:'הנחה 2 אחוז מזומן',id:1},
+		{text:'יש לאסוף תשלום',id:2},
+		{text:'טעימות לשים מדבקות',id:3},
+		{text:'החלפה ללא מדבקות',id:4},
+		{text:'אין להוריד סחורה ללא קבלת תשלום',id:5},
+		{text:'יש להתקשר לסוכן מהלקוח',id:6},
+	];
+
 	public CheckHeara(val) {
 		if (val === 1) {
 			let data = this.HearaExtra.find(ob => ob.Heara === val);
@@ -878,6 +887,18 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			} else {
 				this.HearaExtra.push({ Heara: 5, HearaCommet: 'אין להוריד סחורה ללא קבלת תשלום' });
 				document.getElementById('heara5').style.backgroundColor = 'green';
+			}
+		}
+
+		if (val === 5) {
+			let data = this.HearaExtra.find(ob => ob.Heara === val);
+
+			if (data !== undefined) {
+				this.HearaExtra.splice(this.HearaExtra.indexOf(this.HearaExtra.find(ob => ob.Heara === val)), 1);
+				document.getElementById('heara6').style.backgroundColor = null;
+			} else {
+				this.HearaExtra.push({ Heara: 6, HearaCommet: 'יש להתקשר לסוכן מהלקוח' });
+				document.getElementById('heara6').style.backgroundColor = 'green';
 			}
 		}
 	}

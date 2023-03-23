@@ -507,6 +507,11 @@
 					</div>
 					<div class="order-step__block" *ngIf="showHideThreeStep === true">
 						<div *ngIf="this._ss.CustNum === '10159'">
+							<!-- <div class="order-step__block-row" *ngFor="let heara of hearotArray">
+								<div>{{heara.text}}</div>
+								<div style="width: 20px; height: 20px; border: 1px solid green; margin-right: 15px"
+								[id]="'heara'+heara.id" (click)="CheckHeara(heara.id)"></div>
+							</div> -->
 							<div class="order-step__block-row">
 								<div>הנחה 2 אחוז מזומן</div>
 								<div style="width: 20px; height: 20px; border: 1px solid green; margin-right: 15px"
@@ -531,6 +536,11 @@
 								<div>אין להוריד סחורה ללא קבלת תשלום</div>
 								<div style="width: 20px; height: 20px; border: 1px solid green; margin-right: 15px"
 									id="heara5" (click)="CheckHeara(5)"></div>
+							</div>
+							<div class="order-step__block-row">
+								<div>יש להתקשר לסוכן מהלקוח</div>
+								<div style="width: 20px; height: 20px; border: 1px solid green; margin-right: 15px"
+									id="heara6" (click)="CheckHeara(6)"></div>
 							</div>
 						</div>
 
