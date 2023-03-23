@@ -1498,6 +1498,7 @@
 				</div>
 				<!-- end markup for product detail popup -->
 				<cdk-virtual-scroll-viewport itemSize="644" class="example-viewport" *ngIf="productType === viewTypes.Big && windowWidth < 768">
+				<!-- <cdk-virtual-scroll-viewport itemSize="644" class="example-viewport" *ngIf="productType === viewTypes.Big && windowWidth < 768" style="height:calc(100vh)"> -->
 					<div class="order-product order-product_big" *ngIf="productType === viewTypes.Big" [style]="filterSortActive ? 'top:253px' : ''">
 						<div
 							class="order-product__item"
@@ -4306,7 +4307,7 @@
 		</div>
 		<div class="row flex flex-column" style="text-align: right; direction: rtl">
 			<b>מיון: </b>
-			<mat-radio-group color="primary" dir="rtl" (change)="changeDepartmentSort($event)" [formControl]="groupSort">
+			<mat-radio-group color="primary" dir="rtl" (change)="changeDepartmentSort($event)" [formControl]="groupSort" style="zoom:1;">
 				<mat-radio-button #main value="1">קוד</mat-radio-button>
 				<mat-radio-button value="2">א'-ב'</mat-radio-button>
 			</mat-radio-group>
