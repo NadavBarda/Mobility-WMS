@@ -155,7 +155,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 				this.DebtArray = [];
 
 				this.OneClientInfoDebt = this._ss.OneClientInfoDebt.filter(
-					debt => new Date(debt.DebtDocToPayDate).getMonth() === +val,
+					debt => new Date(debt.DebtDocToPayDate).getMonth() <= +val,
 				);
 
 				this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');

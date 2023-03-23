@@ -431,7 +431,7 @@ a {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 89%;
+  width: max(360px, min(65vw, 89%));
   padding: 20px;
   border-radius: 7px;
   background-color: #ffffff;

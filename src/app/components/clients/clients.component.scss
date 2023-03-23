@@ -1,9 +1,11 @@
 .example-viewport {
-  height: 110%;
+  --top:215px;
+
+  height: calc(100vh - var(--top));
   width: 100%;
   margin: auto;
   position: absolute;
-  top: 215px;
+  top: var(--top);
   left: 0px;
   transition: all .2s ease-in-out;
   &::-webkit-scrollbar {
@@ -14,6 +16,18 @@
     background: var(--main-color);
     border-radius:10px;
 }
+&.bizoim{
+  --top:248px;
+}
+}
+
+@media screen and (max-width:768px){
+  .example-viewport{
+    --top:9.6rem;
+    &.bizoim{
+      --top:13.1rem;
+    }
+  }
 }
 
 
@@ -746,8 +760,10 @@
     }
 
     &__card {
-      width: calc(50% - 12px);
+      width: calc(65% - 12px);
       padding: 30px;
+      margin: 15px auto;
+
     }
   }
 }

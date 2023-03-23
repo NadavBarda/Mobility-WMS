@@ -110,7 +110,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	AllUpdatesArray = [];
 
-	windowWidth;
+	windowWidth = innerWidth;
 
 	WorkOfflineShow = false;
 	WorkOnLineShow = true;
@@ -136,6 +136,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	};
 
 	isOpenTeudotMenuOpen = false;
+
+	itemSize = this.windowWidth > 768 ? 228.6 : 149
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
