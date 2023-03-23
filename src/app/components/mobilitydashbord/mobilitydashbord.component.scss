@@ -1505,3 +1505,15 @@ tr:nth-child(even) {
 .overflow {
   overflow: initial;
 }
+
+// .sticky-headers{
+//   position:relative;
+//   border-spacing: 0;
+
+//   & th{
+//     position:sticky;
+//     top:0;
+//     background: white;
+//     z-index: 10;
+//   }
+// }

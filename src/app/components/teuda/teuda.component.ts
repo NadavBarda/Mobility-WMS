@@ -13,6 +13,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
 // import { SpecialInfoDialog } from '../products/products.component';
 
+type Heara = {text:string,id:number}
+
 @Component({
 	selector: 'app-teuda',
 	templateUrl: './teuda.component.html',
@@ -820,7 +822,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	public HearaExtra = [];
 
-	hearotArray = [
+	hearotArray:Heara[] = [
 		{text:'הנחה 2 אחוז מזומן',id:1},
 		{text:'יש לאסוף תשלום',id:2},
 		{text:'טעימות לשים מדבקות',id:3},
@@ -829,79 +831,20 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		{text:'יש להתקשר לסוכן מהלקוח',id:6},
 	];
 
-	public CheckHeara(val) {
-		if (val === 1) {
-			let data = this.HearaExtra.find(ob => ob.Heara === val);
+	CheckHeara(heara:Heara){
+		const {text,id} = heara
+		let data = this.HearaExtra.find(ob => ob.Heara === id);
 
-			if (data !== undefined) {
-				this.HearaExtra.splice(this.HearaExtra.indexOf(this.HearaExtra.find(ob => ob.Heara === val)), 1);
-				document.getElementById('heara1').style.backgroundColor = null;
-			} else {
-				this.HearaExtra.push({ Heara: 1, HearaCommet: 'הנחה 2 אחוז מזומן' });
-				document.getElementById('heara1').style.backgroundColor = 'green';
-			}
-		}
-
-		if (val === 2) {
-			let data = this.HearaExtra.find(ob => ob.Heara === val);
-
-			if (data !== undefined) {
-				this.HearaExtra.splice(this.HearaExtra.indexOf(this.HearaExtra.find(ob => ob.Heara === val)), 1);
-				document.getElementById('heara2').style.backgroundColor = null;
-			} else {
-				this.HearaExtra.push({ Heara: 2, HearaCommet: 'יש לאסוף תשלום' });
-				document.getElementById('heara2').style.backgroundColor = 'green';
-			}
-		}
-
-		if (val === 3) {
-			let data = this.HearaExtra.find(ob => ob.Heara === val);
-
-			if (data !== undefined) {
-				this.HearaExtra.splice(this.HearaExtra.indexOf(this.HearaExtra.find(ob => ob.Heara === val)), 1);
-				document.getElementById('heara3').style.backgroundColor = null;
-			} else {
-				this.HearaExtra.push({ Heara: 3, HearaCommet: 'טעימות לשים מדבקות' });
-				document.getElementById('heara3').style.backgroundColor = 'green';
-			}
-		}
-
-		if (val === 4) {
-			let data = this.HearaExtra.find(ob => ob.Heara === val);
-
-			if (data !== undefined) {
-				this.HearaExtra.splice(this.HearaExtra.indexOf(this.HearaExtra.find(ob => ob.Heara === val)), 1);
-				document.getElementById('heara4').style.backgroundColor = null;
-			} else {
-				this.HearaExtra.push({ Heara: 4, HearaCommet: 'החלפה ללא מדבקות' });
-				document.getElementById('heara4').style.backgroundColor = 'green';
-			}
-		}
-
-		if (val === 5) {
-			let data = this.HearaExtra.find(ob => ob.Heara === val);
-
-			if (data !== undefined) {
-				this.HearaExtra.splice(this.HearaExtra.indexOf(this.HearaExtra.find(ob => ob.Heara === val)), 1);
-				document.getElementById('heara5').style.backgroundColor = null;
-			} else {
-				this.HearaExtra.push({ Heara: 5, HearaCommet: 'אין להוריד סחורה ללא קבלת תשלום' });
-				document.getElementById('heara5').style.backgroundColor = 'green';
-			}
-		}
-
-		if (val === 5) {
-			let data = this.HearaExtra.find(ob => ob.Heara === val);
-
-			if (data !== undefined) {
-				this.HearaExtra.splice(this.HearaExtra.indexOf(this.HearaExtra.find(ob => ob.Heara === val)), 1);
-				document.getElementById('heara6').style.backgroundColor = null;
-			} else {
-				this.HearaExtra.push({ Heara: 6, HearaCommet: 'יש להתקשר לסוכן מהלקוח' });
-				document.getElementById('heara6').style.backgroundColor = 'green';
-			}
+		if (data !== undefined) {
+			this.HearaExtra.splice(heara.id - 1, 1);
+			document.getElementById('heara'+id).style.backgroundColor = null;
+		} else {
+			this.HearaExtra.push({ Heara: id, HearaCommet: text });
+			document.getElementById('heara'+id).style.backgroundColor = 'green';
 		}
 	}
+
+
 
 	public HearaForOrder1() {
 		this._ss.HearaNewOrder1 = this.form.controls['HearaForOrder1'].value;
