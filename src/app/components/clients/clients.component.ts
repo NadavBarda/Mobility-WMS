@@ -682,7 +682,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 								localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
 
-								this.Status = 'מעדכן הנחות...';
+								this.Status = 'מעדכן נתונים...';
 
 								return resolve();
 							},

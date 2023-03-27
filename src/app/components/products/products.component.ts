@@ -5748,8 +5748,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		localStorage.setItem('view', type);
 
 		setTimeout(() => {
-			this.GeneralFunction();
 			this.handleAdjustVirtualViewportHeight();
+			this.GeneralFunction();
 		}, 50);
 		this.FormReset();
 	}

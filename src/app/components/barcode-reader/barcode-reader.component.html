@@ -6,3 +6,81 @@
 <!-- <button (click)="pdfToImageDataURLAsync(pdfCanvas)">Get PDF</button> -->
 <!-- <input type="text" #input> -->
 <!-- <canvas #pdfCanvas></canvas> -->
+
+<div class="navigation-wrapper">
+  <div class="keen-slider keen-slider--vertical" #sliderRef>
+    <div class="keen-slider__slide number-slide1">
+      <div class="wrapper-chart">
+
+        <form [formGroup]="dailyForm" (change)="handleDayChange($event)" *ngIf="loadedGraph">
+          <input type="date" formControlName="date" placeholder="בחרו יום" class="input-styled">
+          <span><strong>תאריך:</strong> {{(dailyForm.controls.date.value && (dailyForm.controls.date.value |
+            date:'dd/MM/yy')) || 'לא נבחר תאריך'}}</span>
+          <span><strong>סה"כ:</strong> {{Total | number : '1.0-2'}}</span>
+        </form>
+        <div id="pieChart" *ngIf="loadedGraph"></div>
+        <div class="amounts-legend">
+          <span *ngFor="let item of columnsForLegend['first']">
+            <strong>{{item[0]}}</strong> - {{item[1] | number : '1.0-2'}}
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="keen-slider__slide number-slide2">
+      <div class="wrapper-chart">
+        <form [formGroup]="monthForm" (change)="handleMonthChange($event)" *ngIf="loadedGraph">
+          <div style="position:relative">
+            <!-- <label for="month" style="margin:0 0.3em"><strong>חודש:</strong></label> -->
+            <span class="expand-icon" #expand>
+              <mat-icon>expand_more</mat-icon>
+            </span>
+            <select name="month" id="month" formControlName="month" class="input-styled select" #select
+              (click)="rotate($event, !isRotated);">
+              <option *ngFor="let i of monthArr" [value]="i">{{ i | returnMonthHebrew}}</option>
+            </select>
+          </div>
+          <span><strong>סה"כ:</strong> {{monthTotal | number : '1.0-2'}}</span>
+        </form>
+        <div id="pieChart2" *ngIf="loadedGraph"></div>
+        <div class="amounts-legend">
+          <span *ngFor="let item of columnsForLegend['second']">
+            <strong>{{item[0]}}</strong> - {{item[1] | number : '1.0-2'}}
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="keen-slider__slide number-slide3">
+      <div class="wrapper-chart">
+        <form *ngIf="loadedGraph">
+          <span class="span-title"><strong>סה"כ:</strong> {{yearTotal | number : '1.0-2'}}</span>
+        </form>
+        <div id="pieChart3" *ngIf="loadedGraph"></div>
+        <div class="amounts-legend">
+          <span *ngFor="let item of columnsForLegend['third']">
+            <strong>{{item[0]}}</strong> - {{item[1] | number : '1.0-2'}}
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="keen-slider__slide number-slide4">4</div>
+    <div class="keen-slider__slide number-slide5">5</div>
+    <div class="keen-slider__slide number-slide6">6</div>
+  </div>
+  <svg [ngClass]="
+      'arrow arrow--left ' + (currentSlide === 0 ? 'arrow--disabled' : '')
+    " (click)="slider.prev()" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M16.67 0l2.83 2.829-9.339 9.175 9.339 9.167-2.83 2.829-12.17-11.996z" />
+  </svg>
+  <svg *ngIf="slider" [ngClass]="
+      'arrow arrow--right ' +
+      (slider.track.details.slides.length - 1 === currentSlide
+        ? 'arrow--disabled'
+        : '')
+    " (click)="slider.next()" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M5 3l3.057-3 11.943 12-11.943 12-3.057-3 9-9z" />
+  </svg>
+</div>
+<div class="dots">
+  <button (click)="slider.moveToIdx(i)" *ngFor="let slide of dotHelper; let i = index"
+    [class]="'dot ' + (i === currentSlide ? 'active' : '')"></button>
+</div>
