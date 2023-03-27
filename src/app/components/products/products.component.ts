@@ -4161,21 +4161,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			} else {
-				const obj = {
-					Stock,
-					ProductId,
-					Product_Name,
-					ItemPack,
-					ItemBarcode,
-					ItemPicName,
-					BD,
-					BP,
-					BM,
-					MinPrice,
-					qt,
-					BS,
-					PKD,
-					CPP,
+				const obj = { Stock, ProductId, Product_Name, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS, PKD, CPP,
 					Price: DocNetPrice,
 					PermPrice: Price,
 					TeudaQuantity: 0,
@@ -4283,22 +4269,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			} else {
-				this.AllOrder.push({
-					Stock,
-					ProductId,
-					Product_Name,
-					Price,
-					ItemPicName,
-					BD,
-					BP,
-					BM,
-					MinPrice,
-					qt,
-					BS,
-					ItemPack,
-					ItemBarcode,
-					PKD,
-					CPP,
+				this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemPack, ItemBarcode, PKD, CPP,
 					TeudaQuantity: 0,
 					TeudaPackQuantity: 0,
 					TeudaBonusQuantity: 0,
@@ -4356,22 +4327,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
 				this.StockAlert = true;
 			} else {
-				this.AllOrder.push({
-					Stock,
-					ProductId,
-					Product_Name,
-					Price,
-					ItemPack,
-					ItemPicName,
-					BD,
-					BP,
-					BM,
-					MinPrice,
-					qt,
-					BS,
-					ItemBarcode,
-					PKD,
-					CPP,
+				this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemBarcode, PKD, CPP,
 					TeudaQuantity: 0,
 					TeudaPackQuantity: 0,
 					TeudaBonusPackQuantity: 0,
@@ -4455,22 +4411,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if ((BS === 1 || BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
 				this.StockAlert = true;
 			} else {
-				this.AllOrder.push({
-					Stock,
-					ProductId,
-					Product_Name,
-					Price,
-					ItemBarcode,
-					ItemPack,
-					ItemPicName,
-					BD,
-					BP,
-					BM,
-					MinPrice,
-					qt,
-					BS,
-					PKD,
-					CPP,
+				this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, PKD, CPP,
 					ArizotPrice: 0,
 					ChangePrice:ChangePrice || 0,
 					TeudaQuantity: BS === 1 ? 0 : 1,
@@ -4618,22 +4559,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					yehidotInput.reset();
 					arizotInput.reset();
 				} else {
-					this.AllOrder.push({
-						Stock,
-						ProductId,
-						Product_Name,
-						Price,
-						ItemBarcode,
-						ItemPack,
-						ItemPicName,
-						BD,
-						BP,
-						BM,
-						MinPrice,
-						qt,
-						BS,
-						PKD,
-						CPP,
+					this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, PKD, CPP,
 						TeudaQuantity: 0,
 						TeudaPackQuantity: 1,
 						TeudaBonusQuantity: 0,
@@ -4801,22 +4727,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					yehidotInput.reset();
 					arizotInput.reset();
 				} else {
-					this.AllOrder.push({
-						Stock,
-						ProductId,
-						Product_Name,
-						Price,
-						ItemBarcode,
-						ItemPicName,
-						BD,
-						BP,
-						BM,
-						MinPrice,
-						qt,
-						BS,
-						ItemPack,
-						PKD,
-						CPP,
+					this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemPack, PKD, CPP,
 						PermPrice: Price,
 						PriceInInput: Price,
 						ArizotPrice: 0,
@@ -4965,22 +4876,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				YehidotInput.reset();
 				ArizotInput.reset();
 			} else {
-				this.AllOrder.push({
-					Stock,
-					ProductId,
-					Product_Name,
-					Price,
-					ItemPack,
-					ItemBarcode,
-					ItemPicName,
-					BD,
-					BP,
-					BM,
-					MinPrice,
-					qt,
-					BS,
-					PKD,
-					CPP,
+				this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS, PKD, CPP,
 					ChangePrice: 0,
 					YehidotPrice: 0,
 					TeudaQuantity: 0,

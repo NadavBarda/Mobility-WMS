@@ -87,7 +87,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewIni
 	autoluxDisplayArray: any[] = [];
 	autoluxDisplayArray$ = new BehaviorSubject(this.autoluxDisplayArray);
 
-	tableHeight = '';
+	tableHeight:string|number = '';
 
 	// @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
@@ -206,7 +206,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewIni
 			this.getAllTeudot();
 		}
 
-		this.form.controls['Search'].valueChanges.pipe(debounceTime(200), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
+		this.form.controls['Search'].valueChanges.pipe(debounceTime(100), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
 			if (this.isAutoluxb2bDashboard) {
 				if (!val) {
 					this.autoluxDisplayArray$.next(this.autoluxDisplayArray);
@@ -315,6 +315,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewIni
 
 			this.minDate = new Date(val);
 		});
+
 	}
 
 	ngOnDestroy(): void {
@@ -326,7 +327,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewIni
 	ngAfterViewInit(): void {
 		const [header,filterRow] = document.querySelectorAll('header, .filter-row')
 
-		this.tableHeight = header.getBoundingClientRect().height + filterRow.getBoundingClientRect().height + 'px'
+		let height = header.getBoundingClientRect().height
+
+		if (filterRow){
+			height += filterRow.getBoundingClientRect().height
+		}
+		this.tableHeight = height + 'px'
 	}
 
 	shouldClientCardPopupShow = false;

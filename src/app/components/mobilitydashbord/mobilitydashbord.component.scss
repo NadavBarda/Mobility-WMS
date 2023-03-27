@@ -1151,7 +1151,7 @@ th {
   border: 1px solid #dddddd;
   text-align: center;
   padding: 8px;
-  min-width: 100px;
+  min-width: 150px;
   // font-weight: 700;
 }
 
@@ -1574,7 +1574,8 @@ section.sticky-headers {
 }
 
 .client-name{
-  max-width: 100px;
+  min-width: 300px;
+  width: 300px;
 }
 
 
