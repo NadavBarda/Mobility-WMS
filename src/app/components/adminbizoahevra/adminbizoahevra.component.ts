@@ -107,7 +107,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 			Company: ['', Validators.required],
 		});
 
-		if (this._ss.CustomerInformation.YaadAgents === '1'){
+		if (this._ss.CustomerInformation.YaadAgents === '1') {
 			this.hasAgentsGoals = true;
 		}
 
@@ -171,12 +171,15 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 		if (mode === 'agentsSalesAllSecond') {
 			const arr = this.AgentsSalesAllSecondWithGoals$.value.length ? this.AgentsSalesAllSecondWithGoals$.value : this.AgentsSalesAllSecond;
+			if (!arr) return;
 			this.displayTotal$.next(arr.reduce((p, c) => p + (c.total ?? c.Tot ?? c.tot), 0));
 			this.displayAverage$.next(arr.reduce((p, c) => p + (c.total ?? c.Tot ?? c.tot), 0) / (arr.length || 1));
 			return;
 		}
 
 		if (mode === 'agentsSalesAllThird') {
+			if (!this.AgentsSalesAllThird) return;
+
 			this.displayTotal$.next(this.AgentsSalesAllThird.reduce((p, c) => p + (c.tot ?? c.Tot), 0));
 			this.displayAverage$.next(this.AgentsSalesAllThird.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / (this.AgentsSalesAllThird.length ? new Date().getMonth() + 1 : 1));
 			return;
@@ -233,7 +236,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 			this.Fourth = true;
 			this.Fifth = false;
 
-			this.refreshSubjects('agentsSalesAllFourth')
+			this.refreshSubjects('agentsSalesAllFourth');
 		}
 
 		if (this.Sixth === true) {
@@ -241,7 +244,6 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 			this.Sixth = false;
 
 			this.refreshSubjects('agentsSalesAllFifth');
-
 		}
 	}
 
@@ -684,42 +686,35 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	teudaNum = '';
 
 	public OneTeuda(number) {
-
 		this.loading = true;
 
 		this.teudaNum = number;
 
-		this.Fifth = false
-		this.Sixth = true
+		this.Fifth = false;
+		this.Sixth = true;
 
 		try {
-
-
-			this._ss.GetOneTeudaDohot(number).subscribe(
-				{next: (res:any) => {
-
+			this._ss.GetOneTeudaDohot(number).subscribe({
+				next: (res: any) => {
 					if (!res.recordset) {
-						throw new Error('No recordset')
+						throw new Error('No recordset');
 					}
 
-					this.OneTeudaInfo = res.recordset
+					this.OneTeudaInfo = res.recordset;
 
-					this.loading = false
-
-				}, error: (err) => {
-					throw new Error(err)
-				}}
-				)
-			} catch (error) {
-				alert('ישנה תקלה בשרת, אנא נסה שנית מאוחר יותר');
-				this.Fifth = true;
-				this.Sixth = false;
-				this.loading = false
-			}
-
-	 }
-
-
+					this.loading = false;
+				},
+				error: err => {
+					throw new Error(err);
+				},
+			});
+		} catch (error) {
+			alert('ישנה תקלה בשרת, אנא נסה שנית מאוחר יותר');
+			this.Fifth = true;
+			this.Sixth = false;
+			this.loading = false;
+		}
+	}
 
 	Loading = false;
 	clientName = '';

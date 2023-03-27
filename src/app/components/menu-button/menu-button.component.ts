@@ -19,7 +19,7 @@ export class MenuButtonComponent implements OnInit {
   @Input()ExtraInfoClient:boolean
   fillStr = 'var(--'
 
-  shouldFillMainColor = ['home', 'dohot', 'admin', 'dohotbizoim', 'dohotlekohot', 'dohotmotzarim']
+  shouldFillMainColor = ['home', 'dohot', 'dohotbizoim', 'dohotlekohot', 'dohotmotzarim','admin-manage-company','admin-reports-company']
 
   constructor(public _ss: StoreService,private _router:Router) { }
 

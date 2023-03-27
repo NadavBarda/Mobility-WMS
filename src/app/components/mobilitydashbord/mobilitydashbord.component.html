@@ -7,7 +7,7 @@
 					<div class="header__arrow col image" (click)="history.back()">
 						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 					</div>
-					<div class="header__title col" *ngIf="!isAutoluxb2bDashboard; else altTitleBlock">תמונת מצב - {{ _ss.CustomerInformation.CustName }}</div>
+					<div class="header__title col" *ngIf="!isAutoluxb2bDashboard; else altTitleBlock">ניהול הזמנות - {{ _ss.CustomerInformation.CustName }}</div>
 					<ng-template #altTitleBlock>
 						<div class="header__title col">מעקב הזמנות</div>
 					</ng-template>
@@ -457,7 +457,7 @@
 												*ngIf="((_ss.CustomerInformation.EditTeuda === '1' && !isB2BPage) || (_ss.CustomerInformation.EditTeuda === '2' && isB2BPage)) && Admin === 'true'">
 												ערוך תעודה
 											</th>
-											<th class="report-table__table-head-code">שם לקוח</th>
+											<th class="report-table__table-head-code client-name">שם לקוח</th>
 											<th class="report-table__table-head-quantity">סוכן</th>
 											<th class="report-table__table-head-quantity">סכום</th>
 											<th class="report-table__table-head-quantity" *ngIf="hasTeudaProfitColumn">רווחיות תעודה</th>
@@ -550,27 +550,27 @@
 							</section>
 
 							<ng-template #autoluxTableBlock>
-								<table class="report-table__table" cellspacing="0">
-									<thead class="report-table__table-head">
+								<table class="report-table__table"
+								style="min-width:900px"
+								[ngStyle]="{ height: 'calc(98vh - ' + (windowWidth > 768 ? 134 : 126) + 'px)' }"
+								 cellspacing="0">
+									<thead class="report-table__table-head" style=" padding-left: 8px;">
 										<tr>
-											<th class="report-table__table-head-name">מס רכב</th>
-											<th class="report-table__table-head-code">הזמנת לקוח</th>
-											<th class="report-table__table-head-code">מס אישור</th>
-											<th class="report-table__table-head-quantity">מיקום הרכבה</th>
-											<th class="report-table__table-head-quantity">תאריך</th>
-											<th class="report-table__table-head-quantity">סטטוס</th>
+											<th class="report-table__table-head-name" style="width: 100px">מס רכב</th>
+											<th class="report-table__table-head-code" style="width: 100px">הזמנת לקוח</th>
+											<th class="report-table__table-head-code" style="width: 100px">מס אישור</th>
+											<th class="report-table__table-head-quantity" style="width: 500px">מיקום הרכבה</th>
+											<th class="report-table__table-head-quantity" style="width: 100px">תאריך</th>
+											<th class="report-table__table-head-quantity" style="width: 100px">סטטוס</th>
 										</tr>
 									</thead>
-									<tbody class="report-table__table-body">
+									<tbody class="report-table__table-body"  [ngStyle]="{ height: 'calc(94vh - ' + (windowWidth > 768 ? 134 : 126) + 'px)' }">
 										<tr *ngFor="let t of autoluxDisplayArray$ | async; let index = index">
-											<!-- [ngStyle]="{ 'box-shadow': t.TeudaStatus === 2 || t.TeudaStatus === 4 || t.TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"> -->
-											<td class="report-table__table-body-name-clickable">{{ t.CARNUM }}</td>
-											<td class="report-table__table-body-name-clickable">{{ t.LEASINGORDER }}</td>
-											<td class="report-table__table-body-name-clickable">{{ t.CONFIRMNUM }}</td>
-											<!-- <td class="report-table__table-body-name-clickable"
-											(click)="seeTeuda(t.ORDNAME, index); document.body.classList.add('no-scroll')"> {{ t.ORDNAME }} </td> -->
-											<td class="report-table__table-body-name">{{ t.MIKUM }}</td>
-											<td class="report-table__table-body-name clickable">{{ t.CREATEDATE.split('T')[0].split('-').reverse().join('-') }}</td>
+											<td class="report-table__table-body-name">{{ t.CARNUM }}</td>
+											<td class="report-table__table-body-name">{{ t.LEASINGORDER }}</td>
+											<td class="report-table__table-body-name">{{ t.CONFIRMNUM }}</td>
+											<td class="report-table__table-body-name" style="width: 500px">{{ t.MIKUM }}</td>
+											<td class="report-table__table-body-name">{{ t.CREATEDATE.split('T')[0].split('-').reverse().join('-') }}</td>
 											<td class="report-table__table-body-quantity">{{ t.ORDSTATUSDES }}</td>
 										</tr>
 									</tbody>

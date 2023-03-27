@@ -22,7 +22,6 @@
       <div class="content">
         <h1 *ngIf="!loadedGraph" dir="rtl">טוען...</h1>
         <div class="wrapper">
-
           <div class="wrapper-chart">
 
             <form [formGroup]="dailyForm" (change)="handleDayChange($event)" *ngIf="loadedGraph">

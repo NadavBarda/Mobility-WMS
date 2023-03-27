@@ -105,6 +105,9 @@ import { BranchesLookupComponent } from './components/vehicles-table/branches-lo
 import { OrderWithoutSpecialPipe } from './Pipes/order-without-special.pipe';
 import { PasswordForBypassComponent } from './components/password-for-bypass/password-for-bypass.component';
 import { SpecialInfoDialog } from './components/specials/special-dialog.component';
+import { AdminManageCompanyComponent } from './components/admin-manage-company/admin-manage-company.component';
+import { AdminReportsCompanyComponent } from './components/admin-reports-company/admin-reports-company.component';
+
 
 @NgModule({
 	declarations: [
@@ -200,6 +203,8 @@ import { SpecialInfoDialog } from './components/specials/special-dialog.componen
   OrderWithoutSpecialPipe,
   SpecialInfoDialog,
   PasswordForBypassComponent,
+  AdminManageCompanyComponent,
+  AdminReportsCompanyComponent,
 	],
 	imports: [
 		BrowserModule,

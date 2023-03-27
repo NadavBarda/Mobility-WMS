@@ -200,13 +200,17 @@ export class HomeComponent implements OnInit {
 			this.Date = JSON.parse(this.Date);
 			this.datedate = this.Date.toString().slice(0, 10);
 			this.datetime = this.Date.toString().slice(11, 20);
+
+			if (this._ss.CustomerInformation.CheckPassword === '1'){
+				await this.getUserInfo();
+			}
+
 			if (this.Date.toString().slice(0, 10) !== this.DateUpdate.toISOString().toString().slice(0, 10)) {
 				this.ShowOptions = false;
 
 				console.log(performance.now(), 'start');
 
 				// await this.updateCustomerInformation();
-				// await this.getUserInfo();
 
 				console.log(performance.now(), 'end');
 
@@ -277,7 +281,6 @@ export class HomeComponent implements OnInit {
 			console.log(performance.now(), 'start');
 
 			// await this.updateCustomerInformation();
-			// await this.getUserInfo();
 
 			console.log(performance.now(), 'end');
 

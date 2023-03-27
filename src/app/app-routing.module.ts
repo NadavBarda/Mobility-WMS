@@ -62,6 +62,8 @@ import { DailyInvoicesComponent } from './components/daily-invoices/daily-invoic
 import { SalesVsReturnsComponent } from './components/sales-vs-returns/sales-vs-returns.component';
 import { BranchesLookupComponent } from './components/vehicles-table/branches-lookup.component';
 import { PasswordForBypassComponent } from './components/password-for-bypass/password-for-bypass.component';
+import { AdminManageCompanyComponent } from './components/admin-manage-company/admin-manage-company.component';
+import { AdminReportsCompanyComponent } from './components/admin-reports-company/admin-reports-company.component';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
@@ -87,6 +89,8 @@ const routes: Routes = [
 	{ path: 'admin-bizoa-teudot-undelivered', component: AdminbizoateudotComponent },
 	{ path: 'admin-cake', component: AdmincakeComponent },
 	{ path: 'admin-dohot-products', component: AdmindohotproductsComponent },
+	{ path: 'admin-manage-company', component: AdminManageCompanyComponent },
+	{ path: 'admin-reports-company', component: AdminReportsCompanyComponent },
 	{ path: 'barcode-reader', component: BarcodeReaderComponent },
 	{ path: 'bizoim-lekohot-year', component: BizoimlekohotyearComponent },
 	{ path: 'bizoim-lekohot-year-admin', component: BizoimlekohotyearComponent },

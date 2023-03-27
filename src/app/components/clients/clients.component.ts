@@ -682,7 +682,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 								localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
 
-								this.Status = 'מעדכן הנחות...';
+								this.Status = 'מעדכן נתונים...';
 
 								return resolve();
 							},
@@ -2657,6 +2657,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					if (order.PriceInInput){
 
 						order.TeudaPrice = order.PriceInInput
+					}
+
+					if (order.IfChangePriceOrDisc === 1){
+						order.TeudaItemDiscount = 0
 					}
 				}
 			}

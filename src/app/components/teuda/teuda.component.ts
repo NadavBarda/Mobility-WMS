@@ -1288,6 +1288,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 								order.TeudaPrice = order.PriceInInput
 							}
+
+							if (order.IfChangePriceOrDisc === 1){
+								order.TeudaItemDiscount = 0
+							}
 						}
 					}
 
