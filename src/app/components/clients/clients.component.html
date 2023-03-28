@@ -132,14 +132,14 @@
 								</p>
 
 								<div class="shop__card-title">
-									<div class="shop__card-title-text" [ngStyle]="{background:ac.CC}" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'false' && ac.Exit === 'false'">{{ ac.Client_Name }}</div>
-									<div class="shop__card-title-text" [ngStyle]="{background:ac.CC}" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'true' && ac.Exit === 'false'" style="color: orange;">
+									<div class="shop__card-title-text" [ngStyle]="{background:_ss.CustomerInformation.ColorClientName === '1' && ac.CC ? ac.CC : null}" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'false' && ac.Exit === 'false'">{{ ac.Client_Name }}</div>
+									<div class="shop__card-title-text" [ngStyle]="{background:_ss.CustomerInformation.ColorClientName === '1' && ac.CC ? ac.CC : null}" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'true' && ac.Exit === 'false'" style="color: orange;">
 										{{ ac.Client_Name }}
 									</div>
-									<div class="shop__card-title-text" [ngStyle]="{background:ac.CC}" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'false' && ac.Exit === 'true'" style="color: #38d88b">
+									<div class="shop__card-title-text" [ngStyle]="{background:_ss.CustomerInformation.ColorClientName === '1' && ac.CC ? ac.CC : null}" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'false' && ac.Exit === 'true'" style="color: #38d88b">
 										{{ ac.Client_Name }}
 									</div>
-									<div class="shop__card-title-text" [ngStyle]="{background:ac.CC}" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'true' && ac.Exit === 'true'" style="color: red">{{ ac.Client_Name }}</div>
+									<div class="shop__card-title-text" [ngStyle]="{background:_ss.CustomerInformation.ColorClientName === '1' && ac.CC ? ac.CC : null}" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'true' && ac.Exit === 'true'" style="color: red">{{ ac.Client_Name }}</div>
 								</div>
 								<div class="shop__card-number">
 									<strong>{{ ac.ClientId }}</strong> - {{ ac.Address && ac.CustCity ? ac.Address + ',' + ac.CustCity : ac.Address + ac.CustCity }}
@@ -197,7 +197,7 @@
 
 						<div class="shop__card-block shop__card-block_center">
 							<div class="shop__card-title">
-								<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)"  [ngStyle]="{background:ac.CC}" >{{ ac.Client_Name }}</div>
+								<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)"  [ngStyle]="{background:_ss.CustomerInformation.ColorClientName === '1' && ac.CC ? ac.CC : null}" >{{ ac.Client_Name }}</div>
 							</div>
 							<div class="shop__card-number">{{ ac.ClientId }}</div>
 						</div>
