@@ -13,6 +13,23 @@ import { Users } from 'src/app/Interfaces/users';
 	styleUrls: ['./graph.component.css'],
 })
 export class GraphComponent implements OnInit, OnDestroy {
+	ngOnDestroy() {
+		this.destroy$.next();
+		this.destroy$.complete();
+
+		if (this.timeoutID != null) {
+			clearTimeout(this.timeoutID);
+		}
+
+		const charts = document.querySelectorAll('.bb');
+
+		charts.forEach(el => {
+			if (el) {
+				el.remove();
+			}
+		});
+	}
+
 	public AdminSeeAgents;
 	public AgentPerDate;
 	public AgentPerDateOne;
@@ -121,23 +138,6 @@ export class GraphComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	ngOnDestroy(): void {
-		this.destroy$.next();
-		this.destroy$.complete();
-
-		if (this.timeoutID != null) {
-			clearTimeout(this.timeoutID);
-		}
-
-		const charts = document.querySelectorAll('.bb');
-
-		charts.forEach(el => {
-			if (el) {
-				el.remove();
-			}
-		});
-	}
-
 	async getInitialStats() {
 		this._ss
 			.GetAgentsList(this.agentsToGet)
@@ -146,7 +146,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 				this.AdminSeeAgents = [];
 				this.AdminSeeAgentsMain = res.recordset;
 
-				const data = this.returnChartOptionsTemplate();
+				const data = { columns: [], type: pie() };
 
 				const companiesSet: Set<number> = new Set();
 
@@ -158,7 +158,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 					if (td.slice(0, 10) === this.TodayDate.toISOString().slice(0, 10)) {
 						this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
 						this.Total += sum1;
-						data.columns.push([ag + ' - ' + agn + ' - ' + Intl.NumberFormat('he-IL').format(sum1), sum1]);
+						data.columns.push([ag + ' - ' + agn + ' - ' + sum1, sum1]);
 					}
 				}
 
@@ -222,27 +222,19 @@ export class GraphComponent implements OnInit, OnDestroy {
 				.subscribe({
 					next: (res: any) => {
 						if (typeof res === 'object' && res.recordset) {
-							console.log('object');
 							if (this._ss.CustomerInformation.Graph === '1') {
 								return resolve(res.recordset.filter(obj => obj.tot != 0));
 							}
 							return resolve(res.recordset);
 						}
 
-						rej(res);
+						rej();
 					},
 					error: err => {
-						rej(err);
+						rej();
 					},
 				});
 		});
-	}
-
-	returnChartOptionsTemplate() {
-		return {
-			columns: [],
-			type: pie(),
-		};
 	}
 
 	columnsForLegend: { [something: string]: string[] } = {};
@@ -250,9 +242,9 @@ export class GraphComponent implements OnInit, OnDestroy {
 	async initiateCharts(firstChartData) {
 		console.log({ firstChartData, agents: this.AdminSeeAgents });
 
-		const secondChartData = this.returnChartOptionsTemplate();
+		const secondChartData = { columns: [], type: pie() };
 
-		const thirdCharData = this.returnChartOptionsTemplate();
+		const thirdCharData = { columns: [], type: pie() };
 
 		for (const i in this.monthsResData) {
 			const agent = this.agentsFromV_Users.find(resdata => this.monthsResData[i].length && resdata.AgentID == this.monthsResData[i]?.[0]?.ag);
@@ -326,10 +318,15 @@ export class GraphComponent implements OnInit, OnDestroy {
 		thirdCharData.columns.sort((a, b) => b[1] - a[1]);
 
 		this.timeoutID = setTimeout(() => {
+
+			if (!location.pathname.includes('graph')) return
+
+
 			this.chart = bb.generate({
 				title: {
 					text: 'מכירות יומי',
 				},
+
 				data: {
 					...firstChartData,
 					onclick: (d, element, i) => {
@@ -404,9 +401,10 @@ export class GraphComponent implements OnInit, OnDestroy {
 			this.Total = 0;
 			for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
 				if (this.AdminSeeAgentsMain[x].td.slice(0, 10) === e.target.value) {
+					const { ag, agn, sum1 } = this.AdminSeeAgentsMain[x];
 					this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
-					this.Total += this.AdminSeeAgentsMain[x].sum1;
-					columns.push([this.AdminSeeAgentsMain[x].ag + ' - ' + this.AdminSeeAgentsMain[x].agn, this.AdminSeeAgentsMain[x].sum1]);
+					this.Total += sum1;
+					columns.push([`${ag} - ${agn} - ${sum1}`, sum1]);
 				}
 			}
 
@@ -443,10 +441,11 @@ export class GraphComponent implements OnInit, OnDestroy {
 					agentName = (agent.AgentID || '') + ' - ' + (agent.UserName || '');
 				}
 
-				if (agent && this.monthsResData[i]?.[this.selectedMonth]?.tot) {
-					this.monthTotal += this.monthsResData[i][this.selectedMonth].tot;
+				if (agent && this.monthsResData[i]?.[this.selectedMonth]?.tot && this.monthsResData[i]?.[this.selectedMonth]?.tot != 0) {
+					const { tot } = this.monthsResData[i][this.selectedMonth];
+					this.monthTotal += tot;
 
-					columns.push([agentName, this.monthsResData[i][this.selectedMonth].tot]);
+					columns.push([`${agentName} - ${tot}`, tot]);
 				}
 			}
 
@@ -457,7 +456,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 			this.chartMonthly.load({ columns, unload: true });
 
 			setTimeout(() => {
-				const svgs = document.querySelectorAll('svg');
+				const svgs = [...(document.querySelectorAll('svg') as unknown as HTMLElement[])];
 
 				for (const svg of svgs) {
 					svg.style.overflow = 'initial';
@@ -468,7 +467,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 	isRotated = false;
 
-	rotate(e: Event, bool: boolean) {
+	rotateSelectArrow(e: Event, bool: boolean) {
 		let method = '';
 
 		if (bool) {

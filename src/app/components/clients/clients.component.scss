@@ -197,8 +197,8 @@
 
   &-chat {
     position: absolute;
-    top: 1%;
-    right: 1%;
+    top: 5%;
+    right: 3%;
     width: 20px;
     height: 19px;
     background-image: url("/assets/images/shop-return/chat-icon.svg");
@@ -2217,4 +2217,19 @@ tr{
 .arrow{
   position: static;
   height: auto;
+}
+
+.shop__card__with-color{
+  --color:transparent;
+}
+
+.shop__card__with-color::after{
+  content: "";
+  width: 17px;
+  height: calc(100% + 12px);
+  background: var(--color);
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  border-radius: 17px 0 0 18px;
 }

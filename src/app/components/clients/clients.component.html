@@ -119,7 +119,10 @@
 						[maxBufferPx]="itemSize * 5 * 2"
 						class="example-viewport"
 						[ngClass]="{'bizoim':bizoimOfMonth}">
-						<div class="shop__card" *cdkVirtualFor="let ac of AllClients; index as i">
+						<div class="shop__card" *cdkVirtualFor="let ac of AllClients; index as i"
+						 [ngClass]="{'shop__card__with-color':_ss.CustomerInformation.ColorClientName === '1'  && ac.CC}"
+						 [ngStyle]="{'--color':ac.CC}"
+						 >
 							<hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" />
 
 							<div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
@@ -132,14 +135,14 @@
 								</p>
 
 								<div class="shop__card-title">
-									<div class="shop__card-title-text" [ngStyle]="{background:_ss.CustomerInformation.ColorClientName === '1' && ac.CC ? ac.CC : null}" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'false' && ac.Exit === 'false'">{{ ac.Client_Name }}</div>
-									<div class="shop__card-title-text" [ngStyle]="{background:_ss.CustomerInformation.ColorClientName === '1' && ac.CC ? ac.CC : null}" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'true' && ac.Exit === 'false'" style="color: orange;">
+									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'false' && ac.Exit === 'false'">{{ ac.Client_Name }}</div>
+									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'true' && ac.Exit === 'false'" style="color: orange;">
 										{{ ac.Client_Name }}
 									</div>
-									<div class="shop__card-title-text" [ngStyle]="{background:_ss.CustomerInformation.ColorClientName === '1' && ac.CC ? ac.CC : null}" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'false' && ac.Exit === 'true'" style="color: #38d88b">
+									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'false' && ac.Exit === 'true'" style="color: #38d88b">
 										{{ ac.Client_Name }}
 									</div>
-									<div class="shop__card-title-text" [ngStyle]="{background:_ss.CustomerInformation.ColorClientName === '1' && ac.CC ? ac.CC : null}" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'true' && ac.Exit === 'true'" style="color: red">{{ ac.Client_Name }}</div>
+									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'true' && ac.Exit === 'true'" style="color: red">{{ ac.Client_Name }}</div>
 								</div>
 								<div class="shop__card-number">
 									<strong>{{ ac.ClientId }}</strong> - {{ ac.Address && ac.CustCity ? ac.Address + ',' + ac.CustCity : ac.Address + ac.CustCity }}
@@ -197,7 +200,7 @@
 
 						<div class="shop__card-block shop__card-block_center">
 							<div class="shop__card-title">
-								<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)"  [ngStyle]="{background:_ss.CustomerInformation.ColorClientName === '1' && ac.CC ? ac.CC : null}" >{{ ac.Client_Name }}</div>
+								<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)"  >{{ ac.Client_Name }}</div>
 							</div>
 							<div class="shop__card-number">{{ ac.ClientId }}</div>
 						</div>

@@ -316,6 +316,21 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewIni
 			this.minDate = new Date(val);
 		});
 
+
+
+			setTimeout(() => {
+				const [header,filterRow] = document.querySelectorAll('header, .filter-row')
+
+				let height = header.getBoundingClientRect().height
+
+				if (filterRow){
+					console.log('filterrow');
+					height += filterRow.getBoundingClientRect().height
+				}
+				this.tableHeight = height + 'px'
+			}, 0);
+
+
 	}
 
 	ngOnDestroy(): void {
@@ -325,14 +340,14 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewIni
 	}
 
 	ngAfterViewInit(): void {
-		const [header,filterRow] = document.querySelectorAll('header, .filter-row')
+		// const [header,filterRow] = document.querySelectorAll('header, .filter-row')
 
-		let height = header.getBoundingClientRect().height
+		// let height = header.getBoundingClientRect().height
 
-		if (filterRow){
-			height += filterRow.getBoundingClientRect().height
-		}
-		this.tableHeight = height + 'px'
+		// if (filterRow){
+		// 	height += filterRow.getBoundingClientRect().height
+		// }
+		// this.tableHeight = height + 'px'
 	}
 
 	shouldClientCardPopupShow = false;

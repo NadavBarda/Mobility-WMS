@@ -157,6 +157,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		packQuantity:0
 	}
 
+	month = new Date().getMonth()
+
+	// Addressing problem with company dolina (10123), not getting updated images, because of a 'Cache-Control' header in the express.static() method, in the index.js hosted at their server
+	// Instead of going in and removing the header, this front-end solution was conceived
+	// Yossi adds the productid in the ItemExtra4 column, and that's how i know to add a query to the jpg
+	// Eventually, after 'stale-while-revalidate' header is removed from dolina servers, this method can be tossed away
+	shouldAddQueryToImagesToRedownload = false;
+	productsWithUpdatedImagesToFetch:{[key:string]:boolean} = {}
+
 	// orderProductsMargin = '';
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
@@ -6098,6 +6107,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	async postOnInitFunctions() {
+
+		// See shouldAddQueryToImagesToRedownload comment for explanation
+		if ('ItemExtra4' in this.AllProductsSearch[0] && this.AllProductsSearch.some(prd => prd.ProductId === prd.ItemExtra4)){
+			this.shouldAddQueryToImagesToRedownload = true;
+			this.handlePopulateImageRevalidateObject()
+		}
+
 		this.handleAdjustVirtualViewportHeight();
 
 		this.FilterProductName();
@@ -6570,6 +6586,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			TeudaItemRemark: special.Name,
 			quantity: quantity ? quantity : special.MaxInCart || 1,
 		};
+	}
+
+	handlePopulateImageRevalidateObject(){
+		for (let i = 0; i < this.AllProductsSearch.length; i++) {
+
+			const {ItemExtra4, ProductId} = this.AllProductsSearch[i]
+
+			if (ItemExtra4 === ProductId){
+				this.productsWithUpdatedImagesToFetch[ProductId] = true;
+			}
+		}
 	}
 }
 
