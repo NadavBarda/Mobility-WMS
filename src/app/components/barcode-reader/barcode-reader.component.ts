@@ -2,7 +2,7 @@ import { Component, NgZone, PLATFORM_ID, Inject, OnDestroy, AfterViewInit, Eleme
 import { isPlatformBrowser } from '@angular/common';
 // import KeenSlider, { KeenSliderInstance } from "keen-slider"
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import bb, { Chart, pie } from 'billboard.js';
@@ -86,7 +86,7 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 
 	timeoutID;
 
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _zone: NgZone) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _zone: NgZone, private _acr: ActivatedRoute) {}
 
 	ngOnInit(): void {
 		if (this._ss.CustomerInformation === null) {
@@ -305,12 +305,17 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 						r: 7,
 					},
 				},
-			},
-			size: {
+			},			size: {
 				height: 500,
 				width: 400,
 			},
 		};
+
+		if (this.windowDimensions.width < 600){
+			basicCurrencySetup.size.width = this.windowDimensions.width
+			basicCurrencySetup.size.height = Math.floor(this.windowDimensions.height / 2)
+
+		}
 
 		// this.columnsForLegend['first'] = firstChartData.columns;
 		// this.columnsForLegend['second'] = secondChartData.columns;
@@ -321,6 +326,8 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 		thirdCharData.columns.sort((a, b) => b[1] - a[1]);
 
 		this.timeoutID = setTimeout(() => {
+			if (!location.pathname.includes('admin')) return;
+
 			this.chart = bb.generate({
 				title: {
 					text: 'מכירות יומי',
@@ -365,6 +372,13 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 				},
 				...basicCurrencySetup,
 				bindto: '#pieChart2',
+				onrendered() {
+					const monthlyChart = document.querySelector('#pieChart2');
+
+					if (monthlyChart) {
+						monthlyChart.scrollIntoView();
+					}
+				},
 			});
 
 			this.chartYearly = bb.generate({
@@ -400,9 +414,10 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 			this.Total = 0;
 			for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
 				if (this.AdminSeeAgentsMain[x].td.slice(0, 10) === e.target.value) {
+					const { ag, agn, sum1 } = this.AdminSeeAgentsMain[x];
 					this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
-					this.Total += this.AdminSeeAgentsMain[x].sum1;
-					columns.push([this.AdminSeeAgentsMain[x].ag + ' - ' + this.AdminSeeAgentsMain[x].agn, this.AdminSeeAgentsMain[x].sum1]);
+					this.Total += sum1;
+					columns.push([`${ag} - ${agn} - ${sum1}`, sum1]);
 				}
 			}
 
@@ -439,10 +454,11 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 					agentName = (agent.AgentID || '') + ' - ' + (agent.UserName || '');
 				}
 
-				if (agent && this.monthsResData[i]?.[this.selectedMonth]?.tot) {
-					this.monthTotal += this.monthsResData[i][this.selectedMonth].tot;
+				if (agent && this.monthsResData[i]?.[this.selectedMonth]?.tot && this.monthsResData[i]?.[this.selectedMonth]?.tot != 0) {
+					const { tot } = this.monthsResData[i][this.selectedMonth];
+					this.monthTotal += tot;
 
-					columns.push([agentName, this.monthsResData[i][this.selectedMonth].tot]);
+					columns.push([`${agentName} - ${tot}`, tot]);
 				}
 			}
 

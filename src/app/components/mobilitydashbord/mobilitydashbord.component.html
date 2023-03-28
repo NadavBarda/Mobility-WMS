@@ -7,7 +7,8 @@
 					<div class="header__arrow col image" (click)="history.back()">
 						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 					</div>
-					<div class="header__title col" *ngIf="!isAutoluxb2bDashboard; else altTitleBlock">ניהול הזמנות - {{ _ss.CustomerInformation.CustName }}</div>
+					<div class="header__title col" *ngIf="!isAutoluxb2bDashboard; else altTitleBlock">תמונת מצב - {{ _ss.CustomerInformation.CustName }}</div>
+					<!-- <div class="header__title col" *ngIf="!isAutoluxb2bDashboard; else altTitleBlock">ניהול הזמנות - {{ _ss.CustomerInformation.CustName }}</div> -->
 					<ng-template #altTitleBlock>
 						<div class="header__title col">מעקב הזמנות</div>
 					</ng-template>
@@ -420,6 +421,11 @@
 						style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
 						class="filter-row"
 						[ngStyle]="{ 'z-index': EditTrueFalse || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup || teudaDeletePopupConfirmation ? '99' : '999' }">
+						<!-- <table
+							*ngIf="!isAutoluxb2bDashboard"
+							style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
+
+						[ngStyle]="{ 'z-index': EditTrueFalse || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup || teudaDeletePopupConfirmation ? '99' : '999' }"> -->
 						<tr>
 							<!-- <th style="background-color: white; width: 150px"><b>סה"כ</b></th> -->
 							<th style="background-color: white; width: 150px"><b>סומנו</b></th>
@@ -446,9 +452,7 @@
 					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top">
 						<b>
 							<section class="sticky-headers">
-								<table class="report-table__table"
-								[ngStyle]="{ height: 'calc(98vh - ' + tableHeight + ')' }"
-								cellspacing="0" *ngIf="!isAutoluxb2bDashboard; else autoluxTableBlock">
+								<table class="report-table__table" [ngStyle]="{ height: 'calc(98vh - ' + tableHeight + ')' }" cellspacing="0" *ngIf="!isAutoluxb2bDashboard; else autoluxTableBlock">
 									<thead class="report-table__table-head">
 										<tr>
 											<th class="report-table__table-head-name">תעודה</th>
@@ -457,7 +461,8 @@
 												*ngIf="((_ss.CustomerInformation.EditTeuda === '1' && !isB2BPage) || (_ss.CustomerInformation.EditTeuda === '2' && isB2BPage)) && Admin === 'true'">
 												ערוך תעודה
 											</th>
-											<th class="report-table__table-head-code client-name">שם לקוח</th>
+											<th class="report-table__table-head-code">שם לקוח</th>
+											<!-- <th class="report-table__table-head-code client-name">שם לקוח</th> -->
 											<th class="report-table__table-head-quantity">סוכן</th>
 											<th class="report-table__table-head-quantity">סכום</th>
 											<th class="report-table__table-head-quantity" *ngIf="hasTeudaProfitColumn">רווחיות תעודה</th>
@@ -477,7 +482,7 @@
 											<th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.PrintOrder === '1'">הדפס</th>
 										</tr>
 									</thead>
-									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(94vh - ' + tableHeight + ')' }">
+									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(92vh - ' + tableHeight + ')' }">
 										<tr
 											*ngFor="let t of Teudot; let index = index"
 											[ngStyle]="{ 'box-shadow': t.TeudaStatus === 2 || t.TeudaStatus === 4 || t.TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }">
@@ -550,6 +555,35 @@
 							</section>
 
 							<ng-template #autoluxTableBlock>
+								<table class="report-table__table report-table__table-alt"
+								cellspacing="0"
+								[ngStyle]="{ height: 'calc(98vh - ' + tableHeight + ')' }">
+									<thead class="report-table__table-head">
+										<tr>
+											<th class="report-table__table-head-name">מס רכב</th>
+											<th class="report-table__table-head-code">הזמנת לקוח</th>
+											<th class="report-table__table-head-code">מס אישור</th>
+											<th class="report-table__table-head-quantity">מיקום הרכבה</th>
+											<th class="report-table__table-head-quantity">תאריך</th>
+											<th class="report-table__table-head-quantity">סטטוס</th>
+										</tr>
+									</thead>
+									<tbody class="report-table__table-body"  [ngStyle]="{ height: 'calc(94vh - ' + tableHeight + ')' }">
+										<tr *ngFor="let t of autoluxDisplayArray$ | async; let index = index">
+											<!-- [ngStyle]="{ 'box-shadow': t.TeudaStatus === 2 || t.TeudaStatus === 4 || t.TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"> -->
+											<td class="report-table__table-body-name-clickable">{{ t.CARNUM }}</td>
+											<td class="report-table__table-body-name-clickable">{{ t.LEASINGORDER }}</td>
+											<td class="report-table__table-body-name-clickable">{{ t.CONFIRMNUM }}</td>
+											<!-- <td class="report-table__table-body-name-clickable"
+											(click)="seeTeuda(t.ORDNAME, index); document.body.classList.add('no-scroll')"> {{ t.ORDNAME }} </td> -->
+											<td class="report-table__table-body-name">{{ t.MIKUM }}</td>
+											<td class="report-table__table-body-name clickable">{{ t.CREATEDATE.split('T')[0].split('-').reverse().join('-') }}</td>
+											<td class="report-table__table-body-quantity">{{ t.ORDSTATUSDES }}</td>
+										</tr>
+									</tbody>
+								</table>
+							</ng-template>
+							<!-- <ng-template #autoluxTableBlock>
 								<table class="report-table__table"
 								style="min-width:900px"
 								[ngStyle]="{ height: 'calc(98vh - ' + (windowWidth > 768 ? 134 : 126) + 'px)' }"
@@ -575,7 +609,7 @@
 										</tr>
 									</tbody>
 								</table>
-							</ng-template>
+							</ng-template> -->
 						</b>
 					</div>
 				</div>

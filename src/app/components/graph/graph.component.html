@@ -1,4 +1,4 @@
-<div class="main-wrapper" (click)="rotate($event, false)">
+<div class="main-wrapper" (click)="rotateSelectArrow($event, false)">
   <div class="main-content">
     <!-- global markup for header -->
     <header class="header">
@@ -45,7 +45,7 @@
                   <mat-icon>expand_more</mat-icon>
                 </span>
                 <select name="month" id="month" formControlName="month" class="input-styled select" #select
-                  (click)="rotate($event, !isRotated);">
+                  (click)="rotateSelectArrow($event, !isRotated);">
                   <option *ngFor="let i of monthArr" [value]="i">{{ i | returnMonthHebrew}}</option>
                 </select>
               </div>

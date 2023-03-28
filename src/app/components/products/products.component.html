@@ -696,7 +696,7 @@
 										(click)="doesImageExist = ''; showHideProductDetailPopup(false)"
 										style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center">
 										<img
-											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ ap.ItemPicName | encodeURI }}.jpg"
+											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ ap.ItemPicName | encodeURI }}.jpg{{shouldAddQueryToImagesToRedownload && productsWithUpdatedImagesToFetch[ap.ProductId] ? '?v=' + month : ''}}"
 											class="ItemPic"
 											fallbackSrc
 											alt="photo"
@@ -1142,7 +1142,7 @@
 										(click)="doesImageExist = ''; showHideProductDetailPopup(false)"
 										style="height: 350px; max-width: 100%; margin: auto; display: flex; justify-content: center">
 										<img
-											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ ap.ItemPicName | encodeURI }}.jpg"
+											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ ap.ItemPicName | encodeURI }}.jpg{{shouldAddQueryToImagesToRedownload && productsWithUpdatedImagesToFetch[ap.ProductId] ? '?v=' + month : ''}}"
 											class="ItemPic"
 											fallbackSrc
 											alt="photo"
@@ -1315,8 +1315,8 @@
 
 						<table style="text-align: center; width: 99%; margin: auto">
 							<tr>
-								<th>כמות באריזה</th>
-								<th>סוג אריזה</th>
+								<th>כמות ביחידת מידה ראשית</th>
+								<th>תיאור יחידת מידה</th>
 							</tr>
 							<tr *ngFor="let ppo of ProductPackOptions" (click)="ChangeKamotProduct(ppo.ProductID, ppo.UnitPerPack, ppo.PriceChange, ppo.Unit)">
 								<td *ngIf="ppo.PriceChange !== 1" style="color: red">{{ ppo.UnitPerPack }}</td>
@@ -1537,7 +1537,7 @@
 								(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
 								style="height: 300px; max-width: 90%; margin: auto; display: flex; justify-content: center">
 								<img
-									src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+									src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg{{shouldAddQueryToImagesToRedownload && productsWithUpdatedImagesToFetch[product.ProductId] ? '?v=' + month : ''}}"
 									class="ItemPic"
 									fallbackSrc
 									alt="photo"
@@ -1867,7 +1867,7 @@
 								(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
 								style="height: 300px; max-width: 245px; margin: auto; display: flex; justify-content: center">
 								<img
-									src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+									src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg{{shouldAddQueryToImagesToRedownload && productsWithUpdatedImagesToFetch[product.ProductId] ? '?v=' + month : ''}}"
 									class="ItemPic"
 									crossorigin
 									fallbackSrc
@@ -2202,7 +2202,7 @@
 									appSetCardStyle
 									size="med">
 									<img
-										src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+										src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg{{shouldAddQueryToImagesToRedownload && productsWithUpdatedImagesToFetch[product.ProductId] ? '?v=' + month : ''}}"
 										class="ItemPic"
 										crossorigin
 										fallbackSrc
@@ -2602,7 +2602,7 @@
 									size="small"
 									type="image">
 									<img
-										src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+										src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg{{shouldAddQueryToImagesToRedownload && productsWithUpdatedImagesToFetch[product.ProductId] ? '?v=' + month : ''}}"
 										class="ItemPic"
 										crossorigin
 										fallbackSrc
@@ -2809,7 +2809,7 @@
 									size="small"
 									type="image">
 									<img
-										src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+										src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg{{shouldAddQueryToImagesToRedownload && productsWithUpdatedImagesToFetch[product.ProductId] ? '?v=' + month : ''}}"
 										class="ItemPic"
 										crossorigin
 										fallbackSrc
@@ -3113,7 +3113,7 @@
 									</div>
 									<div class="order-product__item-title-alternative-left">
 										<img
-											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg{{shouldAddQueryToImagesToRedownload && productsWithUpdatedImagesToFetch[product.ProductId] ? '?v=' + month : ''}}"
 											class="ItemPic"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
 											fallbackSrc
@@ -3216,7 +3216,7 @@
 								<div class="order-product__item-info-count" (click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)" style="display: flex; justify-content: center">
 									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="width: 100px; height: 100px; margin: auto; display: flex; justify-content: center">
 										<img
-											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg{{shouldAddQueryToImagesToRedownload && productsWithUpdatedImagesToFetch[product.ProductId] ? '?v=' + month : ''}}"
 											class="ItemPic"
 											fallbackSrc
 											alt="photo"
@@ -3879,7 +3879,7 @@
 								<div class="order-product__item-info-count order-product__item-info-count_image" (click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)">
 									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="height: 100px; width: 100px; margin: auto; display: flex; justify-content: center">
 										<img
-											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+											src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg{{shouldAddQueryToImagesToRedownload && productsWithUpdatedImagesToFetch[product.ProductId] ? '?v=' + month : ''}}"
 											crossorigin
 											class="ItemPic"
 											fallbackSrc

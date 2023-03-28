@@ -13,7 +13,7 @@ import { OnlineStatusService } from 'src/app/services/online-status.service';
 })
 //, OnDestroy
 export class HomeComponent implements OnInit {
-	constructor(public _ss: StoreService, private _fb: FormBuilder, public _update: NgUpdateService, public _router: Router,public _online:OnlineStatusService) {}
+	constructor(public _ss: StoreService, private _fb: FormBuilder, public _update: NgUpdateService, public _router: Router, public _online: OnlineStatusService) {}
 
 	form = this._fb.group({
 		Client_Name: ['', Validators.required],
@@ -122,7 +122,7 @@ export class HomeComponent implements OnInit {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		if (this.Admin && this.Admin.includes('b2b')){
+		if (this.Admin && this.Admin.includes('b2b')) {
 			this.isB2BAgent = true;
 		}
 
@@ -194,14 +194,13 @@ export class HomeComponent implements OnInit {
 			this._router.navigate(['login']);
 		}
 
-
 		if (localStorage.getItem('lastupdate') !== null) {
 			this.Date = localStorage.getItem('lastupdate');
 			this.Date = JSON.parse(this.Date);
 			this.datedate = this.Date.toString().slice(0, 10);
 			this.datetime = this.Date.toString().slice(11, 20);
 
-			if (this._ss.CustomerInformation.CheckPassword === '1'){
+			if (this._ss.CustomerInformation.CheckPassword === '1') {
 				await this.getUserInfo();
 			}
 
@@ -798,5 +797,33 @@ export class HomeComponent implements OnInit {
 
 	showHideLogoutPopup(value: boolean): void {
 		this.showLogoutPopup = value;
+	}
+
+	async clearCache() {
+		caches
+			.keys()
+			.then(async function (names) {
+				let bool = false;
+				for (let name of names) {
+					if (name.includes('images:cache') || name.includes('images:age')) {
+						const cache = await caches.open(name);
+						const allImagesCaches = await cache.keys()
+						for (const image of allImagesCaches) {
+							await cache.delete(image)
+						}
+						bool = true;
+					}
+				}
+				if (!bool) {
+					throw 'no images found';
+				}
+			})
+			.then(() => {
+				alert('images cache cleared!');
+			})
+			.catch(err => {
+				alert('error occured');
+				console.log(err);
+			});
 	}
 }

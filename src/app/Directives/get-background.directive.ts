@@ -1,85 +1,83 @@
-import { Directive, Input, ElementRef } from '@angular/core';
+import { Directive, Input, ElementRef, OnChanges } from '@angular/core';
+import { StoreService } from '../services/store.service';
 
 @Directive({
-  selector: '[appGetBackground]'
+	selector: '[appGetBackground]',
 })
-export class GetBackgroundDirective {
+export class GetBackgroundDirective implements OnChanges {
+	@Input() CC: string | undefined;
+	@Input() Azmana: boolean | string | undefined;
+	@Input() Ahzara: boolean | string | undefined;
+	@Input() Azaha: boolean | string | undefined;
+	@Input() Stock: number | string | undefined;
 
-  @Input() CC: string | undefined
-  @Input() Azmana: boolean | string | undefined
-  @Input() Ahzara: boolean | string | undefined
-  @Input() Azaha: boolean | string | undefined
-  @Input() Stock: number | string | undefined
+	constructor(private element: ElementRef, private _ss: StoreService) {}
 
-  constructor(private element: ElementRef) { }
+	ngOnChanges() {
+		const el: HTMLDivElement = this.element.nativeElement;
 
-  ngOnChanges() {
+		if (this.CC != null) {
+			let color = this.CC;
 
-    const el: HTMLDivElement = this.element.nativeElement
+			if (typeof this.CC === 'string') this.CC = this.CC.toLowerCase();
 
-    if (this.CC != null) {
+			if (!this.CC) {
+				color = 'grey';
+			}
 
-      let color = this.CC
+			// ? orange == magenta according to original code ?
+			if (this.CC === 'orange') {
+				color = 'magenta';
+			}
 
-      if (typeof this.CC === 'string') this.CC = this.CC.toLowerCase()
+			el.style.background = color;
+		}
 
-      if (!this.CC) {
-        color = 'grey'
-      }
+		if ((this.Azmana || this.Ahzara || this.Azaha) != null) {
+			let color;
 
-      // ? orange == magenta according to original code ?
-      if (this.CC === 'orange') {
+			if (this.Azmana && !this.Ahzara) {
+				color = 'var(--valid-color)';
+			}
 
-        color = 'magenta'
-      }
+			if (this.Azmana && this.Ahzara) {
+				color = 'orange';
+			}
 
-      el.style.background = color
+			if (!this.Azmana && this.Ahzara) {
+				color = 'red';
+			}
 
-    }
+			if (!this.Azmana && !this.Ahzara && this.Azaha) {
+				color = 'red';
+			}
 
+			el.style.background = color;
+		}
 
-    if ((this.Azmana || this.Ahzara || this.Azaha) != null) {
+		if (this.Stock != null) {
+			if (isNaN(+this.Stock)) {
+				throw new Error('Stock is not a number');
+			}
 
-      let color
+			let color = '#fbbdb4';
+			let num = 100;
 
-      if (this.Azmana && !this.Ahzara) {
-        color = 'var(--valid-color)'
-      }
+			if (this._ss.CustomerInformation.StockQuantity && +this._ss.CustomerInformation.StockQuantity >= 0) {
+				num = +this._ss.CustomerInformation.StockQuantity;
+			}
 
-      if (this.Azmana && this.Ahzara) {
-        color = 'orange'
-      }
+			if (+this.Stock >= num) {
+				color = 'var(--valid-color)';
+			}
 
-      if (!this.Azmana && this.Ahzara) {
-        color = 'red'
-      }
+			if (+this.Stock < num && +this.Stock > 0) {
+				color = 'yellow';
+			}
 
-      if (!this.Azmana && !this.Ahzara && this.Azaha) {
-        color = 'red'
-      }
-
-      el.style.background = color
-    }
-
-    if (this.Stock != null) {
-      let color;
-
-      if (isNaN(+this.Stock)) {
-        throw new Error('Stock is not a number')
-      }
-
-      if (+this.Stock >= 100) {
-        color = 'var(--valid-color)'
-      }
-
-      if (+this.Stock < 100 && +this.Stock > 0) {
-        color = 'yellow'
-      }
-
-      if (color) el.style.background = color
-    }
-  }
-
+			el.style.background = color;
+		}
+	}
 }
 
 //                 <div class="order-product__item-count-info" style="background-color: yellow;"

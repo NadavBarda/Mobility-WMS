@@ -17,6 +17,9 @@ export class AdminComponent implements OnInit {
 	public online;
 	public ShowCompanys;
 
+	windowWidth = innerWidth;
+
+
 	hasAgentSalesProductsQuantitiesDates = false;
 
 	hasBrandsTablesAndQuery = false;
@@ -25,7 +28,6 @@ export class AdminComponent implements OnInit {
 
 	hasUndeliveredEndpoint = false;
 
-	windowWidth = innerWidth;
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);
@@ -44,6 +46,7 @@ export class AdminComponent implements OnInit {
 			this.router.navigate(['login']);
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
 
 		const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`);
 		if (res.status === 400) {
@@ -64,6 +67,7 @@ export class AdminComponent implements OnInit {
 		if (res4.ok) {
 			this.hasUndeliveredEndpoint = true;
 		}
+
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
@@ -109,13 +113,6 @@ export class AdminComponent implements OnInit {
 		this.router.navigate(['admin-dohot-products']);
 	}
 
-	public MoveToCake() {
-		this.router.navigate(['admin-cake']);
-	}
-
-	public MoveToAdminActiv() {
-		this.router.navigate(['admin-activ']);
-	}
 
 	public CompanyChoosen(company) {
 		this._ss.AdminCompanyChosen = company;
@@ -132,6 +129,16 @@ export class AdminComponent implements OnInit {
 	navigateAdminGoals(to:'agents'|'clients'){
 		this.router.navigate(['admin-goals'],{queryParams:{type:to}})
 	}
+
+
+	public MoveToCake() {
+		this.router.navigate(['admin-cake']);
+	}
+
+	public MoveToAdminActiv() {
+		this.router.navigate(['admin-activ']);
+	}
+
 
 	waitingToMoveTo = '';
 
@@ -155,9 +162,5 @@ export class AdminComponent implements OnInit {
 		} else {
 			this.router.navigate([navPath]);
 		}
-	}
-
-	handleNavigateTemporaryPassword(){
-
 	}
 }
