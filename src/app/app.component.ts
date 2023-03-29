@@ -20,8 +20,7 @@ export class AppComponent implements OnInit {
   constructor(
     private _title: Title,
     private _ss: StoreService,
-    private _router: Router,
-    private _online:OnlineStatusService
+    private _router: Router
   ) { }
 
   ngOnInit() {
@@ -39,6 +38,7 @@ export class AppComponent implements OnInit {
 
         if (root) {
           root.style.setProperty('--main-color', this._ss.CustomerInformation.MainColor);
+          root.style.setProperty('--main-color-alpha', this._ss.CustomerInformation.MainColor+'70');
         }
     }
 

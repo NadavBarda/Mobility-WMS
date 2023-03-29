@@ -229,7 +229,7 @@
   width: 100%;
   background: var(--main-color, #F65944);
 
-  box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
+  box-shadow: 1px 4px 14px var(--main-color-alpha);
   border-radius: 40px;
   color: #fff;
   display: flex;
@@ -444,6 +444,7 @@
   letter-spacing: 0;
   cursor: pointer;
 }
+
 /* end auth success styles */
 
 /* styles for tablet */
@@ -579,4 +580,5 @@
     font-size: 16px;
   }
 }
+
 /* end styles for tablet */

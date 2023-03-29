@@ -7,21 +7,21 @@
 	position: absolute;
 	top: 230px;
 	left: 0px;
-	transition: width 0.3s,top 0.3s, height 0.1s;
+	transition: width 0.3s, top 0.3s, height 0.1s;
 
 	&::-webkit-scrollbar {
 		background: transparent;
-		width:8px;
-	  }
-	 &::-webkit-scrollbar-thumb {
+		width: 8px;
+	}
+	&::-webkit-scrollbar-thumb {
 		background: var(--main-color);
-		border-radius:10px;
-  }
+		border-radius: 10px;
+	}
 }
 
-@media screen and (min-width:768px){
-	.example-viewport{
-		top:248px;
+@media screen and (min-width: 768px) {
+	.example-viewport {
+		top: 248px;
 	}
 }
 
@@ -716,7 +716,7 @@
 						-webkit-appearance: none;
 					}
 
-					&.active{
+					&.active {
 						box-shadow: 0 0 9px 2px #00ff00ad, inset 0 0 2px 1px #00ff00ad;
 						border-radius: 3px;
 					}
@@ -975,8 +975,8 @@
 	align-items: center;
 	width: 100%;
 
-	&.active{
-		border: 1px solid rgb(0, 255, 55)
+	&.active {
+		border: 1px solid rgb(0, 255, 55);
 	}
 }
 
@@ -1152,7 +1152,7 @@
 	margin: 20px auto;
 	border: none;
 	border-radius: 40px;
-	box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
+	box-shadow: 1px 4px 14px var(--main-color-alpha);
 	color: #ffffff;
 	font-size: 14px;
 	font-style: normal;
@@ -1520,7 +1520,6 @@
 		width: 70%;
 		line-height: 3rem;
 		border-radius: 3px;
-
 	}
 	&__wrapper2 {
 		max-height: 50vh;
@@ -1635,7 +1634,7 @@
 		margin: 20px auto;
 		border: none;
 		border-radius: 40px;
-		box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
+		box-shadow: 1px 4px 14px var(--main-color-alpha);
 		color: #ffffff;
 		font-size: 14px;
 		font-style: normal;
@@ -2229,16 +2228,16 @@
 	letter-spacing: 0;
 	background-color: var(--valid-color);
 	cursor: pointer;
-	transition: all .4s;
+	transition: all 0.4s;
 
 	&.invalid {
 		background: var(--invalid-color);
 		color: white;
 	}
 
-	&:hover{
+	&:hover {
 		box-shadow: 0 0 10px 4px var(--valid-color-rgba);
-		transition: all .2s;
+		transition: all 0.2s;
 	}
 }
 
@@ -2400,26 +2399,27 @@ tr:nth-child(even) {
 	}
 }
 
-input:disabled{
-	background:rgb(89 0 0 / 25%);
-	border:none !important;
+input:disabled {
+	background: rgb(89 0 0 / 25%);
+	border: none !important;
 
-	&::placeholder{
-		color:#244e00;
+	&::placeholder {
+		color: #838383;
+		-webkit-text-stroke: 0.5px #00000047;
 	}
 }
 
-.custom-scrollbar{
+.custom-scrollbar {
 	&::-webkit-scrollbar {
 		background: transparent;
-		width:8px;
-	  }
-	 &::-webkit-scrollbar-thumb {
+		width: 8px;
+	}
+	&::-webkit-scrollbar-thumb {
 		background: var(--main-color);
-		border-radius:10px;
+		border-radius: 10px;
 	}
 }
 
-.product-row__small{
-	max-width:96vw;
+.product-row__small {
+	max-width: 96vw;
 }

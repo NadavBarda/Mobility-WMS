@@ -3835,7 +3835,7 @@
 										</div>
 									</div>
 								</div>
-								<div class="order-product__item-count date" *ngIf="_ss.CustomerInformation.ProductExtraInfo === '1' && !isB2BLeasing">
+								<div class="order-product__item-count date" *ngIf="_ss.CustomerInformation.ProductExtraInfo === '1' && product.ItemExtra5 && !isB2BLeasing">
 									<div class="order-product__item-count-text">תאריך הגעה</div>
 									<div class="order-product__item-count-number" dir="ltr">{{ product.ItemExtra5 }}</div>
 								</div>
