@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { Location } from '@angular/common';
 
 @Component({
@@ -16,11 +16,31 @@ export class ClienthovoteachComponent implements OnInit {
   public form:FormGroup
   public EachClientEachHov = this._ss.EachClientEachHov
 
-  doesPDFExistInServer = false
-  pdfFolderLookup = this._ss.CustomerInformation.PDFDirectory
-  pdfFilepath
+  OneClientInfo = this._ss.OneClientInfo;
+
+	addressToDisplay =
+		this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
+			? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
+			: this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || '';
+	// If both undefined for some reason
+
+	doesPDFExistInServer = false;
+	pdfFolderLookup = this._ss.CustomerInformation.PDFDirectory;
+	pdfFilepath;
+
+	history = history;
+
+	isEmailPickPopupOpen = false;
+
+	clientHasEmail = false;
+
+	windowWidth =  window.innerWidth;
+
+	emailRadios = new FormControl(false);
+	emailInput = new FormControl('', [Validators.required]);
 
   public Admin
+
 
   ngOnInit(): void {
 
@@ -41,10 +61,15 @@ export class ClienthovoteachComponent implements OnInit {
     console.log({OneClientInfoDebt:this._ss.OneClientInfoDebt})
     console.log({EachClientEachHov:this.EachClientEachHov});
 
-    this._ss.checkIfPDFExistInServer(this.pdfFolderLookup,this.EachClientEachHov?.[0]?.DocPicName).subscribe({next: (value:any)=> {
-      this.doesPDFExistInServer = true
-      this.pdfFilepath = this.formatStringWithEncodedSlashes(value.pdf)
-    }})
+    if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('4')) {
+      this._ss.checkIfPDFExistInServer(this.pdfFolderLookup, this.EachClientEachHov?.[0]?.DocPicName).subscribe({
+        next: (value: any) => {
+          this.doesPDFExistInServer = true;
+          this.pdfFilepath = this.formatStringWithEncodedSlashes(value.pdf);
+        },
+      });
+    }
+
 
     this.form = this._fb.group({
       Client_Name:["",Validators.required],
@@ -80,45 +105,27 @@ public BackToClientHovot(){
 
 formatStringWithEncodedSlashes(str: string) {return str.replace(/\//g, '%2F').replace(/\\/g, '%5C')}
 
-async downloadPDF(){
-  const directory = 'R:\\rep\\2022'
-  const filename = this.EachClientEachHov[0].DocPicName
+handleClosePopup() {
+  this.isEmailPickPopupOpen = this.emailSentSuccessfully = false;
+}
 
-  // const res = await fetch(`${this._ss.CustomerInformation.CustServer}/send-download-pdf-test`, {
-  //   method:'POST',
-  //   body:JSON.stringify({directory, filename}),
-  //   headers:{"Content-Type":"application/json"}
-  // })
+loadingEmailSend = false;
+emailSentSuccessfully = false;
 
-    // const newBlob = new Blob([res.body], { type: "application/pdf" });
+handleSubmitEmail() {
+  this.loadingEmailSend = true;
+  const email = this.emailRadios.value ? this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail : this.emailInput.value;
 
-  //   var downloadURL = window.URL.createObjectURL(newBlob);
-  //   var link = document.createElement('a');
-  //   link.href = downloadURL;
-  //   link.download = filename+'.pdf';
-  //   link.click();
-
-  //   console.log('all ok');
-
-
-  // console.log(res);
-
-  // this._ss.getPDFToDownload({directory,filename}).subscribe({next(value) {
-  //   const newBlob = new Blob([value], { type: "application/pdf" });
-
-  //   var downloadURL = window.URL.createObjectURL(newBlob);
-  //   var link = document.createElement('a');
-  //   link.href = downloadURL;
-  //   link.download = filename+'.pdf';
-  //   link.click();
-
-  //   console.log('all ok');
-
-  // },error:(err) => {
-  //     console.log(err);
-  // },})
-
-
+  this._ss.sendPDFThroughEmail(email, this.pdfFilepath, this.EachClientEachHov[0].DocDocNum).subscribe({
+    next: res => {
+      this.loadingEmailSend = false;
+      this.emailSentSuccessfully = true;
+    },
+    error: err => {
+      alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
+      this.loadingEmailSend = false;
+    },
+  });
 }
 
 }

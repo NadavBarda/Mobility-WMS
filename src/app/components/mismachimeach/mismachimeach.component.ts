@@ -32,13 +32,12 @@ export class MismachimeachComponent implements OnInit {
 
 	clientHasEmail = false;
 
-	windowWidth = 0;
+	windowWidth = window.innerWidth;
 
 	emailRadios = new FormControl(false);
 	emailInput = new FormControl('', [Validators.required]);
 
 	ngOnInit(): void {
-		this.windowWidth = window.innerWidth;
 
 		if (this._ss.OneClientInfo === null) {
 			this.router.navigate(['clients']);
