@@ -478,7 +478,7 @@
   margin: 20px auto;
   border: none;
   border-radius: 40px;
-  box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
+  box-shadow: 1px 4px 14px var(--main-color-alpha);
   color: #FFFFFF;
   font-size: 14px;
   font-style: normal;

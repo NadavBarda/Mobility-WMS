@@ -103,9 +103,10 @@
 /* styles for table */
 .report-table__table {
   width: 100%;
-  margin: 0 ;
+  margin: 0;
   table-layout: fixed;
 }
+
 .report-table__table-head {
   background-color: #E8E8E8;
 }
@@ -181,6 +182,7 @@
 .report-table__table .report-table__table-head-code:before {
   right: 6px;
 }
+
 /* end styles for table */
 
 /* popup sort style */
@@ -342,9 +344,7 @@
   letter-spacing: 0;
 }
 
-.report-table-popup__label_all {
-
-}
+.report-table-popup__label_all {}
 
 .report-table-popup__label_all .report-table-popup__label-title {
   position: absolute;
@@ -370,7 +370,7 @@
   letter-spacing: 0;
 }
 
-.report-table-popup__label input:checked ~ .report-table-popup__label-title {
+.report-table-popup__label input:checked~.report-table-popup__label-title {
   font-weight: 700;
 }
 
@@ -382,7 +382,7 @@
   margin: 20px auto;
   border: none;
   border-radius: 40px;
-  box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
+  box-shadow: 1px 4px 14px var(--main-color-alpha);
   color: #FFFFFF;
   font-size: 14px;
   font-style: normal;
@@ -395,9 +395,7 @@
 }
 
 /* style for popup search */
-.report-table-popup__search-content {
-
-}
+.report-table-popup__search-content {}
 
 .report-table-popup__search-content .report-table-popup__row {
   padding: 10px 20px;
@@ -461,10 +459,11 @@
   font-weight: 700;
   background-color: #FBE2DE;
 }
+
 /* end style for popup search */
 /* end popup sort style */
 
-.agent-title{
+.agent-title {
   position: absolute;
   top: 10vh;
   text-align: center;
@@ -507,6 +506,7 @@
   .report-table__table .report-table__table-body-code {
     width: 200px;
   }
+
   .report-table__table-head-name,
   .report-table__table-body-name {
     width: 300px;
@@ -616,16 +616,18 @@
     font-size: 22px;
     line-height: 22px;
   }
+
   /* end style for popup search */
-  .agent-title{
-    top: 3.5rem;font-size: x-large;
+  .agent-title {
+    top: 3.5rem;
+    font-size: x-large;
   }
 }
 
-.flex-row{
+.flex-row {
   width: 100%;
 }
 
-.report-table__table-head  :not(.sortable-clickable)::before{
+.report-table__table-head :not(.sortable-clickable)::before {
   display: none;
 }

@@ -39,6 +39,7 @@ export class AppComponent implements OnInit {
 
         if (root) {
           root.style.setProperty('--main-color', this._ss.CustomerInformation.MainColor);
+          root.style.setProperty('--main-color-alpha', this._ss.CustomerInformation.MainColor+'70');
         }
     }
 

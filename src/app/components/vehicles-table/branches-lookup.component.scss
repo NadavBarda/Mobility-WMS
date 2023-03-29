@@ -14,16 +14,16 @@
 	scrollbar-width: none; /* Firefox */
 
 	&::-webkit-scrollbar {
-    background: transparent;
-    width:8px;
+		background: transparent;
+		width: 8px;
 	}
-  &::-webkit-scrollbar-thumb {
-    background: var(--main-color);
-    border-radius:10px;
-}
-&.override-height{
-	height:66vh;
-}
+	&::-webkit-scrollbar-thumb {
+		background: var(--main-color);
+		border-radius: 10px;
+	}
+	&.override-height {
+		height: 66vh;
+	}
 }
 
 /* start filters style */
@@ -524,7 +524,7 @@
 		padding: 13px 36px;
 		border: none;
 		border-radius: 40px;
-		box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
+		box-shadow: 1px 4px 14px var(--main-color-alpha);
 		color: #ffffff;
 		font-size: 14px;
 		font-style: normal;
@@ -759,16 +759,16 @@
 	.shop {
 		&__card {
 			padding: 30px 70px;
-			transition: all .2s;
-			
-			&.override-padding-and-width{
-				&:hover{
-					cursor:pointer;
+			transition: all 0.2s;
+
+			&.override-padding-and-width {
+				&:hover {
+					cursor: pointer;
 				}
-				padding:30px;
-				width:calc(95% - 12px);
+				padding: 30px;
+				width: calc(95% - 12px);
 			}
-			&.selected{
+			&.selected {
 				box-shadow: 0 0 3px 10px var(--valid-color);
 			}
 		}
@@ -1128,7 +1128,7 @@
 		margin: 20px auto;
 		border: none;
 		border-radius: 40px;
-		box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
+		box-shadow: 1px 4px 14px var(--main-color-alpha);
 		color: #ffffff;
 		font-size: 14px;
 		font-style: normal;
@@ -2088,7 +2088,7 @@ tr:nth-child(even) {
 		margin: 20px auto;
 		border: none;
 		border-radius: 40px;
-		box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
+		box-shadow: 1px 4px 14px var(--main-color-alpha);
 		color: #ffffff;
 		font-size: 14px;
 		font-style: normal;
@@ -2261,12 +2261,12 @@ tr {
 		}
 
 		&.active {
-      // border: black 1px solid;
-		// 	border-radius: 50%;
+			// border: black 1px solid;
+			// 	border-radius: 50%;
 
 			& path {
-        fill: var(--main-color);
-        stroke: black;
+				fill: var(--main-color);
+				stroke: black;
 			}
 		}
 	}
@@ -2276,6 +2276,7 @@ tr {
 	height: 65%;
 }
 
-html, body{
+html,
+body {
 	overflow: hidden;
 }

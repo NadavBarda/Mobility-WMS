@@ -112,7 +112,7 @@
 				}
 
 				&__delete {
-					box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
+					box-shadow: 1px 4px 14px var(--main-color-alpha);
 					background-color: var(--main-color);
 					color: #ffffff;
 				}
@@ -597,7 +597,7 @@
 		height: 44px;
 		border: none;
 		border-radius: 40px;
-		box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
+		box-shadow: 1px 4px 14px var(--main-color-alpha);
 		background-color: var(--main-color);
 		color: #ffffff;
 		font-size: 14px;
@@ -1410,7 +1410,7 @@ tr:nth-child(even) {
 	margin: 20px auto;
 	border: none;
 	border-radius: 40px;
-	box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
+	box-shadow: 1px 4px 14px var(--main-color-alpha);
 	color: #ffffff;
 	font-size: 14px;
 	font-style: normal;

@@ -379,7 +379,7 @@
   margin: 20px auto;
   border: none;
   border-radius: 40px;
-  box-shadow: 1px 4px 14px rgba(246, 89, 68, 0.45);
+  box-shadow: 1px 4px 14px var(--main-color-alpha);
   color: #FFFFFF;
   font-size: 14px;
   font-style: normal;
@@ -610,7 +610,8 @@
   width: 100%;
   direction: rtl;
 }
-.report-table__row_between table :is(th,td) {
+
+.report-table__row_between table :is(th, td) {
   border: 1px solid #ddd;
   text-align: center;
   padding: 8px;
@@ -624,17 +625,18 @@
   width: 100%;
   background: white;
   justify-content: space-evenly;
-  top:150px;
+  top: 150px;
   max-width: 430px;
 }
-  .fixed-header .box {
-    border-right: 1px solid #ddd;
-    padding: 1em;
-  }
 
-  .fixed-header .report-table__button {
-    display: inline-block;
-    margin: 1em;
-    margin-left: 0;
+.fixed-header .box {
+  border-right: 1px solid #ddd;
+  padding: 1em;
+}
+
+.fixed-header .report-table__button {
+  display: inline-block;
+  margin: 1em;
+  margin-left: 0;
 
 }
