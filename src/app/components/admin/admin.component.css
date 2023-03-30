@@ -8,13 +8,16 @@
   /* background-color: var(--main-color, #F65944);; */
 }
 
-.header__bypass-padding {
-  padding: 2vmin;
+@media screen and (max-width:389px) {
+  .header__bypass-padding {
+    /* padding: 2vmin; */
+  }
+
 }
 
-.main-wrapper-alternative{
+/* .main-wrapper-alternative{
   background: linear-gradient(to top, var(--main-color) 33%, white 70%);
-}
+} */
 
 
 .container__no-background {

@@ -4,15 +4,18 @@ import { Router } from "@angular/router"
 import { FormBuilder } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
+import { BaseComponent } from '../base-component/base.component';
 
 @Component({
   selector: 'app-dohotbizoim',
   templateUrl: './dohotbizoim.component.html',
   styleUrls: ['./dohotbizoim.component.css']
 })
-export class DohotbizoimComponent implements OnInit {
+export class DohotbizoimComponent extends BaseComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
+  constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder) {
+    super(_ss)
+   }
 
   hasAgentSalesProductsQuantitiesDates = false;
 
@@ -25,15 +28,6 @@ export class DohotbizoimComponent implements OnInit {
   async ngOnInit() {
 
     window.scrollTo(0, 0);
-
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-    if (this._ss.CustomerInformation === null) {
-      if (localStorage.getItem("CustomerInformation") !== null) {
-        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
-        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
-      }
-    }
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
     const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`)
     if (res.status === 400){
@@ -63,31 +57,6 @@ export class DohotbizoimComponent implements OnInit {
 
   history = history
 
-
-  public MoveToDohotBizoimAgent() {
-
-    this.router.navigate(['dohot-bizoim-agent'])
-  }
-
-  public MoveToDohotBizoimLekohot() {
-
-    this.router.navigate(['dohot-bizoim-lekohot'])
-  }
-
-  public MoveToDohotBizoimgvia() {
-
-    this.router.navigate(['dohot-bizoim-gvia'])
-  }
-
-  public MoveToDohotBizoimLekohotYear() {
-    this.router.navigate(['bizoim-lekohot-year'])
-  }
-  //------------------------------->
-  public MoveToDohotBizoimAzmanot() {
-
-    this.router.navigate(['dohot-bizoim-azmanot'])
-
-  }
 
   toogleInput = false;
   showFilterPopup = false;

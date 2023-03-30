@@ -122,6 +122,10 @@
               <div class="shop-activity__item-title">פירוט:</div>
               <div class="shop-activity__item-text">{{raa.Remark}}</div>
             </div>
+            <div class="shop-activity__item-row row" *ngIf="raa.ResonVisitText">
+              <div class="shop-activity__item-title">סיבת ביקור:</div>
+              <div class="shop-activity__item-text">{{raa.ResonVisitText}}</div>
+            </div>
 
           </div>
 
@@ -183,16 +187,18 @@
               <div class="shop-activity__item-text shop-activity__item-text_bold">{{raa.AgentID}}</div>
 
             </div>
-            <div class="shop-activity__item-row shop-activity__item-row_gray row">
-              <div class="shop-activity__item-title">כניסה</div>
-              <div class="shop-activity__item-text shop-activity__item-text_bold">
-                {{raa.string.Enter.toString().slice(11,19)}}</div>
-            </div>
-            <div class="shop-activity__item-row shop-activity__item-row_gray row">
-              <div class="shop-activity__item-title">יציאה</div>
-              <div class="shop-activity__item-text shop-activity__item-text_bold">
-                {{raa.string.Exit.toString().slice(12,20)}}</div>
-            </div>
+            <ng-container  *ngIf="raa.string">
+              <div class="shop-activity__item-row shop-activity__item-row_gray row">
+                <div class="shop-activity__item-title">כניסה</div>
+                <div class="shop-activity__item-text shop-activity__item-text_bold">
+                  {{raa.string.Enter.toString().slice(11,19)}}</div>
+              </div>
+              <div class="shop-activity__item-row shop-activity__item-row_gray row">
+                <div class="shop-activity__item-title">יציאה</div>
+                <div class="shop-activity__item-text shop-activity__item-text_bold">
+                  {{raa.string.Exit.toString().slice(12,20)}}</div>
+              </div>
+            </ng-container>
 
             <div class="shop-activity__item-row shop-activity__item-row_double row">
               <div class="shop-activity__item-col">
@@ -226,6 +232,10 @@
             <div class="shop-activity__item-row row">
               <div class="shop-activity__item-title">פירוט:</div>
               <div class="shop-activity__item-text">{{raa.Remark}}</div>
+            </div>
+            <div class="shop-activity__item-row row" *ngIf="raa.ResonVisitText">
+              <div class="shop-activity__item-title">סיבת ביקור:</div>
+              <div class="shop-activity__item-text">{{raa.ResonVisitText}}</div>
             </div>
 
           </div>

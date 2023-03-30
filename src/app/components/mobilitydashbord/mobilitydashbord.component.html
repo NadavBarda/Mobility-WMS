@@ -349,11 +349,12 @@
 			<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
 				{{ selectedTeudaToOpenPopup?.Client_Name }}
 			</div>
-			<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark"><span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup?.TeudaRemark }}</div>
+			<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark"><span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup?.TeudaRemark }}.
+			<span *ngIf="selectedTeudaToOpenPopupRemarks.length">{{(selectedTeudaToOpenPopupRemarks | filterArray ).join()}}.</span></div>
 			<div class="product-detail-popup popup__content">
 				<div
 					class="popup__close"
-					(click)="SeeTeudaLoaded = false; LoadingSeeTeuda = false; TeudotTableEach = []; TeudotEach = []; document.body.classList.remove('no-scroll')"
+					(click)="handleCloseTeudaPopup()"
 					style="width: 30px; height: 30px; background-color: black"
 					*ngIf="!LoadingSeeTeuda"></div>
 				<div class="product-detail__wrapper">
@@ -452,8 +453,8 @@
 					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top">
 						<b>
 							<section class="sticky-headers">
-								<table class="report-table__table" [ngStyle]="{ height: 'calc(98vh - ' + tableHeight + ')' }" cellspacing="0" *ngIf="!isAutoluxb2bDashboard; else autoluxTableBlock">
-									<thead class="report-table__table-head">
+								<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }" cellspacing="0" *ngIf="!isAutoluxb2bDashboard; else autoluxTableBlock">
+									<thead class="report-table__table-head" #thead>
 										<tr>
 											<th class="report-table__table-head-name">תעודה</th>
 											<th
@@ -475,14 +476,14 @@
 											<th class="report-table__table-head-quantity" *ngIf="hasTeudaDeliveryCityColumn">עיר</th>
 											<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys">חברה</th>
 											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'">משאית</th>
-											<th class="report-table__table-head-quantity">ERP סטטוס</th>
+											<th class="report-table__table-head-quantity ERP">ERP סטטוס</th>
 											<!-- <th class="report-table__table-head-quantity" > הורד קובץ</th> -->
 											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1' && Admin === 'true'"><button (click)="ChooseTruckPopAll = true">בחר משאית</button></th>
 											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1'"><button (click)="checkAllOrders()">סמן</button></th>
 											<th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.PrintOrder === '1'">הדפס</th>
 										</tr>
 									</thead>
-									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(92vh - ' + tableHeight + ')' }">
+									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' +  tableHeight + ')' }">
 										<tr
 											*ngFor="let t of Teudot; let index = index"
 											[ngStyle]="{ 'box-shadow': t.TeudaStatus === 2 || t.TeudaStatus === 4 || t.TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }">
@@ -530,7 +531,7 @@
 												בחר משאית
 											</td>
 											<td class="report-table__table-body-quantity" *ngIf="SeeTrucks === '1' && t.TruckNum !== ''" style="color: green">{{ t.TruckNum }}</td>
-											<td class="report-table__table-body-quantity" [ngStyle]="{ color: t.TuedaErpDocNum && t.TeudaStatus === 1 ? '#36c836' : 'initial' }">
+											<td class="report-table__table-body-quantity ERP" [ngStyle]="{ color: t.TuedaErpDocNum && t.TeudaStatus === 1 ? '#36c836' : 'initial' }">
 												{{ t.TuedaErpDocNum }}
 											</td>
 											<td class="report-table__table-body-quantity" *ngIf="SeeTrucks !== '1' || (SeeTrucks === '1' && t.TruckNum === '')">

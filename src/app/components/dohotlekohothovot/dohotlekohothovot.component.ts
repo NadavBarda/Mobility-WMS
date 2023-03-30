@@ -203,6 +203,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		return new Promise<void>((resolve, rej) => {
 			const agentsArr$ = this.dropdownList.map(ag =>
 				this._ss.GetAllClients(ag.AgentID).pipe(
+					map(res => res ? res : {}),
 					map(res => ({ ...res, agent: ag.AgentID })),
 					catchError(err => of({ recordset: [] })),
 				),

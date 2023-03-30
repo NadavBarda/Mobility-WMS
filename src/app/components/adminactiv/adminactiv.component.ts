@@ -3,15 +3,16 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
+import { BaseComponent } from '../base-component/base.component';
 
 @Component({
   selector: 'app-adminactiv',
   templateUrl: './adminactiv.component.html',
   styleUrls: ['./adminactiv.component.scss']
 })
-export class AdminactivComponent implements OnInit {
+export class AdminactivComponent extends BaseComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
+  constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder) { super(_ss)}
 
   public form: FormGroup
   showActivityProducts = true;
@@ -28,18 +29,8 @@ export class AdminactivComponent implements OnInit {
   public Dates = []
   public Names = []
 
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
+   ngOnInit(): void {
 
-  ngOnInit(): void {
-
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-    if (this._ss.CustomerInformation === null) {
-      if (localStorage.getItem("CustomerInformation") !== null) {
-        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
-        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
-      }
-    }
 
     if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 
@@ -48,7 +39,6 @@ export class AdminactivComponent implements OnInit {
     } else {
       this.router.navigate(['login'])
     }
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
     this.form = this._fb.group({
       Agent: ["all", Validators.required],
@@ -109,10 +99,32 @@ export class AdminactivComponent implements OnInit {
 
     } else {
       this._ss.GetAllReportsAdminnew().subscribe(
-        res => {
+       async (res:any) => {
 
           this.AllClients = res
           this.AllClients = this.AllClients.recordset
+
+          await new Promise<void>(resolve => {
+            this._ss.GetAllReportsAgentReasons(1).subscribe({next:(res: any) => {
+              if (!res.recordset) return resolve()
+              const reasons = res.recordset.filter(r => [2, 3].includes(r.rem));
+
+              console.log(reasons);
+
+              if (reasons.length){
+                for (const client of this.AllClients) {
+                  if (client.DATAString){
+                    const string = JSON.parse(client.DATAString)
+                    const reason = reasons.find(rs => rs.rid === string.ResonVisitID)
+                    if (reason){
+                      client.ResonVisitText = reason.rds
+                    }
+                  }
+                }
+              }
+              resolve()
+            },error:err=>{resolve()}});
+          })
 
           if (localStorage.getItem('AllClients') !== null) {
             this.AllClientsName = decompress(localStorage.getItem('AllClients'))
@@ -162,14 +174,10 @@ export class AdminactivComponent implements OnInit {
 
   }
 
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
 
-  //==========================================================================================================================================================>
   public BackToAdmin() {
     history.back()
   }
-  //==========================================================================================================================================================>
   public AgentReports() {
 
     this.AllClients = []
@@ -194,7 +202,6 @@ export class AdminactivComponent implements OnInit {
     this.FilterSearches()
 
   }
-  //==========================================================================================================================================================>
   public DateReports() {
 
     this.AllClients = []
@@ -218,7 +225,6 @@ export class AdminactivComponent implements OnInit {
     this.FilterSearches()
 
   }
-  //==========================================================================================================================================================>
   public NameReports() {
 
     this.AllClients = []
@@ -242,7 +248,6 @@ export class AdminactivComponent implements OnInit {
     this.FilterSearches()
 
   }
-  //==========================================================================================================================================================>
   public FilterSearches() {
 
     if (this.form.controls['Agent'].value === 'all' && this.form.controls['Date'].value === 'all' && this.form.controls['Name'].value === 'all') {
@@ -304,22 +309,11 @@ export class AdminactivComponent implements OnInit {
     }
 
   }
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
 
   showHideLogoutPopup(value: boolean): void {
     this.showLogoutPopup = value;
   }
 
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
   public SearchClear() {
 
     this.AllClients = []
@@ -334,7 +328,6 @@ export class AdminactivComponent implements OnInit {
     }
 
   }
-  //==========================================================================================================================================================>
   public SearchClient() {
 
     this.AllClients = []
@@ -1880,8 +1873,6 @@ export class AdminactivComponent implements OnInit {
 
 
   }
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
 }
 //==========================================================================================================================================================>
 //==========================================================================================================================================================>

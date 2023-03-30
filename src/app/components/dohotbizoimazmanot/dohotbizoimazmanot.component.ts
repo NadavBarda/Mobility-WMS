@@ -321,7 +321,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 								this.TeudotEach = JSON.parse(this.TeudotEach[0].DATAString);
 
 								this.remarks = [
-									this.TeudotEach[0].TeudaRemark,
 									this.TeudotEach[0].TeudaRemark1,
 									this.TeudotEach[0].TeudaRemark2,
 									this.TeudotEach[0].TeudaRemark3,
@@ -330,6 +329,8 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 								].filter(r => r.length);
 
 								console.log({ remarks: this.remarks, teuda: this.TeudotEach });
+
+								if (this.TeudotEach[0].TeudaRemark) this.selectedTeudaToOpenPopup.remark = this.TeudotEach[0].TeudaRemark
 
 								this.SeeTeudaLoaded = true;
 								this.LoadingSeeTeuda = false;
@@ -346,7 +347,10 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 					} else {
 						this.SeeTeudaLoaded = true;
 						this.LoadingSeeTeuda = false;
-						this.remarks = this.TeudotTableEach[0].TeudaRemark && this.TeudotTableEach[0].TeudaRemark;
+
+						if (this.TeudotTableEach[0].TeudaRemark) this.selectedTeudaToOpenPopup.remark = this.TeudotTableEach[0].TeudaRemark
+
+						console.log(this.remarks);
 
 						setTimeout(() => {
 							this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();

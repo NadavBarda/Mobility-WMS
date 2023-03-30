@@ -1,5 +1,4 @@
-<div class="main-wrapper"
-[ngClass]="{'main-wrapper-alternative':_ss.CustomerInformation.AlternativeAdminReports === '1'}">
+<div class="main-wrapper">
 	<div
 		class="main-content"
 		[ngClass]="{
@@ -8,7 +7,7 @@
 		}"
 		(click)="_ss.closeMenu()">
 		<!-- global markup for header -->
-		<header class="header" [ngClass]="{ 'header__bypass-padding': _ss.CustomerInformation.AlternativeAdminReports === '1' }">
+		<header class="header">
 			<div class="content">
 				<div class="header__block row">
 					<div class="header__arrow col image" (click)="BackToDohot()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>

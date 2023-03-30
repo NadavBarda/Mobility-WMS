@@ -30,7 +30,9 @@ export type ResponseFromExpress<T> = SQLResponse<T> | SQLError
 })
 export class StoreService {
 
-  constructor(public http: HttpClient) { }
+  constructor(private http: HttpClient) {
+
+   }
 
    UserNameConnected
    UserIdConnected
@@ -86,7 +88,7 @@ export class StoreService {
 
    OrderInProcess = false
 
-   VersionNumber = "V630.3"
+   VersionNumber = "V630.4"
 
    SaveTeudotDohot = null
 
@@ -185,6 +187,12 @@ export class StoreService {
 
   allSpecials:Special[] = []
 
+  blockPaths = {};
+
+  get = <TResponse = void>(path:string) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`)
+
+  post = <TResponse = void>(path:string, body:Record<string,any>) => this.http.post<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body)
+
   //===========================================================================================================================================>
   //Email
    Email(body) {
@@ -214,7 +222,7 @@ export class StoreService {
   }
 
   checkConnection(){
-    return this.http.get(`${this.CustomerInformation.CustServer}/mobility/custinfo/${this.CustomerInformation.CustNum}`)
+    return this.get('')
   }
 
 
@@ -235,11 +243,11 @@ export class StoreService {
   //Login User (1) ---> (התחברות למערכת)
 
    loginService(UserName, Password) {
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/login/' + UserName + '/' + Password)
+    return this.get(`mobil/user/login/${UserName}/${Password}`)
   }
 
    loginServiceDisconnected(UserName) {
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/logindisconnected/' + UserName)
+    return this.get(`mobil/user/logindisconnected/${UserName}`)
   }
 
   //==============================================================================================================================================>
@@ -279,7 +287,7 @@ export class StoreService {
   //GetAllClients (4) ---> (כל הלקוחות)
 
    GetAllClients(agent = this.AgentIdConnected) {
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/clients/' + agent)
+    return this.get<Object>(`mobil/user/clients/${agent}`)
   }
 
   //==============================================================================================================================================>
@@ -287,11 +295,11 @@ export class StoreService {
   //GetAllProducts (5) ---> (מוצרים לפתיחה על הדף)
 
    GetAllProducts() {
-    return this.http.get<ResponseFromExpress<AllProducts>>(this.CustomerInformation.CustServer + '/mobil/user/allproducts/' + this.AgentIdConnected)
+    return this.get<AllProducts>(`mobil/user/allproducts/${this.AgentIdConnected}`)
   }
 
    GetAllProductsandpricesnew() {
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/allproductspricessnew/' + this.AgentIdConnected)
+    return this.get(`mobil/user/allproductspricessnew/${this.AgentIdConnected}`)
   }
 
 
@@ -1041,9 +1049,9 @@ export class StoreService {
 
   //reasons no sale (56) ---> (סיבות אי מכירה סוכן)
 
-   GetAllReportsAgentReasons() {
+   GetAllReportsAgentReasons(company = this.OneClientInfo.company) {
 
-    return this.http.get(this.CustomerInformation.CustServer + '/mobil/reasons/' + this.AgentIdConnected + '/' + this.OneClientInfo.company)
+    return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reasons/${this.AgentIdConnected}/${company}`)
 
   }
 

@@ -26,21 +26,27 @@
 
       <div class="container">
         <div class="report-dashboard__row row">
-          <div class="report-dashboard__item report-dashboard__item_products col" (click)="MoveToDohotMotzarimmlay()">
+          <div class="report-dashboard__item report-dashboard__item_products col"
+           (click)="router.navigate(['dohot-motzarim-mlay'])"
+           *ngIf="!_ss.blockPaths['dohot-motzarim-mlay']">
             <div class="report-dashboard__item-photo image">
               <img src="/assets/images/report/products-icon.svg" alt="photo">
             </div>
             <span class="report-dashboard__item-text">ריכוז מלאי</span>
           </div>
 
-          <div class="report-dashboard__item report-dashboard__item_products col" (click)="MoveTodohmechira()">
+          <div class="report-dashboard__item report-dashboard__item_products col"
+          (click)="router.navigate(['doh-mechira'])"
+          *ngIf="!_ss.blockPaths['doh-mechira']">
             <div class="report-dashboard__item-photo image">
               <img src="/assets/images/report/products-icon.svg" alt="photo">
             </div>
             <span class="report-dashboard__item-text">(לקוח- מוצרים) דו"ח </span>
           </div>
 
-          <div class="report-dashboard__item report-dashboard__item_products col" (click)="MoveTodohmechiraReverse()">
+          <div class="report-dashboard__item report-dashboard__item_products col"
+          *ngIf="!_ss.blockPaths['dohot-motzarim-reverse']"
+          (click)="router.navigate(['dohot-motzarim-reverse'])">
             <div class="report-dashboard__item-photo image">
               <img src="/assets/images/report/products-icon.svg" alt="photo">
             </div>

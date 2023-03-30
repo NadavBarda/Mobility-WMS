@@ -13,7 +13,7 @@ import { AllClients } from 'src/app/Interfaces/all-clients';
 	templateUrl: './mobilitydashbord.component.html',
 	styleUrls: ['./mobilitydashbord.component.scss'],
 })
-export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewInit {
+export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewInit {
 	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
 
 	form: FormGroup;
@@ -87,7 +87,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewIni
 	autoluxDisplayArray: any[] = [];
 	autoluxDisplayArray$ = new BehaviorSubject(this.autoluxDisplayArray);
 
-	tableHeight:string|number = '';
+	tableHeight: string | number = '';
 
 	// @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
@@ -120,7 +120,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewIni
 		if (
 			this.Admin === 'true' ||
 			this._ss.CustomerInformation.AgentSeeDashboard === '1' ||
-			(this._ss.CustomerInformation.AgentSeeDashboard === '2' && (this.Admin && this.Admin.includes( 'dashboard'))) ||
+			(this._ss.CustomerInformation.AgentSeeDashboard === '2' && this.Admin && this.Admin.includes('dashboard')) ||
 			(['b2bL', 'b2bLM'].includes(this.Admin) && this.isAutoluxb2bDashboard)
 		) {
 		} else {
@@ -316,21 +316,22 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewIni
 			this.minDate = new Date(val);
 		});
 
+		setTimeout(() => {
+			const [header, filterRow] = document.querySelectorAll('header, .filter-row');
 
+			let height = header.getBoundingClientRect().height;
 
-			setTimeout(() => {
-				const [header,filterRow] = document.querySelectorAll('header, .filter-row')
+			if (filterRow) {
+				console.log('filterrow');
+				height += filterRow.getBoundingClientRect().height;
+			}
 
-				let height = header.getBoundingClientRect().height
-
-				if (filterRow){
-					console.log('filterrow');
-					height += filterRow.getBoundingClientRect().height
-				}
-				this.tableHeight = height + 'px'
-			}, 0);
-
-
+			// zoom: 1.2
+			if (this.windowWidth > 767 && this.windowWidth < 1099) {
+				height *= 2.2;
+			}
+			this.tableHeight = height + 'px';
+		}, 0);
 	}
 
 	ngOnDestroy(): void {
@@ -341,9 +342,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewIni
 
 	ngAfterViewInit(): void {
 		// const [header,filterRow] = document.querySelectorAll('header, .filter-row')
-
 		// let height = header.getBoundingClientRect().height
-
 		// if (filterRow){
 		// 	height += filterRow.getBoundingClientRect().height
 		// }
@@ -1162,7 +1161,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewIni
 	}
 
 	selectedTeudaToOpenPopup = null;
+	selectedTeudaToOpenPopupRemarks = [];
 	seeTeuda(TeudaNum, index) {
+		const teudaRemarkProperties = ['TeudaRemark1', 'TeudaRemark2', 'TeudaRemark3', 'TeudaRemark4', 'TeudaRemark5'];
 		this.selectedTeudaToOpenPopup = (this.isAutoluxb2bDashboard ? this.autoluxDisplayArray$.value : this.Teudot)[index];
 		console.log(this.selectedTeudaToOpenPopup);
 		this.LoadingSeeTeuda = true;
@@ -1178,6 +1179,13 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewIni
 								this.TeudotEachString = this.TeudotEach[0].DATAString;
 								this.TeudotEach = JSON.parse(this.TeudotEach[0].DATAString);
 
+								for (const key of Object.keys(this.TeudotEach[0])) {
+									if (teudaRemarkProperties.includes(key)) {
+										this.selectedTeudaToOpenPopupRemarks.push(this.TeudotEach[0][key]);
+									}
+								}
+								console.log(this.selectedTeudaToOpenPopupRemarks);
+
 								this.SeeTeudaLoaded = true;
 								this.LoadingSeeTeuda = false;
 								setTimeout(() => {
@@ -1191,6 +1199,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewIni
 							},
 						);
 					} else {
+						for (const key of Object.keys(this.TeudotTableEach[0])) {
+							if (teudaRemarkProperties.includes(key)) {
+								this.selectedTeudaToOpenPopupRemarks.push(this.TeudotTableEach[0][key]);
+							}
+						}
+						console.log(this.selectedTeudaToOpenPopupRemarks);
 						this.SeeTeudaLoaded = true;
 						this.LoadingSeeTeuda = false;
 						setTimeout(() => {
@@ -1212,6 +1226,15 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy,AfterViewIni
 
 	showHideLogoutPopup(value: boolean): void {
 		this.showLogoutPopup = value;
+	}
+
+	handleCloseTeudaPopup() {
+		this.SeeTeudaLoaded = false;
+		this.LoadingSeeTeuda = false;
+		this.TeudotTableEach = [];
+		this.TeudotEach = [];
+		document.body.classList.remove('no-scroll');
+		this.selectedTeudaToOpenPopupRemarks = [];
 	}
 
 	onMoving({ y }): void {
