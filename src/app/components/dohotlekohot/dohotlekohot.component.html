@@ -25,15 +25,18 @@
     <section class="report-dashboard">
       <div class="container">
         <div class="report-dashboard__row row">
-          <div class="report-dashboard__item report-dashboard__item_products col" (click)="MoveToDohotLekohotHovot()">
-            <div class="report-dashboard__item-photo image">
-              <img src="/assets/images/report/customers-icon.svg" alt="photo">
-            </div>
-            <span class="report-dashboard__item-text">ריכוז חובות</span>
-          </div>
-
           <div class="report-dashboard__item report-dashboard__item_products col"
-            (click)="MoveToDohotLekohotHovotYearMonth()">
+          *ngIf="!_ss.blockPaths['dohot-lekohot-hovot']"
+          (click)="router.navigate(['dohot-lekohot-hovot'])">
+          <div class="report-dashboard__item-photo image">
+            <img src="/assets/images/report/customers-icon.svg" alt="photo">
+          </div>
+          <span class="report-dashboard__item-text">ריכוז חובות</span>
+        </div>
+
+        <div class="report-dashboard__item report-dashboard__item_products col"
+        *ngIf="!_ss.blockPaths['dohot-lekohot-by-date']"
+            (click)="router.navigate(['dohot-lekohot-by-date'])">
             <div class="report-dashboard__item-photo image">
               <img src="/assets/images/report/customers-icon.svg" alt="photo">
             </div>
@@ -59,14 +62,14 @@
           <div class="main-menu__logo-col-descrip">{{this._ss.AgentIdConnected}}</div>
         </div>
       </div>
-      <div class="main-menu__row">
+      <!-- <div class="main-menu__row">
         <div class="main-menu__col" (click)="MoveToClients()">
           <div class="main-menu__col-icon image">
             <img src="/assets/images/burger/icon-person.svg" alt="icon">
           </div>
           <div class="main-menu__col-title">לקוחות</div>
         </div>
-      </div>
+      </div> -->
       <div class="main-menu__border"></div>
       <div class="main-menu__row">
         <div class="main-menu__col" (click)="BackToHome()">

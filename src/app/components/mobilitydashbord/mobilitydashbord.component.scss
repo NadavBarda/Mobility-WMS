@@ -1048,26 +1048,31 @@
 // end response for web
 
 .report-table {
-	&__table-body-name {
-		& button {
-			width: 3rem;
-			background: url('/assets/images/basket/edit-icon.svg') no-repeat right;
-			text-align: end;
-			padding: 0.2rem 0.4rem;
-			border-radius: 5px;
-			border: none;
-			box-shadow: 0px 0px 5px 1px;
-			transition: all 0.2s ease-in-out;
+	&__table {
+		&-head {
+			padding-left: var(--scrollbar-width);
 		}
-		& button:hover {
-			box-shadow: 0px 0px 5px 2px;
-		}
-		& button:active {
-			box-shadow: 0px 0px 5px 0.5px;
-		}
+		&-body-name {
+			& button {
+				width: 3rem;
+				background: url('/assets/images/basket/edit-icon.svg') no-repeat right;
+				text-align: end;
+				padding: 0.2rem 0.4rem;
+				border-radius: 5px;
+				border: none;
+				box-shadow: 0px 0px 5px 1px;
+				transition: all 0.2s ease-in-out;
+			}
+			& button:hover {
+				box-shadow: 0px 0px 5px 2px;
+			}
+			& button:active {
+				box-shadow: 0px 0px 5px 0.5px;
+			}
 
-		&-clickable {
-			cursor: pointer;
+			&-clickable {
+				cursor: pointer;
+			}
 		}
 	}
 	&__button {
@@ -1151,7 +1156,11 @@ th {
 	border: 1px solid #dddddd;
 	text-align: center;
 	padding: 8px;
-	min-width: 100px;
+	width: 6.25rem;
+	min-width: 6.25rem;
+	max-width: 6.25rem;
+	word-break: break-word;
+
 	// min-width: 150px;
 	// font-weight: 700;
 }
@@ -1523,6 +1532,9 @@ tr:nth-child(even) {
 	// width: 98vw;
 	width: fit-content;
 	margin: auto;
+	min-width: 90vw;
+
+	// max-width: max(97vw, 1200px);
 	&.report-table__table-alt {
 		width: 1030px;
 		& td,
@@ -1532,6 +1544,11 @@ tr:nth-child(even) {
 	}
 }
 
+@media (min-width: 1100px) {
+	.sticky-headers table {
+		max-width: 90vw;
+	}
+}
 section.sticky-headers {
 	overflow: hidden;
 	position: relative;
@@ -1547,6 +1564,7 @@ section.sticky-headers {
 	height: 550px;
 	overflow-x: hidden;
 	overflow-y: auto;
+	width:fit-content;
 	&::-webkit-scrollbar {
 		background: transparent;
 		width: 8px;
@@ -1560,7 +1578,7 @@ section.sticky-headers {
 .sticky-headers tr {
 	display: table;
 	border-collapse: collapse;
-	// width: 98vw;
+	width: 100%;
 	table-layout: fixed;
 }
 
@@ -1591,4 +1609,11 @@ section.sticky-headers {
 	.margin-top {
 		margin-top: 15px;
 	}
+}
+
+.ERP {
+	width: 7.4rem;
+}
+
+.popup-content {
 }

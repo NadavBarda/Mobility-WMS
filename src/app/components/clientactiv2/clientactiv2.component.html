@@ -54,17 +54,17 @@
               <div class="shop-activity__item-col">
                 <div class="shop-activity__item-title">תאריך ביקור:</div>
                 <div class="shop-activity__item-text">
-                  {{raa.CreateDate.toString().slice(8,10)}}.{{raa.CreateDate.toString().slice(5,7)}}.{{raa.CreateDate.toString().slice(0,4)}}
+                  {{raa.CreateDate|date:'dd/MM/yy':'GMT'}}
                 </div>
               </div>
             </div>
-            <!-- <div class="shop-activity__item-row row">
-                <div class="shop-activity__item-title">נושא:</div>
-                <div class="shop-activity__item-text">אי מכירה</div>
-              </div> -->
             <div class="shop-activity__item-row row">
               <div class="shop-activity__item-title">סיכום ביקור:</div>
               <div class="shop-activity__item-text">{{raa.ResDesc}}</div>
+            </div>
+            <div class="shop-activity__item-row row" *ngIf="raa.ResonVisitIDText">
+              <div class="shop-activity__item-title">סיבת ביקור:</div>
+              <div class="shop-activity__item-text">{{raa.ResonVisitIDText}}</div>
             </div>
             <div class="shop-activity__item-row row">
               <div class="shop-activity__item-title">פירוט:</div>
@@ -92,13 +92,6 @@
                   <div class="shop-activity__item-text">{{this.KnisaTime | date:'mediumTime'}}</div>
                 </div>
               </div>
-              <!-- <div class="shop-activity__item-row row">
-                <div class="shop-activity__item-title">סטטוס:</div>
-                <select class="shop-activity__item-select" formControlName="Status" >
-                  <option value="enter">כניסה</option>
-                  <option value="exit"> יציאה</option>
-                </select>
-              </div> -->
               <div class="shop-activity__item-row row">
                 <div class="shop-activity__item-title">פירוט:</div>
                 <textarea class="shop-activity__item-textarea" placeholder="ספרו לנו עוד" formControlName="Report"
@@ -109,7 +102,12 @@
                 <select class="shop-activity__item-select" formControlName="Reason">
                   <option value="{{r.rid}}" *ngFor="let r of Reasons">{{r.rds}}</option>
                 </select>
-
+              </div>
+              <div class="shop-activity__item-row row" *ngIf="reasonsForVisit.length">
+                <div class="shop-activity__item-title">סיבת ביקור:</div>
+                <select class="shop-activity__item-select" formControlName="reasonVisit">
+                  <option value="{{r.rid}}" *ngFor="let r of reasonsForVisit">{{r.rds}}</option>
+                </select>
               </div>
             </div>
             <div class="shop-activity__action">

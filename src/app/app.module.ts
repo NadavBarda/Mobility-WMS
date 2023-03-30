@@ -107,6 +107,8 @@ import { PasswordForBypassComponent } from './components/password-for-bypass/pas
 import { SpecialInfoDialog } from './components/specials/special-dialog.component';
 import { AdminManageCompanyComponent } from './components/admin-manage-company/admin-manage-company.component';
 import { AdminReportsCompanyComponent } from './components/admin-reports-company/admin-reports-company.component';
+import { FilterArrayPipe } from './Pipes/filter-array.pipe';
+import { BaseComponent } from './components/base-component/base.component';
 
 
 @NgModule({
@@ -205,6 +207,8 @@ import { AdminReportsCompanyComponent } from './components/admin-reports-company
   PasswordForBypassComponent,
   AdminManageCompanyComponent,
   AdminReportsCompanyComponent,
+  FilterArrayPipe,
+  BaseComponent,
 	],
 	imports: [
 		BrowserModule,

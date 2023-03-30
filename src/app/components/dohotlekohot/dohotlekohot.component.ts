@@ -4,29 +4,24 @@ import { Router } from "@angular/router"
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { compress, decompress } from 'lz-string';
+import { BaseComponent } from '../base-component/base.component';
 
 @Component({
   selector: 'app-dohotlekohot',
   templateUrl: './dohotlekohot.component.html',
   styleUrls: ['./dohotlekohot.component.css']
 })
-export class DohotlekohotComponent implements OnInit {
+export class DohotlekohotComponent extends BaseComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+
+  constructor(public override _ss: StoreService, public router: Router) {
+    super(_ss)
+  }
 
 
   ngOnInit(): void {
 
     window.scrollTo(0, 0);
-
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-    if (this._ss.CustomerInformation === null) {
-      if (localStorage.getItem("CustomerInformation") !== null) {
-        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
-        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
-      }
-    }
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
     this._ss.OneClientInfo = null
     this._ss.OneClientInfoDebt = null
@@ -46,8 +41,6 @@ export class DohotlekohotComponent implements OnInit {
 
   }
 
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
   public MoveToClients() {
     this.router.navigate(['clients'])
   }
@@ -62,28 +55,4 @@ export class DohotlekohotComponent implements OnInit {
 
   }
 
-  public MoveToDohotLekohotHovot() {
-
-    this.router.navigate(['dohot-lekohot-hovot'])
-  }
-  //------------------------------->
-  public MoveToDohotLekohotHovotYearMonth() {
-
-    this.router.navigate(['dohot-lekohot-by-date'])
-
-  }
-  //------------------------------->
-  //------------------------------->
-  //------------------------------->
-  //------------------------------->
-  toogleInput = false;
-  showFilterPopup = false;
-  searchActive = false;
-  showHideFilterPopup(value): void {
-    this.showFilterPopup = value;
-  }
-
-  searchFocus(value): void {
-    this.searchActive = value;
-  }
 }

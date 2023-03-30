@@ -1,34 +1,26 @@
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
 import { FormBuilder } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
-import { decompress } from 'lz-string';
+import { BaseComponent } from '../base-component/base.component';
 
 @Component({
   selector: 'app-dohotmotzarim',
   templateUrl: './dohotmotzarim.component.html',
   styleUrls: ['./dohotmotzarim.component.css']
 })
-export class DohotmotzarimComponent implements OnInit {
+export class DohotmotzarimComponent extends BaseComponent implements OnInit {
 
   history=history
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+  constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder) {
+    super(_ss)
+  }
 
 
   ngOnInit(): void {
 
     window.scrollTo(0, 0);
-
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-    if (this._ss.CustomerInformation === null) {
-      if (localStorage.getItem("CustomerInformation") !== null) {
-        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
-        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
-      }
-    }
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
   }
   public MoveToClients() {
@@ -63,6 +55,15 @@ export class DohotmotzarimComponent implements OnInit {
   public MoveToohbakara() {
 
     this.router.navigate(['doh-bakara'])
+  }
+
+  handleNavigation(navPath:string){
+
+    if (this._ss.CustomerInformation.HideReport){
+
+    }
+
+
   }
   toogleInput = false;
   showFilterPopup = false;

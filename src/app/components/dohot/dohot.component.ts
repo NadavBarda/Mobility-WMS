@@ -1,18 +1,19 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from "@angular/router"
-import { FormBuilder } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
 import { compress, decompress } from 'lz-string';
+import { BaseComponent } from '../base-component/base.component';
 
 @Component({
   selector: 'app-dohot',
   templateUrl: './dohot.component.html',
   styleUrls: ['./dohot.component.css']
 })
-export class DohotComponent implements OnInit {
+export class DohotComponent extends BaseComponent implements OnInit {
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _router:Router) { }
+  constructor(public override _ss: StoreService, public _router:Router) {
+    super(_ss);
+  }
 
   public Loading = false
   public Status
@@ -40,15 +41,6 @@ export class DohotComponent implements OnInit {
 
     if (this._ss.isMovingToDohot)this._ss.isMovingToDohot = false
 
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-    if (this._ss.CustomerInformation === null) {
-      if (localStorage.getItem("CustomerInformation") !== null) {
-        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
-        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
-      }
-    }
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-
 
     if (localStorage.getItem("Admin") !== null) {
       this.Admin = localStorage.getItem("Admin")
@@ -63,10 +55,8 @@ export class DohotComponent implements OnInit {
       this.isB2BLM = this.Admin === 'b2bLM'
     }
 
-
-
     if (localStorage.getItem('AgentId') === null) {
-      this.router.navigate(['clients'])
+      this._router.navigate(['clients'])
     }
 
     this._ss.SaveTeudotDohot = null
@@ -84,7 +74,7 @@ export class DohotComponent implements OnInit {
 
             if (res === 'ConnectionError' || res === 'RequestError'){
               alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר')
-              this.router.navigate(['home'],{replaceUrl:true})
+              this._router.navigate(['home'],{replaceUrl:true})
             }
 
             this.AllProducts = res
@@ -100,7 +90,7 @@ export class DohotComponent implements OnInit {
 
           },error:()=>{
             alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר')
-            this.router.navigate(['home'],{replaceUrl:true})
+            this._router.navigate(['home'],{replaceUrl:true})
           }
 
         })
@@ -108,9 +98,6 @@ export class DohotComponent implements OnInit {
     }
 
   }
-
-  //=====================================================================================================================================================================================================================================================================>
-  //=====================================================================================================================================================================================================================================================================>
 
   handleNavigation(route:''|'branches'|'dashboard' = '') {
 
@@ -137,62 +124,26 @@ export class DohotComponent implements OnInit {
   }
 
   public MoveToClients() {
-    this.router.navigate(['clients'])
+    this._router.navigate(['clients'])
   }
 
   public BackToHome() {
 
     if (this._ss.FromProductsToDohot === true) {
-      this.router.navigate(['products'])
+      this._router.navigate(['products'])
     } else {
-      this.router.navigate(['home'])
+      this._router.navigate(['home'])
 
     }
 
   }
-  //------------------------------->
-  public MoveToDohotTeudot() {
-    this.router.navigate(['dohot-teudot'])
-  }
-  //------------------------------->
-  public MoveToDohotMotzarim() {
-    this.router.navigate(['dohot-motzarim'])
-  }
-  //------------------------------->
-  public MoveToDohotLekohot() {
-
-    this.router.navigate(['dohot-lekohot'])
-
-  }
-
-  public MoveToDohotBizoim() {
-
-    this.router.navigate(['dohot-bizoim'])
-
-  }
 
   public MoveToDohotDinamicAgent() {
-    this.router.navigate(['dohot-dinamic-agent'])
+    this._router.navigate(['dohot-dinamic-agent'])
   }
-
-
 
   public MoveToAdmin() {
-    this.router.navigate(['admin'])
-  }
-  //------------------------------->
-  //------------------------------->
-  //------------------------------->
-  //------------------------------->
-  toogleInput = false;
-  showFilterPopup = false;
-  searchActive = false;
-  showHideFilterPopup(value): void {
-    this.showFilterPopup = value;
-  }
-
-  searchFocus(value): void {
-    this.searchActive = value;
+    this._router.navigate(['admin'])
   }
 
 }

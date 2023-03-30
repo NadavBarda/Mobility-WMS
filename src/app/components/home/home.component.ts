@@ -5,6 +5,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { NgUpdateService } from 'src/app/services/ng-update.service';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
+import { BaseComponent } from '../base-component/base.component';
 
 @Component({
 	selector: 'app-home',
@@ -12,8 +13,10 @@ import { OnlineStatusService } from 'src/app/services/online-status.service';
 	styleUrls: ['./home.component.scss'],
 })
 //, OnDestroy
-export class HomeComponent implements OnInit {
-	constructor(public _ss: StoreService, private _fb: FormBuilder, public _update: NgUpdateService, public _router: Router, public _online: OnlineStatusService) {}
+export class HomeComponent extends BaseComponent implements OnInit {
+	constructor(public override _ss: StoreService, private _fb: FormBuilder, public _update: NgUpdateService, public _router: Router, public _online: OnlineStatusService) {
+		super(_ss);
+	}
 
 	form = this._fb.group({
 		Client_Name: ['', Validators.required],
@@ -154,14 +157,22 @@ export class HomeComponent implements OnInit {
 			this.erra = JSON.parse(this.erra);
 		}
 
-		this._ss.checkConnection().subscribe({
-			next: res => {},
-			error: err => {
-				if (err.status === 200) {
-					this.online = true;
-				}
-			},
-		});
+		if (!this.online) {
+			await new Promise(resolve => {
+				this._ss.checkConnection().subscribe({
+					next: res => {
+						resolve('');
+					},
+					error: err => {
+						if (err.error.includes('Cannot GET')) {
+							console.log('online');
+							this.online = true;
+						}
+						resolve('');
+					},
+				});
+			});
+		}
 
 		// if (this.CustomerInformation?.CustNum == '19998' || this._ss.CustomerInformation?.CustNum == '19998'){
 		//   localStorage.clear()
@@ -629,6 +640,8 @@ export class HomeComponent implements OnInit {
 				if (this._ss.CustomerInformation.length) {
 					this._ss.CustomerInformation = this._ss.CustomerInformation[0];
 					localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
+
+					this.populateHideReportBlockedPaths();
 				}
 			},
 			err => {
@@ -807,9 +820,9 @@ export class HomeComponent implements OnInit {
 				for (let name of names) {
 					if (name.includes('images:cache') || name.includes('images:age')) {
 						const cache = await caches.open(name);
-						const allImagesCaches = await cache.keys()
+						const allImagesCaches = await cache.keys();
 						for (const image of allImagesCaches) {
-							await cache.delete(image)
+							await cache.delete(image);
 						}
 						bool = true;
 					}

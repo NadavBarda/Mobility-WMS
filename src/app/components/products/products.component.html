@@ -703,6 +703,9 @@
 											crossorigin
 											style="height: 100%; object-fit: contain; margin: auto" />
 									</div>
+									<div class="product-detail__item-price-row" *ngIf="_ss.CustomerInformation.ProductDescription === '1' && ap.ItemExtra2">
+										{{ap.ItemExtra2}}
+									</div>
 									<div class="product-detail__item-price-row" [ngClass]="{ 'product-detail__item-price-row_space-between': windowWidth < 1100 }" *ngIf="!isB2BAgent">
 										<button class="product-detail__item-button" (click)="HistoryaParit(ap.ProductId)">היסטוריה</button>
 										<button class="product-detail__item-button" *ngIf="doesImageExist">
@@ -1149,7 +1152,9 @@
 											crossorigin
 											style="height: 100%; object-fit: contain; margin: auto" />
 									</div>
-
+									<div class="product-detail__item-price-row" *ngIf="_ss.CustomerInformation.ProductDescription=== '1' && ap.ItemExtra2">
+										{{ap.ItemExtra2}}
+									</div>
 									<div class="product-detail__item-price-row" [ngClass]="{ 'product-detail__item-price-row_space-between': windowWidth < 1100 }" *ngIf="!isB2BAgent">
 										<button class="product-detail__item-button" (click)="HistoryaParit(ap.ProductId)">היסטוריה</button>
 										<button class="product-detail__item-button" *ngIf="doesImageExist">
