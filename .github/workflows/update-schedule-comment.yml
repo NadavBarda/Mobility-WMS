@@ -1,38 +1,18 @@
-name: Update Schedule Comment
-
-on:
-  pull_request:
-    types: [opened]
-
+name: comment-on-pr
+on: pull_request
 jobs:
-  update_schedule_comment:
+  example:
+    name: sample comment
     runs-on: ubuntu-latest
     steps:
-      - name: Check initial PR comment
-        uses: actions/github-script@v5
-        id: check_comment
-        with:
-          script: |
-            const { data: comments } = await github.issues.listComments({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number
-            })
-            const initialComment = comments[comments.length - 1].body
-            return { initialComment: initialComment }
-          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Get today's date
         id: date
         run: echo "::set-output name=date::$(date +'%Y-%m-%d')"
-      - name: Update PR comment
-        uses: actions/github-script@v5
-        if: steps.check_comment.outputs.initialComment == '/schedule'
+      - name: comment PR
+        uses: unsplash/comment-on-pr@v1.3.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          script: |
-            await github.issues.updateComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              comment_id: context.payload.issue.comments_url.split('/').pop(),
-              body: `/schedule ${{ steps.date.outputs.date }}T20:00:00.000Z`
-            })
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          msg: "/schedule ${{ steps.date.outputs.date }}T20:00:00.000Z"
+          check_for_duplicate_msg: false  # OPTIONAL
+          delete_prev_regex_msg: "[/schedule]"  # OPTIONAL
