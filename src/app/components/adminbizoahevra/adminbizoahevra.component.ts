@@ -3,7 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, catchError, from, mergeMap, Observable, of, Subject, takeUntil } from 'rxjs';
 
 @Component({
 	selector: 'app-adminbizoahevra',
@@ -49,6 +49,8 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 	hasAgentsGoals = false;
 
+	isClosed = true;
+
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -68,7 +70,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-		if (this._ss.CustomerInformation.HasMultipleCompanies) {
+		if (this._ss.CustomerInformation.HasMultipleCompanies !== '0') {
 			this.HasMultipleCompanys = Number(this._ss.CustomerInformation.HasMultipleCompanies) + 1;
 		}
 
@@ -79,6 +81,8 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 						if (typeof res !== 'string' && res.recordset && res.recordset.length) {
 							this.ShowCompanys = res.recordset;
 							localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+						} else {
+							this.ShowCompanys = [{ Company: 1, CompanyName: this._ss.CustomerInformation.CustName }];
 						}
 						resolve();
 					},
@@ -88,18 +92,22 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 				});
 			});
 
-			if (localStorage.getItem('ShowCompanys') !== null) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
-				this.ShowCompanys.sort((a, b) => a.Company - b.Company);
-			} else {
-				this._ss.GetComppanys().subscribe(res => {
-					this.ShowCompanys = res;
-					this.ShowCompanys = this.ShowCompanys.recordset;
+			if (!this.ShowCompanys) {
+				if (localStorage.getItem('ShowCompanys') !== null) {
+					this.ShowCompanys = localStorage.getItem('ShowCompanys');
+					this.ShowCompanys = JSON.parse(this.ShowCompanys);
 					this.ShowCompanys.sort((a, b) => a.Company - b.Company);
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
-				});
+				} else {
+					this._ss.GetComppanys().subscribe(res => {
+						this.ShowCompanys = res;
+						this.ShowCompanys = this.ShowCompanys.recordset;
+						this.ShowCompanys.sort((a, b) => a.Company - b.Company);
+						localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					});
+				}
 			}
+		} else {
+			this.ShowCompanys = [{ Company: 1, CompanyName: this._ss.CustomerInformation.CustName }];
 		}
 
 		this.form = this._fb.group({
@@ -200,7 +208,6 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 	public BackToAdmin() {
 		if (this.First === true) {
-			// this.router.navigate(['admin'])
 			history.back();
 		}
 
@@ -261,11 +268,12 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 		if (this._ss.CustomerInformation.CustChange3 === '1' || this._ss.CustomerInformation.YaadAgents == '1') {
 			const cm = this.ShowCompanys && this.ShowCompanys.length ? this.ShowCompanys.length : 1;
+
 			this._ss.getAgentsGoals(this.agentsToGet, cm).subscribe({
 				next: (res: any) => {
 					this.AgentsSalesAllSecond = res.recordset.reduce((prev, curr) => {
 						const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode && arr.cm === (curr.cm || 1));
-						let cmName = 'ללא שם';
+						let cmName = this._ss.CustomerInformation.CustName;
 
 						if (this.ShowCompanys && this.ShowCompanys.length && this.HasMultipleCompanys > 1) {
 							const company = this.ShowCompanys[curr.cm - 1];
@@ -307,7 +315,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 					this.AgentsSalesAll = res.recordset.reduce((prev, curr) => {
 						const cm = curr.cm || 1;
 
-						let cmName = 'ללא שם';
+						let cmName = this._ss.CustomerInformation.CustName;
 						if (this.ShowCompanys && this.ShowCompanys.length && this.HasMultipleCompanys > 1) {
 							const company = this.ShowCompanys[cm - 1];
 							if (company) {
@@ -342,8 +350,8 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 					this.AgentsSalesAll = this.AgentsSalesAll.map(obj => ({
 						...obj,
-						ahuz: (obj.tot / obj.ltot) * 100,
-						advancementPercentage: (obj.tot / obj.currentYearGoal) * 100,
+						ahuz: isFinite(obj.tot / obj.ltot) ? (obj.tot / obj.ltot) * 100 : 0,
+						advancementPercentage: isFinite(obj.tot / obj.currentYearGoal) ? (obj.tot / obj.currentYearGoal) * 100 : 0,
 					}));
 
 					if (this.HasMultipleCompanys > 1) {
@@ -372,15 +380,15 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 					this.AgentsSalesAll = res;
 					this.AgentsSalesAll = this.AgentsSalesAll.recordset;
 
-					if (this.HasMultipleCompanys > 1) {
-						for (let x = 0; x < this.AgentsSalesAll.length; x++) {
-							for (let y = 0; y < this.ShowCompanys.length; y++) {
-								if (this.AgentsSalesAll[x].cm === this.ShowCompanys[y].Company) {
-									this.AgentsSalesAll[x].CompanyName = this.ShowCompanys[y].CompanyName;
-								}
+					// if (this.HasMultipleCompanys > 1) {
+					for (let x = 0; x < this.AgentsSalesAll.length; x++) {
+						for (let y = 0; y < this.ShowCompanys.length; y++) {
+							if (this.AgentsSalesAll[x].cm === this.ShowCompanys[y].Company) {
+								this.AgentsSalesAll[x].CompanyName = this.ShowCompanys[y].CompanyName;
 							}
 						}
 					}
+					// }
 
 					this.loading = false;
 
@@ -397,6 +405,8 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 	public SecondPageAdminAgentsSales(company) {
 		console.log({ company, type: typeof company });
+
+		if (!company) return;
 
 		this.First = false;
 		this.Second = true;
@@ -426,8 +436,6 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 							}
 
 							this.agentsFromV_Users = res.recordset;
-
-							// This is broken on localhost 30000. Names shouldn't appear! Don't bother Fixing!!
 
 							const usersHash = this.agentsFromV_Users.reduce((prev, curr) => {
 								prev[curr.AgentID] = { Admin: curr.Admin, UserName: curr.UserName };
@@ -595,7 +603,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		this._ss.AdminAgentsSalesFourth(mm, YY, ag, cm).subscribe(
 			res => {
 				this.AgentsSalesAllFourth = res;
-				this.AgentsSalesAllFourth = this.AgentsSalesAllFourth.recordset;
+				this.AgentsSalesAllFourth = this.AgentsSalesAllFourth.recordset.filter(cl => cl.tot && cl.ltot)
 				for (let x = 0; x < this.AgentsSalesAllFourth.length; x++) {
 					this.AgentsSalesAllFourth[x].Client_Name = this.AgentsSalesAllFourth[x].cn;
 					this.AgentsSalesAllFourth[x].ClientId = this.AgentsSalesAllFourth[x].Cl;
@@ -829,5 +837,96 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		}
 
 		this.sortArr[i] = !bool;
+	}
+
+	openedCompany = null;
+
+	async handleClickMonthsButton(e: Event, i: number, company: number) {
+		this.Loading = true;
+		e.stopPropagation();
+		if (this.isClosed) {
+			if (this.hasAgentsGoals) {
+				console.log(this.agentResponseWithGoals);
+				this.populateFirstPageMonthsFromGoalsResponse(i, company);
+				return;
+			}
+
+			let arr = new Array(12).fill({ tot: 0, ltot: 0, isMonth: true }).map((m, i) => ({ ...m, month: i }));
+
+			const agentArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users;
+
+			const agentsArr$: Observable<Object | {}>[] = agentArr.map(ag => this._ss.AdminAgentsSalesThird(ag.AgentID, company).pipe(catchError(err => of({}))));
+
+			const MAX_PARALLEL_QUERIES = 1;
+			const observables = agentsArr$;
+			from(observables)
+				.pipe(
+					mergeMap(observable => observable, MAX_PARALLEL_QUERIES),
+					takeUntil(this.destroy$),
+				)
+				.subscribe({
+					next: (partialResults: any) => {
+						console.log(partialResults);
+
+						arr = arr.map((sales, i) => ({
+							...sales,
+							tot: (sales?.tot || 0) + (partialResults.recordset ? partialResults.recordset[i]?.tot || 0 : 0),
+							ltot: (sales?.ltot || 0) + (partialResults.recordset ? partialResults.recordset[i]?.ltot || 0 : 0),
+						}));
+					},
+					complete: () => {
+						arr = arr.map(arr => ({ ...arr, ahuz: isFinite(arr.ltot / arr.tot) ? (arr.tot / arr.ltot) * 100 : 0 }));
+
+						this.AgentsSalesAll = [...this.AgentsSalesAll.slice(0, i + 1), ...arr, ...this.AgentsSalesAll.slice(i + 1)];
+						this.Loading = false;
+						this.openedCompany = i;
+						this.isClosed = !this.isClosed;
+					},
+				});
+		} else {
+			this.AgentsSalesAll.splice(i + 1, 12);
+			this.Loading = false;
+			this.isClosed = !this.isClosed;
+			this.openedCompany = null;
+		}
+	}
+
+	populateFirstPageMonthsFromGoalsResponse(i: number, company: number) {
+		// const agentArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users
+
+		let goalsArr = Object.values(
+			this.agentResponseWithGoals.reduce((prev, curr) => {
+				if (curr.cm !== company) return prev;
+
+				if (!prev[curr.AgentCode]) {
+					prev[curr.AgentCode] = [];
+				}
+
+				prev[curr.AgentCode].push(curr);
+
+				return prev;
+			}, {}),
+		);
+
+		let arr = new Array(12)
+			.fill({ tot: 0, ltot: 0, isMonth: true })
+			.map((m, i) => ({
+				...m,
+				month: i,
+				tot: goalsArr.reduce((p, c: any) => p + c[i].Tot, 0),
+				ltot: goalsArr.reduce((p, c: any) => p + c[i].Ltot, 0),
+				currentYearGoal: goalsArr.reduce((p, c: any) => p + (c[i].Yaad2 || c[i].Yaad || 0), 0),
+			}))
+			.map(month => ({
+				...month,
+				ahuz: isFinite(month.tot / month.ltot) ? (month.tot / month.ltot) * 100 : 0,
+				advancementPercentage: isFinite(month.tot / month.currentYearGoal) ? (month.tot / month.currentYearGoal) * 100 : 0,
+			}));
+
+		this.AgentsSalesAll = [...this.AgentsSalesAll.slice(0, i + 1), ...arr, ...this.AgentsSalesAll.slice(i + 1)];
+
+		this.Loading = false;
+		this.openedCompany = i;
+		this.isClosed = !this.isClosed;
 	}
 }

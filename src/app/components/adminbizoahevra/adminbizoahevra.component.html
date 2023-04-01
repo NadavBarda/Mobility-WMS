@@ -81,22 +81,29 @@
 			<table class="report-table__table" cellspacing="0" *ngIf="!loading && First && AgentsSalesAll && AgentsSalesAll.length">
 				<thead class="report-table__table-head">
 					<tr>
-						<th class="report-table__table-head-name sortable-clickable" (click)="sort('tot', 'AgentsSalesAll')" style="width: 150px">מכירות השנה</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="sort('currentYearGoal', 'AgentsSalesAll')" style="width: 150px" *ngIf="hasAgentsGoals">יעד שנתי</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="sort('advancementPercentage', 'AgentsSalesAll')" *ngIf="hasAgentsGoals" style="width: 150px">קצב התקדמות</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="sort('ltot', 'AgentsSalesAll')" style="width: 150px">מכירות אשתקד</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="sort('ahuz', 'AgentsSalesAll')" style="width: 150px">גידול שנתי</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="sort('cm', 'AgentsSalesAll')" style="width: 150px" *ngIf="HasMultipleCompanys > 1">חברה</th>
+						<th class="report-table__table-head-name" style="width: 150px">חברה</th>
+						<th class="report-table__table-head-name" style="width: 150px">מכירות השנה</th>
+						<th class="report-table__table-head-name" style="width: 150px" *ngIf="hasAgentsGoals">יעד שנתי</th>
+						<th class="report-table__table-head-name" *ngIf="hasAgentsGoals" style="width: 150px">קצב התקדמות</th>
+						<th class="report-table__table-head-name" style="width: 150px">מכירות אשתקד</th>
+						<th class="report-table__table-head-name" style="width: 150px">גידול שנתי</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
-					<tr *ngFor="let a of AgentsSalesAll" (click)="SecondPageAdminAgentsSales(a.cm)">
-						<td class="report-table__table-body-name">{{ a.tot | number : '1.0-2' }}</td>
+					<tr *ngFor="let a of AgentsSalesAll; index as i" [ngClass]="{clickable:!a.isMonth}" (click)="SecondPageAdminAgentsSales(a.cm)">
+						<td class="report-table__table-body-name">
+							{{ a.isMonth ? (a.month | returnMonthHebrew) : a.CompanyName }}
+							<button
+								class="order-product__item-info-count-button"
+								(click)="handleClickMonthsButton($event, i, a.cm)"
+								*ngIf="!a.isMonth && (openedCompany === null || openedCompany === i)"
+								[ngClass]="{ 'order-product__item-info-count-button_add': isClosed }"></button>
+						</td>
+						<td class="report-table__table-body-name"> {{ a.tot | number : '1.0-2' }} </td>
 						<td class="report-table__table-body-name" *ngIf="hasAgentsGoals">{{ a.currentYearGoal | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name" *ngIf="hasAgentsGoals">{{ (a.advancementPercentage | number : '1.0-2' : 'en-US') + '%' }}</td>
 						<td class="report-table__table-body-name">{{ a.ltot | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name">{{ (a.ahuz | number : '1.0-2' : 'en-US') + '%' }}</td>
-						<td class="report-table__table-body-name" *ngIf="HasMultipleCompanys > 1">{{ a.cm + ' - ' + a.CompanyName }}</td>
 					</tr>
 				</tbody>
 			</table>
@@ -125,7 +132,7 @@
 				<ng-template #goalsTableBlockSecond>
 					<tbody class="report-table__table-body">
 						<tr *ngFor="let a of AgentsSalesAllSecondWithGoals$ | async" (click)="ThirdPageAdminAgentsSales(a.AgentCode, a.cm, a.AgentName)">
-							<td class="report-table__table-body-name" *ngIf="HasMultipleCompanys > 1">{{ a.cm + ' - ' + a.CompanyName }}</td>
+							<td class="report-table__table-body-name" *ngIf="HasMultipleCompanys > 1">{{ a.CompanyName }}</td>
 							<td class="report-table__table-body-name">{{ a.AgentCode + (a.AgentName ? ' - ' + a.AgentName : '') }}</td>
 							<td class="report-table__table-body-name">{{ (a.currentYearGoal | number : '1.0-2') || 'אין נתון עדיין' }}</td>
 							<td class="report-table__table-body-name">{{ (a.total | number : '1.0-2') || 'אין נתון עדיין' }}</td>
@@ -241,3 +248,23 @@
 	</div>
 </section>
 <!-- end report table markup -->
+
+<div class="popup" *ngIf="Loading" style="z-index: 333">
+	<div class="overlay"></div>
+	<div class="product-popup popup__content">
+		<div class="order-product__item">
+			<div class="order-process__row order-process__row_success">
+				<div class="row">
+					<h2 class="order-process__title" style="text-align: center">טוען אנא המתן</h2>
+				</div>
+				<div class="row"></div>
+				<div class="row">
+					<div class="order-process__image image">
+						<img src="/assets/images/basket/process/success.gif" alt="photo" />
+					</div>
+				</div>
+				<div class="row"></div>
+			</div>
+		</div>
+	</div>
+</div>
