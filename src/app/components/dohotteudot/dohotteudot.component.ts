@@ -133,7 +133,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 			const method = this.isUndelivered ? this._ss.GetAllTeudotAgentNewUndelivered() : this._ss.GetAllTeudotAgentNew()
 
-			method.subscribe({next:(res:any) => {
+			method.pipe(takeUntil(this.destroy$)).subscribe({next:(res:any) => {
 
 
 				if (!res.recordset || !res.recordset.length) {
