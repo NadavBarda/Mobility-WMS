@@ -1,0 +1,29 @@
+specials - should show first in products. [...allspecials, ...allproducts]
+parameter: 0 - should always show all specials.
+	1 - should only show when added to cart
+
+specials - instead of allproducts popup - specialincart opens special popup, with plus and minus.
+
+specials - image for special. {{custimageserver}}/SPECIAL-{{specialID}}.jpg
+
+specials - show as one item in products. with indication of special. plus/minus.
+
+specials -  instead of bonus icon - garbage icon to remove. with prompt to remove. 
+
+specials - add specialType selection (1,2,3....) (<select>)
+{1} - מבצע
+{2} - סט (מארז)
+{3} - מבצע (לבחירה)
+
+specialtype 3 - like picture. with labels to change choices.
+
+specials graphics - name/ total price / plus-minus / quantity of special in cart. quantity as input.
+specials graphics - add different colors for background in products screen. control colors from index.js of client.
+
+note 1 - י בסוף מילה 'בפריטי' תופיעה אם יש >1 בחירה
+	only 1 choice per tab
+	choice colors border as selection
+	button disabled if not every tab selected.
+
+note 2 - מחיר ובונוס לא ניתנים לעריכה. תמיד 0.
+	להשאיר מחיר בסוגריים
