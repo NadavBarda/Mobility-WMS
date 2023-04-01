@@ -1,5 +1,8 @@
-name: comment-on-pr
-on: pull_request
+name: Update Schedule Comment
+on:
+  pull_request:
+    types: [opened]
+
 jobs:
   example:
     name: sample comment
@@ -7,12 +10,29 @@ jobs:
     steps:
       - name: Get today's date
         id: date
-        run: echo "::set-output name=date::$(date +'%Y-%m-%d')"
-      - name: comment PR
-        uses: unsplash/comment-on-pr@v1.3.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "TODAYS_DATE=$(date +'%Y-%m-%d')" >> $GITHUB_ENV
+      - name: Check initial PR comment
+        uses: actions/github-script@v5
+        id: check_comment
         with:
-          msg: "/schedule ${{ steps.date.outputs.date }}T20:00:00.000Z"
-          check_for_duplicate_msg: false  # OPTIONAL
-          delete_prev_regex_msg: "[/schedule]"  # OPTIONAL
+          script: |
+            const {data: comments} = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.number,
+            })
+            const initialComment = comments[comments.length - 1].body
+            return { initialComment: initialComment }
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Update PR comment
+        uses: actions/github-script@v5
+        if: steps.check_comment.outputs.initialComment == '/schedule'
+        with:
+          script: |
+            await github.rest.issues.updateComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: context.payload.issue.comments_url.split('/').pop(),
+              body: `/schedule ${process.env.TODAYS_DATE}T20:00:00.000Z`
+            })
+          github-token: ${{ secrets.GITHUB_TOKEN }}
