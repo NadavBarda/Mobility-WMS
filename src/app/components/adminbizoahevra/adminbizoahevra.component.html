@@ -4,17 +4,17 @@
 		<div class="header__block row">
 			<div class="header__arrow col image" (click)="BackToAdmin()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
 
-			<div class="header__title col" *ngIf="First === true">ביצועי חברה</div>
+			<div class="header__title col" *ngIf="First">ביצועי חברה</div>
 
-			<div class="header__title col" *ngIf="Second === true">ביצועי סוכנים</div>
+			<div class="header__title col" *ngIf="Second">ביצועי סוכנים</div>
 
-			<div class="header__title col" *ngIf="Third === true">ביצועי סוכן לפי חודש</div>
+			<div class="header__title col" *ngIf="Third">ביצועי סוכן לפי חודש</div>
 
-			<div class="header__title col" *ngIf="Fourth === true">ביצועי סוכן לקוח חודשי</div>
+			<div class="header__title col" *ngIf="Fourth">ביצועי סוכן לקוח חודשי</div>
 
-			<div class="header__title col" *ngIf="Fifth === true">תעודות ללקוח בחודש</div>
+			<div class="header__title col" *ngIf="Fifth">תעודות ללקוח בחודש</div>
 
-			<div class="header__title col" *ngIf="Sixth === true">פירוט תעודה</div>
+			<div class="header__title col" *ngIf="Sixth">פירוט תעודה</div>
 			<div class="header__burger col image">
 				<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
 			</div>
@@ -54,7 +54,7 @@
 						{{ displayTotal$ | async | number : '1.0-2' }}
 					</span>
 				</div>
-				<div class="box">
+				<div class="box" *ngIf="!Second">
 					<b>ממוצע</b>
 					<span>
 						{{ displayAverage$ | async | number : '1.0-2' }}

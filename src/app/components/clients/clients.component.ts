@@ -19,7 +19,7 @@ const staticDoctypeProps = {
 	DocCheckMinPrice: 0,
 };
 
-export const TEUDA_TYPES = ['74', '7', '88','89','90','91','92', '11', '170', '171', '172', '777'];
+export const TEUDA_TYPES = ['74', '7', '88', '89', '90', '91', '92', '11', '170', '171', '172', '777'];
 
 type TeudotStat = { all: number; orders: number; returns: number };
 
@@ -29,7 +29,7 @@ type TeudotStat = { all: number; orders: number; returns: number };
 	styleUrls: ['./clients.component.scss'],
 })
 export class ClientsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService) { }
 
 	form = this._fb.group({
 		ClientSearch: ['', Validators.required],
@@ -139,6 +139,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	itemSize = this.windowWidth > 768 ? 228.6 : 149
 
+	failedTeudotArray = []
+
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
@@ -237,7 +239,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		if (this.Admin && this.Admin.includes('b2b')){
+		if (this.Admin && this.Admin.includes('b2b')) {
 			this.isB2BAgent = true;
 			this._ss.AutoMoveHovot = 1;
 		}
@@ -354,7 +356,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this._ss.ParamBitzoimClientCard =
 			this._ss.DocTypeShrion =
 
-				null;
+			null;
 
 		this._ss.BackFromClientCard = this._ss.FromProductsToDohot = false;
 
@@ -450,6 +452,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			// }
 			// document.getElementById('clientsearch').focus()
 			this.GeneralFunction();
+
+			// setTimeout(() => {
+
+			// 	this.handleCheckingTeudotAlreadySentButFailed();
+			// }, 1000);
+
 		}, 101);
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
@@ -727,8 +735,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				await new Promise<void>((resolve) => {
 					this._ss
-					.SelectHearot(this._ss.CompanyNum)
-					.pipe(catchError(() => throwError(() => resolve())))
+						.SelectHearot(this._ss.CompanyNum)
+						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
 								if (this.ManualUpdate !== 'false' && !res.recordset) return resolve();
@@ -747,7 +755,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				await new Promise<void>((resolve) => {
 					this._ss
-					.getAllSpecials()
+						.getAllSpecials()
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res) => {
@@ -772,9 +780,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.subscribe({
 							next: (res: any) => {
 
-								if (res !== 'ConnectionError' || res !== 'RequestError'){
-								localStorage.setItem('DocSpecialProducts', compress(JSON.stringify(res.recordset)));
-							}
+								if (res !== 'ConnectionError' || res !== 'RequestError') {
+									localStorage.setItem('DocSpecialProducts', compress(JSON.stringify(res.recordset)));
+								}
 
 								resolve();
 							},
@@ -1039,7 +1047,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					const ls = localStorage.getItem(string + teudaType + company);
 
 					if (!ls) continue;
-					const parsed:any[] = JSON.parse(ls)
+					const parsed: any[] = JSON.parse(ls)
+
+					if (parsed[0].failed) {
+						this.AllClients[x].Failed = true;
+						this.failedTeudotArray.push(parsed)
+					}
 
 					if (teudaType === '7') {
 						this.AllClients[x].Azaha = datetime(new Date(parsed[0].TeudaCreateDate));
@@ -1054,6 +1067,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						this.AllClients[x].Azmana = datetime(new Date(parsed[0].TeudaCreateDate)) + ' - ' + new ToNormalNumberPipe().transform(total, 0, true);
 						continue;
 					}
+
 				}
 
 			}
@@ -1346,7 +1360,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}, 1000);
 	}
 
-	paintTeudaTypesPopup(ClientId,company){
+	paintTeudaTypesPopup(ClientId, company) {
 
 		this.OpenOrder = {}
 		setTimeout(() => {
@@ -1359,35 +1373,35 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				const order = JSON.parse(doesOrderExistInLocalStorage)
 
-				this.OpenOrder[TeudaNum] = {order, total:order.reduce((p, c) => +p + c.TeudaTotalRow, 0)}
+				this.OpenOrder[TeudaNum] = { order, total: order.reduce((p, c) => +p + c.TeudaTotalRow, 0) }
 
 				let color = 'var(--valid-color)'
 
 
-				if (TeudaNum === '74'){
+				if (TeudaNum === '74') {
 					color = 'red'
 				}
 
-				if (TeudaNum === '7'){
-					color='blue';
+				if (TeudaNum === '7') {
+					color = 'blue';
 				}
 
-				const doc = 'doc'+TeudaNum
-				const numofitems = 'numofitems'+TeudaNum
+				const doc = 'doc' + TeudaNum
+				const numofitems = 'numofitems' + TeudaNum
 
 				const docnameElement = document.getElementById(doc)
 				const docLengthElement = document.getElementById(numofitems)
 
-				if (TeudaNum !== '88'){
+				if (TeudaNum !== '88') {
 
 
-					if (docLengthElement){
-						docLengthElement.innerHTML = '[' + order.length +']'
+					if (docLengthElement) {
+						docLengthElement.innerHTML = '[' + order.length + ']'
 					}
 
 				}
 
-				if (docnameElement){
+				if (docnameElement) {
 					docnameElement.style.color = color
 				}
 
@@ -1463,14 +1477,21 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	MoveToProductsAzmana(ClientId, company, DocType, DocTypeName) {
 
+
+
 		for (let x = 0; x < this.AllClients.length; x++) {
 			if (this.AllClients[x].ClientId === ClientId) {
 				this._ss.OneClientInfo = this.AllClients[x];
 				break;
 			}
 		}
-		this._ss.ClientForRETURN = ClientId;
 
+		// if (this._ss.OneClientInfo.Failed) {
+		// 	alert('יש להתחבר לרשת בכדי לבדוק סטטוס תעודה')
+		// 	return;
+		// }
+
+		this._ss.ClientForRETURN = ClientId;
 		if (this._ss.SpecPriceSs !== null) {
 			alert('מצטערים ארעה שגיאה,אנא נסה שנית');
 			window.location.reload();
@@ -1536,7 +1557,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 						this.OpenTeudaType(ClientId);
 
-						this.paintTeudaTypesPopup(ClientId,company);
+						this.paintTeudaTypesPopup(ClientId, company);
 
 					} else {
 						this._ss.GetDocTypePerClientAll().subscribe(
@@ -1559,7 +1580,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 								this.OpenTeudaType(ClientId);
 
-								this.paintTeudaTypesPopup(ClientId,company);
+								this.paintTeudaTypesPopup(ClientId, company);
 							},
 							err => {
 								this._ss.GetDoTypePerClient(ClientId, company).subscribe(
@@ -1573,7 +1594,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 										this.OpenTeudaType(ClientId);
 
-										this.paintTeudaTypesPopup(ClientId,company);
+										this.paintTeudaTypesPopup(ClientId, company);
 									},
 									err => {
 										this.DocTypePerClient = [];
@@ -1631,7 +1652,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 										this.OpenTeudaType(ClientId);
 
-										this.paintTeudaTypesPopup(ClientId,company);
+										this.paintTeudaTypesPopup(ClientId, company);
 									},
 								);
 							},
@@ -1695,7 +1716,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 						this.OpenTeudaType(ClientId);
 
-						this.paintTeudaTypesPopup(ClientId,company);
+						this.paintTeudaTypesPopup(ClientId, company);
 					} else {
 						//  this.LoadingClient = true
 
@@ -1727,9 +1748,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	MoveToProductsAhzara(client) {
 
-		const {ClientId,DocType,AO,AM} = client
+		const { ClientId, DocType, AO, AM } = client
 
-		if (DocType === 0 || AO === 1 || AM === 1)return
+		if (DocType === 0 || AO === 1 || AM === 1) return
 
 		if (this._ss.SpecPriceSs !== null) {
 			alert('מצטערים ארעה שגיאה,אנא נסה שנית');
@@ -1914,7 +1935,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			const { ClientId, company } = this.AllClientsSearch[x];
 
-			let lsString = ['11', '170', '171', '172', '88','89','90','91','92', '7'];
+			let lsString = ['11', '170', '171', '172', '88', '89', '90', '91', '92', '7'];
 
 			if (val === 'returns') {
 				lsString = ['74'];
@@ -2649,17 +2670,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				}
 
 
-				if (this._ss.CustomerInformation.SendDiscount === '1'){
-					if (order.ChangeDiscount){
+				if (this._ss.CustomerInformation.SendDiscount === '1') {
+					if (order.ChangeDiscount) {
 						order.TeudaItemDiscount = order.ChangeDiscount
 					}
 
-					if (order.PriceInInput){
+					if (order.PriceInInput) {
 
 						order.TeudaPrice = order.PriceInInput
 					}
 
-					if (order.IfChangePriceOrDisc === 1){
+					if (order.IfChangePriceOrDisc === 1) {
 						order.TeudaItemDiscount = 0
 					}
 				}
@@ -3392,5 +3413,62 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this._ss.ItemExtra = [...itemExtraObject['itemExtra1Set']];
 		console.log(this._ss.itemExtraObject);
+
+	}
+
+	handleCheckingTeudotAlreadySentButFailed() {
+		if (!this.failedTeudotArray.length) return
+
+		const observableArray = this.failedTeudotArray.map(order => ({ observable: this._ss.CheckConfirmedOrder(order[0].TeudaNum), order }))
+
+		console.log(observableArray);
+
+		for (const obs of observableArray) {
+			obs.observable.pipe(takeUntil(this.destroy$)).subscribe({
+				next: (res: any) => {
+					if (res.recordset) {
+						if (res.recordset.length) {
+
+							console.log(this.failedTeudotArray);
+
+							const { TeudaNum } = res.recordset
+							const order = this.failedTeudotArray.find(t => t[0].TeudaNum === TeudaNum)
+
+							if (order) {
+								console.log('found duplicate order:', order);
+							}
+							return
+						}
+
+
+
+						if (obs.order) {
+							for (const line of obs.order) {
+								delete line.failed
+							}
+
+							const { Client_Id
+							} = obs.order[0]
+
+							console.log(obs.order);
+
+							const client = this.AllClients.find(ac => ac.ClientId === Client_Id)
+
+							console.log({ client });
+
+							delete client.Failed
+
+							const { TeudaType, TeudaCompany } = obs.order[0]
+							localStorage.setItem('AllOrder' + Client_Id + TeudaType + TeudaCompany, JSON.stringify(obs.order))
+						}
+					}
+				}, error: err => {
+
+					console.log('error, probably no internet', err);
+				}
+			})
+		}
+
+
 	}
 }

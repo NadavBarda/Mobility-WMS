@@ -3,14 +3,15 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { decompress } from 'lz-string';
+import { BaseComponent } from '../base-component/base.component';
 
 @Component({
 	selector: 'app-admin',
 	templateUrl: './admin.component.html',
 	styleUrls: ['./admin.component.css'],
 })
-export class AdminComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+export class AdminComponent extends BaseComponent implements OnInit {
+	constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder) { super(_ss) }
 
 	public HasMultipleCompanys;
 	public HasMultiplleCompanysPop;
@@ -28,17 +29,23 @@ export class AdminComponent implements OnInit {
 
 	hasUndeliveredEndpoint = false;
 
+	endpointArray = [
+		'/mobil/reports/get-agent-sales',
+		'/mobil/reports/hasBrands',
+		'/mobil/reports/daily-invoices',
+		'/mobil/user/adminhistory-undelivered/1?checkIfExistsInIndex=true'
+	]
+
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
-			}
+		if (!this._ss.CustomerInformation) {
+			this.router.navigate(['login']);
 		}
+
+
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
@@ -47,27 +54,15 @@ export class AdminComponent implements OnInit {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
+		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}`))
 
-		const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`);
-		if (res.status === 400) {
-			this.hasAgentSalesProductsQuantitiesDates = true;
-		}
+		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, dailyInvoices, undelivered]) => {
 
-		const res2 = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/hasBrands`);
-		if (res2.ok) {
-			this.hasBrandsTablesAndQuery = true;
-		}
-
-		const res3 = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/daily-invoices`);
-		if (res3.status === 400) {
-			this.hasInvoiceQuery = true;
-		}
-
-		const res4 = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/user/adminhistory-undelivered/1?checkIfExistsInIndex=true`);
-		if (res4.ok) {
-			this.hasUndeliveredEndpoint = true;
-		}
-
+			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
+			if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
+			if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === 400) this.hasInvoiceQuery = true;
+			if (undelivered.status === 'fulfilled' && undelivered.value.ok) this.hasUndeliveredEndpoint = true;
+		})
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
@@ -118,7 +113,7 @@ export class AdminComponent implements OnInit {
 		this._ss.AdminCompanyChosen = company;
 
 		setTimeout(() => {
-			this.router.navigate([this.waitingToMoveTo],{queryParams:{company}});
+			this.router.navigate([this.waitingToMoveTo], { queryParams: { company } });
 		}, 0);
 	}
 
@@ -126,8 +121,8 @@ export class AdminComponent implements OnInit {
 		this.HasMultiplleCompanysPop = false;
 	}
 
-	navigateAdminGoals(to:'agents'|'clients'){
-		this.router.navigate(['admin-goals'],{queryParams:{type:to}})
+	navigateAdminGoals(to: 'agents' | 'clients') {
+		this.router.navigate(['admin-goals'], { queryParams: { type: to } })
 	}
 
 
@@ -145,7 +140,7 @@ export class AdminComponent implements OnInit {
 	checkIfHasMultipleCompanys(navPath: string) {
 		this.online = window.navigator.onLine;
 
-		if ((this.HasMultipleCompanys === '2'  || this._ss.CustomerInformation.HasMultipleCompanies > 1)&& this.online === true) {
+		if ((this.HasMultipleCompanys === '2' || this._ss.CustomerInformation.HasMultipleCompanies > 1) && this.online === true) {
 			this.HasMultiplleCompanysPop = true;
 			this.waitingToMoveTo = navPath;
 

@@ -31,7 +31,7 @@
   padding-right: 5px;
   border: 1px solid #DCDCDC;
   border-radius: 3px;
-  font-size: 14px;
+  font-size: var(--font-size-mid);
   font-style: normal;
   font-weight: 700;
   line-height: 16px;
