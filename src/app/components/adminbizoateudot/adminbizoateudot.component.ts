@@ -6,6 +6,7 @@ import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/fo
 import { decompress } from 'lz-string';
 import { FormControl } from '@angular/forms';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { BaseComponent } from '../base-component/base.component';
 
 
 @Component({
@@ -13,10 +14,10 @@ import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
   templateUrl: './adminbizoateudot.component.html',
   styleUrls: ['./adminbizoateudot.component.css']
 })
-export class AdminbizoateudotComponent implements OnInit, OnDestroy {
+export class AdminbizoateudotComponent extends BaseComponent implements OnInit, OnDestroy {
 
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
+  constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder) { super(_ss) }
 
 
   public AllClients = []
@@ -77,15 +78,6 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
 
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-    if (this._ss.CustomerInformation === null) {
-      if (localStorage.getItem("CustomerInformation") !== null) {
-        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
-        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
-      }
-    }
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-
     this._ss.CompanyNumForDuplicate = null
 
     // this.form.controls.Agent.setValue([])
@@ -107,7 +99,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
 
       if (!this._ss.agentsOfSubmanager.length) {
 
-        this._ss.getAdminAgents().subscribe({
+        this._ss.getAdminAgents().pipe(takeUntil(this.destroy$)).subscribe({
           next: res => {
 
             if (typeof res == 'string') {
@@ -159,7 +151,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
     }
 
     if (this._ss.SaveTeudotDohot === null) {
-      this._ss.GetAllTeudotAdmin(this._ss.AdminCompanyChosen, this.agentsToGet).subscribe(
+      this._ss.GetAllTeudotAdmin(this._ss.AdminCompanyChosen, this.agentsToGet).pipe(takeUntil(this.destroy$)).subscribe(
         {next:(res:any) => {
 
           if (!res.recordset || !res.recordset.length) {
@@ -247,7 +239,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
     return await new Promise<void>((resolve)=>{
 
       if (this._ss.SaveTeudotDohot === null) {
-        this._ss.getAllTeudotUndeliveredAdmin(false,this._ss.AdminCompanyChosen, this.agentsToGet).subscribe(
+        this._ss.getAllTeudotUndeliveredAdmin(false,this._ss.AdminCompanyChosen, this.agentsToGet).pipe(takeUntil(this.destroy$)).subscribe(
         {next:(res:any) => {
 
           if (!res.recordset || !res.recordset.length) {
@@ -506,7 +498,7 @@ export class AdminbizoateudotComponent implements OnInit, OnDestroy {
     this.Loading = true
 
     this.HelpAllClients = []
-    this._ss.GetOneTeudaAgentNew({DocDocNum,DocDocType}, Company, AgentId).subscribe(
+    this._ss.GetOneTeudaAgentNew({DocDocNum,DocDocType}, Company, AgentId).pipe(takeUntil(this.destroy$)).subscribe(
       res => {
 
         this._ss.TeudotDetailsEach = res

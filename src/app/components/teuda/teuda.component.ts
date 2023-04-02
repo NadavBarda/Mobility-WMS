@@ -1432,6 +1432,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 									this.DrivingTruckPop = false;
 									this.BackArrowPop = true;
 									this._ss.OrderInProcess = false;
+
+									// localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder.map(ord => ({...ord, failed:true}))));
+
+
 								},
 							);
 					} else {
@@ -1542,6 +1546,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 									this.DrivingTruckPop = false;
 									this.BackArrowPop = true;
 									this._ss.OrderInProcess = false;
+
+									// localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder.map(ord => ({...ord, failed:true}))));
 								},
 							);
 					}
