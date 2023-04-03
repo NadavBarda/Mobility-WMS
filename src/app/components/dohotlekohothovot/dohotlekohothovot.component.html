@@ -26,11 +26,11 @@
 <section class="report-table">
 	<div class="content">
 		<div class="report-table__row report-table__row_between">
-			<div class="fixed-header" *ngIf="isAdmin;else nonAdminBlock">
+			<div class="fixed-header grid" *ngIf="isAdmin;else nonAdminBlock">
 				<!-- <div class="report-table__button" (click)="showFilterPopup = true">סינון</div> -->
 				<div class="box form">
 					<form [formGroup]="form">
-						<ng-multiselect-dropdown dir="rtl" [placeholder]="'סנן סוכנים'" [settings]="dropdownSettings"
+						<ng-multiselect-dropdown id="dropdown" dir="rtl" [placeholder]="'סנן סוכנים'" [settings]="dropdownSettings"
 							[data]="dropdownList" formControlName="agents" [(ngModel)]="form.controls.agents"
 							(onSelect)="handleAdvancedSearch('single')" (onDeSelect)="handleAdvancedSearch('single')"
 							(onSelectAll)="handleAdvancedSearch('all')" (onDeSelectAll)="handleAdvancedSearch('clear')">
@@ -115,14 +115,14 @@
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let ac of AllClients; trackBy: trackBy"
 					style="cursor: pointer;"
-					(click)="navigateToHovot($event, ac.ClientId, ac.company)" id="Client{{ ac.ClientId }}">
-						<td class="report-table__table-body-name" style="text-align: center;vertical-align: baseline;padding:1em;">{{ ac.Client_Name }}<span style="position:absolute;bottom:0.5rem;right:1rem;">קוד לקוח: {{ac.ClientId}}</span>
+					id="Client{{ ac.ClientId }}">
+						<td class="report-table__table-body-name" style="text-align: center;vertical-align: baseline;padding:1em;"(click)="navigateToHovot($event, ac.ClientId, ac.company)" >{{ ac.Client_Name }}<span style="position:absolute;bottom:0.5rem;right:1rem;">קוד לקוח: {{ac.ClientId}}</span>
 							<div class="left"style="position:absolute;bottom:0.5rem;left:1rem;" >
 								<span>
 								חוב: </span>
 								<span  [style.fontWeight]="ac.COD < 0 ? '700' : null"
 								[style.color]="ac.COD < 0 ? 'red' : null" dir="ltr">{{ac.COD| number : '1.0-2'}}</span>
-								
+
 							</div>
 						</td>
 						<!-- <td class="report-table__table-body-code">{{ ac.ClientId }}</td>

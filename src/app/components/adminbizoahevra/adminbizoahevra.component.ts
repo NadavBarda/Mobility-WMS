@@ -34,6 +34,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 	loading = true;
 
+	AgentSalesAllSecondMonth;
 	AgentsSalesAllSecondWithGoals$ = new BehaviorSubject<any>([]);
 
 	agentResponseWithGoals = [];
@@ -50,6 +51,10 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	hasAgentsGoals = false;
 
 	isClosed = true;
+
+	monthOriginalRes = [];
+	isInMonthView = false;
+	selectedMonth;
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -146,6 +151,8 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 						this.agentsToGet = res.recordset.map(obj => obj.Agent);
 						this.agentsToGet.push(this._ss.AgentIdConnected);
 
+						this._ss.agentsOfSubmanager = this.agentsToGet;
+
 						this.getFirstPage();
 					},
 					error: err => {
@@ -172,8 +179,9 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		let t = this._ss.CustomerInformation.CustChange3 == '1' || this._ss.CustomerInformation.YaadAgents == '1';
 
 		if (mode === 'agentsSalesAll') {
-			this.displayTotal$.next(this.AgentsSalesAll.reduce((p, c) => p + (c.tot ?? c.Tot), 0));
-			this.displayAverage$.next(this.AgentsSalesAll.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / this.AgentsSalesAll.length);
+			const arr = this.AgentsSalesAll.filter(sale => !sale.isMonth);
+			this.displayTotal$.next(arr.reduce((p, c) => p + (c.tot ?? c.Tot), 0));
+			this.displayAverage$.next(arr.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / arr.length);
 			return;
 		}
 
@@ -232,6 +240,13 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 			if (this._ss.openDohotFourthOnAgent) {
 				history.back();
 			}
+
+			if (this.isInMonthView) {
+				this.Fourth = false;
+				this.Second = true;
+				this.refreshSubjects('agentsSalesAllSecond');
+				return;
+			}
 			this.Third = true;
 			this.Fourth = false;
 			this.DayArray = [];
@@ -257,14 +272,16 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	getFirstPage() {
 		const currentYear = new Date().getFullYear();
 
-		this._ss.GetAllAgents().subscribe(res => {
-			if (typeof res == 'string') {
-				console.log("Couldn't get agents");
-				return;
-			}
+		if (!this.agentsToGet.length) {
+			this._ss.GetAllAgents().subscribe(res => {
+				if (typeof res == 'string') {
+					console.log("Couldn't get agents");
+					return;
+				}
 
-			this.agentsFromV_Users = res.recordset;
-		});
+				this.agentsFromV_Users = res.recordset;
+			});
+		}
 
 		if (this._ss.CustomerInformation.CustChange3 === '1' || this._ss.CustomerInformation.YaadAgents == '1') {
 			const cm = this.ShowCompanys && this.ShowCompanys.length ? this.ShowCompanys.length : 1;
@@ -403,15 +420,19 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	public SecondPageAdminAgentsSales(company) {
-		console.log({ company, type: typeof company });
-
-		if (!company) return;
-
+	public SecondPageAdminAgentsSales(company, month?) {
 		this.First = false;
 		this.Second = true;
 
 		this.loading = true;
+		if (typeof month === 'number') {
+			if (this.hasAgentsGoals) {
+				this.SecondPageAdminAgentsSalesMonthWithGoals(month);
+				return;
+			}
+			this.SecondPageAdminAgentsSalesMonth(month);
+			return;
+		}
 
 		let cm;
 
@@ -480,6 +501,53 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	SecondPageAdminAgentsSalesMonth(month) {
+		const agentsArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users;
+
+		console.log({ agentsArr });
+
+		this.AgentsSalesAllSecond = agentsArr.map(agArr => ({ ...agArr, agn: agArr.UserName, ...this.monthOriginalRes[agArr.AgentID][month] }));
+
+		this.loading = false;
+		this.isInMonthView = true;
+		this.selectedMonth = month;
+		this.refreshSubjects('agentsSalesAllSecond');
+	}
+
+	SecondPageAdminAgentsSalesMonthWithGoals(month) {
+		const agentsArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users;
+
+		const goalsObj: Record<string, any>[] = this.generateGoalsArr(this.openedCompanyIndex + 1, 'object');
+
+		console.log({ goalsObj, agentsArr, cm: this.ShowCompanys });
+
+		this.AgentsSalesAllSecondWithGoals$.next(
+			agentsArr
+				.filter(ag => goalsObj[ag.AgentID])
+				.map((agArr): any => {
+					const goal = goalsObj[agArr.AgentID][month];
+					console.log(goal);
+					if (!goal) return;
+					const { Tot, Ltot, Yaad, Yaad2, AgentCode, AgentName, cm } = goal;
+					return {
+						AgentCode,
+						AgentName,
+						CompanyName: this.ShowCompanys.find(c => c.Company === cm).CompanyName,
+						total: Tot,
+						lastYearTotal: Ltot,
+						currentYearGoal: Yaad2 || Yaad || 0,
+						growthPercentage: isFinite(Tot / Ltot) ? (Tot / Ltot) * 100 : 0,
+						advancementPercentage: isFinite(Tot / (Yaad2 || Yaad)) ? (Tot / (Yaad2 || Yaad)) * 100 : 0,
+					};
+				}),
+		);
+
+		this.loading = false;
+		this.isInMonthView = true;
+		this.selectedMonth = month;
+		this.refreshSubjects('agentsSalesAllSecond');
+	}
+
 	public sortcm() {
 		this.AgentsSalesAllSecond.sort(function (a, b) {
 			return b.cm - a.cm;
@@ -514,10 +582,16 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	agentName = '';
 
 	public ThirdPageAdminAgentsSales(ag, company, name = '') {
+		if (this.isInMonthView) {
+			this.loading = true;
+			this.Second = false;
+			this.FourthPageAdminAgentsSales(this.selectedMonth + 1, new Date().getFullYear(), ag, this.openedCompanyIndex + 1);
+
+			return;
+		}
+
 		console.log(company);
-		this.loading = true;
 		this.AgentsSalesAllThird = [];
-		this.Second = false;
 		this.Third = true;
 		this.selectedAgent = ag;
 		this.agentName = name;
@@ -591,7 +665,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	public DayArray = [];
 	public FourthPageAdminAgentsSales(mm, YY, ag, cm) {
 		this.AgentsSalesAllFourth = [];
-		this.DayArray = [{ ag: ag }, { mm: mm }, { YY: YY }, { cm: cm }];
+		this.DayArray = [{ ag }, { mm }, { YY }, { cm }];
 
 		console.log(this.DayArray);
 
@@ -600,13 +674,17 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 		this.loading = true;
 
-		this._ss.AdminAgentsSalesFourth(mm, YY, ag, cm).subscribe(
-			res => {
+		this._ss.AdminAgentsSalesFourth(mm, YY, ag, cm).subscribe({
+			next: res => {
 				this.AgentsSalesAllFourth = res;
-				this.AgentsSalesAllFourth = this.AgentsSalesAllFourth.recordset.filter(cl => cl.tot && cl.ltot)
+				this.AgentsSalesAllFourth = this.AgentsSalesAllFourth.recordset.filter(cl => cl.tot && cl.ltot);
 				for (let x = 0; x < this.AgentsSalesAllFourth.length; x++) {
-					this.AgentsSalesAllFourth[x].Client_Name = this.AgentsSalesAllFourth[x].cn;
-					this.AgentsSalesAllFourth[x].ClientId = this.AgentsSalesAllFourth[x].Cl;
+					const element = this.AgentsSalesAllFourth[x];
+					element.Client_Name = element.cn;
+					element.ClientId = element.Cl;
+					if (this.ShowCompanys && this.ShowCompanys[element.cm - 1]) {
+						element.CompanyName = this.ShowCompanys[element.cm - 1].CompanyName;
+					}
 				}
 				this.AllClientsSearch = this.AgentsSalesAllFourth;
 
@@ -614,11 +692,11 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 				this.loading = false;
 			},
-			err => {
+			error: err => {
 				alert('ישנה תקלה בשרת');
 				history.back();
 			},
-		);
+		});
 	}
 
 	public totparam = false;
@@ -737,10 +815,12 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 			.padStart(2, '0');
 		const Year = this.DayArray.find(d => d.YY).YY;
 
+		const ag = this.DayArray.find(d => d.ag).ag;
+
 		this.Loading = this.loading = true;
 		this.Fourth = false;
 		this.Fifth = true;
-		this._ss.EachClientDohot(ClientId, Company, Month, Year).subscribe({
+		this._ss.EachClientDohot(ClientId, Company, Month, Year, ag).subscribe({
 			next: (res: any) => {
 				this.AgentsSalesAllFifth = res.recordset;
 
@@ -839,7 +919,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		this.sortArr[i] = !bool;
 	}
 
-	openedCompany = null;
+	openedCompanyIndex = null;
 
 	async handleClickMonthsButton(e: Event, i: number, company: number) {
 		this.Loading = true;
@@ -850,6 +930,8 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 				this.populateFirstPageMonthsFromGoalsResponse(i, company);
 				return;
 			}
+
+			this.monthOriginalRes = [];
 
 			let arr = new Array(12).fill({ tot: 0, ltot: 0, isMonth: true }).map((m, i) => ({ ...m, month: i }));
 
@@ -866,7 +948,9 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 				)
 				.subscribe({
 					next: (partialResults: any) => {
-						console.log(partialResults);
+						if (partialResults.recordset) {
+							this.monthOriginalRes[partialResults.recordset[0].ag] = partialResults.recordset;
+						}
 
 						arr = arr.map((sales, i) => ({
 							...sales,
@@ -879,34 +963,24 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 						this.AgentsSalesAll = [...this.AgentsSalesAll.slice(0, i + 1), ...arr, ...this.AgentsSalesAll.slice(i + 1)];
 						this.Loading = false;
-						this.openedCompany = i;
+						this.openedCompanyIndex = i;
 						this.isClosed = !this.isClosed;
+
+						console.log(this.monthOriginalRes);
 					},
 				});
 		} else {
 			this.AgentsSalesAll.splice(i + 1, 12);
 			this.Loading = false;
 			this.isClosed = !this.isClosed;
-			this.openedCompany = null;
+			this.openedCompanyIndex = null;
 		}
 	}
 
 	populateFirstPageMonthsFromGoalsResponse(i: number, company: number) {
 		// const agentArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users
 
-		let goalsArr = Object.values(
-			this.agentResponseWithGoals.reduce((prev, curr) => {
-				if (curr.cm !== company) return prev;
-
-				if (!prev[curr.AgentCode]) {
-					prev[curr.AgentCode] = [];
-				}
-
-				prev[curr.AgentCode].push(curr);
-
-				return prev;
-			}, {}),
-		);
+		const goalsArr = this.generateGoalsArr(company, 'values');
 
 		let arr = new Array(12)
 			.fill({ tot: 0, ltot: 0, isMonth: true })
@@ -926,7 +1000,26 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		this.AgentsSalesAll = [...this.AgentsSalesAll.slice(0, i + 1), ...arr, ...this.AgentsSalesAll.slice(i + 1)];
 
 		this.Loading = false;
-		this.openedCompany = i;
+		this.openedCompanyIndex = i;
 		this.isClosed = !this.isClosed;
+	}
+
+	generateGoalsArr(company, val: 'values' | 'object'): any[] {
+		const obj = this.agentResponseWithGoals.reduce((prev, curr) => {
+			if (curr.cm !== company) return prev;
+
+			if (!prev[curr.AgentCode]) {
+				prev[curr.AgentCode] = [];
+			}
+
+			prev[curr.AgentCode].push(curr);
+
+			return prev;
+		}, {});
+		if (val === 'values') {
+			return Object.values(obj);
+		}
+
+		return obj;
 	}
 }

@@ -86,7 +86,7 @@ export class LoginComponent implements OnInit {
 
 		if (this.isLocalhost && bool){
 			this.form.setValue({
-				AgentId:'10',
+				AgentId:'17',
 			Password: '0',
 			CustomerNumber:'.30000',
 			})

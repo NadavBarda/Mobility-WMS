@@ -74,7 +74,8 @@
 						(Fourth && AgentsSalesAllFourth && !AgentsSalesAllFourth.length) ||
 						(Fifth && AgentsSalesAllFifth && !AgentsSalesAllFifth.length) ||
 						(Sixth && OneTeudaInfo && !OneTeudaInfo.length))
-				">
+				"
+			>
 				לא נמצאו תוצאות
 			</h1>
 
@@ -90,16 +91,20 @@
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
-					<tr *ngFor="let a of AgentsSalesAll; index as i" [ngClass]="{clickable:!a.isMonth}" (click)="SecondPageAdminAgentsSales(a.cm)">
+					<tr *ngFor="let a of AgentsSalesAll; index as i" class="clickable" (click)="SecondPageAdminAgentsSales(a.cm, a.month)">
 						<td class="report-table__table-body-name">
-							{{ a.isMonth ? (a.month | returnMonthHebrew) : a.CompanyName }}
-							<button
-								class="order-product__item-info-count-button"
-								(click)="handleClickMonthsButton($event, i, a.cm)"
-								*ngIf="!a.isMonth && (openedCompany === null || openedCompany === i)"
-								[ngClass]="{ 'order-product__item-info-count-button_add': isClosed }"></button>
+							<div class="flex gap align-center">
+								<span>{{ a.isMonth ? (a.month | returnMonthHebrew) : a.CompanyName }}</span>
+
+								<button
+									class="order-product__item-info-count-button"
+									(click)="handleClickMonthsButton($event, i, a.cm)"
+									*ngIf="!a.isMonth && (openedCompanyIndex === null || openedCompanyIndex === i)"
+									[ngClass]="{ 'order-product__item-info-count-button_add': isClosed }"
+								></button>
+							</div>
 						</td>
-						<td class="report-table__table-body-name"> {{ a.tot | number : '1.0-2' }} </td>
+						<td class="report-table__table-body-name">{{ a.tot | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name" *ngIf="hasAgentsGoals">{{ a.currentYearGoal | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name" *ngIf="hasAgentsGoals">{{ (a.advancementPercentage | number : '1.0-2' : 'en-US') + '%' }}</td>
 						<td class="report-table__table-body-name">{{ a.ltot | number : '1.0-2' }}</td>
@@ -125,7 +130,7 @@
 						<td class="report-table__table-body-name" *ngIf="HasMultipleCompanys > 1">{{ a.cm }}</td>
 						<td class="report-table__table-body-name">{{ a.ag + (a.agn ? ' - ' + a.agn : '') }}</td>
 						<td class="report-table__table-body-name">{{ a.tot | number : '1.0-2' : 'en-US' }}</td>
-						<td class="report-table__table-body-name">{{ a.ahuz | number : '1.0-2' : 'en-US' }}</td>
+						<td class="report-table__table-body-name">{{ (a.ahuz | number : '1.0-2' : 'en-US') + '%' }}</td>
 						<td class="report-table__table-body-name">{{ a.ltot | number : '1.0-2' : 'en-US' }}</td>
 					</tr>
 				</tbody>
@@ -202,7 +207,7 @@
 						<td class="report-table__table-body-name" style="width: 150px">{{ a.ltot | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name" style="width: 150px">{{ a.ahuz | number : '1.0-2' : 'en-US' }}</td>
 
-						<td class="report-table__table-body-name" style="width: 150px" *ngIf="HasMultipleCompanys === 2">{{ a.cm }}</td>
+						<td class="report-table__table-body-name" style="width: 150px" *ngIf="HasMultipleCompanys === 2">{{a.CompanyName || a.cm }}</td>
 					</tr>
 				</tbody>
 			</table>

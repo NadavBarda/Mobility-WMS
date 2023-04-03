@@ -75,8 +75,8 @@ button {
   --invalid-color: red;
   --valid-color-rgba: rgba(56, 216, 139, 0.45);
   --scrollbar-width: 8px;
-  --font-size-mid: 14px;
   --font-size-small: 12px;
+  --font-size-mid: 14px;
   --report-dashboard-item-height: 8rem;
 }
 
@@ -1759,6 +1759,10 @@ snack-bar-container.snack-bar {
   position: fixed;
 }
 
+.align-center{
+  align-items:center
+}
+
 .report-dashboard {
   & .container {
     background: var(--main-color);
@@ -1796,4 +1800,34 @@ snack-bar-container.snack-bar {
 
 .report-dashboard__item {
   height: var(--report-dashboard-item-height);
+}
+
+#dropdown[dir=rtl]{
+  & .dropdown-btn{
+    text-align:right;
+    &  .selected-item-container{
+      float:right;
+    }
+  }
+
+  & .dropdown-multiselect__caret{
+    right:unset;
+    left:1px;
+  }
+
+  & input + div{
+    padding-left:initial;
+    padding-right: 2em;
+    text-align: right;
+
+    &::before{
+      left:unset;
+      right:0;
+    }
+
+    &::after{
+      left:unset;
+      right:4px;
+    }
+  }
 }
