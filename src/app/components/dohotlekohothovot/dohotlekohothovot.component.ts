@@ -114,7 +114,6 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 			await this.handleAdminGetAllClients();
 		}
 
-		console.log(performance.now());
 		this.AllClientsSearch =
 			this.MainAc =
 			this.AllClients =
@@ -164,6 +163,10 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	async handleAdminGetAllClients() {
 		await this.handleGetAgents();
+		if (this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin){
+			this.AllClients = this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin
+			return
+		}
 		try {
 			await this.handleGetAdminStats();
 		} catch (error) {
@@ -256,36 +259,8 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		history.back();
 	}
 
-	MoveToClientCard(ClientId, company) {
-		if (this.isAdmin) return;
-		this._ss.ClientFromDohot = 1;
-
-		this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-		this.AllProducts = JSON.parse(this.AllProducts);
-
-		for (let x = 0; x < this.AllProducts.length; x++) {
-			if (this.AllProducts[x].ItemExtra1 !== null && this.AllProducts[x].ItemExtra1 !== undefined) {
-				let data = this.ItemExtraOne.find(ob => ob.ItemExtra1 === this.AllProducts[x].ItemExtra1);
-				if (data === undefined && this.AllProducts[x].ItemExtra1.length > 1) {
-					this.ItemExtraOne.push(this.AllProducts[x]);
-				}
-			}
-		}
-
-		this._ss.ItemExtra = this.ItemExtraOne;
-
-		for (let x = 0; x < this.AllClients.length; x++) {
-			if (this.AllClients[x].ClientId === ClientId && this.AllClients[x].company === company) {
-				this._ss.OneClientInfo = this.AllClients[x];
-				break;
-			}
-		}
-
-		this.router.navigate(['client-card']);
-	}
-
 	navigateToHovot(e: Event, ClientId: string, company: number) {
-		if (this.isAdmin) return;
+		// if (this.isAdmin) return;
 		e.stopPropagation();
 
 		this._ss.OneClientInfo = this.AllClients.find(ac => ac.ClientId === ClientId && ac.company === company);
@@ -293,7 +268,14 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		this._ss.GetOneClientInfoDebt(ClientId).subscribe((res: any) => {
 			this._ss.OneClientInfoDebt = res.recordset;
 
+
+		if (this._ss.OneClientInfoDebt){
+			this._ss.ClientFromDohot = 1;
+
+			this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin = this.AllClients;
+
 			this.router.navigate(['client-hovot']);
+		}
 		});
 	}
 
