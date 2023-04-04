@@ -3812,6 +3812,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (changePriceInput.value < 0) {
 			changePriceInput.setValue(0);
+
+		}
+
+		if (
+			this._ss.CustomerInformation.BlockIncreasePrice === '1' &&
+		product.ShowPrice && product.ShowPrice < changePriceInput.value){
+			changePriceInput.setValue(product.ShowPrice);
 		}
 
 		if (Price !== 0) {
@@ -3821,6 +3828,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		} else {
 			this.dis = 0;
 		}
+
 
 		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88;
 
@@ -3858,7 +3866,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
 				this.StockAlert = true;
 			} else {
-				this.AllOrder.push({
+				order =
+				{
 					Stock,
 					ProductId,
 					Product_Name,
@@ -3892,12 +3901,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					IfChangePriceOrDisc: 1,
 					PriceInInput: changePriceInput.value,
 					StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
-				});
+				}
+
+				this.AllOrder.push(order)
 
 				this.handleTeudaNum();
 				this.handleTeudaCreateDate();
-
-				order = this.AllOrder[this.AllOrder.length - 1];
 
 				product.Price = changePriceInput.value;
 				if (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.DiscountLogic === '2' || this._ss.CustomerInformation.DiscountLogic === '3') {

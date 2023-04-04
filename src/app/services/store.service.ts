@@ -16,6 +16,7 @@ import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
 import { specialPostBody, specialPatchBodyEdit, Special } from './../Interfaces/special';
 import { GroupSales } from '../components/group-sales-all/GroupSales';
 import { ClientGoals } from '../Interfaces/goals';
+import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -81,7 +82,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V630.7';
+	VersionNumber = 'V630.8';
 
 	SaveTeudotDohot = null;
 
@@ -1027,7 +1028,11 @@ export class StoreService {
 
 	getFirstPageOfDohotMotzarimReverse() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/get-sum-quantity-per-product/' + this.AgentIdConnected);
+
+		// return this.http.get(this.CustomerInformation.CustServer + '/mobil/get-products-clients-report', {params:agents});
 	}
+
+
 
 	getDohotAgentCategoriesPerformance() {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/dohot-agent-categories-performance/${this.AgentIdConnected}/${this.CompanyNum || 1}`);
@@ -1115,6 +1120,30 @@ export class StoreService {
 		}
 
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`, { params });
+	}
+
+	getAgentSalesProductsQuantitiesDatesSpecificProduct(productid:string,from?: Date | string, to?: Date | string, agents?: string | string[]) {
+		const params: Partial<getAgentSalesProductsQuantitiesDatesBody> = {};
+
+		if (from) {
+			if (from instanceof Date) {
+				from = from.toISOString();
+			}
+			params['from'] = from;
+		}
+
+		if (to) {
+			if (to instanceof Date) {
+				to = to.toISOString();
+			}
+			params['to'] = to;
+		}
+
+		if (agents) {
+			params['agents'] = agents;
+		}
+
+		return this.http.get<ResponseFromExpress<BizoimClientResponse>>(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-sales/${productid}`, { params });
 	}
 
 	handleGetReasonsOfSelectForReclamation() {
