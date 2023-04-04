@@ -4,16 +4,9 @@ import { DateAdapter } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil } from 'rxjs';
+import { Bizoim, BizoimClient, BizoimClientResponse } from 'src/app/Interfaces/agent-sales-quantities';
 import { SQLError } from 'src/app/Interfaces/sqlerror';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
-
-type Bizoim = {
-	ProductId: string;
-	Product_Name: string;
-	totqty: number;
-	totsum: number;
-	AgentId?: string;
-};
 
 @Component({
 	selector: 'app-agent-sales-products-quantities-dates',
@@ -21,9 +14,7 @@ type Bizoim = {
 	styleUrls: ['./agent-sales-products-quantities-dates.component.scss'],
 })
 export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder,private _date: DateAdapter<any, 'he-IL'>) {}
-
-
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>) {}
 
 	dates = {
 		min: (() => {
@@ -39,7 +30,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 		Search: [''],
 		from: [new Date(), Validators.required],
 		to: [new Date(), Validators.required],
-		Agent:[null]
+		Agent: [null],
 	});
 
 	mustPickDatePopup = true;
@@ -48,6 +39,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 	AllProductsSearch;
 	Bizoim: Bizoim[] = [];
 	Bizoim$ = new BehaviorSubject<Bizoim[]>(this.Bizoim);
+	BizoimClients: BizoimClientResponse[] = [];
+	BizoimClients$ = new BehaviorSubject<BizoimClient[]>([]);
 
 	BizoimCompany;
 
@@ -59,8 +52,9 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 	destroy$ = new Subject<void>();
 
-	bizoimTotal$ = new BehaviorSubject<number>(0);
-	bizoimAverage$ = new BehaviorSubject<number>(0);
+	bizoimTotalQuantity$ = new BehaviorSubject<number>(0);
+	bizoimTotalSum$ = new BehaviorSubject<number>(0);
+	bizoimAverageSum$ = new BehaviorSubject<number>(0);
 
 	loadingMainQuery = false;
 
@@ -72,9 +66,13 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 	loadingAgents = false;
 
+	hasGetAgentSalesNextQuery = false;
+
+	First = true;
+	Second = false;
+	Third = false;
 
 	ngOnInit(): void {
-
 		this._date.setLocale('he-IL');
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -90,7 +88,6 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 		this.windowWidth = window.innerWidth;
 
-
 		if (this.HasMultipleCompanys === '2') {
 			if (localStorage.getItem('ShowCompanys') !== null) {
 				this.ShowCompanys = localStorage.getItem('ShowCompanys');
@@ -104,26 +101,38 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 			}
 		}
 
+		fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales/0`)
+			.then(res => {
+				return res.json();
+			})
+			.then(res => {
+				if (res.msg) {
+					this.hasGetAgentSalesNextQuery = true;
+				}
+			})
+			.catch(err => {
+				console.log(err);
+			});
+
 		if (this.isAdmin) {
 			this.loadingAgents = true;
 
-			this._ss.GetAllAgents().subscribe({next:res => {
+			this._ss.GetAllAgents().subscribe({
+				next: res => {
+					if (res === 'ConnectionError' || res === 'RequestError') {
+						alert('אירעה שגיאה בקבלת נתונים מהשרת, אנא נסה שנית');
+						history.back();
+						return;
+					}
 
-				if (res === 'ConnectionError' || res === 'RequestError') {
+					this.AgentArray = res.recordset;
+					this.loadingAgents = false;
+				},
+				error: err => {
 					alert('אירעה שגיאה בקבלת נתונים מהשרת, אנא נסה שנית');
 					history.back();
-					return
-				}
-
-				this.AgentArray = res.recordset;
-				this.loadingAgents = false;
-
-
-
-			},error:err => {
-				alert('אירעה שגיאה בקבלת נתונים מהשרת, אנא נסה שנית');
-				history.back();
-			}});
+				},
+			});
 		}
 
 		window.scrollTo(0, 0);
@@ -136,30 +145,23 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
 		this.form.controls['Search'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-
 			if (val) {
-				const splitValue = val.split(' ');
-				const arr = []
+				const splitValue = val.split(' ').map(v => v.toLowerCase());
+				const arr = [];
 
 				for (let i = 0; i < this.Bizoim.length; i++) {
 					let counter = 0;
 
-
-					const { ProductId,Product_Name } = this.Bizoim[i];
+					const { ProductId, Product_Name } = this.Bizoim[i];
 
 					const ProductIdWithoutSpaces = (ProductId || '').replace(/\s/g, '').toLowerCase(),
 						Product_NameWithoutSpaces = (Product_Name || '').replace(/\s/g, '').toLowerCase(),
-						allStrings =
-							typeof ProductIdWithoutSpaces === 'string' &&
-							typeof Product_NameWithoutSpaces === 'string';
+						allStrings = typeof ProductIdWithoutSpaces === 'string' && typeof Product_NameWithoutSpaces === 'string';
 
 					// V8 optimizes this if statement, maybe
 					if (allStrings) {
 						for (let j = 0; j < splitValue.length; j++) {
-							if (
-								(ProductIdWithoutSpaces && ProductIdWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-								(Product_NameWithoutSpaces && Product_NameWithoutSpaces.indexOf(splitValue[j]) > -1)
-							) {
+							if ((ProductIdWithoutSpaces && ProductIdWithoutSpaces.indexOf(splitValue[j]) > -1) || (Product_NameWithoutSpaces && Product_NameWithoutSpaces.indexOf(splitValue[j]) > -1)) {
 								counter++;
 							}
 						}
@@ -173,23 +175,19 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 				// const
 
 				this.Bizoim$.next(arr);
-				this.refreshSubjects();
+				this.refreshSubjects('Bizoim');
 				return;
 			}
 
 			this.Bizoim$.next(this.Bizoim);
-			this.refreshSubjects();
-		})
+			this.refreshSubjects('Bizoim');
+		});
 	}
 
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
 	}
-
-	public AH = false;
-	public TYA = false;
-	public lYA = false;
 
 	handleClosePopup() {
 		this.mustPickDatePopup = false;
@@ -198,17 +196,20 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 	handleFormSubmit() {
 		this.loadingMainQuery = true;
 
-		const { from, to,Agent } = this.form.value;
+		const { from, to, Agent } = this.form.value;
 
-		let toAdd = [this._ss.AgentIdConnected]
+		let toAdd = [];
 
-		if (this.isAdmin && Agent) {
-			toAdd = [Agent,true]
+		if (!this.isAdmin) {
+			toAdd.push(this._ss.AgentIdConnected);
 		}
 
+		if (this.isAdmin && Agent && Agent.length) {
+			toAdd = [Agent, true];
+		}
 
 		this._ss.getAgentSalesProductsQuantitiesDates(from, to, ...toAdd).subscribe({
-			next: (res: ResponseFromExpress<Bizoim> | SQLError) => {
+			next: (res: ResponseFromExpress<Bizoim>) => {
 				if (res === 'ConnectionError' || res === 'RequestError') {
 					this.handleError();
 					return;
@@ -220,7 +221,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 				this.mustPickDatePopup = false;
 
-				this.refreshSubjects();
+				this.refreshSubjects('Bizoim');
 
 				this.loadingMainQuery = false;
 
@@ -257,7 +258,6 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 	SearchClear() {
 		if (this.form.controls['Search'].value) {
 			this.form.controls['Search'].reset();
-
 		}
 
 		this.clearEverything();
@@ -268,7 +268,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 	clearEverything() {
 		this.Bizoim$.next(this.Bizoim);
 
-		this.refreshSubjects();
+		this.refreshSubjects('Bizoim');
 	}
 
 	public ChangeCompany() {
@@ -281,11 +281,62 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 		}
 	}
 
-	refreshSubjects() {
-		const biz = this.Bizoim;
+	compareProductWithClients(productid: string) {
+		// Skip for now, maybe not getting info from right place
+		if (!this.hasGetAgentSalesNextQuery || true) return;
 
-		this.bizoimTotal$.next(biz.length ? biz.reduce((p, c) => p + c.totqty, 0) : 0);
-		this.bizoimAverage$.next(biz.length ? biz.reduce((p, c) => p + c.totqty, 0) / this.Bizoim.length : 0);
+		this.loadingMainQuery = true;
+
+		const { from, to, Agent } = this.form.value;
+
+		let toAdd = [];
+
+		if (!this.isAdmin) {
+			toAdd.push(this._ss.AgentIdConnected);
+		}
+
+		if (this.isAdmin && Agent && Agent.length) {
+			toAdd = [Agent, true];
+		}
+
+		this._ss.getAgentSalesProductsQuantitiesDatesSpecificProduct(productid, from, to, ...toAdd).subscribe({
+			next: res => {
+				if (res === 'ConnectionError' || res === 'RequestError') {
+					console.log('Error:', res);
+					return;
+				}
+
+				this.BizoimClients = res.recordset;
+
+				console.log(this.BizoimClients);
+
+				this.BizoimClients$.next(res.recordset.map(rcd => ({ Client_Name: rcd.Client_Name, ClientId: rcd.ClientId, totqty: rcd.DocQuantity, totsum: rcd.DocPrice })));
+				this.Second = true;
+				this.First = false;
+
+				this.refreshSubjects('BizoimClients');
+
+
+				this.loadingMainQuery = false;
+			},
+			error: err => {},
+		});
+	}
+
+	getTeudotOfClient(ClientId: string) {}
+
+	refreshSubjects(val: 'Bizoim' | 'BizoimClients') {
+		if (val === 'Bizoim') {
+			this.bizoimTotalQuantity$.next(this.Bizoim$.value.length ? this.Bizoim$.value.reduce((p, c) => p + c.totqty, 0) : 0);
+			this.bizoimTotalSum$.next(this.Bizoim$.value.length ? this.Bizoim$.value.reduce((p, c) => p + c.totsum, 0) : 0);
+			this.bizoimAverageSum$.next(this.Bizoim$.value.length ? this.Bizoim$.value.reduce((p, c) => p + c.totsum, 0) / this.Bizoim$.value.length : 0);
+		}
+
+		if (val === 'BizoimClients') {
+			this.bizoimTotalQuantity$.next(this.BizoimClients$.value.length ? this.BizoimClients$.value.reduce((p, c) => p + c.totqty, 0) : 0);
+			this.bizoimTotalSum$.next(this.BizoimClients$.value.length ? this.BizoimClients$.value.reduce((p, c) => p + c.totsum, 0) : 0);
+			this.bizoimAverageSum$.next(this.BizoimClients$.value.length ? this.BizoimClients$.value.reduce((p, c) => p + c.totsum, 0) / this.BizoimClients$.value.length : 0);
+		}
 	}
 
 	sortArr = [false, false, false, false];
@@ -295,15 +346,20 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 		let bool: boolean, i: number;
 
-		let arrOverride: Bizoim[]
+		let arrOverride: Bizoim[] | BizoimClient[];
 
-		if (this.form.controls.Search.value) arrOverride = this.Bizoim$.getValue()
+		if (this.form.controls.Search.value) {
+			if (this.First) arrOverride = this.Bizoim$.getValue();
+			if (this.Second) arrOverride = this.BizoimClients$.getValue();
+		}
 
 		switch (valueToSortBy) {
 			case 'ProductId':
+			case 'ClientId':
 				i = 0;
 				break;
 			case 'Product_Name':
+			case 'Client_Name':
 				i = 1;
 				break;
 			case 'totqty':
@@ -322,14 +378,13 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 		this.sortArr[0] = bool;
 
-		const finalArr = arrOverride || this.Bizoim;
+		const finalArr = arrOverride || this[arrayToSort];
 
-			if (bool) {
-				finalArr.sort((a, b) => new Intl.Collator('he', opt).compare(b[String(valueToSortBy)], a[String(valueToSortBy)]));
-			} else {
-				finalArr.sort((a, b) => new Intl.Collator('he', opt).compare(a[String(valueToSortBy)], b[String(valueToSortBy)]));
-			}
-
+		if (bool) {
+			finalArr.sort((a, b) => new Intl.Collator('he', opt).compare(b[String(valueToSortBy)], a[String(valueToSortBy)]));
+		} else {
+			finalArr.sort((a, b) => new Intl.Collator('he', opt).compare(a[String(valueToSortBy)], b[String(valueToSortBy)]));
+		}
 
 		this.sortArr[i] = !bool;
 	}

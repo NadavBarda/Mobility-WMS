@@ -434,6 +434,8 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		this.isInMonthView = false;
+
 		let cm;
 
 		if (this.ShowCompanys && this.ShowCompanys.length > 1) {
@@ -582,9 +584,9 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	agentName = '';
 
 	public ThirdPageAdminAgentsSales(ag, company, name = '') {
+		this.Second = false;
+		this.loading = true;
 		if (this.isInMonthView) {
-			this.loading = true;
-			this.Second = false;
 			this.FourthPageAdminAgentsSales(this.selectedMonth + 1, new Date().getFullYear(), ag, this.openedCompanyIndex + 1);
 
 			return;

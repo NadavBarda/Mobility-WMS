@@ -213,6 +213,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 					this.Bizoim = Object.values(
 						this.Bizoim.reduce((p, c) => {
 							for (const client of c.recordset) {
+								if (!client.Tot && !client.Ltot) continue
 								this.agentsSet.add(client.ag);
 								if (!p[client.cl]) {
 									p[client.cl] = client;
@@ -625,6 +626,11 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		this._ss.GetBizoimLekohotYear().subscribe(res => {
 			this.AllClientsSearch = res;
 			this.AllClientsSearch = this.AllClientsSearch.recordset;
+
+			if (Array.isArray(this.AllClientsSearch)){
+				this.AllClientsSearch=				this.AllClientsSearch.filter(client => client.Tot && client.Ltot)
+			}
+
 			this.BizoimSwitch = this.AllClientsSearch;
 
 			this.test = this.DateToday.toISOString().toString().slice(5, 7);
@@ -669,6 +675,9 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		this._ss.GetBizoimLekohotYearWithYaad().subscribe(res => {
 			this.AllClientsSearch = res;
 			this.AllClientsSearch = this.AllClientsSearch.recordset;
+			if (Array.isArray(this.AllClientsSearch)){
+				this.AllClientsSearch=				this.AllClientsSearch.filter(client => client.Tot && client.Ltot)
+			}
 			this.BizoimSwitch = this.AllClientsSearch;
 
 			this.test = this.DateToday.toISOString().toString().slice(5, 7);
