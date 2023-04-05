@@ -867,25 +867,38 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 		switch (valueToSortBy) {
 			case 'tot':
+			case 'tsum':
+			case 'pr':
 				i = 0;
 				break;
 			case 'currentYearGoal':
+			case 'dn':
+			case 'pn':
 				i = 1;
 				break;
 			case 'advancementPercentage':
+			case 'dd':
+			case 'prc':
 				i = 2;
 				break;
 			case 'ltot':
+			case 'qu':
 				i = 3;
 				break;
 			case 'ahuz':
+			case 'ds':
 				i = 4;
 				break;
 			case 'cm':
 				i = 5;
 				break;
 			case 'ag':
+			case 'mm':
+			case 'Cl':
 				i = 6;
+				break;
+			case 'cn':
+				i = 7;
 				break;
 
 			default:
@@ -909,6 +922,9 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 			}
 			if (valueToSortBy === 'ahuz') {
 				valueToSortBy = 'advancementPercentage';
+			}
+			if (valueToSortBy === 'mm') {
+				valueToSortBy = 'MM';
 			}
 		}
 
