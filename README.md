@@ -4,11 +4,11 @@
 
 - This repo gets built and hosted on [cloudflare](https://dash.cloudflare.com) with each `main` push.
 
-- A github action automatically merges any open PRs (pull request), thanks to `Merge Schedule`. It is recommended to save the reply `/schedule 2023-XX-XXT20:00:00.000Z`, otherwise it won't work.
+- A github action automatically merges any open PRs (pull request), thanks to `Merge Schedule`. It is recommended to save the reply `/schedule` for easy use.
 
 - The `/schedule` reply must be in the PR description otherwise the workflow won't recognize it.
 
-- If you can find a way to automate the comment (or maybe add a `pre-production` branch, and commit to it instead of `develop`), it can save having to worry about the process. Unfortunately, I couldn't adjust to the working culture and keep developing this process, as the management didn't see the importance of it.
+- The PR gets merged at 20:00:00UTC. This timing can be changed in the workflow, by editting the `- cron: ` line, in the [auto-merger-pr.yml](/.github/workflows/auto-merger-pr.yml) file.
 
 ## Key Notes
 
