@@ -89,6 +89,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewIn
 
 	tableHeight: string | number = '';
 
+	canDeleteTeudaInOneQueryAndPermanently = false;
+
 	// @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
 	ngOnInit(): void {
@@ -179,6 +181,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewIn
 			});
 
 		window.scrollTo(0, 0);
+
+		// check if has updated delete query
+		this._ss.permanentlyDeleteTeudaFromBothOneStringAndTeuda().subscribe({next:res=>{
+			this.canDeleteTeudaInOneQueryAndPermanently = true;
+		}})
 
 		if (this._ss.CustomerInformation.Submanagers == '1') {
 			if (!this._ss.agentsOfSubmanager.length) {
@@ -998,6 +1005,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewIn
 	messageToShowAfterDelete = 'מחיקת תעודה הינה בלתי הפיכה. להמשיך?';
 
 	deleteTeudaFromTeudaTable() {
+		if (this.canDeleteTeudaInOneQueryAndPermanently){
+			this.permanentlyDeleteTeuda();
+			return
+		}
 		this._ss.deleteTeudaFromTeudaTable(this.TeudaNumToEdit).subscribe(
 			res => {
 				this._ss.deleteTeudaFromOnestring(this.TDataOneStringChangeStatusTeudaNum).subscribe(
@@ -1025,6 +1036,16 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewIn
 				alert('ארעה שגיאה,אנא נסה שנית');
 			},
 		);
+	}
+
+	permanentlyDeleteTeuda(){
+		this._ss.permanentlyDeleteTeudaFromBothOneStringAndTeuda(this.TDataOneStringChangeStatusTeudaNum,this.TeudaNumToEdit)
+		.subscribe({next:res=>{
+			this.EditTrueFalse = this.shouldShowTeudaAlreadyChangedPopup = false;
+			this.shouldAllowClosingPopup = true;
+			this.Teudot = this.Teudot.filter(td => td.TeudaNewNum != this.TeudaNumToEdit);
+			this.messageToShowAfterDelete = 'תעודה נמחקה, ניתן לסגור את החלון.';
+		},error:err=>{}})
 	}
 
 	deleteProductFromTeuda(e: Event, ProductId) {

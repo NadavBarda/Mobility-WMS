@@ -82,7 +82,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V630.9';
+	VersionNumber = 'V631';
 
 	SaveTeudotDohot = null;
 
@@ -168,6 +168,7 @@ export class StoreService {
 	currentlyChosenDebt;
 
 	allProductsSearchForTeudaCheck;
+	allProductsSearchByDateForSchichim;
 
 	openDohotThirdOnAgent;
 	openDohotFourthOnAgent;
@@ -1336,6 +1337,10 @@ export class StoreService {
 
 	sendPostRequestToChangeTeudaPrintStatus(TeudaNum) {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/dashboard/edit-teuda-print-status-onestring/${TeudaNum}`);
+	}
+
+	permanentlyDeleteTeudaFromBothOneStringAndTeuda(TeudaNum='',TeudaNewNum=''){
+		return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-database/`,{params:{TeudaNum,TeudaNewNum}});
 	}
 
 	//DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
