@@ -341,6 +341,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		// }else{
 		//   localStorage.removeItem('NavigateToClientSection')
 		// }
+
+
+		// Cleanup from products, teuda, clientcard,client-hovot components
 		this._ss.AllMismachimClient =
 			this._ss.OneClientInfo =
 			this._ss.OneClientInfoDebt =
@@ -353,6 +356,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this._ss.HearotHeadForTeuda =
 			this._ss.BackToProductsFromTeuda =
 			this._ss.BackToProductsFromTeudaSectionName =
+			this._ss.allProductsSearchForTeudaCheck =
+			this._ss.allProductsSearchByDateForSchichim =
 			this._ss.ParamBitzoimClientCard =
 			this._ss.DocTypeShrion =
 

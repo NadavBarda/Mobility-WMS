@@ -117,4 +117,8 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 
 		// a.remove();
 	}
+
+	getFile(element:HTMLInputElement){
+		console.log(element);
+	}
 }

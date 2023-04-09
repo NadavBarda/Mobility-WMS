@@ -471,12 +471,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			alert(this._ss.OneClientInfo.Hearot);
 		}
 
+		// if navigate back to page
 		if (this._ss.SpecPriceSs !== null) {
 			this.AllProductsSearch = this._ss.SpecPriceSs;
 
 			this.AllProducts = this._ss.BackToProductsFromTeuda;
 
 			this.ChoosenSection = this._ss.BackToProductsFromTeudaSectionName;
+
+			this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.allProductsSearchByDateForSchichim;
 
 			for (const product of this.AllProducts) {
 				product.TeudaTotalRow = product.TeudaQuantity = product.TeudaPackQuantity = product.TeudaBonusQuantity = 0;
@@ -846,7 +849,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								// Order of products is important
 								const map = new Map();
 
-								const prodObj = this.AllProductsSearch.reduce((prev, curr) => {
+								const prodMapObj = this.AllProductsSearch.reduce((prev, curr) => {
 									prev.set(curr.ProductId, curr);
 									return prev;
 								}, map);
@@ -854,8 +857,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								for (let i = 0; i < this._ss.SpecPriceSs.length; i++) {
 									const product = this._ss.SpecPriceSs[i];
 
-									if (prodObj.has(product.ProductId)) {
-										const prod = prodObj.get(product.ProductId);
+									if (prodMapObj.has(product.ProductId)) {
+										const prod = prodMapObj.get(product.ProductId);
 
 										// product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100)
 										// product.MinPrice = mehiron.mn
@@ -871,11 +874,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 											// obj.CPP = prod.CPP
 											product.passedCustGroup = true;
 										}
-										prodObj.set(product.ProductId, product);
+										prodMapObj.set(product.ProductId, product);
 									}
 								}
 
-								this.AllProductsSearch = Array.from(prodObj.values());
+								this.AllProductsSearch = Array.from(prodMapObj.values());
 
 								if (this.AllOrder.length > 0) {
 									for (let x = 0; x < this.AllOrder.length; x++) {
@@ -1036,7 +1039,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 										this.ChoosenSection = 'נקנו לאחרונה';
 										this.LastBoughtOn = true;
 
+										this.handleSortProducts()
+
 										this.AllProducts = this.SaveSectionSearch;
+
 
 										if (this.HasMainGroup !== '1') {
 											const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC));
@@ -1044,6 +1050,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 											this.Groups = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId));
 										}
 									} else {
+										this.handleSortProducts()
 										this.AllProducts = this.AllProductsSearch;
 
 										if (this.HasMahlakotMain !== 1) {
@@ -1059,8 +1066,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 										if (this._ss.DocType === 74) {
 											this.AllProductsSearch[x].qt = 0;
 										}
-										this.AllProducts = this.AllProductsSearch;
+
+
 									}
+									this.handleSortProducts()
+									this.AllProducts = this.AllProductsSearch;
 
 									if (this.HasMahlakotMain !== 1) {
 										const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
@@ -1269,6 +1279,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 											this.ChoosenSection = 'נקנו לאחרונה';
 											this.LastBoughtOn = true;
 
+											this.handleSortProducts()
+
 											this.AllProducts = this.SaveSectionSearch;
 
 											if (this.HasMainGroup !== '1') {
@@ -1277,6 +1289,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 												this.Groups = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId));
 											}
 										} else {
+											this.handleSortProducts()
 											this.AllProducts = this.AllProductsSearch;
 
 											if (this.HasMahlakotMain !== 1) {
@@ -1290,8 +1303,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 											if (this._ss.DocType === 74) {
 												this.AllProductsSearch[x].qt = 0;
 											}
-											this.AllProducts = this.AllProductsSearch;
 										}
+										this.handleSortProducts()
+										this.AllProducts = this.AllProductsSearch;
 
 										if (this.HasMahlakotMain !== 1) {
 											const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
@@ -1317,6 +1331,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 										this.postOnInitFunctions();
 									}, 200);
 								} else {
+									this.handleSortProducts()
 									this.AllProducts = this.AllProductsSearch;
 
 									this.ExtraInfoClient = false;
@@ -2376,6 +2391,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
 		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
+		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate
 		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection;
 
 		this.ShowMainTeudaIcon = false;
@@ -2412,6 +2428,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	MoveToHovot() {
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
 		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection;
+		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
+		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate
 
 		this._ss.BackFromClientCard = true;
 
@@ -2425,6 +2443,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	MoveToClientCard() {
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
 		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection;
+		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
+		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate
 
 		this._ss.BackFromClientCard = true;
 		if (this.isB2BAgent) {
@@ -6136,6 +6156,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 	handleSortWhenEnter() {
 		if (this._ss.BackToProductsFromTeuda) {
+			// Might be duplicate of  if (this._ss.SpecPriceSs !== null) in ngoninit
 			this.ChoosenSection = this._ss.BackToProductsFromTeudaSectionName;
 			return;
 		}
@@ -6485,20 +6506,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					sortValue = ['IGC', 'ProductId'];
 
 					break;
-				case '5':
+					case '5':
 					sortValue = 'DefaultOrderBY';
 					break;
-				case '6':
+					case '6':
 					sortValue = 'ItemExtra5';
 					break;
 
-				default:
-					break;
-			}
+					default:
+						break;
+					}
 
 			const isArray = Array.isArray(sortValue);
 
-			this.AllProducts.sort((a, b) => {
+
+			if (this.AllProducts) this.AllProducts.sort((a, b) => {
 				if (isArray) {
 					const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
 					// if not 0 - same sort, try to be more specific
@@ -6512,7 +6534,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			console.log('AllProducts', this.AllProducts);
 
-			this.AllProductsSearch.sort((a, b) => {
+			if (this.AllProductsSearch) this.AllProductsSearch.sort((a, b) => {
 				if (isArray) {
 					const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
 					return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
