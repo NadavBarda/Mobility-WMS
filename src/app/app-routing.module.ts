@@ -60,7 +60,7 @@ import { BrandsTableComponent } from './components/brands-table/brands-table.com
 import { GroupSalesAllComponent } from './components/group-sales-all/group-sales-all.component';
 import { DailyInvoicesComponent } from './components/daily-invoices/daily-invoices.component';
 import { SalesVsReturnsComponent } from './components/sales-vs-returns/sales-vs-returns.component';
-import { BranchesLookupComponent } from './components/vehicles-table/branches-lookup.component';
+import { BranchesLookupComponent } from './components/branches-lookup/branches-lookup.component';
 import { PasswordForBypassComponent } from './components/password-for-bypass/password-for-bypass.component';
 import { AdminManageCompanyComponent } from './components/admin-manage-company/admin-manage-company.component';
 import { AdminReportsCompanyComponent } from './components/admin-reports-company/admin-reports-company.component';

@@ -101,7 +101,7 @@ import { DownloadProgressInterceptor } from './Interceptors/http-interceptor.int
 import { ShowProductPipe } from './Pipes/show-product.pipe';
 import { DailyInvoicesComponent } from './components/daily-invoices/daily-invoices.component';
 import { SalesVsReturnsComponent } from './components/sales-vs-returns/sales-vs-returns.component';
-import { BranchesLookupComponent } from './components/vehicles-table/branches-lookup.component';
+import { BranchesLookupComponent } from './components/branches-lookup/branches-lookup.component';
 import { OrderWithoutSpecialPipe } from './Pipes/order-without-special.pipe';
 import { PasswordForBypassComponent } from './components/password-for-bypass/password-for-bypass.component';
 import { SpecialInfoDialog } from './components/specials/special-dialog.component';
@@ -109,7 +109,6 @@ import { AdminManageCompanyComponent } from './components/admin-manage-company/a
 import { AdminReportsCompanyComponent } from './components/admin-reports-company/admin-reports-company.component';
 import { FilterArrayPipe } from './Pipes/filter-array.pipe';
 import { BaseComponent } from './components/base-component/base.component';
-
 
 @NgModule({
 	declarations: [
@@ -202,13 +201,13 @@ import { BaseComponent } from './components/base-component/base.component';
 		DailyInvoicesComponent,
 		SalesVsReturnsComponent,
 		BranchesLookupComponent,
-  OrderWithoutSpecialPipe,
-  SpecialInfoDialog,
-  PasswordForBypassComponent,
-  AdminManageCompanyComponent,
-  AdminReportsCompanyComponent,
-  FilterArrayPipe,
-  BaseComponent,
+		OrderWithoutSpecialPipe,
+		SpecialInfoDialog,
+		PasswordForBypassComponent,
+		AdminManageCompanyComponent,
+		AdminReportsCompanyComponent,
+		FilterArrayPipe,
+		BaseComponent,
 	],
 	imports: [
 		BrowserModule,
