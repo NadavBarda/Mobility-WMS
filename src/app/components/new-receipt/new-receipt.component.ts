@@ -1,6 +1,5 @@
 import { Component, OnInit, OnDestroy, Input, Output, LOCALE_ID, EventEmitter } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import addUpArrayWithReduce from 'src/app/Helpers/addUpArrayWithReduce';
 import { StoreService } from 'src/app/services/store.service';
 import { ToNormalNumberPipe } from '../../Pipes/to-normal-number.pipe';
 import { Subject, takeUntil } from 'rxjs';
@@ -8,6 +7,7 @@ import { DateAdapter } from '@angular/material/core';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
 import { compress, decompress } from 'lz-string';
+import { UtilService } from 'src/app/services/util.service';
 
 @Component({
 	selector: 'app-new-receipt',
@@ -21,6 +21,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		private _fb: FormBuilder,
 		private _date: DateAdapter<any, 'he-IL'>,
 		public _receipt: ReceiptsService,
+		private _util: UtilService,
 	) {}
 
 	@Input() TotalSumDebtChecked: number;
@@ -224,7 +225,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	}
 
 	renewTotals() {
-		const chequesTotal = addUpArrayWithReduce(this._receipt.chequesArray, 'amount');
+		const chequesTotal = this._util.reduceArrayToNumber(this._receipt.chequesArray, 'amount');
 
 		this.totalLeftToPay = this.totalLeftToPay === 0 ? 0 : this.totalLeftToPay - chequesTotal;
 
@@ -264,7 +265,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			totalCash += +cash.value;
 		}
 
-		const chequesTotal = addUpArrayWithReduce(this._receipt.chequesArray, 'amount');
+		const chequesTotal = this._util.reduceArrayToNumber(this._receipt.chequesArray, 'amount');
 
 		const DocRemark = this.form.controls.remarks.value || '';
 

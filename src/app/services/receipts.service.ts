@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { decompress } from 'lz-string';
-import formatStringWithEncodedSlashes from '../Helpers/formatStringWithEncodedSlashes';
 import { NewReceiptBody, NewReceiptBodyWithClientName } from '../Interfaces/new-receipt-body';
 import { StoreService } from './store.service';
 
@@ -62,7 +61,7 @@ export class ReceiptsService {
 
   getReceiptsFiltered(ClientId:string,AgentID?:string,company?:number){
 
-    ClientId = formatStringWithEncodedSlashes(ClientId)
+    ClientId = encodeURIComponent(ClientId)
 
     let queries = ''
 

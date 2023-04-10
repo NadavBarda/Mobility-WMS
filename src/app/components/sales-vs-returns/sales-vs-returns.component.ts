@@ -4,7 +4,6 @@ import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms'
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
-import formatStringWithEncodedSlashes from 'src/app/Helpers/formatStringWithEncodedSlashes';
 import { SalesVsReturns } from 'src/app/Interfaces/sales-vs-returns';
 import { Users } from 'src/app/Interfaces/users';
 import { StoreService } from 'src/app/services/store.service';

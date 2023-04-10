@@ -12,8 +12,8 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 import { AllProducts, Product } from 'src/app/Interfaces/all-products';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
-import getPasswordPin from 'src/app/Helpers/getPasswordPin';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
+import { UtilService } from 'src/app/services/util.service';
 
 @Component({
 	selector: 'app-products',
@@ -21,7 +21,7 @@ import { SpecialInfoDialog } from '../specials/special-dialog.component';
 	styleUrls: ['./products.component.scss'],
 })
 export class ProductsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private dialog: MatDialog) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private dialog: MatDialog, private _util:UtilService) {}
 
 	form: FormGroup;
 	AllProductsSearch = [];
@@ -208,7 +208,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const input = prompt('לקוח זה חסום. אם ידועה לך סיסמה אנא הקש אותה כעת.');
 
 				(async()=>{
-					if (input != await getPasswordPin(this._ss.AgentIdConnected, this._ss.OneClientInfo.ClientId,this._ss.CompanyNum,1)){
+					if (input != await this._util.getPasswordPIN(this._ss.AgentIdConnected, this._ss.OneClientInfo.ClientId,this._ss.CompanyNum,1)){
 						alert('סיסמה שגויה');
 						this.router.navigate(['clients']);
 						return;

@@ -4,10 +4,10 @@ import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms'
 import { Router, ActivatedRoute } from '@angular/router';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, Observable, Subscription, Subject, fromEvent, takeUntil } from 'rxjs';
-import getPasswordPin from 'src/app/Helpers/getPasswordPin';
 import { AllClients } from 'src/app/Interfaces/all-clients';
 import { ClientGoalsDisplay, ClientGoals } from 'src/app/Interfaces/goals';
 import { StoreService } from 'src/app/services/store.service';
+import { UtilService } from 'src/app/services/util.service';
 
 @Component({
 	selector: 'app-password-for-bypass',
@@ -15,7 +15,7 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./password-for-bypass.component.scss'],
 })
 export class PasswordForBypassComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util:UtilService) {}
 
 	allClients:AllClients[] = [];
 	allClients$ = new BehaviorSubject<AllClients[]>(this.allClients);
@@ -112,7 +112,7 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 
 					control.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(async val => {
 						if (val) {
-							const pass = await getPasswordPin(ag.AgentID, this.selectedToEdit.ClientId, this.company, +val);
+							const pass = await this._util.getPasswordPIN(ag.AgentID, this.selectedToEdit.ClientId, this.company, +val);
 							this.passwordObject[ag.AgentID] = pass;
 						}
 					});

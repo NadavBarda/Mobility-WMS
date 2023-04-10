@@ -31,7 +31,7 @@
 				<div class="box form">
 					<form [formGroup]="form">
 						<ng-multiselect-dropdown id="dropdown" dir="rtl" [placeholder]="'סנן סוכנים'" [settings]="dropdownSettings"
-							[data]="dropdownList" formControlName="agents" [(ngModel)]="form.controls.agents"
+							[data]="dropdownList" formControlName="agents"
 							(onSelect)="handleAdvancedSearch('single')" (onDeSelect)="handleAdvancedSearch('single')"
 							(onSelectAll)="handleAdvancedSearch('all')" (onDeSelectAll)="handleAdvancedSearch('clear')">
 						</ng-multiselect-dropdown>
@@ -109,7 +109,7 @@
 						<th class="report-table__table-head-quantity sortable-clickable"
 							(click)="sort('COD','AllClients')">חוב</th> -->
 						<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys > 1">חברה</th>
-						<th class="report-table__table-head-quantity" *ngIf="isAdmin">סמן</th>
+						<th class="report-table__table-head-quantity sortable-clickable" (click)="sortByChecked()" *ngIf="isAdmin">סמן</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">

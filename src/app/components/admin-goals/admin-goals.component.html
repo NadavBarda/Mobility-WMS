@@ -6,23 +6,20 @@
 				<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 				<span style="color: white; font-size: 18px">חזרה</span>
 			</div>
-			<div class="header__title col">ניהול יעדי {{isAgents ? 'סוכנים' : 'לקוחות'}}</div>
+			<div class="header__title col">ניהול יעדי {{ isAgents ? 'סוכנים' : 'לקוחות' }}</div>
 		</div>
 	</div>
 
 	<div class="report-table__row">
 		<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
-			<button class="header__search-icon image" style="position: absolute; top: 50%; left: 5%"
-				(click)="search()">
+			<button class="header__search-icon image" style="position: absolute; top: 50%; left: 5%" (click)="search()">
 				<img src="/assets/images/header-search.svg" alt="search" />
 			</button>
-				<input dir="rtl" class="header__search-input"  (keyup)="search()" type="text" [placeholder]=" isClients ? 'חפש לקוח' : 'חפש סוכן'"
-					[formControl]="searchControl" style="text-align: center" />
+			<input dir="rtl" class="header__search-input" (keyup)="search()" type="text" [placeholder]="isClients ? 'חפש לקוח' : 'חפש סוכן'" [formControl]="searchControl" style="text-align: center" />
 			<button class="header__clear-icon" (click)="SearchClear()"></button>
 		</div>
 		<!-- <h3 class="report-table__row__totals" *ngIf="!Loading">סה"כ: <span>{{total$ | async | number : '1.0-2'}}</span></h3> -->
 	</div>
-
 
 	<h2 style="text-align: center" *ngIf="Loading">טוען אנא המתן</h2>
 </header>
@@ -34,13 +31,13 @@
 			<table class="report-table__table" cellspacing="0" *ngIf="isAgents">
 				<thead class="report-table__table-head" style="border: unset">
 					<tr>
-						<th class="report-table__table-head-name" style="width: 4rem">מס'</th>
-						<th class="report-table__table-head-name" style="width: 7rem">שם</th>
-						<th class="report-table__table-head-name" style="width: 7rem">יעד</th>
-						<th class="report-table__table-head-name" style="width: 7rem">מכירות השנה</th>
-						<th class="report-table__table-head-name" style="width: 5rem">אחוז התקדמות</th>
-						<th class="report-table__table-head-name" style="width: 7rem">מכירות אשתקד</th>
-						<th class="report-table__table-head-name" style="width: 4rem">גידול שנתי</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('AgentCode', 'isAgents')" style="width: 4rem">מס'</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('AgentName', 'isAgents')" style="width: 7rem">שם</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('currentYearGoal', 'isAgents')" style="width: 7rem">יעד</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('total', 'isAgents')" style="width: 7rem">מכירות השנה</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('advancementPercentage', 'isAgents')" style="width: 5rem">אחוז התקדמות</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('lastYearTotal', 'isAgents')" style="width: 7rem">מכירות אשתקד</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('growthPercentage', 'isAgents')" style="width: 4rem">גידול שנתי</th>
 						<th class="report-table__table-head-name" style="width: 5rem">עריכה</th>
 					</tr>
 				</thead>
@@ -48,42 +45,40 @@
 					<tr *ngFor="let g of goalsAgent$ | async">
 						<td class="report-table__table-body-name">{{ g.AgentCode }}</td>
 						<td class="report-table__table-body-name">{{ g.AgentName }}</td>
-						<td class="report-table__table-body-name">{{ (g.currentYearGoal | number : '1.0-2') || 'אין נתון עדיין' }}</td>
-						<td class="report-table__table-body-name">{{ (g.total | number : '1.0-2') || 'אין נתון עדיין' }}</td>
-						<td class="report-table__table-body-name">{{ ((g.advancementPercentage | number : '1.0-2') || 0) + '%' }}</td>
-						<td class="report-table__table-body-name">{{ (g.lastYearTotal | number : '1.0-2') || 'אין נתון עדיין' }}</td>
-						<td class="report-table__table-body-name">{{ ((g.growthPercentage | number : '1.0-2') || 0) + '%' }}</td>
+						<td class="report-table__table-body-name">{{ g.currentYearGoal ? (g.currentYearGoal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
+						<td class="report-table__table-body-name">{{ g.total ? (g.total | number : '1.0-2') : 'אין נתון עדיין' }}</td>
+						<td class="report-table__table-body-name">{{ g.advancementPercentage ? (g.advancementPercentage | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
+						<td class="report-table__table-body-name">{{ g.lastYearTotal ? (g.lastYearTotal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
+						<td class="report-table__table-body-name">{{ g.growthPercentage ? (g.growthPercentage | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
 						<td class="report-table__table-body-name"><button (click)="handleEditButton(g.AgentCode)">ערוך</button></td>
 					</tr>
 				</tbody>
 			</table>
 
-			<table class="report-table__table" style="width:98%;" cellspacing="0" *ngIf="isClients">
+			<table class="report-table__table" style="width: 98%" cellspacing="0" *ngIf="isClients">
 				<thead class="report-table__table-head" style="border: unset">
 					<tr>
-						<th class="report-table__table-head-name" style="width: 400px">לקוח</th>
-						<th class="report-table__table-head-name" style="width: auto">יעד</th>
-						<th class="report-table__table-head-name" style="width: auto">מכירות השנה</th>
-						<th class="report-table__table-head-name" style="width: auto">אחוז התקדמות</th>
-						<th class="report-table__table-head-name" style="width: auto">מכירות אשתקד</th>
-						<th class="report-table__table-head-name" style="width: auto">גידול שנתי</th>
-						<th class="report-table__table-head-name" style="width: auto">עריכה</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Cl', 'isClients')" style="width: 400px">לקוח</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('currentYearGoal', 'isClients')" style="width: auto">יעד</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('total', 'isClients')" style="width: auto">מכירות השנה</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('advancementPercentage', 'isClients')" style="width: auto">אחוז התקדמות</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('lastYearTotal', 'isClients')" style="width: auto">מכירות אשתקד</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('growthPercentage', 'isClients')" style="width: auto">גידול שנתי</th>
+						<th class="report-table__table-head-name sortable-clickable" style="width: auto">עריכה</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
-
 					<cdk-virtual-scroll-viewport itemSize="36" class="virtual-viewport">
-
-						<tr *cdkVirtualFor="let g of goalsClient$ | async" style="    vertical-align: middle; ">
-						<td class="report-table__table-body-name" style="min-width:400px">{{ g.Cl }} - {{ g.Cn }}</td>
-						<td class="report-table__table-body-name">{{ g.currentYearGoal | number : '1.0-2'}}</td>
-						<td class="report-table__table-body-name">{{ g.total | number : '1.0-2'}}</td>
-						<td class="report-table__table-body-name">{{ ((g.advancementPercentage | number : '1.0-2') || 0) + '%' }}</td>
-						<td class="report-table__table-body-name">{{ g.lastYearTotal | number : '1.0-2'}}</td>
-						<td class="report-table__table-body-name">{{ ((g.growthPercentage | number : '1.0-2') || 0) + '%' }}</td>
-						<td class="report-table__table-body-name"><button (click)="handleEditButton(g.Cl)">ערוך</button></td>
-					</tr>
-				</cdk-virtual-scroll-viewport>
+						<tr *cdkVirtualFor="let g of goalsClient$ | async" style="vertical-align: middle">
+							<td class="report-table__table-body-name" style="min-width: 400px">{{ g.Cl }} - {{ g.Cn }}</td>
+							<td class="report-table__table-body-name">{{ g.currentYearGoal ? (g.currentYearGoal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
+							<td class="report-table__table-body-name">{{ g.total ? (g.total | number : '1.0-2') : 'אין נתון עדיין' }}</td>
+							<td class="report-table__table-body-name">{{ g.advancementPercentage ? (g.advancementPercentage | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
+							<td class="report-table__table-body-name">{{ g.lastYearTotal ? (g.lastYearTotal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
+							<td class="report-table__table-body-name">{{ g.growthPercentage ? (g.growthPercentage | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
+							<td class="report-table__table-body-name"><button (click)="handleEditButton(g.Cl)">ערוך</button></td>
+						</tr>
+					</cdk-virtual-scroll-viewport>
 				</tbody>
 			</table>
 		</div>
@@ -93,10 +88,7 @@
 <div class="popup" *ngIf="shouldShowEditPopup" style="z-index: 555">
 	<div class="overlay"></div>
 	<div class="product-detail-popup popup__content">
-		<div
-			class="popup__close"
-			(click)="closeEditPopup()"
-			style="width: 30px; height: 30px; background-color: black"></div>
+		<div class="popup__close" (click)="closeEditPopup()" style="width: 30px; height: 30px; background-color: black"></div>
 		<div class="product-detail__wrapper">
 			<form [formGroup]="goalsForm" class="popup-form" (submit)="handleGoalsSubmit()">
 				<div class="product-detail__wrapper__send-changes-block">
@@ -107,10 +99,10 @@
 				</div>
 				<div class="grid rtl gap">
 					<div class="flex gap justify-align-center">
-						<input [formControl]="percentageInputControl" (input)="affectAllInputs('percentage')" type="number" name="percentage" id="percentage" placeholder="לפי אחוז למכירות אשתקד">
+						<input [formControl]="percentageInputControl" (input)="affectAllInputs('percentage')" type="number" name="percentage" id="percentage" placeholder="לפי אחוז למכירות אשתקד" />
 					</div>
 					<div class="flex gap justify-align-center">
-						<input [formControl]="yearlyInputControl" (input)="affectAllInputs('yearly')" type="number" name="yearly" id="yearly" placeholder="לפי יעד שנתי">
+						<input [formControl]="yearlyInputControl" (input)="affectAllInputs('yearly')" type="number" name="yearly" id="yearly" placeholder="לפי יעד שנתי" />
 					</div>
 				</div>
 
@@ -123,7 +115,7 @@
 							<th *ngIf="!isFirstTime">יעד מעודכן</th>
 						</tr>
 					</thead>
-					<tbody  *ngIf="isAgents;else clientEditBlock">
+					<tbody *ngIf="isAgents; else clientEditBlock">
 						<tr *ngFor="let month of Months; let i = index">
 							<td>{{ month }}</td>
 							<td *ngIf="selectedToEdit[i].Yaad">{{ selectedToEdit[i].Yaad | number : '1.0-2' }}</td>

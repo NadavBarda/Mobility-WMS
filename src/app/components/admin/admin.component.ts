@@ -126,10 +126,6 @@ export class AdminComponent extends BaseComponent implements OnInit {
 	}
 
 
-	public MoveToCake() {
-		this.router.navigate(['admin-cake']);
-	}
-
 	public MoveToAdminActiv() {
 		this.router.navigate(['admin-activ']);
 	}

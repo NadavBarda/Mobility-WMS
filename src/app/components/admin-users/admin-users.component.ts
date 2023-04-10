@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, fromEvent, Observable, Subscription } from 'rxjs';
 import { StoreService } from 'src/app/services/store.service';
+import { UtilService } from 'src/app/services/util.service';
 
 type AgentParams = { AgentID: string; UserName: string; Password: string };
 
@@ -13,11 +14,10 @@ type AgentParams = { AgentID: string; UserName: string; Password: string };
 	styleUrls: ['./admin-users.component.css'],
 })
 export class AdminUsersComponent implements OnInit, OnDestroy {
-
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _util: UtilService) {}
 
 	agents = [];
-	agents$ = new BehaviorSubject([])
+	agents$ = new BehaviorSubject([]);
 	Loading = true;
 	history = history;
 
@@ -55,7 +55,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
 	hasB2BAgentResponsibleColumnArrivingFromSQLTable = false;
 
-	searchControl = new FormControl<string>('', {nonNullable:true})
+	searchControl = new FormControl<string>('', { nonNullable: true });
 
 	@ViewChild('tableRight') rightSideOfTable: ElementRef<HTMLTableCellElement>;
 	@ViewChild('header') header: ElementRef<HTMLHeadElement>;
@@ -270,7 +270,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 	getAllAgents() {
 		this._ss.GetAllAgents(this.agentsToGet).subscribe((res: any) => {
 			this.agents = res.recordset;
-			this.agents$.next(this.agents)
+			this.agents$.next(this.agents);
 
 			this.hasB2BAgentResponsibleColumnArrivingFromSQLTable = this.agents.some(agent => agent.ClientAgent);
 
@@ -292,22 +292,43 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 	search() {
 		// if (this.isClients) this.virtualScroll.scrollToIndex(0);
 
-		window.scroll(0, 0)
+		window.scroll(0, 0);
 
 		const value = this.searchControl.value?.toLowerCase?.();
 
 		if (!value) {
-			this.agents$.next(this.agents)
-
+			this.agents$.next(this.agents);
 		} else {
 			const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
 
-			this.agents$.next(this.agents.filter(agent => pattern.test(agent.UserName || '') || pattern.test(agent.AgentID || '')))
+			this.agents$.next(this.agents.filter(agent => pattern.test(agent.UserName || '') || pattern.test(agent.AgentID || '')));
 		}
 	}
 
 	searchClear() {
 		this.searchControl.reset();
 		this.search();
+	}
+
+	valuesObject = {
+		Agents: ['UserName', 'AgentID', 'ClientAgent','Logged', 'Admin'],
+	} as const;
+
+	translateForSort(value: typeof this.valuesObject[typeof screen][number], screen: keyof typeof this.valuesObject = Object.keys(this.valuesObject)[0] as keyof typeof this.valuesObject): void {
+		let i: number, arrayToSort: any[];
+
+		i = this.valuesObject[screen].findIndex(arr => arr === value);
+
+			arrayToSort = this.agents$.value;
+
+
+		if (i === undefined || i === -1) {
+			console.log('i should never show');
+			return;
+		}
+
+		this._util.sortWithIndex(value, i, arrayToSort);
+
+		this.agents$.next([...this.agents$.value])
 	}
 }

@@ -6,7 +6,21 @@ import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
 import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
-import formatStringWithEncodedSlashes from 'src/app/Helpers/formatStringWithEncodedSlashes';
+import { UtilService } from 'src/app/services/util.service';
+
+const screens = ['Bizoim', 'BizoimEach', 'BizoimEach2', 'OneTeudaInfo'] as const;
+
+const BizoimValues = ['cl', 'cn', 'Tot', 'Ltot', 'ahuz', 'cm', 'Cl', 'Cn', 'Yaad1', 'advancementPercentage', 'Ahuz'] as const;
+const BizoimEachValues = ['Mm1', 'Tot', 'Ltot', 'ahuz', 'cm', 'Yaad1', 'advancementPercentage'] as const;
+const BizoimEach2Values = ['dd', 'dn', 'tsum'] as const;
+const OneTeudaInfoValues = ['pr', 'pn', 'prc', 'qu', 'ds'] as const;
+
+const valuesObject = {
+	Bizoim: BizoimValues,
+	BizoimEach: BizoimEachValues,
+	BizoimEach2: BizoimEach2Values,
+	OneTeudaInfo: OneTeudaInfoValues,
+} as const;
 
 @Component({
 	selector: 'app-bizoimlekohotyear',
@@ -14,11 +28,7 @@ import formatStringWithEncodedSlashes from 'src/app/Helpers/formatStringWithEnco
 	styleUrls: ['./bizoimlekohotyear.component.css'],
 })
 export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, private _fb: FormBuilder) {}
-
-	toogleInput = false;
-	showFilterPopup = false;
-	searchActive = false;
+	constructor(public _ss: StoreService, public router: Router, private _fb: FormBuilder, private _util: UtilService) {}
 
 	public form: FormGroup;
 	public AllProducts;
@@ -213,7 +223,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 					this.Bizoim = Object.values(
 						this.Bizoim.reduce((p, c) => {
 							for (const client of c.recordset) {
-								if (!client.Tot && !client.Ltot) continue
+								if (!client.Tot && !client.Ltot) continue;
 								this.agentsSet.add(client.ag);
 								if (!p[client.cl]) {
 									p[client.cl] = client;
@@ -300,7 +310,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 	}
 
 	async handleGetAdminStatsMonths({ ClientId, Company, Year }) {
-		ClientId = formatStringWithEncodedSlashes(ClientId);
+		ClientId = encodeURIComponent(ClientId);
 
 		this.BizoimEach = [];
 
@@ -318,7 +328,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		}
 	}
 	async handleGetAdminStatsMonthsSingle({ ClientId, Company, Year, Month }) {
-		ClientId = formatStringWithEncodedSlashes(ClientId);
+		ClientId = encodeURIComponent(ClientId);
 
 		this.BizoimEach2 = [];
 
@@ -443,13 +453,9 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 	public ChangeCompany() {
 		this.form.controls['Month'].reset();
 
-		const companyChosen = JSON.parse(this.form.controls['Company'].value);
-
 		this.CompanyChoosen = JSON.parse(this.form.controls['Company'].value);
 
 		this.AllClientsSearch = [];
-
-		// console.log(this.BizoimSwitch[0].cm, JSON.parse(this.form.controls['Company'].value), this.BizoimSwitch[0].Yy1, this.test2);
 
 		for (let x = 0; x < this.BizoimSwitch.length; x++) {
 			if (this.BizoimSwitch[x].cm === JSON.parse(this.form.controls['Company'].value)) {
@@ -522,7 +528,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 		if (this._ss.CustomerInformation.YaadClients === '1') {
 			const sendAgent = this.hasYaad ? AgentId : undefined;
-			this._ss.EachClientDohotYearWithYaad(ClientId, Company, Year,sendAgent).subscribe({
+			this._ss.EachClientDohotYearWithYaad(ClientId, Company, Year, sendAgent).subscribe({
 				next: (res: any) => {
 					this.BizoimEach = res.recordset;
 
@@ -627,8 +633,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 			this.AllClientsSearch = res;
 			this.AllClientsSearch = this.AllClientsSearch.recordset;
 
-			if (Array.isArray(this.AllClientsSearch)){
-				this.AllClientsSearch=				this.AllClientsSearch.filter(client => client.Tot && client.Ltot)
+			if (Array.isArray(this.AllClientsSearch)) {
+				this.AllClientsSearch = this.AllClientsSearch.filter(client => client.Tot && client.Ltot);
 			}
 
 			this.BizoimSwitch = this.AllClientsSearch;
@@ -675,9 +681,6 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		this._ss.GetBizoimLekohotYearWithYaad().subscribe(res => {
 			this.AllClientsSearch = res;
 			this.AllClientsSearch = this.AllClientsSearch.recordset;
-			if (Array.isArray(this.AllClientsSearch)){
-				this.AllClientsSearch=				this.AllClientsSearch.filter(client => client.Tot && client.Ltot)
-			}
 			this.BizoimSwitch = this.AllClientsSearch;
 
 			this.test = this.DateToday.toISOString().toString().slice(5, 7);
@@ -685,6 +688,11 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				const client = this.AllClientsSearch[x];
+
+				if (!client.Tot && !client.tot && !client.Ltot && !client.ltot) {
+					delete this.AllClientsSearch[x];
+					continue;
+				}
 				client.Yy1 = JSON.stringify(client.Yy1);
 				client.Client_Name = client.cn;
 				client.ClientId = client.cl;
@@ -719,5 +727,35 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 				}
 			}
 		});
+	}
+
+	translateForSort(value: typeof valuesObject[typeof screens[number]][number], screen: typeof screens[number]): void {
+		let i: number,
+			arrayToSort: any[] = [];
+
+		if (screen === 'Bizoim') {
+			arrayToSort = this.Bizoim;
+		}
+
+		if (screen === 'BizoimEach') {
+			arrayToSort = this.BizoimEach;
+		}
+
+		if (screen === 'BizoimEach2') {
+			arrayToSort = this.BizoimEach2;
+		}
+
+		if (screen === 'OneTeudaInfo') {
+			arrayToSort = this.OneTeudaInfo;
+		}
+
+		i = valuesObject[screen].findIndex(arr => arr === value);
+
+		if (i === undefined || i === -1) {
+			console.log('i should never show');
+			return;
+		}
+
+		this._util.sortWithIndex(value, i, arrayToSort);
 	}
 }

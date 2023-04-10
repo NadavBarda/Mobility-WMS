@@ -131,6 +131,11 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
           for (let x = 0; x < this.AllClientsSearch.length; x++) {
             const client = this.AllClientsSearch[x]
 
+            if (!client.Tot && !client.tot && !client.Ltot && !client.ltot){
+              delete this.AllClientsSearch[x]
+              continue;
+            }
+
             client.Yy1 = JSON.stringify(client.Yy1)
             client.Client_Name = client.Cn
             client.ClientId = client.Cl

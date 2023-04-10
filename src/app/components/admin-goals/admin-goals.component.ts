@@ -7,6 +7,7 @@ import { decompress } from 'lz-string';
 import { BehaviorSubject, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { ClientGoals, ClientGoalsDisplay } from 'src/app/Interfaces/goals';
 import { StoreService } from 'src/app/services/store.service';
+import { UtilService } from 'src/app/services/util.service';
 
 @Component({
 	selector: 'app-admin-goals',
@@ -14,7 +15,7 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./admin-goals.component.scss'],
 })
 export class AdminGoalsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService) {}
 
 	goalsArrayDisplay;
 
@@ -412,5 +413,36 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 		this.yearlyInputControl.reset();
 		this.percentageInputControl.reset();
+	}
+
+	valuesObject = {
+		isAgents: ['AgentCode', 'AgentName', 'currentYearGoal', 'total', 'advancementPercentage', 'lastYearTotal', 'growthPercentage'],
+		isClients: ['Cl', 'currentYearGoal', 'total', 'advancementPercentage', 'lastYearTotal', 'growthPercentage'],
+	} as const;
+
+	translateForSort(value: typeof this.valuesObject[typeof screen][number], screen: keyof typeof this.valuesObject = Object.keys(this.valuesObject)[0] as keyof typeof this.valuesObject): void {
+		let i: number, arrayToSort: any[];
+
+		i = this.valuesObject[screen].findIndex(arr => arr === value);
+
+		if (screen === 'isAgents') {
+			arrayToSort = this.goalsAgent$.value;
+		}
+
+		if (screen === 'isClients') {
+			arrayToSort = this.goalsClient$.value;
+		}
+
+		if (i === undefined || i === -1) {
+			console.log('i should never show');
+			return;
+		}
+
+		this._util.sortWithIndex(value, i, arrayToSort);
+
+
+		if (screen === 'isClients') {
+			this.goalsClient$.next([...this.goalsClient$.value]);
+		}
 	}
 }

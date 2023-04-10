@@ -1,1 +1,0 @@
-export default (arr:any[],propertyName:string):number => arr.reduce((p,c) => p + (c[propertyName] || 0) ,0)
