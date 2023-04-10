@@ -24,14 +24,14 @@
 					<table class="report-table__table" cellspacing="0">
 						<thead class="report-table__table-head">
 							<tr>
-								<th class="report-table__table-head-name" style="width: 150px">קוד פריט</th>
-								<th class="report-table__table-head-name" style="width: 250px">שם פריט</th>
+								<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('DocItemCode')" style="width: 150px">קוד פריט</th>
+								<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('DocItemName')" style="width: 250px">שם פריט</th>
 
-								<th class="report-table__table-head-name" style="width: 150px">יחידות</th>
-								<th class="report-table__table-head-name" style="width: 150px">אריזות</th>
-								<th class="report-table__table-head-name" style="width: 150px">מחיר יחידה</th>
-								<th class="report-table__table-head-name" style="width: 150px">מחיר נטו</th>
-								<th class="report-table__table-head-name" style="width: 150px">סכום</th>
+								<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('DocQuantity')" style="width: 150px">יחידות</th>
+								<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('DocPackQuantity')" style="width: 150px">אריזות</th>
+								<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('DocPrice')" style="width: 150px">מחיר יחידה</th>
+								<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('DocNet')" style="width: 150px">מחיר נטו</th>
+								<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('DocTotalRow')" style="width: 150px">סכום</th>
 							</tr>
 						</thead>
 						<tbody class="report-table__table-body">
@@ -53,7 +53,7 @@
 								<td class="report-table__table-body-name" style="width: 150px"
 									[style.fontWeight]="shouldColorRedAndBolden ? '600' : null"
 									[style.color]="shouldColorRedAndBolden ? 'red' : null">
-									{{ (eceo.DocPrice * (1 - (eceo.DocDiscount / 100))) | number : '1.0-2' }}
+									{{ eceo.DocNet | number : '1.0-2' }}
 								</td>
 								<td class="report-table__table-body-name" style="width: 150px"
 									[style.fontWeight]="shouldColorRedAndBolden ? '600' : null"

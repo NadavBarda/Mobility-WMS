@@ -5,10 +5,10 @@ import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { OneClientInfoDebt } from 'src/app/Interfaces/one-client-info-debt';
 import { Subject, takeUntil } from 'rxjs';
 import { decompress } from 'lz-string';
-import reduceToNumber from 'src/app/Helpers/addUpArrayWithReduce';
 import { Location } from '@angular/common';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { UtilService } from 'src/app/services/util.service';
 
 interface OCIDWithRowNum extends OneClientInfoDebt {
 	rownum?: number;
@@ -27,6 +27,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		private _location: Location,
 		public _receipt: ReceiptsService,
 		private _snackBar: MatSnackBar,
+		private _util: UtilService,
 	) {}
 
 	form = this._fb.group({
@@ -158,7 +159,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 					debt => new Date(debt.DebtDocToPayDate).getMonth() <= +val,
 				);
 
-				this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');
+				this.TotalSumDebtChecked = this._util.reduceArrayToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');
 			}
 		});
 
@@ -183,7 +184,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 						debt => new Date(debt.DebtDocCreateDate).getMonth() === +val,
 					);
 
-					this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');
+					this.TotalSumDebtChecked = this._util.reduceArrayToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');
 				}
 			});
 	}
@@ -236,7 +237,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 			chkbx.checked = true;
 		});
 
-		this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');
+		this.TotalSumDebtChecked = this._util.reduceArrayToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');
 
 		this.DebtArray = this.OneClientInfoDebt.map((debt, i) => ({
 			DebtDocNum: +i + 1,
@@ -297,7 +298,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	AllDebt() {
 		this.OneClientInfoDebt = this._ss.OneClientInfoDebt;
 
-		this.TotalSumDebtChecked = reduceToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');
+		this.TotalSumDebtChecked = this._util.reduceArrayToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');
 
 		this.DebtArray = [];
 
@@ -321,7 +322,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 			? this.DebtArray.splice(debtIndex, 1)
 			: this.DebtArray.push({ DebtDocNum, DebtDocOpenToPay, debtObject: debt });
 
-		this.TotalSumDebtChecked = reduceToNumber(this.DebtArray, 'DebtDocOpenToPay');
+		this.TotalSumDebtChecked = this._util.reduceArrayToNumber(this.DebtArray, 'DebtDocOpenToPay');
 	}
 
 	wasDebtPDFCreatedAndSent = false;

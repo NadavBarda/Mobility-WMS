@@ -567,3 +567,8 @@
 
   /* end style for popup search */
 }
+
+
+.report-table__table-head :not(.sortable-clickable)::before {
+  display: none;
+}

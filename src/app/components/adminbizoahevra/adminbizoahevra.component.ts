@@ -4,6 +4,22 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, catchError, from, mergeMap, Observable, of, Subject, takeUntil } from 'rxjs';
+import { UtilService } from 'src/app/services/util.service';
+
+const SecondValues = ['ag', 'cm', 'tot', 'ltot', 'ahuz', 'AgentCode', 'total', 'currentYearGoal', 'growthPercentage', 'lastYearTotal', 'advancementPercentage', 'CompanyName'] as const;
+const ThirdValues = ['mm', 'tot', 'ltot', 'ahuz', 'cm', 'MM', 'Tot', 'currentYearGoal', 'Ltot', 'Ahuz'] as const;
+const FourthValues = ['Cl', 'cn', 'tot', 'ltot', 'ahuz', 'cm'] as const;
+const FifthValues = ['dd', 'dn', 'tsum'] as const;
+const SixthValues = ['pr', 'pn', 'prc', 'qu', 'ds'] as const;
+// const dummyValue = [''] as const;
+
+const valuesObject = {
+	Second: SecondValues,
+	Third: ThirdValues,
+	Fourth: FourthValues,
+	Fifth: FifthValues,
+	Sixth: SixthValues,
+} as const;
 
 @Component({
 	selector: 'app-adminbizoahevra',
@@ -11,7 +27,7 @@ import { BehaviorSubject, catchError, from, mergeMap, Observable, of, Subject, t
 	styleUrls: ['./adminbizoahevra.component.css'],
 })
 export class AdminbizoahevraComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _util: UtilService) {}
 
 	public form: FormGroup;
 	public AllClientsSearch;
@@ -550,36 +566,6 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		this.refreshSubjects('agentsSalesAllSecond');
 	}
 
-	public sortcm() {
-		this.AgentsSalesAllSecond.sort(function (a, b) {
-			return b.cm - a.cm;
-		});
-	}
-
-	public sortag() {
-		this.AgentsSalesAllSecond.sort(function (a, b) {
-			return b.ag - a.ag;
-		});
-	}
-
-	public sorttot() {
-		this.AgentsSalesAllSecond.sort(function (a, b) {
-			return b.tot - a.tot;
-		});
-	}
-
-	public sortltot() {
-		this.AgentsSalesAllSecond.sort(function (a, b) {
-			return b.ltot - a.ltot;
-		});
-	}
-
-	public sortahuz() {
-		this.AgentsSalesAllSecond.sort(function (a, b) {
-			return b.ahuz - a.ahuz;
-		});
-	}
-
 	selectedAgent = null;
 	agentName = '';
 
@@ -616,7 +602,11 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		} else {
 			this._ss.getBizoimOfAgent(ag, company).subscribe({
 				next: (res: any) => {
-					this.AgentsSalesAllThird = res.recordset;
+					this.AgentsSalesAllThird = res.recordset.map(goal => ({
+						...goal,
+						currentYearGoal: goal.Yaad2 || goal.Yaad || 0,
+						growthPercentage: (goal.Yaad2 || goal.Yaad) && goal.Tot ? (goal.Tot / (goal.Yaad2 || goal.Yaad)) * 100 : 0,
+					}));
 					this.refreshSubjects('agentsSalesAllThird');
 					this.loading = false;
 				},
@@ -626,42 +616,6 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 				},
 			});
 		}
-	}
-
-	public sortcm2() {
-		this.AgentsSalesAllThird.sort(function (a, b) {
-			return b.cm - a.cm;
-		});
-	}
-
-	public sortag2() {
-		this.AgentsSalesAllThird.sort(function (a, b) {
-			return b.ag - a.ag;
-		});
-	}
-
-	public sorttot2() {
-		this.AgentsSalesAllThird.sort(function (a, b) {
-			return b.tot - a.tot;
-		});
-	}
-
-	public sortltot2() {
-		this.AgentsSalesAllThird.sort(function (a, b) {
-			return b.ltot - a.ltot;
-		});
-	}
-
-	public sortahuz2() {
-		this.AgentsSalesAllThird.sort(function (a, b) {
-			return b.ahuz - a.ahuz;
-		});
-	}
-
-	public sortmm2() {
-		this.AgentsSalesAllThird.sort(function (a, b) {
-			return b.mm - a.mm;
-		});
 	}
 
 	public DayArray = [];
@@ -679,7 +633,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		this._ss.AdminAgentsSalesFourth(mm, YY, ag, cm).subscribe({
 			next: res => {
 				this.AgentsSalesAllFourth = res;
-				this.AgentsSalesAllFourth = this.AgentsSalesAllFourth.recordset.filter(cl => cl.tot && cl.ltot);
+				this.AgentsSalesAllFourth = this.AgentsSalesAllFourth.recordset.filter(cl => cl.tot || cl.ltot);
 				for (let x = 0; x < this.AgentsSalesAllFourth.length; x++) {
 					const element = this.AgentsSalesAllFourth[x];
 					element.Client_Name = element.cn;
@@ -698,76 +652,6 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 				alert('ישנה תקלה בשרת');
 				history.back();
 			},
-		});
-	}
-
-	public totparam = false;
-	public ltotparam = false;
-	public ahuztparam = false;
-
-	public sortcm3() {
-		this.AgentsSalesAllFourth.sort(function (a, b) {
-			return b.cm - a.cm;
-		});
-	}
-
-	public sortag3() {
-		this.AgentsSalesAllFourth.sort(function (a, b) {
-			return b.ag - a.ag;
-		});
-	}
-
-	public sorttot3() {
-		if (this.totparam === false) {
-			this.AgentsSalesAllFourth.sort(function (a, b) {
-				return b.tot - a.tot;
-			});
-
-			this.totparam = true;
-		} else {
-			this.AgentsSalesAllFourth.sort(function (a, b) {
-				return a.tot - b.tot;
-			});
-
-			this.totparam = false;
-		}
-	}
-
-	public sortltot3() {
-		if (this.ltotparam === false) {
-			this.AgentsSalesAllFourth.sort(function (a, b) {
-				return b.ltot - a.ltot;
-			});
-
-			this.ltotparam = true;
-		} else {
-			this.AgentsSalesAllFourth.sort(function (a, b) {
-				return a.ltot - b.ltot;
-			});
-
-			this.ltotparam = false;
-		}
-	}
-
-	public sortahuz3() {
-		if (this.ahuztparam === false) {
-			this.AgentsSalesAllFourth.sort(function (a, b) {
-				return b.ahuz - a.ahuz;
-			});
-
-			this.ahuztparam = true;
-		} else {
-			this.AgentsSalesAllFourth.sort(function (a, b) {
-				return a.ahuz - b.ahuz;
-			});
-
-			this.ahuztparam = false;
-		}
-	}
-
-	public sortmm3() {
-		this.AgentsSalesAllFourth.sort(function (a, b) {
-			return b.mm - a.mm;
 		});
 	}
 
@@ -857,84 +741,6 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		this.AgentsSalesAllFourth = this.AllClientsSearch.filter(client => client.Client_Name.toString().match(pattern)?.length);
 
 		this.refreshSubjects('agentsSalesAllFourth');
-	}
-
-	sortArr = [true];
-
-	sort(valueToSortBy: string, arrayToSort: string) {
-		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
-		let bool: boolean, i: number;
-
-		switch (valueToSortBy) {
-			case 'tot':
-			case 'tsum':
-			case 'pr':
-				i = 0;
-				break;
-			case 'currentYearGoal':
-			case 'dn':
-			case 'pn':
-				i = 1;
-				break;
-			case 'advancementPercentage':
-			case 'dd':
-			case 'prc':
-				i = 2;
-				break;
-			case 'ltot':
-			case 'qu':
-				i = 3;
-				break;
-			case 'ahuz':
-			case 'ds':
-				i = 4;
-				break;
-			case 'cm':
-				i = 5;
-				break;
-			case 'ag':
-			case 'mm':
-			case 'Cl':
-				i = 6;
-				break;
-			case 'cn':
-				i = 7;
-				break;
-
-			default:
-				console.log('I should never return');
-				return;
-		}
-		bool = !!this.sortArr[i];
-		this.sortArr = this.sortArr.map(_ => false);
-
-		this.sortArr[0] = bool;
-
-		if (this._ss.CustomerInformation.CustChange3 === '1' || this._ss.CustomerInformation.YaadAgents == '1') {
-			if (valueToSortBy === 'ag') {
-				valueToSortBy = 'AgentCode';
-			}
-			if (valueToSortBy === 'tot') {
-				valueToSortBy = 'total';
-			}
-			if (valueToSortBy === 'ltot') {
-				valueToSortBy = 'lastYearTotal';
-			}
-			if (valueToSortBy === 'ahuz') {
-				valueToSortBy = 'advancementPercentage';
-			}
-			if (valueToSortBy === 'mm') {
-				valueToSortBy = 'MM';
-			}
-		}
-
-		if (bool) {
-			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(b[valueToSortBy], a[valueToSortBy]));
-		} else {
-			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(a[valueToSortBy], b[valueToSortBy]));
-		}
-
-		this.sortArr[i] = !bool;
 	}
 
 	openedCompanyIndex = null;
@@ -1039,5 +845,37 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		}
 
 		return obj;
+	}
+
+	translateForSort(value: typeof valuesObject[typeof screen][number], screen: keyof typeof valuesObject) {
+		let i: number, arrayToSort: any[];
+
+		if (screen === 'Second') {
+			arrayToSort = this.hasAgentsGoals ? this.AgentsSalesAllSecondWithGoals$.value : this.AgentsSalesAllSecond;
+		}
+
+		if (screen === 'Third') {
+			arrayToSort = this.AgentsSalesAllThird;
+		}
+
+		if (screen === 'Fourth') {
+			arrayToSort = this.AgentsSalesAllFourth;
+		}
+
+		if (screen === 'Fifth') {
+			arrayToSort = this.AgentsSalesAllFifth;
+		}
+		if (screen === 'Sixth') {
+			arrayToSort = this.OneTeudaInfo;
+		}
+
+		i = valuesObject[screen].findIndex(arr => arr === value);
+
+		if (i === undefined || i === -1) {
+			console.log('i should never show');
+			return;
+		}
+
+		this._util.sortWithIndex(value, i, arrayToSort);
 	}
 }

@@ -163,9 +163,9 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	async handleAdminGetAllClients() {
 		await this.handleGetAgents();
-		if (this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin){
-			this.AllClients = this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin
-			return
+		if (this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin) {
+			this.AllClients = this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin;
+			return;
 		}
 		try {
 			await this.handleGetAdminStats();
@@ -206,7 +206,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		return new Promise<void>((resolve, rej) => {
 			const agentsArr$ = this.dropdownList.map(ag =>
 				this._ss.GetAllClients(ag.AgentID).pipe(
-					map(res => res ? res : {}),
+					map(res => (res ? res : {})),
 					map(res => ({ ...res, agent: ag.AgentID })),
 					catchError(err => of({ recordset: [] })),
 				),
@@ -260,7 +260,6 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	}
 
 	navigateToHovot(e: Event, ClientId: string, company: number) {
-		// if (this.isAdmin) return;
 		e.stopPropagation();
 
 		this._ss.OneClientInfo = this.AllClients.find(ac => ac.ClientId === ClientId && ac.company === company);
@@ -268,53 +267,50 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		this._ss.GetOneClientInfoDebt(ClientId).subscribe((res: any) => {
 			this._ss.OneClientInfoDebt = res.recordset;
 
+			if (this._ss.OneClientInfoDebt) {
+				this._ss.ClientFromDohot = 1;
 
-		if (this._ss.OneClientInfoDebt){
-			this._ss.ClientFromDohot = 1;
+				this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin = this.AllClients;
 
-			this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin = this.AllClients;
-
-			this.router.navigate(['client-hovot']);
-		}
+				this.router.navigate(['client-hovot']);
+			}
 		});
 	}
 
-	sortArr = [true, false, false]
+	sortArr = [true, false, false];
 
-	sort(valueToSortBy:string,arrayToSort:string){
-	  const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
+	sort(valueToSortBy: string, arrayToSort: string) {
+		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
 
-	  let bool: boolean, i: number;
+		let bool: boolean, i: number;
 
-	  switch (valueToSortBy) {
-		 case 'COD':
-			i = 0
-			break;
-		 case 'Client_Name':
-			i = 1
-			break;
-		 case 'ClientId':
-			i = 2
-			break;
+		switch (valueToSortBy) {
+			case 'COD':
+				i = 0;
+				break;
+			case 'Client_Name':
+				i = 1;
+				break;
+			case 'ClientId':
+				i = 2;
+				break;
 
-		 default:
-			console.log('I should never return');
-			return
-	  }
-	  bool = this.sortArr[i]
-	  this.sortArr = this.sortArr.map(_=>false)
+			default:
+				console.log('I should never return');
+				return;
+		}
+		bool = this.sortArr[i];
+		this.sortArr = this.sortArr.map(_ => false);
 
-	  this.sortArr[0] = bool
+		this.sortArr[0] = bool;
 
+		if (bool) {
+			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(b[valueToSortBy], a[valueToSortBy]));
+		} else {
+			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(a[valueToSortBy], b[valueToSortBy]));
+		}
 
-	  if (bool) {
-		 this[arrayToSort].sort((a,b)=>new Intl.Collator('he',opt).compare(b[valueToSortBy],a[valueToSortBy]));
-	  } else {
-		 this[arrayToSort].sort((a,b)=>new Intl.Collator('he',opt).compare(a[valueToSortBy],b[valueToSortBy]));
-	  }
-
-	  this.sortArr[i] = !bool
-
+		this.sortArr[i] = !bool;
 	}
 
 	trackBy(index: number, client: any): string {
@@ -411,20 +407,22 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 					}
 					return false;
 				});
+			} else {
+				this.AllClients = this.AllClientsSearch;
 			}
 		}
 
 		this.refreshSubjects('allClientsSum');
 	}
 
-	onItemSelectChange(item: any, checked: boolean) {
-		// this.agents.setValue([...this.agents.value,this.dropdownList.find(ag=>ag.AgentID === AgentID).AgentID]);
-	}
+	sortByChecked() {
+		const checkedSet = new Set(this.checkedArray)
+		this.AllClients.sort(a => {
+			if (checkedSet.has(a)) {
+				return -1;
+			}
 
-	onSelectAll(items: any) {
-		console.log(this.agents.value);
-	}
-	onDeSelectAll(items: any) {
-		console.log(this.agents.value);
+			return 0;
+		});
 	}
 }

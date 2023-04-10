@@ -7,10 +7,10 @@ import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { ReclamationReasonsResponse } from 'src/app/Interfaces/reclamations';
 import { Product } from 'src/app/Interfaces/product';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
-import removeProblematicCharacters from 'src/app/Helpers/removeProblematicCharacters';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import { MatDialog } from '@angular/material/dialog';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
+import { UtilService } from 'src/app/services/util.service';
 // import { SpecialInfoDialog } from '../products/products.component';
 
 type Heara = { text: string; id: number };
@@ -21,7 +21,7 @@ type Heara = { text: string; id: number };
 	styleUrls: ['./teuda.component.scss'],
 })
 export class TeudaComponent implements OnInit, OnDestroy {
-	constructor(private router: Router, private _fb: FormBuilder, public _ss: StoreService, public _online: OnlineStatusService, private dialog: MatDialog) {}
+	constructor(private router: Router, private _fb: FormBuilder, public _ss: StoreService, public _online: OnlineStatusService, private dialog: MatDialog, private _util:UtilService) {}
 
 	public AllOrder = [];
 	public AllOrderSwitch;
@@ -1149,7 +1149,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 						// order.ProductId =  order.ProductIdNoChange
 						order.TeudaLineNum = x + 1;
-						order.ProductName = order.Product_Name = removeProblematicCharacters(order.Product_Name || '');
+						order.ProductName = order.Product_Name = this._util.removeProblematicCharacters(order.Product_Name || '');
 						order.TeudaQuantity = order.TeudaQuantity;
 						order.TeudaPackQuantity = order.TeudaPackQuantity;
 						order.TeudaBonusQuantity = order.TeudaBonusQuantity;
@@ -1161,8 +1161,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TeudaItemProfit = Math.min(order.TeudaItemProfit, 1000);
 
 						order.TeudaItemDiscount = 0;
-						order.TeudaItemRemark = removeProblematicCharacters(order.TeudaItemRemark || '');
-						order.TeudaRemark = removeProblematicCharacters(this.HearaNewOrder || '');
+						order.TeudaItemRemark = this._util.removeProblematicCharacters(order.TeudaItemRemark || '');
+						order.TeudaRemark = this._util.removeProblematicCharacters(this.HearaNewOrder || '');
 						order.TeudaTotalRow = order.YehidotPrice + order.ArizotPrice || order.TeudaTotalRow;
 						order.TeudaTotalSumBrouto = 0;
 						order.TeudaTotalSumBeforeVat = 0;
@@ -1174,7 +1174,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TeudaDiscount = 0;
 						order.TeudaAgent = this._ss.AgentIdConnected;
 						order.CartId = 0;
-						order.Client_Name = removeProblematicCharacters(this._ss.OneClientInfo.Client_Name || '');
+						order.Client_Name = this._util.removeProblematicCharacters(this._ss.OneClientInfo.Client_Name || '');
 						order.Arizot = order.TeudaPackQuantity;
 						order.Amount = order.TeudaQuantity;
 						order.User_Name = this._ss.UserNameConnected;
@@ -1185,13 +1185,13 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TeudaNumDupFrom = '';
 						order.TuedaErpDocNum = '';
 						order.TeuddaErpErrMessage = '';
-						order.TeudaRemark1 = removeProblematicCharacters(this._ss.HearaNewOrder1 || '');
-						order.TeudaRemark2 = removeProblematicCharacters(this._ss.HearaNewOrder2 || '');
-						order.TeudaRemark3 = removeProblematicCharacters(this._ss.HearaNewOrder3 || '');
-						order.TeudaRemark4 = removeProblematicCharacters(this._ss.HearaNewOrder4 || '');
-						order.TeudaRemark5 = removeProblematicCharacters(order.TeudaRemark5 || ''); // For CopyRemark == 1
-						order.TeudaDeliveryAddr = removeProblematicCharacters(this._ss.OneClientInfo.Address || '');
-						order.TeudaDeliveryCity = removeProblematicCharacters(this._ss.OneClientInfo.CustCity || '');
+						order.TeudaRemark1 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder1 || '');
+						order.TeudaRemark2 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder2 || '');
+						order.TeudaRemark3 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder3 || '');
+						order.TeudaRemark4 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder4 || '');
+						order.TeudaRemark5 = this._util.removeProblematicCharacters(order.TeudaRemark5 || ''); // For CopyRemark == 1
+						order.TeudaDeliveryAddr = this._util.removeProblematicCharacters(this._ss.OneClientInfo.Address || '');
+						order.TeudaDeliveryCity = this._util.removeProblematicCharacters(this._ss.OneClientInfo.CustCity || '');
 						order.TeudaRef = '';
 						order.TeudaCompany = '';
 						order.TeudaUnitPerPack = order.ItemPack;
@@ -1310,7 +1310,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 								Client_Name: this._ss.OneClientInfo.Client_Name,
 								TeudaTotalSum: this.CustDiscountShow,
 								TotalLines: this.AllOrder.length,
-								TeudaRemark: removeProblematicCharacters(this.HearaNewOrder || ''),
+								TeudaRemark: this._util.removeProblematicCharacters(this.HearaNewOrder || ''),
 								Company: this._ss.OneClientInfo.company,
 								Status: this.OrderStatusNumberSend,
 								ClientId: this._ss.OneClientInfo.ClientId,
@@ -1425,7 +1425,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 								Client_Name: this._ss.OneClientInfo.Client_Name,
 								TeudaTotalSum: this.CustDiscountShow,
 								TotalLines: this.AllOrder.length,
-								TeudaRemark: removeProblematicCharacters(this.HearaNewOrder || ''),
+								TeudaRemark: this._util.removeProblematicCharacters(this.HearaNewOrder || ''),
 								Company: this._ss.OneClientInfo.company,
 								Status: this.OrderStatusNumberSend,
 							})

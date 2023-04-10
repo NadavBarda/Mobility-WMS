@@ -6,6 +6,7 @@ import { Location } from '@angular/common';
 import { decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
 import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
+import { UtilService } from 'src/app/services/util.service';
 
 @Component({
 	selector: 'app-dohotbizoimgvia',
@@ -13,7 +14,7 @@ import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
 	styleUrls: ['./dohotbizoimgvia.component.css'],
 })
 export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, private _util: UtilService) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -44,6 +45,8 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 	agentsForAdmin = [];
 
 	allClients = [];
+
+	loading = true;
 
 	//=====================================================================================================================================================================================================================================================================>
 	//=====================================================================================================================================================================================================================================================================>
@@ -92,6 +95,8 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 				this.SeeOneYear(new Date().getFullYear().toString());
 
+				this.loading = false;
+
 				// this._ss.GetBizoimGvia().subscribe(res => {
 				// 	this.BizoimCompany = res;
 				// 	this.BizoimCompany = this.BizoimCompany.recordset;
@@ -118,7 +123,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 			this.router.navigate(['clients']);
 		}
 
-		if (localStorage.getItem('AllClients')){
+		if (localStorage.getItem('AllClients')) {
 			this.allClients = JSON.parse(decompress(localStorage.getItem('AllClients')));
 		}
 	}
@@ -166,10 +171,10 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 						p[0] = { ...p[0], tsum: (p?.[0]?.tsum || 0) + (+y1?.tsum || 0), cash: (p?.[0]?.cash || 0) + (+y1?.cash || 0) };
 
-
 						return p;
 					}, []);
 
+					this.loading = false;
 				},
 			});
 	}
@@ -205,6 +210,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 						return p;
 					}, initialArr);
 					console.log({ result: this.YearCompany });
+					this.loading = false;
 				},
 			});
 	}
@@ -217,7 +223,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 				.subscribe({
 					next: res => {
 						if (typeof res === 'object' && res.recordset) {
-							return resolve(res.recordset.filter(user =>  !['b2b','b2bL','b2bLM'].includes(user.Admin)));
+							return resolve(res.recordset.filter(user => !['b2b', 'b2bL', 'b2bLM'].includes(user.Admin)));
 						}
 
 						rej();
@@ -236,6 +242,8 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 		this.First = false;
 		this.Second = true;
 
+		this.loading = true;
+
 		if (this.admin && this.isInAdminPage) {
 			this.handleGetAdminStatsMonthly(Year);
 			return;
@@ -246,6 +254,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 			this.SelectedYear = this.YearCompany;
 			this.totalSumMonths = this.YearCompany.reduce((p, c) => p + +c.tsum, 0);
 
+			this.loading = false;
 		});
 	}
 
@@ -253,6 +262,8 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 	public SelectedMonth;
 
 	public GetByMonth(Year, Month) {
+		this.loading = true;
+
 		if (this.admin && this.isInAdminPage) {
 			this.handleGetAdminStatsYearMonthSelected(Year, Month);
 			this.Second = false;
@@ -273,6 +284,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 			}
 			this.SelectedMonth = this.MonthCompany;
 			this.AllClientsSearch = this.MonthCompany;
+			this.loading = false;
 		});
 	}
 
@@ -311,6 +323,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 								return p;
 							}, []);
 					console.log({ result: this.MonthCompany });
+					this.loading = false;
 				},
 			});
 	}
@@ -321,7 +334,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 		}
 
 		if (this.Second === true) {
-			if (!this.isInAdminPage){
+			if (!this.isInAdminPage) {
 				history.back();
 			}
 			this.Second = false;
@@ -406,5 +419,43 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 				}
 			}
 		}
+	}
+
+	screens = ['Bizoim', 'SelectedYear', 'SelectedMonth'] as const;
+
+	BizoimValues = ['yy1', 'tsum', 'cash'] as const;
+	SelectedYearValues = ['Mm1', 'tsum', 'cash'] as const;
+	SelectedMonthValues = ['yy1', 'Mm1', 'cn', 'cl', 'dn', 'dd', 'tsum', 'cash'] as const;
+
+	valuesObject = {
+		Bizoim: this.BizoimValues,
+		SelectedYear: this.SelectedYearValues,
+		SelectedMonth: this.SelectedMonthValues,
+	} as const;
+
+	translateForSort(value: typeof this.valuesObject[typeof screen][number], screen: typeof this.screens[number]): void {
+		let i: number,
+			arrayToSort: any[] = [];
+
+		if (screen === 'Bizoim') {
+			arrayToSort = this.Bizoim;
+		}
+
+		if (screen === 'SelectedYear') {
+			arrayToSort = this.SelectedYear;
+		}
+
+		if (screen === 'SelectedMonth') {
+			arrayToSort = this.SelectedMonth;
+		}
+
+		i = this.valuesObject[screen].findIndex(arr => arr === value);
+
+		if (i === undefined || i === -1) {
+			console.log('i should never show');
+			return;
+		}
+
+		this._util.sortWithIndex(value, i, arrayToSort);
 	}
 }

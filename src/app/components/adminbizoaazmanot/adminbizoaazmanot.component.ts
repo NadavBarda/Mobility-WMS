@@ -7,6 +7,7 @@ import { DateAdapter } from '@angular/material/core';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { Users } from 'src/app/Interfaces/users';
+import { UtilService } from 'src/app/services/util.service';
 
 @Component({
 	selector: 'app-adminbizoaazmanot',
@@ -14,7 +15,7 @@ import { Users } from 'src/app/Interfaces/users';
 	styleUrls: ['./adminbizoaazmanot.component.css'],
 })
 export class AdminbizoaazmanotComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>,private _acr:ActivatedRoute) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _acr: ActivatedRoute, public _util: UtilService) {}
 
 	public AdminSeeAgents;
 	public AgentPerDate;
@@ -22,8 +23,7 @@ export class AdminbizoaazmanotComponent implements OnInit {
 	public AdminSeeAgentsMain;
 
 	agents = new FormControl<{ AgentID: string; UserName: string }[]>([]);
-	companyControl = new FormControl<number>(0)
-
+	companyControl = new FormControl<number>(0);
 
 	public form = this._fb.group({
 		Date: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
@@ -47,23 +47,21 @@ export class AdminbizoaazmanotComponent implements OnInit {
 
 	destroy$ = new Subject<void>();
 
-	goToDateOfAgent:{agent?:string;date?:string;} = {}
+	goToDateOfAgent: { agent?: string; date?: string } = {};
 
 	currentlyViewedAgent = '';
 	currentlyViewedClientTeuda = '';
 
-	dropdownList: Users[] = [];
-	dropdownSettings: IDropdownSettings = {};
+	// dropdownList: Users[] = [];
+	// dropdownSettings: IDropdownSettings = {};
 
 	checkedArray = [];
 	checkedArray$ = new BehaviorSubject(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
 
-	//==============================================================================================================================================>
-
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
 
-	 this._acr.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
+		this._acr.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
 			for (const key in params) {
 				if (Object.prototype.hasOwnProperty.call(params, key)) {
 					this.goToDateOfAgent[key] = params[key];
@@ -73,7 +71,7 @@ export class AdminbizoaazmanotComponent implements OnInit {
 			this.form.controls.Date.setValue(this.goToDateOfAgent.date);
 
 			// console.log(this.goToDateOfAgent);
-		})
+		});
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -95,13 +93,13 @@ export class AdminbizoaazmanotComponent implements OnInit {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
-			this.dropdownSettings = {
-				idField: 'AgentID',
-				textField: 'UserName',
-				selectAllText: 'סמן הכל',
-				unSelectAllText: 'הוצא סימון',
-				itemsShowLimit: 1,
-			};
+			// this.dropdownSettings = {
+			// 	idField: 'AgentID',
+			// 	textField: 'UserName',
+			// 	selectAllText: 'סמן הכל',
+			// 	unSelectAllText: 'הוצא סימון',
+			// 	itemsShowLimit: 1,
+			// };
 
 			if (this._ss.CustomerInformation.Submanagers == '1') {
 				if (!this._ss.agentsOfSubmanager.length) {
@@ -138,7 +136,6 @@ export class AdminbizoaazmanotComponent implements OnInit {
 		this.destroy$.complete();
 	}
 
-	//==============================================================================================================================================>
 	public Total = 0;
 
 	public ChooseDate() {
@@ -200,15 +197,13 @@ export class AdminbizoaazmanotComponent implements OnInit {
 			this.Fourth = false;
 		}
 	}
-	//==============================================================================================================================================>
 
-
-	public GetSpecificAgentAndDay(ag,agn, td, cm) {
+	public GetSpecificAgentAndDay(ag, agn, td, cm) {
 		this.First = false;
 		this.Second = true;
 		this.AgentPerDate = [];
 
-		this.currentlyViewedAgent = `${ag} - ${agn}`
+		this.currentlyViewedAgent = `${ag} - ${agn}`;
 
 		this._ss.GetSpecificAgentAndDayService(ag, td, cm).subscribe({
 			next: (res: any) => {
@@ -230,7 +225,6 @@ export class AdminbizoaazmanotComponent implements OnInit {
 			},
 		});
 	}
-	//==============================================================================================================================================>
 	public GetOneAzmanaAgentAdmonDate(tn, cn) {
 		this.currentlyViewedClientTeuda = cn;
 		this.Second = false;
@@ -239,7 +233,7 @@ export class AdminbizoaazmanotComponent implements OnInit {
 
 		this._ss.GetOneAzmanaAgentAdmonDateService(tn).subscribe(res => {
 			this.AgentPerDateOne = res;
-			this.AgentPerDateOne = this.AgentPerDateOne.recordset;
+			this.AgentPerDateOne = this.AgentPerDateOne.recordset.map(one => ({ ...one, net: one.prc * (1 - one.dsc / 100) }));
 		});
 	}
 
@@ -287,12 +281,10 @@ export class AdminbizoaazmanotComponent implements OnInit {
 				this.shouldShowCompanies = [...companiesSet].length;
 
 				if (this.goToDateOfAgent.agent && this.goToDateOfAgent.date) {
-					const ag = this.AdminSeeAgentsMain.find(am => am.ag === this.goToDateOfAgent.agent)
+					const ag = this.AdminSeeAgentsMain.find(am => am.ag === this.goToDateOfAgent.agent);
 					this.ChooseDate();
 					this.GetSpecificAgentAndDay(this.goToDateOfAgent.agent, ag.agn, new Date(this.goToDateOfAgent.date).toISOString(), 1);
 				}
-
-
 			},
 			error: err => {
 				alert('ישנה תקלת תקשורת. נסו שנית מאוחר יותר');
@@ -301,12 +293,11 @@ export class AdminbizoaazmanotComponent implements OnInit {
 		});
 	}
 
-
-	async handleGetAgentsList() {
-		try {
-			this.dropdownList = await this.getAgentsList();
-		} catch (error) {}
-	}
+	// async handleGetAgentsList() {
+	// 	try {
+	// 		// this.dropdownList = await this.getAgentsList();
+	// 	} catch (error) {}
+	// }
 
 	async getAgentsList() {
 		return await new Promise<Users[]>((resolve, rej) => {
@@ -330,7 +321,6 @@ export class AdminbizoaazmanotComponent implements OnInit {
 		});
 	}
 
-
 	handleAdvancedSearch(action: 'clear' | 'all' | 'single') {
 		this.form.controls['ClientSearch'].setValue('');
 
@@ -352,7 +342,6 @@ export class AdminbizoaazmanotComponent implements OnInit {
 		// this.refreshSubjects('allClientsSum');
 	}
 
-
 	handleCheck(client) {
 		const included = this.checkedArray.findIndex(checked => checked.ClientId === client.ClientId);
 		if (included > -1) {
@@ -363,4 +352,39 @@ export class AdminbizoaazmanotComponent implements OnInit {
 		this.checkedArray$.next(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
 	}
 
+	valuesObject = {
+		First: ['agn', 'ag', 'sum1', 'td', 'cm'],
+		Second: ['cn', 'cl', 'sum1', 'tn', 'dn'],
+		Third: ['itn', 'it', 'qt', 'pk', 'unt', 'prc', 'dsc', 'net', 'bns', 'rem'],
+	} as const;
+
+	translateForSort(
+		value: typeof this.valuesObject[typeof screen][number],
+		screen: keyof typeof this.valuesObject = Object.keys(this.valuesObject)[0] as keyof typeof this.valuesObject
+	 ):void
+	 {
+		let i: number, arrayToSort: any[];
+
+		i = this.valuesObject[screen].findIndex(arr => arr === value);
+
+
+		if (screen === 'First') {
+			arrayToSort = this.AdminSeeAgents;
+		}
+
+		if (screen === 'Second') {
+			arrayToSort = this.AgentPerDate;
+		}
+
+		if (screen === 'Third') {
+			arrayToSort = this.AgentPerDateOne;
+		}
+
+		if (i === undefined || i === -1) {
+			console.log('i should never show');
+			return;
+		}
+
+		this._util.sortWithIndex(value, i, arrayToSort);
+	}
 }
