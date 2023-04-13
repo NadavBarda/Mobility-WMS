@@ -64,6 +64,7 @@ import { BranchesLookupComponent } from './components/branches-lookup/branches-l
 import { PasswordForBypassComponent } from './components/password-for-bypass/password-for-bypass.component';
 import { AdminManageCompanyComponent } from './components/admin-manage-company/admin-manage-company.component';
 import { AdminReportsCompanyComponent } from './components/admin-reports-company/admin-reports-company.component';
+import { ReportTableComponent } from './components/report-table/report-table.component';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
@@ -71,7 +72,7 @@ const routes: Routes = [
 		path: 'admin',
 		children: [
 			{ path: '', component: AdminComponent },
-			// { path: 'allocation-management', component: SpecialsComponent },
+			{ path: 'allocation-per-agent', component: ReportTableComponent },
 		],
 	},
 	{ path: 'admin-goals', component: AdminGoalsComponent },

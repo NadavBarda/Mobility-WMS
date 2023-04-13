@@ -45,5 +45,32 @@
 	 accept="image/*"
 	 capture="user" #file>
 	 <button class="primary-button" (click)="getFile(file)">
-		  console log element
-	 </button>
+		 console log element
+		</button>
+
+
+		<h2>Barcode Scanning Test</h2>
+
+		<div class="row">
+			<button (click)="start()" class="btn btn-primary">Play</button>
+			<button (click)="toggleControls()" class="btn btn-success">Toggle Controls</button>
+			<button (click)="pause()" class="btn btn-warning">Pause</button>
+			<button (click)="resume()" class="btn btn-info">Resume</button>
+			<button (click)="sound()" class="btn btn-danger">Play with Sound</button>
+		 </div>
+		<video #videoElement *ngIf="supportsVideo; else noVideo" id="video" width="640" height="480"></video>
+		<ng-template #noVideo>
+			<h4>Video not supported</h4>
+		</ng-template>
+		<div id="results"></div>
+
+
+		 <!-- <div class="row">
+			<div class="col-md-12">
+			  <div class="text-center">
+				 <h3>
+					<video ></video>
+				 </h3>
+			  </div>
+			</div>
+		 </div> -->

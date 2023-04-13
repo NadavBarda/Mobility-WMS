@@ -11,7 +11,9 @@ import { BaseComponent } from '../base-component/base.component';
 	styleUrls: ['./admin.component.css'],
 })
 export class AdminComponent extends BaseComponent implements OnInit {
-	constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder) { super(_ss) }
+	constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder) {
+		super(_ss);
+	}
 
 	public HasMultipleCompanys;
 	public HasMultiplleCompanysPop;
@@ -19,7 +21,6 @@ export class AdminComponent extends BaseComponent implements OnInit {
 	public ShowCompanys;
 
 	windowWidth = innerWidth;
-
 
 	hasAgentSalesProductsQuantitiesDates = false;
 
@@ -29,13 +30,9 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 	hasUndeliveredEndpoint = false;
 
-	endpointArray = [
-		'/mobil/reports/get-agent-sales',
-		'/mobil/reports/hasBrands',
-		'/mobil/reports/daily-invoices',
-		'/mobil/user/adminhistory-undelivered/1?checkIfExistsInIndex=true'
-	]
+	hasAllocations = false;
 
+	endpointArray = ['/mobil/reports/get-agent-sales', '/mobil/reports/hasBrands', '/mobil/reports/daily-invoices', '/mobil/reports/get-allocations/admin', '/mobil/user/adminhistory-undelivered/1'];
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);
@@ -45,7 +42,6 @@ export class AdminComponent extends BaseComponent implements OnInit {
 			this.router.navigate(['login']);
 		}
 
-
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
@@ -54,15 +50,24 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}`))
+		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
-		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, dailyInvoices, undelivered]) => {
-
+		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered]) => {
 			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
 			if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
 			if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === 400) this.hasInvoiceQuery = true;
 			if (undelivered.status === 'fulfilled' && undelivered.value.ok) this.hasUndeliveredEndpoint = true;
-		})
+
+			if (allocations.status === 'fulfilled' && allocations.value.ok) {
+				console.log('object');
+				allocations.value.json().then(bod=>{
+					console.log({bod});
+					if (bod.recordset[0].res === 1){
+						this.hasAllocations = true;
+					}
+				})
+			}
+		});
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
@@ -108,7 +113,6 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		this.router.navigate(['admin-dohot-products']);
 	}
 
-
 	public CompanyChoosen(company) {
 		this._ss.AdminCompanyChosen = company;
 
@@ -122,14 +126,12 @@ export class AdminComponent extends BaseComponent implements OnInit {
 	}
 
 	navigateAdminGoals(to: 'agents' | 'clients') {
-		this.router.navigate(['admin-goals'], { queryParams: { type: to } })
+		this.router.navigate(['admin-goals'], { queryParams: { type: to } });
 	}
-
 
 	public MoveToAdminActiv() {
 		this.router.navigate(['admin-activ']);
 	}
-
 
 	waitingToMoveTo = '';
 
