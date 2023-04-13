@@ -82,7 +82,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V631.1';
+	VersionNumber = 'V631.2';
 
 	SaveTeudotDohot = null;
 
@@ -184,7 +184,7 @@ export class StoreService {
 	blockPaths = {};
 
 	// use instead of sending query on back from client-hovot
-	copyOfAllClientsFromDohotLekohotHovotAdmin
+	copyOfAllClientsFromDohotLekohotHovotAdmin;
 
 	get = <TResponse = void>(path: string) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`);
 
@@ -757,6 +757,19 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssalesfourth/' + mm + '/' + YY + '/' + ag + '/' + cm);
 	}
 
+	// get sales of agent per month - clients
+
+	getAgentsSalesWithClientsPerMonth(mm, YY, ag, cm, checkIfExistsInIndex?:boolean) {
+
+		const params:{checkIfExistsInIndex?:boolean} = {}
+
+		if (checkIfExistsInIndex){
+			params.checkIfExistsInIndex = true
+		}
+
+		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/agent-bizoim-client-month/${mm}/${YY}/${ag}/${cm}`, {params});
+	}
+
 	//==============================================================================================================================================>
 	//Historya Agent (43) ---> (היסטוריה סוכן)
 
@@ -1033,8 +1046,6 @@ export class StoreService {
 		// return this.http.get(this.CustomerInformation.CustServer + '/mobil/get-products-clients-report', {params:agents});
 	}
 
-
-
 	getDohotAgentCategoriesPerformance() {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/dohot-agent-categories-performance/${this.AgentIdConnected}/${this.CompanyNum || 1}`);
 	}
@@ -1123,7 +1134,7 @@ export class StoreService {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`, { params });
 	}
 
-	getAgentSalesProductsQuantitiesDatesSpecificProduct(productid:string,from?: Date | string, to?: Date | string, agents?: string | string[]) {
+	getAgentSalesProductsQuantitiesDatesSpecificProduct(productid: string, from?: Date | string, to?: Date | string, agents?: string | string[]) {
 		const params: Partial<getAgentSalesProductsQuantitiesDatesBody> = {};
 
 		if (from) {
@@ -1270,6 +1281,11 @@ export class StoreService {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-products/doc-special/${agent}/${company}`);
 	}
 
+	// Tzur agencies (צור סוכנויות) allocations הקצאות סוכן
+	getAllotcationReports(){
+		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-allocations/admin`);
+	}
+
 	//=====================================================================================================================================================================================================================================================================>
 	//DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
 	GetTeudotDashbord(agents = []) {
@@ -1339,8 +1355,8 @@ export class StoreService {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/dashboard/edit-teuda-print-status-onestring/${TeudaNum}`);
 	}
 
-	permanentlyDeleteTeudaFromBothOneStringAndTeuda(TeudaNum='',TeudaNewNum=''){
-		return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-database/`,{params:{TeudaNum,TeudaNewNum}});
+	permanentlyDeleteTeudaFromBothOneStringAndTeuda(TeudaNum = '', TeudaNewNum = '') {
+		return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-database/`, { params: { TeudaNum, TeudaNewNum } });
 	}
 
 	//DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD

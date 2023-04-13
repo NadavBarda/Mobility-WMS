@@ -5,7 +5,8 @@
 			'main-content_active': _ss.burgerMenu,
 			'main-content_no-scroll': _ss.burgerMenuNoScroll
 		}"
-		(click)="_ss.closeMenu()">
+		(click)="_ss.closeMenu()"
+	>
 		<!-- global markup for header -->
 		<header class="header">
 			<div class="content">
@@ -24,8 +25,7 @@
 			<div class="container" [ngClass]="{ 'container__no-background': _ss.CustomerInformation.AlternativeAdminReports === '1' }">
 				<ng-container *ngIf="_ss.CustomerInformation.AlternativeAdminReports === '1'; else alternativeAdminReportsBlock">
 					<app-barcode-reader></app-barcode-reader>
-					<div
-						class="report-dashboard__row row report-dashboard__row_alternative">
+					<div class="report-dashboard__row row report-dashboard__row_alternative">
 						<div class="report-dashboard__item__alternative report-dashboard__item_products col" (click)="router.navigate(['admin-reports-company'])">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
@@ -72,7 +72,8 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_products col"
 							*ngIf="_ss.CustomerInformation.ReportsOptions === '2' || _ss.CustomerInformation.ReportsOptions === '3'"
-							(click)="router.navigate(['reports/sales-vs-returns'])">
+							(click)="router.navigate(['reports','sales-vs-returns'])"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
@@ -143,7 +144,8 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
 							*ngIf="_ss.CustomerInformation.B2BOptions === '1' || _ss.CustomerInformation.B2BOptions === '2'"
-							(click)="router.navigate(['mobilitydashbord-B2B'])">
+							(click)="router.navigate(['mobilitydashbord-B2B'])"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
@@ -173,7 +175,8 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
 							*ngIf="_ss.CustomerInformation.YaadClients === '1' && windowWidth > 700"
-							(click)="navigateAdminGoals('clients')">
+							(click)="navigateAdminGoals('clients')"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
@@ -190,7 +193,8 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_products col"
 							*ngIf="_ss.CustomerInformation.ReportsOptions === '1' || _ss.CustomerInformation.ReportsOptions === '3'"
-							(click)="router.navigate(['reports/group-sales-admin'])">
+							(click)="router.navigate(['reports/group-sales-admin'])"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
@@ -200,7 +204,8 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
 							(click)="router.navigate(['dashboard-receipts'])"
-							*ngIf="_ss.CustomerInformation.CanProduceReceipt === '2' || _ss.CustomerInformation.CanProduceReceipt === '1'">
+							*ngIf="_ss.CustomerInformation.CanProduceReceipt === '2' || _ss.CustomerInformation.CanProduceReceipt === '1'"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
@@ -210,7 +215,8 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
 							(click)="router.navigate(['reports/agent-sales-products-quantities-admin'])"
-							*ngIf="hasAgentSalesProductsQuantitiesDates">
+							*ngIf="hasAgentSalesProductsQuantitiesDates"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
@@ -220,7 +226,8 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
 							(click)="checkIfHasMultipleCompanys('temporary-password')"
-							*ngIf="_ss.CustomerInformation.TemporaryPassword === '1'">
+							*ngIf="_ss.CustomerInformation.TemporaryPassword === '1'"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
@@ -232,6 +239,13 @@
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">ניהול מבצעים</span>
+						</div>
+
+						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['admin', 'allocation-per-agent'])" *ngIf="hasAllocations">
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">הקצאות סוכנים</span>
 						</div>
 					</div>
 				</ng-template>
@@ -272,7 +286,8 @@
 						crossorigin="anonymous"
 						alt="mobility"
 						class="company-logo__image"
-						onerror="this.onerror=null; this.src='/assets/images/logo.svg'" />
+						onerror="this.onerror=null; this.src='/assets/images/logo.svg'"
+					/>
 				</div>
 				<div class="main-menu__logo-col">
 					<div class="main-menu__logo-col-title">{{ this._ss.UserNameConnected }}</div>

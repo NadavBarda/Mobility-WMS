@@ -109,6 +109,7 @@ import { AdminManageCompanyComponent } from './components/admin-manage-company/a
 import { AdminReportsCompanyComponent } from './components/admin-reports-company/admin-reports-company.component';
 import { FilterArrayPipe } from './Pipes/filter-array.pipe';
 import { BaseComponent } from './components/base-component/base.component';
+import { ReportTableComponent } from './components/report-table/report-table.component';
 
 @NgModule({
 	declarations: [
@@ -208,6 +209,7 @@ import { BaseComponent } from './components/base-component/base.component';
 		AdminReportsCompanyComponent,
 		FilterArrayPipe,
 		BaseComponent,
+  ReportTableComponent,
 	],
 	imports: [
 		BrowserModule,
