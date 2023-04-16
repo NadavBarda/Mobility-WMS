@@ -8,6 +8,7 @@ import SignaturePad from 'signature_pad';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { FormControl } from '@angular/forms';
 import { liveQuery } from 'dexie';
+import { WindowWithBarcodeDetector } from 'src/app/Interfaces/window-with-barcode-generator';
 
 const lorem = `		Lorem ipsum dolor sit, amet consectetur adipisicing elit. Reiciendis dolorum eius possimus nisi assumenda atque, ullam velit. Quae vitae porro beatae et asperiores obcaecati natus fuga assumenda, distinctio, ipsam eius.
 Architecto inventore repudiandae id nostrum eum ipsa ut impedit, quis ducimus accusamus magnam, distinctio facere provident vitae nobis eos. Magni, eius in earum labore deserunt perspiciatis tenetur soluta voluptatum natus?
@@ -46,7 +47,7 @@ Quia, quos exercitationem rerum libero vel sapiente excepturi iste, dolores pari
 Nulla dignissimos, cum aspernatur voluptatum quasi veritatis? Nam saepe, veritatis quisquam et eum nisi laboriosam. Sit, dolores temporibus laudantium cum delectus in dolore, facilis iure, reprehenderit eius nobis explicabo alias!
 Corporis consectetur, perspiciatis quos quo velit incidunt laudantium doloribus, commodi obcaecati natus pariatur quas. Veniam saepe aspernatur, ipsam dignissimos laudantium necessitatibus? Laboriosam fugiat vitae doloremque molestias. Velit earum ducimus tempora?
 Cupiditate laborum quam quia quae beatae suscipit sequi sapiente, odit natus magnam fugiat, nihil voluptatem aut ipsa. Sint fugiat accusamus ratione repellat, in doloremque, laboriosam quod optio temporibus maiores amet.
-A reiciendis tempora quasi, quod nulla tenetur commodi quam rerum ullam dignissimos laboriosam. Enim iste pariatur delectus, qui sequi nesciunt hic quasi reiciendis similique, tempora nam magnam at iure temporibus.`
+A reiciendis tempora quasi, quod nulla tenetur commodi quam rerum ullam dignissimos laboriosam. Enim iste pariatur delectus, qui sequi nesciunt hic quasi reiciendis similique, tempora nam magnam at iure temporibus.`;
 
 @Component({
 	selector: 'app-developer-info',
@@ -72,9 +73,11 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 	watchSubscription: Subscription | null = null;
 	error: GeolocationPositionError | null = null;
 
-	entries$ = liveQuery(() => this._store.myData.toArray());
+	entries$ = liveQuery(() => this._idb.myData.toArray());
 
-	lorem = lorem.split(' ')
+	lorem = lorem.split(' ');
+
+	win: WindowWithBarcodeDetector;
 
 	count = 0;
 
@@ -83,22 +86,20 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 		private readonly geolocation$: GeolocationService,
 		private readonly domSanitizer: DomSanitizer,
 		private readonly changeDetectorRef: ChangeDetectorRef,
-		public _store: IndexedDBService,
+		public _idb: IndexedDBService,
 	) {}
 
-
-
 	async ngOnInit() {
-		const observable = from(this.entries$).pipe(take(1)).subscribe({next:res=>{
-			if (res.length < 10){
-				const arr = this.lorem.map(m => ({data:{name:m}}))
-				this._store.myData.bulkAdd(arr)
-			}
-		}})
-		// console.log('before getData');
-
-		// this.getData();
-		// console.log('after getData');
+		from(this.entries$)
+			.pipe(take(1))
+			.subscribe({
+				next: res => {
+					if (res.length < 10) {
+						const arr = this.lorem.map(m => ({ data: { name: m } }));
+						this._idb.myData.bulkAdd(arr);
+					}
+				},
+			});
 
 		navigator.geolocation.getCurrentPosition(
 			pos => {
@@ -114,7 +115,6 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 			{ enableHighAccuracy: true, timeout: 10000 },
 		);
 
-		// setTimeout(() => {
 		if (this.videoElement) this.video = this.videoElement.nativeElement;
 		const results = document.querySelector('#results') as HTMLDivElement;
 
@@ -138,19 +138,14 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 					this.video.srcObject = stream;
 					results.innerHTML += `<br/><p>got userMedia<p>`;
 
-					//@ts-ignore
-					const barcodeFormatsDetect = new window.BarcodeDetector({ formats: ['code_39', 'codabar', 'ean_13'] });
+					const barcodeFormatsDetect = new this.win.BarcodeDetector({ formats: ['code_39', 'codabar', 'ean_13'] });
 
 					if (!barcodeFormatsDetect) {
 						results.innerHTML += `<br/><p>barcode detector not supported<p>`;
 					}
 					// Save all formats to formats var
 					let formats = ['code_39', 'codabar', 'ean_13'];
-					// try {
-					// 	formats = await barcodeFormatsDetect.getSupportedFormats();
-					// } catch (error) {
-					// 	formats = [];
-					// }
+
 					console.log(formats);
 					if (!formats || !formats.length) {
 						results.innerHTML += `<br/><p>BarcodeDetector doesn't support any formats<p>`;
@@ -159,8 +154,8 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 						results.innerHTML += `<br/><p>supports: ${formats.join('|')}<p>`;
 					}
 					// Create new barcode detector with all supported formats
-					//@ts-ignore
-					const barcodeDetector = new BarcodeDetector({ formats });
+
+					const barcodeDetector = new this.win.BarcodeDetector({ formats });
 
 					results.innerHTML += `<br/><p>barcode detector created<p>`;
 
@@ -228,17 +223,13 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 	}
 
 	start() {
-		// if (!this.video) this.video = this.videoElement.nativeElement;
-
 		this.initCamera({ video: true, audio: false });
 	}
 	sound() {
-		// if (!this.video) this.video = this.videoElement.nativeElement;
 		this.initCamera({ video: true, audio: true });
 	}
 
 	initCamera(config: { video: boolean; audio: boolean }) {
-		// if (!this.video) this.video = this.videoElement.nativeElement;
 		const { navigator } = window;
 
 		navigator.mediaDevices.getUserMedia(config).then(stream => {
@@ -249,12 +240,10 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 	}
 
 	pause() {
-		// if (!this.video) this.video = this.videoElement.nativeElement;
 		this.video.pause();
 	}
 
 	toggleControls() {
-		// if (!this.video) this.video = this.videoElement.nativeElement;
 		this.video.controls = this.displayControls;
 		this.displayControls = !this.displayControls;
 	}
@@ -322,7 +311,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 
 		const nameObj = { name: this.name.value };
 
-		const id = await this._store.saveData(nameObj);
+		const id = await this._idb.saveData('myData', nameObj);
 
 		// this.entries.push({ data: nameObj });
 
@@ -330,28 +319,29 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 	}
 
 	async getData(ranges: { min: number; max: number } = { min: 0, max: Infinity }) {
-		const data = await this._store.getDataByRange();
+		const data = await this._idb.getDataByRange('myData');
 
 		console.log({ data });
 
 		// this.entries = data;
 	}
 
-	deleteAfterXSeconds(id:number){
+	deleteAfterXSeconds(id: number) {
 		setTimeout(() => {
-			this._store.deleteData(id)
+			this._idb.deleteData('myData', id);
 		}, 1000 * 10);
 	}
 
-	startDelete(){
-		setInterval(()=>{
-			this.count++
-			from(this.entries$).pipe(take(1)).subscribe({next:res=>{
-				this._store.deleteData(res[0].id)
-			}})
-		},1000)
+	startDelete() {
+		setInterval(() => {
+			this.count++;
+			from(this.entries$)
+				.pipe(take(1))
+				.subscribe({
+					next: res => {
+						this._idb.deleteData('myData', res[0].id);
+					},
+				});
+		}, 1000);
 	}
 }
-
-
-

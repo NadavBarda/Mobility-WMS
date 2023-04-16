@@ -14,6 +14,7 @@ import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
 import { UtilService } from 'src/app/services/util.service';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 @Component({
 	selector: 'app-products',
@@ -21,7 +22,10 @@ import { UtilService } from 'src/app/services/util.service';
 	styleUrls: ['./products.component.scss'],
 })
 export class ProductsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private dialog: MatDialog, private _util:UtilService) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder,
+		private dialog: MatDialog, private _util: UtilService,
+		//  public _idb:IndexedDBService
+		 ) {}
 
 	form: FormGroup;
 	AllProductsSearch = [];
@@ -150,14 +154,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	productsHash: { [key: string]: any } = {};
 
 	specialsInCart: SpecialInCartObj = {};
-	showOnlyTheseSpecials:number[]|null = null;
+	showOnlyTheseSpecials: number[] | null = null;
 
 	totalQuantities = {
-		quantity:0,
-		packQuantity:0
-	}
+		quantity: 0,
+		packQuantity: 0,
+	};
 
-	month = new Date().getMonth()
+	month = new Date().getMonth();
 
 	// orderProductsMargin = '';
 
@@ -203,20 +207,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		console.log(this._ss.OneClientInfo);
 
 		if (this._ss.OneClientInfo.BCU === 1) {
-
-			if (this._ss.CustomerInformation.TemporaryPassword === '1'){
+			if (this._ss.CustomerInformation.TemporaryPassword === '1') {
 				const input = prompt('לקוח זה חסום. אם ידועה לך סיסמה אנא הקש אותה כעת.');
 
-				(async()=>{
-					if (input != await this._util.getPasswordPIN(this._ss.AgentIdConnected, this._ss.OneClientInfo.ClientId,this._ss.CompanyNum,1)){
+				(async () => {
+					if (input != (await this._util.getPasswordPIN(this._ss.AgentIdConnected, this._ss.OneClientInfo.ClientId, this._ss.CompanyNum, 1))) {
 						alert('סיסמה שגויה');
 						this.router.navigate(['clients']);
 						return;
-
 					}
-
 				})();
-
 			} else {
 				alert('לקוח חסום');
 				this.router.navigate(['clients']);
@@ -1039,10 +1039,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 										this.ChoosenSection = 'נקנו לאחרונה';
 										this.LastBoughtOn = true;
 
-										this.handleSortProducts()
+										this.handleSortProducts();
 
 										this.AllProducts = this.SaveSectionSearch;
-
 
 										if (this.HasMainGroup !== '1') {
 											const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC));
@@ -1050,7 +1049,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 											this.Groups = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId));
 										}
 									} else {
-										this.handleSortProducts()
+										this.handleSortProducts();
 										this.AllProducts = this.AllProductsSearch;
 
 										if (this.HasMahlakotMain !== 1) {
@@ -1066,10 +1065,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 										if (this._ss.DocType === 74) {
 											this.AllProductsSearch[x].qt = 0;
 										}
-
-
 									}
-									this.handleSortProducts()
+									this.handleSortProducts();
 									this.AllProducts = this.AllProductsSearch;
 
 									if (this.HasMahlakotMain !== 1) {
@@ -1279,7 +1276,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 											this.ChoosenSection = 'נקנו לאחרונה';
 											this.LastBoughtOn = true;
 
-											this.handleSortProducts()
+											this.handleSortProducts();
 
 											this.AllProducts = this.SaveSectionSearch;
 
@@ -1289,7 +1286,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 												this.Groups = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId));
 											}
 										} else {
-											this.handleSortProducts()
+											this.handleSortProducts();
 											this.AllProducts = this.AllProductsSearch;
 
 											if (this.HasMahlakotMain !== 1) {
@@ -1304,7 +1301,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 												this.AllProductsSearch[x].qt = 0;
 											}
 										}
-										this.handleSortProducts()
+										this.handleSortProducts();
 										this.AllProducts = this.AllProductsSearch;
 
 										if (this.HasMahlakotMain !== 1) {
@@ -1331,7 +1328,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 										this.postOnInitFunctions();
 									}, 200);
 								} else {
-									this.handleSortProducts()
+									this.handleSortProducts();
 									this.AllProducts = this.AllProductsSearch;
 
 									this.ExtraInfoClient = false;
@@ -1946,7 +1943,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		//   product.Product_NameFilterd = product.Product_Name.replace(/[\/r]/gi,"")
 		// }
 
-		if (this._ss.BackToProductsFromTeuda) return
+		if (this._ss.BackToProductsFromTeuda) return;
 
 		const shouldSkipCharacter = (str: string): boolean => ['/', 'r', 'x', '+', '-', '*', '.'].includes(str);
 
@@ -1987,21 +1984,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.loadingHeshbonit = true;
 		this.Heshbonit = [];
 
-		this._ss.GetOneTeudaAgentNew({ DocDocNum, DocDocType }, Company).subscribe({next:(res:any) => {
+		this._ss.GetOneTeudaAgentNew({ DocDocNum, DocDocType }, Company).subscribe({
+			next: (res: any) => {
+				this.loadingHeshbonit = false;
+				if (typeof res === 'string') {
+					return;
+				}
 
-			this.loadingHeshbonit = false;
-			if (typeof res === 'string'){
-				return
-			}
-
-			this.Heshbonit = res.recordset;
-			setTimeout(() => {
-				this.rightSideOfTableHistoriyaOrDohotPopupTable.nativeElement.scrollIntoView();
-			}, 10);
-		},
-		error:()=>{
-			this.loadingHeshbonit = false;
-		}});
+				this.Heshbonit = res.recordset;
+				setTimeout(() => {
+					this.rightSideOfTableHistoriyaOrDohotPopupTable.nativeElement.scrollIntoView();
+				}, 10);
+			},
+			error: () => {
+				this.loadingHeshbonit = false;
+			},
+		});
 	}
 
 	CloseHeshbonitPop() {
@@ -2366,7 +2364,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	BackToHome() {
-		this.router.navigate(['home'], {replaceUrl:true});
+		this.router.navigate(['home'], { replaceUrl: true });
 	}
 
 	NoAmount = [];
@@ -2404,7 +2402,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
 		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
-		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate
+		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate;
 		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection;
 
 		this.ShowMainTeudaIcon = false;
@@ -2442,7 +2440,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
 		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection;
 		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
-		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate
+		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate;
 
 		this._ss.BackFromClientCard = true;
 
@@ -2457,7 +2455,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
 		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection;
 		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
-		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate
+		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate;
 
 		this._ss.BackFromClientCard = true;
 		if (this.isB2BAgent) {
@@ -3175,9 +3173,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		setTimeout(() => {
 			this.TotalSumOAllOrder = 0;
 			if (this.AllOrder.length !== 0) {
-
-				this.totalQuantities.quantity = 0
-				this.totalQuantities.packQuantity = 0
+				this.totalQuantities.quantity = 0;
+				this.totalQuantities.packQuantity = 0;
 
 				for (let x = 0; x < this.AllOrder.length; x++) {
 					const order = this.AllOrder[x];
@@ -3188,21 +3185,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							this.specialsInCart[order.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === order.SpecialID), quantity: 0 };
 						}
 
-						const inCart = this.specialsInCart[order.SpecialID]
+						const inCart = this.specialsInCart[order.SpecialID];
 
 						inCart.quantity = order.quantity;
 
-						this.handlePopulateProductHash()
+						this.handlePopulateProductHash();
 
 						const teudaQuantities = inCart.special.map(spc => ({
-							ItemPack:this.productsHash[spc.ProductID].ItemPack,
-							TeudaQuantity:spc.TeudaQuantity,
-							TeudaPackQuantity:spc.TeudaPackQuantity,
-						}))
+							ItemPack: this.productsHash[spc.ProductID].ItemPack,
+							TeudaQuantity: spc.TeudaQuantity,
+							TeudaPackQuantity: spc.TeudaPackQuantity,
+						}));
 
-						this.totalQuantities.packQuantity += (teudaQuantities.reduce((p,c)=> p + +c.TeudaPackQuantity, 0) * inCart.quantity)
+						this.totalQuantities.packQuantity += teudaQuantities.reduce((p, c) => p + +c.TeudaPackQuantity, 0) * inCart.quantity;
 
-						this.totalQuantities.quantity += (teudaQuantities.reduce((p,c)=> p + +c.TeudaQuantity + c.TeudaPackQuantity * c.ItemPack, 0) * inCart.quantity)
+						this.totalQuantities.quantity += teudaQuantities.reduce((p, c) => p + +c.TeudaQuantity + c.TeudaPackQuantity * c.ItemPack, 0) * inCart.quantity;
 
 						continue;
 					}
@@ -3212,13 +3209,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					order.TeudaTotalRow = order.ArizotPrice + order.YehidotPrice;
 					this.TotalSumOAllOrder += order.TeudaTotalRow;
 
-					if (order.TeudaQuantity || (order.TeudaPackQuantity && order.ItemPack)){
-						this.totalQuantities.quantity += order.TeudaQuantity + (order.TeudaPackQuantity * order.ItemPack);
+					if (order.TeudaQuantity || (order.TeudaPackQuantity && order.ItemPack)) {
+						this.totalQuantities.quantity += order.TeudaQuantity + order.TeudaPackQuantity * order.ItemPack;
 					}
 					this.totalQuantities.packQuantity += order.TeudaPackQuantity || 0;
 				}
-
-
 
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
@@ -3244,12 +3239,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								productInAllProducts.Price = order.PriceInInput;
 							}
 
-
-
 							if (order.Unit) {
 								productInAllProducts.Unit = order.Unit;
 							}
 						}
+
+						if (!this.testpop) continue;
 
 						const productInPopup = this.testpop.find(ob => ob.ProductId === order.ProductId);
 
@@ -3275,14 +3270,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					// localStorage.setItem("AllProducts", compress(JSON.stringify(this.AllProducts)))
 				}, 100);
 			} else {
-
 				const lsIdentifier = '' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company;
 
 				const existing = localStorage.getItem('AllOrder' + lsIdentifier);
 
-				if (existing){
-
-
+				if (existing) {
 					localStorage.removeItem('AllOrder' + lsIdentifier);
 
 					const localStorageArrToCheck = ['HearaNewOrder', 'HearaNewOrder1', 'HearaNewOrder2', 'HearaNewOrder3', 'HearaNewOrder4', 'SupplyDateTeuda'];
@@ -3293,7 +3285,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 					this.FormReset();
 				}
-
 			}
 
 			if (this._ss.CustomerInformation.HasSpecials === '1') {
@@ -3343,11 +3334,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 		if (!order) {
-			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
+			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
+			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			} else {
 				this.AllOrder.push({
@@ -3621,11 +3612,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 		if (!order) {
-			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
+			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
+			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			} else {
 				this.AllOrder.push({
@@ -3737,7 +3728,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	LastAmount(product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, docquantity, BM, qt, BS, PKD, CPP,dontTouchPriceOrDiscount } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, docquantity, BM, qt, BS, PKD, CPP, dontTouchPriceOrDiscount } = product;
 
 		if ((qt !== 0 && qt !== 3) || this.shouldDisablePriceAndDiscountInput || this.shouldDisableChangingInputs || this.shouldDisableChangingClickingFunctions) return;
 
@@ -3746,11 +3737,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88;
 
 		if (!order) {
-			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock < docquantity || (isRallyanceWithDoctype88 && product.ItemExtra5 < docquantity))) {
+			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock < docquantity || (isRallyanceWithDoctype88 && +product.ItemExtra5 < docquantity))) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock < docquantity || (isRallyanceWithDoctype88 && product.ItemExtra5 < docquantity))) {
+			if ((BS === 2 || BS === 4) && (Stock < docquantity || (isRallyanceWithDoctype88 && +product.ItemExtra5 < docquantity))) {
 				this.StockAlert = true;
 			} else {
 				this.AllOrder.push({
@@ -3794,11 +3785,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				const order = this.AllOrder[this.AllOrder.length - 1];
 
-
-				if (dontTouchPriceOrDiscount){
+				if (dontTouchPriceOrDiscount) {
 					order.dontTouchPriceOrDiscount = true;
 				}
-
 
 				// TODO typeof check might be redundant, needs checking
 				if (typeof this.Mode === 'boolean') {
@@ -3808,7 +3797,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
 		} else {
-			if (BS === 1 && (Stock < docquantity || (isRallyanceWithDoctype88 && product.ItemExtra5 < docquantity))) {
+			if (BS === 1 && (Stock < docquantity || (isRallyanceWithDoctype88 && +product.ItemExtra5 < docquantity))) {
 				this.StockAlert = true;
 			} else {
 				order.TeudaQuantity = docquantity;
@@ -3845,12 +3834,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (changePriceInput.value < 0) {
 			changePriceInput.setValue(0);
-
 		}
 
-		if (
-			this._ss.CustomerInformation.BlockIncreasePrice === '1' &&
-		product.ShowPrice && product.ShowPrice < changePriceInput.value){
+		if (this._ss.CustomerInformation.BlockIncreasePrice === '1' && product.ShowPrice && product.ShowPrice < changePriceInput.value) {
 			changePriceInput.setValue(product.ShowPrice);
 		}
 
@@ -3861,7 +3847,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		} else {
 			this.dis = 0;
 		}
-
 
 		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88;
 
@@ -3892,15 +3877,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		if (!order) {
-			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
+			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
+			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
 				this.StockAlert = true;
 			} else {
-				order =
-				{
+				order = {
 					Stock,
 					ProductId,
 					Product_Name,
@@ -3934,9 +3918,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					IfChangePriceOrDisc: 1,
 					PriceInInput: changePriceInput.value,
 					StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
-				}
+				};
 
-				this.AllOrder.push(order)
+				this.AllOrder.push(order);
 
 				this.handleTeudaNum();
 				this.handleTeudaCreateDate();
@@ -4198,14 +4182,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
 
 		if (!order) {
-			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
+			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
+			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			} else {
-				const obj = { Stock, ProductId, Product_Name, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS, PKD, CPP,
+				const obj = {
+					Stock,
+					ProductId,
+					Product_Name,
+					ItemPack,
+					ItemBarcode,
+					ItemPicName,
+					BD,
+					BP,
+					BM,
+					MinPrice,
+					qt,
+					BS,
+					PKD,
+					CPP,
 					Price: DocNetPrice,
 					PermPrice: Price,
 					TeudaQuantity: 0,
@@ -4299,21 +4297,36 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	HearaProduct(product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP,dontTouchPriceOrDiscount } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP, dontTouchPriceOrDiscount } = product;
 
 		const existingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 		const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
 
 		if (!existingOrder) {
-			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
+			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
+			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			} else {
-				this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemPack, ItemBarcode, PKD, CPP,
+				this.AllOrder.push({
+					Stock,
+					ProductId,
+					Product_Name,
+					Price,
+					ItemPicName,
+					BD,
+					BP,
+					BM,
+					MinPrice,
+					qt,
+					BS,
+					ItemPack,
+					ItemBarcode,
+					PKD,
+					CPP,
 					TeudaQuantity: 0,
 					TeudaPackQuantity: 0,
 					TeudaBonusQuantity: 0,
@@ -4334,13 +4347,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					StatusInsertItem: this.Mode === false ? 'OFFLINE' : 'ONLINE',
 				});
 
+				const order = this.AllOrder[this.AllOrder.length - 1];
 
-				const order = this.AllOrder[this.AllOrder.length - 1]
-
-				if (dontTouchPriceOrDiscount){
+				if (dontTouchPriceOrDiscount) {
 					order.dontTouchPriceOrDiscount = true;
 				}
-
 
 				this.handleTeudaNum();
 				this.handleTeudaCreateDate();
@@ -4357,21 +4368,36 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	Bonus(product: Product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP,dontTouchPriceOrDiscount } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP, dontTouchPriceOrDiscount } = product;
 
 		const data = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 		const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
 
 		if (data === undefined) {
-			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
+			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
+			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
 				this.StockAlert = true;
 			} else {
-				this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemBarcode, PKD, CPP,
+				this.AllOrder.push({
+					Stock,
+					ProductId,
+					Product_Name,
+					Price,
+					ItemPack,
+					ItemPicName,
+					BD,
+					BP,
+					BM,
+					MinPrice,
+					qt,
+					BS,
+					ItemBarcode,
+					PKD,
+					CPP,
 					TeudaQuantity: 0,
 					TeudaPackQuantity: 0,
 					TeudaBonusPackQuantity: 0,
@@ -4397,11 +4423,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				const order = this.AllOrder[this.AllOrder.length - 1];
 
-
-				if (dontTouchPriceOrDiscount){
+				if (dontTouchPriceOrDiscount) {
 					order.dontTouchPriceOrDiscount = true;
 				}
-
 
 				if (typeof this.Mode === 'boolean') {
 					order.StatusInsertItem = this.Mode ? 'ONLINE' : 'OFFLINE';
@@ -4432,7 +4456,29 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	YehidotPlus(product: Product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, passedCustGroup, PKD, CPP, SpecialID,dontTouchPriceOrDiscount,PermPrice } = product;
+		const {
+			Stock,
+			ProductId,
+			Product_Name,
+			Price,
+			ItemPack,
+			ItemBarcode,
+			MinPrice,
+			ItemPicName,
+			BD,
+			BP,
+			BM,
+			qt,
+			BS,
+			ChangeDiscount,
+			ChangePrice,
+			passedCustGroup,
+			PKD,
+			CPP,
+			SpecialID,
+			dontTouchPriceOrDiscount,
+			PermPrice,
+		} = product;
 
 		if (((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) || SpecialID) return;
 
@@ -4448,18 +4494,33 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (!order) {
 			// TODO does this logic need to be separated from other one?
-			if ((BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0))) {
+			if ((BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 1 || BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
+			if ((BS === 1 || BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
 				this.StockAlert = true;
 			} else {
-				this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, PKD, CPP,
+				this.AllOrder.push({
+					Stock,
+					ProductId,
+					Product_Name,
+					Price,
+					ItemBarcode,
+					ItemPack,
+					ItemPicName,
+					BD,
+					BP,
+					BM,
+					MinPrice,
+					qt,
+					BS,
+					PKD,
+					CPP,
 					ArizotPrice: 0,
-					ChangePrice:ChangePrice || 0,
+					ChangePrice: ChangePrice || 0,
 					TeudaQuantity: BS === 1 ? 0 : 1,
-					ChangeDiscount:ChangeDiscount || 0,
+					ChangeDiscount: ChangeDiscount || 0,
 					TeudaPackQuantity: 0,
 					TeudaBonusQuantity: 0,
 					IfChangePriceOrDisc: 0,
@@ -4480,23 +4541,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.handleTeudaNum();
 				this.handleTeudaCreateDate();
 
+				const order = this.AllOrder[this.AllOrder.length - 1];
 
-				const order = this.AllOrder[this.AllOrder.length - 1]
-
-				if (dontTouchPriceOrDiscount){
+				if (dontTouchPriceOrDiscount) {
 					order.dontTouchPriceOrDiscount = true;
-
 				}
 
-				console.log({dontTouchPriceOrDiscount});
-
+				console.log({ dontTouchPriceOrDiscount });
 
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
 		} else {
 			const check = order.TeudaPackQuantity * ItemPack + order.TeudaQuantity;
 
-			if (BS === 1 && (Stock === check || (isRallyanceWithDoctype88 && product.ItemExtra5 === check))) {
+			if (BS === 1 && (Stock === check || (isRallyanceWithDoctype88 && +product.ItemExtra5 === check))) {
 				this.StockAlert = true;
 				yehidotInput.reset();
 				arizotInput.reset();
@@ -4561,7 +4619,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						}
 
 						this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
-
 					}
 				}
 
@@ -4573,7 +4630,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	ArizotPlus(product: Product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP, SpecialID,dontTouchPriceOrDiscount } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP, SpecialID, dontTouchPriceOrDiscount } =
+			product;
 
 		const arizotInput = this.form.controls['Arizot'];
 		const yehidotInput = this.form.controls['Yehidot'];
@@ -4590,7 +4648,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if (!order) {
 				if (
 					(BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) &&
-					(Stock < ItemPack || (isRallyanceWithDoctype88 && product.ItemExtra5 < ItemPack)) &&
+					(Stock < ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ItemPack)) &&
 					!this.shouldOverrideAgentProductQuantities
 				) {
 					this.StockAlert = true;
@@ -4598,12 +4656,27 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					arizotInput.reset();
 				}
 
-				if ((BS === 1 || BS === 4) && (Stock < ItemPack || (isRallyanceWithDoctype88 && product.ItemExtra5 < ItemPack)) && !this.shouldOverrideAgentProductQuantities) {
+				if ((BS === 1 || BS === 4) && (Stock < ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ItemPack)) && !this.shouldOverrideAgentProductQuantities) {
 					this.StockAlert = true;
 					yehidotInput.reset();
 					arizotInput.reset();
 				} else {
-					this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPack, ItemPicName, BD, BP, BM, MinPrice, qt, BS, PKD, CPP,
+					this.AllOrder.push({
+						Stock,
+						ProductId,
+						Product_Name,
+						Price,
+						ItemBarcode,
+						ItemPack,
+						ItemPicName,
+						BD,
+						BP,
+						BM,
+						MinPrice,
+						qt,
+						BS,
+						PKD,
+						CPP,
 						TeudaQuantity: 0,
 						TeudaPackQuantity: 1,
 						TeudaBonusQuantity: 0,
@@ -4628,19 +4701,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.handleTeudaNum();
 					this.handleTeudaCreateDate();
 
+					const order = this.AllOrder[this.AllOrder.length - 1];
 
-				const order = this.AllOrder[this.AllOrder.length - 1]
-
-				if (dontTouchPriceOrDiscount){
-					order.dontTouchPriceOrDiscount = true;
-				}
+					if (dontTouchPriceOrDiscount) {
+						order.dontTouchPriceOrDiscount = true;
+					}
 
 					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 				}
 			} else {
 				const check = order.TeudaPackQuantity * ItemPack + order.TeudaQuantity + ItemPack;
 
-				if (BS === 1 && (Stock < check || (isRallyanceWithDoctype88 && product.ItemExtra5 < check)) && !this.shouldOverrideAgentProductQuantities) {
+				if (BS === 1 && (Stock < check || (isRallyanceWithDoctype88 && +product.ItemExtra5 < check)) && !this.shouldOverrideAgentProductQuantities) {
 					this.StockAlert = true;
 					yehidotInput.reset();
 					arizotInput.reset();
@@ -4730,7 +4802,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	YehidotInput(product: Product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP,dontTouchPriceOrDiscount } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP, dontTouchPriceOrDiscount } = product;
 
 		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
 		} else {
@@ -4756,7 +4828,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if (!order) {
 				if (
 					(BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) &&
-					(Stock < yehidotInput.value || (isRallyanceWithDoctype88 && product.ItemExtra5 < yehidotInput.value)) &&
+					(Stock < yehidotInput.value || (isRallyanceWithDoctype88 && +product.ItemExtra5 < yehidotInput.value)) &&
 					!this.shouldOverrideAgentProductQuantities
 				) {
 					this.StockAlert = true;
@@ -4764,14 +4836,29 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					arizotInput.reset();
 				}
 
-				if ((BS === 2 || BS === 4) && (Stock < yehidotInput.value || (isRallyanceWithDoctype88 && product.ItemExtra5 < yehidotInput.value)) && !this.shouldOverrideAgentProductQuantities) {
+				if ((BS === 2 || BS === 4) && (Stock < yehidotInput.value || (isRallyanceWithDoctype88 && +product.ItemExtra5 < yehidotInput.value)) && !this.shouldOverrideAgentProductQuantities) {
 					console.log({ BS, Stock });
 
 					this.StockAlert = true;
 					yehidotInput.reset();
 					arizotInput.reset();
 				} else {
-					this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS, ItemPack, PKD, CPP,
+					this.AllOrder.push({
+						Stock,
+						ProductId,
+						Product_Name,
+						Price,
+						ItemBarcode,
+						ItemPicName,
+						BD,
+						BP,
+						BM,
+						MinPrice,
+						qt,
+						BS,
+						ItemPack,
+						PKD,
+						CPP,
 						PermPrice: Price,
 						PriceInInput: Price,
 						ArizotPrice: 0,
@@ -4792,22 +4879,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
 					});
 
+					const order = this.AllOrder[this.AllOrder.length - 1];
 
-				const order = this.AllOrder[this.AllOrder.length - 1]
-
-				if (dontTouchPriceOrDiscount){
-					order.dontTouchPriceOrDiscount = true;
-				}
+					if (dontTouchPriceOrDiscount) {
+						order.dontTouchPriceOrDiscount = true;
+					}
 
 					this.handleTeudaNum();
 					this.handleTeudaCreateDate();
 
 					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
 				}
 			} else {
 				const quantitiesCheck = yehidotInput.value + order.TeudaPackQuantity * ItemPack;
 
-				if (BS === 1 && (Stock < quantitiesCheck || (isRallyanceWithDoctype88 && product.ItemExtra5 < quantitiesCheck)) && !this.shouldOverrideAgentProductQuantities) {
+				if (BS === 1 && (Stock < quantitiesCheck || (isRallyanceWithDoctype88 && +product.ItemExtra5 < quantitiesCheck)) && !this.shouldOverrideAgentProductQuantities) {
 					this.StockAlert = true;
 					yehidotInput.reset();
 					arizotInput.reset();
@@ -4874,7 +4961,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				//
 
 				this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
-
 			}
 
 			this.GeneralFunction();
@@ -4882,7 +4968,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	ArizotInput(product) {
-		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP,dontTouchPriceOrDiscount } = product;
+		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, ChangeDiscount, ChangePrice, PKD, CPP, dontTouchPriceOrDiscount } = product;
 
 		this.HelpPriceArizot = ItemPack * (product.NetPrice || product.Price);
 
@@ -4908,19 +4994,34 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (!order) {
 			if (
 				(BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) &&
-				(Stock < ArizotInput.value * ItemPack || (isRallyanceWithDoctype88 && product.ItemExtra5 < ArizotInput.value * ItemPack))
+				(Stock < ArizotInput.value * ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ArizotInput.value * ItemPack))
 			) {
 				this.StockAlert = true;
 				YehidotInput.reset();
 				ArizotInput.reset();
 			}
 
-			if ((BS === 1 || BS === 4) && (Stock < ArizotInput.value * ItemPack || (isRallyanceWithDoctype88 && product.ItemExtra5 < ArizotInput.value * ItemPack))) {
+			if ((BS === 1 || BS === 4) && (Stock < ArizotInput.value * ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ArizotInput.value * ItemPack))) {
 				this.StockAlert = true;
 				YehidotInput.reset();
 				ArizotInput.reset();
 			} else {
-				this.AllOrder.push({ Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS, PKD, CPP,
+				this.AllOrder.push({
+					Stock,
+					ProductId,
+					Product_Name,
+					Price,
+					ItemPack,
+					ItemBarcode,
+					ItemPicName,
+					BD,
+					BP,
+					BM,
+					MinPrice,
+					qt,
+					BS,
+					PKD,
+					CPP,
 					ChangePrice: 0,
 					YehidotPrice: 0,
 					TeudaQuantity: 0,
@@ -4942,7 +5043,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				const order = this.AllOrder[this.AllOrder.length - 1];
 
-				if (dontTouchPriceOrDiscount){
+				if (dontTouchPriceOrDiscount) {
 					order.dontTouchPriceOrDiscount = true;
 				}
 
@@ -4959,7 +5060,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		} else {
 			const calculatedQuantities = ArizotInput.value * ItemPack + order.TeudaQuantity;
 
-			if (BS === 1 && (Stock < calculatedQuantities || (isRallyanceWithDoctype88 && product.ItemExtra5 < calculatedQuantities))) {
+			if (BS === 1 && (Stock < calculatedQuantities || (isRallyanceWithDoctype88 && +product.ItemExtra5 < calculatedQuantities))) {
 				this.StockAlert = true;
 				YehidotInput.reset();
 				ArizotInput.reset();
@@ -5644,7 +5745,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		window.scrollTo(0, 0);
 		this.virtualScroll.scrollToIndex(0);
 
-
 		localStorage.setItem('view', type);
 
 		setTimeout(() => {
@@ -6103,7 +6203,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	async postOnInitFunctions() {
-
 		this.handleAdjustVirtualViewportHeight();
 
 		this.FilterProductName();
@@ -6118,14 +6217,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this.GeneralFunction();
-
 	}
 
-	handleAdjustVirtualViewportHeight(){
+	handleAdjustVirtualViewportHeight() {
 		if (this.virtualScroll) {
-			const element = this.virtualScroll.elementRef.nativeElement
-			const {y} = element.getBoundingClientRect()
-			element.style.height = `calc( 100vh - ${y}px)`
+			const element = this.virtualScroll.elementRef.nativeElement;
+			const { y } = element.getBoundingClientRect();
+			element.style.height = `calc( 100vh - ${y}px)`;
 		}
 	}
 	handleSortWhenEnter() {
@@ -6162,34 +6260,31 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		// const set = new Set(filteredWithDoctype.map(spc => spc.ProductID));
 
-		const filteredWithDoctypeHash = filteredWithDoctype.reduce((prev,curr)=> {
-			prev[curr.ProductID] = curr
-			return prev
-		}, {})
+		const filteredWithDoctypeHash = filteredWithDoctype.reduce((prev, curr) => {
+			prev[curr.ProductID] = curr;
+			return prev;
+		}, {});
 
-		this.AllProductsSearch = this.AllProductsSearch.filter(prd => filteredWithDoctypeHash[prd.ProductId])
-		.map(prd => {
-			const {price,discount,extra5,stock,Stock} = filteredWithDoctypeHash[prd.ProductId]
+		this.AllProductsSearch = this.AllProductsSearch.filter(prd => filteredWithDoctypeHash[prd.ProductId]).map(prd => {
+			const { price, discount, extra5, stock, Stock } = filteredWithDoctypeHash[prd.ProductId];
 
-			if (extra5 === '1'){
-				prd.PermPrice = prd.ShowPrice = prd.Price
-				prd.PriceInInput = prd.ChangePrice = price
+			if (extra5 === '1') {
+				prd.PermPrice = prd.ShowPrice = prd.Price;
+				prd.PriceInInput = prd.ChangePrice = price;
 
-				prd.ChangeDiscount = prd.discount = discount
+				prd.ChangeDiscount = prd.discount = discount;
 
-				prd.BD =
-				prd.BP =
-				prd.BB = 1
+				prd.BD = prd.BP = prd.BB = 1;
 
 				// I dont remember if the name of the column is capitalized
-				prd.Stock = stock ?? Stock
+				prd.Stock = stock ?? Stock;
 
-				prd.Price = prd.NetPrice = price * (1 - (discount / 100))
-				prd.dontTouchPriceOrDiscount = true
+				prd.Price = prd.NetPrice = price * (1 - discount / 100);
+				prd.dontTouchPriceOrDiscount = true;
 			}
-			return prd
-		})
-		this.AllProducts = this.AllProducts.filter(prd => filteredWithDoctypeHash[prd.ProductId])
+			return prd;
+		});
+		this.AllProducts = this.AllProducts.filter(prd => filteredWithDoctypeHash[prd.ProductId]);
 		// .map(prd => {
 		// 	const {price,discount,extra5} = filteredWithDoctypeHash[prd.ProductId]
 
@@ -6208,26 +6303,27 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const byDate = this.SaveSectionSearchOnlySpecPricessOrderByDate;
 
 		if (byDate && byDate.length) {
-			this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate.filter(prd => filteredWithDoctypeHash[prd.ProductId])
-			.map(prd => {
-				const {price,discount,extra5} = filteredWithDoctypeHash[prd.ProductId]
+			this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate
+				.filter(prd => filteredWithDoctypeHash[prd.ProductId])
+				.map(prd => {
+					const { price, discount, extra5 } = filteredWithDoctypeHash[prd.ProductId];
 
-				if (extra5 === '1'){
-					prd.PermPrice = prd.Price
-					prd.PriceInInput = prd.ChangePrice = price
+					if (extra5 === '1') {
+						prd.PermPrice = prd.Price;
+						prd.PriceInInput = prd.ChangePrice = price;
 
-					prd.ChangeDiscount = prd.discount = discount
+						prd.ChangeDiscount = prd.discount = discount;
 
-					prd.Price = prd.NetPrice = price * (1 - (discount / 100))
-					prd.dontTouchPriceOrDiscount = true
-				}
-				return prd
-			})
+						prd.Price = prd.NetPrice = price * (1 - discount / 100);
+						prd.dontTouchPriceOrDiscount = true;
+					}
+					return prd;
+				});
 		}
 	}
 
 	handleOnlyInPriceListParameter() {
-		if (this._ss.CustomerInformation.OnlyInClientPriceList !== '1' || this._ss.DocType === 74||this._ss.BackToProductsFromTeuda) return;
+		if (this._ss.CustomerInformation.OnlyInClientPriceList !== '1' || this._ss.DocType === 74 || this._ss.BackToProductsFromTeuda) return;
 
 		const priceListSet = new Set(this.FilterMehironim.map(mehiron => mehiron.it));
 
@@ -6277,7 +6373,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const today = new ChangedDate().getChangedTime().getTime();
 
 			this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(
-				sp => (sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= today && new Date(sp.EndDate).getTime() >= today) || sp.SpecialStatus === 2)),
+				sp => sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= today && new Date(sp.EndDate).getTime() >= today) || sp.SpecialStatus === 2),
 			);
 
 			for (const ord of this.AllOrder) {
@@ -6295,36 +6391,32 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		return;
 	}
 
-	markProductsAsPartOfSpecial(){
-		const hash = this.allSpecials.reduce((prev,curr)=>{
-
-			if (!prev[curr.ProductID]){
-				prev[curr.ProductID] = [curr.SpecialID]
+	markProductsAsPartOfSpecial() {
+		const hash = this.allSpecials.reduce((prev, curr) => {
+			if (!prev[curr.ProductID]) {
+				prev[curr.ProductID] = [curr.SpecialID];
 			} else {
-				prev[curr.ProductID].push(curr.SpecialID)
+				prev[curr.ProductID].push(curr.SpecialID);
 			}
 
-			return prev
-		},{})
+			return prev;
+		}, {});
 
 		this.AllProductsSearch = this.AllProductsSearch.map(prd => {
-			if (hash[prd.ProductId]){
-				prd.inSpecial = [...hash[prd.ProductId]]
+			if (hash[prd.ProductId]) {
+				prd.inSpecial = [...hash[prd.ProductId]];
 			}
-			return prd
-		})
+			return prd;
+		});
 	}
 
-
-	openSpecialsPopupFiltered(specialIDs:number[]){
-		this.showOnlyTheseSpecials = specialIDs
+	openSpecialsPopupFiltered(specialIDs: number[]) {
+		this.showOnlyTheseSpecials = specialIDs;
 		this.refreshSpecials();
 		this.isSpecialsPopupOpen = true;
-
 	}
 
-	handleCloseSpecialsPopup(){
-
+	handleCloseSpecialsPopup() {
 		this.showOnlyTheseSpecials = null;
 		this.isSpecialsPopupOpen = false;
 	}
@@ -6343,8 +6435,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		let specialsArr = Object.values(hash).map(spc => ({ ...spc, quantity: this.specialsInCart[spc.SpecialID]?.quantity || 0 }));
 
-		if (this.showOnlyTheseSpecials?.length){
-			specialsArr = specialsArr.filter(spc => this.showOnlyTheseSpecials.includes(spc.SpecialID))
+		if (this.showOnlyTheseSpecials?.length) {
+			specialsArr = specialsArr.filter(spc => this.showOnlyTheseSpecials.includes(spc.SpecialID));
 		}
 
 		this.allSpecials$.next(specialsArr);
@@ -6377,17 +6469,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const specialInCart = this.specialsInCart[specialID];
 
 		if (action === 'increment') {
-			this.handleIncrementSpecialInCart(special,specialInCart,quantity)
+			this.handleIncrementSpecialInCart(special, specialInCart, quantity);
 		}
 
 		if (action === 'decrement') {
-
-			this.handleDecrementSpecialInCart(special,specialInCart,quantity)
+			this.handleDecrementSpecialInCart(special, specialInCart, quantity);
 		}
 	}
 
-	handleIncrementSpecialInCart(special:Special[],specialInCart:SpecialInCart, quantity:number){
-		const {SpecialID:specialID,MaxInCart } = special[0]
+	handleIncrementSpecialInCart(special: Special[], specialInCart: SpecialInCart, quantity: number) {
+		const { SpecialID: specialID, MaxInCart } = special[0];
 		if (specialInCart && MaxInCart && MaxInCart <= specialInCart.quantity) {
 			alert('אין אפשרות להוסיף מבצע זה מכיוון שהוא הגיע למכסה');
 
@@ -6423,26 +6514,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.GeneralFunction();
 	}
 
-	handleDecrementSpecialInCart(special:Special[],specialInCart:SpecialInCart, quantity:number){
+	handleDecrementSpecialInCart(special: Special[], specialInCart: SpecialInCart, quantity: number) {
+		if (!specialInCart || !specialInCart.quantity) return;
 
-		if (!specialInCart || !specialInCart.quantity) return
-
-		const {SpecialID:specialID } = special[0]
+		const { SpecialID: specialID } = special[0];
 
 		const order = this.AllOrder.find(ord => ord.SpecialID === specialID);
 
-
 		if (specialInCart.quantity < quantity) {
 			console.log('illegal quantity for special');
-			return
+			return;
 		}
 
 		order.quantity = specialInCart.quantity -= quantity;
 
-
-		if (!order.quantity){
-			delete this.specialsInCart[specialID]
-			this.AllOrder = this.AllOrder.filter(ord => ord.SpecialID !== specialID)
+		if (!order.quantity) {
+			delete this.specialsInCart[specialID];
+			this.AllOrder = this.AllOrder.filter(ord => ord.SpecialID !== specialID);
 		}
 
 		this.GeneralFunction();
@@ -6480,46 +6568,45 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					sortValue = ['IGC', 'ProductId'];
 
 					break;
-					case '5':
+				case '5':
 					sortValue = 'DefaultOrderBY';
 					break;
-					case '6':
+				case '6':
 					sortValue = 'ItemExtra5';
 					break;
 
-					default:
-						break;
-					}
+				default:
+					break;
+			}
 
 			const isArray = Array.isArray(sortValue);
 
+			if (this.AllProducts)
+				this.AllProducts.sort((a, b) => {
+					if (isArray) {
+						const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
+						// if not 0 - same sort, try to be more specific
+						return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
+					}
 
-			if (this.AllProducts) this.AllProducts.sort((a, b) => {
-				if (isArray) {
-					const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
-					// if not 0 - same sort, try to be more specific
-					return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
-				}
-
-				// typescript doesn't understand the logic here for some reason (4.9.4)
-				//@ts-ignore
-				return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
-			});
+					// typescript doesn't understand the logic here for some reason (4.9.4)
+					//@ts-ignore
+					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
+				});
 
 			console.log('AllProducts', this.AllProducts);
 
-			if (this.AllProductsSearch) this.AllProductsSearch.sort((a, b) => {
-				if (isArray) {
-					const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
-					return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
-				}
+			if (this.AllProductsSearch)
+				this.AllProductsSearch.sort((a, b) => {
+					if (isArray) {
+						const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
+						return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
+					}
 
-				// typescript doesn't understand the logic here for some reason (4.9.4)
-				//@ts-ignore
-				return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
-			});
-
-
+					// typescript doesn't understand the logic here for some reason (4.9.4)
+					//@ts-ignore
+					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
+				});
 
 			if (this._ss.SpecPriceSs) {
 				this._ss.SpecPriceSs.sort((a, b) => {
@@ -6532,7 +6619,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					//@ts-ignore
 					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
 				});
-
 			}
 
 			if (this.SaveSectionSearch) {
@@ -6546,7 +6632,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					//@ts-ignore
 					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
 				});
-
 			}
 
 			if (this.SaveSectionSearchOnlySpecPricessOrderByDate) {
@@ -6560,7 +6645,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					//@ts-ignore
 					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
 				});
-
 			}
 		}
 	}
@@ -6579,7 +6663,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			quantity: quantity ? quantity : special.MaxInCart || 1,
 		};
 	}
-
 }
 
 @Component({

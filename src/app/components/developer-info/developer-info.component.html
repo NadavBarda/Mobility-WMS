@@ -64,7 +64,7 @@
 			<div *ngFor="let entry of entries$ | async">
 				<p >{{entry.data.name}}</p>
 				<div>
-					<button (click)="_store.deleteData(entry.id)">	delete </button>
+					<button (click)="_idb.deleteData('myData',entry.id)">	delete </button>
 					<button (click)="deleteAfterXSeconds(entry.id)">	delete after 10 seconds </button>
 				</div>
 			</div>
