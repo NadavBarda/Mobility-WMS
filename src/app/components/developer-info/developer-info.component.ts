@@ -5,7 +5,7 @@ import { GeolocationService } from '@ng-web-apis/geolocation';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { from, Subscription, take } from 'rxjs';
 import SignaturePad from 'signature_pad';
-import { IndexedDBService } from 'src/app/services/indexed-db.service';
+// import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { FormControl } from '@angular/forms';
 // import { liveQuery } from 'dexie';
 import { WindowWithBarcodeDetector } from 'src/app/Interfaces/window-with-barcode-generator';
@@ -86,8 +86,8 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 		private readonly geolocation$: GeolocationService,
 		private readonly domSanitizer: DomSanitizer,
 		private readonly changeDetectorRef: ChangeDetectorRef,
-		// public _idb: IndexedDBService,
-	) {}
+	) // public _idb: IndexedDBService,
+	{}
 
 	async ngOnInit() {
 		// from(this.entries$)
@@ -320,9 +320,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 
 	async getData(ranges: { min: number; max: number } = { min: 0, max: Infinity }) {
 		// const data = await this._idb.getDataByRange('myData');
-
 		// console.log({ data });
-
 		// this.entries = data;
 	}
 
@@ -335,13 +333,13 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 	startDelete() {
 		setInterval(() => {
 			this.count++;
-		// 	from(this.entries$)
-		// 		.pipe(take(1))
-		// 		.subscribe({
-		// 			next: res => {
-		// 				this._idb.deleteData('myData', res[0].id);
-		// 			},
-		// 		});
+			// 	from(this.entries$)
+			// 		.pipe(take(1))
+			// 		.subscribe({
+			// 			next: res => {
+			// 				this._idb.deleteData('myData', res[0].id);
+			// 			},
+			// 		});
 		}, 1000);
 	}
 }
