@@ -882,11 +882,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							Type = 'ת. החזרה';
 							this.totalOpenTeudot.count.returns += 1;
 							this.totalOpenTeudot.sum.returns += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
-							this.totalOpenTeudot.sum.all -= this.totalOpenTeudot.sum.orders;
+							this.totalOpenTeudot.sum.all -= +this.totalOpenTeudot.sum.orders;
 						} else {
 							this.totalOpenTeudot.count.orders += 1;
 							this.totalOpenTeudot.sum.orders += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
-							this.totalOpenTeudot.sum.all += this.totalOpenTeudot.sum.orders;
+							this.totalOpenTeudot.sum.all += +this.totalOpenTeudot.sum.orders;
 						}
 
 						if (doc === '88') {
@@ -1958,34 +1958,32 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.showHideSortPopup(false);
 		setTimeout(() => {
 			this.GeneralFunction();
-		}, 1000);
+		}, 200);
 	}
 
 	//ADDED BY DESIGN // UP
 
-	showPopup = false;
-	shopRange = false;
-	shopFilter = false;
-	emptyResult = false;
-	delivery = false;
+	// shopRange = false;
+	// shopFilter = false;
+	// emptyResult = false;
+	// delivery = false;
 
-	showHidePopup(value: boolean, type?: string): void {
-		this.shopRange = false;
-		this.shopFilter = false;
-		this.showPopup = value;
+	// showHidePopup(value: boolean, type?: string): void {
+	// 	this.shopRange = false;
+	// 	this.shopFilter = false;
 
-		if (type === this.popupType.range) {
-			this.shopRange = true;
-		}
-	}
+	// 	if (type === this.popupType.range) {
+	// 		this.shopRange = true;
+	// 	}
+	// }
 
-	showEmptyResult(): void {
-		this.emptyResult = true;
-	}
+	// showEmptyResult(): void {
+	// 	this.emptyResult = true;
+	// }
 
-	showDelivery(): void {
-		this.delivery = true;
-	}
+	// showDelivery(): void {
+	// 	this.delivery = true;
+	// }
 
 	showHideMenu(value: boolean): void {
 		this._ss.burgerMenu = value;
