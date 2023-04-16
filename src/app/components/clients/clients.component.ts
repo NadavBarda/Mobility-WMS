@@ -862,6 +862,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			// 	const ls = localStorage.getItem(order)
 			// }
 
+			this.totalOpenTeudot.sum.all = 0;
+
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 
 				const { Client_Name, ClientId, company } = this.AllClientsSearch[x];
@@ -872,22 +874,26 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					if (ls) {
 						const parsed = JSON.parse(ls);
 						console.log({ parsed });
+
 						this.totalOpenTeudot.count.all += 1;
+
 						let Type = 'הזמנה';
+
 						if (doc === '7') {
 							Type = 'הצעת מחיר';
 						}
 
 						if (doc === '74') {
 							Type = 'ת. החזרה';
-							this.totalOpenTeudot.count.returns += 1;
+							this.totalOpenTeudot.count.returns++;
 							this.totalOpenTeudot.sum.returns += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
-							this.totalOpenTeudot.sum.all -= +this.totalOpenTeudot.sum.orders;
 						} else {
-							this.totalOpenTeudot.count.orders += 1;
+							this.totalOpenTeudot.count.orders++;
 							this.totalOpenTeudot.sum.orders += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
-							this.totalOpenTeudot.sum.all += +this.totalOpenTeudot.sum.orders;
 						}
+
+						console.log({ all:this.totalOpenTeudot.sum.all, reduced:parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0) });
+
 
 						if (doc === '88') {
 							Type = 'הזמנה משריון';
@@ -903,6 +909,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					}
 				}
 			}
+
+			this.totalOpenTeudot.sum.all = this.totalOpenTeudot.sum.orders + -this.totalOpenTeudot.sum.returns
 
 			if (this.isB2BAgent) {
 				if (this.AllClients.length === 1) {
