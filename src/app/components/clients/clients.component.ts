@@ -892,8 +892,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							this.totalOpenTeudot.sum.orders += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
 						}
 
-						console.log({ all:this.totalOpenTeudot.sum.all, reduced:parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0) });
-
 
 						if (doc === '88') {
 							Type = 'הזמנה משריון';
