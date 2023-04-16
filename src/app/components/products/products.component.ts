@@ -5023,46 +5023,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.GeneralFunction();
 	}
 
-	// testpopsmall = [];
-	// MoveToProductCardSmall(ProductId) {
-	// 	this.showMoreDetails = false;
-
-	// 	//PRODUCT IS IN LOWER CASE !!!!!!!!!
-	// 	this._ss.GetHearotPerProduct(ProductId).subscribe(res => {
-	// 		this.CommentsProduct = res;
-	// 		this.CommentsProduct = this.CommentsProduct.recordset;
-
-	// 		for (let x = 0; x < this.CommentsProduct.length; x++) {
-	// 			let str = this.CommentsProduct[x].HeadLineStr;
-	// 			this.CommentsProduct[x].HeadLineStr = str.toString().toLowerCase();
-	// 		}
-
-	// 		const profit = this.CommentsProduct.find(item => item.HeadLineStr === ' מחיר מכירה ');
-
-	// 		if (profit) {
-	// 			console.log('found profit');
-	// 			this.profitNumber = profit.DataLineStr;
-	// 		}
-	// 	});
-
-	// 	this.FormReset();
-	// 	this.ProductIdForBack = ProductId;
-	// 	this.ProductCard = true;
-	// 	this.AllProductsDoble = this.AllProducts;
-	// 	this.ShowHelpLine = false;
-	// 	this.testpopsmall = [];
-	// 	for (let x = 0; x < this.AllProductsDoble.length; x++) {
-	// 		if (this.AllProductsDoble[x].ProductId === ProductId) {
-	// 			this.testpopsmall.push(this.AllProductsDoble[x]);
-	// 			break;
-	// 		}
-	// 	}
-
-	// 	setTimeout(() => {
-	// 		this.GeneralFunction();
-	// 	}, 50);
-	// }
-
 	CommentsProductChoose;
 	NewHearotParitWithClientId;
 
