@@ -1980,15 +1980,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	Heshbonit;
 	HeshbonitClickPop = false;
+	loadingHeshbonit = false;
 
 	HeshbonitClick(DocDocNum, DocDocType, Company) {
 		this.HeshbonitClickPop = true;
+		this.loadingHeshbonit = true;
 		this.Heshbonit = [];
 
-		this._ss.GetOneTeudaAgentNew({ DocDocNum, DocDocType }, Company).subscribe(res => {
-			this.Heshbonit = res;
-			this.Heshbonit = this.Heshbonit.recordset;
-		});
+		this._ss.GetOneTeudaAgentNew({ DocDocNum, DocDocType }, Company).subscribe({next:(res:any) => {
+
+			this.loadingHeshbonit = false;
+			if (typeof res === 'string'){
+				return
+			}
+
+			this.Heshbonit = res.recordset;
+			setTimeout(() => {
+				this.rightSideOfTableHistoriyaOrDohotPopupTable.nativeElement.scrollIntoView();
+			}, 10);
+		},
+		error:()=>{
+			this.loadingHeshbonit = false;
+		}});
 	}
 
 	CloseHeshbonitPop() {
@@ -5010,45 +5023,45 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.GeneralFunction();
 	}
 
-	testpopsmall = [];
-	MoveToProductCardSmall(ProductId) {
-		this.showMoreDetails = false;
+	// testpopsmall = [];
+	// MoveToProductCardSmall(ProductId) {
+	// 	this.showMoreDetails = false;
 
-		//PRODUCT IS IN LOWER CASE !!!!!!!!!
-		this._ss.GetHearotPerProduct(ProductId).subscribe(res => {
-			this.CommentsProduct = res;
-			this.CommentsProduct = this.CommentsProduct.recordset;
+	// 	//PRODUCT IS IN LOWER CASE !!!!!!!!!
+	// 	this._ss.GetHearotPerProduct(ProductId).subscribe(res => {
+	// 		this.CommentsProduct = res;
+	// 		this.CommentsProduct = this.CommentsProduct.recordset;
 
-			for (let x = 0; x < this.CommentsProduct.length; x++) {
-				let str = this.CommentsProduct[x].HeadLineStr;
-				this.CommentsProduct[x].HeadLineStr = str.toString().toLowerCase();
-			}
+	// 		for (let x = 0; x < this.CommentsProduct.length; x++) {
+	// 			let str = this.CommentsProduct[x].HeadLineStr;
+	// 			this.CommentsProduct[x].HeadLineStr = str.toString().toLowerCase();
+	// 		}
 
-			const profit = this.CommentsProduct.find(item => item.HeadLineStr === ' מחיר מכירה ');
+	// 		const profit = this.CommentsProduct.find(item => item.HeadLineStr === ' מחיר מכירה ');
 
-			if (profit) {
-				console.log('found profit');
-				this.profitNumber = profit.DataLineStr;
-			}
-		});
+	// 		if (profit) {
+	// 			console.log('found profit');
+	// 			this.profitNumber = profit.DataLineStr;
+	// 		}
+	// 	});
 
-		this.FormReset();
-		this.ProductIdForBack = ProductId;
-		this.ProductCard = true;
-		this.AllProductsDoble = this.AllProducts;
-		this.ShowHelpLine = false;
-		this.testpopsmall = [];
-		for (let x = 0; x < this.AllProductsDoble.length; x++) {
-			if (this.AllProductsDoble[x].ProductId === ProductId) {
-				this.testpopsmall.push(this.AllProductsDoble[x]);
-				break;
-			}
-		}
+	// 	this.FormReset();
+	// 	this.ProductIdForBack = ProductId;
+	// 	this.ProductCard = true;
+	// 	this.AllProductsDoble = this.AllProducts;
+	// 	this.ShowHelpLine = false;
+	// 	this.testpopsmall = [];
+	// 	for (let x = 0; x < this.AllProductsDoble.length; x++) {
+	// 		if (this.AllProductsDoble[x].ProductId === ProductId) {
+	// 			this.testpopsmall.push(this.AllProductsDoble[x]);
+	// 			break;
+	// 		}
+	// 	}
 
-		setTimeout(() => {
-			this.GeneralFunction();
-		}, 50);
-	}
+	// 	setTimeout(() => {
+	// 		this.GeneralFunction();
+	// 	}, 50);
+	// }
 
 	CommentsProductChoose;
 	NewHearotParitWithClientId;
@@ -5834,6 +5847,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	@ViewChild('historyaTableStart') rightSideOfTableHistoriyaOrDohot: ElementRef<HTMLTableCellElement>;
+	@ViewChild('historyaTableStart1') rightSideOfTableHistoriyaOrDohotPopupTable: ElementRef<HTMLTableCellElement>;
 	loadingHistoryaParit = false;
 	teudaLength;
 	HistoryaParitVar = null;

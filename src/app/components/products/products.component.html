@@ -324,6 +324,8 @@
 				</div> -->
 				<!-- end markup for product detail popup -->
 
+				<!-- Product Popup -->
+
 				<!-- markup for product detail popup -->
 				<div class="popup" *ngIf="showProductDetailPopup && windowWidth < 768" style="z-index: 555">
 					<div class="overlay"></div>
@@ -1481,8 +1483,8 @@
 					<div class="product-detail-popup popup__content">
 						<div class="popup__close" (click)="DohotParit(undefined)"
 							style="width: 30px; height: 30px; background-color: black"></div>
-						<div class="product-detail__wrapper2">
-							<table *ngIf="HistoryaParitVar?.length">
+						<div class="product-detail__wrapper2 custom-scrollbar">
+							<table class="custom-scrollbar" *ngIf="HistoryaParitVar?.length">
 								<thead>
 									<tr>
 										<th #historyaTableStart
@@ -1518,8 +1520,8 @@
 					<div class="product-detail-popup popup__content">
 						<div class="popup__close" (click)="HistoryaParit(undefined)"
 							style="width: 30px; height: 30px; background-color: black"></div>
-						<div class="product-detail__wrapper2">
-							<table *ngIf="HistoryaParitVar?.length">
+						<div class="product-detail__wrapper2 custom-scrollbar">
+							<table class="custom-scrollbar" *ngIf="HistoryaParitVar?.length">
 								<tr>
 									<th #historyaTableStart
 										[ngStyle]="{ 'width.px': teudaLength && teudaLength > 6 ? teudaLength * 10 : 75 }">
@@ -1610,45 +1612,41 @@
 				<!-- markup for product detail popup -->
 				<div class="popup" *ngIf="HeshbonitClickPop === true" style="z-index: 10999">
 					<div class="overlay"></div>
+					<div class="product-detail__title">{{Heshbonit?.[0]?.DocTypeName || 'תעודה'}}</div>
+
 					<div class="product-detail-popup popup__content">
 						<div class="popup__close" (click)="CloseHeshbonitPop()"
-							style="margin-top: 50px; background-color: black"></div>
-						<div class="product-detail__wrapper">
-							<div class="product-detail-add__popup-row">
-								<h2 class="product-detail-add__popup-title">תעודה</h2>
-							</div>
+						style="width: 30px; height: 30px; background-color: black"></div>
+						<div class="product-detail__wrapper2 custom-scrollbar">
 
-							<table style="text-align: center; width: 99%; margin: auto; font-size: 19px">
+							<table *ngIf="Heshbonit?.length"  style="white-space:initial;">
 								<tr>
-									<th *ngIf="_ss.OneClientInfo.DSP !== 2">שורה</th>
-									<th>הנחה</th>
-									<th *ngIf="_ss.OneClientInfo.DSP !== 2">מחיר</th>
-									<th>אר</th>
-									<th>יח</th>
-									<th>שם מוצר</th>
+									<th style="width: 180px" #historyaTableStart1>שם מוצר</th>
+									<th style="width: 60px">יחידות</th>
+									<th style="width: 60px">אריזות</th>
+									<th style="width: 50px" *ngIf="_ss.OneClientInfo.DSP !== 2">מחיר</th>
+									<th style="width: 50px">הנחה</th>
+									<th style="width: 60px" *ngIf="_ss.OneClientInfo.DSP !== 2">שורה</th>
 								</tr>
 								<tr *ngFor="let hp of Heshbonit">
-									<td *ngIf="_ss.OneClientInfo.DSP !== 2"
-										[ngStyle]="{ color: hp.DocItemCode === ProductIdForBack ? 'red' : null }">{{
-										hp.DocTotalRow }}</td>
-									<td [ngStyle]="{ color: hp.DocItemCode === ProductIdForBack ? 'red' : null }">{{
-										hp.DocDiscount }}</td>
-									<td *ngIf="_ss.OneClientInfo.DSP !== 2"
-										[ngStyle]="{ color: hp.DocItemCode === ProductIdForBack ? 'red' : null }">{{
-										hp.DocPrice }}</td>
-									<td [ngStyle]="{ color: hp.DocItemCode === ProductIdForBack ? 'red' : null }">{{
-										hp.DocPackQuantity }}</td>
-									<td [ngStyle]="{ color: hp.DocItemCode === ProductIdForBack ? 'red' : null }">{{
-										hp.DocQuantity }}</td>
-									<td [ngStyle]="{ color: hp.DocItemCode === ProductIdForBack ? 'red' : null }">{{
-										hp.DocItemName }}</td>
+									<td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocItemName }}</td>
+									<td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocQuantity }}</td>
+									<td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocPackQuantity }}</td>
+									<td *ngIf="_ss.OneClientInfo.DSP !== 2" [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocPrice }}</td>
+									<td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocDiscount }}</td>
+									<td *ngIf="_ss.OneClientInfo.DSP !== 2" [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocTotalRow }}</td>
 								</tr>
 							</table>
 
-							<div class="product-detail-add__popup-row">
+							<div class="product-detail__wrapper2__loading" *ngIf="!Heshbonit?.length">
+								{{ loadingHeshbonit ? 'טוען היסטוריה, אנא המתינו...' : 'אין נתונים להציג' }}
+								<mat-spinner diameter="50" color="primary" *ngIf="loadingHeshbonit"></mat-spinner>
+							</div>
+
+							<!-- <div class="product-detail-add__popup-row">
 								<button class="product-detail-add__popup-button"
 									(click)="CloseHeshbonitPop()">חזור</button>
-							</div>
+							</div> -->
 						</div>
 					</div>
 				</div>
@@ -1868,8 +1866,7 @@
 										(click)="ChangePriceClickLastPriceFunction(product, 'discount')"
 										*ngIf="!isB2BAgent && _ss.CustomerInformation.CustChangeCss === '0'">
 										<div class="order-product__item-present-block-title">{{
-											_ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר
-											בדיקה' : 'הנחה אחרונה' }}</div>
+											_ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר בדיקה' : 'הנחה אחרונה' }}</div>
 										<div class="order-product__item-present-block-percent"
 											[ngClass]="{ 'no-percentage': _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' }">
 											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ?
@@ -3359,7 +3356,7 @@
 											style="width: 100%; object-fit: contain; margin: auto" />
 
 										<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
-											style="width: 100px; height: 100px; margin: auto; display: flex; justify-content: center">
+											style="height: 100px; margin: auto; display: flex; justify-content: center">
 											<img src="/assets/images/logo.svg" class="ItemPic" crossorigin fallbackSrc
 												alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 										</div>
@@ -3467,14 +3464,14 @@
 									(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
 									style="display: flex; justify-content: center">
 									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image"
-										style="width: 100px; height: 100px; margin: auto; display: flex; justify-content: center">
+										style="height: 100px; margin: auto; display: flex; justify-content: center">
 										<img src="{{ _ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 											class="ItemPic" fallbackSrc alt="photo" crossorigin
 											style="height: 100%; object-fit: contain; margin: auto" />
 									</div>
 
 									<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image"
-										style="width: 100px; height: 100px; margin: auto; display: flex; justify-content: center">
+										style="height: 100px; margin: auto; display: flex; justify-content: center">
 										<img src="/assets/images/logo.svg" class="ItemPic" crossorigin fallbackSrc
 											alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 									</div>
