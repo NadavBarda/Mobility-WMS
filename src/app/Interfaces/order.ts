@@ -1,0 +1,37 @@
+export interface Order {
+	Stock: number;
+	ProductId: string;
+	Product_Name: string;
+	Price: number;
+	ItemBarcode: string;
+	ItemPack: number;
+	ItemPicName: string;
+	BD: number;
+	BP: number;
+	BM: number;
+	MinPrice: number;
+	qt: number;
+	BS: number;
+	PKD: number;
+	CPP: number;
+	ArizotPrice: number;
+	ChangePrice: number;
+	TeudaQuantity: number;
+	ChangeDiscount: number;
+	TeudaPackQuantity: number;
+	TeudaBonusQuantity: number;
+	IfChangePriceOrDisc: number;
+	TeudaBonusPackQuantity: number;
+	TeudaRemark: string;
+	Duplicate: string;
+	TeudaItemRemark: string;
+	DuplicateOrder: string;
+	Ptve: string;
+	YehidotPrice: number;
+	PriceInInput: number;
+	PermPrice: number;
+	StatusInsertItem: string;
+	TeudaNum: string;
+	TeudaCreateDate: string;
+	TeudaTotalRow: number;
+}

@@ -523,8 +523,12 @@
 						</form>
 
 						<div *ngIf="this._ss.CustomerInformation.CustChangeCss5 === '1'">
-							<div style="width: 150px; margin: auto">
-								<div>בחר הערה 1</div>
+							<div class="order-step__block-row">
+								<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
+									{{ this._ss.HearotHeadForTeuda[0]?.NewHeadLine }}
+								</div>
+								<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">
+									הערה 1</div>
 								<form [formGroup]="form" (change)="SelectHearaTeuda1()">
 									<select formControlName="SelectHeara1">
 										<option *ngFor="let sh of SelectHearotRes1" value="{{ sh.decc }}">{{ sh.decc }}
@@ -534,7 +538,7 @@
 							</div>
 						</div>
 
-						<form [formGroup]="form" (keyup)="HearaForOrder1()">
+						<form [formGroup]="form" (keyup)="HearaForOrder1()" *ngIf="this._ss.CustomerInformation.CustChangeCss5 !== '1'">
 							<div class="order-step__block-row">
 								<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
 									{{ this._ss.HearotHeadForTeuda[0]?.NewHeadLine }}
@@ -546,7 +550,23 @@
 							</div>
 						</form>
 
-						<div *ngIf="this._ss.CustomerInformation.CustChangeCss5 === '1'">
+						<form [formGroup]="form" *ngIf="this._ss.CustomerInformation.CustChangeCss5 === '1'">
+						<div class="order-step__block-row">
+							<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
+								{{ this._ss.HearotHeadForTeuda[1]?.NewHeadLine }}
+							</div>
+							<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">
+								הערה 2</div>
+								<form [formGroup]="form" (change)="SelectHearaTeuda2()">
+									<select formControlName="SelectHeara2">
+										<option *ngFor="let sh of SelectHearotRes2" value="{{ sh.decc }}">{{ sh.decc }}
+										</option>
+									</select>
+								</form>
+						</div>
+					</form>
+
+						<!-- <div *ngIf="this._ss.CustomerInformation.CustChangeCss5 === '1'">
 							<div style="width: 150px; margin: auto">
 								<div>בחר הערה 2</div>
 								<form [formGroup]="form" (change)="SelectHearaTeuda2()">
@@ -556,7 +576,7 @@
 									</select>
 								</form>
 							</div>
-						</div>
+						</div> -->
 
 						<form [formGroup]="form" (keyup)="HearaForOrder2()"
 							*ngIf="this._ss.CustomerInformation.CustChangeCss5 !== '1'">

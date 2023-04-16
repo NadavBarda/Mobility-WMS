@@ -1550,6 +1550,7 @@
 			text-align: center;
 			padding: 8px;
 			// width: 100px;
+			line-height: 1.3rem;
 		}
 
 		tr:nth-child(even) {
@@ -2424,4 +2425,11 @@ input:disabled {
 
 .product-row__small {
 	max-width: 96vw;
+}
+
+
+@media screen and (min-width:768px){
+	.product-detail__item-price-row{
+		justify-content: space-evenly;
+	}
 }
