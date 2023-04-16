@@ -10,12 +10,12 @@ interface Data<T> {
 const TABLES = ['myData', 'orders'] as const;
 type TTables =  typeof TABLES[number]
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable(
+  // { providedIn: 'root' }
+)
 export class IndexedDBService extends Dexie {
-  myData: Table<Data<any>, number>;
-  orders: Table<Data<Order>, number>;
+  // myData: Table<Data<any>, number>;
+  // orders: Table<Data<Order>, number>;
 
 
   constructor() {
@@ -28,8 +28,8 @@ export class IndexedDBService extends Dexie {
     });
 
     // Get a reference to the 'myData' table
-    this.myData = this.table('myData');
-    this.orders = this.table('orders');
+    // this.myData = this.table('myData');
+    // this.orders = this.table('orders');
   }
 
   async saveData(table:TTables, data: any) {

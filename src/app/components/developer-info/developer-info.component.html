@@ -52,15 +52,15 @@
 		<input [formControl]="name" type="text" placeholder="Add New Entry">
 		<button (click)="addEntry()">Add Entry</button>
 
-		<div>
+		<!-- <div>
 			<p>Total Entries: {{(entries$ | async).length}}</p>
 			<button (click)="startDelete()">Start Deletion</button>
 			<p *ngIf="count">Total deleted: {{count}}</p>
-		</div>
+		</div> -->
 
 
 
-		<section>
+		<!-- <section>
 			<div *ngFor="let entry of entries$ | async">
 				<p >{{entry.data.name}}</p>
 				<div>
@@ -68,7 +68,7 @@
 					<button (click)="deleteAfterXSeconds(entry.id)">	delete after 10 seconds </button>
 				</div>
 			</div>
-		</section>
+		</section> -->
 
 
 
