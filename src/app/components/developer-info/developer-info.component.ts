@@ -126,9 +126,9 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 		if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
 			results.innerHTML += `<br/><p>has mediaDevices<p>`;
 			// Use video without audio
-			const constraints = {
-				video: true,
-				audio: true,
+			const constraints:MediaStreamConstraints = {
+				video: {facingMode:'landscape'},
+				audio: false,
 			};
 
 			// Start video stream

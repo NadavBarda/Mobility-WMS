@@ -550,7 +550,7 @@
 							</div>
 						</form>
 
-						<form [formGroup]="form" *ngIf="this._ss.CustomerInformation.CustChangeCss5 === '1'">
+						<form [formGroup]="form" *ngIf="this._ss.CustomerInformation.CustChangeCss5 === '1' && SelectHearotRes2.length">
 						<div class="order-step__block-row">
 							<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
 								{{ this._ss.HearotHeadForTeuda[1]?.NewHeadLine }}
@@ -566,20 +566,8 @@
 						</div>
 					</form>
 
-						<!-- <div *ngIf="this._ss.CustomerInformation.CustChangeCss5 === '1'">
-							<div style="width: 150px; margin: auto">
-								<div>בחר הערה 2</div>
-								<form [formGroup]="form" (change)="SelectHearaTeuda2()">
-									<select formControlName="SelectHeara2">
-										<option *ngFor="let sh of SelectHearotRes2" value="{{ sh.decc }}">{{ sh.decc }}
-										</option>
-									</select>
-								</form>
-							</div>
-						</div> -->
-
 						<form [formGroup]="form" (keyup)="HearaForOrder2()"
-							*ngIf="this._ss.CustomerInformation.CustChangeCss5 !== '1'">
+							*ngIf="this._ss.CustomerInformation.CustChangeCss5 !== '1' || !SelectHearotRes2.length">
 							<div class="order-step__block-row">
 								<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
 									{{ this._ss.HearotHeadForTeuda[1]?.NewHeadLine }}

@@ -138,4 +138,9 @@ export class UtilService {
 		// Return the pin as a string with leading zeros
 		return pin.toString().padStart(6, '0');
 	}
+
+	switchOppositeRoundBrackets(str:string){
+		const regex = /\)([^()]+)\(/g;
+		return str.replace(regex, (match) =>   match[match.length - 1] + match.slice( 1, match.length-1) + match[0]);
+	}
 }

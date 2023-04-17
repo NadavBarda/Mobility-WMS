@@ -9,7 +9,7 @@
     display: flex;
 }
 
-.date{
+.date {
     height: 48px;
 }
 
@@ -20,13 +20,7 @@
 .order-product__item-count {
     display: flex;
     align-items: center;
-}
-
-@media screen and (max-width:400px) {
-    .order-product__item-count {
-        flex-direction: column;
-
-    }
+    gap: 0.3rem;
 }
 
 .order-product__item-count-info {
@@ -63,4 +57,23 @@
     line-height: 16px;
     letter-spacing: 0;
     text-align: right;
+}
+
+@media (min-width: 768px) {
+
+    .order-product__item-count-number {
+        font-size: 20px;
+        line-height: 20px;
+    }
+
+    .order-product__item-count-info {
+        font-size: 20px;
+        line-height: 20px;
+        width: 21px;
+        height: 21px;
+    }
+}
+
+.order-product__item-count-number_red {
+    color: var(--main-color);
 }
