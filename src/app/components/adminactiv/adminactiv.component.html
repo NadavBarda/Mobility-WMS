@@ -18,7 +18,7 @@
         </div>
       </div>
 
-      <div class="report-table__row">
+      <div class="report-table__row" >
         <div style="width: 99%; margin: auto;">
 
           <table style="width: 99%;margin: auto; ">
@@ -29,7 +29,7 @@
                   <button (click)="FilterSearches()" style="height: 30px;font-size: 20px;" >אישור </button>
                 </th> -->
               <th>
-                <form [formGroup]="form" (change)="AgentReports()">
+                <form [formGroup]="form" (change)="AgentReports()" *ngIf="isAdmin">
                   <div style="margin-bottom: 5px;">בחר סוכן</div>
                   <select formControlName="Agent" style="height: 30px;">
                     <option value="all"> הכל</option>

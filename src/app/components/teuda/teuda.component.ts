@@ -21,7 +21,7 @@ type Heara = { text: string; id: number };
 	styleUrls: ['./teuda.component.scss'],
 })
 export class TeudaComponent implements OnInit, OnDestroy {
-	constructor(private router: Router, private _fb: FormBuilder, public _ss: StoreService, public _online: OnlineStatusService, private dialog: MatDialog, private _util:UtilService) {}
+	constructor(private router: Router, private _fb: FormBuilder, public _ss: StoreService, public _online: OnlineStatusService, private dialog: MatDialog, private _util: UtilService) {}
 
 	public AllOrder = [];
 	public AllOrderSwitch;
@@ -1170,11 +1170,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TeudaTotalSum = 0;
 						order.TeudaProfit = this.TotalSumOAllOrderProfit;
 						order.TeudaSupplyDate = this.SupplyDateTeuda;
-						order.TeudaVat = this._ss.OneClientInfo.CustVat;
+						order.TeudaVat = this._ss.OneClientInfo?.CustVat || 0;
 						order.TeudaDiscount = 0;
 						order.TeudaAgent = this._ss.AgentIdConnected;
 						order.CartId = 0;
-						order.Client_Name = this._util.removeProblematicCharacters(this._ss.OneClientInfo.Client_Name || '');
+						order.Client_Name = this._util.removeProblematicCharacters(this._ss.OneClientInfo?.Client_Name || '');
 						order.Arizot = order.TeudaPackQuantity;
 						order.Amount = order.TeudaQuantity;
 						order.User_Name = this._ss.UserNameConnected;
@@ -1190,19 +1190,16 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TeudaRemark3 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder3 || '');
 						order.TeudaRemark4 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder4 || '');
 						order.TeudaRemark5 = this._util.removeProblematicCharacters(order.TeudaRemark5 || ''); // For CopyRemark == 1
-						order.TeudaDeliveryAddr = this._util.removeProblematicCharacters(this._ss.OneClientInfo.Address || '');
-						order.TeudaDeliveryCity = this._util.removeProblematicCharacters(this._ss.OneClientInfo.CustCity || '');
+						order.TeudaDeliveryAddr = this._util.removeProblematicCharacters(this._ss.OneClientInfo?.Address || '');
+						order.TeudaDeliveryCity = this._util.removeProblematicCharacters(this._ss.OneClientInfo?.CustCity || '');
 						order.TeudaRef = '';
 						order.TeudaCompany = '';
 						order.TeudaUnitPerPack = order.ItemPack;
-						// order.IfChangePriceOrDisc = 0
 						order.TotalLines = this.AllOrder.length;
 						order.PicName = order.ItemPicName;
 						order.Stock = order.Stock;
 						order.Longitude = this.long;
 						order.Latitude = this.alt;
-						order.TeudaUnitPerPack = order.ItemPack;
-						order.ItemBarcode = order.ItemBarcode;
 						order.TeudaTypeName = this._ss.DocTypeName;
 						order.TeudaCompany = this._ss.OneClientInfo.company;
 						order.Tve = this._ss.VersionNumber;
@@ -1219,19 +1216,33 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						if (this.isLeasingOrder) {
 							order.TeudaRemark3 = this.mikum;
 						}
+
+						if (this._ss.CustomerInformation.SendDiscount === '1') {
+							if (order.ChangeDiscount) {
+								order.TeudaItemDiscount = order.ChangeDiscount;
+							}
+
+							if (order.PriceInInput) {
+								order.TeudaPrice = order.PriceInInput;
+							}
+
+							if (order.IfChangePriceOrDisc === 1) {
+								order.TeudaItemDiscount = 0;
+							}
+						}
 					}
 
 					for (let x = 0; x < this.AllOrder.length; x++) {
 						const order = this.AllOrder[x];
 
 						order.TeudaTotalSumBrouto = this.TotalSumOAllOrder;
-						order.TeudaDiscount = this._ss.OneClientInfo.CustDiscount;
-						let y = 100 - this._ss.OneClientInfo.CustDiscount;
+						order.TeudaDiscount = this._ss.OneClientInfo?.CustDiscount || 0;
+						let y = 100 - this._ss.OneClientInfo?.CustDiscount || 0;
 						y *= this.TotalSumOAllOrder;
 						y /= 100;
 						order.TeudaTotalSumBeforeVat = y;
 
-						let z = this._ss.OneClientInfo.CustVat / 100;
+						let z = (this._ss.OneClientInfo?.CustVat || 0) / 100;
 						z *= order.TeudaTotalSumBeforeVat;
 						order.TeudaTotalSumVat = z;
 						order.TeudaTotalSum = order.TeudaTotalSumBeforeVat + order.TeudaTotalSumVat;
@@ -1271,6 +1282,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							if (order.IfChangePriceOrDisc === 1) {
 								order.TeudaItemDiscount = 0;
 							}
+						} else {
+							order.hasSendDiscount1 = false;
 						}
 					}
 
