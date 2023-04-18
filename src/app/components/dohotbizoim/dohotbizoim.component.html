@@ -79,7 +79,7 @@
 					<div
 						class="report-dashboard__item report-dashboard__item_products col"
 						*ngIf="hasBrandsTablesAndQuery && !_ss.blockPaths['reports/brands']"
-						(click)="router.navigate(['reports/brands'])">
+						(click)="router.navigate(['reports','brands'])">
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
 						</div>
@@ -125,7 +125,7 @@
 					</div>
 					<div
 						class="report-dashboard__item report-dashboard__item_products col"
-						(click)="router.navigate(['reports/group-sales'])"
+						(click)="router.navigate(['reports','group-sales'])"
 						*ngIf="(_ss.CustomerInformation.ReportsOptions === '1' || _ss.CustomerInformation.ReportsOptions === '3') && !_ss.blockPaths['reports/group-sales']">
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
@@ -143,12 +143,21 @@
 					</div>
 					<div
 						class="report-dashboard__item report-dashboard__item_products col"
-						(click)="router.navigate(['reports/agent-sales-products-quantities'])"
+						(click)="router.navigate(['reports','agent-sales-products-quantities'])"
 						*ngIf="hasAgentSalesProductsQuantitiesDates && !_ss.blockPaths['reports/agent-sales-products-quantities']">
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
 						</div>
 						<span class="report-dashboard__item-text">ביצועים מכירות לפי פריטים</span>
+					</div>
+					<div
+						class="report-dashboard__item report-dashboard__item_products col"
+						(click)="router.navigate(['activ'])"
+						*ngIf="!_ss.blockPaths['activ']">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">ביקורים</span>
 					</div>
 				</div>
 			</div>

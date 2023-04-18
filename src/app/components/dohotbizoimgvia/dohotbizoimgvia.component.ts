@@ -141,6 +141,8 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 	gviaAdminRes = [];
 	totalSumMonths = 0;
 
+	anyGvia = false;
+
 	async handleGetAdminStats() {
 		const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimGviaCustomAgent(ag.AgentID).pipe(catchError(err => of({}))));
 
@@ -152,16 +154,22 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 				takeUntil(this.destroy$),
 			)
 			.subscribe({
-				next: partialResults => {
+				next: (partialResults:any) => {
 					this.gviaAdminRes = this.gviaAdminRes.concat(partialResults);
+
+					this.anyGvia ||= partialResults.recordset && partialResults.recordset.length
 				},
 				complete: () => {
 					console.log({ result: this.gviaAdminRes });
 
-					// too much work to replace the old endpoint in all servers, instead we sum it up here //
-					const i = this.gviaAdminRes[0].recordset[0].yy1 === new Date().getFullYear().toString() ? 0 : 1;
+					if (this.anyGvia){
 
-					this.Bizoim = this.gviaAdminRes.reduce((p, c) => {
+
+						// too much work to replace the old endpoint in all servers, instead we sum it up here //
+
+						const i = this.gviaAdminRes[0].recordset[0].yy1 === new Date().getFullYear().toString() ? 0 : 1;
+
+						this.Bizoim = this.gviaAdminRes.reduce((p, c) => {
 						if (!p.length) {
 							return [c.recordset[i]];
 						}
@@ -173,6 +181,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 						return p;
 					}, []);
+				}
 
 					this.loading = false;
 				},
@@ -237,7 +246,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 	}
 
 	public YearCompany = [];
-	public SelectedYear;
+	public SelectedYear = [];
 	async SeeOneYear(Year) {
 		this.First = false;
 		this.Second = true;

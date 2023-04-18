@@ -14,7 +14,7 @@ import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
 import { UtilService } from 'src/app/services/util.service';
-import { IndexedDBService } from 'src/app/services/indexed-db.service';
+// import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 @Component({
 	selector: 'app-products',
