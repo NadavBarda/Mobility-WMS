@@ -125,7 +125,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	groupSort = new FormControl('1');
 
 	// isTestEnv = true
-	isTestEnv = location.href.includes('test.mobilityltd');
+	isTestEnv = false;
+	// isTestEnv = location.href.includes('test.mobilityltd');
 	performance = this._ss.performance;
 
 	profitNumber = 0;
@@ -1948,18 +1949,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const shouldSkipCharacter = (str: string): boolean => ['/', 'r', 'x', '+', '-', '*', '.'].includes(str);
 
 		for (let x = 0; x < this.AllProductsSearch.length; x++) {
-			this.AllProductsSearch[x].Product_NameFilterd = this.AllProductsSearch[x].Product_Name.toLowerCase();
-			this.AllProductsSearch[x].ProductIdFilterd = this.AllProductsSearch[x].ProductId.toLowerCase();
+			const product = this.AllProductsSearch[x]
+			if (product.Product_Name){
+				product.Product_NameFilterd = product.Product_Name.toLowerCase();
+			} else {
+				console.log({productWithoutName:product});
+			}
+			if (product.ProductId){
+				product.ProductIdFilterd = product.ProductId.toLowerCase();
+			} else {
 
-			for (let y = 0; y < this.AllProductsSearch[x].Product_NameFilterd.length; y++) {
-				if (shouldSkipCharacter(this.AllProductsSearch[x].Product_NameFilterd.toString().slice(y, y + 1))) {
-					this.AllProductsSearch[x].Product_NameFilterd = this.AllProductsSearch[x].Product_NameFilterd.slice(0, y) + this.AllProductsSearch[x].Product_NameFilterd.slice(y + 1);
+				console.log({productWithoutID:product});
+			}
+
+			for (let y = 0; y < product.Product_NameFilterd?.length; y++) {
+				if (shouldSkipCharacter(product.Product_NameFilterd.toString().slice(y, y + 1))) {
+					product.Product_NameFilterd = product.Product_NameFilterd.slice(0, y) + product.Product_NameFilterd.slice(y + 1);
 				}
 			}
 
-			for (let y = 0; y < this.AllProductsSearch[x].ProductIdFilterd.length; y++) {
-				if (shouldSkipCharacter(this.AllProductsSearch[x].ProductIdFilterd.toString().slice(y, y + 1))) {
-					this.AllProductsSearch[x].ProductIdFilterd = this.AllProductsSearch[x].ProductIdFilterd.slice(0, y) + this.AllProductsSearch[x].ProductIdFilterd.slice(y + 1);
+			for (let y = 0; y < product.ProductIdFilterd?.length; y++) {
+				if (shouldSkipCharacter(product.ProductIdFilterd.toString().slice(y, y + 1))) {
+					product.ProductIdFilterd = product.ProductIdFilterd.slice(0, y) + product.ProductIdFilterd.slice(y + 1);
 				}
 			}
 		}

@@ -196,15 +196,17 @@
 							<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 						</div>
 					</div>
-					<div
-						class="filter-sort__row"
-						*ngIf="windowWidth < 768 && (!ItemExtraOne.length || (isB2BAgent && (_ss.CustomerInformation.ProductsFilterRow === '1' || _ss.CustomerInformation.ProductsFilterRow === '2')))"
-						(click)="handleFilterButton('popularOrAll')"
-					>
-						<span class="filter-sort__row-name">{{ LastBoughtOn ? (windowWidth < 900 ? 'מוצרים' : 'כל המוצרים') : 'פופולרי' }}</span>
-						<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+					<!-- *ngIf="windowWidth < 768 && ( (isB2BAgent && (_ss.CustomerInformation.ProductsFilterRow === '1' || _ss.CustomerInformation.ProductsFilterRow === '2')))" -->
+					<div class="filter-sort__row" *ngIf="windowWidth < 768" (click)="handleFilterButton('popularOrAll')">
+						<span class="filter-sort__row-name">
+							<img *ngIf="LastBoughtOn; else popularImg" src="/assets/images/pngs/all products.png" />
+							<ng-template #popularImg>
+								<img src="/assets/images/pngs/popular.png" />
+							</ng-template>
+						</span>
+						<!-- <div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
 							<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
-						</div>
+						</div> -->
 					</div>
 					<div class="filter-sort__row" *ngIf="windowWidth < 768 && isB2BAgent && _ss.CustomerInformation.ProductsFilterRow === '1'" (click)="SanenChecked('חדש')">
 						<span class="filter-sort__row-name">חדש</span>
@@ -223,16 +225,19 @@
 						*ngIf="windowWidth < 768 && (!isB2BAgent || (_ss.CustomerInformation.ProductsFilterRow !== '1' && _ss.CustomerInformation.ProductsFilterRow !== '2'))"
 					>
 						<div class="filter-sort__row-block" (click)="OpenSanen()" *ngIf="ItemExtraOne && ItemExtraOne.length">
-							<span class="filter-sort__row-name">סנן</span>
+							<img src="/assets/images/pngs/order.png" alt="photo" />
+							<!-- <span class="filter-sort__row-name">סנן</span>
 							<div class="filter-sort__row-img image">
 								<img src="/assets/images/filters/filter.svg" alt="photo" />
-							</div>
+							</div> -->
 						</div>
 						<div class="filter-sort__row-block filter-sort__row-block_active" [attr.data-show-before]="!!ItemExtraOne && !!ItemExtraOne.length" (click)="showHideSortPopup(true, 'remember')">
-							<span class="filter-sort__row-name">מיין</span>
+							<img src="/assets/images/pngs/filter.png" alt="photo" />
+
+							<!-- <span class="filter-sort__row-name">מיין</span>
 							<div class="filter-sort__row-img image">
 								<img src="/assets/images/filters/arrows.svg" alt="photo" />
-							</div>
+							</div> -->
 						</div>
 					</div>
 					<div class="filter-sort__box" *ngIf="windowWidth >= 768">
@@ -2702,7 +2707,7 @@
 										class="order-product__item-count order-product__item-count_margin bigger-font"
 										(click)="openSelectMlay(2 * idx + +i)"
 										[ShowMlay]="ShowMlay[2 * idx + +i]"
-										style="align-items:initial;"
+										style="align-items: initial"
 									></app-stock-flag>
 								</div>
 								<div

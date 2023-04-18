@@ -145,7 +145,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 							}
 							this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
 							// replace "" if exists in string. might be unnecessarily complex
-							this.AllClients[y].string.Exit &&= this.AllClients[y].string.Exit.replaceAll('"','')
+							this.AllClients[y].string.Exit &&= this.AllClients[y].string.Exit.replaceAll('"', '');
 						}
 					}
 
