@@ -8,12 +8,23 @@ import { decompress } from 'lz-string';
 import { BehaviorSubject, debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { AllClients } from 'src/app/Interfaces/all-clients';
 
+const TEUDA_TYPES = {
+	'11': 'הזמנה',
+	'170': 'הזמנה',
+	'171': 'הזמנה',
+	'172': 'הזמנה',
+	'74': 'ת. החזרה',
+	'7': 'הצעת מחיר',
+	'88': 'הזמנה משריון',
+	'17': 'הזמנת רכש',
+} as const;
+
 @Component({
 	selector: 'app-mobilitydashbord',
 	templateUrl: './mobilitydashbord.component.html',
 	styleUrls: ['./mobilitydashbord.component.scss'],
 })
-export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewInit {
+export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
 
 	form: FormGroup;
@@ -91,12 +102,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewIn
 
 	canDeleteTeudaInOneQueryAndPermanently = false;
 
-	// @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
-
 	ngOnInit(): void {
 		this._ss.OneClientInfoDebt = null;
-
-		// this.isAutoluxb2bDashboard = true;
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -118,7 +125,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewIn
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		// I bet this can be refactored to if one statemnt, but i'm too lazy for it right now
+		//TODO refactor to one if statement
 		if (
 			this.Admin === 'true' ||
 			this._ss.CustomerInformation.AgentSeeDashboard === '1' ||
@@ -183,9 +190,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewIn
 		window.scrollTo(0, 0);
 
 		// check if has updated delete query
-		this._ss.permanentlyDeleteTeudaFromBothOneStringAndTeuda().subscribe({next:res=>{
-			this.canDeleteTeudaInOneQueryAndPermanently = true;
-		}})
+		this._ss.permanentlyDeleteTeudaFromBothOneStringAndTeuda().subscribe({
+			next: res => {
+				this.canDeleteTeudaInOneQueryAndPermanently = true;
+			},
+		});
 
 		if (this._ss.CustomerInformation.Submanagers == '1') {
 			if (!this._ss.agentsOfSubmanager.length) {
@@ -226,19 +235,21 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewIn
 				for (let i = 0; i < this.autoluxDisplayArray.length; i++) {
 					let counter = 0;
 
-					const { CARNUM, ORDNAME, MIKUM } = this.autoluxDisplayArray[i];
+					const { CARNUM, LEASINGORDER, CONFIRMNUM, MIKUM } = this.autoluxDisplayArray[i];
 
 					const CARNUMWithoutSpaces = (CARNUM || '').replace(/\s/g, '').toLowerCase(),
-						ORDNAMEWithoutSpaces = (ORDNAME || '').replace(/\s/g, '').toLowerCase(),
+						LEASINGORDERWithoutSpaces = (LEASINGORDER || '').replace(/\s/g, '').toLowerCase(),
+						CONFIRMNUMWithoutSpaces = (CONFIRMNUM || '').replace(/\s/g, '').toLowerCase(),
 						MIKUMWithoutSpaces = (MIKUM || '').replace(/\s/g, '').toLowerCase(),
-						allStrings = typeof CARNUMWithoutSpaces === 'string' && typeof ORDNAMEWithoutSpaces === 'string' && typeof MIKUMWithoutSpaces === 'string';
+						allStrings = typeof CARNUMWithoutSpaces === 'string' && typeof LEASINGORDERWithoutSpaces === 'string' && typeof MIKUMWithoutSpaces === 'string';
 
 					// V8 optimizes this if statement, maybe
 					if (allStrings) {
 						for (let j = 0; j < splitValue.length; j++) {
 							if (
 								(CARNUMWithoutSpaces && CARNUMWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-								(ORDNAMEWithoutSpaces && ORDNAMEWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+								(LEASINGORDERWithoutSpaces && LEASINGORDERWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+								(CONFIRMNUMWithoutSpaces && CONFIRMNUMWithoutSpaces.indexOf(splitValue[j]) > -1) ||
 								(MIKUMWithoutSpaces && MIKUMWithoutSpaces.indexOf(splitValue[j]) > -1)
 							) {
 								counter++;
@@ -347,15 +358,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewIn
 		this.document.body.classList.remove('no-scroll');
 	}
 
-	ngAfterViewInit(): void {
-		// const [header,filterRow] = document.querySelectorAll('header, .filter-row')
-		// let height = header.getBoundingClientRect().height
-		// if (filterRow){
-		// 	height += filterRow.getBoundingClientRect().height
-		// }
-		// this.tableHeight = height + 'px'
-	}
-
 	shouldClientCardPopupShow = false;
 
 	openClientCardPopup(teuda) {
@@ -411,37 +413,24 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewIn
 				const companiesSet = new Set();
 
 				for (let x = 0; x < this.Teudot.length; x++) {
-					companiesSet.add(this.Teudot[x].Company);
+					const teuda = this.Teudot[x];
+					companiesSet.add(teuda.Company);
 
-					if (this.Teudot[x].TeudaType === 11 || this.Teudot[x].TeudaType === 170 || this.Teudot[x].TeudaType === 171 || this.Teudot[x].TeudaType === 172) {
-						this.Teudot[x].TeudaTypeName = 'הזמנה';
-					}
-					if (this.Teudot[x].TeudaType === 74) {
-						this.Teudot[x].TeudaTypeName = 'ת. החזרה';
-					}
-					if (this.Teudot[x].TeudaType === 7) {
-						this.Teudot[x].TeudaTypeName = 'הצעת מחיר';
-					}
-					if (this.Teudot[x].TeudaType === 88) {
-						this.Teudot[x].TeudaTypeName = 'הזמנה משריון';
-					}
-					if (this.Teudot[x].TeudaType === 17) {
-						this.Teudot[x].TeudaTypeName = 'הזמנת רכש';
-					}
+					teuda.TeudaTypeName = TEUDA_TYPES[teuda.TeudaType];
 
 					if (this.SeeTrucks === '1') {
 						for (let y = 0; y < this.LocalSaveTrucksSent.length; y++) {
-							if (this.Teudot[x].TeudaNum === this.LocalSaveTrucksSent[y].TeudaNum) {
-								if (this.Teudot[x].TruckNum === '') {
-									this.Teudot[x].TruckNum = this.LocalSaveTrucksSent[y].TruckNum;
+							if (teuda.TeudaNum === this.LocalSaveTrucksSent[y].TeudaNum) {
+								if (teuda.TruckNum === '') {
+									teuda.TruckNum = this.LocalSaveTrucksSent[y].TruckNum;
 								}
 							}
 						}
 					}
 
-					this.Doc.add(this.Teudot[x].TeudaTypeName);
-					this.AgentSet.add(this.Teudot[x].AgentID);
-					this.statusSet.add(this.Teudot[x].Status);
+					this.Doc.add(teuda.TeudaTypeName);
+					this.AgentSet.add(teuda.AgentID);
+					this.statusSet.add(teuda.Status);
 				}
 
 				this.HasMultipleCompanys = companiesSet.size > 1;
@@ -506,23 +495,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewIn
 				const companiesSet = new Set();
 
 				for (let x = 0; x < this.Teudot.length; x++) {
-					companiesSet.add(this.Teudot[x].Company);
+					const teuda = this.Teudot[x];
+					companiesSet.add(teuda.Company);
 
-					if (this.Teudot[x].TeudaType === 11 || this.Teudot[x].TeudaType === 170 || this.Teudot[x].TeudaType === 171 || this.Teudot[x].TeudaType === 172) {
-						this.Teudot[x].TeudaTypeName = 'הזמנה';
-					}
-					if (this.Teudot[x].TeudaType === 74) {
-						this.Teudot[x].TeudaTypeName = 'ת. החזרה';
-					}
-					if (this.Teudot[x].TeudaType === 7) {
-						this.Teudot[x].TeudaTypeName = 'הצעת מחיר';
-					}
-					if (this.Teudot[x].TeudaType === 88) {
-						this.Teudot[x].TeudaTypeName = 'הזמנה משריון';
-					}
-					if (this.Teudot[x].TeudaType === 17) {
-						this.Teudot[x].TeudaTypeName = 'הזמנת רכש';
-					}
+					teuda.TeudaTypeName = TEUDA_TYPES[teuda.TeudaType];
 
 					if (this.SeeTrucks === '1') {
 						for (let y = 0; y < this.LocalSaveTrucksSent.length; y++) {
@@ -611,15 +587,15 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewIn
 			this.Teudot = this.Teudot.filter(td => new Date(td[dateToSearch]).getTime() >= new Date(FromDate).getTime() && new Date(td[dateToSearch]).getTime() <= new Date(ToDate).getTime() + day);
 		}
 
-		if (DocType && DocType.length) {
+		if (DocType?.length) {
 			this.Teudot = this.Teudot.filter(td => DocType.includes(td.TeudaTypeName));
 		}
 
-		if (Agent && Agent.length) {
+		if (Agent?.length) {
 			this.Teudot = this.Teudot.filter(td => Agent.includes(td.AgentID));
 		}
 
-		if (Status && Status.length) {
+		if (Status?.length) {
 			this.Teudot = this.Teudot.filter(td => Status.includes(td.Status));
 		}
 
@@ -941,36 +917,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewIn
 						alert('ישנה תקלה בשרת, אנא נסו שנית מאוחר יותר');
 					} else {
 						this.shouldShowButtonRow = false;
-						// this.shouldAllowClosingPopup = false
 						this.dateEdittedSuccessfullyMsg = 'נתונים עודכנו בהצלחה!';
-						// body.TeudaNum = this.TDataOneStringChangeStatusTeudaNum
-						//   this._ss.changeSupplyDateTDataOneString(body).subscribe((res:any)=>{
-						//     if (res == "RequestError"){throw new Error("");}else {
-
-						//       const jsond = JSON.parse(res)
-						//       if (!jsond?.rowsAffected[0]){
-						//         alert('ישנה תקלה בשרת, אנא נסו שנית מאוחר יותר')
-						//       } else {
-						//         for (const prd of this.ProductsToEdit) {
-						//           prd.TeudaSupplyDate = prd.TeudaSupplyDateOriginal = TeudaSupplyDate
-						//         }
-						//       }
-						//     }},
-						//   err=>{
-						//     this._ss.changeSupplyDateTDataOneString(body).subscribe((res:any)=>{
-						//       if (!res?.rowsAffected[0]){
-						//         alert('ישנה תקלה בשרת, אנא נסו שנית מאוחר יותר')
-						//       } else {
-						//         this.shouldShowButtonRow = false
-						//       this.shouldAllowClosingPopup = false
-						//       this.dateEdittedSuccessfullyMsg = 'נתונים עודכנו בהצלחה!'
-						//       for (const prd of this.ProductsToEdit) {
-						//         prd.TeudaSupplyDate = prd.TeudaSupplyDateOriginal = TeudaSupplyDate
-						//     }
-						//   }}, err=>{
-						//     alert('ישנה תקלה בשרת, אנא נסו שנית מאוחר יותר')
-						//   })
-						// })
 					}
 				}
 			},
@@ -1005,9 +952,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewIn
 	messageToShowAfterDelete = 'מחיקת תעודה הינה בלתי הפיכה. להמשיך?';
 
 	deleteTeudaFromTeudaTable() {
-		if (this.canDeleteTeudaInOneQueryAndPermanently){
+		if (this.canDeleteTeudaInOneQueryAndPermanently) {
 			this.permanentlyDeleteTeuda();
-			return
+			return;
 		}
 		this._ss.deleteTeudaFromTeudaTable(this.TeudaNumToEdit).subscribe(
 			res => {
@@ -1038,14 +985,16 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy, AfterViewIn
 		);
 	}
 
-	permanentlyDeleteTeuda(){
-		this._ss.permanentlyDeleteTeudaFromBothOneStringAndTeuda(this.TDataOneStringChangeStatusTeudaNum,this.TeudaNumToEdit)
-		.subscribe({next:res=>{
-			this.EditTrueFalse = this.shouldShowTeudaAlreadyChangedPopup = false;
-			this.shouldAllowClosingPopup = true;
-			this.Teudot = this.Teudot.filter(td => td.TeudaNewNum != this.TeudaNumToEdit);
-			this.messageToShowAfterDelete = 'תעודה נמחקה, ניתן לסגור את החלון.';
-		},error:err=>{}})
+	permanentlyDeleteTeuda() {
+		this._ss.permanentlyDeleteTeudaFromBothOneStringAndTeuda(this.TDataOneStringChangeStatusTeudaNum, this.TeudaNumToEdit).subscribe({
+			next: res => {
+				this.EditTrueFalse = this.shouldShowTeudaAlreadyChangedPopup = false;
+				this.shouldAllowClosingPopup = true;
+				this.Teudot = this.Teudot.filter(td => td.TeudaNewNum != this.TeudaNumToEdit);
+				this.messageToShowAfterDelete = 'תעודה נמחקה, ניתן לסגור את החלון.';
+			},
+			error: err => {},
+		});
 	}
 
 	deleteProductFromTeuda(e: Event, ProductId) {

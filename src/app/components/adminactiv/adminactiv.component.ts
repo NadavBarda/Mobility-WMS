@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
+import { UtilService } from 'src/app/services/util.service';
 
 @Component({
 	selector: 'app-adminactiv',
@@ -11,16 +12,16 @@ import { BaseComponent } from '../base-component/base.component';
 	styleUrls: ['./adminactiv.component.scss'],
 })
 export class AdminactivComponent extends BaseComponent implements OnInit {
-	constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder) {
+	constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService) {
 		super(_ss);
 	}
 
 	public form: FormGroup;
-	showActivityProducts = true;
+	// showActivityProducts = true;
 	burgerMenu = false;
 	burgerMenuNoScroll = false;
 	headerAbsolute = false;
-	showLogoutPopup = false;
+	// showLogoutPopup = false;
 
 	public Agents;
 	public AllClients;
@@ -31,6 +32,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	public Names = [];
 
 	isAdmin = location.pathname.includes('admin');
+	hasString = false;
+	hasReasonVisitText = false;
 
 	ngOnInit(): void {
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
@@ -51,6 +54,9 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 			this._ss.GetAllReportsAdmin().subscribe(res => {
 				this.AllClients = res;
 				this.AllClients = this.AllClients.recordset;
+				if (!this.isAdmin) {
+					this.AllClients = this.AllClients.filter(ac => ac.AgentID === this._ss.AgentIdConnected);
+				}
 
 				if (localStorage.getItem('AllClients') !== null) {
 					this.AllClientsName = decompress(localStorage.getItem('AllClients'));
@@ -67,10 +73,6 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 					this.AllClientsSearch = this.AllClients;
 
-					if (!this.isAdmin) {
-						this.AllClientsSearch = this.AllClients = this.AllClients.filter(ac => ac.AgentID === this._ss.AgentIdConnected)
-					}
-					
 					for (let x = 0; x < this.AllClientsSearch.length; x++) {
 						let data = this.Dates.find(ob => ob.CreateDate.toString().slice(0, 10) === this.AllClientsSearch[x].CreateDate.toString().slice(0, 10));
 						if (data === undefined) {
@@ -85,9 +87,6 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 					}
 				}
 
-
-
-
 				if (this.isAdmin) {
 					this._ss.GetAllAgents().subscribe(res => {
 						this.Agents = res;
@@ -100,6 +99,10 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 				this.AllClients = res;
 				this.AllClients = this.AllClients.recordset;
 
+				if (!this.isAdmin) {
+					this.AllClients = this.AllClients.filter(ac => ac.AgentID === this._ss.AgentIdConnected);
+				}
+
 				await new Promise<void>(resolve => {
 					this._ss.GetAllReportsAgentReasons(1).subscribe({
 						next: (res: any) => {
@@ -111,10 +114,12 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 							if (reasons.length) {
 								for (const client of this.AllClients) {
 									if (client.DATAString) {
+										this.hasString = true;
 										const string = JSON.parse(client.DATAString);
 										const reason = reasons.find(rs => rs.rid === string.ResonVisitID);
 										if (reason) {
 											client.ResonVisitText = reason.rds;
+											this.hasReasonVisitText = true;
 										}
 									}
 								}
@@ -139,14 +144,13 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 								this.AllClients[y].ClientName = this.AllClientsName[x].Client_Name;
 							}
 							this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
+							// replace "" if exists in string. might be unnecessarily complex
+							this.AllClients[y].string.Exit &&= this.AllClients[y].string.Exit.replaceAll('"', '');
 						}
 					}
 
 					this.AllClientsSearch = this.AllClients;
 
-					if (!this.isAdmin) {
-						this.AllClientsSearch = this.AllClients = this.AllClients.filter(ac => ac.AgentID === this._ss.AgentIdConnected)
-					}
 					for (let x = 0; x < this.AllClientsSearch.length; x++) {
 						let data = this.Dates.find(ob => ob.CreateDate.toString().slice(0, 10) === this.AllClientsSearch[x].CreateDate.toString().slice(0, 10));
 						if (data === undefined) {
@@ -161,8 +165,6 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 						}
 					}
 				}
-
-
 
 				if (this.isAdmin) {
 					this._ss.GetAllAgents().subscribe(res => {
@@ -282,7 +284,28 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 		}
 	}
 
-	showHideLogoutPopup(value: boolean): void {
-		this.showLogoutPopup = value;
+	valuesObject = {
+		First: ['Client_Name', 'AgentID', 'ClientID', 'CreateDate', 'CreateDate', 'ResDesc', 'Remark', 'ResonVisitText'],
+	} as const;
+
+	translateForSort(value: typeof this.valuesObject[typeof screen][number], screen: keyof typeof this.valuesObject = Object.keys(this.valuesObject)[0] as keyof typeof this.valuesObject): void {
+		let i: number, arrayToSort: any[];
+
+		i = this.valuesObject[screen].findIndex(arr => arr === value);
+
+		if (screen === 'First') {
+			arrayToSort = this.AllClients;
+		}
+
+		if (i === undefined || i === -1) {
+			console.log('i should never show');
+			return;
+		}
+
+		this._util.sortWithIndex(value, i, arrayToSort);
 	}
+
+	// showHideLogoutPopup(value: boolean): void {
+	// 	this.showLogoutPopup = value;
+	// }
 }

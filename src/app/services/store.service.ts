@@ -82,7 +82,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V631.4';
+	VersionNumber = 'V631.5';
 
 	SaveTeudotDohot = null;
 
@@ -759,15 +759,14 @@ export class StoreService {
 
 	// get sales of agent per month - clients
 
-	getAgentsSalesWithClientsPerMonth(mm, YY, ag, cm, checkIfExistsInIndex?:boolean) {
+	getAgentsSalesWithClientsPerMonth(mm, YY, ag, cm, checkIfExistsInIndex?: boolean) {
+		const params: { checkIfExistsInIndex?: boolean } = {};
 
-		const params:{checkIfExistsInIndex?:boolean} = {}
-
-		if (checkIfExistsInIndex){
-			params.checkIfExistsInIndex = true
+		if (checkIfExistsInIndex) {
+			params.checkIfExistsInIndex = true;
 		}
 
-		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/agent-bizoim-client-month/${mm}/${YY}/${ag}/${cm}`, {params});
+		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/agent-bizoim-client-month/${mm}/${YY}/${ag}/${cm}`, { params });
 	}
 
 	//==============================================================================================================================================>
@@ -1282,7 +1281,7 @@ export class StoreService {
 	}
 
 	// Tzur agencies (צור סוכנויות) allocations הקצאות סוכן
-	getAllotcationReports(){
+	getAllotcationReports() {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-allocations/admin`);
 	}
 

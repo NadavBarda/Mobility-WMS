@@ -59,7 +59,7 @@
       ],
       "rules": {
         "prettier/prettier": [
-          "warning",
+          "warn",
           {
             "parser": "angular",
             "endOfLine": "auto"

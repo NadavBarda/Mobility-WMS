@@ -86,6 +86,14 @@
 	}
 }
 
+@media screen and (max-width: 768px) {
+	.order-filters {
+		&__row {
+			padding: 15px 10px;
+		}
+	}
+}
+
 .order-sort__row {
 	direction: rtl;
 	display: flex;
@@ -1541,7 +1549,7 @@
 			overflow-x: auto;
 			white-space: nowrap;
 			width: fit-content;
-			margin:auto;
+			margin: auto;
 		}
 
 		td,
@@ -2427,9 +2435,8 @@ input:disabled {
 	max-width: 96vw;
 }
 
-
-@media screen and (min-width:768px){
-	.product-detail__item-price-row{
+@media screen and (min-width: 768px) {
+	.product-detail__item-price-row {
 		justify-content: space-evenly;
 	}
 }
