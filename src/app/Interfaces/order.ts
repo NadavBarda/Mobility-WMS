@@ -34,4 +34,7 @@ export interface Order {
 	TeudaNum: string;
 	TeudaCreateDate: string;
 	TeudaTotalRow: number;
+	ClientId: string;
+	DocType: number;
+	Company: number;
 }
