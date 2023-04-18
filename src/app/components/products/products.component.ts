@@ -22,10 +22,13 @@ import { UtilService } from 'src/app/services/util.service';
 	styleUrls: ['./products.component.scss'],
 })
 export class ProductsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder,
-		private dialog: MatDialog, private _util: UtilService,
-		//  public _idb:IndexedDBService
-		 ) {}
+	constructor(
+		public _ss: StoreService,
+		private router: Router,
+		private _fb: FormBuilder,
+		private dialog: MatDialog,
+		private _util: UtilService, //  public _idb:IndexedDBService
+	) {}
 
 	form: FormGroup;
 	AllProductsSearch = [];
@@ -1949,17 +1952,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const shouldSkipCharacter = (str: string): boolean => ['/', 'r', 'x', '+', '-', '*', '.'].includes(str);
 
 		for (let x = 0; x < this.AllProductsSearch.length; x++) {
-			const product = this.AllProductsSearch[x]
-			if (product.Product_Name){
+			const product = this.AllProductsSearch[x];
+			if (product.Product_Name) {
 				product.Product_NameFilterd = product.Product_Name.toLowerCase();
 			} else {
-				console.log({productWithoutName:product});
+				console.log({ productWithoutName: product });
 			}
-			if (product.ProductId){
+			if (product.ProductId) {
 				product.ProductIdFilterd = product.ProductId.toLowerCase();
 			} else {
-
-				console.log({productWithoutID:product});
+				console.log({ productWithoutID: product });
 			}
 
 			for (let y = 0; y < product.Product_NameFilterd?.length; y++) {
@@ -4900,7 +4902,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.handleTeudaCreateDate();
 
 					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-
 				}
 			} else {
 				const quantitiesCheck = yehidotInput.value + order.TeudaPackQuantity * ItemPack;
