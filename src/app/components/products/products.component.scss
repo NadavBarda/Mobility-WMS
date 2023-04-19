@@ -86,14 +86,6 @@
 	}
 }
 
-@media screen and (max-width: 768px) {
-	.order-filters {
-		&__row {
-			padding: 15px 10px;
-		}
-	}
-}
-
 .order-sort__row {
 	direction: rtl;
 	display: flex;

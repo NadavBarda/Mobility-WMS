@@ -1157,6 +1157,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TeudaPrice = order.PermPrice;
 						order.TeudaItemNetPrice = order.Price;
 
+						// mor yam - teudaprice = teudaitemnetprice
+
 						order.TeudaItemProfit = ((order.Price - order.CPP) / order.Price) * 100;
 						order.TeudaItemProfit = Math.min(order.TeudaItemProfit, 1000);
 

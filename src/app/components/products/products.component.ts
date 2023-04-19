@@ -5766,6 +5766,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.FormReset();
 	}
 
+	showHideSortAndDepartments(bool: boolean) {
+		this.showHideSortBlock(bool);
+		this.showHideDepartmentsPopup(bool);
+	}
+
 	showHideSortBlock(value: boolean): void {
 		this.filterSortActive = value;
 		this.filterSortBlock = value;

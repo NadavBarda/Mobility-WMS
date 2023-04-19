@@ -9,7 +9,11 @@
 		"watch": "ng build --watch --configuration development",
 		"test:unit": "ng test",
 		"test:e2e": "npx cypress open",
-		"lint": "ng lint"
+		"lint": "ng lint",
+		"build:zip-noassets": "ng b && 7z a -tzip ./dist/client-noassets.zip ./dist/client/*.*",
+		"build:zip-withassets": "ng b && 7z a -tzip ./dist/client-withassets.zip ./dist/client/*",
+		"send-file":"node ./postTestZipFile.js",
+		"build-and-send-testfile":"npm run build:zip-withassets && npm run send-file"
 	},
 	"private": true,
 	"dependencies": {
