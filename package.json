@@ -9,7 +9,8 @@
 		"watch": "ng build --watch --configuration development",
 		"test:unit": "ng test",
 		"test:e2e": "npx cypress open",
-		"lint": "ng lint"
+		"lint": "ng lint",
+		"build:zip": "ng b && 7z a -tzip ./dist/client-noassets.zip ./dist/client/*.*"
 	},
 	"private": true,
 	"dependencies": {

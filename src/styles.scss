@@ -969,11 +969,15 @@ a {
 .filter-sort__row {
   display: flex;
   align-items: center;
-  padding: 8px 12px;
+  padding: 10px 15px;
   border-radius: 40px;
   background: #E8E8E8;
   cursor: pointer;
   transition: all 0.3s;
+
+  // &.padding-small{
+  //   padding: 5px 8px;
+  // }
 }
 
 .filter-sort__row_active {
