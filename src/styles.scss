@@ -1739,6 +1739,10 @@ a {
   justify-content: space-evenly;
 }
 
+.justify-between {
+  justify-content: space-between;
+}
+
 snack-bar-container.snack-bar {
   background: var(--main-color);
   color: white;

@@ -17,6 +17,7 @@ import { specialPostBody, specialPatchBodyEdit, Special } from './../Interfaces/
 import { GroupSales } from '../components/group-sales-all/GroupSales';
 import { ClientGoals } from '../Interfaces/goals';
 import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
+import { LoginUser } from '../Interfaces/users';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -70,7 +71,7 @@ export class StoreService {
 
 	AllClientsTwoCompanys = [];
 
-	SeeTotalPrice;
+	SeeTotalPrice: string;
 
 	ShowAshraiOnHovot;
 
@@ -82,7 +83,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V631.6';
+	VersionNumber = 'V631.7';
 
 	SaveTeudotDohot = null;
 
@@ -230,7 +231,7 @@ export class StoreService {
 	//Login User (1) ---> (התחברות למערכת)
 
 	loginService(UserName, Password) {
-		return this.get(`mobil/user/login/${UserName}/${Password}`);
+		return this.get<LoginUser>(`mobil/user/login/${UserName}/${Password}`);
 	}
 
 	loginServiceDisconnected(UserName) {

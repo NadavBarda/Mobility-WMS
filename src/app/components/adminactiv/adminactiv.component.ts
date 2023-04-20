@@ -6,6 +6,25 @@ import { decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 import { UtilService } from 'src/app/services/util.service';
 
+type Active = {
+	VisitID: string;
+	ClientID: string;
+	CreateDate: string;
+	ResonID: string;
+	Remark: string;
+	ClientName: string;
+	Client_Name: string;
+	company: number;
+	Latitude: string;
+	Longitude: string;
+	ResDesc: string;
+	AgentID: string;
+	VisitTimeZone: string;
+	DATAString: string;
+	string?: any;
+	ResonVisitText?: string;
+};
+
 @Component({
 	selector: 'app-adminactiv',
 	templateUrl: './adminactiv.component.html',
@@ -34,6 +53,9 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	isAdmin = location.pathname.includes('admin');
 	hasString = false;
 	hasReasonVisitText = false;
+
+	isPopupOpen = false;
+	selectedActive: Active | null = null;
 
 	ngOnInit(): void {
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
@@ -67,6 +89,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 							this.AllClients[y].ClientId = this.AllClients[y].ClientID;
 							if (this.AllClientsName[x].ClientId === this.AllClients[y].ClientID) {
 								this.AllClients[y].Client_Name = this.AllClientsName[x].Client_Name;
+								this.AllClients[y].Client_Name = this.AllClientsName[x].ClientName;
 							}
 						}
 					}
@@ -282,6 +305,16 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 				}
 			}
 		}
+	}
+
+	openPopup(activ: Active) {
+		this.selectedActive = activ;
+		this.isPopupOpen = true;
+	}
+
+	handleClosePopup() {
+		this.isPopupOpen = false;
+		this.selectedActive = null;
 	}
 
 	valuesObject = {

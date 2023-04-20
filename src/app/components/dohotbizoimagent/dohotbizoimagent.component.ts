@@ -82,9 +82,14 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 			Company: ['', Validators.required],
 		});
 
-		this._ss.getAgentsSalesWithClientsPerMonth(0,0,0,0,true).pipe(takeUntil(this.destroy$)).subscribe({next:res=>{
-			this.hasMoreAccurateQuery = true
-		}})
+		this._ss
+			.getAgentsSalesWithClientsPerMonth(0, 0, 0, 0, true)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: res => {
+					this.hasMoreAccurateQuery = true;
+				},
+			});
 
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
@@ -149,11 +154,11 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 
 		this.loading = true;
 
-		const method = (mm, YY, ag, cm) =>  this.hasMoreAccurateQuery ? this._ss.getAgentsSalesWithClientsPerMonth(mm, YY, ag, cm) : this._ss.AdminAgentsSalesFourth(mm, YY, ag, cm)
+		const method = (mm, YY, ag, cm) => (this.hasMoreAccurateQuery ? this._ss.getAgentsSalesWithClientsPerMonth(mm, YY, ag, cm) : this._ss.AdminAgentsSalesFourth(mm, YY, ag, cm));
 
 		method(mm, YY, this._ss.AgentIdConnected, cm).subscribe(
 			(res: any) => {
-				this.monthly = res.recordset.filter(m => m.tot || m.ltot)
+				this.monthly = res.recordset.filter(m => m.tot || m.ltot);
 
 				for (let x = 0; x < this.monthly.length; x++) {
 					this.monthly[x].Client_Name = this.monthly[x].cn;
