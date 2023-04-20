@@ -1981,10 +1981,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	ShowTotal() {
-		if (this._ss.SeeTotalPrice === 1) {
-			this._ss.SeeTotalPrice = 0;
+		if (this._ss.SeeTotalPrice === '1') {
+			this._ss.SeeTotalPrice = '0';
 		} else {
-			this._ss.SeeTotalPrice = 1;
+			this._ss.SeeTotalPrice = '1';
 		}
 	}
 
@@ -6155,7 +6155,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			});
 		}, 100);
 
-		this.dialog.open(ProductInfoDialog, {
+		this.dialog.open(ProductInfoDialogComponent, {
 			data: { ap: this.testpop[0], CommentsProduct: this.CommentsProduct, ShowProfit: this.ShowProfit, loadingComments: true },
 			maxHeight: '80vh',
 		});
@@ -6683,12 +6683,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 }
 
 @Component({
-	selector: 'product-info-dialog',
+	selector: 'app-product-info-dialog',
 	templateUrl: 'product-info-dialog.component.html',
 	styleUrls: ['./products.component.scss'],
 })
-export class ProductInfoDialog {
-	constructor(public dialogRef: MatDialogRef<ProductInfoDialog>, @Inject(MAT_DIALOG_DATA) public data: any, public _ss: StoreService) {
+export class ProductInfoDialogComponent {
+	constructor(public dialogRef: MatDialogRef<ProductInfoDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any, public _ss: StoreService) {
 		setTimeout(() => {
 			this.data.loadingComments = false;
 		}, 2000);

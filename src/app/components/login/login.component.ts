@@ -26,7 +26,6 @@ export class LoginComponent implements OnInit {
 	public WrongPassOrName = false;
 	public AlreadyLogged = false;
 
-	public VerifyUser;
 	public online;
 
 	public Loading = false;
@@ -84,12 +83,12 @@ export class LoginComponent implements OnInit {
 	public Login(bool = false) {
 		this.AlreadyLogged = false;
 
-		if (this.isLocalhost && bool){
+		if (this.isLocalhost && bool) {
 			this.form.setValue({
-				AgentId:'17',
-			Password: '0',
-			CustomerNumber:'.30000',
-			})
+				AgentId: '17',
+				Password: '0',
+				CustomerNumber: '.30000',
+			});
 		}
 
 		const [customerNumberInput, agentIdInput, passwordInput] = ['CustomerNumber', 'AgentId', 'Password'].map(key => this.form.controls[key].value);
@@ -146,15 +145,13 @@ export class LoginComponent implements OnInit {
 
 				this._ss.loginService(agentIdInput, passwordInput).subscribe(
 					res => {
-						this.VerifyUser = res;
-
-						if (!this.VerifyUser.recordset.length) {
+						if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) {
 							this.WrongPassOrName = true;
 							this.Loading = false;
 							return;
 						}
 
-						const verifiedUser = this.VerifyUser.recordset[0];
+						const verifiedUser = res.recordset[0];
 
 						if (verifiedUser.Password !== passwordInput) {
 							this.WrongPassOrName = true;
@@ -167,8 +164,7 @@ export class LoginComponent implements OnInit {
 
 						if (
 							verifiedUser.Logged === '1' &&
-							(this._ss.CustomerInformation.CustExtra4 === '1' ||
-							(this._ss.CustomerInformation.CustExtra4 === '2' && !['b2b', 'b2bL', 'b2bLM', 'true'].includes(verifiedUser.Admin)))
+							(this._ss.CustomerInformation.CustExtra4 === '1' || (this._ss.CustomerInformation.CustExtra4 === '2' && !['b2b', 'b2bL', 'b2bLM', 'true'].includes(verifiedUser.Admin)))
 						) {
 							this.AlreadyLogged = true;
 							this.Loading = false;
@@ -182,15 +178,15 @@ export class LoginComponent implements OnInit {
 						localStorage.setItem('SeeTotalPrice', verifiedUser.AgentExtra1);
 						localStorage.setItem('OrderStatus', verifiedUser.AgentPhoneMobile);
 						localStorage.setItem('Admin', verifiedUser.Admin);
-						localStorage.setItem('HasMainGroup', verifiedUser.HasMainGroup);
-						localStorage.setItem('IsHistFirst', verifiedUser.IsHistFirst);
-						localStorage.setItem('hazaon', verifiedUser.hazaon);
-						localStorage.setItem('ordon', verifiedUser.ordon);
-						localStorage.setItem('reton', verifiedUser.reton);
-						localStorage.setItem('ShowProfit', verifiedUser.ShowProfit);
-						localStorage.setItem('AddProduct', verifiedUser.AddProduct);
-						localStorage.setItem('CustNum', verifiedUser.CustNum);
-						localStorage.setItem('IgnorMinPrice', verifiedUser.IgnorMinPrice);
+						localStorage.setItem('HasMainGroup', String(verifiedUser.HasMainGroup));
+						localStorage.setItem('IsHistFirst', String(verifiedUser.IsHistFirst));
+						localStorage.setItem('hazaon', String(verifiedUser.hazaon));
+						localStorage.setItem('ordon', String(verifiedUser.ordon));
+						localStorage.setItem('reton', String(verifiedUser.reton));
+						localStorage.setItem('ShowProfit', String(verifiedUser.ShowProfit));
+						localStorage.setItem('AddProduct', String(verifiedUser.AddProduct));
+						localStorage.setItem('CustNum', String(verifiedUser.CustNum));
+						localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
 						localStorage.setItem('Password', verifiedUser.Password);
 
 						this._ss.UpdateUserLoggedConnect({ AgentID: this._ss.AgentIdConnected }).subscribe(res => {
