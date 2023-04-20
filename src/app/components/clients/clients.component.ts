@@ -88,6 +88,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	Admin;
 
 	isB2BAgent = false;
+	isCatalogAgent = false;
 
 	NavigateToClientSection = null;
 
@@ -238,9 +239,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		if (this.Admin && this.Admin.includes('b2b')) {
-			this.isB2BAgent = true;
-			this._ss.AutoMoveHovot = 1;
+		if (this.Admin) {
+			if (this.Admin.includes('b2b')) {
+				this.isB2BAgent = true;
+				this._ss.AutoMoveHovot = 1;
+			}
+
+			if (this.Admin.includes('Catalog')) {
+				this.isCatalogAgent = true;
+			}
 		}
 
 		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.isB2BAgent) {
@@ -927,7 +934,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			this.totalOpenTeudot.sum.all = this.totalOpenTeudot.sum.orders + -this.totalOpenTeudot.sum.returns;
 
-			if (this.isB2BAgent) {
+			if (this.isB2BAgent || this.isCatalogAgent) {
 				if (this.AllClients.length === 1) {
 					this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
 				}
