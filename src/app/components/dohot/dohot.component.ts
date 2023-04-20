@@ -1,149 +1,135 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from "@angular/router"
+import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 
 @Component({
-  selector: 'app-dohot',
-  templateUrl: './dohot.component.html',
-  styleUrls: ['./dohot.component.css']
+	selector: 'app-dohot',
+	templateUrl: './dohot.component.html',
+	styleUrls: ['./dohot.component.css'],
 })
 export class DohotComponent extends BaseComponent implements OnInit {
+	constructor(public override _ss: StoreService, public _router: Router) {
+		super(_ss);
+	}
 
-  constructor(public override _ss: StoreService, public _router:Router) {
-    super(_ss);
-  }
+	public Loading = false;
+	public Status;
+	public AllProducts;
+	public Date = new Date();
+	public Admin;
+	history = history;
 
-  public Loading = false
-  public Status
-  public AllProducts
-  public Date = new Date()
-  public Admin
-  history=history
+	isB2B = location.href.includes('b2b');
 
-  isB2B = location.href.includes('b2b')
+	isB2BL = false;
+	isB2BLM = false;
 
-  isB2BL = false;
-  isB2BLM = false;
+	client = null;
 
-  client = null
+	ngOnInit(): void {
+		if (this.isB2B) {
+			const ls = localStorage.getItem('AllClients');
 
-  ngOnInit(): void {
+			if (ls) {
+				this.client = JSON.parse(decompress(ls))[0];
+			}
+		}
 
-    if (this.isB2B){
-      const ls = localStorage.getItem('AllClients')
+		if (this._ss.isMovingToDohot) this._ss.isMovingToDohot = false;
 
-      if (ls){
-        this.client = JSON.parse(decompress(ls))[0]
-      }
-    }
+		if (localStorage.getItem('Admin') !== null) {
+			this.Admin = localStorage.getItem('Admin');
+		}
 
-    if (this._ss.isMovingToDohot)this._ss.isMovingToDohot = false
+		if (this.Admin && this.Admin.includes('b2b')) {
+			if (!this.isB2B) {
+				this._router.navigate(['dohot-b2b'], { replaceUrl: true });
+			}
 
+			this.isB2BL = this.Admin === 'b2bL';
+			this.isB2BLM = this.Admin === 'b2bLM';
+		}
 
-    if (localStorage.getItem("Admin") !== null) {
-      this.Admin = localStorage.getItem("Admin")
-    }
+		if (localStorage.getItem('AgentId') === null) {
+			this._router.navigate(['clients']);
+		}
 
-    if (this.Admin && this.Admin.includes('b2b')){
-      if (!this.isB2B){
-        this._router.navigate(['dohot-b2b'],{replaceUrl:true})
-      }
+		this._ss.SaveTeudotDohot = null;
 
-      this.isB2BL = this.Admin === 'b2bL'
-      this.isB2BLM = this.Admin === 'b2bLM'
-    }
+		window.scrollTo(0, 0);
 
-    if (localStorage.getItem('AgentId') === null) {
-      this._router.navigate(['clients'])
-    }
+		if (localStorage.getItem('AllProducts') === null) {
+			this.Loading = true;
+			setTimeout(() => {
+				this.Status = '...מוריד נתונים';
 
-    this._ss.SaveTeudotDohot = null
+				this._ss.GetAllProducts().subscribe({
+					next: res => {
+						if (res === 'ConnectionError' || res === 'RequestError') {
+							alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר');
+							this._router.navigate(['home'], { replaceUrl: true });
+						}
 
-    window.scrollTo(0, 0);
+						this.AllProducts = res;
+						this.AllProducts = this.AllProducts.recordset;
 
-    if (localStorage.getItem('AllProducts') === null) {
-      this.Loading = true
-      setTimeout(() => {
-        this.Status = "...מוריד נתונים"
+						localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
+						localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
+						this.Status = '...מבצע שמירה מקומית';
+						setTimeout(() => {
+							this.Loading = false;
+						}, 4000);
+					},
+					error: () => {
+						alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר');
+						this._router.navigate(['home'], { replaceUrl: true });
+					},
+				});
+			}, 500);
+		}
+	}
 
-        this._ss.GetAllProducts().subscribe({next:
-          res => {
+	handleNavigation(route: '' | 'branches' | 'dashboard' = '') {
+		if (route) {
+			if (route === 'branches') {
+				this._router.navigate(['branches-lookup']);
+				return;
+			}
+			if (route === 'dashboard') {
+				this._router.navigate(['mobilitydashbord-B2B-autolux']);
+				return;
+			}
+		}
+		if (!this.client) {
+			alert('ישנה בעיה בקבלת נתוני לקוח, אנא נסה שנית מאוחר יותר');
+			return;
+		}
 
+		this._ss.OneClientInfo = this.client;
+		this._ss.AutoMoveHovot = 1;
 
-            if (res === 'ConnectionError' || res === 'RequestError'){
-              alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר')
-              this._router.navigate(['home'],{replaceUrl:true})
-            }
+		this._router.navigate(['client-card']);
+	}
 
-            this.AllProducts = res
-            this.AllProducts = this.AllProducts.recordset
+	public MoveToClients() {
+		this._router.navigate(['clients']);
+	}
 
-            localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
-            localStorage.setItem("lastupdate", JSON.stringify(this.Date.toISOString()))
-            this.Status = "...מבצע שמירה מקומית"
-            setTimeout(() => {
-              this.Loading = false
+	public BackToHome() {
+		if (this._ss.FromProductsToDohot === true) {
+			this._router.navigate(['products']);
+		} else {
+			this._router.navigate(['home']);
+		}
+	}
 
-            }, 4000);
+	public MoveToDohotDinamicAgent() {
+		this._router.navigate(['dohot-dinamic-agent']);
+	}
 
-          },error:()=>{
-            alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר')
-            this._router.navigate(['home'],{replaceUrl:true})
-          }
-
-        })
-      }, 500);
-    }
-
-  }
-
-  handleNavigation(route:''|'branches'|'dashboard' = '') {
-
-    if (route){
-      if (route === 'branches'){
-        this._router.navigate(['branches-lookup'])
-        return
-      }
-      if (route === 'dashboard'){
-        this._router.navigate(['mobilitydashbord-B2B-autolux'])
-        return
-      }
-    }
-    if (!this.client){
-      alert('ישנה בעיה בקבלת נתוני לקוח, אנא נסה שנית מאוחר יותר')
-      return
-    }
-
-      this._ss.OneClientInfo = this.client
-  		this._ss.AutoMoveHovot = 1;
-
-      this._router.navigate(['client-card'])
-
-  }
-
-  public MoveToClients() {
-    this._router.navigate(['clients'])
-  }
-
-  public BackToHome() {
-
-    if (this._ss.FromProductsToDohot === true) {
-      this._router.navigate(['products'])
-    } else {
-      this._router.navigate(['home'])
-
-    }
-
-  }
-
-  public MoveToDohotDinamicAgent() {
-    this._router.navigate(['dohot-dinamic-agent'])
-  }
-
-  public MoveToAdmin() {
-    this._router.navigate(['admin'])
-  }
-
+	public MoveToAdmin() {
+		this._router.navigate(['admin']);
+	}
 }

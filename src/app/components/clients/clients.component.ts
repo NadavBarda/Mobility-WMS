@@ -392,7 +392,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			// 	arr.push(match)
 			// }
 
-
 			// if (match2){
 			// 	arr.push(match2)
 			// }
@@ -400,7 +399,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			// if (match2){
 			// 	arr.push(match3)
 			// }
-
 
 			// client.Client_Name = this._util.switchOppositeRoundBrackets(client.Client_Name);
 

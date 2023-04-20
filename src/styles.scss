@@ -974,6 +974,10 @@ a {
   background: #E8E8E8;
   cursor: pointer;
   transition: all 0.3s;
+
+  // &.padding-small{
+  //   padding: 5px 8px;
+  // }
 }
 
 .filter-sort__row_active {
@@ -1733,6 +1737,10 @@ a {
 
 .justify-evenly {
   justify-content: space-evenly;
+}
+
+.justify-between {
+  justify-content: space-between;
 }
 
 snack-bar-container.snack-bar {

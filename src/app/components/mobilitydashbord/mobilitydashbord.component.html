@@ -37,7 +37,8 @@
 					class="popup__close"
 					(click)="EditTrueFalse = false; shouldShowTeudaAlreadyChangedPopup = false; changesToTeudaMade = false; document.body.classList.remove('no-scroll')"
 					*ngIf="shouldAllowClosingPopup"
-					style="width: 30px; height: 30px; background-color: black"></div>
+					style="width: 30px; height: 30px; background-color: black"
+				></div>
 				<div class="product-detail__wrapper">
 					<table *ngIf="!shouldShowTeudaAlreadyChangedPopup">
 						<tr>
@@ -78,7 +79,8 @@
 											stroke="red"
 											stroke-width="1.5"
 											stroke-linecap="round"
-											stroke-linejoin="round" />
+											stroke-linejoin="round"
+										/>
 									</svg>
 								</div>
 							</td>
@@ -92,25 +94,29 @@
 					<button
 						class="product-detail__wrapper__send-changes-block__buttons product-detail__wrapper__send-changes-block__buttons__send"
 						*ngIf="!shouldShowTeudaAlreadyChangedPopup"
-						(click)="ChangeTeudaStatusAfterFinishEditting()">
+						(click)="ChangeTeudaStatusAfterFinishEditting()"
+					>
 						אשר תעודה
 					</button>
 					<button
 						class="product-detail__wrapper__send-changes-block__buttons product-detail__wrapper__send-changes-block__buttons__date"
 						*ngIf="!shouldShowTeudaAlreadyChangedPopup && _ss.CustomerInformation?.EditDate === 1"
-						(click)="handleSupplyDateEditPopupOpen()">
+						(click)="handleSupplyDateEditPopupOpen()"
+					>
 						תאריך אספקה
 					</button>
 					<button
 						class="product-detail__wrapper__send-changes-block__buttons product-detail__wrapper__send-changes-block__buttons__delete"
 						*ngIf="!shouldShowTeudaAlreadyChangedPopup"
-						(click)="teudaDeletePopupConfirmation = true">
+						(click)="teudaDeletePopupConfirmation = true"
+					>
 						מחק תעודה
 					</button>
 					<button
 						class="product-detail__wrapper__send-changes-block__buttons product-detail__wrapper__send-changes-block__buttons__send"
 						*ngIf="shouldShowTeudaAlreadyChangedPopup"
-						(click)="shouldShowTeudaAlreadyChangedPopup = false; shouldAllowClosingPopup = true; EditTrueFalse = false; document.body.classList.remove('no-scroll')">
+						(click)="shouldShowTeudaAlreadyChangedPopup = false; shouldAllowClosingPopup = true; EditTrueFalse = false; document.body.classList.remove('no-scroll')"
+					>
 						סגור
 					</button>
 				</div>
@@ -128,7 +134,8 @@
 						<div
 							class="popup__close"
 							(click)="shouldSupplyDateEditPopupShow = false; shouldShowButtonRow = false; dateEdittedSuccessfullyMsg = null"
-							style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
+							style="width: 30px; height: 30px; background-color: black; position: fixed"
+						></div>
 						<form [formGroup]="supplyDateForm">
 							<h2 class="product-detail__item-title" style="margin: 0">עריכה של תאריך אספקת הזמנה</h2>
 
@@ -157,7 +164,8 @@
 									[ngStyle]="{ visibility: shouldShowButtonRow ? 'visible' : 'hidden' }"
 									type="button"
 									(click)="handleSupplyDateEditSubmit()"
-									[disabled]="supplyDateForm.invalid">
+									[disabled]="supplyDateForm.invalid"
+								>
 									שמור
 								</button>
 								<span [ngStyle]="{ visibility: shouldShowButtonRow && supplyDateForm.invalid ? 'visible' : 'hidden' }" style="color: red; position: absolute; bottom: 0"
@@ -167,7 +175,8 @@
 									class="product-detail-add__popup-button"
 									[ngStyle]="{ visibility: shouldShowButtonRow ? 'visible' : 'hidden' }"
 									type="button"
-									(click)="shouldSupplyDateEditPopupShow = false; shouldShowButtonRow = false">
+									(click)="shouldSupplyDateEditPopupShow = false; shouldShowButtonRow = false"
+								>
 									שכח
 								</button>
 								<div class="shop-filter__request-status" style="top: 1rem" *ngIf="dateEdittedSuccessfullyMsg">
@@ -197,7 +206,8 @@
 				<div
 					class="popup__close"
 					(click)="teudaDeletePopupConfirmation = false; messageToShowAfterDelete = 'מחיקת תעודה הינה בלתי הפיכה. להמשיך?'; document.body.classList.remove('no-scroll')"
-					style="width: 30px; height: 30px; background-color: black"></div>
+					style="width: 30px; height: 30px; background-color: black"
+				></div>
 				<div class="product-detail__wrapper">
 					<div class="product-detail__wrapper__delete-confirmation">
 						{{ messageToShowAfterDelete }}
@@ -309,7 +319,8 @@
 										form.get('TeudaPrice').invalid ||
 										form.get('TeudaQuantity').invalid ||
 										form.get('TeudaBonusQuantity').invalid
-									">
+									"
+								>
 									שמור
 								</button>
 								<span
@@ -349,14 +360,12 @@
 			<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
 				{{ selectedTeudaToOpenPopup?.Client_Name }}
 			</div>
-			<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark"><span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup?.TeudaRemark }}.
-			<span *ngIf="selectedTeudaToOpenPopupRemarks.length">{{(selectedTeudaToOpenPopupRemarks | filterArray ).join()}}.</span></div>
+			<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark">
+				<span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup?.TeudaRemark }}.
+				<span *ngIf="selectedTeudaToOpenPopupRemarks.length">{{ (selectedTeudaToOpenPopupRemarks | filterArray).join() }}.</span>
+			</div>
 			<div class="product-detail-popup popup__content">
-				<div
-					class="popup__close"
-					(click)="handleCloseTeudaPopup()"
-					style="width: 30px; height: 30px; background-color: black"
-					*ngIf="!LoadingSeeTeuda"></div>
+				<div class="popup__close" (click)="handleCloseTeudaPopup()" style="width: 30px; height: 30px; background-color: black" *ngIf="!LoadingSeeTeuda"></div>
 				<div class="product-detail__wrapper">
 					<table *ngIf="SeeTeudaLoaded">
 						<tr>
@@ -421,7 +430,8 @@
 						*ngIf="!isAutoluxb2bDashboard"
 						style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
 						class="filter-row"
-						[ngStyle]="{ 'z-index': EditTrueFalse || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup || teudaDeletePopupConfirmation ? '99' : '999' }">
+						[ngStyle]="{ 'z-index': EditTrueFalse || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup || teudaDeletePopupConfirmation ? '99' : '999' }"
+					>
 						<!-- <table
 							*ngIf="!isAutoluxb2bDashboard"
 							style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
@@ -461,7 +471,8 @@
 											<th class="report-table__table-head-name">תעודה</th>
 											<th
 												class="report-table__table-head-quantity"
-												*ngIf="((_ss.CustomerInformation.EditTeuda === '1' && !isB2BPage) || (_ss.CustomerInformation.EditTeuda === '2' && isB2BPage)) && Admin === 'true'">
+												*ngIf="((_ss.CustomerInformation.EditTeuda === '1' && !isB2BPage) || (_ss.CustomerInformation.EditTeuda === '2' && isB2BPage)) && Admin === 'true'"
+											>
 												ערוך תעודה
 											</th>
 											<th class="report-table__table-head-code">שם לקוח</th>
@@ -485,28 +496,32 @@
 											<th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.PrintOrder === '1'">הדפס</th>
 										</tr>
 									</thead>
-									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' +  tableHeight + ')' }">
+									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + tableHeight + ')' }">
 										<tr
 											*ngFor="let t of Teudot; let index = index"
-											[ngStyle]="{ 'box-shadow': t.TeudaStatus === 2 || t.TeudaStatus === 4 || t.TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }">
+											[ngStyle]="{ 'box-shadow': t.TeudaStatus === 2 || t.TeudaStatus === 4 || t.TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"
+										>
 											<td
 												class="report-table__table-body-name-clickable"
 												*ngIf="t.TeudaNewNum.length < 1"
 												style="color: red"
-												(click)="document.body.classList.add('no-scroll'); seeTeuda(t.TeudaNum, index)">
+												(click)="document.body.classList.add('no-scroll'); seeTeuda(t.TeudaNum, index)"
+											>
 												{{ t.TeudaNum.toString().slice(7, 13) }}
 											</td>
 											<td
 												class="report-table__table-body-name-clickable"
 												*ngIf="t.TeudaNewNum.length > 1"
 												style="color: #38d88b"
-												(click)="seeTeuda(t.TeudaNum, index); document.body.classList.add('no-scroll')">
+												(click)="seeTeuda(t.TeudaNum, index); document.body.classList.add('no-scroll')"
+											>
 												{{ t.TeudaNewNum }}
 											</td>
 											<td class="report-table__table-body-name" *ngIf="_ss.CustomerInformation.EditTeuda === '1'">
 												<button
 													(click)="EditTeuda(t.TeudaNewNum, t.TeudaNum, index)"
-													*ngIf="t.TeudaStatus && t.TeudaStatus !== 1 && t.TeudaStatus !== 0 && t.TeudaStatus !== 3 && Admin === 'true'">
+													*ngIf="t.TeudaStatus && t.TeudaStatus !== 1 && t.TeudaStatus !== 0 && t.TeudaStatus !== 3 && Admin === 'true'"
+												>
 													<span>ערוך</span>
 												</button>
 											</td>
@@ -548,7 +563,8 @@
 													mat-raised-button
 													color="primary"
 													(click)="changeTeudaPrintStatus(t.TeudaNewNum)"
-													*ngIf="t.PrintStatus === 1 && LoaingConfirm === false && Admin === 'true' && t.TeudaNewNum">
+													*ngIf="t.PrintStatus === 1 && LoaingConfirm === false && Admin === 'true' && t.TeudaNewNum"
+												>
 													<mat-icon>print</mat-icon>
 												</button>
 											</td>
@@ -558,9 +574,7 @@
 							</section>
 
 							<ng-template #autoluxTableBlock>
-								<table class="report-table__table report-table__table-alt"
-								cellspacing="0"
-								[ngStyle]="{ height: 'calc(98vh - ' + tableHeight + ')' }">
+								<table class="report-table__table report-table__table-alt" cellspacing="0" [ngStyle]="{ height: 'calc(98vh - ' + tableHeight + ')' }">
 									<thead class="report-table__table-head">
 										<tr>
 											<th class="report-table__table-head-name">מס רכב</th>
@@ -571,7 +585,7 @@
 											<th class="report-table__table-head-quantity">סטטוס</th>
 										</tr>
 									</thead>
-									<tbody class="report-table__table-body"  [ngStyle]="{ height: 'calc(94vh - ' + tableHeight + ')' }">
+									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(94vh - ' + tableHeight + ')' }">
 										<tr *ngFor="let t of autoluxDisplayArray$ | async; let index = index">
 											<!-- [ngStyle]="{ 'box-shadow': t.TeudaStatus === 2 || t.TeudaStatus === 4 || t.TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"> -->
 											<td class="report-table__table-body-name-clickable">{{ t.CARNUM }}</td>
@@ -655,7 +669,8 @@
 					placeholder="אורך מינימלי של 6 ספרות"
 					style="width: 99%; margin: auto; border: 1px solid black; height: 40px; font-size: 20px"
 					dir="rtl"
-					maxlength="45" />
+					maxlength="45"
+				/>
 			</form>
 
 			<h4 style="text-align: center; color: green" *ngIf="ConfirmTruckPop === true">בוצע שיוך משאית לתעודה {{ TeudaNumChoosen }}</h4>
@@ -667,7 +682,8 @@
 					(click)="SubmitTruck()"
 					(keyup.enter)="SubmitTruck()"
 					style="background-color: #38d88b; margin: auto; height: 30px; width: 60px"
-					*ngIf="ShowConformButtonTruck === true && form.controls['Truck'].valid">
+					*ngIf="ShowConformButtonTruck === true && form.controls['Truck'].valid"
+				>
 					אישור
 				</button>
 				<!-- <button
@@ -701,7 +717,8 @@
 					placeholder="אורך מינימלי של 6 ספרות"
 					style="width: 99%; margin: auto; border: 1px solid black; height: 40px; font-size: 20px"
 					dir="rtl"
-					maxlength="45" />
+					maxlength="45"
+				/>
 			</form>
 
 			<h4 style="text-align: center; color: green" *ngIf="ConfirmTruckPopAll === true">בוצע שיוך משאית לתעודות</h4>
@@ -713,7 +730,8 @@
 					(click)="SubmitTruckAll()"
 					(keyup.enter)="SubmitTruckAll()"
 					style="background-color: #38d88b; margin: auto; height: 30px; width: 60px"
-					*ngIf="ShowConformButtonTruckAll === true && form.controls['TruckAll'].valid">
+					*ngIf="ShowConformButtonTruckAll === true && form.controls['TruckAll'].valid"
+				>
 					אישור
 				</button>
 				<!-- <button
@@ -828,7 +846,8 @@
 				<div
 					class="popup__close"
 					(click)="_ss.OneClientInfoDebt = null; shouldClientCardPopupShow = false; document.body.classList.remove('no-scroll')"
-					style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
+					style="width: 30px; height: 30px; background-color: black; position: fixed"
+				></div>
 				<app-clientcard></app-clientcard>
 			</div>
 		</div>
