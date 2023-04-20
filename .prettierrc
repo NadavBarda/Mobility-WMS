@@ -7,6 +7,6 @@
 	"arrowParens": "avoid",
 	"trailingComma": "all",
 	"bracketSameLine": false,
-	"printWidth": 200,
+	"printWidth": 300,
 	"endOfLine": "auto"
 }
