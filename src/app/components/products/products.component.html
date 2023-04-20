@@ -366,18 +366,14 @@
 									<button class="product-detail__button" (click)="showHideAddPopup(true)">הוספת פריט</button>
 								</div>
 								<div class="product-detail__item-wrapper row">
-									<div
-										style="font-size: 17px; font-weight: 800"
-										*ngIf="_ss.CustomerInformation.CustNotes1 !== '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'"
-									>
-										{{ ap.RE }}
-									</div>
-									<h2
-										*ngIf="_ss.CustomerInformation.CustNotes1 === '1' && _ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'"
-										style="text-align: center"
-									>
-										{{ ap.RE }}
-									</h2>
+									<ng-container *ngIf="_ss.CustomerInformation.SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'">
+										<div style="font-size: 17px; font-weight: 800" *ngIf="_ss.CustomerInformation.CustNotes1 !== '1'; else custNotes1Block">
+											{{ ap.RE }}
+										</div>
+										<ng-template #custNotes1Block>
+											<h2 style="text-align: center">{{ ap.RE }}</h2>
+										</ng-template>
+									</ng-container>
 									<h2 class="product-detail__item-title">
 										{{ ap.Product_Name }}
 										<div
@@ -682,7 +678,7 @@
 												</form>
 											</div>
 										</div>
-										<div class="product-detail__item-price-block text-align-center" *ngIf="_ss.SeeTotalPrice != 1">
+										<div class="product-detail__item-price-block text-align-center" *ngIf="_ss.SeeTotalPrice !== '1'">
 											<div class="product-detail__item-price-block-title" style="font-size: 15px; font-weight: bold">סכום שורה</div>
 											<div class="product-detail__item-price-blockr" id="RowPrice{{ ap.ProductId }}" style="font-size: 15px; font-weight: bold">
 												{{ ap.TeudaTotalRow | number : '1.0-2' : 'en-US' }}
@@ -1158,7 +1154,7 @@
 												</form>
 											</div>
 										</div>
-										<div class="product-detail__item-price-block text-align-center" *ngIf="_ss.SeeTotalPrice != 1">
+										<div class="product-detail__item-price-block text-align-center" *ngIf="_ss.SeeTotalPrice !== '1'">
 											<div class="product-detail__item-price-block-title" style="font-size: 20px; font-weight: bold">סכום שורה</div>
 											<div class="product-detail__item-price-blockr" id="RowPrice{{ ap.ProductId }}" style="font-size: 20px; font-weight: bold">
 												{{ ap.TeudaTotalRow | number : '1.0-2' : 'en-US' }}
@@ -1889,7 +1885,7 @@
 											</form>
 										</div>
 									</div>
-									<div class="product-detail__item-price-block" *ngIf="_ss.SeeTotalPrice != 1">
+									<div class="product-detail__item-price-block" *ngIf="_ss.SeeTotalPrice !== '1'">
 										<div class="product-detail__item-price-block-title">סכום שורה</div>
 										<div class="product-detail__item-price-block-number" id="RowPrice{{ product.ProductId }}">
 											{{ product.TeudaTotalRow }}
@@ -2245,7 +2241,7 @@
 											</form>
 										</div>
 									</div>
-									<div class="product-detail__item-price-block" *ngIf="_ss.SeeTotalPrice != 1">
+									<div class="product-detail__item-price-block" *ngIf="_ss.SeeTotalPrice !== '1'">
 										<div class="product-detail__item-price-block-title">סכום שורה</div>
 										<div class="product-detail__item-price-block-number" id="RowPrice{{ product.ProductId }}">
 											{{ product.TeudaTotalRow }}
@@ -2661,7 +2657,7 @@
 												</form>
 											</div>
 										</div>
-										<div class="product-detail__item-price-block" *ngIf="_ss.SeeTotalPrice != 1">
+										<div class="product-detail__item-price-block" *ngIf="_ss.SeeTotalPrice !== '1'">
 											<div class="product-detail__item-price-block-title">סכום שורה</div>
 											<div class="product-detail__item-price-block-number" id="RowPrice{{ product.ProductId }}">
 												{{ product.TeudaTotalRow | number : '1.0-2' : 'en-US' }}
@@ -2935,7 +2931,7 @@
 								[ngClass]="{ 'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && isB2BAgent }"
 								style="touch-action: manipulation; height: 310px; flex: 1"
 								id="Product{{ product.ProductId }}"
-								[ngStyle]="{ padding: _ss.CustomerInformation.ShowProduct == '1' ? '0' : null }"
+								[ngStyle]="{ padding: _ss.CustomerInformation.ShowProduct === '1' ? '0' : null }"
 							>
 								<div
 									class="order-product__item-present"
@@ -3596,7 +3592,7 @@
 											</form>
 										</div>
 									</div>
-									<div class="product-detail__item-price-block" *ngIf="_ss.SeeTotalPrice != 1">
+									<div class="product-detail__item-price-block" *ngIf="_ss.SeeTotalPrice !== '1'">
 										<div class="product-detail__item-price-block-title">סכום שורה</div>
 										<div class="product-detail__item-price-block-number" id="RowPrice{{ product.ProductId }}">
 											{{ product.TeudaTotalRow | number : '1.0-2' : 'en-US' }}
@@ -3930,7 +3926,7 @@
 											</form>
 										</div>
 									</div>
-									<div class="product-detail__item-price-block" *ngIf="_ss.SeeTotalPrice != 1">
+									<div class="product-detail__item-price-block" *ngIf="_ss.SeeTotalPrice !== '1'">
 										<div class="product-detail__item-price-block-title">סכום שורה</div>
 										<div class="product-detail__item-price-block-number" id="RowPrice{{ product.ProductId }}">
 											{{ product.TeudaTotalRow | number : '1.0-2' : 'en-US' }}
@@ -4292,7 +4288,7 @@
 											</form>
 										</div>
 									</div>
-									<div class="product-detail__item-price-block" *ngIf="_ss.SeeTotalPrice != 1">
+									<div class="product-detail__item-price-block" *ngIf="_ss.SeeTotalPrice !== '1'">
 										<div class="product-detail__item-price-block-title">סכום שורה</div>
 										<div class="product-detail__item-price-block-number" id="RowPrice{{ product.ProductId }}">
 											{{ product.TeudaTotalRow | number : '1.0-2' : 'en-US' }}
