@@ -47,14 +47,20 @@
 				</form>
 			</div> -->
 
-			<div class="flex-row" *ngIf="!loading && !Sixth">
-				<div class="box">
+			<div class="flex-row" *ngIf="!loading" style="position: relative">
+				<!-- <div class="box" style="position: absolute; left: 0">
+					<button mat-raised-button *ngIf="windowWidth > 768 && !hasAgentsGoals && !First" (click)="downloadCSV()">
+						<img src="../../../assets/images/export-excel-48.png" />
+						הורד דוח
+					</button>
+				</div> -->
+				<div class="box" *ngIf="!Sixth">
 					<b>סה"כ</b>
 					<span>
 						{{ displayTotal$ | async | number : '1.0-2' }}
 					</span>
 				</div>
-				<div class="box" *ngIf="!Second">
+				<div class="box" *ngIf="!Second && !Sixth">
 					<b>ממוצע</b>
 					<span>
 						{{ displayAverage$ | async | number : '1.0-2' }}
@@ -143,7 +149,7 @@
 							<td class="report-table__table-body-name">{{ a.AgentCode + (a.AgentName ? ' - ' + a.AgentName : '') }}</td>
 							<td class="report-table__table-body-name">{{ a.total | number : '1.0-2' }}</td>
 							<td class="report-table__table-body-name">{{ a.currentYearGoal ? (a.currentYearGoal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
-							<td class="report-table__table-body-name">{{ a.growthPercentage ? (a.growthPercentage | number : '1.0-2') + '%'  : 'אין נתון עדיין'}}</td>
+							<td class="report-table__table-body-name">{{ a.growthPercentage ? (a.growthPercentage | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
 							<td class="report-table__table-body-name">{{ a.lastYearTotal | number : '1.0-2' }}</td>
 							<td class="report-table__table-body-name">{{ a.advancementPercentage ? ((a.advancementPercentage | number : '1.0-2') || 0) + '%' : 'אין נתון עדיין' }}</td>
 						</tr>

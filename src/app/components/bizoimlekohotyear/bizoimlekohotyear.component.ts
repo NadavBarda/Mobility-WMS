@@ -7,6 +7,8 @@ import { decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
 import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
+import { read, utils, writeFile, writeFileXLSX } from 'xlsx';
+import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 
 const screens = ['Bizoim', 'BizoimEach', 'BizoimEach2', 'OneTeudaInfo'] as const;
 
@@ -92,6 +94,11 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 	month = new Date().getMonth();
 
 	hasYaad = false;
+
+	windowWidth = innerWidth;
+
+	clickedMonth;
+	teudaNum;
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -358,6 +365,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 			if (mode === 'bizoim') {
 				this.bizoimTotal$.next(this.Bizoim.reduce((p, c) => p + c.Tot, 0));
 				this.bizoimAverage$.next(this.Bizoim.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length);
+				console.log(this.Bizoim);
+
 				return;
 			}
 
@@ -503,6 +512,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		this.ThirdPage = false;
 		this.FourthPage = true;
 
+		this.teudaNum = number;
+
 		this._ss.GetOneTeudaDohot(number).subscribe(res => {
 			this.OneTeudaInfo = res;
 			this.OneTeudaInfo = this.OneTeudaInfo.recordset;
@@ -563,6 +574,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		this.Loading = true;
 		this.SecondPage = false;
 		this.ThirdPage = true;
+
+		this.clickedMonth = Month;
 
 		if (this.admin && this.isInAdminPage) {
 			await this.handleGetAdminStatsMonthsSingle({ ClientId, Company, Year, Month });
@@ -634,7 +647,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 			this.AllClientsSearch = this.AllClientsSearch.recordset;
 
 			if (Array.isArray(this.AllClientsSearch)) {
-				this.AllClientsSearch = this.AllClientsSearch.filter(client => client.Tot && client.Ltot);
+				this.AllClientsSearch = this.AllClientsSearch.filter(client => client.Tot || client.Ltot);
 			}
 
 			this.BizoimSwitch = this.AllClientsSearch;
@@ -757,5 +770,81 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		}
 
 		this._util.sortWithIndex(value, i, arrayToSort);
+	}
+
+	downloadCSV() {
+		const dataObject: { array: any[]; headers: string[]; filename: string; extension: 'csv' } = { array: [], headers: [], filename: '', extension: 'csv' };
+
+		const { transform } = new ReturnMonthHebrewPipe();
+
+		switch (true) {
+			case this.FirstPage:
+				dataObject.array = this.Bizoim.map(b => ({
+					'קוד לקוח': b.cl,
+					'שם לקוח': b.cn,
+					'מכירות השנה': b.Tot,
+					'מכירות אשתקד': b.Ltot,
+					'קצב התקדמות באחוזים': b.ahuz && b.Ltot > 0 ? b.ahuz / 100 : 0,
+					חברה: b.cm,
+				}));
+				dataObject.headers = ['קוד לקוח', 'שם לקוח', 'מכירות השנה', 'מכירות אשתקד', 'קצב התקדמות באחוזים', 'חברה'];
+				dataObject.filename = 'ביצועים לקוחות';
+				break;
+
+			case this.SecondPage:
+				dataObject.array = this.BizoimEach.map(b => ({
+					חודש: transform(+b.Mm1 - 1),
+					'מכירות השנה': b.Tot,
+					'מכירות אשתקד': b.Ltot,
+					'קצב התקדמות באחוזים': b.ahuz && b.Ltot > 0 ? b.ahuz / 100 : 0,
+					חברה: b.cm,
+				}));
+				dataObject.headers = ['חודש', 'מכירות השנה', 'מכירות אשתקד', 'קצב התקדמות באחוזים', 'חברה'];
+				dataObject.filename = 'ביצועים לקוח  ' + this.currentClientNameAndID;
+				break;
+
+			case this.ThirdPage:
+				dataObject.array = this.BizoimEach2.map(b => ({
+					תאריך: b.dd,
+					'מס תעודה': b.dn,
+					סכום: b.tsum,
+				}));
+				dataObject.headers = ['תאריך', 'מס תעודה', 'סכום'];
+				dataObject.filename = 'תעודות לקוח  ' + this.currentClientNameAndID + ' ' + transform(+this.clickedMonth - 1);
+				break;
+
+			case this.FourthPage:
+				dataObject.array = this.OneTeudaInfo.map(b => ({
+					'קוד פריט': String(b.pr),
+					'שם פריט': b.pn,
+					מחיר: b.prc,
+					כמות: b.qu,
+					הנחה: b.ds,
+				}));
+				dataObject.headers = ['קוד פריט', 'שם פריט', 'מחיר', 'כמות', 'הנחה'];
+				dataObject.filename = 'תעודה ' + this.teudaNum;
+				break;
+
+			default:
+				break;
+		}
+
+		const ws = utils.json_to_sheet(dataObject.array, {
+			header: dataObject.headers,
+			// skipHeader: true,
+		});
+
+		// ws['!cols'] = [
+		// 	{ width: 20 }, // קוד לקוח
+		// 	{ width: 40 }, // שם לקוח
+		// 	{ width: 20 }, // מכירות השנה
+		// 	{ width: 20 }, // מכירות אשתקד
+		// 	{ width: 30 }, // קצב התקדמות באחוזים
+		// 	{ width: 20 }, // חברה
+		// ];
+
+		const wb = utils.book_new();
+		utils.book_append_sheet(wb, ws, 'Data');
+		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: 'Data', compression: true, cellStyles: true });
 	}
 }
