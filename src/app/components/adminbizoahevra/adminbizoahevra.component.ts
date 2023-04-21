@@ -5,6 +5,8 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, catchError, from, mergeMap, Observable, of, Subject, takeUntil } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
+import { utils, writeFile } from 'xlsx';
+import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 
 const SecondValues = ['ag', 'cm', 'tot', 'ltot', 'ahuz', 'AgentCode', 'total', 'currentYearGoal', 'growthPercentage', 'lastYearTotal', 'advancementPercentage', 'CompanyName'] as const;
 const ThirdValues = ['mm', 'tot', 'ltot', 'ahuz', 'cm', 'MM', 'Tot', 'currentYearGoal', 'Ltot', 'Ahuz'] as const;
@@ -71,6 +73,8 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	monthOriginalRes = [];
 	isInMonthView = false;
 	selectedMonth;
+
+	windowWidth = innerWidth;
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -877,5 +881,95 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		}
 
 		this._util.sortWithIndex(value, i, arrayToSort);
+	}
+
+	downloadCSV() {
+		const dataObject: { array: any[]; headers: string[]; filename: string; extension: 'csv' } = { array: [], headers: [], filename: '', extension: 'csv' };
+
+		const { transform } = new ReturnMonthHebrewPipe();
+
+		switch (true) {
+			case this.Second:
+				dataObject.array = this.AgentsSalesAllSecond.map(b => ({
+					סוכן: b.ag + ' - ' + b.agn,
+					'מכירות השנה': b.tot,
+					'מכירות אשתקד': b.ltot,
+					'גידול שנתי': b.ahuz && b.Ltot > 0 ? b.ahuz / 100 : 0,
+					חברה: b.cm,
+				}));
+				dataObject.headers = ['סוכן', 'מכירות השנה', 'מכירות אשתקד', 'גידול שנתי', 'חברה'];
+				dataObject.filename = 'ביצועי סוכנים  ';
+				break;
+
+			case this.Third:
+				dataObject.array = this.AgentsSalesAllThird.map(b => ({
+					חודש: transform(+b.mm - 1),
+					'מכירות השנה': b.tot,
+					'מכירות אשתקד': b.ltot,
+					'גידול חודשי': b.ahuz,
+					חברה: b.cm,
+				}));
+				dataObject.headers = ['חודש', 'מכירות השנה', 'מכירות אשתקד', 'גידול חודשי', 'חברה'];
+				dataObject.filename = 'ביצועי סוכן ' + this.selectedAgent + (this.agentName.length ? ', ' + this.agentName : '');
+				break;
+
+			case this.Fourth:
+				dataObject.array = this.AgentsSalesAllFourth.map(b => ({
+					'קוד לקוח': b.Cl,
+					'שם לקוח': b.cn,
+					'מכירות השנה': b.tot,
+					'מכירות אשתקד': b.ltot,
+					'קצב התקדמות באחוזים': b.ahuz,
+					חברה: b.cm,
+				}));
+				dataObject.headers = ['קוד לקוח', 'שם לקוח', 'מכירות השנה', 'מכירות אשתקד', 'קצב התקדמות באחוזים', 'חברה'];
+				dataObject.filename = `ביצועים לקוחות - סוכן ${this.DayArray[0].ag} - ${transform(this.DayArray[1].mm - 1)} `;
+				break;
+
+			case this.Fifth:
+				dataObject.array = this.AgentsSalesAllFifth.map(b => ({
+					תאריך: b.dd,
+					'מס תעודה': b.dn,
+					סכום: b.tsum,
+				}));
+				dataObject.headers = ['תאריך', 'מס תעודה', 'סכום'];
+				dataObject.filename = 'תעודות לקוח  ' + this.clientName;
+				break;
+
+			case this.Sixth:
+				dataObject.array = this.OneTeudaInfo.map(b => ({
+					'קוד פריט': String(b.pr),
+					'שם פריט': b.pn,
+					מחיר: b.prc,
+					כמות: b.qu,
+					הנחה: b.ds,
+				}));
+				dataObject.headers = ['קוד פריט', 'שם פריט', 'מחיר', 'כמות', 'הנחה'];
+				dataObject.filename = 'תעודה ' + this.teudaNum;
+				break;
+
+			default:
+				break;
+		}
+
+		// this.DayArray = [{ ag }, { mm }, { YY }, { cm }];
+		//
+		const ws = utils.json_to_sheet(dataObject.array, {
+			header: dataObject.headers,
+			// skipHeader: true,
+		});
+
+		// ws['!cols'] = [
+		// 	{ width: 20 }, // קוד לקוח
+		// 	{ width: 40 }, // שם לקוח
+		// 	{ width: 20 }, // מכירות השנה
+		// 	{ width: 20 }, // מכירות אשתקד
+		// 	{ width: 30 }, // קצב התקדמות באחוזים
+		// 	{ width: 20 }, // חברה
+		// ];
+
+		const wb = utils.book_new();
+		utils.book_append_sheet(wb, ws, 'Data');
+		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: 'Data', compression: true, cellStyles: true });
 	}
 }

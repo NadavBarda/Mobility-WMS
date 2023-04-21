@@ -5,7 +5,8 @@
 			'main-content_active': _ss.burgerMenu,
 			'main-content_no-scroll': _ss.burgerMenuNoScroll
 		}"
-		(click)="_ss.closeMenu()">
+		(click)="_ss.closeMenu()"
+	>
 		<!-- global markup for header -->
 		<header class="header header_app-shop-return" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
@@ -24,7 +25,8 @@
 								style="text-align: center; font-size: 17px; font-weight: 600"
 								dir="rtl"
 								id="clientsearch"
-								autocomplete="off" />
+								autocomplete="off"
+							/>
 						</form>
 						<button class="header__clear-icon" (click)="ClearClientSearch()"></button>
 					</div>
@@ -46,7 +48,8 @@
 								style="text-align: center; font-size: 17px; font-weight: 600"
 								dir="rtl"
 								id="clientsearch"
-								autocomplete="off" />
+								autocomplete="off"
+							/>
 						</form>
 						<button class="header__clear-icon" (click)="ClearClientSearch()"></button>
 					</div>
@@ -66,7 +69,8 @@
 					class="shop__filters row flex-column"
 					[ngClass]="{
 						'main-content_absolute': !_ss.headerAbsolute
-					}">
+					}"
+				>
 					<h3 class="performance-line clickable" *ngIf="bizoimOfMonth" (click)="router.navigate(['dohot-bizoim-agent'])">
 						ביצועים החודש:
 						<span style="position: relative">
@@ -112,17 +116,14 @@
 					</div>
 				</div>
 
-				<div class="shop__cards row" *ngIf="!isB2BAgent ">
-					<cdk-virtual-scroll-viewport
-						[itemSize]="itemSize"
-						[minBufferPx]="itemSize * 5"
-						[maxBufferPx]="itemSize * 5 * 2"
-						class="example-viewport"
-						[ngClass]="{'bizoim':bizoimOfMonth}">
-						<div class="shop__card" *cdkVirtualFor="let ac of AllClients; index as i"
-						 [ngClass]="{'shop__card__with-color':_ss.CustomerInformation.ColorClientName === '1'  && ac.CC}"
-						 [ngStyle]="{'--color':ac.CC}"
-						 >
+				<div class="shop__cards row" *ngIf="!isB2BAgent">
+					<cdk-virtual-scroll-viewport [itemSize]="itemSize" [minBufferPx]="itemSize * 5" [maxBufferPx]="itemSize * 5 * 2" class="example-viewport" [ngClass]="{ bizoim: bizoimOfMonth }">
+						<div
+							class="shop__card"
+							*cdkVirtualFor="let ac of AllClients; index as i"
+							[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
+							[ngStyle]="{ '--color': ac.CC }"
+						>
 							<hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" />
 
 							<div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
@@ -131,12 +132,12 @@
 								<p style="position: absolute; top: -21px" *ngIf="(ac.Azmana || ac.Ahzara || ac.Azaha) && _ss.CustomerInformation.CustSeePrice !== '1' && ac.DSP !== 2">
 									<span style="color: var(--valid-color); margin: 0 5px" *ngIf="ac.Azmana">{{ ac.Azmana }}</span>
 									<span style="color: var(--invalid-color); margin: 0 5px" *ngIf="!ac.Azmana && ac.Ahzara">{{ ac.Ahzara }}</span>
-									<span style="color: var(--invalid-color); margin: 0 5px" *ngIf=" !ac.Azmana && !ac.Ahzara && ac.Azaha">{{ ac.Azaha }}</span>
+									<span style="color: var(--invalid-color); margin: 0 5px" *ngIf="!ac.Azmana && !ac.Ahzara && ac.Azaha">{{ ac.Azaha }}</span>
 								</p>
 
 								<div class="shop__card-title">
 									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'false' && ac.Exit === 'false'">{{ ac.Client_Name }}</div>
-									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'true' && ac.Exit === 'false'" style="color: orange;">
+									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'true' && ac.Exit === 'false'" style="color: orange">
 										{{ ac.Client_Name }}
 									</div>
 									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'false' && ac.Exit === 'true'" style="color: #38d88b">
@@ -160,7 +161,8 @@
 										<div
 											class="shop__card-info-block"
 											(click)="MoveToClientHovot(ac.ClientId)"
-											[ngStyle]="{ border: (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) >= 0 ? 'initial' : '3px solid red' }">
+											[ngStyle]="{ border: (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) >= 0 ? 'initial' : '3px solid red' }"
+										>
 											<div class="shop__card-info-text shop__card-info-text_title">אובליגו זמין:</div>
 											<div class="shop__card-info-text" [ngStyle]="{ color: (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) >= 0 ? '#38D88B' : 'black' }" style="direction: ltr">
 												{{ (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) }}
@@ -200,7 +202,7 @@
 
 						<div class="shop__card-block shop__card-block_center">
 							<div class="shop__card-title">
-								<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)"  >{{ ac.Client_Name }}</div>
+								<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)">{{ ac.Client_Name }}</div>
 							</div>
 							<div class="shop__card-number">{{ ac.ClientId }}</div>
 						</div>
@@ -387,7 +389,8 @@
 						class="order-popup__row"
 						(click)="showHideSortPopup(false)"
 						style="margin-top: 25px"
-						*ngIf="_ss.CustomerInformation.CanProduceReceipt === '1' || _ss.CustomerInformation.CanProduceReceipt === '2'">
+						*ngIf="_ss.CustomerInformation.CanProduceReceipt === '1' || _ss.CustomerInformation.CanProduceReceipt === '2'"
+					>
 						<div class="order-popup__row-first" (click)="shouldReceiptPopupShow = true">
 							<div
 								class="order-popup__content-title"
@@ -396,7 +399,8 @@
 								[matBadge]="_receipt.receiptsWaitingToBeSent.length"
 								matBadgePosition="before"
 								matBadgecolor="primary"
-								matBadgeOverlap="false">
+								matBadgeOverlap="false"
+							>
 								שלח קבלות
 							</div>
 							<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
@@ -468,8 +472,8 @@
 					<div class="main-menu__col-title">ספקים</div>
 				</div>
 			</div>
-			<div class="main-menu__border" *ngIf="!isB2BAgent && Admin !== 'simple'"></div>
-			<div class="main-menu__row" *ngIf="!isB2BAgent && Admin !== 'simple'">
+			<div class="main-menu__border" *ngIf="!isB2BAgent && Admin !== 'simple' && !isCatalogAgent"></div>
+			<div class="main-menu__row" *ngIf="!isB2BAgent && Admin !== 'simple' && !isCatalogAgent">
 				<div class="main-menu__col" (click)="MoveToDohot()">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
@@ -477,8 +481,8 @@
 					<div class="main-menu__col-title">דוחות</div>
 				</div>
 			</div>
-			<div class="main-menu__border" *ngIf="!isB2BAgent"></div>
-			<div class="main-menu__row" *ngIf="!isB2BAgent">
+			<div class="main-menu__border" *ngIf="!isB2BAgent && !isCatalogAgent"></div>
+			<div class="main-menu__row" *ngIf="!isB2BAgent && !isCatalogAgent">
 				<div class="main-menu__col" (click)="MoveToDailyReport()">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/burger/icon-calendar.svg" alt="icon" />
@@ -536,7 +540,7 @@
 
 			<div class="main-menu__border"></div>
 			<div class="main-menu__col">
-				<div class="main-menu__col-title">{{ _ss.VersionNumber }}-{{ isB2BAgent ? 'b2b-' : '' }}{{ _ss.CustomerInformation.CustName }}</div>
+				<div class="main-menu__col-title">{{ _ss.VersionNumber }}-{{ isB2BAgent ? 'b2b-' : isCatalogAgent ? 'catalog-' : '' }}{{ _ss.CustomerInformation.CustName }}</div>
 			</div>
 		</div>
 	</div>
@@ -601,7 +605,8 @@
 					*ngFor="let dtpc of DocTypePerClient"
 					(click)="
 						MoveToProductsOrderType(dtpc.DocType, dtpc.DocName, dtpc.IsShrion, dtpc.NoObligoCheck, dtpc.CheckMinPrice, dtpc.MustCustRem1, dtpc.MustCustRem2, dtpc.MustCustRem3, dtpc.MustCustRem4)
-					">
+					"
+				>
 					<!-- <button *ngIf="dtpc.DocType === 11" style="    position: absolute; right: -9%; top: 50%; translate: 0 -50%; scale: 0.7;" mat-raised-button color="warn">שכפל</button> -->
 					<label class="shop-filter__radio custom-radio" style="font-weight: bold" id="doc{{ dtpc.DocType }}"
 						>{{ dtpc.DocName }} <span id="numofitems{{ dtpc.DocType }}"></span

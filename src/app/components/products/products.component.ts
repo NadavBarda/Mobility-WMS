@@ -86,6 +86,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	alt;
 	Admin;
 	isB2BAgent = false;
+	isCatalogAgent = false;
 	isB2BLeasing = false;
 	ShowProfit;
 	windowHeight = 0;
@@ -345,10 +346,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.Admin = localStorage.getItem('Admin') ?? this.Admin;
 
-		if (this.Admin && this.Admin.includes('b2b')) {
-			this.isB2BAgent = true;
-			this.isB2BLeasing = this.Admin === 'b2bL' || this.Admin === 'b2bLM';
-			this._ss.AutoMoveHovot = 1;
+		if (this.Admin) {
+			if (this.Admin.includes('b2b')) {
+				this.isB2BAgent = true;
+				this.isB2BLeasing = this.Admin === 'b2bL' || this.Admin === 'b2bLM';
+				this._ss.AutoMoveHovot = 1;
+			}
+
+			if (this.Admin.includes('Catalog')) {
+				this.isCatalogAgent = true;
+			}
 		}
 
 		this.ShowProfit = localStorage.getItem('ShowProfit') ?? this.ShowProfit;
@@ -366,6 +373,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this._ss.SeeTotalPrice = localStorage.getItem('SeeTotalPrice') ?? this._ss.SeeTotalPrice;
 
 		this.productType = localStorage.getItem('view') ?? this.productType;
+
+		if (this.isCatalogAgent) {
+			this.productType = 'small';
+		}
 
 		this.SeeDateOrNumOfTimes = localStorage.getItem('SeeDateOrNumOfTimes') ?? this.SeeDateOrNumOfTimes;
 
@@ -3041,11 +3052,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	openSelectMlay(index: number) {
 		if (this._ss.CustomerInformation.HideStock === '4' || (this._ss.CustomerInformation.HideStock === '5' && this.isB2BAgent)) return;
 
-		if (this.ShowMlay[index] !== true) {
-			this.ShowMlay[index] = true;
-		} else {
-			this.ShowMlay[index] = false;
-		}
+		this.ShowMlay[index] = !this.ShowMlay[index];
 	}
 
 	GeneralFunction() {

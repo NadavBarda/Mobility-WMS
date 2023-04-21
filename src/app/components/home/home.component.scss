@@ -171,7 +171,7 @@
     flex-flow: column;
     cursor: pointer;
 
-    &_right {
+    &_right:not(:last-of-type) {
       margin-left: 20px;
     }
 

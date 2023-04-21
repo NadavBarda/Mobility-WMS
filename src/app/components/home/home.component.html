@@ -5,7 +5,8 @@
 			'main-content_active': _ss.burgerMenu,
 			'main-content_no-scroll': _ss.burgerMenuNoScroll
 		}"
-		(click)="_ss.closeMenu()">
+		(click)="_ss.closeMenu()"
+	>
 		<div class="page">
 			<div class="header header-home">
 				<!-- <span style="position:absolute;bottom:-1rem;left:50%;translate:-50%">{{this.online ? 'ONLINE' : 'OFFLINE'}}</span> -->
@@ -14,14 +15,9 @@
             <img src="/assets/images/arrow-back.svg" alt="התנתק">
           </div>
           <a class="nav-button__link" (click)="DisconnectAndMoveToLogin()"> התנתק </a> -->
-					<div class="call-control" (click)="_router.navigate(['help'])" *ngIf="Admin && !isB2BAgent">
+					<div class="call-control" (click)="_router.navigate(['help'])" *ngIf="Admin && !isB2BAgent && Admin !== 'Catalog'">
 						<span class="call-control__text"> קריאת שירות </span>
-						<img
-							width="auto"
-							height="16px"
-							src="/assets/images/bell.svg"
-							alt="''"
-							class="call-control__icon" />
+						<img width="auto" height="16px" src="/assets/images/bell.svg" alt="''" class="call-control__icon" />
 					</div>
 				</div>
 				<div class="logo" (click)="handleSecretDisconnect()">
@@ -29,16 +25,15 @@
 				</div>
 				<div class="header-burger image"></div>
 			</div>
-			<marquee direction="right" style="font-size: 1.7em; padding-bottom: 10px" *ngIf="_ss.CustomerInformation">
-				{{ _ss.CustomerInformation.CustNotes }}</marquee
-			>
+			<marquee direction="right" style="font-size: 1.7em; padding-bottom: 10px" *ngIf="_ss.CustomerInformation"> {{ _ss.CustomerInformation.CustNotes }}</marquee>
 			<div class="content">
 				<div class="content__header">
 					<div
 						class="company-logo"
 						[ngClass]="{
 							'company-logo-empahsis-image': _ss.CustomerInformation?.SpecificCompanyVersion === '1'
-						}">
+						}"
+					>
 						<img
 							width="100%"
 							height="auto"
@@ -46,18 +41,11 @@
 							crossorigin="anonymous"
 							alt="mobility"
 							class="company-logo__image"
-							onerror="this.onerror=null; this.src='/assets/images/logo.svg'" />
+							onerror="this.onerror=null; this.src='/assets/images/logo.svg'"
+						/>
 					</div>
 					<div class="content__header__date" dir="rtl">
-						{{
-							(datedate &&
-								this.datedate.toString().slice(8, 10) +
-									'-' +
-									this.datedate.toString().slice(5, 7) +
-									'-' +
-									this.datedate.toString().slice(0, 4)) ||
-								_ss.VersionNumber
-						}}
+						{{ (datedate && this.datedate.toString().slice(8, 10) + '-' + this.datedate.toString().slice(5, 7) + '-' + this.datedate.toString().slice(0, 4)) || _ss.VersionNumber }}
 						<div class="content__header__date-time">{{ this.datetime }}</div>
 						<div class="content__header__date-time">עדכון אחרון</div>
 					</div>
@@ -67,7 +55,7 @@
 					<div class="greeting">
 						<span class="greeting__caption">
 							<div>,שלום</div>
-							<div style="direction:rtl;">
+							<div style="direction: rtl">
 								<b>{{ _ss.UserNameConnected }}</b>
 							</div>
 						</span>
@@ -78,13 +66,8 @@
 					<div class="title" *ngIf="ShowOptions === false">מוריד נתונים...</div>
 					<div class="title" *ngIf="Loading === true">אנא המתן בזמן טעינה...</div>
 					<div class="title" *ngIf="_update.isNewVersionDetected">אנא המתן בעת הורדת גרסה חדשה...</div>
-					<div class="title" *ngIf="_update.isUpdateReadyAndInstalled">
-						גרסה חדשה הותקנה! אנא המתן בעת טעינת נתונים...
-					</div>
-					<div class="title" *ngIf="_update.hasVersionUpdateFailed">
-						קרתה תקלה בעת עדכון נתונים. נסו למחוק את האפליקציה ולנסות שנית. אם התקלה ממשיכה, אנא צרו קשר עם
-						חברת מוביליטי.
-					</div>
+					<div class="title" *ngIf="_update.isUpdateReadyAndInstalled">גרסה חדשה הותקנה! אנא המתן בעת טעינת נתונים...</div>
+					<div class="title" *ngIf="_update.hasVersionUpdateFailed">קרתה תקלה בעת עדכון נתונים. נסו למחוק את האפליקציה ולנסות שנית. אם התקלה ממשיכה, אנא צרו קשר עם חברת מוביליטי.</div>
 
 					<div
 						class="menu"
@@ -95,14 +78,15 @@
 							_update.isNewVersionDetected === false &&
 							_update.isUpdateReadyAndInstalled === false &&
 							_update.hasVersionUpdateFailed === false
-						">
-						<div class="menu__item" *ngIf="Admin !== 'simple'" (click)="MoveToDohot()">
+						"
+					>
+						<div class="menu__item" *ngIf="Admin !== 'simple' && Admin !== 'Catalog'" (click)="MoveToDohot()">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">דוחות</div>
 						</div>
 						<div class="menu__item menu__item_right" (click)="MoveToClients()">
-							<img src="/assets/images/customers.svg" alt="mobility" />
-							<div class="menu__item-text">לקוחות</div>
+							<img [src]="Admin !== 'Catalog' ? '/assets/images/customers.svg' : '/assets/images/icons8-brochure-91.png'" alt="mobility" />
+							<div class="menu__item-text">{{ Admin !== 'Catalog' ? 'לקוחות' : 'קטלוג' }}</div>
 						</div>
 					</div>
 
@@ -115,16 +99,13 @@
 							_update.isNewVersionDetected === false &&
 							_update.isUpdateReadyAndInstalled === false &&
 							_update.hasVersionUpdateFailed === false
-						">
-						<div class="menu__item menu__item_right"
-						*ngIf="_ss.CustomerInformation.B2BOptions === '2'"
-						(click)="MoveToDohot('b2b')">
+						"
+					>
+						<div class="menu__item menu__item_right" *ngIf="_ss.CustomerInformation.B2BOptions === '2'" (click)="MoveToDohot('b2b')">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">דוחות</div>
 						</div>
-						<div class="menu__item menu__item_right"
-						*ngIf="_ss.CustomerInformation.B2BOptions === '3'"
-						(click)="_router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])">
+						<div class="menu__item menu__item_right" *ngIf="_ss.CustomerInformation.B2BOptions === '3'" (click)="_router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">מעקב הזמנות</div>
 						</div>
@@ -136,13 +117,10 @@
 
 					<div
 						class="developer-buttons"
-						*ngIf="
-							document.location.origin.match('localhost') ||
-							document.location.origin.match('test.mobilityltd') ||
-							_ss.CustomerInformation?.CustNum === '20090.3'
-						">
-						<button mat-flat-button (click)="changeAdminStatus(Admin == 'true' ? 'false' : 'true')">
-							{{ (Admin == 'true' ? 'Remove' : 'Make') + ' Admin' }}
+						*ngIf="document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd') || _ss.CustomerInformation?.CustNum === '20090.3'"
+					>
+						<button mat-flat-button (click)="changeAdminStatus(Admin === 'true' ? 'false' : 'true')">
+							{{ (Admin === 'true' ? 'Remove' : 'Make') + ' Admin' }}
 						</button>
 						<button mat-flat-button (click)="deleteAndReload()">Delete localStorage and refresh</button>
 						<button mat-flat-button (click)="_router.navigate(['developer-info'])">Developer info page</button>
@@ -186,9 +164,7 @@
 			<h2 class="order-cart__popup-title">ברצונך להתנתק ?</h2>
 			<h2 class="order-cart__popup-title">כל התעודות הפתוחות יימחקו</h2>
 			<div class="order-cart__popup-block row">
-				<button class="order-cart__popup-button order-cart__popup-button_send" (click)="NoDisconnect()">
-					לא, חזור
-				</button>
+				<button class="order-cart__popup-button order-cart__popup-button_send" (click)="NoDisconnect()">לא, חזור</button>
 				<button class="order-cart__popup-button" (click)="YesDisconnect()">כן, התנתק</button>
 			</div>
 		</div>
@@ -216,10 +192,7 @@
 			<button class="order-cart__popup-button order-cart__popup-button_send" (click)="NoChoose()">חזור</button>
 			<br />
 			<div class="order-cart__popup-block row">
-				<button
-					class="order-cart__popup-button"
-					(click)="CompanyChoosen(sc.Company, sc.CompanyName)"
-					*ngFor="let sc of ShowCompanys">
+				<button class="order-cart__popup-button" (click)="CompanyChoosen(sc.Company, sc.CompanyName)" *ngFor="let sc of ShowCompanys">
 					{{ sc.CompanyName }}
 				</button>
 			</div>
@@ -233,89 +206,110 @@
 		<div class="main-menu__content">
 			<div class="main-menu__row main-menu__logo">
 				<div class="main-menu__logo-image image">
-					<img
-						src="{{ _ss.CustomerInformation?.CustImageDomain }}/companylogo.jpg"
-						crossorigin="anonymous"
-						alt="mobility"
-						onerror="this.onerror=null; this.src='/assets/images/logo.svg'" />
+					<img src="{{ _ss.CustomerInformation?.CustImageDomain }}/companylogo.jpg" crossorigin="anonymous" alt="mobility" onerror="this.onerror=null; this.src='/assets/images/logo.svg'" />
 				</div>
 				<div class="main-menu__logo-col">
 					<div class="main-menu__logo-col-title">{{ _ss.UserNameConnected }}</div>
 					<div class="main-menu__logo-col-descrip">{{ _ss.AgentIdConnected }}</div>
 				</div>
 			</div>
-			<div class="main-menu__border"></div>
-			<div class="main-menu__row">
-				<div class="main-menu__col" (click)="UpdateDb()">
-					<div class="main-menu__col-icon image">
-						<img src="/assets/images/burger/icon-settings.svg" alt="icon" />
-					</div>
-					<div class="main-menu__col-title">עדכן נתונים</div>
-				</div>
+			<ng-container *ngIf="Admin === 'Catalog'; else menuBlock">
 				<div class="main-menu__border"></div>
 				<div class="main-menu__row">
-					<div class="main-menu__col" (click)="MoveToClients()">
+					<div class="main-menu__col" (click)="UpdateDb()">
 						<div class="main-menu__col-icon image">
-							<img src="/assets/images/burger/icon-person.svg" alt="icon" />
+							<img src="/assets/images/burger/icon-settings.svg" alt="icon" />
 						</div>
-						<div class="main-menu__col-title">לקוחות</div>
+						<div class="main-menu__col-title">עדכן נתונים</div>
+					</div>
+					<div class="main-menu__border"></div>
+					<div class="main-menu__col" (click)="DisCode = true" style="margin-top: 25px">
+						<div class="main-menu__col-title">התנתקות</div>
+					</div>
+					<div class="main-menu__border"></div>
+					<div class="main-menu__col" (click)="refreshCustomerInformation()" style="margin-top: 25px">
+						<div class="main-menu__col-title">רענון</div>
+					</div>
+					<div class="main-menu__border"></div>
+					<div class="main-menu__col" (click)="Privacy = true" style="margin-top: 25px">
+						<div class="main-menu__col-title">Privacy Policy - תנאי שימוש</div>
+					</div>
+				</div>
+			</ng-container>
+
+			<ng-template #menuBlock>
+				<div class="main-menu__border"></div>
+				<div class="main-menu__row">
+					<div class="main-menu__col" (click)="UpdateDb()">
+						<div class="main-menu__col-icon image">
+							<img src="/assets/images/burger/icon-settings.svg" alt="icon" />
+						</div>
+						<div class="main-menu__col-title">עדכן נתונים</div>
+					</div>
+					<div class="main-menu__border"></div>
+					<div class="main-menu__row">
+						<div class="main-menu__col" (click)="MoveToClients()">
+							<div class="main-menu__col-icon image">
+								<img src="/assets/images/burger/icon-person.svg" alt="icon" />
+							</div>
+							<div class="main-menu__col-title">לקוחות</div>
+						</div>
+						<div class="main-menu__border" *ngIf="!isB2BAgent"></div>
+						<div class="main-menu__col" (click)="MoveToDohot()" *ngIf="!isB2BAgent && Admin !== 'simple'">
+							<div class="main-menu__col-icon image">
+								<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
+							</div>
+							<div class="main-menu__col-title">דוחות</div>
+						</div>
 					</div>
 					<div class="main-menu__border" *ngIf="!isB2BAgent"></div>
-					<div class="main-menu__col" (click)="MoveToDohot()" *ngIf="!isB2BAgent && Admin !== 'simple'">
-						<div class="main-menu__col-icon image">
-							<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
+					<div class="main-menu__row" *ngIf="!isB2BAgent">
+						<div class="main-menu__col" (click)="MoveToDailyReport()">
+							<div class="main-menu__col-icon image">
+								<img src="/assets/images/burger/icon-calendar.svg" alt="icon" />
+							</div>
+							<div class="main-menu__col-title">דו"ח יומי</div>
 						</div>
-						<div class="main-menu__col-title">דוחות</div>
 					</div>
-				</div>
-				<div class="main-menu__border" *ngIf="!isB2BAgent"></div>
-				<div class="main-menu__row" *ngIf="!isB2BAgent">
-					<div class="main-menu__col" (click)="MoveToDailyReport()">
-						<div class="main-menu__col-icon image">
-							<img src="/assets/images/burger/icon-calendar.svg" alt="icon" />
+
+					<div class="main-menu__border" *ngIf="Admin === 'true'"></div>
+					<div class="main-menu__row" *ngIf="Admin === 'true'">
+						<div class="main-menu__col" (click)="MoveAdmin()">
+							<div class="main-menu__col-icon image">
+								<img src="/assets/images/burger/icon-calendar.svg" alt="icon" />
+							</div>
+							<div class="main-menu__col-title">דף מנהל</div>
 						</div>
-						<div class="main-menu__col-title">דו"ח יומי</div>
 					</div>
-				</div>
 
-				<div class="main-menu__border" *ngIf="Admin === 'true'"></div>
-				<div class="main-menu__row" *ngIf="Admin === 'true'">
-					<div class="main-menu__col" (click)="MoveAdmin()">
-						<div class="main-menu__col-icon image">
-							<img src="/assets/images/burger/icon-calendar.svg" alt="icon" />
-						</div>
-						<div class="main-menu__col-title">דף מנהל</div>
+					<div class="main-menu__border"></div>
+					<div class="main-menu__col">
+						<div class="main-menu__col-title" *ngIf="_ss.CustomerInformation">{{ _ss.VersionNumber }}-{{ isB2BAgent ? Admin + '-' : '' }}{{ _ss.CustomerInformation.CustName }}</div>
 					</div>
-				</div>
 
-				<div class="main-menu__border"></div>
-				<div class="main-menu__col">
-					<div class="main-menu__col-title" *ngIf="_ss.CustomerInformation">{{ _ss.VersionNumber }}-{{isB2BAgent ? Admin +'-' : ''}}{{ _ss.CustomerInformation.CustName
-						}}</div>
-				</div>
-
-				<div class="main-menu__border"></div>
-				<div class="main-menu__col" (click)="DisCode = true" style="margin-top: 25px">
-					<div class="main-menu__col-title">התנתקות</div>
-				</div>
-				<div class="main-menu__border"></div>
-				<div class="main-menu__col" (click)="refreshCustomerInformation()" style="margin-top: 25px">
-					<div class="main-menu__col-title">רענון</div>
-				</div>
-				<div class="main-menu__border"></div>
-				<div class="main-menu__col" (click)="Doh = true" style="margin-top: 25px">
-					<div class="main-menu__col-title">דוח תעודה אחרונה</div>
-				</div>
-				<!-- <div class="main-menu__border"></div>
+					<div class="main-menu__border"></div>
+					<div class="main-menu__col" (click)="DisCode = true" style="margin-top: 25px">
+						<div class="main-menu__col-title">התנתקות</div>
+					</div>
+					<div class="main-menu__border"></div>
+					<div class="main-menu__col" (click)="refreshCustomerInformation()" style="margin-top: 25px">
+						<div class="main-menu__col-title">רענון</div>
+					</div>
+					<div class="main-menu__border"></div>
+					<div class="main-menu__col" (click)="Doh = true" style="margin-top: 25px">
+						<div class="main-menu__col-title">דוח תעודה אחרונה</div>
+					</div>
+					<!-- <div class="main-menu__border"></div>
         <div class="main-menu__col" (click)="ChangeCustNum = true" style="margin-top: 25px;">
           <div class="main-menu__col-title">החלפת מספר חברה - {{this._ss.CustomerInformation.CustNum}}</div>
         </div> -->
 
-				<div class="main-menu__border"></div>
-				<div class="main-menu__col" (click)="Privacy = true" style="margin-top: 25px">
-					<div class="main-menu__col-title">Privacy Policy - תנאי שימוש</div>
+					<div class="main-menu__border"></div>
+					<div class="main-menu__col" (click)="Privacy = true" style="margin-top: 25px">
+						<div class="main-menu__col-title">Privacy Policy - תנאי שימוש</div>
+					</div>
 				</div>
-			</div>
+			</ng-template>
 		</div>
 	</div>
 	<!-- end main menu markup -->
@@ -333,9 +327,7 @@
 		<div class="popup__content-description">כל התעודות הפתוחות יימחקו</div>
 		<div class="popup__content-block popup__content-block_center">
 			<button class="popup__content-button" (click)="showHideLogoutPopup(false)">כן, התנתק</button>
-			<button class="popup__content-button popup__content-button_red" (click)="showHideLogoutPopup(false)">
-				לא, חזור
-			</button>
+			<button class="popup__content-button popup__content-button_red" (click)="showHideLogoutPopup(false)">לא, חזור</button>
 		</div>
 	</div>
 </div>
@@ -436,39 +428,26 @@
                  (click)="Privacy = false"
                ></div> -->
 
-		<div style="text-align: center; width: 99%; margin: auto; font-size: 15px; color: blue; font-weight: 500px">
-			Privacy Policy - תנאי שימוש
-		</div>
-		<div style="text-align: center; width: 99%; margin: auto; font-size: 15px">
-			office@mobility-ltd.com - 050-3899773
-		</div>
+		<div style="text-align: center; width: 99%; margin: auto; font-size: 15px; color: blue; font-weight: 500px">Privacy Policy - תנאי שימוש</div>
+		<div style="text-align: center; width: 99%; margin: auto; font-size: 15px">office@mobility-ltd.com - 050-3899773</div>
 
 		<div dir="rtl" class="div3" style="margin-top: 10px">
-			תנאי שימוש באפליקציית מוביליטי, כדי לאבטח את המשתמש שלך, מוביליטי לעולם לא תבקש את פרטיך האישיים, פרטי
-			ההתחברות מסופקים אך ורק על ידי חברת מובילטי, אנא אל תחלוק את פרטי ההתחברות הניתנים לך, מוביליטי רשאית לעדכן
-			את תנאי השימוש, אנא וודא שאתה בודק את תנאי השימוש מפעם לפעם, אם הנך חושב ששימוש באפליקציית מוביליטי פוגע
-			באחד מתנאי השימוש אנא צור איתנו קשר בפרטים למעלה.
+			תנאי שימוש באפליקציית מוביליטי, כדי לאבטח את המשתמש שלך, מוביליטי לעולם לא תבקש את פרטיך האישיים, פרטי ההתחברות מסופקים אך ורק על ידי חברת מובילטי, אנא אל תחלוק את פרטי ההתחברות הניתנים לך,
+			מוביליטי רשאית לעדכן את תנאי השימוש, אנא וודא שאתה בודק את תנאי השימוש מפעם לפעם, אם הנך חושב ששימוש באפליקציית מוביליטי פוגע באחד מתנאי השימוש אנא צור איתנו קשר בפרטים למעלה.
 			<div class="product-detail-add__popup-row" style="width: 100px; margin: auto; margin-top: 10px">
-				<button class="popup-button" (click)="Privacy = false" style="background-color: #38d88b; width: 100px">
-					מאשר
-				</button>
+				<button class="popup-button" (click)="Privacy = false" style="background-color: #38d88b; width: 100px">מאשר</button>
 			</div>
 		</div>
 
 		<div class="div3">
-			This privacy policy sets out how mobility uses and protects any information on this website. mobility is
-			committed to ensuring that your privacy is protected. mobility does not required any information from our
-			users,login information is provided only by mobility, mobility will never ask you to insert any personal
-			information, then you can be assured that it will only be used in accordance with this privacy statement.
-			mobility may change this policy from time to time by updating this page. You should check this page from
-			time to time to ensure that you are happy with any changes. If you believe that any information we are
-			holding on you is incorrect or incomplete, please write to or email us as soon as possible, at the above
-			address. We will promptly correct any information found to be incorrect.
+			This privacy policy sets out how mobility uses and protects any information on this website. mobility is committed to ensuring that your privacy is protected. mobility does not required any
+			information from our users,login information is provided only by mobility, mobility will never ask you to insert any personal information, then you can be assured that it will only be used in
+			accordance with this privacy statement. mobility may change this policy from time to time by updating this page. You should check this page from time to time to ensure that you are happy with
+			any changes. If you believe that any information we are holding on you is incorrect or incomplete, please write to or email us as soon as possible, at the above address. We will promptly
+			correct any information found to be incorrect.
 
 			<div class="product-detail-add__popup-row" style="width: 100px; margin: auto; margin-top: 10px">
-				<button class="popup-button" (click)="Privacy = false" style="background-color: #38d88b; width: 100px">
-					Confirm
-				</button>
+				<button class="popup-button" (click)="Privacy = false" style="background-color: #38d88b; width: 100px">Confirm</button>
 			</div>
 		</div>
 	</div>
