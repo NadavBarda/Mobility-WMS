@@ -171,8 +171,8 @@
     flex-flow: column;
     cursor: pointer;
 
-    &_right:not(:last-of-type) {
-      margin-left: 20px;
+    &:not(:last-of-type) {
+      margin-right: 20px;
     }
 
     &-text {

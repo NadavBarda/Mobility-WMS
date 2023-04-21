@@ -84,7 +84,7 @@
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">דוחות</div>
 						</div>
-						<div class="menu__item menu__item_right" (click)="MoveToClients()">
+						<div class="menu__item" (click)="MoveToClients()">
 							<img [src]="Admin !== 'Catalog' ? '/assets/images/customers.svg' : '/assets/images/icons8-brochure-91.png'" alt="mobility" />
 							<div class="menu__item-text">{{ Admin !== 'Catalog' ? 'לקוחות' : 'קטלוג' }}</div>
 						</div>
@@ -101,15 +101,15 @@
 							_update.hasVersionUpdateFailed === false
 						"
 					>
-						<div class="menu__item menu__item_right" *ngIf="_ss.CustomerInformation.B2BOptions === '2'" (click)="MoveToDohot('b2b')">
+						<div class="menu__item" *ngIf="_ss.CustomerInformation.B2BOptions === '2'" (click)="MoveToDohot('b2b')">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">דוחות</div>
 						</div>
-						<div class="menu__item menu__item_right" *ngIf="_ss.CustomerInformation.B2BOptions === '3'" (click)="_router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])">
+						<div class="menu__item" *ngIf="_ss.CustomerInformation.B2BOptions === '3'" (click)="_router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">מעקב הזמנות</div>
 						</div>
-						<div class="menu__item menu__item_right" (click)="MoveToClients()">
+						<div class="menu__item" (click)="MoveToClients()">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text">הזמנה</div>
 						</div>
