@@ -1964,25 +1964,30 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		for (let x = 0; x < this.AllProductsSearch.length; x++) {
 			const product = this.AllProductsSearch[x];
+
 			if (product.Product_Name) {
-				product.Product_NameFilterd = product.Product_Name.toLowerCase();
+				product.Product_Name = String(product.Product_Name).normalize('NFKD');
+				product.Product_NameFilterd = (product.Product_Name as string).toLowerCase();
 			} else {
 				console.log({ productWithoutName: product });
+				product.Product_Name = product.ProductId || '';
 			}
 			if (product.ProductId) {
+				product.ProductId = String(product.ProductId).normalize('NFKD');
 				product.ProductIdFilterd = product.ProductId.toLowerCase();
 			} else {
 				console.log({ productWithoutID: product });
+				product.ProductId = product.Product_Name || '';
 			}
 
 			for (let y = 0; y < product.Product_NameFilterd?.length; y++) {
-				if (shouldSkipCharacter(product.Product_NameFilterd.toString().slice(y, y + 1))) {
+				if (shouldSkipCharacter(product.Product_NameFilterd.slice(y, y + 1))) {
 					product.Product_NameFilterd = product.Product_NameFilterd.slice(0, y) + product.Product_NameFilterd.slice(y + 1);
 				}
 			}
 
 			for (let y = 0; y < product.ProductIdFilterd?.length; y++) {
-				if (shouldSkipCharacter(product.ProductIdFilterd.toString().slice(y, y + 1))) {
+				if (shouldSkipCharacter(product.ProductIdFilterd.slice(y, y + 1))) {
 					product.ProductIdFilterd = product.ProductIdFilterd.slice(0, y) + product.ProductIdFilterd.slice(y + 1);
 				}
 			}
@@ -5288,6 +5293,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const productSearchValue: string = this.form.controls['ProductSearch'].value.toLowerCase();
 		const productSearchValueLength = productSearchValue.length;
 
+		const rankSearchResults = this._ss.CustomerInformation.SearchLogic === '1';
+
 		if (!productSearchValue) {
 			this.AllProducts = arrayToSearch;
 
@@ -5408,7 +5415,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 					if (counter >= splitValue.length) {
 						// rank exact matches higher in search
-						if (Product_Name.indexOf(productSearchValue) > -1 && this._ss.CustomerInformation.SearchLogic === '1') {
+						if (rankSearchResults && Product_Name && Product_Name.indexOf(productSearchValue) > -1) {
 							tempArr.push(arrayToSearch[i]);
 						} else {
 							this.AllProducts.push(arrayToSearch[i]);

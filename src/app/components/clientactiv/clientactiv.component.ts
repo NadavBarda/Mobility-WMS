@@ -1,149 +1,146 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from "@angular/router"
+import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 
 @Component({
-  selector: 'app-clientactiv',
-  templateUrl: './clientactiv.component.html',
-  styleUrls: ['./clientactiv.component.scss']
+	selector: 'app-clientactiv',
+	templateUrl: './clientactiv.component.html',
+	styleUrls: ['./clientactiv.component.scss'],
 })
 export class ClientactivComponent implements OnInit {
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) { }
+	form = this._fb.group({
+		Report: ['', Validators.required],
+		Reason: ['', Validators.required],
+		Status: ['', Validators.required],
+	});
+	showActivityProducts = true;
 
-   form = this._fb.group({
-    Report: ["", Validators.required],
-    Reason: ["", Validators.required],
-    Status: ["", Validators.required],
-  }
-  )
-  showActivityProducts = true;
+	showLogoutPopup = false;
 
-  showLogoutPopup = false;
+	public ResAgentActivity;
 
-  public ResAgentActivity
+	public ConfirmSentReport = false;
 
-  public ConfirmSentReport = false
+	public Reasons;
 
-  public Reasons
+	public TodayDate = new Date();
 
-  public TodayDate = new Date()
+	public ReasonRemark = '';
 
-  public ReasonRemark = ""
+	public NewCartBikor;
 
-  public NewCartBikor
+	public Loading = false;
 
-  public Loading = false
+	//==========================================================================================================================================================>
+	//==========================================================================================================================================================>
 
-  //==========================================================================================================================================================>
-  //==========================================================================================================================================================>
+	ngOnInit(): void {
+		this._ss.GetAllReportsAgent().subscribe(res => {
+			this.ResAgentActivity = res;
+			this.ResAgentActivity = this.ResAgentActivity.recordset;
 
-  ngOnInit(): void {
+			this._ss.GetAllReportsAgentReasons().subscribe(res => {
+				this.Reasons = res;
+				this.Reasons = this.Reasons.recordset;
+			});
+		});
+	}
 
-    this._ss.GetAllReportsAgent().subscribe(
-      res => {
+	// localStorage.removeItem("knisa"+this._ss.OneClientInfo.ClientId)
 
-        this.ResAgentActivity = res
-        this.ResAgentActivity = this.ResAgentActivity.recordset
+	public BackToClientCard() {
+		// this.router.navigate(['clientcard'])
+		history.back();
+	}
+	//==========================================================================================================================================================>
 
-        this._ss.GetAllReportsAgentReasons().subscribe(
-          res => {
+	public CloseSentReportPopOpen() {
+		this.ConfirmSentReport = false;
 
-            this.Reasons = res
-            this.Reasons = this.Reasons.recordset
+		this.form.reset();
 
-          }
-        )
-      }
-    )
+		this.NewCartBikor;
+	}
 
-  }
+	public RemCheck;
 
-  // localStorage.removeItem("knisa"+this._ss.OneClientInfo.ClientId)
+	public StatusRemark = '';
 
-  public BackToClientCard() {
-    // this.router.navigate(['clientcard'])
-    history.back()
-  }
-  //==========================================================================================================================================================>
+	public ConfirmBikor() {
+		if (this._ss.CustomerInformation?.BikorMustIncludeReason === '1' && !this.form.controls.Reason.value?.length) {
+			alert('חייב לבחור סיכום ביקור');
+			return;
+		}
 
-  public CloseSentReportPopOpen() {
+		this.Loading = true;
 
-    this.ConfirmSentReport = false
+		if (this.form.controls['Status'].value === 'enter') {
+			this.StatusRemark = this.form.controls['Report'].value + ' ' + 'כניסה';
+		} else if (this.form.controls['Status'].value === 'exit') {
+			this.StatusRemark = this.form.controls['Report'].value + ' ' + 'יציאה';
+		}
 
-    this.form.reset()
+		for (let x = 0; x < this.Reasons.length; x++) {
+			if (this.form.controls['Reason'].value === this.Reasons[x].rid) {
+				this.ReasonRemark = this.Reasons[x].rds;
 
-    this.NewCartBikor
+				break;
+			}
+		}
 
-  }
+		if (this.form.controls['Reason'].value.length === 0) {
+			alert('חייב לבחור סיבת אי מכירה');
+			this.Loading = false;
+		} else if (this.form.controls['Status'].value === '') {
+			alert('חייב לבחור כניסה או יציאה');
+			this.Loading = false;
+		} else if (this.form.controls['Reason'].value === '5' && this.form.controls['Report'].value.length === 0) {
+			alert('חייב להכניס פירוט אי מכירה');
+			this.Loading = false;
+		} else {
+			let intDate = +new Date();
 
-  public RemCheck
+			this.NewCartBikor = JSON.stringify(intDate);
 
-  public StatusRemark = ""
+			this.NewCartBikor = this.NewCartBikor + '000' + this._ss.AgentIdConnected;
 
-  public ConfirmBikor() {
+			setTimeout(() => {
+				this._ss
+					.BikorConfirm({
+						VisitID: this.NewCartBikor,
+						ClientID: this._ss.OneClientInfo.ClientId,
+						ResonID: this.form.controls['Reason'].value,
+						Remark: this.StatusRemark,
+						PicName: '0',
+						company: this._ss.OneClientInfo.company,
+						Latitude: '0',
+						Longitude: '0',
+						ResDesc: this.ReasonRemark,
+						AgentID: this._ss.AgentIdConnected,
+					})
+					.subscribe(
+						res => {
+							if (res !== 'RequestError') {
+								this.Loading = false;
+								this.ConfirmSentReport = true;
+							} else {
+								alert('ישנה תקלה,אנא נסה שנית');
+								this.Loading = false;
+							}
+						},
+						err => {
+							alert('ישנה תקלה,אנא נסה שנית');
+							this.Loading = false;
+						},
+					);
+			}, 200);
+		}
+	}
 
-    this.Loading = true
-
-
-    if (this.form.controls['Status'].value === "enter") {
-      this.StatusRemark = this.form.controls['Report'].value + " " + "כניסה"
-    } else if (this.form.controls['Status'].value === "exit") {
-      this.StatusRemark = this.form.controls['Report'].value + " " + "יציאה"
-    }
-
-    for (let x = 0; x < this.Reasons.length; x++) {
-      if (this.form.controls['Reason'].value === this.Reasons[x].rid) {
-        this.ReasonRemark = this.Reasons[x].rds
-
-        break;
-
-      }
-    }
-
-    if (this.form.controls['Reason'].value.length === 0) {
-      alert("חייב לבחור סיבת אי מכירה")
-      this.Loading = false
-    } else if (this.form.controls['Status'].value === "") {
-      alert("חייב לבחור כניסה או יציאה")
-      this.Loading = false
-    } else if (this.form.controls['Reason'].value === "5" && this.form.controls['Report'].value.length === 0) {
-      alert("חייב להכניס פירוט אי מכירה")
-      this.Loading = false
-    } else {
-
-      let intDate = +new Date();
-
-      this.NewCartBikor = JSON.stringify(intDate)
-
-      this.NewCartBikor = this.NewCartBikor + "000" + this._ss.AgentIdConnected
-
-      setTimeout(() => {
-        this._ss.BikorConfirm({ VisitID: this.NewCartBikor, ClientID: this._ss.OneClientInfo.ClientId, ResonID: this.form.controls['Reason'].value, Remark: this.StatusRemark, PicName: '0', company: this._ss.OneClientInfo.company, Latitude: '0', Longitude: '0', ResDesc: this.ReasonRemark, AgentID: this._ss.AgentIdConnected }).subscribe(
-          res => {
-            if (res !== 'RequestError') {
-              this.Loading = false
-              this.ConfirmSentReport = true
-
-            } else {
-              alert("ישנה תקלה,אנא נסה שנית")
-              this.Loading = false
-            }
-          }, err => {
-
-            alert("ישנה תקלה,אנא נסה שנית")
-            this.Loading = false
-
-          }
-        )
-      }, 200);
-    }
-
-  }
-
-  showHideLogoutPopup(value: boolean): void {
-    this.showLogoutPopup = value;
-  }
-
+	showHideLogoutPopup(value: boolean): void {
+		this.showLogoutPopup = value;
+	}
 }

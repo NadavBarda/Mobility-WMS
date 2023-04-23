@@ -779,27 +779,53 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 		switch (true) {
 			case this.FirstPage:
-				dataObject.array = this.Bizoim.map(b => ({
-					'קוד לקוח': b.cl,
-					'שם לקוח': b.cn,
-					'מכירות השנה': b.Tot,
-					'מכירות אשתקד': b.Ltot,
-					'קצב התקדמות באחוזים': b.ahuz && b.Ltot > 0 ? b.ahuz / 100 : 0,
-					חברה: b.cm,
-				}));
-				dataObject.headers = ['קוד לקוח', 'שם לקוח', 'מכירות השנה', 'מכירות אשתקד', 'קצב התקדמות באחוזים', 'חברה'];
+				dataObject.array = this.Bizoim.map(b => {
+					const obj = {
+						'קוד לקוח': b.cl,
+						'שם לקוח': b.cn,
+						'מכירות השנה': b.Tot,
+						'מכירות אשתקד': b.Ltot,
+						'גידול שנתי': b.ahuz && b.Ltot > 0 ? b.ahuz / 100 : 0,
+						חברה: b.cm,
+					};
+
+					if (this.hasYaad) {
+						obj['קוד לקוח'] = b.Cl;
+						obj['שם לקוח'] = b.Cn;
+						obj['יעד שנתי'] = b.Yaad1;
+						obj['אחוז התקדמות'] = b.advancementPercentage;
+						obj['גידול שנתי'] = b.Ahuz && b.Ltot > 0 ? b.ahuz / 100 : 0;
+					}
+					return obj;
+				});
+				dataObject.headers = ['קוד לקוח', 'שם לקוח', 'מכירות השנה', 'מכירות אשתקד', 'גידול שנתי', 'חברה'];
+				if (this.hasYaad) {
+					dataObject.headers.splice(2, 0, 'יעד שנתי', 'אחוז התקדמות');
+				}
 				dataObject.filename = 'ביצועים לקוחות';
 				break;
 
 			case this.SecondPage:
-				dataObject.array = this.BizoimEach.map(b => ({
-					חודש: transform(+b.Mm1 - 1),
-					'מכירות השנה': b.Tot,
-					'מכירות אשתקד': b.Ltot,
-					'קצב התקדמות באחוזים': b.ahuz && b.Ltot > 0 ? b.ahuz / 100 : 0,
-					חברה: b.cm,
-				}));
-				dataObject.headers = ['חודש', 'מכירות השנה', 'מכירות אשתקד', 'קצב התקדמות באחוזים', 'חברה'];
+				dataObject.array = this.BizoimEach.map(b => {
+					const obj = {
+						חודש: transform(+b.Mm1 - 1),
+						'מכירות השנה': b.Tot,
+						'מכירות אשתקד': b.Ltot,
+						'גידול חודשי': b.ahuz && b.Ltot > 0 ? b.ahuz / 100 : 0,
+						חברה: b.cm,
+					};
+
+					if (this.hasYaad) {
+						obj['יעד חודשי'] = b.Yaad1;
+						obj['אחוז התקדמות'] = b.advancementPercentage;
+					}
+
+					return obj;
+				});
+				dataObject.headers = ['חודש', 'מכירות השנה', 'מכירות אשתקד', 'גידול חודשי', 'חברה'];
+				if (this.hasYaad) {
+					dataObject.headers.splice(2, 0, 'יעד חודשי', 'אחוז התקדמות');
+				}
 				dataObject.filename = 'ביצועים לקוח  ' + this.currentClientNameAndID;
 				break;
 
