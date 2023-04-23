@@ -5,6 +5,8 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 import { UtilService } from 'src/app/services/util.service';
+import { utils, writeFile } from 'xlsx';
+import { DatePipe } from '@angular/common';
 
 type Active = {
 	VisitID: string;
@@ -56,6 +58,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 	isPopupOpen = false;
 	selectedActive: Active | null = null;
+
+	windowWidth = innerWidth;
 
 	ngOnInit(): void {
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
@@ -163,8 +167,9 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 						for (let y = 0; y < this.AllClients.length; y++) {
 							this.AllClients[y].ClientId = this.AllClients[y].ClientID;
 							if (this.AllClientsName[x].ClientId === this.AllClients[y].ClientID) {
-								this.AllClients[y].Client_Name = this.AllClientsName[x].Client_Name;
-								this.AllClients[y].ClientName = this.AllClientsName[x].Client_Name;
+								if (this.AllClientsName[x].Client_Name) {
+									this.AllClients[y].Client_Name = this.AllClients[y].ClientName = this.AllClientsName[x].Client_Name;
+								}
 							}
 							this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
 							// replace "" if exists in string. might be unnecessarily complex
@@ -341,4 +346,53 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	// showHideLogoutPopup(value: boolean): void {
 	// 	this.showLogoutPopup = value;
 	// }
+
+	downloadCSV() {
+		const dataObject: { array: any[]; headers: string[]; filename: string; extension: 'csv' } = { array: [], headers: [], filename: '', extension: 'csv' };
+
+		// const { transform } = new DatePipe('en-IL','GMT');
+
+		// <th class="report-table__table-head-name sortable-clickable" style="width: 110px" (click)="translateForSort('CreateDate', 'First')">תאריך</th>
+		// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort('Client_Name', 'First')">לקוח</th>
+		// <th class="report-table__table-head-name sortable-clickable" style="width: 120px" (click)="translateForSort('ResDesc', 'First')">סיכום ביקור</th>
+		// <th class="report-table__table-head-name sortable-clickable" style="width: 60px" *ngIf="isAdmin" (click)="translateForSort('AgentID', 'First')">סוכן</th>
+
+		dataObject.array = this.AllClients.map(b => {
+			const obj: any = {
+				תאריך: this._util.returnDateFormatted(b.CreateDate, true),
+				לקוח: b.Client_Name,
+				'סיכום ביקור': b.ResDesc,
+			};
+			if (this.isAdmin) {
+				obj.סוכן = b.AgentID;
+			}
+			return obj;
+		});
+
+		dataObject.headers = ['תאריך', 'לקוח', 'סיכום ביקור'];
+
+		if (this.isAdmin) {
+			dataObject.headers.push('סוכן');
+		}
+
+		dataObject.filename = 'ביקורים';
+
+		const ws = utils.json_to_sheet(dataObject.array, {
+			header: dataObject.headers,
+			// skipHeader: true,
+		});
+
+		// ws['!cols'] = [
+		// 	{ width: 20 }, // קוד לקוח
+		// 	{ width: 40 }, // שם לקוח
+		// 	{ width: 20 }, // מכירות השנה
+		// 	{ width: 20 }, // מכירות אשתקד
+		// 	{ width: 30 }, // קצב התקדמות באחוזים
+		// 	{ width: 20 }, // חברה
+		// ];
+
+		const wb = utils.book_new();
+		utils.book_append_sheet(wb, ws, 'Data');
+		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: 'Data', compression: true, cellStyles: true });
+	}
 }

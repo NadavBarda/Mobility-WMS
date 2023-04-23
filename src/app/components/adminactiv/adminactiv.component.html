@@ -66,6 +66,14 @@
 
 		<!-- shop return activity markup -->
 		<section class="shop-activity" style="margin-top: 140px">
+			<div class="flex-row" style="justify-content: flex-end">
+				<div class="box">
+					<button mat-raised-button *ngIf="windowWidth > 768" (click)="downloadCSV()">
+						<img src="../../../assets/images/export-excel-48.png" />
+						הורד דוח
+					</button>
+				</div>
+			</div>
 			<!-- <div class="report-table__row report-table__row_full-width" > -->
 			<div class="report-table__row" style="overflow-x: auto">
 				<table class="report-table__table" cellspacing="0" style="margin: 0 auto; width: min(100%, 1000px)">
@@ -86,7 +94,7 @@
 					<tbody class="report-table__table-body">
 						<tr *ngFor="let b of AllClients" (click)="openPopup(b)" class="border-bottom-black">
 							<td class="report-table__table-body-name">{{ b.CreateDate | date : 'dd.MM.yyyy' }}</td>
-							<td class="report-table__table-body-name">{{ b.Client_Name }}</td>
+							<td class="report-table__table-body-name">{{ b.Client_Name ?? b.ClientName }}</td>
 							<td class="report-table__table-body-name">{{ b.ResDesc }}</td>
 							<td class="report-table__table-body-name" *ngIf="isAdmin">{{ b.AgentID }}</td>
 							<!-- <td class="report-table__table-body-name">{{ b.ClientID }}</td>
@@ -108,8 +116,8 @@
 
 <div class="popup" *ngIf="isPopupOpen" style="z-index: 555">
 	<div class="overlay" (click)="handleClosePopup()"></div>
-	<div class="product-detail__title" *ngIf="selectedActive?.Client_Name">
-		{{ selectedActive?.Client_Name }}
+	<div class="product-detail__title" *ngIf="selectedActive?.Client_Name ?? selectedActive?.ClientName">
+		{{ selectedActive?.Client_Name ?? selectedActive?.ClientName }}
 	</div>
 	<!-- <div class="product-detail__title remarks" *ngIf="(selectedActive.remark) && !isRemarkPopupOpen"><span *ngIf="selectedTeudaToOpenPopup.remark" style="font-weight:700;">הערת תעודה ראשית: {{selectedTeudaToOpenPopup.remark}}</span><button *ngIf="remarks.length" mat-raised-button color="primary" (click)="isRemarkPopupOpen = true">הצג הערות</button></div> -->
 	<div class="product-detail-popup popup__content">

@@ -890,26 +890,72 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 		switch (true) {
 			case this.Second:
-				dataObject.array = this.AgentsSalesAllSecond.map(b => ({
-					סוכן: b.ag + ' - ' + b.agn,
-					'מכירות השנה': b.tot,
-					'מכירות אשתקד': b.ltot,
-					'גידול שנתי': b.ahuz && b.Ltot > 0 ? b.ahuz / 100 : 0,
-					חברה: b.cm,
-				}));
+				dataObject.array = this.AgentsSalesAllSecond.map(b => {
+					let obj: any = {
+						סוכן: b.ag + ' - ' + b.agn,
+						'מכירות השנה': b.tot,
+						'מכירות אשתקד': b.ltot,
+						'גידול שנתי': b.ahuz && b.Ltot > 0 ? b.ahuz / 100 : 0,
+						חברה: b.cm,
+					};
+
+					if (this.hasAgentsGoals) {
+						obj = {
+							סוכן: b.AgentCode + (b.AgentName ? ' - ' + b.AgentName : ''),
+							'מכירות השנה': b.total,
+							'יעד שנתי': b.currentYearGoal,
+							'קצב התקדמות': b.growthPercentage,
+							'מכירות אשתקד': b.lastYearTotal,
+							'גידול שנתי': b.advancementPercentage,
+							חברה: b.cm,
+						};
+					}
+
+					return obj;
+				});
 				dataObject.headers = ['סוכן', 'מכירות השנה', 'מכירות אשתקד', 'גידול שנתי', 'חברה'];
+				if (this.hasAgentsGoals) {
+					dataObject.headers.splice(2, 0, 'יעד שנתי', 'קצב התקדמות');
+				}
 				dataObject.filename = 'ביצועי סוכנים  ';
 				break;
 
+			// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'MM' : 'mm', 'Third')">חודש</th>
+			// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'Tot' : 'tot', 'Third')">מכירות השנה</th>
+			// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" *ngIf="hasAgentsGoals" (click)="translateForSort('currentYearGoal', 'Third')">יעד</th>
+			// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" *ngIf="hasAgentsGoals" (click)="translateForSort('growthPercentage', 'Third')">קצב התקדמות</th>
+			// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'Ltot' : 'ltot', 'Third')">מכירות אשתקד</th>
+			// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'Ahuz' : 'ahuz', 'Third')">גידול חודשי</th>
+			// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort('cm', 'Third')" *ngIf="ShowCompanys && ShowCompanys.length > 1">חברה</th>
+
 			case this.Third:
-				dataObject.array = this.AgentsSalesAllThird.map(b => ({
-					חודש: transform(+b.mm - 1),
-					'מכירות השנה': b.tot,
-					'מכירות אשתקד': b.ltot,
-					'גידול חודשי': b.ahuz,
-					חברה: b.cm,
-				}));
+				dataObject.array = this.AgentsSalesAllThird.map(b => {
+					let obj: any = {
+						חודש: transform(+b.mm - 1),
+						'מכירות השנה': b.tot,
+						'מכירות אשתקד': b.ltot,
+						'גידול חודשי': b.ahuz,
+						חברה: b.cm,
+					};
+
+					if (this.hasAgentsGoals) {
+						obj = {
+							חודש: transform(+b.MM - 1),
+							יעד: b.currentYearGoal,
+							'קצב התקדמות': b.growthPercentage,
+							'גידול חודשי': b.Ahuz,
+							'מכירות אשתקד': b.Ltot,
+							'מכירות השנה': b.Tot,
+							חברה: b.cm,
+						};
+					}
+
+					return obj;
+				});
 				dataObject.headers = ['חודש', 'מכירות השנה', 'מכירות אשתקד', 'גידול חודשי', 'חברה'];
+				if (this.hasAgentsGoals) {
+					dataObject.headers.splice(2, 0, 'יעד', 'קצב התקדמות');
+				}
 				dataObject.filename = 'ביצועי סוכן ' + this.selectedAgent + (this.agentName.length ? ', ' + this.agentName : '');
 				break;
 

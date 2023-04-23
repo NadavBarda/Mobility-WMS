@@ -15,6 +15,11 @@ import { UtilService } from 'src/app/services/util.service';
 
 type Heara = { text: string; id: number };
 
+type CatalogRemark = {
+	text: string;
+	type: 'number' | 'text';
+	maxLength: number;
+};
 @Component({
 	selector: 'app-teuda',
 	templateUrl: './teuda.component.html',
@@ -77,6 +82,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	public Admin;
 	isB2BAgent = false;
 	isLeasingOrder = false;
+	isCatalogAgent = false;
 
 	searchString: string | null = '';
 	form: FormGroup;
@@ -143,6 +149,22 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		DOT: [null, Validators.required],
 		SN: [null, Validators.required],
 		RekRemark: [''],
+	});
+
+	catalogRemarks: CatalogRemark[] = [
+		{ text: 'שם לקוח', maxLength: 30, type: 'text' },
+		{ text: 'כתובת', type: 'text', maxLength: 50 },
+		{ text: 'טלפון', type: 'number', maxLength: 10 },
+		{ text: 'איש קשר', maxLength: 30, type: 'text' },
+		{ text: "מס' ח.פ / ת.ז", maxLength: 9, type: 'number' },
+	];
+
+	catalogForm = this._fb.group({
+		teudaRemark1: ['', [Validators.required, Validators.maxLength(30)]],
+		teudaRemark2: ['', [Validators.required, Validators.maxLength(50)]],
+		teudaRemark3: ['', [Validators.required, Validators.maxLength(10)]],
+		teudaRemark4: ['', [Validators.required, Validators.maxLength(30)]],
+		teudaRemark5: ['', [Validators.required, Validators.maxLength(9)]],
 	});
 
 	reclamationLists: {
@@ -265,9 +287,15 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		if (this.Admin && this.Admin.includes('b2b')) {
-			this.isB2BAgent = true;
+		if (this.Admin) {
+			this.isB2BAgent = this.Admin.includes('b2b');
 			this.isLeasingOrder = ['b2bL', 'b2bLM'].includes(this.Admin);
+
+			this.isCatalogAgent = this.Admin.includes('Catalog');
+		}
+
+		if (this.isCatalogAgent) {
+			this.showHideFourStep = true;
 		}
 
 		if (localStorage.getItem('ShowProfit') !== null) {
@@ -732,6 +760,13 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		if (this.isLeasingOrder && !this.mikum) {
 			alert('חייב לבחור מיקום לפני שליחת תעודה');
+			return;
+		}
+
+		if (this.isCatalogAgent && this.catalogForm.invalid) {
+			alert('אחד או יותר מהשדות  אינו תקין');
+			this.catalogForm.markAllAsTouched();
+			console.log({ form: this.catalogForm, tel: this.catalogForm.controls.teudaRemark3 });
 			return;
 		}
 
@@ -1231,6 +1266,14 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							if (order.IfChangePriceOrDisc === 1) {
 								order.TeudaItemDiscount = 0;
 							}
+						}
+
+						if (this.isCatalogAgent) {
+							order.TeudaRemark1 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark1.value);
+							order.TeudaRemark2 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark2.value);
+							order.TeudaRemark3 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark3.value);
+							order.TeudaRemark4 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark4.value);
+							order.TeudaRemark5 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark5.value); // For CopyRemark == 1
 						}
 					}
 
@@ -1814,7 +1857,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	}
 
 	public showHideFourStepFunction() {
-		if (this.isReclamationOrder) return;
+		if (this.isReclamationOrder || this.isCatalogAgent) return;
 
 		window.scrollTo(0, 0);
 		if (this.showHideFourStep === false) {

@@ -1,11 +1,14 @@
 @import '../../../mixins';
 
+
 .example-viewport {
 	height: 80%;
+
 	width: 99%;
 	margin: auto;
 	position: absolute;
 	top: 230px;
+
 	left: 0px;
 	transition: width 0.3s, top 0.3s, height 0.1s;
 
@@ -1805,6 +1808,15 @@
 					&-count {
 						&_big {
 							width: 45%;
+
+							&:only-of-type{
+								text-align: center;
+								width:100%;
+
+								& .order-product__item-info-count-box{
+									justify-content:center;
+								}
+							}
 						}
 					}
 				}
