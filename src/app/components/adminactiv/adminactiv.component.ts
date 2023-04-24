@@ -1,10 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
-import { UtilService } from 'src/app/services/util.service';
+import { ExcelObject, returnDateFormattedOptions, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
 import { DatePipe } from '@angular/common';
 
@@ -60,6 +60,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	selectedActive: Active | null = null;
 
 	windowWidth = innerWidth;
+
+	radioControl = new FormControl<string>('basic');
 
 	ngOnInit(): void {
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
@@ -347,52 +349,58 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	// 	this.showLogoutPopup = value;
 	// }
 
-	downloadCSV() {
-		const dataObject: { array: any[]; headers: string[]; filename: string; extension: 'csv' } = { array: [], headers: [], filename: '', extension: 'csv' };
+	downloadExcel() {
+		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
-		// const { transform } = new DatePipe('en-IL','GMT');
+		const getFormatOptions = (str: 'date' | 'hour'): returnDateFormattedOptions => ({ isTrueISO: true, onlyTime: str === 'hour' });
 
-		// <th class="report-table__table-head-name sortable-clickable" style="width: 110px" (click)="translateForSort('CreateDate', 'First')">תאריך</th>
-		// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort('Client_Name', 'First')">לקוח</th>
-		// <th class="report-table__table-head-name sortable-clickable" style="width: 120px" (click)="translateForSort('ResDesc', 'First')">סיכום ביקור</th>
-		// <th class="report-table__table-head-name sortable-clickable" style="width: 60px" *ngIf="isAdmin" (click)="translateForSort('AgentID', 'First')">סוכן</th>
+		const longestStringInColumn: any = {};
 
-		dataObject.array = this.AllClients.map(b => {
-			const obj: any = {
-				תאריך: this._util.returnDateFormatted(b.CreateDate, true),
-				לקוח: b.Client_Name,
+		dataObject.data = this.AllClients.map(b => {
+			const obj: { [key: string]: string | number } = {
+				תאריך: this._util.returnDateFormatted(b.CreateDate, getFormatOptions('date')),
+				לקוח: b.Client_Name ?? b.ClientName,
 				'סיכום ביקור': b.ResDesc,
 			};
 			if (this.isAdmin) {
-				obj.סוכן = b.AgentID;
+				obj['סוכן'] = b.AgentID;
+			}
+
+			if (this.radioControl.value === 'detailed') {
+				obj['קוד לקוח'] = b.ClientID;
+				obj['פירוט'] = b.Remark;
+				if (!this.hasString) {
+					obj['שעה'] = this._util.returnDateFormatted(b.CreateDate, getFormatOptions('hour'));
+				} else {
+					obj['כניסה'] = this._util.returnDateFormatted(b.string.Enter, getFormatOptions('hour'));
+					obj['יציאה'] = this._util.returnDateFormatted(b.string.Exit, getFormatOptions('hour'));
+				}
+
+				if (this.hasReasonVisitText) {
+					obj['סיבת ביקור'] = b.ResonVisitText;
+				}
+			}
+
+			for (const entry of Object.entries(obj)) {
+				longestStringInColumn[entry[0]] ??= 0;
+				longestStringInColumn[entry[0]] = Math.max(String(entry[1]).length, longestStringInColumn[entry[0]], 3);
 			}
 			return obj;
 		});
 
-		dataObject.headers = ['תאריך', 'לקוח', 'סיכום ביקור'];
-
-		if (this.isAdmin) {
-			dataObject.headers.push('סוכן');
-		}
-
 		dataObject.filename = 'ביקורים';
 
-		const ws = utils.json_to_sheet(dataObject.array, {
-			header: dataObject.headers,
-			// skipHeader: true,
-		});
+		console.log({ longestStringInColumn });
 
-		// ws['!cols'] = [
-		// 	{ width: 20 }, // קוד לקוח
-		// 	{ width: 40 }, // שם לקוח
-		// 	{ width: 20 }, // מכירות השנה
-		// 	{ width: 20 }, // מכירות אשתקד
-		// 	{ width: 30 }, // קצב התקדמות באחוזים
-		// 	{ width: 20 }, // חברה
-		// ];
+		const ws = utils.json_to_sheet(dataObject.data);
+
+		ws['!cols'] = Object.values(longestStringInColumn).map((columnWidth: number) => ({ wch: columnWidth }));
 
 		const wb = utils.book_new();
-		utils.book_append_sheet(wb, ws, 'Data');
-		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: 'Data', compression: true, cellStyles: true });
+		if (!wb.Workbook) wb.Workbook = {};
+		if (!wb.Workbook.Names) wb.Workbook.Views = [{}];
+		wb.Workbook.Views[0].RTL = true;
+		utils.book_append_sheet(wb, ws, dataObject.filename);
+		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: dataObject.filename, compression: true, cellStyles: true });
 	}
 }

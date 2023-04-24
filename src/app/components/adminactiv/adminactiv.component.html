@@ -67,11 +67,15 @@
 		<!-- shop return activity markup -->
 		<section class="shop-activity" style="margin-top: 140px">
 			<div class="flex-row" style="justify-content: flex-end">
-				<div class="box">
-					<button mat-raised-button *ngIf="windowWidth > 768" (click)="downloadCSV()">
+				<div class="flex gap" *ngIf="windowWidth > 768">
+					<button mat-raised-button (click)="downloadExcel()">
 						<img src="../../../assets/images/export-excel-48.png" />
 						הורד דוח
 					</button>
+					<mat-radio-group color="primary" [formControl]="radioControl" class="justify-align-center gap" dir="rtl">
+						<mat-radio-button value="basic">בסיסי</mat-radio-button>
+						<mat-radio-button value="detailed">מפורט</mat-radio-button>
+					</mat-radio-group>
 				</div>
 			</div>
 			<!-- <div class="report-table__row report-table__row_full-width" > -->
@@ -83,12 +87,6 @@
 							<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort('Client_Name', 'First')">לקוח</th>
 							<th class="report-table__table-head-name sortable-clickable" style="width: 120px" (click)="translateForSort('ResDesc', 'First')">סיכום ביקור</th>
 							<th class="report-table__table-head-name sortable-clickable" style="width: 60px" *ngIf="isAdmin" (click)="translateForSort('AgentID', 'First')">סוכן</th>
-							<!-- <th class="report-table__table-head-name sortable-clickable" style="width: 130px" (click)="translateForSort('ClientID', 'First')">קוד לקוח</th> -->
-							<!-- <th class="report-table__table-head-name sortable-clickable" style="width: 70px" *ngIf="!hasString" (click)="translateForSort('CreateDate', 'First')">שעה</th>
-							<th class="report-table__table-head-name sortable-clickable" style="width: 70px" *ngIf="hasString" (click)="translateForSort('CreateDate', 'First')">כניסה</th>
-							<th class="report-table__table-head-name sortable-clickable" style="width: 70px" *ngIf="hasString" (click)="translateForSort('CreateDate', 'First')">יציאה</th>
-							<th class="report-table__table-head-name sortable-clickable" style="width: 100px" (click)="translateForSort('Remark', 'First')">פירוט</th>
-							<th class="report-table__table-head-name sortable-clickable" style="width: 100px" *ngIf="hasReasonVisitText" (click)="translateForSort('ResonVisitText', 'First')">סיבת ביקור</th> -->
 						</tr>
 					</thead>
 					<tbody class="report-table__table-body">
@@ -97,12 +95,6 @@
 							<td class="report-table__table-body-name">{{ b.Client_Name ?? b.ClientName }}</td>
 							<td class="report-table__table-body-name">{{ b.ResDesc }}</td>
 							<td class="report-table__table-body-name" *ngIf="isAdmin">{{ b.AgentID }}</td>
-							<!-- <td class="report-table__table-body-name">{{ b.ClientID }}</td>
-							<td class="report-table__table-body-name" *ngIf="!hasString">{{ b.CreateDate | date : 'HH:mm' : 'GMT' }}</td>
-							<td class="report-table__table-body-name" *ngIf="hasString">{{ b.string.Enter | date : 'HH:mm' : 'GMT' }}</td>
-							<td class="report-table__table-body-name" *ngIf="hasString">{{ b.string.Exit | date : 'HH:mm' : 'GMT' }}</td>
-							<td class="report-table__table-body-name">{{ b.Remark }}</td>
-							<td class="report-table__table-body-name" *ngIf="hasReasonVisitText">{{ b.ResonVisitText }}</td> -->
 						</tr>
 					</tbody>
 				</table>
@@ -119,7 +111,6 @@
 	<div class="product-detail__title" *ngIf="selectedActive?.Client_Name ?? selectedActive?.ClientName">
 		{{ selectedActive?.Client_Name ?? selectedActive?.ClientName }}
 	</div>
-	<!-- <div class="product-detail__title remarks" *ngIf="(selectedActive.remark) && !isRemarkPopupOpen"><span *ngIf="selectedTeudaToOpenPopup.remark" style="font-weight:700;">הערת תעודה ראשית: {{selectedTeudaToOpenPopup.remark}}</span><button *ngIf="remarks.length" mat-raised-button color="primary" (click)="isRemarkPopupOpen = true">הצג הערות</button></div> -->
 	<div class="product-detail-popup popup__content">
 		<div class="popup__close" (click)="handleClosePopup()" style="width: 30px; height: 30px; background-color: black"></div>
 		<div class="product-detail__wrapper">
@@ -136,13 +127,13 @@
 				<span class="bold">קוד לקוח:</span> <span>{{ selectedActive.ClientID }}</span>
 			</div>
 			<div class="popup-row" *ngIf="!hasString">
-				<span class="bold">שעה:</span> <span>{{ selectedActive.CreateDate | date : 'HH:mm' : 'GMT' }}</span>
+				<span class="bold">שעה:</span> <span>{{ selectedActive.CreateDate | date : 'HH:mm' : 'Asia/Jerusalem' }}</span>
 			</div>
 			<div class="popup-row" *ngIf="hasString">
-				<span class="bold">כניסה:</span> <span>{{ selectedActive.string.Enter | date : 'HH:mm' : 'GMT' }}</span>
+				<span class="bold">כניסה:</span> <span>{{ selectedActive.string.Enter | date : 'HH:mm' : 'Asia/Jerusalem' }}</span>
 			</div>
 			<div class="popup-row" *ngIf="hasString">
-				<span class="bold">יציאה:</span> <span>{{ selectedActive.string.Exit | date : 'HH:mm' : 'GMT' }}</span>
+				<span class="bold">יציאה:</span> <span>{{ selectedActive.string.Exit | date : 'HH:mm' : 'Asia/Jerusalem' }}</span>
 			</div>
 			<div class="popup-row">
 				<span class="bold">פירוט:</span> <span>{{ selectedActive.Remark }}</span>

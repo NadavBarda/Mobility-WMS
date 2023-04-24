@@ -49,7 +49,7 @@
 
 			<div class="flex-row" *ngIf="!loading" style="position: relative">
 				<div class="box" style="position: absolute; left: 0">
-					<button mat-raised-button *ngIf="windowWidth > 768  && !First" (click)="downloadCSV()">
+					<button mat-raised-button *ngIf="windowWidth > 768 && !First" (click)="downloadCSV()">
 						<img src="../../../assets/images/export-excel-48.png" />
 						הורד דוח
 					</button>
@@ -119,7 +119,7 @@
 				</tbody>
 			</table>
 
-			<table class="report-table__table" cellspacing="0" *ngIf="!loading && Second && AgentsSalesAllSecond && AgentsSalesAllSecond.length">
+			<table class="report-table__table" dir="rtl" cellspacing="0" #secondTable *ngIf="!loading && Second && AgentsSalesAllSecond && AgentsSalesAllSecond.length">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort('cm', 'Second')" *ngIf="ShowCompanys && ShowCompanys.length > 1">חברה</th>
@@ -139,7 +139,7 @@
 						<td class="report-table__table-body-name">{{ a.ag + (a.agn ? ' - ' + a.agn : '') }}</td>
 						<td class="report-table__table-body-name">{{ a.tot | number : '1.0-2' : 'en-US' }}</td>
 						<td class="report-table__table-body-name">{{ a.ltot | number : '1.0-2' : 'en-US' }}</td>
-						<td class="report-table__table-body-name">{{ (a.ahuz | number : '1.0-2' : 'en-US') + '%' }}</td>
+						<td class="report-table__table-body-name" data-t="n" [attr.data-v]="a.ahuz">{{ (a.ahuz | number : '1.0-2' : 'en-US') + '%' }}</td>
 					</tr>
 				</tbody>
 				<ng-template #goalsTableBlockSecond>

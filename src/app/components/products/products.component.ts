@@ -9,7 +9,7 @@ import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
-import { AllProducts, Product } from 'src/app/Interfaces/all-products';
+import { AllProducts, Product, Product2 } from 'src/app/Interfaces/all-products';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
@@ -170,6 +170,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	// orderProductsMargin = '';
 
+	testingAlternativeProductCalculations = false;
+
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
 		this.performance.push({ name: 'products', time: performance.now() });
@@ -180,6 +182,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			Yehidot: ['', Validators.required],
 			Arizot: ['', Validators.required],
 			ChangePrice: ['', Validators.required],
+			ChangeRegularPrice: ['', Validators.required],
 			ChangeDiscount: ['', Validators.required],
 			HearaForProduct: ['', Validators.required],
 			Bonus: ['', Validators.required],
@@ -241,6 +244,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.router.navigate(['clients']);
 				return;
 			}
+		}
+
+		if (localStorage.getItem('testingAlternativeProductCalculations')) {
+			this.testingAlternativeProductCalculations = true;
 		}
 
 		this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange');
@@ -828,11 +835,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								// this._ss.SpecPriceSs = res
 								this._ss.SpecPriceSs = res.recordset;
 
-								if (this._ss.SpecPriceSs.length !== 0) {
-									if (this._ss.SpecPriceSs[0].ClientId !== this._ss.OneClientInfo.ClientId) {
-										alert('ארעה שגיאה ,הנך מועבר לדף לקוחות , אנא נסה שנית');
-										this.router.navigate(['clients']);
-									}
+								if (this._ss.SpecPriceSs.length && this._ss.SpecPriceSs[0].ClientId !== this._ss.OneClientInfo.ClientId) {
+									alert('ארעה שגיאה ,הנך מועבר לדף לקוחות , אנא נסה שנית');
+									this.router.navigate(['clients']);
 								}
 
 								// this.AllProductsSearch = res
@@ -4007,6 +4012,169 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			this.GeneralFunction();
 		}, 200);
+	}
+
+	changeRegularPrice(product: Product2) {
+		this.form.controls['ChangePrice'].reset();
+		this.form.controls['ChangeDiscount'].reset();
+
+		const newProd: Product2 = { ...product, state: new Set(['base']) };
+
+		const { ShowPrice, Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP } = product;
+
+		const changeRegularPriceInput = this.form.controls['ChangePrice'];
+
+		if (changeRegularPriceInput.value < 0) {
+			changeRegularPriceInput.setValue(0);
+		}
+
+		let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
+
+		if (MinPrice > changeRegularPriceInput.value && (BM === 1 || BM === 3) && changeRegularPriceInput.value && this._ss.CheckMinPrice !== 1 && !this.shouldOverrideAgentProductQuantities) {
+			this.MinAlertChangePrice = true;
+			if (document.getElementById('ChangePrice' + ProductId) !== null) {
+				document.getElementById('ChangePrice' + ProductId).style.borderColor = 'red';
+			}
+			return;
+		}
+
+		this.MinAlertChangePrice = this.MinAlertChangeDiscount = false;
+
+		if (document.getElementById('ChangePrice' + ProductId) !== null) {
+			document.getElementById('ChangePrice' + ProductId).style.borderColor = '#38D88B';
+		}
+		if (document.getElementById('ChangeDiscount' + ProductId) !== null) {
+			document.getElementById('ChangeDiscount' + ProductId).style.borderColor = '#38D88B';
+		}
+
+		if (MinPrice > changeRegularPriceInput.value && (BM === 2 || BM === 4)) {
+			this.MinAlertChangePrice = true;
+			if (document.getElementById('ChangePrice' + ProductId) !== null) {
+				document.getElementById('ChangePrice' + ProductId).style.borderColor = 'red';
+			}
+		}
+
+		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88;
+
+		// if (this._ss.CustomerInformation.BlockIncreasePrice === '1' && product.ShowPrice && product.ShowPrice < changePriceInput.value) {
+		// 	changePriceInput.setValue(product.ShowPrice);
+		// }
+
+		// if (Price !== 0) {
+		// 	this.dis = 1 - changePriceInput.value / ShowPrice;
+		// 	this.ShowDisAhuz = this.dis * 100;
+		// 	this.dis = this.dis * 100;
+		// } else {
+		// 	this.dis = 0;
+		// }
+
+		if (!order) {
+			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
+				this.StockAlert = true;
+			}
+
+			// if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
+			// 	this.StockAlert = true;
+			// } else {
+			// order = {
+			// 	Stock,
+			// 	ProductId,
+			// 	Product_Name,
+			// 	ItemBarcode,
+			// 	ItemPicName,
+			// 	BD,
+			// 	BP,
+			// 	BM,
+			// 	MinPrice,
+			// 	qt,
+			// 	BS,
+			// 	PKD,
+			// 	CPP,
+			// 	Price: changePriceInput.value,
+			// 	PermPrice: ShowPrice,
+			// 	ItemPack: ItemPack,
+			// 	TeudaQuantity: 0,
+			// 	TeudaPackQuantity: 0,
+			// 	TeudaBonusQuantity: 0,
+			// 	YehidotPrice: 0,
+			// 	ArizotPrice: 0,
+			// 	TeudaItemRemark: '',
+			// 	TeudaRemark: this.duplicateOrderTeudaRemark || '',
+
+			// 	ChangePrice: changePriceInput.value,
+			// 	ChangeDiscount: this.dis,
+			// 	Ptve: this._ss.VersionNumber,
+			// 	Duplicate: 'false',
+			// 	DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+
+			// 	IfChangePriceOrDisc: 1,
+			// 	PriceInInput: changePriceInput.value,
+			// 	StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
+			// };
+
+			// 	this.AllOrder.push(order);
+
+			// 	this.handleTeudaNum();
+			// 	this.handleTeudaCreateDate();
+
+			// 	product.Price = changePriceInput.value;
+			// 	if (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.DiscountLogic === '2' || this._ss.CustomerInformation.DiscountLogic === '3') {
+			// 		order.ChangeDiscount = this.dis;
+			// 	} else {
+			// 		order.ChangeDiscount = 0;
+			// 	}
+			// 	order.PriceInInput = changePriceInput.value;
+
+			// 	localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			// }
+		} else {
+			// if (changePriceInput.value !== null) {
+			// 	if (changePriceInput.value.length === 0 || changePriceInput.value === 0 || changePriceInput.value === '' || changePriceInput.value === undefined || changePriceInput.value === '') {
+			// 		order.IfChangePriceOrDisc = 0;
+			// 		order.ChangePrice = Price;
+			// 		order.ChangeDiscount = 0;
+			// 		order.Price = order.PriceInInput = product.Price = ShowPrice;
+			// 	} else {
+			// 		order.IfChangePriceOrDisc = 1;
+			// 		order.ChangePrice = changePriceInput.value;
+			// 		if (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.DiscountLogic === '2' || this._ss.CustomerInformation.DiscountLogic === '3') {
+			// 			order.ChangeDiscount = this.dis;
+			// 		} else {
+			// 			order.ChangeDiscount = 0;
+			// 		}
+			// 		order.Price = changePriceInput.value;
+			// 		product.Price = changePriceInput.value;
+			// 		order.PriceInInput = changePriceInput.value;
+			// 	}
+			// 	localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			// }
+		}
+
+		setTimeout(() => {
+			// if (changePriceInput.value === null) {
+			// 	order.IfChangePriceOrDisc = 0;
+			// 	order.ChangePrice = 0;
+			// 	order.ChangeDiscount = 0;
+			// 	order.Price = order.PriceInInput = product.Price = ShowPrice;
+			// 	localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			// }
+		}, 100);
+
+		// setTimeout(() => {
+		// 	order.ArizotPrice = order.TeudaPackQuantity * ItemPack * order.Price;
+
+		// 	order.YehidotPrice = order.TeudaQuantity * order.Price;
+		// 	localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+		// 	this.GeneralFunction();
+		// }, 200);
+
+		// product.regularPrice ??= +product.ShowPrice;
+
+		// if (product.ChangeDiscount) {
+		// }
+
+		// if (product.ChangePrice) {
+		// }
 	}
 
 	MinAlertChangeDiscount = false;

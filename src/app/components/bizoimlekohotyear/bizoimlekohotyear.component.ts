@@ -6,7 +6,7 @@ import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
 import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
-import { UtilService } from 'src/app/services/util.service';
+import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { read, utils, writeFile, writeFileXLSX } from 'xlsx';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 
@@ -772,105 +772,33 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		this._util.sortWithIndex(value, i, arrayToSort);
 	}
 
-	downloadCSV() {
-		const dataObject: { array: any[]; headers: string[]; filename: string; extension: 'csv' } = { array: [], headers: [], filename: '', extension: 'csv' };
+	downloadExcel() {
+		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
 		const { transform } = new ReturnMonthHebrewPipe();
 
-		switch (true) {
-			case this.FirstPage:
-				dataObject.array = this.Bizoim.map(b => {
-					const obj = {
-						'קוד לקוח': b.cl,
-						'שם לקוח': b.cn,
-						'מכירות השנה': b.Tot,
-						'מכירות אשתקד': b.Ltot,
-						'גידול שנתי': b.ahuz && b.Ltot > 0 ? b.ahuz / 100 : 0,
-						חברה: b.cm,
-					};
+		const table = document.querySelector('table');
+		const title = document.querySelector('.header__title');
 
-					if (this.hasYaad) {
-						obj['קוד לקוח'] = b.Cl;
-						obj['שם לקוח'] = b.Cn;
-						obj['יעד שנתי'] = b.Yaad1;
-						obj['אחוז התקדמות'] = b.advancementPercentage;
-						obj['גידול שנתי'] = b.Ahuz && b.Ltot > 0 ? b.ahuz / 100 : 0;
-					}
-					return obj;
-				});
-				dataObject.headers = ['קוד לקוח', 'שם לקוח', 'מכירות השנה', 'מכירות אשתקד', 'גידול שנתי', 'חברה'];
-				if (this.hasYaad) {
-					dataObject.headers.splice(2, 0, 'יעד שנתי', 'אחוז התקדמות');
-				}
-				dataObject.filename = 'ביצועים לקוחות';
-				break;
+		if (table) {
+			if (title) {
+				dataObject.filename = title.textContent;
+			}
 
-			case this.SecondPage:
-				dataObject.array = this.BizoimEach.map(b => {
-					const obj = {
-						חודש: transform(+b.Mm1 - 1),
-						'מכירות השנה': b.Tot,
-						'מכירות אשתקד': b.Ltot,
-						'גידול חודשי': b.ahuz && b.Ltot > 0 ? b.ahuz / 100 : 0,
-						חברה: b.cm,
-					};
+			if (this.SecondPage) dataObject.filename = 'ביצועים לקוח  ' + this.currentClientNameAndID;
+			if (this.ThirdPage) dataObject.filename = 'תעודות לקוח  ' + this.currentClientNameAndID + ' ' + transform(+this.clickedMonth - 1);
+			if (this.FourthPage) dataObject.filename = 'תעודה ' + this.teudaNum;
 
-					if (this.hasYaad) {
-						obj['יעד חודשי'] = b.Yaad1;
-						obj['אחוז התקדמות'] = b.advancementPercentage;
-					}
+			const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31) });
 
-					return obj;
-				});
-				dataObject.headers = ['חודש', 'מכירות השנה', 'מכירות אשתקד', 'גידול חודשי', 'חברה'];
-				if (this.hasYaad) {
-					dataObject.headers.splice(2, 0, 'יעד חודשי', 'אחוז התקדמות');
-				}
-				dataObject.filename = 'ביצועים לקוח  ' + this.currentClientNameAndID;
-				break;
+			if (!wb.Workbook) wb.Workbook = {};
+			if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
+			wb.Workbook.Views[0].RTL = true;
 
-			case this.ThirdPage:
-				dataObject.array = this.BizoimEach2.map(b => ({
-					תאריך: b.dd,
-					'מס תעודה': b.dn,
-					סכום: b.tsum,
-				}));
-				dataObject.headers = ['תאריך', 'מס תעודה', 'סכום'];
-				dataObject.filename = 'תעודות לקוח  ' + this.currentClientNameAndID + ' ' + transform(+this.clickedMonth - 1);
-				break;
-
-			case this.FourthPage:
-				dataObject.array = this.OneTeudaInfo.map(b => ({
-					'קוד פריט': String(b.pr),
-					'שם פריט': b.pn,
-					מחיר: b.prc,
-					כמות: b.qu,
-					הנחה: b.ds,
-				}));
-				dataObject.headers = ['קוד פריט', 'שם פריט', 'מחיר', 'כמות', 'הנחה'];
-				dataObject.filename = 'תעודה ' + this.teudaNum;
-				break;
-
-			default:
-				break;
+			writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
+			return;
 		}
 
-		const ws = utils.json_to_sheet(dataObject.array, {
-			header: dataObject.headers,
-			// skipHeader: true,
-		});
-
-		// ws['!cols'] = [
-		// 	{ width: 20 }, // קוד לקוח
-		// 	{ width: 40 }, // שם לקוח
-		// 	{ width: 20 }, // מכירות השנה
-		// 	{ width: 20 }, // מכירות אשתקד
-		// 	{ width: 30 }, // קצב התקדמות באחוזים
-		// 	{ width: 20 }, // חברה
-		// ];
-
-		const wb = utils.book_new();
-		utils.book_append_sheet(wb, ws, 'Data');
-		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: 'Data', compression: true, cellStyles: true });
+		console.log('no table to download!');
 	}
 }
