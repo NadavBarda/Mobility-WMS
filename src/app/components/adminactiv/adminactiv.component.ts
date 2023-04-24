@@ -349,7 +349,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	// 	this.showLogoutPopup = value;
 	// }
 
-	downloadCSV() {
+	downloadExcel() {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
 		const getFormatOptions = (str: 'date' | 'hour'): returnDateFormattedOptions => ({ isTrueISO: true, onlyTime: str === 'hour' });

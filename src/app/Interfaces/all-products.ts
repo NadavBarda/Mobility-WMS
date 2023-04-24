@@ -28,7 +28,7 @@ export interface AllProducts {
 export interface Product extends AllProducts {
 	ChangeDiscount?: number;
 	ChangePrice?: number;
-	ShowPrice?: number | string;
+	ShowPrice?: number;
 	ItemExtra2?: number | string;
 	ItemExtra3?: number | string;
 	ItemExtra4?: number | string;
@@ -39,3 +39,17 @@ export interface Product extends AllProducts {
 	dontTouchPriceOrDiscount?: boolean;
 	PermPrice?: number;
 }
+
+// new product interface
+export interface Product2 extends Product {
+	basePrice?: number;
+	basePriceInput?: number;
+	netPrice?: number;
+	netPriceInput?: number;
+	baseDiscount?: number;
+	baseDiscountInput?: number;
+	state: Set<Base> | Set<Stateful>;
+}
+
+type Base = 'base';
+type Stateful = 'net' | 'discount' | 'bonus';

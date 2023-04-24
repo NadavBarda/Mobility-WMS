@@ -539,20 +539,32 @@
 													style="font-size: 16px; font-weight: 600; margin-top: 15px; margin-right: 15px"
 													*ngIf="_ss.OneClientInfo.DSP !== 2"
 												>
-													<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
-														{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : 'מחיר' }}
-														<span [ngStyle]="{ color: ap.NetPrice !== ap.ShowPrice ? '#38D88B' : '' }">{{ ap.NetPrice | number : '1.0-2' : 'en-US' }} </span>
-														<span *ngIf="_ss.CustomerInformation.ProductExtraInfo === '2'">({{ 100 - (ap.NetPrice / profitNumber) * 100 | number : '1.0-2' : 'en-US' }}%)</span>
-													</div>
-													<div
-														class="order-product__item-present-block-input order-product__item-present-block-input_big"
-														*ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 && !isB2BAgent"
-													>
-														מחיר: <span>{{ ap.ItemExtra4 | number : '1.0-2' : 'en-US' }} </span>
-													</div>
-													<div class="order-product__item-present-block-input" *ngIf="ap.NetPrice < ap.ShowPrice">
-														הנחה מחושבת: {{ (ap.NetPrice / ap.ShowPrice - 1) * -100 | number : '1.0-2' }}%
-													</div>
+													<ng-container *ngIf="!testingAlternativeProductCalculations; else alternativeShowPriceBlock">
+														<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
+															{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : 'מחיר' }}
+															<span [ngStyle]="{ color: ap.NetPrice !== ap.ShowPrice ? '#38D88B' : '' }">{{ ap.NetPrice | number : '1.0-2' : 'en-US' }} </span>
+															<span *ngIf="_ss.CustomerInformation.ProductExtraInfo === '2'">({{ 100 - (ap.NetPrice / profitNumber) * 100 | number : '1.0-2' : 'en-US' }}%)</span>
+														</div>
+														<div
+															class="order-product__item-present-block-input order-product__item-present-block-input_big"
+															*ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 && !isB2BAgent"
+														>
+															מחיר: <span>{{ ap.ItemExtra4 | number : '1.0-2' : 'en-US' }} </span>
+														</div>
+														<div class="order-product__item-present-block-input" *ngIf="ap.NetPrice < ap.ShowPrice">
+															הנחה מחושבת: {{ (ap.NetPrice / ap.ShowPrice - 1) * -100 | number : '1.0-2' }}%
+														</div>
+													</ng-container>
+													<ng-template #alternativeShowPriceBlock>
+														<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
+															מחיר מכירה:
+															<span>{{ ap.ShowPrice | number : '1.0-2' : 'en-US' }} </span>
+															<span *ngIf="_ss.CustomerInformation.ProductExtraInfo === '2'">({{ 100 - (ap.NetPrice / profitNumber) * 100 | number : '1.0-2' : 'en-US' }}%)</span>
+														</div>
+														<div class="order-product__item-present-block-input" *ngIf="ap.NetPrice < ap.ShowPrice">
+															הנחה ממחירון: {{ (ap.NetPrice / ap.ShowPrice - 1) * -100 | number : '1.0-2' }}%
+														</div>
+													</ng-template>
 												</div>
 												<div
 													class="order-product__item-present-block order-product__item-present-block_big"
@@ -578,10 +590,31 @@
 											</div>
 										</div>
 										<div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 && _ss.OneClientInfo.DSP !== 2">
-											<div class="product-detail__item-price-block" (click)="Mehiron(ap)">
+											<div class="product-detail__item-price-block" (click)="Mehiron(ap)" *ngIf="!testingAlternativeProductCalculations; else alternativeCalcBlock">
 												<div class="product-detail__item-price-block-title" style="font-size: 15px; font-weight: bolder">מחירון</div>
 												<div class="product-detail__item-price-blockr" style="font-size: 15px; font-weight: bolder">{{ ap.ShowPrice | number : '1.0-2' : 'en-US' }}</div>
 											</div>
+											<ng-template #alternativeCalcBlock>
+												<div class="order-product__item-present-block" *ngIf="!isB2BAgent" style="margin-left: 6px">
+													<div class="order-product__item-present-block-title" style="font-size: 15px; font-weight: bold">מחיר</div>
+													<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
+														<div style="color: red; font-size: 14px; font-weight: 600" *ngIf="MinAlertChangeDiscount === true">חריגה ממחיר מינימום</div>
+														<form [formGroup]="form" (keyup)="changeRegularPrice(ap)">
+															<input
+																type="number"
+																placeholder="{{ ap.regularPrice || 0 | number : '1.0-2' : 'en-US' }}"
+																formControlName="ChangeRegularPrice"
+																id="ChangeRegularPrice{{ ap.ProductId }}"
+																(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+																style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
+																[attr.disabled]="
+																	shouldOverrideAgentProductQuantities ? null : shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs ? true : ap.BP === 1 || null
+																"
+															/>
+														</form>
+													</div>
+												</div>
+											</ng-template>
 											<div class="product-detail__item-price-block" (click)="ChangePriceClickLastPriceFunction(ap, 'price')" *ngIf="!isB2BAgent">
 												<div class="product-detail__item-price-block-title" style="font-size: 15px; font-weight: bold">מ אחרון</div>
 												<div class="product-detail__item-price-blockr" style="font-size: 15px; font-weight: bold">{{ ap.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
@@ -609,7 +642,7 @@
 										</div>
 										<div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 && _ss.OneClientInfo.DSP !== 2">
 											<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
-												<div class="order-product__item-present-block-title" style="font-size: 15px; font-weight: bold">מחיר</div>
+												<div class="order-product__item-present-block-title" style="font-size: 15px; font-weight: bold">{{ !testingAlternativeProductCalculations ? 'מחיר' : 'נטו' }}</div>
 												<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
 													<div style="color: red" *ngIf="MinAlertChangePrice === true">חריגה ממחיר מינימום</div>
 													<form [formGroup]="form" (keyup)="ChangePriceFunction(ap)">
