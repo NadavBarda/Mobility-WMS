@@ -1,10 +1,10 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, catchError, from, mergeMap, Observable, of, Subject, takeUntil } from 'rxjs';
-import { UtilService } from 'src/app/services/util.service';
+import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 
@@ -75,6 +75,8 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	selectedMonth;
 
 	windowWidth = innerWidth;
+
+	@ViewChild('secondTable') secondTable: ElementRef<HTMLTableElement>;
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -884,138 +886,48 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	}
 
 	downloadCSV() {
-		const dataObject: { array: any[]; headers: string[]; filename: string; extension: 'csv' } = { array: [], headers: [], filename: '', extension: 'csv' };
+		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
 		const { transform } = new ReturnMonthHebrewPipe();
 
-		switch (true) {
-			case this.Second:
-				dataObject.array = this.AgentsSalesAllSecond.map(b => {
-					let obj: any = {
-						סוכן: b.ag + ' - ' + b.agn,
-						'מכירות השנה': b.tot,
-						'מכירות אשתקד': b.ltot,
-						'גידול שנתי': b.ahuz && b.Ltot > 0 ? b.ahuz / 100 : 0,
-						חברה: b.cm,
-					};
+		const table = document.querySelector('table');
+		const title = document.querySelector('.header__title');
 
-					if (this.hasAgentsGoals) {
-						obj = {
-							סוכן: b.AgentCode + (b.AgentName ? ' - ' + b.AgentName : ''),
-							'מכירות השנה': b.total,
-							'יעד שנתי': b.currentYearGoal,
-							'קצב התקדמות': b.growthPercentage,
-							'מכירות אשתקד': b.lastYearTotal,
-							'גידול שנתי': b.advancementPercentage,
-							חברה: b.cm,
-						};
-					}
+		if (table) {
+			if (title) {
+				dataObject.filename = title.textContent;
+			}
+			if (this.Third) dataObject.filename = 'ביצועי סוכן ' + this.selectedAgent + (this.agentName.length ? ', ' + this.agentName : '');
+			if (this.Fourth) dataObject.filename = `ביצועים לקוחות - סוכן ${this.DayArray[0].ag} - ${transform(this.DayArray[1].mm - 1)} `;
+			if (this.Fifth) dataObject.filename = 'תעודות לקוח  ' + this.clientName;
+			if (this.Sixth) dataObject.filename = 'תעודה ' + this.teudaNum;
 
-					return obj;
-				});
-				dataObject.headers = ['סוכן', 'מכירות השנה', 'מכירות אשתקד', 'גידול שנתי', 'חברה'];
-				if (this.hasAgentsGoals) {
-					dataObject.headers.splice(2, 0, 'יעד שנתי', 'קצב התקדמות');
-				}
-				dataObject.filename = 'ביצועי סוכנים  ';
-				break;
+			const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31), cellStyles: true });
 
-			// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'MM' : 'mm', 'Third')">חודש</th>
-			// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'Tot' : 'tot', 'Third')">מכירות השנה</th>
-			// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" *ngIf="hasAgentsGoals" (click)="translateForSort('currentYearGoal', 'Third')">יעד</th>
-			// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" *ngIf="hasAgentsGoals" (click)="translateForSort('growthPercentage', 'Third')">קצב התקדמות</th>
-			// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'Ltot' : 'ltot', 'Third')">מכירות אשתקד</th>
-			// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'Ahuz' : 'ahuz', 'Third')">גידול חודשי</th>
-			// <th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort('cm', 'Third')" *ngIf="ShowCompanys && ShowCompanys.length > 1">חברה</th>
+			console.log({ wb });
 
-			case this.Third:
-				dataObject.array = this.AgentsSalesAllThird.map(b => {
-					let obj: any = {
-						חודש: transform(+b.mm - 1),
-						'מכירות השנה': b.tot,
-						'מכירות אשתקד': b.ltot,
-						'גידול חודשי': b.ahuz,
-						חברה: b.cm,
-					};
+			if (!wb.Workbook) wb.Workbook = {};
+			if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
+			wb.Workbook.Views[0].RTL = true;
 
-					if (this.hasAgentsGoals) {
-						obj = {
-							חודש: transform(+b.MM - 1),
-							יעד: b.currentYearGoal,
-							'קצב התקדמות': b.growthPercentage,
-							'גידול חודשי': b.Ahuz,
-							'מכירות אשתקד': b.Ltot,
-							'מכירות השנה': b.Tot,
-							חברה: b.cm,
-						};
-					}
+			// const percentage = '0.00%';
+			// for (let col of [3]) {
+			// 	this.formatColumn(wb.Sheets[wb.SheetNames[0]], col, percentage);
+			// }
 
-					return obj;
-				});
-				dataObject.headers = ['חודש', 'מכירות השנה', 'מכירות אשתקד', 'גידול חודשי', 'חברה'];
-				if (this.hasAgentsGoals) {
-					dataObject.headers.splice(2, 0, 'יעד', 'קצב התקדמות');
-				}
-				dataObject.filename = 'ביצועי סוכן ' + this.selectedAgent + (this.agentName.length ? ', ' + this.agentName : '');
-				break;
-
-			case this.Fourth:
-				dataObject.array = this.AgentsSalesAllFourth.map(b => ({
-					'קוד לקוח': b.Cl,
-					'שם לקוח': b.cn,
-					'מכירות השנה': b.tot,
-					'מכירות אשתקד': b.ltot,
-					'קצב התקדמות באחוזים': b.ahuz,
-					חברה: b.cm,
-				}));
-				dataObject.headers = ['קוד לקוח', 'שם לקוח', 'מכירות השנה', 'מכירות אשתקד', 'קצב התקדמות באחוזים', 'חברה'];
-				dataObject.filename = `ביצועים לקוחות - סוכן ${this.DayArray[0].ag} - ${transform(this.DayArray[1].mm - 1)} `;
-				break;
-
-			case this.Fifth:
-				dataObject.array = this.AgentsSalesAllFifth.map(b => ({
-					תאריך: b.dd,
-					'מס תעודה': b.dn,
-					סכום: b.tsum,
-				}));
-				dataObject.headers = ['תאריך', 'מס תעודה', 'סכום'];
-				dataObject.filename = 'תעודות לקוח  ' + this.clientName;
-				break;
-
-			case this.Sixth:
-				dataObject.array = this.OneTeudaInfo.map(b => ({
-					'קוד פריט': String(b.pr),
-					'שם פריט': b.pn,
-					מחיר: b.prc,
-					כמות: b.qu,
-					הנחה: b.ds,
-				}));
-				dataObject.headers = ['קוד פריט', 'שם פריט', 'מחיר', 'כמות', 'הנחה'];
-				dataObject.filename = 'תעודה ' + this.teudaNum;
-				break;
-
-			default:
-				break;
+			writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
+			return;
 		}
+	}
 
-		// this.DayArray = [{ ag }, { mm }, { YY }, { cm }];
-		//
-		const ws = utils.json_to_sheet(dataObject.array, {
-			header: dataObject.headers,
-			// skipHeader: true,
-		});
-
-		// ws['!cols'] = [
-		// 	{ width: 20 }, // קוד לקוח
-		// 	{ width: 40 }, // שם לקוח
-		// 	{ width: 20 }, // מכירות השנה
-		// 	{ width: 20 }, // מכירות אשתקד
-		// 	{ width: 30 }, // קצב התקדמות באחוזים
-		// 	{ width: 20 }, // חברה
-		// ];
-
-		const wb = utils.book_new();
-		utils.book_append_sheet(wb, ws, 'Data');
-		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: 'Data', compression: true, cellStyles: true });
+	formatColumn(worksheet, col, fmt) {
+		const range = utils.decode_range(worksheet['!ref']);
+		// note: range.s.r + 1 skips the header row
+		for (let row = range.s.r + 1; row <= range.e.r; ++row) {
+			const ref = utils.encode_cell({ r: row, c: col });
+			if (worksheet[ref] && worksheet[ref].t === 'n') {
+				worksheet[ref].z = fmt;
+			}
+		}
 	}
 }

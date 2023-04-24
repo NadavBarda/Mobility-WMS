@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 
+export type returnDateFormattedOptions = { isTrueISO?: boolean; onlyTime?: boolean };
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -61,9 +63,21 @@ export class UtilService {
 		return str.replace(regex, match => match[match.length - 1] + match.slice(1, match.length - 1) + match[0]);
 	}
 
-	returnDateFormatted(value: string | number | Date, isTrueISO = false): string {
-		const timeZone = isTrueISO ? 'Asia/Jerusalem' : 'UTC';
+	returnDateFormatted(
+		value: string | number | Date,
+		options: returnDateFormattedOptions = {
+			isTrueISO: false,
+			onlyTime: false,
+		},
+	): string {
+		const timeZone = options.isTrueISO ? 'Asia/Jerusalem' : 'UTC';
 
-		return new Intl.DateTimeFormat('en-gb', { timeZone, year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date(value));
+		const intlOptions: Intl.DateTimeFormatOptions = options.onlyTime
+			? { timeZone, hour: 'numeric', minute: 'numeric', second: 'numeric' }
+			: { timeZone, year: 'numeric', month: 'numeric', day: 'numeric' };
+
+		return new Intl.DateTimeFormat('en-gb', intlOptions).format(new Date(value));
 	}
 }
+
+export type ExcelObject = { data: any[]; headers?: string[]; filename: string; extension: 'csv' | 'xlsx' };

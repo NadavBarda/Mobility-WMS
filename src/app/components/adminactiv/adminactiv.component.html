@@ -67,11 +67,15 @@
 		<!-- shop return activity markup -->
 		<section class="shop-activity" style="margin-top: 140px">
 			<div class="flex-row" style="justify-content: flex-end">
-				<div class="box">
+				<div class="flex gap">
 					<button mat-raised-button *ngIf="windowWidth > 768" (click)="downloadCSV()">
 						<img src="../../../assets/images/export-excel-48.png" />
 						הורד דוח
 					</button>
+					<mat-radio-group color="primary" [formControl]="radioControl" class="justify-align-center gap" dir="rtl">
+						<mat-radio-button value="basic">בסיסי</mat-radio-button>
+						<mat-radio-button value="detailed">מפורט</mat-radio-button>
+					</mat-radio-group>
 				</div>
 			</div>
 			<!-- <div class="report-table__row report-table__row_full-width" > -->
@@ -136,13 +140,13 @@
 				<span class="bold">קוד לקוח:</span> <span>{{ selectedActive.ClientID }}</span>
 			</div>
 			<div class="popup-row" *ngIf="!hasString">
-				<span class="bold">שעה:</span> <span>{{ selectedActive.CreateDate | date : 'HH:mm' : 'GMT' }}</span>
+				<span class="bold">שעה:</span> <span>{{ selectedActive.CreateDate | date : 'HH:mm' : 'Asia/Jerusalem' }}</span>
 			</div>
 			<div class="popup-row" *ngIf="hasString">
-				<span class="bold">כניסה:</span> <span>{{ selectedActive.string.Enter | date : 'HH:mm' : 'GMT' }}</span>
+				<span class="bold">כניסה:</span> <span>{{ selectedActive.string.Enter | date : 'HH:mm' : 'Asia/Jerusalem' }}</span>
 			</div>
 			<div class="popup-row" *ngIf="hasString">
-				<span class="bold">יציאה:</span> <span>{{ selectedActive.string.Exit | date : 'HH:mm' : 'GMT' }}</span>
+				<span class="bold">יציאה:</span> <span>{{ selectedActive.string.Exit | date : 'HH:mm' : 'Asia/Jerusalem' }}</span>
 			</div>
 			<div class="popup-row">
 				<span class="bold">פירוט:</span> <span>{{ selectedActive.Remark }}</span>

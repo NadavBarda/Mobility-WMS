@@ -828,11 +828,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								// this._ss.SpecPriceSs = res
 								this._ss.SpecPriceSs = res.recordset;
 
-								if (this._ss.SpecPriceSs.length !== 0) {
-									if (this._ss.SpecPriceSs[0].ClientId !== this._ss.OneClientInfo.ClientId) {
-										alert('ארעה שגיאה ,הנך מועבר לדף לקוחות , אנא נסה שנית');
-										this.router.navigate(['clients']);
-									}
+								if (this._ss.SpecPriceSs.length && this._ss.SpecPriceSs[0].ClientId !== this._ss.OneClientInfo.ClientId) {
+									alert('ארעה שגיאה ,הנך מועבר לדף לקוחות , אנא נסה שנית');
+									this.router.navigate(['clients']);
 								}
 
 								// this.AllProductsSearch = res

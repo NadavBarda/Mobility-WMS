@@ -5,7 +5,8 @@
 			'main-content_active': _ss.burgerMenu,
 			'main-content_no-scroll': _ss.burgerMenuNoScroll
 		}"
-		(click)="_ss.closeMenu()">
+		(click)="_ss.closeMenu()"
+	>
 		<!-- global markup for header -->
 		<header class="header header_white">
 			<div class="content">
@@ -59,7 +60,8 @@
 					<div
 						class="report-dashboard__item report-dashboard__item_performence col"
 						*ngIf="(Admin === 'false' && _ss.CustomerInformation.AgentSeeDashboard === '1') || (Admin && Admin.includes('dashboard') && _ss.CustomerInformation.AgentSeeDashboard === '2')"
-						(click)="_router.navigate(['mobilitydashbord'])">
+						(click)="_router.navigate(['mobilitydashbord'])"
+					>
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 						</div>
@@ -68,7 +70,8 @@
 					<div
 						class="report-dashboard__item report-dashboard__item_performence col"
 						*ngIf="Admin && Admin.includes('password') && _ss.CustomerInformation.AgentSeeTemporaryPassword === '1'"
-						(click)="_router.navigate(['temporary-password'])">
+						(click)="_router.navigate(['temporary-password'])"
+					>
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 						</div>
@@ -133,7 +136,8 @@
 						crossorigin="anonymous"
 						alt="mobility"
 						class="company-logo__image"
-						onerror="this.onerror=null; this.src='/assets/images/logo.svg'" />
+						onerror="this.onerror=null; this.src='/assets/images/logo.svg'"
+					/>
 				</div>
 				<div class="main-menu__logo-col">
 					<div class="main-menu__logo-col-title">{{ this._ss.UserNameConnected }}</div>
