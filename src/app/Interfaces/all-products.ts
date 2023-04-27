@@ -38,6 +38,7 @@ export interface Product extends AllProducts {
 	SpecialID?: number;
 	dontTouchPriceOrDiscount?: boolean;
 	PermPrice?: number;
+	DocDiscount?: number;
 }
 
 // new product interface
@@ -53,3 +54,44 @@ export interface Product2 extends Product {
 
 type Base = 'base';
 type Stateful = 'price' | 'net' | 'discount' | 'bonus';
+
+export interface AllOrder {
+	Stock: number;
+	ProductId: string;
+	Product_Name: string;
+	Price: number;
+	ItemBarcode: string;
+	ItemPack: number;
+	ItemPicName: string;
+	BD: number;
+	BP: number;
+	BM: number;
+	MinPrice: number;
+	qt: number;
+	BS: number;
+	PKD: number;
+	CPP: number;
+	TeudaQuantity: number;
+	TeudaPackQuantity: number;
+	TeudaBonusQuantity: number;
+	TeudaBonusPackQuantity: number;
+	YehidotPrice: number;
+	ChangePrice: number;
+	ChangeDiscount: number;
+	IfChangePriceOrDisc: number;
+	ArizotPrice: number;
+	TeudaItemRemark: string;
+	TeudaRemark: string;
+	Ptve: string;
+	Duplicate: string;
+	DuplicateOrder: string;
+	PermPrice: number;
+	PriceInInput: number;
+	StatusInsertItem: string;
+	TeudaNum?: string;
+	TeudaCreateDate?: string;
+	TeudaTotalRow?: number;
+	CPPTotalRow?: number;
+	dontTouchPriceOrDiscount?: boolean;
+}
+export interface AllOrderOverwrites extends Partial<AllOrder> {}

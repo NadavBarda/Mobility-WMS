@@ -1,3 +1,4 @@
+const start = performance.now();
 process.stdout.write('Uploading new test version to webclient.mobilityltd.net:3000 ..');
 
 const i = setInterval(() => {
@@ -26,6 +27,7 @@ request(options, function (error, response) {
 	if (error) throw new Error(error);
 	process.stdout.clearLine();
 	process.stdout.cursorTo(0);
+	process.stdout.write(`Upload and overwrite took ${Intl.NumberFormat('he-il', { maximumFractionDigits: 2 }).format((performance.now() - start) / 1000)} seconds.\n`);
 	process.stdout.write('Updated test app successfully!\n');
 	process.exit(0);
 });

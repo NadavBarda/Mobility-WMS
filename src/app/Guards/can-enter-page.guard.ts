@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRouteSnapshot, CanActivate, RouterStateSnapshot, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { StoreService } from '../services/store.service';
@@ -9,7 +9,7 @@ import { StoreService } from '../services/store.service';
 	providedIn: 'root',
 })
 export class CanEnterPageGuard implements CanActivate {
-	constructor(private _ss: StoreService, private _title: Title) {}
+	constructor(private _ss: StoreService, private _title: Title, private _router: Router) {}
 	canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
 		if (
 			this._ss.DocType === null ||
@@ -24,6 +24,8 @@ export class CanEnterPageGuard implements CanActivate {
 			} else {
 				this._title.setTitle(environment.production ? 'Mobility' : 'Localhost');
 			}
+			const tree: UrlTree = this._router.parseUrl('/clients');
+			return tree;
 			return false;
 		}
 		return true;
