@@ -182,7 +182,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			Yehidot: ['', Validators.required],
 			Arizot: ['', Validators.required],
 			ChangePrice: ['', Validators.required],
-			ChangeRegularPrice: ['', Validators.required],
+			ChangeBasePrice: ['', Validators.required],
 			ChangeDiscount: ['', Validators.required],
 			HearaForProduct: ['', Validators.required],
 			Bonus: ['', Validators.required],
@@ -199,18 +199,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		});
 
 		this._ss.BackFromClientCard = false;
-
-		if (
-			this._ss.DocType === null ||
-			this._ss.DocTypeName === null ||
-			this._ss.DocType === undefined ||
-			this._ss.DocTypeName === undefined ||
-			localStorage.getItem('Updating') !== null ||
-			this._ss.OneClientInfo === null
-		) {
-			this.router.navigate(['clients']);
-			return;
-		}
 
 		console.log(this._ss.OneClientInfo);
 
@@ -1033,7 +1021,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 								//--נקנו לאחרונה
 
-								if (this.IsHistFirst === '1') {
+								if (this.IsHistFirst === '1' && !this.isCatalogAgent) {
 									this.performance.push({ name: 'isHistFirst 1', time: performance.now() });
 									for (let x = 0; x < this.AllProductsSearch.length; x++) {
 										if (this._ss.DocType === 74) {
@@ -1272,7 +1260,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 									//--נקנו לאחרונה
 
-									if (this.IsHistFirst === '1') {
+									if (this.IsHistFirst === '1' && !this.isCatalogAgent) {
 										for (let x = 0; x < this.AllProductsSearch.length; x++) {
 											if (this._ss.DocType === 74) {
 												this.AllProductsSearch[x].qt = 0;
@@ -1568,7 +1556,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						//--נקנו לאחרונה
 
-						if (this.IsHistFirst === '1') {
+						if (this.IsHistFirst === '1' && !this.isCatalogAgent) {
 							for (let x = 0; x < this.AllProductsSearch.length; x++) {
 								if (this._ss.DocType === 74) {
 									this.AllProductsSearch[x].qt = 0;
@@ -1831,7 +1819,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			//--נקנו לאחרונה
 
-			if (this.IsHistFirst === '1') {
+			if (this.IsHistFirst === '1' && !this.isCatalogAgent) {
 				for (let x = 0; x < this.AllProductsSearch.length; x++) {
 					if (this._ss.DocType === 74) {
 						this.AllProductsSearch[x].qt = 0;
@@ -4014,23 +4002,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 200);
 	}
 
-	changeRegularPrice(product: Product2) {
+	changeBasePrice(product: Product2) {
 		this.form.controls['ChangePrice'].reset();
 		this.form.controls['ChangeDiscount'].reset();
 
-		const newProd: Product2 = { ...product, state: new Set(['base']) };
+		const { ShowPrice, Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP, discount } = product;
 
-		const { ShowPrice, Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP } = product;
+		const changeBasePriceInput = this.form.controls['ChangePrice'];
 
-		const changeRegularPriceInput = this.form.controls['ChangePrice'];
-
-		if (changeRegularPriceInput.value < 0) {
-			changeRegularPriceInput.setValue(0);
+		if (changeBasePriceInput.value < 0) {
+			changeBasePriceInput.setValue(0);
 		}
 
-		let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
-
-		if (MinPrice > changeRegularPriceInput.value && (BM === 1 || BM === 3) && changeRegularPriceInput.value && this._ss.CheckMinPrice !== 1 && !this.shouldOverrideAgentProductQuantities) {
+		if (MinPrice > changeBasePriceInput.value && (BM === 1 || BM === 3) && changeBasePriceInput.value && this._ss.CheckMinPrice !== 1 && !this.shouldOverrideAgentProductQuantities) {
 			this.MinAlertChangePrice = true;
 			if (document.getElementById('ChangePrice' + ProductId) !== null) {
 				document.getElementById('ChangePrice' + ProductId).style.borderColor = 'red';
@@ -4047,7 +4031,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			document.getElementById('ChangeDiscount' + ProductId).style.borderColor = '#38D88B';
 		}
 
-		if (MinPrice > changeRegularPriceInput.value && (BM === 2 || BM === 4)) {
+		if (MinPrice > changeBasePriceInput.value && (BM === 2 || BM === 4)) {
 			this.MinAlertChangePrice = true;
 			if (document.getElementById('ChangePrice' + ProductId) !== null) {
 				document.getElementById('ChangePrice' + ProductId).style.borderColor = 'red';
@@ -4056,12 +4040,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88;
 
-		// if (this._ss.CustomerInformation.BlockIncreasePrice === '1' && product.ShowPrice && product.ShowPrice < changePriceInput.value) {
-		// 	changePriceInput.setValue(product.ShowPrice);
+		let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
+
+		// if (this._ss.CustomerInformation.BlockIncreasePrice === '1' && product.ShowPrice && product.ShowPrice < changeBasePriceInput.value) {
+		// 	changeBasePriceInput.setValue(product.ShowPrice);
 		// }
 
 		// if (Price !== 0) {
-		// 	this.dis = 1 - changePriceInput.value / ShowPrice;
+		// 	this.dis = 1 - changeBasePriceInput.value / ShowPrice;
 		// 	this.ShowDisAhuz = this.dis * 100;
 		// 	this.dis = this.dis * 100;
 		// } else {
@@ -4069,89 +4055,100 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// }
 
 		if (!order) {
+			const newProd: Product2 = { ...product, state: new Set(['base']) };
+
+			// basePrice?: number;
+			// basePriceInputted?: number;
+			// netPrice?: number;
+			// netPriceInputted?: number;
+			// baseDiscount?: number;
+			// baseDiscountInputted?: number;
+			// state: Set<Base> | Set<Stateful>;
+
 			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			}
 
-			// if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
-			// 	this.StockAlert = true;
-			// } else {
-			// order = {
-			// 	Stock,
-			// 	ProductId,
-			// 	Product_Name,
-			// 	ItemBarcode,
-			// 	ItemPicName,
-			// 	BD,
-			// 	BP,
-			// 	BM,
-			// 	MinPrice,
-			// 	qt,
-			// 	BS,
-			// 	PKD,
-			// 	CPP,
-			// 	Price: changePriceInput.value,
-			// 	PermPrice: ShowPrice,
-			// 	ItemPack: ItemPack,
-			// 	TeudaQuantity: 0,
-			// 	TeudaPackQuantity: 0,
-			// 	TeudaBonusQuantity: 0,
-			// 	YehidotPrice: 0,
-			// 	ArizotPrice: 0,
-			// 	TeudaItemRemark: '',
-			// 	TeudaRemark: this.duplicateOrderTeudaRemark || '',
+			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
+				this.StockAlert = true;
+			} else {
+				order = {
+					Stock,
+					ProductId,
+					Product_Name,
+					ItemBarcode,
+					ItemPicName,
+					BD,
+					BP,
+					BM,
+					MinPrice,
+					qt,
+					BS,
+					PKD,
+					CPP,
+					Price: changeBasePriceInput.value,
+					basePrice: ShowPrice,
+					basePriceInputted: changeBasePriceInput.value,
+					baseDiscount: discount,
+					PermPrice: ShowPrice,
+					ItemPack: ItemPack,
+					TeudaQuantity: 0,
+					TeudaPackQuantity: 0,
+					TeudaBonusQuantity: 0,
+					YehidotPrice: 0,
+					ArizotPrice: 0,
+					TeudaItemRemark: '',
+					TeudaRemark: this.duplicateOrderTeudaRemark || '',
+					ChangePrice: changeBasePriceInput.value,
+					ChangeDiscount: this.dis,
+					Ptve: this._ss.VersionNumber,
+					Duplicate: 'false',
+					DuplicateOrder: String(this.isDuplicateOrder),
+					IfChangePriceOrDisc: 1,
+					PriceInInput: changeBasePriceInput.value,
+					StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
+					state: new Set(['price']),
+				};
 
-			// 	ChangePrice: changePriceInput.value,
-			// 	ChangeDiscount: this.dis,
-			// 	Ptve: this._ss.VersionNumber,
-			// 	Duplicate: 'false',
-			// 	DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+				this.AllOrder.push(order);
 
-			// 	IfChangePriceOrDisc: 1,
-			// 	PriceInInput: changePriceInput.value,
-			// 	StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
-			// };
+				this.handleTeudaNum();
+				this.handleTeudaCreateDate();
 
-			// 	this.AllOrder.push(order);
+				if (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.DiscountLogic === '2' || this._ss.CustomerInformation.DiscountLogic === '3') {
+					order.ChangeDiscount = this.dis;
+				} else {
+					order.ChangeDiscount = 0;
+				}
+				// order.PriceInInput = changeBasePriceInput.value;
 
-			// 	this.handleTeudaNum();
-			// 	this.handleTeudaCreateDate();
-
-			// 	product.Price = changePriceInput.value;
-			// 	if (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.DiscountLogic === '2' || this._ss.CustomerInformation.DiscountLogic === '3') {
-			// 		order.ChangeDiscount = this.dis;
-			// 	} else {
-			// 		order.ChangeDiscount = 0;
-			// 	}
-			// 	order.PriceInInput = changePriceInput.value;
-
-			// 	localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-			// }
+				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			}
 		} else {
-			// if (changePriceInput.value !== null) {
-			// 	if (changePriceInput.value.length === 0 || changePriceInput.value === 0 || changePriceInput.value === '' || changePriceInput.value === undefined || changePriceInput.value === '') {
+			// if (changeBasePriceInput.value !== null) {
+			// 	if (changeBasePriceInput.value.length === 0 || changeBasePriceInput.value === 0 || changeBasePriceInput.value === '' || changeBasePriceInput.value === undefined || changeBasePriceInput.value === '') {
 			// 		order.IfChangePriceOrDisc = 0;
 			// 		order.ChangePrice = Price;
 			// 		order.ChangeDiscount = 0;
 			// 		order.Price = order.PriceInInput = product.Price = ShowPrice;
 			// 	} else {
 			// 		order.IfChangePriceOrDisc = 1;
-			// 		order.ChangePrice = changePriceInput.value;
+			// 		order.ChangePrice = changeBasePriceInput.value;
 			// 		if (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.DiscountLogic === '2' || this._ss.CustomerInformation.DiscountLogic === '3') {
 			// 			order.ChangeDiscount = this.dis;
 			// 		} else {
 			// 			order.ChangeDiscount = 0;
 			// 		}
-			// 		order.Price = changePriceInput.value;
-			// 		product.Price = changePriceInput.value;
-			// 		order.PriceInInput = changePriceInput.value;
+			// 		order.Price = changeBasePriceInput.value;
+			// 		product.Price = changeBasePriceInput.value;
+			// 		order.PriceInInput = changeBasePriceInput.value;
 			// 	}
 			// 	localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			// }
 		}
 
 		setTimeout(() => {
-			// if (changePriceInput.value === null) {
+			// if (changeBasePriceInput.value === null) {
 			// 	order.IfChangePriceOrDisc = 0;
 			// 	order.ChangePrice = 0;
 			// 	order.ChangeDiscount = 0;
@@ -5322,6 +5319,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	MoveToProductCard(ProductId, number) {
 		if (this.isB2BLeasing) return;
 
+		if (this.isCatalogAgent) number = null;
+
 		this.showHideProductDetailPopup(true);
 
 		this.MinAlertChangePrice = false;
@@ -6294,6 +6293,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	async openDialog(product) {
+		if (this.isCatalogAgent) return;
 		this.MinAlertChangePrice = false;
 		this.MinAlertChangeDiscount = false;
 
@@ -6416,6 +6416,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this.GeneralFunction();
+	}
+
+	markProductsWithClearerProperties() {
+		for (const product of this.AllProductsSearch) {
+			product.basePrice = product.NetPrice;
+		}
 	}
 
 	handleAdjustVirtualViewportHeight() {

@@ -1,5 +1,5 @@
 <div class="main-wrapper">
-	<div class="main-content">
+	<div class="main-content" [ngClass]="{ 'gray-background': isCatalogAgent }">
 		<!-- global markup for header -->
 		<header class="order-header header">
 			<div class="content">
@@ -765,7 +765,7 @@
 					</div>
 					<div class="row">
 						<button class="order-process__button" (click)="ClientsPage()" *ngIf="OrderGood === true && !isB2BAgent && !isCatalogAgent">המשך ללקוח הבא</button>
-						<button class="order-process__button" (click)="ClientsPage()" *ngIf="OrderGood === true && (isB2BAgent || !isCatalogAgent)">חזרה</button>
+						<button class="order-process__button" (click)="ClientsPage()" *ngIf="OrderGood === true && (isB2BAgent || isCatalogAgent)">חזרה</button>
 					</div>
 					<div class="row">
 						<button class="order-process__button" (click)="MoveToDailyReport()" *ngIf="OrderGood === true && !isB2BAgent && !isCatalogAgent">צפה בתעודה</button>

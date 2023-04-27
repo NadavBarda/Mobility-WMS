@@ -9,92 +9,76 @@ import { OnlineStatusService } from './services/online-status.service';
 import { StoreService } from './services/store.service';
 
 @Component({
-  selector: 'app-root',
-  styles: [''],
-  template: `<router-outlet></router-outlet>`,
+	selector: 'app-root',
+	styles: [''],
+	template: `<router-outlet></router-outlet>`,
 })
 export class AppComponent implements OnInit {
-  router$;
-  historyChange$;
+	router$;
+	historyChange$;
 
-  constructor(
-    private _title: Title,
-    private _ss: StoreService,
-    private _router: Router
-  ) { }
+	constructor(private _title: Title, private _ss: StoreService, private _router: Router) {}
 
-  ngOnInit() {
+	ngOnInit() {
+		if (!this._ss.CustomerInformation) {
+			const ls = localStorage.getItem('CustomerInformation');
 
-    if (!this._ss.CustomerInformation){
-      const ls = localStorage.getItem('CustomerInformation')
+			if (ls) {
+				this._ss.CustomerInformation = JSON.parse(decompress(ls));
+			}
+		}
 
-      if (ls){
-        this._ss.CustomerInformation = JSON.parse(decompress(ls))
-      }
-    }
+		if (this._ss.CustomerInformation?.MainColor && this._ss.CustomerInformation.MainColor !== '#f65944') {
+			const root: HTMLElement = document.querySelector(':root');
 
-    if (this._ss.CustomerInformation?.MainColor && this._ss.CustomerInformation.MainColor !== '#f65944'){
-        const root: HTMLElement = document.querySelector(':root');
+			if (root) {
+				root.style.setProperty('--main-color', this._ss.CustomerInformation.MainColor);
+				root.style.setProperty('--main-color-alpha', this._ss.CustomerInformation.MainColor + '70');
+			}
+		}
 
-        if (root) {
-          root.style.setProperty('--main-color', this._ss.CustomerInformation.MainColor);
-          root.style.setProperty('--main-color-alpha', this._ss.CustomerInformation.MainColor+'70');
-        }
-    }
+		if (window.location.href.includes('test.')) {
+			this._title.setTitle('Test Env');
+		} else {
+			this._title.setTitle(environment.production ? 'Mobility' : 'Localhost');
+		}
 
-    if (window.location.href.includes('test.')) {
-      this._title.setTitle('Test Env');
-    } else {
-      this._title.setTitle(environment.production ? 'Mobility' : 'Localhost');
-    }
+		this.router$ = this._router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(ev => {
+			document.body.classList.remove('no-scroll');
 
-    this.router$ = this._router.events
-      .pipe(filter((event) => event instanceof NavigationEnd))
-      .subscribe((ev) => {
-        document.body.classList.remove('no-scroll');
+			window.scrollTo(0, 0);
 
-        window.scrollTo(0, 0);
+			this._ss.headerRelative = this._ss.headerAbsolute = this._ss.burgerMenuNoScroll = this._ss.burgerMenu = false;
+		});
 
-        this._ss.headerRelative =
-          this._ss.headerAbsolute =
-          this._ss.burgerMenuNoScroll =
-          this._ss.burgerMenu =
-          false;
-      });
+		const minute = 1000 * 60;
 
-    const minute = 1000 * 60;
+		const hour = minute * 60;
 
-    const hour = minute * 60;
+		setInterval(() => {
+			if (!this._ss.CustomerInformation) return;
 
-    setInterval(() => {
-      if (!this._ss.CustomerInformation) return;
+			if (this._ss.CustomerInformation.UpdateLogic === '2' || this._ss.CustomerInformation.UpdateLogic === '3') {
+				this._ss.GetAllClients().subscribe((res: any) => {
+					if (typeof res === 'string') return;
 
-      if (this._ss.CustomerInformation.UpdateLogic === '2'
-        || this._ss.CustomerInformation.UpdateLogic === '3') {
-        this._ss.GetAllClients().subscribe((res: any) => {
+					localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));
+				});
+			}
+		}, hour);
 
-          if (typeof res === 'string') return;
+		setInterval(() => {
+			if (!this._ss.CustomerInformation) return;
 
-          localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));
-        });
-      }
-    }, hour);
+			if (this._ss.CustomerInformation.UpdateLogic === '2' || this._ss.CustomerInformation.UpdateLogic === '3') {
+				this._ss.GetAllProducts().subscribe({
+					next: res => {
+						if (typeof res === 'string') return;
 
-    setInterval(() => {
-      if (!this._ss.CustomerInformation) return;
-
-      if (this._ss.CustomerInformation.UpdateLogic === '2'
-        || this._ss.CustomerInformation.UpdateLogic === '3') {
-        this._ss.GetAllProducts().subscribe({
-          next: (res) => {
-
-            if (typeof res === 'string') return;
-
-            localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
-          },
-        });
-      }
-    }, hour + minute * 5);
-
-  }
+						localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+					},
+				});
+			}
+		}, hour + minute * 5);
+	}
 }

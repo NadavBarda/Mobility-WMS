@@ -65,6 +65,9 @@ import { PasswordForBypassComponent } from './components/password-for-bypass/pas
 import { AdminManageCompanyComponent } from './components/admin-manage-company/admin-manage-company.component';
 import { AdminReportsCompanyComponent } from './components/admin-reports-company/admin-reports-company.component';
 import { ReportTableComponent } from './components/report-table/report-table.component';
+import { CanEnterPageGuard } from './Guards/can-enter-page.guard';
+
+const HOST = 'Mobility';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
@@ -74,6 +77,7 @@ const routes: Routes = [
 			{ path: '', component: AdminComponent },
 			{ path: 'allocation-per-agent', component: ReportTableComponent },
 		],
+		title: `${HOST} - Admin Reports`,
 	},
 	{ path: 'admin-goals', component: AdminGoalsComponent },
 	{ path: 'admin-users', component: AdminUsersComponent },
@@ -103,7 +107,7 @@ const routes: Routes = [
 	{ path: 'client-card', component: ClientcardComponent },
 	{ path: 'client-hovot', component: ClienthovotComponent },
 	{ path: 'client-hovot-each', component: ClienthovoteachComponent },
-	{ path: 'clients', component: ClientsComponent },
+	{ path: 'clients', component: ClientsComponent, title: `${HOST} - Clients` },
 	{ path: 'client-teudot', component: ClientteudotComponent },
 	{ path: 'client-teudot-each', component: ClientteudoteachComponent },
 	{ path: 'daily-invoices', component: DailyInvoicesComponent },
@@ -127,7 +131,7 @@ const routes: Routes = [
 	{ path: 'dohot-lekohot-hovot', component: DohotlekohothovotComponent },
 	{ path: 'dohot-lekohot-hovot-admin', component: DohotlekohothovotComponent },
 	{ path: 'dohot-teudot-each', component: DohotteudoteachComponent },
-	{ path: 'dohot', component: DohotComponent },
+	{ path: 'dohot', component: DohotComponent, title: `${HOST} - Reports` },
 	{ path: 'dohot-b2b', component: DohotComponent },
 	{ path: 'dohot-bizoim-agent-division', component: DohotBizoimAgentDivisionComponent },
 	{ path: 'dohot-bizoim-azmanot', component: DohotbizoimazmanotComponent },
@@ -142,10 +146,10 @@ const routes: Routes = [
 	{ path: 'dohot-teudot', component: DohotteudotComponent },
 	{ path: 'dohot-teudot-undelivered', component: DohotteudotComponent },
 	{ path: 'graph', loadChildren: () => import('./modules/graph/graph.module').then(m => m.GraphModule) },
-	{ path: 'help', component: HelpFormComponent },
-	{ path: 'home', component: HomeComponent },
+	{ path: 'help', component: HelpFormComponent, title: `${HOST} - Help` },
+	{ path: 'home', component: HomeComponent, title: `${HOST} - Home` },
 	{ path: 'login', component: LoginComponent },
-	{ path: 'mobilitydashbord', component: MobilitydashbordComponent },
+	{ path: 'mobilitydashbord', component: MobilitydashbordComponent, title: `${HOST} - Dashboard` },
 	{ path: 'mobilitydashbord-B2B', component: MobilitydashbordComponent },
 	{ path: 'mobilitydashbord-B2B-autolux', component: MobilitydashbordComponent },
 	{ path: 'mismachim', component: MismachimComponent },
@@ -154,9 +158,9 @@ const routes: Routes = [
 	{ path: 'new-receipt', component: NewReceiptComponent },
 	{ path: 'temporary-password', component: PasswordForBypassComponent },
 	{ path: 'privacy', component: PrivacyComponent },
-	{ path: 'products', component: ProductsComponent },
+	{ path: 'products', component: ProductsComponent, canActivate: [CanEnterPageGuard], title: `${HOST} - Products` },
 	{ path: 'tests', component: BarcodeReaderComponent },
-	{ path: 'teuda', component: TeudaComponent },
+	{ path: 'teuda', component: TeudaComponent, canActivate: [CanEnterPageGuard], title: `${HOST} - Teuda` },
 	{
 		path: 'reports',
 		children: [

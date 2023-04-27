@@ -599,12 +599,12 @@
 													<div class="order-product__item-present-block-title" style="font-size: 15px; font-weight: bold">מחיר</div>
 													<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
 														<div style="color: red; font-size: 14px; font-weight: 600" *ngIf="MinAlertChangeDiscount === true">חריגה ממחיר מינימום</div>
-														<form [formGroup]="form" (keyup)="changeRegularPrice(ap)">
+														<form [formGroup]="form" (keyup)="changeBasePrice(ap)">
 															<input
 																type="number"
-																placeholder="{{ ap.regularPrice || 0 | number : '1.0-2' : 'en-US' }}"
-																formControlName="ChangeRegularPrice"
-																id="ChangeRegularPrice{{ ap.ProductId }}"
+																placeholder="{{ ap.basePrice || 0 | number : '1.0-2' : 'en-US' }}"
+																formControlName="ChangeBasePrice"
+																id="ChangeBasePrice{{ ap.ProductId }}"
 																(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 																style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 																[attr.disabled]="

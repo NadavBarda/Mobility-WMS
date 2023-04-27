@@ -43,13 +43,13 @@ export interface Product extends AllProducts {
 // new product interface
 export interface Product2 extends Product {
 	basePrice?: number;
-	basePriceInput?: number;
+	basePriceInputted?: number;
 	netPrice?: number;
-	netPriceInput?: number;
+	netPriceInputted?: number;
 	baseDiscount?: number;
-	baseDiscountInput?: number;
+	baseDiscountInputted?: number;
 	state: Set<Base> | Set<Stateful>;
 }
 
 type Base = 'base';
-type Stateful = 'net' | 'discount' | 'bonus';
+type Stateful = 'price' | 'net' | 'discount' | 'bonus';
