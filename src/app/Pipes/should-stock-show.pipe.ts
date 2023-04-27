@@ -1,4 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { AdminTypes } from '../Interfaces/users';
 
 type BelowStock = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -11,7 +12,7 @@ export class ShouldStockShowPipe implements PipeTransform {
 		HideStockParameterFromCUSTOMERSDB: '0' | '1' | '2' | '3' | '4' | '5' | '6' | undefined,
 		place: 'productPopup' | 'productBrowser' | 'StockToggle1' | 'StockToggle2',
 		showMlay?: boolean,
-		admin?: 'b2b' | 'b2bL' | 'b2bLM' | 'simple' | 'true' | 'false' | null,
+		admin?: AdminTypes,
 	): boolean {
 		const HideStock = HideStockParameterFromCUSTOMERSDB;
 		const isB2BAgent = admin && admin.includes('b2b');

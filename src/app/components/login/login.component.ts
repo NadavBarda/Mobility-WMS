@@ -46,7 +46,7 @@ export class LoginComponent implements OnInit {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
-			this.router.navigate(['home']);
+			this.router.navigate(['home'], { replaceUrl: true });
 		}
 
 		this.form = this._fb.group({

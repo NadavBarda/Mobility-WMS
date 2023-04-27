@@ -36,3 +36,5 @@ export interface LoginUser {
 	ShowProfit: number;
 	IgnorMinPrice: number;
 }
+
+export type AdminTypes = 'true' | 'false' | 'b2b' | 'b2bL' | 'b2bLM' | 'simple' | 'dashboard' | 'password';

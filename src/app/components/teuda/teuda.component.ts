@@ -207,11 +207,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		//      console.log("No support for geolocation")
 		//   }
 
-		if (this._ss.DocType == null || this._ss.DocTypeName == null) {
-			this.router.navigate(['clients'], { replaceUrl: true });
-			return;
-		}
-
 		if (this._ss.DocType === 555 || this.isReclamationOrder) {
 			this.isReclamationOrder = true;
 
@@ -350,10 +345,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		this.online = window.navigator.onLine;
 
 		window.scrollTo(0, 0);
-
-		if (this._ss.OneClientInfo === null) {
-			this.router.navigate(['clients']);
-		}
 
 		let doesClientHaveEmail = !!this._ss.OneClientInfo.CustEMail || !!this._ss.OneClientInfo.CustEmail || false;
 

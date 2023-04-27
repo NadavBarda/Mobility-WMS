@@ -119,9 +119,7 @@
 		<section
 			class="order-filters"
 			[ngClass]="{
-				'order-filters_border-bottom': windowScroll,
-				'main-content_absolute': _ss.headerAbsolute,
-				'order-filters_hide': scrollType === scrollTypes.Down
+				'main-content_absolute': _ss.headerAbsolute
 			}"
 		>
 			<div class="content">
@@ -385,7 +383,7 @@
 										{{ ap.Product_Name }}
 										<div
 											class="product-detail__item-title-packaging"
-											(click)="GetItemPackOptions(ap.ProductId, $event)"
+											(click)="GetItemPackOptions(ap.ProductId)"
 											*ngIf="(ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (ap.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
 										>
 											{{ ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? ap.Unit : 'באריזה ' + ap.ItemPack }}
@@ -599,12 +597,12 @@
 													<div class="order-product__item-present-block-title" style="font-size: 15px; font-weight: bold">מחיר</div>
 													<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
 														<div style="color: red; font-size: 14px; font-weight: 600" *ngIf="MinAlertChangeDiscount === true">חריגה ממחיר מינימום</div>
-														<form [formGroup]="form" (keyup)="changeRegularPrice(ap)">
+														<form [formGroup]="form" (keyup)="changeBasePrice(ap)">
 															<input
 																type="number"
-																placeholder="{{ ap.regularPrice || 0 | number : '1.0-2' : 'en-US' }}"
-																formControlName="ChangeRegularPrice"
-																id="ChangeRegularPrice{{ ap.ProductId }}"
+																placeholder="{{ ap.basePrice || 0 | number : '1.0-2' : 'en-US' }}"
+																formControlName="ChangeBasePrice"
+																id="ChangeBasePrice{{ ap.ProductId }}"
 																(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
 																style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 																[attr.disabled]="
@@ -664,28 +662,7 @@
 												<div class="order-product__item-present-block-title" style="font-size: 15px; font-weight: bold">הנחה</div>
 												<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
 													<div style="color: red; font-size: 14px; font-weight: 600" *ngIf="MinAlertChangeDiscount === true">חריגה ממחיר מינימום</div>
-													<form
-														[formGroup]="form"
-														(keyup)="
-															ChangeDiscountFunction(
-																ap.Stock,
-																ap.ProductId,
-																ap.Product_Name,
-																ap.Price,
-																ap.ItemPack,
-																ap.ItemBarcode,
-																ap.MinPrice,
-																ap.NetPrice,
-																ap.ItemPicName,
-																ap.BD,
-																ap.BP,
-																ap.BM,
-																ap.qt,
-																ap.BS,
-																ap.ItemExtra5
-															)
-														"
-													>
+													<form [formGroup]="form" (keyup)="ChangeDiscountFunction(ap)">
 														<input
 															type="number"
 															placeholder="{{ ap.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
@@ -723,7 +700,7 @@
 												</div>
 											</div>
 										</div>
-										<div class="order-product__item-present-block order-product__item-present-block_big" style="font-size: 16px; font-weight: 600" *ngIf="ShowExtraHearot === 1">
+										<div class="order-product__item-present-block order-product__item-present-block_big" style="font-size: 16px; font-weight: 600" *ngIf="ShowExtraHearot">
 											<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
 												<span>בחר הערה: </span>
 												<form [formGroup]="form" (change)="HearaProduct(ap)">
@@ -794,14 +771,13 @@
 													<div class="product-detail__item-more-block-title">{{ ap.ItemPack }} באריזה</div>
 													<div class="product-detail__item-more-block-text">{{ ap.Unit }}</div>
 												</div>
-												<div class="product-detail__item-more-block-row row" *ngIf="ShowProfit === '1'">
+												<div class="product-detail__item-more-block-row row" *ngIf="ShowProfit === '1' || ShowProfit === '2'">
 													<div class="product-detail__item-more-block-title">רווחיות שורה</div>
-													<div class="product-detail__item-more-block-text">{{ ((ap.NetPrice - ap.CPP) / ap.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}</div>
+													<div class="product-detail__item-more-block-text">
+														{{ ((ap.NetPrice - ap.CPP) / (ShowProfit === '1' ? ap.NetPrice : ap.CPP)) * 100 | number : '1.0-2' : 'en-US' }}
+													</div>
 												</div>
-												<div class="product-detail__item-more-block-row row" *ngIf="ShowProfit === '2'">
-													<div class="product-detail__item-more-block-title">רווחיות שורה</div>
-													<div class="product-detail__item-more-block-text">{{ ((ap.NetPrice - ap.CPP) / ap.CPP) * 100 | number : '1.0-2' : 'en-US' }}</div>
-												</div>
+
 												<div class="product-detail__item-more-block-row row">
 													<div class="product-detail__item-more-block-title">תאריך אחרון שנקנה</div>
 													<div class="product-detail__item-more-block-text">{{ ap.DocCreateDateDisplay }}</div>
@@ -903,7 +879,7 @@
 										{{ ap.Product_Name }}
 										<div
 											class="product-detail__item-title-packaging"
-											(click)="GetItemPackOptions(ap.ProductId, $event)"
+											(click)="GetItemPackOptions(ap.ProductId)"
 											*ngIf="(ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (ap.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
 										>
 											{{ ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? ap.Unit : 'באריזה ' + ap.ItemPack }}
@@ -1141,28 +1117,7 @@
 												<div class="product-detail__item-price-block-title" style="font-weight: bold; font-size: 20px">הנחה</div>
 												<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
 													<div style="color: red; font-size: 14px; font-weight: 600" *ngIf="MinAlertChangeDiscount === true">חריגה ממחיר מינימום</div>
-													<form
-														[formGroup]="form"
-														(keyup)="
-															ChangeDiscountFunction(
-																ap.Stock,
-																ap.ProductId,
-																ap.Product_Name,
-																ap.Price,
-																ap.ItemPack,
-																ap.ItemBarcode,
-																ap.MinPrice,
-																ap.NetPrice,
-																ap.ItemPicName,
-																ap.BD,
-																ap.BP,
-																ap.BM,
-																ap.qt,
-																ap.BS,
-																ap.ItemExtra5
-															)
-														"
-													>
+													<form [formGroup]="form" (keyup)="ChangeDiscountFunction(ap)">
 														<input
 															type="number"
 															placeholder="{{ ap.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
@@ -1200,7 +1155,7 @@
 												</div>
 											</div>
 										</div>
-										<div class="order-product__item-present-block order-product__item-present-block_big" style="font-size: 16px; font-weight: 600" *ngIf="ShowExtraHearot === 1">
+										<div class="order-product__item-present-block order-product__item-present-block_big" style="font-size: 16px; font-weight: 600" *ngIf="ShowExtraHearot">
 											<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
 												<span>בחר הערה: </span>
 												<form [formGroup]="form" (change)="HearaProduct(ap)">
@@ -1270,16 +1225,10 @@
 													<div class="product-detail__item-more-block-title">{{ ap.ItemPack }} באריזה</div>
 													<div class="product-detail__item-more-block-text">{{ ap.Unit }}</div>
 												</div>
-												<div class="product-detail__item-more-block-row row" *ngIf="ShowProfit === '1'">
+												<div class="product-detail__item-more-block-row row" *ngIf="ShowProfit === '1' || ShowProfit === '2'">
 													<div class="product-detail__item-more-block-title" style="font-size: 20px">רווחיות שורה</div>
 													<div class="product-detail__item-more-block-text" style="font-size: 20px">
-														{{ ((ap.NetPrice - ap.CPP) / ap.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
-													</div>
-												</div>
-												<div class="product-detail__item-more-block-row row" *ngIf="ShowProfit === '2'">
-													<div class="product-detail__item-more-block-title" style="font-size: 20px">רווחיות שורה</div>
-													<div class="product-detail__item-more-block-text" style="font-size: 20px">
-														{{ ((ap.NetPrice - ap.CPP) / ap.CPP) * 100 | number : '1.0-2' : 'en-US' }}
+														{{ ((ap.NetPrice - ap.CPP) / (ShowProfit === '1' ? ap.NetPrice : ap.CPP)) * 100 | number : '1.0-2' : 'en-US' }}
 													</div>
 												</div>
 												<div class="product-detail__item-more-block-row row">
@@ -1370,7 +1319,7 @@
 				<!-- end markup for product popup -->
 
 				<!-- markup for product popup -->
-				<div class="popup" *ngIf="ExtraInfoClient === true" style="z-index: 333">
+				<div class="popup" *ngIf="isLoadingPopupOpen === true" style="z-index: 333">
 					<div class="overlay"></div>
 					<div class="product-popup popup__content">
 						<div class="order-product__item">
@@ -1510,12 +1459,7 @@
 				<div class="popup" *ngIf="showAddPopup" style="z-index: 999">
 					<div class="overlay"></div>
 					<div class="product-detail-add__popup popup__content" *ngFor="let ap of testpop">
-						<form
-							[formGroup]="form"
-							(ngSubmit)="
-								AddNewProduct(ap.Stock, ap.ProductId, ap.Product_Name, ap.Price, ap.ItemPack, ap.ItemBarcode, ap.MinPrice, ap.NetPrice, ap.ItemPicName, ap.BD, ap.BP, ap.BM, ap.qt, ap.BS)
-							"
-						>
+						<form [formGroup]="form" (ngSubmit)="AddNewProduct(ap)">
 							<div class="popup__close" (click)="showHideAddPopup(false)"></div>
 							<div class="product-detail-add__popup-row">
 								<h4 class="product-detail-add__popup-title">שכפול פריט</h4>
@@ -1585,12 +1529,18 @@
 									<th style="width: 60px" *ngIf="_ss.OneClientInfo.DSP !== 2">שורה</th>
 								</tr>
 								<tr *ngFor="let hp of Heshbonit">
-									<td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocItemName }}</td>
+									<td>{{ hp.DocItemName }}</td>
+									<td>{{ hp.DocQuantity }}</td>
+									<td>{{ hp.DocPackQuantity }}</td>
+									<td *ngIf="_ss.OneClientInfo.DSP !== 2">{{ hp.DocPrice }}</td>
+									<td>{{ hp.DocDiscount }}</td>
+									<td *ngIf="_ss.OneClientInfo.DSP !== 2">{{ hp.DocTotalRow }}</td>
+									<!-- <td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocItemName }}</td>
 									<td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocQuantity }}</td>
 									<td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocPackQuantity }}</td>
 									<td *ngIf="_ss.OneClientInfo.DSP !== 2" [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocPrice }}</td>
 									<td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocDiscount }}</td>
-									<td *ngIf="_ss.OneClientInfo.DSP !== 2" [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocTotalRow }}</td>
+									<td *ngIf="_ss.OneClientInfo.DSP !== 2" [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocTotalRow }}</td> -->
 								</tr>
 							</table>
 
@@ -1688,7 +1638,7 @@
 								{{ product.Product_Name }}
 								<div
 									class="order-product__item-title-packaging"
-									(click)="GetItemPackOptions(product.ProductId, $event)"
+									(click)="GetItemPackOptions(product.ProductId)"
 									*ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
 								>
 									{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
@@ -1860,7 +1810,7 @@
 									<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">מחיר</div>
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
-											<form [formGroup]="form" (keyup)="ChangePriceFunction(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+											<form [formGroup]="form" (keyup)="ChangePriceFunction(product)" (keyup.enter)="CloseKeybord(i)">
 												<input
 													type="number"
 													placeholder="{{ product.Price | number : '1.0-2' : 'en-US' }}"
@@ -1877,29 +1827,7 @@
 									<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">הנחה</div>
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
-											<form
-												[formGroup]="form"
-												(keyup)="
-													ChangeDiscountFunction(
-														product.Stock,
-														product.ProductId,
-														product.Product_Name,
-														product.Price,
-														product.ItemPack,
-														product.ItemBarcode,
-														product.MinPrice,
-														product.NetPrice,
-														product.ItemPicName,
-														product.BD,
-														product.BP,
-														product.BM,
-														product.qt,
-														product.BS,
-														product.ItemExtra5
-													)
-												"
-												(keyup.enter)="CloseKeybord(product.ProductId, i)"
-											>
+											<form [formGroup]="form" (keyup)="ChangeDiscountFunction(product)" (keyup.enter)="CloseKeybord(i)">
 												<input
 													type="number"
 													placeholder="{{ product.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
@@ -1916,7 +1844,7 @@
 									<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">בונוס</div>
 										<div [ngClass]="{ 'bonus-input': product.TeudaBonusQuantity }" class="order-product__item-present-block-input order-product__item-present-block-input_active">
-											<form [formGroup]="form" (keyup)="Bonus(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+											<form [formGroup]="form" (keyup)="Bonus(product)" (keyup.enter)="CloseKeybord(i)">
 												<input
 													type="number"
 													placeholder="{{ product.TeudaBonusQuantity }}"
@@ -1938,7 +1866,7 @@
 								<div class="order-product__item-present-row row" *ngIf="addComment">
 									<div class="order-product__item-present-block order-product__item-present-block_big" *ngIf="_ss.CustomerInformation.TeudaItemRemark !== '1' || !isB2BAgent">
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
-											<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+											<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(i)">
 												<input type="text" placeholder="{{ product.Heara }}" formControlName="HearaForProduct" maxlength="99" />
 											</form>
 										</div>
@@ -2042,7 +1970,7 @@
 								{{ product.Product_Name }}
 								<div
 									class="order-product__item-title-packaging"
-									(click)="GetItemPackOptions(product.ProductId, $event)"
+									(click)="GetItemPackOptions(product.ProductId)"
 									*ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
 								>
 									{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
@@ -2216,7 +2144,7 @@
 									<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">מחיר</div>
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
-											<form [formGroup]="form" (keyup)="ChangePriceFunction(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+											<form [formGroup]="form" (keyup)="ChangePriceFunction(product)" (keyup.enter)="CloseKeybord(i)">
 												<input
 													type="number"
 													placeholder="{{ product.Price | number : '1.0-2' : 'en-US' }}"
@@ -2233,29 +2161,7 @@
 									<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">הנחה</div>
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
-											<form
-												[formGroup]="form"
-												(keyup)="
-													ChangeDiscountFunction(
-														product.Stock,
-														product.ProductId,
-														product.Product_Name,
-														product.Price,
-														product.ItemPack,
-														product.ItemBarcode,
-														product.MinPrice,
-														product.NetPrice,
-														product.ItemPicName,
-														product.BD,
-														product.BP,
-														product.BM,
-														product.qt,
-														product.BS,
-														product.ItemExtra5
-													)
-												"
-												(keyup.enter)="CloseKeybord(product.ProductId, i)"
-											>
+											<form [formGroup]="form" (keyup)="ChangeDiscountFunction(product)" (keyup.enter)="CloseKeybord(i)">
 												<input
 													type="number"
 													placeholder="{{ product.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
@@ -2272,7 +2178,7 @@
 									<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">בונוס</div>
 										<div [ngClass]="{ 'bonus-input': product.TeudaBonusQuantity }" class="order-product__item-present-block-input order-product__item-present-block-input_active">
-											<form [formGroup]="form" (keyup)="Bonus(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+											<form [formGroup]="form" (keyup)="Bonus(product)" (keyup.enter)="CloseKeybord(i)">
 												<input
 													type="number"
 													placeholder="{{ product.TeudaBonusQuantity }}"
@@ -2294,7 +2200,7 @@
 								<div class="order-product__item-present-row row" *ngIf="addComment">
 									<div class="order-product__item-present-block order-product__item-present-block_big" *ngIf="_ss.CustomerInformation.TeudaItemRemark !== '1' || !isB2BAgent">
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
-											<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+											<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(i)">
 												<input type="text" placeholder="{{ product.Heara }}" formControlName="HearaForProduct" maxlength="99" />
 											</form>
 										</div>
@@ -2394,7 +2300,7 @@
 									{{ product.Product_Name.toString().slice(0, 39) }}
 									<div
 										class="order-product__item-title-packaging"
-										(click)="GetItemPackOptions(product.ProductId, $event)"
+										(click)="GetItemPackOptions(product.ProductId)"
 										*ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
 									>
 										{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
@@ -2632,7 +2538,7 @@
 										<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 											<div class="order-product__item-present-block-title">מחיר</div>
 											<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
-												<form [formGroup]="form" (keyup)="ChangePriceFunction(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+												<form [formGroup]="form" (keyup)="ChangePriceFunction(product)" (keyup.enter)="CloseKeybord(i)">
 													<input
 														type="number"
 														placeholder="{{ product.Price | number : '1.0-2' : 'en-US' }}"
@@ -2649,29 +2555,7 @@
 										<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 											<div class="order-product__item-present-block-title">הנחה</div>
 											<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
-												<form
-													[formGroup]="form"
-													(keyup)="
-														ChangeDiscountFunction(
-															product.Stock,
-															product.ProductId,
-															product.Product_Name,
-															product.Price,
-															product.ItemPack,
-															product.ItemBarcode,
-															product.MinPrice,
-															product.NetPrice,
-															product.ItemPicName,
-															product.BD,
-															product.BP,
-															product.BM,
-															product.qt,
-															product.BS,
-															product.ItemExtra5
-														)
-													"
-													(keyup.enter)="CloseKeybord(product.ProductId, i)"
-												>
+												<form [formGroup]="form" (keyup)="ChangeDiscountFunction(product)" (keyup.enter)="CloseKeybord(i)">
 													<input
 														type="number"
 														placeholder="{{ product.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
@@ -2688,7 +2572,7 @@
 										<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 											<div class="order-product__item-present-block-title">בונוס</div>
 											<div [ngClass]="{ 'bonus-input': product.TeudaBonusQuantity }" class="order-product__item-present-block-input order-product__item-present-block-input_active">
-												<form [formGroup]="form" (keyup)="Bonus(product)" (keyup.enter)="CloseKeybord(product.ProductId, productsPerRowMedium * idx + +i)">
+												<form [formGroup]="form" (keyup)="Bonus(product)" (keyup.enter)="CloseKeybord(productsPerRowMedium * idx + +i)">
 													<input
 														type="number"
 														placeholder="{{ product.TeudaBonusQuantity }}"
@@ -2710,7 +2594,7 @@
 									<div class="order-product__item-present-row row" *ngIf="addComment">
 										<div class="order-product__item-present-block order-product__item-present-block_big" *ngIf="_ss.CustomerInformation.TeudaItemRemark !== '1' || !isB2BAgent">
 											<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
-												<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(product.ProductId, productsPerRowMedium * idx + +i)">
+												<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(productsPerRowMedium * idx + +i)">
 													<input type="text" placeholder="{{ product.Heara }}" formControlName="HearaForProduct" maxlength="99" />
 												</form>
 											</div>
@@ -3292,7 +3176,7 @@
 				<!-- INLINE VIEW -->
 
 				<cdk-virtual-scroll-viewport
-					[itemSize]="_ss.CustomerInformation.ShowInlineProduct === '1' || _ss.CustomerInformation.ShowInlineProduct === '2' ? 156 : 276"
+					[itemSize]="alternativeInlineView ? 156 : 276"
 					class="example-viewport"
 					*ngIf="productType === viewTypes.Inline && windowWidth < 768 && SeeImagesGeneral === 0"
 					[style]="filterSortBlock ? 'top:253px' : ''"
@@ -3303,7 +3187,7 @@
 							*cdkVirtualFor="let product of AllProducts; let i = index"
 							[ngClass]="{
 								'main-background secondary-color': _ss.CustomerInformation.SpecificCompanyVersion === '1' && isB2BAgent,
-								'without-quantities': _ss.CustomerInformation.ShowInlineProduct === '1' || _ss.CustomerInformation.ShowInlineProduct === '2'
+								'without-quantities': alternativeInlineView
 							}"
 							style="touch-action: manipulation"
 							id="Product{{ product.ProductId }}"
@@ -3358,7 +3242,7 @@
 								{{ !product.SpecialID ? product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? 60 : 90) : '' }}
 								<div
 									class="order-product__item-title-packaging"
-									(click)="GetItemPackOptions(product.ProductId, $event)"
+									(click)="GetItemPackOptions(product.ProductId)"
 									*ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
 								>
 									{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
@@ -3370,7 +3254,7 @@
 										{{ product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? 60 : 90) }}
 										<div
 											class="order-product__item-title-packaging"
-											(click)="GetItemPackOptions(product.ProductId, $event)"
+											(click)="GetItemPackOptions(product.ProductId)"
 											*ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
 										>
 											{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
@@ -3421,7 +3305,7 @@
 									class="order-product__item-price"
 									[ngClass]="{
 										'flex justify-evenly pad0': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88,
-										'without-quantities': _ss.CustomerInformation.ShowInlineProduct === '1' || _ss.CustomerInformation.ShowInlineProduct === '2'
+										'without-quantities': alternativeInlineView
 									}"
 									(click)="showPresentContent(i)"
 									*ngIf="_ss.OneClientInfo.DSP !== 2 && !isB2BLeasing"
@@ -3590,7 +3474,7 @@
 									<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">מחיר</div>
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
-											<form [formGroup]="form" (keyup)="ChangePriceFunction(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+											<form [formGroup]="form" (keyup)="ChangePriceFunction(product)" (keyup.enter)="CloseKeybord(i)">
 												<input
 													type="number"
 													placeholder="{{ product.Price | number : '1.0-2' : 'en-US' }}"
@@ -3607,29 +3491,7 @@
 									<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">הנחה</div>
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
-											<form
-												[formGroup]="form"
-												(keyup)="
-													ChangeDiscountFunction(
-														product.Stock,
-														product.ProductId,
-														product.Product_Name,
-														product.Price,
-														product.ItemPack,
-														product.ItemBarcode,
-														product.MinPrice,
-														product.NetPrice,
-														product.ItemPicName,
-														product.BD,
-														product.BP,
-														product.BM,
-														product.qt,
-														product.BS,
-														product.ItemExtra5
-													)
-												"
-												(keyup.enter)="CloseKeybord(product.ProductId, i)"
-											>
+											<form [formGroup]="form" (keyup)="ChangeDiscountFunction(product)" (keyup.enter)="CloseKeybord(i)">
 												<input
 													type="number"
 													placeholder="{{ product.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
@@ -3646,7 +3508,7 @@
 									<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">בונוס</div>
 										<div [ngClass]="{ 'bonus-input': product.TeudaBonusQuantity }" class="order-product__item-present-block-input order-product__item-present-block-input_active">
-											<form [formGroup]="form" (keyup)="Bonus(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+											<form [formGroup]="form" (keyup)="Bonus(product)" (keyup.enter)="CloseKeybord(i)">
 												<input
 													type="number"
 													placeholder="{{ product.TeudaBonusQuantity }}"
@@ -3668,7 +3530,7 @@
 								<div class="order-product__item-present-row row" *ngIf="addComment">
 									<div class="order-product__item-present-block order-product__item-present-block_big" *ngIf="_ss.CustomerInformation.TeudaItemRemark !== '1' || !isB2BAgent">
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
-											<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+											<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(i)">
 												<input type="text" placeholder="{{ product.Heara }}" formControlName="HearaForProduct" maxlength="99" />
 											</form>
 										</div>
@@ -3752,7 +3614,7 @@
 								{{ product.Product_Name }}
 								<div
 									class="order-product__item-title-packaging"
-									(click)="GetItemPackOptions(product.ProductId, $event)"
+									(click)="GetItemPackOptions(product.ProductId)"
 									*ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
 								>
 									{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
@@ -3924,7 +3786,7 @@
 									<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">מחיר</div>
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
-											<form [formGroup]="form" (keyup)="ChangePriceFunction(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+											<form [formGroup]="form" (keyup)="ChangePriceFunction(product)" (keyup.enter)="CloseKeybord(i)">
 												<input
 													type="number"
 													placeholder="{{ product.Price | number : '1.0-2' : 'en-US' }}"
@@ -3941,29 +3803,7 @@
 									<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">הנחה</div>
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
-											<form
-												[formGroup]="form"
-												(keyup)="
-													ChangeDiscountFunction(
-														product.Stock,
-														product.ProductId,
-														product.Product_Name,
-														product.Price,
-														product.ItemPack,
-														product.ItemBarcode,
-														product.MinPrice,
-														product.NetPrice,
-														product.ItemPicName,
-														product.BD,
-														product.BP,
-														product.BM,
-														product.qt,
-														product.BS,
-														product.ItemExtra5
-													)
-												"
-												(keyup.enter)="CloseKeybord(product.ProductId, i)"
-											>
+											<form [formGroup]="form" (keyup)="ChangeDiscountFunction(product)" (keyup.enter)="CloseKeybord(i)">
 												<input
 													type="number"
 													placeholder="{{ product.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
@@ -3980,7 +3820,7 @@
 									<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">בונוס</div>
 										<div [ngClass]="{ 'bonus-input': product.TeudaBonusQuantity }" class="order-product__item-present-block-input order-product__item-present-block-input_active">
-											<form [formGroup]="form" (keyup)="Bonus(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+											<form [formGroup]="form" (keyup)="Bonus(product)" (keyup.enter)="CloseKeybord(i)">
 												<input
 													type="number"
 													placeholder="{{ product.TeudaBonusQuantity }}"
@@ -4002,7 +3842,7 @@
 								<div class="order-product__item-present-row row" *ngIf="addComment">
 									<div class="order-product__item-present-block order-product__item-present-block_big" *ngIf="_ss.CustomerInformation.TeudaItemRemark !== '1' || !isB2BAgent">
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
-											<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+											<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(i)">
 												<input type="text" placeholder="{{ product.Heara }}" formControlName="HearaForProduct" maxlength="99" />
 											</form>
 										</div>
@@ -4077,7 +3917,7 @@
 								{{ product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? 60 : 90) }}
 								<div
 									class="order-product__item-title-packaging"
-									(click)="GetItemPackOptions(product.ProductId, $event)"
+									(click)="GetItemPackOptions(product.ProductId)"
 									*ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
 								>
 									{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
@@ -4286,7 +4126,7 @@
 									<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">מחיר</div>
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
-											<form [formGroup]="form" (keyup)="ChangePriceFunction(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+											<form [formGroup]="form" (keyup)="ChangePriceFunction(product)" (keyup.enter)="CloseKeybord(i)">
 												<input
 													type="number"
 													placeholder="{{ product.Price | number : '1.0-2' : 'en-US' }}"
@@ -4303,29 +4143,7 @@
 									<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">הנחה</div>
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
-											<form
-												[formGroup]="form"
-												(keyup)="
-													ChangeDiscountFunction(
-														product.Stock,
-														product.ProductId,
-														product.Product_Name,
-														product.Price,
-														product.ItemPack,
-														product.ItemBarcode,
-														product.MinPrice,
-														product.NetPrice,
-														product.ItemPicName,
-														product.BD,
-														product.BP,
-														product.BM,
-														product.qt,
-														product.BS,
-														product.ItemExtra5
-													)
-												"
-												(keyup.enter)="CloseKeybord(product.ProductId, i)"
-											>
+											<form [formGroup]="form" (keyup)="ChangeDiscountFunction(product)" (keyup.enter)="CloseKeybord(i)">
 												<input
 													type="number"
 													placeholder="{{ product.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
@@ -4342,7 +4160,7 @@
 									<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">בונוס</div>
 										<div [ngClass]="{ 'bonus-input': product.TeudaBonusQuantity }" class="order-product__item-present-block-input order-product__item-present-block-input_active">
-											<form [formGroup]="form" (keyup)="Bonus(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+											<form [formGroup]="form" (keyup)="Bonus(product)" (keyup.enter)="CloseKeybord(i)">
 												<input
 													type="number"
 													placeholder="{{ product.TeudaBonusQuantity }}"
@@ -4364,7 +4182,7 @@
 								<div class="order-product__item-present-row row" *ngIf="addComment">
 									<div class="order-product__item-present-block order-product__item-present-block_big" *ngIf="_ss.CustomerInformation.TeudaItemRemark !== '1' || !isB2BAgent">
 										<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
-											<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(product.ProductId, i)">
+											<form [formGroup]="form" (keyup)="HearaProduct(product)" (keyup.enter)="CloseKeybord(i)">
 												<input type="text" placeholder="{{ product.Heara }}" formControlName="HearaForProduct" maxlength="99" />
 											</form>
 										</div>
@@ -4383,7 +4201,7 @@
 				</cdk-virtual-scroll-viewport>
 			</div>
 
-			<div class="order-process__row order-process__row_success" *ngIf="NoConnection === true">
+			<!-- <div class="order-process__row order-process__row_success" *ngIf="NoConnection === true">
 				<div class="row">
 					<h2 class="order-process__title" style="color: red">אופס... בעיה בתקשורת</h2>
 					<h2 class="order-process__title" style="color: red">אנא צא למסך הלקוחות ונסה שנית.</h2>
@@ -4395,7 +4213,7 @@
 					</div>
 				</div>
 				<div class="row"></div>
-			</div>
+			</div> -->
 		</section>
 		<!-- end products section -->
 	</div>
@@ -4798,7 +4616,7 @@
 				</div>
 			</div>
 
-			<div class="order-popup__row" *ngIf="MlayReg === false || MlayReg === true" (click)="MlayMinusPlus()">
+			<div class="order-popup__row" (click)="MlayMinusPlus()">
 				<div class="order-popup__row-first">
 					<div class="order-popup__content-image image">
 						<img src="{{ _ss.CustomerInformation.CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
@@ -4852,7 +4670,7 @@
 <!-- end markup for sort popup -->
 
 <!-- markup for logout popup -->
-<div class="popup" *ngIf="showLogoutPopup">
+<!-- <div class="popup" *ngIf="showLogoutPopup">
 	<div class="overlay"></div>
 	<div class="popup__content popup__content_logout">
 		<div class="popup__close" (click)="showHideLogoutPopup(false)"></div>
@@ -4866,7 +4684,7 @@
 			<button class="popup__content-button popup__content-button_red" (click)="showHideLogoutPopup(false)">לא, חזור</button>
 		</div>
 	</div>
-</div>
+</div> -->
 <!-- end markup for logout popup -->
 
 <!-- markup for popup -->

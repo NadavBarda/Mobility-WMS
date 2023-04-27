@@ -318,9 +318,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 		thirdCharData.columns.sort((a, b) => b[1] - a[1]);
 
 		this.timeoutID = setTimeout(() => {
-
-			if (!location.pathname.includes('graph')) return
-
+			if (!location.pathname.includes('graph')) return;
 
 			this.chart = bb.generate({
 				title: {
