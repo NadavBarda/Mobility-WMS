@@ -3,7 +3,7 @@
 .example-viewport {
 	height: 80%;
 
-	width: 99%;
+	width: 100%;
 	margin: auto;
 	position: absolute;
 	top: 230px;
@@ -238,6 +238,7 @@
 		border-radius: 7px;
 		box-shadow: 2px 2px 16px rgba(97, 97, 97, 0.2);
 		overflow: hidden;
+		max-width: 98vw;
 
 		&-corner {
 			position: absolute;
