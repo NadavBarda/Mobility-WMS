@@ -236,6 +236,10 @@
   background: #fc4e37;
 }
 
+.submit-button:focus-visible {
+  outline: 1px black solid;
+}
+
 .submit-button__text {
   width: 100%;
   font-weight: bold;

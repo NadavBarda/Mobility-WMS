@@ -93,5 +93,7 @@ export interface AllOrder {
 	TeudaTotalRow?: number;
 	CPPTotalRow?: number;
 	dontTouchPriceOrDiscount?: boolean;
+	basePrice?: number;
+	basePriceInputted?: number;
 }
 export interface AllOrderOverwrites extends Partial<AllOrder> {}
