@@ -7,7 +7,7 @@ import { BaseComponent } from '../base-component/base.component';
 @Component({
 	selector: 'app-dohot',
 	templateUrl: './dohot.component.html',
-	styleUrls: ['./dohot.component.css'],
+	styleUrls: ['./dohot.component.scss'],
 })
 export class DohotComponent extends BaseComponent implements OnInit {
 	constructor(public override _ss: StoreService, public _router: Router) {

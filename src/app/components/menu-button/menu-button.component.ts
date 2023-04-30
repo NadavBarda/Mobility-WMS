@@ -7,7 +7,7 @@ import { BaseComponent } from '../base-component/base.component';
 @Component({
 	selector: 'app-menu-button',
 	templateUrl: './menu-button.component.html',
-	styleUrls: ['./menu-button.component.css'],
+	styleUrls: ['./menu-button.component.scss'],
 })
 // implements OnInit
 export class MenuButtonComponent extends BaseComponent {

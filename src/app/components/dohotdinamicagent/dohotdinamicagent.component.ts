@@ -8,7 +8,7 @@ import { compress, decompress } from 'lz-string';
 @Component({
   selector: 'app-dohotdinamicagent',
   templateUrl: './dohotdinamicagent.component.html',
-  styleUrls: ['./dohotdinamicagent.component.css']
+  styleUrls: ['./dohotdinamicagent.component.scss']
 })
 export class DohotdinamicagentComponent implements OnInit {
 

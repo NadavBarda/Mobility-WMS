@@ -8,7 +8,7 @@ import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 @Component({
 	selector: 'app-dohotmotzarimmlay',
 	templateUrl: './dohotmotzarimmlay.component.html',
-	styleUrls: ['./dohotmotzarimmlay.component.css'],
+	styleUrls: ['./dohotmotzarimmlay.component.scss'],
 })
 export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}

@@ -10,7 +10,7 @@ import { HovotHeaders } from 'src/app/Interfaces/hovot-headers';
 @Component({
   selector: 'app-dohotlekohotbydate',
   templateUrl: './dohotlekohotbydate.component.html',
-  styleUrls: ['./dohotlekohotbydate.component.css']
+  styleUrls: ['./dohotlekohotbydate.component.scss']
 })
 export class DohotlekohotbydateComponent implements OnInit {
 

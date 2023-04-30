@@ -10,7 +10,7 @@ import { BehaviorSubject, from, Observable, of, Subject, Subscriber, Subscriptio
 @Component({
   selector: 'app-dohotbizoimlekohot.component',
   templateUrl: './dohotbizoimlekohot.component.html',
-  styleUrls: ['./dohotbizoimlekohot.component.css']
+  styleUrls: ['./dohotbizoimlekohot.component.scss']
 })
 export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
 

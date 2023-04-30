@@ -18,7 +18,11 @@
 						"polyfills": "src/polyfills.ts",
 						"tsConfig": "tsconfig.app.json",
 						"inlineStyleLanguage": "scss",
-						"assets": ["src/favicon.ico", "src/assets", "src/manifest.webmanifest"],
+						"assets": [
+							"src/favicon.ico",
+							"src/assets",
+							"src/manifest.webmanifest"
+						],
 						"styles": [
 							"./node_modules/billboard.js/dist/billboard.min.css",
 							"src/styles.scss",
@@ -64,7 +68,6 @@
 				},
 				"serve": {
 					"builder": "@angular-devkit/build-angular:dev-server",
-
 					"configurations": {
 						"production": {
 							"browserTarget": "client:build:production"
@@ -89,7 +92,11 @@
 						"tsConfig": "tsconfig.spec.json",
 						"karmaConfig": "karma.conf.js",
 						"inlineStyleLanguage": "scss",
-						"assets": ["src/favicon.ico", "src/assets", "src/manifest.webmanifest"],
+						"assets": [
+							"src/favicon.ico",
+							"src/assets",
+							"src/manifest.webmanifest"
+						],
 						"styles": [
 							"./node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
 							"./node_modules/billboard.js/dist/billboard.min.css",
@@ -101,14 +108,24 @@
 				"lint": {
 					"builder": "@angular-eslint/builder:lint",
 					"options": {
-						"lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+						"lintFilePatterns": [
+							"src/**/*.ts",
+							"src/**/*.html"
+						]
 					}
+				}
+			},
+			"schematics": {
+				"@schematics/angular:component": {
+					"style": "scss"
 				}
 			}
 		}
 	},
 	"cli": {
 		"analytics": "43a3adea-a5b1-471b-ae18-18667c633ac5",
-		"schematicCollections": ["@angular-eslint/schematics"]
+		"schematicCollections": [
+			"@angular-eslint/schematics"
+		]
 	}
 }

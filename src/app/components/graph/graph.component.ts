@@ -10,7 +10,7 @@ import { Users } from 'src/app/Interfaces/users';
 @Component({
 	selector: 'app-graph',
 	templateUrl: './graph.component.html',
-	styleUrls: ['./graph.component.css'],
+	styleUrls: ['./graph.component.scss'],
 })
 export class GraphComponent implements OnInit, OnDestroy {
 	ngOnDestroy() {

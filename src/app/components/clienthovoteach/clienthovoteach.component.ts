@@ -7,7 +7,7 @@ import { Location } from '@angular/common';
 @Component({
   selector: 'app-clienthovoteach',
   templateUrl: './clienthovoteach.component.html',
-  styleUrls: ['./clienthovoteach.component.css']
+  styleUrls: ['./clienthovoteach.component.scss']
 })
 export class ClienthovoteachComponent implements OnInit {
 

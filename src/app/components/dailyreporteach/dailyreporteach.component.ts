@@ -51,7 +51,7 @@ export interface OneAllOrder {
 @Component({
   selector: 'app-dailyreporteach',
   templateUrl: './dailyreporteach.component.html',
-  styleUrls: ['./dailyreporteach.component.css']
+  styleUrls: ['./dailyreporteach.component.scss']
 })
 export class DailyreporteachComponent implements OnInit {
 

@@ -8,7 +8,7 @@ import { decompress } from 'lz-string';
 @Component({
 	selector: 'app-dohmechira',
 	templateUrl: './dohmechira.component.html',
-	styleUrls: ['./dohmechira.component.css'],
+	styleUrls: ['./dohmechira.component.scss'],
 })
 export class DohmechiraComponent implements OnInit {
 	LoadingSeeTeuda = false;

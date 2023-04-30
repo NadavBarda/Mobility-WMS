@@ -9,7 +9,7 @@ import { StoreService } from 'src/app/services/store.service';
 @Component({
 	selector: 'app-group-sales-all',
 	templateUrl: './group-sales-all.component.html',
-	styleUrls: ['./group-sales-all.component.css'],
+	styleUrls: ['./group-sales-all.component.scss'],
 })
 export class GroupSalesAllComponent implements OnInit {
 	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}

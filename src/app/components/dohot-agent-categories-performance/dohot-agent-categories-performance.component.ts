@@ -8,7 +8,7 @@ import { Subject, takeUntil } from 'rxjs';
 @Component({
   selector: 'app-dohot-agent-categories-performance',
   templateUrl: './dohot-agent-categories-performance.component.html',
-  styleUrls: ['./dohot-agent-categories-performance.component.css']
+  styleUrls: ['./dohot-agent-categories-performance.component.scss']
 })
 export class DohotAgentCategoriesPerformanceComponent implements OnInit,OnDestroy {
 

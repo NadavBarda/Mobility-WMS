@@ -10,7 +10,7 @@ import { UtilService } from 'src/app/services/util.service';
 @Component({
 	selector: 'app-dohotbizoimagent',
 	templateUrl: './dohotbizoimagent.component.html',
-	styleUrls: ['./dohotbizoimagent.component.css'],
+	styleUrls: ['./dohotbizoimagent.component.scss'],
 })
 export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService) {}

@@ -10,7 +10,7 @@ import { MismachimService } from 'src/app/services/mismachim.service';
 @Component({
 	selector: 'app-clientcard',
 	templateUrl: './clientcard.component.html',
-	styleUrls: ['./clientcard.component.css'],
+	styleUrls: ['./clientcard.component.scss'],
 })
 export class ClientcardComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, public _mismachim: MismachimService) {}

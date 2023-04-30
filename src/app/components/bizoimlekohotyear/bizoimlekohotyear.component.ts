@@ -27,7 +27,7 @@ const valuesObject = {
 @Component({
 	selector: 'app-bizoimlekohotyear',
 	templateUrl: './bizoimlekohotyear.component.html',
-	styleUrls: ['./bizoimlekohotyear.component.css'],
+	styleUrls: ['./bizoimlekohotyear.component.scss'],
 })
 export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, private _fb: FormBuilder, private _util: UtilService) {}

@@ -7,7 +7,7 @@ import { StoreService } from 'src/app/services/store.service';
 @Component({
   selector: 'app-help-form',
   templateUrl: './help-form.component.html',
-  styleUrls: ['./help-form.component.css']
+  styleUrls: ['./help-form.component.scss']
 })
 export class HelpFormComponent implements OnInit {
 

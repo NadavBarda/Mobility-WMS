@@ -5,7 +5,7 @@ import { Router } from "@angular/router"
 @Component({
   selector: 'app-clientteudot',
   templateUrl: './clientteudot.component.html',
-  styleUrls: ['./clientteudot.component.css']
+  styleUrls: ['./clientteudot.component.scss']
 })
 export class ClientteudotComponent implements OnInit {
 

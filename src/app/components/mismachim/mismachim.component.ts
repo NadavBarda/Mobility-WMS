@@ -14,7 +14,7 @@ import { MismachimService } from 'src/app/services/mismachim.service';
 @Component({
 	selector: 'app-mismachim',
 	templateUrl: './mismachim.component.html',
-	styleUrls: ['./mismachim.component.css'],
+	styleUrls: ['./mismachim.component.scss'],
 })
 export class MismachimComponent implements OnInit,AfterViewInit {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _location: Location, public _receipts: ReceiptsService, public _mismachim: MismachimService) {}

@@ -11,7 +11,7 @@ import { UtilService } from 'src/app/services/util.service';
 @Component({
 	selector: 'app-dohotbizoimgvia',
 	templateUrl: './dohotbizoimgvia.component.html',
-	styleUrls: ['./dohotbizoimgvia.component.css'],
+	styleUrls: ['./dohotbizoimgvia.component.scss'],
 })
 export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, private _util: UtilService) {}

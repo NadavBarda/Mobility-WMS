@@ -11,7 +11,7 @@ type AgentParams = { AgentID: string; UserName: string; Password: string };
 @Component({
 	selector: 'app-admin-users',
 	templateUrl: './admin-users.component.html',
-	styleUrls: ['./admin-users.component.css'],
+	styleUrls: ['./admin-users.component.scss'],
 })
 export class AdminUsersComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _util: UtilService) {}
