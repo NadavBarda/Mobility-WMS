@@ -7,7 +7,7 @@ import { decompress } from 'lz-string';
 @Component({
   selector: 'app-admindohotproducts',
   templateUrl: './admindohotproducts.component.html',
-  styleUrls: ['./admindohotproducts.component.css']
+  styleUrls: ['./admindohotproducts.component.scss']
 })
 export class AdmindohotproductsComponent implements OnInit {
 

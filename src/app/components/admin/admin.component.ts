@@ -8,7 +8,7 @@ import { BaseComponent } from '../base-component/base.component';
 @Component({
 	selector: 'app-admin',
 	templateUrl: './admin.component.html',
-	styleUrls: ['./admin.component.css'],
+	styleUrls: ['./admin.component.scss'],
 })
 export class AdminComponent extends BaseComponent implements OnInit {
 	constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder) {

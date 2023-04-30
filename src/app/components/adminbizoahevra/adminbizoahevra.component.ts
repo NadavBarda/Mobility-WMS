@@ -26,7 +26,7 @@ const valuesObject = {
 @Component({
 	selector: 'app-adminbizoahevra',
 	templateUrl: './adminbizoahevra.component.html',
-	styleUrls: ['./adminbizoahevra.component.css'],
+	styleUrls: ['./adminbizoahevra.component.scss'],
 })
 export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _util: UtilService) {}

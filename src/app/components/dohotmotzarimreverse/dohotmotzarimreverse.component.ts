@@ -9,7 +9,7 @@ import { BehaviorSubject, reduce, share, Subject, takeUntil, tap } from 'rxjs';
 @Component({
   selector: 'app-dohotmotzarimreverse',
   templateUrl: './dohotmotzarimreverse.component.html',
-  styleUrls: ['./dohotmotzarimreverse.component.css']
+  styleUrls: ['./dohotmotzarimreverse.component.scss']
 })
 export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, OnDestroy {
 

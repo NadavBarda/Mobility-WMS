@@ -12,7 +12,7 @@ import { UtilService } from 'src/app/services/util.service';
 @Component({
 	selector: 'app-adminbizoaazmanot',
 	templateUrl: './adminbizoaazmanot.component.html',
-	styleUrls: ['./adminbizoaazmanot.component.css'],
+	styleUrls: ['./adminbizoaazmanot.component.scss'],
 })
 export class AdminbizoaazmanotComponent implements OnInit {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _acr: ActivatedRoute, public _util: UtilService) {}

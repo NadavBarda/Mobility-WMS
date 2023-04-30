@@ -1,10 +1,9 @@
 @import '../../../mixins';
 
-
 .example-viewport {
 	height: 80%;
 
-	width: 99%;
+	width: 100%;
 	margin: auto;
 	position: absolute;
 	top: 230px;
@@ -239,6 +238,7 @@
 		border-radius: 7px;
 		box-shadow: 2px 2px 16px rgba(97, 97, 97, 0.2);
 		overflow: hidden;
+		max-width: 98vw;
 
 		&-corner {
 			position: absolute;
@@ -476,6 +476,7 @@
 			line-height: 18px;
 			letter-spacing: 0;
 			text-align: center;
+			word-wrap: break-word;
 
 			&-packaging {
 				display: inline-block;
@@ -1809,12 +1810,12 @@
 						&_big {
 							width: 45%;
 
-							&:only-of-type{
+							&:only-of-type {
 								text-align: center;
-								width:100%;
+								width: 100%;
 
-								& .order-product__item-info-count-box{
-									justify-content:center;
+								& .order-product__item-info-count-box {
+									justify-content: center;
 								}
 							}
 						}
@@ -2376,6 +2377,12 @@ tr:nth-child(even) {
 	flex-direction: row-reverse;
 }
 
+@media screen and (max-width: 600px) {
+	.product-row {
+		max-width: 97vw;
+	}
+}
+
 .secondary-color,
 .secondary-color *:not(button, input) {
 	color: var(--secondary-color);
@@ -2448,18 +2455,18 @@ input:disabled {
 .header__burger {
 	width: 94px;
 	height: 20px;
-	max-width:unset;
+	max-width: unset;
 	cursor: pointer;
- }
+}
 
- @media screen and (max-width:500px) {
+@media screen and (max-width: 500px) {
 	.header__burger {
-	  max-width:30px;
+		max-width: 30px;
 	}
- }
+}
 
- @media screen and (min-width:768px) {
+@media screen and (min-width: 768px) {
 	.header__burger {
-	  width: 111px;
+		width: 111px;
 	}
- }
+}

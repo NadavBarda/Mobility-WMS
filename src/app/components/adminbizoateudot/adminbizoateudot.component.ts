@@ -12,7 +12,7 @@ import { BaseComponent } from '../base-component/base.component';
 @Component({
   selector: 'app-adminbizoateudot',
   templateUrl: './adminbizoateudot.component.html',
-  styleUrls: ['./adminbizoateudot.component.css']
+  styleUrls: ['./adminbizoateudot.component.scss']
 })
 export class AdminbizoateudotComponent extends BaseComponent implements OnInit, OnDestroy {
 

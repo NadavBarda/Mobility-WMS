@@ -7,7 +7,7 @@ import { MismachimService } from 'src/app/services/mismachim.service';
 @Component({
 	selector: 'app-mismachimeach',
 	templateUrl: './mismachimeach.component.html',
-	styleUrls: ['./mismachimeach.component.css'],
+	styleUrls: ['./mismachimeach.component.scss'],
 })
 export class MismachimeachComponent implements OnInit {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _mismachim: MismachimService) {}

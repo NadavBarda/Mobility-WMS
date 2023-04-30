@@ -9,7 +9,7 @@ import mockRes from './mockRes';
 @Component({
 	selector: 'app-dohotteudot',
 	templateUrl: './dohotteudot.component.html',
-	styleUrls: ['./dohotteudot.component.css'],
+	styleUrls: ['./dohotteudot.component.scss'],
 })
 export class DohotteudotComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}

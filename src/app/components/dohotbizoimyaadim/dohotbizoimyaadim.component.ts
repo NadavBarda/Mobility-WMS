@@ -9,7 +9,7 @@ import { decompress } from 'lz-string';
 @Component({
   selector: 'app-dohotbizoimyaadim',
   templateUrl: './dohotbizoimyaadim.component.html',
-  styleUrls: ['./dohotbizoimyaadim.component.css']
+  styleUrls: ['./dohotbizoimyaadim.component.scss']
 })
 export class DohotbizoimyaadimComponent implements OnInit {
 

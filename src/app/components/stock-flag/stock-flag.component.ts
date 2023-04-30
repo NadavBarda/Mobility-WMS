@@ -5,7 +5,7 @@ import { StoreService } from 'src/app/services/store.service';
 @Component({
 	selector: 'app-stock-flag',
 	templateUrl: './stock-flag.component.html',
-	styleUrls: ['./stock-flag.component.css'],
+	styleUrls: ['./stock-flag.component.scss'],
 })
 
 // implements OnInit

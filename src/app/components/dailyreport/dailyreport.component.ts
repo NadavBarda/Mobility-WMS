@@ -9,7 +9,7 @@ import { CompaniesResponse } from 'src/app/Interfaces/companies';
 @Component({
 	selector: 'app-dailyreport',
 	templateUrl: './dailyreport.component.html',
-	styleUrls: ['./dailyreport.component.css'],
+	styleUrls: ['./dailyreport.component.scss'],
 })
 export class DailyreportComponent implements OnInit {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}

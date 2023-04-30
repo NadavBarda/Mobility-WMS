@@ -9,7 +9,7 @@ import { BaseComponent } from '../base-component/base.component';
 @Component({
   selector: 'app-dohotbizoim',
   templateUrl: './dohotbizoim.component.html',
-  styleUrls: ['./dohotbizoim.component.css']
+  styleUrls: ['./dohotbizoim.component.scss']
 })
 export class DohotbizoimComponent extends BaseComponent implements OnInit {
 

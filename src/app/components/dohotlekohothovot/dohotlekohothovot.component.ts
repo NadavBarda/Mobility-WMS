@@ -10,7 +10,7 @@ import { IDropdownSettings } from 'ng-multiselect-dropdown';
 @Component({
 	selector: 'app-dohotlekohothovot',
 	templateUrl: './dohotlekohothovot.component.html',
-	styleUrls: ['./dohotlekohothovot.component.css'],
+	styleUrls: ['./dohotlekohothovot.component.scss'],
 })
 export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}

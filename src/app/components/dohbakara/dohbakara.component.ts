@@ -8,7 +8,7 @@ import { decompress } from 'lz-string';
 @Component({
   selector: 'app-dohbakara',
   templateUrl: './dohbakara.component.html',
-  styleUrls: ['./dohbakara.component.css']
+  styleUrls: ['./dohbakara.component.scss']
 })
 export class DohbakaraComponent implements OnInit {
 

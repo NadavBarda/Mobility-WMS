@@ -8,7 +8,7 @@ import { UtilService } from 'src/app/services/util.service';
 @Component({
 	selector: 'app-dohotteudoteach',
 	templateUrl: './dohotteudoteach.component.html',
-	styleUrls: ['./dohotteudoteach.component.css'],
+	styleUrls: ['./dohotteudoteach.component.scss'],
 })
 export class DohotteudoteachComponent implements OnInit {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _util: UtilService) {}

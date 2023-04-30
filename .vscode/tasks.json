@@ -47,6 +47,21 @@
             "problemMatcher": [],
             "label": "npm: test:e2e",
             "detail": "npx cypress open"
+        },
+        {
+            "type": "npm",
+            "script": "build-and-send-testfile",
+            "group": "none",
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared"
+            },
+            // "runOptions": {
+            //     "runOn": "folderOpen"
+            // },
+            "problemMatcher": [],
+            "label": "build & upload",
+            "detail": "send new build to test.mobilityltd.net"
         }
     ]
 }

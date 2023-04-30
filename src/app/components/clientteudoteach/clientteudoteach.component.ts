@@ -10,7 +10,7 @@ import { LoginResponse } from 'src/app/Interfaces/login-response';
 @Component({
   selector: 'app-clientteudoteach',
   templateUrl: './clientteudoteach.component.html',
-  styleUrls: ['./clientteudoteach.component.css']
+  styleUrls: ['./clientteudoteach.component.scss']
 })
 export class ClientteudoteachComponent implements OnInit {
 

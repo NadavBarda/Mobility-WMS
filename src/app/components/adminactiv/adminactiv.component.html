@@ -127,7 +127,7 @@
 				<span class="bold">קוד לקוח:</span> <span>{{ selectedActive.ClientID }}</span>
 			</div>
 			<div class="popup-row" *ngIf="!hasString">
-				<span class="bold">שעה:</span> <span>{{ selectedActive.CreateDate | date : 'HH:mm' : 'Asia/Jerusalem' }}</span>
+				<span class="bold">שעה:</span> <span>{{ selectedActive.CreateDate | date : 'HH:mm' : 'GMT' }}</span>
 			</div>
 			<div class="popup-row" *ngIf="hasString">
 				<span class="bold">כניסה:</span> <span>{{ selectedActive.string.Enter | date : 'HH:mm' : 'Asia/Jerusalem' }}</span>

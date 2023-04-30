@@ -7,7 +7,7 @@ import { BaseComponent } from '../base-component/base.component';
 @Component({
   selector: 'app-dohotmotzarim',
   templateUrl: './dohotmotzarim.component.html',
-  styleUrls: ['./dohotmotzarim.component.css']
+  styleUrls: ['./dohotmotzarim.component.scss']
 })
 export class DohotmotzarimComponent extends BaseComponent implements OnInit {
 
