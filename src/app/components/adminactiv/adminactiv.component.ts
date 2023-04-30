@@ -37,7 +37,12 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 		super(_ss);
 	}
 
-	public form: FormGroup;
+	public form = this._fb.group({
+		Agent: ['all', Validators.required],
+		Date: ['all', Validators.required],
+		Name: ['all', Validators.required],
+		ClientSearch: ['', Validators.required],
+	});
 	// showActivityProducts = true;
 	burgerMenu = false;
 	burgerMenuNoScroll = false;
@@ -71,13 +76,6 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 			this.router.navigate(['login']);
 		}
 
-		this.form = this._fb.group({
-			Agent: ['all', Validators.required],
-			Date: ['all', Validators.required],
-			Name: ['all', Validators.required],
-			ClientSearch: ['', Validators.required],
-		});
-
 		if (this._ss.CustomerInformation.CustChange1 !== '1') {
 			this._ss.GetAllReportsAdmin().subscribe(res => {
 				this.AllClients = res;
@@ -86,12 +84,20 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 					this.AllClients = this.AllClients.filter(ac => ac.AgentID === this._ss.AgentIdConnected);
 				}
 
+				if ((this.AllClients as any[]).some(act => act.DATAString)) {
+					this.hasString = true;
+				}
+
 				if (localStorage.getItem('AllClients') !== null) {
 					this.AllClientsName = decompress(localStorage.getItem('AllClients'));
 					this.AllClientsName = JSON.parse(this.AllClientsName);
 
 					for (let x = 0; x < this.AllClientsName.length; x++) {
 						for (let y = 0; y < this.AllClients.length; y++) {
+							if (this.hasString && this.AllClients[y].DATAString) {
+								this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
+								this.AllClients[y].string.Exit = this.AllClients[y].string.Exit.replaceAll('"', '');
+							}
 							this.AllClients[y].ClientId = this.AllClients[y].ClientID;
 							if (this.AllClientsName[x].ClientId === this.AllClients[y].ClientID) {
 								this.AllClients[y].Client_Name = this.AllClientsName[x].Client_Name;
@@ -122,6 +128,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 						this.Agents = this.Agents.recordset;
 					});
 				}
+				console.log(this.AllClients);
 			});
 		} else {
 			this._ss.GetAllReportsAdminnew().subscribe(async (res: any) => {
@@ -212,13 +219,13 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	public AgentReports() {
 		this.AllClients = [];
 
-		if (this.form.controls['Agent'].value === 'all') {
+		if (this.form.controls.Agent.value === 'all') {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				this.AllClients.push(this.AllClientsSearch[x]);
 			}
 		} else {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].AgentID === this.form.controls['Agent'].value) {
+				if (this.AllClientsSearch[x].AgentID === this.form.controls.Agent.value) {
 					this.AllClients.push(this.AllClientsSearch[x]);
 				}
 			}
@@ -229,13 +236,13 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	public DateReports() {
 		this.AllClients = [];
 
-		if (this.form.controls['Date'].value === 'all') {
+		if (this.form.controls.Date.value === 'all') {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				this.AllClients.push(this.AllClientsSearch[x]);
 			}
 		} else {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].CreateDate === this.form.controls['Date'].value) {
+				if (this.AllClientsSearch[x].CreateDate === this.form.controls.Date.value) {
 					this.AllClients.push(this.AllClientsSearch[x]);
 				}
 			}
@@ -246,13 +253,13 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	public NameReports() {
 		this.AllClients = [];
 
-		if (this.form.controls['Name'].value === 'all') {
+		if (this.form.controls.Name.value === 'all') {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				this.AllClients.push(this.AllClientsSearch[x]);
 			}
 		} else {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].ClientID === this.form.controls['Name'].value) {
+				if (this.AllClientsSearch[x].ClientID === this.form.controls.Name.value) {
 					this.AllClients.push(this.AllClientsSearch[x]);
 				}
 			}
@@ -261,7 +268,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 		this.FilterSearches();
 	}
 	public FilterSearches() {
-		if (this.form.controls['Agent'].value === 'all' && this.form.controls['Date'].value === 'all' && this.form.controls['Name'].value === 'all') {
+		if (this.form.controls.Agent.value === 'all' && this.form.controls.Date.value === 'all' && this.form.controls.Name.value === 'all') {
 			this.AllClients = [];
 
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
@@ -269,45 +276,45 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 			}
 		}
 
-		if (this.form.controls['Agent'].value !== 'all' && this.form.controls['Date'].value !== 'all' && this.form.controls['Name'].value !== 'all') {
+		if (this.form.controls.Agent.value !== 'all' && this.form.controls.Date.value !== 'all' && this.form.controls.Name.value !== 'all') {
 			this.AllClients = [];
 
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				if (
-					this.AllClientsSearch[x].ClientID === this.form.controls['Name'].value &&
-					this.AllClientsSearch[x].CreateDate === this.form.controls['Date'].value &&
-					this.AllClientsSearch[x].AgentID === this.form.controls['Agent'].value
+					this.AllClientsSearch[x].ClientID === this.form.controls.Name.value &&
+					this.AllClientsSearch[x].CreateDate === this.form.controls.Date.value &&
+					this.AllClientsSearch[x].AgentID === this.form.controls.Agent.value
 				) {
 					this.AllClients.push(this.AllClientsSearch[x]);
 				}
 			}
 		}
 
-		if (this.form.controls['Name'].value === 'all' && this.form.controls['Date'].value !== 'all' && this.form.controls['Agent'].value !== 'all') {
+		if (this.form.controls.Name.value === 'all' && this.form.controls.Date.value !== 'all' && this.form.controls.Agent.value !== 'all') {
 			this.AllClients = [];
 
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].CreateDate === this.form.controls['Date'].value && this.AllClientsSearch[x].AgentID === this.form.controls['Agent'].value) {
+				if (this.AllClientsSearch[x].CreateDate === this.form.controls.Date.value && this.AllClientsSearch[x].AgentID === this.form.controls.Agent.value) {
 					this.AllClients.push(this.AllClientsSearch[x]);
 				}
 			}
 		}
 
-		if (this.form.controls['Date'].value === 'all' && this.form.controls['Agent'].value !== 'all' && this.form.controls['Name'].value !== 'all') {
+		if (this.form.controls.Date.value === 'all' && this.form.controls.Agent.value !== 'all' && this.form.controls.Name.value !== 'all') {
 			this.AllClients = [];
 
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].ClientID === this.form.controls['Name'].value && this.AllClientsSearch[x].AgentID === this.form.controls['Agent'].value) {
+				if (this.AllClientsSearch[x].ClientID === this.form.controls.Name.value && this.AllClientsSearch[x].AgentID === this.form.controls.Agent.value) {
 					this.AllClients.push(this.AllClientsSearch[x]);
 				}
 			}
 		}
 
-		if (this.form.controls['Agent'].value === 'all' && this.form.controls['Date'].value !== 'all' && this.form.controls['Name'].value !== 'all') {
+		if (this.form.controls.Agent.value === 'all' && this.form.controls.Date.value !== 'all' && this.form.controls.Name.value !== 'all') {
 			this.AllClients = [];
 
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].ClientID === this.form.controls['Name'].value && this.AllClientsSearch[x].CreateDate === this.form.controls['Date'].value) {
+				if (this.AllClientsSearch[x].ClientID === this.form.controls.Name.value && this.AllClientsSearch[x].CreateDate === this.form.controls.Date.value) {
 					this.AllClients.push(this.AllClientsSearch[x]);
 				}
 			}
