@@ -3174,17 +3174,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						continue;
 					}
 
-					if (this.testingAlternativeProductCalculations){
-
-
+					if (this.testingAlternativeProductCalculations) {
 						const price = order.NetPrice || order.Price;
 
 						order.ArizotPrice = price * (order.TeudaPackQuantity * order.ItemPack);
 						order.YehidotPrice = price * order.TeudaQuantity;
 					} else {
-
-					order.ArizotPrice = order.Price * (order.TeudaPackQuantity * order.ItemPack);
-					order.YehidotPrice = order.Price * order.TeudaQuantity;
+						order.ArizotPrice = order.Price * (order.TeudaPackQuantity * order.ItemPack);
+						order.YehidotPrice = order.Price * order.TeudaQuantity;
 					}
 					order.TeudaTotalRow = order.ArizotPrice + order.YehidotPrice;
 					this.TotalSumOAllOrder += order.TeudaTotalRow;
