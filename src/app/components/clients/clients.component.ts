@@ -142,6 +142,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	failedTeudotArray = [];
 
+	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
+
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
@@ -2694,6 +2696,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					if (order.IfChangePriceOrDisc === 1) {
 						order.TeudaItemDiscount = 0;
 					}
+				}
+
+				if (this.alternativeProductCalculations) {
+					order.Price = order.ChangePrice = order.TeudaItemNetPrice = order.NetPrice;
+					order.TeudaPrice = order.basePriceInputted || order.basePrice || order.ShowPrice || order.PermPrice;
 				}
 			}
 

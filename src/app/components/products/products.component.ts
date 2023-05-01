@@ -15,6 +15,7 @@ import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
 import { UtilService } from 'src/app/services/util.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
+import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 @Component({
@@ -140,9 +141,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	month = new Date().getMonth();
 
+	toNormalNumber = new ToNormalNumberPipe();
+
 	// orderProductsMargin = '';
 
-	testingAlternativeProductCalculations = !!localStorage.getItem('testingAlternativeProductCalculations');
+	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
 
 	windowWidth = innerWidth;
 
@@ -151,7 +154,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	isAlternativeColors = false;
 	isAlternativeShowProduct = this._ss.CustomerInformation.ShowProduct && ['7', '8', '9', '10'].includes(this._ss.CustomerInformation.ShowProduct);
 	smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
-	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 242 * 1.2 : 242 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 253.97 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 
 	// StoreService Locals
 	HideStock = this._ss.CustomerInformation.HideStock;
@@ -219,10 +223,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.router.navigate(['clients']);
 				return;
 			}
-		}
-
-		if (localStorage.getItem('testingAlternativeProductCalculations')) {
-			this.testingAlternativeProductCalculations = true;
 		}
 
 		this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange');
@@ -3167,7 +3167,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						continue;
 					}
 
-					if (this.testingAlternativeProductCalculations) {
+					if (this.alternativeProductCalculations) {
 						const price = order.NetPrice || order.Price;
 
 						order.ArizotPrice = price * (order.TeudaPackQuantity * order.ItemPack);
@@ -3601,7 +3601,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	ShowDisAhuz = 0;
 
 	ChangePriceFunction(product: Product2) {
-		if (this.testingAlternativeProductCalculations) {
+		if (this.alternativeProductCalculations) {
 			this.ChangePriceFunctionAlternative(product);
 			return;
 		}
@@ -3957,7 +3957,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	MinAlertChangeDiscount = false;
 	ChangeDiscountFunction(product: Product2) {
-		if (this.testingAlternativeProductCalculations) {
+		if (this.alternativeProductCalculations) {
 			this.ChangeDiscountFunctionAlternative(product);
 			return;
 		}
@@ -5542,6 +5542,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	showPresentContent(index): void {
+		if (this.alternativeProductCalculations) {
+			return;
+		}
 		this.AllProducts.forEach((product, i) => {
 			product.present.showContent = index === i && !product.present.showContent;
 		});
@@ -5851,6 +5854,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						});
 					}
 				},
+
 				complete: () => {
 					this.dialog.openDialogs[0].componentInstance.data.loadingComments = false;
 				},
@@ -5858,7 +5862,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 100);
 
 		this.dialog.open(ProductInfoDialogComponent, {
-			data: { ap: this.testpop[0], CommentsProduct: this.CommentsProduct, ShowProfit: this.ShowProfit, loadingComments: true },
+			data: { ap: this.testpop[0], CommentsProduct: this.CommentsProduct, ShowProfit: this.ShowProfit, loadingComments: true, alternativeProductCalculations: this.alternativeProductCalculations },
 			maxHeight: '80vh',
 		});
 
@@ -6396,6 +6400,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	styleUrls: ['./products.component.scss'],
 })
 export class ProductInfoDialogComponent {
+	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
+
 	constructor(public dialogRef: MatDialogRef<ProductInfoDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any, public _ss: StoreService) {
 		setTimeout(() => {
 			this.data.loadingComments = false;

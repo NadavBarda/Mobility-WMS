@@ -525,7 +525,7 @@
 													style="font-size: 16px; font-weight: 600; margin-top: 15px; margin-right: 15px"
 													*ngIf="_ss.OneClientInfo.DSP !== 2"
 												>
-													<ng-container *ngIf="!testingAlternativeProductCalculations; else alternativeShowPriceBlock">
+													<ng-container *ngIf="!alternativeProductCalculations">
 														<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
 															{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : 'מחיר' }}
 															<span [ngStyle]="{ color: ap.NetPrice !== ap.ShowPrice ? '#38D88B' : '' }">{{ ap.NetPrice | number : '1.0-2' : 'en-US' }} </span>
@@ -541,16 +541,6 @@
 															הנחה מחושבת: {{ (ap.NetPrice / ap.ShowPrice - 1) * -100 | number : '1.0-2' }}%
 														</div>
 													</ng-container>
-													<ng-template #alternativeShowPriceBlock>
-														<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
-															מחיר מכירה:
-															<span>{{ ap.ShowPrice | number : '1.0-2' : 'en-US' }} </span>
-															<!-- <span *ngIf="_ss.CustomerInformation.ProductExtraInfo === '2'">({{ 100 - (ap.NetPrice / profitNumber) * 100 | number : '1.0-2' : 'en-US' }}%)</span> -->
-														</div>
-														<div class="order-product__item-present-block-input" *ngIf="ap.NetPrice < ap.ShowPrice">
-															הנחה ממחירון: {{ (1 - ap.NetPrice / ap.ShowPrice) * 100 | number : '1.0-2' }}%
-														</div>
-													</ng-template>
 												</div>
 												<div
 													class="order-product__item-present-block order-product__item-present-block_big"
@@ -576,7 +566,7 @@
 											</div>
 										</div>
 										<div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 && _ss.OneClientInfo.DSP !== 2">
-											<div class="product-detail__item-price-block" (click)="Mehiron(ap)" *ngIf="!testingAlternativeProductCalculations; else alternativeCalcBlock">
+											<div class="product-detail__item-price-block" (click)="Mehiron(ap)" *ngIf="!alternativeProductCalculations; else alternativeCalcBlock">
 												<div class="product-detail__item-price-block-title" style="font-size: 15px; font-weight: bolder">מחירון</div>
 												<div class="product-detail__item-price-blockr" style="font-size: 15px; font-weight: bolder">{{ ap.ShowPrice | number : '1.0-2' : 'en-US' }}</div>
 											</div>
@@ -628,13 +618,13 @@
 										</div>
 										<div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 && _ss.OneClientInfo.DSP !== 2">
 											<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
-												<div class="order-product__item-present-block-title" style="font-size: 15px; font-weight: bold">{{ testingAlternativeProductCalculations ? 'נטו' : 'מחיר' }}</div>
+												<div class="order-product__item-present-block-title" style="font-size: 15px; font-weight: bold">{{ alternativeProductCalculations ? 'נטו' : 'מחיר' }}</div>
 												<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
 													<div style="color: red" *ngIf="MinAlertChangePrice === true">חריגה ממחיר מינימום</div>
 													<form [formGroup]="form" (keyup)="ChangePriceFunction(ap)">
 														<input
 															type="number"
-															placeholder="{{ (testingAlternativeProductCalculations ? ap.NetPrice : ap.Price) | number : '1.0-2' : 'en-US' }}"
+															placeholder="{{ (alternativeProductCalculations ? ap.NetPrice : ap.Price) | number : '1.0-2' : 'en-US' }}"
 															formControlName="ChangePrice"
 															id="ChangePrice{{ ap.ProductId }}"
 															style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
@@ -807,6 +797,10 @@
 													<div class="product-detail__item-more-block-text">
 														<a href="{{ cp.IfUrl }}" target="_blank" rel="noopener noreferrer">{{ cp.IfUrl }}</a>
 													</div>
+												</div>
+												<div class="product-detail__item-more-block-row row" *ngIf="ap.NetPrice < ap.ShowPrice">
+													<div class="product-detail__item-more-block-title">הנחה ממחירון</div>
+													<div class="product-detail__item-more-block-text">{{ (1 - ap.NetPrice / ap.ShowPrice) * 100 | number : '1.0-2' }}%</div>
 												</div>
 											</div>
 											<div
@@ -1252,6 +1246,10 @@
 													<div class="product-detail__item-more-block-text" style="font-size: 20px">
 														<a href="{{ cp.IfUrl }}" target="_blank" rel="noopener noreferrer">{{ cp.IfUrl }}</a>
 													</div>
+												</div>
+												<div class="product-detail__item-more-block-row row" *ngIf="ap.NetPrice < ap.ShowPrice">
+													<div class="product-detail__item-more-block-title">הנחה ממחירון</div>
+													<div class="product-detail__item-more-block-text">{{ (1 - ap.NetPrice / ap.ShowPrice) * 100 | number : '1.0-2' }}%</div>
 												</div>
 											</div>
 											<div
@@ -2177,11 +2175,11 @@
 				</cdk-virtual-scroll-viewport>
 
 				<cdk-virtual-scroll-viewport
-					itemSize="{{ 588 }}"
+					itemSize="{{ mediumItemSize }}"
 					class="example-viewport"
+					[ngClass]="{ 'example-viewport-catalog': isCatalogAgent }"
 					*ngIf="productType === setProductMediumView()"
-					minBufferPx="{{ 588 * 2 }}"
-					maxBufferPx="{{ 588 * 6 }}"
+
 					[style]="filterSortActive ? 'top:301px' : ''"
 				>
 					<div class="order-product order-product_medium order-product_medium_over2500" *ngIf="productType === setProductMediumView()">
@@ -2568,6 +2566,7 @@
 				<cdk-virtual-scroll-viewport
 					itemSize="{{ smallViewItemSize }}"
 					class="example-viewport"
+					[ngClass]="{ 'example-viewport-catalog': isCatalogAgent }"
 					*ngIf="productType === setProductSmallView() && windowWidth < 768 && SeeImagesGeneral === 0"
 					minBufferPx="{{ smallViewItemSize * 2 * 2 }}"
 					maxBufferPx="{{ smallViewItemSize * 2 * 2 * 2 * 2 }}"
@@ -3078,7 +3077,7 @@
 					*ngIf="productType === viewTypes.Inline && windowWidth < 768 && SeeImagesGeneral === 0"
 					[style]="filterSortBlock ? 'top:253px' : ''"
 				>
-					<div class="order-product order-product_inline" *ngIf="productType === viewTypes.Inline && windowWidth < 768">
+					<div class="order-product order-product_inline">
 						<div
 							class="order-product__item inline-under768-general0"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
@@ -3451,7 +3450,7 @@
 					*ngIf="productType === viewTypes.Inline && windowWidth < 768 && SeeImagesGeneral === 1"
 					[style]="filterSortBlock ? 'top:253px' : ''"
 				>
-					<div class="order-product order-product_inline" *ngIf="productType === viewTypes.Inline && windowWidth < 768">
+					<div class="order-product order-product_inline">
 						<div
 							class="order-product__item inline-under768-general1"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
@@ -3754,7 +3753,12 @@
 					</div>
 				</cdk-virtual-scroll-viewport>
 
-				<cdk-virtual-scroll-viewport [itemSize]="inlineItemSize" class="example-viewport" *ngIf="productType === viewTypes.Inline && windowWidth >= 768" [style]="filterSortBlock ? 'top:301px' : ''">
+				<cdk-virtual-scroll-viewport
+					[itemSize]="inlineItemSize"
+					class="example-viewport"
+					*ngIf="productType === viewTypes.Inline && windowWidth >= 768"
+					[style]="filterSortBlock ? 'top:301px' : ''"
+				>
 					<div class="order-product order-product_inline">
 						<div
 							class="order-product__item inline-over768"
