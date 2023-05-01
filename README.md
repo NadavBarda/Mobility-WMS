@@ -18,6 +18,8 @@
 
 - Angular 15 update - needs to revise input disable, as the check is changed.
 
+- Server `datetime` format is not ISO. String is written as current system machine time (ex: `2023-05-01 15:49:54.443` is taken literal. A `new Date().toISOString()` would produce `2023-05-01T 12:49:54.443Z` )
+
 
 ## Links
 
