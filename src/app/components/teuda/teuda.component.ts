@@ -11,6 +11,7 @@ import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src
 import { MatDialog } from '@angular/material/dialog';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
 import { UtilService } from 'src/app/services/util.service';
+import { OrderState } from 'src/app/Interfaces/all-products';
 // import { SpecialInfoDialog } from '../products/products.component';
 
 type Heara = { text: string; id: number };
@@ -96,7 +97,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		HearaForOrder3: ['', Validators.required],
 		HearaForOrder4: ['', Validators.required],
 		HearaForOrder5: ['', Validators.required],
-		ChangePrice: ['', Validators.required],
+		ChangePrice: [<number | null>null, Validators.required],
+		ChangeBasePrice: [<number | null>null, Validators.required],
 		ChangeDiscount: [<number | null>null, Validators.required],
 		TotalPrecentAllOrderSum: ['', Validators.required],
 		HearaForOrderProduct: ['', Validators.required],
@@ -829,7 +831,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		const { ClientId, company } = this._ss.OneClientInfo;
 		const { DocType } = this._ss;
 
-		this._ss['HearaNewOrder' + hearaID] = remark;
+		if (!hearaID) {
+			this.HearaForOrder = remark;
+		} else {
+			this._ss['HearaNewOrder' + hearaID] = remark;
+		}
 
 		localStorage.setItem(`HearaNewOrder${hearaID}${ClientId}${DocType}${company}`, remark);
 	}
@@ -879,7 +885,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		if (BS === 1 && Stock === TeudaPackQuantity * ItemPack + TeudaQuantity) {
 			this.StockAlert = true;
 		} else {
-			product.YehidotPrice = ++product.TeudaQuantity * Price;
+			product.TeudaQuantity++;
+			product.YehidotPrice = product.TeudaQuantity * Price;
 		}
 
 		this.GeneralFunction();
@@ -1548,34 +1555,19 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	public ChangePriceFunction(product) {
 		const { ProductId, PermPrice: Price, ItemPack, MinPrice, BM } = product;
 
-		this.form.controls['ChangeDiscount'].reset();
+		this.form.controls.ChangeDiscount.reset();
 
 		if (Price !== 0) {
-			this.dis = 1 - +this.form.controls['ChangePrice'].value / Price;
+			this.dis = 1 - +this.form.controls.ChangePrice.value / Price;
 			this.dis = this.dis * 100;
 		} else {
 			this.dis = 0;
 		}
 
-		if (
-			MinPrice > this.form.controls['ChangePrice'].value &&
-			BM !== 0 &&
-			this.form.controls['ChangePrice'].value !== null &&
-			this.form.controls['ChangePrice'].value.length !== 0 &&
-			this.form.controls['ChangePrice'].value !== '0' &&
-			this.form.controls['ChangePrice'].value !== '' &&
-			this.form.controls['ChangePrice'].value !== undefined &&
-			this.form.controls['ChangePrice'].value !== ''
-		) {
+		if (MinPrice > this.form.controls.ChangePrice.value && BM !== 0 && +this.form.controls.ChangePrice.value > 0) {
 		} else {
-			if (this.form.controls['ChangePrice'].value !== null) {
-				if (
-					this.form.controls['ChangePrice'].value.length === 0 ||
-					this.form.controls['ChangePrice'].value === '0' ||
-					this.form.controls['ChangePrice'].value === '' ||
-					this.form.controls['ChangePrice'].value === undefined ||
-					this.form.controls['ChangePrice'].value === ''
-				) {
+			if (this.form.controls.ChangePrice.value !== null) {
+				if (!+this.form.controls.ChangePrice.value) {
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0;
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = Price;
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0;
@@ -1589,12 +1581,12 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 				} else {
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 1;
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = this.form.controls['ChangePrice'].value;
+					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = this.form.controls.ChangePrice.value;
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.dis;
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.form.controls['ChangePrice'].value;
+					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.form.controls.ChangePrice.value;
 
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0;
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.form.controls['ChangePrice'].value;
+					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.form.controls.ChangePrice.value;
 
 					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 				}
@@ -1602,20 +1594,16 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 
 		setTimeout(() => {
-			if (this.form.controls['ChangePrice'].value === null) {
+			if (this.form.controls.ChangePrice.value === null) {
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0;
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0;
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0;
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price;
 
-				/////
-
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price =
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PermPrice;
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput =
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PermPrice;
-
-				/////
 
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
@@ -1636,15 +1624,176 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}, 200);
 	}
 
+	ChangePriceFunctionAlternative(product) {
+		const { ProductId, PermPrice: Price, ItemPack, MinPrice, BM } = product;
+
+		this.form.controls.ChangeDiscount.reset();
+		this.form.controls.ChangeBasePrice.reset();
+
+		const changePriceInput = this.form.controls.ChangePrice;
+
+		if (+changePriceInput.value < 0) {
+			changePriceInput.setValue(0);
+		}
+
+		if (MinPrice > +changePriceInput.value && BM !== 0 && +changePriceInput.value) {
+		} else {
+			if (!+changePriceInput.value) {
+				product.IfChangePriceOrDisc = 0;
+				product.ChangePrice = Price;
+				product.ChangeDiscount = 0;
+				product.PriceInInput = product.Price = Price;
+
+				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			} else {
+				product.IfChangePriceOrDisc = 1;
+				product.ChangePrice = changePriceInput.value;
+				product.ChangeDiscount = this.dis;
+				product.Price = changePriceInput.value;
+
+				product.ChangeDiscount = 0;
+				product.PriceInInput = changePriceInput.value;
+
+				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			}
+		}
+
+		setTimeout(() => {
+			if (changePriceInput.value === null) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0;
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0;
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0;
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price;
+
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price =
+					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PermPrice;
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput =
+					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PermPrice;
+
+				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			}
+		}, 100);
+
+		setTimeout(() => {
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack;
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice *
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
+
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity *
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
+			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			this.GeneralFunction();
+		}, 200);
+	}
+
+	changeBasePrice(product) {
+		this.form.controls.ChangePrice.reset();
+		this.form.controls.ChangeDiscount.reset();
+
+		const { ShowPrice, ProductId, ChangeDiscount, discount, MinPrice, BM } = product;
+
+		const changeBasePriceInput = this.form.controls.ChangeBasePrice;
+
+		if (+changeBasePriceInput.value < 0) {
+			changeBasePriceInput.setValue(0);
+		}
+
+		if (MinPrice > +changeBasePriceInput.value && BM !== 0 && +changeBasePriceInput.value) {
+		} else {
+			if (!+changeBasePriceInput.value) {
+				product.IfChangePriceOrDisc = OrderState.noChangeToProduct;
+				product.NetPrice = product.basePriceInputted = product.basePrice || ShowPrice;
+				product.ChangePrice = 0;
+				product.ChangeDiscount = 0;
+				product.PriceInInput = product.Price = product.NetPrice;
+
+				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			} else {
+				product.IfChangePriceOrDisc = OrderState.changedPrice;
+				product.ChangePrice = changeBasePriceInput.value;
+				product.ChangeDiscount = this.dis;
+				product.Price = changeBasePriceInput.value;
+
+				product.ChangeDiscount = 0;
+				product.PriceInInput = changeBasePriceInput.value;
+
+				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			}
+		}
+
+		if (changeBasePriceInput.value) {
+			product.IfChangePriceOrDisc = OrderState.changedPrice;
+			product.basePrice = ShowPrice;
+			product.basePriceInputted = product.basePriceInputted = +changeBasePriceInput.value;
+
+			product.NetPrice = product.NetPrice = product.basePriceInputted;
+
+			if (product.ChangeDiscount) {
+				product.NetPrice = product.NetPrice = product.basePriceInputted - (product.basePriceInputted * product.ChangeDiscount) / 100;
+			}
+		} else {
+			product.IfChangePriceOrDisc = OrderState.noChangeToProduct;
+
+			if (ChangeDiscount !== discount) {
+				product.IfChangePriceOrDisc = OrderState.changedDiscount;
+			}
+
+			delete product.basePrice;
+			delete product.basePriceInputted;
+
+			if (!product.TeudaQuantity && !product.TeudaPackQuantity && !product.TeudaBonusQuantity) {
+				const index = this.AllOrder.findIndex(ob => ob.ProductId === ProductId);
+				this.AllOrder.splice(index, 1);
+			}
+		}
+
+		this.GeneralFunction();
+
+		/*
+
+		setTimeout(() => {
+			if (changePriceInput.value === null) {
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 0;
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0;
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0;
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price;
+
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price =
+					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PermPrice;
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput =
+					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PermPrice;
+
+				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			}
+		}, 100);
+
+		setTimeout(() => {
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack;
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice *
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
+
+			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity *
+				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
+			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			this.GeneralFunction();
+		}, 200); */
+	}
+
 	public PriceAhoz;
 	public HelpCantChange;
 
 	public ChangeDiscountFunction({ Stock, ProductId, ItemPack, MinPrice, BM, PriceInInput: Price, BS }) {
-		this.form.controls['ChangePrice'].reset();
-		if (this.form.controls['ChangeDiscount'].value > 100) {
-			this.form.controls['ChangeDiscount'].setValue(100);
+		this.form.controls.ChangePrice.reset();
+		if (this.form.controls.ChangeDiscount.value > 100) {
+			this.form.controls.ChangeDiscount.setValue(100);
 		}
-		this.PriceAhoz = Price * +this.form.controls['ChangeDiscount'].value;
+		this.PriceAhoz = Price * +this.form.controls.ChangeDiscount.value;
 		this.PriceAhoz /= 100;
 		this.HelpCantChange = Price - this.PriceAhoz;
 
@@ -1661,27 +1810,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 			// TODO How can this be undefined if it has to be in the array? Needs refactoring
 			if (data === undefined) {
-				if (BS === 1 && Stock <= 0) {
-					this.StockAlert = true;
-				}
-
-				if (BS === 3 && Stock <= 0 && this._ss.BlockMlayParam3 === true) {
-					this.StockAlert = true;
-				}
-
-				if (BS === 5 && Stock <= 0) {
-					this.StockAlert = true;
-				}
-
-				if (BS === 2 && Stock <= 0) {
-					this.StockAlert = true;
-				} else if (BS === 4 && Stock <= 0) {
-					this.StockAlert = true;
-				} else {
-				}
 			} else {
-				if (this.form.controls['ChangeDiscount'].value !== null) {
-					if (!this.form.controls['ChangeDiscount'].value) {
+				if (this.form.controls.ChangeDiscount.value !== null) {
+					if (!this.form.controls.ChangeDiscount.value) {
 						if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc === 3) {
 							this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 1;
 						} else {
@@ -1701,7 +1832,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						}
 
 						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = Price - this.PriceAhoz;
-						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.form.controls['ChangeDiscount'].value;
+						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.form.controls.ChangeDiscount.value;
 						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price - this.PriceAhoz;
 						localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 					}
@@ -1709,7 +1840,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			}
 
 			setTimeout(() => {
-				if (!this.form.controls['ChangeDiscount']) {
+				if (!this.form.controls.ChangeDiscount) {
 					if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc === 3) {
 						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = 1;
 					} else {
@@ -1903,8 +2034,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	public FormReset() {
 		this.form.controls['Yehidot'].reset();
 		this.form.controls['Arizot'].reset();
-		this.form.controls['ChangePrice'].reset();
-		this.form.controls['ChangeDiscount'].reset();
+		this.form.controls.ChangePrice.reset();
+		this.form.controls.ChangeDiscount.reset();
 	}
 
 	public AllProducts;

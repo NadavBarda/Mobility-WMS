@@ -26,7 +26,6 @@ export class CanEnterPageGuard implements CanActivate {
 			}
 			const tree: UrlTree = this._router.parseUrl('/clients');
 			return tree;
-			return false;
 		}
 		return true;
 	}

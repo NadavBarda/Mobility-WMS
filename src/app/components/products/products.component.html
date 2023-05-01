@@ -3754,7 +3754,7 @@
 					</div>
 				</cdk-virtual-scroll-viewport>
 
-				<cdk-virtual-scroll-viewport itemSize="309" class="example-viewport" *ngIf="productType === viewTypes.Inline && windowWidth >= 768" [style]="filterSortBlock ? 'top:301px' : ''">
+				<cdk-virtual-scroll-viewport [itemSize]="inlineItemSize" class="example-viewport" *ngIf="productType === viewTypes.Inline && windowWidth >= 768" [style]="filterSortBlock ? 'top:301px' : ''">
 					<div class="order-product order-product_inline">
 						<div
 							class="order-product__item inline-over768"

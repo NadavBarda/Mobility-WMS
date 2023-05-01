@@ -66,8 +66,9 @@ import { AdminManageCompanyComponent } from './components/admin-manage-company/a
 import { AdminReportsCompanyComponent } from './components/admin-reports-company/admin-reports-company.component';
 import { ReportTableComponent } from './components/report-table/report-table.component';
 import { CanEnterPageGuard } from './Guards/can-enter-page.guard';
+import { environment } from 'src/environments/environment';
 
-const HOST = 'Mobility';
+const HOST = environment.production ? 'Mobility' : 'Localhost';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
