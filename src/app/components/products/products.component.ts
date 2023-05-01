@@ -9,21 +9,14 @@ import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
-import { AllOrder, AllOrderOverwrites, AllProducts, Product, Product2 } from 'src/app/Interfaces/all-products';
+import { AllOrder, AllOrderOverwrites, AllProducts, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
 import { UtilService } from 'src/app/services/util.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
+import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
-
-// Product State In All Order - Translations
-enum OrderState {
-	noChangeToProduct,
-	changedPrice,
-	changedDiscount,
-	changedBothDiscountAndPrice,
-}
 
 @Component({
 	selector: 'app-products',
@@ -148,9 +141,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	month = new Date().getMonth();
 
+	toNormalNumber = new ToNormalNumberPipe();
+
 	// orderProductsMargin = '';
 
-	testingAlternativeProductCalculations = !!localStorage.getItem('testingAlternativeProductCalculations');
+	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
 
 	windowWidth = innerWidth;
 
@@ -159,6 +154,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	isAlternativeColors = false;
 	isAlternativeShowProduct = this._ss.CustomerInformation.ShowProduct && ['7', '8', '9', '10'].includes(this._ss.CustomerInformation.ShowProduct);
 	smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
+	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 253.97 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 
 	// StoreService Locals
 	HideStock = this._ss.CustomerInformation.HideStock;
@@ -226,10 +223,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.router.navigate(['clients']);
 				return;
 			}
-		}
-
-		if (localStorage.getItem('testingAlternativeProductCalculations')) {
-			this.testingAlternativeProductCalculations = true;
 		}
 
 		this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange');
@@ -3174,7 +3167,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						continue;
 					}
 
-					if (this.testingAlternativeProductCalculations) {
+					if (this.alternativeProductCalculations) {
 						const price = order.NetPrice || order.Price;
 
 						order.ArizotPrice = price * (order.TeudaPackQuantity * order.ItemPack);
@@ -3608,7 +3601,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	ShowDisAhuz = 0;
 
 	ChangePriceFunction(product: Product2) {
-		if (this.testingAlternativeProductCalculations) {
+		if (this.alternativeProductCalculations) {
 			this.ChangePriceFunctionAlternative(product);
 			return;
 		}
@@ -3820,14 +3813,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				order.IfChangePriceOrDisc = OrderState.noChangeToProduct;
 				// order.NetPrice = product.NetPrice = product.ShowPrice;
 
-				if (order.ChangeDiscount) {
-					order.IfChangePriceOrDisc = OrderState.changedDiscount;
-					// order.NetPrice = product.NetPrice = product
-				}
+				// if (order.ChangeDiscount) {
+				// 	order.IfChangePriceOrDisc = OrderState.changedDiscount;
+				// 	// order.NetPrice = product.NetPrice = product
+				// }
 
 				order.ChangePrice = 0;
 
-				order.Price = order.PriceInInput = product.Price = order.NetPrice = product.NetPrice = ShowPrice;
+				const price = basePriceInputted || basePrice || ShowPrice;
+
+				order.ChangeDiscount = 0;
+
+				order.Price = order.PriceInInput = product.Price = order.NetPrice = product.NetPrice = price;
 			} else {
 				order.IfChangePriceOrDisc = OrderState.changedPrice;
 
@@ -3836,6 +3833,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const base = basePriceInputted || basePrice || ShowPrice;
 
 				order.ChangeDiscount = (1 - +changePriceInput.value / base) * 100;
+
+				order.ChangeDiscount = Math.max(order.ChangeDiscount, 0);
 
 				if (order.ChangeDiscount) {
 					order.IfChangePriceOrDisc = OrderState.changedBothDiscountAndPrice;
@@ -3854,7 +3853,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.form.controls['ChangePrice'].reset();
 		this.form.controls['ChangeDiscount'].reset();
 
-		const { ShowPrice, Stock, ProductId, Price, Product_Name, ChangeDiscount, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP, discount } = product;
+		const { ShowPrice, Stock, ProductId, ChangeDiscount, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP, discount } = product;
 
 		const changeBasePriceInput = this.form.controls['ChangeBasePrice'];
 
@@ -3958,7 +3957,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	MinAlertChangeDiscount = false;
 	ChangeDiscountFunction(product: Product2) {
-		if (this.testingAlternativeProductCalculations) {
+		if (this.alternativeProductCalculations) {
 			this.ChangeDiscountFunctionAlternative(product);
 			return;
 		}
@@ -4092,10 +4091,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.form.controls['ChangePrice'].reset();
 		this.form.controls['ChangeBasePrice'].reset();
 
-		if (this.form.controls['ChangeDiscount'].value > 100) {
-			this.form.controls['ChangeDiscount'].setValue(100);
+		const changeDiscountInput = this.form.controls['ChangeDiscount'];
+
+		if (changeDiscountInput.value > 100) {
+			changeDiscountInput.setValue(100);
 		}
-		let PriceAhoz = Price * this.form.controls['ChangeDiscount'].value;
+		let PriceAhoz = Price * changeDiscountInput.value;
 		PriceAhoz /= 100;
 		let HelpCantChange = 0;
 		this.dis = HelpCantChange = Price - PriceAhoz;
@@ -4150,7 +4151,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				// const product = this.AllProducts.find(ob => ob.ProductId === ProductId)
 
 				// if (product) {
-				//   product.ChangeDiscount = product.discount = this.form.controls['ChangeDiscount'].value
+				//   product.ChangeDiscount = product.discount = changeDiscountInput.value
 				//   product.NetPrice = Price - this.PriceAhoz
 
 				//   product.Price = Price - this.PriceAhoz
@@ -4159,19 +4160,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const overwrite = {
 					Price: Price - PriceAhoz,
 					ChangePrice: Price - PriceAhoz,
-					ChangeDiscount: this.form.controls['ChangeDiscount'].value,
+					ChangeDiscount: changeDiscountInput.value,
 					IfChangePriceOrDisc: OrderState.changedDiscount,
 				};
 
 				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
 			}
 		} else {
-			if (!this.form.controls['ChangeDiscount'].value || !String(this.form.controls['ChangeDiscount'].value).trim()) {
+			const base = basePriceInputted || basePrice || ShowPrice;
+
+			if (!changeDiscountInput.value || !String(changeDiscountInput.value).trim()) {
 				order.IfChangePriceOrDisc = order.IfChangePriceOrDisc === OrderState.changedBothDiscountAndPrice ? OrderState.changedPrice : OrderState.noChangeToProduct;
 
-				order.ChangePrice = Price;
+				order.ChangePrice = base;
 				order.ChangeDiscount = 0;
-				order.Price = Price;
+				order.Price = order.NetPrice = product.Price = base;
 			} else {
 				if (order.IfChangePriceOrDisc === OrderState.changedPrice) {
 					order.IfChangePriceOrDisc = OrderState.changedBothDiscountAndPrice;
@@ -4180,25 +4183,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				if (order.IfChangePriceOrDisc === OrderState.noChangeToProduct) {
 					order.IfChangePriceOrDisc = OrderState.changedDiscount;
 				}
-				order.ChangeDiscount = +this.form.controls['ChangeDiscount'].value;
-
-				const base = basePriceInputted || basePrice || ShowPrice;
+				order.ChangeDiscount = +changeDiscountInput.value;
 
 				order.NetPrice = base - (base * order.ChangeDiscount) / 100;
 				// order.Price = Price - PriceAhoz;
 			}
 		}
-
-		setTimeout(() => {
-			if (this.form.controls['ChangeDiscount'].value === null || this.form.controls['ChangeDiscount'].value === 0) {
-				order.IfChangePriceOrDisc = order.IfChangePriceOrDisc === OrderState.changedBothDiscountAndPrice ? OrderState.changedPrice : OrderState.noChangeToProduct;
-
-				order.ChangePrice = 0;
-				order.ChangeDiscount = 0;
-				order.Price = Price;
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-			}
-		}, 100);
 
 		setTimeout(() => {
 			order.ArizotPrice = order.TeudaPackQuantity * ItemPack * (order.NetPrice || order.Price);
@@ -5552,6 +5542,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	showPresentContent(index): void {
+		if (this.alternativeProductCalculations) {
+			return;
+		}
 		this.AllProducts.forEach((product, i) => {
 			product.present.showContent = index === i && !product.present.showContent;
 		});
@@ -5861,6 +5854,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						});
 					}
 				},
+
 				complete: () => {
 					this.dialog.openDialogs[0].componentInstance.data.loadingComments = false;
 				},
@@ -5868,7 +5862,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 100);
 
 		this.dialog.open(ProductInfoDialogComponent, {
-			data: { ap: this.testpop[0], CommentsProduct: this.CommentsProduct, ShowProfit: this.ShowProfit, loadingComments: true },
+			data: { ap: this.testpop[0], CommentsProduct: this.CommentsProduct, ShowProfit: this.ShowProfit, loadingComments: true, alternativeProductCalculations: this.alternativeProductCalculations },
 			maxHeight: '80vh',
 		});
 
@@ -6406,6 +6400,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	styleUrls: ['./products.component.scss'],
 })
 export class ProductInfoDialogComponent {
+	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
+
 	constructor(public dialogRef: MatDialogRef<ProductInfoDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any, public _ss: StoreService) {
 		setTimeout(() => {
 			this.data.loadingComments = false;

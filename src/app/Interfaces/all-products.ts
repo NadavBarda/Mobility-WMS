@@ -97,3 +97,12 @@ export interface AllOrder {
 	basePriceInputted?: number;
 }
 export interface AllOrderOverwrites extends Partial<AllOrder> {}
+
+// Product State In All Order - Translations
+// Not fully implemented
+export enum OrderState {
+	noChangeToProduct,
+	changedPrice,
+	changedDiscount,
+	changedBothDiscountAndPrice,
+}

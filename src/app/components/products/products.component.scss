@@ -2,12 +2,10 @@
 
 .example-viewport {
 	height: 80%;
-
 	width: 100%;
 	margin: auto;
 	position: absolute;
 	top: 230px;
-
 	left: 0px;
 	transition: width 0.3s, top 0.3s, height 0.1s;
 
@@ -19,11 +17,18 @@
 		background: var(--main-color);
 		border-radius: 10px;
 	}
+
+	&-catalog{
+		top:112px;
+	}
 }
 
 @media screen and (min-width: 768px) {
 	.example-viewport {
 		top: 248px;
+		&-catalog{
+			top:132px;
+		}
 	}
 }
 
@@ -138,6 +143,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
+	padding-left: 8px;
 
 	&__remarks {
 		padding: 0 1rem 0 0;
@@ -575,6 +581,8 @@
 				margin-bottom: 0;
 				padding-bottom: 0;
 				border: none;
+				justify-content: space-evenly;
+
 			}
 
 			&_present {
@@ -2379,7 +2387,7 @@ tr:nth-child(even) {
 
 @media screen and (max-width: 600px) {
 	.product-row {
-		max-width: 97vw;
+		max-width: calc(97vw - 5px);
 	}
 }
 

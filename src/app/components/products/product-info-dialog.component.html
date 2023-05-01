@@ -55,7 +55,11 @@
 			<a href="{{ cp.IfUrl }}" target="_blank" rel="noopener noreferrer">{{ cp.IfUrl }}</a>
 		</div>
 	</div>
+	<div class="product-detail__item-more-block-row row" *ngIf="alternativeProductCalculations && data.ap.NetPrice < data.ap.ShowPrice">
+		<div class="product-detail__item-more-block-title">הנחה ממחירון</div>
+		<div class="product-detail__item-more-block-text">{{ (1 - data.ap.NetPrice / data.ap.ShowPrice) * 100 | number : '1.0-2' }}%</div>
+	</div>
 </div>
 <div mat-dialog-actions dir="rtl">
 	<button mat-raised-button (click)="onNoClick()" color="primary">סגור</button>
-  </div>
+</div>

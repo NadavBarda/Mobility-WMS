@@ -248,26 +248,64 @@
 										</div>
 									</div>
 									<div class="order-step__product-block-row row" *ngIf="_ss.OneClientInfo.DSP !== 2">
-										<div class="order-step__product-block-box">
-											<div class="order-step__product-block-box-title">מחיר יחידה</div>
-											<div class="order-step__product-block-box-price order-step__product-block-box-price_small">
-												{{ ap.PermPrice | number : '1.0-2' : 'en-US' }}
+										<ng-container *ngIf="!alternativeProductCalculations; else alternativePriceCalc">
+											<div class="order-step__product-block-box">
+												<div class="order-step__product-block-box-title">מחיר יחידה</div>
+												<div class="order-step__product-block-box-price order-step__product-block-box-price_small">
+													{{ ap.PermPrice | number : '1.0-2' : 'en-US' }}
+												</div>
 											</div>
-										</div>
-										<div class="order-step__product-block-box" *ngIf="!isB2BAgent">
-											<div class="order-step__product-block-box-title">עדכן מחיר</div>
-											<div class="order-step__product-block-box-input order-step__product-block-box-input_active">
-												<form [formGroup]="form" (keyup)="ChangePriceFunction(ap)">
-													<input
-														type="number"
-														placeholder="{{ ap.PriceInInput | number : '1.0-2' : 'en-US' }}"
-														formControlName="ChangePrice"
-														[attr.disabled]="shouldOverrideAgentProductQuantities ? null : shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs ? true : ap.BP === 1 || null"
-														style="width: 70px; height: 30px; font-size: 15px"
-													/>
-												</form>
+											<div class="order-step__product-block-box" *ngIf="!isB2BAgent">
+												<div class="order-step__product-block-box-title">עדכן מחיר</div>
+												<div class="order-step__product-block-box-input order-step__product-block-box-input_active">
+													<form [formGroup]="form" (keyup)="ChangePriceFunction(ap)">
+														<input
+															type="number"
+															placeholder="{{ ap.PriceInInput | number : '1.0-2' : 'en-US' }}"
+															formControlName="ChangePrice"
+															[attr.disabled]="
+																shouldOverrideAgentProductQuantities ? null : shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs ? true : ap.BP === 1 || null
+															"
+															style="width: 70px; height: 30px; font-size: 15px"
+														/>
+													</form>
+												</div>
 											</div>
-										</div>
+										</ng-container>
+										<ng-template #alternativePriceCalc>
+											<div class="order-step__product-block-box" *ngIf="!isB2BAgent">
+												<div class="order-step__product-block-box-title">עדכן מחיר</div>
+												<div class="order-step__product-block-box-input order-step__product-block-box-input_active">
+													<form [formGroup]="form" (keyup)="changeBasePrice(ap)">
+														<input
+															type="number"
+															placeholder="{{ ap.basePriceInputted || ap.basePrice || 0 | number : '1.0-2' : 'en-US' }}"
+															formControlName="ChangeBasePrice"
+															[attr.disabled]="
+																shouldOverrideAgentProductQuantities ? null : shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs ? true : ap.BP === 1 || null
+															"
+															style="width: 70px; height: 30px; font-size: 15px"
+														/>
+													</form>
+												</div>
+											</div>
+											<div class="order-step__product-block-box" *ngIf="!isB2BAgent">
+												<div class="order-step__product-block-box-title">עדכן נטו</div>
+												<div class="order-step__product-block-box-input order-step__product-block-box-input_active">
+													<form [formGroup]="form" (keyup)="ChangePriceFunctionAlternative(ap)">
+														<input
+															type="number"
+															placeholder="{{ ap.NetPrice | number : '1.0-2' : 'en-US' }}"
+															formControlName="ChangePrice"
+															[attr.disabled]="
+																shouldOverrideAgentProductQuantities ? null : shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs ? true : ap.BP === 1 || null
+															"
+															style="width: 70px; height: 30px; font-size: 15px"
+														/>
+													</form>
+												</div>
+											</div>
+										</ng-template>
 										<div class="order-step__product-block-box" *ngIf="!isB2BAgent">
 											<div class="order-step__product-block-box-title">עדכן הנחה</div>
 											<div class="order-step__product-block-box-input">
