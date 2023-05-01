@@ -14,11 +14,11 @@
 
 - 02/11/22: Yaron doesn't want to see any shekel sign in the app ( `₪` )
 
-- `localstorage` capacity can and will be reached. It is fundamental to the continuation of the development that the storage solution be based instead on `IndexedDB`.
+- `localstorage` capacity can and will be reached. It is fundamental to the continuation of the development that the storage solution be based instead on `IndexedDB` (or anything better that current web standard can support, other best practice, etc...).
 
 - Angular 15 update - needs to revise input disable, as the check is changed.
 
-- Server `datetime` format is not ISO. String is written as current system machine time (ex: `2023-05-01 15:49:54.443` is taken literal. A `new Date().toISOString()` would produce `2023-05-01T 12:49:54.443Z` )
+- Server `datetime` format is not ISO. String is written as current system machine time (ex: `2023-05-01 15:49:54.443` is taken literal. A `new Date().toISOString()` would produce `2023-05-01T12:49:54.443Z` (3 hour difference, due to timezone) )
 
 
 ## Links
