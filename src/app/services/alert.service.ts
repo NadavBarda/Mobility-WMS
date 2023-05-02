@@ -1,0 +1,47 @@
+import { Injectable } from '@angular/core';
+import { compress, decompress } from 'lz-string';
+import { Alert, MsgType } from '../Interfaces/alerts';
+import { StoreService } from './store.service';
+import { UtilService } from './util.service';
+
+//if localstorage is empty
+const emptyArrayCompressed = compress(JSON.stringify(new Array()));
+
+@Injectable({
+	providedIn: 'root',
+})
+export class AlertService {
+	Alerts: Alert[] = JSON.parse(decompress(localStorage.getItem('Alerts') || emptyArrayCompressed));
+
+	constructor(private _util: UtilService, private _ss: StoreService) {}
+
+	handleAlertLogic(type: MsgType) {
+		if (!this.Alerts.length) return;
+
+		this.handleFilterAndSendToAlert(type);
+	}
+
+	private handleFilterAndSendToAlert(filterBy: MsgType) {
+		const filtered = this.Alerts.filter(al => al.MsgType === filterBy);
+
+		if (filtered.length) {
+			this._util.alertJoinedArrayContent(filtered);
+
+			if (filterBy === MsgType.afterUpdateLocal) {
+				this.Alerts = this.Alerts.filter(al => al.MsgType !== filterBy);
+				localStorage.setItem('Alerts', compress(JSON.stringify(this.Alerts)));
+			}
+		}
+	}
+
+	refreshAlerts() {
+		this._ss.getAlerts().subscribe({
+			next: res => {
+				if (res === 'ConnectionError' || res === 'RequestError') return null;
+
+				this.Alerts = res.recordset;
+				return this.Alerts;
+			},
+		});
+	}
+}

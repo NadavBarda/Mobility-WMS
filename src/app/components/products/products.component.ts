@@ -16,6 +16,8 @@ import { SpecialInfoDialog } from '../specials/special-dialog.component';
 import { UtilService } from 'src/app/services/util.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
+import { MsgType } from 'src/app/Interfaces/alerts';
+import { AlertService } from 'src/app/services/alert.service';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 @Component({
@@ -30,6 +32,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _fb: FormBuilder,
 		private dialog: MatDialog,
 		private _util: UtilService, //  public _idb:IndexedDBService
+		private _alert: AlertService,
 	) {}
 
 	form: FormGroup;
@@ -373,6 +376,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.duplicateOrderTeudaRemark = dup.TeudaRemark;
 			}
 		}
+
+		this._alert.handleAlertLogic(MsgType.enterProducts);
 
 		if (!this._ss.allGroupDiscounts.length) {
 			const fromLS = localStorage.getItem('allGroupDiscounts');
@@ -4893,6 +4898,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (this.isB2BLeasing) return;
 
 		if (this.isCatalogAgent) number = null;
+
+		this._alert.handleAlertLogic(MsgType.productPopupOpen);
 
 		this.showHideProductDetailPopup(true);
 

@@ -8,6 +8,8 @@ import { catchError, debounceTime, distinctUntilChanged, Subject, takeUntil, thr
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { UtilService } from 'src/app/services/util.service';
+import { MsgType } from 'src/app/Interfaces/alerts';
+import { AlertService } from 'src/app/services/alert.service';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -29,7 +31,7 @@ type TeudotStat = { all: number; orders: number; returns: number };
 	styleUrls: ['./clients.component.scss'],
 })
 export class ClientsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService, private _util: UtilService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService, private _util: UtilService, private _alert: AlertService) {}
 
 	form = this._fb.group({
 		ClientSearch: ['', Validators.required],
@@ -758,8 +760,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.GetGroupDiscounts()
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
-							next: (res: any) => {
-								if (this.ManualUpdate !== 'false' && !res.recordset) return resolve();
+							next: res => {
+								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
 
 								localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(res.recordset)));
 
@@ -776,9 +778,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (this.ManualUpdate !== 'false' && !res.recordset) return resolve();
+								if (!res.recordset) return resolve();
 
-								this._ss.selectHearotForTeuda = [];
 								this._ss.selectHearotForTeuda = res.recordset;
 
 								localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
@@ -815,8 +816,25 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (res !== 'ConnectionError' || res !== 'RequestError') {
+								if (res !== 'ConnectionError' && res !== 'RequestError') {
 									localStorage.setItem('DocSpecialProducts', compress(JSON.stringify(res.recordset)));
+								}
+								this.Status = 'מעדכן התראות...';
+
+								resolve();
+							},
+						});
+				});
+
+				await new Promise<void>(resolve => {
+					this._ss
+						.getAlerts()
+						.pipe(catchError(() => throwError(() => resolve())))
+						.subscribe({
+							next: res => {
+								if (res !== 'ConnectionError' && res !== 'RequestError') {
+									localStorage.setItem('Alerts', compress(JSON.stringify(res.recordset)));
+									this._alert.Alerts = res.recordset;
 								}
 
 								resolve();
@@ -856,6 +874,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				}, 300);
 			}
 		} else {
+			this._alert.handleAlertLogic(MsgType.afterUpdateLocal);
+
 			if (this._ss.CustomerInformation.ClientsPageExtraInfo !== '1') {
 				this._ss.GetBizoim().subscribe({
 					next: (res: any) => {

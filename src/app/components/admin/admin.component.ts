@@ -60,12 +60,12 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 			if (allocations.status === 'fulfilled' && allocations.value.ok) {
 				console.log('object');
-				allocations.value.json().then(bod=>{
-					console.log({bod});
-					if (bod.recordset[0].res === 1){
+				allocations.value.json().then(bod => {
+					console.log({ bod });
+					if (bod.recordset[0].res === 1) {
 						this.hasAllocations = true;
 					}
-				})
+				});
 			}
 		});
 

@@ -67,6 +67,7 @@ import { AdminReportsCompanyComponent } from './components/admin-reports-company
 import { ReportTableComponent } from './components/report-table/report-table.component';
 import { CanEnterPageGuard } from './Guards/can-enter-page.guard';
 import { environment } from 'src/environments/environment';
+import { AlertManagerComponent } from './components/alert-manager/alert-manager.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -77,6 +78,7 @@ const routes: Routes = [
 		children: [
 			{ path: '', component: AdminComponent },
 			{ path: 'allocation-per-agent', component: ReportTableComponent },
+			{ path: 'manage-alerts', component: AlertManagerComponent },
 		],
 		title: `${HOST} - Admin Reports`,
 	},
