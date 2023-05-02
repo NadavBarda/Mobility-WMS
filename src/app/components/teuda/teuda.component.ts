@@ -839,7 +839,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		const { DocType } = this._ss;
 
 		if (!hearaID) {
-			this.HearaForOrder = remark;
+			this.HearaNewOrder = remark;
 		} else {
 			this._ss['HearaNewOrder' + hearaID] = remark;
 		}
