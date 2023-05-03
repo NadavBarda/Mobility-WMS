@@ -3138,6 +3138,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		//MIVZA
 
+		this.checkFaultyProduct();
+
 		setTimeout(() => {
 			this.TotalSumOAllOrder = 0;
 			if (this.AllOrder.length !== 0) {
@@ -3173,7 +3175,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					}
 
 					if (this.alternativeProductCalculations) {
-						const price = order.NetPrice || order.Price;
+						const price = order.NetPrice || order.Price || order.DocNetPrice;
 
 						order.ArizotPrice = price * (order.TeudaPackQuantity * order.ItemPack);
 						order.YehidotPrice = price * order.TeudaQuantity;
@@ -4791,12 +4793,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.handleTeudaNum();
 				this.handleTeudaCreateDate();
 
-				// might be ok to remove typeof check
-				if (typeof this.Mode === 'boolean') {
-					order.StatusInsertItem = this.Mode ? 'OFFLINE' : 'ONLINE';
-				}
-
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+				// localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
 		} else {
 			const calculatedQuantities = ArizotInput.value * ItemPack + order.TeudaQuantity;
@@ -5575,6 +5572,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.GeneralFunction();
 		this.HistoryaParitVar = null;
+	}
+
+	checkFaultyProduct() {
+		const isMissingNetPrice = this.AllOrder.filter(ord => Object.hasOwn(ord, 'NetPrice') && ord.NetPrice === undefined);
+		if (isMissingNetPrice.length) {
+			for (const ord of isMissingNetPrice) {
+				ord.Netprice = ord.Price || ord.DocNetPrice;
+			}
+		}
 	}
 
 	showHideMenu(value: boolean): void {
