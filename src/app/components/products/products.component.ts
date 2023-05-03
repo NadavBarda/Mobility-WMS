@@ -16,6 +16,8 @@ import { SpecialInfoDialog } from '../specials/special-dialog.component';
 import { UtilService } from 'src/app/services/util.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
+import { MsgType } from 'src/app/Interfaces/alerts';
+import { AlertService } from 'src/app/services/alert.service';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 @Component({
@@ -30,6 +32,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _fb: FormBuilder,
 		private dialog: MatDialog,
 		private _util: UtilService, //  public _idb:IndexedDBService
+		private _alert: AlertService,
 	) {}
 
 	form: FormGroup;
@@ -373,6 +376,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.duplicateOrderTeudaRemark = dup.TeudaRemark;
 			}
 		}
+
+		this._alert.handleAlertLogic(MsgType.enterProducts);
 
 		if (!this._ss.allGroupDiscounts.length) {
 			const fromLS = localStorage.getItem('allGroupDiscounts');
@@ -3133,6 +3138,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		//MIVZA
 
+		this.checkFaultyProduct();
+
 		setTimeout(() => {
 			this.TotalSumOAllOrder = 0;
 			if (this.AllOrder.length !== 0) {
@@ -3168,7 +3175,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					}
 
 					if (this.alternativeProductCalculations) {
-						const price = order.NetPrice || order.Price;
+						const price = order.NetPrice || order.Price || order.DocNetPrice;
 
 						order.ArizotPrice = price * (order.TeudaPackQuantity * order.ItemPack);
 						order.YehidotPrice = price * order.TeudaQuantity;
@@ -4786,12 +4793,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.handleTeudaNum();
 				this.handleTeudaCreateDate();
 
-				// might be ok to remove typeof check
-				if (typeof this.Mode === 'boolean') {
-					order.StatusInsertItem = this.Mode ? 'OFFLINE' : 'ONLINE';
-				}
-
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+				// localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
 		} else {
 			const calculatedQuantities = ArizotInput.value * ItemPack + order.TeudaQuantity;
@@ -4893,6 +4895,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (this.isB2BLeasing) return;
 
 		if (this.isCatalogAgent) number = null;
+
+		this._alert.handleAlertLogic(MsgType.productPopupOpen);
 
 		this.showHideProductDetailPopup(true);
 
@@ -5568,6 +5572,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.GeneralFunction();
 		this.HistoryaParitVar = null;
+	}
+
+	checkFaultyProduct() {
+		const isMissingNetPrice = this.AllOrder.filter(ord => Object.hasOwn(ord, 'NetPrice') && ord.NetPrice === undefined);
+		if (isMissingNetPrice.length) {
+			for (const ord of isMissingNetPrice) {
+				ord.Netprice = ord.Price || ord.DocNetPrice;
+			}
+		}
 	}
 
 	showHideMenu(value: boolean): void {

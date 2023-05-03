@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
@@ -14,7 +14,7 @@ import { UtilService } from 'src/app/services/util.service';
 	templateUrl: './adminbizoaazmanot.component.html',
 	styleUrls: ['./adminbizoaazmanot.component.scss'],
 })
-export class AdminbizoaazmanotComponent implements OnInit {
+export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _acr: ActivatedRoute, public _util: UtilService) {}
 
 	public AdminSeeAgents;
@@ -52,9 +52,6 @@ export class AdminbizoaazmanotComponent implements OnInit {
 	currentlyViewedAgent = '';
 	currentlyViewedClientTeuda = '';
 
-	// dropdownList: Users[] = [];
-	// dropdownSettings: IDropdownSettings = {};
-
 	checkedArray = [];
 	checkedArray$ = new BehaviorSubject(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
 
@@ -81,7 +78,7 @@ export class AdminbizoaazmanotComponent implements OnInit {
 			}
 		}
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+		if (localStorage.getItem('UserName') !== null || localStorage.getItem('AgentId') !== null) {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 		} else {
@@ -89,45 +86,38 @@ export class AdminbizoaazmanotComponent implements OnInit {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		// this.dropdownSettings = {
+		// 	idField: 'AgentID',
+		// 	textField: 'UserName',
+		// 	selectAllText: 'סמן הכל',
+		// 	unSelectAllText: 'הוצא סימון',
+		// 	itemsShowLimit: 1,
+		// };
 
-			// this.dropdownSettings = {
-			// 	idField: 'AgentID',
-			// 	textField: 'UserName',
-			// 	selectAllText: 'סמן הכל',
-			// 	unSelectAllText: 'הוצא סימון',
-			// 	itemsShowLimit: 1,
-			// };
+		if (this._ss.CustomerInformation.Submanagers == '1') {
+			if (!this._ss.agentsOfSubmanager.length) {
+				this._ss.getAdminAgents().subscribe({
+					next: res => {
+						if (typeof res == 'string') {
+							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+							return;
+						}
 
-			if (this._ss.CustomerInformation.Submanagers == '1') {
-				if (!this._ss.agentsOfSubmanager.length) {
-					this._ss.getAdminAgents().subscribe({
-						next: res => {
-							if (typeof res == 'string') {
-								alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
-								return;
-							}
+						this.agentsToGet = res.recordset.map(obj => obj.Agent);
+						this.agentsToGet.push(this._ss.AgentIdConnected);
 
-							this.agentsToGet = res.recordset.map(obj => obj.Agent);
-							this.agentsToGet.push(this._ss.AgentIdConnected);
-
-							this.getAgentList();
-						},
-						error: err => {
-							alert('שגיאת שרת');
-						},
-					});
-				} else {
-					this.agentsToGet = this._ss.agentsOfSubmanager;
-					this.getAgentList();
-				}
+						this.getAgentList();
+					},
+					error: err => {
+						alert('שגיאת שרת');
+					},
+				});
 			} else {
+				this.agentsToGet = this._ss.agentsOfSubmanager;
 				this.getAgentList();
 			}
 		} else {
-			this.router.navigate(['login']);
+			this.getAgentList();
 		}
 	}
 
@@ -358,15 +348,10 @@ export class AdminbizoaazmanotComponent implements OnInit {
 		Third: ['itn', 'it', 'qt', 'pk', 'unt', 'prc', 'dsc', 'net', 'bns', 'rem'],
 	} as const;
 
-	translateForSort(
-		value: typeof this.valuesObject[typeof screen][number],
-		screen: keyof typeof this.valuesObject = Object.keys(this.valuesObject)[0] as keyof typeof this.valuesObject
-	 ):void
-	 {
+	translateForSort(value: typeof this.valuesObject[typeof screen][number], screen: keyof typeof this.valuesObject = Object.keys(this.valuesObject)[0] as keyof typeof this.valuesObject): void {
 		let i: number, arrayToSort: any[];
 
 		i = this.valuesObject[screen].findIndex(arr => arr === value);
-
 
 		if (screen === 'First') {
 			arrayToSort = this.AdminSeeAgents;

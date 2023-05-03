@@ -6,6 +6,8 @@ import { decompress } from 'lz-string';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { MismachimService } from 'src/app/services/mismachim.service';
+import { AlertService } from 'src/app/services/alert.service';
+import { MsgType } from 'src/app/Interfaces/alerts';
 
 @Component({
 	selector: 'app-clientcard',
@@ -13,7 +15,7 @@ import { MismachimService } from 'src/app/services/mismachim.service';
 	styleUrls: ['./clientcard.component.scss'],
 })
 export class ClientcardComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, public _mismachim: MismachimService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, public _mismachim: MismachimService, private _alert: AlertService) {}
 
 	public form: FormGroup;
 	public OneClientInfo = this._ss.OneClientInfo;
@@ -27,7 +29,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 	public ShowContacts = false;
 	addressToShow;
 	custExtraArray = [];
-	isNotPartOfPopup = location.pathname.includes('client-card');
+	isPartOfPopup = !location.pathname.includes('client-card');
 
 	hovot$: Subscription;
 	timeoutID: number;
@@ -82,43 +84,25 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 		if (this._ss.OneClientInfo === null) {
 			this.router.navigate(['clients']);
-		} else {
-			this.addressToShow = this.OneClientInfo.CE5 == 'AA' ? this.OneClientInfo.CE1 : `${this.OneClientInfo.Address}, ${this.OneClientInfo.CustCity}`;
+			return;
+		}
 
-			this.custExtraArray = [this.OneClientInfo.CE1, this.OneClientInfo.CE2, this.OneClientInfo.CE3, this.OneClientInfo.CE4, this.OneClientInfo.CE5].filter(ce => ce);
+		this.addressToShow = this.OneClientInfo.CE5 == 'AA' ? this.OneClientInfo.CE1 : `${this.OneClientInfo.Address}, ${this.OneClientInfo.CustCity}`;
 
-			if (!this.isNotPartOfPopup) this.custExtraArray = [];
+		this.custExtraArray = [this.OneClientInfo.CE1, this.OneClientInfo.CE2, this.OneClientInfo.CE3, this.OneClientInfo.CE4, this.OneClientInfo.CE5].filter(ce => ce);
 
-			if (this._ss.OneClientInfoDebt === null) {
-				this.timeoutID = window.setTimeout(() => {
-					this.hovot$.unsubscribe();
-					if (localStorage.getItem('AllHovotHeaders') !== null) {
-						this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
-						this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
+		if (this.isPartOfPopup) {
+			this.custExtraArray = [];
+		}
 
-						this._ss.OneClientInfoDebt = [];
+		if (!this.isPartOfPopup) {
+			this._alert.handleAlertLogic(MsgType.clientCard);
+		}
 
-						for (let x = 0; x < this.AllHovotHeaders.length; x++) {
-							if (this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId && this.AllHovotHeaders[x].Company === this.OneClientInfo.company) {
-								this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
-							}
-						}
-
-						this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
-
-						// this.LoadingHovot = true
-
-						if (this._ss.AutoMoveHovot === 1) {
-							this.router.navigate(['client-hovot'], { replaceUrl: true });
-						}
-					} else {
-						this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
-					}
-					this.LoadingHovot = true;
-				}, 15000);
-
-				if (localStorage.getItem('AllHovotHeaders') !== null && this.online === false) {
-					clearTimeout(this.timeoutID);
+		if (this._ss.OneClientInfoDebt === null) {
+			this.timeoutID = window.setTimeout(() => {
+				this.hovot$.unsubscribe();
+				if (localStorage.getItem('AllHovotHeaders') !== null) {
 					this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
 					this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
 
@@ -132,115 +116,140 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 					this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
 
+					// this.LoadingHovot = true
+
 					if (this._ss.AutoMoveHovot === 1) {
 						this.router.navigate(['client-hovot'], { replaceUrl: true });
 					}
 				} else {
-					this.LoadingHovot = false;
-
-					this.hovot$ = this._ss
-						.GetOneClientInfoDebt(this.OneClientInfo.ClientId)
-						.pipe(takeUntil(this.destroy$))
-						.subscribe(
-							res => {
-								clearTimeout(this.timeoutID);
-								this._ss.OneClientInfoDebt = res;
-								this._ss.OneClientInfoDebt = this._ss.OneClientInfoDebt.recordset;
-								this.LoadingHovot = true;
-
-								if (this._ss.AutoMoveHovot === 1) {
-									this.router.navigate(['client-hovot'], { replaceUrl: true });
-								}
-							},
-							err => {
-								clearTimeout(this.timeoutID);
-								if (localStorage.getItem('AllHovotHeaders') !== null) {
-									clearTimeout(this.timeoutID);
-									this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
-									this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
-
-									this._ss.OneClientInfoDebt = [];
-
-									for (let x = 0; x < this.AllHovotHeaders.length; x++) {
-										if (this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId && this.AllHovotHeaders[x].Company === this.OneClientInfo.company) {
-											this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
-										}
-									}
-
-									this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
-
-									if (this._ss.AutoMoveHovot === 1) {
-										this.router.navigate(['client-hovot']);
-									}
-								} else {
-									this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
-								}
-								this.LoadingHovot = true;
-								// this.router.navigate(['clients'])
-							},
-						);
+					this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
 				}
-			}
+				this.LoadingHovot = true;
+			}, 15000);
 
-			if (this._ss.CustomerInformation.CustGetInfoWhenEnter !== '1' && this.isNotPartOfPopup) {
-				this._receipts
-					.getReceiptsFiltered(this.OneClientInfo.ClientId, this._ss.AgentIdConnected, this.OneClientInfo.company)
+			if (localStorage.getItem('AllHovotHeaders') !== null && this.online === false) {
+				clearTimeout(this.timeoutID);
+				this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
+				this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
+
+				this._ss.OneClientInfoDebt = [];
+
+				for (let x = 0; x < this.AllHovotHeaders.length; x++) {
+					if (this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId && this.AllHovotHeaders[x].Company === this.OneClientInfo.company) {
+						this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
+					}
+				}
+
+				this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
+
+				if (this._ss.AutoMoveHovot === 1) {
+					this.router.navigate(['client-hovot'], { replaceUrl: true });
+				}
+			} else {
+				this.LoadingHovot = false;
+
+				this.hovot$ = this._ss
+					.GetOneClientInfoDebt(this.OneClientInfo.ClientId)
 					.pipe(takeUntil(this.destroy$))
-					.subscribe({
-						next: (res: any) => {
-							if (typeof res === 'string') {
-								console.log('receipts error');
-								console.log({ res });
-								return;
+					.subscribe(
+						res => {
+							clearTimeout(this.timeoutID);
+							this._ss.OneClientInfoDebt = res;
+							this._ss.OneClientInfoDebt = this._ss.OneClientInfoDebt.recordset;
+							this.LoadingHovot = true;
+
+							if (this._ss.AutoMoveHovot === 1) {
+								this.router.navigate(['client-hovot'], { replaceUrl: true });
 							}
-
-							this.receipts = this._receipts.receipts = res.recordset;
 						},
-					});
+						err => {
+							clearTimeout(this.timeoutID);
+							if (localStorage.getItem('AllHovotHeaders') !== null) {
+								clearTimeout(this.timeoutID);
+								this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
+								this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
 
-				if (this._ss.AllOrdersDetailsClient === null) {
-					this._ss
-						.GetAllTeudot()
-						.pipe(takeUntil(this.destroy$))
-						.subscribe(
-							res => {
-								this.ForLenghtError = res;
-								this._ss.AllOrdersDetailsClient = this.ForLenghtError.recordset;
-								if (this._ss.AllOrdersDetailsClient !== null && this._ss.AllOrdersDetailsClient !== undefined && this._ss.AllOrdersDetailsClient.length !== 0) {
-									for (let x = 0; x < this._ss.AllOrdersDetailsClient.length; x++) {
-										if (this._ss.AllOrdersDetailsClient[x].Client_Id === this._ss.OneClientInfo.ClientId) {
-											let data = this.TeudotPerClient.find(ob => ob.TeudaNum === this._ss.AllOrdersDetailsClient[x].TeudaNum);
-											if (data === undefined) {
-												this.TeudotPerClient.push(this._ss.AllOrdersDetailsClient[x]);
-											}
+								this._ss.OneClientInfoDebt = [];
+
+								for (let x = 0; x < this.AllHovotHeaders.length; x++) {
+									if (this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId && this.AllHovotHeaders[x].Company === this.OneClientInfo.company) {
+										this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
+									}
+								}
+
+								this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
+
+								if (this._ss.AutoMoveHovot === 1) {
+									this.router.navigate(['client-hovot']);
+								}
+							} else {
+								this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
+							}
+							this.LoadingHovot = true;
+							// this.router.navigate(['clients'])
+						},
+					);
+			}
+		}
+
+		if (this._ss.CustomerInformation.CustGetInfoWhenEnter !== '1' && !this.isPartOfPopup) {
+			this._receipts
+				.getReceiptsFiltered(this.OneClientInfo.ClientId, this._ss.AgentIdConnected, this.OneClientInfo.company)
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: (res: any) => {
+						if (typeof res === 'string') {
+							console.log('receipts error');
+							console.log({ res });
+							return;
+						}
+
+						this.receipts = this._receipts.receipts = res.recordset;
+					},
+				});
+
+			if (this._ss.AllOrdersDetailsClient === null) {
+				this._ss
+					.GetAllTeudot()
+					.pipe(takeUntil(this.destroy$))
+					.subscribe(
+						res => {
+							this.ForLenghtError = res;
+							this._ss.AllOrdersDetailsClient = this.ForLenghtError.recordset;
+							if (this._ss.AllOrdersDetailsClient !== null && this._ss.AllOrdersDetailsClient !== undefined && this._ss.AllOrdersDetailsClient.length !== 0) {
+								for (let x = 0; x < this._ss.AllOrdersDetailsClient.length; x++) {
+									if (this._ss.AllOrdersDetailsClient[x].Client_Id === this._ss.OneClientInfo.ClientId) {
+										let data = this.TeudotPerClient.find(ob => ob.TeudaNum === this._ss.AllOrdersDetailsClient[x].TeudaNum);
+										if (data === undefined) {
+											this.TeudotPerClient.push(this._ss.AllOrdersDetailsClient[x]);
 										}
 									}
 								}
-								this._ss.TeudotPerClient = this.TeudotPerClient;
-								if (this._ss.AutoMoveHovot === 1) {
-									this.router.navigate(['client-hovot'], { replaceUrl: true });
-								}
-							},
-							err => {
-								// alert( "ישנה תקלה בשרת, לא התקבלו תעודות לקוח");
-								// this.router.navigate(['clients'])
-							},
-						);
-				} else {
-					if (this._ss.AllOrdersDetailsClient !== null && this._ss.AllOrdersDetailsClient !== undefined && this._ss.AllOrdersDetailsClient.length !== 0) {
-						for (let x = 0; x < this._ss.AllOrdersDetailsClient.length; x++) {
-							if (this._ss.AllOrdersDetailsClient[x].Client_Id === this._ss.OneClientInfo.ClientId) {
-								let data = this.TeudotPerClient.find(ob => ob.TeudaNum === this._ss.AllOrdersDetailsClient[x].TeudaNum);
-								if (data === undefined) {
-									this.TeudotPerClient.push(this._ss.AllOrdersDetailsClient[x]);
-								}
+							}
+							this._ss.TeudotPerClient = this.TeudotPerClient;
+							if (this._ss.AutoMoveHovot === 1) {
+								this.router.navigate(['client-hovot'], { replaceUrl: true });
+							}
+						},
+						err => {
+							// alert( "ישנה תקלה בשרת, לא התקבלו תעודות לקוח");
+							// this.router.navigate(['clients'])
+						},
+					);
+			} else {
+				if (this._ss.AllOrdersDetailsClient !== null && this._ss.AllOrdersDetailsClient !== undefined && this._ss.AllOrdersDetailsClient.length !== 0) {
+					for (let x = 0; x < this._ss.AllOrdersDetailsClient.length; x++) {
+						if (this._ss.AllOrdersDetailsClient[x].Client_Id === this._ss.OneClientInfo.ClientId) {
+							let data = this.TeudotPerClient.find(ob => ob.TeudaNum === this._ss.AllOrdersDetailsClient[x].TeudaNum);
+							if (data === undefined) {
+								this.TeudotPerClient.push(this._ss.AllOrdersDetailsClient[x]);
 							}
 						}
 					}
-					this._ss.TeudotPerClient = this.TeudotPerClient;
-					if (this._ss.AutoMoveHovot === 1) {
-						this.router.navigate(['client-hovot'], { replaceUrl: true });
-					}
+				}
+				this._ss.TeudotPerClient = this.TeudotPerClient;
+				if (this._ss.AutoMoveHovot === 1) {
+					this.router.navigate(['client-hovot'], { replaceUrl: true });
 				}
 			}
 		}

@@ -6,7 +6,7 @@ import { AllProducts, AllGroupDiscounts, CustItemSales, CustomerInformationMobil
 import { SQLErrorObject } from '../Interfaces/sqlerror';
 import { catchError, timeout } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { decompress } from 'lz-string';
+import { compress, decompress } from 'lz-string';
 import { Mismachim } from '../Interfaces/mismachim';
 import { AllReclamationsResponse, ReclamationReasonsResponse } from '../Interfaces/reclamations';
 import { BrandResponse } from '../Interfaces/brand-response';
@@ -18,6 +18,7 @@ import { GroupSales } from '../components/group-sales-all/GroupSales';
 import { ClientGoals } from '../Interfaces/goals';
 import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
 import { LoginUser } from '../Interfaces/users';
+import { Alert } from '../Interfaces/alerts';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -83,7 +84,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V632.2';
+	VersionNumber = 'V632.3';
 
 	SaveTeudotDohot = null;
 
@@ -1284,6 +1285,10 @@ export class StoreService {
 	// Tzur agencies (צור סוכנויות) allocations הקצאות סוכן
 	getAllotcationReports() {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-allocations/admin`);
+	}
+
+	getAlerts() {
+		return this.get<Alert>(`mobil/alerts`);
 	}
 
 	//=====================================================================================================================================================================================================================================================================>

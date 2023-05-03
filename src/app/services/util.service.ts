@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Alert } from '../Interfaces/alerts';
 
 export type returnDateFormattedOptions = { isTrueISO?: boolean; onlyTime?: boolean };
 
@@ -77,6 +78,11 @@ export class UtilService {
 			: { timeZone, year: 'numeric', month: 'numeric', day: 'numeric' };
 
 		return new Intl.DateTimeFormat('en-gb', intlOptions).format(new Date(value));
+	}
+
+	alertJoinedArrayContent<T = Alert>(arr: T[], property?: keyof T) {
+		const propName = (property || 'Msg') as keyof T;
+		alert(arr.map(al => al[propName]).join());
 	}
 }
 
