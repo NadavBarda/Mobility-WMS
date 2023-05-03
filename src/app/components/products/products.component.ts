@@ -6419,11 +6419,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	styleUrls: ['./products.component.scss'],
 })
 export class ProductInfoDialogComponent {
-	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
+	alternativeProductCalculations = false;
 
 	constructor(public dialogRef: MatDialogRef<ProductInfoDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any, public _ss: StoreService) {
 		setTimeout(() => {
 			this.data.loadingComments = false;
+			this.alternativeProductCalculations = !!this.data.alternativeProductCalculations;
 		}, 2000);
 	}
 

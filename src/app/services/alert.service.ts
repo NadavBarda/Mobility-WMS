@@ -11,12 +11,14 @@ const emptyArrayCompressed = compress(JSON.stringify(new Array()));
 	providedIn: 'root',
 })
 export class AlertService {
-	Alerts: Alert[] = JSON.parse(decompress(localStorage.getItem('Alerts') || emptyArrayCompressed));
+	Alerts: Alert[] = [];
 
-	constructor(private _util: UtilService, private _ss: StoreService) {}
+	constructor(private _util: UtilService, private _ss: StoreService) {
+		this.Alerts = JSON.parse(decompress(localStorage.getItem('Alerts') || emptyArrayCompressed));
+	}
 
 	handleAlertLogic(type: MsgType) {
-		if (!this.Alerts.length) return;
+		if (!this.Alerts?.length) return;
 
 		this.handleFilterAndSendToAlert(type);
 	}
