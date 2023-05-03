@@ -1092,7 +1092,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 								this.performance.push({ name: 'before filter', time: performance.now() });
 
-								if ((this._ss.CustomerInformation.GetByMainCustID === '1' || !environment.production) && this._ss.OneClientInfo.MainCustID && this._ss.OneClientInfo.MainCustID !== '0') {
+								if (this._ss.CustomerInformation.GetByMainCustID === '1' && this._ss.OneClientInfo.MainCustID && this._ss.OneClientInfo.MainCustID !== '0') {
 									console.log('before prom', performance.now());
 									await new VoidProm(resolve => {
 										this._ss.GetAllPrices(this._ss.OneClientInfo.MainCustID).subscribe({
