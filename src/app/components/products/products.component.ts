@@ -3138,8 +3138,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		//MIVZA
 
-		this.checkFaultyProduct();
-
 		setTimeout(() => {
 			this.TotalSumOAllOrder = 0;
 			if (this.AllOrder.length !== 0) {
@@ -3175,7 +3173,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					}
 
 					if (this.alternativeProductCalculations) {
-						const price = order.NetPrice || order.Price || order.DocNetPrice;
+						const price = order.NetPrice || order.Price || order.DocNetPrice || order.PermPrice;
 
 						order.ArizotPrice = price * (order.TeudaPackQuantity * order.ItemPack);
 						order.YehidotPrice = price * order.TeudaQuantity;
@@ -3202,17 +3200,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						const productInAllProducts = this.AllProducts.find(ob => ob.ProductId === order.ProductId);
 
+						let price = 0;
+
+						if (this.alternativeProductCalculations) {
+							price = order.NetPrice || order.Price || order.DocNetPrice || order.PermPrice;
+						}
+
 						if (productInAllProducts) {
 							productInAllProducts.TeudaTotalRow = order.TeudaTotalRow;
 							productInAllProducts.TeudaQuantity = order.TeudaQuantity;
 							productInAllProducts.TeudaPackQuantity = order.TeudaPackQuantity;
 							productInAllProducts.TeudaBonusQuantity = order.TeudaBonusQuantity;
-							productInAllProducts.ChangePrice = order.ChangePrice;
+							productInAllProducts.ChangePrice = order.ChangePrice || price;
 							productInAllProducts.ChangeDiscount = order.ChangeDiscount;
-							productInAllProducts.NetPrice = order.NetPrice || order.Price;
+							productInAllProducts.NetPrice = order.NetPrice || order.Price || price;
 							//  * (1 - ((order.ChangeDiscount || 0)/100))
 							productInAllProducts.Heara = order.TeudaItemRemark;
-							if (order.PriceInInput !== undefined) {
+							if (+order.PriceInInput) {
 								productInAllProducts.Price = order.PriceInInput;
 							}
 
@@ -3234,12 +3238,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							productInPopup.TeudaQuantity = order.TeudaQuantity;
 							productInPopup.TeudaPackQuantity = order.TeudaPackQuantity;
 							productInPopup.TeudaBonusQuantity = order.TeudaBonusQuantity;
-							productInPopup.ChangePrice = order.ChangePrice;
+							productInPopup.ChangePrice = order.ChangePrice || price;
 							productInPopup.ChangeDiscount = order.ChangeDiscount;
-							productInPopup.NetPrice = order.NetPrice || order.Price;
+							productInPopup.NetPrice = order.NetPrice || order.Price || price;
 							//  * (1 - ((order.ChangeDiscount || 0)/100))
 							productInPopup.Heara = order.TeudaItemRemark;
-							if (order.PriceInInput !== undefined) {
+							if (+order.PriceInInput) {
 								productInPopup.Price = order.PriceInInput;
 							}
 							if (order.Unit) {
@@ -3250,6 +3254,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 						}
 					}
+
+					this.checkFaultyProduct();
 
 					// localStorage.setItem("AllProducts", compress(JSON.stringify(this.AllProducts)))
 				}, 100);
@@ -6413,11 +6419,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	styleUrls: ['./products.component.scss'],
 })
 export class ProductInfoDialogComponent {
-	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
+	alternativeProductCalculations = false;
 
 	constructor(public dialogRef: MatDialogRef<ProductInfoDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any, public _ss: StoreService) {
 		setTimeout(() => {
 			this.data.loadingComments = false;
+			this.alternativeProductCalculations = !!this.data.alternativeProductCalculations;
 		}, 2000);
 	}
 

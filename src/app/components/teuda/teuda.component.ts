@@ -438,9 +438,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.TotalArizot += this.AllProducts[x].TeudaPackQuantity;
 		}
 
+		console.log(this.AllOrder && this.AllOrder[0]);
 		this.GeneralFunction();
 
-		console.log(this.AllOrder);
+		console.log(this.AllOrder && this.AllOrder[0]);
+
 
 		if (this._ss.CustomerInformation.HasSpecials === '1') {
 			this.populateSpecials();
@@ -633,7 +635,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			const order = this.AllOrder[x];
 
 			if (this.alternativeProductCalculations) {
-				const price = order.NetPrice || order.Price;
+				const price = order.NetPrice || order.Price || order.PermPrice;
 				order.YehidotPrice = order.TeudaQuantity * price;
 				order.ArizotPrice = order.TeudaPackQuantity * order.ItemPack * price;
 			}
