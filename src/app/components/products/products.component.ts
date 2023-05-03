@@ -13,11 +13,12 @@ import { AllOrder, AllOrderOverwrites, AllProducts, OrderState, Product, Product
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
-import { UtilService } from 'src/app/services/util.service';
+import { UtilService, VoidProm } from 'src/app/services/util.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
+import { environment } from 'src/environments/environment';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 @Component({
@@ -800,7 +801,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						.GetAllPrices()
 						.pipe(takeUntil(this.destory$))
 						.subscribe({
-							next: (res: any) => {
+							next: async (res: any) => {
 								if (this._ss.CustomerInformation.SkipRequest === '2') {
 									clearTimeout(this.timeoutID);
 								}
@@ -1090,7 +1091,48 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								}
 
 								this.performance.push({ name: 'before filter', time: performance.now() });
+
+								if ((this._ss.CustomerInformation.GetByMainCustID === '1' || !environment.production) && this._ss.OneClientInfo.MainCustID && this._ss.OneClientInfo.MainCustID !== '0') {
+									console.log('before prom', performance.now());
+									await new VoidProm(resolve => {
+										this._ss.GetAllPrices(this._ss.OneClientInfo.MainCustID).subscribe({
+											next: res => {
+												try {
+													if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset?.length) return resolve();
+													const productsMap: Map<string, any> = this.AllProductsSearch.reduce((prev, curr) => {
+														prev.set(curr.ProductId, curr);
+
+														return prev;
+													}, new Map());
+
+													console.log({ productsMap });
+
+													for (const product of res.recordset) {
+														let prodInMap = productsMap.has((product as any).ProductId);
+
+														if (prodInMap) {
+															prodInMap = productsMap.get((product as any).ProductId);
+															for (const entry of Object.entries(product as any)) {
+																prodInMap[entry[0]] = entry[1];
+															}
+														} else {
+															productsMap.set((product as any).ProductId, product);
+														}
+													}
+
+													this.AllProductsSearch = this.AllProducts = [...productsMap.values()];
+												} catch (error) {}
+												resolve();
+											},
+											error: () => {
+												resolve();
+											},
+										});
+									});
+									console.log('after prom', performance.now());
+								}
 								setTimeout(() => {
+									console.log('before init', performance.now());
 									map.clear();
 									// map2.clear();
 									this.postOnInitFunctions();
@@ -1098,7 +1140,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							},
 							error: () => {
 								this.Mode = false;
-								/////////
 								if (this._ss.AllProductsInfo !== null && this._ss.AllProductsPricess !== null) {
 									this._ss.SpecPriceSs = [];
 

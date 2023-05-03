@@ -443,7 +443,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		console.log(this.AllOrder && this.AllOrder[0]);
 
-
 		if (this._ss.CustomerInformation.HasSpecials === '1') {
 			this.populateSpecials();
 		}
@@ -1301,7 +1300,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						}
 
 						if (this.alternativeProductCalculations) {
-							order.Price = order.ChangePrice = order.TeudaItemNetPrice = order.NetPrice || order.Price || order.PriceInInput || order.ChangePrice;
+							order.Price = order.ChangePrice = order.TeudaItemNetPrice = order.NetPrice || order.Price || order.PriceInInput || order.ChangePrice || order.PermPrice;
 							order.TeudaPrice = order.basePriceInputted || order.basePrice || order.ShowPrice || order.PermPrice;
 						}
 

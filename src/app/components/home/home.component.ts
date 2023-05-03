@@ -1,7 +1,7 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { NgUpdateService } from 'src/app/services/ng-update.service';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
@@ -158,17 +158,20 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		}
 
 		if (!this.online) {
-			await new Promise(resolve => {
+			await new Promise<void>(resolve => {
 				this._ss.checkConnection().subscribe({
 					next: res => {
-						resolve('');
+						resolve();
 					},
 					error: err => {
-						if (err.error.includes('Cannot GET')) {
+						console.log({ err: err.error });
+						const errReason = err.error || err;
+						const isExpress404ErrorButHasConnection = typeof errReason === 'string' && errReason.includes('Cannot GET');
+						if (isExpress404ErrorButHasConnection) {
 							console.log('online');
 							this.online = true;
 						}
-						resolve('');
+						resolve();
 					},
 				});
 			});
@@ -434,6 +437,11 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		this._ss.GetAllClients().subscribe({
 			next: (res: any) => {
 				if (res && res !== 'RequestError' && res !== 'ConnectionError') {
+					if (!res.recordset?.length) {
+						alert('לא התקבלו לקוחות');
+						this.ShowOptions = true;
+						return;
+					}
 					this.AllClients = res.recordset;
 
 					localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
