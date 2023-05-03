@@ -1,214 +1,197 @@
 import { Component, OnInit, HostListener, Inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from "@angular/router"
+import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
-import { OneAllOrder } from '../dailyreporteach/dailyreporteach.component';
 import { LoginResponse } from 'src/app/Interfaces/login-response';
+import { Order } from 'src/app/Interfaces/order';
 
 @Component({
-  selector: 'app-clientteudoteach',
-  templateUrl: './clientteudoteach.component.html',
-  styleUrls: ['./clientteudoteach.component.scss']
+	selector: 'app-clientteudoteach',
+	templateUrl: './clientteudoteach.component.html',
+	styleUrls: ['./clientteudoteach.component.scss'],
 })
 export class ClientteudoteachComponent implements OnInit {
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
 
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) { }
+	public EachClientEachOrder = this._ss.EachClientEachOrder;
+	addressToDisplay =
+		this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
+			? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
+			: this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || 'לא קיימת';
+	// If both undefined for some reason
 
+	isRemarkPopupOpen = false;
+	remarksArr = [];
 
-  public EachClientEachOrder = this._ss.EachClientEachOrder
-  addressToDisplay = this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
-    ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
-    : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || 'לא קיימת'
-  // If both undefined for some reason
+	canReplicateTeuda;
 
-  isRemarkPopupOpen = false
-  remarksArr = []
+	public AllOrder = [];
 
-  canReplicateTeuda
+	public PopDuplicate = false;
 
-  public AllOrder = []
+	public ConfirmPop = false;
 
-  public PopDuplicate = false
+	agentInfo: LoginResponse = {};
 
-  public ConfirmPop = false
+	clientAllDocTypes;
 
-  agentInfo: LoginResponse = {}
+	DocTypePerClient = [];
 
-  clientAllDocTypes
+	AllDocTypesSave;
 
-  DocTypePerClient = []
+	history = history;
 
-  AllDocTypesSave
+	ngOnInit(): void {
+		window.scrollTo(0, 0);
 
-  history = history
+		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+		if (this._ss.CustomerInformation === null) {
+			if (localStorage.getItem('CustomerInformation') !== null) {
+				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
+				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			}
+		}
+		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
+		if (this._ss.OneClientInfo === null) {
+			this.router.navigate(['clients']);
+		}
 
-  ngOnInit(): void {
+		if (!this._ss.EachClientEachOrder) {
+			this.router.navigate(['clients']);
+			return;
+		}
 
-    window.scrollTo(0, 0);
+		this.agentInfo.ordon = Number(localStorage.getItem('ordon'));
+		this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'));
+		this.agentInfo.reton = Number(localStorage.getItem('reton'));
 
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-    if (this._ss.CustomerInformation === null) {
-      if (localStorage.getItem("CustomerInformation") !== null) {
-        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'))
-        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation)
-      }
-    }
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+		if (localStorage.getItem('AllDocTypesSave') !== null) {
+			this.DocTypePerClient = [];
+			this.AllDocTypesSave = decompress(localStorage.getItem('AllDocTypesSave'));
+			this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave);
 
-    if (this._ss.OneClientInfo === null) {
-      this.router.navigate(['clients'])
-    }
+			const { Client_Id, TeudaCompany: company } = this.EachClientEachOrder[0];
 
-    if (!this._ss.EachClientEachOrder) {
-      this.router.navigate(['clients'])
-      return
-    }
+			for (let x = 0; x < this.AllDocTypesSave.length; x++) {
+				if (this.AllDocTypesSave[x].Company == company && this.AllDocTypesSave[x].ClientID == Client_Id) {
+					this.DocTypePerClient.push(this.AllDocTypesSave[x]);
+				}
+			}
+		}
 
-    this.agentInfo.ordon = Number(localStorage.getItem('ordon'))
-    this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'))
-    this.agentInfo.reton = Number(localStorage.getItem('reton'))
+		const [{ TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5 }] = this.EachClientEachOrder;
+		this.remarksArr = [TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5];
 
-    if (localStorage.getItem('AllDocTypesSave') !== null) {
-      this.DocTypePerClient = []
-      this.AllDocTypesSave = decompress(localStorage.getItem('AllDocTypesSave'))
-      this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave)
+		console.log('order:', this.EachClientEachOrder);
 
-      const { Client_Id, TeudaCompany: company } = this.EachClientEachOrder[0]
+		this._ss.GetTeudotEach(this.EachClientEachOrder[0].TeudaRef).subscribe(
+			(res: any) => {
+				try {
+					const { recordset } = res;
 
-      for (let x = 0; x < this.AllDocTypesSave.length; x++) {
-        if (this.AllDocTypesSave[x].Company == company && this.AllDocTypesSave[x].ClientID == Client_Id) {
-          this.DocTypePerClient.push(this.AllDocTypesSave[x])
-        }
-      }
-    }
+					if (recordset?.length) {
+						this.canReplicateTeuda = JSON.parse(recordset[0].DATAString);
+						console.log({ rep: this.canReplicateTeuda });
+					}
+				} catch (error) {}
+			},
+			err => {},
+		);
+	}
 
+	//can't have .filter in ngif in template
+	areThereAnyRemarksAtAll() {
+		return this.remarksArr.filter(rmrk => rmrk).length;
+	}
 
-    const [{ TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5 }] = this.EachClientEachOrder
-    this.remarksArr = [TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5]
+	getRemarkHeader(i: number) {
+		switch (i) {
+			case 0:
+				return 'הערה ראשית';
+			case 1:
+				return 'הערה 1';
+			case 2:
+				return 'הערה 2';
+			case 3:
+				return 'הערה 3';
+			case 4:
+				return 'הערה 4';
 
-    console.log('order:', this.EachClientEachOrder);
+			default:
+				return 'הערה 5';
+		}
+	}
 
-    this._ss.GetTeudotEach(this.EachClientEachOrder[0].TeudaRef).subscribe(
-      (res: any) => {
+	handleRemarksPopupChangeDisplay(val: boolean) {
+		this.isRemarkPopupOpen = val;
+	}
 
-        try {
+	DuplicateOrder(Type) {
+		this.AllOrder = [];
 
+		for (let x = 0; x < this.canReplicateTeuda.length; x++) {
+			const original: Partial<Order> = this.canReplicateTeuda[x];
+			const order: Partial<Order> = {
+				Stock: original.Stock,
+				ProductId: original.ProductId,
+				Product_Name: original.Product_Name,
+				Price: original.Price,
+				PermPrice: original.PermPrice,
+				ItemPack: original.ItemPack,
+				TeudaQuantity: original.TeudaQuantity,
+				TeudaPackQuantity: original.TeudaPackQuantity,
+				TeudaBonusQuantity: original.TeudaBonusQuantity,
+				YehidotPrice: original.YehidotPrice || 0,
+				ArizotPrice: original.ArizotPrice || 0,
+				NetPrice: original.NetPrice,
+				ItemBarcode: original.ItemBarcode,
+				TeudaItemRemark: original.TeudaItemRemark,
+				TeudaRemark: original.TeudaRemark,
+				ChangePrice: original.ChangePrice,
+				ChangeDiscount: original.ChangeDiscount,
+				ItemPicName: original.ItemPicName,
+				BD: original.BD,
+				BP: original.BP,
+				BM: original.BM,
+				BS: original.BS,
+				MinPrice: original.MinPrice,
+				qt: original.qt,
+				PKD: original.PKD,
+				CPP: original.CPP,
+				Ptve: this._ss.VersionNumber,
+				Duplicate: 'false',
+				DuplicateOrder: 'true',
+				IfChangePriceOrDisc: original.IfChangePriceOrDisc,
+				PriceInInput: original.Price,
+				TeudaNum: new Date().getTime() + '000' + this._ss.AgentIdConnected,
+				TeudaCreateDate: new Date().toISOString(),
+				basePrice: original.basePrice || original.ShowPrice || original.PermPrice,
+			};
 
-          const { recordset } = res
+			if (this._ss.CustomerInformation.CopyRemark === '1') {
+				order.TeudaRemark = original.TeudaRemark;
+				order.TeudaRemark1 = original.TeudaRemark1;
+				order.TeudaRemark2 = original.TeudaRemark2;
+				order.TeudaRemark3 = original.TeudaRemark3;
+				order.TeudaRemark4 = original.TeudaRemark4;
+				order.TeudaRemark5 = '' + original.TeudaTotalSumBeforeVat;
 
-          if (recordset?.length) {
+				if (this._ss.CustomerInformation.CustNum == '61') {
+					order.TeudaRemark5 = this._ss.roundNumberTo2Decimals(+order.TeudaRemark5 / 0.7);
+				}
+			}
 
-            this.canReplicateTeuda = JSON.parse(recordset[0].DATAString)
-            console.log({ rep: this.canReplicateTeuda });
+			this.AllOrder.push(order);
+		}
 
-          }
-        } catch (error) {
+		console.log({ allorder: this.AllOrder });
 
-        }
+		localStorage.setItem('AllOrder' + this.EachClientEachOrder[0].Client_Id + Type + this.EachClientEachOrder[0].TeudaCompany, JSON.stringify(this.AllOrder));
 
-
-      }, err => {
-
-      }
-    )
-  }
-
-  //can't have .filter in ngif in template
-  areThereAnyRemarksAtAll() {
-    return this.remarksArr.filter(rmrk => rmrk).length
-  }
-
-  getRemarkHeader(i: number) {
-    switch (i) {
-      case 0:
-        return 'הערה ראשית'
-      case 1:
-        return 'הערה 1'
-      case 2:
-        return 'הערה 2'
-      case 3:
-        return 'הערה 3'
-      case 4:
-        return 'הערה 4'
-
-      default:
-        return 'הערה 5'
-    }
-  }
-
-  handleRemarksPopupChangeDisplay(val: boolean) {
-    this.isRemarkPopupOpen = val
-  }
-
-  DuplicateOrder(Type) {
-
-    this.AllOrder = []
-
-    for (let x = 0; x < this.canReplicateTeuda.length; x++) {
-
-      const order: OneAllOrder = {
-        Stock: this.canReplicateTeuda[x].Stock,
-        ProductId: this.canReplicateTeuda[x].ProductId,
-        Product_Name: this.canReplicateTeuda[x].Product_Name,
-        Price: this.canReplicateTeuda[x].Price,
-        PermPrice: this.canReplicateTeuda[x].PermPrice,
-        ItemPack: this.canReplicateTeuda[x].ItemPack,
-        TeudaQuantity: this.canReplicateTeuda[x].TeudaQuantity,
-        TeudaPackQuantity: this.canReplicateTeuda[x].TeudaPackQuantity,
-        TeudaBonusQuantity: this.canReplicateTeuda[x].TeudaBonusQuantity,
-        YehidotPrice: 0,
-        ArizotPrice: 0,
-        ItemBarcode: this.canReplicateTeuda[x].ItemBarcode,
-        TeudaItemRemark: this.canReplicateTeuda[x].TeudaItemRemark,
-        TeudaRemark: this.canReplicateTeuda[x].TeudaRemark,
-        ChangePrice: this.canReplicateTeuda[x].ChangePrice,
-        ChangeDiscount: this.canReplicateTeuda[x].ChangeDiscount,
-        ItemPicName: this.canReplicateTeuda[x].ItemPicName,
-        BD: this.canReplicateTeuda[x].BD,
-        BP: this.canReplicateTeuda[x].BP,
-        BM: this.canReplicateTeuda[x].BM,
-        BS: this.canReplicateTeuda[x].BS,
-        MinPrice: this.canReplicateTeuda[x].MinPrice,
-        qt: this.canReplicateTeuda[x].qt,
-        PKD: this.canReplicateTeuda[x].PKD,
-        CPP: this.canReplicateTeuda[x].CPP,
-        Ptve: this._ss.VersionNumber,
-        Duplicate: "false",
-        DuplicateOrder: "true",
-        IfChangePriceOrDisc: this.canReplicateTeuda[x].IfChangePriceOrDisc,
-        PriceInInput: this.canReplicateTeuda[x].Price,
-        TeudaNum: new Date().getTime() + "000" + this._ss.AgentIdConnected
-      }
-
-      if (this._ss.CustomerInformation.CopyRemark === '1') {
-        order.TeudaRemark = this.canReplicateTeuda[x].TeudaRemark
-        order.TeudaRemark1 = this.canReplicateTeuda[x].TeudaRemark1
-        order.TeudaRemark2 = this.canReplicateTeuda[x].TeudaRemark2
-        order.TeudaRemark3 = this.canReplicateTeuda[x].TeudaRemark3
-        order.TeudaRemark4 = this.canReplicateTeuda[x].TeudaRemark4
-        order.TeudaRemark5 = this.canReplicateTeuda[x].TeudaTotalSumBeforeVat
-
-        if (this._ss.CustomerInformation.CustNum == '61') {
-          order.TeudaRemark5 = this._ss.roundNumberTo2Decimals(+order.TeudaRemark5 / 0.7)
-        }
-      }
-
-
-      this.AllOrder.push(order)
-
-    }
-
-    console.log({ allorder: this.AllOrder });
-
-    localStorage.setItem("AllOrder" + this.EachClientEachOrder[0].Client_Id + Type + this.EachClientEachOrder[0].TeudaCompany, JSON.stringify(this.AllOrder))
-
-    this.ConfirmPop = true
-    this.PopDuplicate = false
-
-
-  }
-
+		this.ConfirmPop = true;
+		this.PopDuplicate = false;
+	}
 }

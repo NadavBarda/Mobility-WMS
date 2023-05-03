@@ -4,50 +4,7 @@ import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { LoginResponse } from 'src/app/Interfaces/login-response';
-
-export interface OneAllOrder {
-	Stock: number;
-	ProductId: string;
-	Product_Name: string;
-	Price: number;
-	ItemBarcode: string;
-	ItemPack: number;
-	ItemPicName: string;
-	BD: number;
-	BP: number;
-	BM: number;
-	MinPrice: number;
-	qt: number;
-	BS: number;
-	ArizotPrice: number;
-	ChangePrice: number;
-	TeudaQuantity: number;
-	ChangeDiscount: number;
-	TeudaPackQuantity: number;
-	TeudaBonusQuantity: number;
-	IfChangePriceOrDisc: number;
-	TeudaBonusPackQuantity?: number;
-	TeudaRemark?: string;
-	TeudaRemark1?: string;
-	TeudaRemark2?: string;
-	TeudaRemark3?: string;
-	TeudaRemark4?: string;
-	TeudaRemark5?: string | number;
-	Duplicate: string;
-	TeudaItemRemark: string;
-	DuplicateOrder: string;
-	Ptve: string;
-	YehidotPrice: number;
-	PriceInInput: number;
-	PermPrice: number;
-	TeudaNum: string;
-	TeudaCreateDate?: Date;
-	PKD: number;
-	CPP: number;
-	StatusInsertItem?: string;
-	TeudaTotalRow?: number;
-	NetPrice?: number;
-}
+import { Order } from 'src/app/Interfaces/order';
 
 @Component({
 	selector: 'app-dailyreporteach',
@@ -229,50 +186,52 @@ export class DailyreporteachComponent implements OnInit {
 		const newDate = new Date();
 
 		for (let x = 0; x < this._ss.TeudotDetailsEach.length; x++) {
-			const order: OneAllOrder = {
-				Stock: this._ss.TeudotDetailsEach[x].Stock,
-				ProductId: this._ss.TeudotDetailsEach[x].ProductId,
-				Product_Name: this._ss.TeudotDetailsEach[x].Product_Name,
-				Price: this._ss.TeudotDetailsEach[x].Price,
-				PermPrice: this._ss.TeudotDetailsEach[x].PermPrice,
-				ItemPack: this._ss.TeudotDetailsEach[x].ItemPack,
-				TeudaQuantity: this._ss.TeudotDetailsEach[x].TeudaQuantity,
-				TeudaPackQuantity: this._ss.TeudotDetailsEach[x].TeudaPackQuantity,
-				TeudaBonusQuantity: this._ss.TeudotDetailsEach[x].TeudaBonusQuantity,
-				YehidotPrice: 0,
-				ArizotPrice: 0,
-				NetPrice: this._ss.TeudotDetailsEach[x].Price,
-				ItemBarcode: this._ss.TeudotDetailsEach[x].ItemBarcode,
-				TeudaItemRemark: this._ss.TeudotDetailsEach[x].TeudaItemRemark,
+			const original: Partial<Order> = this._ss.TeudotDetailsEach[x];
+			const order: Partial<Order> = {
+				Stock: original.Stock,
+				ProductId: original.ProductId,
+				Product_Name: original.Product_Name,
+				Price: original.Price,
+				PermPrice: original.PermPrice,
+				ItemPack: original.ItemPack,
+				TeudaQuantity: original.TeudaQuantity,
+				TeudaPackQuantity: original.TeudaPackQuantity,
+				TeudaBonusQuantity: original.TeudaBonusQuantity,
+				YehidotPrice: original.YehidotPrice || 0,
+				ArizotPrice: original.ArizotPrice || 0,
+				NetPrice: original.NetPrice || original.Price,
+				ItemBarcode: original.ItemBarcode,
+				TeudaItemRemark: original.TeudaItemRemark,
 				TeudaRemark: this.TeudotDetailsEach[x].TeudaRemark,
-				ChangePrice: this._ss.TeudotDetailsEach[x].ChangePrice,
-				ChangeDiscount: this._ss.TeudotDetailsEach[x].ChangeDiscount,
-				ItemPicName: this._ss.TeudotDetailsEach[x].ItemPicName,
-				BD: this._ss.TeudotDetailsEach[x].BD,
-				BP: this._ss.TeudotDetailsEach[x].BP,
-				BM: this._ss.TeudotDetailsEach[x].BM,
-				BS: this._ss.TeudotDetailsEach[x].BS,
-				MinPrice: this._ss.TeudotDetailsEach[x].MinPrice,
-				qt: this._ss.TeudotDetailsEach[x].qt,
-				PKD: this._ss.TeudotDetailsEach[x].PKD,
-				CPP: this._ss.TeudotDetailsEach[x].CPP,
+				ChangePrice: original.ChangePrice,
+				ChangeDiscount: original.ChangeDiscount,
+				ItemPicName: original.ItemPicName,
+				BD: original.BD,
+				BP: original.BP,
+				BM: original.BM,
+				BS: original.BS,
+				MinPrice: original.MinPrice,
+				qt: original.qt,
+				PKD: original.PKD,
+				CPP: original.CPP,
 				Ptve: this._ss.VersionNumber,
-				TeudaTotalRow: this._ss.TeudotDetailsEach[x].TeudaTotalRow,
+				TeudaTotalRow: original.TeudaTotalRow,
 				Duplicate: 'false',
 				DuplicateOrder: 'true',
-				IfChangePriceOrDisc: this._ss.TeudotDetailsEach[x].IfChangePriceOrDisc,
-				PriceInInput: this._ss.TeudotDetailsEach[x].Price,
+				IfChangePriceOrDisc: original.IfChangePriceOrDisc,
+				PriceInInput: original.Price,
 				TeudaNum: newDate.getTime() + '000' + this._ss.AgentIdConnected,
-				TeudaCreateDate: newDate,
+				TeudaCreateDate: newDate.toISOString(),
+				basePrice: original.basePrice || original.ShowPrice || original.PermPrice,
 			};
 
 			if (this._ss.CustomerInformation.CopyRemark === '1') {
-				order.TeudaRemark = this._ss.TeudotDetailsEach[x].TeudaRemark;
-				order.TeudaRemark1 = this._ss.TeudotDetailsEach[x].TeudaRemark1;
-				order.TeudaRemark2 = this._ss.TeudotDetailsEach[x].TeudaRemark2;
-				order.TeudaRemark3 = this._ss.TeudotDetailsEach[x].TeudaRemark3;
-				order.TeudaRemark4 = this._ss.TeudotDetailsEach[x].TeudaRemark4;
-				order.TeudaRemark5 = this._ss.TeudotDetailsEach[x].TeudaTotalSumBeforeVat;
+				order.TeudaRemark = original.TeudaRemark;
+				order.TeudaRemark1 = original.TeudaRemark1;
+				order.TeudaRemark2 = original.TeudaRemark2;
+				order.TeudaRemark3 = original.TeudaRemark3;
+				order.TeudaRemark4 = original.TeudaRemark4;
+				order.TeudaRemark5 = '' + original.TeudaTotalSumBeforeVat;
 
 				if (this._ss.CustomerInformation.CustNum == '61') {
 					order.TeudaRemark5 = this._ss.roundNumberTo2Decimals(+order.TeudaRemark5 / 0.7);
