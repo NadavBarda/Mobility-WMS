@@ -710,7 +710,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (!res.recordset) return resolve();
+								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
 
 								localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(res.recordset)));
 
@@ -727,7 +727,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (!res.recordset) return resolve();
+								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
 
 								localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
 
@@ -744,7 +744,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (!res.recordset || !res.recordset.length) return resolve();
+								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
 
 								localStorage.setItem('CustomerInformation', compress(JSON.stringify(res.recordset[0])));
 
@@ -778,7 +778,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (!res.recordset) return resolve();
+								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
 
 								this._ss.selectHearotForTeuda = res.recordset;
 
@@ -2721,6 +2721,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				if (this.alternativeProductCalculations) {
 					order.Price = order.ChangePrice = order.TeudaItemNetPrice = order.NetPrice;
 					order.TeudaPrice = order.basePriceInputted || order.basePrice || order.ShowPrice || order.PermPrice;
+					if (!order.TeudaItemNetPrice) {
+						console.log(order);
+						throw new Error('');
+					}
 				}
 			}
 

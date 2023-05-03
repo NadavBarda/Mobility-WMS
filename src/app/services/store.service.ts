@@ -84,7 +84,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V632.4';
+	VersionNumber = 'V632.5';
 
 	SaveTeudotDohot = null;
 
@@ -430,10 +430,10 @@ export class StoreService {
 
 	//get spec prices(19) ---> (מחירים מיוחדים)
 
-	GetAllPrices() {
-		const client = encodeURIComponent(this.OneClientInfo.ClientId);
+	GetAllPrices(client = this.OneClientInfo.ClientId) {
+		client = encodeURIComponent(client);
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/specprice/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
+		return this.get('mobil/user/specprice/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
 		// .pipe(timeout(10),catchError(e=>of(new HttpErrorResponse({error:'not found',status:404}))))
 	}
 

@@ -87,3 +87,5 @@ export class UtilService {
 }
 
 export type ExcelObject = { data: any[]; headers?: string[]; filename: string; extension: 'csv' | 'xlsx' };
+
+export class VoidProm extends Promise<void> {}
