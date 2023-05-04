@@ -1,0 +1,77 @@
+.bold {
+	font-weight: 700;
+}
+
+.grid {
+	display: grid;
+}
+
+.gap {
+	gap: 16px;
+}
+
+.rtl {
+	direction: rtl;
+}
+
+.fixed {
+	position: fixed;
+}
+
+.align {
+	&-center {
+		align-items: center;
+	}
+	&-start {
+		align-items: flex-start;
+	}
+	&-end {
+		align-items: flex-end;
+	}
+}
+
+.justify {
+	&-evenly {
+		justify-content: space-evenly;
+	}
+	&-between {
+		justify-content: space-between;
+	}
+	&-around {
+		justify-content: space-around;
+	}
+}
+
+.underline {
+	border-bottom: 1px solid black;
+}
+
+.fit-content {
+	height: fit-content;
+}
+
+.position-relative {
+	position: relative;
+}
+
+.clickable {
+	cursor: pointer;
+}
+
+.text-align-center {
+	text-align: center;
+}
+
+.flex {
+	display: flex;
+	&-column {
+		flex-direction: column;
+	}
+	&-wrap {
+		flex-wrap: wrap;
+	}
+}
+
+.no-scroll {
+	overflow: hidden;
+}

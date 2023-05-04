@@ -16,6 +16,7 @@ export class StockFlagComponent {
 	@Input() Admin: 'b2b' | 'b2bL' | 'b2bLM' | 'simple' | 'true' | 'false' | null;
 	@Input() showArrivalDate: boolean = true;
 	@Input() isB2BLeasing = false;
+	@Input() isMoveStockInline = false;
 
 	windowWidth = window.innerWidth;
 

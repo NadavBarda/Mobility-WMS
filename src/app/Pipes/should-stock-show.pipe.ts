@@ -1,5 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { AdminTypes } from '../Interfaces/users';
+import { StoreService } from '../services/store.service';
 
 type BelowStock = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -7,14 +8,15 @@ type BelowStock = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 	name: 'shouldStockShow',
 })
 export class ShouldStockShowPipe implements PipeTransform {
+	constructor(private _ss: StoreService) {}
+
 	transform(
 		value: BelowStock, // BS in products table SQL
-		HideStockParameterFromCUSTOMERSDB: '0' | '1' | '2' | '3' | '4' | '5' | '6' | undefined,
 		place: 'productPopup' | 'productBrowser' | 'StockToggle1' | 'StockToggle2',
 		showMlay?: boolean,
 		admin?: AdminTypes,
 	): boolean {
-		const HideStock = HideStockParameterFromCUSTOMERSDB;
+		const HideStock: '0' | '1' | '2' | '3' | '4' | '5' | '6' | undefined = this._ss.CustomerInformation.HideStock;
 		const isB2BAgent = admin && admin.includes('b2b');
 
 		if (admin === 'b2bL' || admin === 'b2bLM') return false;

@@ -190,51 +190,61 @@
 						></div>
 					</div>
 					<ng-container *ngIf="!isCatalogAgent">
-						<div class="filter-sort__row" *ngIf="windowWidth < 768" [ngClass]="{ 'filter-sort__row_active': filterSortActive }" (click)="showHideSortBlock(true); showHideDepartmentsPopup(true)">
-							<span class="filter-sort__row-name">מחלקות</span>
-							<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
-								<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
-							</div>
-						</div>
-						<div
-							class="filter-sort__row"
-							*ngIf="windowWidth < 768 && (!ItemExtraOne.length || (isB2BAgent && (_ss.CustomerInformation.ProductsFilterRow === '1' || _ss.CustomerInformation.ProductsFilterRow === '2')))"
-							(click)="handleFilterButton('popularOrAll')"
-						>
-							<span class="filter-sort__row-name">{{ LastBoughtOn ? (windowWidth < 900 ? 'מוצרים' : 'כל המוצרים') : 'פופולרי' }}</span>
-							<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
-								<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
-							</div>
-						</div>
-						<div class="filter-sort__row" *ngIf="windowWidth < 768 && isB2BAgent && _ss.CustomerInformation.ProductsFilterRow === '1' && !isCatalogAgent" (click)="SanenChecked('חדש')">
-							<span class="filter-sort__row-name">חדש</span>
-							<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
-								<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
-							</div>
-						</div>
-						<div class="filter-sort__row" *ngIf="windowWidth < 768 && isB2BAgent && _ss.CustomerInformation.ProductsFilterRow === '2'" (click)="handleFilterButton('basket')">
-							<span class="filter-sort__row-name">סל</span>
-							<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
-								<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
-							</div>
-						</div>
-						<div
-							class="filter-sort__row filter-sort__row_double"
-							*ngIf="windowWidth < 768 && (!isB2BAgent || (_ss.CustomerInformation.ProductsFilterRow !== '1' && _ss.CustomerInformation.ProductsFilterRow !== '2'))"
-						>
-							<div class="filter-sort__row-block" (click)="OpenSanen()" *ngIf="ItemExtraOne && ItemExtraOne.length">
-								<span class="filter-sort__row-name">סנן</span>
-								<div class="filter-sort__row-img image">
-									<img src="/assets/images/filters/filter.svg" alt="photo" />
+						<ng-container *ngIf="windowWidth < 768">
+							<div class="filter-sort__row" [ngClass]="{ 'filter-sort__row_active': filterSortActive }" (click)="showHideSortBlock(true); showHideDepartmentsPopup(true)">
+								<span class="filter-sort__row-name">מחלקות</span>
+								<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+									<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 								</div>
 							</div>
-							<div class="filter-sort__row-block filter-sort__row-block_active" [attr.data-show-before]="!!ItemExtraOne && !!ItemExtraOne.length" (click)="showHideSortPopup(true, 'remember')">
-								<span class="filter-sort__row-name">מיין</span>
-								<div class="filter-sort__row-img image">
-									<img src="/assets/images/filters/arrows.svg" alt="photo" />
+							<div
+								class="filter-sort__row"
+								*ngIf="!ItemExtraOne.length || (isB2BAgent && (_ss.CustomerInformation.ProductsFilterRow === '1' || _ss.CustomerInformation.ProductsFilterRow === '2'))"
+								(click)="handleFilterButton('popularOrAll')"
+							>
+								<span class="filter-sort__row-name">{{ LastBoughtOn ? (windowWidth < 900 ? 'מוצרים' : 'כל המוצרים') : 'פופולרי' }}</span>
+								<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+									<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 								</div>
 							</div>
-						</div>
+							<div class="filter-sort__row" *ngIf="isB2BAgent && _ss.CustomerInformation.ProductsFilterRow === '1' && !isCatalogAgent" (click)="SanenChecked('חדש')">
+								<span class="filter-sort__row-name">חדש</span>
+								<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+									<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
+								</div>
+							</div>
+							<div
+								class="filter-sort__row"
+								*ngIf="(windowWidth > 540 && !ItemExtraOne?.length) || (isB2BAgent && _ss.CustomerInformation.ProductsFilterRow === '2')"
+								(click)="handleFilterButton('basket')"
+							>
+								<span class="filter-sort__row-name">סל</span>
+								<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+									<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
+								</div>
+							</div>
+							<div
+								class="filter-sort__row filter-sort__row_double"
+								*ngIf="!isB2BAgent || (_ss.CustomerInformation.ProductsFilterRow !== '1' && _ss.CustomerInformation.ProductsFilterRow !== '2')"
+							>
+								<div class="filter-sort__row-block" (click)="OpenSanen()" *ngIf="ItemExtraOne && ItemExtraOne.length">
+									<span class="filter-sort__row-name">סנן</span>
+									<div class="filter-sort__row-img image">
+										<img src="/assets/images/filters/filter.svg" alt="photo" />
+									</div>
+								</div>
+								<div
+									class="filter-sort__row-block filter-sort__row-block_active"
+									[attr.data-show-before]="!!ItemExtraOne && !!ItemExtraOne.length"
+									(click)="showHideSortPopup(true, 'remember')"
+								>
+									<span class="filter-sort__row-name">מיין</span>
+									<div class="filter-sort__row-img image">
+										<img src="/assets/images/filters/arrows.svg" alt="photo" />
+									</div>
+								</div>
+							</div>
+						</ng-container>
 						<div class="filter-sort__box" *ngIf="windowWidth >= 768">
 							<div class="filter-sort__row" [ngClass]="{ 'filter-sort__row_active': filterSortActive }" (click)="showHideSortBlock(true); showHideDepartmentsPopup(true)">
 								<span class="filter-sort__row-name">מחלקות</span>
@@ -423,7 +433,7 @@
 												<div
 													class="order-product__item-count order-product__item-count_margin much-bigger-font"
 													(click)="openSelectMlay(i)"
-													*ngIf="ap.BS | shouldStockShow : HideStock : 'StockToggle1' : ShowMlay[i] : Admin"
+													*ngIf="ap.BS | shouldStockShow : 'StockToggle1' : ShowMlay[i] : Admin"
 												>
 													<div class="order-product__item-count">
 														<div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
@@ -432,7 +442,7 @@
 												<div
 													class="order-product__item-count order-product__item-count_margin much-bigger-font"
 													(click)="openSelectMlay(i)"
-													*ngIf="ap.BS | shouldStockShow : HideStock : 'StockToggle2' : ShowMlay[i] : Admin"
+													*ngIf="ap.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin"
 												>
 													<div class="order-product__item-count bigger-font">
 														<div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
@@ -442,10 +452,7 @@
 														</div>
 													</div>
 												</div>
-												<div
-													class="order-product__item-count order-product__item-count_margin much-bigger-font"
-													*ngIf="ap.BS | shouldStockShow : HideStock : 'productPopup' : false : Admin"
-												>
+												<div class="order-product__item-count order-product__item-count_margin much-bigger-font" *ngIf="ap.BS | shouldStockShow : 'productPopup' : false : Admin">
 													<div class="order-product__item-count bigger-font">
 														<div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
 														<div class="order-product__item-count-text">
@@ -458,7 +465,7 @@
 												</div>
 												<div
 													class="order-product__item-count order-product__item-count_margin much-bigger-font"
-													*ngIf="(ap.BS | shouldStockShow : HideStock : 'productPopup' : false : Admin) && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88"
+													*ngIf="(ap.BS | shouldStockShow : 'productPopup' : false : Admin) && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88"
 												>
 													<div class="order-product__item-count bigger-font">
 														<div class="order-product__item-count-info" appGetBackground [Stock]="ap.ItemExtra5">!</div>
@@ -897,7 +904,7 @@
 												<div
 													class="order-product__item-count order-product__item-count_margin much-bigger-font"
 													(click)="openSelectMlay(i)"
-													*ngIf="ap.BS | shouldStockShow : HideStock : 'StockToggle1' : ShowMlay[i] : Admin"
+													*ngIf="ap.BS | shouldStockShow : 'StockToggle1' : ShowMlay[i] : Admin"
 												>
 													<div class="order-product__item-count">
 														<div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
@@ -906,7 +913,7 @@
 												<div
 													class="order-product__item-count order-product__item-count_margin much-bigger-font"
 													(click)="openSelectMlay(i)"
-													*ngIf="ap.BS | shouldStockShow : HideStock : 'StockToggle2' : ShowMlay[i] : Admin"
+													*ngIf="ap.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin"
 												>
 													<div class="order-product__item-count bigger-font">
 														<div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
@@ -916,10 +923,7 @@
 														</div>
 													</div>
 												</div>
-												<div
-													class="order-product__item-count order-product__item-count_margin much-bigger-font"
-													*ngIf="ap.BS | shouldStockShow : HideStock : 'productPopup' : false : Admin"
-												>
+												<div class="order-product__item-count order-product__item-count_margin much-bigger-font" *ngIf="ap.BS | shouldStockShow : 'productPopup' : false : Admin">
 													<div class="order-product__item-count bigger-font">
 														<div class="order-product__item-count-info" appGetBackground [Stock]="ap.Stock">!</div>
 														<div class="order-product__item-count-text">
@@ -932,7 +936,7 @@
 												</div>
 												<div
 													class="order-product__item-count order-product__item-count_margin much-bigger-font"
-													*ngIf="(ap.BS | shouldStockShow : HideStock : 'productPopup' : false : Admin) && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88"
+													*ngIf="(ap.BS | shouldStockShow : 'productPopup' : false : Admin) && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88"
 												>
 													<div class="order-product__item-count bigger-font">
 														<div class="order-product__item-count-info" appGetBackground [Stock]="ap.ItemExtra5">!</div>
@@ -1694,7 +1698,7 @@
 								<div
 									class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
 									(click)="openSelectMlay(i)"
-									*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle1' : ShowMlay[i] : Admin"
+									*ngIf="product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[i] : Admin"
 								>
 									<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 								</div>
@@ -1704,7 +1708,7 @@
 									[ngClass]="{ 'justify-align-center': ('' + product.Stock).length < 5 }"
 									[style.padding]="('' + product.Stock).length < 5 ? '0px' : null"
 									(click)="openSelectMlay(i)"
-									*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle2' : ShowMlay[i] : Admin"
+									*ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin"
 								>
 									<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 									<!-- <div class="order-product__item-count-text">מלאי</div> -->
@@ -1717,7 +1721,7 @@
 									class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
 									[ngClass]="{ 'justify-align-center': ('' + product.Stock).length < 5 }"
 									[style.padding]="('' + product.Stock).length < 5 ? '0px' : null"
-									*ngIf="product.BS | shouldStockShow : HideStock : 'productBrowser' : false : Admin"
+									*ngIf="product.BS | shouldStockShow : 'productBrowser' : false : Admin"
 								>
 									<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 									<!-- <div class="order-product__item-count-text">מלאי</div> -->
@@ -2016,7 +2020,7 @@
 								<div
 									class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
 									(click)="openSelectMlay(i)"
-									*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle1' : ShowMlay[i] : Admin"
+									*ngIf="product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[i] : Admin"
 								>
 									<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 								</div>
@@ -2026,7 +2030,7 @@
 									[ngClass]="{ 'justify-align-center': ('' + product.Stock).length < 5 }"
 									[style.padding]="('' + product.Stock).length < 5 ? '0px' : null"
 									(click)="openSelectMlay(i)"
-									*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle2' : ShowMlay[i] : Admin"
+									*ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin"
 								>
 									<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 									<!-- <div class="order-product__item-count-text">מלאי</div> -->
@@ -2039,7 +2043,7 @@
 									class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
 									[ngClass]="{ 'justify-align-center': ('' + product.Stock).length < 5 }"
 									[style.padding]="('' + product.Stock).length < 5 ? '0px' : null"
-									*ngIf="product.BS | shouldStockShow : HideStock : 'productBrowser' : false : Admin"
+									*ngIf="product.BS | shouldStockShow : 'productBrowser' : false : Admin"
 								>
 									<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 									<!-- <div class="order-product__item-count-text">מלאי</div> -->
@@ -2316,7 +2320,7 @@
 									<div
 										class="order-product__item-count order-product__item-count_margin flex-column"
 										(click)="openSelectMlay(productsPerRowMedium * idx + +i)"
-										*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle1' : ShowMlay[productsPerRowMedium * idx + +i] : Admin"
+										*ngIf="product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[productsPerRowMedium * idx + +i] : Admin"
 									>
 										<div class="order-product__item-count margin-bottom">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
@@ -2344,7 +2348,7 @@
 									<div
 										class="order-product__item-count order-product__item-count_margin flex-column justify-align-center bigger-font"
 										(click)="openSelectMlay(productsPerRowMedium * idx + +i)"
-										*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle2' : ShowMlay[productsPerRowMedium * idx + +i] : Admin"
+										*ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[productsPerRowMedium * idx + +i] : Admin"
 									>
 										<div class="order-product__item-count margin-bottom">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
@@ -2375,7 +2379,7 @@
 									</div>
 									<div
 										class="order-product__item-count order-product__item-count_margin flex-column justify-align-center bigger-font"
-										*ngIf="product.BS | shouldStockShow : HideStock : 'productBrowser' : false : Admin"
+										*ngIf="product.BS | shouldStockShow : 'productBrowser' : false : Admin"
 									>
 										<div class="order-product__item-count margin-bottom">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
@@ -2718,7 +2722,7 @@
 										<div
 											class="order-product__item-count order-product__item-count_margin bigger-font"
 											(click)="openSelectMlay(2 * idx + +i)"
-											*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle1' : ShowMlay[2 * idx + +i] : Admin"
+											*ngIf="product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[2 * idx + +i] : Admin"
 										>
 											<div class="order-product__item-count">
 												<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
@@ -2727,7 +2731,7 @@
 										<div
 											class="order-product__item-count order-product__item-count_margin bigger-font"
 											(click)="openSelectMlay(2 * idx + +i)"
-											*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle2' : ShowMlay[2 * idx + +i] : Admin"
+											*ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[2 * idx + +i] : Admin"
 										>
 											<div class="order-product__item-count">
 												<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
@@ -2737,7 +2741,7 @@
 												</div>
 											</div>
 										</div>
-										<div class="order-product__item-count order-product__item-count_margin bigger-font" *ngIf="product.BS | shouldStockShow : HideStock : 'productBrowser' : false : Admin">
+										<div class="order-product__item-count order-product__item-count_margin bigger-font" *ngIf="product.BS | shouldStockShow : 'productBrowser' : false : Admin">
 											<div class="order-product__item-count">
 												<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 												<!-- <div class="order-product__item-count-text">מלאי</div> -->
@@ -2783,7 +2787,7 @@
 									<div
 										class="order-product__item-count order-product__item-count_margin bigger-font"
 										(click)="openSelectMlay(2 * idx + +i)"
-										*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle1' : ShowMlay[2 * idx + +i] : Admin"
+										*ngIf="product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[2 * idx + +i] : Admin"
 									>
 										<div class="order-product__item-count">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
@@ -2792,7 +2796,7 @@
 									<div
 										class="order-product__item-count order-product__item-count_margin bigger-font"
 										(click)="openSelectMlay(2 * idx + +i)"
-										*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle2' : ShowMlay[2 * idx + +i] : Admin"
+										*ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[2 * idx + +i] : Admin"
 									>
 										<div class="order-product__item-count">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
@@ -2802,7 +2806,7 @@
 											</div>
 										</div>
 									</div>
-									<div class="order-product__item-count order-product__item-count_margin bigger-font" *ngIf="product.BS | shouldStockShow : HideStock : 'productBrowser' : false : Admin">
+									<div class="order-product__item-count order-product__item-count_margin bigger-font" *ngIf="product.BS | shouldStockShow : 'productBrowser' : false : Admin">
 										<div class="order-product__item-count">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 											<!-- <div class="order-product__item-count-text">מלאי</div> -->
@@ -2932,7 +2936,7 @@
 									<div
 										class="order-product__item-count order-product__item-count_margin bigger-font"
 										(click)="openSelectMlay(3 * idx + +i)"
-										*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle1' : ShowMlay[3 * idx + +i] : Admin"
+										*ngIf="product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[3 * idx + +i] : Admin"
 									>
 										<div class="order-product__item-count">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
@@ -2941,7 +2945,7 @@
 									<div
 										class="order-product__item-count order-product__item-count_margin bigger-font"
 										(click)="openSelectMlay(3 * idx + +i)"
-										*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle2' : ShowMlay[3 * idx + +i] : Admin"
+										*ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[3 * idx + +i] : Admin"
 									>
 										<div class="order-product__item-count">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
@@ -2951,7 +2955,7 @@
 											</div>
 										</div>
 									</div>
-									<div class="order-product__item-count order-product__item-count_margin bigger-font" *ngIf="product.BS | shouldStockShow : HideStock : 'productBrowser' : false : Admin">
+									<div class="order-product__item-count order-product__item-count_margin bigger-font" *ngIf="product.BS | shouldStockShow : 'productBrowser' : false : Admin">
 										<div class="order-product__item-count">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 											<!-- <div class="order-product__item-count-text">מלאי</div> -->
@@ -3057,7 +3061,7 @@
 									<div
 										class="order-product__item-count order-product__item-count_margin bigger-font"
 										(click)="openSelectMlay(2 * idx + +i)"
-										*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle1' : ShowMlay[2 * idx + +i] : Admin"
+										*ngIf="product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[2 * idx + +i] : Admin"
 									>
 										<div class="order-product__item-count">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
@@ -3066,7 +3070,7 @@
 									<div
 										class="order-product__item-count order-product__item-count_margin bigger-font"
 										(click)="openSelectMlay(2 * idx + +i)"
-										*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle2' : ShowMlay[2 * idx + +i] : Admin"
+										*ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[2 * idx + +i] : Admin"
 									>
 										<div class="order-product__item-count">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
@@ -3076,7 +3080,7 @@
 											</div>
 										</div>
 									</div>
-									<div class="order-product__item-count order-product__item-count_margin bigger-font" *ngIf="product.BS | shouldStockShow : HideStock : 'productBrowser' : false : Admin">
+									<div class="order-product__item-count order-product__item-count_margin bigger-font" *ngIf="product.BS | shouldStockShow : 'productBrowser' : false : Admin">
 										<div class="order-product__item-count">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 											<!-- <div class="order-product__item-count-text">מלאי</div> -->
@@ -3094,7 +3098,7 @@
 				<!-- INLINE VIEW -->
 
 				<cdk-virtual-scroll-viewport
-					[itemSize]="alternativeInlineView ? 156 : 276"
+					[itemSize]="inlineUnder768Size"
 					class="example-viewport"
 					*ngIf="productType === viewTypes.Inline && windowWidth < 768 && SeeImagesGeneral === 0"
 					[style]="filterSortBlock ? 'top:253px' : ''"
@@ -3105,7 +3109,7 @@
 							*cdkVirtualFor="let product of AllProducts; let i = index"
 							[ngClass]="{
 								'main-background secondary-color': isAlternativeColors,
-								'without-quantities': alternativeInlineView
+								'without-quantities inline-under768-general0-smaller-height': alternativeInlineView
 							}"
 							style="touch-action: manipulation"
 							id="Product{{ product.ProductId }}"
@@ -3186,7 +3190,7 @@
 											fallbackSrc
 											alt="photo"
 											crossorigin
-											style="width: 100%; object-fit: contain; margin: auto"
+											style="width: 100%; height: 70px; object-fit: contain; margin: auto"
 										/>
 
 										<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" style="height: 100px; margin: auto; display: flex; justify-content: center">
@@ -3223,7 +3227,8 @@
 									class="order-product__item-price"
 									[ngClass]="{
 										'flex justify-evenly pad0': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88,
-										'without-quantities': alternativeInlineView
+										'without-quantities': alternativeInlineView,
+										'justify-around pad0': isMoveStockInline
 									}"
 									(click)="showPresentContent(i)"
 									*ngIf="_ss.OneClientInfo.DSP !== 2 && !isB2BLeasing"
@@ -3245,7 +3250,8 @@
 										class="order-product__item-count order-product__item-count_margin bigger-font"
 										(click)="openSelectMlay(i)"
 										[ShowMlay]="ShowMlay[i]"
-										*ngIf="(_ss.CustomerInformation.ShowInlineProduct === '1' || _ss.CustomerInformation.ShowInlineProduct === '2') && !isB2BLeasing"
+										[isMoveStockInline]="isMoveStockInline"
+										*ngIf="((_ss.CustomerInformation.ShowInlineProduct === '1' || _ss.CustomerInformation.ShowInlineProduct === '2') && !isB2BLeasing) || isMoveStockInline"
 									></app-stock-flag>
 								</div>
 							</div>
@@ -3282,7 +3288,7 @@
 										class="order-product__item-count order-product__item-count_margin bigger-font"
 										(click)="openSelectMlay(i)"
 										[ShowMlay]="ShowMlay[i]"
-										*ngIf="_ss.CustomerInformation.CustSeeArizot !== '2' && !isB2BLeasing"
+										*ngIf="_ss.CustomerInformation.CustSeeArizot !== '2' && !isB2BLeasing && !isMoveStockInline"
 									></app-stock-flag>
 								</div>
 
@@ -3867,7 +3873,7 @@
 								<div
 									class="order-product__item-info-count order-product__item-info-count_center bigger-font"
 									(click)="openSelectMlay(i)"
-									*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle1' : ShowMlay[i] : Admin"
+									*ngIf="product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[i] : Admin"
 								>
 									<div class="order-product__item-count">
 										<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
@@ -3877,7 +3883,7 @@
 								<div
 									class="order-product__item-info-count order-product__item-info-count_center bigger-font"
 									(click)="openSelectMlay(i)"
-									*ngIf="product.BS | shouldStockShow : HideStock : 'StockToggle2' : ShowMlay[i] : Admin"
+									*ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin"
 								>
 									<div class="order-product__item-count">
 										<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
@@ -3888,10 +3894,7 @@
 									</div>
 								</div>
 
-								<div
-									class="order-product__item-info-count order-product__item-info-count_center bigger-font"
-									*ngIf="product.BS | shouldStockShow : HideStock : 'productBrowser' : false : Admin"
-								>
+								<div class="order-product__item-info-count order-product__item-info-count_center bigger-font" *ngIf="product.BS | shouldStockShow : 'productBrowser' : false : Admin">
 									<div class="order-product__item-count">
 										<div class="order-product__item-count-info" appGetBackground [Stock]="product.Stock">!</div>
 										<div class="order-product__item-count-text">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : '' }}</div>

@@ -32,7 +32,16 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 	hasAllocations = false;
 
-	endpointArray = ['/mobil/reports/get-agent-sales', '/mobil/reports/hasBrands', '/mobil/reports/daily-invoices', '/mobil/reports/get-allocations/admin', '/mobil/user/adminhistory-undelivered/1'];
+	hasAgentGvia = false;
+
+	endpointArray = [
+		'/mobil/reports/get-agent-sales',
+		'/mobil/reports/hasBrands',
+		'/mobil/reports/daily-invoices',
+		'/mobil/reports/get-allocations/admin',
+		'/mobil/user/adminhistory-undelivered/1',
+		'/mobil/debt/agent-gvia',
+	];
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);
@@ -52,18 +61,24 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
-		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered]) => {
+		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered, agentGvia]) => {
 			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
 			if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
 			if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === 400) this.hasInvoiceQuery = true;
 			if (undelivered.status === 'fulfilled' && undelivered.value.ok) this.hasUndeliveredEndpoint = true;
 
 			if (allocations.status === 'fulfilled' && allocations.value.ok) {
-				console.log('object');
 				allocations.value.json().then(bod => {
-					console.log({ bod });
 					if (bod.recordset[0].res === 1) {
 						this.hasAllocations = true;
+					}
+				});
+			}
+
+			if (agentGvia.status === 'fulfilled' && agentGvia.value.ok) {
+				agentGvia.value.json().then(bod => {
+					if (bod.recordset[0].res === 1) {
+						this.hasAgentGvia = true;
 					}
 				});
 			}
