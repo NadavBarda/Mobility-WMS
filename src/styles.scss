@@ -98,9 +98,7 @@ button {
 //   }
 // }
 
-.no-scroll {
-  overflow: hidden;
-}
+
 
 .order-popup__content {
   overflow: auto;
@@ -140,21 +138,6 @@ a {
   visibility: hidden;
 }
 
-.text-align-center {
-  text-align: center;
-}
-
-.flex {
-  display: flex;
-}
-
-.flex-column {
-  flex-direction: column;
-}
-
-.flex-wrap {
-  flex-wrap: wrap;
-}
 
 .s-gap {
   gap: 1em;
@@ -1603,9 +1586,7 @@ a {
   box-shadow: 0 0 4px 2px black;
 }
 
-.clickable {
-  cursor: pointer;
-}
+
 
 .hamburger-button {
   background: transparent;
@@ -1679,9 +1660,7 @@ a {
   display: block;
 }
 
-.position-relative {
-  position: relative;
-}
+
 
 .valid {
   &-color {
@@ -1723,24 +1702,8 @@ a {
   }
 }
 
-.underline {
-  border-bottom: 1px solid black
-}
-
-.fit-content {
-  height: fit-content;
-}
-
 .drop-shadow {
   filter: drop-shadow(2px 4px 6px black);
-}
-
-.justify-evenly {
-  justify-content: space-evenly;
-}
-
-.justify-between {
-  justify-content: space-between;
 }
 
 snack-bar-container.snack-bar {
@@ -1752,30 +1715,7 @@ snack-bar-container.snack-bar {
   }
 }
 
-.bold {
-  font-weight: 700;
-}
 
-.grid {
-  display: grid;
-}
-
-.gap {
-  gap: 16px
-}
-
-.rtl {
-  direction: rtl;
-}
-
-
-.fixed {
-  position: fixed;
-}
-
-.align-center{
-  align-items:center
-}
 
 .report-dashboard {
   & .container {

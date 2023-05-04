@@ -155,10 +155,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	// Template Variables
 	alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
+	isMoveStockInline = this.windowWidth > 500 && this._ss.CustomerInformation.ShowInlineProduct === '3';
 	isAlternativeColors = false;
 	isAlternativeShowProduct = this._ss.CustomerInformation.ShowProduct && ['7', '8', '9', '10'].includes(this._ss.CustomerInformation.ShowProduct);
 	smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
 	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 253.97 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+	inlineUnder768Size = this.alternativeInlineView ? 150 : 288;
 	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 
 	// StoreService Locals
@@ -1092,9 +1094,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 								this.performance.push({ name: 'before filter', time: performance.now() });
 
-								if (this._ss.CustomerInformation.GetByMainCustID === '1' && this._ss.OneClientInfo.MainCustID && this._ss.OneClientInfo.MainCustID !== '0') {
+								if ((this._ss.CustomerInformation.GetByMainCustID === '1' || !environment.production) && this._ss.OneClientInfo.MainCustID && this._ss.OneClientInfo.MainCustID !== '0') {
 									console.log('before prom', performance.now());
-									await new VoidProm(resolve => {
+									await new Promise<void>(resolve => {
 										this._ss.GetAllPrices(this._ss.OneClientInfo.MainCustID).subscribe({
 											next: res => {
 												try {
@@ -1105,7 +1107,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 														return prev;
 													}, new Map());
 
-													console.log({ productsMap });
+													const arr = [];
 
 													for (const product of res.recordset) {
 														let prodInMap = productsMap.has((product as any).ProductId);
@@ -1116,11 +1118,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 																prodInMap[entry[0]] = entry[1];
 															}
 														} else {
-															productsMap.set((product as any).ProductId, product);
+															arr.push(product);
+															if (this.OnlyRespondVAllProducts.length) {
+																this.OnlyRespondVAllProducts.push(product);
+															}
+
+															if (this.SaveSectionSearch.length) {
+																this.SaveSectionSearch.push(product);
+															}
+															this.AllProducts.push(product);
 														}
 													}
 
-													this.AllProductsSearch = this.AllProducts = [...productsMap.values()];
+													this.AllProductsSearch = [...productsMap.values(), ...arr];
 												} catch (error) {}
 												resolve();
 											},
