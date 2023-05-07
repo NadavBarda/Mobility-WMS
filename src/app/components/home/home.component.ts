@@ -139,7 +139,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 			}
 		}
 
-		if (this._ss.CustomerInformation?.MainColor && this._ss.CustomerInformation.MainColor !== '#f65944') {
+		if (this._ss.CustomerInformation?.MainColor && this._ss.CustomerInformation.MainColor.toLowerCase() !== '#f65944') {
 			const root: HTMLElement = document.querySelector(':root');
 
 			if (root) {

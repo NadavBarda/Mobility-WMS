@@ -5,7 +5,8 @@
 			'main-content_active': _ss.burgerMenu,
 			'main-content_no-scroll': _ss.burgerMenuNoScroll
 		}"
-		(click)="_ss.closeMenu()">
+		(click)="_ss.closeMenu()"
+	>
 		<!-- global markup for header -->
 		<header class="header header_white">
 			<div class="content">
@@ -49,27 +50,22 @@
 					<div
 						class="report-dashboard__item report-dashboard__item_products col"
 						(click)="router.navigate(['dohot-teudot-undelivered'])"
-						*ngIf="hasUndeliveredEndpoint && !_ss.blockPaths['dohot-teudot-undelivered']">
+						*ngIf="hasUndeliveredEndpoint && !_ss.blockPaths['dohot-teudot-undelivered']"
+					>
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
 						</div>
 						<span class="report-dashboard__item-text">תעודות שלא סופקו</span>
 					</div>
 
-					<div
-						class="report-dashboard__item report-dashboard__item_products col"
-						(click)="router.navigate(['dohot-bizoim-gvia'])"
-						*ngIf="!_ss.blockPaths['dohot-bizoim-gvia']">
+					<div class="report-dashboard__item report-dashboard__item_products col" (click)="router.navigate(['dohot-bizoim-gvia'])" *ngIf="!_ss.blockPaths['dohot-bizoim-gvia']">
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
 						</div>
 						<span class="report-dashboard__item-text">ביצועים גבייה</span>
 					</div>
 
-					<div
-						class="report-dashboard__item report-dashboard__item_products col"
-						(click)="router.navigate(['dohot-bizoim-azmanot'])"
-						*ngIf="!_ss.blockPaths['dohot-bizoim-azmanot']">
+					<div class="report-dashboard__item report-dashboard__item_products col" (click)="router.navigate(['dohot-bizoim-azmanot'])" *ngIf="!_ss.blockPaths['dohot-bizoim-azmanot']">
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
 						</div>
@@ -79,7 +75,8 @@
 					<div
 						class="report-dashboard__item report-dashboard__item_products col"
 						*ngIf="hasBrandsTablesAndQuery && !_ss.blockPaths['reports/brands']"
-						(click)="router.navigate(['reports','brands'])">
+						(click)="router.navigate(['reports', 'brands'])"
+					>
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
 						</div>
@@ -89,7 +86,8 @@
 					<div
 						class="report-dashboard__item report-dashboard__item_products col"
 						*ngIf="canProduceReclamationOrders && !_ss.blockPaths['dohot-bizoim-azmanot-reclamations']"
-						(click)="router.navigate(['dohot-bizoim-azmanot-reclamations'])">
+						(click)="router.navigate(['dohot-bizoim-azmanot-reclamations'])"
+					>
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
 						</div>
@@ -99,7 +97,8 @@
 					<div
 						class="report-dashboard__item report-dashboard__item_products col"
 						*ngIf="(_ss.CustomerInformation.B2BOptions === '1' || _ss.CustomerInformation.B2BOptions === '2') && !_ss.blockPaths['dohot-bizoim-azmanot-b2b-only']"
-						(click)="router.navigate(['dohot-bizoim-azmanot-b2b-only'])">
+						(click)="router.navigate(['dohot-bizoim-azmanot-b2b-only'])"
+					>
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
 						</div>
@@ -108,7 +107,8 @@
 					<div
 						class="report-dashboard__item report-dashboard__item_products col"
 						(click)="router.navigate(['dohot-agent-categories-performance'])"
-						*ngIf="_ss.CustomerInformation.CustChange3 == '1' && !_ss.blockPaths['dohot-agent-categories-performance']">
+						*ngIf="_ss.CustomerInformation.CustChange3 === '1' && !_ss.blockPaths['dohot-agent-categories-performance']"
+					>
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
 						</div>
@@ -117,7 +117,8 @@
 					<div
 						class="report-dashboard__item report-dashboard__item_products col"
 						(click)="router.navigate(['dohot-bizoim-yaadim'])"
-						*ngIf="_ss.CustomerInformation.CustChange7 == '1' && !_ss.blockPaths['dohot-bizoim-yaadim']">
+						*ngIf="_ss.CustomerInformation.CustChange7 === '1' && !_ss.blockPaths['dohot-bizoim-yaadim']"
+					>
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
 						</div>
@@ -125,8 +126,9 @@
 					</div>
 					<div
 						class="report-dashboard__item report-dashboard__item_products col"
-						(click)="router.navigate(['reports','group-sales'])"
-						*ngIf="(_ss.CustomerInformation.ReportsOptions === '1' || _ss.CustomerInformation.ReportsOptions === '3') && !_ss.blockPaths['reports/group-sales']">
+						(click)="router.navigate(['reports', 'group-sales'])"
+						*ngIf="(_ss.CustomerInformation.ReportsOptions === '1' || _ss.CustomerInformation.ReportsOptions === '3') && !_ss.blockPaths['reports/group-sales']"
+					>
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
 						</div>
@@ -135,7 +137,8 @@
 					<div
 						class="report-dashboard__item report-dashboard__item_products col"
 						(click)="router.navigate(['dashboard-receipts-agent'])"
-						*ngIf="(_ss.CustomerInformation.CanProduceReceipt == '1' || _ss.CustomerInformation.CanProduceReceipt == '2') && !_ss.blockPaths['dashboard-receipts-agent']">
+						*ngIf="(_ss.CustomerInformation.CanProduceReceipt === '1' || _ss.CustomerInformation.CanProduceReceipt === '2') && !_ss.blockPaths['dashboard-receipts-agent']"
+					>
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
 						</div>
@@ -143,21 +146,26 @@
 					</div>
 					<div
 						class="report-dashboard__item report-dashboard__item_products col"
-						(click)="router.navigate(['reports','agent-sales-products-quantities'])"
-						*ngIf="hasAgentSalesProductsQuantitiesDates && !_ss.blockPaths['reports/agent-sales-products-quantities']">
+						(click)="router.navigate(['reports', 'agent-sales-products-quantities'])"
+						*ngIf="hasAgentSalesProductsQuantitiesDates && !_ss.blockPaths['reports/agent-sales-products-quantities']"
+					>
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
 						</div>
 						<span class="report-dashboard__item-text">ביצועים מכירות לפי פריטים</span>
 					</div>
-					<div
-						class="report-dashboard__item report-dashboard__item_products col"
-						(click)="router.navigate(['activ'])"
-						*ngIf="!_ss.blockPaths['activ']">
+					<div class="report-dashboard__item report-dashboard__item_products col" (click)="router.navigate(['activ'])" *ngIf="!_ss.blockPaths['activ']">
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
 						</div>
 						<span class="report-dashboard__item-text">ביקורים</span>
+					</div>
+
+					<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="hasAgentGvia && !_ss.blockPaths['agent-gvia']" (click)="router.navigate(['agent-gvia'])">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">ביצועים גבייה</span>
 					</div>
 				</div>
 			</div>
@@ -177,7 +185,8 @@
 						crossorigin="anonymous"
 						alt="mobility"
 						class="company-logo__image"
-						onerror="this.onerror=null; this.src='/assets/images/logo.svg'" />
+						onerror="this.onerror=null; this.src='/assets/images/logo.svg'"
+					/>
 				</div>
 				<div class="main-menu__logo-col">
 					<div class="main-menu__logo-col-title">{{ this._ss.UserNameConnected }}</div>

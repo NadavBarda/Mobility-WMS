@@ -111,6 +111,8 @@ import { FilterArrayPipe } from './Pipes/filter-array.pipe';
 import { BaseComponent } from './components/base-component/base.component';
 import { ReportTableComponent } from './components/report-table/report-table.component';
 import { AlertManagerComponent } from './components/alert-manager/alert-manager.component';
+import { AgentGviaComponent } from './components/agent-gvia/agent-gvia.component';
+import { MsgTypeTextPipe } from './Pipes/msg-type-text.pipe';
 
 @NgModule({
 	declarations: [
@@ -212,6 +214,8 @@ import { AlertManagerComponent } from './components/alert-manager/alert-manager.
 		BaseComponent,
 		ReportTableComponent,
   AlertManagerComponent,
+  AgentGviaComponent,
+  MsgTypeTextPipe,
 	],
 	imports: [
 		BrowserModule,

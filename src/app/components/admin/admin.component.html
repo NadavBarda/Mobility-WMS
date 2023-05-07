@@ -72,7 +72,7 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_products col"
 							*ngIf="_ss.CustomerInformation.ReportsOptions === '2' || _ss.CustomerInformation.ReportsOptions === '3'"
-							(click)="router.navigate(['reports','sales-vs-returns'])"
+							(click)="router.navigate(['reports', 'sales-vs-returns'])"
 						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
@@ -246,6 +246,20 @@
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">הקצאות סוכנים</span>
+						</div>
+
+						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['agent-gvia'])" *ngIf="hasAgentGvia">
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">ביצועי גבייה</span>
+						</div>
+
+						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['admin', 'manage-alerts'])" *ngIf="hasAlerts">
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">ניהול התראות</span>
 						</div>
 					</div>
 				</ng-template>

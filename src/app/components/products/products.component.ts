@@ -841,8 +841,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 								console.log({ _ssSpecPriceSs: this._ss.SpecPriceSs, AllProductsSearch: this.AllProductsSearch });
 
-								console.log(this.AllProductsSearch.filter(item => item.BP || item.BD || item.BB));
-
 								console.log({ UnBlockQty: this._ss.CustomerInformation.UnBlockQty, doctype: this._ss.DocType });
 
 								// Order of products is important
@@ -1094,9 +1092,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 								this.performance.push({ name: 'before filter', time: performance.now() });
 
-								if ((this._ss.CustomerInformation.GetByMainCustID === '1' || !environment.production) && this._ss.OneClientInfo.MainCustID && this._ss.OneClientInfo.MainCustID !== '0') {
+								if (this._ss.CustomerInformation.GetByMainCustID === '1' && this._ss.OneClientInfo.MainCustID && this._ss.OneClientInfo.MainCustID !== '0') {
+									this.isLoadingPopupOpen = true;
+
 									console.log('before prom', performance.now());
 									await new Promise<void>(resolve => {
+										const isOnlyVProductsLength = !!this.OnlyRespondVAllProducts.length;
+										const isSaveSectionLength = !!this.SaveSectionSearchOnlySpecPricessOrderByDate.length;
 										this._ss.GetAllPrices(this._ss.OneClientInfo.MainCustID).subscribe({
 											next: res => {
 												try {
@@ -1119,27 +1121,31 @@ export class ProductsComponent implements OnInit, OnDestroy {
 															}
 														} else {
 															arr.push(product);
-															if (this.OnlyRespondVAllProducts.length) {
+															if (isOnlyVProductsLength) {
 																this.OnlyRespondVAllProducts.push(product);
 															}
 
-															if (this.SaveSectionSearch.length) {
-																this.SaveSectionSearch.push(product);
+															if (isSaveSectionLength) {
+																this.SaveSectionSearchOnlySpecPricessOrderByDate.push(product);
 															}
 															this.AllProducts.push(product);
 														}
 													}
 
 													this.AllProductsSearch = [...productsMap.values(), ...arr];
-												} catch (error) {}
+												} catch (error) {
+													console.log(error);
+												}
 												resolve();
 											},
-											error: () => {
+											error: e => {
+												console.log(e);
 												resolve();
 											},
 										});
 									});
 									console.log('after prom', performance.now());
+									this.isLoadingPopupOpen = false;
 								}
 								setTimeout(() => {
 									console.log('before init', performance.now());
