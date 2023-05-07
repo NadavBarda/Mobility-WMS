@@ -3109,7 +3109,8 @@
 							*cdkVirtualFor="let product of AllProducts; let i = index"
 							[ngClass]="{
 								'main-background secondary-color': isAlternativeColors,
-								'without-quantities inline-under768-general0-smaller-height': alternativeInlineView
+								'without-quantities inline-under768-general0-smaller-height': alternativeInlineView,
+								'inline-under768-general0-opened': product.present?.showContent
 							}"
 							style="touch-action: manipulation"
 							id="Product{{ product.ProductId }}"
@@ -4175,8 +4176,8 @@
 				</div>
 			</div>
 
-			<ng-template #b2bBlock *ngIf="!isCatalogAgent">
-				<div class="main-menu__row">
+			<ng-template #b2bBlock>
+				<div class="main-menu__row" *ngIf="!isCatalogAgent">
 					<!-- <div class="main-menu__col" (click)="BackToClients()">
 						<div class="main-menu__col-icon image">
 						<img src="/assets/images/burger/icon-person.svg" alt="icon" />

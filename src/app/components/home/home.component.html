@@ -252,15 +252,17 @@
 							<div class="main-menu__col-icon image">
 								<img src="/assets/images/burger/icon-person.svg" alt="icon" />
 							</div>
-							<div class="main-menu__col-title">לקוחות</div>
+							<div class="main-menu__col-title">{{ isB2BAgent ? 'הזמנה' : 'לקוחות' }}</div>
 						</div>
-						<div class="main-menu__border" *ngIf="!isB2BAgent"></div>
-						<div class="main-menu__col" (click)="MoveToDohot()" *ngIf="!isB2BAgent && Admin !== 'simple'">
-							<div class="main-menu__col-icon image">
-								<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
+						<ng-container *ngIf="!isB2BAgent && Admin !== 'simple'">
+							<div class="main-menu__border"></div>
+							<div class="main-menu__col" (click)="MoveToDohot()">
+								<div class="main-menu__col-icon image">
+									<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
+								</div>
+								<div class="main-menu__col-title">דוחות</div>
 							</div>
-							<div class="main-menu__col-title">דוחות</div>
-						</div>
+						</ng-container>
 					</div>
 					<div class="main-menu__border" *ngIf="!isB2BAgent"></div>
 					<div class="main-menu__row" *ngIf="!isB2BAgent">
