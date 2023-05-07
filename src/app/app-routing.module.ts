@@ -68,6 +68,7 @@ import { ReportTableComponent } from './components/report-table/report-table.com
 import { CanEnterPageGuard } from './Guards/can-enter-page.guard';
 import { environment } from 'src/environments/environment';
 import { AlertManagerComponent } from './components/alert-manager/alert-manager.component';
+import { AgentGviaComponent } from './components/agent-gvia/agent-gvia.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -100,6 +101,7 @@ const routes: Routes = [
 	{ path: 'admin-dohot-products', component: AdmindohotproductsComponent },
 	{ path: 'admin-manage-company', component: AdminManageCompanyComponent },
 	{ path: 'admin-reports-company', component: AdminReportsCompanyComponent },
+	{ path: 'agent-gvia', component: AgentGviaComponent },
 	{ path: 'barcode-reader', component: BarcodeReaderComponent },
 	{ path: 'bizoim-lekohot-year', component: BizoimlekohotyearComponent },
 	{ path: 'bizoim-lekohot-year-admin', component: BizoimlekohotyearComponent },

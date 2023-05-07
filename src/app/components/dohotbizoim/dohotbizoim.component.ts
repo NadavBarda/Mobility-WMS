@@ -1,72 +1,75 @@
 import { Component, OnInit, Inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from "@angular/router"
+import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
+import { environment } from 'src/environments/environment';
 
 @Component({
-  selector: 'app-dohotbizoim',
-  templateUrl: './dohotbizoim.component.html',
-  styleUrls: ['./dohotbizoim.component.scss']
+	selector: 'app-dohotbizoim',
+	templateUrl: './dohotbizoim.component.html',
+	styleUrls: ['./dohotbizoim.component.scss'],
 })
 export class DohotbizoimComponent extends BaseComponent implements OnInit {
+	constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder) {
+		super(_ss);
+	}
 
-  constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder) {
-    super(_ss)
-   }
+	hasAgentSalesProductsQuantitiesDates = false;
 
-  hasAgentSalesProductsQuantitiesDates = false;
+	canProduceReclamationOrders = this._ss.AgentIdConnected === '8011' && this._ss.CustomerInformation.CustNum === '10093' ? true : false;
 
-  canProduceReclamationOrders = this._ss.AgentIdConnected === '8011' && this._ss.CustomerInformation.CustNum === '10093' ? true : false;
-
-  hasBrandsTablesAndQuery = false;
+	hasBrandsTablesAndQuery = false;
 
 	hasUndeliveredEndpoint = false;
 
-  async ngOnInit() {
+	hasAgentGvia = false;
 
-    window.scrollTo(0, 0);
+	endpointArray = ['/mobil/reports/get-agent-sales', '/mobil/reports/hasBrands', '/mobil/user/agenthistory-undelivered/1', '/mobil/debt/agent-gvia'];
 
-    const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`)
-    if (res.status === 400){
-      this.hasAgentSalesProductsQuantitiesDates = true;
-    }
+	async ngOnInit() {
+		window.scrollTo(0, 0);
 
-    const res2 = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/hasBrands`)
-    if (res2.ok){
-      this.hasBrandsTablesAndQuery = true;
-    }
+		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
+		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, undelivered, agentGvia]) => {
+			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
+			if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
+			if (undelivered.status === 'fulfilled' && undelivered.value.ok) this.hasUndeliveredEndpoint = true;
 
-		const res3 = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/user/agenthistory-undelivered/1?checkIfExistsInIndex=true`);
-		if (res3.ok) {
-			this.hasUndeliveredEndpoint = true;
-		}
+			if (agentGvia.status === 'fulfilled' && agentGvia.value.ok) {
+				agentGvia.value.json().then(bod => {
+					if (bod.recordset[0].res === 1) {
+						this.hasAgentGvia = true;
+					}
+				});
+			}
+			if (!environment.production) {
+				this.hasAgentGvia = true;
+			}
+		});
+	}
 
-  }
+	public MoveToClients() {
+		this.router.navigate(['clients']);
+	}
 
-  public MoveToClients() {
-    this.router.navigate(['clients'])
-  }
+	public BackToHome() {
+		this.router.navigate(['home']);
+	}
 
-  public BackToHome() {
-    this.router.navigate(['home'])
-  }
+	history = history;
 
-  history = history
+	toogleInput = false;
+	showFilterPopup = false;
+	searchActive = false;
+	showHideFilterPopup(value): void {
+		this.showFilterPopup = value;
+	}
 
-
-  toogleInput = false;
-  showFilterPopup = false;
-  searchActive = false;
-  showHideFilterPopup(value): void {
-    this.showFilterPopup = value;
-  }
-
-  searchFocus(value): void {
-    this.searchActive = value;
-  }
-
+	searchFocus(value): void {
+		this.searchActive = value;
+	}
 }

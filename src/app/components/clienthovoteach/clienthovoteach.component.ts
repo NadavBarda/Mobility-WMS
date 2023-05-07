@@ -1,22 +1,21 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from "@angular/router"
+import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { Location } from '@angular/common';
 
 @Component({
-  selector: 'app-clienthovoteach',
-  templateUrl: './clienthovoteach.component.html',
-  styleUrls: ['./clienthovoteach.component.scss']
+	selector: 'app-clienthovoteach',
+	templateUrl: './clienthovoteach.component.html',
+	styleUrls: ['./clienthovoteach.component.scss'],
 })
 export class ClienthovoteachComponent implements OnInit {
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location) {}
 
-  constructor(public _ss:StoreService,public router:Router,public _fb:FormBuilder, public _location:Location) { }
+	public form: FormGroup;
+	public EachClientEachHov = this._ss.EachClientEachHov;
 
-  public form:FormGroup
-  public EachClientEachHov = this._ss.EachClientEachHov
-
-  OneClientInfo = this._ss.OneClientInfo;
+	OneClientInfo = this._ss.OneClientInfo;
 
 	addressToDisplay =
 		this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
@@ -34,98 +33,91 @@ export class ClienthovoteachComponent implements OnInit {
 
 	clientHasEmail = false;
 
-	windowWidth =  window.innerWidth;
+	windowWidth = window.innerWidth;
 
 	emailRadios = new FormControl(false);
 	emailInput = new FormControl('', [Validators.required]);
 
-  public Admin
+	public Admin;
 
+	ngOnInit(): void {
+		window.scrollTo(0, 0);
 
-  ngOnInit(): void {
+		if (localStorage.getItem('Admin') !== null) {
+			this.Admin = localStorage.getItem('Admin');
+		}
 
-    window.scrollTo(0,0);
+		if (this._ss.CustNum === '10152.1') {
+			this._ss.SeeArizot = false;
+		}
 
-    if(localStorage.getItem("Admin")!==null){
-      this.Admin = localStorage.getItem("Admin")
-    }
+		if (this._ss.OneClientInfo === null) {
+			this.router.navigate(['clients']);
+		}
 
-    if(this._ss.CustNum === "10152.1"){
-      this._ss.SeeArizot = false
-    }
+		console.log({ OneClientInfoDebt: this._ss.OneClientInfoDebt });
+		console.log({ EachClientEachHov: this.EachClientEachHov });
 
-    if(this._ss.OneClientInfo === null){
-      this.router.navigate(['clients'])
-    }
+		if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('4')) {
+			this._ss.checkIfPDFExistInServer(this.pdfFolderLookup, this.EachClientEachHov?.[0]?.DocPicName).subscribe({
+				next: (value: any) => {
+					this.doesPDFExistInServer = true;
+					this.pdfFilepath = this.formatStringWithEncodedSlashes(value.pdf);
+				},
+			});
+		}
 
-    console.log({OneClientInfoDebt:this._ss.OneClientInfoDebt})
-    console.log({EachClientEachHov:this.EachClientEachHov});
+		this.form = this._fb.group({
+			Client_Name: ['', Validators.required],
+			Product_Name: ['', Validators.required],
+			Amount: ['', Validators.required],
+			Arizot: ['', Validators.required],
+			OrderBy: ['', Validators.required],
+			OrderByProducts: ['', Validators.required],
+			HearaForOrder: ['', Validators.required],
+			Anaha: ['', Validators.required],
+			Ahozim: ['', Validators.required],
+			TotalPrecentAllOrderSum: ['', Validators.required],
+			OrderType: ['', Validators.required],
+			OrderTypeBack: ['', Validators.required],
+			HearaForOrderProduct: ['', Validators.required],
+			AspakaDateForOrder: ['', Validators.required],
+			bonus: ['', Validators.required],
+			MahlakotType: ['', Validators.required],
+		});
 
-    if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('4')) {
-      this._ss.checkIfPDFExistInServer(this.pdfFolderLookup, this.EachClientEachHov?.[0]?.DocPicName).subscribe({
-        next: (value: any) => {
-          this.doesPDFExistInServer = true;
-          this.pdfFilepath = this.formatStringWithEncodedSlashes(value.pdf);
-        },
-      });
-    }
+		// console.log({hovot:this._ss.OneClientInfoDebt});
+	}
 
+	public BackToClientHovot() {
+		// this.router.navigate(['clienthovot'])
+		history.back();
+	}
 
-    this.form = this._fb.group({
-      Client_Name:["",Validators.required],
-      Product_Name:["",Validators.required],
-      Amount:["",Validators.required],
-      Arizot:["",Validators.required],
-      OrderBy:["",Validators.required],
-      OrderByProducts:["",Validators.required],
-      HearaForOrder:["",Validators.required],
-      Anaha:["",Validators.required],
-      Ahozim:["",Validators.required],
-      TotalPrecentAllOrderSum:["",Validators.required],
-      OrderType:["",Validators.required],
-      OrderTypeBack:["",Validators.required],
-      HearaForOrderProduct:["",Validators.required],
-      AspakaDateForOrder:["",Validators.required],
-      bonus:["",Validators.required],
-      MahlakotType:["",Validators.required],
+	formatStringWithEncodedSlashes(str: string) {
+		return str.replace(/\//g, '%2F').replace(/\\/g, '%5C');
+	}
 
-    }
-  )
+	handleClosePopup() {
+		this.isEmailPickPopupOpen = this.emailSentSuccessfully = false;
+	}
 
-  // console.log({hovot:this._ss.OneClientInfoDebt});
+	loadingEmailSend = false;
+	emailSentSuccessfully = false;
 
-  }
+	handleSubmitEmail() {
+		this.loadingEmailSend = true;
+		const email = this.emailRadios.value ? this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail : this.emailInput.value;
 
-
-
-public BackToClientHovot(){
-  // this.router.navigate(['clienthovot'])
-  history.back()
-}
-
-formatStringWithEncodedSlashes(str: string) {return str.replace(/\//g, '%2F').replace(/\\/g, '%5C')}
-
-handleClosePopup() {
-  this.isEmailPickPopupOpen = this.emailSentSuccessfully = false;
-}
-
-loadingEmailSend = false;
-emailSentSuccessfully = false;
-
-handleSubmitEmail() {
-  this.loadingEmailSend = true;
-  const email = this.emailRadios.value ? this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail : this.emailInput.value;
-
-  this._ss.sendPDFThroughEmail(email, this.pdfFilepath, this.EachClientEachHov[0].DocDocNum).subscribe({
-    next: res => {
-      this.loadingEmailSend = false;
-      this.emailSentSuccessfully = true;
-    },
-    error: err => {
-      alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
-      this.loadingEmailSend = false;
-    },
-  });
-}
-
+		this._ss.sendPDFThroughEmail(email, this.pdfFilepath, this.EachClientEachHov[0].DocDocNum).subscribe({
+			next: res => {
+				this.loadingEmailSend = false;
+				this.emailSentSuccessfully = true;
+			},
+			error: err => {
+				alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
+				this.loadingEmailSend = false;
+			},
+		});
+	}
 }

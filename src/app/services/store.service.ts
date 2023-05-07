@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpParamsOptions } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { Observable, Subscription } from 'rxjs';
 import { AllProducts, AllGroupDiscounts, CustItemSales, CustomerInformationMobility, MlayRes, SQLError, SQLResponse, Submanagers, Users } from '../Interfaces/map-all-interfaces';
@@ -18,7 +18,7 @@ import { GroupSales } from '../components/group-sales-all/GroupSales';
 import { ClientGoals } from '../Interfaces/goals';
 import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
 import { LoginUser } from '../Interfaces/users';
-import { Alert } from '../Interfaces/alerts';
+import { Alert, AlertPostBody } from '../Interfaces/alerts';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -188,10 +188,13 @@ export class StoreService {
 	// use instead of sending query on back from client-hovot
 	copyOfAllClientsFromDohotLekohotHovotAdmin;
 
-	get = <TResponse = void>(path: string) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`);
+	get = <TResponse = void>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
 
 	post = <TResponse = void>(path: string, body: Record<string, any>) => this.http.post<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
 
+	put = <TResponse = void>(path: string, body: Record<string, any>) => this.http.put<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
+
+	patch = <TResponse = void>(path: string, body: Record<string, any>) => this.http.patch<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
 	//===========================================================================================================================================>
 	//Email
 	Email(body) {
@@ -357,10 +360,18 @@ export class StoreService {
 
 	//GetAllClientChoosenDebtEachDebt (12) ---> (טבלת חוב לכל תעודת חוב לפי מספר תעודה)
 
-	SeeOneHovTeudaService(ClientId, DocDocNum) {
+	SeeOneHovTeudaService(ClientId, DocDocNum, agent = this.AgentIdConnected, doctype?, company = this.OneClientInfo?.company || 1) {
 		ClientId = encodeURIComponent(ClientId);
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/clients/one/debt/teuda/' + ClientId + '/' + DocDocNum + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
+		let params = new HttpParams();
+
+		if (doctype) {
+			params = params.set('DocDocType', doctype);
+		}
+
+		console.log({ doctype });
+
+		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/clients/one/debt/teuda/' + ClientId + '/' + DocDocNum + '/' + agent + '/' + company, { params });
 	}
 
 	//==============================================================================================================================================>
@@ -1289,6 +1300,20 @@ export class StoreService {
 
 	getAlerts() {
 		return this.get<Alert>(`mobil/alerts`);
+	}
+
+	postNewAlert(body: AlertPostBody) {
+		return this.post<Alert>(`mobil/alerts`, body);
+	}
+
+	updateAlert(id: number, body: AlertPostBody) {
+		return this.patch<Alert>(`mobil/alerts/${id}`, body);
+	}
+
+	getAgentGvia<T = void>(AgentId = this.AgentIdConnected, Company = 1) {
+		const params = new HttpParams({ fromObject: { Company, AgentId } });
+
+		return this.get<T>(`mobil/debt/agent-gvia`, params);
 	}
 
 	//=====================================================================================================================================================================================================================================================================>

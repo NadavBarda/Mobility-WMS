@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
+import { environment } from 'src/environments/environment';
 
 @Component({
 	selector: 'app-admin',
@@ -34,6 +35,8 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 	hasAgentGvia = false;
 
+	hasAlerts = false;
+
 	endpointArray = [
 		'/mobil/reports/get-agent-sales',
 		'/mobil/reports/hasBrands',
@@ -41,6 +44,7 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		'/mobil/reports/get-allocations/admin',
 		'/mobil/user/adminhistory-undelivered/1',
 		'/mobil/debt/agent-gvia',
+		'/mobil/alerts',
 	];
 
 	async ngOnInit() {
@@ -61,7 +65,7 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
-		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered, agentGvia]) => {
+		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered, agentGvia, alerts]) => {
 			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
 			if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
 			if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === 400) this.hasInvoiceQuery = true;
@@ -79,6 +83,17 @@ export class AdminComponent extends BaseComponent implements OnInit {
 				agentGvia.value.json().then(bod => {
 					if (bod.recordset[0].res === 1) {
 						this.hasAgentGvia = true;
+					}
+				});
+			}
+			if (!environment.production) {
+				this.hasAgentGvia = true;
+			}
+
+			if (alerts.status === 'fulfilled' && alerts.value.ok) {
+				alerts.value.json().then(bod => {
+					if (bod.recordset[0].res === 1) {
+						this.hasAlerts = true;
 					}
 				});
 			}

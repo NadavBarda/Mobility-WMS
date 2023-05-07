@@ -5,19 +5,16 @@ import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { DateAdapter } from '@angular/material/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
-import { decompress } from 'lz-string';
+import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil } from 'rxjs';
+import { Alert, AlertPostBody, MsgType } from 'src/app/Interfaces/alerts';
 import { AllProducts } from 'src/app/Interfaces/all-products';
 import { Special, SpecialObjectHash, specialPostBody, specialPatchBodyEdit } from 'src/app/Interfaces/special';
+import { text } from 'src/app/Pipes/msg-type-text.pipe';
+import { AlertService } from 'src/app/services/alert.service';
 import { StoreService } from 'src/app/services/store.service';
-import { specialMock } from '../specials/specialMock';
 
-interface Product extends AllProducts {
-	TeudaQuantity: number;
-	TeudaPackQuantity: number;
-	TeudaBonusQuantity: number;
-	TeudaItemNetPrice: number;
-}
+type MsgText = typeof text[1] | typeof text[2];
 
 @Component({
 	selector: 'app-alert-manager',
@@ -25,17 +22,14 @@ interface Product extends AllProducts {
 	styleUrls: ['./alert-manager.component.scss'],
 })
 export class AlertManagerComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _date: DateAdapter<any, 'he-il'>, private _snackBar: MatSnackBar) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _date: DateAdapter<any, 'he-il'>, private _snackBar: MatSnackBar, public _alert: AlertService) {}
 
-	allSpecials: Special[] = [];
-	allSpecials$ = new BehaviorSubject<Special[]>([]);
-
-	allProducts: Product[] = [];
-	allProductsSearch$ = new Observable<Product[]>();
+	allAlerts: Alert[] = this._alert.Alerts;
+	allAlerts$ = new BehaviorSubject<Alert[]>(this.allAlerts);
 
 	loading = true;
 
-	specialSuccess = false;
+	alertSuccess = false;
 
 	year = 31_104_000_000;
 
@@ -45,11 +39,13 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	destroy$: Subject<void> = new Subject();
 
-	// clients = new FormControl<string[]>([],Validators.required);
-	products = new FormControl<Product | string>('');
+	msgTypes: MsgText[] = text.slice(1, 3);
 
-	selectedProducts = new FormControl<Product[]>([], { nonNullable: true, validators: ValidateArrayLength });
-	specialStatusControl = new FormControl<0 | 1 | 2>(0, { nonNullable: true, validators: Validators.required });
+	// clients = new FormControl<string[]>([],Validators.required);
+	// products = new FormControl<Product | string>('');
+
+	// selectedProducts = new FormControl<Product[]>([], { nonNullable: true, validators: ValidateArrayLength });
+	alertStatusControl = new FormControl<'0' | '1' | '2'>('0', { nonNullable: true, validators: Validators.required });
 
 	isEdittingSpecial = false;
 
@@ -62,14 +58,11 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	multiCompany = false;
 
 	form = this._fb.nonNullable.group({
-		Name: ['', Validators.required],
-		SpecialDescription: ['', Validators.required],
-		StartDate: [this.dates.min, Validators.required],
-		EndDate: [this.dates.min, Validators.required],
-		Status: this.specialStatusControl,
-		Company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
-		MaxInCart: [0, Validators.min(0)],
-		selectedProducts: this.selectedProducts,
+		MsgType: [<MsgType>'1', Validators.required],
+		Msg: ['', Validators.required],
+		Active: this.alertStatusControl,
+		// Company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
+		// MaxInCart: [0, Validators.min(0)],
 	});
 
 	addProductPressed = false;
@@ -111,42 +104,42 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			this.companyNum = 0;
 		}
 
-		const clients = localStorage.getItem('AllClients'),
-			products = localStorage.getItem('AllProducts');
+		// const clients = localStorage.getItem('AllClients'),
+		// 	products = localStorage.getItem('AllProducts');
 
-		if (!clients || !products) {
-			alert('אנא עדכן נתונים');
-			this.router.navigate(['home']);
-		}
+		// if (!clients || !products) {
+		// 	alert('אנא עדכן נתונים');
+		// 	this.router.navigate(['home']);
+		// }
 
-		this.allProducts = JSON.parse(decompress(products));
+		// this.allProducts = JSON.parse(decompress(products));
 
-		this.allProducts = this.allProducts.filter(product => product.company === this._ss.AdminCompanyChosen);
+		// this.allProducts = this.allProducts.filter(product => product.company === this._ss.AdminCompanyChosen);
 
-		console.log({ products: this.allProducts });
+		// console.log({ products: this.allProducts });
 
-		this.allProductsSearch$ = this.products.valueChanges.pipe(
-			startWith(''),
-			map(value => {
-				const name = typeof value === 'string' ? value : value?.Product_Name;
-				return name ? this._filter(name as string) : this.allProducts.filter(product => product.company === this.form.controls.Company.value).slice(0, 50);
-			}),
-		);
+		// this.allProductsSearch$ = this.products.valueChanges.pipe(
+		// 	startWith(''),
+		// 	map(value => {
+		// 		const name = typeof value === 'string' ? value : value?.Product_Name;
+		// 		return name ? this._filter(name as string) : this.allProducts.filter(product => product.company === this.form.controls.Company.value).slice(0, 50);
+		// 	}),
+		// );
 
-		this.form.controls.Status.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
-			next: val => {
-				if (val === 2) {
-					this.form.controls.StartDate.reset();
-					this.form.controls.StartDate.disable();
-					this.form.controls.EndDate.reset();
-					this.form.controls.EndDate.disable();
-					return;
-				}
+		// this.form.controls.Status.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
+		// 	next: val => {
+		// 		if (val === 2) {
+		// 			this.form.controls.StartDate.reset();
+		// 			this.form.controls.StartDate.disable();
+		// 			this.form.controls.EndDate.reset();
+		// 			this.form.controls.EndDate.disable();
+		// 			return;
+		// 		}
 
-				this.form.controls.StartDate.enable();
-				this.form.controls.EndDate.enable();
-			},
-		});
+		// 		this.form.controls.StartDate.enable();
+		// 		this.form.controls.EndDate.enable();
+		// 	},
+		// });
 
 		// this._ss.GetAllAgents().subscribe({
 		// 	next: res => {
@@ -166,9 +159,9 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		this.getAllSpecials();
 
-		this.form.controls.Company.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
-			this.selectedProducts.setValue([]);
-		});
+		// this.form.controls.Company.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
+		// 	this.selectedProducts.setValue([]);
+		// });
 
 		// if (this.isAllocationPage) {
 		// 	this.allAllocations$.next(this.allAllocations);
@@ -187,78 +180,78 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 
-		this.refreshSpecials();
+		this.refreshAlerts();
 	}
 
-	private _filter(name: string): any[] {
-		const filterValue = name.toLowerCase();
+	// private _filter(name: string): any[] {
+	// 	const filterValue = name.toLowerCase();
 
-		return this.allProducts.filter(product => product.Product_Name.toLowerCase().includes(filterValue) || product.ProductId.toLowerCase().includes(filterValue));
-	}
+	// 	return this.allProducts.filter(product => product.Product_Name.toLowerCase().includes(filterValue) || product.ProductId.toLowerCase().includes(filterValue));
+	// }
 
-	displayFn(product: any): string {
-		return product && product.Product_Name && product.ProductId ? `${product.ProductId} - ${product.Product_Name}` : '';
-	}
+	// displayFn(product: any): string {
+	// 	return product && product.Product_Name && product.ProductId ? `${product.ProductId} - ${product.Product_Name}` : '';
+	// }
 
-	handleProductSelect(event: MatAutocompleteSelectedEvent): void {
-		this.selectedProducts.setValue([
-			...this.selectedProducts.value,
-			{ ...event.option.value, TeudaBonusQuantity: 0, TeudaPackQuantity: 0, TeudaQuantity: 0, TeudaItemNetPrice: event.option.value.Price },
-		]);
-		this.products.reset();
-		this.addProductPressed = false;
-	}
+	// handleProductSelect(event: MatAutocompleteSelectedEvent): void {
+	// 	this.selectedProducts.setValue([
+	// 		...this.selectedProducts.value,
+	// 		{ ...event.option.value, TeudaBonusQuantity: 0, TeudaPackQuantity: 0, TeudaQuantity: 0, TeudaItemNetPrice: event.option.value.Price },
+	// 	]);
+	// 	this.products.reset();
+	// 	this.addProductPressed = false;
+	// }
 
 	// productsForm = new FormGroup({})
 
-	productInputsChanged(origin: 'TeudaQuantity' | 'TeudaPackQuantity' | 'TeudaBonusQuantity' | 'TeudaItemNetPrice', event: KeyboardEvent, i) {
-		const isNum = /\d/.test(event.key);
-		console.log(isNum);
-		if (!isNum && event.key !== '.') {
-			if (event.target instanceof HTMLInputElement) {
-				event.target.value = null;
-				this.selectedProducts.updateValueAndValidity({ onlySelf: true, emitEvent: false });
-			}
-			return;
-		}
+	// productInputsChanged(origin: 'TeudaQuantity' | 'TeudaPackQuantity' | 'TeudaBonusQuantity' | 'TeudaItemNetPrice', event: KeyboardEvent, i) {
+	// 	const isNum = /\d/.test(event.key);
+	// 	console.log(isNum);
+	// 	if (!isNum && event.key !== '.') {
+	// 		if (event.target instanceof HTMLInputElement) {
+	// 			event.target.value = null;
+	// 			this.selectedProducts.updateValueAndValidity({ onlySelf: true, emitEvent: false });
+	// 		}
+	// 		return;
+	// 	}
 
-		this.selectedProducts.value[i][origin] = +(event.target as HTMLInputElement).value;
+	// 	this.selectedProducts.value[i][origin] = +(event.target as HTMLInputElement).value;
 
-		this.selectedProducts.updateValueAndValidity({ onlySelf: true, emitEvent: false });
-	}
+	// 	this.selectedProducts.updateValueAndValidity({ onlySelf: true, emitEvent: false });
+	// }
 
 	getAllSpecials() {
 		this.loading = true;
 
-		this._ss.getAllSpecials().subscribe({
+		this._ss.getAlerts().subscribe({
 			next: res => {
 				if (res === 'ConnectionError' || res === 'RequestError') {
 					alert('ישנה תקלת תקשורת');
 					return;
 				}
 
-				this.allSpecials = res.recordset;
+				this.allAlerts = res.recordset;
 				console.log(res);
-				this.refreshSpecials();
+				this.refreshAlerts();
 			},
 		});
 	}
 
-	handleDateChange(val: 'month' | 'year') {
-		const start = new Date(this.form.controls.StartDate.value);
+	// handleDateChange(val: 'month' | 'year') {
+	// 	const start = new Date(this.form.controls.StartDate.value);
 
-		if (val === 'month') {
-			start.setMonth(start.getMonth() + 1);
-		}
+	// 	if (val === 'month') {
+	// 		start.setMonth(start.getMonth() + 1);
+	// 	}
 
-		const date = val === 'month' ? start : new Date(new Date(this.form.controls.StartDate.value).getTime() + 1000 * 60 * 60 * 24 * 365);
-		this.form.controls.EndDate.setValue(date);
-	}
+	// 	const date = val === 'month' ? start : new Date(new Date(this.form.controls.StartDate.value).getTime() + 1000 * 60 * 60 * 24 * 365);
+	// 	this.form.controls.EndDate.setValue(date);
+	// }
 
-	removeItem(i: number) {
-		this.selectedProducts.value.splice(i, 1);
-		this.selectedProducts.setValue(this.selectedProducts.value);
-	}
+	// removeItem(i: number) {
+	// 	this.selectedProducts.value.splice(i, 1);
+	// 	this.selectedProducts.setValue(this.selectedProducts.value);
+	// }
 
 	// removeItemFromDB(product:any){
 	// 	this.loading = true;
@@ -273,73 +266,73 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	closeDrawer() {
 		this.isEdittingSpecial = false;
 		this.form.reset();
-		this.selectedProducts.reset();
-		this.specialSuccess = false;
+		// this.selectedProducts.reset();
+		this.alertSuccess = false;
 		this.form.enable();
 		this.showHideFilterPopup(false);
 	}
 
 	activateSpecial(id: number) {
-		this.allSpecials = specialMock.map(item => {
-			if (item.SpecialID == id) {
-				item.SpecialStatus = !item.SpecialStatus;
-			}
-			return item;
-		});
+		// this.allSpecials = specialMock.map(item => {
+		// 	if (item.SpecialID == id) {
+		// 		item.SpecialStatus = !item.SpecialStatus;
+		// 	}
+		// 	return item;
+		// });
 	}
 
-	refreshSpecials() {
+	refreshAlerts() {
 		this.loading = true;
-		const hash: SpecialObjectHash<Special> = this.allSpecials.reduce((acc, item) => {
-			acc[item.SpecialID] = item;
-			return acc;
-		}, {});
+		// const hash: SpecialObjectHash<Special> = this.allSpecials.reduce((acc, item) => {
+		// 	acc[item.SpecialID] = item;
+		// 	return acc;
+		// }, {});
 
-		this.allSpecials$.next(Object.values(hash));
+		this.allAlerts$.next(this.allAlerts);
 
 		this.loading = false;
 	}
 
-	handleCloseProductsPopup() {
-		console.log(this.selectedProducts.value);
-		if (this.selectedProducts.value?.length) {
-			const allZero = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity < 1 && prd.TeudaPackQuantity < 1 && prd.TeudaQuantity < 1);
-			let msg = 'אחד או יותר מהפריטים  ';
-			let originMsg = msg;
+	// handleCloseProductsPopup() {
+	// 	console.log(this.selectedProducts.value);
+	// 	if (this.selectedProducts.value?.length) {
+	// 		const allZero = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity < 1 && prd.TeudaPackQuantity < 1 && prd.TeudaQuantity < 1);
+	// 		let msg = 'אחד או יותר מהפריטים  ';
+	// 		let originMsg = msg;
 
-			if (allZero.length) {
-				msg += 'בכמות 0. ';
-			}
-			const illegalQuantity = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity < 0 || prd.TeudaPackQuantity < 0 || prd.TeudaQuantity < 0);
+	// 		if (allZero.length) {
+	// 			msg += 'בכמות 0. ';
+	// 		}
+	// 		const illegalQuantity = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity < 0 || prd.TeudaPackQuantity < 0 || prd.TeudaQuantity < 0);
 
-			if (illegalQuantity.length) {
-				msg += 'בכמות שלילית. ';
-			}
+	// 		if (illegalQuantity.length) {
+	// 			msg += 'בכמות שלילית. ';
+	// 		}
 
-			const illegalNumber = this.selectedProducts.value.filter(prd => isNaN(+prd.TeudaBonusQuantity) || isNaN(+prd.TeudaItemNetPrice) || isNaN(+prd.TeudaPackQuantity) || isNaN(+prd.TeudaQuantity));
+	// 		const illegalNumber = this.selectedProducts.value.filter(prd => isNaN(+prd.TeudaBonusQuantity) || isNaN(+prd.TeudaItemNetPrice) || isNaN(+prd.TeudaPackQuantity) || isNaN(+prd.TeudaQuantity));
 
-			if (illegalNumber.length) {
-				msg += 'בעייתי';
-				console.log(illegalNumber);
-			}
+	// 		if (illegalNumber.length) {
+	// 			msg += 'בעייתי';
+	// 			console.log(illegalNumber);
+	// 		}
 
-			if (msg !== originMsg) {
-				alert(msg + 'אנא הכניסו כמות או הורידו את הפריט');
-				return;
-			}
-		}
-		this.isProductsPopupOpen = false;
-	}
+	// 		if (msg !== originMsg) {
+	// 			alert(msg + 'אנא הכניסו כמות או הורידו את הפריט');
+	// 			return;
+	// 		}
+	// 	}
+	// 	this.isProductsPopupOpen = false;
+	// }
 
-	handleProductPopupOpen() {
-		this.shouldShowNoProductsError = false;
-		if (this.form.controls.Company.invalid) {
-			this.form.controls.Company.setErrors({ needsValueForProductPopup: true });
-			this.form.controls.Company.markAsTouched();
-			return;
-		}
-		this.isProductsPopupOpen = true;
-	}
+	// handleProductPopupOpen() {
+	// 	this.shouldShowNoProductsError = false;
+	// 	if (this.form.controls.Company.invalid) {
+	// 		this.form.controls.Company.setErrors({ needsValueForProductPopup: true });
+	// 		this.form.controls.Company.markAsTouched();
+	// 		return;
+	// 	}
+	// 	this.isProductsPopupOpen = true;
+	// }
 
 	ngOnDestroy(): void {
 		this.destroy$.next();
@@ -361,10 +354,10 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	async handleFormSubmit() {
 		this.form.markAllAsTouched();
-		if (!this.selectedProducts.value.length) {
-			this.shouldShowNoProductsError = true;
-			return;
-		}
+		// if (!this.selectedProducts.value.length) {
+		// 	this.shouldShowNoProductsError = true;
+		// 	return;
+		// }
 		if (this.form.invalid) return;
 
 		this.loading = true;
@@ -374,54 +367,42 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		// 	return;
 		// }
 
-		let lastID;
+		// let lastID;
 
-		if (!this.isEdittingSpecial) {
-			lastID = await this.getLastID();
-		}
+		// if (!this.isEdittingSpecial) {
+		// 	lastID = await this.getLastID();
+		// }
 
-		const { Name, Company, EndDate, StartDate, Status, selectedProducts, MaxInCart, SpecialDescription } = this.form.value;
+		const { Active, Msg, MsgType } = this.form.value;
 
-		const body: specialPostBody[] = selectedProducts.map(prd => ({
-			Name,
-			Company,
-			SpecialDescription,
-			EndDate: EndDate || new Date(),
-			StartDate: StartDate || new Date(),
-			MaxInCart: isNaN(+MaxInCart) ? 0 : MaxInCart,
-			SpecialID: (+lastID || 0) + 1,
-			SpecialStatus: +Status,
-			ProductID: prd.ProductId,
-			TeudaItemNetPrice: prd.TeudaItemNetPrice,
-			TeudaQuantity: prd.TeudaQuantity,
-			TeudaBonusQuantity: prd.TeudaBonusQuantity,
-			TeudaPackQuantity: prd.TeudaPackQuantity,
-			Stock: 0,
-			Client_Id: '0',
-		}));
-		// const body = {Name,Company} = this.form.value
+		const body: AlertPostBody = {
+			Msg,
+			Active,
+			MsgType,
+		};
 
-		this._ss.postNewSpecial(body).subscribe({
+		this._ss.postNewAlert(body).subscribe({
 			next: res => {
 				this.loading = false;
 
 				if (res === 'ConnectionError' || res === 'RequestError') {
 					console.log(res);
 					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-					this.specialSuccess = false;
+					this.alertSuccess = false;
 					return;
 				}
 
-				this.specialSuccess = true;
+				this.alertSuccess = true;
 
-				this.allSpecials = res.recordset;
+				this.allAlerts = this._alert.Alerts = res.recordset;
 				this.form.reset();
-				this.refreshSpecials();
+				this.refreshAlerts();
+				localStorage.setItem('Alerts', compress(JSON.stringify(this.allAlerts)));
 			},
 			error: err => {
 				console.log(err);
 				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-				this.specialSuccess = this.loading = false;
+				this.alertSuccess = this.loading = false;
 			},
 		});
 	}
@@ -432,39 +413,38 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	// handleAdvancedSearch() {}
 
-	handlePostEditSpecial(specialID: number, newStatus: number) {
+	handlePostEditSpecial(alertID: number, newStatus: number) {
 		return new Promise<void>((resolve, reject) => {
-			const body: specialPatchBodyEdit = {
-				SpecialID: specialID,
-				SpecialStatus: newStatus,
+			const body: Partial<AlertPostBody> = {
+				Active: String(newStatus),
 			};
-			this._ss.patchEditSpecial(body).subscribe({
-				next: res => {
-					this.loading = false;
+			// this._ss.patchEditSpecial(body).subscribe({
+			// 	next: res => {
+			// 		this.loading = false;
 
-					if (res === 'ConnectionError' || res === 'RequestError') {
-						console.log(res);
-						alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-						return reject();
-					}
+			// 		if (res === 'ConnectionError' || res === 'RequestError') {
+			// 			console.log(res);
+			// 			alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
+			// 			return reject();
+			// 		}
 
-					this.specialSuccess = true;
+			// 		this.alertSuccess = true;
 
-					this.allSpecials = res.recordset;
-					this.refreshSpecials();
-					resolve();
-				},
-				error: err => {
-					console.log(err);
-					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-					// this.specialSuccess = this.loading = false;
-					reject();
-				},
-			});
+			// 		this.allAlerts = res.recordset;
+			// 		this.refreshAlerts();
+			// 		resolve();
+			// 	},
+			// 	error: err => {
+			// 		console.log(err);
+			// 		alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
+			// 		// this.alertSuccess = this.loading = false;
+			// 		reject();
+			// 	},
+			// });
 		});
 	}
 
-	async handleChangeSpecialStatus(e: MatButtonToggleChange, specialID: number, status: number) {
+	async handleChangeSpecialStatus(e: MatButtonToggleChange, alertID: number, status: string) {
 		const newStatus = e.value;
 		// e.source.checked = false;
 		e.source.buttonToggleGroup.value = status;
@@ -474,11 +454,11 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.isLoadingProgressBarShowing = true;
 
 		try {
-			await this.handlePostEditSpecial(specialID, newStatus);
+			await this.handlePostEditSpecial(alertID, newStatus);
 			this.isLoadingProgressBarShowing = false;
 			e.source.buttonToggleGroup.value = newStatus;
 
-			this._snackBar.open('סטטוס מבצע הוחלף בהצלחה', undefined, {
+			this._snackBar.open('סטטוס התראה הוחלף בהצלחה', undefined, {
 				duration: 3000,
 				direction: 'rtl',
 				panelClass: ['snack-bar'],
@@ -492,20 +472,20 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		history.back();
 	}
 
-	async getLastID() {
-		return await new Promise<void | number>(resolve => {
-			this._ss.getLastSpecial().subscribe({
-				next: (res: any) => {
-					console.log(res);
-					return resolve(res.recordset[0].SpecialID);
-				},
-				error: err => {
-					console.log(err);
-					return resolve();
-				},
-			});
-		});
-	}
+	// async getLastID() {
+	// 	return await new Promise<void | number>(resolve => {
+	// 		this._ss.getLastSpecial().subscribe({
+	// 			next: (res: any) => {
+	// 				console.log(res);
+	// 				return resolve(res.recordset[0].SpecialID);
+	// 			},
+	// 			error: err => {
+	// 				console.log(err);
+	// 				return resolve();
+	// 			},
+	// 		});
+	// 	});
+	// }
 }
 
 function ValidateArrayLength(control: AbstractControl<any[]>) {
