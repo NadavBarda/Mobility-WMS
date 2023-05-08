@@ -84,7 +84,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V632.7';
+	VersionNumber = 'V632.8';
 
 	SaveTeudotDohot = null;
 
@@ -1170,6 +1170,34 @@ export class StoreService {
 		return this.http.get<ResponseFromExpress<BizoimClientResponse>>(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-sales/${productid}`, { params });
 	}
 
+	getAgentSalesProductsQuantitiesDatesConcentrated(from?: Date | string, to?: Date | string, agents?: string | string[], groupAgents?: boolean) {
+		const params: Partial<getAgentSalesProductsQuantitiesDatesBody> = {};
+
+		if (from) {
+			if (from instanceof Date) {
+				from = from.toISOString();
+			}
+			params['from'] = from;
+		}
+
+		if (to) {
+			if (to instanceof Date) {
+				to = to.toISOString();
+			}
+			params['to'] = to;
+		}
+
+		if (agents) {
+			params['agents'] = agents;
+		}
+
+		if (groupAgents) {
+			params['groupAgents'] = true;
+		}
+
+		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-concentrated-sales-per-agents`, { params });
+	}
+
 	handleGetReasonsOfSelectForReclamation() {
 		return this.http.get<SQLResponse<ReclamationReasonsResponse>>(`${this.CustomerInformation.CustServer}/mobil/reclamation/get-reasons`);
 	}
@@ -1306,7 +1334,7 @@ export class StoreService {
 		return this.post<Alert>(`mobil/alerts`, body);
 	}
 
-	updateAlert(id: number, body: AlertPostBody) {
+	patchAlert(id: number, body: Partial<Alert>) {
 		return this.patch<Alert>(`mobil/alerts/${id}`, body);
 	}
 

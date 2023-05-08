@@ -1,8 +1,8 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, NavigationStart, Router, Event as NavigationEvent, NavigationEnd, RouterEvent } from '@angular/router';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject, Observable, catchError, of, from, mergeMap, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, Observable, catchError, of, from, mergeMap, takeUntil, Subscription } from 'rxjs';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService, ExcelObject } from 'src/app/services/util.service';
@@ -10,31 +10,8 @@ import { environment } from 'src/environments/environment';
 import { utils, writeFile } from 'xlsx';
 import mockResponse from './mockResponse.json';
 import debtResult from './debt_result.json';
-
-type Gvia = {
-	Client_Name: string;
-	Agentid: string;
-	AgentName: string;
-	OwnerAgentID: string;
-	OwnerAgentName: string;
-	DebtCustCode: string;
-	DebtDocNum: string;
-	DebtDocType: number;
-	DebtDocCreateDate: string;
-	DebtDocToPayDate: string;
-	DebtDocTotal: number;
-	DebtDocOpenToPay: number;
-	DebtRemark: string;
-	DebtColor: string;
-	DebtColorIndex: string;
-	Company: number;
-	DocTypeName: string;
-	PayTermName: string;
-	mm1: number;
-	yy1: number;
-	PayTermThisDoc: string;
-	CustOpenDebt: number;
-};
+import { Gvia } from 'src/app/Interfaces/gvia';
+import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 
 const FirstValues = ['DebtCustCode', 'CustOpenDebt'] as const;
 const SecondValues = ['DebtDocNum', 'DocTypeName', 'DebtDocCreateDate', 'DebtDocToPayDate', 'DebtDocTotal', 'DebtDocOpenToPay', 'DebtRemark', 'PayTermName'] as const;
@@ -65,14 +42,14 @@ const valuesObject = {
 	styleUrls: ['./agent-gvia.component.scss'],
 })
 export class AgentGviaComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _util: UtilService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _util: UtilService, private _acr: ActivatedRoute, public _agentGvia: AgentGviaService) {}
 
 	public form: FormGroup;
 	public AllClientsSearch;
-	public AgentsSalesAll: Gvia[];
-	public AgentsSalesAllResponse: Gvia[];
-	public AgentsSalesAllSecond: Gvia[];
-	public AgentsSalesAllSecondObject: Record<string, Gvia[]> = {};
+	public AgentsSalesAll: Gvia[] = this._agentGvia.AgentsSalesAll;
+	public AgentsSalesAllResponse: Gvia[] = this._agentGvia.AgentsSalesAllResponse;
+	public AgentsSalesAllSecond: Gvia[] = this._agentGvia.AgentsSalesAllSecond;
+	public AgentsSalesAllSecondObject: Record<string, Gvia[]> = this._agentGvia.AgentsSalesAllSecondObject;
 	// public AgentsSalesAllThird;
 	// public AgentsSalesAllFourth;
 	// public AgentsSalesAllFifth = [];
@@ -114,6 +91,10 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 
 	windowWidth = innerWidth;
 
+	clientid;
+	navigate$: Subscription;
+	// disgregardNavigation = true;
+
 	@ViewChild('secondTable') secondTable: ElementRef<HTMLTableElement>;
 
 	async ngOnInit() {
@@ -132,6 +113,10 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+		if (this._acr.snapshot.queryParamMap.keys.length) {
+			this.clientid = this._acr.snapshot.queryParamMap.get('clientid');
+		}
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
@@ -179,6 +164,9 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 			ClientSearch: ['', Validators.required],
 			Company: ['', Validators.required],
 		});
+
+		this._ss.EachClientEachHov = null;
+		this._ss.OneClientInfo = null;
 
 		if (this._ss.CustomerInformation.Submanagers == '1') {
 			if (!this._ss.agentsOfSubmanager.length) {
@@ -259,10 +247,11 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 		}
 
 		if (this.Second === true) {
-			this.First = true;
-			this.Second = false;
+			history.back();
+			// this.First = true;
+			// this.Second = false;
 
-			this.refreshSubjects('agentsSalesAll');
+			// this.refreshSubjects('agentsSalesAll');
 		}
 
 		// if (this.Third === true) {
@@ -288,9 +277,19 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 			});
 		}
 
+		if (this.AgentsSalesAll.length && this.AgentsSalesAllResponse.length && this.AgentsSalesAllSecond.length && Object.keys(this.AgentsSalesAllSecondObject).length) {
+			this.loading = false;
+			this.refreshSubjects('agentsSalesAll');
+
+			if (this.clientid) {
+				this.SecondPageAdminAgentsSales(this.clientid);
+			}
+			return;
+		}
+
 		if (!environment.production) {
-			this.AgentsSalesAllResponse = mockResponse.recordset;
-			this.AgentsSalesAll = Object.values(
+			this._agentGvia.AgentsSalesAllResponse = this.AgentsSalesAllResponse = mockResponse.recordset;
+			this._agentGvia.AgentsSalesAll = this.AgentsSalesAll = Object.values(
 				this.AgentsSalesAllResponse.reduce((prev, curr) => {
 					const id = curr.DebtCustCode;
 					const existing = prev[id];
@@ -319,17 +318,19 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 				}, {}),
 			);
 
+			this._agentGvia.AgentsSalesAllSecondObject = this.AgentsSalesAllSecondObject;
+
 			this.loading = false;
 			this.refreshSubjects('agentsSalesAll');
 		} else {
-			this._ss.getAgentGvia<Gvia>(this.agentsToGet).subscribe({
+			this._ss.getAgentGvia<Gvia>().subscribe({
 				next: res => {
 					if (res === 'ConnectionError' || res === 'RequestError') {
 						alert('ישנה תקלת שרת, אנא נסו שנית מאוחר יותר');
 						return;
 					}
-					this.AgentsSalesAllResponse = res.recordset;
-					this.AgentsSalesAll = Object.values(
+					this._agentGvia.AgentsSalesAllResponse = this.AgentsSalesAllResponse = res.recordset;
+					this._agentGvia.AgentsSalesAll = this.AgentsSalesAll = Object.values(
 						this.AgentsSalesAllResponse.reduce((prev, curr) => {
 							const id = curr.DebtCustCode;
 							const existing = prev[id];
@@ -358,6 +359,8 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 						}, {}),
 					);
 
+					this._agentGvia.AgentsSalesAllSecondObject = this.AgentsSalesAllSecondObject;
+
 					this.loading = false;
 
 					this.refreshSubjects('agentsSalesAll');
@@ -372,32 +375,65 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 	}
 
 	public SecondPageAdminAgentsSales(clientid) {
+		this.AgentsSalesAllSecond = this._agentGvia.AgentsSalesAllSecond = this.AgentsSalesAllSecondObject[clientid];
+		this.clientName = this.AgentsSalesAllSecond[0].Client_Name;
+		if (this.navigate$) {
+			this.navigate$.unsubscribe();
+		}
+		if (!this.clientid) this.router.navigate(['agent-gvia'], { queryParams: { clientid } });
 		this.First = false;
 		this.Second = true;
-
-		this.AgentsSalesAllSecond = this.AgentsSalesAllSecondObject[clientid];
-		this.clientName = this.AgentsSalesAllSecond[0].Client_Name;
 		this.refreshSubjects('agentsSalesAllSecond');
+		this.navigate$ = this.router.events.pipe(takeUntil(this.destroy$)).subscribe((event: NavigationEvent) => {
+			if (event instanceof NavigationStart) {
+				if (this.Second) {
+					this.First = true;
+					this.Second = false;
+
+					this.clientid = null;
+
+					this.refreshSubjects('agentsSalesAll');
+					if (this.navigate$) {
+						this.navigate$.unsubscribe();
+					}
+				}
+			}
+		});
 	}
 
 	selectedAgent = null;
 	agentName = '';
 
 	public ThirdPageAdminAgentsSales(ag, client, docnum, doctype) {
+		if (!environment.production) {
+			this._ss.currentlyChosenDebt = debtResult[0];
+
+			this._ss.EachClientEachHov = debtResult;
+
+			this._ss.OneClientInfo = {};
+
+			this.router.navigate(['client-hovot-each']);
+			return;
+		}
 		this._ss.SeeOneHovTeudaService(client, docnum, ag, doctype).subscribe(
-			res => {
-				console.log(res);
+			(res: any) => {
+				// console.log(res);
 
-				this._ss.currentlyChosenDebt = debtResult[0];
+				if (res === 'ConnectionError' || res === 'RequestError') {
+					alert('ישנה תקלה בשרת, לא היה ניתן להביא פירוט חובות');
+					return;
+				}
 
-				this._ss.EachClientEachHov = debtResult;
+				this._ss.currentlyChosenDebt = res.recordset[0];
+
+				this._ss.EachClientEachHov = res.recordset;
 
 				this._ss.OneClientInfo = {};
 
 				this.router.navigate(['client-hovot-each']);
 			},
 			err => {
-				// alert('ישנה תקלה בשרת, לא היה ניתן להביא פירוט חובות');
+				alert('ישנה תקלה בשרת, לא היה ניתן להביא פירוט חובות');
 				// this.LoadingHov = this.Loading1 = false;
 				// this.router.navigate(['client-card']);
 				// history.back()
@@ -432,107 +468,107 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 
 	openedCompanyIndex = null;
 
-	async handleClickMonthsButton(e: Event, i: number, company: number) {
-		this.Loading = true;
-		e.stopPropagation();
-		if (this.isClosed) {
-			if (this.hasAgentsGoals) {
-				console.log(this.agentResponseWithGoals);
-				this.populateFirstPageMonthsFromGoalsResponse(i, company);
-				return;
-			}
+	// async handleClickMonthsButton(e: Event, i: number, company: number) {
+	// 	this.Loading = true;
+	// 	e.stopPropagation();
+	// 	if (this.isClosed) {
+	// 		if (this.hasAgentsGoals) {
+	// 			console.log(this.agentResponseWithGoals);
+	// 			this.populateFirstPageMonthsFromGoalsResponse(i, company);
+	// 			return;
+	// 		}
 
-			this.monthOriginalRes = [];
+	// 		this.monthOriginalRes = [];
 
-			let arr = new Array(12).fill({ tot: 0, ltot: 0, isMonth: true }).map((m, i) => ({ ...m, month: i }));
+	// 		let arr = new Array(12).fill({ tot: 0, ltot: 0, isMonth: true }).map((m, i) => ({ ...m, month: i }));
 
-			const agentArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users;
+	// 		const agentArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users;
 
-			const agentsArr$: Observable<Object | {}>[] = agentArr.map(ag => this._ss.AdminAgentsSalesThird(ag.AgentID, company).pipe(catchError(err => of({}))));
+	// 		const agentsArr$: Observable<Object | {}>[] = agentArr.map(ag => this._ss.AdminAgentsSalesThird(ag.AgentID, company).pipe(catchError(err => of({}))));
 
-			const MAX_PARALLEL_QUERIES = 1;
-			const observables = agentsArr$;
-			from(observables)
-				.pipe(
-					mergeMap(observable => observable, MAX_PARALLEL_QUERIES),
-					takeUntil(this.destroy$),
-				)
-				.subscribe({
-					next: (partialResults: any) => {
-						if (partialResults.recordset) {
-							this.monthOriginalRes[partialResults.recordset[0].ag] = partialResults.recordset;
-						}
+	// 		const MAX_PARALLEL_QUERIES = 1;
+	// 		const observables = agentsArr$;
+	// 		from(observables)
+	// 			.pipe(
+	// 				mergeMap(observable => observable, MAX_PARALLEL_QUERIES),
+	// 				takeUntil(this.destroy$),
+	// 			)
+	// 			.subscribe({
+	// 				next: (partialResults: any) => {
+	// 					if (partialResults.recordset) {
+	// 						this.monthOriginalRes[partialResults.recordset[0].ag] = partialResults.recordset;
+	// 					}
 
-						arr = arr.map((sales, i) => ({
-							...sales,
-							tot: (sales?.tot || 0) + (partialResults.recordset ? partialResults.recordset[i]?.tot || 0 : 0),
-							ltot: (sales?.ltot || 0) + (partialResults.recordset ? partialResults.recordset[i]?.ltot || 0 : 0),
-						}));
-					},
-					complete: () => {
-						arr = arr.map(arr => ({ ...arr, ahuz: isFinite(arr.ltot / arr.tot) ? (arr.tot / arr.ltot) * 100 : 0 }));
+	// 					arr = arr.map((sales, i) => ({
+	// 						...sales,
+	// 						tot: (sales?.tot || 0) + (partialResults.recordset ? partialResults.recordset[i]?.tot || 0 : 0),
+	// 						ltot: (sales?.ltot || 0) + (partialResults.recordset ? partialResults.recordset[i]?.ltot || 0 : 0),
+	// 					}));
+	// 				},
+	// 				complete: () => {
+	// 					arr = arr.map(arr => ({ ...arr, ahuz: isFinite(arr.ltot / arr.tot) ? (arr.tot / arr.ltot) * 100 : 0 }));
 
-						this.AgentsSalesAll = [...this.AgentsSalesAll.slice(0, i + 1), ...arr, ...this.AgentsSalesAll.slice(i + 1)];
-						this.Loading = false;
-						this.openedCompanyIndex = i;
-						this.isClosed = !this.isClosed;
+	// 					this.AgentsSalesAll = [...this.AgentsSalesAll.slice(0, i + 1), ...arr, ...this.AgentsSalesAll.slice(i + 1)];
+	// 					this.Loading = false;
+	// 					this.openedCompanyIndex = i;
+	// 					this.isClosed = !this.isClosed;
 
-						console.log(this.monthOriginalRes);
-					},
-				});
-		} else {
-			this.AgentsSalesAll.splice(i + 1, 12);
-			this.Loading = false;
-			this.isClosed = !this.isClosed;
-			this.openedCompanyIndex = null;
-		}
-	}
+	// 					console.log(this.monthOriginalRes);
+	// 				},
+	// 			});
+	// 	} else {
+	// 		this.AgentsSalesAll.splice(i + 1, 12);
+	// 		this.Loading = false;
+	// 		this.isClosed = !this.isClosed;
+	// 		this.openedCompanyIndex = null;
+	// 	}
+	// }
 
-	populateFirstPageMonthsFromGoalsResponse(i: number, company: number) {
-		// const agentArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users
+	// populateFirstPageMonthsFromGoalsResponse(i: number, company: number) {
+	// 	// const agentArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users
 
-		const goalsArr = this.generateGoalsArr(company, 'values');
+	// 	const goalsArr = this.generateGoalsArr(company, 'values');
 
-		let arr = new Array(12)
-			.fill({ tot: 0, ltot: 0, isMonth: true })
-			.map((m, i) => ({
-				...m,
-				month: i,
-				tot: goalsArr.reduce((p, c: any) => p + c[i].Tot, 0),
-				ltot: goalsArr.reduce((p, c: any) => p + c[i].Ltot, 0),
-				currentYearGoal: goalsArr.reduce((p, c: any) => p + (c[i].Yaad2 || c[i].Yaad || 0), 0),
-			}))
-			.map(month => ({
-				...month,
-				ahuz: isFinite(month.tot / month.ltot) ? (month.tot / month.ltot) * 100 : 0,
-				advancementPercentage: isFinite(month.tot / month.currentYearGoal) ? (month.tot / month.currentYearGoal) * 100 : 0,
-			}));
+	// 	let arr = new Array(12)
+	// 		.fill({ tot: 0, ltot: 0, isMonth: true })
+	// 		.map((m, i) => ({
+	// 			...m,
+	// 			month: i,
+	// 			tot: goalsArr.reduce((p, c: any) => p + c[i].Tot, 0),
+	// 			ltot: goalsArr.reduce((p, c: any) => p + c[i].Ltot, 0),
+	// 			currentYearGoal: goalsArr.reduce((p, c: any) => p + (c[i].Yaad2 || c[i].Yaad || 0), 0),
+	// 		}))
+	// 		.map(month => ({
+	// 			...month,
+	// 			ahuz: isFinite(month.tot / month.ltot) ? (month.tot / month.ltot) * 100 : 0,
+	// 			advancementPercentage: isFinite(month.tot / month.currentYearGoal) ? (month.tot / month.currentYearGoal) * 100 : 0,
+	// 		}));
 
-		this.AgentsSalesAll = [...this.AgentsSalesAll.slice(0, i + 1), ...arr, ...this.AgentsSalesAll.slice(i + 1)];
+	// 	this.AgentsSalesAll = [...this.AgentsSalesAll.slice(0, i + 1), ...arr, ...this.AgentsSalesAll.slice(i + 1)];
 
-		this.Loading = false;
-		this.openedCompanyIndex = i;
-		this.isClosed = !this.isClosed;
-	}
+	// 	this.Loading = false;
+	// 	this.openedCompanyIndex = i;
+	// 	this.isClosed = !this.isClosed;
+	// }
 
-	generateGoalsArr(company, val: 'values' | 'object'): any[] {
-		const obj = this.agentResponseWithGoals.reduce((prev, curr) => {
-			if (curr.cm !== company) return prev;
+	// generateGoalsArr(company, val: 'values' | 'object'): any[] {
+	// 	const obj = this.agentResponseWithGoals.reduce((prev, curr) => {
+	// 		if (curr.cm !== company) return prev;
 
-			if (!prev[curr.AgentCode]) {
-				prev[curr.AgentCode] = [];
-			}
+	// 		if (!prev[curr.AgentCode]) {
+	// 			prev[curr.AgentCode] = [];
+	// 		}
 
-			prev[curr.AgentCode].push(curr);
+	// 		prev[curr.AgentCode].push(curr);
 
-			return prev;
-		}, {});
-		if (val === 'values') {
-			return Object.values(obj);
-		}
+	// 		return prev;
+	// 	}, {});
+	// 	if (val === 'values') {
+	// 		return Object.values(obj);
+	// 	}
 
-		return obj;
-	}
+	// 	return obj;
+	// }
 
 	translateForSort(value: typeof valuesObject[typeof screen][number], screen: keyof typeof valuesObject) {
 		let i: number, arrayToSort: any[];
@@ -573,7 +609,7 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 	downloadCSV() {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
-		const { transform } = new ReturnMonthHebrewPipe();
+		// const { transform } = new ReturnMonthHebrewPipe();
 
 		const table = document.querySelector('table');
 		const title = document.querySelector('.header__title');

@@ -113,6 +113,8 @@ import { ReportTableComponent } from './components/report-table/report-table.com
 import { AlertManagerComponent } from './components/alert-manager/alert-manager.component';
 import { AgentGviaComponent } from './components/agent-gvia/agent-gvia.component';
 import { MsgTypeTextPipe } from './Pipes/msg-type-text.pipe';
+import { MapComponent } from './components/map/map.component';
+import { DebtParameterPipe } from './Pipes/debt-parameter.pipe';
 
 @NgModule({
 	declarations: [
@@ -213,9 +215,11 @@ import { MsgTypeTextPipe } from './Pipes/msg-type-text.pipe';
 		FilterArrayPipe,
 		BaseComponent,
 		ReportTableComponent,
-  AlertManagerComponent,
-  AgentGviaComponent,
-  MsgTypeTextPipe,
+		AlertManagerComponent,
+		AgentGviaComponent,
+		MsgTypeTextPipe,
+		MapComponent,
+  DebtParameterPipe,
 	],
 	imports: [
 		BrowserModule,

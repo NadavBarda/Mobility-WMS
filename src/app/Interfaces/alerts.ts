@@ -7,7 +7,7 @@ export type Alert = {
 	Msg: string;
 	MsgType: MsgType;
 	CreateDate: string;
-	Active: string;
+	Active: '0' | '1';
 	Extra1: string;
 	Extra2: string;
 	company: number;

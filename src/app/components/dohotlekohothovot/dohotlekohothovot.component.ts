@@ -416,7 +416,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	}
 
 	sortByChecked() {
-		const checkedSet = new Set(this.checkedArray)
+		const checkedSet = new Set(this.checkedArray);
 		this.AllClients.sort(a => {
 			if (checkedSet.has(a)) {
 				return -1;

@@ -1,5 +1,5 @@
 const start = performance.now();
-process.stdout.write('Uploading new test version to webclient.mobilityltd.net:3000 ..');
+process.stdout.write('Uploading new test version to test.mobilityltd.net..');
 
 const i = setInterval(() => {
 	process.stdout.write('.');

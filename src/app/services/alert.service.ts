@@ -24,7 +24,7 @@ export class AlertService {
 	}
 
 	private handleFilterAndSendToAlert(filterBy: MsgType) {
-		const filtered = this.Alerts.filter(al => al.MsgType === filterBy);
+		const filtered = this.Alerts.filter(al => al.MsgType === filterBy && al.Active === '0');
 
 		if (filtered.length) {
 			this._util.alertJoinedArrayContent(filtered);

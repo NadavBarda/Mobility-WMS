@@ -171,6 +171,8 @@ const routes: Routes = [
 		children: [
 			{ path: 'agent-sales-products-quantities', component: AgentSalesProductsQuantitiesDatesComponent },
 			{ path: 'agent-sales-products-quantities-admin', component: AgentSalesProductsQuantitiesDatesComponent },
+			// { path: 'concentrated-agent-sales-products-quantities', component: AgentSalesProductsQuantitiesDatesComponent },
+			{ path: 'concentrated-agent-sales-products-quantities-admin', component: AgentSalesProductsQuantitiesDatesComponent },
 			{ path: 'brands', component: BrandsTableComponent },
 			{ path: 'brands-admin', component: BrandsTableComponent },
 			{ path: 'group-sales', component: GroupSalesAllComponent },

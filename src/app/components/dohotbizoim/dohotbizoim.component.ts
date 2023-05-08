@@ -25,30 +25,17 @@ export class DohotbizoimComponent extends BaseComponent implements OnInit {
 
 	hasUndeliveredEndpoint = false;
 
-	hasAgentGvia = false;
-
-	endpointArray = ['/mobil/reports/get-agent-sales', '/mobil/reports/hasBrands', '/mobil/user/agenthistory-undelivered/1', '/mobil/debt/agent-gvia'];
+	endpointArray = ['/mobil/reports/get-agent-sales', '/mobil/reports/hasBrands', '/mobil/user/agenthistory-undelivered/1'];
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);
 
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
-		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, undelivered, agentGvia]) => {
+		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, undelivered]) => {
 			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
 			if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
 			if (undelivered.status === 'fulfilled' && undelivered.value.ok) this.hasUndeliveredEndpoint = true;
-
-			if (agentGvia.status === 'fulfilled' && agentGvia.value.ok) {
-				agentGvia.value.json().then(bod => {
-					if (bod.recordset[0].res === 1) {
-						this.hasAgentGvia = true;
-					}
-				});
-			}
-			if (!environment.production) {
-				this.hasAgentGvia = true;
-			}
 		});
 	}
 

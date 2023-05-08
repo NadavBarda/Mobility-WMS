@@ -1,10 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil } from 'rxjs';
-import { Bizoim, BizoimClient, BizoimClientResponse } from 'src/app/Interfaces/agent-sales-quantities';
+import { Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated } from 'src/app/Interfaces/agent-sales-quantities';
 import { SQLError } from 'src/app/Interfaces/sqlerror';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 
@@ -13,7 +13,7 @@ import { ResponseFromExpress, StoreService } from 'src/app/services/store.servic
 	templateUrl: './agent-sales-products-quantities-dates.component.html',
 	styleUrls: ['./agent-sales-products-quantities-dates.component.scss'],
 })
-export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
+export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>) {}
 
 	dates = {
@@ -41,6 +41,9 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 	Bizoim$ = new BehaviorSubject<Bizoim[]>(this.Bizoim);
 	BizoimClients: BizoimClientResponse[] = [];
 	BizoimClients$ = new BehaviorSubject<BizoimClient[]>([]);
+
+	BizoimConcentrated: BizoimConcentrated[] = [];
+	BizoimConcentrated$ = new BehaviorSubject<BizoimConcentrated[]>(this.BizoimConcentrated);
 
 	BizoimCompany;
 
@@ -71,6 +74,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 	First = true;
 	Second = false;
 	Third = false;
+
+	isConcentrated = location.pathname.includes('concentrated');
 
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
@@ -208,6 +213,36 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 			toAdd = [Agent, true];
 		}
 
+		if (this.isConcentrated) {
+			this._ss
+				.getAgentSalesProductsQuantitiesDatesConcentrated(from, to, ...toAdd)
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: (res: ResponseFromExpress<BizoimConcentrated>) => {
+						if (res === 'ConnectionError' || res === 'RequestError') {
+							this.handleError();
+							return;
+						}
+
+						this.BizoimConcentrated = res.recordset;
+
+						this.BizoimConcentrated$.next(this.BizoimConcentrated);
+
+						this.mustPickDatePopup = false;
+
+						this.refreshSubjects('BizoimConcentrated');
+
+						this.loadingMainQuery = false;
+
+						this.form.controls.Search.setValue(this.form.controls.Search.value);
+					},
+					error: err => {
+						this.handleError();
+					},
+				});
+			return;
+		}
+
 		this._ss.getAgentSalesProductsQuantitiesDates(from, to, ...toAdd).subscribe({
 			next: (res: ResponseFromExpress<Bizoim>) => {
 				if (res === 'ConnectionError' || res === 'RequestError') {
@@ -316,7 +351,6 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 				this.refreshSubjects('BizoimClients');
 
-
 				this.loadingMainQuery = false;
 			},
 			error: err => {},
@@ -325,7 +359,10 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 
 	getTeudotOfClient(ClientId: string) {}
 
-	refreshSubjects(val: 'Bizoim' | 'BizoimClients') {
+	refreshSubjects(val: 'Bizoim' | 'BizoimClients' | 'BizoimConcentrated') {
+		if (this.isConcentrated) {
+			val = 'BizoimConcentrated';
+		}
 		if (val === 'Bizoim') {
 			this.bizoimTotalQuantity$.next(this.Bizoim$.value.length ? this.Bizoim$.value.reduce((p, c) => p + c.totqty, 0) : 0);
 			this.bizoimTotalSum$.next(this.Bizoim$.value.length ? this.Bizoim$.value.reduce((p, c) => p + c.totsum, 0) : 0);
@@ -336,6 +373,11 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit {
 			this.bizoimTotalQuantity$.next(this.BizoimClients$.value.length ? this.BizoimClients$.value.reduce((p, c) => p + c.totqty, 0) : 0);
 			this.bizoimTotalSum$.next(this.BizoimClients$.value.length ? this.BizoimClients$.value.reduce((p, c) => p + c.totsum, 0) : 0);
 			this.bizoimAverageSum$.next(this.BizoimClients$.value.length ? this.BizoimClients$.value.reduce((p, c) => p + c.totsum, 0) / this.BizoimClients$.value.length : 0);
+		}
+
+		if (val === 'BizoimConcentrated') {
+			this.bizoimTotalSum$.next(this.BizoimConcentrated$.getValue().length ? this.BizoimConcentrated$.value.reduce((p, c) => p + (+c.totavg || 0), 0) : 0);
+			this.bizoimAverageSum$.next(this.BizoimConcentrated$.value.length ? this.BizoimConcentrated$.value.reduce((p, c) => p + (+c.AvgPrice || 0), 0) / this.BizoimConcentrated$.value.length : 0);
 		}
 	}
 
