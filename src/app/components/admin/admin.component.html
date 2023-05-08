@@ -252,7 +252,7 @@
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
-							<span class="report-dashboard__item-text">ביצועי גבייה</span>
+							<span class="report-dashboard__item-text">לקוחות לגבייה</span>
 						</div>
 
 						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['admin', 'manage-alerts'])" *ngIf="hasAlerts">
@@ -260,6 +260,17 @@
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">ניהול התראות</span>
+						</div>
+
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							(click)="router.navigate(['reports', 'concentrated-agent-sales-products-quantities-admin'])"
+							*ngIf="hasConcentratedSales"
+						>
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">ריכוז מכירות לפריט</span>
 						</div>
 					</div>
 				</ng-template>

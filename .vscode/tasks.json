@@ -15,7 +15,7 @@
             "label": "client",
             "detail": "ng serve -o",
             "runOptions": {
-                "runOn": "folderOpen",
+                "runOn": "folderOpen"
             }
         },
         {
@@ -26,9 +26,6 @@
                 "reveal": "silent",
                 "panel": "shared"
             },
-            // "runOptions": {
-            //     "runOn": "folderOpen"
-            // },
             "problemMatcher": [],
             "label": "npm: test",
             "detail": "ng test"
@@ -41,9 +38,6 @@
                 "reveal": "silent",
                 "panel": "shared"
             },
-            // "runOptions": {
-            //     "runOn": "folderOpen"
-            // },
             "problemMatcher": [],
             "label": "npm: test:e2e",
             "detail": "npx cypress open"
@@ -56,12 +50,20 @@
                 "reveal": "silent",
                 "panel": "shared"
             },
-            // "runOptions": {
-            //     "runOn": "folderOpen"
-            // },
             "problemMatcher": [],
             "label": "build & upload",
             "detail": "send new build to test.mobilityltd.net"
+        },
+        {
+            "type": "npm",
+            "script": "start:open",
+            "group": "none",
+            "label": "client",
+            "detail": "ng serve -o",
+            "runOptions": {
+                "runOn": "folderOpen"
+            },
+            "problemMatcher": []
         }
     ]
 }

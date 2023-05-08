@@ -68,7 +68,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 	isAlternativeView = false;
 
-	isUndelivered = location.pathname.includes('undelivered')
+	isUndelivered = location.pathname.includes('undelivered');
 
 	ngOnInit(): void {
 		if (this._ss.CustomerInformation === null) {
@@ -80,7 +80,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 		this._ss.CompanyNumForDuplicate = null;
 
-		if (this._ss.CustomerInformation.DisplayDohotTeudot === '1'){
+		if (this._ss.CustomerInformation.DisplayDohotTeudot === '1') {
 			this.isAlternativeView = true;
 		}
 		window.scrollTo(0, 0);
@@ -130,52 +130,48 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 		// }
 
 		if (this._ss.SaveTeudotDohot === null || !this._ss.SaveTeudotDohot.length) {
+			const method = this.isUndelivered ? this._ss.GetAllTeudotAgentNewUndelivered() : this._ss.GetAllTeudotAgentNew();
 
-			const method = this.isUndelivered ? this._ss.GetAllTeudotAgentNewUndelivered() : this._ss.GetAllTeudotAgentNew()
-
-			method.pipe(takeUntil(this.destroy$)).subscribe({next:(res:any) => {
-
-
-				if (!res.recordset || !res.recordset.length) {
-					this.Loading = false
-					alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר')
-					history.back();
-					return
-				 }
-
-				this.Loading = false;
-
-				this.AllClientsSearch = res;
-				console.log(res);
-				console.log(this._ss.CustomerInformation);
-
-				this.AllClientsSearch = this.AllClientsSearch.recordset;
-				this._ss.SaveTeudotDohot = this.AllClientsSearch;
-
-				for (let x = 0; x < this.AllClientsSearch.length; x++) {
-					this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].DocCustCode;
-
-					let data = this.Doc.find(ob => ob.DocTypeName === this.AllClientsSearch[x].DocTypeName);
-
-					if (data === undefined) {
-						this.Doc.push({ DocTypeName: this.AllClientsSearch[x].DocTypeName });
+			method.pipe(takeUntil(this.destroy$)).subscribe({
+				next: (res: any) => {
+					if (!res.recordset || !res.recordset.length) {
+						this.Loading = false;
+						alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
+						history.back();
+						return;
 					}
 
-					this.AllClients.push(this.AllClientsSearch[x]);
-				}
+					this.Loading = false;
 
-				this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length), 0);
-				this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 8 : this.longestClientName * 5.7);
-				console.log(this.longestClientName);
-			},
-		error:err=>{
+					this.AllClientsSearch = res;
+					console.log(res);
+					console.log(this._ss.CustomerInformation);
 
-            this.Loading = false
-            alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר')
-            history.back();
+					this.AllClientsSearch = this.AllClientsSearch.recordset;
+					this._ss.SaveTeudotDohot = this.AllClientsSearch;
 
+					for (let x = 0; x < this.AllClientsSearch.length; x++) {
+						this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].DocCustCode;
 
-		}});
+						let data = this.Doc.find(ob => ob.DocTypeName === this.AllClientsSearch[x].DocTypeName);
+
+						if (data === undefined) {
+							this.Doc.push({ DocTypeName: this.AllClientsSearch[x].DocTypeName });
+						}
+
+						this.AllClients.push(this.AllClientsSearch[x]);
+					}
+
+					this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length), 0);
+					this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 8 : this.longestClientName * 5.7);
+					console.log(this.longestClientName);
+				},
+				error: err => {
+					this.Loading = false;
+					alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
+					history.back();
+				},
+			});
 		} else {
 			this.Loading = false;
 			this.LoadingBack = true;
@@ -474,11 +470,11 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 	@ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>;
 	shouldColorRedAndBolden = false;
 
-	public TeudaClicked(DocDocNum,DocDocType, Company) {
+	public TeudaClicked(DocDocNum, DocDocType, Company) {
 		this.LoadingSeeTeuda = true;
 
 		this.HelpAllClients = [];
-		this._ss.GetOneTeudaAgentNew({DocDocNum,DocDocType}, Company).subscribe(
+		this._ss.GetOneTeudaAgentNew({ DocDocNum, DocDocType }, Company).subscribe(
 			(res: any) => {
 				this.TeudotEach = res.recordset;
 				// this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset

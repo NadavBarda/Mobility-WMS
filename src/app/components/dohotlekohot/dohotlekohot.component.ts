@@ -17,7 +17,11 @@ export class DohotlekohotComponent extends BaseComponent implements OnInit {
 		super(_ss);
 	}
 
-	ngOnInit(): void {
+	hasAgentGvia = false;
+
+	endpointArray = ['/mobil/debt/agent-gvia'];
+
+	async ngOnInit() {
 		window.scrollTo(0, 0);
 
 		this._ss.OneClientInfo = null;
@@ -35,6 +39,21 @@ export class DohotlekohotComponent extends BaseComponent implements OnInit {
 		this._ss.HearaNewOrder3 = '';
 		this._ss.HearaNewOrder4 = '';
 		this._ss.HearotHeadForTeuda = null;
+
+		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
+
+		Promise.allSettled(fetchArray).then(([agentGvia]) => {
+			if (agentGvia.status === 'fulfilled' && agentGvia.value.ok) {
+				agentGvia.value.json().then(bod => {
+					if (bod.recordset[0].res === 1) {
+						this.hasAgentGvia = true;
+					}
+				});
+			}
+			if (!environment.production) {
+				this.hasAgentGvia = true;
+			}
+		});
 	}
 
 	public MoveToClients() {

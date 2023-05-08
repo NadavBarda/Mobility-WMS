@@ -14,7 +14,7 @@
 .switch-container {
 	display: flex;
 	&__text {
-		 margin-right: 10px;
+		margin-right: 10px;
 	}
 }
 
@@ -38,7 +38,7 @@
 	border-radius: 4px;
 
 	&:hover {
-		 background-color: #1d85d4;
+		background-color: #1d85d4;
 	}
 }
 
@@ -99,4 +99,15 @@ input:checked + .slider:before {
 
 pre {
 	max-width: 90vw;
+}
+
+.map-wrapper {
+	position: relative;
+	height: 75vw;
+	width: 90vw;
+}
+
+hr {
+	width: 100%;
+	border: 1px solid black;
 }

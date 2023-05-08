@@ -37,6 +37,8 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 	hasAlerts = false;
 
+	hasConcentratedSales = false;
+
 	endpointArray = [
 		'/mobil/reports/get-agent-sales',
 		'/mobil/reports/hasBrands',
@@ -45,6 +47,7 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		'/mobil/user/adminhistory-undelivered/1',
 		'/mobil/debt/agent-gvia',
 		'/mobil/alerts',
+		'/mobil/reports/get-concentrated-sales-per-agents',
 	];
 
 	async ngOnInit() {
@@ -65,11 +68,12 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
-		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered, agentGvia, alerts]) => {
+		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered, agentGvia, alerts, concentrated]) => {
 			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
 			if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
 			if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === 400) this.hasInvoiceQuery = true;
 			if (undelivered.status === 'fulfilled' && undelivered.value.ok) this.hasUndeliveredEndpoint = true;
+			if (concentrated.status === 'fulfilled' && concentrated.value.ok) this.hasConcentratedSales = true;
 
 			if (allocations.status === 'fulfilled' && allocations.value.ok) {
 				allocations.value.json().then(bod => {

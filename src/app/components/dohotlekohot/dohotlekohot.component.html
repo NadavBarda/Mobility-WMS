@@ -40,6 +40,12 @@
 						<span class="report-dashboard__item-text">ריכוז חובות לפי חודש</span>
 					</div>
 
+					<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="hasAgentGvia && !_ss.blockPaths['agent-gvia']" (click)="router.navigate(['agent-gvia'])">
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">לקוחות לגבייה</span>
+					</div>
 				</div>
 			</div>
 		</section>

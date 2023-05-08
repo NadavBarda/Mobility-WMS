@@ -3,7 +3,7 @@
 	<div class="content">
 		<div class="header__block row">
 			<div class="header__arrow col image" (click)="history.back()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
-			<div class="header__title col">מכירות סוכן לפי פריט</div>
+			<div class="header__title col">{{ isConcentrated ? 'ריכוז מכירות לפריט' : 'מכירות סוכן לפי פריט' }}</div>
 			<div class="header__burger col image">
 				<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
 			</div>
@@ -18,7 +18,8 @@
 					[placeholder]="windowWidth > 768 ? 'חפש לפי שם/קוד פריט' : 'חפש'"
 					formControlName="Search"
 					id="search-Input"
-					style="text-align: center; direction: rtl" />
+					style="text-align: center; direction: rtl"
+				/>
 			</form>
 			<button class="header__clear-icon" (click)="SearchClear()"></button>
 		</div>
@@ -39,7 +40,7 @@
 
 		</div> -->
 
-			<div class="box">
+			<div class="box" *ngIf="!isConcentrated">
 				<b>כמות</b>
 				<span>
 					{{ bizoimTotalQuantity$ | async | toNormalNumber : 0 : true }}
@@ -65,26 +66,38 @@
 		<!-- <div class="flex-row">סינון סוכנים</div> -->
 
 		<div class="report-table__row report-table__row_full-width" style="margin-right: 0px">
-			<table class="report-table__table" cellspacing="0" *ngIf="First && Bizoim.length">
+			<table class="report-table__table" cellspacing="0" *ngIf="First && ((Bizoim.length && !isConcentrated) || (isConcentrated && BizoimConcentrated.length))">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name sortable-clickable" (click)="sort('ProductId', 'Bizoim')" style="width: 100px">קוד</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="sort('Product_Name', 'Bizoim')" style="width: 150px">שם</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="sort('totqty', 'Bizoim')" style="width: 85px">כמות</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="sort('totsum', 'Bizoim')"  style="width: 150px;">סכום</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="sort('totsum', 'Bizoim')" style="width: 150px">{{ isConcentrated ? 'מחיר ממוצע' : 'סכום' }}</th>
 						<th class="report-table__table-head-name sortable-clickable" *ngIf="isAdmin && form.controls.Agent.value?.length" (click)="sort('AgentId', 'Bizoim')" style="width: 85px">סוכן</th>
 						<!-- <th class="report-table__table-head-name" style="width: 85px;" *ngIf="ShowCompanys">חברה</th> -->
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
-					<tr *ngFor="let b of Bizoim$ | async" (click)="compareProductWithClients(b.ProductId)">
-						<td class="report-table__table-body-name">{{ b.ProductId }}</td>
-						<td class="report-table__table-body-name">{{ b.Product_Name }}</td>
-						<td class="report-table__table-body-name">{{ b.totqty | number:'1.0-2' }}</td>
-						<td class="report-table__table-body-name" >{{b.totsum | number:'1.0-2'}} </td>
-						<td class="report-table__table-body-name" *ngIf="isAdmin && form.controls.Agent.value?.length">{{ b.AgentId }}</td>
-						<!-- <td class="report-table__table-body-name" dir="ltr" *ngIf="ShowCompanys">{{b.cm}}</td> -->
-					</tr>
+					<ng-container *ngIf="!isConcentrated; else concentratedRow">
+						<tr *ngFor="let b of Bizoim$ | async" (click)="compareProductWithClients(b.ProductId)">
+							<td class="report-table__table-body-name">{{ b.ProductId }}</td>
+							<td class="report-table__table-body-name">{{ b.Product_Name }}</td>
+							<td class="report-table__table-body-name">{{ b.totqty | number : '1.0-2' }}</td>
+							<td class="report-table__table-body-name">{{ b.totsum | number : '1.0-2' }}</td>
+							<td class="report-table__table-body-name" *ngIf="isAdmin && form.controls.Agent.value?.length">{{ b.AgentId }}</td>
+							<!-- <td class="report-table__table-body-name" dir="ltr" *ngIf="ShowCompanys">{{b.cm}}</td> -->
+						</tr>
+					</ng-container>
+					<ng-template #concentratedRow>
+						<tr *ngFor="let b of BizoimConcentrated$ | async" (click)="compareProductWithClients(b.ProductId)">
+							<td class="report-table__table-body-name">{{ b.ProductId }}</td>
+							<td class="report-table__table-body-name">{{ b.ProductName }}</td>
+							<td class="report-table__table-body-name">{{ +b.totavg | number : '1.0-2' }}</td>
+							<td class="report-table__table-body-name">{{ +b.AvgPrice | number : '1.0-2' }}</td>
+							<td class="report-table__table-body-name" *ngIf="isAdmin && form.controls.Agent.value?.length">{{ b.TeudaAgent }}</td>
+							<!-- <td class="report-table__table-body-name" dir="ltr" *ngIf="ShowCompanys">{{b.cm}}</td> -->
+						</tr>
+					</ng-template>
 				</tbody>
 			</table>
 			<table class="report-table__table" cellspacing="0" *ngIf="Second && BizoimClients.length">
@@ -93,7 +106,7 @@
 						<th class="report-table__table-head-name sortable-clickable" (click)="sort('ClientId', 'BizoimClients')" style="width: 100px">קוד</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="sort('Client_Name', 'BizoimClients')" style="width: 150px">שם</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="sort('totqty', 'BizoimClients')" style="width: 85px">כמות</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="sort('totsum', 'BizoimClients')"  style="width: 150px;">סכום</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="sort('totsum', 'BizoimClients')" style="width: 150px">סכום</th>
 						<th class="report-table__table-head-name sortable-clickable" *ngIf="isAdmin && form.controls.Agent.value?.length" (click)="sort('AgentId', 'Bizoim')" style="width: 85px">סוכן</th>
 						<!-- <th class="report-table__table-head-name" style="width: 85px;" *ngIf="ShowCompanys">חברה</th> -->
 					</tr>
@@ -102,15 +115,19 @@
 					<tr *ngFor="let b of BizoimClients$ | async" (click)="getTeudotOfClient(b.ClientId)">
 						<td class="report-table__table-body-name">{{ b.ClientId }}</td>
 						<td class="report-table__table-body-name">{{ b.Client_Name }}</td>
-						<td class="report-table__table-body-name">{{ b.totqty | number:'1.0-2' }}</td>
-						<td class="report-table__table-body-name" >{{b.totsum | number:'1.0-2'}} </td>
+						<td class="report-table__table-body-name">{{ b.totqty | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name">{{ b.totsum | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name" *ngIf="isAdmin && form.controls.Agent.value?.length">{{ b.AgentId }}</td>
 						<!-- <td class="report-table__table-body-name" dir="ltr" *ngIf="ShowCompanys">{{b.cm}}</td> -->
 					</tr>
 				</tbody>
 			</table>
 
-			<div class="report-table__row report-table__row_full-width" style="margin-right: 0px" *ngIf="((!Bizoim.length && First)|| (Second && !BizoimClients.length)) && !mustPickDatePopup">
+			<div
+				class="report-table__row report-table__row_full-width"
+				style="margin-right: 0px"
+				*ngIf="((((!Bizoim.length && !isConcentrated) || (isConcentrated && !BizoimConcentrated.length)) && First) || (Second && !BizoimClients.length)) && !mustPickDatePopup"
+			>
 				<h2>אין נתונים להציג</h2>
 			</div>
 		</div>

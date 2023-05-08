@@ -1,8 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, NgModel, Validators } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { DateAdapter } from '@angular/material/core';
+import { MatInput } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
@@ -27,6 +28,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	allAlerts: Alert[] = this._alert.Alerts;
 	allAlerts$ = new BehaviorSubject<Alert[]>(this.allAlerts);
 
+	inputControls = this.allAlerts.map(al => null);
+
 	loading = true;
 
 	alertSuccess = false;
@@ -45,7 +48,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	// products = new FormControl<Product | string>('');
 
 	// selectedProducts = new FormControl<Product[]>([], { nonNullable: true, validators: ValidateArrayLength });
-	alertStatusControl = new FormControl<'0' | '1' | '2'>('0', { nonNullable: true, validators: Validators.required });
+	alertStatusControl = new FormControl<'0' | '1'>('0', { nonNullable: true, validators: Validators.required });
 
 	isEdittingSpecial = false;
 
@@ -157,7 +160,9 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		// 	},
 		// });
 
-		this.getAllSpecials();
+		if (!this.allAlerts.length) {
+			this.getAllAlerts();
+		}
 
 		// this.form.controls.Company.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
 		// 	this.selectedProducts.setValue([]);
@@ -220,7 +225,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	// 	this.selectedProducts.updateValueAndValidity({ onlySelf: true, emitEvent: false });
 	// }
 
-	getAllSpecials() {
+	getAllAlerts() {
 		this.loading = true;
 
 		this._ss.getAlerts().subscribe({
@@ -413,40 +418,37 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	// handleAdvancedSearch() {}
 
-	handlePostEditSpecial(alertID: number, newStatus: number) {
+	handlePatchAlert(alertID: number, postBody: Partial<Alert>) {
 		return new Promise<void>((resolve, reject) => {
-			const body: Partial<AlertPostBody> = {
-				Active: String(newStatus),
-			};
-			// this._ss.patchEditSpecial(body).subscribe({
-			// 	next: res => {
-			// 		this.loading = false;
+			this._ss.patchAlert(alertID, postBody).subscribe({
+				next: res => {
+					this.loading = false;
 
-			// 		if (res === 'ConnectionError' || res === 'RequestError') {
-			// 			console.log(res);
-			// 			alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-			// 			return reject();
-			// 		}
+					if (res === 'ConnectionError' || res === 'RequestError') {
+						console.log(res);
+						alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
+						return reject();
+					}
 
-			// 		this.alertSuccess = true;
+					this.alertSuccess = true;
 
-			// 		this.allAlerts = res.recordset;
-			// 		this.refreshAlerts();
-			// 		resolve();
-			// 	},
-			// 	error: err => {
-			// 		console.log(err);
-			// 		alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-			// 		// this.alertSuccess = this.loading = false;
-			// 		reject();
-			// 	},
-			// });
+					this.allAlerts = this._alert.Alerts = res.recordset;
+					this.refreshAlerts();
+					localStorage.setItem('Alerts', compress(JSON.stringify(this.allAlerts)));
+					resolve();
+				},
+				error: err => {
+					console.log(err);
+					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
+					// this.alertSuccess = this.loading = false;
+					reject();
+				},
+			});
 		});
 	}
 
-	async handleChangeSpecialStatus(e: MatButtonToggleChange, alertID: number, status: string) {
+	async handleChangeAlertActive(e: MatButtonToggleChange, alertID: number, status: string) {
 		const newStatus = e.value;
-		// e.source.checked = false;
 		e.source.buttonToggleGroup.value = status;
 
 		if (this.isLoadingProgressBarShowing) return;
@@ -454,7 +456,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.isLoadingProgressBarShowing = true;
 
 		try {
-			await this.handlePostEditSpecial(alertID, newStatus);
+			await this.handlePatchAlert(alertID, { Active: newStatus });
 			this.isLoadingProgressBarShowing = false;
 			e.source.buttonToggleGroup.value = newStatus;
 
@@ -464,6 +466,38 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				panelClass: ['snack-bar'],
 			});
 		} catch (error) {
+			this.isLoadingProgressBarShowing = false;
+
+			return;
+		}
+	}
+
+	async handleChangeMsgContent(e: PointerEvent | MouseEvent, i: number, input: NgModel) {
+		const newMsg = input.value;
+		const alert = this.allAlerts[i];
+		if (!newMsg || newMsg === alert.Msg) {
+			return;
+		}
+
+		if (this.isLoadingProgressBarShowing) return;
+
+		this.isLoadingProgressBarShowing = true;
+
+		try {
+			await this.handlePatchAlert(alert.ID, { Msg: newMsg });
+			this.isLoadingProgressBarShowing = false;
+			// e.source.buttonToggleGroup.value = newStatus;
+
+			input.reset();
+
+			this._snackBar.open('מלל התראה הוחלף בהצלחה', undefined, {
+				duration: 3000,
+				direction: 'rtl',
+				panelClass: ['snack-bar'],
+			});
+		} catch (error) {
+			this.isLoadingProgressBarShowing = false;
+
 			return;
 		}
 	}

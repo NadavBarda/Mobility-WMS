@@ -28,7 +28,7 @@
 						<mat-spinner color="primary"></mat-spinner>
 					</div>
 					<mat-progress-bar *ngIf="isLoadingProgressBarShowing" style="position: absolute" mode="indeterminate"></mat-progress-bar>
-					<table class="report-table__table" cellspacing="0" *ngIf="allAlerts && !loading">
+					<table class="report-table__table" cellspacing="0" *ngIf="allAlerts && !loading" dir="rtl">
 						<!-- <table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false && allSpecials.length"> -->
 						<thead class="report-table__table-head">
 							<tr>
@@ -42,12 +42,38 @@
 						<tbody class="report-table__table-body">
 							<tr *ngFor="let ata of allAlerts$ | async; index as i">
 								<td class="report-table__table-body-name">{{ ata.MsgType | msgTypeText }}</td>
-								<td class="report-table__table-body-name">{{ ata.Msg }}</td>
+								<td class="report-table__table-body-name">
+									<mat-form-field dir="rtl">
+										<!-- <mat-label>Enter your password</mat-label> -->
+										<input #msgInput="ngModel" [(ngModel)]="inputControls[i]" matInput type="text" [placeholder]="ata.Msg" />
+										<button
+											mat-icon-button
+											matSuffix
+											[attr.aria-label]="'Hide password'"
+											[ngStyle]="{ opacity: msgInput.value && msgInput.value !== ata.Msg ? 1 : 0 }"
+											style="color: var(--valid-color)"
+											(click)="handleChangeMsgContent($event, i, msgInput)"
+										>
+											<mat-icon>done</mat-icon>
+										</button>
+										<button
+											mat-icon-button
+											matSuffix
+											[attr.aria-label]="'Hide password'"
+											[ngStyle]="{ opacity: msgInput.value && msgInput.value !== ata.Msg ? 1 : 0 }"
+											style="color: var(--invalid-color)"
+											(click)="msgInput.reset()"
+										>
+											<mat-icon>close</mat-icon>
+										</button>
+									</mat-form-field>
+								</td>
+								<!-- <td class="report-table__table-body-name">{{ ata.Msg }}</td> -->
 								<td class="report-table__table-body-name">{{ ata.CreateDate | date : 'dd/MM/yy' }}</td>
 								<!-- <td class="report-table__table-body-name">{{ ata.EndDate | date : 'dd/MM/yy' }}</td>
 								<td class="report-table__table-body-name">{{ ata.Company }}</td> -->
 								<td class="report-table__table-body-name bold">
-									<mat-button-toggle-group name="specialStatus" (change)="handleChangeSpecialStatus($event, ata.ID, ata.Active)" [value]="ata.Active">
+									<mat-button-toggle-group name="specialStatus" (change)="handleChangeAlertActive($event, ata.ID, ata.Active)" [value]="ata.Active">
 										<mat-button-toggle #button0 value="0">פעיל</mat-button-toggle>
 										<mat-button-toggle #button1 value="1">לא פעיל</mat-button-toggle>
 										<!-- <mat-button-toggle #button2 value="2">פעיל ללא הגבלה</mat-button-toggle> -->
@@ -83,7 +109,7 @@
 				<ng-template #formBlock>
 					<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
 						<div *ngIf="alertSuccess; else alertChangeBlock" style="width: 100%; display: grid; place-items: center">
-							<h3 style="text-align: center; color: var(--valid-color)">מבצע {{ isEdittingSpecial ? 'עודכן' : 'נוסף' }} בהצלחה!</h3>
+							<h3 style="text-align: center; color: var(--valid-color)">התראה {{ isEdittingSpecial ? 'עודכנה' : 'נוספה' }} בהצלחה!</h3>
 							<button mat-raised-button color="primary" (click)="closeDrawer()">סגור</button>
 						</div>
 

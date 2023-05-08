@@ -1,0 +1,50 @@
+import { AfterViewInit, Component, OnInit } from '@angular/core';
+import { icon, Map, map, Marker, tileLayer } from 'leaflet';
+import { MarkerService } from 'src/app/services/marker.service';
+
+const iconRetinaUrl = 'assets/marker-icon-2x.png';
+const iconUrl = 'assets/marker-icon.png';
+const shadowUrl = 'assets/marker-shadow.png';
+const iconDefault = icon({
+	iconRetinaUrl,
+	iconUrl,
+	shadowUrl,
+	iconSize: [25, 41],
+	iconAnchor: [12, 41],
+	popupAnchor: [1, -34],
+	tooltipAnchor: [16, -28],
+	shadowSize: [41, 41],
+});
+Marker.prototype.options.icon = iconDefault;
+
+@Component({
+	selector: 'app-map',
+	templateUrl: './map.component.html',
+	styleUrls: ['./map.component.scss'],
+})
+export class MapComponent implements AfterViewInit {
+	constructor(private _marker: MarkerService) {}
+
+	private map: Map;
+
+	private initMap(): void {
+		this.map = map('map', {
+			center: [39.8282, -98.5795],
+			zoom: 3,
+		});
+
+		const tiles = tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+			maxZoom: 18,
+			minZoom: 3,
+			attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+		});
+
+		tiles.addTo(this.map);
+	}
+
+	ngAfterViewInit(): void {
+		this.initMap();
+		// this._marker.makeCapitalMarkers(this.map);
+		this._marker.makeCapitalCircleMarkers(this.map);
+	}
+}

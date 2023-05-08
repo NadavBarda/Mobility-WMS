@@ -13,9 +13,9 @@ export class ClienthovoteachComponent implements OnInit {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location) {}
 
 	public form: FormGroup;
-	public EachClientEachHov = this._ss.EachClientEachHov;
+	public EachClientEachHov;
 
-	OneClientInfo = this._ss.OneClientInfo;
+	OneClientInfo;
 
 	addressToDisplay =
 		this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
@@ -41,6 +41,8 @@ export class ClienthovoteachComponent implements OnInit {
 	public Admin;
 
 	ngOnInit(): void {
+		this.EachClientEachHov = this._ss.EachClientEachHov;
+		this.OneClientInfo = this._ss.OneClientInfo;
 		window.scrollTo(0, 0);
 
 		if (localStorage.getItem('Admin') !== null) {
