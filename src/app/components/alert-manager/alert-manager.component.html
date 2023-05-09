@@ -33,10 +33,10 @@
 						<thead class="report-table__table-head">
 							<tr>
 								<th class="report-table__table-head-name" style="width: 100px">סוג הודעה</th>
-								<th class="report-table__table-head-name" style="width: 200px">מלל</th>
-								<th class="report-table__table-head-name" style="width: 60px">התחלה</th>
+								<th class="report-table__table-head-name" style="width: 240px">מלל</th>
+								<th class="report-table__table-head-name" style="width: 90px">יצירה</th>
 								<!-- <th class="report-table__table-head-name" style="width: 100px">עריכה</th> -->
-								<th class="report-table__table-head-name" style="width: 300px">סטטוס</th>
+								<th class="report-table__table-head-name" style="width: 240px">שינויים</th>
 							</tr>
 						</thead>
 						<tbody class="report-table__table-body">
@@ -52,7 +52,7 @@
 											[attr.aria-label]="'Hide password'"
 											[ngStyle]="{ opacity: msgInput.value && msgInput.value !== ata.Msg ? 1 : 0 }"
 											style="color: var(--valid-color)"
-											(click)="handleChangeMsgContent($event, i, msgInput)"
+											(click)="handleChangeAlert($event, ata.ID, 'patch-msg', { input: msgInput, i })"
 										>
 											<mat-icon>done</mat-icon>
 										</button>
@@ -71,13 +71,16 @@
 								<!-- <td class="report-table__table-body-name">{{ ata.Msg }}</td> -->
 								<td class="report-table__table-body-name">{{ ata.CreateDate | date : 'dd/MM/yy' }}</td>
 								<!-- <td class="report-table__table-body-name">{{ ata.EndDate | date : 'dd/MM/yy' }}</td>
-								<td class="report-table__table-body-name">{{ ata.Company }}</td> -->
-								<td class="report-table__table-body-name bold">
-									<mat-button-toggle-group name="specialStatus" (change)="handleChangeAlertActive($event, ata.ID, ata.Active)" [value]="ata.Active">
-										<mat-button-toggle #button0 value="0">פעיל</mat-button-toggle>
-										<mat-button-toggle #button1 value="1">לא פעיל</mat-button-toggle>
-										<!-- <mat-button-toggle #button2 value="2">פעיל ללא הגבלה</mat-button-toggle> -->
-									</mat-button-toggle-group>
+									<td class="report-table__table-body-name">{{ ata.Company }}</td> -->
+								<td class="report-table__table-body-name bold text-align-center">
+									<div class="flex gap">
+										<mat-button-toggle-group name="specialStatus" (change)="handleChangeAlert($event, ata.ID, 'patch', { status: ata.Active })" [value]="ata.Active">
+											<mat-button-toggle #button0 value="0">פעיל</mat-button-toggle>
+											<mat-button-toggle #button1 value="1">לא פעיל</mat-button-toggle>
+											<!-- <mat-button-toggle #button2 value="2">פעיל ללא הגבלה</mat-button-toggle> -->
+										</mat-button-toggle-group>
+										<button mat-raised-button color="primary" (click)="handleChangeAlert($event, ata.ID, 'delete')">מחק</button>
+									</div>
 								</td>
 							</tr>
 						</tbody>
@@ -122,7 +125,7 @@
 								</mat-form-field>
 								<mat-form-field color="primary">
 									<mat-label>סוג התראה</mat-label>
-									<mat-select>
+									<mat-select formControlName="MsgType">
 										<mat-option *ngFor="let type of msgTypes" [value]="type.val">
 											{{ type.text }}
 										</mat-option>

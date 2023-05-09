@@ -587,6 +587,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 
 			try {
+				localStorage.setItem('alerted', 'false');
 				await new Promise<void>((resolve, reject) => {
 					this._ss
 						.GetDocTypePerClientAll()

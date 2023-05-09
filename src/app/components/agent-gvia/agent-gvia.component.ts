@@ -10,16 +10,11 @@ import { environment } from 'src/environments/environment';
 import { utils, writeFile } from 'xlsx';
 import mockResponse from './mockResponse.json';
 import debtResult from './debt_result.json';
-import { Gvia } from 'src/app/Interfaces/gvia';
-import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 
-const FirstValues = ['DebtCustCode', 'CustOpenDebt'] as const;
+import { AgentGviaService, colors, Gvia } from 'src/app/services/agent-gvia.service';
+
+const FirstValues = ['DebtCustCode', 'CustOpenDebt', 'OwnerAgentID'] as const;
 const SecondValues = ['DebtDocNum', 'DocTypeName', 'DebtDocCreateDate', 'DebtDocToPayDate', 'DebtDocTotal', 'DebtDocOpenToPay', 'DebtRemark', 'PayTermName'] as const;
-// const ThirdValues = ['mm', 'tot', 'ltot', 'ahuz', 'cm', 'MM', 'Tot', 'currentYearGoal', 'Ltot', 'Ahuz'] as const;
-// const FourthValues = ['Cl', 'cn', 'tot', 'ltot', 'ahuz', 'cm'] as const;
-// const FifthValues = ['dd', 'dn', 'tsum'] as const;
-// const SixthValues = ['pr', 'pn', 'prc', 'qu', 'ds'] as const;
-// const dummyValue = [''] as const;
 
 enum DebtColor {
 	red = 'red',
@@ -30,10 +25,6 @@ enum DebtColor {
 const valuesObject = {
 	First: FirstValues,
 	Second: SecondValues,
-	// Third: ThirdValues,
-	// Fourth: FourthValues,
-	// Fifth: FifthValues,
-	// Sixth: SixthValues,
 } as const;
 
 @Component({
@@ -44,31 +35,23 @@ const valuesObject = {
 export class AgentGviaComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _util: UtilService, private _acr: ActivatedRoute, public _agentGvia: AgentGviaService) {}
 
-	public form: FormGroup;
 	public AllClientsSearch;
 	public AgentsSalesAll: Gvia[] = this._agentGvia.AgentsSalesAll;
-	public AgentsSalesAllResponse: Gvia[] = this._agentGvia.AgentsSalesAllResponse;
-	public AgentsSalesAllSecond: Gvia[] = this._agentGvia.AgentsSalesAllSecond;
-	public AgentsSalesAllSecondObject: Record<string, Gvia[]> = this._agentGvia.AgentsSalesAllSecondObject;
-	// public AgentsSalesAllThird;
-	// public AgentsSalesAllFourth;
-	// public AgentsSalesAllFifth = [];
-	// public OneTeudaInfo = [];
+	AgentsSalesAll$ = new BehaviorSubject<typeof this.AgentsSalesAll>(this.AgentsSalesAll);
+
+	public AgentsSalesAllResponse: typeof this.AgentsSalesAll = this._agentGvia.AgentsSalesAllResponse;
+	public AgentsSalesAllSecond: typeof this.AgentsSalesAll = this._agentGvia.AgentsSalesAllSecond;
+	public AgentsSalesAllSecondObject: Record<string, typeof this.AgentsSalesAll> = this._agentGvia.AgentsSalesAllSecondObject;
 
 	public HasMultipleCompanys;
 	public ShowCompanys;
 
 	public First = true;
 	public Second = false;
-	public Third = false;
-	public Fourth = false;
-	public Fifth = false;
-	public Sixth = false;
+
+	colors = colors;
 
 	loading = true;
-
-	AgentSalesAllSecondMonth;
-	AgentsSalesAllSecondWithGoals$ = new BehaviorSubject<any>([]);
 
 	agentResponseWithGoals = [];
 
@@ -81,13 +64,7 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 	displayTotal$ = new BehaviorSubject<number>(0);
 	displayAverage$ = new BehaviorSubject<number>(0);
 
-	hasAgentsGoals = false;
-
 	isClosed = true;
-
-	monthOriginalRes = [];
-	isInMonthView = false;
-	selectedMonth;
 
 	windowWidth = innerWidth;
 
@@ -95,7 +72,7 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 	navigate$: Subscription;
 	// disgregardNavigation = true;
 
-	@ViewChild('secondTable') secondTable: ElementRef<HTMLTableElement>;
+	// @ViewChild('secondTable') secondTable: ElementRef<HTMLTableElement>;
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -160,9 +137,30 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 			this.ShowCompanys = [{ Company: 1, CompanyName: this._ss.CustomerInformation.CustName }];
 		}
 
-		this.form = this._fb.group({
-			ClientSearch: ['', Validators.required],
-			Company: ['', Validators.required],
+		this._agentGvia.AgentsControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
+			next: val => {
+				console.log(val);
+				if (val.length) {
+					this.AgentsSalesAll$.next(this.AgentsSalesAll.filter(ag => val.includes(ag.OwnerAgentID + ' - ' + ag.OwnerAgentName)));
+				} else {
+					this.AgentsSalesAll$.next(this.AgentsSalesAll);
+				}
+
+				this.SearchClient();
+			},
+		});
+
+		this._agentGvia.colorsControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
+			next: val => {
+				console.log(val);
+				if (val.length) {
+					this.AgentsSalesAll$.next(this.AgentsSalesAll.filter(ag => val.includes(ag.DebtColor)));
+				} else {
+					this.AgentsSalesAll$.next(this.AgentsSalesAll);
+				}
+
+				this.SearchClient();
+			},
 		});
 
 		this._ss.EachClientEachHov = null;
@@ -203,8 +201,8 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 		this.destroy$.next();
 		this.destroy$.complete();
 	}
-
-	refreshSubjects(mode: 'agentsSalesAll' | 'agentsSalesAllSecond' | 'agentsSalesAllThird' | 'agentsSalesAllFourth' | 'agentsSalesAllFifth') {
+	//'agentsSalesAllThird' | 'agentsSalesAllFourth' | 'agentsSalesAllFifth'
+	refreshSubjects(mode: 'agentsSalesAll' | 'agentsSalesAllSecond') {
 		if (mode === 'agentsSalesAll') {
 			const arr = this.AgentsSalesAll;
 			this.displayTotal$.next(arr.reduce((p, c) => p + c.CustOpenDebt, 0));
@@ -219,40 +217,14 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 			this.displayAverage$.next(arr.reduce((p, c) => p + c.DebtDocOpenToPay, 0) / (arr.length || 1));
 			return;
 		}
-
-		// if (mode === 'agentsSalesAllThird') {
-		// 	if (!this.AgentsSalesAllThird) return;
-
-		// 	this.displayTotal$.next(this.AgentsSalesAllThird.reduce((p, c) => p + (c.tot ?? c.Tot), 0));
-		// 	this.displayAverage$.next(this.AgentsSalesAllThird.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / (this.AgentsSalesAllThird.length ? new Date().getMonth() + 1 : 1));
-		// 	return;
-		// }
-
-		// if (mode === 'agentsSalesAllFourth') {
-		// 	this.displayTotal$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + (c.tot ?? c.Tot), 0));
-		// 	this.displayAverage$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / (this.AgentsSalesAllFourth.length || 1));
-		// 	return;
-		// }
-
-		// if (mode === 'agentsSalesAllFifth') {
-		// 	this.displayTotal$.next(this.AgentsSalesAllFifth.reduce((p, c) => p + c.tsum, 0));
-		// 	this.displayAverage$.next(this.AgentsSalesAllFifth.reduce((p, c) => p + c.tsum, 0) / (this.AgentsSalesAllFifth.length || 1));
-		// 	return;
-		// }
 	}
 
 	public BackToAdmin() {
-		if (this.First === true) {
-			history.back();
-		}
+		history.back();
+		// this.First = true;
+		// this.Second = false;
 
-		if (this.Second === true) {
-			history.back();
-			// this.First = true;
-			// this.Second = false;
-
-			// this.refreshSubjects('agentsSalesAll');
-		}
+		// this.refreshSubjects('agentsSalesAll');
 
 		// if (this.Third === true) {
 		// 	if (this._ss.openDohotThirdOnAgent) {
@@ -278,6 +250,7 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 		}
 
 		if (this.AgentsSalesAll.length && this.AgentsSalesAllResponse.length && this.AgentsSalesAllSecond.length && Object.keys(this.AgentsSalesAllSecondObject).length) {
+			this.SearchClient();
 			this.loading = false;
 			this.refreshSubjects('agentsSalesAll');
 
@@ -288,7 +261,7 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 		}
 
 		if (!environment.production) {
-			this._agentGvia.AgentsSalesAllResponse = this.AgentsSalesAllResponse = mockResponse.recordset;
+			this._agentGvia.AgentsSalesAllResponse = this.AgentsSalesAllResponse = mockResponse.recordset as Gvia[];
 			this._agentGvia.AgentsSalesAll = this.AgentsSalesAll = Object.values(
 				this.AgentsSalesAllResponse.reduce((prev, curr) => {
 					const id = curr.DebtCustCode;
@@ -319,6 +292,12 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 			);
 
 			this._agentGvia.AgentsSalesAllSecondObject = this.AgentsSalesAllSecondObject;
+
+			this.AgentsSalesAll$.next(this.AgentsSalesAll);
+
+			for (const ag of this.AgentsSalesAll) {
+				this._agentGvia.Agents.add(ag.OwnerAgentID + ' - ' + ag.OwnerAgentName);
+			}
 
 			this.loading = false;
 			this.refreshSubjects('agentsSalesAll');
@@ -360,6 +339,8 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 					);
 
 					this._agentGvia.AgentsSalesAllSecondObject = this.AgentsSalesAllSecondObject;
+
+					this.AgentsSalesAll$.next(this.AgentsSalesAll);
 
 					this.loading = false;
 
@@ -441,30 +422,47 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 		);
 	}
 
+	resetAgentsAndColors() {
+		this._agentGvia.AgentsControl.reset();
+		this._agentGvia.colorsControl.reset();
+
+		this.SearchClient();
+	}
+
 	Loading = false;
 	clientName = '';
 
-	// public SearchClear() {
-	// 	this.AgentsSalesAllFourth = [];
+	SearchClear() {
+		this.AgentsSalesAll$.next(this.AgentsSalesAll);
+		this.filterResults();
 
-	// 	for (let x = 0; x < this.AllClientsSearch.length; x++) {
-	// 		if (this.AgentsSalesAllFourth.length < 300) {
-	// 			this.AgentsSalesAllFourth.push(this.AllClientsSearch[x]);
-	// 		}
-	// 	}
+		this.refreshSubjects('agentsSalesAll');
 
-	// 	this.refreshSubjects('agentsSalesAllFourth');
+		this._agentGvia.searchControl.reset();
+	}
 
-	// 	this.form.reset();
-	// }
+	filterResults() {
+		if (this._agentGvia.colorsControl.value.length) {
+			this.AgentsSalesAll$.next(this.AgentsSalesAll$.value.filter(ag => this._agentGvia.colorsControl.value.includes(ag.DebtColor)));
+		}
+		if (this._agentGvia.AgentsControl.value.length) {
+			this.AgentsSalesAll$.next(this.AgentsSalesAll$.value.filter(ag => this._agentGvia.AgentsControl.value.includes(ag.OwnerAgentID + ' - ' + ag.OwnerAgentName)));
+		}
+	}
 
-	// public SearchClient() {
-	// 	const pattern = new RegExp(this.form.controls['ClientSearch'].value.replace(/[\/*\+\-\?,]/g, ''), 'i');
+	SearchClient() {
+		if (!this._agentGvia.searchControl.value) {
+			this.SearchClear();
+			this.filterResults();
+			return;
+		}
+		const pattern = new RegExp(this._agentGvia.searchControl.value.replace(/[\/*\+\-\?,]/g, ''), 'i');
 
-	// 	this.AgentsSalesAllFourth = this.AllClientsSearch.filter(client => client.Client_Name.toString().match(pattern)?.length);
+		this.AgentsSalesAll$.next(this.AgentsSalesAll.filter(client => client.Client_Name.match(pattern)?.length || client.DebtCustCode.match(pattern)?.length));
+		this.filterResults();
 
-	// 	this.refreshSubjects('agentsSalesAllFourth');
-	// }
+		this.refreshSubjects('agentsSalesAll');
+	}
 
 	openedCompanyIndex = null;
 
@@ -580,21 +578,6 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 		if (screen === 'Second') {
 			arrayToSort = this.AgentsSalesAllSecond;
 		}
-
-		// if (screen === 'Third') {
-		// 	arrayToSort = this.AgentsSalesAllThird;
-		// }
-
-		// if (screen === 'Fourth') {
-		// 	arrayToSort = this.AgentsSalesAllFourth;
-		// }
-
-		// if (screen === 'Fifth') {
-		// 	arrayToSort = this.AgentsSalesAllFifth;
-		// }
-		// if (screen === 'Sixth') {
-		// 	arrayToSort = this.OneTeudaInfo;
-		// }
 
 		i = valuesObject[screen].findIndex(arr => arr === value);
 

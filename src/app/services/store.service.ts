@@ -84,7 +84,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V632.8';
+	VersionNumber = 'V632.9';
 
 	SaveTeudotDohot = null;
 
@@ -190,11 +190,14 @@ export class StoreService {
 
 	get = <TResponse = void>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
 
+	delete = <TResponse = void>(path: string, params = new HttpParams()) => this.http.delete<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
+
 	post = <TResponse = void>(path: string, body: Record<string, any>) => this.http.post<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
 
 	put = <TResponse = void>(path: string, body: Record<string, any>) => this.http.put<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
 
 	patch = <TResponse = void>(path: string, body: Record<string, any>) => this.http.patch<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
+
 	//===========================================================================================================================================>
 	//Email
 	Email(body) {
@@ -1328,6 +1331,10 @@ export class StoreService {
 
 	getAlerts() {
 		return this.get<Alert>(`mobil/alerts`);
+	}
+
+	deleteAlert(id: number) {
+		return this.delete<Alert>(`mobil/alerts/${id}`);
 	}
 
 	postNewAlert(body: AlertPostBody) {

@@ -92,7 +92,8 @@
 						<tbody class="report-table__table-body">
 							<tr
 								*ngFor="let ata of AllClients.slice(numOfItemsPerPage * currentPage - numOfItemsPerPage, numOfItemsPerPage * currentPage)"
-								(click)="TeudaClicked(ata.DocDocNum, ata.DocDocType, ata.Company, ata.AgentId)">
+								(click)="TeudaClicked(ata.DocDocNum, ata.DocDocType, ata.Company, ata.AgentId)"
+							>
 								<td class="report-table__table-body-name" style="width: 150px">{{ ata.AgentId }}</td>
 								<td class="report-table__table-body-name" style="width: 150px">{{ ata.DocCustCode }}</td>
 								<td class="report-table__table-body-name" style="width: 250px">{{ ata.Client_Name }}</td>
@@ -102,11 +103,12 @@
 								<td
 									class="report-table__table-body-name"
 									[ngStyle]="{
-										color: ata.DocTypeName == 'חשבונית מס זיכוי' || ata.DocTypeName == 'החזרה' ? 'red' : null,
-										'font-weight': ata.DocTypeName == 'חשבונית מס זיכוי' || ata.DocTypeName == 'החזרה' ? '600' : null
+										color: ata.DocTypeName === 'חשבונית מס זיכוי' || ata.DocTypeName === 'החזרה' ? 'red' : null,
+										'font-weight': ata.DocTypeName === 'חשבונית מס זיכוי' || ata.DocTypeName === 'החזרה' ? '600' : null
 									}"
 									style="width: 150px"
-									dir="ltr">
+									dir="ltr"
+								>
 									{{ ata.DocTotalSum | number : '1.0-2' }}
 								</td>
 								<td class="report-table__table-body-name" style="width: 150px" dir="ltr">{{ ata.DocRemark }}</td>
@@ -191,7 +193,7 @@
                 <span class="custom-checkbox__checkmark"></span> -->
 								<div class="report-table-popup__label-title">הצג הכל</div>
 							</label>
-							<span class="active-sort" *ngIf="dateSortArr[0] == true"><img src="assets/images/radio-button-active.svg" alt="" /></span>
+							<span class="active-sort" *ngIf="dateSortArr[0]"><img src="assets/images/radio-button-active.svg" alt="" /></span>
 						</div>
 						<div class="report-table-popup__row" (click)="changeDateSort('1')">
 							<label class="report-table-popup__label custom-checkbox">
@@ -199,7 +201,7 @@
                 <span class="custom-checkbox__checkmark"></span> -->
 								<div class="report-table-popup__label-title">20 אחרונים</div>
 							</label>
-							<span class="active-sort" *ngIf="dateSortArr[1] == true"><img src="assets/images/radio-button-active.svg" alt="" /></span>
+							<span class="active-sort" *ngIf="dateSortArr[1]"><img src="assets/images/radio-button-active.svg" alt="" /></span>
 						</div>
 						<div class="report-table-popup__row" (click)="changeDateSort('2')">
 							<label class="report-table-popup__label custom-checkbox">
@@ -207,7 +209,7 @@
                 <span class="custom-checkbox__checkmark"></span> -->
 								<div class="report-table-popup__label-title">מתחילת החודש</div>
 							</label>
-							<span class="active-sort" *ngIf="dateSortArr[2] == true"><img src="assets/images/radio-button-active.svg" alt="" /></span>
+							<span class="active-sort" *ngIf="dateSortArr[2]"><img src="assets/images/radio-button-active.svg" alt="" /></span>
 						</div>
 
 						<div class="report-table-popup__row" (click)="changeDateSort('3')">
@@ -216,7 +218,7 @@
                 <span class="custom-checkbox__checkmark"></span> -->
 								<div class="report-table-popup__label-title">חודש קודם</div>
 							</label>
-							<span class="active-sort" *ngIf="dateSortArr[3] == true"><img src="assets/images/radio-button-active.svg" alt="" /></span>
+							<span class="active-sort" *ngIf="dateSortArr[3]"><img src="assets/images/radio-button-active.svg" alt="" /></span>
 						</div>
 						<div class="report-table-popup__row" (click)="changeDateSort('4')">
 							<label class="report-table-popup__label custom-checkbox">
@@ -224,7 +226,7 @@
                 <span class="custom-checkbox__checkmark"></span> -->
 								<div class="report-table-popup__label-title">30 יום</div>
 							</label>
-							<span class="active-sort" *ngIf="dateSortArr[4] == true"><img src="assets/images/radio-button-active.svg" alt="" /></span>
+							<span class="active-sort" *ngIf="dateSortArr[4]"><img src="assets/images/radio-button-active.svg" alt="" /></span>
 						</div>
 					</div>
 					<div class="report-table-popup__box">
