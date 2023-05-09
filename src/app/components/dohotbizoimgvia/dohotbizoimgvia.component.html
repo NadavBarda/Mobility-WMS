@@ -37,14 +37,14 @@
 
 		<div class="report-table__row report-table__row_full-width" style="margin-right: 0px">
 			<h1 *ngIf="loading">טוען...</h1>
-			<h1 *ngIf="!loading && (First && !Bizoim.length) || (Second && !SelectedYear.length)">אין נתונים להציג</h1>
+			<h1 *ngIf="(!loading && First && !Bizoim.length) || (Second && !SelectedYear.length)">אין נתונים להציג</h1>
 
 			<table class="report-table__table" cellspacing="0" *ngIf="First === true && !loading && Bizoim.length">
 				<thead class="report-table__table-head">
 					<tr>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('yy1','Bizoim')" style="width: 100px">שנה</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('tsum','Bizoim')" style="width: 100px">סה"כ קבלות</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cash','Bizoim')" style="width: 100px">סה"כ מזומן</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('yy1', 'Bizoim')" style="width: 100px">שנה</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('tsum', 'Bizoim')" style="width: 100px">סה"כ קבלות</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cash', 'Bizoim')" style="width: 100px">סה"כ מזומן</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
@@ -61,9 +61,9 @@
 			<table class="report-table__table" cellspacing="0" *ngIf="Second === true && !loading && SelectedYear.length">
 				<thead class="report-table__table-head">
 					<tr>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Mm1','SelectedYear')" style="width: 100px">חודש</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('tsum','SelectedYear')" style="width: 100px">סה"כ קבלות</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cash','SelectedYear')" style="width: 150px">מזומן</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Mm1', 'SelectedYear')" style="width: 100px">חודש</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('tsum', 'SelectedYear')" style="width: 100px">סה"כ קבלות</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cash', 'SelectedYear')" style="width: 150px">מזומן</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
@@ -80,14 +80,14 @@
 			<table class="report-table__table" cellspacing="0" *ngIf="Third === true && !loading" style="margin-top: 20px">
 				<thead class="report-table__table-head">
 					<tr>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('yy1','SelectedMonth')"  style="width: 100px">שנה</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Mm1','SelectedMonth')"  style="width: 100px">חודש</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cn','SelectedMonth')"  style="width: 200px">שם לקוח</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cl','SelectedMonth')"  style="width: 200px">מספר לקוח</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('dn','SelectedMonth')"  style="width: 200px">מספר קבלה</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('dd','SelectedMonth')"  style="width: 200px">תאריך קבלה</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('tsum','SelectedMonth')"  style="width: 100px">סה"כ קבלה</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cash','SelectedMonth')"  style="width: 150px">מזומן</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('yy1', 'SelectedMonth')" style="width: 100px">שנה</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Mm1', 'SelectedMonth')" style="width: 100px">חודש</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cn', 'SelectedMonth')" style="width: 200px">שם לקוח</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cl', 'SelectedMonth')" style="width: 200px">מספר לקוח</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('dn', 'SelectedMonth')" style="width: 200px">מספר קבלה</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('dd', 'SelectedMonth')" style="width: 200px">תאריך קבלה</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('tsum', 'SelectedMonth')" style="width: 100px">סה"כ קבלה</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cash', 'SelectedMonth')" style="width: 150px">מזומן</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">

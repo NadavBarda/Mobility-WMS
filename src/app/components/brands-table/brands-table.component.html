@@ -44,23 +44,23 @@
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name" style="width: 150px" *ngIf="isAdmin">סוכן</th>
-						<th class="report-table__table-head-name" style="width: 120px" >רף מכירות כללי</th>
-						<th class="report-table__table-head-name" style="width: 120px" >רף מותגים</th>
-						<th class="report-table__table-head-name" style="width: 120px" >סה"כ מותגים</th>
+						<th class="report-table__table-head-name" style="width: 120px">רף מכירות כללי</th>
+						<th class="report-table__table-head-name" style="width: 120px">רף מותגים</th>
+						<th class="report-table__table-head-name" style="width: 120px">סה"כ מותגים</th>
 						<th class="report-table__table-head-name" style="width: 100px" *ngIf="ShowCompanys">חברה</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
-					<tr *ngFor="let b of Brands$ | async" >
-						<td class="report-table__table-body-name" *ngIf="isAdmin">{{ b.AgentID }} - {{b.AgentName}}</td>
+					<tr *ngFor="let b of Brands$ | async">
+						<td class="report-table__table-body-name" *ngIf="isAdmin">{{ b.AgentID }} - {{ b.AgentName }}</td>
 						<td class="report-table__table-body-name" dir="ltr">{{ b.Sales_Threshold | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name" dir="ltr">{{ b.Brand_Threshold | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ b.Brand_Total | number : '1.0-2'  }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ b.Brand_Total | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name" dir="ltr" *ngIf="ShowCompanys">{{ b.company }}</td>
 					</tr>
 				</tbody>
 			</table>
-      <h1 *ngIf="loading">טוען...</h1>
+			<h1 *ngIf="loading">טוען...</h1>
 		</div>
 	</div>
 </section>

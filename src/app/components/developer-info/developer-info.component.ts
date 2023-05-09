@@ -85,9 +85,8 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 		public platform: Platform,
 		private readonly geolocation$: GeolocationService,
 		private readonly domSanitizer: DomSanitizer,
-		private readonly changeDetectorRef: ChangeDetectorRef,
-	) // public _idb: IndexedDBService,
-	{}
+		private readonly changeDetectorRef: ChangeDetectorRef, // public _idb: IndexedDBService,
+	) {}
 
 	async ngOnInit() {
 		// from(this.entries$)
@@ -126,8 +125,8 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 		if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
 			results.innerHTML += `<br/><p>has mediaDevices<p>`;
 			// Use video without audio
-			const constraints:MediaStreamConstraints = {
-				video: {facingMode:'landscape'},
+			const constraints: MediaStreamConstraints = {
+				video: { facingMode: 'landscape' },
 				audio: false,
 			};
 

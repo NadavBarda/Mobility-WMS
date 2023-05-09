@@ -15,9 +15,9 @@ import { UtilService } from 'src/app/services/util.service';
 	styleUrls: ['./password-for-bypass.component.scss'],
 })
 export class PasswordForBypassComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util:UtilService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService) {}
 
-	allClients:AllClients[] = [];
+	allClients: AllClients[] = [];
 	allClients$ = new BehaviorSubject<AllClients[]>(this.allClients);
 	year = new Date().getFullYear();
 	month = new Date().getMonth();
@@ -60,7 +60,7 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 	passwordObject: { [agentid: string]: string } = {};
 
 	ngOnInit(): void {
-		this.company = this._acr.snapshot.queryParamMap.get('company') || 1
+		this.company = this._acr.snapshot.queryParamMap.get('company') || 1;
 
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
@@ -85,8 +85,8 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 			this._ss.GetAllClients().subscribe({
 				next: (res: any) => {
 					this.allClients = res.recordset;
-					if (this.company){
-						this.allClients = this.allClients.filter(ac => ac.company == this.company)
+					if (this.company) {
+						this.allClients = this.allClients.filter(ac => ac.company == this.company);
 					}
 					this.allClients$.next(this.allClients);
 					this.Loading = false;
@@ -95,8 +95,8 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 			});
 		} else {
 			this.allClients = JSON.parse(decompress(clientsFromStorage));
-			if (this.company){
-				this.allClients = this.allClients.filter(ac => ac.company == this.company)
+			if (this.company) {
+				this.allClients = this.allClients.filter(ac => ac.company == this.company);
 			}
 			this.allClients$.next(this.allClients);
 			this.Loading = false;
@@ -139,11 +139,11 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 		const value = this.searchControl.value?.toLowerCase?.();
 
 		if (!value) {
-			this.allClients$.next(this.allClients)
+			this.allClients$.next(this.allClients);
 		} else {
 			const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
 
-			this.allClients$.next(this.allClients.filter(ac => pattern.test(ac.Client_Name) || pattern.test(ac.ClientId)))
+			this.allClients$.next(this.allClients.filter(ac => pattern.test(ac.Client_Name) || pattern.test(ac.ClientId)));
 		}
 	}
 
@@ -159,7 +159,7 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 
 		this.form.reset();
 
-		this.passwordObject = {}
+		this.passwordObject = {};
 
 		// const arr = Object.keys(this.passwordObject);
 
@@ -167,6 +167,4 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 		// 	delete this.passwordObject[key];
 		// }
 	}
-
-
 }

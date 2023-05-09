@@ -353,29 +353,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		// }
 
 		// Cleanup from products, teuda, clientcard,client-hovot components
-		this._ss.AllMismachimClient =
-			this._ss.OneClientInfo =
-			this._ss.OneClientInfoDebt =
-			this._ss.DocTypeName =
-			this._ss.DocType =
-			this._ss.AllOrdersDetailsClient =
-			this._ss.SpecPriceSs =
-			this._ss.VCust =
-			this._ss.MivzaA =
-			this._ss.HearotHeadForTeuda =
-			this._ss.BackToProductsFromTeuda =
-			this._ss.BackToProductsFromTeudaSectionName =
-			this._ss.allProductsSearchForTeudaCheck =
-			this._ss.allProductsSearchByDateForSchichim =
-			this._ss.ParamBitzoimClientCard =
-			this._ss.DocTypeShrion =
-				null;
-
-		this._ss.BackFromClientCard = this._ss.FromProductsToDohot = false;
-
-		this._ss.AutoMoveHovot = this._ss.NoObligoCheck = this._ss.CheckMinPrice = 0;
-
-		this._ss.HearaNewOrder1 = this._ss.HearaNewOrder2 = this._ss.HearaNewOrder3 = this._ss.HearaNewOrder4 = '';
+		this._ss.cleanupForProductsPage();
 
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');

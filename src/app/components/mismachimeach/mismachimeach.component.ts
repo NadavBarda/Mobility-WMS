@@ -38,7 +38,6 @@ export class MismachimeachComponent implements OnInit {
 	emailInput = new FormControl('', [Validators.required]);
 
 	ngOnInit(): void {
-
 		if (this._ss.OneClientInfo === null) {
 			this.router.navigate(['clients']);
 		} else {

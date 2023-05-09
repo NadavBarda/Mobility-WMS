@@ -721,7 +721,7 @@
 									<!-- <div class="product-detail__item-image image" (click)="doesImageExist='';showHideProductDetailPopup(false)" (contextmenu)="handleGetDataURLForImageDownload('https://neptun.mobilityltd.net:1000/assets/100164.jpg',ap.ItemPicName,$event)"
                     style="height: 250px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
                     <img src="{{CustImageDomain}}/{{ap.ItemPicName | encodeURI}}.jpg" class="ItemPic"
-                      fallbackSrc alt="photo" crossorigin
+                      appFallbackSrc alt="photo" crossorigin
                       style="height:100%;object-fit: contain;margin: auto;" #image>
                   </div> -->
 									<div
@@ -732,7 +732,7 @@
 										<img
 											src="{{ CustImageDomain }}/{{ ap.ItemPicName | encodeURI }}.jpg"
 											class="ItemPic"
-											fallbackSrc
+											appFallbackSrc
 											alt="photo"
 											crossorigin
 											style="height: 100%; object-fit: contain; margin: auto"
@@ -1200,7 +1200,7 @@
 										<img
 											src="{{ CustImageDomain }}/{{ ap.ItemPicName | encodeURI }}.jpg"
 											class="ItemPic"
-											fallbackSrc
+											appFallbackSrc
 											alt="photo"
 											crossorigin
 											style="height: 100%; object-fit: contain; margin: auto"
@@ -1612,7 +1612,7 @@
 								<img
 									src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 									class="ItemPic"
-									fallbackSrc
+									appFallbackSrc
 									alt="photo"
 									crossorigin
 									style="height: 100%; object-fit: contain; margin: auto"
@@ -1625,7 +1625,7 @@
 								(click)="MoveToProductCard(product.ProductId, 0)"
 								style="height: 300px; max-width: 245px; margin: auto; display: flex; justify-content: center"
 							>
-								<img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
+								<img src="/assets/images/logo.svg" class="ItemPic" appFallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 							</div>
 
 							<div
@@ -1935,7 +1935,7 @@
 									src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 									class="ItemPic"
 									crossorigin
-									fallbackSrc
+									appFallbackSrc
 									alt="photo"
 									style="height: 100%; object-fit: contain; margin: auto"
 									crossorigin
@@ -1948,7 +1948,7 @@
 								(click)="MoveToProductCard(product.ProductId, 0)"
 								style="height: 300px; max-width: 245px; margin: auto; display: flex; justify-content: center"
 							>
-								<img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
+								<img src="/assets/images/logo.svg" class="ItemPic" appFallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 							</div>
 							<div
 								*ngIf="_ss.CustomerInformation.CustNotes1 === '1' && SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'"
@@ -2261,13 +2261,13 @@
 										src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 										class="ItemPic"
 										crossorigin
-										fallbackSrc
+										appFallbackSrc
 										alt="photo"
 										style="height: 100%; object-fit: contain; margin: auto"
 									/>
 								</div>
 								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product.ProductId, 0)" appSetCardStyle size="med">
-									<img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
+									<img src="/assets/images/logo.svg" class="ItemPic" appFallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 								</div>
 								<div
 									*ngIf="_ss.CustomerInformation.CustNotes1 === '1' && SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'"
@@ -2660,13 +2660,13 @@
 										src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 										class="ItemPic"
 										crossorigin
-										fallbackSrc
+										appFallbackSrc
 										alt="photo"
 										style="height: 100%; object-fit: contain; margin: auto"
 									/>
 								</div>
 								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product.ProductId, 0)" appSetCardStyle size="small" type="image">
-									<img src="/assets/images/logo.svg" class="ItemPic" fallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
+									<img src="/assets/images/logo.svg" class="ItemPic" appFallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 								</div>
 								<div
 									*ngIf="_ss.CustomerInformation.CustNotes1 === '1' && SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1' && _ss.CustomerInformation.DisplayRemark !== '2'"
@@ -2887,7 +2887,7 @@
 										src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 										class="ItemPic"
 										crossorigin
-										fallbackSrc
+										appFallbackSrc
 										alt="photo"
 										style="height: 100%; object-fit: contain; margin: auto"
 									/>
@@ -3188,14 +3188,14 @@
 											src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 											class="ItemPic"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
-											fallbackSrc
+											appFallbackSrc
 											alt="photo"
 											crossorigin
 											style="width: 100%; height: 70px; object-fit: contain; margin: auto"
 										/>
 
 										<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" style="height: 100px; margin: auto; display: flex; justify-content: center">
-											<img src="/assets/images/logo.svg" class="ItemPic" crossorigin fallbackSrc alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
+											<img src="/assets/images/logo.svg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 										</div>
 									</div>
 								</div>
@@ -3298,7 +3298,7 @@
 										<img
 											src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 											class="ItemPic"
-											fallbackSrc
+											appFallbackSrc
 											alt="photo"
 											crossorigin
 											style="height: 100%; object-fit: contain; margin: auto"
@@ -3306,7 +3306,7 @@
 									</div>
 
 									<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" style="height: 100px; margin: auto; display: flex; justify-content: center">
-										<img src="/assets/images/logo.svg" class="ItemPic" crossorigin fallbackSrc alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
+										<img src="/assets/images/logo.svg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 									</div>
 								</div>
 
@@ -3961,14 +3961,14 @@
 											src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 											crossorigin
 											class="ItemPic"
-											fallbackSrc
+											appFallbackSrc
 											alt="photo"
 											style="height: 100%; object-fit: contain; margin: auto"
 										/>
 									</div>
 
 									<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" style="height: 100px; width: 100px; margin: auto; display: flex; justify-content: center">
-										<img src="/assets/images/logo.svg" class="ItemPic" crossorigin fallbackSrc alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
+										<img src="/assets/images/logo.svg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 									</div>
 								</div>
 
@@ -4145,7 +4145,7 @@
 		<div class="main-menu__content">
 			<div class="main-menu__row main-menu__logo">
 				<div class="main-menu__logo-image image">
-					<img src="{{ _ss.CustomerInformation?.CustImageDomain }}/companylogo.jpg" crossorigin alt="mobility" crossorigin fallbackSrc />
+					<img src="{{ _ss.CustomerInformation?.CustImageDomain }}/companylogo.jpg" crossorigin alt="mobility" crossorigin appFallbackSrc />
 				</div>
 				<div class="main-menu__logo-col">
 					<div class="main-menu__logo-col-title">{{ _ss.UserNameConnected }}</div>
@@ -4323,7 +4323,7 @@
 		<div class="order-popup__content" *ngIf="!showDepartmentsList" style="padding-bottom: 100px">
 			<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)">
 				<div class="order-popup__content-image image">
-					<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId }}.jpg" alt="photo" crossorigin fallbackSrc />
+					<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId }}.jpg" alt="photo" crossorigin appFallbackSrc />
 				</div>
 				<div class="order-popup__content-title">{{ gn.GroupName }}</div>
 				<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>
@@ -4375,7 +4375,7 @@
 			<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)" style="justify-content: space-between">
 				<div class="right flex justify-align-center">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId }}.jpg" alt="photo" crossorigin fallbackSrc />
+						<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId }}.jpg" alt="photo" crossorigin appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">{{ gn.GroupName }}</div>
 					<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>
@@ -4413,7 +4413,7 @@
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
 				<div class="order-popup__row-first" (click)="selectedGroup = { GroupId: '', GroupName: '' }; KolHamozarim()">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">כל המוצרים - {{ AllProductsSearch.length }}</div>
 					<!-- <div class="order-popup__content-number"></div> -->
@@ -4423,7 +4423,7 @@
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
 				<div class="order-popup__row-first" (click)="Shchichim(0)">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">פופולרי</div>
 					<!-- <div class="order-popup__content-number"></div> -->
@@ -4433,7 +4433,7 @@
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
 				<div class="order-popup__row-first" (click)="Shchichim(1)">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">נקנו לאחרונה - תאריך</div>
 					<!-- <div class="order-popup__content-number"></div> -->
@@ -4443,7 +4443,7 @@
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
 				<div class="order-popup__row-first" (click)="Shchichim(2)">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">נקנו לאחרונה - א'-ב'</div>
 					<!-- <div class="order-popup__content-number"></div> -->
@@ -4453,7 +4453,7 @@
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
 				<div class="order-popup__row-first" (click)="Shchichim(3)">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">נקנו לאחרונה - מק"ט</div>
 					<!-- <div class="order-popup__content-number"></div> -->
@@ -4463,7 +4463,7 @@
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
 				<div class="order-popup__row-first" (click)="InOrderProducts()">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">מוצרים בסל - {{ AllOrder.length }}</div>
 					<!-- <div class="order-popup__content-number"></div> -->
@@ -4474,7 +4474,7 @@
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
 				<div class="order-popup__row-first" (click)="InMivzaProducts()">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">מוצרים במבצע</div>
 					<!-- <div class="order-popup__content-number"></div> -->
@@ -4485,7 +4485,7 @@
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
 				<div class="order-popup__row-first" (click)="handleLastBoughtOnFilter(30)">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">לא נקנו במשך 30 יום</div>
 					<!-- <div class="order-popup__content-number"></div> -->
@@ -4496,7 +4496,7 @@
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
 				<div class="order-popup__row-first" (click)="handleLastBoughtOnFilter(60)">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">לא נקנו במשך 60 יום</div>
 					<!-- <div class="order-popup__content-number"></div> -->
@@ -4507,7 +4507,7 @@
 			<div class="order-popup__row" *ngIf="_ss.CustomerInformation.HasSpecials === '1'" (click)="showHideSortPopup(false, 'forget')">
 				<div class="order-popup__row-first" (click)="isSpecialsPopupOpen = true">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">מבצעים</div>
 					<!-- <div class="order-popup__content-number"></div> -->
@@ -4518,7 +4518,7 @@
 			<!-- <div class="order-popup__row" *ngIf="_ss.CustomerInformation.HasSpecials === '1'" (click)="showHideSortPopup(false, 'forget')">
 				<div class="order-popup__row-first" (click)="showSpecialsInCart()">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">מבצעים בסל</div>
 
@@ -4529,7 +4529,7 @@
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'remember')">
 				<div class="order-popup__row-first" (click)="OpenAreYouSureDeletePop()">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">מחק תעודה</div>
 					<!-- <div class="order-popup__content-number"></div> -->
@@ -4540,7 +4540,7 @@
 			<div class="order-popup__row" (click)="MlayMinusPlus()">
 				<div class="order-popup__row-first">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" fallbackSrc />
+						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">מלאי</div>
 					<div class="filter-sort__row-img image">
@@ -4554,7 +4554,7 @@
 			<div class="order-popup__row" *ngIf="_ss.CustomerInformation.HeaderDisplay === '1'">
 				<div class="order-popup__row-first">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/companylogo.jpg" alt="photo" crossorigin fallbackSrc />
+						<img src="{{ CustImageDomain }}/companylogo.jpg" alt="photo" crossorigin appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">חפש לפי:</div>
 					<div class="filter-sort__row-img image">
@@ -4578,7 +4578,7 @@
 				<div class="order-popup__row-first" (click)="CalculaterPopOpen()">
 					<div class="order-popup__content-image image">
 						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo"
-							fallbackSrc />
+							appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">מחשבון</div>
 					<div class="order-popup__content-number"></div>

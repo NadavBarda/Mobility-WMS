@@ -18,7 +18,7 @@ export class DohmechiraComponent implements OnInit {
 	custVAT = this._ss.valueAddedTax;
 	SeeTeudaLoaded: boolean;
 	errorLoadingTeuda: boolean;
-  hasUpdatedQueryWithDocNumAndDocType = false;
+	hasUpdatedQueryWithDocNumAndDocType = false;
 
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
@@ -255,7 +255,7 @@ export class DohmechiraComponent implements OnInit {
 
 						console.log({ longest: this.longestProductId });
 
-            this.hasUpdatedQueryWithDocNumAndDocType = this.AllClientsSearch[0].docnum !== undefined;
+						this.hasUpdatedQueryWithDocNumAndDocType = this.AllClientsSearch[0].docnum !== undefined;
 
 						this.hasUpdatedChart = true;
 						return;
@@ -481,9 +481,8 @@ export class DohmechiraComponent implements OnInit {
 	shouldColorRedAndBolden = false;
 
 	TeudaClicked(DocDocNum, DocDocType, Company) {
-
 		this.LoadingSeeTeuda = true;
-    document.body.classList.add('no-scroll');
+		document.body.classList.add('no-scroll');
 
 		if (DocDocNum.includes('-')) {
 			DocDocNum = DocDocNum.split('-')[0];
@@ -512,8 +511,7 @@ export class DohmechiraComponent implements OnInit {
 				}
 				this.SeeTeudaLoaded = true;
 				this.LoadingSeeTeuda = false;
-    this.errorLoadingTeuda = false;
-
+				this.errorLoadingTeuda = false;
 			},
 			error: err => {
 				// this.LoadingSeeTeuda = false;
@@ -523,7 +521,7 @@ export class DohmechiraComponent implements OnInit {
 	}
 
 	handleClosePopup() {
-    this.errorLoadingTeuda = false;
+		this.errorLoadingTeuda = false;
 		this.SeeTeudaLoaded = false;
 		this.LoadingSeeTeuda = false;
 		this.TeudotEach = [];

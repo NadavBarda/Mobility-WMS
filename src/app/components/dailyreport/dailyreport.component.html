@@ -43,7 +43,7 @@
 						</div>
 					</div>
 					<div class="client-info__certificate col">
-						<div class="grid padding-1" >
+						<div class="grid padding-1">
 							<label for="doctype">לפי תעודה</label>
 							<select name="doctype" id="doctype" (change)="filterByDocType($event)" [formControl]="docTypeControl">
 								<option *ngFor="let doc of doctypeNamesShrinked" [value]="doc.DocType">{{ doc.DocName }}</option>

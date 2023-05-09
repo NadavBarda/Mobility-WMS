@@ -114,7 +114,7 @@
 				</thead>
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let b of BizoimEach2" (click)="getSalesVsReturnsPerAgentPerClientPerMonth(b.agentcode, b.yy, b.clientid, b.mm)">
-						<td class="report-table__table-body-name">{{ (b.mm - 1) | returnMonthHebrew }}</td>
+						<td class="report-table__table-body-name">{{ b.mm - 1 | returnMonthHebrew }}</td>
 						<td class="report-table__table-body-name">{{ b.totsale | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name">{{ b.totreturn | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name">{{ b.ahuz | number : '1.0-2' : 'en-US' }}</td>

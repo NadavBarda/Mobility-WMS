@@ -3356,6 +3356,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.AllProducts[x].Heara = 'הוסף הערה...';
 		}
 
+		this.isDuplicateOrder = false;
+		this.duplicateOrderTeudaRemark = '';
+
 		setTimeout(() => {
 			this.KolHamozarim();
 		}, 100);

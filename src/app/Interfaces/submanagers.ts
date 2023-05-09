@@ -1,4 +1,4 @@
-export interface Submanagers  {
-    AdminAgent: string;
-    Agent: string;
+export interface Submanagers {
+	AdminAgent: string;
+	Agent: string;
 }

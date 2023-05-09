@@ -50,10 +50,10 @@
 								<td class="report-table__table-body-name">{{ ata.EndDate | date : 'dd/MM/yy' }}</td>
 								<td class="report-table__table-body-name">{{ ata.Company }}</td>
 								<td class="report-table__table-body-name bold">
-									<mat-button-toggle-group name="specialStatus" (change)="handleChangeSpecialStatus($event,ata.SpecialID,ata.SpecialStatus)" [value]="ata.SpecialStatus">
-										<mat-button-toggle #button0 [value]="0" >פעיל</mat-button-toggle >
-										<mat-button-toggle #button1 [value]="1" >לא פעיל</mat-button-toggle >
-										<mat-button-toggle #button2 [value]="2" >פעיל ללא הגבלה</mat-button-toggle >
+									<mat-button-toggle-group name="specialStatus" (change)="handleChangeSpecialStatus($event, ata.SpecialID, ata.SpecialStatus)" [value]="ata.SpecialStatus">
+										<mat-button-toggle #button0 [value]="0">פעיל</mat-button-toggle>
+										<mat-button-toggle #button1 [value]="1">לא פעיל</mat-button-toggle>
+										<mat-button-toggle #button2 [value]="2">פעיל ללא הגבלה</mat-button-toggle>
 									</mat-button-toggle-group>
 								</td>
 							</tr>
@@ -226,9 +226,9 @@
 			<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
 				<mat-label>מוצרים</mat-label>
 				<input type="text" matInput [formControl]="products" [matAutocomplete]="auto" />
-				<mat-autocomplete   #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleProductSelect($event)">
-					<mat-option *ngFor="let product of allProductsSearch$ | async" [value]="product" style="direction: rtl;">
-						<span style=" unicode-bidi: isolate;">{{product.ProductId}}</span> - <span style=" unicode-bidi: isolate;">{{product.Product_Name}}</span>
+				<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleProductSelect($event)">
+					<mat-option *ngFor="let product of allProductsSearch$ | async" [value]="product" style="direction: rtl">
+						<span style="unicode-bidi: isolate">{{ product.ProductId }}</span> - <span style="unicode-bidi: isolate">{{ product.Product_Name }}</span>
 					</mat-option>
 				</mat-autocomplete>
 			</mat-form-field>
@@ -256,7 +256,8 @@
 									[disabled]="isEdittingSpecial"
 									[placeholder]="'' + product.TeudaPackQuantity"
 									min="0"
-									(keyup)="productInputsChanged('TeudaPackQuantity', $event, i)" />
+									(keyup)="productInputsChanged('TeudaPackQuantity', $event, i)"
+								/>
 							</mat-form-field>
 							<span>({{ product.ItemPack }})</span>
 						</td>
@@ -273,7 +274,8 @@
 									[disabled]="isEdittingSpecial"
 									[placeholder]="'' + product.TeudaItemNetPrice"
 									(keyup)="productInputsChanged('TeudaItemNetPrice', $event, i)"
-									min="0" />
+									min="0"
+								/>
 							</mat-form-field>
 							<span>({{ product.Price }})</span>
 						</td>
@@ -285,7 +287,8 @@
 									[disabled]="isEdittingSpecial"
 									[placeholder]="'' + product.TeudaBonusQuantity"
 									min="0"
-									(keyup)="productInputsChanged('TeudaBonusQuantity', $event, i)" />
+									(keyup)="productInputsChanged('TeudaBonusQuantity', $event, i)"
+								/>
 							</mat-form-field>
 						</td>
 						<td *ngIf="!isEdittingSpecial">

@@ -8,38 +8,33 @@ import { CustomerInformationGolSahar } from 'src/mocks';
 import { MenuButtonComponent } from './menu-button.component';
 
 describe('MenuButtonComponent', () => {
-  let component: MenuButtonComponent;
-  let fixture: ComponentFixture<MenuButtonComponent>;
+	let component: MenuButtonComponent;
+	let fixture: ComponentFixture<MenuButtonComponent>;
 
-  beforeEach(async () => {
+	beforeEach(async () => {
+		localStorage.setItem('CustomerInformation', compress(JSON.stringify(CustomerInformationGolSahar)));
 
-    localStorage.setItem('CustomerInformation', compress(JSON.stringify(CustomerInformationGolSahar)));
+		const storeServiceSpy = jasmine.createSpyObj<StoreService>('StoreService', ['CustomerInformation']);
+		storeServiceSpy.CustomerInformation.and.returnValue(CustomerInformationGolSahar);
 
-    const storeServiceSpy = jasmine.createSpyObj<StoreService>('StoreService', [
-      'CustomerInformation',
-    ]);
-    storeServiceSpy.CustomerInformation.and.returnValue(
-      CustomerInformationGolSahar
-    );
+		await TestBed.configureTestingModule({
+			declarations: [MenuButtonComponent],
+			imports: [HttpClientTestingModule, RouterTestingModule],
+			providers: [{ provide: StoreService, usevalue: storeServiceSpy }],
+		}).compileComponents();
 
-    await TestBed.configureTestingModule({
-      declarations: [MenuButtonComponent],
-      imports: [HttpClientTestingModule, RouterTestingModule],
-      providers: [{ provide: StoreService, usevalue: storeServiceSpy }],
-    }).compileComponents();
+		fixture = TestBed.createComponent(MenuButtonComponent);
+		component = fixture.componentInstance;
+		fixture.detectChanges();
+	});
 
-    fixture = TestBed.createComponent(MenuButtonComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+	it('should have access to customerinformation', () => {
+		expect(component._ss.CustomerInformation).toBeTruthy();
+	});
 
-  it('should have access to customerinformation', () => {
-    expect(component._ss.CustomerInformation).toBeTruthy();
-  });
-
-  //
+	//
 });

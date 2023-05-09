@@ -3,7 +3,7 @@ import { StoreService } from '../services/store.service';
 import { decompress } from 'lz-string';
 
 @Directive({
-	selector: '[fallbackSrc]',
+	selector: '[appFallbackSrc]',
 })
 export class FallbacksrcDirective {
 	fallbackSrc = '/assets/images/logo.svg';

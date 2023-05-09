@@ -185,6 +185,8 @@ export class StoreService {
 
 	blockPaths = {};
 
+	duplicatedTeudaAndCleanupForFilter = false;
+
 	// use instead of sending query on back from client-hovot
 	copyOfAllClientsFromDohotLekohotHovotAdmin;
 
@@ -1470,6 +1472,32 @@ export class StoreService {
 				this.headerRelative = this.headerAbsolute = this.burgerMenuNoScroll = false;
 			}, 1000);
 		}
+	}
+
+	cleanupForProductsPage() {
+		this.AllMismachimClient =
+			this.OneClientInfo =
+			this.OneClientInfoDebt =
+			this.DocTypeName =
+			this.DocType =
+			this.AllOrdersDetailsClient =
+			this.SpecPriceSs =
+			this.VCust =
+			this.MivzaA =
+			this.HearotHeadForTeuda =
+			this.BackToProductsFromTeuda =
+			this.BackToProductsFromTeudaSectionName =
+			this.allProductsSearchForTeudaCheck =
+			this.allProductsSearchByDateForSchichim =
+			this.ParamBitzoimClientCard =
+			this.DocTypeShrion =
+				null;
+
+		this.BackFromClientCard = this.duplicatedTeudaAndCleanupForFilter = this.FromProductsToDohot = false;
+
+		this.AutoMoveHovot = this.NoObligoCheck = this.CheckMinPrice = 0;
+
+		this.HearaNewOrder1 = this.HearaNewOrder2 = this.HearaNewOrder3 = this.HearaNewOrder4 = '';
 	}
 }
 

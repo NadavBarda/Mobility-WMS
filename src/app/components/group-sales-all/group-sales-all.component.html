@@ -79,8 +79,12 @@
 				</thead>
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let g of groupYearly$ | async; index as i">
-						<td class="report-table__table-body-name" (click)="handleGetThirdPage(+i + 1, thisYear)"><strong>{{ (i | returnMonthHebrew)}}</strong> - כמות: {{(g.yy1TotalQty | number : '1.0-2') }} |  סכום: {{(g.yy1TotalMoney | number : '1.0-2') }}</td>
-						<td class="report-table__table-body-name" (click)="handleGetThirdPage(+i + 1, thisYear - 1)"><strong>{{ (i | returnMonthHebrew)}}</strong> - כמות: {{(g.yy2TotalQty | number : '1.0-2') }} |  סכום: {{(g.yy2TotalMoney | number : '1.0-2') }}</td>
+						<td class="report-table__table-body-name" (click)="handleGetThirdPage(+i + 1, thisYear)">
+							<strong>{{ i | returnMonthHebrew }}</strong> - כמות: {{ g.yy1TotalQty | number : '1.0-2' }} | סכום: {{ g.yy1TotalMoney | number : '1.0-2' }}
+						</td>
+						<td class="report-table__table-body-name" (click)="handleGetThirdPage(+i + 1, thisYear - 1)">
+							<strong>{{ i | returnMonthHebrew }}</strong> - כמות: {{ g.yy2TotalQty | number : '1.0-2' }} | סכום: {{ g.yy2TotalMoney | number : '1.0-2' }}
+						</td>
 					</tr>
 				</tbody>
 			</table>

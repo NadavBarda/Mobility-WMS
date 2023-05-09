@@ -1,5 +1,5 @@
 export interface MlayRes {
-    it: string;
-    cm: number;
-    mly: number;
+	it: string;
+	cm: number;
+	mly: number;
 }

@@ -12,44 +12,31 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('GetBorderColorDirective', () => {
-  let de: DebugElement;
-  let _ss: StoreService;
-  let fixture: ComponentFixture<ProductsComponent>;
+	let de: DebugElement;
+	let _ss: StoreService;
+	let fixture: ComponentFixture<ProductsComponent>;
 
-  let renderer2: Renderer2;
+	let renderer2: Renderer2;
 
-  beforeEach(async () => {
-    localStorage.setItem(
-      'CustomerInformation',
-      compress(JSON.stringify(CustomerInformationGolSahar))
-    );
+	beforeEach(async () => {
+		localStorage.setItem('CustomerInformation', compress(JSON.stringify(CustomerInformationGolSahar)));
 
-    const storeServiceSpy = jasmine.createSpyObj<StoreService>('StoreService', [
-      'CustomerInformation',
-    ]);
-    storeServiceSpy.CustomerInformation.and.returnValue(
-      CustomerInformationGolSahar
-    );
+		const storeServiceSpy = jasmine.createSpyObj<StoreService>('StoreService', ['CustomerInformation']);
+		storeServiceSpy.CustomerInformation.and.returnValue(CustomerInformationGolSahar);
 
-    await TestBed.configureTestingModule({
-      declarations: [ProductsComponent],
-      providers: [
-        Renderer2,
-        FormBuilder,
-        StoreService,
-        { provide: HttpClient, useClass: HttpClientTestingModule },
-        { provide: Router, useClass: RouterTestingModule },
-      ],
-    }).compileComponents();
+		await TestBed.configureTestingModule({
+			declarations: [ProductsComponent],
+			providers: [Renderer2, FormBuilder, StoreService, { provide: HttpClient, useClass: HttpClientTestingModule }, { provide: Router, useClass: RouterTestingModule }],
+		}).compileComponents();
 
-    fixture = TestBed.createComponent(ProductsComponent);
+		fixture = TestBed.createComponent(ProductsComponent);
 
-    de = fixture.debugElement;
-    renderer2 = fixture.componentRef.injector.get<Renderer2>(Renderer2 as Type<Renderer2>);
-  });
+		de = fixture.debugElement;
+		renderer2 = fixture.componentRef.injector.get<Renderer2>(Renderer2 as Type<Renderer2>);
+	});
 
-  it('should create an instance', () => {
-    const directive = new GetBorderColorDirective(de, _ss);
-    expect(directive).toBeTruthy();
-  });
+	it('should create an instance', () => {
+		const directive = new GetBorderColorDirective(de, _ss);
+		expect(directive).toBeTruthy();
+	});
 });

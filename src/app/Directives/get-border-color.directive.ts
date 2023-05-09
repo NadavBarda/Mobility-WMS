@@ -2,66 +2,56 @@ import { Directive, Input, ElementRef, OnChanges } from '@angular/core';
 import { StoreService } from '../services/store.service';
 
 @Directive({
-  selector: '[appGetBorderColor]'
+	selector: '[appGetBorderColor]',
 })
 export class GetBorderColorDirective implements OnChanges {
+	@Input() TeudaPackQuantity;
+	@Input() TeudaQuantity;
+	@Input() TeudaBonusQuantity;
+	@Input() NumOfTimes;
+	@Input() IC;
+	@Input() CC;
 
-  @Input() TeudaPackQuantity
-  @Input() TeudaQuantity
-  @Input() TeudaBonusQuantity
-  @Input() NumOfTimes
-  @Input() IC
-  @Input() CC
+	constructor(private element: ElementRef, private _ss: StoreService) {}
 
-  constructor(private element: ElementRef, private _ss: StoreService) { }
+	ngOnChanges() {
+		const el: HTMLDivElement = this.element.nativeElement;
 
-  ngOnChanges() {
-    const el: HTMLDivElement = this.element.nativeElement
+		if (this.CC != null) {
+			let color = this.CC;
 
-    if ( this.CC != null) {
+			if (typeof this.CC === 'string') this.CC = this.CC.toLowerCase();
 
-      let color = this.CC
+			if (!this.CC) {
+				color = 'grey';
+			}
 
-      if (typeof this.CC === 'string') this.CC = this.CC.toLowerCase()
+			// ? orange == magenta according to original code ?
+			if (this.CC === 'orange') {
+				color = 'magenta';
+			}
 
-      if (!this.CC){
-        color = 'grey'
-      }
+			el.style.background = color;
+		}
 
-      // ? orange == magenta according to original code ?
-      if (this.CC === 'orange'){
+		if (this.TeudaPackQuantity != null && this.TeudaQuantity != null && this.TeudaBonusQuantity != null && this.NumOfTimes != null && this.IC != null) {
+			let color;
 
-        color = 'magenta'
-      }
+			if (this.TeudaPackQuantity > 0 || this.TeudaQuantity > 0 || this.TeudaBonusQuantity > 0) {
+				color = 'var(--valid-color)';
+			} else {
+				color = this.NumOfTimes ? 'blue' : this.IC || null;
+				// Override color if sql says. Blue meaning any color other than red
+				// Editted for zanlacolyahin - want purple
+				if (this._ss.CustomerInformation.BlueOrRed === '1' && (this.IC == 'red' || this.IC == 'purple')) color = this.IC;
+				if (this._ss.CustomerInformation.BlueOrRed === '2' && (this.IC == 'pink' || this.IC == 'orange')) color = this.IC;
+			}
 
-      el.style.background = color
-
-    }
-
-
-    if (this.TeudaPackQuantity != null && this.TeudaQuantity != null && this.TeudaBonusQuantity != null && this.NumOfTimes != null && this.IC != null) {
-
-      let color;
-
-      if (this.TeudaPackQuantity > 0 || this.TeudaQuantity > 0 || this.TeudaBonusQuantity > 0) {
-        color = "var(--valid-color)"
-      } else {
-        color = this.NumOfTimes ? 'blue' : (this.IC || null);
-        // Override color if sql says. Blue meaning any color other than red
-        // Editted for zanlacolyahin - want purple
-        if (this._ss.CustomerInformation.BlueOrRed === '1' && (this.IC == 'red' || this.IC == 'purple')) color = this.IC
-        if (this._ss.CustomerInformation.BlueOrRed === '2' && (this.IC == 'pink' || this.IC == 'orange')) color = this.IC
-      }
-
-      if (el && el instanceof HTMLDivElement) {
-
-        el.style.borderColor = color
-      }
-
-    } else {
-      console.log("I should never show");
-    }
-
-  }
-
+			if (el && el instanceof HTMLDivElement) {
+				el.style.borderColor = color;
+			}
+		} else {
+			console.log('I should never show');
+		}
+	}
 }

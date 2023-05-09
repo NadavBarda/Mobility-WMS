@@ -19,7 +19,7 @@ type filterType = {
 export class BranchesLookupComponent implements OnInit, OnChanges {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
-	@Input() searchString:string|null
+	@Input() searchString: string | null;
 
 	@Output() mikumCode = new EventEmitter<string>();
 
@@ -40,7 +40,7 @@ export class BranchesLookupComponent implements OnInit, OnChanges {
 	SearchStyleHelp;
 
 	HasMultipleCompanys;
-	online
+	online;
 
 	Admin;
 
@@ -65,13 +65,13 @@ export class BranchesLookupComponent implements OnInit, OnChanges {
 		{ name: 'שבת', value: 'shabat' },
 	];
 
-	isPartOfOtherPage = !location.pathname.includes('branches')
+	isPartOfOtherPage = !location.pathname.includes('branches');
 
-	searchBranchControl = new FormControl<string>('',{nonNullable:true});
-	carTypeControl = new FormControl<string[]>([],{nonNullable:true});
+	searchBranchControl = new FormControl<string>('', { nonNullable: true });
+	carTypeControl = new FormControl<string[]>([], { nonNullable: true });
 	checkboxesFormGroup = this._fb.group({
 		...this.checkboxes.reduce((prev, curr) => {
-			prev[curr.value] = new FormControl<boolean>(false,{nonNullable:true});
+			prev[curr.value] = new FormControl<boolean>(false, { nonNullable: true });
 			return prev;
 		}, {}),
 	});
@@ -104,8 +104,6 @@ export class BranchesLookupComponent implements OnInit, OnChanges {
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-
-
 		this._ss.getBranches().subscribe({
 			next: (res: any) => {
 				this.AllClients = res.recordset;
@@ -113,16 +111,15 @@ export class BranchesLookupComponent implements OnInit, OnChanges {
 				this.Loading = false;
 			},
 			error: err => {
-				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר')
-				this.history.back(	)
+				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
+				this.history.back();
 			},
 		});
 	}
 
-	ngOnChanges(changes:SimpleChanges){
-		if (this.isPartOfOtherPage){
-
-			this.searchBranches(changes['searchString'].currentValue)
+	ngOnChanges(changes: SimpleChanges) {
+		if (this.isPartOfOtherPage) {
+			this.searchBranches(changes['searchString'].currentValue);
 		}
 	}
 
@@ -198,8 +195,8 @@ export class BranchesLookupComponent implements OnInit, OnChanges {
 		this.AllClients$.next(this.AllClients);
 	}
 
-	handleCardClicked(value:string){
-		this.mikumSelected = value
+	handleCardClicked(value: string) {
+		this.mikumSelected = value;
 		this.mikumCode.emit(value);
 	}
 

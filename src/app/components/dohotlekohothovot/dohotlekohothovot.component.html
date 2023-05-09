@@ -109,8 +109,7 @@
 			<table class="report-table__table" *ngIf="newStyle" [style.maxWidth.px]="longestName > 24 ? (windowWidth > 768 ? longestName * 15 : longestName * 8) : null" cellspacing="0">
 				<thead class="report-table__table-head">
 					<tr>
-						<th class="report-table__table-head-name" [style.maxWidth.px]="longestName > 24 ? (windowWidth > 768 ? longestName * 8 : longestName * 8) : null">
-						</th>
+						<th class="report-table__table-head-name" [style.maxWidth.px]="longestName > 24 ? (windowWidth > 768 ? longestName * 8 : longestName * 8) : null"></th>
 						<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys > 1">חברה</th>
 						<th class="report-table__table-head-quantity" (click)="sortByChecked()" *ngIf="isAdmin"></th>
 						<!-- <th class="report-table__table-head-quantity sortable-clickable" (click)="sortByChecked()" *ngIf="isAdmin">סמן</th> -->

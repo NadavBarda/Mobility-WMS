@@ -7,8 +7,8 @@ export interface ClientGoals {
 	Ltot: number;
 	Ahuz: number;
 	cm: number;
-	Yaad1: number|null;
-	Yaad2: number|null;
+	Yaad1: number | null;
+	Yaad2: number | null;
 }
 export interface ClientGoalsDisplay {
 	Cl: string;

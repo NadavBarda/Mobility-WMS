@@ -70,14 +70,20 @@
 								</thead>
 								<tbody class="report-table__table-body">
 									<tr *ngFor="let t of AllOrdersBitzoimPerAgent; let i = index">
-										<td class="report-table__table-body-name clickable" *ngIf="t.TeudaNewNum.length < 1" style="color: red" (click)="seeTeuda(t.TeudaNum, i); document.body.classList.add('no-scroll')">
+										<td
+											class="report-table__table-body-name clickable"
+											*ngIf="t.TeudaNewNum.length < 1"
+											style="color: red"
+											(click)="seeTeuda(t.TeudaNum, i); document.body.classList.add('no-scroll')"
+										>
 											{{ t.TeudaNum.toString().slice(7, 13) }}
 										</td>
 										<td
 											class="report-table__table-body-name clickable"
 											*ngIf="t.TeudaNewNum.length > 1"
 											style="color: #38d88b"
-											(click)="seeTeuda(t.TeudaNum, i); document.body.classList.add('no-scroll')">
+											(click)="seeTeuda(t.TeudaNum, i); document.body.classList.add('no-scroll')"
+										>
 											{{ t.TeudaNewNum }}
 										</td>
 										<td class="report-table__table-body-name">{{ t.Client_Name }}</td>
@@ -278,11 +284,14 @@
 	</div>
 
 	<div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 555">
-		<div class="overlay"  (click)="handleClosePopup()" ></div>
+		<div class="overlay" (click)="handleClosePopup()"></div>
 		<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
 			{{ selectedTeudaToOpenPopup?.Client_Name }}
 		</div>
-		<div class="product-detail__title remarks" *ngIf="(remarks.length || selectedTeudaToOpenPopup.remark) && !isRemarkPopupOpen"><span *ngIf="selectedTeudaToOpenPopup.remark" style="font-weight:700;">הערת תעודה ראשית: {{selectedTeudaToOpenPopup.remark}}</span><button *ngIf="remarks.length" mat-raised-button color="primary" (click)="isRemarkPopupOpen = true">הצג הערות</button></div>
+		<div class="product-detail__title remarks" *ngIf="(remarks.length || selectedTeudaToOpenPopup.remark) && !isRemarkPopupOpen">
+			<span *ngIf="selectedTeudaToOpenPopup.remark" style="font-weight: 700">הערת תעודה ראשית: {{ selectedTeudaToOpenPopup.remark }}</span
+			><button *ngIf="remarks.length" mat-raised-button color="primary" (click)="isRemarkPopupOpen = true">הצג הערות</button>
+		</div>
 		<div class="product-detail-popup popup__content" *ngIf="!isRemarkPopupOpen; else elseBlock">
 			<div class="popup__close" (click)="handleClosePopup()" style="width: 30px; height: 30px; background-color: black" *ngIf="!LoadingSeeTeuda"></div>
 			<div class="product-detail__wrapper">

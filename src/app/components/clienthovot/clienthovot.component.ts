@@ -43,26 +43,13 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	Loading1 = false;
 	windowWidth;
 
-	clientHasEmail =false
+	clientHasEmail = false;
 
 	LoadingHov = false;
 
 	longestTeudaNum = 0;
 
-	Months = [
-		'ינואר',
-		'פברואר',
-		'מרץ',
-		'אפריל',
-		'מאי',
-		'יוני',
-		'יולי',
-		'אוגוסט',
-		'ספטמבר',
-		'אוקטובר',
-		'נובמבר',
-		'דצמבר',
-	];
+	Months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 
 	destroy$ = new Subject<void>();
 
@@ -99,11 +86,11 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 			this.router.navigate(['clients']);
 		}
 
-		this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false
+		this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false;
 
 		if (this.clientHasEmail) {
 			// this.emailInput.setValue(this.OneClientInfo.CustEMail || this.OneClientInfo.CustEmail)
-			this.emailRadios.setValue(true)
+			this.emailRadios.setValue(true);
 		}
 
 		console.log({ oneClientInfo: this._ss.OneClientInfo, OneClientInfoDebt: this._ss.OneClientInfoDebt });
@@ -119,10 +106,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 				this._ss.OneClientInfoDebt = [];
 
 				for (let x = 0; x < this.AllHovotHeaders.length; x++) {
-					if (
-						this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId &&
-						this.AllHovotHeaders[x].Company === this.OneClientInfo.company
-					) {
+					if (this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId && this.AllHovotHeaders[x].Company === this.OneClientInfo.company) {
 						this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
 					}
 				}
@@ -155,38 +139,32 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
 				this.DebtArray = [];
 
-				this.OneClientInfoDebt = this._ss.OneClientInfoDebt.filter(
-					debt => new Date(debt.DebtDocToPayDate).getMonth() <= +val,
-				);
+				this.OneClientInfoDebt = this._ss.OneClientInfoDebt.filter(debt => new Date(debt.DebtDocToPayDate).getMonth() <= +val);
 
 				this.TotalSumDebtChecked = this._util.reduceArrayToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');
 			}
 		});
 
-		this.form.controls['CreateMonth'].valueChanges
-			.pipe(takeUntil(this.destroy$))
-			.subscribe((val: string | null) => {
-				if (val) {
-					this.form.controls['DueMonth'].reset();
+		this.form.controls['CreateMonth'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: string | null) => {
+			if (val) {
+				this.form.controls['DueMonth'].reset();
 
-					// for (const debt of this.DebtArray){
-					//   document.getElementById('hov' + debt.DebtDocNum).style.color = "black"
-					// }
+				// for (const debt of this.DebtArray){
+				//   document.getElementById('hov' + debt.DebtDocNum).style.color = "black"
+				// }
 
-					document.querySelectorAll('input[type="checkbox"]').forEach((chkbx: HTMLInputElement) => {
-						chkbx.checked = false;
-						chkbx.indeterminate = true;
-					});
+				document.querySelectorAll('input[type="checkbox"]').forEach((chkbx: HTMLInputElement) => {
+					chkbx.checked = false;
+					chkbx.indeterminate = true;
+				});
 
-					this.DebtArray = [];
+				this.DebtArray = [];
 
-					this.OneClientInfoDebt = this._ss.OneClientInfoDebt.filter(
-						debt => new Date(debt.DebtDocCreateDate).getMonth() === +val,
-					);
+				this.OneClientInfoDebt = this._ss.OneClientInfoDebt.filter(debt => new Date(debt.DebtDocCreateDate).getMonth() === +val);
 
-					this.TotalSumDebtChecked = this._util.reduceArrayToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');
-				}
-			});
+				this.TotalSumDebtChecked = this._util.reduceArrayToNumber(this.OneClientInfoDebt, 'DebtDocOpenToPay');
+			}
+		});
 	}
 
 	ngOnDestroy(): void {
@@ -251,12 +229,12 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		history.back();
 	}
 
-	handleCloseMeEvent(num:number){
-		if (num === 0){
+	handleCloseMeEvent(num: number) {
+		if (num === 0) {
 			this.closeReceiptPopup();
 		}
 
-		if (num === 1){
+		if (num === 1) {
 			this.receiptSendFailed();
 		}
 	}
@@ -312,15 +290,11 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	//==========================================================================================================================================================>
 
 	DebtChecked(DebtDocNum, DebtDocOpenToPay, debt) {
-		document
-			.querySelectorAll('input[type="checkbox"]:indeterminate')
-			.forEach((chkbx: HTMLInputElement) => (chkbx.indeterminate = false));
+		document.querySelectorAll('input[type="checkbox"]:indeterminate').forEach((chkbx: HTMLInputElement) => (chkbx.indeterminate = false));
 
 		const debtIndex = this.DebtArray.findIndex(ob => ob.DebtDocNum === DebtDocNum);
 
-		debtIndex > -1
-			? this.DebtArray.splice(debtIndex, 1)
-			: this.DebtArray.push({ DebtDocNum, DebtDocOpenToPay, debtObject: debt });
+		debtIndex > -1 ? this.DebtArray.splice(debtIndex, 1) : this.DebtArray.push({ DebtDocNum, DebtDocOpenToPay, debtObject: debt });
 
 		this.TotalSumDebtChecked = this._util.reduceArrayToNumber(this.DebtArray, 'DebtDocOpenToPay');
 	}
@@ -331,10 +305,10 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
 	isEmailPickPopupOpen = false;
 
-	directToSendThroughEmail(){
-		if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('2')){
+	directToSendThroughEmail() {
+		if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('2')) {
 			this.isEmailPickPopupOpen = true;
-			return
+			return;
 		}
 
 		this.createPdfInServer();
@@ -361,10 +335,9 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		// const to = CustEMail || CustEmail;
 
 		const to =
-		this._ss.CustomerInformation.CanSendEmail &&
-		this._ss.CustomerInformation.CanSendEmail.includes('2') &&
-		!this.emailRadios.value &&
-		 this.emailInput.valid ? this.emailInput.value : CustEMail || CustEmail;
+			this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('2') && !this.emailRadios.value && this.emailInput.valid
+				? this.emailInput.value
+				: CustEMail || CustEmail;
 
 		const replyTo = ' ';
 
@@ -392,37 +365,30 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 			})),
 		};
 
-		this._ss.createPDFInIndex(body, 'hovot').subscribe({next:
-			(res: any) => {
+		this._ss.createPDFInIndex(body, 'hovot').subscribe({
+			next: (res: any) => {
 				if (!res.err) {
-
-
 					this._snackBar.open(`חובות ללקוח ${Client_Name} נשלחו בהצלחה`, 'סגור', {
 						direction: 'rtl',
-						panelClass: ['snack-bar']
+						panelClass: ['snack-bar'],
 					});
-
 				} else {
 					alert(returnError());
-
 				}
 				this.shouldDisableSendButton = false;
-
 			},
-		 error:	err => {
-			 this.shouldDisableSendButton = false;
+			error: err => {
+				this.shouldDisableSendButton = false;
 				alert(returnError());
-
 			},
 		});
 	}
 
-	handleSubmitEmail(){
-		this.	createPdfInServer();
+	handleSubmitEmail() {
+		this.createPdfInServer();
 	}
-
 }
 
-function returnError():string {
-	return 'ישנה תקלת שרת, אנא נסה שנית מאוחר יותר...'
+function returnError(): string {
+	return 'ישנה תקלת שרת, אנא נסה שנית מאוחר יותר...';
 }

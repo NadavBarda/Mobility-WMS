@@ -19,10 +19,7 @@ export class OnlineStatusService implements OnDestroy {
 
 	checkNetworkStatus() {
 		if (!this.networkStatusSub$) {
-			this.networkStatusSub$ = merge(
-        of(null),
-        fromEvent(window, 'online'),
-        fromEvent(window, 'offline'))
+			this.networkStatusSub$ = merge(of(null), fromEvent(window, 'online'), fromEvent(window, 'offline'))
 				.pipe(map(() => navigator.onLine))
 				.subscribe(status => {
 					this.networkStatus$.next(status);

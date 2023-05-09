@@ -42,7 +42,7 @@ interface Product extends AllProducts {
 	styleUrls: ['./specials.component.scss'],
 })
 export class SpecialsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _date: DateAdapter<any, 'he-il'>,private _snackBar: MatSnackBar) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _date: DateAdapter<any, 'he-il'>, private _snackBar: MatSnackBar) {}
 
 	allSpecials: Special[] = [];
 	allSpecials$ = new BehaviorSubject<Special[]>([]);
@@ -423,7 +423,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			lastID = await this.getLastID();
 		}
 
-		const { Name, Company, EndDate, StartDate, Status, selectedProducts, MaxInCart,SpecialDescription } = this.form.value;
+		const { Name, Company, EndDate, StartDate, Status, selectedProducts, MaxInCart, SpecialDescription } = this.form.value;
 
 		const body: specialPostBody[] = selectedProducts.map(prd => ({
 			Name,
@@ -467,8 +467,6 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 				this.specialSuccess = this.loading = false;
 			},
 		});
-
-
 	}
 	// handleAllocationFormSubmit() {
 	// 	alert('Form submitted successfully');
@@ -477,7 +475,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	// handleAdvancedSearch() {}
 
-	handlePostEditSpecial(specialID:number, newStatus: number) {
+	handlePostEditSpecial(specialID: number, newStatus: number) {
 		return new Promise<void>((resolve, reject) => {
 			const body: specialPatchBodyEdit = {
 				SpecialID: specialID,
@@ -509,9 +507,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	async handleChangeSpecialStatus(e: MatButtonToggleChange,specialID:number, status: number) {
-
-
+	async handleChangeSpecialStatus(e: MatButtonToggleChange, specialID: number, status: number) {
 		const newStatus = e.value;
 		// e.source.checked = false;
 		e.source.buttonToggleGroup.value = status;
@@ -523,13 +519,13 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		try {
 			await this.handlePostEditSpecial(specialID, newStatus);
 			this.isLoadingProgressBarShowing = false;
-			e.source.buttonToggleGroup.value = newStatus
+			e.source.buttonToggleGroup.value = newStatus;
 
-			this._snackBar.open('סטטוס מבצע הוחלף בהצלחה', undefined,{
+			this._snackBar.open('סטטוס מבצע הוחלף בהצלחה', undefined, {
 				duration: 3000,
-				direction:'rtl',
-				panelClass: ['snack-bar']
-			 })
+				direction: 'rtl',
+				panelClass: ['snack-bar'],
+			});
 		} catch (error) {
 			return;
 		}

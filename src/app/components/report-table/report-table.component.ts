@@ -24,14 +24,17 @@ export class ReportTableComponent implements OnInit, OnDestroy {
 		this._ss
 			.getAllotcationReports()
 			.pipe(takeUntil(this.destroy$))
-			.subscribe({ next: (res:any) => {
-        this.allocations = res.recordset
+			.subscribe({
+				next: (res: any) => {
+					this.allocations = res.recordset;
 
-        this.loading = false;
-      },error:err=>{
-        alert('ישנה תקלה בטעינת נתונים, אנא נסה שנית מאוחר יותר')
-        this.history.back();
-      } });
+					this.loading = false;
+				},
+				error: err => {
+					alert('ישנה תקלה בטעינת נתונים, אנא נסה שנית מאוחר יותר');
+					this.history.back();
+				},
+			});
 	}
 
 	ngOnDestroy(): void {

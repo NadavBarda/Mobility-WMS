@@ -1,29 +1,29 @@
 export interface NewReceiptBody {
-    DocNum: string;
-    CreateDate: Date;
-    DocTotal: number;
-    ClientID: string;
-    AgentID: string;
-    receiptArray: ReceiptArray[];
-    failed?:boolean;
+	DocNum: string;
+	CreateDate: Date;
+	DocTotal: number;
+	ClientID: string;
+	AgentID: string;
+	receiptArray: ReceiptArray[];
+	failed?: boolean;
 }
 
 export interface ReceiptArray {
-    Sug: number;
-    CheckNum: string;
-    Bank: string;
-    Snif: string;
-    AccountNum: string;
-    PayTotal: number;
-    PayDate: Date;
-    PayRemark: string;
-    DocRemark: string;
-    HeshNum: string;
-    HeshType: string;
-    HexhSUm: number;
+	Sug: number;
+	CheckNum: string;
+	Bank: string;
+	Snif: string;
+	AccountNum: string;
+	PayTotal: number;
+	PayDate: Date;
+	PayRemark: string;
+	DocRemark: string;
+	HeshNum: string;
+	HeshType: string;
+	HexhSUm: number;
 }
 
-export interface NewReceiptBodyWithClientName extends NewReceiptBody{
-    Client_Name:string;
-    failed?:boolean;
-  }
+export interface NewReceiptBodyWithClientName extends NewReceiptBody {
+	Client_Name: string;
+	failed?: boolean;
+}

@@ -6,25 +6,22 @@ import { MismachimDocTypes } from '../components/mismachim/Mismachim-DocTypes';
 import { Mismachim } from '../Interfaces/mismachim';
 
 @Injectable({
-  providedIn: 'root'
+	providedIn: 'root',
 })
 export class MismachimService {
+	constructor() {}
 
-
-  constructor() { }
-
-  allMismachimClient:Mismachim[] = []
-  allMismachimClient$ = new BehaviorSubject<Mismachim[]>(this.allMismachimClient);
+	allMismachimClient: Mismachim[] = [];
+	allMismachimClient$ = new BehaviorSubject<Mismachim[]>(this.allMismachimClient);
 
 	docTypes: MismachimDocTypes[] = [];
 
 	docTypeControl = new FormControl<MismachimDocTypes[]>([]);
 
-  chosenMismachParameters = {
-    DocDocType:'',
-    DocDocNum:''
-  }
+	chosenMismachParameters = {
+		DocDocType: '',
+		DocDocNum: '',
+	};
 
-  scrollY = 0;
-
+	scrollY = 0;
 }

@@ -1,5 +1,5 @@
 export type ReclamationReasonsResponse = {
-	FieldId: 'BODY'|'LOCATION'|'TAKALA'|'ANS';
+	FieldId: 'BODY' | 'LOCATION' | 'TAKALA' | 'ANS';
 	ResonCode: string;
 	ResonBody: string;
 	Reason: string;
@@ -27,4 +27,4 @@ export type AllReclamationsResponse = {
 	ClientId: string;
 	CreateDate: Date;
 	AgentId: string;
-}
+};

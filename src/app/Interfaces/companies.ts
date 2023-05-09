@@ -1,5 +1,5 @@
 export type CompaniesResponse = {
-	AgentID?:string;
+	AgentID?: string;
 	Company: number;
 	CompanyName: string;
-}
+};

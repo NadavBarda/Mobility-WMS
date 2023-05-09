@@ -17,8 +17,7 @@ export class DailyInvoicesComponent implements OnInit {
 		public _ss: StoreService,
 		public router: Router,
 		public _fb: FormBuilder,
-		private _date: DateAdapter<any, 'he-IL'>,
-		//  private _acr:ActivatedRoute,
+		private _date: DateAdapter<any, 'he-IL'>, //  private _acr:ActivatedRoute,
 	) {}
 
 	public AdminSeeAgents;
@@ -32,7 +31,7 @@ export class DailyInvoicesComponent implements OnInit {
 	public TodayDate = new Date();
 	public Total = 0;
 
-	Total$:Subscription
+	Total$: Subscription;
 
 	invoices: Invoices[] = [];
 
@@ -51,11 +50,14 @@ export class DailyInvoicesComponent implements OnInit {
 
 	agentsToGet = [];
 
-	dates = {max: new Date().toISOString().slice(0, 10), min: (()=> {
-		const date = new Date();
-		date.setDate(-60);
-		return date.toISOString().slice(0, 10);
-	})()}
+	dates = {
+		max: new Date().toISOString().slice(0, 10),
+		min: (() => {
+			const date = new Date();
+			date.setDate(-60);
+			return date.toISOString().slice(0, 10);
+		})(),
+	};
 
 	datesFilter = [new Date().toISOString().slice(0, 10)];
 
@@ -176,8 +178,8 @@ export class DailyInvoicesComponent implements OnInit {
 
 		this.invoicesDisplay$.next(next);
 
-		this.form.controls.from.setValue(this.dates.max)
-		this.form.controls.to.setValue(this.dates.max)
+		this.form.controls.from.setValue(this.dates.max);
+		this.form.controls.to.setValue(this.dates.max);
 
 		this.loading = false;
 		this.customDate = false;
@@ -198,24 +200,20 @@ export class DailyInvoicesComponent implements OnInit {
 			this.First = true;
 			this.Second = false;
 
-			this.Total$ = this.invoicesDisplay$.pipe(takeUntil(this.destroy$)).subscribe(
-				res => {
-					this.Total = res.reduce((a, b) => a + b.sum, 0);
-					if (this.Total$) this.Total$.unsubscribe();
-				}
-			)
+			this.Total$ = this.invoicesDisplay$.pipe(takeUntil(this.destroy$)).subscribe(res => {
+				this.Total = res.reduce((a, b) => a + b.sum, 0);
+				if (this.Total$) this.Total$.unsubscribe();
+			});
 		}
 
 		if (this.Third === true) {
 			this.Second = true;
 			this.Third = false;
 
-			this.Total$ = this.secondPage$.pipe(takeUntil(this.destroy$)).subscribe(
-				res => {
-					this.Total = res.reduce((a, b) => a + b.sum, 0);
-					if (this.Total$) this.Total$.unsubscribe();
-				}
-			)
+			this.Total$ = this.secondPage$.pipe(takeUntil(this.destroy$)).subscribe(res => {
+				this.Total = res.reduce((a, b) => a + b.sum, 0);
+				if (this.Total$) this.Total$.unsubscribe();
+			});
 		}
 
 		if (this.Fourth === true) {
@@ -223,7 +221,6 @@ export class DailyInvoicesComponent implements OnInit {
 			this.Fourth = false;
 		}
 	}
-
 
 	getInvoices() {
 		this._ss.getDailyInvoices(this.agentsToGet).subscribe({
@@ -238,7 +235,6 @@ export class DailyInvoicesComponent implements OnInit {
 
 				const agentsSet: Set<string> = new Set();
 				const datesSet: Set<string> = new Set();
-
 
 				this.invoices.reduce((acc, invoice) => {
 					agentsSet.add(invoice.AgentID);
@@ -306,7 +302,7 @@ export class DailyInvoicesComponent implements OnInit {
 				alert('ישנה תקלת תקשורת, נסו שנית מאוחר יותר');
 				console.log(err);
 				history.back();
-			}
+			},
 		});
 	}
 
@@ -320,10 +316,14 @@ export class DailyInvoicesComponent implements OnInit {
 		const twoHours = 1000 * 60 * 60 * 2;
 
 		this.secondPage = this.invoicesDisplay
-			.filter(invoice => invoice.agent === agent &&
-				(this.customDate
-					? new Date(invoice.date).getTime() >= new Date(this.form.controls.from.value).getTime() - twoHours && new Date(invoice.date).getTime() <= new Date(this.form.controls.to.value).getTime() + twoHours
-					: invoice.date.toString().slice(0, 10) === date))
+			.filter(
+				invoice =>
+					invoice.agent === agent &&
+					(this.customDate
+						? new Date(invoice.date).getTime() >= new Date(this.form.controls.from.value).getTime() - twoHours &&
+						  new Date(invoice.date).getTime() <= new Date(this.form.controls.to.value).getTime() + twoHours
+						: invoice.date.toString().slice(0, 10) === date),
+			)
 			.map(invoice => ({
 				...invoice,
 				clientID: invoice.Invoice[0].ClientId,
@@ -334,7 +334,7 @@ export class DailyInvoicesComponent implements OnInit {
 				totalSum: invoice.Invoice.reduce((a, b) => a + b.DocTotalRow, 0),
 			}));
 
-			this.Total = this.secondPage.reduce((a, b) => a + b.totalSum, 0);
+		this.Total = this.secondPage.reduce((a, b) => a + b.totalSum, 0);
 
 		this.First = false;
 		this.Second = true;
@@ -345,11 +345,10 @@ export class DailyInvoicesComponent implements OnInit {
 	}
 
 	showOneInvoice(invoiceID: string) {
-
 		const arr = this.secondPage.find(invoice => invoice.invoiceID === invoiceID);
 
 		if (!arr) {
-			alert('ישנה תקלה, לא ניתן להציג פרטים')
+			alert('ישנה תקלה, לא ניתן להציג פרטים');
 			return;
 		}
 
@@ -363,11 +362,10 @@ export class DailyInvoicesComponent implements OnInit {
 		console.log(this.thirdPage);
 
 		this.thirdPage$.next(this.thirdPage);
-
 	}
 
-	changeDate(){
-		if (!this.form.controls.to.value) return
+	changeDate() {
+		if (!this.form.controls.to.value) return;
 
 		this.customDate = new Date(this.form.controls.from.value).getTime() !== new Date(this.form.controls.to.value).getTime();
 
@@ -378,7 +376,11 @@ export class DailyInvoicesComponent implements OnInit {
 
 		const next: InvoicesDisplay[] = Object.values(
 			this.invoicesDisplay
-				.filter(invoice => new Date(invoice.date).getTime() >= new Date(this.form.controls.from.value).getTime() - twoHours && new Date(invoice.date).getTime() <= new Date(this.form.controls.to.value).getTime() + twoHours)
+				.filter(
+					invoice =>
+						new Date(invoice.date).getTime() >= new Date(this.form.controls.from.value).getTime() - twoHours &&
+						new Date(invoice.date).getTime() <= new Date(this.form.controls.to.value).getTime() + twoHours,
+				)
 				.reduce((acc, invoice) => {
 					if (!acc[invoice.agent]) {
 						acc[invoice.agent] = {};
@@ -399,6 +401,6 @@ export class DailyInvoicesComponent implements OnInit {
 
 		this.loading = false;
 
-		console.log({next,date:[new Date(this.form.controls.from.value).toISOString(),new Date(this.form.controls.to.value).toISOString()]});
+		console.log({ next, date: [new Date(this.form.controls.from.value).toISOString(), new Date(this.form.controls.to.value).toISOString()] });
 	}
 }
