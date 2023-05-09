@@ -24,8 +24,8 @@ export class BaseComponent {
 	}
 
 	populateHideReportBlockedPaths() {
-    this._ss.blockPaths = {};
-	 if (!this._ss.CustomerInformation) return
+		this._ss.blockPaths = {};
+		if (!this._ss.CustomerInformation) return;
 		const { HideReport } = this._ss.CustomerInformation;
 
 		if (HideReport) {

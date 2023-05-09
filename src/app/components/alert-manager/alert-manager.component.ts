@@ -13,7 +13,7 @@ import { AllProducts } from 'src/app/Interfaces/all-products';
 import { Special, SpecialObjectHash, specialPostBody, specialPatchBodyEdit } from 'src/app/Interfaces/special';
 import { text } from 'src/app/Pipes/msg-type-text.pipe';
 import { AlertService } from 'src/app/services/alert.service';
-import { StoreService } from 'src/app/services/store.service';
+import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 
 type MsgText = typeof text[1] | typeof text[2];
 
@@ -90,6 +90,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	// });
 
 	ngOnInit(): void {
+		console.log(this.msgTypes);
 		this._date.setLocale('he-il');
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -418,24 +419,11 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	// handleAdvancedSearch() {}
 
-	handlePatchAlert(alertID: number, postBody: Partial<Alert>) {
+	async handlePatchAlert(alertID: number, postBody: Partial<Alert>) {
 		return new Promise<void>((resolve, reject) => {
 			this._ss.patchAlert(alertID, postBody).subscribe({
 				next: res => {
-					this.loading = false;
-
-					if (res === 'ConnectionError' || res === 'RequestError') {
-						console.log(res);
-						alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-						return reject();
-					}
-
-					this.alertSuccess = true;
-
-					this.allAlerts = this._alert.Alerts = res.recordset;
-					this.refreshAlerts();
-					localStorage.setItem('Alerts', compress(JSON.stringify(this.allAlerts)));
-					resolve();
+					this.handleAfterHttpRequest(res, resolve, reject);
 				},
 				error: err => {
 					console.log(err);
@@ -447,59 +435,96 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	async handleChangeAlertActive(e: MatButtonToggleChange, alertID: number, status: string) {
-		const newStatus = e.value;
-		e.source.buttonToggleGroup.value = status;
-
-		if (this.isLoadingProgressBarShowing) return;
-
-		this.isLoadingProgressBarShowing = true;
-
-		try {
-			await this.handlePatchAlert(alertID, { Active: newStatus });
-			this.isLoadingProgressBarShowing = false;
-			e.source.buttonToggleGroup.value = newStatus;
-
-			this._snackBar.open('סטטוס התראה הוחלף בהצלחה', undefined, {
-				duration: 3000,
-				direction: 'rtl',
-				panelClass: ['snack-bar'],
+	handleDeleteAlert(alertID: number) {
+		return new Promise<void>((resolve, reject) => {
+			this._ss.deleteAlert(alertID).subscribe({
+				next: async res => {
+					await this.handleAfterHttpRequest(res, resolve, reject);
+				},
+				error: err => {
+					console.log(err);
+					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
+					// this.alertSuccess = this.loading = false;
+					reject();
+				},
 			});
-		} catch (error) {
-			this.isLoadingProgressBarShowing = false;
-
-			return;
-		}
+		});
 	}
 
-	async handleChangeMsgContent(e: PointerEvent | MouseEvent, i: number, input: NgModel) {
-		const newMsg = input.value;
-		const alert = this.allAlerts[i];
-		if (!newMsg || newMsg === alert.Msg) {
-			return;
+	async handleAfterHttpRequest(res: ResponseFromExpress<Alert>, resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: any) => void) {
+		this.loading = false;
+
+		if (res === 'ConnectionError' || res === 'RequestError') {
+			console.log(res);
+			alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
+			return reject();
 		}
 
+		this.alertSuccess = true;
+
+		this.allAlerts = this._alert.Alerts = res.recordset;
+		this.refreshAlerts();
+		localStorage.setItem('Alerts', compress(JSON.stringify(this.allAlerts)));
+		resolve();
+	}
+
+	async handleChangeAlert(
+		e: MatButtonToggleChange | MouseEvent | PointerEvent,
+		alertID: number,
+		action: 'patch' | 'delete' | 'patch-msg',
+		options: { status?: string; input?: NgModel; i?: number } = {},
+	) {
 		if (this.isLoadingProgressBarShowing) return;
+
+		const { status, i, input } = options;
+
+		console.log(options);
 
 		this.isLoadingProgressBarShowing = true;
 
-		try {
-			await this.handlePatchAlert(alert.ID, { Msg: newMsg });
-			this.isLoadingProgressBarShowing = false;
-			// e.source.buttonToggleGroup.value = newStatus;
+		let msg = 'קרתה תקלה בתקשורת נתונים, אנא נסו שנית';
 
-			input.reset();
-
-			this._snackBar.open('מלל התראה הוחלף בהצלחה', undefined, {
-				duration: 3000,
-				direction: 'rtl',
-				panelClass: ['snack-bar'],
-			});
-		} catch (error) {
-			this.isLoadingProgressBarShowing = false;
-
-			return;
+		if (action === 'patch' && e instanceof MatButtonToggleChange) {
+			const newStatus = e.value;
+			e.source.buttonToggleGroup.value = status;
+			try {
+				await this.handlePatchAlert(alertID, { Active: newStatus });
+				e.source.buttonToggleGroup.value = newStatus;
+				msg = 'סטטוס התראה הוחלף בהצלחה';
+			} catch (error) {}
 		}
+
+		if (action === 'delete' && !(e instanceof MatButtonToggleChange)) {
+			try {
+				await this.handleDeleteAlert(alertID);
+				msg = 'התראה נמחקה בהצלחה';
+			} catch (error) {}
+		}
+
+		if (action === 'patch-msg' && !(e instanceof MatButtonToggleChange)) {
+			const newMsg = input.value;
+			const alert = this.allAlerts$.value[i];
+			console.log(alert);
+			if (!newMsg || newMsg === alert.Msg) {
+				return;
+			}
+
+			try {
+				await this.handlePatchAlert(alert.ID, { Msg: newMsg });
+
+				input.reset();
+
+				msg = 'מלל התראה הוחלף בהצלחה';
+			} catch (error) {}
+		}
+
+		this._snackBar.open(msg, undefined, {
+			duration: 3000,
+			direction: 'rtl',
+			panelClass: ['snack-bar'],
+		});
+
+		this.isLoadingProgressBarShowing = false;
 	}
 
 	BackToDohot() {

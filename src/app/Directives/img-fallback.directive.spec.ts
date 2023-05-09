@@ -26,13 +26,7 @@ describe('FallbacksrcDirective', () => {
 
 		await TestBed.configureTestingModule({
 			declarations: [ProductsComponent],
-			providers: [
-				Renderer2,
-				FormBuilder,
-				StoreService,
-				{ provide: HttpClient, useClass: HttpClientTestingModule },
-				{ provide: Router, useClass: RouterTestingModule },
-			],
+			providers: [Renderer2, FormBuilder, StoreService, { provide: HttpClient, useClass: HttpClientTestingModule }, { provide: Router, useClass: RouterTestingModule }],
 		}).compileComponents();
 
 		fixture = TestBed.createComponent(ProductsComponent);

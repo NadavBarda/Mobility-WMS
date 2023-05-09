@@ -9,8 +9,8 @@ import { StoreService } from 'src/app/services/store.service';
 })
 export class SpecialInfoDialog {
 	constructor(public dialogRef: MatDialogRef<SpecialInfoDialog>, @Inject(MAT_DIALOG_DATA) public data: any, public _ss: StoreService) {
-		if (data){
-			this.total = data.special.reduce((prev,curr)=> prev + curr.TeudaItemNetPrice * (curr.TeudaQuantity + (curr.TeudaPackQuantity * curr.ItemPack)), 0)
+		if (data) {
+			this.total = data.special.reduce((prev, curr) => prev + curr.TeudaItemNetPrice * (curr.TeudaQuantity + curr.TeudaPackQuantity * curr.ItemPack), 0);
 		}
 	}
 

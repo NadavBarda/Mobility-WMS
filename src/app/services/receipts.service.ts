@@ -4,85 +4,75 @@ import { decompress } from 'lz-string';
 import { NewReceiptBody, NewReceiptBodyWithClientName } from '../Interfaces/new-receipt-body';
 import { StoreService } from './store.service';
 
-
 export type Cheque = {
-  bank: number;
-  branch: number;
-  accountNumber: number;
-  chequeNumber: number;
-  dueDate: Date;
-  amount: number;
-  remark:string;
+	bank: number;
+	branch: number;
+	accountNumber: number;
+	chequeNumber: number;
+	dueDate: Date;
+	amount: number;
+	remark: string;
 };
 @Injectable({
-  providedIn: 'root'
+	providedIn: 'root',
 })
 export class ReceiptsService {
+	receipts = [];
 
-  receipts = []
+	isWritingNewReceipt = false;
 
-  isWritingNewReceipt = false;
+	chequesArray: Cheque[] = [];
 
-  chequesArray: Cheque[] = [];
+	receiptSent = false;
 
-  receiptSent = false;
+	sendingError = false;
 
-  sendingError = false;
+	lastDocnumSent;
 
-  lastDocnumSent
+	receiptsWaitingToBeSent: NewReceiptBodyWithClientName[] = [];
 
-  receiptsWaitingToBeSent:NewReceiptBodyWithClientName[] = []
+	constructor(private _http: HttpClient, private _ss: StoreService) {}
 
-  constructor(private _http:HttpClient, private _ss:StoreService) { }
+	getAllReceipts(options) {
+		const params = {};
 
-  getAllReceipts(options){
+		if (!this._ss.CustomerInformation && localStorage.getItem('CustomerInformation')) {
+			this._ss.CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation')));
+		}
+		if (!options.isAdmin) {
+			params['AgentID'] = this._ss.AgentIdConnected;
+		}
 
-    const params = {}
+		return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts-trecipts/`, { params });
+	}
 
-    if (!this._ss.CustomerInformation && localStorage.getItem('CustomerInformation')) {
-      this._ss.CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation')))
-    }
-    if (!options.isAdmin){
-      params['AgentID'] = this._ss.AgentIdConnected
-    }
+	changeStatusOfReceipt(DocNum: string, TeudaStatus: number) {
+		return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/trecipts-status/${DocNum}/${TeudaStatus}`);
+	}
 
-    return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts-trecipts/`,{params})
-  }
+	deleteReceipt(DocNum: string) {
+		return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/delete-from-trecipts/${DocNum}`);
+	}
 
-  changeStatusOfReceipt(DocNum:string, TeudaStatus:number){
+	getReceiptsFiltered(ClientId: string, AgentID?: string, company?: number) {
+		ClientId = encodeURIComponent(ClientId);
 
-    return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/trecipts-status/${DocNum}/${TeudaStatus}`)
-  }
+		let queries = '';
 
-  deleteReceipt(DocNum:string){
+		if (AgentID || company) {
+			queries = '?';
 
-      return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/delete-from-trecipts/${DocNum}`)
-  }
+			queries += AgentID ? `AgentID=${AgentID}` : ``;
 
-  getReceiptsFiltered(ClientId:string,AgentID?:string,company?:number){
+			const cm = `company=${company}`;
 
-    ClientId = encodeURIComponent(ClientId)
+			queries += company ? (AgentID ? `&${cm}` : cm) : '';
+		}
 
-    let queries = ''
+		return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts/${ClientId}${queries}`);
+	}
 
-    if (AgentID || company){
-
-      queries = '?'
-
-      queries += AgentID ? `AgentID=${AgentID}` : ``
-
-      const cm = `company=${company}`
-
-      queries += company ? AgentID ? `&${cm}` : cm : ''
-    }
-
-
-    return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts/${ClientId}${queries}`)
-  }
-
-  postNewReceipt(body:NewReceiptBody){
-
-    return this._http.post(`${this._ss.CustomerInformation.CustServer}/mobil/post-new-receipt`,body)
-  }
-
+	postNewReceipt(body: NewReceiptBody) {
+		return this._http.post(`${this._ss.CustomerInformation.CustServer}/mobil/post-new-receipt`, body);
+	}
 }

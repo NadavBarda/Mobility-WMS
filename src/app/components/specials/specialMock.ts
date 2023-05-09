@@ -1,5 +1,3 @@
-
-
 export const specialMock: any[] = [
 	{
 		id: 1,

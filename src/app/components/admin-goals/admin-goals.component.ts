@@ -440,7 +440,6 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 		this._util.sortWithIndex(value, i, arrayToSort);
 
-
 		if (screen === 'isClients') {
 			this.goalsClient$.next([...this.goalsClient$.value]);
 		}

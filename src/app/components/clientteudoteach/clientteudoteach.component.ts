@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit, HostListener, Inject, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -12,7 +12,7 @@ import { Order } from 'src/app/Interfaces/order';
 	templateUrl: './clientteudoteach.component.html',
 	styleUrls: ['./clientteudoteach.component.scss'],
 })
-export class ClientteudoteachComponent implements OnInit {
+export class ClientteudoteachComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
 
 	public EachClientEachOrder = this._ss.EachClientEachOrder;
@@ -102,6 +102,14 @@ export class ClientteudoteachComponent implements OnInit {
 		);
 	}
 
+	ngOnDestroy(): void {
+		if (this._ss.duplicatedTeudaAndCleanupForFilter) {
+			const client = this._ss.OneClientInfo;
+			this._ss.cleanupForProductsPage();
+			this._ss.OneClientInfo = client;
+		}
+	}
+
 	//can't have .filter in ngif in template
 	areThereAnyRemarksAtAll() {
 		return this.remarksArr.filter(rmrk => rmrk).length;
@@ -146,6 +154,7 @@ export class ClientteudoteachComponent implements OnInit {
 				TeudaBonusQuantity: original.TeudaBonusQuantity,
 				YehidotPrice: original.YehidotPrice || 0,
 				ArizotPrice: original.ArizotPrice || 0,
+				TeudaTotalRow: original.TeudaTotalRow,
 				NetPrice: original.NetPrice,
 				ItemBarcode: original.ItemBarcode,
 				TeudaItemRemark: original.TeudaItemRemark,
@@ -193,5 +202,7 @@ export class ClientteudoteachComponent implements OnInit {
 
 		this.ConfirmPop = true;
 		this.PopDuplicate = false;
+
+		this._ss.duplicatedTeudaAndCleanupForFilter = true;
 	}
 }

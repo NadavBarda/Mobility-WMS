@@ -1,7 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { MsgType } from '../Interfaces/alerts';
 
-export const text = ['ללא שימוש', 'כניסה לתעודה', 'אחרי טעינת בוקר', 'לחיצה על מוצר', 'לחיצה על לקוח', 'פוש למכשיר'].map((t, i) => ({ text: t, val: i }));
+export const text = ['ללא שימוש', 'כניסה לתעודה', 'אחרי טעינת בוקר', 'לחיצה על מוצר', 'לחיצה על לקוח', 'פוש למכשיר'].map((text, i) => ({ text, val: String(i) }));
 @Pipe({
 	name: 'msgTypeText',
 })

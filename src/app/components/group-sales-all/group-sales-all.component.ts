@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
@@ -11,7 +11,7 @@ import { StoreService } from 'src/app/services/store.service';
 	templateUrl: './group-sales-all.component.html',
 	styleUrls: ['./group-sales-all.component.scss'],
 })
-export class GroupSalesAllComponent implements OnInit {
+export class GroupSalesAllComponent implements OnInit, OnDestroy {
 	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
 
 	toogleInput = false;
@@ -90,7 +90,7 @@ export class GroupSalesAllComponent implements OnInit {
 			const method = this.isAdmin ? 'handleGetAllGroupSalesAdmin' : 'handleGetAllGroupSalesPerOneAgent';
 
 			this._ss[method]().subscribe({
-				next: (res) => {
+				next: res => {
 					this.loading = false;
 
 					if (res.recordset && res.recordset.length) {
@@ -265,71 +265,64 @@ export class GroupSalesAllComponent implements OnInit {
 		});
 	}
 
-	search(){
-
-		if (this.First){
-			this.handleActualSearch('groupsQuantities', 'ItmsGrpNam')
+	search() {
+		if (this.First) {
+			this.handleActualSearch('groupsQuantities', 'ItmsGrpNam');
 		}
 
-		if (this.Third){
-			this.handleActualSearch('productsOfGroup', 'ProductName', 'ProductID')
+		if (this.Third) {
+			this.handleActualSearch('productsOfGroup', 'ProductName', 'ProductID');
 		}
 	}
 
-	handleActualSearch(arr:'productsOfGroup'|'groupsQuantities',val:string, val2?:string){
-		const inputValue = this.form.controls.search.value
+	handleActualSearch(arr: 'productsOfGroup' | 'groupsQuantities', val: string, val2?: string) {
+		const inputValue = this.form.controls.search.value;
 
-		if (inputValue){
-			const splitValue = inputValue.split(' ')
-			const arrayToSearch = this[arr]
-			const filteredArray = []
+		if (inputValue) {
+			const splitValue = inputValue.split(' ');
+			const arrayToSearch = this[arr];
+			const filteredArray = [];
 			for (let i = 0; i < arrayToSearch.length; i++) {
-				let counter = 0, otherVal = ""
+				let counter = 0,
+					otherVal = '';
 
-				const prodWithoutSpaces = (arrayToSearch[i][val] || "").replace(/\s/g, '').toLowerCase()
+				const prodWithoutSpaces = (arrayToSearch[i][val] || '').replace(/\s/g, '').toLowerCase();
 
-				if (val2){
-				  otherVal = (arrayToSearch[i][val2] || "").replace(/\s/g, '').toLowerCase()
+				if (val2) {
+					otherVal = (arrayToSearch[i][val2] || '').replace(/\s/g, '').toLowerCase();
 				}
 
 				// V8 optimizes this if statement
-				if (typeof otherVal === 'string' && typeof prodWithoutSpaces === 'string'){
-				  for (let j = 0; j < splitValue.length; j++) {
-					 if ((prodWithoutSpaces &&
-						  prodWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-						  (otherVal &&
-						  otherVal.indexOf(splitValue[j]) > -1)) {
-						counter++
-					 }
-				  }
+				if (typeof otherVal === 'string' && typeof prodWithoutSpaces === 'string') {
+					for (let j = 0; j < splitValue.length; j++) {
+						if ((prodWithoutSpaces && prodWithoutSpaces.indexOf(splitValue[j]) > -1) || (otherVal && otherVal.indexOf(splitValue[j]) > -1)) {
+							counter++;
+						}
+					}
 				}
 
 				if (counter === splitValue.length) {
-					filteredArray.push(arrayToSearch[i])
+					filteredArray.push(arrayToSearch[i]);
 				}
-			 }
+			}
 
-			 this[arr+'$'].next(filteredArray)
-			return
+			this[arr + '$'].next(filteredArray);
+			return;
 		}
-		this[arr+'$'].next(this[arr]);
-
-
+		this[arr + '$'].next(this[arr]);
 	}
 
-	searchClear(){
+	searchClear() {
 		this.form.controls.search.setValue('');
 
-		if (this.First){
+		if (this.First) {
 			this.groupsQuantities$.next(this.groupsQuantities);
 		}
 
-		if (this.Third){
+		if (this.Third) {
 			this.productsOfGroup$.next(this.productsOfGroup);
 		}
-
 	}
-
 
 	// public ChangeCompany() {
 

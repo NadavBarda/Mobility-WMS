@@ -4,25 +4,23 @@ import { StoreService } from 'src/app/services/store.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('GraphComponent', () => {
-  let component: GraphComponent;
-  let fixture: ComponentFixture<GraphComponent>;
+	let component: GraphComponent;
+	let fixture: ComponentFixture<GraphComponent>;
 
-  beforeEach(async () => {
-    const _ssSpy = jasmine.createSpyObj<StoreService>('StoreService', ['CustomerInformation', ]);
-    await TestBed.configureTestingModule({
-      declarations: [GraphComponent],
-      imports: [HttpClientTestingModule],
-      providers: [
-        { provide: StoreService, usevalue: _ssSpy }
-      ],
-    }).compileComponents();
+	beforeEach(async () => {
+		const _ssSpy = jasmine.createSpyObj<StoreService>('StoreService', ['CustomerInformation']);
+		await TestBed.configureTestingModule({
+			declarations: [GraphComponent],
+			imports: [HttpClientTestingModule],
+			providers: [{ provide: StoreService, usevalue: _ssSpy }],
+		}).compileComponents();
 
-    fixture = TestBed.createComponent(GraphComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+		fixture = TestBed.createComponent(GraphComponent);
+		component = fixture.componentInstance;
+		fixture.detectChanges();
+	});
 
-  xit('should create', () => {
-    expect(component).toBeTruthy();
-  });
+	xit('should create', () => {
+		expect(component).toBeTruthy();
+	});
 });

@@ -43,8 +43,8 @@ export class SetCardStyleDirective implements OnInit {
 					obj['height'] = '45px';
 				}
 
-				if (this._ss.CustomerInformation.ShowProduct === '11'){
-					obj['height'] = '140px'
+				if (this._ss.CustomerInformation.ShowProduct === '11') {
+					obj['height'] = '140px';
 				}
 			}
 

@@ -1,3 +1,3 @@
-export interface WindowWithBarcodeDetector extends Window{
-	BarcodeDetector:any;
+export interface WindowWithBarcodeDetector extends Window {
+	BarcodeDetector: any;
 }

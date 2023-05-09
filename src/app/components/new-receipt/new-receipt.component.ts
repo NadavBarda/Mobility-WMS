@@ -16,13 +16,7 @@ import { UtilService } from 'src/app/services/util.service';
 	providers: [{ provide: LOCALE_ID, useValue: 'en-IL' }],
 })
 export class NewReceiptComponent implements OnInit, OnDestroy {
-	constructor(
-		public _ss: StoreService,
-		private _fb: FormBuilder,
-		private _date: DateAdapter<any, 'he-IL'>,
-		public _receipt: ReceiptsService,
-		private _util: UtilService,
-	) {}
+	constructor(public _ss: StoreService, private _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, public _receipt: ReceiptsService, private _util: UtilService) {}
 
 	@Input() TotalSumDebtChecked: number;
 	@Input() DebtArray: any[];
@@ -43,8 +37,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	windowWidth = innerWidth;
 
-	shouldPadTop =
-		this.OneClientInfo.Client_Name && this.OneClientInfo.Client_Name.length > (this.windowWidth > 768 ? 27 : 18);
+	shouldPadTop = this.OneClientInfo.Client_Name && this.OneClientInfo.Client_Name.length > (this.windowWidth > 768 ? 27 : 18);
 
 	totalPaid = 0;
 
@@ -90,17 +83,16 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			this.refrenceNums = this.DebtArray.map(deb => deb.debtObject.DebtDocNum).join(', ') + '.';
 		}
 
-		if (this.OneClientInfo.CustAccountNum){
-			this.chequeForm.controls.accountNumber.setValue(this.OneClientInfo.CustAccountNum)
+		if (this.OneClientInfo.CustAccountNum) {
+			this.chequeForm.controls.accountNumber.setValue(this.OneClientInfo.CustAccountNum);
 		}
 
-		if (this.OneClientInfo.CustBank){
-
-			this.chequeForm.controls.bank.setValue(this.OneClientInfo.CustBank)
+		if (this.OneClientInfo.CustBank) {
+			this.chequeForm.controls.bank.setValue(this.OneClientInfo.CustBank);
 		}
 
-		if (this.OneClientInfo.CustBranch){
-			this.chequeForm.controls.branch.setValue(this.OneClientInfo.CustBranch)
+		if (this.OneClientInfo.CustBranch) {
+			this.chequeForm.controls.branch.setValue(this.OneClientInfo.CustBranch);
 		}
 
 		console.log({ info: this.OneClientInfo, debts: this.DebtArray });
@@ -115,7 +107,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	newCheque(val: boolean) {
 		this.mainScreen = val;
-		if (this._receipt.chequesArray.length){
+		if (this._receipt.chequesArray.length) {
 			const lastCheque = this._receipt.chequesArray[this._receipt.chequesArray.length - 1];
 			this.chequeForm.setValue({
 				bank: lastCheque.bank,
@@ -180,12 +172,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			if (
 				this._receipt.chequesArray.length &&
 				!!this._receipt.chequesArray.find(chq => {
-					return (
-						value.accountNumber === chq.accountNumber &&
-						value.bank === chq.bank &&
-						value.branch === chq.branch &&
-						value.chequeNumber === chq.chequeNumber
-					);
+					return value.accountNumber === chq.accountNumber && value.bank === chq.bank && value.branch === chq.branch && value.chequeNumber === chq.chequeNumber;
 				})
 			) {
 				alert('המחאה זו כבר קיימת ברשימה');
@@ -269,7 +256,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 		const DocRemark = this.form.controls.remarks.value || '';
 
-		const today = new Date()
+		const today = new Date();
 
 		const receiptArray: ReceiptArray[] = [];
 
@@ -303,7 +290,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 		// Server doesn't work with timezones, so we add 2 hours to the date
 		// Adding 5, due to timezones
-		const fiveHoursInMiliseconds = 5 * 60 * 60 * 1000
+		const fiveHoursInMiliseconds = 5 * 60 * 60 * 1000;
 
 		for (const chq of this._receipt.chequesArray) {
 			body.receiptArray.push({
@@ -372,9 +359,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 				console.log([...arr, body]);
 
-				localStorage['receiptsToSend'] = compress(
-					JSON.stringify([...arr, { ...body, Client_Name: this.OneClientInfo.Client_Name }]),
-				);
+				localStorage['receiptsToSend'] = compress(JSON.stringify([...arr, { ...body, Client_Name: this.OneClientInfo.Client_Name }]));
 
 				this.closeMe.emit(1);
 			},

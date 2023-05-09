@@ -18,7 +18,7 @@ export type Special = {
 	PriceCode: string;
 	SpecialExtra1: string;
 	SpecialExtra2: string;
-	SpecialDescription:string;
+	SpecialDescription: string;
 	length?: number;
 	Color?: string;
 };
@@ -58,10 +58,10 @@ export type SpecialObjectHash<T> = {
 };
 
 export type SpecialInCartObj = {
-	[key: string]: SpecialInCart
-
-}
+	[key: string]: SpecialInCart;
+};
 
 export type SpecialInCart = {
-	special: Special[]; quantity: number
+	special: Special[];
+	quantity: number;
 };

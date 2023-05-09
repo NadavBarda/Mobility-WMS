@@ -1,4 +1,4 @@
-import { Component, OnInit,AfterViewInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, FormControl } from '@angular/forms';
@@ -16,7 +16,7 @@ import { MismachimService } from 'src/app/services/mismachim.service';
 	templateUrl: './mismachim.component.html',
 	styleUrls: ['./mismachim.component.scss'],
 })
-export class MismachimComponent implements OnInit,AfterViewInit {
+export class MismachimComponent implements OnInit, AfterViewInit {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _location: Location, public _receipts: ReceiptsService, public _mismachim: MismachimService) {}
 
 	history = history;
@@ -57,7 +57,7 @@ export class MismachimComponent implements OnInit,AfterViewInit {
 	}
 
 	ngAfterViewInit(): void {
-		scrollTo({behavior: 'auto', top: this._mismachim.scrollY + document.body.clientHeight});
+		scrollTo({ behavior: 'auto', top: this._mismachim.scrollY + document.body.clientHeight });
 	}
 
 	getDoctypes() {

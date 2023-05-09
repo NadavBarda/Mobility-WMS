@@ -23,8 +23,8 @@
 <!-- start report table markup -->
 <section class="report-table">
 	<div class="content">
-		<div class="report-table__row report-table__row_between">
-			<div class="fixed-header grid" *ngIf="isAdmin; else nonAdminBlock">
+		<div class="report-table__row report-table__row_between" [ngClass]="{ admin: isAdmin }">
+			<div class="fixed-header grid" [ngClass]="{ admin: isAdmin }" *ngIf="isAdmin; else nonAdminBlock">
 				<!-- <div class="report-table__button" (click)="showFilterPopup = true">סינון</div> -->
 				<div class="box form">
 					<form [formGroup]="form">
@@ -51,12 +51,19 @@
 					<div class="report-table-popup__label-title">סה"כ סומנו</div>
 					<strong style="direction: ltr">{{ this.checkedArray$ | async | number : '1.0-2' : 'en-US' }}</strong>
 				</div>
+				<div class="box button">
+					<button mat-raised-button color="primary" (click)="newStyle = !newStyle">החלף עיצוב</button>
+				</div>
 			</div>
 			<ng-template #nonAdminBlock>
 				<div class="fixed-header">
 					<div class="box" style="border: none">
 						<div class="report-table-popup__label-title">סה"כ חובות</div>
 						<strong>{{ this.allClientsSum$ | async | number : '1.0-2' : 'en-US' }}</strong>
+					</div>
+					<mat-divider vertical="true"></mat-divider>
+					<div class="box" style="border: none">
+						<button mat-raised-button color="primary" (click)="newStyle = !newStyle">החלף עיצוב</button>
 					</div>
 				</div>
 			</ng-template>
@@ -98,23 +105,11 @@
 
 		<h2 *ngIf="loading">טוען...</h2>
 
-		<div class="report-table__row report-table__row_full-width" style="justify-content: center" *ngIf="!loading">
-			<table class="report-table__table" [style.maxWidth.px]="longestName > 24 ? (windowWidth > 768 ? longestName * 15 : longestName * 8) : null" cellspacing="0">
+		<div class="report-table__row report-table__row_full-width" [ngStyle]="{ justifyContent: newStyle ? 'center' : null }" *ngIf="!loading">
+			<table class="report-table__table" *ngIf="newStyle" [style.maxWidth.px]="longestName > 24 ? (windowWidth > 768 ? longestName * 15 : longestName * 8) : null" cellspacing="0">
 				<thead class="report-table__table-head">
 					<tr>
-						<th class="report-table__table-head-name" [style.maxWidth.px]="longestName > 24 ? (windowWidth > 768 ? longestName * 8 : longestName * 8) : null">
-							<!-- <th
-							class="report-table__table-head-name sortable-clickable"
-							[style.maxWidth.px]="longestName > 24 ? (windowWidth > 768 ? longestName * 8 : longestName * 8) : null"
-							(click)="sort('Client_Name', 'AllClients')"
-							>
-							שם לקוח
-					-->
-						</th>
-						<!-- <th class="report-table__table-head-code sortable-clickable"
-							(click)="sort('ClientId','AllClients')">קוד לקוח</th>
-						<th class="report-table__table-head-quantity sortable-clickable"
-							(click)="sort('COD','AllClients')">חוב</th> -->
+						<th class="report-table__table-head-name" [style.maxWidth.px]="longestName > 24 ? (windowWidth > 768 ? longestName * 8 : longestName * 8) : null"></th>
 						<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys > 1">חברה</th>
 						<th class="report-table__table-head-quantity" (click)="sortByChecked()" *ngIf="isAdmin"></th>
 						<!-- <th class="report-table__table-head-quantity sortable-clickable" (click)="sortByChecked()" *ngIf="isAdmin">סמן</th> -->
@@ -134,6 +129,47 @@
 							[style.color]="ac.COD < 0 ? 'red' : null" dir="ltr">
 							{{ ac.COD | number : '1.0-2' }}
 						</td> -->
+						<td class="report-table__table-body-code" *ngIf="HasMultipleCompanys > 1">{{ ac.company }}</td>
+						<td class="report-table__table-body-code" *ngIf="isAdmin">
+							<mat-checkbox (change)="handleCheck(ac)" [checked]="ac.ClientId | shouldCheckboxBeMarked : checkedArray" color="primary"></mat-checkbox>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+
+			<table class="report-table__table" cellspacing="0" *ngIf="!newStyle">
+				<thead class="report-table__table-head">
+					<tr>
+						<th class="report-table__table-head-code sortable-clickable" style="width: 100px" (click)="sort('ClientId', 'AllClients')">קוד לקוח</th>
+						<th
+							class="report-table__table-head-name sortable-clickable"
+							[style.maxWidth.px]="longestName > 24 ? (windowWidth > 768 ? longestName * 8 : longestName * 8) : null"
+							(click)="sort('Client_Name', 'AllClients')"
+						>
+							שם לקוח
+						</th>
+						<th class="report-table__table-head-quantity sortable-clickable" style="width: 100px" (click)="sort('COD', 'AllClients')">חוב</th>
+						<th class="report-table__table-head-quantity sortable-clickable" style="width: 100px" (click)="sort('CMC', 'AllClients')">אשראי</th>
+						<th class="report-table__table-head-quantity sortable-clickable" style="width: 100px" (click)="sort('CMC-COC+COD', 'AllClients')">יתרה לניצול</th>
+						<th class="report-table__table-head-quantity sortable-clickable" style="width: 100px" (click)="sort('COC+COD', 'AllClients')">אשראי מנוצל</th>
+						<th class="report-table__table-head-quantity sortable-clickable" style="width: 100px" (click)="sort('COC', 'AllClients')">צ'קים דחויים</th>
+						<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys > 1">חברה</th>
+						<th class="report-table__table-head-quantity" (click)="sortByChecked()" *ngIf="isAdmin">סמן</th>
+					</tr>
+				</thead>
+				<tbody class="report-table__table-body">
+					<tr *ngFor="let ac of AllClients; trackBy: trackBy" style="cursor: pointer" id="Client{{ ac.ClientId }}">
+						<td class="report-table__table-body-code">{{ ac.ClientId }}</td>
+						<td class="report-table__table-body-name" (click)="navigateToHovot($event, ac.ClientId, ac.company)">
+							{{ ac.Client_Name }}
+						</td>
+						<td class="report-table__table-body-quantity" [style.fontWeight]="ac.COD < 0 ? '700' : null" [style.color]="ac.COD < 0 ? 'red' : null" dir="ltr">
+							{{ ac.COD | number : '1.0-2' }}
+						</td>
+						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.CMC | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.CMC - (ac.COC + ac.COD) | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.COC + ac.COD | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.COC | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-code" *ngIf="HasMultipleCompanys > 1">{{ ac.company }}</td>
 						<td class="report-table__table-body-code" *ngIf="isAdmin">
 							<mat-checkbox (change)="handleCheck(ac)" [checked]="ac.ClientId | shouldCheckboxBeMarked : checkedArray" color="primary"></mat-checkbox>

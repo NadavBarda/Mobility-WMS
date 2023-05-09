@@ -5,97 +5,90 @@ import { compress, decompress } from 'lz-string';
 import { StoreService } from 'src/app/services/store.service';
 
 @Component({
-  selector: 'app-help-form',
-  templateUrl: './help-form.component.html',
-  styleUrls: ['./help-form.component.scss']
+	selector: 'app-help-form',
+	templateUrl: './help-form.component.html',
+	styleUrls: ['./help-form.component.scss'],
 })
 export class HelpFormComponent implements OnInit {
+	constructor(public _fb: FormBuilder, public _ss: StoreService, public router: Router) {}
 
-  constructor(public _fb: FormBuilder, public _ss: StoreService, public router: Router) { }
+	customerInfo = this._ss.CustomerInformation;
 
-  customerInfo = this._ss.CustomerInformation
+	agentID = this._ss.AgentIdConnected;
 
-  agentID = this._ss.AgentIdConnected
+	UserNameConnected = this._ss.UserNameConnected;
 
-  UserNameConnected = this._ss.UserNameConnected
+	isBottomReached = false;
 
-  isBottomReached = false;
+	// localStorage.setItem('AgentId', this._ss.AgentIdConnected)
 
+	main = true;
 
-  // localStorage.setItem('AgentId', this._ss.AgentIdConnected)
+	form = this._fb.nonNullable.group({
+		name: ['', Validators.required],
+		phone: ['', Validators.required],
+		email: '',
+		company: '',
+		subject: [0, Validators.required],
+		text: ['', Validators.required],
+	});
 
-  main = true;
+	ngOnInit(): void {
+		const span = document.getElementById('intersection');
 
-  form = this._fb.nonNullable.group({
-    name: ['', Validators.required],
-    phone: ['', Validators.required],
-    email: '',
-    company: '',
-    subject: [0, Validators.required],
-    text: ['', Validators.required],
-  })
+		if (span) {
+			const observer = new IntersectionObserver(entry => {
+				if (entry[0].isIntersecting) {
+					this.isBottomReached = true;
+				}
+			});
 
+			observer.observe(span);
+		}
 
-  ngOnInit(): void {
+		this.customerInfo = this.customerInfo ?? JSON.parse(decompress(localStorage.getItem('CustomerInformation') || '') || 'false');
 
-    const span = document.getElementById('intersection')
+		this.agentID = this.agentID ?? localStorage.getItem('AgentId');
 
-    if (span){
-      const observer = new IntersectionObserver(entry=>{
-        if (entry[0].isIntersecting){
-          this.isBottomReached = true
-        }
-      })
+		this.UserNameConnected = this.UserNameConnected ?? localStorage.getItem('UserName');
 
-      observer.observe(span)
-    }
+		if (this.agentID) {
+			this.form.controls.text.setValue(`מספר סוכן: ${this.agentID}
 
-    this.customerInfo = this.customerInfo ?? JSON.parse(decompress(localStorage.getItem('CustomerInformation') || "") || 'false')
+`);
+		}
+		if (this.UserNameConnected) {
+			this.form.controls.name.setValue(this.UserNameConnected);
+		}
 
-    this.agentID = this.agentID ?? localStorage.getItem('AgentId')
+		if (this.customerInfo) {
+			this.form.controls.company.setValue(`${this.customerInfo.CustNum} - ${this.customerInfo.CustName}`);
+		}
+	}
 
-    this.UserNameConnected = this.UserNameConnected ?? localStorage.getItem('UserName')
+	subjects = ['בעיית תקשורת', 'נתונים לא נכונים', 'חסר לי משהו'];
 
+	sending = false;
 
-    if (this.agentID) {
-      this.form.controls.text.setValue(`מספר סוכן: ${this.agentID}
+	async handleSubmit() {
+		this.sending = true;
 
-`)
-    }
-    if (this.UserNameConnected) {
-      this.form.controls.name.setValue(this.UserNameConnected)
-    }
+		const sub = this.subjects[this.form.controls.subject.value];
 
-    if (this.customerInfo) {
-      this.form.controls.company.setValue(`${this.customerInfo.CustNum} - ${this.customerInfo.CustName}`)
-    }
+		const obj = { ...this.form.value };
 
-  }
+		if (this._ss.AgentIdConnected) {
+			obj.company = `${obj.company} | נשלח מסוכן: ${this._ss.AgentIdConnected}`;
+		}
 
-  subjects = ['בעיית תקשורת', 'נתונים לא נכונים', 'חסר לי משהו']
-
-  sending = false;
-
-  async handleSubmit() {
-
-    this.sending = true;
-
-    const sub = this.subjects[this.form.controls.subject.value]
-
-    const obj = {...this.form.value}
-
-    if (this._ss.AgentIdConnected){
-      obj.company = `${obj.company} | נשלח מסוכן: ${this._ss.AgentIdConnected}`
-    }
-
-    this._ss.sendEmail({ ...obj, reason: sub }).subscribe({next:() => {
-
-      this.main = this.sending = false;
-
-    },error:err=>{
-      alert('ישנה תקלת שרת, אנא נסו שוב מאוחר יותר')
-      this.sending = false;
-    }})
-  }
-
+		this._ss.sendEmail({ ...obj, reason: sub }).subscribe({
+			next: () => {
+				this.main = this.sending = false;
+			},
+			error: err => {
+				alert('ישנה תקלת שרת, אנא נסו שוב מאוחר יותר');
+				this.sending = false;
+			},
+		});
+	}
 }

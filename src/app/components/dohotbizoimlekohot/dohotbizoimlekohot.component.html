@@ -90,7 +90,7 @@
 						<td class="report-table__table-body-name" style="width: 250px">{{ b.Cn }}</td>
 						<td class="report-table__table-body-name" style="width: 150px; position: relative" dir="ltr">
 							{{ b.Tot | number : '1.0-2' }}
-							<img *ngIf="b.Ahuz != 0 && b.Mm1 <= month + 1" [src]="b.Ahuz < 100 ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow" />
+							<img *ngIf="+b.Ahuz !== 0 && b.Mm1 <= month + 1" [src]="b.Ahuz < 100 ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow" />
 						</td>
 						<td class="report-table__table-body-name" style="width: 150px" *ngIf="hasYaad" dir="ltr">{{ b.Yaad2 || b.Yaad1 ? (b.Yaad2 || b.Yaad1 | number : '1.0-2') : 'אין נתון' }}</td>
 						<td class="report-table__table-body-name" style="width: 150px" *ngIf="hasYaad" dir="ltr">

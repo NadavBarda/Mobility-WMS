@@ -311,7 +311,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 	}
 
 	valuesObject = {
-		Agents: ['UserName', 'AgentID', 'ClientAgent','Logged', 'Admin'],
+		Agents: ['UserName', 'AgentID', 'ClientAgent', 'Logged', 'Admin'],
 	} as const;
 
 	translateForSort(value: typeof this.valuesObject[typeof screen][number], screen: keyof typeof this.valuesObject = Object.keys(this.valuesObject)[0] as keyof typeof this.valuesObject): void {
@@ -319,8 +319,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
 		i = this.valuesObject[screen].findIndex(arr => arr === value);
 
-			arrayToSort = this.agents$.value;
-
+		arrayToSort = this.agents$.value;
 
 		if (i === undefined || i === -1) {
 			console.log('i should never show');
@@ -329,6 +328,6 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
 		this._util.sortWithIndex(value, i, arrayToSort);
 
-		this.agents$.next([...this.agents$.value])
+		this.agents$.next([...this.agents$.value]);
 	}
 }

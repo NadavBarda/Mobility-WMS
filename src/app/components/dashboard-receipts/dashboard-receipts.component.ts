@@ -15,7 +15,7 @@ import mockReceiptsRes from './mockReceiptsRes';
 	templateUrl: './dashboard-receipts.component.html',
 	styleUrls: ['./dashboard-receipts.component.scss'],
 })
-export class DashboardReceiptsComponent implements OnInit {
+export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService) {}
 
 	public form: FormGroup;
@@ -179,7 +179,7 @@ export class DashboardReceiptsComponent implements OnInit {
 			this.getAllReceipts();
 		}
 
-		this.form.controls['Search'].valueChanges.pipe( distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
+		this.form.controls['Search'].valueChanges.pipe(distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
 			this.TotalArray = 0;
 			this.TotalArrayChecked = 0;
 			this.ArrayChecked = [];
@@ -192,23 +192,19 @@ export class DashboardReceiptsComponent implements OnInit {
 			this.form.controls['ToDate'].reset();
 
 			if (val) {
-
 				const splitValue = val.split(' ');
 
 				for (let i = 0; i < this._receipt.receipts.length; i++) {
 					let counter = 0;
 
-					const { Client_Name, DocNewNum, DocNum,ClientID } = this._receipt.receipts[i][0];
+					const { Client_Name, DocNewNum, DocNum, ClientID } = this._receipt.receipts[i][0];
 
 					const Client_NameWithoutSpaces = (Client_Name || '').replace(/\s/g, '').toLowerCase(),
 						DocNewNumWithoutSpaces = (DocNewNum || '').replace(/\s/g, '').toLowerCase(),
 						DocNumWithoutSpaces = (DocNum || '').replace(/\s/g, '').toLowerCase(),
 						ClientIDWithoutSpaces = (ClientID || '').replace(/\s/g, '').toLowerCase(),
 						allStrings =
-							typeof Client_NameWithoutSpaces === 'string' &&
-							typeof DocNewNumWithoutSpaces === 'string' &&
-							typeof ClientIDWithoutSpaces === 'string' &&
-							typeof DocNumWithoutSpaces === 'string';
+							typeof Client_NameWithoutSpaces === 'string' && typeof DocNewNumWithoutSpaces === 'string' && typeof ClientIDWithoutSpaces === 'string' && typeof DocNumWithoutSpaces === 'string';
 
 					// V8 optimizes this if statement, maybe
 					if (allStrings) {
@@ -320,7 +316,7 @@ export class DashboardReceiptsComponent implements OnInit {
 				}, {}),
 			);
 
-			this.receipts.sort((a,b)=> new Date(b[0].CreateDate).getTime() - new Date(a[0].CreateDate).getTime())
+			this.receipts.sort((a, b) => new Date(b[0].CreateDate).getTime() - new Date(a[0].CreateDate).getTime());
 
 			for (let i = 0; i < this.receipts.length; i++) {
 				const element = this.receipts[i];
@@ -349,10 +345,8 @@ export class DashboardReceiptsComponent implements OnInit {
 	dateInvalid = false;
 
 	handleDateChange(val) {
-
 		if (val == 'from') {
 			this.dateInvalid = this.form.controls['FromDate'].invalid || this.form.controls['ToDate'].invalid;
-
 		} else {
 			if (!this.form.controls['FromDate'].value || new Date(this.form.controls['FromDate'].value).getTime() > new Date(this.form.controls['ToDate'].value).getTime()) {
 				const msg = !this.form.controls['FromDate'].value ? "ערך 'מתאריך' אינו תקין" : "ערך 'עד תאריך' אינו יכול להיות קטן מערך 'מתאריך'";
@@ -371,12 +365,9 @@ export class DashboardReceiptsComponent implements OnInit {
 
 		this.TotalArray = 0;
 
-
-
 		const { FromDate, ToDate, Agent, Status } = this.form.value;
 
 		console.log(this.form.value);
-
 
 		this.receipts = this._receipt.receipts;
 
@@ -387,9 +378,9 @@ export class DashboardReceiptsComponent implements OnInit {
 			// Changed from TeudaSupplyDate
 			const dateToSearch = 'CreateDate';
 
-			this.receipts = this.receipts.filter(td =>
-				new Date(td[0][dateToSearch]).getTime() >= new Date(FromDate).getTime() &&
-			new Date(td[0][dateToSearch]).getTime() <= new Date(ToDate).getTime() + day);
+			this.receipts = this.receipts.filter(
+				td => new Date(td[0][dateToSearch]).getTime() >= new Date(FromDate).getTime() && new Date(td[0][dateToSearch]).getTime() <= new Date(ToDate).getTime() + day,
+			);
 		}
 
 		if (Agent && Agent.length) {
@@ -405,8 +396,6 @@ export class DashboardReceiptsComponent implements OnInit {
 		for (let x = 0; x < this.receipts.length; x++) {
 			this.TotalArray += this.receipts[x][0].DocTotal;
 		}
-
-
 	}
 
 	SearchClear() {
@@ -862,10 +851,9 @@ export class DashboardReceiptsComponent implements OnInit {
 	public selectedTeudaToOpenPopup = null;
 	public seeTeuda(index) {
 		this.isReceiptPopupOpen = true;
-		this.selectedReceipt = this.receipts[index]
+		this.selectedReceipt = this.receipts[index];
 
-		console.log({object: this.selectedReceipt});
-
+		console.log({ object: this.selectedReceipt });
 
 		setTimeout(() => {
 			this.rightSideOfReceiptTable.nativeElement.scrollIntoView();
@@ -972,8 +960,7 @@ export class DashboardReceiptsComponent implements OnInit {
 
 		this._receipt.changeStatusOfReceipt(num, 3).subscribe({
 			next: res => {
-
-				this.LoaingConfirm = false
+				this.LoaingConfirm = false;
 
 				if (typeof res === 'object') {
 					this.receipts = this._receipt.receipts = this.receipts.map(receipt => {
@@ -1000,7 +987,7 @@ export class DashboardReceiptsComponent implements OnInit {
 
 	adminDeleteReceipt(DocNum) {
 		const decision = confirm('מחיקת קבלה הינה בלתי הפיכה, האם להמשיך?');
-		if (!decision) return
+		if (!decision) return;
 
 		this.LoaingConfirm = true;
 
@@ -1012,7 +999,6 @@ export class DashboardReceiptsComponent implements OnInit {
 					this.receipts = this._receipt.receipts = this.receipts.filter(receipt => receipt[0].DocNum !== DocNum);
 					alert('מחיקת קבלה בוצעה בהצלחה');
 
-
 					return;
 				}
 				alert('שגיאת שרת');
@@ -1020,10 +1006,8 @@ export class DashboardReceiptsComponent implements OnInit {
 			error: err => {
 				alert('שגיאת שרת');
 				this.LoaingConfirm = false;
-
 			},
 		});
-
 	}
 
 	// public MonthCondition = false;

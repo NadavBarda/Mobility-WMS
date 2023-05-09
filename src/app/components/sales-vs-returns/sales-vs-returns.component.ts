@@ -126,7 +126,6 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 								totsale: +curr.yy === this.year ? curr.totsale : 0,
 								ltotsale: +curr.yy === this.year ? 0 : curr.totsale,
 								ahuz: curr.ahuz || 0,
-
 							};
 
 							return prev;
@@ -189,10 +188,7 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-
 	getSalesVsReturnsPerAgentPerClient(agentcode, yy, clientid) {
-
-
 		this.Loading = true;
 		this._ss.getSalesVsReturnsPerAgentPerClientAdmin(agentcode, yy, clientid).subscribe({
 			next: res => {
@@ -224,9 +220,8 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 	}
 
 	getSalesVsReturnsPerAgentPerClientPerMonth(agentcode, yy, clientid, mm) {
-
-		if (!agentcode || !yy || !clientid){
-			this.BizoimEach3 = []
+		if (!agentcode || !yy || !clientid) {
+			this.BizoimEach3 = [];
 			this.Loading = this.Third = false;
 			this.Fourth = true;
 			return;
@@ -273,7 +268,6 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 			this.Loading = false;
 			this.Third = false;
 			this.Second = true;
-
 		}
 
 		if (this.Fourth === true) {
@@ -282,7 +276,6 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 			this.Third = true;
 		}
 	}
-
 
 	// SearchClear() {
 	// 	this.Bizoim = this.BizoimSwitch;
@@ -330,9 +323,7 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 	// 	}
 	// }
 
-
 	sortArr = [true];
-
 
 	sort(valueToSortBy: string, arrayToSort: string) {
 		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
@@ -378,5 +369,4 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 
 		this.sortArr[i] = !bool;
 	}
-
 }

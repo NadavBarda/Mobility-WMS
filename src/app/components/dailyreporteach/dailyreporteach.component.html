@@ -31,7 +31,8 @@
 				<div
 					class="row"
 					style="text-align: right"
-					*ngIf="_ss.CustomerInformation.CustChange4 === '1' || document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd')">
+					*ngIf="_ss.CustomerInformation.CustChange4 === '1' || document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd')"
+				>
 					<button style="direction: rtl" (click)="createPdfInServer()">צור PDF בשרת</button>
 				</div>
 			</div>
@@ -78,9 +79,7 @@
 							<div class="client-details__item-col col">
 								<span class="client-details__item-title"> הערה ראשית:</span>
 								<span class="client-details__item-text client-details__item-text_big">{{ this.TeudotDetailsEach[0].TeudaRemark }}</span>
-								<button class="client-details__item-col-button client-order__item-button" (click)="handleRemarksPopupChangeDisplay(true)" *ngIf="anyRemarksAtAll">
-									צפייה בכל ההערות
-								</button>
+								<button class="client-details__item-col-button client-order__item-button" (click)="handleRemarksPopupChangeDisplay(true)" *ngIf="anyRemarksAtAll">צפייה בכל ההערות</button>
 							</div>
 						</div>
 					</div>
@@ -97,7 +96,8 @@
 									src="{{ this._ss.CustomerInformation.CustImageDomain }}/{{ eceo.ItemPicName | encodeURI }}.jpg"
 									class="ItemPic"
 									onerror="this.onerror=null; this.src='/assets/images/no-product-icon.svg'"
-									alt="photo" />
+									alt="photo"
+								/>
 							</div>
 							<div class="client__product-block-col client__product-block-col_text">
 								<div class="row">
@@ -201,9 +201,9 @@
 					<button class="order-cart__popup-button" (click)="DuplicateOrder(11)" *ngIf="agentInfo.ordon">הזמנה</button>
 					<button class="order-cart__popup-button" style="background-color: red" (click)="DuplicateOrder(74)" *ngIf="agentInfo.reton">החזרה</button>
 					<button class="order-cart__popup-button" style="background-color: blue" (click)="DuplicateOrder(7)" *ngIf="agentInfo.hazaon">
-						{{ _ss.CustomerInformation.CustNum == '61' ? ' ה.מחיר' : 'ה.מחיר ראשוני"' }}
+						{{ _ss.CustomerInformation.CustNum === '61' ? ' ה.מחיר' : 'ה.מחיר ראשוני"' }}
 					</button>
-					<button class="order-cart__popup-button" (click)="DuplicateOrder(170)" *ngIf="_ss.CustomerInformation.CustNum == '61'">ה.מחיר סופית</button>
+					<button class="order-cart__popup-button" (click)="DuplicateOrder(170)" *ngIf="_ss.CustomerInformation.CustNum === '61'">ה.מחיר סופית</button>
 				</div>
 			</div>
 		</div>

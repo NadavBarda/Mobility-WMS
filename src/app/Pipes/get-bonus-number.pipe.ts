@@ -10,10 +10,7 @@ export class GetBonusNumberPipe implements PipeTransform {
 	transform(bonus: number, teudaQty?: number, teudaPackQty?: number, unitsPerPack?: number): number {
 		const custInfo = this._ss.CustomerInformation;
 
-		if (custInfo.ShowProduct !== '7' &&
-        custInfo.ShowProduct !== '8' &&
-        custInfo.SpecificCompanyVersion !== '1' &&
-        custInfo.BonusDisplay !== '1') {
+		if (custInfo.ShowProduct !== '7' && custInfo.ShowProduct !== '8' && custInfo.SpecificCompanyVersion !== '1' && custInfo.BonusDisplay !== '1') {
 			return bonus;
 		}
 

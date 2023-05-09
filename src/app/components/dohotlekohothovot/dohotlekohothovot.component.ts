@@ -52,6 +52,8 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	TotalArray = 0;
 
+	newStyle = true;
+
 	checkedArray = [];
 	checkedArray$ = new BehaviorSubject(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
 
@@ -294,11 +296,24 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 			case 'ClientId':
 				i = 2;
 				break;
+			case 'CMC':
+				i = 3;
+				break;
+			case 'CMC-COC+COD':
+				i = 4;
+				break;
+			case 'COC+COD':
+				i = 5;
+				break;
+			case 'COC':
+				i = 6;
+				break;
 
 			default:
 				console.log('I should never return');
 				return;
 		}
+
 		bool = this.sortArr[i];
 		this.sortArr = this.sortArr.map(_ => false);
 

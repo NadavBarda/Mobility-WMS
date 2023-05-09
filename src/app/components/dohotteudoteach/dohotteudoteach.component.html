@@ -5,8 +5,7 @@
 			<div class="content">
 				<div class="header__block row">
 					<div class="header__arrow col image" (click)="BackToClientTeudot()">
-						<img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span
-							style="color: white; font-size: 18px">חזרה</span>
+						<img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span>
 					</div>
 					<div class="header__title col">פירוט תעודה</div>
 					<div class="header__burger col image">
@@ -36,28 +35,34 @@
 						</thead>
 						<tbody class="report-table__table-body">
 							<tr *ngFor="let eceo of TeudotDetailsEach">
-								<td class="report-table__table-body-name" style="width: 150px">{{ eceo.DocItemCode }}
-								</td>
-								<td class="report-table__table-body-name" style="width: 250px">{{ eceo.DocItemName }}
-								</td>
+								<td class="report-table__table-body-name" style="width: 150px">{{ eceo.DocItemCode }}</td>
+								<td class="report-table__table-body-name" style="width: 250px">{{ eceo.DocItemName }}</td>
 
-								<td class="report-table__table-body-name" style="width: 150px">{{ eceo.DocQuantity }}
-								</td>
-								<td class="report-table__table-body-name" style="width: 150px">{{ eceo.DocPackQuantity
-									}}</td>
-								<td class="report-table__table-body-name" style="width: 150px"
+								<td class="report-table__table-body-name" style="width: 150px">{{ eceo.DocQuantity }}</td>
+								<td class="report-table__table-body-name" style="width: 150px">{{ eceo.DocPackQuantity }}</td>
+								<td
+									class="report-table__table-body-name"
+									style="width: 150px"
 									[style.fontWeight]="shouldColorRedAndBolden ? '600' : null"
-									[style.color]="shouldColorRedAndBolden ? 'red' : null">
+									[style.color]="shouldColorRedAndBolden ? 'red' : null"
+								>
 									{{ eceo.DocPrice | number : '1.0-2' }}
 								</td>
-								<td class="report-table__table-body-name" style="width: 150px"
+								<td
+									class="report-table__table-body-name"
+									style="width: 150px"
 									[style.fontWeight]="shouldColorRedAndBolden ? '600' : null"
-									[style.color]="shouldColorRedAndBolden ? 'red' : null">
+									[style.color]="shouldColorRedAndBolden ? 'red' : null"
+								>
 									{{ eceo.DocNet | number : '1.0-2' }}
 								</td>
-								<td class="report-table__table-body-name" style="width: 150px"
+								<td
+									class="report-table__table-body-name"
+									style="width: 150px"
 									[style.fontWeight]="shouldColorRedAndBolden ? '600' : null"
-									[style.color]="shouldColorRedAndBolden ? 'red' : null" dir="ltr">
+									[style.color]="shouldColorRedAndBolden ? 'red' : null"
+									dir="ltr"
+								>
 									{{ eceo.DocTotalRow | number : '1.0-2' }}
 								</td>
 							</tr>
@@ -77,9 +82,7 @@
 				</div>
 				<h2 class="order-cart__popup-title">לשכפל את התעודה ?</h2>
 				<div class="order-cart__popup-block row">
-					<button class="order-cart__popup-button order-cart__popup-button_send" (click)="NoDuplicate()">
-						לא, חזור
-					</button>
+					<button class="order-cart__popup-button order-cart__popup-button_send" (click)="NoDuplicate()">לא, חזור</button>
 					<button class="order-cart__popup-button" (click)="DuplicateOrder()">כן, שכפל</button>
 				</div>
 			</div>
@@ -96,8 +99,7 @@
 				</div>
 				<h2 class="order-cart__popup-title">תעודה שוכפלה בהצלחה</h2>
 				<div class="order-cart__popup-block row">
-					<button class="order-cart__popup-button order-cart__popup-button_send"
-						(click)="Exit()">חזור</button>
+					<button class="order-cart__popup-button order-cart__popup-button_send" (click)="Exit()">חזור</button>
 
 					<button class="order-cart__popup-button" (click)="WatchOrderDuplicate()">צפה בתעודה</button>
 				</div>

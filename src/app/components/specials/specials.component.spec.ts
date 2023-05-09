@@ -3,21 +3,20 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SpecialsComponent } from './specials.component';
 
 describe('SpecialsComponent', () => {
-  let component: SpecialsComponent;
-  let fixture: ComponentFixture<SpecialsComponent>;
+	let component: SpecialsComponent;
+	let fixture: ComponentFixture<SpecialsComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [ SpecialsComponent ]
-    })
-    .compileComponents();
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			declarations: [SpecialsComponent],
+		}).compileComponents();
 
-    fixture = TestBed.createComponent(SpecialsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+		fixture = TestBed.createComponent(SpecialsComponent);
+		component = fixture.componentInstance;
+		fixture.detectChanges();
+	});
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 });

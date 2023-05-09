@@ -30,8 +30,7 @@ export class DohotteudoteachComponent implements OnInit {
 			// this.router.navigate(['dohot-teudot']);
 			history.back();
 		} else {
-			this.TeudotDetailsEach = this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.map(td => ({...td,					DocNet: td.DocPrice * (1 - td.DocDiscount / 100),
-    }))
+			this.TeudotDetailsEach = this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.map(td => ({ ...td, DocNet: td.DocPrice * (1 - td.DocDiscount / 100) }));
 
 			if (this._ss.CustomerInformation.DisplayWithVat === '1' || this._ss.CustomerInformation.DisplayWithVat === '2') {
 				if (!this._ss.valueAddedTax) {
@@ -47,7 +46,7 @@ export class DohotteudoteachComponent implements OnInit {
 
 			this.shouldColorRedAndBolden = this.TeudotDetailsEach[0].DocDocType == '3' || this.TeudotDetailsEach[0].DocDocType == '5';
 
-      console.log(this.TeudotDetailsEach);
+			console.log(this.TeudotDetailsEach);
 		}
 
 		window.scrollTo(0, 0);
@@ -114,12 +113,9 @@ export class DohotteudoteachComponent implements OnInit {
 
 	valuesObject = {
 		main: ['DocItemCode', 'DocItemName', 'DocQuantity', 'DocPackQuantity', 'DocPrice', 'DocNet', 'DocTotalRow'],
-	} as const
+	} as const;
 
-	translateForSort<T extends keyof typeof this.valuesObject = keyof typeof this.valuesObject>(
-		value: typeof this.valuesObject[T][number],
-		screen: T = Object.keys(this.valuesObject)[0] as T
-	 ):void{
+	translateForSort<T extends keyof typeof this.valuesObject = keyof typeof this.valuesObject>(value: typeof this.valuesObject[T][number], screen: T = Object.keys(this.valuesObject)[0] as T): void {
 		let i: number,
 			arrayToSort = this.TeudotDetailsEach;
 

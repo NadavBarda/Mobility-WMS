@@ -261,7 +261,10 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 
 		if (prodSearch?.length === 1) {
 			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 1).toLowerCase() === prodSearch.slice(0, 1) || this.AllProductsSearch[x].ProductId.toString().slice(0, 1).toLowerCase() === prodSearch.slice(0, 1)) {
+				if (
+					this.AllProductsSearch[x].Product_Name.toString().slice(0, 1).toLowerCase() === prodSearch.slice(0, 1) ||
+					this.AllProductsSearch[x].ProductId.toString().slice(0, 1).toLowerCase() === prodSearch.slice(0, 1)
+				) {
 					if (this.AllProducts.length < 100) {
 						this.AllProducts.push(this.AllProductsSearch[x]);
 					}
@@ -270,7 +273,10 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 		}
 		if (prodSearch?.length === 2) {
 			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				if (this.AllProductsSearch[x].Product_Name.toString().slice(0, 2).toLowerCase() === prodSearch.slice(0, 2) || this.AllProductsSearch[x].ProductId.toString().slice(0, 2).toLowerCase() === prodSearch.slice(0, 2)) {
+				if (
+					this.AllProductsSearch[x].Product_Name.toString().slice(0, 2).toLowerCase() === prodSearch.slice(0, 2) ||
+					this.AllProductsSearch[x].ProductId.toString().slice(0, 2).toLowerCase() === prodSearch.slice(0, 2)
+				) {
 					if (this.AllProducts.length < 100) {
 						this.AllProducts.push(this.AllProductsSearch[x]);
 					}
@@ -283,7 +289,11 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 				if (this.AllProducts.length > 100) return;
 				const len = Math.min(Product_Name.length, 50);
 				for (let z = 0; z < len; z++) {
-					if ((Product_Name || '').slice(z, prodSearch.length + z).toLowerCase() === prodSearch || (ProductId || '').slice(z, prodSearch.length + z).toLowerCase() === prodSearch || (ItemBarcode || '').slice(z, prodSearch.length + z).toLowerCase() === prodSearch) {
+					if (
+						(Product_Name || '').slice(z, prodSearch.length + z).toLowerCase() === prodSearch ||
+						(ProductId || '').slice(z, prodSearch.length + z).toLowerCase() === prodSearch ||
+						(ItemBarcode || '').slice(z, prodSearch.length + z).toLowerCase() === prodSearch
+					) {
 						this.AllProducts.push(this.AllProductsSearch[x]);
 						break;
 					}

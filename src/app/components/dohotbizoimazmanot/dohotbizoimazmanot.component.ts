@@ -61,7 +61,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	title = 'ביצועים תעודות';
 
 	docTypes;
-	docTypesControl = new FormControl<Array<DocType>>([], {nonNullable:true});
+	docTypesControl = new FormControl<Array<DocType>>([], { nonNullable: true });
 	docTypeHash: { [key: number]: string } = {};
 
 	checkedObject: { [key: string]: boolean } = {};
@@ -179,8 +179,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	};
 
 	public ChooseDate() {
-
-		if (!this.form.controls['from'].value || !this.form.controls['to'].value) return
+		if (!this.form.controls['from'].value || !this.form.controls['to'].value) return;
 
 		this.ArrayChecked = [];
 		this.TotalArrayChecked = 0;
@@ -200,7 +199,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			);
 		});
 
-		if (this.docTypesControl.value.length){
+		if (this.docTypesControl.value.length) {
 			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgent.filter(order => {
 				return this.docTypesControl.value.find(docType => docType.DocType === order.TeudaType);
 			});
@@ -208,12 +207,10 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 		this.TotalArray = this.AllOrdersBitzoimPerAgent.reduce((prev, curr) => prev + +curr.TeudaTotalSum, 0);
 
-		this.showFilterPopup = !this.showFilterPopup
+		this.showFilterPopup = !this.showFilterPopup;
 	}
 
-
 	handleChangeDoctype(val) {
-
 		if (val && val.length) {
 			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(order => {
 				return val.find(docType => docType.DocType === order.TeudaType);
@@ -222,9 +219,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
 		}
 
-		if (this.form.controls['from'].value || this.form.controls['to'].value){
-
-
+		if (this.form.controls['from'].value || this.form.controls['to'].value) {
 			const threeHours = 1000 * 60 * 60 * 3;
 
 			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgent.filter(biz => {
@@ -234,17 +229,16 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 					return new Date(teudaDate).toISOString().slice(0, 10) === new Date(this.form.controls['from'].value.getTime() + threeHours).toISOString().slice(0, 10);
 				}
 
-			return (
-				teudaDate >= new Date(new Date(this.form.controls['from'].value.getTime() + threeHours).toISOString().slice(0, 10)).getTime() &&
-				teudaDate <= new Date(new Date(this.form.controls['to'].value.getTime() + threeHours).toISOString().slice(0, 10)).getTime()
+				return (
+					teudaDate >= new Date(new Date(this.form.controls['from'].value.getTime() + threeHours).toISOString().slice(0, 10)).getTime() &&
+					teudaDate <= new Date(new Date(this.form.controls['to'].value.getTime() + threeHours).toISOString().slice(0, 10)).getTime()
 				);
 			});
-
 		}
 
 		this.TotalArray = this.AllOrdersBitzoimPerAgent.reduce((prev, curr) => prev + +curr.TeudaTotalSum, 0);
 
-		this.showFilterPopup = !this.showFilterPopup
+		this.showFilterPopup = !this.showFilterPopup;
 	}
 
 	public OrderChecked(TeudaNum, TeudaTotalSum) {
@@ -330,7 +324,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 								console.log({ remarks: this.remarks, teuda: this.TeudotEach });
 
-								if (this.TeudotEach[0].TeudaRemark) this.selectedTeudaToOpenPopup.remark = this.TeudotEach[0].TeudaRemark
+								if (this.TeudotEach[0].TeudaRemark) this.selectedTeudaToOpenPopup.remark = this.TeudotEach[0].TeudaRemark;
 
 								this.SeeTeudaLoaded = true;
 								this.LoadingSeeTeuda = false;
@@ -348,7 +342,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 						this.SeeTeudaLoaded = true;
 						this.LoadingSeeTeuda = false;
 
-						if (this.TeudotTableEach[0].TeudaRemark) this.selectedTeudaToOpenPopup.remark = this.TeudotTableEach[0].TeudaRemark
+						if (this.TeudotTableEach[0].TeudaRemark) this.selectedTeudaToOpenPopup.remark = this.TeudotTableEach[0].TeudaRemark;
 
 						console.log(this.remarks);
 
@@ -500,5 +494,4 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 		// });
 	}
-
 }

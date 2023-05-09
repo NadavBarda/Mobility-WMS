@@ -305,16 +305,16 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 						r: 7,
 					},
 				},
-			},			size: {
+			},
+			size: {
 				height: 500,
 				width: 400,
 			},
 		};
 
-		if (this.windowDimensions.width < 600){
-			basicCurrencySetup.size.width = this.windowDimensions.width
-			basicCurrencySetup.size.height = Math.floor(this.windowDimensions.height / 2)
-
+		if (this.windowDimensions.width < 600) {
+			basicCurrencySetup.size.width = this.windowDimensions.width;
+			basicCurrencySetup.size.height = Math.floor(this.windowDimensions.height / 2);
 		}
 
 		// this.columnsForLegend['first'] = firstChartData.columns;

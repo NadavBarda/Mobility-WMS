@@ -13,6 +13,8 @@ const emptyArrayCompressed = compress(JSON.stringify(new Array()));
 export class AlertService {
 	Alerts: Alert[] = [];
 
+	hasAlreadyAlertedAfterMorningDataLoad = (localStorage['alerted'] && JSON.parse(localStorage['alerted'])) || false;
+
 	constructor(private _util: UtilService, private _ss: StoreService) {
 		this.Alerts = JSON.parse(decompress(localStorage.getItem('Alerts') || emptyArrayCompressed));
 	}
@@ -24,13 +26,16 @@ export class AlertService {
 	}
 
 	private handleFilterAndSendToAlert(filterBy: MsgType) {
+		if (this.hasAlreadyAlertedAfterMorningDataLoad && filterBy === MsgType.afterUpdateLocal) return;
 		const filtered = this.Alerts.filter(al => al.MsgType === filterBy && al.Active === '0');
 
 		if (filtered.length) {
 			this._util.alertJoinedArrayContent(filtered);
 
 			if (filterBy === MsgType.afterUpdateLocal) {
-				this.Alerts = this.Alerts.filter(al => al.MsgType !== filterBy);
+				// this.Alerts = this.Alerts.filter(al => al.MsgType !== filterBy);
+				localStorage.setItem('alerted', 'true');
+				this.hasAlreadyAlertedAfterMorningDataLoad = true;
 				localStorage.setItem('Alerts', compress(JSON.stringify(this.Alerts)));
 			}
 		}

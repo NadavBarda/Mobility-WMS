@@ -219,7 +219,7 @@ import { DebtParameterPipe } from './Pipes/debt-parameter.pipe';
 		AgentGviaComponent,
 		MsgTypeTextPipe,
 		MapComponent,
-  DebtParameterPipe,
+		DebtParameterPipe,
 	],
 	imports: [
 		BrowserModule,

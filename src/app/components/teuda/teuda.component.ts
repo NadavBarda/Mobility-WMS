@@ -1302,7 +1302,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						if (this.alternativeProductCalculations) {
 							order.Price = order.ChangePrice = order.TeudaItemNetPrice = order.NetPrice || order.Price || order.PriceInInput || order.ChangePrice || order.PermPrice || 0;
 							order.TeudaPrice = order.basePriceInputted || order.basePrice || order.ShowPrice || order.PermPrice || 0;
-
 						}
 					}
 

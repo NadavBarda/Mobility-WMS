@@ -154,34 +154,32 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 				takeUntil(this.destroy$),
 			)
 			.subscribe({
-				next: (partialResults:any) => {
+				next: (partialResults: any) => {
 					this.gviaAdminRes = this.gviaAdminRes.concat(partialResults);
 
-					this.anyGvia ||= partialResults.recordset && partialResults.recordset.length
+					this.anyGvia ||= partialResults.recordset && partialResults.recordset.length;
 				},
 				complete: () => {
 					console.log({ result: this.gviaAdminRes });
 
-					if (this.anyGvia){
-
-
+					if (this.anyGvia) {
 						// too much work to replace the old endpoint in all servers, instead we sum it up here //
 
 						const i = this.gviaAdminRes[0].recordset[0].yy1 === new Date().getFullYear().toString() ? 0 : 1;
 
 						this.Bizoim = this.gviaAdminRes.reduce((p, c) => {
-						if (!p.length) {
-							return [c.recordset[i]];
-						}
+							if (!p.length) {
+								return [c.recordset[i]];
+							}
 
-						const y1 = c.recordset[i];
-						// const y2 = c.recordset[1];
+							const y1 = c.recordset[i];
+							// const y2 = c.recordset[1];
 
-						p[0] = { ...p[0], tsum: (p?.[0]?.tsum || 0) + (+y1?.tsum || 0), cash: (p?.[0]?.cash || 0) + (+y1?.cash || 0) };
+							p[0] = { ...p[0], tsum: (p?.[0]?.tsum || 0) + (+y1?.tsum || 0), cash: (p?.[0]?.cash || 0) + (+y1?.cash || 0) };
 
-						return p;
-					}, []);
-				}
+							return p;
+						}, []);
+					}
 
 					this.loading = false;
 				},

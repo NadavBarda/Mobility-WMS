@@ -1,7 +1,6 @@
-
 export const environment = {
-  production: false,
-  HTTP: { api_url: "http://localhost:1000" },
-  // HTTPS: { api_url: "https://localhost:7001" }
-  HTTPS: { api_url: "https://webclient.mobilityltd.net:3000" }
+	production: false,
+	HTTP: { api_url: 'http://localhost:1000' },
+	// HTTPS: { api_url: "https://localhost:7001" }
+	HTTPS: { api_url: 'https://webclient.mobilityltd.net:3000' },
 };
