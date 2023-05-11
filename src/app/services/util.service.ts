@@ -3,6 +3,10 @@ import { Alert } from '../Interfaces/alerts';
 
 export type returnDateFormattedOptions = { isTrueISO?: boolean; onlyTime?: boolean };
 
+export enum Time {
+	hourInMilliseconds = 60000,
+}
+
 @Injectable({
 	providedIn: 'root',
 })

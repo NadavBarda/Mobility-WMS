@@ -10,7 +10,7 @@ import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import { MatDialog } from '@angular/material/dialog';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
-import { UtilService } from 'src/app/services/util.service';
+import { Time, UtilService } from 'src/app/services/util.service';
 import { OrderState } from 'src/app/Interfaces/all-products';
 // import { SpecialInfoDialog } from '../products/products.component';
 
@@ -64,7 +64,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	HearaNewOrder = '';
 
-	Date = new Date();
+	//! Changed date is necessary for SQL. doesn't know how to deal with datetime. check .ReadmeMD file note
+	Date = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds);
 
 	OrderStatusNumberSend = '0';
 	OrderStatusNumber = '0';
@@ -221,11 +222,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
 
 	ngOnInit(): void {
-		//TODO
-		//? Check why this is here. Was date pipe not known to developer?
-		//! Is necessary for SQL. doesn't know how to deal with datetime. check .readmemd note
-		this.Date.setHours(this.Date.getHours() + 2);
-
 		//  if (navigator.geolocation) {
 		//       navigator.geolocation.getCurrentPosition((position)=>{
 		//         this.long =  "" + position.coords.longitude + "";
@@ -1146,7 +1142,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TeudaType = this._ss.DocType;
 						order.Client_Id = this._ss.OneClientInfo.ClientId;
 
-						//TODO refactor after figuring out why are 3 hours being added to date ??
 						order.TeudaCreateDate = this.Date;
 						// order.TeudaCreateDate = order.TeudaCreateDate ?? this.Date
 

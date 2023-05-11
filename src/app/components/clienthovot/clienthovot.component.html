@@ -145,7 +145,7 @@
 								>
 									פרעון
 								</th>
-								<th class="report-table__table-head-name" *ngIf="_ss.prefersHovotFullTableDesign && _ss.CustomerInformation.CustChange3 != '2'" style="width: 150px">הערה</th>
+								<th class="report-table__table-head-name" *ngIf="_ss.prefersHovotFullTableDesign && _ss.CustomerInformation.CustChange3 !== '2'" style="width: 150px">הערה</th>
 							</tr>
 						</thead>
 						<tbody class="report-table__table-body">
@@ -176,12 +176,12 @@
 								<td class="report-table__table-body-name">
 									{{ ocid.DebtDocToPayDate | date : 'dd-MM-YYYY' }}
 								</td>
-								<td class="report-table__table-body-name" *ngIf="_ss.prefersHovotFullTableDesign && _ss.CustomerInformation.CustChange3 != '2'">
+								<td class="report-table__table-body-name" *ngIf="_ss.prefersHovotFullTableDesign && _ss.CustomerInformation.CustChange3 !== '2'">
 									{{ ocid.DebtRemark }}
 								</td>
 
 								<div class="info info-top" *ngIf="!_ss.prefersHovotFullTableDesign">
-									<b>מספר: {{ ocid.DebtDocNum }}</b>
+									<b>{{ ocid.DocTypeName }} מספר: {{ ocid.DebtDocNum }}</b>
 								</div>
 								<div class="info info-bottom" *ngIf="!_ss.prefersHovotFullTableDesign">
 									<b>הערה: {{ ocid.DebtRemark }}</b>

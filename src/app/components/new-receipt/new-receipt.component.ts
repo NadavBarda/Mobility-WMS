@@ -7,7 +7,7 @@ import { DateAdapter } from '@angular/material/core';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
 import { compress, decompress } from 'lz-string';
-import { UtilService } from 'src/app/services/util.service';
+import { Time, UtilService } from 'src/app/services/util.service';
 
 @Component({
 	selector: 'app-new-receipt',
@@ -288,9 +288,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			});
 		}
 
-		// Server doesn't work with timezones, so we add 2 hours to the date
-		// Adding 5, due to timezones
-		const fiveHoursInMiliseconds = 5 * 60 * 60 * 1000;
+		// Server doesn't work with timezones, so we add hours to the date
 
 		for (const chq of this._receipt.chequesArray) {
 			body.receiptArray.push({
@@ -301,7 +299,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 				Bank: chq.bank + '',
 				Snif: chq.branch + '',
 				AccountNum: chq.accountNumber + '',
-				PayDate: new Date(chq.dueDate.getTime() + fiveHoursInMiliseconds),
+				PayDate: new Date(new Date(chq.dueDate).getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds),
 				PayTotal: chq.amount,
 				HeshNum: '0',
 				HeshType: '0',

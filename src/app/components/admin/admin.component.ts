@@ -5,6 +5,7 @@ import { FormBuilder } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
+import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 
 @Component({
 	selector: 'app-admin',
@@ -12,7 +13,7 @@ import { environment } from 'src/environments/environment';
 	styleUrls: ['./admin.component.scss'],
 })
 export class AdminComponent extends BaseComponent implements OnInit {
-	constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder) {
+	constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder, private _agentGvia: AgentGviaService) {
 		super(_ss);
 	}
 
@@ -33,7 +34,7 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 	hasAllocations = false;
 
-	hasAgentGvia = false;
+	hasAgentGvia = this._agentGvia.hasAgentGvia;
 
 	hasAlerts = false;
 
@@ -45,13 +46,21 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		'/mobil/reports/daily-invoices',
 		'/mobil/reports/get-allocations/admin',
 		'/mobil/user/adminhistory-undelivered/1',
-		'/mobil/debt/agent-gvia',
 		'/mobil/alerts',
 		'/mobil/reports/get-concentrated-sales-per-agents',
 	];
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);
+
+		if (!this.hasAgentGvia) {
+			this.endpointArray.push('/mobil/debt/agent-gvia');
+		} else {
+			this._agentGvia.AgentsSalesAll = [];
+			this._agentGvia.AgentsSalesAllResponse = [];
+			this._agentGvia.AgentsSalesAllSecond = [];
+			this._agentGvia.AgentsSalesAllSecondObject = {};
+		}
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (!this._ss.CustomerInformation) {
@@ -68,7 +77,9 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
-		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered, agentGvia, alerts, concentrated]) => {
+		// if agentGvia false, doesn't reach last part of array
+		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, agentGvia]) => {
+			console.log([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, agentGvia]);
 			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
 			if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
 			if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === 400) this.hasInvoiceQuery = true;
@@ -77,26 +88,26 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 			if (allocations.status === 'fulfilled' && allocations.value.ok) {
 				allocations.value.json().then(bod => {
-					if (bod.recordset[0].res === 1) {
+					if (bod.recordset[0] && bod.recordset[0].res === 1) {
 						this.hasAllocations = true;
 					}
 				});
 			}
 
-			if (agentGvia.status === 'fulfilled' && agentGvia.value.ok) {
+			if (agentGvia && agentGvia.status === 'fulfilled' && agentGvia.value.ok) {
 				agentGvia.value.json().then(bod => {
-					if (bod.recordset[0].res === 1) {
-						this.hasAgentGvia = true;
+					if (bod.recordset[0] && bod.recordset[0].res === 1) {
+						this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
 					}
 				});
 			}
 			if (!environment.production) {
-				this.hasAgentGvia = true;
+				this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
 			}
 
 			if (alerts.status === 'fulfilled' && alerts.value.ok) {
 				alerts.value.json().then(bod => {
-					if (bod.recordset[0].res === 1) {
+					if (bod.recordset[0] && bod.recordset[0].res === 1) {
 						this.hasAlerts = true;
 					}
 				});

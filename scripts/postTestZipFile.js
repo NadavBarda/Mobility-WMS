@@ -1,8 +1,9 @@
+require('dotenv').config();
 const request = require('request'),
 	fs = require('fs'),
 	path = require('path'),
 	start = performance.now(),
-	file = path.join(__dirname,'..', 'dist', process.argv[2] || 'client-withassets.zip');
+	file = path.join(__dirname, '..', 'dist', process.argv[2] || 'client-withassets.zip');
 
 process.stdout.write('Uploading new test version to test.mobilityltd.net..');
 
@@ -10,16 +11,15 @@ const i = setInterval(() => {
 	process.stdout.write('.');
 }, 1500);
 
-// if (!environment) {
-// 	process.stdout.clearLine();
-// 	process.stdout.cursorTo(0);
-// 	console.log('no password in env');
-// 	process.exit(0)
-// }
+const postRequestPassword = process.env.GUY_SERVER_PASSWORD || process.env.PASS;
+
+if (!postRequestPassword) {
+	throw new Error('No password detected in environment variables');
+}
 
 const options = {
 	method: 'POST',
-	url: 'https://webclient.mobilityltd.net:3000/mobil/get-test-version?pass=LDWO0WOd9uAgsZ6CIz4uJXV1z3v5dfbiO3f2Nan9QWJGG4n7Hmu1',
+	url: 'https://webclient.mobilityltd.net:3000/mobil/get-test-version?pass=' + process.env.GUY_SERVER_PASSWORD,
 	headers: {},
 	formData: {
 		'': {

@@ -39,7 +39,6 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 	burgerMenu = false;
 	burgerMenuNoScroll = false;
 	headerAbsolute = false;
-	today = new Date();
 	windowWidth: number;
 	movingOffset = { x: 0, y: 0 };
 	document = document;

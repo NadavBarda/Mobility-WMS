@@ -12,6 +12,7 @@ import mockResponse from './mockResponse.json';
 import debtResult from './debt_result.json';
 
 import { AgentGviaService, colors, Gvia } from 'src/app/services/agent-gvia.service';
+import { SQLResponse } from 'src/app/Interfaces/sqlresponse';
 
 const FirstValues = ['DebtCustCode', 'CustOpenDebt', 'OwnerAgentID'] as const;
 const SecondValues = ['DebtDocNum', 'DocTypeName', 'DebtDocCreateDate', 'DebtDocToPayDate', 'DebtDocTotal', 'DebtDocOpenToPay', 'DebtRemark', 'PayTermName'] as const;
@@ -261,102 +262,75 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 		}
 
 		if (!environment.production) {
-			this._agentGvia.AgentsSalesAllResponse = this.AgentsSalesAllResponse = mockResponse.recordset as Gvia[];
-			this._agentGvia.AgentsSalesAll = this.AgentsSalesAll = Object.values(
-				this.AgentsSalesAllResponse.reduce((prev, curr) => {
-					const id = curr.DebtCustCode;
-					const existing = prev[id];
-					if (existing) {
-						if (existing.DebtColor !== DebtColor.red) {
-							existing.DebtColor = DebtColor.green;
-							if (curr.DebtColor === DebtColor.green && existing.DebtColor !== DebtColor.purple) {
-								existing.DebtColor = DebtColor.green;
-							}
-
-							if (curr.DebtColor === DebtColor.purple) {
-								existing.DebtColor = DebtColor.purple;
-							}
-
-							if (curr.DebtColor === DebtColor.red) {
-								existing.DebtColor = DebtColor.red;
-							}
-						}
-					} else {
-						prev[id] = curr;
-					}
-
-					this.AgentsSalesAllSecondObject[id] ??= [];
-					this.AgentsSalesAllSecondObject[id].push(curr);
-					return prev;
-				}, {}),
-			);
-
-			this._agentGvia.AgentsSalesAllSecondObject = this.AgentsSalesAllSecondObject;
-
-			this.AgentsSalesAll$.next(this.AgentsSalesAll);
-
-			for (const ag of this.AgentsSalesAll) {
-				this._agentGvia.Agents.add(ag.OwnerAgentID + ' - ' + ag.OwnerAgentName);
-			}
-
-			this.loading = false;
-			this.refreshSubjects('agentsSalesAll');
-		} else {
-			this._ss.getAgentGvia<Gvia>().subscribe({
-				next: res => {
-					if (res === 'ConnectionError' || res === 'RequestError') {
-						alert('ישנה תקלת שרת, אנא נסו שנית מאוחר יותר');
-						return;
-					}
-					this._agentGvia.AgentsSalesAllResponse = this.AgentsSalesAllResponse = res.recordset;
-					this._agentGvia.AgentsSalesAll = this.AgentsSalesAll = Object.values(
-						this.AgentsSalesAllResponse.reduce((prev, curr) => {
-							const id = curr.DebtCustCode;
-							const existing = prev[id];
-							if (existing) {
-								if (existing.DebtColor !== DebtColor.red) {
-									existing.DebtColor = DebtColor.green;
-									if (curr.DebtColor === DebtColor.green && existing.DebtColor !== DebtColor.purple) {
-										existing.DebtColor = DebtColor.green;
-									}
-
-									if (curr.DebtColor === DebtColor.purple) {
-										existing.DebtColor = DebtColor.purple;
-									}
-
-									if (curr.DebtColor === DebtColor.red) {
-										existing.DebtColor = DebtColor.red;
-									}
-								}
-							} else {
-								prev[id] = curr;
-							}
-
-							this.AgentsSalesAllSecondObject[id] ??= [];
-							this.AgentsSalesAllSecondObject[id].push(curr);
-							return prev;
-						}, {}),
-					);
-
-					this._agentGvia.AgentsSalesAllSecondObject = this.AgentsSalesAllSecondObject;
-
-					this.AgentsSalesAll$.next(this.AgentsSalesAll);
-
-					for (const ag of this.AgentsSalesAll) {
-						this._agentGvia.Agents.add(ag.OwnerAgentID + ' - ' + ag.OwnerAgentName);
-					}
-
-					this.loading = false;
-
-					this.refreshSubjects('agentsSalesAll');
-				},
-				error: err => {
-					alert('ישנה תקלה בשרת');
-					history.back();
-					this.loading = false;
-				},
-			});
+			this.handlePopulateFirstPage(mockResponse as SQLResponse<Gvia>);
+			return;
 		}
+
+		this._ss.getAgentGvia<Gvia>().subscribe({
+			next: res => {
+				if (res === 'ConnectionError' || res === 'RequestError') {
+					alert('ישנה תקלת שרת, אנא נסו שנית מאוחר יותר');
+					return;
+				}
+				this.handlePopulateFirstPage(res);
+			},
+			error: err => {
+				alert('ישנה תקלה בשרת');
+				history.back();
+				this.loading = false;
+			},
+		});
+	}
+
+	handlePopulateFirstPage(res: SQLResponse<Gvia>) {
+		this._agentGvia.AgentsSalesAllResponse = this.AgentsSalesAllResponse = res.recordset;
+		this._agentGvia.AgentsSalesAll = this.AgentsSalesAll = Object.values(
+			this.AgentsSalesAllResponse.reduce((prev, curr) => {
+				const clientid = curr.DebtCustCode;
+				const existing = prev[clientid];
+
+				this.AgentsSalesAllSecondObject[clientid] ??= [];
+				this.AgentsSalesAllSecondObject[clientid].push(curr);
+
+				if (existing) {
+					if (curr.DebtColor === DebtColor.green && existing.DebtColor !== DebtColor.purple && existing.DebtColor !== DebtColor.red) {
+						existing.DebtColor = DebtColor.green;
+					}
+
+					if (curr.DebtColor === DebtColor.purple && existing.DebtColor !== DebtColor.red) {
+						existing.DebtColor = DebtColor.purple;
+					}
+
+					if (curr.DebtColor === DebtColor.red) {
+						existing.DebtColor = DebtColor.red;
+					}
+
+					return prev;
+				} else {
+					prev[clientid] = { ...curr };
+				}
+
+				return prev;
+			}, {}),
+		);
+
+		const obj = { red: 2, purple: 1, green: 0 };
+
+		this.AgentsSalesAll.sort((a, b) => obj[b.DebtColor] - obj[a.DebtColor]);
+
+		this._agentGvia.AgentsSalesAllSecondObject = this.AgentsSalesAllSecondObject;
+
+		this.AgentsSalesAll$.next(this.AgentsSalesAll);
+
+		for (const ag of this.AgentsSalesAll) {
+			this._agentGvia.Agents.add(ag.OwnerAgentID + ' - ' + ag.OwnerAgentName);
+		}
+
+		this.loading = false;
+
+		this.refreshSubjects('agentsSalesAll');
+
+		console.log({ all: this.AgentsSalesAll, allsecond: this.AgentsSalesAllSecond, allsecondobj: this.AgentsSalesAllSecondObject, allres: this.AgentsSalesAllResponse });
 	}
 
 	public SecondPageAdminAgentsSales(clientid) {

@@ -27,9 +27,9 @@ export type Gvia = {
 };
 
 export const colors = [
-	{ text: 'עומד בתנאי התשלום', value: 'green' },
-	{ text: 'גבייה החודש', value: 'purple' },
 	{ text: 'חורג מתנאי התשלום', value: 'red' },
+	{ text: 'גבייה החודש', value: 'purple' },
+	{ text: 'עומד בתנאי התשלום', value: 'green' },
 ] as const;
 
 @Injectable({
@@ -40,6 +40,8 @@ export class AgentGviaService {
 	AgentsSalesAllResponse: Gvia[] = [];
 	AgentsSalesAllSecond: Gvia[] = [];
 	AgentsSalesAllSecondObject: Record<string, Gvia[]> = {};
+
+	hasAgentGvia = false;
 
 	searchControl = new FormControl(<string | null>'');
 	AgentsControl = new FormControl(<string[]>[], { nonNullable: true });
