@@ -21,6 +21,13 @@ import { AlertService } from 'src/app/services/alert.service';
 import { environment } from 'src/environments/environment';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
+type DetectedBarcode = {
+	boundingBox: DOMRectReadOnly;
+	rawValue: string;
+	// format: BarcodeFormat;
+	// cornerPoints: FrozenArray<Point2D>;
+};
+
 @Component({
 	selector: 'app-products',
 	templateUrl: './products.component.html',
@@ -34,7 +41,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private dialog: MatDialog,
 		private _util: UtilService, //  public _idb:IndexedDBService
 		private _alert: AlertService,
-	) {}
+	) { }
 
 	form: FormGroup;
 	AllProductsSearch = [];
@@ -152,6 +159,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
 
 	windowWidth = innerWidth;
+
+	isBarcodePopupOpen = false;
+	supportsVideo = true;
+	@ViewChild('videoElement') videoElement: ElementRef<HTMLVideoElement>;
+	video: HTMLVideoElement;
+	mediaStream: MediaStream
+	detectedCode = [];
+	intervalID
 
 	// Template Variables
 	alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
@@ -2593,7 +2608,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				this.ExtraMlayClient = false;
 			},
-			error: () => {},
+			error: () => { },
 		});
 	}
 
@@ -6470,6 +6485,120 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			TeudaItemRemark: special.Name,
 			quantity: quantity ? quantity : special.MaxInCart || 1,
 		};
+	}
+
+	handleBarcodePopupOpen() {
+		this.isBarcodePopupOpen = true;
+
+		setTimeout(() => {
+
+
+			try {
+
+
+				if (this.videoElement && this.videoElement.nativeElement) {
+					this.video = this.videoElement.nativeElement
+				} else {
+					alert('no video element');
+					throw new Error()
+				};
+
+				if (!('BarcodeDetector' in window)) {
+					alert('קורא ברקוד אינו נתמך במכשיר זה')
+					throw new Error();
+				}
+
+				if (!navigator.mediaDevices || !('getUserMedia' in navigator.mediaDevices)) {
+					alert('אין גישה למצלמה')
+					throw new Error()
+				}
+			} catch (error) {
+				this.handleBarcodePopupClose();
+				return
+			}
+
+
+			const constraints: MediaStreamConstraints = {
+				video: { facingMode: { exact: "environment" } },
+				audio: false,
+			};
+
+			navigator.mediaDevices
+				.getUserMedia(constraints)
+				.then(async stream => {
+					this.video.srcObject = stream;
+
+					this.mediaStream = stream;
+
+					//@ts-ignore
+					const barcodeFormatsDetect = new window.BarcodeDetector({ formats: ['code_39', 'codabar', 'ean_13'] });
+
+					if (!barcodeFormatsDetect) {
+						alert('קורא ברקוד אינו נתמך במכשיר זה')
+						return;
+					}
+					// Save all formats to formats var
+					let formats = ['code_39', 'codabar', 'ean_13'];
+
+					// Create new barcode detector with all supported formats
+					//@ts-ignore
+					const barcodeDetector = new window.BarcodeDetector({ formats });
+
+					// Detect code function
+					const detectCode = () => {
+						// Start detecting codes on to the video element
+						barcodeDetector
+							.detect(this.video)
+							.then((codes: DetectedBarcode[] = []) => {
+								// If no codes exit function
+								if (codes.length === 0) return;
+								if (this.detectedCode) {
+									return
+								}
+
+								for (const barcode of codes) {
+									this.form.controls['SearchOptions'].setValue(barcode.rawValue)
+								}
+
+								this.handleBarcodePopupClose()
+
+							})
+							.catch(err => {
+								// Log an error if one happens
+								console.error(err);
+								this.handleBarcodePopupClose();
+							});
+					};
+
+					this.intervalID = setInterval(detectCode, 100);
+				})
+				.catch(err => {
+					this.supportsVideo = false;
+					console.log(err);
+					alert(err)
+					this.handleBarcodePopupClose();	
+				})
+		}, 0);
+	}
+
+	handleBarcodePopupClose() {
+		if (this.mediaStream) {
+
+			for (const track of this.mediaStream.getTracks()) {
+				this.mediaStream.removeTrack(track)
+			}
+		}
+		if (this.video) {
+
+			this.video.srcObject = null
+			this.video.pause();
+		}
+
+		if (this.intervalID) {
+			clearInterval(this.intervalID)
+		}
+
+		this.isBarcodePopupOpen = false;
 	}
 }
 

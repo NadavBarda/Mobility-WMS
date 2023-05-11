@@ -6,6 +6,7 @@ import { DOCUMENT } from '@angular/common';
 import { compress, decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
+import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 
 @Component({
 	selector: 'app-dohotlekohot',
@@ -13,11 +14,11 @@ import { environment } from 'src/environments/environment';
 	styleUrls: ['./dohotlekohot.component.scss'],
 })
 export class DohotlekohotComponent extends BaseComponent implements OnInit {
-	constructor(public override _ss: StoreService, public router: Router) {
+	constructor(public override _ss: StoreService, public router: Router, private _agentGvia: AgentGviaService) {
 		super(_ss);
 	}
 
-	hasAgentGvia = false;
+	hasAgentGvia = this._agentGvia.hasAgentGvia;
 
 	endpointArray = ['/mobil/debt/agent-gvia'];
 
@@ -40,20 +41,27 @@ export class DohotlekohotComponent extends BaseComponent implements OnInit {
 		this._ss.HearaNewOrder4 = '';
 		this._ss.HearotHeadForTeuda = null;
 
-		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
+		if (!this.hasAgentGvia) {
+			const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
-		Promise.allSettled(fetchArray).then(([agentGvia]) => {
-			if (agentGvia.status === 'fulfilled' && agentGvia.value.ok) {
-				agentGvia.value.json().then(bod => {
-					if (bod.recordset[0].res === 1) {
-						this.hasAgentGvia = true;
-					}
-				});
-			}
-			if (!environment.production) {
-				this.hasAgentGvia = true;
-			}
-		});
+			Promise.allSettled(fetchArray).then(([agentGvia]) => {
+				if (agentGvia.status === 'fulfilled' && agentGvia.value.ok) {
+					agentGvia.value.json().then(bod => {
+						if (bod.recordset[0].res === 1) {
+							this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
+						}
+					});
+				}
+				if (!environment.production) {
+					this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
+				}
+			});
+		} else {
+			this._agentGvia.AgentsSalesAll = [];
+			this._agentGvia.AgentsSalesAllResponse = [];
+			this._agentGvia.AgentsSalesAllSecond = [];
+			this._agentGvia.AgentsSalesAllSecondObject = {};
+		}
 	}
 
 	public MoveToClients() {

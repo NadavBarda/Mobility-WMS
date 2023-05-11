@@ -69,7 +69,8 @@
 		<button (click)="toggleControls()" class="btn btn-success">Toggle Controls</button>
 		<button (click)="pause()" class="btn btn-warning">Pause</button>
 		<button (click)="resume()" class="btn btn-info">Resume</button>
-		<button (click)="sound()" class="btn btn-danger">Play with Sound</button>
+		<button (click)="detectedCode = ''" class="btn btn-info">reset barcode</button>
+		<!-- <button (click)="sound()" class="btn btn-danger">Play with Sound</button> -->
 	</div>
 	<video #videoElement *ngIf="supportsVideo; else noVideo" id="video" width="640" height="480"></video>
 	<ng-template #noVideo>

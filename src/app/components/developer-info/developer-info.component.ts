@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { getSupportedInputTypes, Platform, supportsPassiveEventListeners, supportsScrollBehavior } from '@angular/cdk/platform';
 
 import { GeolocationService } from '@ng-web-apis/geolocation';
@@ -54,7 +54,7 @@ import { WindowWithBarcodeDetector } from 'src/app/Interfaces/window-with-barcod
 	templateUrl: './developer-info.component.html',
 	styleUrls: ['./developer-info.component.scss'],
 })
-export class DeveloperInfoComponent implements OnInit, AfterViewInit {
+export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy {
 	supportedInputTypes = Array.from(getSupportedInputTypes()).join(', ');
 	supportsPassiveEventListeners = supportsPassiveEventListeners();
 	supportsScrollBehavior = supportsScrollBehavior();
@@ -73,11 +73,16 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 	watchSubscription: Subscription | null = null;
 	error: GeolocationPositionError | null = null;
 
+	mediaStream: MediaStream
+
+	detectedCode = '';
+	intervalID
+
 	// entries$ = liveQuery(() => this._idb.myData.toArray());
 
 	// lorem = lorem.split(' ');
 
-	win: WindowWithBarcodeDetector;
+	// win: WindowWithBarcodeDetector;
 
 	count = 0;
 
@@ -86,7 +91,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 		private readonly geolocation$: GeolocationService,
 		private readonly domSanitizer: DomSanitizer,
 		private readonly changeDetectorRef: ChangeDetectorRef, // public _idb: IndexedDBService,
-	) {}
+	) { }
 
 	async ngOnInit() {
 		// from(this.entries$)
@@ -126,7 +131,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 			results.innerHTML += `<br/><p>has mediaDevices<p>`;
 			// Use video without audio
 			const constraints: MediaStreamConstraints = {
-				video: { facingMode: 'landscape' },
+				video: { facingMode: { exact: "environment" } },
 				audio: false,
 			};
 
@@ -135,9 +140,12 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 				.getUserMedia(constraints)
 				.then(async stream => {
 					this.video.srcObject = stream;
-					results.innerHTML += `<br/><p>got userMedia<p>`;
 
-					const barcodeFormatsDetect = new this.win.BarcodeDetector({ formats: ['code_39', 'codabar', 'ean_13'] });
+					this.mediaStream = stream;
+
+					results.innerHTML += `<br/><p>got userMedia<p>`;
+					//@ts-ignore
+					const barcodeFormatsDetect = new window.BarcodeDetector({ formats: ['code_39', 'codabar', 'ean_13'] });
 
 					if (!barcodeFormatsDetect) {
 						results.innerHTML += `<br/><p>barcode detector not supported<p>`;
@@ -150,11 +158,11 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 						results.innerHTML += `<br/><p>BarcodeDetector doesn't support any formats<p>`;
 					} else {
 						results.innerHTML += `<br/><p>got supported barcode formats<p>`;
-						results.innerHTML += `<br/><p>supports: ${formats.join('|')}<p>`;
+						// results.innerHTML += `<br/><p>supports: ${formats.join(' | ')}<p>`;
 					}
 					// Create new barcode detector with all supported formats
-
-					const barcodeDetector = new this.win.BarcodeDetector({ formats });
+					//@ts-ignore
+					const barcodeDetector = new window.BarcodeDetector({ formats });
 
 					results.innerHTML += `<br/><p>barcode detector created<p>`;
 
@@ -166,14 +174,30 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 							.then(codes => {
 								// If no codes exit function
 								if (codes.length === 0) return;
+								if (this.detectedCode) {
+									return
+								}
 
 								for (const barcode of codes) {
 									// Log the barcode to the console
 									console.log(barcode);
 									if (this.video) {
-										results.innerHTML += `<br/><p>${barcode.rawValue}<p>`;
+										for (const entry of Object.entries(barcode)) {
+											if (entry[1].constructor === Object){
+												for (const b of Object.entries(entry[1])) {
+													results.innerHTML += `<br/><p>${entry[0]}-${entry[1]}:${b}<p>`;
+													
+												}
+											} else {
+												results.innerHTML += `<br/><p>${entry[0]}:${entry[1]}<p>`;
+
+											}
+
+										}
 									}
+									this.detectedCode += barcode.rawValue + ', ';
 								}
+
 							})
 							.catch(err => {
 								// Log an error if one happens
@@ -181,16 +205,30 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 							});
 					};
 
-					setInterval(detectCode, 100);
+				this.intervalID =	setInterval(detectCode, 100);
 				})
 				.catch(err => {
 					this.supportsVideo = false;
 					console.log(err);
+					alert(err)
 				});
 		} else {
 			this.supportsVideo = false;
 		}
 		// }, 2000);
+	}
+
+	ngOnDestroy(): void {
+
+		for (const track of this.mediaStream.getTracks()) {
+			this.mediaStream.removeTrack(track)
+		}
+		this.video.srcObject = null
+		this.video.pause();
+
+		if (this.intervalID){
+			clearInterval(this.intervalID)
+		}
 	}
 
 	getCurrentPosition() {
@@ -211,8 +249,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 		const latitude = position.coords.latitude;
 
 		return this.domSanitizer.bypassSecurityTrustResourceUrl(
-			`//www.openstreetmap.org/export/embed.html?bbox=${longitude - 0.005},${latitude - 0.005},${longitude + 0.005},${latitude + 0.005}&marker=${position.coords.latitude},${
-				position.coords.longitude
+			`//www.openstreetmap.org/export/embed.html?bbox=${longitude - 0.005},${latitude - 0.005},${longitude + 0.005},${latitude + 0.005}&marker=${position.coords.latitude},${position.coords.longitude
 			}&layer=mapnik`,
 		);
 	}
@@ -222,20 +259,25 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit {
 	}
 
 	start() {
-		this.initCamera({ video: true, audio: false });
+		this.initCamera({
+			video: { facingMode: { exact: "environment" } },
+			audio: false,
+		});
 	}
-	sound() {
-		this.initCamera({ video: true, audio: true });
-	}
+	// sound() {
+	// 	this.initCamera({ video: true, audio: true });
+	// }
 
-	initCamera(config: { video: boolean; audio: boolean }) {
+	initCamera(config: MediaStreamConstraints) {
 		const { navigator } = window;
 
 		navigator.mediaDevices.getUserMedia(config).then(stream => {
 			// const blob = new Blob(stream);
 			this.video.srcObject = stream;
 			this.video.play();
-		});
+		}).catch(err => {
+			alert(err)
+		})
 	}
 
 	pause() {

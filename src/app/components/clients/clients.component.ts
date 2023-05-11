@@ -7,7 +7,7 @@ import { compress, decompress } from 'lz-string';
 import { catchError, debounceTime, distinctUntilChanged, Subject, takeUntil, throwError } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
-import { UtilService } from 'src/app/services/util.service';
+import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 
@@ -54,7 +54,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	AllProducts;
 	Loading = false;
-	Date = new Date();
+
+	// Server doesn't work with timezones, so we add hours to the date
+	Date = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds);
+
 	Status;
 	SearchErrorPop = false;
 	OrderTypeList = false;
@@ -2580,8 +2583,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				order.TeudaType = this._ss.DocType;
 				order.Client_Id = this._ss.OneClientInfo.ClientId;
-				//TODO refactor after figuring out why are 3 hours being added to date ??
-				// * The hours are added because the sql can't convert time to fit israeli time
 				order.TeudaCreateDate = this.Date;
 				// order.TeudaCreateDate = order.TeudaCreateDate ?? this.Date
 				// order.ProductId =  order.ProductIdNoChange
@@ -3075,8 +3076,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				this.AllOrder[x].TeudaType = this._ss.DocType;
 				this.AllOrder[x].Client_Id = this._ss.OneClientInfo.ClientId;
-				//TODO refactor after figuring out why are 3 hours being added to date ??
-				// * hours are being added because the server is not set-up properly. maybe?
 				this.AllOrder[x].TeudaCreateDate = this.Date;
 				// this.AllOrder[x].TeudaCreateDate = this.AllOrder[x].TeudaCreateDate ?? this.Date
 				// this.AllOrder[x].ProductId =  this.AllOrder[x].ProductIdNoChange

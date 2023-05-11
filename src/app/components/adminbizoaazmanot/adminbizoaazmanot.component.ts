@@ -7,7 +7,7 @@ import { DateAdapter } from '@angular/material/core';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { Users } from 'src/app/Interfaces/users';
-import { UtilService } from 'src/app/services/util.service';
+import { Time, UtilService } from 'src/app/services/util.service';
 
 @Component({
 	selector: 'app-adminbizoaazmanot',
@@ -17,21 +17,21 @@ import { UtilService } from 'src/app/services/util.service';
 export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _acr: ActivatedRoute, public _util: UtilService) {}
 
-	public AdminSeeAgents;
-	public AgentPerDate;
-	public AgentPerDateOne;
-	public AdminSeeAgentsMain;
+	AdminSeeAgents;
+	AgentPerDate;
+	AgentPerDateOne;
+	AdminSeeAgentsMain;
 
 	agents = new FormControl<{ AgentID: string; UserName: string }[]>([]);
 	companyControl = new FormControl<number>(0);
 
-	public form = this._fb.group({
+	form = this._fb.group({
 		Date: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
 		ClientSearch: ['', Validators.required],
 		agents: this.agents,
 	});
 
-	public TodayDate = new Date();
+	TodayDate = new Date();
 
 	shouldShowCompanies = 0;
 
@@ -133,17 +133,14 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 		this.AdminSeeAgents = [];
 
-		let fixedDate;
+		let fixedDate = new Date(new Date(this.form.controls['Date'].value).getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds);
 
 		this.First = true;
 		this.Second = false;
 		this.Third = false;
 		this.Fourth = false;
 
-		if (!this.goToDateOfAgent.date) {
-			fixedDate = new Date(this.form.controls['Date'].value);
-			fixedDate.setHours(+2);
-		} else {
+		if (this.goToDateOfAgent.date) {
 			fixedDate = new Date(this.goToDateOfAgent.date);
 		}
 
@@ -251,10 +248,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 					// Boy do I love Set. Much faster than .filter
 					companiesSet.add(this.AdminSeeAgentsMain[x].cm);
 
-					const fixedDate = new Date(this.AdminSeeAgentsMain[x].td);
-					fixedDate.setHours(-2);
-
-					const cutDate = fixedDate.toISOString().slice(0, 10);
+					const fixedDate = new Date(new Date(this.AdminSeeAgentsMain[x].td).getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds);
 
 					datesSet.add(fixedDate.toISOString().slice(0, 10));
 
