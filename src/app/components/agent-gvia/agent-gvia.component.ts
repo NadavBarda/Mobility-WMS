@@ -342,6 +342,10 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 
 					this.AgentsSalesAll$.next(this.AgentsSalesAll);
 
+					for (const ag of this.AgentsSalesAll) {
+						this._agentGvia.Agents.add(ag.OwnerAgentID + ' - ' + ag.OwnerAgentName);
+					}
+
 					this.loading = false;
 
 					this.refreshSubjects('agentsSalesAll');

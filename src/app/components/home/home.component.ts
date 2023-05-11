@@ -6,6 +6,7 @@ import { compress, decompress } from 'lz-string';
 import { NgUpdateService } from 'src/app/services/ng-update.service';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { BaseComponent } from '../base-component/base.component';
+import { environment } from 'src/environments/environment';
 
 @Component({
 	selector: 'app-home',
@@ -88,6 +89,8 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	battery: any = 0;
 
 	Updating = false;
+
+	isProduction = environment.production
 
 	async ngOnInit() {
 		//TODO Check if webview supports

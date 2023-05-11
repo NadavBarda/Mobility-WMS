@@ -117,7 +117,7 @@
 
 					<div
 						class="developer-buttons"
-						*ngIf="document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd') || _ss.CustomerInformation?.CustNum === '20090.3'"
+						*ngIf="document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd') || _ss.CustomerInformation?.CustNum === '20090.3' || !isProduction"
 					>
 						<button mat-flat-button (click)="changeAdminStatus(Admin === 'true' ? 'false' : 'true')">
 							{{ (Admin === 'true' ? 'Remove' : 'Make') + ' Admin' }}
