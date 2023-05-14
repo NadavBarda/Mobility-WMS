@@ -104,7 +104,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	allGroupDiscounts: AllGroupDiscounts[] = [];
 
 	windowVisibilityObservable$: Observable<Event>;
-	windowVisibilitySubscription$: Subscription = new Subscription();
+	windowVisibilitySubscription$: Subscription;
 
 	destory$ = new Subject<void>();
 
@@ -156,8 +156,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	// orderProductsMargin = '';
 
-	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
-	reverseProductExtraInfoOrder = this._ss.CustomerInformation.ProductExtraInfoOrder === '1';
+	alternativeProductCalculations: boolean;
+	reverseProductExtraInfoOrder: boolean;
 
 	windowWidth = innerWidth;
 
@@ -170,24 +170,26 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	intervalID;
 
 	// Template Variables
-	alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
-	isMoveStockInline = this.windowWidth > 500 && this._ss.CustomerInformation.ShowInlineProduct === '3';
+	alternativeInlineView: boolean;
+	isMoveStockInline: boolean;
 	isAlternativeColors = false;
-	isAlternativeShowProduct = this._ss.CustomerInformation.ShowProduct && ['7', '8', '9', '10'].includes(this._ss.CustomerInformation.ShowProduct);
-	smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
-	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 253.97 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
-	inlineUnder768Size = this.alternativeInlineView ? 150 : 288;
-	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+	isAlternativeShowProduct: boolean;
+	smallViewItemSize: number;
+	inlineItemSize: number;
+	inlineUnder768Size: number;
+	mediumItemSize: number;
 
 	// StoreService Locals
-	HideStock = this._ss.CustomerInformation.HideStock;
-	SeeBarcode = this._ss.CustomerInformation.SeeBarcode;
-	CustImageDomain = this._ss.CustomerInformation.CustImageDomain;
-	ShowProduct = this._ss.CustomerInformation.ShowProduct;
+	HideStock: string;
+	SeeBarcode: string;
+	CustImageDomain: string;
+	ShowProduct: string;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
 		this.performance.push({ name: 'products', time: performance.now() });
+
+		this.assignAllVariableValuesInsideNgOnInit();
 
 		this.form = this._fb.group({
 			ProductSearch: ['', Validators.required],
@@ -1731,6 +1733,24 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	assignAllVariableValuesInsideNgOnInit() {
 		this.Admin = localStorage.getItem('Admin') as AdminTypes;
 		this.ItemExtraOneSearch = this.ItemExtraOne = this._ss.ItemExtra;
+
+		this.alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
+		this.reverseProductExtraInfoOrder = this._ss.CustomerInformation.ProductExtraInfoOrder === '1';
+
+		// Template Variables
+		this.alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
+		this.isMoveStockInline = this.windowWidth > 500 && this._ss.CustomerInformation.ShowInlineProduct === '3';
+		this.isAlternativeShowProduct = this._ss.CustomerInformation.ShowProduct && ['7', '8', '9', '10'].includes(this._ss.CustomerInformation.ShowProduct);
+		this.smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
+		this.inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 253.97 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+		this.inlineUnder768Size = this.alternativeInlineView ? 150 : 288;
+		this.mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+
+		// Store Service Shortcuts
+		this.HideStock = this._ss.CustomerInformation.HideStock;
+		this.SeeBarcode = this._ss.CustomerInformation.SeeBarcode;
+		this.CustImageDomain = this._ss.CustomerInformation.CustImageDomain;
+		this.ShowProduct = this._ss.CustomerInformation.ShowProduct;
 	}
 
 	cleanupOrFilterOrder() {
