@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, NavigationStart, Router, Event as NavigationEvent, NavigationEnd, RouterEvent } from '@angular/router';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, Subject, Observable, catchError, of, from, mergeMap, takeUntil, Subscription } from 'rxjs';
-import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
+// import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService, ExcelObject } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';

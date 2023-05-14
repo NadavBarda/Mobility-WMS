@@ -40,6 +40,10 @@ request(options, function (error, response) {
 		console.log(error);
 		throw new Error(error.name);
 	}
+	if (response.statusCode === 400) {
+		console.log('something failed', response.body);
+		process.exit(1);
+	}
 	process.stdout.write(`Upload and overwrite took ${Intl.NumberFormat('he-il', { maximumFractionDigits: 2 }).format((performance.now() - start) / 1000)} seconds.\n`);
 	process.stdout.write('Updated test app successfully!\n');
 	process.exit(0);

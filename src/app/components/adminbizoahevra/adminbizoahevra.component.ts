@@ -889,6 +889,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
 		const { transform } = new ReturnMonthHebrewPipe();
+		// const transform = () => undefined;
 
 		const table = document.querySelector('table');
 		const title = document.querySelector('.header__title');

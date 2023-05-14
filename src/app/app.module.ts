@@ -64,7 +64,6 @@ import { AdminUsersComponent } from './components/admin-users/admin-users.compon
 import { GetBorderColorDirective } from './Directives/get-border-color.directive';
 import { GetRemarkHeaderPipe } from './Pipes/get-remark-header.pipe';
 import { DohotAgentCategoriesPerformanceComponent } from './components/dohot-agent-categories-performance/dohot-agent-categories-performance.component';
-import { ReturnMonthHebrewPipe } from './Pipes/return-month-hebrew.pipe';
 import { SetCardStyleDirective } from './Directives/set-card-style.directive';
 import { ToMatrixPipe } from './Pipes/to-matrix.pipe';
 import { DetermineInputTypePipe } from './Pipes/determine-input-type.pipe';
@@ -76,7 +75,7 @@ import { NewReceiptComponent } from './components/new-receipt/new-receipt.compon
 import { ShouldStockShowPipe } from './Pipes/should-stock-show.pipe';
 import { SetViewPipe } from './Pipes/set-view.pipe';
 import { ShekelsPipe } from './Pipes/shekels.pipe';
-import { MaterialModule } from './modules/material/material.module';
+
 import { ToNormalNumberPipe } from './Pipes/to-normal-number.pipe';
 import { HelpFormComponent } from './components/help-form/help-form.component';
 import { GetNewReceiptScreenTitlePipe } from './Pipes/get-new-receipt-screen-title.pipe';
@@ -91,7 +90,6 @@ import { NgMultiSelectDropDownModule } from 'ng-multiselect-dropdown';
 import { GetTeudaStatusPipe } from './Pipes/get-teuda-status.pipe';
 import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 import { ReceiptTypePipe } from './Pipes/receipt-type.pipe';
-import { DeveloperInfoComponent } from './components/developer-info/developer-info.component';
 import { DohotBizoimAgentDivisionComponent } from './components/dohot-bizoim-agent-division/dohot-bizoim-agent-division.component';
 import { AgentSalesProductsQuantitiesDatesComponent } from './components/agent-sales-products-quantities-dates/agent-sales-products-quantities-dates.component';
 import { MatNativeDateModule } from '@angular/material/core';
@@ -113,8 +111,8 @@ import { ReportTableComponent } from './components/report-table/report-table.com
 import { AlertManagerComponent } from './components/alert-manager/alert-manager.component';
 import { AgentGviaComponent } from './components/agent-gvia/agent-gvia.component';
 import { MsgTypeTextPipe } from './Pipes/msg-type-text.pipe';
-import { MapComponent } from './components/map/map.component';
 import { DebtParameterPipe } from './Pipes/debt-parameter.pipe';
+import { SharedModule } from './modules/shared/shared.module';
 
 @NgModule({
 	declarations: [
@@ -139,7 +137,6 @@ import { DebtParameterPipe } from './Pipes/debt-parameter.pipe';
 		DohotmotzarimmlayComponent,
 		DohotlekohotComponent,
 		DohotlekohothovotComponent,
-		GraphComponent,
 		DohotbizoimComponent,
 		DohotbizoimagentComponent,
 		DohotbizoimlekohotComponent,
@@ -173,7 +170,6 @@ import { DebtParameterPipe } from './Pipes/debt-parameter.pipe';
 		GetBorderColorDirective,
 		GetRemarkHeaderPipe,
 		DohotAgentCategoriesPerformanceComponent,
-		ReturnMonthHebrewPipe,
 		SetCardStyleDirective,
 		ToMatrixPipe,
 		DetermineInputTypePipe,
@@ -198,7 +194,6 @@ import { DebtParameterPipe } from './Pipes/debt-parameter.pipe';
 		GetTeudaStatusPipe,
 		ProductInfoDialogComponent,
 		ReceiptTypePipe,
-		DeveloperInfoComponent,
 		DohotBizoimAgentDivisionComponent,
 		AgentSalesProductsQuantitiesDatesComponent,
 		BrandsTableComponent,
@@ -218,7 +213,6 @@ import { DebtParameterPipe } from './Pipes/debt-parameter.pipe';
 		AlertManagerComponent,
 		AgentGviaComponent,
 		MsgTypeTextPipe,
-		MapComponent,
 		DebtParameterPipe,
 	],
 	imports: [
@@ -226,7 +220,6 @@ import { DebtParameterPipe } from './Pipes/debt-parameter.pipe';
 		AppRoutingModule,
 		HttpClientModule,
 		FormsModule,
-		ReactiveFormsModule,
 		BrowserAnimationsModule,
 		ScrollingModule,
 		NgxSkeletonLoaderModule,
@@ -238,9 +231,9 @@ import { DebtParameterPipe } from './Pipes/debt-parameter.pipe';
 			// or after 30 seconds (whichever comes first).
 			registrationStrategy: 'registerWhenStable:30000',
 		}),
-		MaterialModule,
 		NgMultiSelectDropDownModule,
 		MatNativeDateModule,
+		SharedModule,
 	],
 	providers: [
 		// {provide: HTTP_INTERCEPTORS, useClass: DownloadProgressInterceptor, multi:true},

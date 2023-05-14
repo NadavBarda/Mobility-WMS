@@ -13,7 +13,7 @@ import { AllOrder, AllOrderOverwrites, AllProducts, OrderState, Product, Product
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
-import { UtilService, VoidProm } from 'src/app/services/util.service';
+import { Password, UtilService, VoidProm } from 'src/app/services/util.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { MsgType } from 'src/app/Interfaces/alerts';
@@ -41,7 +41,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private dialog: MatDialog,
 		private _util: UtilService, //  public _idb:IndexedDBService
 		private _alert: AlertService,
-	) { }
+	) {}
 
 	form: FormGroup;
 	AllProductsSearch = [];
@@ -58,8 +58,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	online;
 	showMoreDetails = false;
 	isLoadingPopupOpen = false;
-	ItemExtraOne = this._ss.ItemExtra;
-	ItemExtraOneSearch = this._ss.ItemExtra;
+	ItemExtraOne;
+	ItemExtraOneSearch;
 	CommentsProduct;
 	Mode;
 	testpop = [];
@@ -73,7 +73,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	HasMainGroup;
 	HasMahlakotMain = 0;
 	shouldDisplayHistoryProductsFirst = false;
-	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes;
+	Admin: AdminTypes | null;
 	isB2BAgent = false;
 	isCatalogAgent = false;
 	isB2BLeasing = false;
@@ -104,7 +104,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	allGroupDiscounts: AllGroupDiscounts[] = [];
 
 	windowVisibilityObservable$: Observable<Event>;
-	windowVisibilitySubscription$: Subscription = new Subscription();
+	windowVisibilitySubscription$: Subscription;
 
 	destory$ = new Subject<void>();
 
@@ -156,7 +156,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	// orderProductsMargin = '';
 
-	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
+	alternativeProductCalculations: boolean;
+	reverseProductExtraInfoOrder: boolean;
 
 	windowWidth = innerWidth;
 
@@ -164,29 +165,31 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	supportsVideo = true;
 	@ViewChild('videoElement') videoElement: ElementRef<HTMLVideoElement>;
 	video: HTMLVideoElement;
-	mediaStream: MediaStream
+	mediaStream: MediaStream;
 	detectedCode = [];
-	intervalID
+	intervalID;
 
 	// Template Variables
-	alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
-	isMoveStockInline = this.windowWidth > 500 && this._ss.CustomerInformation.ShowInlineProduct === '3';
+	alternativeInlineView: boolean;
+	isMoveStockInline: boolean;
 	isAlternativeColors = false;
-	isAlternativeShowProduct = this._ss.CustomerInformation.ShowProduct && ['7', '8', '9', '10'].includes(this._ss.CustomerInformation.ShowProduct);
-	smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
-	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 253.97 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
-	inlineUnder768Size = this.alternativeInlineView ? 150 : 288;
-	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+	isAlternativeShowProduct: boolean;
+	smallViewItemSize: number;
+	inlineItemSize: number;
+	inlineUnder768Size: number;
+	mediumItemSize: number;
 
 	// StoreService Locals
-	HideStock = this._ss.CustomerInformation.HideStock;
-	SeeBarcode = this._ss.CustomerInformation.SeeBarcode;
-	CustImageDomain = this._ss.CustomerInformation.CustImageDomain;
-	ShowProduct = this._ss.CustomerInformation.ShowProduct;
+	HideStock: string;
+	SeeBarcode: string;
+	CustImageDomain: string;
+	ShowProduct: string;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
 		this.performance.push({ name: 'products', time: performance.now() });
+
+		this.assignAllVariableValuesInsideNgOnInit();
 
 		this.form = this._fb.group({
 			ProductSearch: ['', Validators.required],
@@ -219,7 +222,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const input = prompt('לקוח זה חסום. אם ידועה לך סיסמה אנא הקש אותה כעת.');
 
 				(async () => {
-					if (input != (await this._util.getPasswordPIN(this._ss.AgentIdConnected, this._ss.OneClientInfo.ClientId, this._ss.CompanyNum, 1))) {
+					if (input != (await this._util.getPasswordPIN(this._ss.AgentIdConnected, this._ss.OneClientInfo.ClientId, this._ss.CompanyNum, Password.bypassBlockedClient))) {
 						alert('סיסמה שגויה');
 						this.router.navigate(['clients']);
 						return;
@@ -1727,6 +1730,29 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.cleanupOrFilterOrder();
 	}
 
+	assignAllVariableValuesInsideNgOnInit() {
+		this.Admin = localStorage.getItem('Admin') as AdminTypes;
+		this.ItemExtraOneSearch = this.ItemExtraOne = this._ss.ItemExtra;
+
+		this.alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
+		this.reverseProductExtraInfoOrder = this._ss.CustomerInformation.ProductExtraInfoOrder === '1';
+
+		// Template Variables
+		this.alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
+		this.isMoveStockInline = this.windowWidth > 500 && this._ss.CustomerInformation.ShowInlineProduct === '3';
+		this.isAlternativeShowProduct = this._ss.CustomerInformation.ShowProduct && ['7', '8', '9', '10'].includes(this._ss.CustomerInformation.ShowProduct);
+		this.smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
+		this.inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 253.97 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+		this.inlineUnder768Size = this.alternativeInlineView ? 150 : 288;
+		this.mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+
+		// Store Service Shortcuts
+		this.HideStock = this._ss.CustomerInformation.HideStock;
+		this.SeeBarcode = this._ss.CustomerInformation.SeeBarcode;
+		this.CustImageDomain = this._ss.CustomerInformation.CustImageDomain;
+		this.ShowProduct = this._ss.CustomerInformation.ShowProduct;
+	}
+
 	cleanupOrFilterOrder() {
 		if (this._ss.OneClientInfo) {
 			const { ClientId, company } = this._ss.OneClientInfo;
@@ -2608,7 +2634,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				this.ExtraMlayClient = false;
 			},
-			error: () => { },
+			error: () => {},
 		});
 	}
 
@@ -5956,7 +5982,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 100);
 
 		this.dialog.open(ProductInfoDialogComponent, {
-			data: { ap: this.testpop[0], CommentsProduct: this.CommentsProduct, ShowProfit: this.ShowProfit, loadingComments: true, alternativeProductCalculations: this.alternativeProductCalculations },
+			data: { ap: this.testpop[0], CommentsProduct: this.CommentsProduct, ShowProfit: this.ShowProfit, loadingComments: true },
 			maxHeight: '80vh',
 		});
 
@@ -6491,35 +6517,30 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.isBarcodePopupOpen = true;
 
 		setTimeout(() => {
-
-
 			try {
-
-
 				if (this.videoElement && this.videoElement.nativeElement) {
-					this.video = this.videoElement.nativeElement
+					this.video = this.videoElement.nativeElement;
 				} else {
 					alert('no video element');
-					throw new Error()
-				};
+					throw new Error();
+				}
 
 				if (!('BarcodeDetector' in window)) {
-					alert('קורא ברקוד אינו נתמך במכשיר זה')
+					alert('קורא ברקוד אינו נתמך במכשיר זה');
 					throw new Error();
 				}
 
 				if (!navigator.mediaDevices || !('getUserMedia' in navigator.mediaDevices)) {
-					alert('אין גישה למצלמה')
-					throw new Error()
+					alert('אין גישה למצלמה');
+					throw new Error();
 				}
 			} catch (error) {
 				this.handleBarcodePopupClose();
-				return
+				return;
 			}
 
-
 			const constraints: MediaStreamConstraints = {
-				video: { facingMode: { exact: "environment" } },
+				video: { facingMode: { exact: 'environment' } },
 				audio: false,
 			};
 
@@ -6534,7 +6555,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					const barcodeFormatsDetect = new window.BarcodeDetector({ formats: ['code_39', 'codabar', 'ean_13'] });
 
 					if (!barcodeFormatsDetect) {
-						alert('קורא ברקוד אינו נתמך במכשיר זה')
+						alert('קורא ברקוד אינו נתמך במכשיר זה');
 						return;
 					}
 					// Save all formats to formats var
@@ -6553,15 +6574,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								// If no codes exit function
 								if (codes.length === 0) return;
 								if (this.detectedCode) {
-									return
+									return;
 								}
 
 								for (const barcode of codes) {
-									this.form.controls['SearchOptions'].setValue(barcode.rawValue)
+									this.form.controls['SearchOptions'].setValue(barcode.rawValue);
 								}
 
-								this.handleBarcodePopupClose()
-
+								this.handleBarcodePopupClose();
 							})
 							.catch(err => {
 								// Log an error if one happens
@@ -6575,27 +6595,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				.catch(err => {
 					this.supportsVideo = false;
 					console.log(err);
-					alert(err)
-					this.handleBarcodePopupClose();	
-				})
+					alert(err);
+					this.handleBarcodePopupClose();
+				});
 		}, 0);
 	}
 
 	handleBarcodePopupClose() {
 		if (this.mediaStream) {
-
 			for (const track of this.mediaStream.getTracks()) {
-				this.mediaStream.removeTrack(track)
+				this.mediaStream.removeTrack(track);
 			}
 		}
 		if (this.video) {
-
-			this.video.srcObject = null
+			this.video.srcObject = null;
 			this.video.pause();
 		}
 
 		if (this.intervalID) {
-			clearInterval(this.intervalID)
+			clearInterval(this.intervalID);
 		}
 
 		this.isBarcodePopupOpen = false;
@@ -6608,12 +6626,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	styleUrls: ['./products.component.scss'],
 })
 export class ProductInfoDialogComponent {
-	alternativeProductCalculations = false;
+	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
+
+	reverseProductExtraInfoOrder = this._ss.CustomerInformation.ProductExtraInfoOrder === '1';
 
 	constructor(public dialogRef: MatDialogRef<ProductInfoDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any, public _ss: StoreService) {
 		setTimeout(() => {
 			this.data.loadingComments = false;
-			this.alternativeProductCalculations = !!this.data.alternativeProductCalculations;
 		}, 2000);
 	}
 
