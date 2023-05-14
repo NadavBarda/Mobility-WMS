@@ -73,10 +73,10 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	watchSubscription: Subscription | null = null;
 	error: GeolocationPositionError | null = null;
 
-	mediaStream: MediaStream
+	mediaStream: MediaStream;
 
 	detectedCode = '';
-	intervalID
+	intervalID;
 
 	// entries$ = liveQuery(() => this._idb.myData.toArray());
 
@@ -91,7 +91,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		private readonly geolocation$: GeolocationService,
 		private readonly domSanitizer: DomSanitizer,
 		private readonly changeDetectorRef: ChangeDetectorRef, // public _idb: IndexedDBService,
-	) { }
+	) {}
 
 	async ngOnInit() {
 		// from(this.entries$)
@@ -131,7 +131,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 			results.innerHTML += `<br/><p>has mediaDevices<p>`;
 			// Use video without audio
 			const constraints: MediaStreamConstraints = {
-				video: { facingMode: { exact: "environment" } },
+				video: { facingMode: { exact: 'environment' } },
 				audio: false,
 			};
 
@@ -175,7 +175,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 								// If no codes exit function
 								if (codes.length === 0) return;
 								if (this.detectedCode) {
-									return
+									return;
 								}
 
 								for (const barcode of codes) {
@@ -183,21 +183,17 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 									console.log(barcode);
 									if (this.video) {
 										for (const entry of Object.entries(barcode)) {
-											if (entry[1].constructor === Object){
+											if (entry[1].constructor === Object) {
 												for (const b of Object.entries(entry[1])) {
 													results.innerHTML += `<br/><p>${entry[0]}-${entry[1]}:${b}<p>`;
-													
 												}
 											} else {
 												results.innerHTML += `<br/><p>${entry[0]}:${entry[1]}<p>`;
-
 											}
-
 										}
 									}
 									this.detectedCode += barcode.rawValue + ', ';
 								}
-
 							})
 							.catch(err => {
 								// Log an error if one happens
@@ -205,12 +201,12 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 							});
 					};
 
-				this.intervalID =	setInterval(detectCode, 100);
+					this.intervalID = setInterval(detectCode, 100);
 				})
 				.catch(err => {
 					this.supportsVideo = false;
 					console.log(err);
-					alert(err)
+					alert(err);
 				});
 		} else {
 			this.supportsVideo = false;
@@ -219,15 +215,16 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	}
 
 	ngOnDestroy(): void {
-
-		for (const track of this.mediaStream.getTracks()) {
-			this.mediaStream.removeTrack(track)
+		if (this.mediaStream) {
+			for (const track of this.mediaStream.getTracks()) {
+				this.mediaStream.removeTrack(track);
+			}
 		}
-		this.video.srcObject = null
+		this.video.srcObject = null;
 		this.video.pause();
 
-		if (this.intervalID){
-			clearInterval(this.intervalID)
+		if (this.intervalID) {
+			clearInterval(this.intervalID);
 		}
 	}
 
@@ -249,7 +246,8 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		const latitude = position.coords.latitude;
 
 		return this.domSanitizer.bypassSecurityTrustResourceUrl(
-			`//www.openstreetmap.org/export/embed.html?bbox=${longitude - 0.005},${latitude - 0.005},${longitude + 0.005},${latitude + 0.005}&marker=${position.coords.latitude},${position.coords.longitude
+			`//www.openstreetmap.org/export/embed.html?bbox=${longitude - 0.005},${latitude - 0.005},${longitude + 0.005},${latitude + 0.005}&marker=${position.coords.latitude},${
+				position.coords.longitude
 			}&layer=mapnik`,
 		);
 	}
@@ -260,7 +258,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 
 	start() {
 		this.initCamera({
-			video: { facingMode: { exact: "environment" } },
+			video: { facingMode: { exact: 'environment' } },
 			audio: false,
 		});
 	}
@@ -271,13 +269,16 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	initCamera(config: MediaStreamConstraints) {
 		const { navigator } = window;
 
-		navigator.mediaDevices.getUserMedia(config).then(stream => {
-			// const blob = new Blob(stream);
-			this.video.srcObject = stream;
-			this.video.play();
-		}).catch(err => {
-			alert(err)
-		})
+		navigator.mediaDevices
+			.getUserMedia(config)
+			.then(stream => {
+				// const blob = new Blob(stream);
+				this.video.srcObject = stream;
+				this.video.play();
+			})
+			.catch(err => {
+				alert(err);
+			});
 	}
 
 	pause() {

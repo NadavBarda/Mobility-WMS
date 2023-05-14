@@ -1,6 +1,15 @@
 <h1 mat-dialog-title dir="rtl">פרטים נוספים</h1>
 
 <div class="product-detail__item-more-block">
+	<ng-container *ngIf="reverseProductExtraInfoOrder">
+		<div class="product-detail__item-more-block-row row" *ngFor="let cp of data.CommentsProduct">
+			<div class="product-detail__item-more-block-title">{{ cp.HeadLineStr }}</div>
+			<div class="product-detail__item-more-block-text">{{ cp.DataLineStr }}</div>
+			<div class="product-detail__item-more-block-text">
+				<a href="{{ cp.IfUrl }}" target="_blank" rel="noopener noreferrer">{{ cp.IfUrl }}</a>
+			</div>
+		</div>
+	</ng-container>
 	<div class="product-detail__item-more-block-row row" *ngIf="data.ap.Unit">
 		<div class="product-detail__item-more-block-title">{{ data.ap.ItemPack }} באריזה</div>
 		<div class="product-detail__item-more-block-text">{{ data.ap.Unit }}</div>
@@ -48,13 +57,15 @@
 
 	<ngx-skeleton-loader count="1" appearance="line" *ngIf="data.loadingComments"></ngx-skeleton-loader>
 
-	<div class="product-detail__item-more-block-row row" *ngFor="let cp of data.CommentsProduct">
-		<div class="product-detail__item-more-block-title">{{ cp.HeadLineStr }}</div>
-		<div class="product-detail__item-more-block-text">{{ cp.DataLineStr }}</div>
-		<div class="product-detail__item-more-block-text">
-			<a href="{{ cp.IfUrl }}" target="_blank" rel="noopener noreferrer">{{ cp.IfUrl }}</a>
+	<ng-container *ngIf="!reverseProductExtraInfoOrder">
+		<div class="product-detail__item-more-block-row row" *ngFor="let cp of data.CommentsProduct">
+			<div class="product-detail__item-more-block-title">{{ cp.HeadLineStr }}</div>
+			<div class="product-detail__item-more-block-text">{{ cp.DataLineStr }}</div>
+			<div class="product-detail__item-more-block-text">
+				<a href="{{ cp.IfUrl }}" target="_blank" rel="noopener noreferrer">{{ cp.IfUrl }}</a>
+			</div>
 		</div>
-	</div>
+	</ng-container>
 	<div class="product-detail__item-more-block-row row" *ngIf="alternativeProductCalculations && data.ap.NetPrice < data.ap.ShowPrice">
 		<div class="product-detail__item-more-block-title">הנחה ממחירון</div>
 		<div class="product-detail__item-more-block-text">{{ (1 - data.ap.NetPrice / data.ap.ShowPrice) * 100 | number : '1.0-2' }}%</div>

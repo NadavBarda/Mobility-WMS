@@ -53,7 +53,6 @@ import { NewReceiptComponent } from './components/new-receipt/new-receipt.compon
 import { HelpFormComponent } from './components/help-form/help-form.component';
 import { SpecialsComponent } from './components/specials/specials.component';
 import { DashboardReceiptsComponent } from './components/dashboard-receipts/dashboard-receipts.component';
-import { DeveloperInfoComponent } from './components/developer-info/developer-info.component';
 import { DohotBizoimAgentDivisionComponent } from './components/dohot-bizoim-agent-division/dohot-bizoim-agent-division.component';
 import { AgentSalesProductsQuantitiesDatesComponent } from './components/agent-sales-products-quantities-dates/agent-sales-products-quantities-dates.component';
 import { BrandsTableComponent } from './components/brands-table/brands-table.component';
@@ -121,7 +120,7 @@ const routes: Routes = [
 	{ path: 'daily-report-each', component: DailyreporteachComponent },
 	{ path: 'dashboard-receipts', component: DashboardReceiptsComponent },
 	{ path: 'dashboard-receipts-agent', component: DashboardReceiptsComponent },
-	{ path: 'developer-info', component: DeveloperInfoComponent },
+	{ path: 'developer-info', loadChildren: () => import('./modules/developer/developer.module').then(m => m.DeveloperInfoModule) },
 	{ path: 'dohot-agent-categories-performance', component: DohotAgentCategoriesPerformanceComponent },
 	{ path: 'doh-bakara', component: DohbakaraComponent },
 	{ path: 'doh-mechira', component: DohmechiraComponent },

@@ -41,7 +41,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private dialog: MatDialog,
 		private _util: UtilService, //  public _idb:IndexedDBService
 		private _alert: AlertService,
-	) { }
+	) {}
 
 	form: FormGroup;
 	AllProductsSearch = [];
@@ -58,8 +58,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	online;
 	showMoreDetails = false;
 	isLoadingPopupOpen = false;
-	ItemExtraOne = this._ss.ItemExtra;
-	ItemExtraOneSearch = this._ss.ItemExtra;
+	ItemExtraOne;
+	ItemExtraOneSearch;
 	CommentsProduct;
 	Mode;
 	testpop = [];
@@ -73,7 +73,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	HasMainGroup;
 	HasMahlakotMain = 0;
 	shouldDisplayHistoryProductsFirst = false;
-	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes;
+	Admin: AdminTypes | null;
 	isB2BAgent = false;
 	isCatalogAgent = false;
 	isB2BLeasing = false;
@@ -157,6 +157,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	// orderProductsMargin = '';
 
 	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
+	reverseProductExtraInfoOrder = this._ss.CustomerInformation.ProductExtraInfoOrder === '1';
 
 	windowWidth = innerWidth;
 
@@ -164,9 +165,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	supportsVideo = true;
 	@ViewChild('videoElement') videoElement: ElementRef<HTMLVideoElement>;
 	video: HTMLVideoElement;
-	mediaStream: MediaStream
+	mediaStream: MediaStream;
 	detectedCode = [];
-	intervalID
+	intervalID;
 
 	// Template Variables
 	alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
@@ -1727,6 +1728,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.cleanupOrFilterOrder();
 	}
 
+	assignAllVariableValuesInsideNgOnInit() {
+		this.Admin = localStorage.getItem('Admin') as AdminTypes;
+		this.ItemExtraOneSearch = this.ItemExtraOne = this._ss.ItemExtra;
+	}
+
 	cleanupOrFilterOrder() {
 		if (this._ss.OneClientInfo) {
 			const { ClientId, company } = this._ss.OneClientInfo;
@@ -2608,7 +2614,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				this.ExtraMlayClient = false;
 			},
-			error: () => { },
+			error: () => {},
 		});
 	}
 
@@ -5956,7 +5962,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 100);
 
 		this.dialog.open(ProductInfoDialogComponent, {
-			data: { ap: this.testpop[0], CommentsProduct: this.CommentsProduct, ShowProfit: this.ShowProfit, loadingComments: true, alternativeProductCalculations: this.alternativeProductCalculations },
+			data: { ap: this.testpop[0], CommentsProduct: this.CommentsProduct, ShowProfit: this.ShowProfit, loadingComments: true },
 			maxHeight: '80vh',
 		});
 
@@ -6491,35 +6497,30 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.isBarcodePopupOpen = true;
 
 		setTimeout(() => {
-
-
 			try {
-
-
 				if (this.videoElement && this.videoElement.nativeElement) {
-					this.video = this.videoElement.nativeElement
+					this.video = this.videoElement.nativeElement;
 				} else {
 					alert('no video element');
-					throw new Error()
-				};
+					throw new Error();
+				}
 
 				if (!('BarcodeDetector' in window)) {
-					alert('קורא ברקוד אינו נתמך במכשיר זה')
+					alert('קורא ברקוד אינו נתמך במכשיר זה');
 					throw new Error();
 				}
 
 				if (!navigator.mediaDevices || !('getUserMedia' in navigator.mediaDevices)) {
-					alert('אין גישה למצלמה')
-					throw new Error()
+					alert('אין גישה למצלמה');
+					throw new Error();
 				}
 			} catch (error) {
 				this.handleBarcodePopupClose();
-				return
+				return;
 			}
 
-
 			const constraints: MediaStreamConstraints = {
-				video: { facingMode: { exact: "environment" } },
+				video: { facingMode: { exact: 'environment' } },
 				audio: false,
 			};
 
@@ -6534,7 +6535,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					const barcodeFormatsDetect = new window.BarcodeDetector({ formats: ['code_39', 'codabar', 'ean_13'] });
 
 					if (!barcodeFormatsDetect) {
-						alert('קורא ברקוד אינו נתמך במכשיר זה')
+						alert('קורא ברקוד אינו נתמך במכשיר זה');
 						return;
 					}
 					// Save all formats to formats var
@@ -6553,15 +6554,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								// If no codes exit function
 								if (codes.length === 0) return;
 								if (this.detectedCode) {
-									return
+									return;
 								}
 
 								for (const barcode of codes) {
-									this.form.controls['SearchOptions'].setValue(barcode.rawValue)
+									this.form.controls['SearchOptions'].setValue(barcode.rawValue);
 								}
 
-								this.handleBarcodePopupClose()
-
+								this.handleBarcodePopupClose();
 							})
 							.catch(err => {
 								// Log an error if one happens
@@ -6575,27 +6575,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				.catch(err => {
 					this.supportsVideo = false;
 					console.log(err);
-					alert(err)
+					alert(err);
 					this.handleBarcodePopupClose();
-				})
+				});
 		}, 0);
 	}
 
 	handleBarcodePopupClose() {
 		if (this.mediaStream) {
-
 			for (const track of this.mediaStream.getTracks()) {
-				this.mediaStream.removeTrack(track)
+				this.mediaStream.removeTrack(track);
 			}
 		}
 		if (this.video) {
-
-			this.video.srcObject = null
+			this.video.srcObject = null;
 			this.video.pause();
 		}
 
 		if (this.intervalID) {
-			clearInterval(this.intervalID)
+			clearInterval(this.intervalID);
 		}
 
 		this.isBarcodePopupOpen = false;
@@ -6608,12 +6606,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	styleUrls: ['./products.component.scss'],
 })
 export class ProductInfoDialogComponent {
-	alternativeProductCalculations = false;
+	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
+
+	reverseProductExtraInfoOrder = this._ss.CustomerInformation.ProductExtraInfoOrder === '1';
 
 	constructor(public dialogRef: MatDialogRef<ProductInfoDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any, public _ss: StoreService) {
 		setTimeout(() => {
 			this.data.loadingComments = false;
-			this.alternativeProductCalculations = !!this.data.alternativeProductCalculations;
 		}, 2000);
 	}
 
