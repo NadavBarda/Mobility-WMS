@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { environment } from '../../../environments/environment';
+import { Password, UtilService } from 'src/app/services/util.service';
 
 @Component({
 	selector: 'app-login',
@@ -11,7 +12,7 @@ import { environment } from '../../../environments/environment';
 	styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService) {}
 
 	public form: FormGroup;
 
@@ -80,7 +81,7 @@ export class LoginComponent implements OnInit {
 		document.getElementById('customernumber').style.border = null;
 	}
 
-	public Login(bool = false) {
+	async Login(bool = false) {
 		this.AlreadyLogged = false;
 
 		if (this.isLocalhost && bool) {
@@ -144,7 +145,7 @@ export class LoginComponent implements OnInit {
 				this._ss.CustomerInformation = this._ss.CustomerInformation[0];
 
 				this._ss.loginService(agentIdInput, passwordInput).subscribe(
-					res => {
+					async res => {
 						if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) {
 							this.WrongPassOrName = true;
 							this.Loading = false;
@@ -169,6 +170,20 @@ export class LoginComponent implements OnInit {
 							this.AlreadyLogged = true;
 							this.Loading = false;
 							return;
+						}
+
+						if (this._ss.CustomerInformation.NeedsPasswordFromMobility === '1') {
+							const pass = prompt('יש צורך בסיסמה נוספת. אנא צור קשר עם חברת מוביליטי ');
+							const getPass = await this._util.getPasswordPIN(agentIdInput, customerNumberInput, 1, Password.generateLoginPassword, 6);
+							console.log({ getPass, pass });
+							if (getPass !== pass) {
+								this.Loading = false;
+
+								console.log(typeof getPass, typeof pass);
+
+								alert('סיסמה שגויה');
+								return;
+							}
 						}
 
 						localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));

@@ -13,7 +13,7 @@ import { AllOrder, AllOrderOverwrites, AllProducts, OrderState, Product, Product
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
-import { UtilService, VoidProm } from 'src/app/services/util.service';
+import { Password, UtilService, VoidProm } from 'src/app/services/util.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { MsgType } from 'src/app/Interfaces/alerts';
@@ -219,7 +219,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const input = prompt('לקוח זה חסום. אם ידועה לך סיסמה אנא הקש אותה כעת.');
 
 				(async () => {
-					if (input != (await this._util.getPasswordPIN(this._ss.AgentIdConnected, this._ss.OneClientInfo.ClientId, this._ss.CompanyNum, 1))) {
+					if (input != (await this._util.getPasswordPIN(this._ss.AgentIdConnected, this._ss.OneClientInfo.ClientId, this._ss.CompanyNum, Password.bypassBlockedClient))) {
 						alert('סיסמה שגויה');
 						this.router.navigate(['clients']);
 						return;
@@ -6576,7 +6576,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.supportsVideo = false;
 					console.log(err);
 					alert(err)
-					this.handleBarcodePopupClose();	
+					this.handleBarcodePopupClose();
 				})
 		}, 0);
 	}

@@ -7,6 +7,11 @@ export enum Time {
 	hourInMilliseconds = 60000,
 }
 
+export enum Password {
+	bypassBlockedClient = 1,
+	generateLoginPassword = 2,
+}
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -43,7 +48,7 @@ export class UtilService {
 		return str.replace(/[&%,"\/\\<>=*]/g, '');
 	}
 
-	async getPasswordPIN(AgentID: string, CompanyNumber: string, company: number, action: number): Promise<string> {
+	async getPasswordPIN(AgentID: string, CompanyNumber: string, company: number, action: number, length = 4): Promise<string> {
 		// Convert date to UTC YYYYMMDD format
 		const dateStr = new Date().toISOString().slice(0, 10);
 
@@ -57,7 +62,7 @@ export class UtilService {
 		const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
 		// Extract first 4 digits from the hash value
-		const pin = parseInt(hashHex.slice(0, 4), 16);
+		const pin = parseInt(hashHex.slice(0, length), 16);
 
 		// Return the pin as a string with leading zeros
 		return pin.toString().padStart(6, '0');
