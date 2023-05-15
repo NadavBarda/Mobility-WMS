@@ -90,7 +90,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
 	Updating = false;
 
-	isProduction = environment.production
+	isProduction = environment.production;
 
 	async ngOnInit() {
 		//TODO Check if webview supports

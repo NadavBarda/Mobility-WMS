@@ -103,50 +103,50 @@ export class DohotlekohotbydateComponent implements OnInit {
 
 		console.log({ allHovot: JSON.parse(decompress(allHovotLS)), allClients: JSON.parse(decompress(allClientsLS)) });
 
-		if (allClientsLS) {
-			this.AllClientsSearch = decompress(allClientsLS);
-			this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
-
-			if (allHovotLS) {
-				const hovot: HovotHeaders[] = JSON.parse(decompress(allHovotLS));
-				for (const i in hovot) {
-					const clientHov = this.hovotMappedByClientID[hovot[i].DebtCustCode];
-
-					if (!clientHov) {
-						this.hovotMappedByClientID[hovot[i].DebtCustCode] = [];
-					}
-
-					this.hovotMappedByClientID[hovot[i].DebtCustCode].push(hovot[i]);
-				}
-
-				console.log({ hovotMapped: this.hovotMappedByClientID });
-			}
-
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].COD !== 0) {
-					this.AllClients.push(this.AllClientsSearch[x]);
-					this.longestName = Math.max(this.longestName, this.AllClientsSearch[x].Client_Name.length);
-				}
-			}
-
-			setTimeout(() => {
-				this.AllClientsSearch = this.AllClients;
-				this.MainAc = this.AllClients;
-			}, 100);
-
-			setTimeout(() => {
-				if (
-					this._ss.OneClientInfo !== null &&
-					document.getElementById('Client' + this._ss.OneClientInfo.ClientId) !== null &&
-					document.getElementById('Client' + this._ss.OneClientInfo.ClientId) !== undefined
-				) {
-					var elmnt = document.getElementById('Client' + this._ss.OneClientInfo.ClientId);
-					elmnt.scrollIntoView({ block: 'center' });
-				}
-			}, 100);
-		} else {
+		if (!allClientsLS) {
 			this.router.navigate(['login']);
+			return;
 		}
+
+		this.AllClientsSearch = decompress(allClientsLS);
+		this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
+
+		if (allHovotLS) {
+			const hovot: HovotHeaders[] = JSON.parse(decompress(allHovotLS));
+			for (const i in hovot) {
+				const clientHov = this.hovotMappedByClientID[hovot[i].DebtCustCode];
+
+				if (!clientHov) {
+					this.hovotMappedByClientID[hovot[i].DebtCustCode] = [];
+				}
+
+				this.hovotMappedByClientID[hovot[i].DebtCustCode].push(hovot[i]);
+			}
+
+			console.log({ hovotMapped: this.hovotMappedByClientID });
+		}
+
+		for (let x = 0; x < this.AllClientsSearch.length; x++) {
+			if (this.AllClientsSearch[x].COD !== 0) {
+				this.AllClients.push(this.AllClientsSearch[x]);
+				this.longestName = Math.max(this.longestName, this.AllClientsSearch[x].Client_Name.length);
+			}
+		}
+
+		setTimeout(() => {
+			this.AllClientsSearch = this.MainAc = this.AllClients;
+		}, 100);
+
+		setTimeout(() => {
+			if (
+				this._ss.OneClientInfo !== null &&
+				document.getElementById('Client' + this._ss.OneClientInfo.ClientId) !== null &&
+				document.getElementById('Client' + this._ss.OneClientInfo.ClientId) !== undefined
+			) {
+				var elmnt = document.getElementById('Client' + this._ss.OneClientInfo.ClientId);
+				elmnt.scrollIntoView({ block: 'center' });
+			}
+		}, 100);
 	}
 
 	displayByLastDateOrCreateDate = true;

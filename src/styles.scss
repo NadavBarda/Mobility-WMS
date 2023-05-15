@@ -1785,3 +1785,17 @@ snack-bar-container.snack-bar {
     }
   }
 }
+
+.whatsapp-icon{
+
+    position: fixed;
+    bottom: 1em;
+    left: 1em;
+    width:65px;
+    z-index: 1;
+    transition:all .2s;
+
+    &-moved{
+      bottom:6em;
+    }
+}

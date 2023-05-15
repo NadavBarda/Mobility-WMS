@@ -172,18 +172,23 @@ export class LoginComponent implements OnInit {
 							return;
 						}
 
-						if (this._ss.CustomerInformation.NeedsPasswordFromMobility === '1') {
+						if (this._ss.CustomerInformation.NeedsPasswordFromMobility === '1' && verifiedUser.Admin && !verifiedUser.Admin.includes('b2b') && !verifiedUser.Admin.includes('Catalog')) {
 							const pass = prompt('יש צורך בסיסמה נוספת. אנא צור קשר עם חברת מוביליטי ');
 							const getPass = await this._util.getPasswordPIN(agentIdInput, customerNumberInput, 1, Password.generateLoginPassword, 6);
-							console.log({ getPass, pass });
+
 							if (getPass !== pass) {
 								this.Loading = false;
-
-								console.log(typeof getPass, typeof pass);
 
 								alert('סיסמה שגויה');
 								return;
 							}
+						}
+
+						const hasWhatsappNumber = this._ss.CustomerInformation?.WhatsappB2BL && this._ss.CustomerInformation.WhatsappB2BL !== '0' && verifiedUser.Admin.includes('b2bL');
+
+						this._ss.hasWhatsappIcon$.next(hasWhatsappNumber);
+						if (hasWhatsappNumber) {
+							this._ss.whatsappNumber$.next(this._ss.CustomerInformation.WhatsappB2BL);
 						}
 
 						localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));

@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { DateAdapter } from '@angular/material/core';
 import { Title } from '@angular/platform-browser';
-import { NavigationEnd, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { filter, fromEvent, merge } from 'rxjs';
 import { environment } from 'src/environments/environment';
@@ -11,13 +11,16 @@ import { StoreService } from './services/store.service';
 @Component({
 	selector: 'app-root',
 	styles: [''],
-	template: `<router-outlet></router-outlet>`,
+	template: `<router-outlet></router-outlet>
+		<a href="https://wa.me/{{ _ss.whatsappNumber$ | async | unformatPhoneNumber }}" *ngIf="_ss.hasWhatsappIcon$ | async" target="_blank" rel="noopener noreferrer">
+			<img src="/assets/images/client-profile/whatsapp-icon.svg" class="whatsapp-icon" alt="image" [ngClass]="{ 'whatsapp-icon-moved': ['/clients', '/branches-lookup'].includes(_router.url) }" />
+		</a> `,
 })
 export class AppComponent implements OnInit {
 	router$;
 	historyChange$;
 
-	constructor(private _title: Title, private _ss: StoreService, private _router: Router) {}
+	constructor(private _title: Title, public _ss: StoreService, public _router: Router) {}
 
 	ngOnInit() {
 		if (!this._ss.CustomerInformation) {
