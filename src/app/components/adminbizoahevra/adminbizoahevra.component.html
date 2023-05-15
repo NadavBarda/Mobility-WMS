@@ -47,7 +47,7 @@
 				</form>
 			</div> -->
 
-			<div class="flex-row" *ngIf="!loading" style="position: relative">
+			<div class="flex-row" [ngClass]="{ hidden: openedCompanyIndex === null && First }" *ngIf="!loading">
 				<div class="box" style="position: absolute; left: 0">
 					<button mat-raised-button *ngIf="windowWidth > 768 && !First" (click)="downloadCSV()">
 						<img src="../../../assets/images/export-excel-48.png" />

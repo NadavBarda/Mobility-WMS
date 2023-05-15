@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams, HttpParamsOptions } from '@angular/common/http';
 import { environment } from '../../environments/environment';
-import { Observable, Subscription } from 'rxjs';
+import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { AllProducts, AllGroupDiscounts, CustItemSales, CustomerInformationMobility, MlayRes, SQLError, SQLResponse, Submanagers, Users } from '../Interfaces/map-all-interfaces';
 import { SQLErrorObject } from '../Interfaces/sqlerror';
 import { catchError, timeout } from 'rxjs/operators';
@@ -17,7 +17,7 @@ import { specialPostBody, specialPatchBodyEdit, Special } from './../Interfaces/
 import { GroupSales } from '../components/group-sales-all/GroupSales';
 import { ClientGoals } from '../Interfaces/goals';
 import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
-import { LoginUser } from '../Interfaces/users';
+import { AdminTypes, LoginUser } from '../Interfaces/users';
 import { Alert, AlertPostBody } from '../Interfaces/alerts';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
@@ -84,7 +84,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V633.1';
+	VersionNumber = 'V633.2';
 
 	SaveTeudotDohot = null;
 
@@ -186,6 +186,11 @@ export class StoreService {
 	blockPaths = {};
 
 	duplicatedTeudaAndCleanupForFilter = false;
+
+	Admin: AdminTypes | null = localStorage.getItem('Admin') as null | AdminTypes;
+
+	hasWhatsappIcon$ = new BehaviorSubject<boolean>(this.CustomerInformation?.WhatsappB2BL && this.CustomerInformation.WhatsappB2BL !== '0' && this.Admin && this.Admin.includes('b2bL'));
+	whatsappNumber$ = new BehaviorSubject<string | undefined>(this.CustomerInformation?.WhatsappB2BL);
 
 	// use instead of sending query on back from client-hovot
 	copyOfAllClientsFromDohotLekohotHovotAdmin;

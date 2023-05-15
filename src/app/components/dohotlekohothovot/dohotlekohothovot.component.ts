@@ -6,6 +6,7 @@ import { compress, decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
 import { BehaviorSubject, catchError, from, map, mergeMap, of, Subject, takeUntil } from 'rxjs';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
+import { HovotHeaders } from 'src/app/Interfaces/hovot-headers';
 
 @Component({
 	selector: 'app-dohotlekohothovot',
@@ -60,6 +61,20 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	dropdownList: Users[] = [];
 	dropdownSettings: IDropdownSettings = {};
 
+	isPopupOpen = false;
+
+	selectedClient;
+	isLoadingPopup = false;
+
+	hovotMappedByClientID: { [key: string]: HovotHeaders[] } = {};
+
+	OneClientHovot: any[] = [];
+	OneClientHovotLdt: any[] = [];
+	OneClientHovotDisplay$ = new BehaviorSubject<any[]>([]);
+
+	debtDateValue = 0;
+	debtDateControl = new FormControl<0 | 1>(0);
+
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -92,7 +107,12 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		const [UserName, AgentId, AllClients] = [localStorage.getItem('UserName'), localStorage.getItem('AgentId'), localStorage.getItem('AllClients')];
+		const [UserName, AgentId, AllClients, allHovotLS] = [
+			localStorage.getItem('UserName'),
+			localStorage.getItem('AgentId'),
+			localStorage.getItem('AllClients'),
+			localStorage.getItem('AllHovotHeaders'),
+		];
 
 		if (UserName === null || AgentId === null || AllClients === null) {
 			this.router.navigate(['login']);
@@ -101,7 +121,27 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		this._ss.UserNameConnected = UserName;
 		this._ss.AgentIdConnected = AgentId;
 
+		if (!AllClients) {
+			this.router.navigate(['login']);
+			return;
+		}
+
 		this.AllClients = JSON.parse(decompress(AllClients));
+
+		if (allHovotLS) {
+			const hovot: HovotHeaders[] = JSON.parse(decompress(allHovotLS));
+			for (const i in hovot) {
+				const clientHov = this.hovotMappedByClientID[hovot[i].DebtCustCode];
+
+				if (!clientHov) {
+					this.hovotMappedByClientID[hovot[i].DebtCustCode] = [];
+				}
+
+				this.hovotMappedByClientID[hovot[i].DebtCustCode].push(hovot[i]);
+			}
+
+			console.log({ hovotMapped: this.hovotMappedByClientID });
+		}
 
 		this.dropdownSettings = {
 			idField: 'AgentID',
@@ -110,6 +150,18 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 			unSelectAllText: 'הוצא סימון',
 			itemsShowLimit: 1,
 		};
+
+		this.debtDateControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
+			next: val => {
+				// if 0
+				if (!val) {
+					this.OneClientHovotDisplay$.next(this.OneClientHovot);
+					return;
+				}
+
+				this.OneClientHovotDisplay$.next(this.OneClientHovotLdt);
+			},
+		});
 
 		if (this.isAdmin) {
 			this.AllClients = this.AllClients.map(client => ({ ...client, agent: [] }));
@@ -121,7 +173,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 			this.AllClients =
 				this.AllClients.filter(client => {
 					if (client.COD != 0) {
-						// Hijack loop
+						// Hijack loop to get longest name
 						this.longestName = Math.max(this.longestName, client.Client_Name.length);
 						return true;
 					}
@@ -277,6 +329,50 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 				this.router.navigate(['client-hovot']);
 			}
 		});
+	}
+
+	handleOpenPopup(e: Event, client) {
+		if (e.target instanceof HTMLTableCellElement) {
+			document.body.classList.add('no-scroll');
+
+			this.isLoadingPopup = this.isPopupOpen = true;
+			this.selectedClient = client;
+			const { ClientId } = client;
+			e.stopImmediatePropagation();
+
+			this._ss.HovotByMonth(1, ClientId).subscribe((res: any) => {
+				this.isLoadingPopup = false;
+
+				this.OneClientHovot = res.recordset;
+				this.debtDateControl.setValue(0);
+			});
+
+			const relevantClient = this.hovotMappedByClientID[ClientId] ?? [];
+
+			const obj = relevantClient.reduce((prev, curr) => {
+				const year = new Date(curr.DebtDocCreateDate).getFullYear();
+				const month = new Date(curr.DebtDocCreateDate).getMonth() + 1;
+
+				if (!prev[year + '-' + month]) {
+					prev[year + '-' + month] = { tot: 0 };
+				}
+
+				prev[year + '-' + month].tot += curr.DebtDocOpenToPay;
+
+				return prev;
+			}, {});
+
+			const ob2 = Object.entries(obj).map((entry: any) => ({ yymm: entry[0], tot: entry[1].tot }));
+
+			this.OneClientHovotLdt = ob2;
+
+			this.OneClientHovotDisplay$.next(this.OneClientHovotLdt);
+		}
+	}
+
+	handleClosePopup() {
+		this.isPopupOpen = false;
+		document.body.classList.remove('no-scroll');
 	}
 
 	sortArr = [true, false, false];
