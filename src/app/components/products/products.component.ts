@@ -5040,21 +5040,27 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}, 50);
 		} else {
 			setTimeout(() => {
+				let el: HTMLElement | undefined;
+
 				if (number === 0) {
+					let el;
 					if (this.testpop[0].qt === 0 || this.testpop[0].qt === 3) {
-						document.getElementById('Yehidot' + ProductId).focus();
+						el = document.getElementById('Yehidot' + ProductId);
 					} else {
-						document.getElementById('Arizot' + ProductId).focus();
+						el = document.getElementById('Arizot' + ProductId);
 					}
+					if (el) el.focus();
 				}
 
 				if (number === 1) {
-					document.getElementById('Yehidot' + ProductId).focus();
+					el = document.getElementById('Yehidot' + ProductId);
 				}
 
 				if (number === 2) {
-					document.getElementById('Arizot' + ProductId).focus();
+					el = document.getElementById('Arizot' + ProductId);
 				}
+
+				if (el) el.focus();
 
 				this.GeneralFunction();
 			}, 50);

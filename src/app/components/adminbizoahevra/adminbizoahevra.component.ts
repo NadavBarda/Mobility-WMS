@@ -201,9 +201,10 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		let t = this._ss.CustomerInformation.CustChange3 == '1' || this._ss.CustomerInformation.YaadAgents == '1';
 
 		if (mode === 'agentsSalesAll') {
-			const arr = this.AgentsSalesAll.filter(sale => !sale.isMonth);
+			const byMonth = this.openedCompanyIndex !== null;
+			const arr = this.AgentsSalesAll.filter(sale => (byMonth ? sale.isMonth : !sale.isMonth));
 			this.displayTotal$.next(arr.reduce((p, c) => p + (c.tot ?? c.Tot), 0));
-			this.displayAverage$.next(arr.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / arr.length);
+			this.displayAverage$.next(arr.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / (byMonth ? new Date().getMonth() + 1 : arr.length));
 			return;
 		}
 
@@ -784,8 +785,8 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 						arr = arr.map((sales, i) => ({
 							...sales,
-							tot: (sales?.tot || 0) + (partialResults.recordset ? partialResults.recordset[i]?.tot || 0 : 0),
-							ltot: (sales?.ltot || 0) + (partialResults.recordset ? partialResults.recordset[i]?.ltot || 0 : 0),
+							tot: (sales.tot || 0) + (partialResults.recordset ? partialResults.recordset[i]?.tot || 0 : 0),
+							ltot: (sales.ltot || 0) + (partialResults.recordset ? partialResults.recordset[i]?.ltot || 0 : 0),
 						}));
 					},
 					complete: () => {
@@ -795,6 +796,8 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 						this.Loading = false;
 						this.openedCompanyIndex = i;
 						this.isClosed = !this.isClosed;
+
+						this.refreshSubjects('agentsSalesAll');
 
 						console.log(this.monthOriginalRes);
 					},

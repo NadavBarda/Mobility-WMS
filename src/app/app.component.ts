@@ -46,7 +46,7 @@ export class AppComponent implements OnInit {
 			this._title.setTitle(environment.production ? 'Mobility' : 'Localhost');
 		}
 
-		this.router$ = this._router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(ev => {
+		this.router$ = this._router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(() => {
 			document.body.classList.remove('no-scroll');
 
 			window.scrollTo(0, 0);
