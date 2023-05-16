@@ -119,7 +119,7 @@
 					<tr *ngFor="let ac of AllClients; trackBy: trackBy" style="cursor: pointer" id="Client{{ ac.ClientId }}">
 						<td class="report-table__table-body-name" style="text-align: center; vertical-align: baseline; padding: 1em" (click)="handleOpenPopup($event, ac)">
 							{{ ac.Client_Name + ' - ' + ac.ClientId }}<span style="position: absolute; bottom: 0.5rem; right: 1rem">{{ ac | debtParameter }}</span>
-							<div class="left" style="position: absolute; bottom: 0.5rem; left: 1rem" (click)="navigateToHovot($event, ac.ClientId, ac.company)" >
+							<div class="left" style="position: absolute; bottom: 0.5rem; left: 1rem" (click)="navigateToHovot($event, ac.ClientId, ac.company)">
 								<span> חוב: </span>
 								<span [style.fontWeight]="ac.COD < 0 ? '700' : null" [style.color]="ac.COD < 0 ? 'red' : null" dir="ltr">{{ ac.COD | number : '1.0-2' }}</span>
 							</div>
@@ -233,7 +233,7 @@
 			<ng-container *ngIf="!isLoadingPopup; else loadingBlock">
 				<div class="popup-row"><span class="bold">תקופה</span> <span class="bold">סה"כ</span></div>
 				<div class="popup-row" *ngFor="let debt of OneClientHovotDisplay$ | async">
-					<span>{{ debt.yymm }}</span>
+					<span>{{ debt.yymm ? debt.yymm.replace('-', ' - ') : 0 }}</span>
 					<span [style.fontWeight]="debt.tot < 0 ? '700' : null" [style.color]="debt.tot < 0 ? 'red' : null" dir="ltr">{{ debt.tot | number : '1.0-2' }}</span>
 				</div>
 				<!-- <div class="popup-row">
