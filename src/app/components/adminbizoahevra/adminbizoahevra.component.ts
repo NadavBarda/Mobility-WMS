@@ -302,7 +302,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 					return;
 				}
 
-				this.agentsFromV_Users = res.recordset;
+				this.agentsFromV_Users = res.recordset.filter(ag => !ag.Admin.includes('b2b'));
 			});
 		}
 
@@ -557,7 +557,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 					return {
 						AgentCode,
 						AgentName,
-						CompanyName: this.ShowCompanys.find(c => c.Company === cm).CompanyName,
+						CompanyName: this.ShowCompanys.find(c => c.Company === cm)?.CompanyName,
 						total: Tot,
 						lastYearTotal: Ltot,
 						currentYearGoal: Yaad2 || Yaad || 0,
@@ -757,7 +757,6 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		e.stopPropagation();
 		if (this.isClosed) {
 			if (this.hasAgentsGoals) {
-				console.log(this.agentResponseWithGoals);
 				this.populateFirstPageMonthsFromGoalsResponse(i, company);
 				return;
 			}
@@ -835,11 +834,13 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		this.Loading = false;
 		this.openedCompanyIndex = i;
 		this.isClosed = !this.isClosed;
+		this.refreshSubjects('agentsSalesAll');
 	}
 
 	generateGoalsArr(company, val: 'values' | 'object'): any[] {
+		console.log(this.agentResponseWithGoals);
 		const obj = this.agentResponseWithGoals.reduce((prev, curr) => {
-			if (curr.cm !== company) return prev;
+			if (curr.cm != null && curr.cm !== company) return prev;
 
 			if (!prev[curr.AgentCode]) {
 				prev[curr.AgentCode] = [];

@@ -1,5 +1,5 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { Router } from '@angular/router';
@@ -16,7 +16,7 @@ type filterType = {
 	templateUrl: './branches-lookup.component.html',
 	styleUrls: ['./branches-lookup.component.scss'],
 })
-export class BranchesLookupComponent implements OnInit, OnChanges {
+export class BranchesLookupComponent implements OnInit, OnChanges, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	@Input() searchString: string | null;
@@ -104,11 +104,15 @@ export class BranchesLookupComponent implements OnInit, OnChanges {
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
+		console.log(this._ss.AgentIdConnected);
+
 		this._ss.getBranches().subscribe({
 			next: (res: any) => {
-				this.AllClients = res.recordset;
+				this.AllClients = res.recordset.filter(cl => cl.clientid === (this._ss.AgentIdConnected || '').replaceAll(/\D/g, ''));
 				this.AllClients$.next(this.AllClients);
 				this.Loading = false;
+
+				// console.log('total branches: ', this.AllClients.length);
 			},
 			error: err => {
 				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
