@@ -1,7 +1,5 @@
-
-
 .example-viewport {
-	height: 110%;
+	height: calc(100vh - 186px);
 	width: 99%;
 	margin: auto;
 	position: absolute;
@@ -20,7 +18,7 @@
 		border-radius: 10px;
 	}
 	&.override-height {
-		height: 66vh;
+		height: calc(100vh - 210px);
 	}
 }
 
