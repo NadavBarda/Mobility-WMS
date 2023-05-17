@@ -115,6 +115,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 			},
 			err => {
 				this.location = err.message;
+				console.log(err);
 			},
 			{ enableHighAccuracy: true, timeout: 10000 },
 		);
@@ -169,6 +170,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 					// Detect code function
 					const detectCode = () => {
 						// Start detecting codes on to the video element
+						if (!('detect' in barcodeDetector) || !this.video || this.video.paused) return;
 						barcodeDetector
 							.detect(this.video)
 							.then(codes => {
