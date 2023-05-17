@@ -15,7 +15,7 @@ import { text } from 'src/app/Pipes/msg-type-text.pipe';
 import { AlertService } from 'src/app/services/alert.service';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 
-type MsgText = typeof text[1] | typeof text[2];
+type MsgText = typeof text[number];
 
 @Component({
 	selector: 'app-alert-manager',
@@ -42,7 +42,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	destroy$: Subject<void> = new Subject();
 
-	msgTypes: MsgText[] = text.slice(1, 3);
+	msgTypes: MsgText[] = text.filter(t => t.text);
 
 	// clients = new FormControl<string[]>([],Validators.required);
 	// products = new FormControl<Product | string>('');
@@ -61,7 +61,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	multiCompany = false;
 
 	form = this._fb.nonNullable.group({
-		MsgType: [<MsgType>'1', Validators.required],
+		MsgType: [<MsgType>this.msgTypes[0].val, Validators.required],
 		Msg: ['', Validators.required],
 		Active: this.alertStatusControl,
 		// Company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
@@ -90,7 +90,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	// });
 
 	ngOnInit(): void {
-		console.log(this.msgTypes);
 		this._date.setLocale('he-il');
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {

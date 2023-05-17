@@ -131,7 +131,7 @@
 }
 
 .report-table__table td {
-	height: 80px;
+	height: 120px;
 	border-bottom: 1px solid black;
 	position: relative;
 }
@@ -631,8 +631,11 @@
 }
 
 .fixed-header .box {
-	// border-right: 1px solid #ddd;
 	padding: 1em;
+
+	// &.number ~ .number{
+	// 	border-right: 2px solid var(--main-color-alpha);
+	// }
 }
 
 .fixed-header .box form {
