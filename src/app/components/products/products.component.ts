@@ -2502,6 +2502,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
+			this._alert.handleAlertLogic(MsgType.moveToTeudaScreen);
+
 			this.router.navigate(['teuda']);
 		} else {
 			this.ShowMainTeudaIcon = true;
@@ -5003,7 +5005,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (this.isCatalogAgent) number = null;
 
-		this._alert.handleAlertLogic(MsgType.productPopupOpen);
+		// this._alert.handleAlertLogic(MsgType.productPopupOpen);
 
 		this.showHideProductDetailPopup(true);
 

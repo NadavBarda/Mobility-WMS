@@ -16,10 +16,12 @@ export type Alert = {
 export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {}
 
 export enum MsgType {
-	empty = '0',
+	// empty = '0',
 	enterProducts = '1',
 	afterUpdateLocal = '2',
-	productPopupOpen = '3',
-	clientCard = '4',
-	immediatePush = '5',
+	moveToTeudaScreen = '3',
+	// productPopupOpen = '4',
+	// clientCard = '5',
+	// immediatePush = '6',
+	enterProductsFromHour = '7',
 }
