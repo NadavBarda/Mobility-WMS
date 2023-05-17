@@ -55,6 +55,13 @@ import { WindowWithBarcodeDetector } from 'src/app/Interfaces/window-with-barcod
 	styleUrls: ['./developer-info.component.scss'],
 })
 export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy {
+	constructor(
+		public platform: Platform,
+		private readonly geolocation$: GeolocationService,
+		private readonly domSanitizer: DomSanitizer,
+		private readonly changeDetectorRef: ChangeDetectorRef, // public _idb: IndexedDBService,
+	) {}
+
 	supportedInputTypes = Array.from(getSupportedInputTypes()).join(', ');
 	supportsPassiveEventListeners = supportsPassiveEventListeners();
 	supportsScrollBehavior = supportsScrollBehavior();
@@ -86,13 +93,6 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 
 	count = 0;
 
-	constructor(
-		public platform: Platform,
-		private readonly geolocation$: GeolocationService,
-		private readonly domSanitizer: DomSanitizer,
-		private readonly changeDetectorRef: ChangeDetectorRef, // public _idb: IndexedDBService,
-	) {}
-
 	async ngOnInit() {
 		// from(this.entries$)
 		// 	.pipe(take(1))
@@ -105,20 +105,48 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		// 		},
 		// 	});
 
-		navigator.geolocation.getCurrentPosition(
-			pos => {
-				this.location = {
-					latitude: pos.coords.latitude,
-					longitude: pos.coords.longitude,
-				};
-				console.log(pos);
-			},
-			err => {
-				this.location = err.message;
-				console.log(err);
-			},
-			{ enableHighAccuracy: true, timeout: 10000 },
-		);
+		if (!navigator || !navigator.geolocation || !navigator.geolocation.getCurrentPosition) {
+			let str = '';
+
+			if (!navigator) {
+				alert('no navigator object detected');
+			} else if (!navigator.geolocation) {
+				alert('no geolocation object detected');
+			} else if (!navigator.geolocation.getCurrentPosition) {
+				alert(' cant get current position with function');
+			}
+		} else {
+			navigator.geolocation.getCurrentPosition(
+				pos => {
+					this.location = {
+						latitude: pos.coords.latitude,
+						longitude: pos.coords.longitude,
+					};
+					console.log(pos);
+				},
+				err => {
+					this.location = err.message;
+					let msg = 'unknown error';
+					switch (err.code) {
+						case err.PERMISSION_DENIED:
+							msg = 'permission denied';
+							break;
+						case err.POSITION_UNAVAILABLE:
+							msg = 'couldnt get position';
+							break;
+						case err.TIMEOUT:
+							msg = 'position request timed out';
+							break;
+
+						default:
+							break;
+					}
+					console.log(err);
+					alert(msg);
+				},
+				{ enableHighAccuracy: true, timeout: 10000 },
+			);
+		}
 
 		if (this.videoElement) this.video = this.videoElement.nativeElement;
 		const results = document.querySelector('#results') as HTMLDivElement;
@@ -237,8 +265,10 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 				this.changeDetectorRef.markForCheck();
 			},
 			error => {
+				console.log(error);
 				this.error = error;
 				this.changeDetectorRef.markForCheck();
+				alert(error.message);
 			},
 		);
 	}
