@@ -50,7 +50,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	Groups;
 	AllOrder = [];
 	TotalSumOAllOrder = 0;
-	ChoosenSection = 'כל המוצרים';
+	ChoosenSection = 'מוצרים';
 	SearchProductInAllProducts = false;
 	SaveSectionSearch = [];
 	SaveSectionSearchOnlySpecPricessOrderByDate = [];
@@ -166,7 +166,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	@ViewChild('videoElement') videoElement: ElementRef<HTMLVideoElement>;
 	video: HTMLVideoElement;
 	mediaStream: MediaStream;
-	detectedCode = [];
+	detectedCode = '';
 	intervalID;
 
 	// Template Variables
@@ -1728,6 +1728,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.destory$.complete();
 
 		this.cleanupOrFilterOrder();
+
+		if (this.mediaStream) {
+			for (const track of this.mediaStream.getTracks()) {
+				this.mediaStream.removeTrack(track);
+			}
+		}
+		if (this.video) {
+			this.video.srcObject = null;
+			this.video.pause();
+		}
+
+		if (this.intervalID) {
+			clearInterval(this.intervalID);
+		}
 	}
 
 	assignAllVariableValuesInsideNgOnInit() {
@@ -2648,7 +2662,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.showHideSortBlock(false);
 		this.AllProducts = [];
 		this.SearchProductInAllProducts = false;
-		this.ChoosenSection = 'כל המוצרים';
+		this.ChoosenSection = 'מוצרים';
 
 		this.FormReset();
 
@@ -3004,7 +3018,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.showHideSortBlock(false);
 
 		this.SearchProductInAllProducts = false;
-		this.ChoosenSection = 'כל המוצרים';
+		this.ChoosenSection = 'מוצרים';
 		this.AllProducts = [];
 		this.FormReset();
 
@@ -4553,6 +4567,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			if (productInExistingOrder?.TeudaQuantity > 0) {
 				productInExistingOrder.TeudaQuantity -= 1;
+				productInExistingOrder.TeudaQuantity = Math.max(productInExistingOrder.TeudaQuantity, 0)
 				productInExistingOrder.YehidotPrice = productInExistingOrder.TeudaQuantity * productInExistingOrder.Price;
 
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
@@ -4675,6 +4690,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		order.TeudaPackQuantity -= 1;
+		order.TeudaPackQuantity = Math.max(order.TeudaPackQuantity, 0);
 		order.ArizotPrice = order.TeudaPackQuantity * ItemPack * order.Price;
 
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
@@ -4740,18 +4756,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const yehidotInput = this.form.controls['Yehidot'];
 			const arizotInput = this.form.controls['Arizot'];
 
-			if (isNaN(yehidotInput.value) || yehidotInput.value < 0) {
+			if ((isNaN(yehidotInput.value) || yehidotInput.value < 0) && yehidotInput.value !== '.') {
 				yehidotInput.reset(0);
 				return;
 			}
 
+			console.log('not nan');
+
 			const str = yehidotInput.value + '';
 
-			if (str && str.split('.')[1] !== undefined && str.split('.')[1].length > 3) {
+			if (str && str !== '.' && str.split('.')[1] !== undefined && str.split('.')[1].length > 3) {
 				yehidotInput.reset(Number(str.split('.')[0] + '.' + str.split('.')[1].slice(0, 3)));
 				return;
 			}
 
+			console.log('passed split');
 			const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88;
 
 			let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
@@ -6556,6 +6575,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				.getUserMedia(constraints)
 				.then(async stream => {
 					this.video.srcObject = stream;
+					this.video.play();
 
 					this.mediaStream = stream;
 
@@ -6574,36 +6594,38 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					const barcodeDetector = new window.BarcodeDetector({ formats });
 
 					// Detect code function
-					const detectCode = () => {
-						// Start detecting codes on to the video element
-						barcodeDetector
-							.detect(this.video)
-							.then((codes: DetectedBarcode[] = []) => {
-								// If no codes exit function
-								if (codes.length === 0) return;
-								if (this.detectedCode) {
-									return;
-								}
+					const detectCode = async () => {
+						if (!('detect' in barcodeDetector) || !this.video || this.video.paused) {
 
-								for (const barcode of codes) {
-									this.form.controls['SearchOptions'].setValue(barcode.rawValue);
-								}
+							return;
+						}
 
-								this.handleBarcodePopupClose();
-							})
-							.catch(err => {
-								// Log an error if one happens
-								console.error(err);
-								this.handleBarcodePopupClose();
-							});
+						if (this.detectedCode?.length) {
+							return;
+						}
+
+						try {
+							const codes = await barcodeDetector.detect(this.video);
+							if (!codes?.length) return;
+
+							for (const barcode of codes) {
+								this.form.controls['ProductSearch'].setValue(barcode.rawValue);
+								this.detectedCode = barcode.rawValue;
+							}
+							this.SearchProducts();
+						} catch (error) {
+							console.error(error);
+						}
+
+						this.handleBarcodePopupClose();
 					};
 
-					this.intervalID = setInterval(detectCode, 100);
+					this.intervalID = setInterval(detectCode, 200);
+					console.log('interval set');
 				})
 				.catch(err => {
 					this.supportsVideo = false;
-					console.log(err);
-					alert(err);
+					alert('יש לאפשר גישה למצלמה כדי להפעיל סורק ברקוד');
 					this.handleBarcodePopupClose();
 				});
 		}, 0);
@@ -6620,8 +6642,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.video.pause();
 		}
 
-		if (this.intervalID) {
-			clearInterval(this.intervalID);
+		clearInterval(this.intervalID);
+
+
+		if (this.detectedCode) {
+			this.detectedCode = '';
 		}
 
 		this.isBarcodePopupOpen = false;
