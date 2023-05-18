@@ -14,7 +14,7 @@ import { Order } from 'src/app/Interfaces/order';
 export class DailyreporteachComponent implements OnInit {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
-	public TeudotDetailsEach = this._ss.TeudotDetailsEach || [];
+	public TeudotDetailsEach = this._ss.TeudotDetailsEach || [{ Client_Name: '' }];
 
 	public AllOrder = [];
 

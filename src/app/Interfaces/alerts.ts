@@ -20,8 +20,8 @@ export enum MsgType {
 	enterProducts = '1',
 	afterUpdateLocal = '2',
 	moveToTeudaScreen = '3',
-	// productPopupOpen = '4',
-	// clientCard = '5',
+	// clientCard = '4',
+	// productPopupOpen = '5',
 	// immediatePush = '6',
 	enterProductsFromHour = '7',
 }

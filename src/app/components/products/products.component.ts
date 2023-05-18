@@ -43,14 +43,34 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _alert: AlertService,
 	) {}
 
-	form: FormGroup;
+	form = this._fb.group({
+		ProductSearch: ['', Validators.required],
+		SectionSearch: ['', Validators.required],
+		Yehidot: [<string | number | null>'', Validators.required],
+		Arizot: [<string | number | null>'', Validators.required],
+		ChangePrice: [<string | number | null>'', Validators.required],
+		ChangeBasePrice: [<string | number | null>'', Validators.required],
+		ChangeDiscount: [<string | number | null>'', Validators.required],
+		HearaForProduct: ['', Validators.required],
+		Bonus: [<string | number | null>'', Validators.required],
+		BonusArizot: ['', Validators.required],
+		ExtraSearch: ['', Validators.required],
+		NewProductAdd: [<string | number | null>'', Validators.required],
+		NewProductAddKamot: [<string | number | null>'', Validators.required],
+		NewProductAddArizot: [<string | number | null>'', Validators.required],
+		NewProductAddPrice: [<string | number | null>'', Validators.required],
+		NewProductAddHeara: ['', Validators.required],
+		SearchOptions: [<ReturnType<typeof this.returnSearchOptionInitialSelected>>this.returnSearchOptionInitialSelected(), Validators.required],
+		NewProductAddPriceAhuz: [<string | number | null>'', Validators.required],
+		ItemPackInput: [<string | number | null>'', Validators.required],
+	});
 	AllProductsSearch = [];
 	AllProducts = [];
 	SearchErrorPop;
 	Groups;
 	AllOrder = [];
 	TotalSumOAllOrder = 0;
-	ChoosenSection = 'כל המוצרים';
+	ChoosenSection = 'מוצרים';
 	SearchProductInAllProducts = false;
 	SaveSectionSearch = [];
 	SaveSectionSearchOnlySpecPricessOrderByDate = [];
@@ -166,7 +186,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	@ViewChild('videoElement') videoElement: ElementRef<HTMLVideoElement>;
 	video: HTMLVideoElement;
 	mediaStream: MediaStream;
-	detectedCode = [];
+	detectedCode = '';
 	intervalID;
 
 	// Template Variables
@@ -190,28 +210,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.performance.push({ name: 'products', time: performance.now() });
 
 		this.assignAllVariableValuesInsideNgOnInit();
-
-		this.form = this._fb.group({
-			ProductSearch: ['', Validators.required],
-			SectionSearch: ['', Validators.required],
-			Yehidot: ['', Validators.required],
-			Arizot: ['', Validators.required],
-			ChangePrice: ['', Validators.required],
-			ChangeBasePrice: ['', Validators.required],
-			ChangeDiscount: ['', Validators.required],
-			HearaForProduct: ['', Validators.required],
-			Bonus: ['', Validators.required],
-			BonusArizot: ['', Validators.required],
-			ExtraSearch: ['', Validators.required],
-			NewProductAdd: ['', Validators.required],
-			NewProductAddKamot: ['', Validators.required],
-			NewProductAddArizot: ['', Validators.required],
-			NewProductAddPrice: ['', Validators.required],
-			NewProductAddHeara: ['', Validators.required],
-			SearchOptions: [this.returnSearchOptionInitialSelected(), Validators.required],
-			NewProductAddPriceAhuz: ['', Validators.required],
-			ItemPackInput: ['', Validators.required],
-		});
 
 		this._ss.BackFromClientCard = false;
 
@@ -1728,6 +1726,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.destory$.complete();
 
 		this.cleanupOrFilterOrder();
+
+		if (this.mediaStream) {
+			for (const track of this.mediaStream.getTracks()) {
+				this.mediaStream.removeTrack(track);
+			}
+		}
+		if (this.video) {
+			this.video.srcObject = null;
+			this.video.pause();
+		}
+
+		if (this.intervalID) {
+			clearInterval(this.intervalID);
+		}
 	}
 
 	assignAllVariableValuesInsideNgOnInit() {
@@ -2648,7 +2660,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.showHideSortBlock(false);
 		this.AllProducts = [];
 		this.SearchProductInAllProducts = false;
-		this.ChoosenSection = 'כל המוצרים';
+		this.ChoosenSection = 'מוצרים';
 
 		this.FormReset();
 
@@ -3004,7 +3016,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.showHideSortBlock(false);
 
 		this.SearchProductInAllProducts = false;
-		this.ChoosenSection = 'כל המוצרים';
+		this.ChoosenSection = 'מוצרים';
 		this.AllProducts = [];
 		this.FormReset();
 
@@ -3526,13 +3538,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const randomNumber = Math.round(range.min + Math.random() * delta);
 
-		this.AddAhuz = this.form.controls['NewProductAddPriceAhuz'].value || 0;
+		this.AddAhuz = +this.form.controls['NewProductAddPriceAhuz'].value || 0;
 
-		this.AddArizot = this.form.controls['NewProductAddArizot'].value || 0;
+		this.AddArizot = +this.form.controls['NewProductAddArizot'].value || 0;
 
-		this.AddPrice = this.form.controls['NewProductAddPrice'].value || 0;
+		this.AddPrice = +this.form.controls['NewProductAddPrice'].value || 0;
 
-		this.AddKamot = this.form.controls['NewProductAddKamot'].value || 0;
+		this.AddKamot = +this.form.controls['NewProductAddKamot'].value || 0;
 
 		setTimeout(() => {
 			this.PriceAhozTotal = this.AddPrice * this.AddAhuz;
@@ -3541,7 +3553,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			const overwrite = {
 				ProductId: JSON.stringify(randomNumber) + '12345',
-				Product_Name: this.form.controls['NewProductAdd'].value || Product_Name,
+				Product_Name: String(this.form.controls['NewProductAdd'].value || Product_Name),
 				Price: this.HelpCantChangeAdd,
 				TeudaQuantity: this.AddKamot,
 				TeudaPackQuantity: this.AddArizot,
@@ -3551,7 +3563,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				ChangePrice: this.HelpCantChangeAdd,
 				ChangeDiscount: this.AddAhuz,
 				Duplicate: ProductId,
-				PriceInInput: this.form.controls['NewProductAddPrice'].value,
+				PriceInInput: +this.form.controls['NewProductAddPrice'].value,
 			};
 
 			const order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
@@ -3726,17 +3738,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const { ShowPrice, Stock, ProductId, Price, ItemPack, MinPrice, BM, BS } = product;
 
 		const changePriceInput = this.form.controls['ChangePrice'];
+		const changePriceInputValueAsNumber = +changePriceInput.value;
 
-		if (changePriceInput.value < 0) {
+		if (changePriceInputValueAsNumber < 0) {
 			changePriceInput.setValue(0);
 		}
 
-		if (this._ss.CustomerInformation.BlockIncreasePrice === '1' && product.ShowPrice && product.ShowPrice < changePriceInput.value) {
+		if (this._ss.CustomerInformation.BlockIncreasePrice === '1' && product.ShowPrice && product.ShowPrice < changePriceInputValueAsNumber) {
 			changePriceInput.setValue(product.ShowPrice);
 		}
 
 		if (Price !== 0) {
-			this.dis = 1 - changePriceInput.value / ShowPrice;
+			this.dis = 1 - changePriceInputValueAsNumber / ShowPrice;
 			this.ShowDisAhuz = this.dis * 100;
 			this.dis = this.dis * 100;
 		} else {
@@ -3779,16 +3792,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.StockAlert = true;
 			} else {
 				const overwrite = {
-					Price: changePriceInput.value,
-					ChangePrice: changePriceInput.value,
+					Price: changePriceInputValueAsNumber,
+					ChangePrice: changePriceInputValueAsNumber,
 					ChangeDiscount: this.dis,
 					IfChangePriceOrDisc: OrderState.changedPrice,
-					PriceInInput: changePriceInput.value,
+					PriceInInput: changePriceInputValueAsNumber,
 				};
 
 				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
 
-				product.Price = changePriceInput.value;
+				product.Price = changePriceInputValueAsNumber;
 				if (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.DiscountLogic === '2' || this._ss.CustomerInformation.DiscountLogic === '3') {
 					order.ChangeDiscount = this.dis;
 				} else {
@@ -3800,7 +3813,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		} else {
 			if (changePriceInput.value !== null) {
-				if (changePriceInput.value.length === 0 || changePriceInput.value === 0 || changePriceInput.value === '' || changePriceInput.value === undefined || changePriceInput.value === '') {
+				if (changePriceInput.value === 0 || changePriceInput.value === '' || changePriceInput.value === undefined || changePriceInput.value === '') {
 					order.IfChangePriceOrDisc = OrderState.noChangeToProduct;
 					order.ChangePrice = Price;
 					order.ChangeDiscount = 0;
@@ -3818,7 +3831,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 					order.Price = changePriceInput.value;
 
-					product.Price = changePriceInput.value;
+					product.Price = changePriceInputValueAsNumber;
 					order.PriceInInput = changePriceInput.value;
 				}
 
@@ -3854,6 +3867,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const { ShowPrice, Stock, ProductId, Price, ItemPack, MinPrice, BM, BS, basePrice, basePriceInputted } = product;
 
 		const changePriceInput = this.form.controls['ChangePrice'];
+		const changePriceInputValueAsNumber = +changePriceInput.value;
 
 		if (changePriceInput.value < 0) {
 			changePriceInput.setValue(0);
@@ -3907,14 +3921,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.StockAlert = true;
 			} else {
 				const overwrite = {
-					Price: changePriceInput.value,
-					ChangePrice: changePriceInput.value,
+					Price: changePriceInputValueAsNumber,
+					ChangePrice: changePriceInputValueAsNumber,
 					ChangeDiscount: this.dis,
 					IfChangePriceOrDisc: OrderState.changedPrice,
-					PriceInInput: changePriceInput.value,
+					PriceInInput: changePriceInputValueAsNumber,
 				};
 
-				product.Price = overwrite.PriceInInput = changePriceInput.value;
+				product.Price = changePriceInputValueAsNumber;
 
 				if (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.DiscountLogic === '2' || this._ss.CustomerInformation.DiscountLogic === '3') {
 					overwrite.ChangeDiscount = this.dis;
@@ -4079,11 +4093,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 		const { Stock, ProductId, Price, ItemPack, MinPrice, BM, BS, ItemExtra5 } = product;
 
+		const changeDiscountInput = this.form.controls.ChangeDiscount;
+		const changeDiscountInputValueAsNumber = +changeDiscountInput.value;
+
 		this.form.controls['ChangePrice'].reset();
-		if (this.form.controls['ChangeDiscount'].value > 100) {
-			this.form.controls['ChangeDiscount'].setValue(100);
+		if (changeDiscountInputValueAsNumber > 100) {
+			changeDiscountInput.setValue(100);
 		}
-		let PriceAhoz = Price * this.form.controls['ChangeDiscount'].value;
+		let PriceAhoz = Price * changeDiscountInputValueAsNumber;
 		PriceAhoz /= 100;
 		let HelpCantChange = 0;
 		this.dis = HelpCantChange = Price - PriceAhoz;
@@ -4147,7 +4164,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const overwrite = {
 					Price: Price - PriceAhoz,
 					ChangePrice: Price - PriceAhoz,
-					ChangeDiscount: this.form.controls['ChangeDiscount'].value,
+					ChangeDiscount: changeDiscountInputValueAsNumber,
 					IfChangePriceOrDisc: OrderState.changedDiscount,
 				};
 
@@ -4208,11 +4225,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.form.controls['ChangeBasePrice'].reset();
 
 		const changeDiscountInput = this.form.controls['ChangeDiscount'];
+		const changeDiscountInputValueAsNumber = +changeDiscountInput.value;
 
 		if (changeDiscountInput.value > 100) {
 			changeDiscountInput.setValue(100);
 		}
-		let PriceAhoz = Price * changeDiscountInput.value;
+		let PriceAhoz = Price * changeDiscountInputValueAsNumber;
 		PriceAhoz /= 100;
 		let HelpCantChange = 0;
 		this.dis = HelpCantChange = Price - PriceAhoz;
@@ -4276,7 +4294,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const overwrite = {
 					Price: Price - PriceAhoz,
 					ChangePrice: Price - PriceAhoz,
-					ChangeDiscount: changeDiscountInput.value,
+					ChangeDiscount: changeDiscountInputValueAsNumber,
 					IfChangePriceOrDisc: OrderState.changedDiscount,
 				};
 
@@ -4553,6 +4571,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			if (productInExistingOrder?.TeudaQuantity > 0) {
 				productInExistingOrder.TeudaQuantity -= 1;
+				productInExistingOrder.TeudaQuantity = Math.max(productInExistingOrder.TeudaQuantity, 0);
 				productInExistingOrder.YehidotPrice = productInExistingOrder.TeudaQuantity * productInExistingOrder.Price;
 
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
@@ -4675,6 +4694,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		order.TeudaPackQuantity -= 1;
+		order.TeudaPackQuantity = Math.max(order.TeudaPackQuantity, 0);
 		order.ArizotPrice = order.TeudaPackQuantity * ItemPack * order.Price;
 
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
@@ -4732,7 +4752,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 100);
 	}
 
-	YehidotInput(product: Product2) {
+	logThisEvent(e: Event) {
+		console.log(e);
+	}
+
+	YehidotInput(e: Event, product: Product2) {
 		const { Stock, ProductId, Price, ItemPack, qt, BS, ChangeDiscount, ChangePrice, dontTouchPriceOrDiscount } = product;
 
 		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
@@ -4740,10 +4764,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const yehidotInput = this.form.controls['Yehidot'];
 			const arizotInput = this.form.controls['Arizot'];
 
-			if (isNaN(yehidotInput.value) || yehidotInput.value < 0) {
+			if (e instanceof KeyboardEvent && e.key === '.') {
+				return;
+			}
+
+			if (isNaN(+yehidotInput.value) || +yehidotInput.value < 0 || yehidotInput.value === null) {
 				yehidotInput.reset(0);
 				return;
 			}
+
+			const yehidotInputAsNumber = +yehidotInput.value;
 
 			const str = yehidotInput.value + '';
 
@@ -4777,8 +4807,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					const overwrite: AllOrderOverwrites = {
 						ChangePrice: ChangePrice || 0,
 						ChangeDiscount: ChangeDiscount || 0,
-						TeudaQuantity: yehidotInput.value,
-						YehidotPrice: Price * yehidotInput.value,
+						TeudaQuantity: yehidotInputAsNumber,
+						YehidotPrice: Price * yehidotInputAsNumber,
 					};
 					if (dontTouchPriceOrDiscount) {
 						overwrite.dontTouchPriceOrDiscount = true;
@@ -4787,15 +4817,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
 				}
 			} else {
-				const quantitiesCheck = yehidotInput.value + order.TeudaPackQuantity * ItemPack;
+				const quantitiesCheck = yehidotInputAsNumber + order.TeudaPackQuantity * ItemPack;
 
 				if (BS === 1 && (Stock < quantitiesCheck || (isRallyanceWithDoctype88 && +product.ItemExtra5 < quantitiesCheck)) && !this.shouldOverrideAgentProductQuantities) {
 					this.StockAlert = true;
 					yehidotInput.reset();
 					arizotInput.reset();
 				} else {
-					order.TeudaQuantity = yehidotInput.value;
-					order.YehidotPrice = yehidotInput.value * order.Price;
+					order.TeudaQuantity = yehidotInputAsNumber;
+					order.YehidotPrice = yehidotInputAsNumber * order.Price;
 					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 				}
 			}
@@ -4848,11 +4878,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
 			}
 
+			console.log(this.form.controls.Yehidot.value);
+
 			this.GeneralFunction();
 		}
 	}
 
-	ArizotInput(product) {
+	ArizotInput(e: Event, product: Product2) {
 		const { Stock, ProductId, ItemPack, BS, dontTouchPriceOrDiscount } = product;
 
 		const HelpPriceArizot = ItemPack * (product.NetPrice || product.Price);
@@ -4862,10 +4894,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const ArizotInput = this.form.controls['Arizot'];
 		const YehidotInput = this.form.controls['Yehidot'];
 
-		if (isNaN(ArizotInput.value) || ArizotInput.value < 0) {
+		if (e instanceof KeyboardEvent && e.key === '.') {
+			return;
+		}
+
+		if (isNaN(+ArizotInput.value) || ArizotInput.value < 0 || ArizotInput.value === null) {
 			ArizotInput.reset(0);
 			return;
 		}
+
+		const arizotInputValueAsNumber = +ArizotInput.value;
 
 		const str = ArizotInput.value + '';
 
@@ -4879,19 +4917,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (!order) {
 			if (
 				(BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) &&
-				(Stock < ArizotInput.value * ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ArizotInput.value * ItemPack))
+				(Stock < arizotInputValueAsNumber * ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < arizotInputValueAsNumber * ItemPack))
 			) {
 				this.StockAlert = true;
 				YehidotInput.reset();
 				ArizotInput.reset();
 			}
 
-			if ((BS === 1 || BS === 4) && (Stock < ArizotInput.value * ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ArizotInput.value * ItemPack))) {
+			if ((BS === 1 || BS === 4) && (Stock < arizotInputValueAsNumber * ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < arizotInputValueAsNumber * ItemPack))) {
 				this.StockAlert = true;
 				YehidotInput.reset();
 				ArizotInput.reset();
 			} else {
-				const overwrite = { TeudaPackQuantity: ArizotInput.value, ArizotPrice: HelpPriceArizot * ArizotInput.value };
+				const overwrite = { TeudaPackQuantity: arizotInputValueAsNumber, ArizotPrice: HelpPriceArizot * arizotInputValueAsNumber };
 
 				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
 
@@ -4905,7 +4943,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				// localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
 		} else {
-			const calculatedQuantities = ArizotInput.value * ItemPack + order.TeudaQuantity;
+			const calculatedQuantities = arizotInputValueAsNumber * ItemPack + order.TeudaQuantity;
 
 			if (BS === 1 && (Stock < calculatedQuantities || (isRallyanceWithDoctype88 && +product.ItemExtra5 < calculatedQuantities))) {
 				this.StockAlert = true;
@@ -6556,6 +6594,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				.getUserMedia(constraints)
 				.then(async stream => {
 					this.video.srcObject = stream;
+					this.video.play();
 
 					this.mediaStream = stream;
 
@@ -6574,36 +6613,37 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					const barcodeDetector = new window.BarcodeDetector({ formats });
 
 					// Detect code function
-					const detectCode = () => {
-						// Start detecting codes on to the video element
-						barcodeDetector
-							.detect(this.video)
-							.then((codes: DetectedBarcode[] = []) => {
-								// If no codes exit function
-								if (codes.length === 0) return;
-								if (this.detectedCode) {
-									return;
-								}
+					const detectCode = async () => {
+						if (!('detect' in barcodeDetector) || !this.video || this.video.paused) {
+							return;
+						}
 
-								for (const barcode of codes) {
-									this.form.controls['SearchOptions'].setValue(barcode.rawValue);
-								}
+						if (this.detectedCode?.length) {
+							return;
+						}
 
-								this.handleBarcodePopupClose();
-							})
-							.catch(err => {
-								// Log an error if one happens
-								console.error(err);
-								this.handleBarcodePopupClose();
-							});
+						try {
+							const codes = await barcodeDetector.detect(this.video);
+							if (!codes?.length) return;
+
+							for (const barcode of codes) {
+								this.form.controls['ProductSearch'].setValue(barcode.rawValue);
+								this.detectedCode = barcode.rawValue;
+							}
+							this.SearchProducts();
+						} catch (error) {
+							console.error(error);
+						}
+
+						this.handleBarcodePopupClose();
 					};
 
-					this.intervalID = setInterval(detectCode, 100);
+					this.intervalID = setInterval(detectCode, 200);
+					console.log('interval set');
 				})
 				.catch(err => {
 					this.supportsVideo = false;
-					console.log(err);
-					alert(err);
+					alert('יש לאפשר גישה למצלמה כדי להפעיל סורק ברקוד');
 					this.handleBarcodePopupClose();
 				});
 		}, 0);
@@ -6620,9 +6660,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.video.pause();
 		}
 
-		if (this.intervalID) {
-			clearInterval(this.intervalID);
-		}
+		clearInterval(this.intervalID);
+
+			this.detectedCode = '';
 
 		this.isBarcodePopupOpen = false;
 	}
