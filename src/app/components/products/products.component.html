@@ -482,7 +482,7 @@
 												<div class="product-detail__item-count-col" *ngIf="_ss.SeeArizot === true || shouldOverrideAgentProductQuantities">
 													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">אריזות</div>
 													<div class="product-detail__item-count-text">
-														<form [formGroup]="form" (keyup)="ArizotInput($event,ap)">
+														<form [formGroup]="form" (keyup)="ArizotInput($event, ap)">
 															<input
 																class="order-product__item-info-count-box"
 																type="number"
@@ -500,7 +500,7 @@
 												<div class="product-detail__item-count-col" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2' || shouldOverrideAgentProductQuantities">
 													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">יחידות</div>
 													<div class="product-detail__item-count-text">
-														<form [formGroup]="form" (keyup)="YehidotInput($event,ap)">
+														<form [formGroup]="form" (keyup)="YehidotInput($event, ap)">
 															<input
 																class="order-product__item-info-count-box"
 																type="number"
@@ -965,7 +965,7 @@
 												<div class="product-detail__item-count-col" *ngIf="_ss.SeeArizot === true || shouldOverrideAgentProductQuantities">
 													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">אריזות</div>
 													<div class="product-detail__item-count-text">
-														<form [formGroup]="form" (keyup)="ArizotInput($event,ap)">
+														<form [formGroup]="form" (keyup)="ArizotInput($event, ap)">
 															<input
 																class="order-product__item-info-count-box"
 																type="number"
@@ -983,7 +983,7 @@
 												<div class="product-detail__item-count-col" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2' || shouldOverrideAgentProductQuantities">
 													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">יחידות</div>
 													<div class="product-detail__item-count-text">
-														<form [formGroup]="form" (keyup)="YehidotInput($event,ap)">
+														<form [formGroup]="form" (keyup)="YehidotInput($event, ap)">
 															<input
 																class="order-product__item-info-count-box"
 																type="number"

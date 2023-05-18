@@ -233,7 +233,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	currentPositionUrl: SafeResourceUrl | null = null;
 	watchSubscription: Subscription | null = null;
 	error: GeolocationPositionError | null = null;
-	ngOnInit(): void {
+
+	async ngOnInit() {
 		//  if (navigator.geolocation) {
 		//       navigator.geolocation.getCurrentPosition((position)=>{
 		//         this.long =  "" + position.coords.longitude + "";
@@ -409,37 +410,25 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (navigator?.geolocation?.getCurrentPosition) {
-			navigator.geolocation.getCurrentPosition(
-				pos => {
-					this.location = {
-						latitude: pos.coords.latitude,
-						longitude: pos.coords.longitude,
-					};
-					console.log(pos);
-				},
-				err => {
-					this.location = err.message;
-					// let msg = 'unknown error';
-					// switch (err.code) {
-					// 	case err.PERMISSION_DENIED:
-					// 		msg = 'permission denied';
-					// 		break;
-					// 	case err.POSITION_UNAVAILABLE:
-					// 		msg = 'couldnt get position';
-					// 		break;
-					// 	case err.TIMEOUT:
-					// 		msg = 'position request timed out';
-					// 		break;
-
-					// 	default:
-					// 		break;
-					// }
-					console.log(err);
-					// alert(msg);
-				},
-				{ enableHighAccuracy: true, timeout: 10000 },
-			);
+		if (this._ss.CustomerInformation.SendCoordinates === '1' && navigator?.geolocation?.getCurrentPosition) {
+			try {
+				navigator.geolocation.getCurrentPosition(
+					pos => {
+						this.location = {
+							latitude: pos.coords.latitude,
+							longitude: pos.coords.longitude,
+						};
+						console.log(pos);
+					},
+					err => {
+						this.location = err.message;
+						console.log(err);
+					},
+					{ enableHighAccuracy: true, timeout: 10000 },
+				);
+			} catch (error) {
+				console.log('getting coordinates failed');
+			}
 		}
 
 		// TODO test the teuda check before production

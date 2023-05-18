@@ -1,45 +1,62 @@
 import { Injectable } from '@angular/core';
 import Dexie, { Table } from 'dexie';
+import { AllProducts } from '../Interfaces/all-products';
 import { Order } from '../Interfaces/order';
+import { Teuda } from '../Interfaces/teuda';
 
-interface Data<T> {
-	id?: number;
-	data: T;
+// type columnType =
+
+export const columnNamesArray = ['product'] as const;
+
+// interface Data<T> extends T{
+// 	idbID?: number;
+// }
+
+type Data<T> = T & {
+	idbID?: number;
+};
+
+export interface OrderData<T1, T2> {
+	idbID: number;
+	allorder: T1;
+	teudaInfo: T2;
+	DocType: number;
+	Company: number;
+	ClientId: string;
 }
 
-const TABLES = ['myData', 'orders'] as const;
+const TABLES = ['allProducts', 'orders'] as const;
 type TTables = typeof TABLES[number];
 
-@Injectable()
-// { providedIn: 'root' }
+@Injectable({ providedIn: 'root' })
 export class IndexedDBService extends Dexie {
-	// myData: Table<Data<any>, number>;
-	// orders: Table<Data<Order>, number>;
+	allProducts: Table<Data<AllProducts>, number>;
+	orders: Table<OrderData<Order[], Teuda>, number>;
 
 	constructor() {
-		super('myDatabase');
+		super('Mobility');
 
 		// Define the database schema
-		this.version(5).stores({
-			myData: '++id, data',
-			orders: '++id, data',
+		this.version(2).stores({
+			allProducts:
+				'++idbID, IC, qt, discount, company, Stock, Product_Name, ProductId, BP, BD, BS, BM, ItemBarcode, IGC, IDGR, ItemPack, ItemPicName, MinPrice, Price, RE, BB, ItemExtra1, ItemExtra2, ItemExtra3, ItemExtra4, ItemExtra5, PKD, CPP, NetPrice',
+			orders: '++idbID, allorder,teudaInfo,ClientId,Company,DocType',
 		});
 
-		// Get a reference to the 'myData' table
-		// this.myData = this.table('myData');
-		// this.orders = this.table('orders');
+		this.allProducts = this.table('allProducts');
+		this.orders = this.table('orders');
 	}
 
-	async saveData(table: TTables, data: any) {
-		return this[table].put({ data });
+	async saveData(table: TTables, data: any, ...arg: any) {
+		return this[table].put({ ...data, ...arg });
 	}
 
 	async getData(table: TTables, id: number) {
 		return this[table].get(id);
 	}
 
-	async updateData(table: TTables, id: number, newData: any) {
-		return this[table].update(id, { data: newData });
+	async updateData(table: TTables, id: number, newData: any, ...arg: any) {
+		return this[table].update(id, { ...newData, ...arg });
 	}
 
 	async deleteData(table: TTables, id: number) {
@@ -54,15 +71,31 @@ export class IndexedDBService extends Dexie {
 		return this[table].get(id);
 	}
 
+	async getOrderById(id: number) {
+		return this.orders.get(id);
+	}
+
+	async updateOrder(id: number, newData: any) {
+		return await this.orders.update(id, newData);
+	}
+
 	async getDataByValue(table: TTables, value: any) {
 		return this[table].where('data').equals(value).toArray();
 	}
 
 	async getDataByRange(table: TTables, min: number = 0, max: number = Infinity) {
-		return this[table].where('id').between(min, max).toArray();
+		let key = 'id';
+		if (table === 'orders') {
+			key = 'idbID';
+		}
+		return this[table].where(key).between(min, max).toArray();
 	}
 
 	async getDataByIndex(table: TTables, index: string, value: any) {
 		return this[table].where(index).equals(value).toArray();
+	}
+
+	async getOrders() {
+		return await this.orders.toArray();
 	}
 }
