@@ -147,7 +147,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	failedTeudotArray = [];
 
-	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
+	alternativeProductCalculations = this._ss.CustomerInformation?.CanChangePermPrice === '1';
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
@@ -156,6 +156,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (localStorage.getItem('AllClients') === null) {
 			alert('אנא עדכן נתונים');
 			this.router.navigate(['home']);
+			return;
 		}
 
 		if (this._ss.CompanyNum === null) {
@@ -960,7 +961,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
-		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88) {
+		if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1' && this._ss.DocType === 88) {
 			// changes for specificcompany aren't ready for other views
 			localStorage.setItem('view', 'inline');
 		}
@@ -1063,6 +1064,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	BackToHome() {
 		this.router.navigate(['home']);
+	}
+
+	handleNavigateToProductsPage(){
+		this._alert.handleAlertLogic(MsgType.enterProductsFromHour);
+		this.router.navigate(['products']);
+
 	}
 
 	OpenOrder;
@@ -1489,7 +1496,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._ss.performance.push({ name: 'MoveToProductsOrderType', time: performance.now() });
 
 		setTimeout(() => {
-			this.router.navigate(['products']);
+			this.handleNavigateToProductsPage();
 		}, 100);
 	}
 
@@ -1546,7 +1553,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						this._ss.AllClientsHold = this.AllClients;
 						this.LoadingClient = true;
 						setTimeout(() => {
-							this.router.navigate(['products']);
+							this.handleNavigateToProductsPage();
 						}, 100);
 					}, 100);
 				}, 10);
@@ -1757,7 +1764,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							this._ss.AllClientsHold = this.AllClients;
 							this.LoadingClient = true;
 							setTimeout(() => {
-								this.router.navigate(['products']);
+								this.handleNavigateToProductsPage();
+
 							}, 100);
 						}, 100);
 					}
@@ -1791,7 +1799,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this._ss.AllClientsHold = this.AllClients;
 			this.LoadingClient = true;
 			setTimeout(() => {
-				this.router.navigate(['products']);
+				this.handleNavigateToProductsPage();
+
 			}, 100);
 		}
 	}
@@ -3002,7 +3011,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this._ss.AllClientsHold = this.AllClients;
 					this.LoadingClient = true;
 					setTimeout(() => {
-						this.router.navigate(['products']);
+						this.handleNavigateToProductsPage();
+
 					}, 100);
 				}
 			}

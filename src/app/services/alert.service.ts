@@ -30,6 +30,14 @@ export class AlertService {
 		const filtered = this.Alerts.filter(al => al.MsgType === filterBy && al.Active === '0');
 
 		if (filtered.length) {
+			if (filterBy === MsgType.enterProductsFromHour) {
+				const onlyFromThisHourAndUp = filtered.filter(alert => alert.Extra1 && +alert.Extra1.slice(0, 2) <= new Date().getHours() && +alert.Extra1.slice(3, 5) <= new Date().getMinutes());
+				console.log({ onlyFromThisHourAndUp });
+				if (onlyFromThisHourAndUp.length) {
+					this._util.alertJoinedArrayContent(onlyFromThisHourAndUp);
+					return;
+				}
+			}
 			this._util.alertJoinedArrayContent(filtered);
 
 			if (filterBy === MsgType.afterUpdateLocal) {

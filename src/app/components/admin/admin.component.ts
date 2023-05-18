@@ -79,7 +79,7 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 		// if agentGvia false, doesn't reach last part of array
 		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, agentGvia]) => {
-			console.log([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, agentGvia]);
+			// console.log([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, agentGvia]);
 			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
 			if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
 			if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === 400) this.hasInvoiceQuery = true;

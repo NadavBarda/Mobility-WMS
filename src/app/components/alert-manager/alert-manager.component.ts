@@ -34,6 +34,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	alertSuccess = false;
 
+	MsgType = MsgType;
+
 	year = 31_104_000_000;
 
 	dates = { min: new Date(), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
@@ -44,7 +46,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	msgTypes: MsgText[] = text.filter(t => t.text);
 
-	// clients = new FormControl<string[]>([],Validators.required);
+	allClients = [];
+	clients = new FormControl<string[]>([], Validators.required);
 	// products = new FormControl<Product | string>('');
 
 	// selectedProducts = new FormControl<Product[]>([], { nonNullable: true, validators: ValidateArrayLength });
@@ -64,6 +67,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		MsgType: [<MsgType>this.msgTypes[0].val, Validators.required],
 		Msg: ['', Validators.required],
 		Active: this.alertStatusControl,
+		time: [''],
 		// Company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
 		// MaxInCart: [0, Validators.min(0)],
 	});
@@ -90,7 +94,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	// });
 
 	ngOnInit(): void {
-		this._date.setLocale('he-il');
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation')) {
@@ -107,13 +110,18 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			this.companyNum = 0;
 		}
 
-		// const clients = localStorage.getItem('AllClients'),
-		// 	products = localStorage.getItem('AllProducts');
+		const clients = localStorage.getItem('AllClients');
+		//const 	products = localStorage.getItem('AllProducts');
 
-		// if (!clients || !products) {
-		// 	alert('אנא עדכן נתונים');
-		// 	this.router.navigate(['home']);
-		// }
+		if (
+			!clients
+			// || !products
+		) {
+			alert('אנא עדכן נתונים');
+			this.router.navigate(['home']);
+		}
+
+		this.allClients = JSON.parse(decompress(clients));
 
 		// this.allProducts = JSON.parse(decompress(products));
 
@@ -159,6 +167,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		// 		history.back();
 		// 	},
 		// });
+
+		this.setFormInteractivity();
 
 		if (!this.allAlerts.length) {
 			this.getAllAlerts();
@@ -357,6 +367,24 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		return new Date(this.dates.max);
 	}
 
+	setFormInteractivity() {
+		this._date.setLocale('he-il');
+
+		// this.form.controls.time.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(v => console.log(v))
+
+		this.form.controls.MsgType.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
+			if (type === MsgType.enterProductsFromHour) {
+				this.form.controls.time.setValidators(Validators.required);
+				if (!this.form.controls.time.value) {
+					this.form.controls.time.setErrors({ required: true });
+				}
+			} else {
+				this.form.controls.time.clearValidators();
+				this.form.controls.time.setErrors(null);
+			}
+		});
+	}
+
 	async handleFormSubmit() {
 		this.form.markAllAsTouched();
 		// if (!this.selectedProducts.value.length) {
@@ -378,13 +406,17 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		// 	lastID = await this.getLastID();
 		// }
 
-		const { Active, Msg, MsgType } = this.form.value;
+		const { Active, Msg, MsgType, time } = this.form.value;
 
 		const body: AlertPostBody = {
 			Msg,
 			Active,
 			MsgType,
 		};
+
+		if (MsgType === this.MsgType.enterProductsFromHour) {
+			body.Extra1 = time;
+		}
 
 		this._ss.postNewAlert(body).subscribe({
 			next: res => {
@@ -477,8 +509,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		const { status, i, input } = options;
 
-		console.log(options);
-
 		this.isLoadingProgressBarShowing = true;
 
 		let msg = 'קרתה תקלה בתקשורת נתונים, אנא נסו שנית';
@@ -490,6 +520,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				await this.handlePatchAlert(alertID, { Active: newStatus });
 				e.source.buttonToggleGroup.value = newStatus;
 				msg = 'סטטוס התראה הוחלף בהצלחה';
+				this.alertSuccess = false;
 			} catch (error) {}
 		}
 
@@ -497,6 +528,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			try {
 				await this.handleDeleteAlert(alertID);
 				msg = 'התראה נמחקה בהצלחה';
+				this.alertSuccess = false;
 			} catch (error) {}
 		}
 
@@ -512,6 +544,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				await this.handlePatchAlert(alert.ID, { Msg: newMsg });
 
 				input.reset();
+
+				this.alertSuccess = false;
 
 				msg = 'מלל התראה הוחלף בהצלחה';
 			} catch (error) {}

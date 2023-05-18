@@ -52,7 +52,7 @@
 											[attr.aria-label]="'Hide password'"
 											[ngStyle]="{ opacity: msgInput.value && msgInput.value !== ata.Msg ? 1 : 0 }"
 											style="color: var(--valid-color)"
-											(click)="handleChangeAlert($event, ata.ID, 'patch-msg', { input: msgInput, i })"
+											(click)="msgInput.value ? handleChangeAlert($event, ata.ID, 'patch-msg', { input: msgInput, i }) : null"
 										>
 											<mat-icon>done</mat-icon>
 										</button>
@@ -131,6 +131,11 @@
 										</mat-option>
 									</mat-select>
 									<mat-error *ngIf="form.controls.MsgType.invalid">שדה חסר או אינו תקין</mat-error>
+								</mat-form-field>
+								<mat-form-field color="primary" *ngIf="form.controls.MsgType.value === MsgType.enterProductsFromHour">
+									<mat-label>בחר שעה</mat-label>
+									<input matInput placeholder="התראה" type="time" formControlName="time" required />
+									<mat-error *ngIf="form.controls.time.invalid">שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<div class="flex radio-row">
 									<label>סטטוס: </label>

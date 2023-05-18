@@ -3,7 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators, FormControl, FormGroup } from '@angular/forms';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, Subscription, takeUntil } from 'rxjs';
 import { ReclamationReasonsResponse } from 'src/app/Interfaces/reclamations';
 import { Product } from 'src/app/Interfaces/product';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
@@ -12,6 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { OrderState } from 'src/app/Interfaces/all-products';
+import { SafeResourceUrl } from '@angular/platform-browser';
 // import { SpecialInfoDialog } from '../products/products.component';
 
 type Heara = { text: string; id: number };
@@ -221,6 +222,17 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
 
+	location:
+		| string
+		| {
+				latitude: number;
+				longitude: number;
+		  } = '';
+	position: GeolocationPosition | null = null;
+	toggle = false;
+	currentPositionUrl: SafeResourceUrl | null = null;
+	watchSubscription: Subscription | null = null;
+	error: GeolocationPositionError | null = null;
 	ngOnInit(): void {
 		//  if (navigator.geolocation) {
 		//       navigator.geolocation.getCurrentPosition((position)=>{
@@ -395,6 +407,39 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					this.form.controls.SupplyDate.setValue(this.SupplyDateTeuda);
 				}
 			}
+		}
+
+		if (navigator?.geolocation?.getCurrentPosition) {
+			navigator.geolocation.getCurrentPosition(
+				pos => {
+					this.location = {
+						latitude: pos.coords.latitude,
+						longitude: pos.coords.longitude,
+					};
+					console.log(pos);
+				},
+				err => {
+					this.location = err.message;
+					// let msg = 'unknown error';
+					// switch (err.code) {
+					// 	case err.PERMISSION_DENIED:
+					// 		msg = 'permission denied';
+					// 		break;
+					// 	case err.POSITION_UNAVAILABLE:
+					// 		msg = 'couldnt get position';
+					// 		break;
+					// 	case err.TIMEOUT:
+					// 		msg = 'position request timed out';
+					// 		break;
+
+					// 	default:
+					// 		break;
+					// }
+					console.log(err);
+					// alert(msg);
+				},
+				{ enableHighAccuracy: true, timeout: 10000 },
+			);
 		}
 
 		// TODO test the teuda check before production
@@ -1198,8 +1243,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TotalLines = this.AllOrder.length;
 						order.PicName = order.ItemPicName;
 						order.Stock = order.Stock;
-						order.Longitude = this.long;
-						order.Latitude = this.alt;
+						order.Longitude = typeof this.location === 'string' ? '0' : this.location.longitude;
+						order.Latitude = typeof this.location === 'string' ? '0' : this.location.latitude;
 						order.TeudaTypeName = this._ss.DocTypeName;
 						order.TeudaCompany = this._ss.OneClientInfo.company;
 						order.Tve = this._ss.VersionNumber;
