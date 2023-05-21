@@ -919,7 +919,7 @@ a {
   left: 0;
   bottom: -17px;
   padding-top: 5px;
-  color: #ffffff;
+  color: var(--secondary-color);
   font-size: 10px;
   font-style: normal;
   font-weight: 700;
@@ -968,7 +968,8 @@ a {
   background: #E8E8E8;
   cursor: pointer;
   transition: all 0.3s;
-
+  max-height:36px;
+  // white-space: nowrap;
   // &.padding-small{
   //   padding: 5px 8px;
   // }

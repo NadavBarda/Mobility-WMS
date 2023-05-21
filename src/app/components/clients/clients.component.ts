@@ -4,12 +4,13 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { catchError, debounceTime, distinctUntilChanged, Subject, takeUntil, throwError } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, Subject, Subscription, takeUntil, throwError } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
+import { SafeResourceUrl } from '@angular/platform-browser';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -149,6 +150,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	alternativeProductCalculations = this._ss.CustomerInformation?.CanChangePermPrice === '1';
 
+	location:
+		| string
+		| {
+				latitude: number;
+				longitude: number;
+		  } = '';
+	position: GeolocationPosition | null = null;
+	toggle = false;
+	currentPositionUrl: SafeResourceUrl | null = null;
+	watchSubscription: Subscription | null = null;
+	error: GeolocationPositionError | null = null;
+
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
@@ -263,7 +276,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			if (root) {
 				root.style.setProperty('--main-color', '#4040fb');
-				root.style.setProperty('--secondary-color', '#fff');
 			}
 		}
 
@@ -886,6 +898,22 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				});
 			}
 
+			const root: HTMLElement = document.querySelector(':root');
+			const { MainColorCompany2, MainColor } = this._ss.CustomerInformation;
+			if (this._ss.CompanyNum > 1 && MainColorCompany2 && MainColorCompany2 !== '0') {
+				if (root) {
+					root.style.setProperty('--main-color', MainColorCompany2);
+					root.style.setProperty('--main-color-alpha', `${MainColorCompany2}70`);
+					root.style.setProperty('--secondary-color', 'black');
+				}
+			} else {
+				if (root) {
+					root.style.setProperty('--main-color', MainColor);
+					root.style.setProperty('--main-color-alpha', `${MainColor}70`);
+					root.style.setProperty('--secondary-color', 'white');
+				}
+			}
+
 			// TODO think of a way to utilize this much much faster algorithm. need to change localstorage allorder keys to use separators ({clientid}-{doc}-{company})
 			// const allOrdersInLocalStorage = Object.keys(localStorage).filter(key => key.includes('AllOrder'))
 
@@ -1066,10 +1094,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.router.navigate(['home']);
 	}
 
-	handleNavigateToProductsPage(){
+	handleNavigateToProductsPage() {
 		this._alert.handleAlertLogic(MsgType.enterProductsFromHour);
 		this.router.navigate(['products']);
-
 	}
 
 	OpenOrder;
@@ -1765,7 +1792,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							this.LoadingClient = true;
 							setTimeout(() => {
 								this.handleNavigateToProductsPage();
-
 							}, 100);
 						}, 100);
 					}
@@ -1800,7 +1826,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.LoadingClient = true;
 			setTimeout(() => {
 				this.handleNavigateToProductsPage();
-
 			}, 100);
 		}
 	}
@@ -2542,6 +2567,27 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			this.OrderInProgressLine = 'מכין נתונים';
 
+			if (this._ss.CustomerInformation.SendCoordinates === '1' && navigator?.geolocation?.getCurrentPosition && typeof this.location === 'string') {
+				try {
+					navigator.geolocation.getCurrentPosition(
+						pos => {
+							this.location = {
+								latitude: pos.coords.latitude,
+								longitude: pos.coords.longitude,
+							};
+							console.log(pos);
+						},
+						err => {
+							this.location = err.message;
+							console.log(err);
+						},
+						{ enableHighAccuracy: true, timeout: 10000 },
+					);
+				} catch (error) {
+					console.log('getting coordinates failed');
+				}
+			}
+
 			this.BackArrowPop = false;
 			setTimeout(() => {
 				if (this.orderError === false && this.OrderGood === false) {
@@ -2643,8 +2689,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				order.TotalLines = this.AllOrder.length;
 				order.PicName = '';
 				order.Stock = order.Stock;
-				order.Longitude = '';
-				order.Latitude = '';
+				order.Longitude = typeof this.location === 'string' ? '0' : this.location.longitude;
+				order.Latitude = typeof this.location === 'string' ? '0' : this.location.latitude;
 				order.TeudaUnitPerPack = order.ItemPack;
 				order.ItemBarcode = order.ItemBarcode;
 				order.TeudaTypeName = this._ss.DocTypeName;
@@ -3012,7 +3058,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.LoadingClient = true;
 					setTimeout(() => {
 						this.handleNavigateToProductsPage();
-
 					}, 100);
 				}
 			}

@@ -132,21 +132,16 @@ export class HomeComponent extends BaseComponent implements OnInit {
 			this.isB2BAgent = true;
 		}
 
-		if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1' && this.isB2BAgent) {
-			const root: HTMLElement = document.querySelector(':root');
+		const root: HTMLElement = document.querySelector(':root');
+		const { MainColor } = this._ss.CustomerInformation;
+		root.style.setProperty('--main-color', MainColor || '#f65944');
+		root.style.setProperty('--main-color-alpha', `${MainColor || '#f65944'}70`);
 
+		if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1' && this.isB2BAgent) {
 			if (root) {
 				root.style.setProperty('--main-color', '#4040fb');
 				root.style.setProperty('--main-color-alpha', '#4545ff70');
 				root.style.setProperty('--secondary-color', '#fff');
-			}
-		}
-
-		if (this._ss.CustomerInformation?.MainColor && this._ss.CustomerInformation.MainColor.toLowerCase() !== '#f65944') {
-			const root: HTMLElement = document.querySelector(':root');
-
-			if (root) {
-				root.style.setProperty('--main-color', this._ss.CustomerInformation.MainColor);
 			}
 		}
 

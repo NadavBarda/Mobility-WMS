@@ -1,5 +1,6 @@
 import { AtLeast } from './util';
 
+// Subject to change. Check with arik regarding sql table shape
 export type Alert = {
 	ID: number;
 	ClientType: string;
@@ -20,7 +21,7 @@ export enum MsgType {
 	enterProducts = '1',
 	afterUpdateLocal = '2',
 	moveToTeudaScreen = '3',
-	// clientCard = '4',
+	clientCard = '4',
 	// productPopupOpen = '5',
 	// immediatePush = '6',
 	enterProductsFromHour = '7',

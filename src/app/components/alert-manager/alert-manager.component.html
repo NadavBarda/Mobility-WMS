@@ -28,7 +28,7 @@
 						<mat-spinner color="primary"></mat-spinner>
 					</div>
 					<mat-progress-bar *ngIf="isLoadingProgressBarShowing" style="position: absolute" mode="indeterminate"></mat-progress-bar>
-					<table class="report-table__table" cellspacing="0" *ngIf="allAlerts && !loading" dir="rtl">
+					<table class="report-table__table" cellspacing="0" *ngIf="allAlerts.length && !loading" dir="rtl">
 						<!-- <table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false && allSpecials.length"> -->
 						<thead class="report-table__table-head">
 							<tr>
@@ -137,6 +137,26 @@
 									<input matInput placeholder="התראה" type="time" formControlName="time" required />
 									<mat-error *ngIf="form.controls.time.invalid">שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
+								<ng-container *ngIf="form.controls.MsgType.value === MsgType.clientCard">
+									<mat-form-field color="primary">
+										<mat-label>בחר לקוח</mat-label>
+										<input type="text" matInput [matAutocomplete]="auto" formControlName="clientsSearch" />
+										<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleClientSelect($event)">
+											<mat-option *ngFor="let client of allClients$ | async" [value]="client" style="direction: rtl">
+												<span style="unicode-bidi: isolate">{{ client.ClientId }}</span> - <span style="unicode-bidi: isolate">{{ client.Client_Name }}</span>
+											</mat-option>
+										</mat-autocomplete>
+									</mat-form-field>
+									<mat-checkbox checked="false" color="primary">כל הלקוחות</mat-checkbox>
+									<mat-chip-list dir="rtl">
+										<mat-chip *ngFor="let client of form.controls.clients.value; let i = index" style="padding: 0 12px" (click)="chipClicked(i)">
+											{{ client.Client_Name }}
+											<button matChipRemove>
+												<mat-icon>cancel</mat-icon>
+											</button>
+										</mat-chip>
+									</mat-chip-list>
+								</ng-container>
 								<div class="flex radio-row">
 									<label>סטטוס: </label>
 									<mat-radio-group formControlName="Active" color="primary">
