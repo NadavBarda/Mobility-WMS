@@ -9,6 +9,7 @@ import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil } from 'rxjs';
 import { Alert, AlertPostBody, MsgType } from 'src/app/Interfaces/alerts';
+import { AllClients } from 'src/app/Interfaces/all-clients';
 import { AllProducts } from 'src/app/Interfaces/all-products';
 import { Special, SpecialObjectHash, specialPostBody, specialPatchBodyEdit } from 'src/app/Interfaces/special';
 import { text } from 'src/app/Pipes/msg-type-text.pipe';
@@ -46,8 +47,9 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	msgTypes: MsgText[] = text.filter(t => t.text);
 
-	allClients = [];
-	clients = new FormControl<string[]>([], Validators.required);
+	allClients: AllClients[] = [];
+	allClients$ = new Observable<AllClients[]>();
+	// clients = new FormControl<string[]>([], Validators.required);
 	// products = new FormControl<Product | string>('');
 
 	// selectedProducts = new FormControl<Product[]>([], { nonNullable: true, validators: ValidateArrayLength });
@@ -68,6 +70,9 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		Msg: ['', Validators.required],
 		Active: this.alertStatusControl,
 		time: [''],
+		clients: [<AllClients[]>[]],
+		clientsSearch: [''],
+		shouldAffectAllClients: [false, Validators.required],
 		// Company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
 		// MaxInCart: [0, Validators.min(0)],
 	});
@@ -129,13 +134,12 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		// console.log({ products: this.allProducts });
 
-		// this.allProductsSearch$ = this.products.valueChanges.pipe(
-		// 	startWith(''),
-		// 	map(value => {
-		// 		const name = typeof value === 'string' ? value : value?.Product_Name;
-		// 		return name ? this._filter(name as string) : this.allProducts.filter(product => product.company === this.form.controls.Company.value).slice(0, 50);
-		// 	}),
-		// );
+		this.allClients$ = this.form.controls.clientsSearch.valueChanges.pipe(
+			startWith(''),
+			map(value => {
+				return value && typeof value === 'string' ? this._filter(value as string) : this.allClients.slice(0, 50);
+			}),
+		);
 
 		// this.form.controls.Status.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
 		// 	next: val => {
@@ -170,9 +174,9 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		this.setFormInteractivity();
 
-		if (!this.allAlerts.length) {
-			this.getAllAlerts();
-		}
+		// if (!this.allAlerts.length) {
+		this.getAllAlerts();
+		// }
 
 		// this.form.controls.Company.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
 		// 	this.selectedProducts.setValue([]);
@@ -198,24 +202,32 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.refreshAlerts();
 	}
 
-	// private _filter(name: string): any[] {
-	// 	const filterValue = name.toLowerCase();
+	private _filter(name: string): AllClients[] {
+		const filterValue = name.toLowerCase();
 
-	// 	return this.allProducts.filter(product => product.Product_Name.toLowerCase().includes(filterValue) || product.ProductId.toLowerCase().includes(filterValue));
-	// }
+		return this.allClients.filter(client => client.Client_Name.toLowerCase().includes(filterValue) || client.ClientId.toLowerCase().includes(filterValue));
+	}
 
-	// displayFn(product: any): string {
-	// 	return product && product.Product_Name && product.ProductId ? `${product.ProductId} - ${product.Product_Name}` : '';
-	// }
+	displayFn(client: AllClients): string {
+		return client && client.Client_Name && client.ClientId ? `${client.ClientId} - ${client.Client_Name}` : '';
+	}
 
-	// handleProductSelect(event: MatAutocompleteSelectedEvent): void {
-	// 	this.selectedProducts.setValue([
-	// 		...this.selectedProducts.value,
-	// 		{ ...event.option.value, TeudaBonusQuantity: 0, TeudaPackQuantity: 0, TeudaQuantity: 0, TeudaItemNetPrice: event.option.value.Price },
-	// 	]);
-	// 	this.products.reset();
-	// 	this.addProductPressed = false;
-	// }
+	chipClicked(i) {
+		console.log('chip clicked');
+	}
+
+	handleClientSelect(event: MatAutocompleteSelectedEvent): void {
+		console.log('client selected!', event);
+		this.form.controls.clients.setValue([...this.form.controls.clients.value, event.option.value]);
+		this.form.controls.clientsSearch.reset();
+		// event.source.
+		// this.selectedProducts.setValue([
+		// 	...this.selectedProducts.value,
+		// 	{ ...event.option.value, TeudaBonusQuantity: 0, TeudaPackQuantity: 0, TeudaQuantity: 0, TeudaItemNetPrice: event.option.value.Price },
+		// ]);
+		// this.products.reset();
+		// this.addProductPressed = false;
+	}
 
 	// productsForm = new FormGroup({})
 
@@ -381,6 +393,16 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			} else {
 				this.form.controls.time.clearValidators();
 				this.form.controls.time.setErrors(null);
+			}
+
+			if (type === MsgType.clientCard) {
+				this.form.controls.clients.setValidators(Validators.required);
+				if (!this.form.controls.clients.value.length) {
+					this.form.controls.clients.setErrors({ required: true });
+				}
+			} else {
+				this.form.controls.clients.clearValidators();
+				this.form.controls.clients.setErrors(null);
 			}
 		});
 	}
