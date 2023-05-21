@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Alert } from '../Interfaces/alerts';
+import { StoreService } from '../services/store.service';
 
 export type returnDateFormattedOptions = { isTrueISO?: boolean; onlyTime?: boolean };
 
@@ -16,7 +17,7 @@ export enum Password {
 	providedIn: 'root',
 })
 export class UtilService {
-	constructor() {}
+	constructor(private _ss: StoreService) {}
 
 	sortArr = [true];
 
@@ -92,6 +93,10 @@ export class UtilService {
 	alertJoinedArrayContent<T = Alert>(arr: T[], property?: keyof T) {
 		const propName = (property || 'Msg') as keyof T;
 		alert(arr.map(al => al[propName]).join());
+	}
+
+	returnIDBObjectForWhereClause(): { ClientId: string; Company: number; DocType: number } {
+		return { ClientId: this._ss.OneClientInfo.ClientId, Company: this._ss.OneClientInfo.company, DocType: this._ss.DocType };
 	}
 }
 

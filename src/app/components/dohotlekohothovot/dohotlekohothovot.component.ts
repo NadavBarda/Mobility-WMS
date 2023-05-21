@@ -340,7 +340,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 			const { ClientId } = client;
 			e.stopImmediatePropagation();
 
-			this._ss.HovotByMonth(1, ClientId).subscribe((res: any) => {
+			this._ss.HovotByMonth(client.company || 1, ClientId).subscribe((res: any) => {
 				this.isLoadingPopup = false;
 
 				this.OneClientHovot = res.recordset;

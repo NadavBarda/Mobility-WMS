@@ -20,6 +20,10 @@ export interface AllProducts {
 	RE: string;
 	BB: number;
 	ItemExtra1: string;
+	ItemExtra2?: number | string;
+	ItemExtra3?: number | string;
+	ItemExtra4?: number | string;
+	ItemExtra5?: number | string;
 	PKD: number;
 	CPP: number;
 	NetPrice: number;
@@ -29,10 +33,6 @@ export interface Product extends AllProducts {
 	ChangeDiscount?: number;
 	ChangePrice?: number;
 	ShowPrice?: number;
-	ItemExtra2?: number | string;
-	ItemExtra3?: number | string;
-	ItemExtra4?: number | string;
-	ItemExtra5?: number | string;
 	DocNetPrice: number | string;
 	passedCustGroup?: boolean;
 	SpecialID?: number;
