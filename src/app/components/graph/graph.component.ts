@@ -357,9 +357,11 @@ export class GraphComponent implements OnInit, OnDestroy {
 					onclick: (d, element) => {
 						const nameArr = d.name.split(' ');
 						this._ss.openDohotFourthOnAgent = this.AdminSeeAgentsMain.find(see => see.ag == nameArr[0]);
+						this._ss.openDohotFourthOnAgent ??= { ag: nameArr[0], agn: '' };
 						this._ss.openDohotFourthOnAgent.month = this.selectedMonth;
-						console.log(this._ss.openDohotFourthOnAgent);
-						this.router.navigate(['admin-bizoa-hevra']);
+						this._zone.run(() => {
+							this.router.navigate(['admin-bizoa-hevra']);
+						});
 					},
 				},
 				...basicCurrencySetup,
@@ -375,8 +377,9 @@ export class GraphComponent implements OnInit, OnDestroy {
 					onclick: (d, element) => {
 						const nameArr = d.name.split(' ');
 						this._ss.openDohotThirdOnAgent = this.AdminSeeAgentsMain.find(see => see.ag == nameArr[0]);
-						console.log({ openDohot: this._ss.openDohotThirdOnAgent, nameArr });
-						this.router.navigate(['admin-bizoa-hevra']);
+						this._zone.run(() => {
+							this.router.navigate(['admin-bizoa-hevra']);
+						});
 					},
 				},
 				...basicCurrencySetup,
