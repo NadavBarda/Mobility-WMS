@@ -34,7 +34,7 @@
 <!-- start report table markup -->
 <section class="report-table" style="margin-top: 50px">
 	<div class="content">
-		<h3 style="text-align: center; font-size: x-large; font-weight: 600" *ngIf="Third">סוכן מס' {{ selectedAgent + (agentName.length ? ', ' + agentName : '') }}</h3>
+		<h3 style="text-align: center; font-size: x-large; font-weight: 600" *ngIf="Third || Fourth">סוכן מס' {{ selectedAgent + (agentName.length ? ', ' + agentName : '') }}</h3>
 		<h2 style="text-align: center" *ngIf="Fifth || Sixth">{{ clientName }}</h2>
 		<h2 style="text-align: center" *ngIf="Sixth">תעודה מספר {{ teudaNum }}</h2>
 
@@ -49,7 +49,7 @@
 
 			<div class="flex-row" [ngClass]="{ hidden: openedCompanyIndex === null && First }" *ngIf="!loading">
 				<div class="box" style="position: absolute; left: 0">
-					<button mat-raised-button *ngIf="windowWidth > 768 && !First" (click)="downloadCSV()">
+					<button mat-raised-button *ngIf="windowWidth > 768 && !First" (click)="downloadExcel()">
 						<img src="../../../assets/images/export-excel-48.png" />
 						הורד דוח
 					</button>

@@ -12,7 +12,7 @@
 }
 
 .report-table__row_full-width {
-	width: calc(100% + 40px);
+	width: 100%;
 	margin: 0 -20px;
 	overflow-x: auto;
 }
@@ -123,6 +123,33 @@
 	line-height: 12px;
 	letter-spacing: 0;
 	text-align: right;
+}
+
+.report-table__table .mobile-view{
+	&-row{
+		height: calc(36px * 2);
+		position: relative;
+		text-align: center;
+		direction: rtl;
+
+		& .top{
+			position: absolute;
+			top:1rem;
+			width: 100%;
+		}
+
+		& .bottom{
+			position: absolute;
+			bottom:1rem;
+			&-left{
+				left:1rem;
+			}
+
+			&-right{
+				right:1rem;
+			}
+		}
+	}
 }
 
 .report-table__table th {
@@ -612,3 +639,9 @@
 .report-table__table-head :not(.sortable-clickable)::before {
 	display: none;
 }
+
+.active{
+	background: var(--main-color);
+	color:var(--secondary-color)
+}
+

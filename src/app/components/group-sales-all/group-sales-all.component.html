@@ -43,6 +43,25 @@
 					{{ average$ | async | number : '1.0-2' }}
 				</span>
 			</div> -->
+			<div class="flex-row" style="justify-content: space-between; padding-inline: 0">
+				<form [formGroup]="form" *ngIf="!Third">
+					<mat-button-toggle-group name="filterBy" formControlName="qtyOrMoney" aria-label="Filter By">
+						<mat-button-toggle value="money" [ngClass]="{ active: form.controls.qtyOrMoney.value === 'money' }">סכום</mat-button-toggle>
+						<mat-button-toggle value="qty" [ngClass]="{ active: form.controls.qtyOrMoney.value === 'qty' }">כמות</mat-button-toggle>
+					</mat-button-toggle-group>
+				</form>
+				<button *ngIf="Third" mat-raised-button color="primary" (click)="differentLayout = !differentLayout">החלף עיצוב</button>
+				<div class="flex gap" *ngIf="windowWidth > 768">
+					<button mat-raised-button (click)="downloadExcel()" [ngStyle]="{opacity:differentLayout && Third ? 0 : 1}">
+						<img src="../../../assets/images/export-excel-48.png" />
+						הורד דוח
+					</button>
+					<!-- <mat-radio-group color="primary" [formControl]="radioControl" class="justify-align-center gap" dir="rtl">
+						<mat-radio-button value="basic">בסיסי</mat-radio-button>
+						<mat-radio-button value="detailed">מפורט</mat-radio-button>
+					</mat-radio-group> -->
+				</div>
+			</div>
 			<h2 *ngIf="(Second || Third) && groupYearly && groupYearly.length && groupYearly[0].ItmsGrpNam">{{ groupYearly[0].ItmsGrpNam }}</h2>
 			<h2 *ngIf="Third && chosenMonth && chosenYear">{{ chosenYear + ' - ' + (+chosenMonth | returnMonthHebrew) }}</h2>
 		</div>
@@ -54,19 +73,19 @@
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name" style="width: 120px">מחלקה</th>
-						<th class="report-table__table-head-name" style="width: 120px">כמות החודש, השנה</th>
-						<th class="report-table__table-head-name" style="width: 120px">כמות החודש, שנה שעברה</th>
-						<th class="report-table__table-head-name" style="width: 120px">סכום החודש, השנה</th>
-						<th class="report-table__table-head-name" style="width: 120px">סכום החודש, שנה שעברה</th>
+						<th class="report-table__table-head-name" style="width: 120px">החודש, השנה</th>
+						<!-- <th class="report-table__table-head-name" style="width: 120px">כמות החודש, שנה שעברה</th> -->
+						<!-- <th class="report-table__table-head-name" style="width: 120px">סכום החודש, השנה</th> -->
+						<th class="report-table__table-head-name" style="width: 120px">החודש, שנה שעברה</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let g of groupsQuantities$ | async" (click)="handleGetSecondPage(g.ItmsGrpCod)">
 						<td class="report-table__table-body-name">{{ g.ItmsGrpNam }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ g.yy1TotalQty | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ g.yy2TotalQty | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ g.yy1TotalMoney | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ g.yy2TotalMoney | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ g.yy1 | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ g.yy2 | number : '1.0-2' }}</td>
+						<!-- <td class="report-table__table-body-name" dir="ltr">{{ g.yy1TotalMoney | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ g.yy2TotalMoney | number : '1.0-2' }}</td> -->
 					</tr>
 				</tbody>
 			</table>
@@ -80,29 +99,49 @@
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let g of groupYearly$ | async; index as i">
 						<td class="report-table__table-body-name" (click)="handleGetThirdPage(+i + 1, thisYear)">
-							<strong>{{ i | returnMonthHebrew }}</strong> - כמות: {{ g.yy1TotalQty | number : '1.0-2' }} | סכום: {{ g.yy1TotalMoney | number : '1.0-2' }}
+							<strong>{{ i | returnMonthHebrew }}</strong> - {{ g.yy1 | number : '1.0-2' }}
 						</td>
 						<td class="report-table__table-body-name" (click)="handleGetThirdPage(+i + 1, thisYear - 1)">
-							<strong>{{ i | returnMonthHebrew }}</strong> - כמות: {{ g.yy2TotalQty | number : '1.0-2' }} | סכום: {{ g.yy2TotalMoney | number : '1.0-2' }}
+							<strong>{{ i | returnMonthHebrew }}</strong> - {{ g.yy2 | number : '1.0-2' }}
 						</td>
 					</tr>
 				</tbody>
 			</table>
 			<table class="report-table__table" cellspacing="0" *ngIf="Third && !loading">
 				<thead class="report-table__table-head">
-					<tr>
-						<th class="report-table__table-head-name" style="width: 120px">שם מוצר</th>
+					<tr *ngIf="!differentLayout; else mobileViewBlockHead">
+						<th class="report-table__table-head-name" style="width: 220px">שם מוצר</th>
 						<th class="report-table__table-head-name" style="width: 120px">קוד</th>
-						<th class="report-table__table-head-name" style="width: 120px">כמות שנמכרה</th>
-						<th class="report-table__table-head-name" style="width: 120px">סכום</th>
+						<th class="report-table__table-head-name" style="width: 90px">כמות שנמכרה</th>
+						<th class="report-table__table-head-name" style="width: 100px">סכום</th>
 					</tr>
+					<ng-template #mobileViewBlockHead>
+						<tr>
+							<th class="report-table__table-head-name" style="width: 100%"></th>
+						</tr>
+					</ng-template>
 				</thead>
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let g of productsOfGroup$ | async">
-						<td class="report-table__table-body-name" dir="ltr">{{ g.ProductName }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ g.ProductID }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ g.TotalQty | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ g.TotalMoney | number : '1.0-2' }}</td>
+						<ng-container *ngIf="!differentLayout; else mobileViewBlockBody">
+							<td class="report-table__table-body-name">{{ g.ProductName }}</td>
+							<td class="report-table__table-body-name">{{ g.ProductID }}</td>
+							<td class="report-table__table-body-name" dir="ltr">{{ g.TotalQty | number : '1.0-2' }}</td>
+							<td class="report-table__table-body-name" dir="ltr">{{ g.TotalMoney | number : '1.0-2' }}</td>
+						</ng-container>
+						<ng-template #mobileViewBlockBody>
+							<td class="report-table__table-body-name mobile-view-row">
+								<div class="top">
+									<span>{{ g.ProductID }}</span> - <span>{{ g.ProductName }}</span>
+								</div>
+								<div class="bottom bottom-left">
+									<span>סכום: </span><span dir="ltr">{{ g.TotalMoney }}</span>
+								</div>
+								<div class="bottom bottom-right">
+									<span>כמות: </span><span dir="ltr">{{ g.TotalQty }}</span>
+								</div>
+							</td>
+						</ng-template>
 					</tr>
 				</tbody>
 			</table>

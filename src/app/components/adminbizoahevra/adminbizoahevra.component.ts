@@ -156,7 +156,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		if (this._ss.openDohotFourthOnAgent) {
 			const { ag, agn, month } = this._ss.openDohotFourthOnAgent;
 			this.First = false;
-			this.selectedAgent = agn;
+			this.selectedAgent = ag + ' ' + agn;
 			this.FourthPageAdminAgentsSales(+month + 1, new Date().getFullYear(), ag, 1);
 			return;
 		}
@@ -889,7 +889,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 		this._util.sortWithIndex(value, i, arrayToSort);
 	}
 
-	downloadCSV() {
+	downloadExcel() {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
 		const { transform } = new ReturnMonthHebrewPipe();
