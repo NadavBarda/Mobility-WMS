@@ -4228,7 +4228,7 @@
 				<!-- <div class="main-menu__border"></div> -->
 			</ng-template>
 
-			<ng-template *ngIf="!isCatalogAgent && !isB2BAgent">
+			<ng-container *ngIf="!isCatalogAgent">
 				<div class="main-menu__border"></div>
 				<div class="main-menu__row">
 					<div class="main-menu__col" (click)="MoveToDailyReport()">
@@ -4248,7 +4248,7 @@
 						<div class="main-menu__col-title">עדכן מלאי</div>
 					</div>
 				</div>
-			</ng-template>
+			</ng-container>
 
 			<!-- <div class="main-menu__border"></div>
       <div class="main-menu__col" *ngIf="_ss.SearchStyle === 1" (click)="SearchStyleChange()">

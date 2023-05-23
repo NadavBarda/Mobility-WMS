@@ -9,7 +9,8 @@ import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
-import { AllOrder, AllOrderOverwrites, AllProducts, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
+import { AllOrder, AllOrderOverwrites, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
+import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
@@ -3312,7 +3313,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						let price = 0;
 
 						if (this.alternativeProductCalculations) {
-							price = order.NetPrice || order.Price || order.DocNetPrice || order.PermPrice;
+							price = order.NetPrice || order.Price || order.DocNetPrice || order.PermPrice || 0;
 						}
 
 						if (productInAllProducts) {

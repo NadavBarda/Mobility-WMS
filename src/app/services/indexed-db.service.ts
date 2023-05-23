@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import Dexie, { Table } from 'dexie';
-import { AllProducts } from '../Interfaces/all-products';
+import { AllProducts } from '../Interfaces/SQL-morning-responses';
 import { Order } from '../Interfaces/order';
 import { Teuda } from '../Interfaces/teuda';
 

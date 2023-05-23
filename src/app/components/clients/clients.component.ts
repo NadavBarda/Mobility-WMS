@@ -379,8 +379,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
 		this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
 
-		// const arr = [];
-
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			const client = this.AllClientsSearch[x];
 			client.Azmana = false;
@@ -388,35 +386,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			client.Azaha = false;
 			client.Knisa = 'false';
 			client.Exit = 'false';
-
-			// const regex = /\)[^()]*\(|\([^()]*\(|\)[^()]*\)|\)[^()]*[^\s()]*\)|\([^()]*[^\s()]*\(/g;
-
-			// const [match, match2, match3] = [(client.Client_Name as string).match(regex), (client.Address as string).match(regex),(client.CustCity as string).match(regex)]
-
-			// if (match){
-			// 	arr.push(match)
-			// }
-
-			// if (match2){
-			// 	arr.push(match2)
-			// }
-
-			// if (match2){
-			// 	arr.push(match3)
-			// }
-
-			// client.Client_Name = this._util.switchOppositeRoundBrackets(client.Client_Name);
-
-			// if (client.Address) {
-			// 	client.Address = this._util.switchOppositeRoundBrackets(client.Address);
-			// }
-
-			// if (client.CustCity) {
-			// 	client.CustCity = this._util.switchOppositeRoundBrackets(client.CustCity);
-			// }
 		}
-
-		// console.log({arr});
 
 		if (this.HasMultipleCompanys === '2' && this._ss.AllClientsTwoCompanys.length !== 0) {
 			this.AllClientsSearch = this._ss.AllClientsTwoCompanys;
