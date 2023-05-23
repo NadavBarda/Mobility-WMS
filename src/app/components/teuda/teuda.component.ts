@@ -234,6 +234,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	watchSubscription: Subscription | null = null;
 	error: GeolocationPositionError | null = null;
 
+	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74);
+	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1';
+
 	async ngOnInit() {
 		//  if (navigator.geolocation) {
 		//       navigator.geolocation.getCurrentPosition((position)=>{

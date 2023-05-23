@@ -22,13 +22,6 @@ import { AlertService } from 'src/app/services/alert.service';
 import { environment } from 'src/environments/environment';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
-type DetectedBarcode = {
-	boundingBox: DOMRectReadOnly;
-	rawValue: string;
-	// format: BarcodeFormat;
-	// cornerPoints: FrozenArray<Point2D>;
-};
-
 @Component({
 	selector: 'app-products',
 	templateUrl: './products.component.html',
