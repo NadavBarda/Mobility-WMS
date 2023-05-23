@@ -23,7 +23,7 @@
 							"./node_modules/leaflet/dist/leaflet.css",
 							"./node_modules/billboard.js/dist/billboard.min.css",
 							"src/styles.scss",
-							"src/utility.scss",
+							"src/_utility.scss",
 							"src/theme.scss",
 							"src/ng-multiselect-dropdown.theme.scss"
 						],
@@ -96,7 +96,7 @@
 							"./node_modules/@angular/material/prebuilt-themes/indigo-pink.css",
 							"./node_modules/billboard.js/dist/billboard.min.css",
 							"src/styles.scss",
-							"src/utility.scss"
+							"src/_utility.scss"
 						],
 						"scripts": []
 					}

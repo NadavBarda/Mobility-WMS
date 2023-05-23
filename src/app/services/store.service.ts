@@ -36,7 +36,7 @@ export class StoreService {
 
 	OneClientInfo = null;
 	DocTypeName = null;
-	DocType = null;
+	DocType: number | null = null;
 	DocTypeShrion = null;
 
 	allDoctypeNames;
@@ -84,7 +84,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V633.7';
+	VersionNumber = 'V633.8';
 
 	SaveTeudotDohot = null;
 

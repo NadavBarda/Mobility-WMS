@@ -1308,9 +1308,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							}
 						}
 
-						if (this._ss.DocType === '17') {
-							this.OrderStatusNumberSend = '0';
-						}
+						// if (this._ss.DocType === '17') {
+						// 	this.OrderStatusNumberSend = '0';
+						// }
 
 						if (this._ss.CustomerInformation.SendDiscount === '1') {
 							if (order.ChangeDiscount) {

@@ -300,6 +300,20 @@
 		}
 	}
 }
+
+@media (max-width:767px){
+	.shop__card{
+		// cdk itemsize, otherwise scroll jumps around
+		height:134px;
+		&-remark-open{
+			height:unset;
+		}
+		&-title-pad-right{
+			// Text overflows chat marker in top right corner
+			padding-right:1.4em;
+		}
+	}
+}
 /* end content style */
 
 /* if didn't heve filters result */

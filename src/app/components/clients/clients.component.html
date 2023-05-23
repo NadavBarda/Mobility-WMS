@@ -123,7 +123,7 @@
 						<div
 							class="shop__card"
 							*cdkVirtualFor="let ac of AllClients; index as i"
-							[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
+							[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC, 'shop__card-remark-open': show[i] }"
 							[ngStyle]="{ '--color': ac.CC }"
 						>
 							<hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" />
@@ -137,7 +137,7 @@
 									<span style="color: var(--invalid-color); margin: 0 5px" *ngIf="!ac.Azmana && !ac.Ahzara && ac.Azaha">{{ ac.Azaha }}</span>
 								</p>
 
-								<div class="shop__card-title">
+								<div class="shop__card-title" [ngClass]="{ 'shop__card-title-pad-right': +ac.Client_Name?.length > 38 && ac.Hearot && ac.Hearot.trim().length }">
 									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'false' && ac.Exit === 'false'">{{ ac.Client_Name }}</div>
 									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'true' && ac.Exit === 'false'" style="color: orange">
 										{{ ac.Client_Name }}
@@ -590,7 +590,7 @@
 <!-- end markup for popup -->
 
 <!-- button back to top -->
-<div class="back-top" (click)="ScrollUp()" style="z-index: 300"></div>
+<!-- <div class="back-top" (click)="ScrollUp()" style="z-index: 300"></div> -->
 <!-- end button back to top -->
 
 <!-- start markup for product detail add popup -->

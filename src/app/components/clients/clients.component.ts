@@ -1877,10 +1877,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	//GENERAL FUNCTIONS //TOP
 
-	ScrollUp() {
-		window.scrollTo(0, 0);
-		this.virtualScroll.scrollToIndex(0);
-	}
+	// ScrollUp() {
+	// 	window.scrollTo(0, 0);
+	// 	this.virtualScroll.scrollToIndex(0);
+	// }
 
 	//GENERAL FUNCTIONS //BUTTOM
 

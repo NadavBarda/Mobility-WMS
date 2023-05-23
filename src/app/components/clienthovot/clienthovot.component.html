@@ -4,7 +4,7 @@
 		<header class="header">
 			<div class="content">
 				<div class="header__block row">
-					<div class="header__arrow col image" (click)="history.back()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
+					<div class="header__arrow col image" (click)="history.back()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span class="back-arrow-text">חזרה</span></div>
 					<div class="header__title col">חובות</div>
 					<div class="header__burger col image">
 						<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
@@ -26,14 +26,14 @@
 					<div class="client-info__number col">
 						{{ this.OneClientInfo.ClientId }}
 					</div>
-					<div class="client-info__date col">
+					<div class="client-info__date">
 						<span class="client-info__date-text">תנאי אשראי</span>
 						{{ this.OneClientInfo.PTN }}
 					</div>
 				</div>
 				<div class="row">
 					<div class="client-info__certificate col">
-						<span dir="ltr"> {{ this.TotalSumDebtChecked | number : '1.0-2' }}</span>
+						<span dir="ltr" class="invalid-color"> {{ this.TotalSumDebtChecked | number : '1.0-2' }}</span>
 						<span class="client-info__certificate-text"> :סך התעודות שסומנו</span>
 					</div>
 				</div>
@@ -166,7 +166,7 @@
 								<td class="report-table__table-body-name" *ngIf="_ss.prefersHovotFullTableDesign" (click)="MoveToHovEach(ocid.DebtDocNum, i)">
 									{{ ocid.DebtDocNum }}
 								</td>
-								<td class="report-table__table-body-name" [ngClass]="{ 'main-color': ocid.DebtDocOpenToPay <= 0 }" id="hov{{ ocid.rownum }}">
+								<td class="report-table__table-body-name" [ngClass]="{ 'invalid-color': ocid.DebtDocOpenToPay <= 0 }" id="hov{{ ocid.rownum }}">
 									{{ ocid.DebtDocOpenToPay | number : '1.0-2' }}
 								</td>
 
