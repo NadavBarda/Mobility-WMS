@@ -7,11 +7,11 @@ import { FormControl } from '@angular/forms';
 import { BehaviorSubject, map, Observable, startWith, Subject, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
-import { AllProducts } from 'src/app/Interfaces/all-products';
 // import { Users } from 'src/app/Interfaces/users';
 import { specialMock } from './specialMock';
 // import { allocationMock } from './allocationMock';
 import { specialPostBody, specialPatchBodyEdit, Special, SpecialObjectHash } from './../../Interfaces/special';
+import { AllProducts } from './../../Interfaces/SQL-morning-responses';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 

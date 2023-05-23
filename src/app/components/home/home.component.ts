@@ -108,6 +108,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 			}
 
 			this.CustomerInformation = this._ss.CustomerInformation = JSON.parse(decompress(ls));
+			console.log({ custInfo: this._ss.CustomerInformation });
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 

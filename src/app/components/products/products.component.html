@@ -497,7 +497,7 @@
 														</form>
 													</div>
 												</div>
-												<div class="product-detail__item-count-col" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2' || shouldOverrideAgentProductQuantities">
+												<div class="product-detail__item-count-col" *ngIf="!hideSingles || shouldOverrideAgentProductQuantities">
 													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">יחידות</div>
 													<div class="product-detail__item-count-text">
 														<form [formGroup]="form" (keyup)="YehidotInput($event, ap)">
@@ -980,7 +980,7 @@
 														</form>
 													</div>
 												</div>
-												<div class="product-detail__item-count-col" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2' || shouldOverrideAgentProductQuantities">
+												<div class="product-detail__item-count-col" *ngIf="!hideSingles || shouldOverrideAgentProductQuantities">
 													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">יחידות</div>
 													<div class="product-detail__item-count-text">
 														<form [formGroup]="form" (keyup)="YehidotInput($event, ap)">
@@ -1755,7 +1755,7 @@
 									</div>
 								</div>
 
-								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
+								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!hideSingles">
 									<h3 class="order-product__item-info-count-title">יחידות</h3>
 									<div class="order-product__item-info-count-box">
 										<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
@@ -2079,7 +2079,7 @@
 									</div>
 								</div>
 
-								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
+								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!hideSingles">
 									<h3 class="order-product__item-info-count-title">יחידות</h3>
 									<div class="order-product__item-info-count-box">
 										<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
@@ -2470,7 +2470,7 @@
 											<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)"></button>
 										</div>
 									</div>
-									<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
+									<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!hideSingles || isCatalogAgent">
 										<h3 class="order-product__item-info-count-title">{{ isCatalogAgent ? 'כמות' : 'יחידות' }}</h3>
 										<div class="order-product__item-info-count-box">
 											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
@@ -3316,7 +3316,7 @@
 										class="order-product__item-count order-product__item-count_margin bigger-font"
 										(click)="openSelectMlay(i)"
 										[ShowMlay]="ShowMlay[i]"
-										*ngIf="_ss.CustomerInformation.CustSeeArizot !== '2' && !isB2BLeasing && !isMoveStockInline"
+										*ngIf="!hideSingles && !isB2BLeasing && !isMoveStockInline"
 									></app-stock-flag>
 								</div>
 
@@ -3339,29 +3339,32 @@
 
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
 									<!-- //TODO see if ngif can be on main div or ruins layout -->
-									<h3 class="order-product__item-info-count-title" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">יחידות</h3>
-									<div class="order-product__item-info-count-box" style="position: relative; left: 20px" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
-										<button
-											class="order-product__item-info-count-button order-product__item-info-count-button_add"
-											(click)="YehidotPlus(product)"
-											style="position: relative; right: 10px"
-										></button>
+									<ng-container *ngIf="!hideSingles">
+										<h3 class="order-product__item-info-count-title">יחידות</h3>
 
-										<div
-											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
-											*ngIf="product.qt === 0 || product.qt === 3"
-											[ngClass]="{ active: product.TeudaQuantity }"
-											style="font-weight: 600; font-size: 18px"
-										>
-											{{ product.TeudaQuantity }}
-										</div>
-										<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 2" style="font-weight: 600; font-size: 18px; color: red">
-											{{ product.TeudaQuantity }}
-										</div>
+										<div class="order-product__item-info-count-box" style="position: relative; left: 20px">
+											<button
+												class="order-product__item-info-count-button order-product__item-info-count-button_add"
+												(click)="YehidotPlus(product)"
+												style="position: relative; right: 10px"
+											></button>
 
-										<button class="order-product__item-info-count-button" (click)="YehidotMinus(product)" style="position: relative; left: 10px"></button>
-									</div>
+											<div
+												class="order-product__item-info-count-input"
+												(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
+												*ngIf="product.qt === 0 || product.qt === 3"
+												[ngClass]="{ active: product.TeudaQuantity }"
+												style="font-weight: 600; font-size: 18px"
+											>
+												{{ product.TeudaQuantity }}
+											</div>
+											<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 2" style="font-weight: 600; font-size: 18px; color: red">
+												{{ product.TeudaQuantity }}
+											</div>
+
+											<button class="order-product__item-info-count-button" (click)="YehidotMinus(product)" style="position: relative; left: 10px"></button>
+										</div>
+									</ng-container>
 									<app-stock-flag
 										[product]="product"
 										[Stock]="product.Stock"
@@ -3369,7 +3372,7 @@
 										class="order-product__item-count order-product__item-count_margin bigger-font"
 										(click)="openSelectMlay(i)"
 										[ShowMlay]="ShowMlay[i]"
-										*ngIf="_ss.CustomerInformation.CustSeeArizot === '2' && !isB2BLeasing"
+										*ngIf="hideSingles && !isB2BLeasing"
 									></app-stock-flag>
 								</div>
 							</div>
@@ -3644,33 +3647,35 @@
 									class="order-product__item-count order-product__item-count_margin bigger-font"
 									(click)="openSelectMlay(i)"
 									[ShowMlay]="ShowMlay[i]"
-									*ngIf="_ss.CustomerInformation.CustSeeArizot !== '2' && !isB2BLeasing"
+									*ngIf="!hideSingles && !isB2BLeasing"
 								></app-stock-flag>
 
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
-									<h3 class="order-product__item-info-count-title" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">יחידות</h3>
-									<div class="order-product__item-info-count-box" style="position: relative; left: 20px" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
-										<button
-											class="order-product__item-info-count-button order-product__item-info-count-button_add"
-											(click)="YehidotPlus(product)"
-											style="position: relative; right: 10px"
-										></button>
+									<ng-container *ngIf="!hideSingles">
+										<h3 class="order-product__item-info-count-title">יחידות</h3>
+										<div class="order-product__item-info-count-box" style="position: relative; left: 20px">
+											<button
+												class="order-product__item-info-count-button order-product__item-info-count-button_add"
+												(click)="YehidotPlus(product)"
+												style="position: relative; right: 10px"
+											></button>
 
-										<div
-											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
-											*ngIf="product.qt === 0 || product.qt === 3"
-											[ngClass]="{ active: product.TeudaQuantity }"
-											style="font-weight: 600; font-size: 18px"
-										>
-											{{ product.TeudaQuantity }}
-										</div>
-										<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 2" style="font-weight: 600; font-size: 18px; color: red">
-											{{ product.TeudaQuantity }}
-										</div>
+											<div
+												class="order-product__item-info-count-input"
+												(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
+												*ngIf="product.qt === 0 || product.qt === 3"
+												[ngClass]="{ active: product.TeudaQuantity }"
+												style="font-weight: 600; font-size: 18px"
+											>
+												{{ product.TeudaQuantity }}
+											</div>
+											<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 2" style="font-weight: 600; font-size: 18px; color: red">
+												{{ product.TeudaQuantity }}
+											</div>
 
-										<button class="order-product__item-info-count-button" (click)="YehidotMinus(product)" style="position: relative; left: 10px"></button>
-									</div>
+											<button class="order-product__item-info-count-button" (click)="YehidotMinus(product)" style="position: relative; left: 10px"></button>
+										</div>
+									</ng-container>
 									<app-stock-flag
 										[product]="product"
 										[Stock]="product.Stock"
@@ -3678,7 +3683,7 @@
 										class="order-product__item-count order-product__item-count_margin bigger-font"
 										(click)="openSelectMlay(i)"
 										[ShowMlay]="ShowMlay[i]"
-										*ngIf="_ss.CustomerInformation.CustSeeArizot === '2' && !isB2BLeasing"
+										*ngIf="hideSingles && !isB2BLeasing"
 									></app-stock-flag>
 								</div>
 							</div>
@@ -4000,28 +4005,30 @@
 								</div>
 
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
-									<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">יחידות</h3>
-									<div class="order-product__item-info-count-box" style="position: relative; right: 30px" *ngIf="_ss.CustomerInformation.CustSeeArizot !== '2'">
-										<button
-											class="order-product__item-info-count-button order-product__item-info-count-button_add"
-											(click)="YehidotPlus(product)"
-											style="position: relative; right: 20px"
-										></button>
+									<ng-container *ngIf="!hideSingles">
+										<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">יחידות</h3>
+										<div class="order-product__item-info-count-box" style="position: relative; right: 30px">
+											<button
+												class="order-product__item-info-count-button order-product__item-info-count-button_add"
+												(click)="YehidotPlus(product)"
+												style="position: relative; right: 20px"
+											></button>
 
-										<div
-											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
-											*ngIf="product.qt === 0 || product.qt === 3"
-											[ngClass]="{ active: product.TeudaQuantity }"
-											style="font-weight: 700; font-size: 20px"
-										>
-											{{ product.TeudaQuantity }}
+											<div
+												class="order-product__item-info-count-input"
+												(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
+												*ngIf="product.qt === 0 || product.qt === 3"
+												[ngClass]="{ active: product.TeudaQuantity }"
+												style="font-weight: 700; font-size: 20px"
+											>
+												{{ product.TeudaQuantity }}
+											</div>
+											<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 2" style="font-weight: 700; font-size: 20px; color: red">
+												{{ product.TeudaQuantity }}
+											</div>
+											<button class="order-product__item-info-count-button" (click)="YehidotMinus(product)" style="position: relative; left: 20px"></button>
 										</div>
-										<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 2" style="font-weight: 700; font-size: 20px; color: red">
-											{{ product.TeudaQuantity }}
-										</div>
-										<button class="order-product__item-info-count-button" (click)="YehidotMinus(product)" style="position: relative; left: 20px"></button>
-									</div>
+									</ng-container>
 								</div>
 							</div>
 
@@ -4221,7 +4228,7 @@
 				<!-- <div class="main-menu__border"></div> -->
 			</ng-template>
 
-			<ng-template *ngIf="!isCatalogAgent && !isB2BAgent">
+			<ng-container *ngIf="!isCatalogAgent">
 				<div class="main-menu__border"></div>
 				<div class="main-menu__row">
 					<div class="main-menu__col" (click)="MoveToDailyReport()">
@@ -4241,7 +4248,7 @@
 						<div class="main-menu__col-title">עדכן מלאי</div>
 					</div>
 				</div>
-			</ng-template>
+			</ng-container>
 
 			<!-- <div class="main-menu__border"></div>
       <div class="main-menu__col" *ngIf="_ss.SearchStyle === 1" (click)="SearchStyleChange()">

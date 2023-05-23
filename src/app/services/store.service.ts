@@ -2,8 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams, HttpParamsOptions } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
-import { AllProducts, AllGroupDiscounts, CustItemSales, CustomerInformationMobility, MlayRes, SQLError, SQLResponse, Submanagers, Users } from '../Interfaces/map-all-interfaces';
-import { SQLErrorObject } from '../Interfaces/sqlerror';
 import { catchError, timeout } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { compress, decompress } from 'lz-string';
@@ -17,8 +15,16 @@ import { specialPostBody, specialPatchBodyEdit, Special } from './../Interfaces/
 import { GroupSales } from '../components/group-sales-all/GroupSales';
 import { ClientGoals } from '../Interfaces/goals';
 import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
-import { AdminTypes, LoginUser } from '../Interfaces/users';
+import { AdminTypes, LoginUser, Users } from '../Interfaces/users';
 import { Alert, AlertPostBody } from '../Interfaces/alerts';
+import { AllProducts, AllDocTypes, AllProductsPricess, ShirionProducts } from '../Interfaces/SQL-morning-responses';
+import { SQLResponse } from '../Interfaces/sqlresponse';
+import { SQLError } from '../Interfaces/sqlerror';
+import { CustomerInformationMobility } from '../Interfaces/customer-information-mobility';
+import { CustItemSales } from '../Interfaces/cust-item-sales';
+import { MlayRes } from '../Interfaces/mlay-res';
+import { Submanagers } from '../Interfaces/submanagers';
+import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -36,7 +42,7 @@ export class StoreService {
 
 	OneClientInfo = null;
 	DocTypeName = null;
-	DocType = null;
+	DocType: number | null = null;
 	DocTypeShrion = null;
 
 	allDoctypeNames;
@@ -84,7 +90,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V633.7';
+	VersionNumber = 'V633.8';
 
 	SaveTeudotDohot = null;
 
@@ -300,7 +306,7 @@ export class StoreService {
 	}
 
 	GetAllProductsandpricesnew() {
-		return this.get(`mobil/user/allproductspricessnew/${this.AgentIdConnected}`);
+		return this.get<AllProductsPricess>(`mobil/user/allproductspricessnew/${this.AgentIdConnected}`);
 	}
 
 	//==============================================================================================================================================>
@@ -528,11 +534,11 @@ export class StoreService {
 	GetAllPricesShirion(client = this.OneClientInfo.ClientId) {
 		client = encodeURIComponent(client);
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/shirion/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
+		return this.get<ShirionProducts>(`mobil/user/shirion/${client}/${this.AgentIdConnected}/${this.OneClientInfo.company}`);
 	}
 
 	GetAllPricesShirionAll() {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/shirionall/' + this.AgentIdConnected);
+		return this.get<ShirionProducts>(`mobil/user/shirionall/${this.AgentIdConnected}`);
 	}
 	//==============================================================================================================================================>
 	//get companys(25) ---> (טבלת חברות)
@@ -554,7 +560,7 @@ export class StoreService {
 	}
 
 	GetDocTypePerClientAll() {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/doctypesperclientall/' + this.AgentIdConnected);
+		return this.get<AllDocTypes>('mobil/user/doctypesperclientall/' + this.AgentIdConnected);
 	}
 	//==============================================================================================================================================>
 	//get dOPen Checks per client(27) ---> ( צקים פתוחים ללקוח)

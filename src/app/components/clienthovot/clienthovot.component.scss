@@ -43,6 +43,7 @@
 	line-height: 16px;
 	letter-spacing: 0;
 	white-space: nowrap;
+	direction: rtl;
 }
 
 .client-info__date-text {
@@ -50,7 +51,7 @@
 }
 
 .client-info__certificate {
-	color: red;
+	// color: var(--invalid-color);
 	font-size: 16px;
 	font-style: normal;
 	font-weight: 700;
@@ -270,7 +271,7 @@
 }
 
 .client-indebt__button_active {
-	color: #ffffff;
+	color: var(--secondary-color);
 	background-color: var(--main-color);
 }
 

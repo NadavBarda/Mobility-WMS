@@ -10,7 +10,7 @@ import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil } from 'rxjs';
 import { Alert, AlertPostBody, MsgType } from 'src/app/Interfaces/alerts';
 import { AllClients } from 'src/app/Interfaces/all-clients';
-import { AllProducts } from 'src/app/Interfaces/all-products';
+import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { Special, SpecialObjectHash, specialPostBody, specialPatchBodyEdit } from 'src/app/Interfaces/special';
 import { text } from 'src/app/Pipes/msg-type-text.pipe';
 import { AlertService } from 'src/app/services/alert.service';

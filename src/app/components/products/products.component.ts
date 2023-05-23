@@ -9,7 +9,8 @@ import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
-import { AllOrder, AllOrderOverwrites, AllProducts, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
+import { AllOrder, AllOrderOverwrites, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
+import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
@@ -20,13 +21,6 @@ import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { environment } from 'src/environments/environment';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
-
-type DetectedBarcode = {
-	boundingBox: DOMRectReadOnly;
-	rawValue: string;
-	// format: BarcodeFormat;
-	// cornerPoints: FrozenArray<Point2D>;
-};
 
 @Component({
 	selector: 'app-products',
@@ -78,8 +72,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	online;
 	showMoreDetails = false;
 	isLoadingPopupOpen = false;
-	ItemExtraOne;
-	ItemExtraOneSearch;
+	ItemExtraOne = this._ss.ItemExtra;
+	ItemExtraOneSearch = this._ss.ItemExtra;
 	CommentsProduct;
 	Mode;
 	testpop = [];
@@ -93,7 +87,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	HasMainGroup;
 	HasMahlakotMain = 0;
 	shouldDisplayHistoryProductsFirst = false;
-	Admin: AdminTypes | null;
+	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 	isB2BAgent = false;
 	isCatalogAgent = false;
 	isB2BLeasing = false;
@@ -176,8 +170,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	// orderProductsMargin = '';
 
-	alternativeProductCalculations: boolean;
-	reverseProductExtraInfoOrder: boolean;
+	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
+	reverseProductExtraInfoOrder = this._ss.CustomerInformation.ProductExtraInfoOrder === '1';
 
 	windowWidth = innerWidth;
 
@@ -190,20 +184,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	intervalID;
 
 	// Template Variables
-	alternativeInlineView: boolean;
-	isMoveStockInline: boolean;
+	alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
+	isMoveStockInline = this.windowWidth > 500 && this._ss.CustomerInformation.ShowInlineProduct === '3';
 	isAlternativeColors = false;
-	isAlternativeShowProduct: boolean;
-	smallViewItemSize: number;
-	inlineItemSize: number;
-	inlineUnder768Size: number;
-	mediumItemSize: number;
+	isAlternativeShowProduct = this._ss.CustomerInformation.ShowProduct && ['7', '8', '9', '10'].includes(this._ss.CustomerInformation.ShowProduct);
+	smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
+	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 253.97 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+	inlineUnder768Size = this.alternativeInlineView ? 150 : 288;
+	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74);
+	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1';
 
 	// StoreService Locals
-	HideStock: string;
-	SeeBarcode: string;
-	CustImageDomain: string;
-	ShowProduct: string;
+	HideStock: string = this._ss.CustomerInformation.HideStock;
+	SeeBarcode: string = this._ss.CustomerInformation.SeeBarcode;
+	CustImageDomain: string = this._ss.CustomerInformation.CustImageDomain;
+	ShowProduct: string = this._ss.CustomerInformation.ShowProduct;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
@@ -322,11 +318,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// if (this._ss.isLocalhost && this._ss.CustomerInformation.CustNum === '20520'){
 		// 	// this._ss.CustomerInformation.SkipRequest = '1'
 		// 	this._ss.OneClientInfo.DSP = 2
-		// }
-
-		// if (this._ss.CustomerInformation.CustNum === '20380'){
-		//   console.log('object');
-		//   this._ss.CustomerInformation.ShowProduct = '8'
 		// }
 
 		console.log(this._ss.CustomerInformation);
@@ -3315,7 +3306,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						let price = 0;
 
 						if (this.alternativeProductCalculations) {
-							price = order.NetPrice || order.Price || order.DocNetPrice || order.PermPrice;
+							price = order.NetPrice || order.Price || order.DocNetPrice || order.PermPrice || 0;
 						}
 
 						if (productInAllProducts) {
@@ -6662,7 +6653,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		clearInterval(this.intervalID);
 
-			this.detectedCode = '';
+		this.detectedCode = '';
 
 		this.isBarcodePopupOpen = false;
 	}
