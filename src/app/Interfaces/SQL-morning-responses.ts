@@ -67,3 +67,18 @@ export interface ShirionProducts extends Product {
 	docquantity: number;
 	DocCreateDateDisplay: string;
 }
+
+export interface AllDebts {
+	AgentId: string;
+	DebtCustCode: string;
+	DebtDocNum: string;
+	DebtDocType: number;
+	DebtDocCreateDate: string;
+	DebtDocToPayDate: string;
+	DebtDocTotal: number;
+	DebtDocOpenToPay: number;
+	DebtRemark: string;
+	DebtColor: string;
+	Company: number;
+	DocTypeName: string;
+}

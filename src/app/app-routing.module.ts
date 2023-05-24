@@ -68,11 +68,13 @@ import { CanEnterPageGuard } from './Guards/can-enter-page.guard';
 import { environment } from 'src/environments/environment';
 import { AlertManagerComponent } from './components/alert-manager/alert-manager.component';
 import { AgentGviaComponent } from './components/agent-gvia/agent-gvia.component';
+import { DohotLekohotHovotByDateComponent } from './components/dohot-lekohot-hovot-by-date/dohot-lekohot-hovot-by-date.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
+	// a
 	{
 		path: 'admin',
 		children: [
@@ -101,10 +103,14 @@ const routes: Routes = [
 	{ path: 'admin-manage-company', component: AdminManageCompanyComponent },
 	{ path: 'admin-reports-company', component: AdminReportsCompanyComponent },
 	{ path: 'agent-gvia', component: AgentGviaComponent },
+
+	//b
 	{ path: 'barcode-reader', component: BarcodeReaderComponent },
 	{ path: 'bizoim-lekohot-year', component: BizoimlekohotyearComponent },
 	{ path: 'bizoim-lekohot-year-admin', component: BizoimlekohotyearComponent },
 	{ path: 'branches-lookup', component: BranchesLookupComponent },
+
+	//c
 	{ path: 'client-activ', component: ClientactivComponent },
 	{ path: 'client-activ2', component: Clientactiv2Component },
 	{ path: 'client-activ3', component: Clientactiv3Component },
@@ -114,6 +120,8 @@ const routes: Routes = [
 	{ path: 'clients', component: ClientsComponent, title: `${HOST} - Clients` },
 	{ path: 'client-teudot', component: ClientteudotComponent },
 	{ path: 'client-teudot-each', component: ClientteudoteachComponent },
+
+	//d
 	{ path: 'daily-invoices', component: DailyInvoicesComponent },
 	{ path: 'daily-invoices-admin', component: DailyInvoicesComponent },
 	{ path: 'daily-report', component: DailyreportComponent },
@@ -124,8 +132,18 @@ const routes: Routes = [
 	{ path: 'dohot-agent-categories-performance', component: DohotAgentCategoriesPerformanceComponent },
 	{ path: 'doh-bakara', component: DohbakaraComponent },
 	{ path: 'doh-mechira', component: DohmechiraComponent },
+	//dohot
+	{ path: 'dohot', component: DohotComponent, title: `${HOST} - Reports` },
+	{ path: 'dohot-b2b', component: DohotComponent },
 	{ path: 'dohot-bizoim', component: DohotbizoimComponent },
 	{ path: 'dohot-bizoim-agent', component: DohotbizoimagentComponent },
+	{ path: 'dohot-bizoim-agent-division', component: DohotBizoimAgentDivisionComponent },
+	{ path: 'dohot-bizoim-azmanot', component: DohotbizoimazmanotComponent },
+	{ path: 'dohot-bizoim-azmanot-b2b-only', component: DohotbizoimazmanotComponent },
+	{ path: 'dohot-bizoim-azmanot-b2b-to-agent', component: DohotbizoimazmanotComponent },
+	{ path: 'dohot-bizoim-azmanot-brands', component: DohotbizoimazmanotComponent },
+	{ path: 'dohot-bizoim-azmanot-reclamations', component: DohotbizoimazmanotComponent },
+	{ path: 'dohot-bizoim-gvia-admin', component: DohotbizoimgviaComponent },
 	{ path: 'dohot-bizoim-gvia', component: DohotbizoimgviaComponent },
 	{ path: 'dohot-bizoim-lekohot', component: DohotbizoimlekohotComponent },
 	{ path: 'dohot-bizoim-yaadim', component: DohotbizoimyaadimComponent },
@@ -134,37 +152,41 @@ const routes: Routes = [
 	{ path: 'dohot-lekohot-by-date', component: DohotlekohotbydateComponent },
 	{ path: 'dohot-lekohot-hovot', component: DohotlekohothovotComponent },
 	{ path: 'dohot-lekohot-hovot-admin', component: DohotlekohothovotComponent },
-	{ path: 'dohot-teudot-each', component: DohotteudoteachComponent },
-	{ path: 'dohot', component: DohotComponent, title: `${HOST} - Reports` },
-	{ path: 'dohot-b2b', component: DohotComponent },
-	{ path: 'dohot-bizoim-agent-division', component: DohotBizoimAgentDivisionComponent },
-	{ path: 'dohot-bizoim-azmanot', component: DohotbizoimazmanotComponent },
-	{ path: 'dohot-bizoim-azmanot-b2b-to-agent', component: DohotbizoimazmanotComponent },
-	{ path: 'dohot-bizoim-azmanot-b2b-only', component: DohotbizoimazmanotComponent },
-	{ path: 'dohot-bizoim-azmanot-brands', component: DohotbizoimazmanotComponent },
-	{ path: 'dohot-bizoim-azmanot-reclamations', component: DohotbizoimazmanotComponent },
-	{ path: 'dohot-bizoim-gvia-admin', component: DohotbizoimgviaComponent },
+	{ path: 'dohot-lekohot-hovot-by-date', component: DohotLekohotHovotByDateComponent },
+	{ path: 'dohot-lekohot-hovot-by-date-admin', component: DohotLekohotHovotByDateComponent },
 	{ path: 'dohot-motzarim', component: DohotmotzarimComponent },
 	{ path: 'dohot-motzarim-mlay', component: DohotmotzarimmlayComponent },
 	{ path: 'dohot-motzarim-reverse', component: DohotmotzarimreverseComponent },
 	{ path: 'dohot-teudot', component: DohotteudotComponent },
+	{ path: 'dohot-teudot-each', component: DohotteudoteachComponent },
 	{ path: 'dohot-teudot-undelivered', component: DohotteudotComponent },
+
+	//g
 	{ path: 'graph', loadChildren: () => import('./modules/graph/graph.module').then(m => m.GraphModule) },
+
+	//h
 	{ path: 'help', component: HelpFormComponent, title: `${HOST} - Help` },
 	{ path: 'home', component: HomeComponent, title: `${HOST} - Home` },
+
+	//l
 	{ path: 'login', component: LoginComponent },
+
+	//m
 	{ path: 'mobilitydashbord', component: MobilitydashbordComponent, title: `${HOST} - Dashboard` },
 	{ path: 'mobilitydashbord-B2B', component: MobilitydashbordComponent },
 	{ path: 'mobilitydashbord-B2B-autolux', component: MobilitydashbordComponent },
 	{ path: 'mismachim', component: MismachimComponent },
 	{ path: 'mismachim-each', component: MismachimeachComponent },
 	{ path: 'mismachim-receipts', component: MismachimComponent },
+
+	//n
 	{ path: 'new-receipt', component: NewReceiptComponent },
-	{ path: 'temporary-password', component: PasswordForBypassComponent },
+
+	//p
 	{ path: 'privacy', component: PrivacyComponent },
 	{ path: 'products', component: ProductsComponent, canActivate: [CanEnterPageGuard], title: `${HOST} - Products` },
-	{ path: 'tests', component: BarcodeReaderComponent },
-	{ path: 'teuda', component: TeudaComponent, canActivate: [CanEnterPageGuard], title: `${HOST} - Teuda` },
+
+	//r
 	{
 		path: 'reports',
 		children: [
@@ -179,7 +201,16 @@ const routes: Routes = [
 			{ path: 'sales-vs-returns', component: SalesVsReturnsComponent },
 		],
 	},
+
+	//s
 	{ path: 'specials', component: SpecialsComponent },
+
+	//t
+	{ path: 'temporary-password', component: PasswordForBypassComponent },
+	{ path: 'tests', component: BarcodeReaderComponent },
+	{ path: 'teuda', component: TeudaComponent, canActivate: [CanEnterPageGuard], title: `${HOST} - Teuda` },
+
+	//*
 	{ path: '**', redirectTo: '' },
 ];
 

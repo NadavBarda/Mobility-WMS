@@ -18,6 +18,8 @@ export class DohotlekohotComponent extends BaseComponent implements OnInit {
 		super(_ss);
 	}
 
+	hasDohotLekohotHovotByDate = false;
+
 	hasAgentGvia = this._agentGvia.hasAgentGvia;
 
 	endpointArray = ['/mobil/debt/agent-gvia'];

@@ -5176,7 +5176,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const productSearchValue: string = this.form.controls['ProductSearch'].value.toLowerCase();
 		const productSearchValueLength = productSearchValue.length;
 
-		const rankSearchResults = this._ss.CustomerInformation.SearchLogic === '1';
+		const rankExactSearchResult = this._ss.CustomerInformation.SearchLogic === '1';
+		const prioritizeFirstLetters = this._ss.CustomerInformation.SearchLogic === '2';
 
 		if (!productSearchValue) {
 			this.AllProducts = arrayToSearch;
@@ -5260,7 +5261,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (productSearchValueLength > 2) {
 			const splitValue = productSearchValue.split(' ');
 
-			const tempArr = [];
+			const prioritizeResultArray = [];
+			// const matchesFirstLettersFirst = [];
 
 			for (let i = 0; i < arrayToSearch.length; i++) {
 				let counter = 0;
@@ -5298,8 +5300,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 					if (counter >= splitValue.length) {
 						// rank exact matches higher in search
-						if (rankSearchResults && Product_Name && Product_Name.indexOf(productSearchValue) > -1) {
-							tempArr.push(arrayToSearch[i]);
+						if ((rankExactSearchResult || prioritizeFirstLetters) && Product_Name && Product_Name.indexOf(productSearchValue) > -1) {
+							prioritizeResultArray.push(arrayToSearch[i]);
 						} else {
 							this.AllProducts.push(arrayToSearch[i]);
 						}
@@ -5307,10 +5309,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 
-			// rank exact matches higher in search
-			if (tempArr.length) {
-				this.AllProducts = [...tempArr, ...this.AllProducts];
-			}
+			this.AllProducts = [...prioritizeResultArray, ...this.AllProducts];
 		}
 	}
 

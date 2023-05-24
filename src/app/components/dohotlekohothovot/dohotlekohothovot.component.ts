@@ -75,6 +75,8 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	debtDateValue = 0;
 	debtDateControl = new FormControl<0 | 1>(0);
 
+	// byDate = location.pathname.includes('-by-date');
+
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -106,6 +108,11 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		this._ss.AllMismachimClient = null;
 
 		window.scrollTo(0, 0);
+
+		// if (this.byDate) {
+		// 	this.getByDate();
+		// 	return;
+		// }
 
 		const [UserName, AgentId, AllClients, allHovotLS] = [
 			localStorage.getItem('UserName'),
@@ -536,4 +543,18 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 			return 0;
 		});
 	}
+
+	// getByDate() {
+	// 	this._ss
+	// 		.getAllDebtByDatesCreate('by-pay')
+	// 		.pipe(takeUntil(this.destroy$))
+	// 		.subscribe({
+	// 			next: res => {
+	// 				if (typeof res === 'string') return alert('ישנה תקלה בשרת');
+
+	// 				this.AllClients = res.recordset;
+	// 				this.loading = false;
+	// 			},
+	// 		});
+	// }
 }
