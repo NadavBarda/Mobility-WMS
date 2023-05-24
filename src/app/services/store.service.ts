@@ -17,7 +17,7 @@ import { ClientGoals } from '../Interfaces/goals';
 import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
 import { AdminTypes, LoginUser, Users } from '../Interfaces/users';
 import { Alert, AlertPostBody } from '../Interfaces/alerts';
-import { AllProducts, AllDocTypes, AllProductsPricess, ShirionProducts } from '../Interfaces/SQL-morning-responses';
+import { AllProducts, AllDocTypes, AllProductsPricess, ShirionProducts, AllDebts } from '../Interfaces/SQL-morning-responses';
 import { SQLResponse } from '../Interfaces/sqlresponse';
 import { SQLError } from '../Interfaces/sqlerror';
 import { CustomerInformationMobility } from '../Interfaces/customer-information-mobility';
@@ -90,7 +90,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V633.8';
+	VersionNumber = 'V633.9';
 
 	SaveTeudotDohot = null;
 
@@ -365,11 +365,11 @@ export class StoreService {
 	GetOneClientInfoDebt(ClientId) {
 		ClientId = encodeURIComponent(ClientId);
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/clients/one/debt/' + ClientId + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
+		return this.get<AllDebts>(`mobil/user/clients/one/debt/' + ${ClientId} + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company`);
 	}
 
 	GetAllClientsInfoDebt() {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/clients/all/debt/' + this.AgentIdConnected);
+		return this.get<AllDebts>('mobil/user/clients/all/debt/' + this.AgentIdConnected);
 	}
 
 	//==============================================================================================================================================>
@@ -959,6 +959,16 @@ export class StoreService {
 	HovotByMonth(company, clientid) {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/yearmonthhovot/' + this.AgentIdConnected + '/' + company + '/' + clientid);
 	}
+
+	getAllDebtByDatesCreate(mode?: 'by-create' | 'by-pay') {
+		const obj = new HttpParams();
+
+		if (!mode) {
+			obj.set('checkIfExistsInIndex', true);
+		}
+		return this.get(`mobil/reports/debt-by-dates/${mode}`, obj);
+	}
+
 	//==============================================================================================================================================>
 	//get Hearot parit (60) ---> (הערות לפריט)
 

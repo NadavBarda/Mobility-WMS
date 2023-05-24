@@ -113,6 +113,7 @@ import { AgentGviaComponent } from './components/agent-gvia/agent-gvia.component
 import { MsgTypeTextPipe } from './Pipes/msg-type-text.pipe';
 import { DebtParameterPipe } from './Pipes/debt-parameter.pipe';
 import { SharedModule } from './modules/shared/shared.module';
+import { DohotLekohotHovotByDateComponent } from './components/dohot-lekohot-hovot-by-date/dohot-lekohot-hovot-by-date.component';
 
 @NgModule({
 	declarations: [
@@ -214,6 +215,7 @@ import { SharedModule } from './modules/shared/shared.module';
 		AgentGviaComponent,
 		MsgTypeTextPipe,
 		DebtParameterPipe,
+  DohotLekohotHovotByDateComponent,
 	],
 	imports: [
 		BrowserModule,

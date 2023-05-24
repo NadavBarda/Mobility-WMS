@@ -587,7 +587,7 @@
 														<form [formGroup]="form" (keyup)="changeBasePrice(ap)">
 															<input
 																type="number"
-																placeholder="{{ ap.basePriceInputted || ap.basePrice || 0 | number : '1.0-2' : 'en-US' }}"
+																placeholder="{{ ap.basePriceInputted || ap.basePrice || ap.ShowPrice || 0 | toNormalNumber }}"
 																formControlName="ChangeBasePrice"
 																id="ChangeBasePrice{{ ap.ProductId }}"
 																(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
@@ -1068,7 +1068,7 @@
 														<form [formGroup]="form" (keyup)="changeBasePrice(ap)">
 															<input
 																type="number"
-																placeholder="{{ ap.basePriceInputted || ap.basePrice || 0 | number : '1.0-2' : 'en-US' }}"
+																placeholder="{{ ap.basePriceInputted || ap.basePrice || ap.ShowPrice || 0 | toNormalNumber}}"
 																formControlName="ChangeBasePrice"
 																id="ChangeBasePrice{{ ap.ProductId }}"
 																(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"

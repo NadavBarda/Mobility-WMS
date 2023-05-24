@@ -92,17 +92,21 @@
 			<table class="report-table__table" cellspacing="0" *ngIf="Second && !loading">
 				<thead class="report-table__table-head">
 					<tr>
-						<th class="report-table__table-head-name" style="width: 120px">{{ thisYear }}</th>
-						<th class="report-table__table-head-name" style="width: 120px">{{ thisYear - 1 }}</th>
+						<th class="report-table__table-head-name" style="width: 120px">חודש</th>
+						<th class="report-table__table-head-name" style="width: 120px">השנה</th>
+						<th class="report-table__table-head-name" style="width: 120px">אשתקד</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let g of groupYearly$ | async; index as i">
-						<td class="report-table__table-body-name" (click)="handleGetThirdPage(+i + 1, thisYear)">
-							<strong>{{ i | returnMonthHebrew }}</strong> - {{ g.yy1 | number : '1.0-2' }}
+						<td class="report-table__table-body-name">
+							{{ i | returnMonthHebrew }}
 						</td>
-						<td class="report-table__table-body-name" (click)="handleGetThirdPage(+i + 1, thisYear - 1)">
-							<strong>{{ i | returnMonthHebrew }}</strong> - {{ g.yy2 | number : '1.0-2' }}
+						<td class="report-table__table-body-name" (click)="handleGetThirdPage(+i + 1, thisYear)" dir="ltr">
+							{{ g.yy1 | number : '1.0-2' }}
+						</td>
+						<td class="report-table__table-body-name" (click)="handleGetThirdPage(+i + 1, thisYear - 1)" dir="ltr">
+							{{ g.yy2 | number : '1.0-2' }}
 						</td>
 					</tr>
 				</tbody>
