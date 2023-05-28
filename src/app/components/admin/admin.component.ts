@@ -13,8 +13,8 @@ import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 	styleUrls: ['./admin.component.scss'],
 })
 export class AdminComponent extends BaseComponent implements OnInit {
-	constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder, private _agentGvia: AgentGviaService) {
-		super(_ss);
+	constructor(public router: Router, public _fb: FormBuilder, private _agentGvia: AgentGviaService) {
+		super();
 	}
 
 	public HasMultipleCompanys;

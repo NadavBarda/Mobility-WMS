@@ -22,8 +22,8 @@ export class MenuButtonComponent extends BaseComponent {
 
 	shouldFillMainColor = ['home', 'dohot', 'dohot-bizoim', 'dohot-lekohot', 'dohot-motzarim', 'admin-manage-company', 'admin-reports-company'];
 
-	constructor(public override _ss: StoreService, private _router: Router) {
-		super(_ss);
+	constructor(private _router: Router) {
+		super();
 	}
 
 	shouldUseMainColorFill = this.shouldFillMainColor.includes((this._router.url || '').replace('/', ''));

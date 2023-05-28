@@ -7,6 +7,7 @@ import { BaseComponent } from '../base-component/base.component';
 import { ExcelObject, returnDateFormattedOptions, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
 import { DatePipe } from '@angular/common';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type Active = {
 	VisitID: string;
@@ -33,8 +34,8 @@ type Active = {
 	styleUrls: ['./adminactiv.component.scss'],
 })
 export class AdminactivComponent extends BaseComponent implements OnInit {
-	constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService) {
-		super(_ss);
+	constructor(public router: Router, public _fb: FormBuilder, private _util: UtilService) {
+		super();
 	}
 
 	public form = this._fb.group({
@@ -68,7 +69,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 	radioControl = new FormControl<string>('basic');
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
@@ -77,7 +78,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 		}
 
 		if (this._ss.CustomerInformation.CustChange1 !== '1') {
-			this._ss.GetAllReportsAdmin().subscribe(res => {
+			this._ss.GetAllReportsAdmin().subscribe(async res => {
 				this.AllClients = res;
 				this.AllClients = this.AllClients.recordset;
 				if (!this.isAdmin) {
@@ -88,38 +89,10 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 					this.hasString = true;
 				}
 
-				if (localStorage.getItem('AllClients') !== null) {
-					this.AllClientsName = decompress(localStorage.getItem('AllClients'));
-					this.AllClientsName = JSON.parse(this.AllClientsName);
+				const allClients = await this.getAllClientsFromLocalDB();
 
-					for (let x = 0; x < this.AllClientsName.length; x++) {
-						for (let y = 0; y < this.AllClients.length; y++) {
-							if (this.hasString && this.AllClients[y].DATAString) {
-								this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
-								this.AllClients[y].string.Exit = this.AllClients[y].string.Exit.replaceAll('"', '');
-							}
-							this.AllClients[y].ClientId = this.AllClients[y].ClientID;
-							if (this.AllClientsName[x].ClientId === this.AllClients[y].ClientID) {
-								this.AllClients[y].Client_Name = this.AllClientsName[x].Client_Name;
-								this.AllClients[y].Client_Name = this.AllClientsName[x].ClientName;
-							}
-						}
-					}
-
-					this.AllClientsSearch = this.AllClients;
-
-					for (let x = 0; x < this.AllClientsSearch.length; x++) {
-						let data = this.Dates.find(ob => ob.CreateDate.toString().slice(0, 10) === this.AllClientsSearch[x].CreateDate.toString().slice(0, 10));
-						if (data === undefined) {
-							this.Dates.push(this.AllClientsSearch[x]);
-						}
-					}
-					for (let x = 0; x < this.AllClientsSearch.length; x++) {
-						let data = this.Names.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
-						if (data === undefined) {
-							this.Names.push(this.AllClientsSearch[x]);
-						}
-					}
+				if (allClients) {
+					this.adjustClientsValues(allClients);
 				}
 
 				if (this.isAdmin) {
@@ -168,39 +141,10 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 					});
 				});
 
-				if (localStorage.getItem('AllClients') !== null) {
-					this.AllClientsName = decompress(localStorage.getItem('AllClients'));
-					this.AllClientsName = JSON.parse(this.AllClientsName);
+				const allClients = await this.getAllClientsFromLocalDB();
 
-					for (let x = 0; x < this.AllClientsName.length; x++) {
-						for (let y = 0; y < this.AllClients.length; y++) {
-							this.AllClients[y].ClientId = this.AllClients[y].ClientID;
-							if (this.AllClientsName[x].ClientId === this.AllClients[y].ClientID) {
-								if (this.AllClientsName[x].Client_Name) {
-									this.AllClients[y].Client_Name = this.AllClients[y].ClientName = this.AllClientsName[x].Client_Name;
-								}
-							}
-							this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
-							// replace "" if exists in string. might be unnecessarily complex
-							this.AllClients[y].string.Exit &&= this.AllClients[y].string.Exit.replaceAll('"', '');
-						}
-					}
-
-					this.AllClientsSearch = this.AllClients;
-
-					for (let x = 0; x < this.AllClientsSearch.length; x++) {
-						let data = this.Dates.find(ob => ob.CreateDate.toString().slice(0, 10) === this.AllClientsSearch[x].CreateDate.toString().slice(0, 10));
-						if (data === undefined) {
-							this.Dates.push(this.AllClientsSearch[x]);
-						}
-					}
-
-					for (let x = 0; x < this.AllClientsSearch.length; x++) {
-						let data = this.Names.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
-						if (data === undefined) {
-							this.Names.push(this.AllClientsSearch[x]);
-						}
-					}
+				if (allClients) {
+					this.adjustClientsValuesAlternative(allClients);
 				}
 
 				if (this.isAdmin) {
@@ -317,6 +261,72 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 				if (this.AllClientsSearch[x].ClientID === this.form.controls.Name.value && this.AllClientsSearch[x].CreateDate === this.form.controls.Date.value) {
 					this.AllClients.push(this.AllClientsSearch[x]);
 				}
+			}
+		}
+	}
+
+	adjustClientsValues(allClients) {
+		this.AllClientsName = allClients;
+
+		for (let x = 0; x < this.AllClientsName.length; x++) {
+			for (let y = 0; y < this.AllClients.length; y++) {
+				if (this.hasString && this.AllClients[y].DATAString) {
+					this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
+					this.AllClients[y].string.Exit = this.AllClients[y].string.Exit.replaceAll('"', '');
+				}
+				this.AllClients[y].ClientId = this.AllClients[y].ClientID;
+				if (this.AllClientsName[x].ClientId === this.AllClients[y].ClientID) {
+					this.AllClients[y].Client_Name = this.AllClientsName[x].Client_Name;
+					this.AllClients[y].Client_Name = this.AllClientsName[x].ClientName;
+				}
+			}
+		}
+
+		this.AllClientsSearch = this.AllClients;
+
+		for (let x = 0; x < this.AllClientsSearch.length; x++) {
+			let data = this.Dates.find(ob => ob.CreateDate.toString().slice(0, 10) === this.AllClientsSearch[x].CreateDate.toString().slice(0, 10));
+			if (data === undefined) {
+				this.Dates.push(this.AllClientsSearch[x]);
+			}
+		}
+		for (let x = 0; x < this.AllClientsSearch.length; x++) {
+			let data = this.Names.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
+			if (data === undefined) {
+				this.Names.push(this.AllClientsSearch[x]);
+			}
+		}
+	}
+
+	adjustClientsValuesAlternative(allClients) {
+		this.AllClientsName = allClients;
+		for (let x = 0; x < this.AllClientsName.length; x++) {
+			for (let y = 0; y < this.AllClients.length; y++) {
+				this.AllClients[y].ClientId = this.AllClients[y].ClientID;
+				if (this.AllClientsName[x].ClientId === this.AllClients[y].ClientID) {
+					if (this.AllClientsName[x].Client_Name) {
+						this.AllClients[y].Client_Name = this.AllClients[y].ClientName = this.AllClientsName[x].Client_Name;
+					}
+				}
+				this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
+				// replace "" if exists in string. might be unnecessarily complex
+				this.AllClients[y].string.Exit &&= this.AllClients[y].string.Exit.replaceAll('"', '');
+			}
+		}
+
+		this.AllClientsSearch = this.AllClients;
+
+		for (let x = 0; x < this.AllClientsSearch.length; x++) {
+			let data = this.Dates.find(ob => ob.CreateDate.toString().slice(0, 10) === this.AllClientsSearch[x].CreateDate.toString().slice(0, 10));
+			if (data === undefined) {
+				this.Dates.push(this.AllClientsSearch[x]);
+			}
+		}
+
+		for (let x = 0; x < this.AllClientsSearch.length; x++) {
+			let data = this.Names.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
+			if (data === undefined) {
+				this.Names.push(this.AllClientsSearch[x]);
 			}
 		}
 	}

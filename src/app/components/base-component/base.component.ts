@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { decompress } from 'lz-string';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { StoreService } from 'src/app/services/store.service';
 
 @Component({
@@ -9,16 +10,20 @@ import { StoreService } from 'src/app/services/store.service';
 	// styleUrls: ['./base.component.scss']
 })
 export class BaseComponent {
-	constructor(protected readonly _ss: StoreService) {
+	constructor() {
 		this.checkAndFillCustomerInformation();
 		this.populateHideReportBlockedPaths();
 	}
 
-	checkAndFillCustomerInformation() {
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+	private _idb = inject(IndexedDBService);
+	public _ss = inject(StoreService);
+
+	async checkAndFillCustomerInformation() {
+		if (!this._ss.CustomerInformation) {
+			const ls = await this._idb.getAllFromTable('customerInformation');
+
+			if (ls) {
+				this._ss.CustomerInformation = ls;
 			}
 		}
 	}
@@ -39,5 +44,29 @@ export class BaseComponent {
 				}
 			}
 		}
+	}
+
+	async getAllClientsFromLocalDB() {
+		return await this._idb.getAllFromTable('allClients');
+	}
+
+	async getAllProductsFromLocalDB() {
+		return await this._idb.getAllFromTable('allClients');
+	}
+
+	async getAllHovotHeadersFromLocalDB() {
+		return await this._idb.getAllFromTable('allHovotHeaders');
+	}
+
+	async getCustomerInformation() {
+		return await this._idb.getAllFromTable('customerInformation');
+	}
+
+	async dropDB() {
+		return await this._idb.dropDB();
+	}
+
+	async updateLocalDB(table, res) {
+		return await this._idb.clearAndSaveNewSQLResponse(table, res);
 	}
 }

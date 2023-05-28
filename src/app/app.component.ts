@@ -5,6 +5,7 @@ import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { filter, fromEvent, merge } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { IndexedDBService } from './services/indexed-db.service';
 import { OnlineStatusService } from './services/online-status.service';
 import { StoreService } from './services/store.service';
 
@@ -20,14 +21,14 @@ export class AppComponent implements OnInit {
 	router$;
 	historyChange$;
 
-	constructor(private _title: Title, public _ss: StoreService, public _router: Router) {}
+	constructor(private _title: Title, public _ss: StoreService, public _router: Router, private _idb: IndexedDBService) {}
 
-	ngOnInit() {
+	async ngOnInit() {
 		if (!this._ss.CustomerInformation) {
-			const ls = localStorage.getItem('CustomerInformation');
+			const ls = await this._idb.getAllFromTable('customerInformation');
 
 			if (ls) {
-				this._ss.CustomerInformation = JSON.parse(decompress(ls));
+				this._ss.CustomerInformation = ls;
 			}
 		}
 
@@ -58,14 +59,14 @@ export class AppComponent implements OnInit {
 
 		const hour = minute * 60;
 
-		setInterval(() => {
+		setInterval(async () => {
 			if (!this._ss.CustomerInformation) return;
 
 			if (this._ss.CustomerInformation.UpdateLogic === '2' || this._ss.CustomerInformation.UpdateLogic === '3') {
-				this._ss.GetAllClients().subscribe((res: any) => {
-					if (typeof res === 'string') return;
+				this._ss.GetAllClients().subscribe(async (res: any) => {
+					if (typeof res === 'string' || !res.recordset?.length) return;
 
-					localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));
+					await this._idb.clearAndSaveNewSQLResponse('allClients', res.recordset);
 				});
 			}
 		}, hour);
@@ -75,10 +76,10 @@ export class AppComponent implements OnInit {
 
 			if (this._ss.CustomerInformation.UpdateLogic === '2' || this._ss.CustomerInformation.UpdateLogic === '3') {
 				this._ss.GetAllProducts().subscribe({
-					next: res => {
-						if (typeof res === 'string') return;
+					next: async res => {
+						if (typeof res === 'string' || !res.recordset?.length) return;
 
-						localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+						await this._idb.clearAndSaveNewSQLResponse('allProducts', res.recordset);
 					},
 				});
 			}

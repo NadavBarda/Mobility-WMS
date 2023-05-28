@@ -3,6 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 @Component({
 	selector: 'app-admindohotproducts',
@@ -10,7 +11,7 @@ import { decompress } from 'lz-string';
 	styleUrls: ['./admindohotproducts.component.scss'],
 })
 export class AdmindohotproductsComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _idb: IndexedDBService) {}
 
 	public form: FormGroup;
 
@@ -34,14 +35,15 @@ export class AdmindohotproductsComponent implements OnInit {
 
 	longestName = 0;
 	//==============================================================================================================================================>
-	ngOnInit(): void {
+	async ngOnInit() {
 		window.scrollTo(0, 0);
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+		if (!this._ss.CustomerInformation) {
+			const ls = await this._idb.getAllFromTable('customerInformation');
+
+			if (ls) {
+				this._ss.CustomerInformation = ls;
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////

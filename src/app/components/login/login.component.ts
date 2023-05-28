@@ -5,6 +5,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { environment } from '../../../environments/environment';
 import { Password, UtilService } from 'src/app/services/util.service';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 @Component({
 	selector: 'app-login',
@@ -12,7 +13,7 @@ import { Password, UtilService } from 'src/app/services/util.service';
 	styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService, private _idb: IndexedDBService) {}
 
 	public form: FormGroup;
 
@@ -47,7 +48,8 @@ export class LoginComponent implements OnInit {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
-			this.router.navigate(['home'], { replaceUrl: true });
+			// this.router.navigate(['home'], { replaceUrl: true });
+			return
 		}
 
 		this.form = this._fb.group({
@@ -191,7 +193,9 @@ export class LoginComponent implements OnInit {
 							this._ss.whatsappNumber$.next(this._ss.CustomerInformation.WhatsappB2BL);
 						}
 
-						localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
+						await this._idb.clearAndSaveNewSQLResponse('customerInformation', this._ss.CustomerInformation);
+
+						// localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
 						localStorage.setItem('HasMultipleCompanys', verifiedUser.AgentExtra2);
 						localStorage.setItem('UserName', verifiedUser.UserName);
 						localStorage.setItem('AgentId', verifiedUser.AgentID);

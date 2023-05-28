@@ -49,8 +49,6 @@ export class ClientactivComponent implements OnInit {
 		});
 	}
 
-	// localStorage.removeItem("knisa"+this._ss.OneClientInfo.ClientId)
-
 	public BackToClientCard() {
 		// this.router.navigate(['clientcard'])
 		history.back();

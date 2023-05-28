@@ -7,6 +7,7 @@ import { BehaviorSubject, catchError, from, mergeMap, Observable, of, Subject, t
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 const SecondValues = ['ag', 'cm', 'tot', 'ltot', 'ahuz', 'AgentCode', 'total', 'currentYearGoal', 'growthPercentage', 'lastYearTotal', 'advancementPercentage', 'CompanyName'] as const;
 const ThirdValues = ['mm', 'tot', 'ltot', 'ahuz', 'cm', 'MM', 'Tot', 'currentYearGoal', 'Ltot', 'Ahuz'] as const;
@@ -29,7 +30,7 @@ const valuesObject = {
 	styleUrls: ['./adminbizoahevra.component.scss'],
 })
 export class AdminbizoahevraComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _util: UtilService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _util: UtilService, private _idb: IndexedDBService) {}
 
 	public form: FormGroup;
 	public AllClientsSearch;
@@ -80,10 +81,11 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+		if (!this._ss.CustomerInformation) {
+			const ls = await this._idb.getAllFromTable('customerInformation');
+
+			if (ls) {
+				this._ss.CustomerInformation = ls;
 			}
 		}
 

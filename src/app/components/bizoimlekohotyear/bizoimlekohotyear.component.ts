@@ -9,6 +9,7 @@ import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { read, utils, writeFile, writeFileXLSX } from 'xlsx';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
+import { BaseComponent } from '../base-component/base.component';
 
 const screens = ['Bizoim', 'BizoimEach', 'BizoimEach2', 'OneTeudaInfo'] as const;
 
@@ -29,8 +30,10 @@ const valuesObject = {
 	templateUrl: './bizoimlekohotyear.component.html',
 	styleUrls: ['./bizoimlekohotyear.component.scss'],
 })
-export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, private _fb: FormBuilder, private _util: UtilService) {}
+export class BizoimlekohotyearComponent extends BaseComponent implements OnInit, OnDestroy {
+	constructor(public router: Router, private _fb: FormBuilder, private _util: UtilService) {
+		super();
+	}
 
 	public form: FormGroup;
 	public AllProducts;
@@ -101,15 +104,6 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 	teudaNum;
 
 	async ngOnInit() {
-		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
-			}
-		}
-		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
 		if (this.HasMultipleCompanys === '2') {
@@ -163,13 +157,13 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 
-		if (localStorage.getItem('AllProducts') !== null) {
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
-			this.AllProductsSearch = this.AllProducts;
-		} else {
+		const products = await this.getAllProductsFromLocalDB();
+		if (!products) {
 			this.router.navigate(['clients']);
+			return;
 		}
+
+		this.AllProducts = this.AllProductsSearch = products;
 	}
 
 	ngOnDestroy(): void {

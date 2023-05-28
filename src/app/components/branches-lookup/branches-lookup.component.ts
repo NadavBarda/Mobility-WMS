@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject } from 'rxjs';
 import { StoreService } from 'src/app/services/store.service';
+import { BaseComponent } from '../base-component/base.component';
 
 type filterType = {
 	name: string;
@@ -16,8 +17,10 @@ type filterType = {
 	templateUrl: './branches-lookup.component.html',
 	styleUrls: ['./branches-lookup.component.scss'],
 })
-export class BranchesLookupComponent implements OnInit, OnChanges, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+export class BranchesLookupComponent extends BaseComponent implements OnInit, OnChanges, OnDestroy {
+	constructor(public router: Router, public _fb: FormBuilder) {
+		super();
+	}
 
 	@Input() searchString: string | null;
 
@@ -79,15 +82,6 @@ export class BranchesLookupComponent implements OnInit, OnChanges, OnDestroy {
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
-		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
-			}
-		}
-		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-
 		this.online = window.navigator.onLine;
 		this.windowWidth = window.innerWidth;
 

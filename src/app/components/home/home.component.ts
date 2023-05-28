@@ -15,8 +15,8 @@ import { environment } from 'src/environments/environment';
 })
 //, OnDestroy
 export class HomeComponent extends BaseComponent implements OnInit {
-	constructor(public override _ss: StoreService, private _fb: FormBuilder, public _update: NgUpdateService, public _router: Router, public _online: OnlineStatusService) {
-		super(_ss);
+	constructor(private _fb: FormBuilder, public _update: NgUpdateService, public _router: Router, public _online: OnlineStatusService) {
+		super();
 	}
 
 	form = this._fb.group({
@@ -93,24 +93,19 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	isProduction = environment.production;
 
 	async ngOnInit() {
+		if (!this._ss.CustomerInformation) {
+			// this._router.navigate(['login']);
+			return;
+		}
+		console.log(this._ss.CustomerInformation);
+
 		//TODO Check if webview supports
 		if (!(location && window.location?.href && window.location.href.split(':')[0] == 'http') && !this._ss.isLocalhost) this._update.checkNewVersion();
 
 		this._ss.CompanyName = null;
 		this._ss.CompanyNum = null;
 
-		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			const ls = localStorage.getItem('CustomerInformation');
-			if (!ls) {
-				this._router.navigate(['login']);
-				return;
-			}
-
-			this.CustomerInformation = this._ss.CustomerInformation = JSON.parse(decompress(ls));
-			console.log({ custInfo: this._ss.CustomerInformation });
-		}
-		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+		this.CustomerInformation = this._ss.CustomerInformation;
 
 		try {
 			// @ts-ignore
@@ -176,24 +171,14 @@ export class HomeComponent extends BaseComponent implements OnInit {
 			});
 		}
 
-		// if (this.CustomerInformation?.CustNum == '19998' || this._ss.CustomerInformation?.CustNum == '19998'){
-		//   localStorage.clear()
-		//   alert('חברה חסומה')
-		//   location.reload()
-		// }
-
 		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
-			localStorage.clear();
-			this._router.navigate(['login']);
+			this.deleteAndReload();
 		}
 
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
-		if (localStorage.getItem('AllClients') !== null) {
-			this.AllClients = decompress(localStorage.getItem('AllClients'));
-			this.AllClients = JSON.parse(this.AllClients);
-		}
+		this.AllClients = this.getAllClientsFromLocalDB();
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
@@ -235,7 +220,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 							localStorage.setItem('GroupName', JSON.stringify(this.GroupName));
 
 							this._ss.GetAllClients().subscribe(
-								res => {
+								async res => {
 									this.AllClients = res;
 									this.AllClients = this.AllClients.recordset;
 
@@ -252,7 +237,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 										localStorage.removeItem('SaveMainGroups');
 										localStorage.removeItem('AllSavedMahlakot');
 
-										localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
+										await this.updateLocalDB('allClients', this.AllClients);
 										localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
 										setTimeout(() => {
 											this.ShowOptions = true;
@@ -305,7 +290,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 						localStorage.setItem('GroupName', JSON.stringify(this.GroupName));
 
 						this._ss.GetAllClients().subscribe(
-							res => {
+							async res => {
 								this.AllClients = res;
 								this.AllClients = this.AllClients.recordset;
 
@@ -331,7 +316,9 @@ export class HomeComponent extends BaseComponent implements OnInit {
 									// 	})
 									// }
 
-									localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
+									// localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
+									await this.updateLocalDB('allClients', this.AllClients);
+
 									localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
 
 									setTimeout(() => {
@@ -376,15 +363,16 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		this.Admin = string;
 	}
 
-	deleteAndReload() {
+	async deleteAndReload() {
 		localStorage.clear();
+		await this.dropDB();
 		location.reload();
 	}
 
 	async updateCustomerInformation() {
 		return await new Promise<void>(resolve => {
 			this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe({
-				next: (res: any) => {
+				next: async (res: any) => {
 					console.log('got custinfo');
 					const custinfo = res.recordset;
 
@@ -395,7 +383,8 @@ export class HomeComponent extends BaseComponent implements OnInit {
 					}
 
 					this._ss.CustomerInformation = custinfo[0];
-					localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
+
+					await this.updateLocalDB('customerInformation', this._ss.CustomerInformation);
 					resolve();
 				},
 				error: err => {
@@ -434,7 +423,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
 	async handleGetAllClients() {
 		this._ss.GetAllClients().subscribe({
-			next: (res: any) => {
+			next: async (res: any) => {
 				if (res && res !== 'RequestError' && res !== 'ConnectionError') {
 					if (!res.recordset?.length) {
 						alert('לא התקבלו לקוחות');
@@ -443,7 +432,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 					}
 					this.AllClients = res.recordset;
 
-					localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
+					await this.updateLocalDB('allClients', this.AllClients);
 
 					setTimeout(() => {
 						this.ShowOptions = true;
@@ -544,10 +533,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 							this.LoggoutPop = false;
 							this.DisconnectPop = false;
 						} else {
-							localStorage.clear();
-							setTimeout(() => {
-								window.location.reload();
-							}, 2500);
+							this.deleteAndReload();
 						}
 					});
 				},
@@ -610,10 +596,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 								this.LoggoutPop = false;
 								this.DisconnectPop = false;
 							} else {
-								localStorage.clear();
-								setTimeout(() => {
-									window.location.reload();
-								}, 2500);
+								this.deleteAndReload();
 							}
 						});
 					},
@@ -638,7 +621,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		this.Loading = true;
 
 		this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe(
-			res => {
+			async res => {
 				this.Loading = false;
 
 				this._ss.CustomerInformation = res;
@@ -646,7 +629,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
 				if (this._ss.CustomerInformation.length) {
 					this._ss.CustomerInformation = this._ss.CustomerInformation[0];
-					localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
+					await this.updateLocalDB('customerInformation', this._ss.CustomerInformation);
 
 					this.populateHideReportBlockedPaths();
 				}
@@ -778,10 +761,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		} else {
 			this.LoggoutPop = true;
 
-			localStorage.clear();
-			setTimeout(() => {
-				window.location.reload();
-			}, 1000);
+			this.deleteAndReload();
 		}
 	}
 

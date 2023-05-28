@@ -13,8 +13,8 @@ import { environment } from 'src/environments/environment';
 	styleUrls: ['./dohotbizoim.component.scss'],
 })
 export class DohotbizoimComponent extends BaseComponent implements OnInit {
-	constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder) {
-		super(_ss);
+	constructor(public router: Router, public _fb: FormBuilder) {
+		super();
 	}
 
 	hasAgentSalesProductsQuantitiesDates = false;

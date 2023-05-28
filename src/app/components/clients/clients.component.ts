@@ -175,8 +175,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
-		console.log('ngOnInit', performance.now());
-		if (localStorage.getItem('AllClients') === null) {
+		const allClients = await this._idb.getAllFromTable('allClients');
+		console.log(allClients);
+
+		if (!allClients) {
 			alert('אנא עדכן נתונים');
 			this.router.navigate(['home']);
 			return;
@@ -187,23 +189,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+		if (!this._ss.CustomerInformation) {
+			const ls = await this._idb.getAllFromTable('customerInformation');
+
+			if (ls) {
+				this._ss.CustomerInformation = ls;
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		this.online = window.navigator.onLine;
 		this.windowWidth = window.innerWidth;
-
-		// if (this._ss.CustomerInformation?.CustNum == '19998'){
-		//   localStorage.clear()
-		//   alert('חברה חסומה')
-		//   this.router.navigate(['login'])
-		//   location.reload()
-		// }
 
 		if (localStorage.getItem('work') !== null) {
 			this.WorkOnLineShow = false;
@@ -215,38 +211,32 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		console.log('before ls check', performance.now());
 
 		if (localStorage.getItem('Updating') === null) {
-			const ls = localStorage.getItem('SpecPriceSs');
-			const ls2 = localStorage.getItem('AllProductsPricess');
+			const ls = await this._idb.getAllFromTable('specPriceSs');
+			const ls2 = await this._idb.getAllFromTable('allProductsPricess');
 
 			if (ls !== null && ls2 !== null && this._ss.AllProductsPricess === null && this._ss.AllProductsInfo === null) {
-				this._ss.AllProductsInfo = JSON.parse(decompress(ls));
-				this._ss.AllProductsPricess = JSON.parse(decompress(ls2));
+				this._ss.AllProductsInfo = ls;
+				this._ss.AllProductsPricess = ls2;
 			}
-
-			console.log('ls check 1', performance.now());
 
 			if (!this._ss.FilterMigvan || !this._ss.FilterMigvan.length) {
 				this._ss.FilterMigvan = [];
 
-				const ls3 = localStorage.getItem('_ss.FilterMigvan');
-
-				console.log('ls check 1.5', performance.now());
+				const ls3 = await this._idb.getAllFromTable('_ss.FilterMigvan');
 
 				if (ls3 !== null) {
-					this._ss.FilterMigvan = JSON.parse(decompress(ls3));
+					this._ss.FilterMigvan = ls3;
 					console.log(this._ss.FilterMigvan);
 				}
 			}
 
-			console.log('ls check 2', performance.now());
 			this._ss.Mehironim = [];
 
-			const ls4 = localStorage.getItem('_ss.Mehironim');
+			const ls4 = await this._idb.getAllFromTable('_ss.Mehironim');
 
 			if (ls4 !== null) {
-				this._ss.Mehironim = JSON.parse(decompress(ls4));
+				this._ss.Mehironim = ls4;
 			}
-			console.log('ls check 3', performance.now());
 
 			const ls5 = localStorage.getItem('AllProducts');
 
@@ -504,6 +494,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					let route = 'dohot';
 
 					if (this.isB2BAgent) {
+						// dohot-b2b
 						route += '-b2b';
 					}
 
@@ -550,8 +541,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.subscribe({
 							next: async res => {
 								if (typeof res === 'string' || !res.recordset) return resolve();
-
-								// this.AllProductsPricess = res.recordset;
 
 								// localStorage.setItem('AllProductsPricess', compress(JSON.stringify(this.AllProductsPricess)));
 								this.AllProductsPricess = res.recordset;

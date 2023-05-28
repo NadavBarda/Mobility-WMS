@@ -10,8 +10,8 @@ import { BaseComponent } from '../base-component/base.component';
 	styleUrls: ['./dohot.component.scss'],
 })
 export class DohotComponent extends BaseComponent implements OnInit {
-	constructor(public override _ss: StoreService, public _router: Router) {
-		super(_ss);
+	constructor(public _router: Router) {
+		super();
 	}
 
 	public Loading = false;

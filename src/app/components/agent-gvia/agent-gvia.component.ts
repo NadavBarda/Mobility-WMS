@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, NavigationStart, Router, Event as NavigationEvent, NavigationEnd, RouterEvent } from '@angular/router';
 import { decompress } from 'lz-string';
@@ -13,6 +13,7 @@ import debtResult from './debt_result.json';
 
 import { AgentGviaService, colors, Gvia } from 'src/app/services/agent-gvia.service';
 import { SQLResponse } from 'src/app/Interfaces/sqlresponse';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 const FirstValues = ['DebtCustCode', 'CustOpenDebt', 'OwnerAgentID'] as const;
 const SecondValues = ['DebtDocNum', 'DocTypeName', 'DebtDocCreateDate', 'DebtDocToPayDate', 'DebtDocTotal', 'DebtDocOpenToPay', 'DebtRemark', 'PayTermName'] as const;
@@ -35,6 +36,8 @@ const valuesObject = {
 })
 export class AgentGviaComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _util: UtilService, private _acr: ActivatedRoute, public _agentGvia: AgentGviaService) {}
+
+	private _idb = inject(IndexedDBService);
 
 	public AllClientsSearch;
 	public AgentsSalesAll: Gvia[] = this._agentGvia.AgentsSalesAll;
@@ -77,10 +80,11 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+		if (!this._ss.CustomerInformation) {
+			const ls = await this._idb.getAllFromTable('customerInformation');
+
+			if (ls) {
+				this._ss.CustomerInformation = ls;
 			}
 		}
 

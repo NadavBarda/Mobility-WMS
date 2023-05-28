@@ -8,6 +8,7 @@ import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { Users } from 'src/app/Interfaces/users';
 import { Time, UtilService } from 'src/app/services/util.service';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 @Component({
 	selector: 'app-adminbizoaazmanot',
@@ -15,7 +16,15 @@ import { Time, UtilService } from 'src/app/services/util.service';
 	styleUrls: ['./adminbizoaazmanot.component.scss'],
 })
 export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _acr: ActivatedRoute, public _util: UtilService) {}
+	constructor(
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		private _date: DateAdapter<any, 'he-IL'>,
+		private _acr: ActivatedRoute,
+		public _util: UtilService,
+		private _idb: IndexedDBService,
+	) {}
 
 	AdminSeeAgents;
 	AgentPerDate;
@@ -55,7 +64,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	checkedArray = [];
 	checkedArray$ = new BehaviorSubject(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		this._date.setLocale('he-IL');
 
 		this._acr.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
@@ -71,10 +80,11 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 		});
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+		if (!this._ss.CustomerInformation) {
+			const ls = await this._idb.getAllFromTable('customerInformation');
+
+			if (ls) {
+				this._ss.CustomerInformation = ls;
 			}
 		}
 

@@ -14,8 +14,8 @@ import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 	styleUrls: ['./dohotlekohot.component.scss'],
 })
 export class DohotlekohotComponent extends BaseComponent implements OnInit {
-	constructor(public override _ss: StoreService, public router: Router, private _agentGvia: AgentGviaService) {
-		super(_ss);
+	constructor(public router: Router, private _agentGvia: AgentGviaService) {
+		super();
 	}
 
 	hasDohotLekohotHovotByDate = false;

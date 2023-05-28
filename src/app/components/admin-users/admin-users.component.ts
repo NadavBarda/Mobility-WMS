@@ -3,6 +3,7 @@ import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, fromEvent, Observable, Subscription } from 'rxjs';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
 
@@ -14,7 +15,7 @@ type AgentParams = { AgentID: string; UserName: string; Password: string };
 	styleUrls: ['./admin-users.component.scss'],
 })
 export class AdminUsersComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _util: UtilService) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _util: UtilService, private _idb: IndexedDBService) {}
 
 	agents = [];
 	agents$ = new BehaviorSubject([]);
@@ -60,12 +61,16 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 	@ViewChild('header') header: ElementRef<HTMLHeadElement>;
 	@ViewChild('thead') thead: ElementRef<HTMLTableRowElement>;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+		if (!this._ss.CustomerInformation) {
+			const ls = await this._idb.getAllFromTable('customerInformation');
+
+			if (ls) {
+				this._ss.CustomerInformation = ls;
+			} else {
+				alert('קרתה שגיאה בקריאת נתונים');
+				this.router.navigate(['admin']);
 			}
 		}
 

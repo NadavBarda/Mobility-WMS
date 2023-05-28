@@ -3,12 +3,14 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { OneClientInfoDebt } from 'src/app/Interfaces/one-client-info-debt';
+import { AllDebts } from 'src/app/Interfaces/SQL-morning-responses';
 import { Subject, takeUntil } from 'rxjs';
 import { decompress } from 'lz-string';
 import { Location } from '@angular/common';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { UtilService } from 'src/app/services/util.service';
+import { BaseComponent } from '../base-component/base.component';
 
 interface OCIDWithRowNum extends OneClientInfoDebt {
 	rownum?: number;
@@ -19,16 +21,10 @@ interface OCIDWithRowNum extends OneClientInfoDebt {
 	templateUrl: './clienthovot.component.html',
 	styleUrls: ['./clienthovot.component.scss'],
 })
-export class ClienthovotComponent implements OnInit, OnDestroy {
-	constructor(
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		private _location: Location,
-		public _receipt: ReceiptsService,
-		private _snackBar: MatSnackBar,
-		private _util: UtilService,
-	) {}
+export class ClienthovotComponent extends BaseComponent implements OnInit, OnDestroy {
+	constructor(public router: Router, public _fb: FormBuilder, private _location: Location, public _receipt: ReceiptsService, private _snackBar: MatSnackBar, private _util: UtilService) {
+		super();
+	}
 
 	form = this._fb.group({
 		CreateMonth: [null],
@@ -66,24 +62,13 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	emailRadios = new FormControl(false);
 	emailInput = new FormControl('', [Validators.required]);
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		window.scrollTo(0, 0);
 
 		this.windowWidth = window.innerWidth;
 
-		if (!this._ss.CustomerInformation) {
-			const ls = localStorage.getItem('CustomerInformation');
-
-			if (!ls) {
-				this.router.navigate(['login']);
-			}
-
-			this._ss.CustomerInformation = decompress(ls);
-			this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
-		}
-
 		if (this._ss.OneClientInfo === null) {
-			this.router.navigate(['clients']);
+			this.router.navigate(['clients'], { replaceUrl: true });
 		}
 
 		this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false;
@@ -96,18 +81,16 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		console.log({ oneClientInfo: this._ss.OneClientInfo, OneClientInfoDebt: this._ss.OneClientInfoDebt });
 
 		if (!this._ss.OneClientInfoDebt?.length) {
-			const hovot = localStorage.getItem('AllHovotHeaders');
+			const hovot = (await this.getAllHovotHeadersFromLocalDB()) as any;
 
 			if (hovot) {
-				console.log('getting from localstorage');
-				this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
-				this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
+				console.log('getting from localDB');
 
 				this._ss.OneClientInfoDebt = [];
 
-				for (let x = 0; x < this.AllHovotHeaders.length; x++) {
-					if (this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId && this.AllHovotHeaders[x].Company === this.OneClientInfo.company) {
-						this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
+				for (let x = 0; x < hovot.length; x++) {
+					if (hovot[x].DebtCustCode === this.OneClientInfo.ClientId && hovot[x].Company === this.OneClientInfo.company) {
+						this._ss.OneClientInfoDebt.push(hovot[x]);
 					}
 				}
 			}

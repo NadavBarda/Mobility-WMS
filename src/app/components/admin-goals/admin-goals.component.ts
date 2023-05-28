@@ -6,6 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { ClientGoals, ClientGoalsDisplay } from 'src/app/Interfaces/goals';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
 
@@ -15,7 +16,7 @@ import { UtilService } from 'src/app/services/util.service';
 	styleUrls: ['./admin-goals.component.scss'],
 })
 export class AdminGoalsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService, private _idb: IndexedDBService) {}
 
 	goalsArrayDisplay;
 
@@ -62,14 +63,15 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		this.isAgents = this._acr.snapshot.queryParamMap.get('type') === 'agents';
 		this.isClients = this._acr.snapshot.queryParamMap.get('type') === 'clients';
 
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+		if (!this._ss.CustomerInformation) {
+			const ls = await this._idb.getAllFromTable('customerInformation');
+
+			if (ls) {
+				this._ss.CustomerInformation = ls;
 			} else {
 				alert('קרתה שגיאה בקריאת נתונים');
 				this.router.navigate(['admin']);

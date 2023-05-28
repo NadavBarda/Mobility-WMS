@@ -6,6 +6,7 @@ import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil } from 'rxjs';
 import { Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated } from 'src/app/Interfaces/agent-sales-quantities';
 import { SQLError } from 'src/app/Interfaces/sqlerror';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 
 @Component({
@@ -14,7 +15,7 @@ import { ResponseFromExpress, StoreService } from 'src/app/services/store.servic
 	styleUrls: ['./agent-sales-products-quantities-dates.component.scss'],
 })
 export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _idb: IndexedDBService) {}
 
 	dates = {
 		min: (() => {
@@ -77,14 +78,15 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 	isConcentrated = location.pathname.includes('concentrated');
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		this._date.setLocale('he-IL');
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+		if (!this._ss.CustomerInformation) {
+			const ls = await this._idb.getAllFromTable('customerInformation');
+
+			if (ls) {
+				this._ss.CustomerInformation = ls;
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////

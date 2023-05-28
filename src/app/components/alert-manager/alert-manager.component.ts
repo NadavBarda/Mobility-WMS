@@ -15,6 +15,7 @@ import { Special, SpecialObjectHash, specialPostBody, specialPatchBodyEdit } fro
 import { text } from 'src/app/Pipes/msg-type-text.pipe';
 import { AlertService } from 'src/app/services/alert.service';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type MsgText = typeof text[number];
 
@@ -24,7 +25,15 @@ type MsgText = typeof text[number];
 	styleUrls: ['./alert-manager.component.scss'],
 })
 export class AlertManagerComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _date: DateAdapter<any, 'he-il'>, private _snackBar: MatSnackBar, public _alert: AlertService) {}
+	constructor(
+		public _ss: StoreService,
+		private router: Router,
+		private _fb: FormBuilder,
+		public _date: DateAdapter<any, 'he-il'>,
+		private _snackBar: MatSnackBar,
+		public _alert: AlertService,
+		private _idb: IndexedDBService,
+	) {}
 
 	allAlerts: Alert[] = this._alert.Alerts;
 	allAlerts$ = new BehaviorSubject<Alert[]>(this.allAlerts);
@@ -98,14 +107,13 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	// 	products: this.products,
 	// });
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation')) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
-			} else {
-				this.router.navigate(['login']);
+		if (!this._ss.CustomerInformation) {
+			const ls = await this._idb.getAllFromTable('customerInformation');
+
+			if (ls) {
+				this._ss.CustomerInformation = ls;
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -115,7 +123,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			this.companyNum = 0;
 		}
 
-		const clients = localStorage.getItem('AllClients');
+		const clients = (await this._idb.getAllFromTable('allClients')) as any as AllClients[];
 		//const 	products = localStorage.getItem('AllProducts');
 
 		if (
@@ -126,7 +134,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			this.router.navigate(['home']);
 		}
 
-		this.allClients = JSON.parse(decompress(clients));
+		this.allClients = clients as AllClients[];
 
 		// this.allProducts = JSON.parse(decompress(products));
 
@@ -441,7 +449,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		}
 
 		this._ss.postNewAlert(body).subscribe({
-			next: res => {
+			next: async res => {
 				this.loading = false;
 
 				if (res === 'ConnectionError' || res === 'RequestError') {
@@ -456,7 +464,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				this.allAlerts = this._alert.Alerts = res.recordset;
 				this.form.reset();
 				this.refreshAlerts();
-				localStorage.setItem('Alerts', compress(JSON.stringify(this.allAlerts)));
+				await this._idb.clearAndSaveNewSQLResponse('alerts', res.recordset as any);
 			},
 			error: err => {
 				console.log(err);
@@ -517,7 +525,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		this.allAlerts = this._alert.Alerts = res.recordset;
 		this.refreshAlerts();
-		localStorage.setItem('Alerts', compress(JSON.stringify(this.allAlerts)));
+		await this._idb.clearAndSaveNewSQLResponse('alerts', res.recordset as any);
+
 		resolve();
 	}
 

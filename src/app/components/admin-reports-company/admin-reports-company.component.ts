@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { StoreService } from 'src/app/services/store.service';
 
 @Component({
@@ -10,7 +11,7 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./admin-reports-company.component.scss'],
 })
 export class AdminReportsCompanyComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _idb: IndexedDBService) {}
 
 	public HasMultipleCompanys;
 	public HasMultiplleCompanysPop;
@@ -31,10 +32,14 @@ export class AdminReportsCompanyComponent implements OnInit {
 		window.scrollTo(0, 0);
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+		if (!this._ss.CustomerInformation) {
+			const ls = await this._idb.getAllFromTable('customerInformation');
+
+			if (ls) {
+				this._ss.CustomerInformation = ls;
+			} else {
+				alert('קרתה שגיאה בקריאת נתונים');
+				this.router.navigate(['admin']);
 			}
 		}
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {

@@ -8,19 +8,21 @@ import { ReceiptsService } from 'src/app/services/receipts.service';
 import { MismachimService } from 'src/app/services/mismachim.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
+import { BaseComponent } from '../base-component/base.component';
 
 @Component({
 	selector: 'app-clientcard',
 	templateUrl: './clientcard.component.html',
 	styleUrls: ['./clientcard.component.scss'],
 })
-export class ClientcardComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, public _mismachim: MismachimService, private _alert: AlertService) {}
+export class ClientcardComponent extends BaseComponent implements OnInit, OnDestroy {
+	constructor(public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, public _mismachim: MismachimService, private _alert: AlertService) {
+		super();
+	}
 
-	public form: FormGroup;
 	public OneClientInfo = this._ss.OneClientInfo;
 	public ForLenghtError;
-	public LoadingHovot = true;
+	public notLoadingHovot = true;
 	public TeudotPerClient = [];
 	public ChecksShow;
 	public Admin;
@@ -42,7 +44,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 	destroy$ = new Subject<void>();
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		this._mismachim.docTypes = [];
 		this._mismachim.allMismachimClient = [];
 		this._mismachim.scrollY = 0;
@@ -60,25 +62,6 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		}
 
 		window.scrollTo(0, 0);
-
-		this.form = this._fb.group({
-			Client_Name: ['', Validators.required],
-			Product_Name: ['', Validators.required],
-			Amount: ['', Validators.required],
-			Arizot: ['', Validators.required],
-			OrderBy: ['', Validators.required],
-			OrderByProducts: ['', Validators.required],
-			HearaForOrder: ['', Validators.required],
-			Anaha: ['', Validators.required],
-			Ahozim: ['', Validators.required],
-			TotalPrecentAllOrderSum: ['', Validators.required],
-			OrderType: ['', Validators.required],
-			OrderTypeBack: ['', Validators.required],
-			HearaForOrderProduct: ['', Validators.required],
-			AspakaDateForOrder: ['', Validators.required],
-			bonus: ['', Validators.required],
-			MahlakotType: ['', Validators.required],
-		});
 
 		console.log(this.OneClientInfo);
 
@@ -100,53 +83,25 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		}
 
 		if (this._ss.OneClientInfoDebt === null) {
-			this.timeoutID = window.setTimeout(() => {
+			this.timeoutID = window.setTimeout(async () => {
 				this.hovot$.unsubscribe();
-				if (localStorage.getItem('AllHovotHeaders') !== null) {
-					this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
-					this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
 
-					this._ss.OneClientInfoDebt = [];
-
-					for (let x = 0; x < this.AllHovotHeaders.length; x++) {
-						if (this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId && this.AllHovotHeaders[x].Company === this.OneClientInfo.company) {
-							this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
-						}
-					}
-
-					this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
-
-					// this.LoadingHovot = true
-
-					if (this._ss.AutoMoveHovot === 1) {
-						this.router.navigate(['client-hovot'], { replaceUrl: true });
-					}
-				} else {
-					this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
-				}
-				this.LoadingHovot = true;
+				await this.getHovotLocal();
+				this.notLoadingHovot = true;
 			}, 15000);
 
-			if (localStorage.getItem('AllHovotHeaders') !== null && this.online === false) {
+			const hovot = await this.getAllHovotHeadersFromLocalDB();
+
+			if (hovot) {
+				this.AllHovotHeaders = hovot;
+			}
+
+			if (hovot && this.online === false) {
 				clearTimeout(this.timeoutID);
-				this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
-				this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
-
-				this._ss.OneClientInfoDebt = [];
-
-				for (let x = 0; x < this.AllHovotHeaders.length; x++) {
-					if (this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId && this.AllHovotHeaders[x].Company === this.OneClientInfo.company) {
-						this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
-					}
-				}
-
-				this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
-
-				if (this._ss.AutoMoveHovot === 1) {
-					this.router.navigate(['client-hovot'], { replaceUrl: true });
-				}
+				await this.getHovotLocal();
+				this.notLoadingHovot = true;
 			} else {
-				this.LoadingHovot = false;
+				this.notLoadingHovot = false;
 
 				this.hovot$ = this._ss
 					.GetOneClientInfoDebt(this.OneClientInfo.ClientId)
@@ -156,7 +111,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 							clearTimeout(this.timeoutID);
 							this._ss.OneClientInfoDebt = res;
 							this._ss.OneClientInfoDebt = this._ss.OneClientInfoDebt.recordset;
-							this.LoadingHovot = true;
+							this.notLoadingHovot = true;
 
 							if (this._ss.AutoMoveHovot === 1) {
 								this.router.navigate(['client-hovot'], { replaceUrl: true });
@@ -164,29 +119,9 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 						},
 						err => {
 							clearTimeout(this.timeoutID);
-							if (localStorage.getItem('AllHovotHeaders') !== null) {
-								clearTimeout(this.timeoutID);
-								this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
-								this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
 
-								this._ss.OneClientInfoDebt = [];
-
-								for (let x = 0; x < this.AllHovotHeaders.length; x++) {
-									if (this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId && this.AllHovotHeaders[x].Company === this.OneClientInfo.company) {
-										this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
-									}
-								}
-
-								this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
-
-								if (this._ss.AutoMoveHovot === 1) {
-									this.router.navigate(['client-hovot']);
-								}
-							} else {
-								this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
-							}
-							this.LoadingHovot = true;
-							// this.router.navigate(['clients'])
+							this.getHovotLocal();
+							this.notLoadingHovot = true;
 						},
 					);
 			}
@@ -259,9 +194,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		this.destroy$.next();
 		this.destroy$.complete();
 
-		if (typeof this.timeoutID == 'number') {
-			clearTimeout(this.timeoutID);
-		}
+		clearTimeout(this.timeoutID);
 	}
 
 	//NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS NAVIGATIONS
@@ -270,16 +203,6 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		this._ss.OneClientInfoDebt = null;
 
 		history.back();
-
-		// if (this._ss.BackFromClientCard === false) {
-
-		//   this.router.navigate(['clients'])
-
-		// } else {
-
-		//   this.router.navigate(['products'])
-
-		// }
 	}
 
 	public MoveMismachim() {
@@ -346,7 +269,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 				},
 				err => {
 					alert('ישנה תקלה בשרת');
-					this.router.navigate(['clients']);
+					this.router.navigate(['clients'], { replaceUrl: true });
 				},
 			);
 		}
@@ -366,30 +289,26 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 	showReports = false;
 	showAttentionPopup = false;
 
-	activeProfileButton(type: string): void {
-		this.isRefreshActive = false;
-		this.isRevertActive = false;
-		this.isShopActive = false;
+	// activeProfileButton(type: string): void {
+	// 	this.isRefreshActive = false;
+	// 	this.isRevertActive = false;
+	// 	this.isShopActive = false;
 
-		switch (type) {
-			case this.profileButtonTypes.Refresh:
-				this.isRefreshActive = true;
-				this.showReports = true;
-				break;
+	// 	switch (type) {
+	// 		case this.profileButtonTypes.Refresh:
+	// 			this.isRefreshActive = true;
+	// 			this.showReports = true;
+	// 			break;
 
-			case this.profileButtonTypes.Revert:
-				this.isRevertActive = true;
-				break;
+	// 		case this.profileButtonTypes.Revert:
+	// 			this.isRevertActive = true;
+	// 			break;
 
-			case this.profileButtonTypes.Shop:
-				this.isShopActive = true;
-				break;
-		}
-	}
-
-	showHideDebtTable(): void {
-		this.showDebtTable = true;
-	}
+	// 		case this.profileButtonTypes.Shop:
+	// 			this.isShopActive = true;
+	// 			break;
+	// 	}
+	// }
 
 	showHideReject(): void {
 		if (this.showRejectBlock === true) {
@@ -404,7 +323,30 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		this.showPopup = value;
 	}
 
-	showHideAttentionPopup(value: boolean): void {
-		this.showAttentionPopup = value;
+	async getHovotLocal() {
+		if (!this.AllHovotHeaders?.length) {
+			const hovot = await this.getAllHovotHeadersFromLocalDB();
+
+			if (!hovot) {
+				this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
+				return;
+			}
+
+			this.AllHovotHeaders = hovot;
+		}
+
+		this._ss.OneClientInfoDebt = [];
+
+		for (let x = 0; x < this.AllHovotHeaders.length; x++) {
+			if (this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId && this.AllHovotHeaders[x].Company === this.OneClientInfo.company) {
+				this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
+			}
+		}
+
+		this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
+
+		if (this._ss.AutoMoveHovot === 1) {
+			this.router.navigate(['client-hovot'], { replaceUrl: true });
+		}
 	}
 }
