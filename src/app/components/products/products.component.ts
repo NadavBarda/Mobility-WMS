@@ -4755,8 +4755,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const yehidotInput = this.form.controls['Yehidot'];
 			const arizotInput = this.form.controls['Arizot'];
 
-			if (e instanceof KeyboardEvent && e.key === '.') {
-				return;
+			if (e instanceof KeyboardEvent) {
+				if (e.key === '.') return;
+
+				if (e.key === 'Backspace') {
+					yehidotInput.setValue(0);
+				}
 			}
 
 			if (isNaN(+yehidotInput.value) || +yehidotInput.value < 0 || yehidotInput.value === null) {
@@ -4885,8 +4889,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const ArizotInput = this.form.controls['Arizot'];
 		const YehidotInput = this.form.controls['Yehidot'];
 
-		if (e instanceof KeyboardEvent && e.key === '.') {
-			return;
+		if (e instanceof KeyboardEvent) {
+			if (e.key === '.') return;
+
+			if (e.key === 'Backspace') {
+				ArizotInput.setValue(0);
+			}
 		}
 
 		if (isNaN(+ArizotInput.value) || ArizotInput.value < 0 || ArizotInput.value === null) {
