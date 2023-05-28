@@ -365,7 +365,7 @@ export class StoreService {
 	GetOneClientInfoDebt(ClientId) {
 		ClientId = encodeURIComponent(ClientId);
 
-		return this.get<AllDebts>(`mobil/user/clients/one/debt/' + ${ClientId} + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company`);
+		return this.get<AllDebts>(`mobil/user/clients/one/debt/${ClientId}/${this.AgentIdConnected}/${this.OneClientInfo.company}`);
 	}
 
 	GetAllClientsInfoDebt() {
