@@ -126,11 +126,11 @@
 						<th class="report-table__table-head-name sortable-clickable" style="width: 250px" (click)="translateForSort(hasAgentsGoals ? 'AgentCode' : 'ag', 'Second')">סוכן</th>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'total' : 'tot', 'Second')">מכירות השנה</th>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" *ngIf="hasAgentsGoals" (click)="translateForSort('currentYearGoal', 'Second')">יעד שנתי</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" *ngIf="hasAgentsGoals" (click)="translateForSort('growthPercentage', 'Second')">קצב התקדמות</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'lastYearTotal' : 'ltot', 'Second')">מכירות אשתקד</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'advancementPercentage' : 'ahuz', 'Second')">
-							גידול שנתי
+						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" *ngIf="hasAgentsGoals" (click)="translateForSort('advancementPercentage', 'Second')">
+							קצב התקדמות
 						</th>
+						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'lastYearTotal' : 'ltot', 'Second')">מכירות אשתקד</th>
+						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'growthPercentage' : 'ahuz', 'Second')">גידול שנתי</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body" *ngIf="!hasAgentsGoals; else goalsTableBlockSecond">
@@ -149,9 +149,9 @@
 							<td class="report-table__table-body-name">{{ a.AgentCode + (a.AgentName ? ' - ' + a.AgentName : '') }}</td>
 							<td class="report-table__table-body-name">{{ a.total | number : '1.0-2' }}</td>
 							<td class="report-table__table-body-name">{{ a.currentYearGoal ? (a.currentYearGoal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
-							<td class="report-table__table-body-name">{{ a.growthPercentage ? (a.growthPercentage | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
-							<td class="report-table__table-body-name">{{ a.lastYearTotal | number : '1.0-2' }}</td>
 							<td class="report-table__table-body-name">{{ a.advancementPercentage ? ((a.advancementPercentage | number : '1.0-2') || 0) + '%' : 'אין נתון עדיין' }}</td>
+							<td class="report-table__table-body-name">{{ a.lastYearTotal | number : '1.0-2' }}</td>
+							<td class="report-table__table-body-name">{{ a.growthPercentage ? (a.growthPercentage | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
 						</tr>
 					</tbody>
 				</ng-template>

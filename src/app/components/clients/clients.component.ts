@@ -558,10 +558,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								this.Status = 'מעדכן מחירים...';
-								if (!res.recordset?.length) return resolve();
+								if (!res.recordset) return resolve();
 
-								localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(res.recordset.map(d => ({ ...d, Show: 1 })))));
+								this.DocTypePerClient = [];
+
+								this.AllDocTypesSave = this._ss.allDoctypeNames = res.recordset;
+
+								for (let x = 0; x < this.AllDocTypesSave.length; x++) {
+									this.AllDocTypesSave[x].Show = 1;
+								}
+
+								localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
+
+								this.Status = 'מעדכן מחירים...';
 
 								resolve();
 							},
@@ -574,9 +583,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (!res.recordset?.length) return resolve();
+								if (!res.recordset) return resolve();
 
-								localStorage.setItem('AllProductsPricess', compress(JSON.stringify(res.recordset)));
+								this.AllProductsPricess = res.recordset;
+
+								localStorage.setItem('AllProductsPricess', compress(JSON.stringify(this.AllProductsPricess)));
 
 								this.Status = 'מעדכן שריונים...';
 
@@ -591,10 +602,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								this.Status = 'מעדכן חובות לקוחות...';
-								if (!res.recordset?.length) return resolve();
+								if (!res.recordset) return resolve();
 
-								localStorage.setItem('ShirionProducts', compress(JSON.stringify(res.recordset)));
+								this.ShirionProducts = res.recordset;
+
+								localStorage.setItem('ShirionProducts', compress(JSON.stringify(this.ShirionProducts)));
+
+								this.Status = 'מעדכן חובות לקוחות...';
 
 								resolve();
 							},
@@ -608,10 +622,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								this.Status = 'מעדכן מוצרי לקוחות...';
-								if (!res.recordset?.length) return resolve();
+								if (!res.recordset) return resolve();
+								this.AllHovotHeaders = res.recordset;
 
-								localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(res.recordset)));
+								localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));
+
+								this.Status = 'מעדכן מוצרי לקוחות...';
 
 								resolve();
 							},
@@ -624,10 +640,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								this.Status = 'מעדכן מחירונים...';
-								if (!res.recordset?.length) return resolve();
+								if (!res.recordset) return resolve();
+								this.SpecPriceSs = res.recordset;
 
-								localStorage.setItem('SpecPriceSs', compress(JSON.stringify(res.recordset)));
+								localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
+
+								this.Status = 'מעדכן מחירונים...';
 
 								resolve();
 							},
@@ -640,10 +658,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								this.Status = 'מעדכן מגוונים...';
-								if (!res.recordset?.length) return resolve();
+								if (!res.recordset) return resolve();
 
 								localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(res.recordset)));
+
+								this.Status = 'מעדכן מגוונים...';
 
 								resolve();
 							},
@@ -656,10 +675,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								this.Status = 'מעדכן מסלולים...';
 								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
 
 								localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(res.recordset)));
+
+								this.Status = 'מעדכן מסלולים...';
 
 								return resolve();
 							},
@@ -672,10 +692,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								this.Status = 'מעדכן נתונים...';
 								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
 
 								localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
+
+								this.Status = 'מעדכן נתונים...';
 
 								return resolve();
 							},
@@ -688,10 +709,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								this.Status = 'מעדכן מחירונים...';
 								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
 
 								localStorage.setItem('CustomerInformation', compress(JSON.stringify(res.recordset[0])));
+
+								this.Status = 'מעדכן מחירונים...';
 
 								resolve();
 							},
@@ -704,12 +726,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: res => {
-								this.Status = 'מעדכן הערות...';
-
 								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
 
 								localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(res.recordset)));
 
+								this.Status = 'מעדכן הערות...';
 
 								return resolve();
 							},
@@ -722,11 +743,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								this.Status = 'מעדכן מבצעים...';
 								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
 
-								localStorage.setItem('SelectHearot', JSON.stringify(res.recordset));
+								this._ss.selectHearotForTeuda = res.recordset;
 
+								localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
+
+								this.Status = 'מעדכן מבצעים...';
 
 								return resolve();
 							},

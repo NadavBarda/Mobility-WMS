@@ -170,6 +170,11 @@ export class GraphComponent implements OnInit, OnDestroy {
 					this.agentsFromV_Users = await this.getAgentsList();
 				} catch (error) {}
 
+				if (this.agentsToGet.length) {
+					const agentsSet = new Set(this.agentsToGet);
+					this.agentsFromV_Users = this.agentsFromV_Users.filter(ag => agentsSet.has(ag.AgentID));
+				}
+
 				console.log({ agentsFromV_Users: this.agentsFromV_Users });
 
 				const agentsArr$ = this.agentsFromV_Users.map(ag => this._ss.AdminAgentsSalesThird(ag.AgentID, 1).pipe(catchError(err => of([]))));
