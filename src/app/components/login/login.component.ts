@@ -173,7 +173,7 @@ export class LoginComponent implements OnInit {
 						}
 
 						if (this._ss.CustomerInformation.NeedsPasswordFromMobility === '1' && verifiedUser.Admin && !verifiedUser.Admin.includes('b2b') && !verifiedUser.Admin.includes('Catalog')) {
-							const pass = prompt('יש צורך בסיסמה נוספת. אנא צור קשר עם חברת מוביליטי ');
+							const pass = prompt('יש צורך בסיסמה נוספת. אנא צור קשר עם חברת מוביליטי 050-8992950');
 							const getPass = await this._util.getPasswordPIN(agentIdInput, customerNumberInput, 1, Password.generateLoginPassword, 6);
 
 							if (getPass !== pass) {
