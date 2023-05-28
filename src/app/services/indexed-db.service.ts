@@ -1,49 +1,81 @@
 import { Injectable } from '@angular/core';
-import Dexie, { Table } from 'dexie';
-import { AllProducts } from '../Interfaces/SQL-morning-responses';
+import Dexie, { Table, Transaction } from 'dexie';
+import { AllProducts, AllDocTypes, AllProductsPricess, ShirionProducts } from '../Interfaces/SQL-morning-responses';
 import { Order } from '../Interfaces/order';
 import { Teuda } from '../Interfaces/teuda';
 
-// type columnType =
+type Tables = AllProducts | AllDocTypes | AllProductsPricess | ShirionProducts;
 
-export const columnNamesArray = ['product'] as const;
+type DBStore = {
+	[K in Exclude<TTables, 'orders'>]: Tables[];
+};
+const TABLES = ['allProducts', 'orders', 'allDocTypes', 'allProductsPricess', 'shirionProducts'
 
-// interface Data<T> extends T{
-// 	idbID?: number;
-// }
-
+, 'allHovotHeaders' ,'specPriceSs' ,'_ss.Mehironim' ,'_ss.FilterMigvan' ,'maslul' ,'customerInformation' ,'allGroupDiscounts' ,'selectHearot' ,'allSpecials' ,'docSpecialProducts' ,'alerts'
+] as const;
+type TTables = typeof TABLES[number];
 type Data<T> = T & {
 	idbID?: number;
 };
 
-export interface OrderData<T1, T2> {
+export interface OrderData {
 	idbID: number;
-	allorder: T1;
-	teudaInfo: T2;
+	allorder: Order[];
+	teudaInfo: Teuda;
 	DocType: number;
 	Company: number;
 	ClientId: string;
 }
 
-const TABLES = ['allProducts', 'orders'] as const;
-type TTables = typeof TABLES[number];
+type lastUpdatedObjectType = {
+	[key in Exclude<TTables, 'orders'>]: null | Date | string;
+};
+
+const TableID = {
+	"allProducts": 0,
+	"orders": 1,
+	"allDocTypes": 2,
+	"allProductsPricess": 3,
+	"shirionProducts": 4,
+	"allHovotHeaders": 5,
+	"specPriceSs": 6,
+	"_ss.Mehironim": 7,
+	"_ss.FilterMigvan": 8,
+	"maslul": 9,
+	"customerInformation": 10,
+	"allGroupDiscounts": 11,
+	"selectHearot": 12,
+	"allSpecials": 13,
+	"docSpecialProducts": 14,
+	"alerts": 15
+} as const;
+// const TableID = {
+// 	allProducts: 0,
+// 	allDocTypes: 1,
+// 	allProductsPricess: 2,
+// 	shirionProducts: 3,
+// } as const;
 
 @Injectable({ providedIn: 'root' })
 export class IndexedDBService extends Dexie {
-	allProducts: Table<Data<AllProducts>, number>;
-	orders: Table<OrderData<Order[], Teuda>, number>;
+	DBStore: Table<Data<DBStore>, number>;
+	orders: Table<OrderData, number>;
+
+	lastUpdatedObject: lastUpdatedObjectType = TABLES.reduce((prev, curr) => {
+		if (curr !== 'orders') prev[curr] = null;
+		return prev;
+	}, {} as lastUpdatedObjectType);
 
 	constructor() {
 		super('Mobility');
 
 		// Define the database schema
-		this.version(2).stores({
-			allProducts:
-				'++idbID, IC, qt, discount, company, Stock, Product_Name, ProductId, BP, BD, BS, BM, ItemBarcode, IGC, IDGR, ItemPack, ItemPicName, MinPrice, Price, RE, BB, ItemExtra1, ItemExtra2, ItemExtra3, ItemExtra4, ItemExtra5, PKD, CPP, NetPrice',
-			orders: '++idbID, allorder,teudaInfo,ClientId,Company,DocType',
+		this.version(3).stores({
+			DBStore: 'idbID, ' + TABLES.filter(t => t !== 'orders').join(', '),
+			orders: '++idbID, allorder, teudaInfo, ClientId, Company, DocType',
 		});
 
-		this.allProducts = this.table('allProducts');
+		this.DBStore = this.table('DBStore');
 		this.orders = this.table('orders');
 	}
 
@@ -97,5 +129,39 @@ export class IndexedDBService extends Dexie {
 
 	async getOrders() {
 		return await this.orders.toArray();
+	}
+
+	async clearAndSaveNewSQLResponse(table: Exclude<TTables, 'orders'>, res: Tables[]) {
+		let result;
+
+		// TODO refactor this into one function, no need to transaction. and fix the typescript to fit the use.
+		try {
+			//@ts-ignore
+			result = await this.DBStore.add({ idbID: TableID[table], [table]: res });
+		} catch (error) {}
+
+		let transaction: Transaction;
+		const transactionFunction = async (trans: Transaction) => {
+			const exists = await trans.table('DBStore').get(TableID[table]);
+			console.log(exists, TableID[table]);
+			if (exists) {
+				await trans.table('DBStore').update(TableID[table], { [table]: res });
+			} else {
+				await trans.table('DBStore').put(res, TableID[table]);
+			}
+			return trans;
+		};
+		try {
+			transaction = await this.transaction('readwrite', this.DBStore, transactionFunction);
+			console.log('transaction succeeded');
+			this.lastUpdatedObject[table] = new Date().toISOString();
+			localStorage.setItem('lastUpdateIDB', JSON.stringify(this.lastUpdatedObject));
+		} catch (error) {
+			if (transaction) {
+				transaction.abort();
+			} else {
+				console.log('caught but no transaction', error);
+			}
+		}
 	}
 }
