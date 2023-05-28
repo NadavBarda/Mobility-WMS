@@ -324,7 +324,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 
 						if (agent) {
 							agent.currentYearGoal += curr.Year === currentYear ? curr.Yaad2 || curr.Yaad : null;
-							agent.previousYearGoal += curr.Year === currentYear ? null : curr.Yaad2 || curr.Yaad;
+							// agent.previousYearGoal += curr.Year === currentYear ? null : curr.Yaad2 || curr.Yaad;
 							agent.total += curr.Tot || 0;
 							agent.lastYearTotal += curr.Ltot || 0;
 						} else {
@@ -332,7 +332,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 								AgentCode: curr.AgentCode,
 								AgentName: curr.AgentName,
 								currentYearGoal: curr.Year === currentYear ? curr.Yaad2 || curr.Yaad : 0,
-								previousYearGoal: curr.Year === currentYear ? 0 : curr.Yaad2 || curr.Yaad,
+								// previousYearGoal: curr.Year === currentYear ? 0 : curr.Yaad2 || curr.Yaad,
 								total: curr.Tot || 0,
 								lastYearTotal: curr.Ltot || 0,
 								cm: curr.cm || 1,
@@ -540,7 +540,7 @@ export class AdminbizoahevraComponent implements OnInit, OnDestroy {
 	}
 
 	SecondPageAdminAgentsSalesMonthWithGoals(month) {
-		const agentsArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users;
+		const agentsArr = this.agentsToGet.length ? this.agentsToGet.map(ag => ({ AgentID: ag })) : this.agentsFromV_Users;
 
 		const goalsObj: Record<string, any>[] = this.generateGoalsArr(this.openedCompanyIndex + 1, 'object');
 
