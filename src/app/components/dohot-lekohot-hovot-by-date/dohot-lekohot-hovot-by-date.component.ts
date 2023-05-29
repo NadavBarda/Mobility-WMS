@@ -5,8 +5,11 @@ import { decompress } from 'lz-string';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { Subject, BehaviorSubject, takeUntil, map, catchError, of, from, mergeMap } from 'rxjs';
 import { HovotHeaders } from 'src/app/Interfaces/hovot-headers';
+import { ByDate, ByDateDisplay } from 'src/app/Interfaces/reports';
 import { Users } from 'src/app/Interfaces/users';
 import { StoreService } from 'src/app/services/store.service';
+
+type DebtMode = 'by-create' | 'by-pay'
 
 @Component({
 	selector: 'app-dohot-lekohot-hovot-by-date',
@@ -14,9 +17,11 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./dohot-lekohot-hovot-by-date.component.scss'],
 })
 export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
-	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder) { }
 
-	AllClients;
+	AllClientsByPay: ByDate[];
+	AllClientsByCreate: ByDate[];
+	AllClients$ = new BehaviorSubject<ByDateDisplay[]>([]);
 	// AllClientsSearch;
 	// AllProducts;
 	// ItemExtraOne = [];
@@ -72,8 +77,7 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 	// OneClientHovotLdt: any[] = [];
 	// OneClientHovotDisplay$ = new BehaviorSubject<any[]>([]);
 
-	// debtDateValue = 0;
-	// debtDateControl = new FormControl<0 | 1>(0);
+	debtDateControl = new FormControl<'by-create' | 'by-pay'>('by-pay');
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -108,8 +112,6 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 		window.scrollTo(0, 0);
 
 		// if (this.byDate) {
-		this.getByDate();
-		return;
 		// }
 
 		const [UserName, AgentId, AllClients, allHovotLS] = [
@@ -131,6 +133,8 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		this.getByDate('by-pay');
+		return;
 		// this.AllClients = JSON.parse(decompress(AllClients));
 
 		// if (allHovotLS) {
@@ -417,9 +421,26 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 		return client.ClientId;
 	}
 
-	refreshSubjects(mode: 'allClientsSum') {
+	refreshSubjects(mode: 'allClientsSum' | 'allClientsByPay' | 'allClientsByCreate') {
+
+		if (mode === 'allClientsByPay' || mode === 'allClientsByCreate') {
+			const arrayToReduce = mode === 'allClientsByCreate' ? this.AllClientsByCreate : this.AllClientsByPay
+			this.AllClients$.next(
+				Object.values(arrayToReduce.reduce((prev: Record<string, ByDateDisplay>, curr) => {
+
+					prev[curr.mm + '-' + curr.yy] ??= { date: curr.mm + '-' + curr.yy, tothov: 0 }
+					prev[curr.mm + '-' + curr.yy].tothov += curr.tothov
+
+					return prev
+				}, {}))
+			)
+
+			return;
+
+		}
+
 		if (mode === 'allClientsSum') {
-			this.allClientsSum$.next(this.AllClients.reduce((acc, curr) => acc + curr.COD, 0));
+			this.allClientsSum$.next(this.AllClients$.getValue().reduce((acc, curr) => acc + curr.tothov, 0));
 			return;
 		}
 	}
@@ -526,17 +547,31 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 	// 	});
 	// }
 
-	getByDate() {
+	getByDate(mode: DebtMode) {
+
 		this._ss
-			.getAllDebtByDatesCreate('by-pay')
+			.getAllDebtByDates(mode)
 			.pipe(takeUntil(this.destroy$))
 			.subscribe({
 				next: res => {
 					if (typeof res === 'string') return alert('ישנה תקלה בשרת');
 
-					this.AllClients = res.recordset;
+					if (mode === 'by-create') {
+						this.AllClientsByCreate = res.recordset;
+						this.refreshSubjects('allClientsByCreate');
+					}
+
+					if (mode === 'by-pay') {
+						this.AllClientsByPay = res.recordset;
+						this.refreshSubjects('allClientsByPay');
+					}
+
 					this.loading = false;
 				},
+				error: err => {
+					alert('ישנה תקלה בשרת');
+					history.back();
+				}
 			});
 	}
 }

@@ -4758,7 +4758,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if (e instanceof KeyboardEvent) {
 				if (e.key === '.') return;
 
-				if (e.key === 'Backspace') {
+				if (e.key === 'Backspace' && !yehidotInput.value) {
 					yehidotInput.setValue(0);
 				}
 			}
@@ -4892,7 +4892,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (e instanceof KeyboardEvent) {
 			if (e.key === '.') return;
 
-			if (e.key === 'Backspace') {
+			if (e.key === 'Backspace' && !ArizotInput.value) {
 				ArizotInput.setValue(0);
 			}
 		}
