@@ -18,11 +18,11 @@ export class DohotlekohotComponent extends BaseComponent implements OnInit {
 		super(_ss);
 	}
 
-	hasDohotLekohotHovotByDate = false;
+	hasDebtByDates = false;
 
 	hasAgentGvia = this._agentGvia.hasAgentGvia;
 
-	endpointArray = ['/mobil/debt/agent-gvia'];
+	endpointArray = ['/mobil/debt/agent-gvia','/mobil/reports/debt-by-dates'];
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);
@@ -43,10 +43,10 @@ export class DohotlekohotComponent extends BaseComponent implements OnInit {
 		this._ss.HearaNewOrder4 = '';
 		this._ss.HearotHeadForTeuda = null;
 
-		if (!this.hasAgentGvia) {
+		// if (!this.hasAgentGvia) {
 			const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
-			Promise.allSettled(fetchArray).then(([agentGvia]) => {
+			Promise.allSettled(fetchArray).then(([agentGvia, debtByDates]) => {
 				if (agentGvia.status === 'fulfilled' && agentGvia.value.ok) {
 					agentGvia.value.json().then(bod => {
 						if (bod.recordset[0].res === 1) {
@@ -54,16 +54,14 @@ export class DohotlekohotComponent extends BaseComponent implements OnInit {
 						}
 					});
 				}
-				if (!environment.production) {
-					this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
-				}
+				if (debtByDates.status === 'fulfilled' && debtByDates.value.ok) this.hasDebtByDates = true;
 			});
-		} else {
+		// } else {
 			this._agentGvia.AgentsSalesAll = [];
 			this._agentGvia.AgentsSalesAllResponse = [];
 			this._agentGvia.AgentsSalesAllSecond = [];
 			this._agentGvia.AgentsSalesAllSecondObject = {};
-		}
+		// }
 	}
 
 	public MoveToClients() {
