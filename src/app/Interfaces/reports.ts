@@ -8,11 +8,7 @@ export interface ByDate{
     tothov: number
 }
 
-export interface ByDateDisplay{
+export interface ByDateDisplay extends Partial<ByDate>{
     date:string;
-    Client_Name?: string
-    AgentId?: string
-    company?: number
-    DebtCustCode?: string
-    tothov: number
+    tothov: number;
 }

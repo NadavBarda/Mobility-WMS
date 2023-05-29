@@ -1,13 +1,16 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, Component, ElementRef, OnChanges, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
-import { Subject, BehaviorSubject, takeUntil, map, catchError, of, from, mergeMap } from 'rxjs';
+import { Subject, BehaviorSubject, takeUntil, map, catchError, of, from, mergeMap, take } from 'rxjs';
 import { HovotHeaders } from 'src/app/Interfaces/hovot-headers';
 import { ByDate, ByDateDisplay } from 'src/app/Interfaces/reports';
 import { Users } from 'src/app/Interfaces/users';
-import { StoreService } from 'src/app/services/store.service';
+import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
+import mockResponse from './responseMock'
+import { environment } from 'src/environments/environment';
+import { SQLResponse } from 'src/app/Interfaces/sqlresponse';
 
 type DebtMode = 'by-create' | 'by-pay'
 
@@ -55,6 +58,7 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 	// showFilterPopup = false;
 
 	loading = true;
+	shouldScrollToDate = false;
 
 	// TotalArray = 0;
 
@@ -78,6 +82,10 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 	// OneClientHovotDisplay$ = new BehaviorSubject<any[]>([]);
 
 	debtDateControl = new FormControl<'by-create' | 'by-pay'>('by-pay');
+
+	@ViewChildren('tableRow') row: QueryList<ElementRef<HTMLTableRowElement>>
+
+	isLocal = !environment.production
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -213,6 +221,7 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 		this.destroy$.next();
 		this.destroy$.complete();
 	}
+
 
 	// handleCheck(client) {
 	// 	const included = this.checkedArray.findIndex(checked => checked.ClientId === client.ClientId);
@@ -417,23 +426,33 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 		this.sortArr[i] = !bool;
 	}
 
-	trackBy(index: number, client: any): string {
-		return client.ClientId;
+	trackBy(index: number, client: ByDateDisplay): string {
+		return client.DebtCustCode;
 	}
 
 	refreshSubjects(mode: 'allClientsSum' | 'allClientsByPay' | 'allClientsByCreate') {
 
 		if (mode === 'allClientsByPay' || mode === 'allClientsByCreate') {
-			const arrayToReduce = mode === 'allClientsByCreate' ? this.AllClientsByCreate : this.AllClientsByPay
+			const arraysMode = {
+				allClientsByPay: this.AllClientsByPay,
+				allClientsByCreate: this.AllClientsByCreate
+			};
+
+			const arrayToReduce = arraysMode[mode];
+
 			this.AllClients$.next(
 				Object.values(arrayToReduce.reduce((prev: Record<string, ByDateDisplay>, curr) => {
 
-					prev[curr.mm + '-' + curr.yy] ??= { date: curr.mm + '-' + curr.yy, tothov: 0 }
+					prev[curr.mm + '-' + curr.yy] ??= { date: curr.mm + '-' + curr.yy, tothov: 0, yy: curr.yy, mm: curr.mm }
 					prev[curr.mm + '-' + curr.yy].tothov += curr.tothov
 
 					return prev
 				}, {}))
 			)
+
+			this.AllClients$.getValue().sort((a, b) => {
+				return Intl.Collator('en-IL').compare(a.yy + '' + a.mm, b.yy + '' + b.mm)
+			})
 
 			return;
 
@@ -549,10 +568,22 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 
 	getByDate(mode: DebtMode) {
 
-		this._ss
-			.getAllDebtByDates(mode)
-			.pipe(takeUntil(this.destroy$))
-			.subscribe({
+		const dictionary = {
+			
+			local: new BehaviorSubject<SQLResponse<ByDate>>(mockResponse).pipe(take(1)),
+			production:this._ss
+				.getAllDebtByDates(mode)
+				.pipe(takeUntil(this.destroy$))
+		}
+
+		const method = this.isLocal ? dictionary['local'] : dictionary['production'];
+
+		if (this.isLocal){
+			console.log('using mock response because on local');
+		}
+
+
+		method.subscribe({	
 				next: res => {
 					if (typeof res === 'string') return alert('ישנה תקלה בשרת');
 
@@ -566,12 +597,38 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 						this.refreshSubjects('allClientsByPay');
 					}
 
+					this.refreshSubjects('allClientsSum')
+
 					this.loading = false;
+					this.shouldScrollToDate = true;
+
+					setTimeout(()=>{
+						this.handleScrollToRelevantDate()
+					},0);
+
 				},
 				error: err => {
-					alert('ישנה תקלה בשרת');
+					alert('ישנה תקלת שרת');
 					history.back();
 				}
 			});
 	}
+
+	handleScrollToRelevantDate(month = new Date().getMonth() + 1 , year = new Date().getFullYear()) {
+		const nodes = this.row.toArray()
+
+		const relevantRow = nodes.find(node => node.nativeElement.children[0].textContent === `${month}-${year}`)
+
+		if (relevantRow) {
+			relevantRow.nativeElement.scrollIntoView();
+			console.log('scrolled');
+			this.shouldScrollToDate = false;
+		} else {
+			nodes[nodes.length - 1].nativeElement.scrollIntoView();
+		}
+	}
+
+// 	setupFormFunctionality(){
+// 		this.debtDateControl.
+// 	}
 }

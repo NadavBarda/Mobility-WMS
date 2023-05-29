@@ -173,7 +173,7 @@
 				</tr>
 			</thead>
 			<tbody class="report-table__table-body">
-				<tr *ngFor="let ac of AllClients$ | async; trackBy: trackBy" style="cursor: pointer">
+				<tr *ngFor="let ac of AllClients$ | async; trackBy: trackBy" style="cursor: pointer" #tableRow>
 					<!-- <tr *ngFor="let ac of AllClients$ | async; trackBy: trackBy" style="cursor: pointer" id="Client{{ ac.ClientId }}"> -->
 					<!-- <td class="report-table__table-body-code">{{ ac.ClientId }}</td> -->
 					<!-- <td class="report-table__table-body-name" (click)="navigateToHovot($event, ac.ClientId, ac.company)">
@@ -182,7 +182,7 @@
 					<!-- <td class="report-table__table-body-name">
 							{{ ac.Client_Name }}
 						</td> -->
-					<td class="report-table__table-body-quantity" dir="ltr">{{ ac.date}}</td>
+					<td class="report-table__table-body-quantity date" dir="ltr">{{ ac.date}}</td>
 					<td class="report-table__table-body-quantity" dir="ltr">{{ ac.tothov | number:'1.0-2'}}</td>
 
 					<!-- <td class="report-table__table-body-quantity" [style.fontWeight]="ac.COD < 0 ? '700' : null" [style.color]="ac.COD < 0 ? 'red' : null" dir="ltr">
