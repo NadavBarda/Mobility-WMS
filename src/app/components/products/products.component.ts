@@ -40,8 +40,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	form = this._fb.group({
 		ProductSearch: ['', Validators.required],
 		SectionSearch: ['', Validators.required],
-		Yehidot: [<string | number | null>'', Validators.required],
-		Arizot: [<string | number | null>'', Validators.required],
+		Yehidot: [<number | null>null, Validators.required],
+		Arizot: [<number | null>null, Validators.required],
 		ChangePrice: [<string | number | null>'', Validators.required],
 		ChangeBasePrice: [<string | number | null>'', Validators.required],
 		ChangeDiscount: [<string | number | null>'', Validators.required],
@@ -2227,7 +2227,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	ChangeKamotProductInput(ProductID) {
-		const itemPackValue = +this.form.controls['ItemPackInput'].value || 1;
+		const itemPackValue = +this.form.controls.ItemPackInput.value || 1;
 
 		for (let x = 0; x < this.AllProducts.length; x++) {
 			if (this.AllProducts[x].ProductId === ProductID) {
@@ -2371,7 +2371,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	SearchItemExtra() {
 		this.ItemExtraOne = [];
 
-		let searchInputValue = this.form.controls['ExtraSearch']?.value;
+		let searchInputValue = this.form.controls.ExtraSearch.value;
 
 		if (searchInputValue) {
 			searchInputValue = searchInputValue.toLowerCase();
@@ -2547,19 +2547,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	SearchClear() {
-		this.form.controls['HearaForProduct'].reset();
-		this.form.controls['ChangeDiscount'].reset();
-		this.form.controls['ChangePrice'].reset();
-		this.form.controls['Yehidot'].reset();
-		this.form.controls['Arizot'].reset();
-		this.form.controls['ProductSearch'].reset();
-		this.form.controls['SectionSearch'].reset();
-		this.form.controls['Bonus'].reset();
-		this.form.controls['ExtraSearch'].reset();
-		this.form.controls['NewProductAdd'].reset();
-		this.form.controls['NewProductAddKamot'].reset();
-		this.form.controls['NewProductAddPrice'].reset();
-		this.form.controls['NewProductAddHeara'].reset();
+		this.form.controls.HearaForProduct.reset();
+		this.form.controls.ChangeDiscount.reset();
+		this.form.controls.ChangePrice.reset();
+		this.form.controls.Yehidot.reset();
+		this.form.controls.Arizot.reset();
+		this.form.controls.ProductSearch.reset();
+		this.form.controls.SectionSearch.reset();
+		this.form.controls.Bonus.reset();
+		this.form.controls.ExtraSearch.reset();
+		this.form.controls.NewProductAdd.reset();
+		this.form.controls.NewProductAddKamot.reset();
+		this.form.controls.NewProductAddPrice.reset();
+		this.form.controls.NewProductAddHeara.reset();
 
 		this.AllProducts = [];
 		this.SearchErrorPop = false;
@@ -2585,18 +2585,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	FormReset() {
-		this.form.controls['ItemPackInput'].reset();
-		this.form.controls['Yehidot'].reset();
-		this.form.controls['Arizot'].reset();
-		this.form.controls['Bonus'].reset();
-		this.form.controls['BonusArizot'].reset();
-		this.form.controls['ChangePrice'].reset();
-		this.form.controls['ChangeBasePrice'].reset();
-		this.form.controls['ChangeDiscount'].reset();
-		this.form.controls['HearaForProduct'].reset();
-		this.form.controls['SectionSearch'].reset();
-		this.form.controls['Yehidot'].reset();
-		this.form.controls['Arizot'].reset();
+		this.form.controls.ItemPackInput.reset();
+		this.form.controls.Yehidot.reset();
+		this.form.controls.Arizot.reset();
+		this.form.controls.Bonus.reset();
+		this.form.controls.BonusArizot.reset();
+		this.form.controls.ChangePrice.reset();
+		this.form.controls.ChangeBasePrice.reset();
+		this.form.controls.ChangeDiscount.reset();
+		this.form.controls.HearaForProduct.reset();
+		this.form.controls.SectionSearch.reset();
+		this.form.controls.Yehidot.reset();
+		this.form.controls.Arizot.reset();
 	}
 
 	ExtraMlayClient = false;
@@ -2765,7 +2765,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.form.reset();
 
-		this.form.controls['SearchOptions'].reset('');
+		this.form.controls.SearchOptions.reset('');
 
 		for (let x = 0; x < this.AllProductsSearch.length; x++) {
 			if (this.AllProductsSearch[x].ItemExtra1 === ItemExtra1) {
@@ -4743,9 +4743,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 100);
 	}
 
+	stopKeyupEventIfKey(e: Event) {
+		if (e instanceof InputEvent && e.data === '.') {
+			// prevent YehidotInput/ArizotInput from going off, to allow decimal quantities
+			this.preventPropagation(e);
+		}
+	}
+
 	logThisEvent(e: Event) {
 		console.log(e);
 	}
+
+	shouldStopInput = false;
 
 	YehidotInput(e: Event, product: Product2) {
 		const { Stock, ProductId, Price, ItemPack, qt, BS, ChangeDiscount, ChangePrice, dontTouchPriceOrDiscount } = product;
@@ -4756,7 +4765,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const arizotInput = this.form.controls['Arizot'];
 
 			if (e instanceof KeyboardEvent) {
-				if (e.key === '.') return;
+				if (e.key === '.') {
+					return;
+				}
 
 				if (e.key === 'Backspace' && !yehidotInput.value) {
 					yehidotInput.setValue(0);
@@ -4826,12 +4837,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 
 			if (yehidotInput.value === null) {
-				//TODO wut?
-				if (yehidotInput.value === null) {
-					order.TeudaQuantity = 0;
-					order.YehidotPrice = order.TeudaQuantity * order.Price;
-					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-				}
+				order.TeudaQuantity = 0;
+				order.YehidotPrice = order.TeudaQuantity * order.Price;
+				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
 
 			if (order.TeudaQuantity === 0 && order.TeudaPackQuantity === 0) {
@@ -4841,7 +4849,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					if (order && order.TeudaQuantity === 0 && order.TeudaPackQuantity === 0) {
 						this.FormReset();
 					}
-				}, 2000);
+				}, 2500);
 
 				//
 				const product = this.AllProducts.find(ob => ob.ProductId === ProductId);
@@ -4872,8 +4880,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
 			}
-
-			console.log(this.form.controls.Yehidot.value);
 
 			this.GeneralFunction();
 		}

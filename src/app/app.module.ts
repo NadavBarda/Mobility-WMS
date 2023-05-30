@@ -114,6 +114,7 @@ import { MsgTypeTextPipe } from './Pipes/msg-type-text.pipe';
 import { DebtParameterPipe } from './Pipes/debt-parameter.pipe';
 import { SharedModule } from './modules/shared/shared.module';
 import { DohotLekohotHovotByDateComponent } from './components/dohot-lekohot-hovot-by-date/dohot-lekohot-hovot-by-date.component';
+import { LoadingComponent } from './components/loading/loading.component';
 
 @NgModule({
 	declarations: [
@@ -216,6 +217,7 @@ import { DohotLekohotHovotByDateComponent } from './components/dohot-lekohot-hov
 		MsgTypeTextPipe,
 		DebtParameterPipe,
   DohotLekohotHovotByDateComponent,
+  LoadingComponent,
 	],
 	imports: [
 		BrowserModule,
