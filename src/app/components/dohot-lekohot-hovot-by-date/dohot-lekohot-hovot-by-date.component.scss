@@ -110,7 +110,7 @@
 /* styles for table */
 .report-table__table {
 	width: 100%;
-	margin: 0 20px;
+	// margin: 0 20px;
 	table-layout: fixed;
 }
 
@@ -632,7 +632,8 @@
 }
 
 .fixed-header .box {
-	padding: 1em;
+	display: flex;
+	align-items: center;
 
 	// &.number ~ .number{
 	// 	border-right: 2px solid var(--main-color-alpha);
@@ -866,4 +867,8 @@
 .active{
 	background-color: var(--main-color);
 	color:white;
+}
+
+* {
+	font-size:var(--font-size-large)
 }

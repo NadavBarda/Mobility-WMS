@@ -5,14 +5,18 @@ import { decompress } from 'lz-string';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { Subject, BehaviorSubject, takeUntil, map, catchError, of, from, mergeMap, take } from 'rxjs';
 import { HovotHeaders } from 'src/app/Interfaces/hovot-headers';
-import { ByDate, ByDateDisplay } from 'src/app/Interfaces/reports';
+import { ByClient, ByDate, ByDateDisplay } from 'src/app/Interfaces/reports';
+import { AllClients } from 'src/app/Interfaces/all-clients';
 import { Users } from 'src/app/Interfaces/users';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
-import mockResponse from './responseMock'
+import mockResponse from './responseMock';
 import { environment } from 'src/environments/environment';
 import { SQLResponse } from 'src/app/Interfaces/sqlresponse';
+import { LoadingService } from 'src/app/services/loading.service';
 
-type DebtMode = 'by-create' | 'by-pay'
+type DebtMode = 'by-create' | 'by-pay';
+
+type RefreshSubjectArguements = 'allDebtsSum' | 'allDebtsByPay' | 'allDebtsByCreate' | 'allClientsByCreate' | 'allClientsByPay';
 
 @Component({
 	selector: 'app-dohot-lekohot-hovot-by-date',
@@ -20,11 +24,34 @@ type DebtMode = 'by-create' | 'by-pay'
 	styleUrls: ['./dohot-lekohot-hovot-by-date.component.scss'],
 })
 export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
-	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder) { }
+	constructor(private _ss: StoreService, private router: Router, private _loading: LoadingService, private _router: Router) {}
 
-	AllClientsByPay: ByDate[];
-	AllClientsByCreate: ByDate[];
-	AllClients$ = new BehaviorSubject<ByDateDisplay[]>([]);
+	allDebtsByPay: ByDate[];
+	allDebtsByCreate: ByDate[];
+	allDebtsByDate$ = new BehaviorSubject<ByDateDisplay[]>([]);
+	allClientsByDebt$ = new BehaviorSubject<ByClient[]>([]);
+
+	selectedDate: { mm: number | null; yy: number | null } = {
+		mm: null,
+		yy: null,
+	};
+
+	clientsFromStorage: AllClients[] = null;
+
+	allDebtsSum$ = new BehaviorSubject(0);
+
+	First = true;
+	Second = false;
+
+	refreshSubjectsIndexFirstPage: Record<string, RefreshSubjectArguements> = {
+		'by-create': 'allDebtsByCreate',
+		'by-pay': 'allDebtsByPay',
+	};
+	refreshSubjectsIndexSecondPage = {
+		'by-create': 'allClientsByCreate',
+		'by-pay': 'allClientsByPay',
+	};
+
 	// AllClientsSearch;
 	// AllProducts;
 	// ItemExtraOne = [];
@@ -53,8 +80,6 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 
 	// agentsForAdmin: Users[] = [];
 
-	allClientsSum$ = new BehaviorSubject(0);
-
 	// showFilterPopup = false;
 
 	loading = true;
@@ -81,11 +106,12 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 	// OneClientHovotLdt: any[] = [];
 	// OneClientHovotDisplay$ = new BehaviorSubject<any[]>([]);
 
-	debtDateControl = new FormControl<'by-create' | 'by-pay'>('by-pay');
+	debtDateControl = new FormControl<DebtMode>('by-pay');
 
-	@ViewChildren('tableRow') row: QueryList<ElementRef<HTMLTableRowElement>>
+	@ViewChildren('tableRow') row: QueryList<ElementRef<HTMLTableRowElement>>;
 
-	isLocal = !environment.production
+	isLocal = false;
+	// isLocal = !environment.production;
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -97,21 +123,6 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		// this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
-
-		// if (this.HasMultipleCompanys === '2') {
-		// 	if (localStorage.getItem('ShowCompanys') !== null) {
-		// 		this.ShowCompanys = localStorage.getItem('ShowCompanys');
-		// 		this.ShowCompanys = JSON.parse(this.ShowCompanys);
-		// 	} else {
-		// 		this._ss.GetComppanys().subscribe(res => {
-		// 			this.ShowCompanys = res;
-		// 			this.ShowCompanys = this.ShowCompanys.recordset;
-		// 			localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
-		// 		});
-		// 	}
-		// }
-
 		this._ss.ClientFromDohot = 0;
 
 		this._ss.OneClientInfoDebt = null;
@@ -119,14 +130,16 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		// if (this.byDate) {
-		// }
-
-		const [UserName, AgentId, AllClients, allHovotLS] = [
+		const [
+			UserName,
+			AgentId,
+			AllClients,
+			// , allHovotLS
+		] = [
 			localStorage.getItem('UserName'),
 			localStorage.getItem('AgentId'),
 			localStorage.getItem('AllClients'),
-			localStorage.getItem('AllHovotHeaders'),
+			// localStorage.getItem('AllHovotHeaders'),
 		];
 
 		if (UserName === null || AgentId === null || AllClients === null) {
@@ -140,6 +153,10 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 			return;
 		}
+
+		this.clientsFromStorage = JSON.parse(decompress(AllClients));
+
+		this.setupFormFunctionality();
 
 		this.getByDate('by-pay');
 		return;
@@ -221,7 +238,6 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 		this.destroy$.next();
 		this.destroy$.complete();
 	}
-
 
 	// handleCheck(client) {
 	// 	const included = this.checkedArray.findIndex(checked => checked.ClientId === client.ClientId);
@@ -327,8 +343,28 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 	// 	this.AllClients = this.AllClientsSearch;
 	// }
 
-	BackToDohot() {
-		history.back();
+	handleBackArrow() {
+		if (this.First) {
+			history.back();
+			return;
+		}
+
+		if (this.Second) {
+			const mode = this.debtDateControl.value;
+
+			this.refreshSubjects(this.refreshSubjectsIndexFirstPage[mode]);
+			this.Second = false;
+			this.First = true;
+
+			this.refreshSubjects('allDebtsSum');
+
+			const { mm, yy } = this.selectedDate;
+
+			setTimeout(() => {
+				this.handleScrollToRelevantDate(mm, yy);
+			}, 0);
+			this.selectedDate = { mm: null, yy: null };
+		}
 	}
 
 	navigateToHovot(e: Event, ClientId: string, company: number) {
@@ -430,36 +466,54 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 		return client.DebtCustCode;
 	}
 
-	refreshSubjects(mode: 'allClientsSum' | 'allClientsByPay' | 'allClientsByCreate') {
+	refreshSubjects(mode: RefreshSubjectArguements) {
+		const arraysMode: Record<typeof mode, any[]> = {
+			allDebtsByPay: this.allDebtsByPay,
+			allDebtsByCreate: this.allDebtsByCreate,
+			allClientsByCreate: this.allDebtsByCreate,
+			allClientsByPay: this.allDebtsByPay,
+			allDebtsSum: this.First ? this.allDebtsByDate$.value : this.allClientsByDebt$.value,
+		};
+		const arrayToReduce = arraysMode[mode];
+		if (mode === 'allDebtsByPay' || mode === 'allDebtsByCreate') {
+			this.allDebtsByDate$.next(
+				Object.values(
+					arrayToReduce.reduce((prev: Record<string, ByDateDisplay>, curr) => {
+						if (!curr.tothov) return prev;
+						prev[curr.mm + '-' + curr.yy] ??= { date: curr.mm + '-' + curr.yy, tothov: 0, yy: curr.yy, mm: curr.mm };
+						prev[curr.mm + '-' + curr.yy].tothov += curr.tothov;
 
-		if (mode === 'allClientsByPay' || mode === 'allClientsByCreate') {
-			const arraysMode = {
-				allClientsByPay: this.AllClientsByPay,
-				allClientsByCreate: this.AllClientsByCreate
-			};
+						return prev;
+					}, {}),
+				),
+			);
 
-			const arrayToReduce = arraysMode[mode];
-
-			this.AllClients$.next(
-				Object.values(arrayToReduce.reduce((prev: Record<string, ByDateDisplay>, curr) => {
-
-					prev[curr.mm + '-' + curr.yy] ??= { date: curr.mm + '-' + curr.yy, tothov: 0, yy: curr.yy, mm: curr.mm }
-					prev[curr.mm + '-' + curr.yy].tothov += curr.tothov
-
-					return prev
-				}, {}))
-			)
-
-			this.AllClients$.getValue().sort((a, b) => {
-				return Intl.Collator('en-IL').compare(a.yy + '' + a.mm, b.yy + '' + b.mm)
-			})
+			this.allDebtsByDate$.getValue().sort((a, b) => {
+				return Intl.Collator('en-IL').compare(a.yy + '' + a.mm, b.yy + '' + b.mm);
+			});
 
 			return;
-
 		}
 
-		if (mode === 'allClientsSum') {
-			this.allClientsSum$.next(this.AllClients$.getValue().reduce((acc, curr) => acc + curr.tothov, 0));
+		if (mode === 'allClientsByCreate' || mode === 'allClientsByPay') {
+			const { mm, yy } = this.selectedDate;
+
+			this.allClientsByDebt$.next(
+				Object.values(
+					arrayToReduce.reduce((prev: Record<string, any>, curr: ByDate) => {
+						if (curr.mm !== mm || curr.yy !== yy || !curr.tothov) return prev;
+
+						prev[curr.DebtCustCode] ??= { id: curr.DebtCustCode, name: curr.Client_Name, tothov: 0 };
+						prev[curr.DebtCustCode].tothov += curr.tothov;
+
+						return prev;
+					}, {}),
+				),
+			);
+		}
+
+		if (mode === 'allDebtsSum') {
+			this.allDebtsSum$.next(arraysMode[mode].reduce((acc, curr) => acc + curr.tothov, 0));
 			return;
 		}
 	}
@@ -566,69 +620,127 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 	// 	});
 	// }
 
+	handleClickOnDate(date: ByDateDisplay) {
+		const { mm, yy } = date;
+
+		if (!date.mm || !date.yy) return;
+
+		this.selectedDate = { mm, yy };
+
+		const mode = this.debtDateControl.value === 'by-create' ? 'allClientsByCreate' : 'allClientsByPay';
+
+		this.refreshSubjects(mode);
+
+		this.First = false;
+		this.Second = true;
+		this.refreshSubjects('allDebtsSum');
+
+		window.scroll(0, 0);
+	}
+	handleClickOnClient(client: ByClient) {
+		console.log(client);
+		const result = this.clientsFromStorage.find(c => c.ClientId === client.id);
+		if (result) {
+			this._ss.OneClientInfo = result;
+			this._router.navigate(['client-card']);
+		}
+		// const { mm, yy } = date;
+		// if (!date.mm || !date.yy) return;
+		// this.selectedDate = { mm, yy };
+		// const mode = this.debtDateControl.value === 'by-create' ? 'allDebtsByCreate' : 'allDebtsByPay';
+		// this.refreshSubjects(mode);
+		// this.First = false;
+		// this.Second = true;
+	}
+
 	getByDate(mode: DebtMode) {
+		this._loading.changeLoadingStatuses({ isLoading: true });
 
 		const dictionary = {
-			
 			local: new BehaviorSubject<SQLResponse<ByDate>>(mockResponse).pipe(take(1)),
-			production:this._ss
-				.getAllDebtByDates(mode)
-				.pipe(takeUntil(this.destroy$))
-		}
+			production: this._ss.getAllDebtByDates(mode).pipe(takeUntil(this.destroy$)),
+		};
 
 		const method = this.isLocal ? dictionary['local'] : dictionary['production'];
 
-		if (this.isLocal){
+		if (this.isLocal) {
 			console.log('using mock response because on local');
 		}
 
+		method.subscribe({
+			next: res => {
+				if (typeof res === 'string') return alert('ישנה תקלה בשרת');
 
-		method.subscribe({	
-				next: res => {
-					if (typeof res === 'string') return alert('ישנה תקלה בשרת');
-
-					if (mode === 'by-create') {
-						this.AllClientsByCreate = res.recordset;
-						this.refreshSubjects('allClientsByCreate');
-					}
-
-					if (mode === 'by-pay') {
-						this.AllClientsByPay = res.recordset;
-						this.refreshSubjects('allClientsByPay');
-					}
-
-					this.refreshSubjects('allClientsSum')
-
-					this.loading = false;
-					this.shouldScrollToDate = true;
-
-					setTimeout(()=>{
-						this.handleScrollToRelevantDate()
-					},0);
-
-				},
-				error: err => {
-					alert('ישנה תקלת שרת');
-					history.back();
+				if (mode === 'by-create') {
+					this.allDebtsByCreate = res.recordset;
+					if (this.First) this.refreshSubjects('allDebtsByCreate');
+					else this.refreshSubjects('allClientsByCreate');
 				}
-			});
+
+				if (mode === 'by-pay') {
+					this.allDebtsByPay = res.recordset;
+					if (this.First) this.refreshSubjects('allDebtsByPay');
+					else this.refreshSubjects('allClientsByPay');
+				}
+
+				this.refreshSubjects('allDebtsSum');
+
+				this.loading = false;
+				this._loading.changeLoadingStatuses({ isLoading: false });
+				this.shouldScrollToDate = true;
+
+				setTimeout(() => {
+					this.handleScrollToRelevantDate();
+				}, 0);
+			},
+			error: err => {
+				alert('ישנה תקלת שרת');
+				history.back();
+			},
+		});
 	}
 
-	handleScrollToRelevantDate(month = new Date().getMonth() + 1 , year = new Date().getFullYear()) {
-		const nodes = this.row.toArray()
+	handleScrollToRelevantDate(month = new Date().getMonth() + 1, year = new Date().getFullYear()) {
+		const nodes = this.row.toArray();
 
-		const relevantRow = nodes.find(node => node.nativeElement.children[0].textContent === `${month}-${year}`)
+		const relevantRow = nodes.find(node => node.nativeElement.children[0].textContent === `${month}-${year}`);
 
 		if (relevantRow) {
-			relevantRow.nativeElement.scrollIntoView();
-			console.log('scrolled');
+			relevantRow.nativeElement.scrollIntoView({ block: 'center' });
 			this.shouldScrollToDate = false;
-		} else {
-			nodes[nodes.length - 1].nativeElement.scrollIntoView();
 		}
 	}
 
-// 	setupFormFunctionality(){
-// 		this.debtDateControl.
-// 	}
+	setupFormFunctionality() {
+		this.debtDateControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
+			next: val => {
+				if (this.First) {
+					if (val === 'by-create') {
+						if (!this.allDebtsByCreate?.length) {
+							this.getByDate('by-create');
+						} else {
+							this.refreshSubjects('allDebtsByCreate');
+						}
+					} else {
+						this.refreshSubjects('allDebtsByPay');
+					}
+					this.refreshSubjects('allDebtsSum');
+				}
+
+				if (this.Second) {
+					if (val === 'by-create') {
+						if (!this.allDebtsByCreate?.length) {
+							this.getByDate('by-create');
+							// this.refreshSubjects('allClientsByCreate');
+						} else {
+							this.refreshSubjects('allClientsByCreate');
+						}
+					} else {
+						this.refreshSubjects('allClientsByPay');
+					}
+					this.refreshSubjects('allDebtsSum');
+				}
+			},
+		});
+	}
 }

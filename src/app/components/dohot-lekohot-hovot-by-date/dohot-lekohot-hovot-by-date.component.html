@@ -2,8 +2,7 @@
 <header class="header">
 	<div class="content">
 		<div class="header__block row">
-			<div class="header__arrow col image" (click)="BackToDohot()"><img src="/assets/images/header/back-arrow.svg"
-					alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
+			<div class="header__arrow col image" (click)="handleBackArrow()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
 			<div class="header__title col">ריכוז חובות</div>
 			<div class="header__burger col image">
 				<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
@@ -58,19 +57,20 @@
 			</div>
 			<ng-template #nonAdminBlock>
 				<div class="fixed-header">
-					<div class="box" style="border: none">
+					<div class="box flex-column justify-align-center" style="border: none">
 						<div class="report-table-popup__label-title">סה"כ חובות</div>
-						<strong>{{ this.allClientsSum$ | async | number : '1.0-2' : 'en-US' }}</strong>
+						<strong dir="ltr">{{ this.allDebtsSum$ | async | number : '1.0-2' : 'en-US' }}</strong>
 					</div>
 					<mat-divider vertical="true"></mat-divider>
 					<div class="box" style="border: none">
 						<mat-button-toggle-group name="byDate" [formControl]="debtDateControl">
-							<mat-button-toggle value="by-pay"
-								[ngClass]="{active:debtDateControl.value === 'by-pay'}">פרעון</mat-button-toggle>
-							<mat-button-toggle value="by-create"
-								[ngClass]="{active:debtDateControl.value === 'by-create'}">יצירה</mat-button-toggle>
+							<mat-button-toggle value="by-pay" [ngClass]="{ active: debtDateControl.value === 'by-pay' }">פרעון</mat-button-toggle>
+							<mat-button-toggle value="by-create" [ngClass]="{ active: debtDateControl.value === 'by-create' }">יצירה</mat-button-toggle>
 						</mat-button-toggle-group>
 						<!-- <button mat-raised-button color="primary" (click)="newStyle = !newStyle">החלף עיצוב</button> -->
+					</div>
+					<div class="box gap-xs" *ngIf="Second">
+						<span>תקופה:</span> <span dir="ltr">{{ selectedDate.mm }}-{{ selectedDate.yy }}</span>
 					</div>
 				</div>
 			</ng-template>
@@ -112,7 +112,6 @@
 
 		<h2 *ngIf="loading">טוען...</h2>
 
-
 		<!-- <div class="report-table__row report-table__row_full-width" [ngStyle]="{ justifyContent: newStyle ? 'center' : null }" *ngIf="!loading">
 			<table class="report-table__table" *ngIf="newStyle" [style.maxWidth.px]="longestName > 24 ? (windowWidth > 768 ? longestName * 15 : longestName * 8) : null" cellspacing="0">
 				<thead class="report-table__table-head">
@@ -146,59 +145,53 @@
 			</table> -->
 
 		<!-- <table class="report-table__table" cellspacing="0" *ngIf="!newStyle"> -->
-		<table class="report-table__table" cellspacing="0" *ngIf="!loading">
-			<thead class="report-table__table-head">
-				<tr>
-					<!-- <th class="report-table__table-head-code sortable-clickable" style="width: 100px" (click)="sort('ClientId', 'AllClients')">קוד לקוח</th> -->
-					<!-- <th
-							class="report-table__table-head-name sortable-clickable"
-							[style.maxWidth.px]="longestName > 24 ? (windowWidth > 768 ? longestName * 8 : longestName * 8) : null"
-							(click)="sort('Client_Name', 'AllClients')"
-						>
-							שם לקוח
-						</th> -->
-					<th class="report-table__table-head-name sortable-clickable" style="width: 60px"
-						(click)="sort('Client_Name', 'AllClients')">
-						תקופה
-					</th>
-					<th class="report-table__table-head-quantity sortable-clickable"
-						(click)="sort('COD', 'AllClients')">חוב</th>
-					<!-- <th class="report-table__table-head-quantity sortable-clickable" style="width: 100px" (click)="sort('CMC', 'AllClients')">אשראי</th>
-						<th class="report-table__table-head-quantity sortable-clickable" style="width: 100px" (click)="sort('CMC-COC+COD', 'AllClients')">יתרה לניצול</th>
-						<th class="report-table__table-head-quantity sortable-clickable" style="width: 100px" (click)="sort('COC+COD', 'AllClients')">אשראי מנוצל</th>
-						<th class="report-table__table-head-quantity sortable-clickable" style="width: 100px" (click)="sort('COC', 'AllClients')">צ'קים דחויים</th>
-						<th class="report-table__table-head-quantity sortable-clickable" style="width: 100px" (click)="sort('COC', 'AllClients')">לפי תקופה</th> -->
-					<!-- <th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys > 1">חברה</th> -->
-					<!-- <th class="report-table__table-head-quantity" (click)="sortByChecked()" *ngIf="isAdmin">סמן</th> -->
-				</tr>
-			</thead>
-			<tbody class="report-table__table-body">
-				<tr *ngFor="let ac of AllClients$ | async; trackBy: trackBy" style="cursor: pointer" #tableRow>
-					<!-- <tr *ngFor="let ac of AllClients$ | async; trackBy: trackBy" style="cursor: pointer" id="Client{{ ac.ClientId }}"> -->
-					<!-- <td class="report-table__table-body-code">{{ ac.ClientId }}</td> -->
-					<!-- <td class="report-table__table-body-name" (click)="navigateToHovot($event, ac.ClientId, ac.company)">
-							{{ ac.Client_Name }}
-						</td> -->
-					<!-- <td class="report-table__table-body-name">
-							{{ ac.Client_Name }}
-						</td> -->
-					<td class="report-table__table-body-quantity date" dir="ltr">{{ ac.date}}</td>
-					<td class="report-table__table-body-quantity" dir="ltr">{{ ac.tothov | number:'1.0-2'}}</td>
-
-					<!-- <td class="report-table__table-body-quantity" [style.fontWeight]="ac.COD < 0 ? '700' : null" [style.color]="ac.COD < 0 ? 'red' : null" dir="ltr">
-							{{ ac.COD | number : '1.0-2' }}
-						</td> -->
-					<!-- <td class="report-table__table-body-quantity" dir="ltr">{{ ac.CMC | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.CMC - (ac.COC + ac.COD) | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.COC + ac.COD | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.COC | number : '1.0-2' }}</td> -->
-					<!-- <td class="report-table__table-body-code" *ngIf="HasMultipleCompanys > 1">{{ ac.company }}</td> -->
-					<!-- <td class="report-table__table-body-code" *ngIf="isAdmin">
-							<mat-checkbox (change)="handleCheck(ac)" [checked]="ac.ClientId | shouldCheckboxBeMarked : checkedArray" color="primary"></mat-checkbox>
-						</td> -->
-				</tr>
-			</tbody>
-		</table>
+		<ng-container *ngIf="!loading">
+			<table class="report-table__table" cellspacing="0" *ngIf="First">
+				<thead class="report-table__table-head">
+					<tr>
+						<!-- <th class="report-table__table-head-code sortable-clickable" style="width: 100px" (click)="sort('ClientId', 'AllClients')">קוד לקוח</th> -->
+						<!-- <th
+								class="report-table__table-head-name sortable-clickable"
+								[style.maxWidth.px]="longestName > 24 ? (windowWidth > 768 ? longestName * 8 : longestName * 8) : null"
+								(click)="sort('Client_Name', 'AllClients')"
+							>
+								שם לקוח
+							</th> -->
+						<th class="report-table__table-head-name sortable-clickable" style="width: 60px" (click)="sort('Client_Name', 'AllClients')">תקופה</th>
+						<th class="report-table__table-head-quantity sortable-clickable" (click)="sort('COD', 'AllClients')">חוב</th>
+					</tr>
+				</thead>
+				<tbody class="report-table__table-body">
+					<tr *ngFor="let date of allDebtsByDate$ | async" class="clickable" #tableRow (click)="handleClickOnDate(date)">
+						<!-- <tr *ngFor="let ac of AllClients$ | async; trackBy: trackBy" style="cursor: pointer" id="Client{{ ac.ClientId }}"> -->
+						<!-- <td class="report-table__table-body-code">{{ ac.ClientId }}</td> -->
+						<!-- <td class="report-table__table-body-name" (click)="navigateToHovot($event, ac.ClientId, ac.company)">
+								{{ ac.Client_Name }}
+							</td> -->
+						<!-- <td class="report-table__table-body-name">
+								{{ ac.Client_Name }}
+							</td> -->
+						<td class="report-table__table-body-quantity date" dir="ltr">{{ date.date }}</td>
+						<td class="report-table__table-body-quantity" dir="ltr">{{ date.tothov | number : '1.0-2' }}</td>
+						<!-- <td class="report-table__table-body-code" *ngIf="HasMultipleCompanys > 1">{{ ac.company }}</td> -->
+					</tr>
+				</tbody>
+			</table>
+			<table class="report-table__table" cellspacing="0" *ngIf="Second">
+				<thead class="report-table__table-head">
+					<tr>
+						<th class="report-table__table-head-name sortable-clickable" style="width: 120px" (click)="sort('Client_Name', 'AllClients')">לקוח</th>
+						<th class="report-table__table-head-quantity sortable-clickable" (click)="sort('COD', 'AllClients')">חוב</th>
+					</tr>
+				</thead>
+				<tbody class="report-table__table-body">
+					<tr *ngFor="let ac of allClientsByDebt$ | async" class="clickable" #tableRow (click)="handleClickOnClient(ac)">
+						<td class="report-table__table-body-quantity date">{{ ac.name }}</td>
+						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.tothov | number : '1.0-2' }}</td>
+					</tr>
+				</tbody>
+			</table>
+		</ng-container>
 		<!-- </div> -->
 
 		<!-- <div class="report-table__row report-table__row_full-width" *ngIf="!loading">
@@ -365,3 +358,5 @@
 		</div>
 	</div>
 </div> -->
+	</div>
+</section>

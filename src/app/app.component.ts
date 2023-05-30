@@ -12,6 +12,7 @@ import { StoreService } from './services/store.service';
 	selector: 'app-root',
 	styles: [''],
 	template: `<router-outlet></router-outlet>
+		<app-loading></app-loading>
 		<a href="https://wa.me/{{ _ss.whatsappNumber$ | async | unformatPhoneNumber }}" *ngIf="_ss.hasWhatsappIcon$ | async" target="_blank" rel="noopener noreferrer">
 			<img src="/assets/images/client-profile/whatsapp-icon.svg" class="whatsapp-icon" alt="image" [ngClass]="{ 'whatsapp-icon-moved': ['/clients', '/branches-lookup'].includes(_router.url) }" />
 		</a> `,

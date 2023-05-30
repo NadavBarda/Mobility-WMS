@@ -8,6 +8,13 @@
 
 .gap {
 	gap: 16px;
+	&-s {
+		gap: 8px;
+	}
+
+	&-xs {
+		gap: 4px;
+	}
 }
 
 .rtl {
