@@ -162,15 +162,16 @@ export class IndexedDBService extends Dexie {
 		}
 	}
 
-	async getAllFromTable(table: TTables): Promise<Tables[] | null> {
+	async getAllFromTable(table: TTables): Promise<Tables[] | undefined> {
 		return await new Promise(async resolve => {
-			let result = null;
+			let result: Data<DBStore> | undefined = undefined;
 			try {
-				result = await this.DBStore.get(TableID[table])[table];
+				result = await this.DBStore.get({ idbID: TableID[table] });
 			} catch (error) {
 				console.log('couldnt get from table', table, error);
 			}
-			return resolve(result);
+
+			return resolve(result?.[table]);
 		});
 	}
 

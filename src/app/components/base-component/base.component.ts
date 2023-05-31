@@ -19,13 +19,18 @@ export class BaseComponent {
 	public _ss = inject(StoreService);
 
 	async checkAndFillCustomerInformation() {
-		if (!this._ss.CustomerInformation) {
-			const ls = await this._idb.getAllFromTable('customerInformation');
+		return await new Promise(async resolve => {
+			if (!this._ss.CustomerInformation) {
+				const ls = await this._idb.getAllFromTable('customerInformation');
 
-			if (ls) {
+				if (!ls) return resolve(false);
+
 				this._ss.CustomerInformation = ls;
+				return resolve(true);
+			} else {
+				return resolve(true);
 			}
-		}
+		});
 	}
 
 	populateHideReportBlockedPaths() {
@@ -51,7 +56,7 @@ export class BaseComponent {
 	}
 
 	async getAllProductsFromLocalDB() {
-		return await this._idb.getAllFromTable('allClients');
+		return await this._idb.getAllFromTable('allProducts');
 	}
 
 	async getAllHovotHeadersFromLocalDB() {

@@ -176,13 +176,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	async ngOnInit() {
 		const allClients = await this._idb.getAllFromTable('allClients');
-		console.log(allClients);
 
 		if (!allClients) {
 			alert('אנא עדכן נתונים');
 			this.router.navigate(['home']);
 			return;
 		}
+		// this.AllClients = this.AllClientsSearch;
 
 		if (this._ss.CompanyNum === null) {
 			this._ss.CompanyNum = 1;
@@ -191,6 +191,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (!this._ss.CustomerInformation) {
 			const ls = await this._idb.getAllFromTable('customerInformation');
+
+			console.log(ls);
 
 			if (ls) {
 				this._ss.CustomerInformation = ls;
@@ -208,13 +210,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) this.router.navigate(['login']);
 
-		console.log('before ls check', performance.now());
-
 		if (localStorage.getItem('Updating') === null) {
 			const ls = await this._idb.getAllFromTable('specPriceSs');
 			const ls2 = await this._idb.getAllFromTable('allProductsPricess');
 
-			if (ls !== null && ls2 !== null && this._ss.AllProductsPricess === null && this._ss.AllProductsInfo === null) {
+			if (ls && ls2 && this._ss.AllProductsPricess === null && this._ss.AllProductsInfo === null) {
 				this._ss.AllProductsInfo = ls;
 				this._ss.AllProductsPricess = ls2;
 			}
@@ -224,9 +224,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				const ls3 = await this._idb.getAllFromTable('_ss.FilterMigvan');
 
-				if (ls3 !== null) {
+				if (ls3) {
 					this._ss.FilterMigvan = ls3;
-					console.log(this._ss.FilterMigvan);
 				}
 			}
 
@@ -234,25 +233,23 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			const ls4 = await this._idb.getAllFromTable('_ss.Mehironim');
 
-			if (ls4 !== null) {
+			if (ls4) {
 				this._ss.Mehironim = ls4;
 			}
 
-			const ls5 = localStorage.getItem('AllProducts');
+			const ls5 = await this._idb.getAllFromTable('allProducts');
 
-			if (ls5 !== null) {
-				this._ss.ProductCompany = JSON.parse(decompress(ls5));
+			if (ls5) {
+				this._ss.ProductCompany = ls5;
 			}
-			console.log('ls check 4', performance.now());
 		}
 
-		const docTypeFromLS = localStorage.getItem('AllDocTypesSave');
+		const docTypeFromLS = await this._idb.getAllFromTable('allDocTypes');
 
 		if (docTypeFromLS) {
-			this.AllDocTypesSave = JSON.parse(decompress(docTypeFromLS));
+			this.AllDocTypesSave = docTypeFromLS;
 		}
 
-		console.log('ls check 5', performance.now());
 		if (localStorage.getItem('Admin') !== null) {
 			// if (this._ss?.CustomerInformation?.CustNum == '30000'){
 			//   this.Admin = true
@@ -324,8 +321,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		if (localStorage.getItem('lastupdate') === null) this.router.navigate(['home']);
 
-		console.log('after ls check', performance.now());
-
 		this.Datetwo = JSON.parse(localStorage.getItem('lastupdate'));
 		this.datedate = this.Date.toString().slice(0, 10);
 		this.datetime = this.Date.toString().slice(11, 20);
@@ -368,8 +363,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-		this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
-		this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
+		// this.AllClientsSearch = await this._idb.getAllFromTable
+
+		// this.AllClientsSearch = JSON.parse(this.AllClientsSearch);.
+
+		this.AllClientsSearch = allClients;
+
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			const client = this.AllClientsSearch[x];
@@ -396,7 +395,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.router.navigate(['home']);
 		}
 
-		if (this.AllClientsSearch === undefined || this.AllClientsSearch === 'undefined' || this.AllClientsSearch === null) this.router.navigate(['home']);
+		if (this.AllClientsSearch === undefined || this.AllClientsSearch === 'undefined' || this.AllClientsSearch === null) {
+			this.router.navigate(['home']);
+			return;
+		}
+
+		this.AllClients = [];
 
 		if (this._ss.AllClientsHold !== null) {
 			for (let x = 0; x < this._ss.AllClientsHold.length; x++) {
@@ -670,7 +674,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
 
 								// localStorage.setItem('CustomerInformation', compress(JSON.stringify(res.recordset[0])));
-								await this._idb.clearAndSaveNewSQLResponse('customerInformation', res.recordset);
+								await this._idb.clearAndSaveNewSQLResponse('customerInformation', res.recordset[0]);
 
 								this.Status = 'מעדכן מחירונים...';
 
@@ -834,6 +838,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			const root: HTMLElement = document.querySelector(':root');
 			const { MainColorCompany2, MainColor } = this._ss.CustomerInformation;
+
 			if (this._ss.CompanyNum > 1 && MainColorCompany2 && MainColorCompany2 !== '0') {
 				if (root) {
 					root.style.setProperty('--main-color', MainColorCompany2);
@@ -869,6 +874,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
 				}
 			}
+
+
 
 			setTimeout(() => {
 				const selectedIndex = this.AllClients.findIndex(elem => elem.ClientId === this._ss.ClientForRETURN);
@@ -910,14 +917,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					}
 				}, 150);
 			});
-
-			let orders;
-
-			try {
-				orders = await this._idb.orders.toArray();
-			} catch (error) {
-				orders = [];
-			}
 
 			// for (const order of orders) {
 			// }

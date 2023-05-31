@@ -93,11 +93,15 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	isProduction = environment.production;
 
 	async ngOnInit() {
-		if (!this._ss.CustomerInformation) {
-			// this._router.navigate(['login']);
-			return;
-		}
 		console.log(this._ss.CustomerInformation);
+		if (!this._ss.CustomerInformation) {
+			const hasCustomerInformation = await this.checkAndFillCustomerInformation();
+
+			if (!hasCustomerInformation) {
+				this._router.navigate(['login']);
+				return;
+			}
+		}
 
 		//TODO Check if webview supports
 		if (!(location && window.location?.href && window.location.href.split(':')[0] == 'http') && !this._ss.isLocalhost) this._update.checkNewVersion();
@@ -178,7 +182,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
-		this.AllClients = this.getAllClientsFromLocalDB();
+		this.AllClients = await this.getAllClientsFromLocalDB();
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
@@ -452,6 +456,10 @@ export class HomeComponent extends BaseComponent implements OnInit {
 				}, 500);
 			},
 		});
+	}
+
+	async getCustomerInformationFromLocalStore() {
+		this.checkAndFillCustomerInformation();
 	}
 
 	// ChangeCustNumFun() {

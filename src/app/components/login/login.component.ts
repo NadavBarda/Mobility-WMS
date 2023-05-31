@@ -15,7 +15,11 @@ import { IndexedDBService } from 'src/app/services/indexed-db.service';
 export class LoginComponent implements OnInit {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService, private _idb: IndexedDBService) {}
 
-	public form: FormGroup;
+	public form = this._fb.group({
+		AgentId: ['', Validators.required],
+		Password: ['', Validators.required],
+		CustomerNumber: ['', Validators.required],
+	});
 
 	public showLoginForm = true;
 	public showHelpForm = false;
@@ -48,15 +52,11 @@ export class LoginComponent implements OnInit {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
-			// this.router.navigate(['home'], { replaceUrl: true });
-			return
+			this.router.navigate(['home'], { replaceUrl: true });
+			return;
 		}
 
-		this.form = this._fb.group({
-			AgentId: ['', Validators.required],
-			Password: ['', Validators.required],
-			CustomerNumber: ['', Validators.required],
-		});
+		// this.form
 	}
 
 	public KeyUpAgentId() {
