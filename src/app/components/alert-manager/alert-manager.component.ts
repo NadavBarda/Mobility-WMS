@@ -29,7 +29,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	allAlerts: Alert[] = this._alert.Alerts;
 	allAlerts$ = new BehaviorSubject<Alert[]>(this.allAlerts);
 
-	inputControls = this.allAlerts.map(al => null);
+	inputControls = new Array(this.allAlerts.length).fill(null);
 
 	loading = true;
 
@@ -72,7 +72,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		time: [''],
 		clients: [<AllClients[]>[]],
 		clientsSearch: [''],
-		shouldAffectAllClients: [false, Validators.required],
+		shouldAffectAllClients: [true, Validators.required],
 		// Company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
 		// MaxInCart: [0, Validators.min(0)],
 	});
@@ -382,27 +382,38 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	setFormInteractivity() {
 		this._date.setLocale('he-il');
 
+		const { MsgType: MsgTypeControl, clients, time, shouldAffectAllClients } = this.form.controls;
+
 		// this.form.controls.time.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(v => console.log(v))
 
-		this.form.controls.MsgType.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
+		MsgTypeControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
 			if (type === MsgType.enterProductsFromHour) {
-				this.form.controls.time.setValidators(Validators.required);
-				if (!this.form.controls.time.value) {
-					this.form.controls.time.setErrors({ required: true });
+				time.setValidators(Validators.required);
+				if (!time.value) {
+					time.setErrors({ required: true });
 				}
 			} else {
-				this.form.controls.time.clearValidators();
-				this.form.controls.time.setErrors(null);
+				time.clearValidators();
+				time.setErrors(null);
 			}
 
 			if (type === MsgType.clientCard) {
-				this.form.controls.clients.setValidators(Validators.required);
-				if (!this.form.controls.clients.value.length) {
-					this.form.controls.clients.setErrors({ required: true });
+				clients.setValidators(Validators.required);
+				if (!clients.value.length) {
+					clients.setErrors({ required: true });
 				}
 			} else {
-				this.form.controls.clients.clearValidators();
-				this.form.controls.clients.setErrors(null);
+				clients.clearValidators();
+				shouldAffectAllClients.clearValidators();
+				clients.setErrors(null);
+			}
+		});
+
+		shouldAffectAllClients.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
+			if (boolean) {
+				shouldAffectAllClients.clearValidators();
+			} else {
+				shouldAffectAllClients.setValidators(Validators.required);
 			}
 		});
 	}

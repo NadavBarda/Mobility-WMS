@@ -364,16 +364,16 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 	agentName = '';
 
 	public ThirdPageAdminAgentsSales(ag, client, docnum, doctype) {
-		if (!environment.production) {
-			this._ss.currentlyChosenDebt = debtResult[0];
+		// if (!environment.production) {
+		// 	this._ss.currentlyChosenDebt = debtResult[0];
 
-			this._ss.EachClientEachHov = debtResult;
+		// 	this._ss.EachClientEachHov = debtResult;
 
-			this._ss.OneClientInfo = {};
+		// 	this._ss.OneClientInfo = {};
 
-			this.router.navigate(['client-hovot-each']);
-			return;
-		}
+		// 	this.router.navigate(['client-hovot-each']);
+		// 	return;
+		// }
 		this._ss.SeeOneHovTeudaService(client, docnum, ag, doctype).subscribe(
 			(res: any) => {
 				// console.log(res);
@@ -393,9 +393,6 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 			},
 			err => {
 				alert('ישנה תקלה בשרת, לא היה ניתן להביא פירוט חובות');
-				// this.LoadingHov = this.Loading1 = false;
-				// this.router.navigate(['client-card']);
-				// history.back()
 			},
 		);
 	}
@@ -444,108 +441,6 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 
 	openedCompanyIndex = null;
 
-	// async handleClickMonthsButton(e: Event, i: number, company: number) {
-	// 	this.Loading = true;
-	// 	e.stopPropagation();
-	// 	if (this.isClosed) {
-	// 		if (this.hasAgentsGoals) {
-	// 			console.log(this.agentResponseWithGoals);
-	// 			this.populateFirstPageMonthsFromGoalsResponse(i, company);
-	// 			return;
-	// 		}
-
-	// 		this.monthOriginalRes = [];
-
-	// 		let arr = new Array(12).fill({ tot: 0, ltot: 0, isMonth: true }).map((m, i) => ({ ...m, month: i }));
-
-	// 		const agentArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users;
-
-	// 		const agentsArr$: Observable<Object | {}>[] = agentArr.map(ag => this._ss.AdminAgentsSalesThird(ag.AgentID, company).pipe(catchError(err => of({}))));
-
-	// 		const MAX_PARALLEL_QUERIES = 1;
-	// 		const observables = agentsArr$;
-	// 		from(observables)
-	// 			.pipe(
-	// 				mergeMap(observable => observable, MAX_PARALLEL_QUERIES),
-	// 				takeUntil(this.destroy$),
-	// 			)
-	// 			.subscribe({
-	// 				next: (partialResults: any) => {
-	// 					if (partialResults.recordset) {
-	// 						this.monthOriginalRes[partialResults.recordset[0].ag] = partialResults.recordset;
-	// 					}
-
-	// 					arr = arr.map((sales, i) => ({
-	// 						...sales,
-	// 						tot: (sales?.tot || 0) + (partialResults.recordset ? partialResults.recordset[i]?.tot || 0 : 0),
-	// 						ltot: (sales?.ltot || 0) + (partialResults.recordset ? partialResults.recordset[i]?.ltot || 0 : 0),
-	// 					}));
-	// 				},
-	// 				complete: () => {
-	// 					arr = arr.map(arr => ({ ...arr, ahuz: isFinite(arr.ltot / arr.tot) ? (arr.tot / arr.ltot) * 100 : 0 }));
-
-	// 					this.AgentsSalesAll = [...this.AgentsSalesAll.slice(0, i + 1), ...arr, ...this.AgentsSalesAll.slice(i + 1)];
-	// 					this.Loading = false;
-	// 					this.openedCompanyIndex = i;
-	// 					this.isClosed = !this.isClosed;
-
-	// 					console.log(this.monthOriginalRes);
-	// 				},
-	// 			});
-	// 	} else {
-	// 		this.AgentsSalesAll.splice(i + 1, 12);
-	// 		this.Loading = false;
-	// 		this.isClosed = !this.isClosed;
-	// 		this.openedCompanyIndex = null;
-	// 	}
-	// }
-
-	// populateFirstPageMonthsFromGoalsResponse(i: number, company: number) {
-	// 	// const agentArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users
-
-	// 	const goalsArr = this.generateGoalsArr(company, 'values');
-
-	// 	let arr = new Array(12)
-	// 		.fill({ tot: 0, ltot: 0, isMonth: true })
-	// 		.map((m, i) => ({
-	// 			...m,
-	// 			month: i,
-	// 			tot: goalsArr.reduce((p, c: any) => p + c[i].Tot, 0),
-	// 			ltot: goalsArr.reduce((p, c: any) => p + c[i].Ltot, 0),
-	// 			currentYearGoal: goalsArr.reduce((p, c: any) => p + (c[i].Yaad2 || c[i].Yaad || 0), 0),
-	// 		}))
-	// 		.map(month => ({
-	// 			...month,
-	// 			ahuz: isFinite(month.tot / month.ltot) ? (month.tot / month.ltot) * 100 : 0,
-	// 			advancementPercentage: isFinite(month.tot / month.currentYearGoal) ? (month.tot / month.currentYearGoal) * 100 : 0,
-	// 		}));
-
-	// 	this.AgentsSalesAll = [...this.AgentsSalesAll.slice(0, i + 1), ...arr, ...this.AgentsSalesAll.slice(i + 1)];
-
-	// 	this.Loading = false;
-	// 	this.openedCompanyIndex = i;
-	// 	this.isClosed = !this.isClosed;
-	// }
-
-	// generateGoalsArr(company, val: 'values' | 'object'): any[] {
-	// 	const obj = this.agentResponseWithGoals.reduce((prev, curr) => {
-	// 		if (curr.cm !== company) return prev;
-
-	// 		if (!prev[curr.AgentCode]) {
-	// 			prev[curr.AgentCode] = [];
-	// 		}
-
-	// 		prev[curr.AgentCode].push(curr);
-
-	// 		return prev;
-	// 	}, {});
-	// 	if (val === 'values') {
-	// 		return Object.values(obj);
-	// 	}
-
-	// 	return obj;
-	// }
-
 	translateForSort(value: typeof valuesObject[typeof screen][number], screen: keyof typeof valuesObject) {
 		let i: number, arrayToSort: any[];
 
@@ -579,10 +474,6 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 			if (title) {
 				dataObject.filename = title.textContent;
 			}
-			// if (this.Third) dataObject.filename = 'ביצועי סוכן ' + this.selectedAgent + (this.agentName.length ? ', ' + this.agentName : '');
-			// if (this.Fourth) dataObject.filename = `ביצועים לקוחות - סוכן ${this.DayArray[0].ag} - ${transform(this.DayArray[1].mm - 1)} `;
-			// if (this.Fifth) dataObject.filename = 'תעודות לקוח  ' + this.clientName;
-			// if (this.Sixth) dataObject.filename = 'תעודה ' + this.teudaNum;
 
 			const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31), cellStyles: true });
 
@@ -591,11 +482,6 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 			if (!wb.Workbook) wb.Workbook = {};
 			if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
 			wb.Workbook.Views[0].RTL = true;
-
-			// const percentage = '0.00%';
-			// for (let col of [3]) {
-			// 	this.formatColumn(wb.Sheets[wb.SheetNames[0]], col, percentage);
-			// }
 
 			writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
 			return;
