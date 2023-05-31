@@ -482,7 +482,7 @@
 												<div class="product-detail__item-count-col" *ngIf="_ss.SeeArizot === true || shouldOverrideAgentProductQuantities">
 													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">אריזות</div>
 													<div class="product-detail__item-count-text">
-														<form [formGroup]="form" (keyup)="ArizotInput($event, ap)">
+														<form [formGroup]="form" (input)="stopKeyupEventIfKey($event)" (keyup)="ArizotInput($event, ap)">
 															<input
 																class="order-product__item-info-count-box"
 																type="number"
@@ -500,7 +500,7 @@
 												<div class="product-detail__item-count-col" *ngIf="!hideSingles || shouldOverrideAgentProductQuantities">
 													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">יחידות</div>
 													<div class="product-detail__item-count-text">
-														<form [formGroup]="form" (keyup)="YehidotInput($event, ap)">
+														<form [formGroup]="form" (input)="stopKeyupEventIfKey($event)" (keyup)="YehidotInput($event, ap)">
 															<input
 																class="order-product__item-info-count-box"
 																type="number"
@@ -965,7 +965,7 @@
 												<div class="product-detail__item-count-col" *ngIf="_ss.SeeArizot === true || shouldOverrideAgentProductQuantities">
 													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">אריזות</div>
 													<div class="product-detail__item-count-text">
-														<form [formGroup]="form" (keyup)="ArizotInput($event, ap)">
+														<form [formGroup]="form" (input)="stopKeyupEventIfKey($event)" (keyup)="ArizotInput($event, ap)">
 															<input
 																class="order-product__item-info-count-box"
 																type="number"
@@ -983,7 +983,7 @@
 												<div class="product-detail__item-count-col" *ngIf="!hideSingles || shouldOverrideAgentProductQuantities">
 													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">יחידות</div>
 													<div class="product-detail__item-count-text">
-														<form [formGroup]="form" (keyup)="YehidotInput($event, ap)">
+														<form [formGroup]="form" (input)="stopKeyupEventIfKey($event)" (keyup)="YehidotInput($event, ap)">
 															<input
 																class="order-product__item-info-count-box"
 																type="number"
@@ -1068,7 +1068,7 @@
 														<form [formGroup]="form" (keyup)="changeBasePrice(ap)">
 															<input
 																type="number"
-																placeholder="{{ ap.basePriceInputted || ap.basePrice || ap.ShowPrice || 0 | toNormalNumber}}"
+																placeholder="{{ ap.basePriceInputted || ap.basePrice || ap.ShowPrice || 0 | toNormalNumber }}"
 																formControlName="ChangeBasePrice"
 																id="ChangeBasePrice{{ ap.ProductId }}"
 																(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"

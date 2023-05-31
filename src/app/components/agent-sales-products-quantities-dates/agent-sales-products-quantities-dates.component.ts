@@ -110,7 +110,11 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 		fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales/0`)
 			.then(res => {
-				return res.json();
+				if (res.ok) {
+					return res.json();
+				}
+				// query not available, return nothing
+				return Promise;
 			})
 			.then(res => {
 				if (res.msg) {

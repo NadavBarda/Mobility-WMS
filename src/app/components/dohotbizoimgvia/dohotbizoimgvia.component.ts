@@ -155,17 +155,19 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 			)
 			.subscribe({
 				next: (partialResults: any) => {
-					this.gviaAdminRes = this.gviaAdminRes.concat(partialResults);
+					if (partialResults.recordset?.length) this.gviaAdminRes = this.gviaAdminRes.concat(partialResults);
 
 					this.anyGvia ||= partialResults.recordset && partialResults.recordset.length;
 				},
 				complete: () => {
-					console.log({ result: this.gviaAdminRes });
-
 					if (this.anyGvia) {
 						// too much work to replace the old endpoint in all servers, instead we sum it up here //
 
-						const i = this.gviaAdminRes[0].recordset[0].yy1 === new Date().getFullYear().toString() ? 0 : 1;
+						const firstResult = this.gviaAdminRes.find(g => g.recordset.length);
+
+						console.log(firstResult);
+
+						const i = firstResult.recordset[0].yy1 === new Date().getFullYear().toString() ? 0 : 1;
 
 						this.Bizoim = this.gviaAdminRes.reduce((p, c) => {
 							if (!p.length) {

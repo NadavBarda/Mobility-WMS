@@ -7,6 +7,7 @@ import { compress, decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
 import { AgentGviaService } from 'src/app/services/agent-gvia.service';
+import { DebtByDateService } from 'src/app/services/debt-by-date.service';
 
 @Component({
 	selector: 'app-dohotlekohot',
@@ -14,15 +15,15 @@ import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 	styleUrls: ['./dohotlekohot.component.scss'],
 })
 export class DohotlekohotComponent extends BaseComponent implements OnInit {
-	constructor(public router: Router, private _agentGvia: AgentGviaService) {
+	constructor(public router: Router, private _agentGvia: AgentGviaService, private _debtByDate: DebtByDateService) {
 		super();
 	}
 
-	hasDohotLekohotHovotByDate = false;
+	hasDebtByDates = false;
 
 	hasAgentGvia = this._agentGvia.hasAgentGvia;
 
-	endpointArray = ['/mobil/debt/agent-gvia'];
+	endpointArray = ['/mobil/debt/agent-gvia', '/mobil/reports/debt-by-dates'];
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);
@@ -43,27 +44,25 @@ export class DohotlekohotComponent extends BaseComponent implements OnInit {
 		this._ss.HearaNewOrder4 = '';
 		this._ss.HearotHeadForTeuda = null;
 
-		if (!this.hasAgentGvia) {
-			const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
+		// if (!this.hasAgentGvia) {
+		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
-			Promise.allSettled(fetchArray).then(([agentGvia]) => {
-				if (agentGvia.status === 'fulfilled' && agentGvia.value.ok) {
-					agentGvia.value.json().then(bod => {
-						if (bod.recordset[0].res === 1) {
-							this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
-						}
-					});
-				}
-				if (!environment.production) {
-					this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
-				}
-			});
-		} else {
-			this._agentGvia.AgentsSalesAll = [];
-			this._agentGvia.AgentsSalesAllResponse = [];
-			this._agentGvia.AgentsSalesAllSecond = [];
-			this._agentGvia.AgentsSalesAllSecondObject = {};
-		}
+		Promise.allSettled(fetchArray).then(([agentGvia, debtByDates]) => {
+			if (agentGvia.status === 'fulfilled' && agentGvia.value.ok) {
+				agentGvia.value.json().then(bod => {
+					if (bod.recordset[0].res === 1) {
+						this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
+					}
+				});
+			}
+			if (debtByDates.status === 'fulfilled' && debtByDates.value.ok) this.hasDebtByDates = true;
+		});
+		// } else {
+		this._agentGvia.AgentsSalesAll = [];
+		this._agentGvia.AgentsSalesAllResponse = [];
+		this._agentGvia.AgentsSalesAllSecond = [];
+		this._agentGvia.AgentsSalesAllSecondObject = {};
+		// }
 	}
 
 	public MoveToClients() {

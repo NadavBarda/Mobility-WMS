@@ -25,6 +25,7 @@ import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { Submanagers } from '../Interfaces/submanagers';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
+import { ByDate } from '../Interfaces/reports';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -90,7 +91,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V634';
+	VersionNumber = 'V634.3';
 
 	SaveTeudotDohot = null;
 
@@ -960,13 +961,13 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/yearmonthhovot/' + this.AgentIdConnected + '/' + company + '/' + clientid);
 	}
 
-	getAllDebtByDatesCreate(mode?: 'by-create' | 'by-pay') {
+	getAllDebtByDates(mode: 'by-create' | 'by-pay', agent = this.AgentIdConnected) {
 		const obj = new HttpParams();
 
 		if (!mode) {
 			obj.set('checkIfExistsInIndex', true);
 		}
-		return this.get(`mobil/reports/debt-by-dates/${mode}`, obj);
+		return this.get<ByDate>(`mobil/reports/debt-by-dates/${mode}/${agent}`, obj);
 	}
 
 	//==============================================================================================================================================>
