@@ -271,14 +271,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.isB2BAgent) {
-			const root: HTMLElement = document.querySelector(':root');
-
-			if (root) {
-				root.style.setProperty('--main-color', '#4040fb');
-			}
-		}
-
 		if (localStorage.getItem('ManualUpdate') !== null) {
 			this.ManualUpdate = localStorage.getItem('ManualUpdate');
 		}
@@ -881,6 +873,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					root.style.setProperty('--main-color', MainColor);
 					root.style.setProperty('--main-color-alpha', `${MainColor}70`);
 					root.style.setProperty('--secondary-color', 'white');
+				}
+			}
+
+			if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.isB2BAgent) {
+				const root: HTMLElement = document.querySelector(':root');
+
+				if (root) {
+					root.style.setProperty('--main-color', '#4040fb');
+					root.style.setProperty('--main-color-alpha', `#4040fb70`);
 				}
 			}
 

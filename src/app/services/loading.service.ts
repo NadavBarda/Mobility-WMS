@@ -6,7 +6,7 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class LoadingService {
 	loadingMessage$ = new BehaviorSubject('');
-	isLoading$ = new BehaviorSubject(false);
+	isLoading$ = new BehaviorSubject<boolean>(false);
 
 	constructor() {}
 

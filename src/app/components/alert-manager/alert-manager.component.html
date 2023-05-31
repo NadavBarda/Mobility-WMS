@@ -138,24 +138,27 @@
 									<mat-error *ngIf="form.controls.time.invalid">שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<ng-container *ngIf="form.controls.MsgType.value === MsgType.clientCard">
-									<mat-form-field color="primary">
-										<mat-label>בחר לקוח</mat-label>
-										<input type="text" matInput [matAutocomplete]="auto" formControlName="clientsSearch" />
-										<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleClientSelect($event)">
-											<mat-option *ngFor="let client of allClients$ | async" [value]="client" style="direction: rtl">
-												<span style="unicode-bidi: isolate">{{ client.ClientId }}</span> - <span style="unicode-bidi: isolate">{{ client.Client_Name }}</span>
-											</mat-option>
-										</mat-autocomplete>
-									</mat-form-field>
-									<mat-checkbox checked="false" color="primary">כל הלקוחות</mat-checkbox>
-									<mat-chip-list dir="rtl">
-										<mat-chip *ngFor="let client of form.controls.clients.value; let i = index" style="padding: 0 12px" (click)="chipClicked(i)">
-											{{ client.Client_Name }}
-											<button matChipRemove>
-												<mat-icon>cancel</mat-icon>
-											</button>
-										</mat-chip>
-									</mat-chip-list>
+									<mat-checkbox formControlName="shouldAffectAllClients" color="primary" >כל הלקוחות</mat-checkbox>
+
+									<ng-container *ngIf="!form.controls.shouldAffectAllClients.value">
+										<mat-form-field color="primary">
+											<mat-label>בחר לקוח</mat-label>
+											<input type="text" matInput [matAutocomplete]="auto" formControlName="clientsSearch" />
+											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleClientSelect($event)">
+												<mat-option *ngFor="let client of allClients$ | async" [value]="client" style="direction: rtl">
+													<span style="unicode-bidi: isolate">{{ client.ClientId }}</span> - <span style="unicode-bidi: isolate">{{ client.Client_Name }}</span>
+												</mat-option>
+											</mat-autocomplete>
+										</mat-form-field>
+										<mat-chip-list dir="rtl" *ngIf="!form.controls.shouldAffectAllClients.value">
+											<mat-chip *ngFor="let client of form.controls.clients.value; let i = index" style="padding: 0 12px" (click)="chipClicked(i)">
+												{{ client.Client_Name }}
+												<button matChipRemove>
+													<mat-icon>cancel</mat-icon>
+												</button>
+											</mat-chip>
+										</mat-chip-list>
+									</ng-container>
 								</ng-container>
 								<div class="flex radio-row">
 									<label>סטטוס: </label>
