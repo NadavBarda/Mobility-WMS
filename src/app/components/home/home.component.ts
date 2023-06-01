@@ -103,7 +103,6 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		if (this._ss.CustomerInformation === null) {
 			const ls = localStorage.getItem('CustomerInformation');
 			if (!ls) {
-				localStorage.clear();
 				this._router.navigate(['login']);
 				return;
 			}
