@@ -154,6 +154,16 @@
 						</div>
 						<span class="report-dashboard__item-text">ביצועים מכירות לפי פריטים</span>
 					</div>
+					<div
+						class="report-dashboard__item report-dashboard__item_products col"
+						(click)="router.navigate(['reports', 'agent-sales-orders-quantities'])"
+						*ngIf="hasAgentSalesOrdersQuantitiesDates && !_ss.blockPaths['reports/agent-sales-orders-quantities']"
+					>
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">ביצועים הזמנות לפי פריטים</span>
+					</div>
 					<div class="report-dashboard__item report-dashboard__item_products col" (click)="router.navigate(['activ'])" *ngIf="!_ss.blockPaths['activ']">
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />

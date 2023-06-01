@@ -154,8 +154,8 @@
 }
 
 .report-table__row_full-width {
-	width: calc(100% + 40px);
-	margin: 0 -20px;
+	// width: calc(100% + 40px);
+	// margin: 0 -20px;
 	overflow-x: auto;
 }
 
@@ -204,7 +204,7 @@
 
 /* styles for table */
 .report-table__table {
-	width: 100%;
+
 	margin: 0;
 	table-layout: fixed;
 }
@@ -257,22 +257,22 @@
 
 .report-table__table-head-name,
 .report-table__table-body-name {
-	width: 222px;
+	// width: 222px;
 }
 
 .report-table__table-head-quantity,
 .report-table__table-body-quantity {
-	width: 110px;
+	// width: 110px;
 }
 
 .report-table__table-head-time,
 .report-table__table-body-time {
-	width: 90px;
+	// width: 90px;
 }
 
 .report-table__table-head-certificate,
 .report-table__table-body-certificate {
-	width: 125px;
+	// width: 125px;
 }
 
 // .report-table__table-body tr:nth-child(even) {

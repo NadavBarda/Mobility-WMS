@@ -19,21 +19,24 @@ export class DohotbizoimComponent extends BaseComponent implements OnInit {
 
 	hasAgentSalesProductsQuantitiesDates = false;
 
+	hasAgentSalesOrdersQuantitiesDates = false;
+
 	canProduceReclamationOrders = this._ss.AgentIdConnected === '8011' && this._ss.CustomerInformation.CustNum === '10093' ? true : false;
 
 	hasBrandsTablesAndQuery = false;
 
 	hasUndeliveredEndpoint = false;
 
-	endpointArray = ['/mobil/reports/get-agent-sales', '/mobil/reports/hasBrands', '/mobil/user/agenthistory-undelivered/1'];
+	endpointArray = ['/mobil/reports/get-agent-sales', '/mobil/reports/get-agent-orders', '/mobil/reports/hasBrands', '/mobil/user/agenthistory-undelivered/1'];
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);
 
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
-		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, undelivered]) => {
+		Promise.allSettled(fetchArray).then(([getAgentSales, getAgentSalesOrders, hasBrands, undelivered]) => {
 			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
+			if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status === 400) this.hasAgentSalesOrdersQuantitiesDates = true;
 			if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
 			if (undelivered.status === 'fulfilled' && undelivered.value.ok) this.hasUndeliveredEndpoint = true;
 		});

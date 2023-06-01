@@ -26,6 +26,8 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 	hasAgentSalesProductsQuantitiesDates = false;
 
+	hasAgentSalesOrdersQuantitiesDates = false;
+
 	hasBrandsTablesAndQuery = false;
 
 	hasInvoiceQuery = false;
@@ -42,6 +44,7 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 	endpointArray = [
 		'/mobil/reports/get-agent-sales',
+		'/mobil/reports/get-agent-orders',
 		'/mobil/reports/hasBrands',
 		'/mobil/reports/daily-invoices',
 		'/mobil/reports/get-allocations/admin',
@@ -78,9 +81,10 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
 		// if agentGvia false, doesn't reach last part of array
-		Promise.allSettled(fetchArray).then(([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, agentGvia]) => {
+		Promise.allSettled(fetchArray).then(([getAgentSales, getAgentSalesOrders, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, agentGvia]) => {
 			// console.log([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, agentGvia]);
 			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
+			if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status === 400) this.hasAgentSalesOrdersQuantitiesDates = true;
 			if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
 			if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === 400) this.hasInvoiceQuery = true;
 			if (undelivered.status === 'fulfilled' && undelivered.value.ok) this.hasUndeliveredEndpoint = true;

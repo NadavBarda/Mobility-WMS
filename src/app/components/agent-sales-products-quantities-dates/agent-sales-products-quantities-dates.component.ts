@@ -77,6 +77,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 	isConcentrated = location.pathname.includes('concentrated');
 
+	isOrders = location.pathname.includes('orders');
+
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
 
@@ -215,6 +217,33 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 		if (this.isAdmin && Agent && Agent.length) {
 			toAdd = [Agent, true];
+		}
+
+		if (this.isOrders) {
+			this._ss.getAgentSalesOrderssQuantitiesDates(from, to, ...toAdd).subscribe({
+				next: (res: ResponseFromExpress<Bizoim>) => {
+					if (res === 'ConnectionError' || res === 'RequestError') {
+						this.handleError();
+						return;
+					}
+
+					this.Bizoim = res.recordset;
+
+					this.Bizoim$.next(this.Bizoim);
+
+					this.mustPickDatePopup = false;
+
+					this.refreshSubjects('Bizoim');
+
+					this.loadingMainQuery = false;
+
+					this.form.controls.Search.setValue(this.form.controls.Search.value);
+				},
+				error: err => {
+					this.handleError();
+				},
+			});
+			return;
 		}
 
 		if (this.isConcentrated) {
