@@ -7,9 +7,10 @@ import { MatInput } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil } from 'rxjs';
-import { Alert, AlertPostBody, MsgType } from 'src/app/Interfaces/alerts';
+import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter } from 'rxjs';
+import { Alert, AlertPostBody, MsgType, MsgTypeOptions } from 'src/app/Interfaces/alerts';
 import { AllClients } from 'src/app/Interfaces/all-clients';
+import { Users } from 'src/app/Interfaces/users';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { Special, SpecialObjectHash, specialPostBody, specialPatchBodyEdit } from 'src/app/Interfaces/special';
 import { text } from 'src/app/Pipes/msg-type-text.pipe';
@@ -17,6 +18,20 @@ import { AlertService } from 'src/app/services/alert.service';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 
 type MsgText = typeof text[number];
+const activeArray = ['0', '1', '2'] as const;
+
+const formDefaultValue = {
+	Name: '',
+	Msg: '',
+	Active: <typeof activeArray[number]>'0',
+	time: '',
+	clients: [],
+	clientsSearch: '',
+	agents: [],
+	agentsSearch: '',
+	shouldAffectAllClients: true,
+	shouldAffectAllAgents: true,
+};
 
 @Component({
 	selector: 'app-alert-manager',
@@ -36,6 +51,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	alertSuccess = false;
 
 	MsgType = MsgType;
+	MsgTypeOptions = MsgTypeOptions;
 
 	year = 31_104_000_000;
 
@@ -49,13 +65,19 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	allClients: AllClients[] = [];
 	allClients$ = new Observable<AllClients[]>();
+
+	allAgents: Users[] = [];
+	allAgents$ = new Observable<Users[]>();
+
+	agentsToGet = [];
+
 	// clients = new FormControl<string[]>([], Validators.required);
 	// products = new FormControl<Product | string>('');
 
 	// selectedProducts = new FormControl<Product[]>([], { nonNullable: true, validators: ValidateArrayLength });
-	alertStatusControl = new FormControl<'0' | '1'>('0', { nonNullable: true, validators: Validators.required });
+	alertStatusControl = new FormControl<typeof activeArray[number]>('0', { nonNullable: true, validators: Validators.required });
 
-	isEdittingSpecial = false;
+	isEdittingAlert = false;
 
 	isProductsPopupOpen = false;
 
@@ -66,16 +88,27 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	multiCompany = false;
 
 	form = this._fb.nonNullable.group({
+		Name: ['', Validators.required],
 		MsgType: [<MsgType>this.msgTypes[0].val, Validators.required],
 		Msg: ['', Validators.required],
 		Active: this.alertStatusControl,
 		time: [''],
 		clients: [<AllClients[]>[]],
 		clientsSearch: [''],
+		agents: [<Users[]>[]],
+		agentsSearch: [''],
 		shouldAffectAllClients: [true, Validators.required],
+		shouldAffectAllAgents: [true, Validators.required],
 		// Company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
 		// MaxInCart: [0, Validators.min(0)],
 	});
+
+	showClientAutocomplete$ = this.form.controls.shouldAffectAllClients.valueChanges.pipe(map(value => value));
+	showAgentAutocomplete$ = this.form.controls.shouldAffectAllAgents.valueChanges.pipe(map(value => value));
+
+	shouldAllowClientSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].clients));
+	shouldAllowAgentSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].agents));
+	shouldAllowTimeSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].timeSensitive));
 
 	addProductPressed = false;
 
@@ -85,18 +118,11 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	isLoadingProgressBarShowing = false;
 
+	isAlertDrawerOpen = false;
+
 	// isAllocationPage = location.pathname.includes('allocation');
 	// allocationPopupOpen = false;
 	// selectedAllocationProduct = new FormControl<Product | string>('');
-
-	// allocationForm = this._fb.nonNullable.group({
-	// 	agent: ['', [Validators.required]],
-	// 	units: [null, [Validators.required, Validators.min(0)]],
-	// 	status: [true, [Validators.required, Validators.min(0)]],
-	// 	startDate: [this.getDate('min'), Validators.required],
-	// 	endDate: [this.getDate('max'), Validators.required],
-	// 	products: this.products,
-	// });
 
 	ngOnInit(): void {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -136,8 +162,14 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		this.allClients$ = this.form.controls.clientsSearch.valueChanges.pipe(
 			startWith(''),
+			map(value => (value && typeof value === 'string' ? this._filterClients(value) : this.allClients.slice(0, 50))),
+			map(value => value.filter(client => this.form.controls.clients.value.includes(client))),
+		);
+
+		this.allAgents$ = this.form.controls.agentsSearch.valueChanges.pipe(
+			startWith(''),
 			map(value => {
-				return value && typeof value === 'string' ? this._filter(value as string) : this.allClients.slice(0, 50);
+				return this._filterAgents(value);
 			}),
 		);
 
@@ -202,18 +234,28 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.refreshAlerts();
 	}
 
-	private _filter(name: string): AllClients[] {
+	private _filterClients(name: string): AllClients[] {
 		const filterValue = name.toLowerCase();
 
 		return this.allClients.filter(client => client.Client_Name.toLowerCase().includes(filterValue) || client.ClientId.toLowerCase().includes(filterValue));
 	}
 
-	displayFn(client: AllClients): string {
+	private _filterAgents(name: string): Users[] {
+		const filterValue = name.toLowerCase();
+
+		return this.allAgents.filter(ag => ag.UserName.toLowerCase().includes(filterValue) || ag.AgentID.toLowerCase().includes(filterValue));
+	}
+
+	displayFnClients(client: AllClients): string {
 		return client && client.Client_Name && client.ClientId ? `${client.ClientId} - ${client.Client_Name}` : '';
 	}
 
+	displayFnAgents(agent: Users): string {
+		return agent?.UserId && agent?.UserName ? `${agent.UserId} - ${agent.UserName}` : '';
+	}
+
 	chipClicked(i) {
-		console.log('chip clicked');
+		console.log('chip clicked', i);
 	}
 
 	handleClientSelect(event: MatAutocompleteSelectedEvent): void {
@@ -264,6 +306,48 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		});
 	}
 
+	handleGetSubmanagersFirst() {
+		if (this._ss.CustomerInformation.Submanagers === '1') {
+			if (!this._ss.agentsOfSubmanager.length) {
+				this._ss.getAdminAgents().subscribe({
+					next: res => {
+						if (typeof res == 'string') {
+							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+							return;
+						}
+
+						this._ss.agentsOfSubmanager = this.agentsToGet = res.recordset.map(obj => obj.Agent);
+						this.agentsToGet.push(this._ss.AgentIdConnected);
+					},
+					error: err => {
+						alert('שגיאת שרת');
+					},
+				});
+			} else {
+				this.agentsToGet = this._ss.agentsOfSubmanager;
+				this.getAllUsers();
+			}
+		} else {
+			this.getAllUsers();
+		}
+	}
+
+	getAllUsers() {
+		this._ss
+			.GetAllAgents(this.agentsToGet)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: res => {
+					if (typeof res === 'string') {
+						alert('ישנה תקלה בהבאת סוכנים, אנא נסו שנית מאוחר יותר');
+						history.back();
+						return;
+					}
+					this.allAgents = res.recordset;
+				},
+			});
+	}
+
 	// handleDateChange(val: 'month' | 'year') {
 	// 	const start = new Date(this.form.controls.StartDate.value);
 
@@ -291,7 +375,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	}
 
 	closeDrawer() {
-		this.isEdittingSpecial = false;
+		this.isEdittingAlert = false;
 		this.form.reset();
 		// this.selectedProducts.reset();
 		this.alertSuccess = false;
@@ -366,10 +450,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 	}
 
-	showFilterPopup = false;
-
 	showHideFilterPopup(value): void {
-		this.showFilterPopup = value;
+		this.isAlertDrawerOpen = value;
 	}
 
 	getDate(val: 'min' | 'max') {
@@ -387,17 +469,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		// this.form.controls.time.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(v => console.log(v))
 
 		MsgTypeControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
-			if (type === MsgType.enterProductsFromHour) {
-				time.setValidators(Validators.required);
-				if (!time.value) {
-					time.setErrors({ required: true });
-				}
-			} else {
-				time.clearValidators();
-				time.setErrors(null);
-			}
-
-			if (type === MsgType.clientCard) {
+			if (MsgTypeOptions[type].clients) {
 				clients.setValidators(Validators.required);
 				if (!clients.value.length) {
 					clients.setErrors({ required: true });
@@ -406,6 +478,16 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				clients.clearValidators();
 				shouldAffectAllClients.clearValidators();
 				clients.setErrors(null);
+			}
+
+			if (type === MsgType.enterProductsFromHour) {
+				time.setValidators(Validators.required);
+				if (!time.value) {
+					time.setErrors({ required: true });
+				}
+			} else {
+				time.clearValidators();
+				time.setErrors(null);
 			}
 		});
 
@@ -439,9 +521,10 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		// 	lastID = await this.getLastID();
 		// }
 
-		const { Active, Msg, MsgType, time } = this.form.value;
+		const { Active, Msg, MsgType, time, Name, agents, clients } = this.form.value;
 
 		const body: AlertPostBody = {
+			Name,
 			Msg,
 			Active,
 			MsgType,
@@ -515,6 +598,17 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		});
 	}
 
+	openEditPopup() {
+		this.isAlertDrawerOpen = this.isEdittingAlert = true;
+	}
+
+	openNewAlertDrawer() {
+		this.showHideFilterPopup(true);
+		setTimeout(() => {
+			this.form.setValue({ ...formDefaultValue, MsgType: this.msgTypes[0].val as MsgType });
+		}, 0);
+	}
+
 	async handleAfterHttpRequest(res: ResponseFromExpress<Alert>, resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: any) => void) {
 		this.loading = false;
 
@@ -533,7 +627,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	}
 
 	async handleChangeAlert(
-		e: MatButtonToggleChange | MouseEvent | PointerEvent,
+		e: MatButtonToggleChange | MouseEvent | PointerEvent | Event,
 		alertID: number,
 		action: 'patch' | 'delete' | 'patch-msg',
 		options: { status?: string; input?: NgModel; i?: number } = {},

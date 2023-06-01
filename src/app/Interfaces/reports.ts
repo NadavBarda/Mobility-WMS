@@ -18,3 +18,10 @@ export interface ByClient {
 	name: string;
 	tothov: number;
 }
+
+export interface BizoimGviaResponse {
+	cm: number;
+	yy1: string;
+	tsum: number;
+	cash: number;
+}

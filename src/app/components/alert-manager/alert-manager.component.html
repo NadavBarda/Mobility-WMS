@@ -18,12 +18,12 @@
 		<section class="report-table" style="margin-top: 40px">
 			<div class="content">
 				<div style="display: flex; justify-content: space-between; align-items: center">
-					<div class="product-detail__button flex justify-align-center" (click)="showHideFilterPopup(true)">התראה חדשה</div>
+					<div class="product-detail__button flex justify-align-center" (click)="openNewAlertDrawer()">התראה חדשה</div>
 				</div>
 
 				<div class="report-table__row report-table__row_between"></div>
 
-				<div class="report-table__row report-table__row_full-width" style="margin-right: 0px">
+				<div class="report-table__row report-table__row_full-width">
 					<div class="loading" *ngIf="loading">
 						<mat-spinner color="primary"></mat-spinner>
 					</div>
@@ -32,41 +32,45 @@
 						<!-- <table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false && allSpecials.length"> -->
 						<thead class="report-table__table-head">
 							<tr>
-								<th class="report-table__table-head-name" style="width: 100px">סוג הודעה</th>
-								<th class="report-table__table-head-name" style="width: 240px">מלל</th>
-								<th class="report-table__table-head-name" style="width: 90px">יצירה</th>
-								<!-- <th class="report-table__table-head-name" style="width: 100px">עריכה</th> -->
-								<th class="report-table__table-head-name" style="width: 240px">שינויים</th>
+								<th class="report-table__table-head-name">שם</th>
+								<th class="report-table__table-head-name" style="min-width: 140px">סוג</th>
+								<th class="report-table__table-head-name">מלל</th>
+								<th class="report-table__table-head-name">יצירה</th>
+								<!-- <th class="report-table__table-head-name" >עריכה</th> -->
+								<th class="report-table__table-head-name">שינויים</th>
 							</tr>
 						</thead>
 						<tbody class="report-table__table-body">
 							<tr *ngFor="let ata of allAlerts$ | async; index as i">
+								<td class="report-table__table-body-name">{{ ata.Name }}</td>
 								<td class="report-table__table-body-name">{{ ata.MsgType | msgTypeText }}</td>
 								<td class="report-table__table-body-name">
-									<mat-form-field dir="rtl">
-										<!-- <mat-label>Enter your password</mat-label> -->
-										<input #msgInput="ngModel" [(ngModel)]="inputControls[i]" matInput type="text" [placeholder]="ata.Msg" />
-										<button
-											mat-icon-button
-											matSuffix
-											[attr.aria-label]="'Hide password'"
-											[ngStyle]="{ opacity: msgInput.value && msgInput.value !== ata.Msg ? 1 : 0 }"
-											style="color: var(--valid-color)"
-											(click)="msgInput.value ? handleChangeAlert($event, ata.ID, 'patch-msg', { input: msgInput, i }) : null"
-										>
-											<mat-icon>done</mat-icon>
-										</button>
-										<button
-											mat-icon-button
-											matSuffix
-											[attr.aria-label]="'Hide password'"
-											[ngStyle]="{ opacity: msgInput.value && msgInput.value !== ata.Msg ? 1 : 0 }"
-											style="color: var(--invalid-color)"
-											(click)="msgInput.reset()"
-										>
-											<mat-icon>close</mat-icon>
-										</button>
-									</mat-form-field>
+									<form (ngSubmit)="msgInput.value ? handleChangeAlert($event, ata.ID, 'patch-msg', { input: msgInput, i }) : null">
+										<mat-form-field dir="rtl">
+											<!-- <mat-label>Enter your password</mat-label> -->
+											<input #msgInput="ngModel" [(ngModel)]="inputControls[i]" matInput type="text" [placeholder]="ata.Msg" [ngModelOptions]="{ standalone: true }" />
+											<button
+												mat-icon-button
+												matSuffix
+												[attr.aria-label]="'Hide password'"
+												[ngStyle]="{ opacity: msgInput.value && msgInput.value !== ata.Msg ? 1 : 0 }"
+												style="color: var(--valid-color)"
+												(click)="msgInput.value ? handleChangeAlert($event, ata.ID, 'patch-msg', { input: msgInput, i }) : null"
+											>
+												<mat-icon>done</mat-icon>
+											</button>
+											<button
+												mat-icon-button
+												matSuffix
+												[attr.aria-label]="'Hide password'"
+												[ngStyle]="{ opacity: msgInput.value && msgInput.value !== ata.Msg ? 1 : 0 }"
+												style="color: var(--invalid-color)"
+												(click)="msgInput.reset()"
+											>
+												<mat-icon>close</mat-icon>
+											</button>
+										</mat-form-field>
+									</form>
 								</td>
 								<!-- <td class="report-table__table-body-name">{{ ata.Msg }}</td> -->
 								<td class="report-table__table-body-name">{{ ata.CreateDate | date : 'dd/MM/yy' }}</td>
@@ -74,11 +78,11 @@
 									<td class="report-table__table-body-name">{{ ata.Company }}</td> -->
 								<td class="report-table__table-body-name bold text-align-center">
 									<div class="flex gap">
-										<mat-button-toggle-group name="specialStatus" (change)="handleChangeAlert($event, ata.ID, 'patch', { status: ata.Active })" [value]="ata.Active">
+										<!-- <mat-button-toggle-group name="specialStatus" (change)="handleChangeAlert($event, ata.ID, 'patch', { status: ata.Active })" [value]="ata.Active">
 											<mat-button-toggle #button0 value="0">פעיל</mat-button-toggle>
 											<mat-button-toggle #button1 value="1">לא פעיל</mat-button-toggle>
-											<!-- <mat-button-toggle #button2 value="2">פעיל ללא הגבלה</mat-button-toggle> -->
-										</mat-button-toggle-group>
+										</mat-button-toggle-group> -->
+										<button mat-raised-button (click)="handleChangeAlert($event, ata.ID, 'delete')">ערוך</button>
 										<button mat-raised-button color="primary" (click)="handleChangeAlert($event, ata.ID, 'delete')">מחק</button>
 									</div>
 								</td>
@@ -95,13 +99,13 @@
 </div>
 
 <!-- markup for sort popup -->
-<div class="popup" *ngIf="showFilterPopup">
+<div class="popup" *ngIf="isAlertDrawerOpen">
 	<div class="overlay"></div>
 	<div class="report-table-popup report-table-popup_sort popup__content">
 		<div class="popup__close" (click)="closeDrawer()"></div>
 		<div class="report-table-popup__header">
 			<div class="report-table-popup__header-search"></div>
-			<div class="report-table-popup__header-title">{{ isEdittingSpecial ? 'עריכת מבצע' : 'התראה חדשה' }}</div>
+			<div class="report-table-popup__header-title">{{ isEdittingAlert ? 'עריכת התראה' : 'התראה חדשה' }}</div>
 		</div>
 		<div class="report-table-popup__wrapper">
 			<div class="report-table-popup__content">
@@ -112,12 +116,17 @@
 				<ng-template #formBlock>
 					<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
 						<div *ngIf="alertSuccess; else alertChangeBlock" style="width: 100%; display: grid; place-items: center">
-							<h3 style="text-align: center; color: var(--valid-color)">התראה {{ isEdittingSpecial ? 'עודכנה' : 'נוספה' }} בהצלחה!</h3>
+							<h3 style="text-align: center; color: var(--valid-color)">התראה {{ isEdittingAlert ? 'עודכנה' : 'נוספה' }} בהצלחה!</h3>
 							<button mat-raised-button color="primary" (click)="closeDrawer()">סגור</button>
 						</div>
 
 						<ng-template #alertChangeBlock>
 							<form [formGroup]="form" dir="rtl" autocomplete="off" class="flex flex-column gap" (ngSubmit)="handleFormSubmit()">
+								<mat-form-field color="primary">
+									<mat-label>שם</mat-label>
+									<input matInput placeholder="שם" type="text" formControlName="Name" required />
+									<mat-error *ngIf="form.controls.Name.invalid">שדה חסר או אינו תקין</mat-error>
+								</mat-form-field>
 								<mat-form-field color="primary">
 									<mat-label>התראה</mat-label>
 									<input matInput placeholder="התראה" type="text" formControlName="Msg" required />
@@ -132,25 +141,48 @@
 									</mat-select>
 									<mat-error *ngIf="form.controls.MsgType.invalid">שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
-								<mat-form-field color="primary" *ngIf="form.controls.MsgType.value === MsgType.enterProductsFromHour">
+								<mat-form-field color="primary" *ngIf="shouldAllowTimeSelection$ | async">
 									<mat-label>בחר שעה</mat-label>
 									<input matInput placeholder="התראה" type="time" formControlName="time" required />
 									<mat-error *ngIf="form.controls.time.invalid">שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
-								<ng-container *ngIf="form.controls.MsgType.value === MsgType.clientCard">
-									<mat-checkbox formControlName="shouldAffectAllClients" color="primary" >כל הלקוחות</mat-checkbox>
+								<ng-container *ngIf="shouldAllowClientSelection$ | async">
+									<mat-checkbox formControlName="shouldAffectAllClients" color="primary">כל הלקוחות</mat-checkbox>
 
-									<ng-container *ngIf="!form.controls.shouldAffectAllClients.value">
+									<ng-container *ngIf="(showClientAutocomplete$ | async) === false">
 										<mat-form-field color="primary">
 											<mat-label>בחר לקוח</mat-label>
 											<input type="text" matInput [matAutocomplete]="auto" formControlName="clientsSearch" />
-											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleClientSelect($event)">
+											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnClients" (optionSelected)="handleClientSelect($event)">
 												<mat-option *ngFor="let client of allClients$ | async" [value]="client" style="direction: rtl">
 													<span style="unicode-bidi: isolate">{{ client.ClientId }}</span> - <span style="unicode-bidi: isolate">{{ client.Client_Name }}</span>
 												</mat-option>
 											</mat-autocomplete>
 										</mat-form-field>
-										<mat-chip-list dir="rtl" *ngIf="!form.controls.shouldAffectAllClients.value">
+										<mat-chip-list dir="rtl">
+											<mat-chip *ngFor="let client of form.controls.clients.value; let i = index" style="padding: 0 12px" (click)="chipClicked(i)">
+												{{ client.Client_Name }}
+												<button matChipRemove>
+													<mat-icon>cancel</mat-icon>
+												</button>
+											</mat-chip>
+										</mat-chip-list>
+									</ng-container>
+								</ng-container>
+								<ng-container *ngIf="shouldAllowAgentSelection$ | async">
+									<mat-checkbox formControlName="shouldAffectAllAgents" color="primary">כל הסוכנים</mat-checkbox>
+
+									<ng-container *ngIf="(showAgentAutocomplete$ | async) === false">
+										<mat-form-field color="primary">
+											<mat-label>בחר סוכן</mat-label>
+											<input type="text" matInput [matAutocomplete]="auto" formControlName="agentsSearch" />
+											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnAgents" (optionSelected)="handleClientSelect($event)">
+												<mat-option *ngFor="let client of allClients$ | async" [value]="client" style="direction: rtl">
+													<span style="unicode-bidi: isolate">{{ client.ClientId }}</span> - <span style="unicode-bidi: isolate">{{ client.Client_Name }}</span>
+												</mat-option>
+											</mat-autocomplete>
+										</mat-form-field>
+										<mat-chip-list dir="rtl">
 											<mat-chip *ngFor="let client of form.controls.clients.value; let i = index" style="padding: 0 12px" (click)="chipClicked(i)">
 												{{ client.Client_Name }}
 												<button matChipRemove>
@@ -165,10 +197,11 @@
 									<mat-radio-group formControlName="Active" color="primary">
 										<mat-radio-button value="0">פעיל</mat-radio-button>
 										<mat-radio-button value="1">לא פעיל</mat-radio-button>
+										<mat-radio-button value="2">תקופה</mat-radio-button>
 									</mat-radio-group>
 								</div>
 								<div class="report-table-popup__button-wrapper" style="position: relative">
-									<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">{{ isEdittingSpecial ? 'ערוך' : 'אשר' }}</button>
+									<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">{{ isEdittingAlert ? 'ערוך' : 'אשר' }}</button>
 								</div>
 							</form>
 						</ng-template>

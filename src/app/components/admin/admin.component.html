@@ -225,6 +225,17 @@
 
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
+							(click)="router.navigate(['reports/agent-sales-orders-quantities-admin'])"
+							*ngIf="hasAgentSalesOrdersQuantitiesDates"
+						>
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">ביצועים הזמנות לפי פריטים</span>
+						</div>
+
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
 							(click)="checkIfHasMultipleCompanys('temporary-password')"
 							*ngIf="_ss.CustomerInformation.TemporaryPassword === '1'"
 						>

@@ -103,6 +103,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		if (this._ss.CustomerInformation === null) {
 			const ls = localStorage.getItem('CustomerInformation');
 			if (!ls) {
+				localStorage.clear();
 				this._router.navigate(['login']);
 				return;
 			}
@@ -433,35 +434,40 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	}
 
 	async handleGetAllClients() {
-		this._ss.GetAllClients().subscribe({
-			next: (res: any) => {
-				if (res && res !== 'RequestError' && res !== 'ConnectionError') {
-					if (!res.recordset?.length) {
-						alert('לא התקבלו לקוחות');
-						this.ShowOptions = true;
-						return;
+		return await new Promise<void>(resolve => {
+			this._ss.GetAllClients().subscribe({
+				next: (res: any) => {
+					if (res && res !== 'RequestError' && res !== 'ConnectionError') {
+						if (!res.recordset?.length) {
+							alert('לא התקבלו לקוחות');
+							this.ShowOptions = true;
+							return;
+						}
+						this.AllClients = res.recordset;
+
+						localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
+
+						setTimeout(() => {
+							this.ShowOptions = true;
+							resolve();
+						}, 500);
+					} else {
+						alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
+						setTimeout(() => {
+							this.ShowOptions = true;
+							resolve();
+						}, 500);
 					}
-					this.AllClients = res.recordset;
-
-					localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
-
-					setTimeout(() => {
-						this.ShowOptions = true;
-					}, 500);
-				} else {
+				},
+				error: err => {
 					alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
+
 					setTimeout(() => {
 						this.ShowOptions = true;
+						resolve();
 					}, 500);
-				}
-			},
-			error: err => {
-				alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
-
-				setTimeout(() => {
-					this.ShowOptions = true;
-				}, 500);
-			},
+				},
+			});
 		});
 	}
 

@@ -25,7 +25,7 @@ import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { Submanagers } from '../Interfaces/submanagers';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
-import { ByDate } from '../Interfaces/reports';
+import { BizoimGviaResponse, ByDate } from '../Interfaces/reports';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -91,7 +91,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V634.3';
+	VersionNumber = 'V634.4';
 
 	SaveTeudotDohot = null;
 
@@ -740,7 +740,7 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimgvia/' + this.AgentIdConnected);
 	}
 	GetBizoimGviaCustomAgent(agent = '0') {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimgvia/' + agent);
+		return this.get<BizoimGviaResponse>('mobil/user/bizoimgvia/' + agent);
 	}
 
 	GetBizoimGviaYearSelected(Year) {
@@ -1171,6 +1171,34 @@ export class StoreService {
 		}
 
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`, { params });
+	}
+
+	getAgentSalesOrderssQuantitiesDates(from?: Date | string, to?: Date | string, agents?: string | string[], groupAgents?: boolean) {
+		const params: Partial<getAgentSalesProductsQuantitiesDatesBody> = {};
+
+		if (from) {
+			if (from instanceof Date) {
+				from = from.toISOString();
+			}
+			params['from'] = from;
+		}
+
+		if (to) {
+			if (to instanceof Date) {
+				to = to.toISOString();
+			}
+			params['to'] = to;
+		}
+
+		if (agents) {
+			params['agents'] = agents;
+		}
+
+		if (groupAgents) {
+			params['groupAgents'] = true;
+		}
+
+		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-orders`, { params });
 	}
 
 	getAgentSalesProductsQuantitiesDatesSpecificProduct(productid: string, from?: Date | string, to?: Date | string, agents?: string | string[]) {

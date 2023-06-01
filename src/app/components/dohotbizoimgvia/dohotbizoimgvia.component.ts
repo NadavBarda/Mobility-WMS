@@ -7,6 +7,8 @@ import { decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
 import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
+import { SQLResponse } from 'src/app/Interfaces/sqlresponse';
+import { BizoimGviaResponse } from 'src/app/Interfaces/reports';
 
 @Component({
 	selector: 'app-dohotbizoimgvia',
@@ -138,13 +140,13 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 		} catch (error) {}
 	}
 
-	gviaAdminRes = [];
+	gviaAdminRes: SQLResponse<BizoimGviaResponse>[] = [];
 	totalSumMonths = 0;
 
 	anyGvia = false;
 
 	async handleGetAdminStats() {
-		const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimGviaCustomAgent(ag.AgentID).pipe(catchError(err => of({}))));
+		const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimGviaCustomAgent(ag.AgentID));
 
 		const MAX_PARALLEL_QUERIES = 1;
 		const observables = agentsArr$;
@@ -154,10 +156,11 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 				takeUntil(this.destroy$),
 			)
 			.subscribe({
-				next: (partialResults: any) => {
+				next: partialResults => {
+					if (typeof partialResults === 'string') return;
 					if (partialResults.recordset?.length) this.gviaAdminRes = this.gviaAdminRes.concat(partialResults);
 
-					this.anyGvia ||= partialResults.recordset && partialResults.recordset.length;
+					this.anyGvia ||= partialResults.recordset && !!partialResults.recordset.length;
 				},
 				complete: () => {
 					if (this.anyGvia) {
@@ -165,22 +168,26 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 						const firstResult = this.gviaAdminRes.find(g => g.recordset.length);
 
-						console.log(firstResult);
+						const year = new Date().getFullYear();
 
-						const i = firstResult.recordset[0].yy1 === new Date().getFullYear().toString() ? 0 : 1;
+						const i = '' + firstResult.recordset[0].yy1 === year + '' ? 0 : 1;
 
-						this.Bizoim = this.gviaAdminRes.reduce((p, c) => {
-							if (!p.length) {
-								return [c.recordset[i]];
-							}
-
-							const y1 = c.recordset[i];
-							// const y2 = c.recordset[1];
-
-							p[0] = { ...p[0], tsum: (p?.[0]?.tsum || 0) + (+y1?.tsum || 0), cash: (p?.[0]?.cash || 0) + (+y1?.cash || 0) };
-
-							return p;
-						}, []);
+						this.Bizoim = Object.values(
+							this.gviaAdminRes.reduce(
+								(p: Record<string, BizoimGviaResponse>, c) => {
+									// filter only current year
+									const relevant = c.recordset.filter(r => '' + r.yy1 === year + '');
+									if (relevant.length) {
+										// reduce sums and build relevant data
+										const toAdd = relevant.reduce((p, c) => ({ tsum: p.tsum + c.tsum, cash: p.cash + c.cash }), { tsum: 0, cash: 0 });
+										p[year].cash += toAdd.cash;
+										p[year].tsum += toAdd.tsum;
+									}
+									return p;
+								},
+								{ ['' + year]: { cm: 1, tsum: 0, cash: 0, yy1: '' + year } },
+							),
+						);
 					}
 
 					this.loading = false;
