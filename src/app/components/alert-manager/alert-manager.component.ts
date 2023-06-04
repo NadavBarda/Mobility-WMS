@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, NgModel, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, NgModel, ValidationErrors, Validators } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { DateAdapter } from '@angular/material/core';
@@ -20,6 +20,10 @@ import { ResponseFromExpress, StoreService } from 'src/app/services/store.servic
 type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;
 
+const YEAR = 31_104_000_000;
+const minDate = new Date();
+const maxDate = new Date(new Date().getTime() * YEAR * 10); // 10 years max
+
 const formDefaultValue = {
 	Name: '',
 	Msg: '',
@@ -31,7 +35,11 @@ const formDefaultValue = {
 	agentsSearch: '',
 	shouldAffectAllClients: true,
 	shouldAffectAllAgents: true,
+	StartDate: minDate,
+	EndDate: minDate,
 };
+
+type ArrayValues = 'agents' | 'clients';
 
 @Component({
 	selector: 'app-alert-manager',
@@ -55,7 +63,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	year = 31_104_000_000;
 
-	dates = { min: new Date(), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
+	dates = { min: minDate, max: maxDate };
 
 	// agents: Users[] = [];
 
@@ -97,14 +105,17 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		clientsSearch: [''],
 		agents: [<Users[]>[]],
 		agentsSearch: [''],
-		shouldAffectAllClients: [true, Validators.required],
-		shouldAffectAllAgents: [true, Validators.required],
+		shouldAffectAllClients: [true],
+		shouldAffectAllAgents: [true],
+		StartDate: [this.dates.min],
+		EndDate: [this.dates.min],
 		// Company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
 		// MaxInCart: [0, Validators.min(0)],
 	});
 
 	showClientAutocomplete$ = this.form.controls.shouldAffectAllClients.valueChanges.pipe(map(value => value));
 	showAgentAutocomplete$ = this.form.controls.shouldAffectAllAgents.valueChanges.pipe(map(value => value));
+	shouldShowDateSelection$ = this.form.controls.Active.valueChanges.pipe(map(value => value === '2'));
 
 	shouldAllowClientSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].clients));
 	shouldAllowAgentSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].agents));
@@ -154,69 +165,11 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		this.allClients = JSON.parse(decompress(clients));
 
-		// this.allProducts = JSON.parse(decompress(products));
-
-		// this.allProducts = this.allProducts.filter(product => product.company === this._ss.AdminCompanyChosen);
-
-		// console.log({ products: this.allProducts });
-
-		this.allClients$ = this.form.controls.clientsSearch.valueChanges.pipe(
-			startWith(''),
-			map(value => (value && typeof value === 'string' ? this._filterClients(value) : this.allClients.slice(0, 50))),
-			map(value => value.filter(client => this.form.controls.clients.value.includes(client))),
-		);
-
-		this.allAgents$ = this.form.controls.agentsSearch.valueChanges.pipe(
-			startWith(''),
-			map(value => {
-				return this._filterAgents(value);
-			}),
-		);
-
-		// this.form.controls.Status.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
-		// 	next: val => {
-		// 		if (val === 2) {
-		// 			this.form.controls.StartDate.reset();
-		// 			this.form.controls.StartDate.disable();
-		// 			this.form.controls.EndDate.reset();
-		// 			this.form.controls.EndDate.disable();
-		// 			return;
-		// 		}
-
-		// 		this.form.controls.StartDate.enable();
-		// 		this.form.controls.EndDate.enable();
-		// 	},
-		// });
-
-		// this._ss.GetAllAgents().subscribe({
-		// 	next: res => {
-		// 		if (res === 'ConnectionError' || res === 'RequestError') {
-		// 			alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
-		// 			history.back();
-		// 			return;
-		// 		}
-
-		// 		this.agents = res.recordset;
-		// 	},
-		// 	error: err => {
-		// 		alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
-		// 		history.back();
-		// 	},
-		// });
-
 		this.setFormInteractivity();
 
-		// if (!this.allAlerts.length) {
 		this.getAllAlerts();
-		// }
 
-		// this.form.controls.Company.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
-		// 	this.selectedProducts.setValue([]);
-		// });
-
-		// if (this.isAllocationPage) {
-		// 	this.allAllocations$.next(this.allAllocations);
-		// }
+		this.handleGetSubmanagersFirst();
 
 		this._ss.CompanyNumForDuplicate = null;
 
@@ -241,6 +194,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	}
 
 	private _filterAgents(name: string): Users[] {
+		console.log(name);
 		const filterValue = name.toLowerCase();
 
 		return this.allAgents.filter(ag => ag.UserName.toLowerCase().includes(filterValue) || ag.AgentID.toLowerCase().includes(filterValue));
@@ -254,40 +208,15 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		return agent?.UserId && agent?.UserName ? `${agent.UserId} - ${agent.UserName}` : '';
 	}
 
-	chipClicked(i) {
-		console.log('chip clicked', i);
+	chipClicked(i, mode: ArrayValues) {
+		this.form.controls[mode].value.splice(i, 1);
+		this.form.controls[mode].updateValueAndValidity();
 	}
 
-	handleClientSelect(event: MatAutocompleteSelectedEvent): void {
-		console.log('client selected!', event);
-		this.form.controls.clients.setValue([...this.form.controls.clients.value, event.option.value]);
-		this.form.controls.clientsSearch.reset();
-		// event.source.
-		// this.selectedProducts.setValue([
-		// 	...this.selectedProducts.value,
-		// 	{ ...event.option.value, TeudaBonusQuantity: 0, TeudaPackQuantity: 0, TeudaQuantity: 0, TeudaItemNetPrice: event.option.value.Price },
-		// ]);
-		// this.products.reset();
-		// this.addProductPressed = false;
+	handleAutocompleteSelect(event: MatAutocompleteSelectedEvent, mode: ArrayValues): void {
+		this.form.controls[mode].setValue([...this.form.controls[mode].value, event.option.value]);
+		this.form.controls[mode + 'Search'].reset();
 	}
-
-	// productsForm = new FormGroup({})
-
-	// productInputsChanged(origin: 'TeudaQuantity' | 'TeudaPackQuantity' | 'TeudaBonusQuantity' | 'TeudaItemNetPrice', event: KeyboardEvent, i) {
-	// 	const isNum = /\d/.test(event.key);
-	// 	console.log(isNum);
-	// 	if (!isNum && event.key !== '.') {
-	// 		if (event.target instanceof HTMLInputElement) {
-	// 			event.target.value = null;
-	// 			this.selectedProducts.updateValueAndValidity({ onlySelf: true, emitEvent: false });
-	// 		}
-	// 		return;
-	// 	}
-
-	// 	this.selectedProducts.value[i][origin] = +(event.target as HTMLInputElement).value;
-
-	// 	this.selectedProducts.updateValueAndValidity({ onlySelf: true, emitEvent: false });
-	// }
 
 	getAllAlerts() {
 		this.loading = true;
@@ -348,28 +277,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			});
 	}
 
-	// handleDateChange(val: 'month' | 'year') {
-	// 	const start = new Date(this.form.controls.StartDate.value);
-
-	// 	if (val === 'month') {
-	// 		start.setMonth(start.getMonth() + 1);
-	// 	}
-
-	// 	const date = val === 'month' ? start : new Date(new Date(this.form.controls.StartDate.value).getTime() + 1000 * 60 * 60 * 24 * 365);
-	// 	this.form.controls.EndDate.setValue(date);
-	// }
-
-	// removeItem(i: number) {
-	// 	this.selectedProducts.value.splice(i, 1);
-	// 	this.selectedProducts.setValue(this.selectedProducts.value);
-	// }
-
-	// removeItemFromDB(product:any){
-	// 	this.loading = true;
-
-	// 	this._ss.deleteItemFromSpecial(product.ID).subscribe({next:res=>{},error:err=>{}})
-	// }
-
 	handleProductSubmit() {
 		this.isProductsPopupOpen = false;
 	}
@@ -377,7 +284,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	closeDrawer() {
 		this.isEdittingAlert = false;
 		this.form.reset();
-		// this.selectedProducts.reset();
 		this.alertSuccess = false;
 		this.form.enable();
 		this.showHideFilterPopup(false);
@@ -394,10 +300,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	refreshAlerts() {
 		this.loading = true;
-		// const hash: SpecialObjectHash<Special> = this.allSpecials.reduce((acc, item) => {
-		// 	acc[item.SpecialID] = item;
-		// 	return acc;
-		// }, {});
 
 		this.allAlerts$.next(this.allAlerts);
 
@@ -464,23 +366,28 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	setFormInteractivity() {
 		this._date.setLocale('he-il');
 
-		const { MsgType: MsgTypeControl, clients, time, shouldAffectAllClients } = this.form.controls;
+		const { MsgType: MsgTypeControl, clients, agents, time, shouldAffectAllClients, shouldAffectAllAgents } = this.form.controls;
 
 		// this.form.controls.time.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(v => console.log(v))
 
 		MsgTypeControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
-			if (MsgTypeOptions[type].clients) {
-				clients.setValidators(Validators.required);
-				if (!clients.value.length) {
-					clients.setErrors({ required: true });
-				}
+			if (MsgTypeOptions[type].clients && !shouldAffectAllClients.value) {
+				clients.setValidators([Validators.required, ValidateArrayLength]);
+				this.form.updateValueAndValidity();
 			} else {
 				clients.clearValidators();
-				shouldAffectAllClients.clearValidators();
+				// shouldAffectAllClients.clearValidators();
 				clients.setErrors(null);
 			}
+			if (MsgTypeOptions[type].agents && !shouldAffectAllAgents.value) {
+				agents.setValidators([Validators.required, ValidateArrayLength]);
+			} else {
+				agents.clearValidators();
+				// shouldAffectAllagents.clearValidators();
+				agents.setErrors(null);
+			}
 
-			if (type === MsgType.enterProductsFromHour) {
+			if (MsgTypeOptions[type].timeSensitive) {
 				time.setValidators(Validators.required);
 				if (!time.value) {
 					time.setErrors({ required: true });
@@ -493,14 +400,49 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		shouldAffectAllClients.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
 			if (boolean) {
-				shouldAffectAllClients.clearValidators();
+				clients.clearValidators();
+				clients.reset();
 			} else {
-				shouldAffectAllClients.setValidators(Validators.required);
+				clients.setValidators([Validators.required, ValidateArrayLength]);
+				clients.updateValueAndValidity();
 			}
 		});
+
+		shouldAffectAllAgents.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
+			if (boolean) {
+				agents.clearValidators();
+				agents.reset();
+			} else {
+				agents.setValidators([Validators.required, ValidateArrayLength]);
+				agents.updateValueAndValidity();
+			}
+		});
+
+		shouldAffectAllAgents.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
+			if (boolean) {
+				agents.clearValidators();
+				agents.reset();
+			} else {
+				agents.setValidators([Validators.required, ValidateArrayLength]);
+				agents.updateValueAndValidity();
+			}
+		});
+
+		this.allClients$ = this.form.controls.clientsSearch.valueChanges.pipe(
+			startWith(''),
+			map(value => (value && typeof value === 'string' ? this._filterClients(value) : this.allClients.slice(0, 50))),
+			map(value => value.filter(v => !clients.value.includes(v))),
+		);
+
+		this.allAgents$ = this.form.controls.agentsSearch.valueChanges.pipe(
+			startWith(''),
+			map(value => (value && typeof value === 'string' ? this._filterAgents(value) : this.allAgents)),
+			map(value => value.filter(v => !agents.value.includes(v))),
+		);
 	}
 
 	async handleFormSubmit() {
+		console.log(this.form);
 		this.form.markAllAsTouched();
 		// if (!this.selectedProducts.value.length) {
 		// 	this.shouldShowNoProductsError = true;
@@ -596,6 +538,17 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				},
 			});
 		});
+	}
+
+	handleDateChange(val: 'month' | 'year') {
+		const start = new Date(this.form.controls.StartDate.value);
+
+		if (val === 'month') {
+			start.setMonth(start.getMonth() + 1);
+		}
+
+		const date = val === 'month' ? start : new Date(new Date(this.form.controls.StartDate.value).getTime() + 1000 * 60 * 60 * 24 * 365);
+		this.form.controls.EndDate.setValue(date);
 	}
 
 	openEditPopup() {
@@ -707,7 +660,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	// }
 }
 
-function ValidateArrayLength(control: AbstractControl<any[]>) {
+function ValidateArrayLength(control: AbstractControl<any[]>): ValidationErrors {
 	if (!control.value.length) {
 		return { invalidArray: true };
 	}
