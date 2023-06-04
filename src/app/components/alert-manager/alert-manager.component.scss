@@ -260,6 +260,13 @@
 	// width: 222px;
 }
 
+.report-table__table-body-name-active {
+	color:var(--invalid-color);
+	&-valid{
+		color:var(--valid-color);
+	}
+}
+
 .report-table__table-head-quantity,
 .report-table__table-body-quantity {
 	// width: 110px;

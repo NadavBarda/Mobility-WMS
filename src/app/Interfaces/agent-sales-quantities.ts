@@ -42,6 +42,8 @@ export interface BizoimClientResponse {
 	RowNumALL: number;
 	Client_Name: string;
 	DocTypeName: string;
+	totqty?: number;
+	totsum?: number;
 }
 
 type BizoimBase = {

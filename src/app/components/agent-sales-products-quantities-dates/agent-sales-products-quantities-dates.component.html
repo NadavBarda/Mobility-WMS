@@ -73,7 +73,7 @@
 						<th class="report-table__table-head-name sortable-clickable" (click)="sort('Product_Name', 'Bizoim')" style="width: 150px">שם</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="sort('totqty', 'Bizoim')" style="width: 85px">כמות</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="sort('totsum', 'Bizoim')" style="width: 150px">
-							{{ isConcentrated ? 'מחיר ממוצע' : isOrders ? 'ממצוע' : 'סכום' }}
+							{{ isConcentrated ? 'מחיר ממוצע' : isOrders ? 'ממוצע' : 'סכום' }}
 						</th>
 						<th class="report-table__table-head-name sortable-clickable" *ngIf="isAdmin && form.controls.Agent.value?.length" (click)="sort('AgentId', 'Bizoim')" style="width: 85px">סוכן</th>
 						<!-- <th class="report-table__table-head-name" style="width: 85px;" *ngIf="ShowCompanys">חברה</th> -->

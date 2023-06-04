@@ -36,6 +36,7 @@
 								<th class="report-table__table-head-name" style="min-width: 140px">סוג</th>
 								<th class="report-table__table-head-name">מלל</th>
 								<th class="report-table__table-head-name">יצירה</th>
+								<th class="report-table__table-head-name">סטטוס</th>
 								<!-- <th class="report-table__table-head-name" >עריכה</th> -->
 								<th class="report-table__table-head-name">שינויים</th>
 							</tr>
@@ -74,6 +75,9 @@
 								</td>
 								<!-- <td class="report-table__table-body-name">{{ ata.Msg }}</td> -->
 								<td class="report-table__table-body-name">{{ ata.CreateDate | date : 'dd/MM/yy' }}</td>
+								<td class="report-table__table-body-name-active" [ngClass]="{ 'report-table__table-body-name-active-valid': ata.Active | isAlertActive : ata.CreateDate }">
+									{{ (ata.Active | isAlertActive : ata.CreateDate) ? 'פעיל' : 'לא פעיל' }}
+								</td>
 								<!-- <td class="report-table__table-body-name">{{ ata.EndDate | date : 'dd/MM/yy' }}</td>
 									<td class="report-table__table-body-name">{{ ata.Company }}</td> -->
 								<td class="report-table__table-body-name bold text-align-center">
@@ -153,19 +157,20 @@
 										<mat-form-field color="primary">
 											<mat-label>בחר לקוח</mat-label>
 											<input type="text" matInput [matAutocomplete]="auto" formControlName="clientsSearch" />
-											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnClients" (optionSelected)="handleClientSelect($event)">
+											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnClients" (optionSelected)="handleAutocompleteSelect($event, 'clients')">
 												<mat-option *ngFor="let client of allClients$ | async" [value]="client" style="direction: rtl">
 													<span style="unicode-bidi: isolate">{{ client.ClientId }}</span> - <span style="unicode-bidi: isolate">{{ client.Client_Name }}</span>
 												</mat-option>
 											</mat-autocomplete>
 										</mat-form-field>
 										<mat-chip-list dir="rtl">
-											<mat-chip *ngFor="let client of form.controls.clients.value; let i = index" style="padding: 0 12px" (click)="chipClicked(i)">
+											<mat-chip *ngFor="let client of form.controls.clients.value; let i = index" style="padding: 0 12px">
 												{{ client.Client_Name }}
-												<button matChipRemove>
+												<button matChipRemove (click)="chipClicked(i, 'clients')">
 													<mat-icon>cancel</mat-icon>
 												</button>
 											</mat-chip>
+											<mat-error *ngIf="form.controls.clients.getError('invalidArray') && form.controls.clients.touched">יש לבחור לפחות לקוח אחד, או לסמן מחדש 'כל הלקוחות'</mat-error>
 										</mat-chip-list>
 									</ng-container>
 								</ng-container>
@@ -176,19 +181,20 @@
 										<mat-form-field color="primary">
 											<mat-label>בחר סוכן</mat-label>
 											<input type="text" matInput [matAutocomplete]="auto" formControlName="agentsSearch" />
-											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnAgents" (optionSelected)="handleClientSelect($event)">
-												<mat-option *ngFor="let client of allClients$ | async" [value]="client" style="direction: rtl">
-													<span style="unicode-bidi: isolate">{{ client.ClientId }}</span> - <span style="unicode-bidi: isolate">{{ client.Client_Name }}</span>
+											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnAgents" (optionSelected)="handleAutocompleteSelect($event, 'agents')">
+												<mat-option *ngFor="let agent of allAgents$ | async" [value]="agent" style="direction: rtl">
+													<span style="unicode-bidi: isolate">{{ agent.AgentID }}</span> - <span style="unicode-bidi: isolate">{{ agent.UserName }}</span>
 												</mat-option>
 											</mat-autocomplete>
 										</mat-form-field>
 										<mat-chip-list dir="rtl">
-											<mat-chip *ngFor="let client of form.controls.clients.value; let i = index" style="padding: 0 12px" (click)="chipClicked(i)">
-												{{ client.Client_Name }}
-												<button matChipRemove>
+											<mat-chip *ngFor="let agent of form.controls.agents.value; let i = index" style="padding: 0 12px">
+												{{ agent.UserName }}
+												<button matChipRemove (click)="chipClicked(i, 'agents')">
 													<mat-icon>cancel</mat-icon>
 												</button>
 											</mat-chip>
+											<mat-error *ngIf="form.controls.agents.getError('invalidArray') && form.controls.agents.touched">יש לבחור לפחות סוכן אחד, או לסמן מחדש 'כל הסוכנים'</mat-error>
 										</mat-chip-list>
 									</ng-container>
 								</ng-container>
@@ -200,6 +206,23 @@
 										<mat-radio-button value="2">תקופה</mat-radio-button>
 									</mat-radio-group>
 								</div>
+
+								<ng-container *ngIf="shouldShowDateSelection$ | async">
+									<mat-form-field color="primary">
+										<mat-label>משך התראה</mat-label>
+										<mat-error *ngIf="form.controls.StartDate.invalid || form.controls.EndDate.invalid">תאריך אינו תקין</mat-error>
+										<mat-date-range-input [rangePicker]="picker" [min]="dates.min" [max]="dates.max" (click)="picker.open()">
+											<input matStartDate readonly="true" formControlName="StartDate" />
+											<input matEndDate readonly="true" formControlName="EndDate" />
+										</mat-date-range-input>
+										<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+										<mat-date-range-picker #picker></mat-date-range-picker>
+									</mat-form-field>
+									<div class="flex justify-evenly">
+										<button mat-stroked-button color="primary" type="button" (click)="handleDateChange('month')">חודש</button>
+										<button mat-stroked-button color="primary" type="button" (click)="handleDateChange('year')">שנה</button>
+									</div>
+								</ng-container>
 								<div class="report-table-popup__button-wrapper" style="position: relative">
 									<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">{{ isEdittingAlert ? 'ערוך' : 'אשר' }}</button>
 								</div>

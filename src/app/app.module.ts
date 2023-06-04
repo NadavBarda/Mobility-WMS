@@ -115,6 +115,7 @@ import { DebtParameterPipe } from './Pipes/debt-parameter.pipe';
 import { SharedModule } from './modules/shared/shared.module';
 import { DohotLekohotHovotByDateComponent } from './components/dohot-lekohot-hovot-by-date/dohot-lekohot-hovot-by-date.component';
 import { LoadingComponent } from './components/loading/loading.component';
+import { IsAlertActivePipe } from './Pipes/is-alert-active.pipe';
 
 @NgModule({
 	declarations: [
@@ -218,6 +219,7 @@ import { LoadingComponent } from './components/loading/loading.component';
 		DebtParameterPipe,
   DohotLekohotHovotByDateComponent,
   LoadingComponent,
+  IsAlertActivePipe,
 	],
 	imports: [
 		BrowserModule,

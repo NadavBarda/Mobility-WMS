@@ -1,22 +1,23 @@
+import { AllClients } from './all-clients';
+import { Users } from './users';
 import { AtLeast } from './util';
 
-// Subject to change. Check with arik regarding sql table shape
 export type Alert = {
 	ID: number;
 	Msg: string;
 	MsgType: MsgType;
-	CreateDate: string;
 	Active: '0' | '1' | '2';
 	Extra1: string;
 	Extra2: string;
+	CreateDate: string;
 	Company: number;
-	All: '0' | '1';
 	Name: string;
-	Start: string;
-	End: string;
+	JSON: { clients?: AllClients[]; agents?: Users[]; time?: string; date?: { start: string; end: string } };
 };
 
-export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {}
+export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {
+	JSON: string;
+}
 
 export enum MsgType {
 	// empty = '0',

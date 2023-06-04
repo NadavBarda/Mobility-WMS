@@ -151,8 +151,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this.allClients = JSON.parse(decompress(allClientsFromLS));
 		}
 
-		console.log(this.allClients);
-
 		if (localStorage.getItem('LocalSaveTrucksSent') !== null) {
 			this.LocalSaveTrucksSentHelp = localStorage.getItem('LocalSaveTrucksSent');
 			this.LocalSaveTrucksSentHelp = JSON.parse(this.LocalSaveTrucksSentHelp);
@@ -340,7 +338,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			let height = header.getBoundingClientRect().height;
 
 			if (filterRow) {
-				console.log('filterrow');
 				height += filterRow.getBoundingClientRect().height;
 			}
 
@@ -390,7 +387,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 		this._ss.GetTeudotDashbord(this.agentsToGet).subscribe(
 			async (res: any) => {
-				console.log(res);
+				if (typeof res === 'string') return;
+
+				// res.recordset = res.recordset.filter(r => r.Status !== 9);
 
 				this.hasTeudaProfitColumn = res.recordset.some(teuda => teuda.TeudaProfit != undefined);
 				this.hasTeudaDeliveryCityColumn = res.recordset.some(teuda => teuda.TeudaDeliveryCity);
