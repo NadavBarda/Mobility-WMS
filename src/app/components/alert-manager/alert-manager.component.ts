@@ -16,6 +16,7 @@ import { Special, SpecialObjectHash, specialPostBody, specialPatchBodyEdit } fro
 import { text } from 'src/app/Pipes/msg-type-text.pipe';
 import { AlertService } from 'src/app/services/alert.service';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
+import { AtLeast } from 'src/app/Interfaces/util';
 
 type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;
@@ -65,8 +66,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	dates = { min: minDate, max: maxDate };
 
-	// agents: Users[] = [];
-
 	destroy$: Subject<void> = new Subject();
 
 	msgTypes: MsgText[] = text.filter(t => t.text);
@@ -78,9 +77,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	allAgents$ = new Observable<Users[]>();
 
 	agentsToGet = [];
-
-	// clients = new FormControl<string[]>([], Validators.required);
-	// products = new FormControl<Product | string>('');
 
 	// selectedProducts = new FormControl<Product[]>([], { nonNullable: true, validators: ValidateArrayLength });
 	alertStatusControl = new FormControl<typeof activeArray[number]>('0', { nonNullable: true, validators: Validators.required });
@@ -109,8 +105,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		shouldAffectAllAgents: [true],
 		StartDate: [this.dates.min],
 		EndDate: [this.dates.min],
-		// Company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
-		// MaxInCart: [0, Validators.min(0)],
 	});
 
 	showClientAutocomplete$ = this.form.controls.shouldAffectAllClients.valueChanges.pipe(map(value => value));
@@ -167,8 +161,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		this.setFormInteractivity();
 
-		this.getAllAlerts();
-
 		this.handleGetSubmanagersFirst();
 
 		this._ss.CompanyNumForDuplicate = null;
@@ -210,7 +202,9 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	chipClicked(i, mode: ArrayValues) {
 		this.form.controls[mode].value.splice(i, 1);
+		this.form.controls[mode + 'Search'].reset();
 		this.form.controls[mode].updateValueAndValidity();
+		// this.form.control[mode].value('');
 	}
 
 	handleAutocompleteSelect(event: MatAutocompleteSelectedEvent, mode: ArrayValues): void {
@@ -366,7 +360,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	setFormInteractivity() {
 		this._date.setLocale('he-il');
 
-		const { MsgType: MsgTypeControl, clients, agents, time, shouldAffectAllClients, shouldAffectAllAgents } = this.form.controls;
+		const { MsgType: MsgTypeControl, clients, agents, time, shouldAffectAllClients, shouldAffectAllAgents, Active, StartDate, EndDate } = this.form.controls;
 
 		// this.form.controls.time.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(v => console.log(v))
 
@@ -376,14 +370,12 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				this.form.updateValueAndValidity();
 			} else {
 				clients.clearValidators();
-				// shouldAffectAllClients.clearValidators();
 				clients.setErrors(null);
 			}
 			if (MsgTypeOptions[type].agents && !shouldAffectAllAgents.value) {
 				agents.setValidators([Validators.required, ValidateArrayLength]);
 			} else {
 				agents.clearValidators();
-				// shouldAffectAllagents.clearValidators();
 				agents.setErrors(null);
 			}
 
@@ -418,13 +410,13 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			}
 		});
 
-		shouldAffectAllAgents.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
-			if (boolean) {
-				agents.clearValidators();
-				agents.reset();
+		Active.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
+			if (value === '2') {
+				StartDate.setValidators(Validators.required);
+				EndDate.setValidators(Validators.required);
 			} else {
-				agents.setValidators([Validators.required, ValidateArrayLength]);
-				agents.updateValueAndValidity();
+				StartDate.clearValidators();
+				EndDate.clearValidators();
 			}
 		});
 
@@ -439,6 +431,15 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			map(value => (value && typeof value === 'string' ? this._filterAgents(value) : this.allAgents)),
 			map(value => value.filter(v => !agents.value.includes(v))),
 		);
+	}
+
+	refreshForm() {
+		// const obj: typeof this.form.value = {};
+		// for (const v of Object.values(this.form.value)) {
+		// }
+		// this.form.setValue({
+		// 	Active
+		// })
 	}
 
 	async handleFormSubmit() {
@@ -463,18 +464,38 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		// 	lastID = await this.getLastID();
 		// }
 
-		const { Active, Msg, MsgType, time, Name, agents, clients } = this.form.value;
+		const { Active, Msg, MsgType, time, Name, agents, clients, shouldAffectAllAgents, shouldAffectAllClients, StartDate, EndDate } = this.form.value;
 
-		const body: AlertPostBody = {
+		const alertBody: AtLeast<Alert, 'Msg'> = {
 			Name,
 			Msg,
 			Active,
 			MsgType,
+			CreateDate: new Date().toISOString(),
+			JSON: {},
 		};
 
-		if (MsgType === this.MsgType.enterProductsFromHour) {
-			body.Extra1 = time;
+		if (Active === '2') {
+			const start = typeof StartDate === 'object' ? StartDate.toISOString() : StartDate;
+			const end = typeof EndDate === 'object' ? EndDate.toISOString() : EndDate;
+			alertBody.JSON = { date: { start, end } };
 		}
+
+		if (MsgTypeOptions[MsgType].timeSensitive) {
+			alertBody.JSON = { ...alertBody.JSON, time };
+		}
+
+		if (MsgTypeOptions[MsgType].clients && !shouldAffectAllClients) {
+			alertBody.JSON = { ...alertBody.JSON, clients };
+		}
+
+		if (MsgTypeOptions[MsgType].agents && !shouldAffectAllAgents) {
+			alertBody.JSON = { ...alertBody.JSON, agents };
+		}
+
+		const body: AlertPostBody = { ...alertBody, JSON: JSON.stringify(alertBody.JSON) };
+
+		console.log(body);
 
 		this._ss.postNewAlert(body).subscribe({
 			next: res => {
@@ -498,15 +519,12 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				console.log(err);
 				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
 				this.alertSuccess = this.loading = false;
+				setTimeout(() => {
+					this.form.setValue({ ...formDefaultValue, ...this.form.value, MsgType: this.form.controls.MsgType.value });
+				}, 0);
 			},
 		});
 	}
-	// handleAllocationFormSubmit() {
-	// 	alert('Form submitted successfully');
-	// 	console.log(this.allocationForm.value);
-	// }
-
-	// handleAdvancedSearch() {}
 
 	async handlePatchAlert(alertID: number, postBody: Partial<Alert>) {
 		return new Promise<void>((resolve, reject) => {

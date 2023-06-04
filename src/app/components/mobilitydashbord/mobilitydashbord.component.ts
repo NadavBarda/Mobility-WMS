@@ -338,7 +338,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			let height = header.getBoundingClientRect().height;
 
 			if (filterRow) {
-				console.log('filterrow');
 				height += filterRow.getBoundingClientRect().height;
 			}
 
@@ -390,7 +389,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			async (res: any) => {
 				if (typeof res === 'string') return;
 
-				res.recordset = res.recordset.filter(r => r.Status !== 9);
+				// res.recordset = res.recordset.filter(r => r.Status !== 9);
 
 				this.hasTeudaProfitColumn = res.recordset.some(teuda => teuda.TeudaProfit != undefined);
 				this.hasTeudaDeliveryCityColumn = res.recordset.some(teuda => teuda.TeudaDeliveryCity);

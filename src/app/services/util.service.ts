@@ -74,6 +74,14 @@ export class UtilService {
 		return str.replace(regex, match => match[match.length - 1] + match.slice(1, match.length - 1) + match[0]);
 	}
 
+	translateDateForServer(date: string | Date): Date {
+		if (isNaN(+new Date(+date))) {
+			throw Error('invalid date was supplied');
+		}
+
+		return new Date(new Date(date).getTime() - new Date().getTimezoneOffset() * 60 * 1000);
+	}
+
 	returnDateFormatted(
 		value: string | number | Date,
 		options: returnDateFormattedOptions = {

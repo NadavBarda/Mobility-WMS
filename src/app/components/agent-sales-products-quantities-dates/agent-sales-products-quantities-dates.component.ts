@@ -6,7 +6,9 @@ import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil } from 'rxjs';
 import { Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated } from 'src/app/Interfaces/agent-sales-quantities';
 import { SQLError } from 'src/app/Interfaces/sqlerror';
+import { Users } from 'src/app/Interfaces/users';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
+import { UtilService } from 'src/app/services/util.service';
 
 @Component({
 	selector: 'app-agent-sales-products-quantities-dates',
@@ -14,7 +16,7 @@ import { ResponseFromExpress, StoreService } from 'src/app/services/store.servic
 	styleUrls: ['./agent-sales-products-quantities-dates.component.scss'],
 })
 export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _util: UtilService) {}
 
 	dates = {
 		min: (() => {
@@ -79,6 +81,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 	isOrders = location.pathname.includes('orders');
 
+	agentsToGet = [];
+
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
 
@@ -128,22 +132,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		if (this.isAdmin) {
 			this.loadingAgents = true;
 
-			this._ss.GetAllAgents().subscribe({
-				next: res => {
-					if (res === 'ConnectionError' || res === 'RequestError') {
-						alert('אירעה שגיאה בקבלת נתונים מהשרת, אנא נסה שנית');
-						history.back();
-						return;
-					}
-
-					this.AgentArray = res.recordset;
-					this.loadingAgents = false;
-				},
-				error: err => {
-					alert('אירעה שגיאה בקבלת נתונים מהשרת, אנא נסה שנית');
-					history.back();
-				},
-			});
+			this.getAgents();
 		}
 
 		window.scrollTo(0, 0);
@@ -207,7 +196,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	handleFormSubmit() {
 		this.loadingMainQuery = true;
 
-		const { from, to, Agent } = this.form.value;
+		let { from, to, Agent } = this.form.value;
 
 		let toAdd = [];
 
@@ -218,6 +207,16 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		if (this.isAdmin && Agent && Agent.length) {
 			toAdd = [Agent, true];
 		}
+
+		from = new Date(Intl.DateTimeFormat('en-il', {}).format(new Date(+from)).split('/').reverse().join('/'));
+		to = new Date(Intl.DateTimeFormat('en-il', {}).format(new Date(+to)).split('/').reverse().join('/'));
+
+		from = this._util.translateDateForServer(from);
+		to = this._util.translateDateForServer(to);
+
+		// if (from.getTime() === to.getTime()) {
+		to.setHours(24 - new Date().getTimezoneOffset() / 60);
+		// }
 
 		if (this.isOrders) {
 			this._ss.getAgentSalesOrderssQuantitiesDates(from, to, ...toAdd).subscribe({
@@ -350,8 +349,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	}
 
 	compareProductWithClients(productid: string) {
-		// Skip for now, maybe not getting info from right place
-		if (!this.hasGetAgentSalesNextQuery || true) return;
+		if (!this.hasGetAgentSalesNextQuery) return;
 
 		this.loadingMainQuery = true;
 
@@ -378,7 +376,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 				console.log(this.BizoimClients);
 
-				this.BizoimClients$.next(res.recordset.map(rcd => ({ Client_Name: rcd.Client_Name, ClientId: rcd.ClientId, totqty: rcd.DocQuantity, totsum: rcd.DocPrice })));
+				this.BizoimClients$.next(res.recordset.map(rcd => ({ Client_Name: rcd.Client_Name, ClientId: rcd.ClientId, totqty: rcd.DocQuantity || rcd.totqty, totsum: rcd.DocPrice || rcd.totsum })));
 				this.Second = true;
 				this.First = false;
 
@@ -391,6 +389,61 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	}
 
 	getTeudotOfClient(ClientId: string) {}
+
+	async getAgents(): Promise<void> {
+		if (this._ss.CustomerInformation.Submanagers === '1') {
+			this.agentsToGet = await this.getSubmanagerAgentsFirst();
+		}
+
+		this.getAgentUsers();
+	}
+
+	async getSubmanagerAgentsFirst(): Promise<string[]> {
+		return await new Promise(resolve => {
+			if (!this._ss.agentsOfSubmanager.length) {
+				this._ss.getAdminAgents().subscribe({
+					next: res => {
+						if (typeof res === 'string') {
+							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+							resolve([]);
+							history.back();
+							return;
+						}
+
+						const agents = res.recordset.map(obj => obj.Agent);
+						agents.push(this._ss.AgentIdConnected);
+						this._ss.agentsOfSubmanager = agents;
+
+						return resolve(agents);
+					},
+					error: err => {
+						alert('שגיאת שרת');
+					},
+				});
+			} else {
+				resolve(this._ss.agentsOfSubmanager);
+			}
+		});
+	}
+
+	getAgentUsers() {
+		this._ss.GetAllAgents(this.agentsToGet).subscribe({
+			next: res => {
+				if (res === 'ConnectionError' || res === 'RequestError') {
+					alert('אירעה שגיאה בקבלת נתונים מהשרת, אנא נסה שנית');
+					history.back();
+					return;
+				}
+
+				this.AgentArray = res.recordset;
+				this.loadingAgents = false;
+			},
+			error: err => {
+				alert('אירעה שגיאה בקבלת נתונים מהשרת, אנא נסה שנית');
+				history.back();
+			},
+		});
+	}
 
 	refreshSubjects(val: 'Bizoim' | 'BizoimClients' | 'BizoimConcentrated') {
 		if (this.isConcentrated) {

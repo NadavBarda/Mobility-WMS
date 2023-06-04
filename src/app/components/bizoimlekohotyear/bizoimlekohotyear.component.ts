@@ -100,6 +100,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 	clickedMonth;
 	teudaNum;
 
+	agentsToGet = [];
+
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -179,10 +181,38 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 	}
 
+	async getSubmanagerAgentsFirst(): Promise<string[]> {
+		return await new Promise(resolve => {
+			if (!this._ss.agentsOfSubmanager.length) {
+				this._ss.getAdminAgents().subscribe({
+					next: res => {
+						if (typeof res === 'string') {
+							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+							resolve([]);
+							history.back();
+							return;
+						}
+
+						const agents = res.recordset.map(obj => obj.Agent);
+						agents.push(this._ss.AgentIdConnected);
+						this._ss.agentsOfSubmanager = agents;
+
+						return resolve(agents);
+					},
+					error: err => {
+						alert('שגיאת שרת');
+					},
+				});
+			} else {
+				resolve(this._ss.agentsOfSubmanager);
+			}
+		});
+	}
+
 	async getAgentsList() {
 		return await new Promise<Users[]>((resolve, rej) => {
 			this._ss
-				.GetAllAgents()
+				.GetAllAgents(this.agentsToGet)
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {
@@ -202,6 +232,9 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 	async handleGetAgents() {
 		try {
+			if (this._ss.CustomerInformation.Submanagers === '1') {
+				this.agentsToGet = await this.getSubmanagerAgentsFirst();
+			}
 			this.agentsForAdmin = await this.getAgentsList();
 		} catch (error) {}
 	}

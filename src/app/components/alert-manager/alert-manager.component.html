@@ -36,6 +36,7 @@
 								<th class="report-table__table-head-name" style="min-width: 140px">סוג</th>
 								<th class="report-table__table-head-name">מלל</th>
 								<th class="report-table__table-head-name">יצירה</th>
+								<th class="report-table__table-head-name">סטטוס</th>
 								<!-- <th class="report-table__table-head-name" >עריכה</th> -->
 								<th class="report-table__table-head-name">שינויים</th>
 							</tr>
@@ -74,6 +75,9 @@
 								</td>
 								<!-- <td class="report-table__table-body-name">{{ ata.Msg }}</td> -->
 								<td class="report-table__table-body-name">{{ ata.CreateDate | date : 'dd/MM/yy' }}</td>
+								<td class="report-table__table-body-name-active" [ngClass]="{ 'report-table__table-body-name-active-valid': ata.Active | isAlertActive : ata.CreateDate }">
+									{{ (ata.Active | isAlertActive : ata.CreateDate) ? 'פעיל' : 'לא פעיל' }}
+								</td>
 								<!-- <td class="report-table__table-body-name">{{ ata.EndDate | date : 'dd/MM/yy' }}</td>
 									<td class="report-table__table-body-name">{{ ata.Company }}</td> -->
 								<td class="report-table__table-body-name bold text-align-center">
@@ -206,7 +210,7 @@
 								<ng-container *ngIf="shouldShowDateSelection$ | async">
 									<mat-form-field color="primary">
 										<mat-label>משך התראה</mat-label>
-										<mat-error *ngIf="form.controls.StartDate.invalid">תאריך אינו תקין</mat-error>
+										<mat-error *ngIf="form.controls.StartDate.invalid || form.controls.EndDate.invalid">תאריך אינו תקין</mat-error>
 										<mat-date-range-input [rangePicker]="picker" [min]="dates.min" [max]="dates.max" (click)="picker.open()">
 											<input matStartDate readonly="true" formControlName="StartDate" />
 											<input matEndDate readonly="true" formControlName="EndDate" />
