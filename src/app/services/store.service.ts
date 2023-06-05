@@ -91,7 +91,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V634.5';
+	VersionNumber = 'V634.6';
 
 	SaveTeudotDohot = null;
 
@@ -1393,7 +1393,7 @@ export class StoreService {
 		return this.post<Alert>(`mobil/alerts`, body);
 	}
 
-	patchAlert(id: number, body: Partial<Alert>) {
+	patchAlert(id: number, body: Partial<AlertPostBody>) {
 		return this.patch<Alert>(`mobil/alerts/${id}`, body);
 	}
 

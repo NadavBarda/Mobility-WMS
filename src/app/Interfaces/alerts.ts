@@ -12,7 +12,7 @@ export type Alert = {
 	CreateDate: string;
 	Company: number;
 	Name: string;
-	JSON: { clients?: AllClients[]; agents?: Users[]; time?: string; date?: { start: string; end: string } };
+	JSON: { clients?: string[]; agents?: string[]; time?: string; date?: { start: string; end: string } };
 };
 
 export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {

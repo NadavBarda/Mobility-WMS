@@ -6236,6 +6236,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	handleOnlyInMigvanParameter(){
+		
+	}
+
 	async handleGetSpecials() {
 		this.updatingSpecials = true;
 
