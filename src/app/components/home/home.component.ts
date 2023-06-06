@@ -220,18 +220,26 @@ export class HomeComponent extends BaseComponent implements OnInit {
 			if (this.Date.toString().slice(0, 10) !== this.DateUpdate.toISOString().toString().slice(0, 10)) {
 				this.ShowOptions = false;
 
-				console.log(performance.now(), 'start');
+				// console.log(performance.now(), 'start');
 
 				// await this.updateCustomerInformation();
 
-				console.log(performance.now(), 'end');
+				// console.log(performance.now(), 'end');
 
 				this._ss.GetGroups().subscribe(
 					res => {
 						this.GroupName = res;
 						this.GroupName = this.GroupName.recordset;
 
-						if (this.GroupName !== null && this.GroupName !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
+						if (res === 'RequestError' || res === 'ConnectionError'){
+							localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
+							this.ShowOptions = true;
+							alert('ישנה תקלה בשרת, לא ניתן להביא מחלקות')
+							return;
+						}
+
+						// if ()
+
 							localStorage.setItem('GroupName', JSON.stringify(this.GroupName));
 
 							this._ss.GetAllClients().subscribe(
@@ -274,15 +282,11 @@ export class HomeComponent extends BaseComponent implements OnInit {
 									}, 1000);
 								},
 							);
-						} else {
-							localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-							alert('לא התקבלו מחלקות חדשות, ישנה תקלה בשרת');
-							this.ShowOptions = true;
-						}
+						
 					},
 					err => {
 						localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-						alert('לא התקבלו מחלקות חדשות, ישנה תקלה בשרת');
+						alert('לא התקבלו מחלקות חדשות, לא ניתן לגשת לשרת');
 						this.ShowOptions = true;
 					},
 				);

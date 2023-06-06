@@ -95,7 +95,7 @@ import { AgentSalesProductsQuantitiesDatesComponent } from './components/agent-s
 import { MatNativeDateModule } from '@angular/material/core';
 import { BrandsTableComponent } from './components/brands-table/brands-table.component';
 import { GroupSalesAllComponent } from './components/group-sales-all/group-sales-all.component';
-import { DownloadProgressInterceptor } from './Interceptors/http-interceptor.interceptor';
+import { LoadingInterceptor } from './Interceptors/http-interceptor.interceptor';
 import { ShowProductPipe } from './Pipes/show-product.pipe';
 import { DailyInvoicesComponent } from './components/daily-invoices/daily-invoices.component';
 import { SalesVsReturnsComponent } from './components/sales-vs-returns/sales-vs-returns.component';
@@ -217,9 +217,9 @@ import { IsAlertActivePipe } from './Pipes/is-alert-active.pipe';
 		AgentGviaComponent,
 		MsgTypeTextPipe,
 		DebtParameterPipe,
-  DohotLekohotHovotByDateComponent,
-  LoadingComponent,
-  IsAlertActivePipe,
+		DohotLekohotHovotByDateComponent,
+		LoadingComponent,
+		IsAlertActivePipe,
 	],
 	imports: [
 		BrowserModule,
@@ -241,9 +241,7 @@ import { IsAlertActivePipe } from './Pipes/is-alert-active.pipe';
 		MatNativeDateModule,
 		SharedModule,
 	],
-	providers: [
-		// {provide: HTTP_INTERCEPTORS, useClass: DownloadProgressInterceptor, multi:true},
-	],
+	providers: [{ provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi:true }],
 	bootstrap: [AppComponent],
 })
 export class AppModule {}

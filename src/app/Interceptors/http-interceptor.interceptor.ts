@@ -1,26 +1,34 @@
 import { Injectable } from '@angular/core';
-import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor, HttpEventType } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor, HttpEventType, HttpResponse } from '@angular/common/http';
+import { catchError, map, Observable, tap } from 'rxjs';
+import { LoadingService } from '../services/loading.service';
 
 @Injectable()
-export class DownloadProgressInterceptor implements HttpInterceptor {
-	constructor() {}
+export class LoadingInterceptor implements HttpInterceptor {
+	constructor(private _loading: LoadingService) {}
 
 	intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+		if (!location.pathname.includes('alert')) {
+			return next.handle(request);
+		}
+		console.log('intercepted');
+		this._loading.changeLoadingStatuses({ isLoading: true });
 		// return next.handle(request);
-		return next.handle(request).pipe(
-			tap(event => {
-				if (event.type == HttpEventType.DownloadProgress) {
-					// this.serv.returnProgress(event.loaded/event.total);
-					console.log({ loaded: event.loaded, total: event.total });
-				}
-				if (event.type == HttpEventType.Response) {
-					console.log('Content downloaded completely');
-				}
-				if (event.type == HttpEventType.Sent) {
-					console.log('Request sent');
-				}
-			}),
-		);
+		return next
+			.handle(request)
+			.pipe(
+				catchError(err => {
+					this._loading.changeLoadingStatuses({ isLoading: false });
+					return err;
+				}),
+			)
+			.pipe(
+				map<HttpEvent<any>, any>((evt: HttpEvent<any>) => {
+					if (evt instanceof HttpResponse) {
+						this._loading.changeLoadingStatuses({ isLoading: false });
+					}
+					return evt;
+				}),
+			);
 	}
 }

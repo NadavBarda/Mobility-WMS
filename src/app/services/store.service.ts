@@ -16,7 +16,7 @@ import { GroupSales } from '../components/group-sales-all/GroupSales';
 import { ClientGoals } from '../Interfaces/goals';
 import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
 import { AdminTypes, LoginUser, Users } from '../Interfaces/users';
-import { Alert, AlertPostBody } from '../Interfaces/alerts';
+import { Alert, AlertInDatabase, AlertPostBody } from '../Interfaces/alerts';
 import { AllProducts, AllDocTypes, AllProductsPricess, ShirionProducts, AllDebts } from '../Interfaces/SQL-morning-responses';
 import { SQLResponse } from '../Interfaces/sqlresponse';
 import { SQLError } from '../Interfaces/sqlerror';
@@ -91,7 +91,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V634.5';
+	VersionNumber = 'V634.6';
 
 	SaveTeudotDohot = null;
 
@@ -1382,19 +1382,19 @@ export class StoreService {
 	}
 
 	getAlerts() {
-		return this.get<Alert>(`mobil/alerts`);
+		return this.get<AlertInDatabase>(`mobil/alerts`);
 	}
 
 	deleteAlert(id: number) {
-		return this.delete<Alert>(`mobil/alerts/${id}`);
+		return this.delete<AlertInDatabase>(`mobil/alerts/${id}`);
 	}
 
 	postNewAlert(body: AlertPostBody) {
-		return this.post<Alert>(`mobil/alerts`, body);
+		return this.post<AlertInDatabase>(`mobil/alerts`, body);
 	}
 
-	patchAlert(id: number, body: Partial<Alert>) {
-		return this.patch<Alert>(`mobil/alerts/${id}`, body);
+	patchAlert(id: number, body: Partial<AlertPostBody>) {
+		return this.patch<AlertInDatabase>(`mobil/alerts/${id}`, body);
 	}
 
 	getAgentGvia<T = void>(AgentId = this.AgentIdConnected, Company = 1) {

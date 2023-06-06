@@ -99,6 +99,7 @@ export class UtilService {
 	}
 
 	alertJoinedArrayContent<T = Alert>(arr: T[], property?: keyof T) {
+		console.log(arr);
 		const propName = (property || 'Msg') as keyof T;
 		alert(arr.map(al => al[propName]).join());
 	}

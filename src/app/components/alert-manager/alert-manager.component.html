@@ -75,8 +75,11 @@
 								</td>
 								<!-- <td class="report-table__table-body-name">{{ ata.Msg }}</td> -->
 								<td class="report-table__table-body-name">{{ ata.CreateDate | date : 'dd/MM/yy' }}</td>
-								<td class="report-table__table-body-name-active" [ngClass]="{ 'report-table__table-body-name-active-valid': ata.Active | isAlertActive : ata.CreateDate }">
-									{{ (ata.Active | isAlertActive : ata.CreateDate) ? 'פעיל' : 'לא פעיל' }}
+								<td
+									class="report-table__table-body-name-active"
+									[ngClass]="{ 'report-table__table-body-name-active-valid': ata.Active | isAlertActive : ata.JSON.date?.start : ata.JSON.date?.end }"
+								>
+									{{ (ata.Active | isAlertActive : ata.JSON.date?.start : ata.JSON.date?.end) ? 'פעיל' : 'לא פעיל' }}
 								</td>
 								<!-- <td class="report-table__table-body-name">{{ ata.EndDate | date : 'dd/MM/yy' }}</td>
 									<td class="report-table__table-body-name">{{ ata.Company }}</td> -->
@@ -86,7 +89,7 @@
 											<mat-button-toggle #button0 value="0">פעיל</mat-button-toggle>
 											<mat-button-toggle #button1 value="1">לא פעיל</mat-button-toggle>
 										</mat-button-toggle-group> -->
-										<button mat-raised-button (click)="handleChangeAlert($event, ata.ID, 'delete')">ערוך</button>
+										<button mat-raised-button (click)="handleEditAlert(ata)">ערוך</button>
 										<button mat-raised-button color="primary" (click)="handleChangeAlert($event, ata.ID, 'delete')">מחק</button>
 									</div>
 								</td>
@@ -153,13 +156,14 @@
 								<ng-container *ngIf="shouldAllowClientSelection$ | async">
 									<mat-checkbox formControlName="shouldAffectAllClients" color="primary">כל הלקוחות</mat-checkbox>
 
-									<ng-container *ngIf="(showClientAutocomplete$ | async) === false">
+									<ng-container *ngIf="shouldShowClientAutocomplete$ | async">
 										<mat-form-field color="primary">
 											<mat-label>בחר לקוח</mat-label>
 											<input type="text" matInput [matAutocomplete]="auto" formControlName="clientsSearch" />
 											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnClients" (optionSelected)="handleAutocompleteSelect($event, 'clients')">
 												<mat-option *ngFor="let client of allClients$ | async" [value]="client" style="direction: rtl">
-													<span style="unicode-bidi: isolate">{{ client.ClientId }}</span> - <span style="unicode-bidi: isolate">{{ client.Client_Name }}</span>
+													<span style="unicode-bidi: isolate">{{ client.ClientId }}</span> -
+													<span style="unicode-bidi: isolate">{{ client.Client_Name }}</span>
 												</mat-option>
 											</mat-autocomplete>
 										</mat-form-field>
@@ -177,13 +181,14 @@
 								<ng-container *ngIf="shouldAllowAgentSelection$ | async">
 									<mat-checkbox formControlName="shouldAffectAllAgents" color="primary">כל הסוכנים</mat-checkbox>
 
-									<ng-container *ngIf="(showAgentAutocomplete$ | async) === false">
+									<ng-container *ngIf="shouldShowAgentAutocomplete$ | async">
 										<mat-form-field color="primary">
 											<mat-label>בחר סוכן</mat-label>
 											<input type="text" matInput [matAutocomplete]="auto" formControlName="agentsSearch" />
 											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnAgents" (optionSelected)="handleAutocompleteSelect($event, 'agents')">
 												<mat-option *ngFor="let agent of allAgents$ | async" [value]="agent" style="direction: rtl">
-													<span style="unicode-bidi: isolate">{{ agent.AgentID }}</span> - <span style="unicode-bidi: isolate">{{ agent.UserName }}</span>
+													<span style="unicode-bidi: isolate">{{ agent.AgentID }}</span> -
+													<span style="unicode-bidi: isolate">{{ agent.UserName }}</span>
 												</mat-option>
 											</mat-autocomplete>
 										</mat-form-field>

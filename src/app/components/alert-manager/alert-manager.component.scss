@@ -303,6 +303,7 @@
 	padding: 0;
 	border-radius: 0;
 	transform: translate(0);
+	// overflow-y: auto;
 }
 
 .report-table-popup .popup__close {
@@ -318,6 +319,7 @@
 	justify-content: space-between;
 	padding: 20px;
 	background-color: var(--main-color, #f65944);
+	height: 60px;
 }
 
 .report-table-popup__header-search {
@@ -422,6 +424,8 @@
 .report-table-popup__content {
 	height: calc(100% - 165px);
 	background-color: #ffffff;
+	max-height:calc(100dvh - 60px);
+	overflow: auto;
 }
 
 .report-table-popup__row {
