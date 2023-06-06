@@ -18,6 +18,8 @@ import { AlertService } from 'src/app/services/alert.service';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 import { AtLeast } from 'src/app/Interfaces/util';
 import { LoadingService } from 'src/app/services/loading.service';
+import { LoadingInterceptor } from 'src/app/Interceptors/http-interceptor.interceptor';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
 
 type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;

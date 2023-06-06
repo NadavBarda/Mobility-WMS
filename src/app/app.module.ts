@@ -241,9 +241,7 @@ import { IsAlertActivePipe } from './Pipes/is-alert-active.pipe';
 		MatNativeDateModule,
 		SharedModule,
 	],
-	providers: [
-		// {provide: HTTP_INTERCEPTORS, useClass: DownloadProgressInterceptor, multi:true},
-	],
+	providers: [{ provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi:true }],
 	bootstrap: [AppComponent],
 })
 export class AppModule {}
