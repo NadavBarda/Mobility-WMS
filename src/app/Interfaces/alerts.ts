@@ -1,5 +1,3 @@
-import { AllClients } from './all-clients';
-import { Users } from './users';
 import { AtLeast } from './util';
 
 export type Alert = {
@@ -15,6 +13,10 @@ export type Alert = {
 	JSON: { clients?: string[]; agents?: string[]; time?: string; date?: { start: string; end: string } };
 };
 
+export interface AlertInDatabase extends Omit<Alert, 'JSON'> {
+	JSON: string;
+}
+
 export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {
 	JSON: string;
 }
@@ -25,17 +27,29 @@ export enum MsgType {
 	afterUpdateLocal = '2',
 	moveToTeudaScreen = '3',
 	clientCard = '4',
-	// productPopupOpen = '5',
-	// immediatePush = '6',
-	enterProductsFromHour = '7',
-	moveToTeudaScreenFromHour = '8',
+	enterProductsFromHour = '5',
+	moveToTeudaScreenFromHour = '6',
+	// productPopupOpen = '7',
+	// immediatePush = '8',
 }
 
-const baseMessageOptions = { clients: true, agents: true, timeSensitive: false };
+export const text = [
+	'', // 'ללא שימוש',
+	'התראה בהזמנת לקוח',
+	'התראה לסוכן',
+	'לפני סיום הזמנה',
+	'כניסה לכרטיס לקוח',
+	'התראה בהזמנת לקוח - מתוזמנת',
+	'לפני סיום הזמנה - מתוזמנת',
+	'', //  'לחיצה על מוצר',
+	'', //   'פוש למכשיר',
+].map((text, i) => ({ text, val: String(i) }));
+
+const baseMessageOptions = { clients: true, agents: true, timeSensitive: false, onlyOnce: false };
 
 export const MsgTypeOptions: Record<MsgType, typeof baseMessageOptions> = {
 	[MsgType['enterProducts']]: { ...baseMessageOptions },
-	[MsgType['afterUpdateLocal']]: { ...baseMessageOptions, clients: false },
+	[MsgType['afterUpdateLocal']]: { ...baseMessageOptions, clients: false, onlyOnce: true },
 	[MsgType['moveToTeudaScreen']]: { ...baseMessageOptions },
 	[MsgType['clientCard']]: { ...baseMessageOptions },
 	[MsgType['enterProductsFromHour']]: { ...baseMessageOptions, timeSensitive: true },

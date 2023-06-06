@@ -156,7 +156,7 @@
 								<ng-container *ngIf="shouldAllowClientSelection$ | async">
 									<mat-checkbox formControlName="shouldAffectAllClients" color="primary">כל הלקוחות</mat-checkbox>
 
-									<ng-container *ngIf="(showClientAutocomplete$ | async) === false">
+									<ng-container *ngIf="shouldShowClientAutocomplete$ | async">
 										<mat-form-field color="primary">
 											<mat-label>בחר לקוח</mat-label>
 											<input type="text" matInput [matAutocomplete]="auto" formControlName="clientsSearch" />
@@ -181,7 +181,7 @@
 								<ng-container *ngIf="shouldAllowAgentSelection$ | async">
 									<mat-checkbox formControlName="shouldAffectAllAgents" color="primary">כל הסוכנים</mat-checkbox>
 
-									<ng-container *ngIf="(showAgentAutocomplete$ | async) === false">
+									<ng-container *ngIf="shouldShowAgentAutocomplete$ | async">
 										<mat-form-field color="primary">
 											<mat-label>בחר סוכן</mat-label>
 											<input type="text" matInput [matAutocomplete]="auto" formControlName="agentsSearch" />

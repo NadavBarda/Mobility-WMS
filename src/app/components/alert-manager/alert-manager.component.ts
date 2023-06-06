@@ -8,12 +8,12 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter, merge, tap } from 'rxjs';
-import { Alert, AlertPostBody, MsgType, MsgTypeOptions } from 'src/app/Interfaces/alerts';
+import { Alert, AlertInDatabase, AlertPostBody, MsgType, MsgTypeOptions, text } from 'src/app/Interfaces/alerts';
 import { AllClients } from 'src/app/Interfaces/all-clients';
 import { Users } from 'src/app/Interfaces/users';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { Special, SpecialObjectHash, specialPostBody, specialPatchBodyEdit } from 'src/app/Interfaces/special';
-import { text } from 'src/app/Pipes/msg-type-text.pipe';
+// import { text } from 'src/app/Pipes/msg-type-text.pipe';
 import { AlertService } from 'src/app/services/alert.service';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 import { AtLeast } from 'src/app/Interfaces/util';
@@ -85,6 +85,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	allAgents: Users[] = [];
 	allAgents$ = new Observable<Users[]>();
+	allAgentsRecord: Record<string, Users> = {};
 
 	agentsToGet = [];
 
@@ -118,13 +119,17 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		EndDate: [this.dates.min],
 	});
 
+	shouldShowClientAutocomplete$ = new BehaviorSubject(false);
+	shouldShowAgentAutocomplete$ = new BehaviorSubject(false);
+	shouldShowDateSelection$ = new BehaviorSubject(false);
+
 	showClientAutocomplete$ = this.form.controls.shouldAffectAllClients.valueChanges.pipe(map(value => value));
 	showAgentAutocomplete$ = this.form.controls.shouldAffectAllAgents.valueChanges.pipe(map(value => value));
-	shouldShowDateSelection$ = this.form.controls.Active.valueChanges.pipe(map(value => value === '2'));
+	// shouldShowDateSelection$ = this.form.controls.Active.valueChanges.pipe(map(value => value === '2'));
 
-	shouldAllowClientSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].clients));
-	shouldAllowAgentSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].agents));
-	shouldAllowTimeSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].timeSensitive));
+	shouldAllowClientSelection$ = new BehaviorSubject(false);
+	shouldAllowAgentSelection$ = new BehaviorSubject(false);
+	shouldAllowTimeSelection$ = new BehaviorSubject(false);
 
 	addProductPressed = false;
 
@@ -197,14 +202,14 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	private _filterClients(name: string): AllClients[] {
 		const filterValue = name.toLowerCase();
 
-		return this.allClients.filter(client => client.Client_Name.toLowerCase().includes(filterValue) || client.ClientId.toLowerCase().includes(filterValue));
+		return this.allClients.filter(client => client.Client_Name.toLowerCase().includes(filterValue) || client.ClientId.toLowerCase().includes(filterValue)).slice(0, 50);
 	}
 
 	private _filterAgents(name: string): Users[] {
 		console.log(name);
 		const filterValue = name.toLowerCase();
 
-		return this.allAgents.filter(ag => ag.UserName.toLowerCase().includes(filterValue) || ag.AgentID.toLowerCase().includes(filterValue));
+		return this.allAgents.filter(ag => ag.UserName.toLowerCase().includes(filterValue) || ag.AgentID.toLowerCase().includes(filterValue)).slice(0, 50);
 	}
 
 	displayFnClients(client: AllClients): string {
@@ -282,13 +287,18 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 						return;
 					}
 					this.allAgents = res.recordset;
+
+					this.allAgentsRecord = this.allAgents.reduce((p, c) => {
+						p[c.AgentID] = c;
+						return p;
+					}, {});
 				},
 			});
 	}
 
-	handleProductSubmit() {
-		this.isProductsPopupOpen = false;
-	}
+	// handleProductSubmit() {
+	// 	this.isProductsPopupOpen = false;
+	// }
 
 	closeDrawer() {
 		this.isEdittingAlert = false;
@@ -310,7 +320,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	refreshAlerts() {
 		this._loading.changeLoadingStatuses({ isLoading: true });
 
-		this.allAlerts = this.allAlerts.map(alert => ({ ...alert, JSON: typeof alert.JSON === 'string' ? JSON.parse(alert.JSON) : alert.JSON }));
+		// this.allAlerts = this.allAlerts.map(alert => ({ ...alert, JSON: JSON.parse(alert.JSON) }));
 
 		this.allAlerts$.next(this.allAlerts);
 
@@ -380,8 +390,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		const { MsgType: MsgTypeControl, clients, agents, time, shouldAffectAllClients, shouldAffectAllAgents, Active, StartDate, EndDate } = this.form.controls;
 
-		// this.form.controls.time.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(v => console.log(v))
-
 		MsgTypeControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
 			if (MsgTypeOptions[type].clients && !shouldAffectAllClients.value) {
 				clients.setValidators([Validators.required, ValidateArrayLength]);
@@ -406,6 +414,10 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				time.clearValidators();
 				time.setErrors(null);
 			}
+
+			this.shouldAllowClientSelection$.next(MsgTypeOptions[type].clients);
+			this.shouldAllowAgentSelection$.next(MsgTypeOptions[type].agents);
+			this.shouldAllowTimeSelection$.next(MsgTypeOptions[type].timeSensitive);
 		});
 
 		shouldAffectAllClients.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
@@ -416,6 +428,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				clients.setValidators([Validators.required, ValidateArrayLength]);
 				clients.updateValueAndValidity();
 			}
+			this.shouldShowClientAutocomplete$.next(!boolean);
 		});
 
 		shouldAffectAllAgents.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
@@ -426,17 +439,26 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				agents.setValidators([Validators.required, ValidateArrayLength]);
 				agents.updateValueAndValidity();
 			}
+			this.shouldShowAgentAutocomplete$.next(!boolean);
 		});
 
 		Active.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
-			if (value === '2') {
+			const boolean = value === '2';
+			if (boolean) {
 				StartDate.setValidators(Validators.required);
 				EndDate.setValidators(Validators.required);
 			} else {
 				StartDate.clearValidators();
 				EndDate.clearValidators();
 			}
+			this.shouldShowDateSelection$.next(boolean);
 		});
+
+		merge(StartDate.valueChanges, EndDate.valueChanges)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(value => {
+				console.log(value);
+			});
 
 		this.allClients$ = this.form.controls.clientsSearch.valueChanges.pipe(
 			startWith(''),
@@ -460,22 +482,22 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		// })
 	}
 
-	refreshFormObservables() {
-		this.showClientAutocomplete$ = this.form.controls.shouldAffectAllClients.valueChanges.pipe(map(value => value));
-		this.showAgentAutocomplete$ = this.form.controls.shouldAffectAllAgents.valueChanges.pipe(map(value => value));
-		this.shouldShowDateSelection$ = this.form.controls.Active.valueChanges.pipe(map(value => value === '2'));
+	// refreshFormObservables() {
+	// 	this.showClientAutocomplete$ = this.form.controls.shouldAffectAllClients.valueChanges.pipe(map(value => value));
+	// 	this.showAgentAutocomplete$ = this.form.controls.shouldAffectAllAgents.valueChanges.pipe(map(value => value));
+	// 	this.shouldShowDateSelection$ = this.form.controls.Active.valueChanges.pipe(map(value => value === '2'));
 
-		this.shouldAllowClientSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].clients));
-		this.shouldAllowAgentSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].agents));
-		this.shouldAllowTimeSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].timeSensitive));
-	}
+	// 	this.shouldAllowClientSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].clients));
+	// 	this.shouldAllowAgentSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].agents));
+	// 	this.shouldAllowTimeSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].timeSensitive));
+	// }
 
 	async handleFormSubmit() {
 		console.log(this.form);
 		this.form.markAllAsTouched();
 		if (this.form.invalid) return;
 
-		this._loading.changeLoadingStatuses({ isLoading: true });
+		// this._loading.changeLoadingStatuses({ isLoading: true });
 
 		const { Active, Msg, MsgType, time, Name, agents, clients, shouldAffectAllAgents, shouldAffectAllClients, StartDate, EndDate } = this.form.value;
 
@@ -488,14 +510,21 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			JSON: {},
 		};
 
-		const addDay = (date: Date): Date => {
-			date.setDate(new Date().getDate() + 1);
+		// const addDay = (date: Date): Date => {
+		// 	date.setDate(new Date(date).getDate() + 1);
+		// 	return date;
+		// };
+
+		const setTimeZero = (date: Date): Date => {
+			date.setHours(0);
+			date.setMinutes(0);
+			date.setSeconds(0);
 			return date;
 		};
 
 		if (Active === '2') {
-			const start = typeof StartDate === 'object' ? StartDate.toISOString().slice(0, 10) : StartDate;
-			const end = typeof EndDate === 'object' ? addDay(EndDate).toISOString().slice(0, 10) : EndDate;
+			const start = typeof StartDate === 'object' ? setTimeZero(StartDate).toISOString() : StartDate;
+			const end = typeof EndDate === 'object' ? EndDate.toISOString() : EndDate;
 			alertBody.JSON = { date: { start, end } };
 		}
 
@@ -515,6 +544,9 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		const body: AlertPostBody = { ...alertBody, JSON: JSON.stringify(alertBody.JSON) };
 
 		console.log(body);
+		// this._loading.changeLoadingStatuses({ isLoading: false });
+
+		// return;
 
 		if (this.isEdittingAlert) {
 			await this.handlePatchAlert(this.selectedAlertID, body);
@@ -534,7 +566,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 				this.alertSuccess = true;
 
-				this.allAlerts = this._alert.Alerts = res.recordset;
+				this.allAlerts = this._alert.Alerts = res.recordset.map(al => ({ ...al, JSON: JSON.parse(al.JSON) }));
 				this.form.reset();
 				this.refreshAlerts();
 				localStorage.setItem('Alerts', compress(JSON.stringify(this.allAlerts)));
@@ -558,7 +590,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 					console.log(err);
 					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
 					this.alertSuccess = false;
-					this._loading.changeLoadingStatuses({ isLoading: false });
+					// this._loading.changeLoadingStatuses({ isLoading: false });
 
 					reject();
 				},
@@ -575,7 +607,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				error: err => {
 					console.log(err);
 					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-					this._loading.changeLoadingStatuses({ isLoading: false });
+					// this._loading.changeLoadingStatuses({ isLoading: false });
 					this.alertSuccess = false;
 					reject();
 				},
@@ -596,8 +628,9 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	openNewAlertDrawer(formData: Required<typeof this.form.value> = { ...formDefaultValue, MsgType: this.msgTypes[0].val as MsgType }) {
 		this.showHideFilterPopup(true);
+		this.form.setValue(formData);
 		setTimeout(() => {
-			this.form.setValue(formData);
+			this.form.updateValueAndValidity();
 		}, 0);
 	}
 
@@ -615,16 +648,21 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		const { agents, clients, date, time } = alert.JSON;
 
 		if (agents?.length) {
-			values.agents = agents;
+			values.agents = agents.map(agent => this.allAgentsRecord[agent]);
+			values.shouldAffectAllAgents = false;
+			this.shouldShowAgentAutocomplete$.next(true);
 		}
 
 		if (clients?.length) {
 			values.clients = clients.map(client => this.allClientsRecord[client]);
+			values.shouldAffectAllClients = false;
+			this.shouldShowClientAutocomplete$.next(true);
 		}
 
 		if (date) {
 			values.StartDate = new Date(date.start);
 			values.EndDate = new Date(date.end);
+			this.shouldShowDateSelection$.next(true);
 		}
 
 		if (time) {
@@ -635,7 +673,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.openNewAlertDrawer({ ...values, MsgType: alert.MsgType });
 	}
 
-	async handleAfterHttpRequest(res: ResponseFromExpress<Alert>, resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: any) => void) {
+	async handleAfterHttpRequest(res: ResponseFromExpress<AlertInDatabase>, resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: any) => void) {
 		this._loading.changeLoadingStatuses({ isLoading: false });
 
 		if (res === 'ConnectionError' || res === 'RequestError') {
@@ -649,7 +687,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.selectedAlertID = null;
 		// this.isEdittingAlert = false;
 
-		this.allAlerts = this._alert.Alerts = res.recordset;
+		this.allAlerts = this._alert.Alerts = res.recordset.map(al => ({ ...al, JSON: JSON.parse(al.JSON) }));
 		this.refreshAlerts();
 		localStorage.setItem('Alerts', compress(JSON.stringify(this.allAlerts)));
 		resolve();

@@ -862,17 +862,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 									//--בדיקה לפתיחת מחיר לפי תעודה
 
-									if (this._ss.DocTypeShrion === 4) {
-										for (const product of this.AllProductsSearch) {
-											product.BS = 1;
-										}
-									}
+									// if (this._ss.DocTypeShrion === 4) {
+									// 	for (const product of this.AllProductsSearch) {
+									// 		product.BS = 1;
+									// 	}
+									// }
 
-									if (this._ss.DocTypeShrion === 5) {
-										for (const product of this.AllProductsSearch) {
-											product.BS = 2;
-										}
-									}
+									// if (this._ss.DocTypeShrion === 5) {
+									// 	for (const product of this.AllProductsSearch) {
+									// 		product.BS = 2;
+									// 	}
+									// }
 
 									this._ss.SpecPriceSs = this.AllProductsSearch;
 									this.OnlyRespondVAllProducts = this.AllProductsSearch;
@@ -1229,17 +1229,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 											}
 										}
 
-										if (this._ss.DocTypeShrion === 4) {
-											for (const product of this.AllProductsSearch) {
-												product.BS = 1;
-											}
-										}
+										// if (this._ss.DocTypeShrion === 4) {
+										// 	for (const product of this.AllProductsSearch) {
+										// 		product.BS = 1;
+										// 	}
+										// }
 
-										if (this._ss.DocTypeShrion === 5) {
-											for (const product of this.AllProductsSearch) {
-												product.BS = 2;
-											}
-										}
+										// if (this._ss.DocTypeShrion === 5) {
+										// 	for (const product of this.AllProductsSearch) {
+										// 		product.BS = 2;
+										// 	}
+										// }
 										//--בדיקה לפתיחת מחיר לפי תעודה
 
 										this._ss.SpecPriceSs = this.AllProductsSearch;
@@ -1544,17 +1544,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 							//--בדיקה לפתיחת מחיר לפי תעודה
 
-							if (this._ss.DocTypeShrion === 4) {
-								for (const product of this.AllProductsSearch) {
-									product.BS = 1;
-								}
-							}
+							// if (this._ss.DocTypeShrion === 4) {
+							// 	for (const product of this.AllProductsSearch) {
+							// 		product.BS = 1;
+							// 	}
+							// }
 
-							if (this._ss.DocTypeShrion === 5) {
-								for (const product of this.AllProductsSearch) {
-									product.BS = 2;
-								}
-							}
+							// if (this._ss.DocTypeShrion === 5) {
+							// 	for (const product of this.AllProductsSearch) {
+							// 		product.BS = 2;
+							// 	}
+							// }
 
 							this._ss.SpecPriceSs = this.AllProductsSearch;
 							this.OnlyRespondVAllProducts = this.AllProductsSearch;
@@ -1836,17 +1836,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 				//--בדיקה לפתיחת מחיר לפי תעודה
 
-				if (this._ss.DocTypeShrion === 4) {
-					for (const product of this.AllProductsSearch) {
-						product.BS = 1;
-					}
-				}
+				// if (this._ss.DocTypeShrion === 4) {
+				// 	for (const product of this.AllProductsSearch) {
+				// 		product.BS = 1;
+				// 	}
+				// }
 
-				if (this._ss.DocTypeShrion === 5) {
-					for (const product of this.AllProductsSearch) {
-						product.BS = 2;
-					}
-				}
+				// if (this._ss.DocTypeShrion === 5) {
+				// 	for (const product of this.AllProductsSearch) {
+				// 		product.BS = 2;
+				// 	}
+				// }
 
 				this._ss.SpecPriceSs = this.AllProductsSearch;
 				this.OnlyRespondVAllProducts = this.AllProductsSearch;
@@ -2539,6 +2539,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
 		this._alert.handleAlertLogic(MsgType.moveToTeudaScreen);
+		this._alert.handleAlertLogic(MsgType.moveToTeudaScreenFromHour);
 
 		this.router.navigate(['teuda']);
 	}
@@ -5753,6 +5754,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (this._ss.CustomerInformation.ShowFileDownload === '1' && value && this.picname) {
 			this.doesImageExistInFolder(this.picname);
+		}
+
+		if (!value) {
+			this.doesImageExist = '';
 		}
 
 		this.GeneralFunction();

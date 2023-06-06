@@ -362,7 +362,7 @@
 				<div class="popup" *ngIf="showProductDetailPopup && windowWidth < 768" style="z-index: 555">
 					<div class="overlay"></div>
 					<div class="product-detail-popup popup__content">
-						<div class="popup__close" (click)="doesImageExist = ''; showHideProductDetailPopup(false)"></div>
+						<div class="popup__close" (click)="showHideProductDetailPopup(false)"></div>
 						<div class="product-detail__wrapper" *ngFor="let ap of testpop; let i = index">
 							<div class="product-detail__item" [ngClass]="{ 'main-background secondary-color': isAlternativeColors }">
 								<div
@@ -490,7 +490,7 @@
 																[placeholder]="ap.TeudaPackQuantity"
 																[attr.id]="'Arizot' + ap.ProductId"
 																formControlName="Arizot"
-																(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+																(keyup.enter)="showHideProductDetailPopup(false)"
 																[attr.disabled]="shouldOverrideAgentProductQuantities ? null : ap.qt === 1 || ap.qt === 3 || null"
 																style="font-size: 15px; font-weight: bold; border: #38d88b solid 1px; width: 50px"
 															/>
@@ -508,7 +508,7 @@
 																[placeholder]="ap.TeudaQuantity"
 																[attr.id]="'Yehidot' + ap.ProductId"
 																formControlName="Yehidot"
-																(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+																(keyup.enter)="showHideProductDetailPopup(false)"
 																[attr.disabled]="shouldOverrideAgentProductQuantities ? null : ap.qt === 1 || ap.qt === 2 || null"
 																style="font-size: 15px; font-weight: bold; border: #38d88b solid 1px; width: 50px"
 															/>
@@ -522,7 +522,7 @@
 																type="number"
 																[placeholder]="ap.ItemPack"
 																formControlName="ItemPackInput"
-																(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+																(keyup.enter)="showHideProductDetailPopup(false)"
 																style="font-size: 15px; width: 50px"
 																maxlength="99"
 															/>
@@ -590,7 +590,7 @@
 																placeholder="{{ ap.basePriceInputted || ap.basePrice || ap.ShowPrice || 0 | toNormalNumber }}"
 																formControlName="ChangeBasePrice"
 																id="ChangeBasePrice{{ ap.ProductId }}"
-																(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+																(keyup.enter)="showHideProductDetailPopup(false)"
 																style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 																[attr.disabled]="
 																	shouldOverrideAgentProductQuantities ? null : shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs ? true : ap.BP === 1 || null
@@ -637,7 +637,7 @@
 															formControlName="ChangePrice"
 															id="ChangePrice{{ ap.ProductId }}"
 															style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+															(keyup.enter)="showHideProductDetailPopup(false)"
 															[attr.disabled]="
 																shouldOverrideAgentProductQuantities ? null : shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs ? true : ap.BP === 1 || null
 															"
@@ -655,7 +655,7 @@
 															placeholder="{{ ap.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
 															formControlName="ChangeDiscount"
 															id="ChangeDiscount{{ ap.ProductId }}"
-															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+															(keyup.enter)="showHideProductDetailPopup(false)"
 															style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
 															[attr.disabled]="
 																shouldOverrideAgentProductQuantities ? null : shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs ? true : ap.BD === 1 || null
@@ -674,7 +674,7 @@
 															formControlName="Bonus"
 															id="Bonusqty{{ ap.ProductId }}"
 															style="width: 70px; height: 30px; font-size: 15px; margin-left: 2px"
-															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+															(keyup.enter)="showHideProductDetailPopup(false)"
 															[attr.disabled]="shouldOverrideAgentProductQuantities ? null : shouldDisableChangingInputs ? true : ap.BB === 1 || null"
 														/>
 													</form>
@@ -712,7 +712,7 @@
 														type="text"
 														placeholder="{{ ap.Heara }}"
 														formControlName="HearaForProduct"
-														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+														(keyup.enter)="showHideProductDetailPopup(false)"
 														style="font-size: 15px"
 														maxlength="99"
 													/>
@@ -728,7 +728,7 @@
                   </div> -->
 									<div
 										class="product-detail__item-image image"
-										(click)="doesImageExist = ''; showHideProductDetailPopup(false)"
+										(click)="showHideProductDetailPopup(false)"
 										style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
 									>
 										<img
@@ -845,7 +845,7 @@
 				<div class="popup" *ngIf="showProductDetailPopup && windowWidth >= 768" style="z-index: 555">
 					<div class="overlay"></div>
 					<div class="product-detail-popup popup__content">
-						<div class="popup__close" (click)="doesImageExist = ''; showHideProductDetailPopup(false)" style="width: 30px; height: 30px; background-color: black"></div>
+						<div class="popup__close" (click)="showHideProductDetailPopup(false)" style="width: 30px; height: 30px; background-color: black"></div>
 						<div class="product-detail__wrapper" *ngFor="let ap of testpop; let i = index" #mainap>
 							<div class="product-detail__item" [ngClass]="{ 'main-background secondary-color': isAlternativeColors }">
 								<div
@@ -972,7 +972,7 @@
 																min="0"
 																placeholder="{{ ap.TeudaPackQuantity }}"
 																id="Arizot{{ ap.ProductId }}"
-																(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+																(keyup.enter)="showHideProductDetailPopup(false)"
 																formControlName="Arizot"
 																[attr.disabled]="shouldOverrideAgentProductQuantities ? null : ap.qt === 1 || ap.qt === 3 || null"
 																style="font-size: 23px; font-weight: bold; border: #38d88b solid 1px; width: 70px; height: 30px"
@@ -991,7 +991,7 @@
 																placeholder="{{ ap.TeudaQuantity }}"
 																id="Yehidot{{ ap.ProductId }}"
 																formControlName="Yehidot"
-																(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+																(keyup.enter)="showHideProductDetailPopup(false)"
 																style="font-size: 23px; font-weight: bold; border: #38d88b solid 1px; width: 70px; height: 30px"
 																[attr.disabled]="shouldOverrideAgentProductQuantities ? null : ap.qt === 1 || ap.qt === 2 || null"
 															/>
@@ -1005,7 +1005,7 @@
 																type="number"
 																placeholder="{{ ap.ItemPack }}"
 																formControlName="ItemPackInput"
-																(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+																(keyup.enter)="showHideProductDetailPopup(false)"
 																style="font-size: 25px; width: 80px"
 																maxlength="99"
 															/>
@@ -1071,7 +1071,7 @@
 																placeholder="{{ ap.basePriceInputted || ap.basePrice || ap.ShowPrice || 0 | toNormalNumber }}"
 																formControlName="ChangeBasePrice"
 																id="ChangeBasePrice{{ ap.ProductId }}"
-																(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+																(keyup.enter)="showHideProductDetailPopup(false)"
 																style="width: 100px !important; height: 40px; margin-left: 2px"
 																[attr.disabled]="
 																	shouldOverrideAgentProductQuantities ? null : shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs ? true : ap.BP === 1 || null
@@ -1115,7 +1115,7 @@
 														<input
 															type="number"
 															placeholder="{{ (alternativeProductCalculations ? ap.NetPrice : ap.Price) | number : '1.0-2' : 'en-US' }}"
-															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+															(keyup.enter)="showHideProductDetailPopup(false)"
 															formControlName="ChangePrice"
 															id="ChangePrice{{ ap.ProductId }}"
 															style="width: 100px !important; height: 40px; margin-left: 2px"
@@ -1134,7 +1134,7 @@
 														<input
 															type="number"
 															placeholder="{{ ap.ChangeDiscount | number : '1.0-2' : 'en-US' }}"
-															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+															(keyup.enter)="showHideProductDetailPopup(false)"
 															formControlName="ChangeDiscount"
 															id="ChangeDiscount{{ ap.ProductId }}"
 															style="width: 100px; height: 40px; margin-left: 2px"
@@ -1154,7 +1154,7 @@
 															[placeholder]="ap.TeudaBonusQuantity"
 															formControlName="Bonus"
 															id="Bonusqty{{ ap.ProductId }}"
-															(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+															(keyup.enter)="showHideProductDetailPopup(false)"
 															style="width: 100px; height: 40px; margin-left: 2px"
 															[attr.disabled]="shouldOverrideAgentProductQuantities ? null : shouldDisableChangingInputs ? true : ap.BB === 1 || null"
 														/>
@@ -1197,7 +1197,7 @@
 														type="text"
 														placeholder="{{ ap.Heara }}"
 														formControlName="HearaForProduct"
-														(keyup.enter)="doesImageExist = ''; showHideProductDetailPopup(false)"
+														(keyup.enter)="showHideProductDetailPopup(false)"
 														style="font-size: 20px; height: 30px"
 														maxlength="99"
 													/>
@@ -1208,7 +1208,7 @@
 
 									<div
 										class="product-detail__item-image image"
-										(click)="doesImageExist = ''; showHideProductDetailPopup(false)"
+										(click)="showHideProductDetailPopup(false)"
 										style="height: 350px; max-width: 100%; margin: auto; display: flex; justify-content: center"
 									>
 										<img

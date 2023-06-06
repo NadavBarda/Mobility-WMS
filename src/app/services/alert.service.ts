@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { compress, decompress } from 'lz-string';
-import { Alert, MsgType } from '../Interfaces/alerts';
+import { Alert, MsgType, MsgTypeOptions } from '../Interfaces/alerts';
+import { IsAlertActivePipe } from '../Pipes/is-alert-active.pipe';
 import { StoreService } from './store.service';
 import { UtilService } from './util.service';
 
@@ -13,10 +14,13 @@ const emptyArrayCompressed = compress(JSON.stringify(new Array()));
 export class AlertService {
 	Alerts: Alert[] = [];
 
-	hasAlreadyAlertedAfterMorningDataLoad = (localStorage['alerted'] && JSON.parse(localStorage['alerted'])) || false;
+	hasAlreadyAlertedOnceToday = (localStorage['alerted'] && JSON.parse(localStorage['alerted'])) || false;
+
+	isAlertActive = new IsAlertActivePipe().transform;
 
 	constructor(private _util: UtilService, private _ss: StoreService) {
 		this.Alerts = JSON.parse(decompress(localStorage.getItem('Alerts') || emptyArrayCompressed));
+		console.log(this.Alerts);
 	}
 
 	handleAlertLogic(type: MsgType) {
@@ -26,26 +30,48 @@ export class AlertService {
 	}
 
 	private handleFilterAndSendToAlert(filterBy: MsgType) {
-		if (this.hasAlreadyAlertedAfterMorningDataLoad && filterBy === MsgType.afterUpdateLocal) return;
-		const filtered = this.Alerts.filter(al => al.MsgType === filterBy && al.Active === '0');
+		if (this.hasAlreadyAlertedOnceToday && MsgTypeOptions[filterBy].onlyOnce) return;
 
-		if (filtered.length) {
-			if (filterBy === MsgType.enterProductsFromHour) {
-				const onlyFromThisHourAndUp = filtered.filter(alert => alert.Extra1 && +alert.Extra1.slice(0, 2) <= new Date().getHours() && +alert.Extra1.slice(3, 5) <= new Date().getMinutes());
-				console.log({ onlyFromThisHourAndUp });
-				if (onlyFromThisHourAndUp.length) {
-					this._util.alertJoinedArrayContent(onlyFromThisHourAndUp);
-					return;
-				}
-			}
-			this._util.alertJoinedArrayContent(filtered);
+		let filtered = this.Alerts.filter(al => al.MsgType === filterBy && this.isAlertActive(al.Active, al.JSON.date?.start, al.JSON.date?.end));
 
-			if (filterBy === MsgType.afterUpdateLocal) {
-				// this.Alerts = this.Alerts.filter(al => al.MsgType !== filterBy);
-				localStorage.setItem('alerted', 'true');
-				this.hasAlreadyAlertedAfterMorningDataLoad = true;
-				localStorage.setItem('Alerts', compress(JSON.stringify(this.Alerts)));
-			}
+		if (MsgTypeOptions[filterBy].clients && this._ss.OneClientInfo?.ClientId) {
+			const { ClientId } = this._ss.OneClientInfo;
+
+			filtered = filtered.filter(al => {
+				if (!al.JSON.clients?.length) return true;
+
+				return al.JSON.clients.includes(ClientId);
+			});
+		}
+
+		if (MsgTypeOptions[filterBy].agents && this._ss.AgentIdConnected) {
+			const agentid = this._ss.AgentIdConnected;
+
+			filtered = filtered.filter(al => {
+				if (!al.JSON.agents?.length) return true;
+
+				return al.JSON.agents.includes(agentid);
+			});
+		}
+
+		if (!filtered.length) return;
+
+		if (MsgTypeOptions[filterBy].timeSensitive) {
+			console.log({ filtered });
+			const onlyFromThisHourAndUp = filtered.filter(
+				alert =>
+					alert.JSON.time &&
+					(+alert.JSON.time.slice(0, 2) < new Date().getHours() || (+alert.JSON.time.slice(3, 5) <= new Date().getMinutes() && +alert.JSON.time.slice(0, 2) === new Date().getHours())),
+			);
+			if (!onlyFromThisHourAndUp.length) return;
+			filtered = onlyFromThisHourAndUp;
+		}
+		this._util.alertJoinedArrayContent(filtered);
+
+		if (MsgTypeOptions[filterBy].onlyOnce) {
+			localStorage.setItem('alerted', 'true');
+			this.hasAlreadyAlertedOnceToday = true;
+			localStorage.setItem('Alerts', compress(JSON.stringify(this.Alerts)));
 		}
 	}
 
@@ -54,7 +80,7 @@ export class AlertService {
 			next: res => {
 				if (res === 'ConnectionError' || res === 'RequestError') return null;
 
-				this.Alerts = res.recordset;
+				this.Alerts = res.recordset.map(alert => ({ ...alert, JSON: JSON.parse(alert.JSON) }));
 				return this.Alerts;
 			},
 		});

@@ -790,8 +790,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.subscribe({
 							next: res => {
 								if (res !== 'ConnectionError' && res !== 'RequestError') {
-									localStorage.setItem('Alerts', compress(JSON.stringify(res.recordset)));
-									this._alert.Alerts = res.recordset;
+									this._alert.Alerts = res.recordset.map(alert => ({ ...alert, JSON: typeof alert.JSON === 'string' ? JSON.parse(alert.JSON) : alert.JSON }));
+									localStorage.setItem('Alerts', compress(JSON.stringify(this._alert.Alerts)));
 								}
 
 								resolve();
