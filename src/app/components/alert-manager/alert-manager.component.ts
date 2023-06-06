@@ -49,7 +49,15 @@ type ArrayValues = 'agents' | 'clients';
 	styleUrls: ['./alert-manager.component.scss'],
 })
 export class AlertManagerComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _date: DateAdapter<any, 'he-il'>, private _snackBar: MatSnackBar, public _alert: AlertService, public _loading: LoadingService) { }
+	constructor(
+		public _ss: StoreService,
+		private router: Router,
+		private _fb: FormBuilder,
+		public _date: DateAdapter<any, 'he-il'>,
+		private _snackBar: MatSnackBar,
+		public _alert: AlertService,
+		public _loading: LoadingService,
+	) {}
 
 	allAlerts: Alert[] = this._alert.Alerts;
 	allAlerts$ = new BehaviorSubject<Alert[]>(this.allAlerts);
@@ -73,7 +81,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	allClients: AllClients[] = [];
 	allClients$ = new Observable<AllClients[]>();
-	allClientsRecord:Record<string, AllClients> = {}
+	allClientsRecord: Record<string, AllClients> = {};
 
 	allAgents: Users[] = [];
 	allAgents$ = new Observable<Users[]>();
@@ -133,7 +141,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	// selectedAllocationProduct = new FormControl<Product | string>('');
 
 	ngOnInit(): void {
-
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation')) {
@@ -162,10 +169,10 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		}
 
 		this.allClients = JSON.parse(decompress(clients));
-		this.allClientsRecord = this.allClients.reduce((p,c)=>{
+		this.allClientsRecord = this.allClients.reduce((p, c) => {
 			p[c.ClientId] = c;
-			return p
-		},{})
+			return p;
+		}, {});
 
 		this.setFormInteractivity();
 
@@ -301,15 +308,14 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	}
 
 	refreshAlerts() {
-		this._loading.changeLoadingStatuses({ isLoading: true })
+		this._loading.changeLoadingStatuses({ isLoading: true });
 
-		this.allAlerts = this.allAlerts.map(alert => ({ ...alert, JSON: typeof alert.JSON === 'string' ? JSON.parse(alert.JSON) : alert.JSON }))
+		this.allAlerts = this.allAlerts.map(alert => ({ ...alert, JSON: typeof alert.JSON === 'string' ? JSON.parse(alert.JSON) : alert.JSON }));
 
 		this.allAlerts$.next(this.allAlerts);
 
 		console.log(this.allAlerts);
-		this._loading.changeLoadingStatuses({ isLoading: false })
-
+		this._loading.changeLoadingStatuses({ isLoading: false });
 	}
 
 	// handleCloseProductsPopup() {
@@ -469,7 +475,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.form.markAllAsTouched();
 		if (this.form.invalid) return;
 
-		this._loading.changeLoadingStatuses({ isLoading: true })
+		this._loading.changeLoadingStatuses({ isLoading: true });
 
 		const { Active, Msg, MsgType, time, Name, agents, clients, shouldAffectAllAgents, shouldAffectAllClients, StartDate, EndDate } = this.form.value;
 
@@ -483,9 +489,9 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		};
 
 		const addDay = (date: Date): Date => {
-			date.setDate(new Date().getDate() + 1)
-			return date
-		}
+			date.setDate(new Date().getDate() + 1);
+			return date;
+		};
 
 		if (Active === '2') {
 			const start = typeof StartDate === 'object' ? StartDate.toISOString().slice(0, 10) : StartDate;
@@ -511,13 +517,13 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		console.log(body);
 
 		if (this.isEdittingAlert) {
-			await this.handlePatchAlert(this.selectedAlertID, body)
+			await this.handlePatchAlert(this.selectedAlertID, body);
 			return;
 		}
 
 		this._ss.postNewAlert(body).subscribe({
 			next: res => {
-				this._loading.changeLoadingStatuses({ isLoading: false })
+				this._loading.changeLoadingStatuses({ isLoading: false });
 
 				if (res === 'ConnectionError' || res === 'RequestError') {
 					console.log(res);
@@ -536,7 +542,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			error: err => {
 				console.log(err);
 				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-				this._loading.changeLoadingStatuses({ isLoading: false })
+				this._loading.changeLoadingStatuses({ isLoading: false });
 				this.alertSuccess = false;
 			},
 		});
@@ -552,7 +558,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 					console.log(err);
 					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
 					this.alertSuccess = false;
-					this._loading.changeLoadingStatuses({ isLoading: false })
+					this._loading.changeLoadingStatuses({ isLoading: false });
 
 					reject();
 				},
@@ -569,7 +575,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				error: err => {
 					console.log(err);
 					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-					this._loading.changeLoadingStatuses({ isLoading: false })
+					this._loading.changeLoadingStatuses({ isLoading: false });
 					this.alertSuccess = false;
 					reject();
 				},
@@ -588,10 +594,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.form.controls.EndDate.setValue(date);
 	}
 
-	openEditPopup() {
-		this.isAlertDrawerOpen = this.isEdittingAlert = true;
-	}
-
 	openNewAlertDrawer(formData: Required<typeof this.form.value> = { ...formDefaultValue, MsgType: this.msgTypes[0].val as MsgType }) {
 		this.showHideFilterPopup(true);
 		setTimeout(() => {
@@ -601,42 +603,40 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	handleEditAlert(alert: Alert) {
 		this.isEdittingAlert = true;
-		this.selectedAlertID = alert.ID
+		this.selectedAlertID = alert.ID;
 
-		const values = structuredClone(formDefaultValue)
-		const alertObject = structuredClone(alert)
+		const values = structuredClone(formDefaultValue);
+		const alertObject = structuredClone(alert);
 
-		values.Name = alertObject.Name
-		values.Active = alertObject.Active
-		values.Msg = alertObject.Msg
+		values.Name = alertObject.Name;
+		values.Active = alertObject.Active;
+		values.Msg = alertObject.Msg;
 
-		const { agents, clients, date, time } = alert.JSON
+		const { agents, clients, date, time } = alert.JSON;
 
 		if (agents?.length) {
-			values.agents = agents
+			values.agents = agents;
 		}
 
 		if (clients?.length) {
-			values.clients = clients.map(client => this.allClientsRecord[client])
+			values.clients = clients.map(client => this.allClientsRecord[client]);
 		}
-
 
 		if (date) {
-			values.StartDate = new Date(date.start)
-			values.EndDate = new Date(date.end)
+			values.StartDate = new Date(date.start);
+			values.EndDate = new Date(date.end);
 		}
 
-		if (time){
+		if (time) {
 			values.time = time;
 		}
 
-
 		console.log({ alertObject, id: this.selectedAlertID });
-		this.openNewAlertDrawer({ ...values, MsgType: alert.MsgType })
+		this.openNewAlertDrawer({ ...values, MsgType: alert.MsgType });
 	}
 
 	async handleAfterHttpRequest(res: ResponseFromExpress<Alert>, resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: any) => void) {
-		this._loading.changeLoadingStatuses({ isLoading: false })
+		this._loading.changeLoadingStatuses({ isLoading: false });
 
 		if (res === 'ConnectionError' || res === 'RequestError') {
 			console.log(res);
@@ -647,7 +647,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.alertSuccess = true;
 
 		this.selectedAlertID = null;
-		this.isEdittingAlert = false;
+		// this.isEdittingAlert = false;
 
 		this.allAlerts = this._alert.Alerts = res.recordset;
 		this.refreshAlerts();
@@ -677,7 +677,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				e.source.buttonToggleGroup.value = newStatus;
 				msg = 'סטטוס התראה הוחלף בהצלחה';
 				this.alertSuccess = false;
-			} catch (error) { }
+			} catch (error) {}
 		}
 
 		if (action === 'delete' && !(e instanceof MatButtonToggleChange)) {
@@ -685,7 +685,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				await this.handleDeleteAlert(alertID);
 				msg = 'התראה נמחקה בהצלחה';
 				this.alertSuccess = false;
-			} catch (error) { }
+			} catch (error) {}
 		}
 
 		if (action === 'patch-msg' && !(e instanceof MatButtonToggleChange)) {
@@ -704,7 +704,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				this.alertSuccess = false;
 
 				msg = 'מלל התראה הוחלף בהצלחה';
-			} catch (error) { }
+			} catch (error) {}
 		}
 
 		this._snackBar.open(msg, undefined, {

@@ -1456,6 +1456,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 		this._ss.ClientForRETURN = ClientId;
 
+		console.log(this.DocTypePerClient);
+
 		if (this.DocTypePerClient.length === 1) {
 			this.MoveToProductsOrderType(
 				this.DocTypePerClient[0].DocType,
