@@ -140,7 +140,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 			this.Loading = true;
 
-			if (this._ss.CustomerInformation.YaadClients === '1') {
+			if (this._ss.CustomerInformation.YaadClients === '1' || this._ss.CustomerInformation.YaadClients === '2') {
 				this.hasYaad = true;
 			}
 
@@ -330,6 +330,12 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 				console.log({ agents: this.agentsSet });
 
+				for (const b of this.BizoimSwitch) {
+					if (b.Tot && b.Yaad1) {
+						b.advancementPercentage = (b.Tot / b.Yaad1) * 100;
+					}
+				}
+
 				this.Loading = false;
 
 				this.agents = this.agents.filter(ag => this.agentsSet.has(ag.id));
@@ -361,6 +367,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 			if (body.recordset?.length) {
 				this.BizoimEach = body.recordset;
+
+				console.log(this.BizoimEach);
 
 				this.refreshSubjects('bizoimEach');
 				return;
@@ -398,8 +406,6 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 			if (mode === 'bizoim') {
 				this.bizoimTotal$.next(this.Bizoim.reduce((p, c) => p + c.Tot, 0));
 				this.bizoimAverage$.next(this.Bizoim.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length);
-				console.log(this.Bizoim);
-
 				return;
 			}
 
@@ -570,7 +576,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		if (this._ss.CustomerInformation.YaadClients === '1') {
+		if (this._ss.CustomerInformation.YaadClients === '1' || this._ss.CustomerInformation.YaadClients === '2') {
 			const sendAgent = this.hasYaad ? AgentId : undefined;
 			this._ss.EachClientDohotYearWithYaad(ClientId, Company, Year, sendAgent).subscribe({
 				next: (res: any) => {

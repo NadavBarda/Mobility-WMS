@@ -138,8 +138,7 @@ export class DohmechiraComponent implements OnInit {
 				this.AllClientsSearch = this.AllClients = this.AllClientsSearch.map(cls => ({
 					...cls,
 					numOfProductsPurchased: obj[cls.ClientId]?.products || 0,
-				}))
-				.filter(cls=>cls.numOfProductsPurchased)
+				})).filter(cls => cls.numOfProductsPurchased);
 			},
 		});
 	}
@@ -251,7 +250,7 @@ export class DohmechiraComponent implements OnInit {
 				next: (res: any) => {
 					this.loading = false;
 					if (res.recordset.length) {
-						this.AllProductsSearch = this.AllProducts = res.recordset
+						this.AllProductsSearch = this.AllProducts = res.recordset;
 						this.longestProductId = Math.max(this.longestProductId, ...this.AllProducts.map(prd => prd.ProductId.length));
 
 						console.log({ longest: this.longestProductId });
@@ -279,7 +278,7 @@ export class DohmechiraComponent implements OnInit {
 
 					for (let y = 0; y < this.ProductsNumOfTimes.length; y++) {
 						if (this.AllProductsSearch[x].ProductId === this.ProductsNumOfTimes[y].ProductId && this.ProductsNumOfTimes[y].NumOfTimes) {
-							this.AllProducts.push(this.ProductsNumOfTimes[y])
+							this.AllProducts.push(this.ProductsNumOfTimes[y]);
 						}
 					}
 				}
@@ -289,7 +288,6 @@ export class DohmechiraComponent implements OnInit {
 
 				this.loading = false;
 				this.hasUpdatedChart = false;
-
 			},
 			error: err => {
 				alert('לא ניתן להביא נתונים');

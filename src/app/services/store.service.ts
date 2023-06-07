@@ -13,17 +13,15 @@ import { Invoices } from '../Interfaces/invoices';
 import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
 import { specialPostBody, specialPatchBodyEdit, Special } from './../Interfaces/special';
 import { GroupSales } from '../components/group-sales-all/GroupSales';
-import { ClientGoals } from '../Interfaces/goals';
+import { ClientGoals, ClientGoalsYearly } from '../Interfaces/goals';
 import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
-import { AdminTypes, LoginUser, Users } from '../Interfaces/users';
+import { AdminTypes, LoginUser, Submanagers, Users } from '../Interfaces/users';
 import { Alert, AlertInDatabase, AlertPostBody } from '../Interfaces/alerts';
 import { AllProducts, AllDocTypes, AllProductsPricess, ShirionProducts, AllDebts } from '../Interfaces/SQL-morning-responses';
-import { SQLResponse } from '../Interfaces/sqlresponse';
-import { SQLError } from '../Interfaces/sqlerror';
+import { SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
 import { CustomerInformationMobility } from '../Interfaces/customer-information-mobility';
 import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
-import { Submanagers } from '../Interfaces/submanagers';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate } from '../Interfaces/reports';
 
@@ -91,7 +89,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V634.6';
+	VersionNumber = 'V634.7';
 
 	SaveTeudotDohot = null;
 
@@ -247,7 +245,6 @@ export class StoreService {
 		//
 		// return this.http.get("https://webclient.mobilityltd.net:3000"+'/mobility/custinfo/'+CustomerNumber)
 	}
-	//==============================================================================================================================================>
 
 	//Login User (1) ---> (התחברות למערכת)
 
@@ -259,8 +256,6 @@ export class StoreService {
 		return this.get(`mobil/user/logindisconnected/${UserName}`);
 	}
 
-	//==============================================================================================================================================>
-
 	//changed logged CONNECT (2) ---> ( שינוי התחברות ל 1 )
 
 	UpdateUserLoggedConnect(body) {
@@ -269,8 +264,6 @@ export class StoreService {
 			responseType: 'text',
 		});
 	}
-
-	//==============================================================================================================================================>
 
 	//changed logged DISCONNECT (3) ---> ( שינוי התחברות ל 0 )
 
@@ -290,15 +283,11 @@ export class StoreService {
 		});
 	}
 
-	//==============================================================================================================================================>
-
 	//GetAllClients (4) ---> (כל הלקוחות)
 
 	GetAllClients(agent = this.AgentIdConnected) {
 		return this.get<Object>(`mobil/user/clients/${agent}`);
 	}
-
-	//==============================================================================================================================================>
 
 	//GetAllProducts (5) ---> (מוצרים לפתיחה על הדף)
 
@@ -310,56 +299,45 @@ export class StoreService {
 		return this.get<AllProductsPricess>(`mobil/user/allproductspricessnew/${this.AgentIdConnected}`);
 	}
 
-	//==============================================================================================================================================>
-
 	//GetAllProducts (6) ---> (כל המוצרים לאחר סינון)
 
-	GetVCust() {
-		const client = encodeURIComponent(this.OneClientInfo.ClientId);
-		const agent = this.AgentIdConnected;
+	// GetVCust() {
+	// 	const client = encodeURIComponent(this.OneClientInfo.ClientId);
+	// 	const agent = this.AgentIdConnected;
 
-		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/client/productsbyuser/${client}/${agent}`);
-	}
-	//==============================================================================================================================================>
+	// 	return this.http.get(`${this.CustomerInformation.CustServer}/mobil/client/productsbyuser/${client}/${agent}`);
+	// }
 
 	//GetAllProductsByNumberOfTimes (7) ---> (תדירות)
 
-	GetAllProductsnumoftimes() {
-		const client = encodeURIComponent(this.OneClientInfo.ClientId);
-		const agent = this.AgentIdConnected;
+	// GetAllProductsnumoftimes() {
+	// 	const client = encodeURIComponent(this.OneClientInfo.ClientId);
+	// 	const agent = this.AgentIdConnected;
 
-		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/products/byclientid/numoftimes/${client}/${agent}/${this.OneClientInfo.company}`);
-	}
-
-	//==============================================================================================================================================>
+	// 	return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/products/byclientid/numoftimes/${client}/${agent}/${this.OneClientInfo.company}`);
+	// }
 
 	//GetAllProductsByDocCreateDate (8) ---> (היסטוריה)
 
-	GetAllProductsdoccreatedate() {
-		const client = encodeURIComponent(this.OneClientInfo.ClientId);
+	// GetAllProductsdoccreatedate() {
+	// 	const client = encodeURIComponent(this.OneClientInfo.ClientId);
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/doccreatedate/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
-	}
-
-	//==============================================================================================================================================>
+	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/doccreatedate/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
+	// }
 
 	//GetAllProductsByErp (9)  ---> (מוצרים חדשים)
 
-	GetAllProductserp() {
-		const client = encodeURIComponent(this.OneClientInfo.ClientId);
+	// GetAllProductserp() {
+	// 	const client = encodeURIComponent(this.OneClientInfo.ClientId);
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/erp/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
-	}
-
-	//==============================================================================================================================================>
+	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/erp/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
+	// }
 
 	//GetllDocsType (10) ---> (סוגי תעודות)
 
-	GetDocsType() {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/docstype');
-	}
-
-	//==============================================================================================================================================>
+	// GetDocsType() {
+	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/docstype');
+	// }
 
 	//GetAllClientChoosenDebt (11) ---> (טבלת מספר תעודות חובות)
 
@@ -372,8 +350,6 @@ export class StoreService {
 	GetAllClientsInfoDebt() {
 		return this.get<AllDebts>('mobil/user/clients/all/debt/' + this.AgentIdConnected);
 	}
-
-	//==============================================================================================================================================>
 
 	//GetAllClientChoosenDebtEachDebt (12) ---> (טבלת חוב לכל תעודת חוב לפי מספר תעודה)
 
@@ -391,8 +367,6 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/clients/one/debt/teuda/' + ClientId + '/' + DocDocNum + '/' + agent + '/' + company, { params });
 	}
 
-	//==============================================================================================================================================>
-
 	//GetAllTeudotForOneClient (13) ---> (כל התעדות)
 
 	GetAllTeudot() {
@@ -401,26 +375,20 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/teudot/' + this.AgentIdConnected + '/' + client);
 	}
 
-	//==============================================================================================================================================>
-
 	//VerifyClientTeudaNumberForOrder (14) ---> (בירור מספר תעודה)
 
-	GetUpdatedNewNumber(number) {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/numbernew/' + number);
-	}
-
-	//==============================================================================================================================================>
+	// GetUpdatedNewNumber(number) {
+	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/numbernew/' + number);
+	// }
 
 	//UpdateClientTeudaNumberPlusOne (15) ---> (שינוי מספר תעודה +1)
 
-	ChangeNumber(body) {
-		return this.http.post(this.CustomerInformation.CustServer + '/mobil/changenumber', body, {
-			headers: { 'Content-type': 'application/json' },
-			responseType: 'text',
-		});
-	}
-
-	//==============================================================================================================================================>
+	// ChangeNumber(body) {
+	// 	return this.http.post(this.CustomerInformation.CustServer + '/mobil/changenumber', body, {
+	// 		headers: { 'Content-type': 'application/json' },
+	// 		responseType: 'text',
+	// 	});
+	// }
 
 	//InsertItemsToTeuda (16) ---> (הכנסת ההזמנה לתעודה)
 
@@ -438,23 +406,17 @@ export class StoreService {
 		});
 	}
 
-	//==============================================================================================================================================>
-
 	//get groups for products(17) ---> (קבלת מחלקות)
 
 	GetGroups() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/productsgroups/' + this.AgentIdConnected);
 	}
 
-	//==============================================================================================================================================>
-
 	//confirmed order(18) ---> ( אישור הזמנה)
 
 	CheckConfirmedOrder(number) {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/confirmedorder/' + number);
 	}
-
-	//==============================================================================================================================================>
 
 	//get spec prices(19) ---> (מחירים מיוחדים)
 
@@ -482,13 +444,11 @@ export class StoreService {
 		return this.http.get<ResponseFromExpress<CustItemSales>>(this.CustomerInformation.CustServer + '/mobil/vcustitemsales-customers/' + ProductId + '/' + this.AgentIdConnected + '/' + company);
 		// http://localhost:1000/mobil/vcustitemsales/98/1
 	}
-	getCustItemSalesProducts(ClientId, company = 1) {
-		ClientId = encodeURIComponent(ClientId);
+	// getCustItemSalesProducts(ClientId, company = 1) {
+	// 	ClientId = encodeURIComponent(ClientId);
 
-		return this.http.get<ResponseFromExpress<CustItemSales>>(this.CustomerInformation.CustServer + '/mobil/vcustitemsales-products/' + ClientId + '/' + this.AgentIdConnected + '/' + company);
-	}
-
-	//==============================================================================================================================================>
+	// 	return this.http.get<ResponseFromExpress<CustItemSales>>(this.CustomerInformation.CustServer + '/mobil/vcustitemsales-products/' + ClientId + '/' + this.AgentIdConnected + '/' + company);
+	// }
 
 	//comments(20) ---> (הערות)
 
@@ -498,29 +458,26 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/productcomments/' + id + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
 	}
 
-	GetHearotPerProductClients(id) {
-		id = encodeURIComponent(id);
+	// GetHearotPerProductClients(id) {
+	// 	id = encodeURIComponent(id);
 
-		const client = encodeURIComponent(this.OneClientInfo.ClientId);
+	// 	const client = encodeURIComponent(this.OneClientInfo.ClientId);
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/productcommentsclients/' + id + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + client);
-	}
+	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/productcommentsclients/' + id + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + client);
+	// }
 
-	//==============================================================================================================================================>
 	//teudot per agent(21) ---> (תעודות לסוכן)
 
-	GetAllTeudotPerAgentReport() {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/agentteudot/' + this.AgentIdConnected);
-	}
+	// GetAllTeudotPerAgentReport() {
+	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/agentteudot/' + this.AgentIdConnected);
+	// }
 
-	//==============================================================================================================================================>
 	//teudot details per agent(22) ---> (  פרטי תעודות לסוכן  )
 
-	GetAllTeudotPerAgentReportDetails() {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/detailsagentteudot/' + this.AgentIdConnected);
-	}
+	// GetAllTeudotPerAgentReportDetails() {
+	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/detailsagentteudot/' + this.AgentIdConnected);
+	// }
 
-	//==============================================================================================================================================>
 	//mivza  per client(23) ---> (    מבצעים  )
 
 	Mivza() {
@@ -529,7 +486,6 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/mivza/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
 		// .pipe(timeout(10000))
 	}
-	//==============================================================================================================================================>
 	//get shirion(24) ---> (שריון)
 
 	GetAllPricesShirion(client = this.OneClientInfo.ClientId) {
@@ -541,7 +497,6 @@ export class StoreService {
 	GetAllPricesShirionAll() {
 		return this.get<ShirionProducts>(`mobil/user/shirionall/${this.AgentIdConnected}`);
 	}
-	//==============================================================================================================================================>
 	//get companys(25) ---> (טבלת חברות)
 
 	GetComppanys() {
@@ -549,9 +504,8 @@ export class StoreService {
 	}
 
 	GetCompaniesWithoutAgent() {
-		return this.http.get<ResponseFromExpress<CompaniesResponse>>(this.CustomerInformation.CustServer + '/mobil/admin/companies/all/');
+		return this.get<CompaniesResponse>('mobil/admin/companies/all');
 	}
-	//==============================================================================================================================================>
 	//get doctypes per client(26) ---> ( סוגי תעודות ללקוח)
 
 	GetDoTypePerClient(ClientId, company) {
@@ -563,7 +517,6 @@ export class StoreService {
 	GetDocTypePerClientAll() {
 		return this.get<AllDocTypes>('mobil/user/doctypesperclientall/' + this.AgentIdConnected);
 	}
-	//==============================================================================================================================================>
 	//get dOPen Checks per client(27) ---> ( צקים פתוחים ללקוח)
 
 	GetAllOpenChecksPerClient() {
@@ -571,13 +524,11 @@ export class StoreService {
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/checks/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
 	}
-	//==============================================================================================================================================>
 	//get dOPen Checks per client(27) ---> ( צקים פתוחים ללקוח)
 
-	GetSpecPricesForSave() {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/specpricesforsave');
-	}
-	//==============================================================================================================================================>
+	// GetSpecPricesForSave() {
+	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/specpricesforsave');
+	// }
 	//mlay refresh  (28) ---> ( רענון מלאי  )
 
 	RefreshMlayService() {
@@ -587,7 +538,6 @@ export class StoreService {
 	RefreshMlayServiceDefault1() {
 		return this.http.get<ResponseFromExpress<MlayRes>>(this.CustomerInformation.CustServer + '/mobil/user/mlay/' + 1);
 	}
-	//==============================================================================================================================================>
 	//Get Historya Parit(29) ---> ( היסטוריה פריט)
 
 	GetAllHistoryaParitClientService(ProductId) {
@@ -597,7 +547,6 @@ export class StoreService {
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/historyaparit/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + ProductId);
 	}
-	//==============================================================================================================================================>
 	//get bizoim(30) ---> (ביצועים סוכן)
 
 	GetBizoim(cm = 1) {
@@ -609,7 +558,6 @@ export class StoreService {
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimmonths/' + ag, { params });
 	}
-	//==============================================================================================================================================>
 	//get bizoim lekohot(31) ---> (  ביצועים לקוחות)
 
 	GetBizoimLekohot() {
@@ -640,7 +588,6 @@ export class StoreService {
 		return this.http.get<ResponseFromExpress<ClientGoals>>(this.CustomerInformation.CustServer + '/mobil/admin/get-goals-clients/' + cm);
 	}
 
-	//==============================================================================================================================================>
 	//get bizoim lekohot each(32) ---> ( כל אחד ביצועים לקוחות)
 
 	EachClientDohot(ClientId, Company, Month, Year, AgentId = this.AgentIdConnected) {
@@ -652,23 +599,21 @@ export class StoreService {
 	EachClientDohotYear(ClientId, Company, Year, AgentId = this.AgentIdConnected) {
 		ClientId = encodeURIComponent(ClientId);
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimeachclientyear/' + ClientId + '/' + AgentId + '/' + Company + '/' + Year);
+		return this.get(`mobil/user/bizoimeachclientyear/${ClientId}/${AgentId}/${Company}/${Year}`);
 	}
 
 	EachClientDohotYearWithYaad(ClientId, Company, Year, AgentId = this.AgentIdConnected) {
 		ClientId = encodeURIComponent(ClientId);
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimeachclientyear/with-yaad/' + ClientId + '/' + AgentId + '/' + Company + '/' + Year);
+		return this.get<ClientGoalsYearly>(`mobil/user/bizoimeachclientyear/with-yaad/${ClientId}/${AgentId}/${Company}/${Year}`);
 	}
 
-	//==============================================================================================================================================>
 	//get one teudat(33) ---> (תעודה אחת)
 
 	GetOneTeudaDohot(number) {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/oneteuda/' + number);
 	}
 
-	//==============================================================================================================================================>
 	//Historya Agent (34) ---> (היסטוריה סוכן)
 
 	GetAllTeudotAgentNew() {
@@ -689,7 +634,6 @@ export class StoreService {
 		);
 	}
 
-	//==============================================================================================================================================>
 	//Historya Agent teuda(35) ---> (היסטוריה סוכן תעודה)
 
 	GetOneTeudaAgentNew(
@@ -707,7 +651,6 @@ export class StoreService {
 		});
 	}
 
-	//==============================================================================================================================================>
 	//changed admin true (36) ---> (הוספת מנהל דשבורד)
 
 	UpdateAdminOn(body) {
@@ -716,7 +659,6 @@ export class StoreService {
 			responseType: 'text',
 		});
 	}
-	//==============================================================================================================================================>
 	//changed admin false (37) ---> ( הורדת מנהל דשבורד)
 
 	UpdateAdminOff(body) {
@@ -725,7 +667,6 @@ export class StoreService {
 			responseType: 'text',
 		});
 	}
-	//==============================================================================================================================================>
 	//changed order status admin (38) ---> ( שינוי סטטוס הזמנה ל 1 )
 
 	ConfirmOrderAdmin(body) {
@@ -734,7 +675,6 @@ export class StoreService {
 			responseType: 'text',
 		});
 	}
-	//==============================================================================================================================================>
 	//bizoim gvia etc (38) ---> ( ביצועים גבייה )
 	GetBizoimGvia() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimgvia/' + this.AgentIdConnected);
@@ -758,7 +698,6 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimmonth/' + agent + '/' + Year + '/' + Month);
 	}
 
-	//==============================================================================================================================================>
 	//admin get sales all agents(40) ---> ( מנהל מכירות כל הסוכנים)
 
 	AdminAgentsSales(agents = []) {
@@ -799,7 +738,6 @@ export class StoreService {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/agent-bizoim-client-month/${mm}/${YY}/${ag}/${cm}`, { params });
 	}
 
-	//==============================================================================================================================================>
 	//Historya Agent (43) ---> (היסטוריה סוכן)
 
 	GetAllTeudotAdmin(Company, agents = []) {
@@ -822,22 +760,17 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory-undelivered/' + Company + '?' + agentsToQuery, obj);
 	}
 
-	//==============================================================================================================================================>
-
-	//==============================================================================================================================================>
 	//itempack (44) ---> ( אריזות )
 	GetPackOptionsService(ProductId) {
 		ProductId = encodeURIComponent(ProductId);
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/itempack/' + ProductId + '/' + this.OneClientInfo.company);
 	}
-	//==============================================================================================================================================>
 	//Main Groups (45) ---> (ראשי מחלקות )
 
 	GetMainGroups() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/maingroups/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
 	}
-	//==============================================================================================================================================>
 	//Second Groups (46) ---> (תת מחלקות )
 
 	SecondGroup(mg) {
@@ -847,13 +780,11 @@ export class StoreService {
 	SecondGroupSecond() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/secondgroupssecond/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
 	}
-	//==============================================================================================================================================>
 	//Second Groups (47) ---> (הזמנות סוכן )
 
 	GetAllOrdersOneAgent() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/getbitzoimorders/' + this.AgentIdConnected);
 	}
-	//==============================================================================================================================================>
 	//ADMIN see agents per days  (48) ---> (הזמנות סוכן מנהל)
 
 	GetAgentsList(agents = []) {
@@ -861,19 +792,16 @@ export class StoreService {
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/adminseetotalagentsperday?' + agentsToQuery);
 	}
-	//==============================================================================================================================================>
 	//ADMIN see agents per days one agent one date  (49) ---> (שלב 2 הזמנות סוכן מנהל)
 
 	GetSpecificAgentAndDayService(ag, td, cm) {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/secondstepadminseetotalagentsperday/' + ag + '/' + td + '/' + cm);
 	}
-	//==============================================================================================================================================>
 	//ADMIN see agents per days one agent one date  (50) ---> (שלב 3 הזמנות סוכן מנהל)
 
 	GetOneAzmanaAgentAdmonDateService(tn) {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/oneazamana/' + tn);
 	}
-	//==============================================================================================================================================>
 	//ADMIN get products (51) ---> (מנהל - מוצרים)
 
 	GetAdminProducts(agents = []) {
@@ -882,7 +810,6 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/admingetproducts?' + agentsToQuery);
 	}
 
-	//==============================================================================================================================================>
 	//ADMIN get numoftimes product - clients (52) ---> ( מנהל - מוצרים - לקוחות)
 
 	GetNumPfTimeAllClientsPerProductService(ProductId, agents = []) {
@@ -892,7 +819,6 @@ export class StoreService {
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/productnumoftimeclients/' + ProductId + '?' + agentsToQuery);
 	}
-	//==============================================================================================================================================>
 	//ADMIN get products teuda (53) ---> (מוצר - תעודה)
 
 	GetProductTeudaService(ProductId, ClientId) {
@@ -902,7 +828,6 @@ export class StoreService {
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/productteudaadmin/' + ProductId + '/' + ClientId);
 	}
-	//==============================================================================================================================================>
 	//ADMIN get products teuda (54) ---> (ביקורים מנהל)
 
 	GetAllReportsAdmin() {
@@ -933,7 +858,6 @@ export class StoreService {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reasons/${this.AgentIdConnected}/${company}`);
 	}
 
-	//==============================================================================================================================================>
 	//InsertItemsToTeuda (57) ---> (הכנסת ההזמנה לתעודה)
 
 	BikorConfirm(body) {
@@ -949,12 +873,10 @@ export class StoreService {
 			responseType: 'text',
 		});
 	}
-	//==============================================================================================================================================>
 	//get Hearot teuda (58) ---> (הערות תעודה)
 	GetHearotForTeuda() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/hearotforteuda');
 	}
-	//==============================================================================================================================================>
 	//get hovot by month and year  (59) ---> ( חובות שנה חודש)
 
 	HovotByMonth(company, clientid) {
@@ -970,7 +892,6 @@ export class StoreService {
 		return this.get<ByDate>(`mobil/reports/debt-by-dates/${mode}/${agent}`, obj);
 	}
 
-	//==============================================================================================================================================>
 	//get Hearot parit (60) ---> (הערות לפריט)
 
 	GetHearotPerProductClick(ProductId) {
@@ -978,20 +899,17 @@ export class StoreService {
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/hearotforparit/' + this.OneClientInfo.company + '/' + this.AgentIdConnected + '/' + ProductId);
 	}
-	//==============================================================================================================================================>
 	//headers type dohot for agent (61) ---> (כותרות דוחות לסוכן)
 
 	DinamicDohotFirst() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/dohotdinamicagentheaders/' + this.AgentIdConnected);
 	}
-	//==============================================================================================================================================>
 	//dohot for agent (62) ---> ( דוחות לסוכן)
 
 	DinamicDohotSecond(repn) {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/dohotdinamicagent/' + this.AgentIdConnected + '/' + repn);
 	}
 
-	//==============================================================================================================================================>
 	//heara select for teuda (63) ---> ( סלקט בערה לתעודה)
 
 	SelectHearot(company = this.OneClientInfo.company) {
@@ -1003,22 +921,18 @@ export class StoreService {
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/SelectHearotsupply/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + client);
 	}
-	//==============================================================================================================================================>
 	//migvan(64) ---> (מגוון)
 	GetMigvanFilterNew() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/migvan/new/' + this.AgentIdConnected);
 	}
-	//==============================================================================================================================================>
 	//prices(65) ---> (מחירונים)
 	GetPricesNew() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/prices/new/' + this.AgentIdConnected);
 	}
-	//==============================================================================================================================================>
 	//prices(66) ---> (מסלולים)
 	GetMaslol() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/maslol/' + this.AgentIdConnected);
 	}
-	//==============================================================================================================================================>
 	// =====> הנחות קבוצתיות לפי חברה
 
 	GetGroupDiscounts() {
@@ -1031,7 +945,6 @@ export class StoreService {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/allProductstoDiscounts/${client}/${this.AgentIdConnected}/${this.OneClientInfo.company}`);
 	}
 
-	//==============================================================================================================================================>
 	//Truck To Teuda(67) ---> (שיוך משאית לתעודה)
 	UpdateTDataOneStringTruck(body) {
 		return this.http.post(this.CustomerInformation.CustServer + '/mobil/TruckToTeuda', body, {
@@ -1047,14 +960,12 @@ export class StoreService {
 			responseType: 'text',
 		});
 	}
-	//==============================================================================================================================================>
 	//Dohot Motzar Lekohot(69) ---> (דוחות מוצר לקוחות)
 
 	GetProductNumPerClients(id) {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/dohotmotzarlekohot/' + id + '/' + this.AgentIdConnected);
 	}
 
-	//==============================================================================================================================================>
 	//Dohot Motzar Lekohot(69) ---> (דוחות מוצר לקוחות)
 
 	AgentsForAdmin() {
@@ -1420,7 +1331,7 @@ export class StoreService {
 	}
 
 	getAdminAgents() {
-		return this.http.get<ResponseFromExpress<Submanagers>>(this.CustomerInformation.CustServer + '/mobil/get-TAdminAgents/?admin=' + this.AgentIdConnected);
+		return this.get<Submanagers>('mobil/get-TAdminAgents/?admin=' + this.AgentIdConnected);
 	}
 
 	GetTeudotEach(TeudaNum) {
@@ -1493,7 +1404,7 @@ export class StoreService {
 
 	//TODO might be shorter to list the secondary color pages
 
-	openMenuAndAnimateButton(btn: HTMLButtonElement) {
+	openMenuAndAnimateButton(btn: HTMLElement) {
 		const currentState = btn.getAttribute('data-state');
 		const isClosed = (currentState ?? 'closed') === 'closed';
 
@@ -1514,13 +1425,8 @@ export class StoreService {
 
 	closeMenu() {
 		if (this.burgerMenu) {
-			this.burgerMenu = !this.burgerMenu;
-			const btn = document.querySelector('.hamburger-button');
-			btn.setAttribute('data-state', 'closed');
-			btn.setAttribute('aria-expanded', 'false');
-			setTimeout(() => {
-				this.headerRelative = this.headerAbsolute = this.burgerMenuNoScroll = false;
-			}, 1000);
+			const btn = document.querySelector('label.toggle') as HTMLLabelElement;
+			btn.click();
 		}
 	}
 

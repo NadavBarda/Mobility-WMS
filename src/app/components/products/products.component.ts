@@ -168,6 +168,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	toNormalNumber = new ToNormalNumberPipe();
 
+	yaadObject = { avg: 0, tot: 0, yaad: 0 };
+
 	// orderProductsMargin = '';
 
 	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
@@ -192,8 +194,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 253.97 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	inlineUnder768Size = this.alternativeInlineView ? 150 : 288;
 	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
-	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74);
+	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74 && this._ss.DocType !== 174);
 	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1';
+	canShowClientYaad = this._ss.CustomerInformation.YaadClients === '2';
 
 	// StoreService Locals
 	HideStock: string = this._ss.CustomerInformation.HideStock;
@@ -383,6 +386,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.isDuplicateOrder = true;
 				this.duplicateOrderTeudaRemark = dup.TeudaRemark;
 			}
+		}
+
+		if (this.canShowClientYaad) {
+			this._ss.EachClientDohotYearWithYaad(this._ss.OneClientInfo.ClientId, this._ss.OneClientInfo.company, new Date().getFullYear()).subscribe({
+				next: res => {
+					if (typeof res !== 'string') {
+						const month = new Date().getMonth() + 1;
+						const yaad = res.recordset.find(r => r.Mm1 === String(month).padStart(2, '0'));
+						if (yaad) {
+							this.yaadObject.tot = yaad.Tot;
+							this.yaadObject.yaad = yaad.Yaad2 || yaad.Yaad1 || 0;
+							this.yaadObject.avg = this.yaadObject.yaad ? yaad.Tot / this.yaadObject.yaad : 0;
+						}
+					}
+				},
+			});
 		}
 
 		this._alert.handleAlertLogic(MsgType.enterProducts);
@@ -2127,8 +2146,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const relevantPriceLists = [...new Set(relevantDiscounts.map(grp => grp.pl))];
 
-		console.log({ relevantDiscounts, relevantPriceLists });
-
 		for (let x = 0; x < this._ss.Mehironim.length; x++) {
 			const shouldGetPriceListAndDiscountFromGroupDiscounts = relevantPriceLists.includes(this._ss.Mehironim[x].pl);
 
@@ -2149,10 +2166,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			acc[product.ProductId] = product;
 			return acc;
 		}, {});
-
-		let counter = 0;
-
-		// console.log({ mehironim: this.FilterMehironim });
 
 		for (const mehiron of this.FilterMehironim) {
 			const product = productHashMap[mehiron.it];
@@ -2179,8 +2192,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			if (!isSameIDGRGroupDiscount) continue;
 
-			counter++;
-
 			//If discount is 0.0001, hack by Yossi to lock pricelist
 			product.ChangeDiscount = product.discount = +Intl.NumberFormat('he-IL', {
 				minimumFractionDigits: 0,
@@ -2194,8 +2205,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			product.NetPrice = product.ChangePrice = product.Price * ((100 - product.ChangeDiscount) / 100);
 			product.passedCustGroup = true;
 		}
-
-		console.log('passed through groupdiscounts: ', counter);
 	}
 
 	CloseProductKmotPop() {
@@ -2335,9 +2344,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		setTimeout(() => {
 			for (let x = 0; x < this.ItemRxtraSanenArray.length; x++) {
-				if (document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1) !== null) {
-					document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1).style.backgroundColor = '#38D88B';
-				}
+				const element = document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1);
+				if (element) element.classList.add('sanen-search-checkbox-active');
 			}
 		}, 150);
 	}
@@ -2368,15 +2376,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (data === undefined) {
 			this.ItemRxtraSanenArray.push({ ItemExtra1: ItemExtra1 });
 
-			if (element) element.style.backgroundColor = '#38D88B';
+			if (element) element.classList.add('sanen-search-checkbox-active');
 		} else {
 			this.ItemRxtraSanenArray.splice(this.ItemRxtraSanenArray.indexOf(this.ItemRxtraSanenArray.find(ob => ob.ItemExtra1 === ItemExtra1)), 1);
 
-			if (element) element.style.backgroundColor = 'white';
+			if (element) element.classList.remove('sanen-search-checkbox-active');
 		}
 
-		if (!this.ItemRxtraSanenArray.length) {
+		if (!this.ItemRxtraSanenArray.some(i => i.ItemExtra1)) {
 			this.AllProducts = this.AllProductsSearch;
+			this.ChoosenSection = 'מוצרים';
 		} else {
 			for (let x = 0; x < this.ItemRxtraSanenArray.length; x++) {
 				for (let y = 0; y < this.AllProductsSearch.length; y++) {
@@ -2392,6 +2401,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		setTimeout(() => {
 			this.GeneralFunction();
 		}, 100);
+	}
+
+	clearSanen() {
+		for (const object of this.ItemRxtraSanenArray) {
+			if (!object.ItemExtra1) continue;
+			const element = document.getElementById(object.ItemExtra1);
+
+			if (element) element.classList.remove('sanen-search-checkbox-active');
+		}
+
+		this.form.controls.ExtraSearch.reset();
+
+		// this.SaveSectionSearch = [];
+		this.ItemExtraOne = this.ItemExtraOneSearch;
+		this.ItemRxtraSanenArray = this.ItemRxtraSanenArray.filter(i => !i.ItemExtra1);
+		this.AllProducts = this.AllProductsSearch;
+		this.ChoosenSection = 'מוצרים';
 	}
 
 	// TODO refactor all search functions into one modular function. No need for 300 lines of the same thing
@@ -2412,8 +2438,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (!searchInputValue) {
 			this.ItemExtraOne = arrayToSearch;
 		}
-
-		console.log('object');
 
 		if (searchInputValue && searchInputValue.length <= 2) {
 			for (let i = 0; i < arrayToSearch.length; i++) {
@@ -2456,6 +2480,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	CloseSanen() {
+		this.form.controls.ExtraSearch.reset('');
+		this.ItemExtraOne = this.ItemExtraOneSearch;
 		this.showSortPopupSanen = false;
 	}
 
@@ -6181,8 +6207,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const ls = localStorage.getItem('DocSpecialProducts');
 
 		const specialDocProductIDs = ls ? JSON.parse(decompress(ls)) : ls;
-
-		console.log({ specialDocProductIDs });
 
 		if (!specialDocProductIDs) return;
 

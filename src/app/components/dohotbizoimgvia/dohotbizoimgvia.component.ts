@@ -7,8 +7,8 @@ import { decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
 import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
-import { SQLResponse } from 'src/app/Interfaces/sqlresponse';
 import { BizoimGviaResponse } from 'src/app/Interfaces/reports';
+import { SQLResponse } from '../../Interfaces/SQL-interfaces';
 
 @Component({
 	selector: 'app-dohotbizoimgvia',

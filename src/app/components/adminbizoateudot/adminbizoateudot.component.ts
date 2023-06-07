@@ -13,8 +13,8 @@ import { BaseComponent } from '../base-component/base.component';
 	styleUrls: ['./adminbizoateudot.component.scss'],
 })
 export class AdminbizoateudotComponent extends BaseComponent implements OnInit, OnDestroy {
-	constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder) {
-		super(_ss);
+	constructor(public router: Router, public _fb: FormBuilder) {
+		super();
 	}
 
 	public AllClients = [];

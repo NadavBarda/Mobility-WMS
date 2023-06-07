@@ -10,7 +10,6 @@ import { AllClients } from 'src/app/Interfaces/all-clients';
 import { Users } from 'src/app/Interfaces/users';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 import { environment } from 'src/environments/environment';
-import { SQLResponse } from 'src/app/Interfaces/sqlresponse';
 import { LoadingService } from 'src/app/services/loading.service';
 import { DebtByDateService, DebtMode, RefreshSubjectArguements } from 'src/app/services/debt-by-date.service';
 
@@ -202,7 +201,7 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 			);
 
 			this._debtByDate.allDebtsByDate$.getValue().sort((a, b) => {
-				return Intl.Collator('en-IL').compare(a.yy + '' + a.mm, b.yy + '' + b.mm);
+				return Intl.Collator('en-IL').compare(a.yy + String(a.mm).padStart(2, '0'), b.yy + String(b.mm).padStart(2, '0'));
 			});
 
 			return;

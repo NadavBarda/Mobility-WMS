@@ -2,7 +2,7 @@ import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/co
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, NavigationStart, Router, Event as NavigationEvent, NavigationEnd, RouterEvent } from '@angular/router';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject, Observable, catchError, of, from, mergeMap, takeUntil, Subscription } from 'rxjs';
+import { BehaviorSubject, Subject, takeUntil, Subscription } from 'rxjs';
 // import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService, ExcelObject } from 'src/app/services/util.service';
@@ -11,8 +11,9 @@ import { utils, writeFile } from 'xlsx';
 import mockResponse from './mockResponse.json';
 import debtResult from './debt_result.json';
 
+import { SQLResponse } from '../../Interfaces/SQL-interfaces';
+
 import { AgentGviaService, colors, Gvia } from 'src/app/services/agent-gvia.service';
-import { SQLResponse } from 'src/app/Interfaces/sqlresponse';
 
 const FirstValues = ['DebtCustCode', 'CustOpenDebt', 'OwnerAgentID'] as const;
 const SecondValues = ['DebtDocNum', 'DocTypeName', 'DebtDocCreateDate', 'DebtDocToPayDate', 'DebtDocTotal', 'DebtDocOpenToPay', 'DebtRemark', 'PayTermName'] as const;

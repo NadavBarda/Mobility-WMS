@@ -12,8 +12,8 @@ import { BaseComponent } from '../base-component/base.component';
 export class DohotmotzarimComponent extends BaseComponent implements OnInit {
 	history = history;
 
-	constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder) {
-		super(_ss);
+	constructor(public router: Router, public _fb: FormBuilder) {
+		super();
 	}
 
 	ngOnInit(): void {

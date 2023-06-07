@@ -111,6 +111,9 @@
 						<!-- {{ isCatalogAgent ? 'בקשה להצעת מחיר' : _ss.DocTypeName }} - <span [ngStyle]="{ color: Mode ? 'green' : 'red' }">{{ Mode ? 'ONLINE' : 'OFFLINE' }}</span> -->
 					</div>
 					<div class="order-gray__title">{{ isCatalogAgent ? '' : _ss.OneClientInfo?.Client_Name }}</div>
+					<div class="order-gray__title" *ngIf="canShowClientYaad">
+						מכירות: {{ yaadObject.tot | number : '1.0-2' }} | יעד: {{ yaadObject.yaad | number : '1.0-2' }} | {{ yaadObject.avg | number : '1.0-2' }}%
+					</div>
 					<!-- <div class="order-gray__title"><span>סה"כ אריזות: {{totalQuantities.packQuantity}}</span> |<span> סה"כ יחידות: {{totalQuantities.quantity}}</span></div> -->
 				</div>
 			</div>
@@ -201,7 +204,7 @@
 							</div>
 							<div
 								class="filter-sort__row"
-								*ngIf="!ItemExtraOne.length || (isB2BAgent && (_ss.CustomerInformation.ProductsFilterRow === '1' || _ss.CustomerInformation.ProductsFilterRow === '2'))"
+								*ngIf="!ItemExtraOneSearch.length || (isB2BAgent && (_ss.CustomerInformation.ProductsFilterRow === '1' || _ss.CustomerInformation.ProductsFilterRow === '2'))"
 								(click)="handleFilterButton('popularOrAll')"
 							>
 								<span class="filter-sort__row-name">{{ LastBoughtOn ? (windowWidth < 900 ? 'מוצרים' : 'כל המוצרים') : 'פופולרי' }}</span>
@@ -217,7 +220,7 @@
 							</div>
 							<div
 								class="filter-sort__row"
-								*ngIf="(windowWidth > 540 && !ItemExtraOne?.length) || (isB2BAgent && _ss.CustomerInformation.ProductsFilterRow === '2')"
+								*ngIf="(windowWidth > 540 && !ItemExtraOneSearch?.length) || (isB2BAgent && _ss.CustomerInformation.ProductsFilterRow === '2')"
 								(click)="handleFilterButton('basket')"
 							>
 								<span class="filter-sort__row-name">סל</span>
@@ -229,7 +232,7 @@
 								class="filter-sort__row filter-sort__row_double"
 								*ngIf="!isB2BAgent || (_ss.CustomerInformation.ProductsFilterRow !== '1' && _ss.CustomerInformation.ProductsFilterRow !== '2')"
 							>
-								<div class="filter-sort__row-block" (click)="OpenSanen()" *ngIf="ItemExtraOne && ItemExtraOne.length">
+								<div class="filter-sort__row-block" (click)="OpenSanen()" *ngIf="ItemExtraOneSearch && ItemExtraOneSearch.length">
 									<span class="filter-sort__row-name">סנן</span>
 									<div class="filter-sort__row-img image">
 										<img src="/assets/images/filters/filter.svg" alt="photo" />
@@ -237,7 +240,7 @@
 								</div>
 								<div
 									class="filter-sort__row-block filter-sort__row-block_active"
-									[attr.data-show-before]="!!ItemExtraOne && !!ItemExtraOne.length"
+									[attr.data-show-before]="!!ItemExtraOneSearch && !!ItemExtraOneSearch.length"
 									(click)="showHideSortPopup(true, 'remember')"
 								>
 									<span class="filter-sort__row-name">מיין</span>
@@ -267,7 +270,7 @@
 								</div>
 							</div>
 							<div class="filter-sort__row filter-sort__row_double">
-								<div class="filter-sort__row-block" (click)="OpenSanen()" *ngIf="ItemExtraOne && ItemExtraOne.length">
+								<div class="filter-sort__row-block" (click)="OpenSanen()" *ngIf="ItemExtraOneSearch && ItemExtraOneSearch.length">
 									<span class="filter-sort__row-name">סנן</span>
 									<div class="filter-sort__row-img image">
 										<img src="/assets/images/filters/filter.svg" alt="photo" />
@@ -275,7 +278,7 @@
 								</div>
 								<div
 									class="filter-sort__row-block filter-sort__row-block_active"
-									[attr.data-show-before]="!!ItemExtraOne && !!ItemExtraOne.length"
+									[attr.data-show-before]="!!ItemExtraOneSearch && !!ItemExtraOneSearch.length"
 									(click)="showHideSortPopup(true, 'remember')"
 								>
 									<span class="filter-sort__row-name">מיין</span>
@@ -720,12 +723,6 @@
 											</div>
 										</div>
 									</ng-container>
-									<!-- <div class="product-detail__item-image image" (click)="doesImageExist='';showHideProductDetailPopup(false)" (contextmenu)="handleGetDataURLForImageDownload('https://neptun.mobilityltd.net:1000/assets/100164.jpg',ap.ItemPicName,$event)"
-                    style="height: 250px;max-width: 100%;margin: auto;display: flex;justify-content: center;">
-                    <img src="{{CustImageDomain}}/{{ap.ItemPicName | encodeURI}}.jpg" class="ItemPic"
-                      appFallbackSrc alt="photo" crossorigin
-                      style="height:100%;object-fit: contain;margin: auto;" #image>
-                  </div> -->
 									<div
 										class="product-detail__item-image image"
 										(click)="showHideProductDetailPopup(false)"
@@ -1965,7 +1962,6 @@
 									appFallbackSrc
 									alt="photo"
 									style="height: 100%; object-fit: contain; margin: auto"
-									crossorigin
 								/>
 							</div>
 
@@ -4291,7 +4287,14 @@
 		<div class="popup__close" (click)="CloseSanen()"></div>
 		<div class="order-popup__header">
 			<div class="order-popup__header-search">
-				<form [formGroup]="form" (keyup)="SearchItemExtra()">
+				<form [formGroup]="form" (keyup)="SearchItemExtra()" class="sanen-search-input">
+					<img
+						src="/assets/images/header/clear-icon.svg"
+						alt="search"
+						class="sanen-search-clear-button"
+						*ngIf="ItemRxtraSanenArray.length || form.controls.ExtraSearch.value?.length"
+						(click)="clearSanen()"
+					/>
 					<input class="header__search-input" type="text" placeholder="חפש" formControlName="ExtraSearch" style="text-align: center" dir="rtl" />
 				</form>
 			</div>
@@ -4303,7 +4306,7 @@
 			<div class="order-popup__row" *ngFor="let ix of ItemExtraOne" style="margin-top: 25px">
 				<div class="order-popup__row-first">
 					<div class="order-popup__content-title">{{ ix }}</div>
-					<div style="width: 12px; height: 12px; border: 1px solid rgb(0, 255, 55)" (click)="SanenChecked(ix)" id="{{ ix }}" class="ItemExtra1"></div>
+					<div class="sanen-search-checkbox" (click)="SanenChecked(ix)" id="{{ ix }}"></div>
 
 					<!-- <input type="checkbox" (change)="SanenChecked(ix.ItemExtra1)" style="text-align: left;"> -->
 					<!-- <div class="order-popup__content-number"></div> -->

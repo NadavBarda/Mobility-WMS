@@ -174,7 +174,7 @@
 
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
-							*ngIf="_ss.CustomerInformation.YaadClients === '1' && windowWidth > 700"
+							*ngIf="(_ss.CustomerInformation.YaadClients === '1' || _ss.CustomerInformation.YaadClients === '2') && windowWidth > 700"
 							(click)="navigateAdminGoals('clients')"
 						>
 							<div class="report-dashboard__item-photo image">

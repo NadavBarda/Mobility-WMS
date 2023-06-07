@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil } from 'rxjs';
 import { Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated } from 'src/app/Interfaces/agent-sales-quantities';
-import { SQLError } from 'src/app/Interfaces/sqlerror';
+import { SQLError } from 'src/app/Interfaces/SQL-interfaces';
 import { Users } from 'src/app/Interfaces/users';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';

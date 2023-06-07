@@ -15,8 +15,8 @@ import { environment } from 'src/environments/environment';
 })
 //, OnDestroy
 export class HomeComponent extends BaseComponent implements OnInit {
-	constructor(public override _ss: StoreService, private _fb: FormBuilder, public _update: NgUpdateService, public _router: Router, public _online: OnlineStatusService) {
-		super(_ss);
+	constructor(private _fb: FormBuilder, public _update: NgUpdateService, public _router: Router, public _online: OnlineStatusService) {
+		super();
 	}
 
 	form = this._fb.group({
@@ -108,8 +108,8 @@ export class HomeComponent extends BaseComponent implements OnInit {
 			}
 
 			this.CustomerInformation = this._ss.CustomerInformation = JSON.parse(decompress(ls));
-			console.log({ custInfo: this._ss.CustomerInformation });
 		}
+		console.log({ custInfo: this._ss.CustomerInformation });
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		try {
@@ -231,58 +231,57 @@ export class HomeComponent extends BaseComponent implements OnInit {
 						this.GroupName = res;
 						this.GroupName = this.GroupName.recordset;
 
-						if (res === 'RequestError' || res === 'ConnectionError'){
+						if (res === 'RequestError' || res === 'ConnectionError') {
 							localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
 							this.ShowOptions = true;
-							alert('ישנה תקלה בשרת, לא ניתן להביא מחלקות')
+							alert('ישנה תקלה בשרת, לא ניתן להביא מחלקות');
 							return;
 						}
 
 						// if ()
 
-							localStorage.setItem('GroupName', JSON.stringify(this.GroupName));
+						localStorage.setItem('GroupName', JSON.stringify(this.GroupName));
 
-							this._ss.GetAllClients().subscribe(
-								res => {
-									this.AllClients = res;
-									this.AllClients = this.AllClients.recordset;
+						this._ss.GetAllClients().subscribe(
+							res => {
+								this.AllClients = res;
+								this.AllClients = this.AllClients.recordset;
 
-									if (this.AllClients !== null && this.AllClients !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
-										// localStorage.removeItem("AllProducts")
-										// localStorage.removeItem("AllDocTypesSave")
-										// localStorage.removeItem("ShirionProducts")
-										// localStorage.removeItem("AllProductsPricess")
-										// localStorage.removeItem("SpecPriceSs")
-										localStorage.setItem('Updating', 'true');
-										this.Updating = true;
-										// localStorage.removeItem("DailyOrder")
-										localStorage.removeItem('refresh');
-										localStorage.removeItem('SaveMainGroups');
-										localStorage.removeItem('AllSavedMahlakot');
+								if (this.AllClients !== null && this.AllClients !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
+									// localStorage.removeItem("AllProducts")
+									// localStorage.removeItem("AllDocTypesSave")
+									// localStorage.removeItem("ShirionProducts")
+									// localStorage.removeItem("AllProductsPricess")
+									// localStorage.removeItem("SpecPriceSs")
+									localStorage.setItem('Updating', 'true');
+									this.Updating = true;
+									// localStorage.removeItem("DailyOrder")
+									localStorage.removeItem('refresh');
+									localStorage.removeItem('SaveMainGroups');
+									localStorage.removeItem('AllSavedMahlakot');
 
-										localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
-										localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-										setTimeout(() => {
-											this.ShowOptions = true;
-										}, 1000);
-									} else {
-										localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-										alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
-										setTimeout(() => {
-											this.ShowOptions = true;
-										}, 1000);
-									}
-								},
-								err => {
+									localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
 									localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-									alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
-
 									setTimeout(() => {
 										this.ShowOptions = true;
 									}, 1000);
-								},
-							);
-						
+								} else {
+									localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
+									alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
+									setTimeout(() => {
+										this.ShowOptions = true;
+									}, 1000);
+								}
+							},
+							err => {
+								localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
+								alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
+
+								setTimeout(() => {
+									this.ShowOptions = true;
+								}, 1000);
+							},
+						);
 					},
 					err => {
 						localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
@@ -819,7 +818,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	// }
 
 	showHideMenu(): void {
-		this._ss.openMenuAndAnimateButton(document.querySelector('.hamburger-button'));
+		this._ss.openMenuAndAnimateButton(document.querySelector('label.toggle'));
 	}
 
 	showLogoutPopup = false;

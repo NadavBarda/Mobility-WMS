@@ -1,13 +1,21 @@
-<button
-	class="hamburger-button"
-	[ngClass]="{ 'position-initial': showSortPopupSanen || showSortPopup || showDepartmentsPopup || LoadingClient || OnMivza || ExtraMlayClient }"
-	aria-expanded="false"
-	#btn
-	(click)="_ss.openMenuAndAnimateButton(btn)"
->
-	<svg [attr.fill]="fill || 'var(--secondary-color)'" class="hamburger" viewBox="0 0 100 100" [attr.width]="_ss.buttonWidth">
-		<rect class="line top" width="80" height="10" x="10" y="25" rx="5"></rect>
-		<rect class="line middle" width="80" height="10" x="10" y="45" rx="5"></rect>
-		<rect class="line bottom" width="80" height="10" x="10" y="65" rx="5"></rect>
-	</svg>
-</button>
+<label class="toggle" [ngClass]="{ 'position-initial': showSortPopupSanen || showSortPopup || showDepartmentsPopup || LoadingClient || OnMivza || ExtraMlayClient }">
+	<input type="checkbox" #btn (click)="_ss.openMenuAndAnimateButton(btn)" aria-expanded="false" />
+	<div>
+		<div>
+			<span></span>
+			<span></span>
+		</div>
+		<svg>
+			<use xlink:href="#path" />
+		</svg>
+		<svg>
+			<use xlink:href="#path" />
+		</svg>
+	</div>
+</label>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+	<symbol xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" id="path">
+		<path d="M22,22 L2,22 C2,11 11,2 22,2 C33,2 42,11 42,22"></path>
+	</symbol>
+</svg>

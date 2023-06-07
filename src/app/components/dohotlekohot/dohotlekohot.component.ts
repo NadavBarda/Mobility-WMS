@@ -15,8 +15,8 @@ import { DebtByDateService } from 'src/app/services/debt-by-date.service';
 	styleUrls: ['./dohotlekohot.component.scss'],
 })
 export class DohotlekohotComponent extends BaseComponent implements OnInit {
-	constructor(public override _ss: StoreService, public router: Router, private _agentGvia: AgentGviaService, private _debtByDate: DebtByDateService) {
-		super(_ss);
+	constructor(public router: Router, private _agentGvia: AgentGviaService, private _debtByDate: DebtByDateService) {
+		super();
 	}
 
 	hasDebtByDates = false;

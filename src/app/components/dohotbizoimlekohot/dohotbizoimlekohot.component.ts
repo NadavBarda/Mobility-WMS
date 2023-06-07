@@ -98,7 +98,7 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
 			Company: ['', Validators.required],
 		});
 
-		if (this._ss.CustomerInformation.YaadClients === '1') {
+		if (this._ss.CustomerInformation.YaadClients === '1' || this._ss.CustomerInformation.YaadClients === '2') {
 			this.hasYaad = true;
 		}
 
@@ -133,7 +133,7 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
 
 					if (this.hasYaad) {
 						if (client.Tot && (client.Yaad1 || client.Yaad2)) {
-							client.advancementPercentage = (client.total / client.currentYearGoal) * 100;
+							client.advancementPercentage = ((client.total ?? client.Tot) / (client.currentYearGoal ?? (client.Yaad2 || client.Yaad1))) * 100;
 						}
 					}
 				}
