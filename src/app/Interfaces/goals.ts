@@ -20,3 +20,17 @@ export interface ClientGoalsDisplay {
 	currentYearGoal: number;
 	previousYearGoal: number;
 }
+
+export interface ClientGoalsYearly {
+	ag: string;
+	cl: string;
+	Yy1: number;
+	cm: number;
+	Mm1: string;
+	cn: string;
+	Tot: number;
+	Ltot: number;
+	ahuz: number;
+	Yaad1: number;
+	Yaad2?: number;
+}

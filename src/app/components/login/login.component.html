@@ -4,10 +4,14 @@
 
 		<form [formGroup]="form" (ngSubmit)="Login()" *ngIf="showLoginForm" class="auth__form-base">
 			<fieldset class="auth__form">
-				<div class="auth__avatar image" *ngIf="!isLocalhost; else localhost"></div>
-				<ng-template #localhost>
+				<!-- <video autoplay loop muted playsinline id="video" class="auth__avatar image" >
+					<source src="/assets/images/auth/man-read.webm" type="video/webm" />
+					<source src="/assets/images/auth/man-read.mp4" type="video/mp4" />
+				</video> -->
+				<div class="auth__avatar image"></div>
+				<ng-container *ngIf="isLocalhost">
 					<button mat-raised-button color="primary" type="button" (click)="Login(true)">Login .30000</button>
-				</ng-template>
+				</ng-container>
 				<div class="auth__form-controls">
 					<div class="auth__form-block">
 						<label class="form-control__label" for="username"> מספר חברה </label>

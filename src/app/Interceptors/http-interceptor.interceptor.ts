@@ -13,7 +13,6 @@ export class LoadingInterceptor implements HttpInterceptor {
 		}
 		console.log('intercepted');
 		this._loading.changeLoadingStatuses({ isLoading: true });
-		// return next.handle(request);
 		return next
 			.handle(request)
 			.pipe(

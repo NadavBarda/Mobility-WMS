@@ -7,7 +7,8 @@ import { decompress } from 'lz-string';
 
 @Component({
 	selector: 'app-admincake',
-	templateUrl: './admincake.component.html',
+	template: '',
+	// templateUrl: './admincake.component.html',
 	styleUrls: ['./admincake.component.scss'],
 })
 export class AdmincakeComponent implements OnInit {

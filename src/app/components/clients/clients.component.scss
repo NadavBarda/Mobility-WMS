@@ -301,16 +301,16 @@
 	}
 }
 
-@media (max-width:767px){
-	.shop__card{
+@media (max-width: 767px) {
+	.shop__card {
 		// cdk itemsize, otherwise scroll jumps around
-		height:134px;
-		&-remark-open{
-			height:unset;
+		height: 134px;
+		&-remark-open {
+			height: unset;
 		}
-		&-title-pad-right{
+		&-title-pad-right {
 			// Text overflows chat marker in top right corner
-			padding-right:1.4em;
+			padding-right: 1.4em;
 		}
 	}
 }
@@ -2163,30 +2163,31 @@ tr:nth-child(even) {
 }
 /* end popup styles */
 
-.city-search-input {
-	position: relative;
-	display: inline-block;
-}
-
-.city-search-clear-button {
-	position: absolute;
-	right: 0.5rem;
-	top: 50%;
-	transform: translateY(-50%);
-}
-
-.city-check {
-	transition: all 0.1s ease-in-out;
-	width: 12px;
-	height: 12px;
-	border: 1px solid rgb(0, 255, 55);
-	margin-left: 12px;
-	background: white;
-}
-
-.city-check-checked {
-	transition: all 0.2s ease-in-out;
-	background: #38d88b;
+.city {
+	&-check {
+		transition: all 0.1s ease-in-out;
+		width: 12px;
+		height: 12px;
+		border: 1px solid rgb(0, 255, 55);
+		margin-left: 12px;
+		background: white;
+		&-checked {
+			transition: all 0.2s ease-in-out;
+			background: #38d88b;
+		}
+	}
+	&-search {
+		&-input {
+			position: relative;
+			display: inline-block;
+		}
+		&-clear-button {
+			position: absolute;
+			right: 0.5rem;
+			top: 50%;
+			transform: translateY(-50%);
+		}
+	}
 }
 
 hr {

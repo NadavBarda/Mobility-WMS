@@ -7,6 +7,7 @@ import { BaseComponent } from '../base-component/base.component';
 import { ExcelObject, returnDateFormattedOptions, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
 import { DatePipe } from '@angular/common';
+import { LoadingService } from 'src/app/services/loading.service';
 
 type Active = {
 	VisitID: string;
@@ -33,8 +34,8 @@ type Active = {
 	styleUrls: ['./adminactiv.component.scss'],
 })
 export class AdminactivComponent extends BaseComponent implements OnInit {
-	constructor(public override _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService) {
-		super(_ss);
+	constructor(public router: Router, public _fb: FormBuilder, private _util: UtilService, private _loading: LoadingService) {
+		super();
 	}
 
 	public form = this._fb.group({
@@ -53,6 +54,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	public AllClients;
 	public AllClientsName;
 	public AllClientsSearch;
+
+	agentsToGet = [];
 
 	public Dates = [];
 	public Names = [];
@@ -76,139 +79,147 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 			this.router.navigate(['login']);
 		}
 
+		this._loading.changeLoadingStatuses({ isLoading: true });
+
 		if (this._ss.CustomerInformation.CustChange1 !== '1') {
-			this._ss.GetAllReportsAdmin().subscribe(res => {
-				this.AllClients = res;
-				this.AllClients = this.AllClients.recordset;
-				if (!this.isAdmin) {
-					this.AllClients = this.AllClients.filter(ac => ac.AgentID === this._ss.AgentIdConnected);
-				}
+			this._ss.GetAllReportsAdmin().subscribe({
+				next: res => {
+					this.AllClients = res;
+					this.AllClients = this.AllClients.recordset;
+					if (!this.isAdmin) {
+						this.AllClients = this.AllClients.filter(ac => ac.AgentID === this._ss.AgentIdConnected);
+					}
 
-				if ((this.AllClients as any[]).some(act => act.DATAString)) {
-					this.hasString = true;
-				}
+					if ((this.AllClients as any[]).some(act => act.DATAString)) {
+						this.hasString = true;
+					}
 
-				if (localStorage.getItem('AllClients') !== null) {
-					this.AllClientsName = decompress(localStorage.getItem('AllClients'));
-					this.AllClientsName = JSON.parse(this.AllClientsName);
+					if (localStorage.getItem('AllClients') !== null) {
+						this.AllClientsName = decompress(localStorage.getItem('AllClients'));
+						this.AllClientsName = JSON.parse(this.AllClientsName);
 
-					for (let x = 0; x < this.AllClientsName.length; x++) {
-						for (let y = 0; y < this.AllClients.length; y++) {
-							if (this.hasString && this.AllClients[y].DATAString) {
-								this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
-								this.AllClients[y].string.Exit = this.AllClients[y].string.Exit.replaceAll('"', '');
+						for (let x = 0; x < this.AllClientsName.length; x++) {
+							for (let y = 0; y < this.AllClients.length; y++) {
+								if (this.hasString && this.AllClients[y].DATAString) {
+									this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
+									this.AllClients[y].string.Exit = this.AllClients[y].string.Exit.replaceAll('"', '');
+								}
+								this.AllClients[y].ClientId = this.AllClients[y].ClientID;
+								if (this.AllClientsName[x].ClientId === this.AllClients[y].ClientID) {
+									this.AllClients[y].Client_Name = this.AllClientsName[x].Client_Name;
+									this.AllClients[y].Client_Name = this.AllClientsName[x].ClientName;
+								}
 							}
-							this.AllClients[y].ClientId = this.AllClients[y].ClientID;
-							if (this.AllClientsName[x].ClientId === this.AllClients[y].ClientID) {
-								this.AllClients[y].Client_Name = this.AllClientsName[x].Client_Name;
-								this.AllClients[y].Client_Name = this.AllClientsName[x].ClientName;
+						}
+
+						this.AllClientsSearch = this.AllClients;
+
+						for (let x = 0; x < this.AllClientsSearch.length; x++) {
+							let data = this.Dates.find(ob => ob.CreateDate.toString().slice(0, 10) === this.AllClientsSearch[x].CreateDate.toString().slice(0, 10));
+							if (data === undefined) {
+								this.Dates.push(this.AllClientsSearch[x]);
+							}
+						}
+						for (let x = 0; x < this.AllClientsSearch.length; x++) {
+							let data = this.Names.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
+							if (data === undefined) {
+								this.Names.push(this.AllClientsSearch[x]);
 							}
 						}
 					}
 
-					this.AllClientsSearch = this.AllClients;
-
-					for (let x = 0; x < this.AllClientsSearch.length; x++) {
-						let data = this.Dates.find(ob => ob.CreateDate.toString().slice(0, 10) === this.AllClientsSearch[x].CreateDate.toString().slice(0, 10));
-						if (data === undefined) {
-							this.Dates.push(this.AllClientsSearch[x]);
-						}
+					if (this.isAdmin) {
+						this.handleGetAgents();
 					}
-					for (let x = 0; x < this.AllClientsSearch.length; x++) {
-						let data = this.Names.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
-						if (data === undefined) {
-							this.Names.push(this.AllClientsSearch[x]);
-						}
-					}
-				}
-
-				if (this.isAdmin) {
-					this._ss.GetAllAgents().subscribe(res => {
-						this.Agents = res;
-						this.Agents = this.Agents.recordset;
-					});
-				}
-				console.log(this.AllClients);
+					console.log(this.AllClients);
+				},
+				error: () => {
+					alert('לא ניתן ליצור קשר עם השרת, נסו שנית מאוחר יותר');
+					history.back();
+				},
 			});
 		} else {
-			this._ss.GetAllReportsAdminnew().subscribe(async (res: any) => {
-				this.AllClients = res;
-				this.AllClients = this.AllClients.recordset;
+			this._ss.GetAllReportsAdminnew().subscribe({
+				next: async (res: any) => {
+					this.AllClients = res;
+					this.AllClients = this.AllClients.recordset;
 
-				if (!this.isAdmin) {
-					this.AllClients = this.AllClients.filter(ac => ac.AgentID === this._ss.AgentIdConnected);
-				}
+					if (!this.isAdmin) {
+						this.AllClients = this.AllClients.filter(ac => ac.AgentID === this._ss.AgentIdConnected);
+					}
 
-				await new Promise<void>(resolve => {
-					this._ss.GetAllReportsAgentReasons(1).subscribe({
-						next: (res: any) => {
-							if (!res.recordset) return resolve();
-							const reasons = res.recordset.filter(r => [2, 3].includes(r.rem));
+					await new Promise<void>(resolve => {
+						this._ss.GetAllReportsAgentReasons(1).subscribe({
+							next: (res: any) => {
+								if (!res.recordset) return resolve();
+								const reasons = res.recordset.filter(r => [2, 3].includes(r.rem));
 
-							console.log(reasons);
+								console.log(reasons);
 
-							if (reasons.length) {
-								for (const client of this.AllClients) {
-									if (client.DATAString) {
-										this.hasString = true;
-										const string = JSON.parse(client.DATAString);
-										const reason = reasons.find(rs => rs.rid === string.ResonVisitID);
-										if (reason) {
-											client.ResonVisitText = reason.rds;
-											this.hasReasonVisitText = true;
+								if (reasons.length) {
+									for (const client of this.AllClients) {
+										if (client.DATAString) {
+											this.hasString = true;
+											const string = JSON.parse(client.DATAString);
+											const reason = reasons.find(rs => rs.rid === string.ResonVisitID);
+											if (reason) {
+												client.ResonVisitText = reason.rds;
+												this.hasReasonVisitText = true;
+											}
 										}
 									}
 								}
-							}
-							resolve();
-						},
-						error: err => {
-							resolve();
-						},
+								resolve();
+							},
+							error: err => {
+								resolve();
+							},
+						});
 					});
-				});
 
-				if (localStorage.getItem('AllClients') !== null) {
-					this.AllClientsName = decompress(localStorage.getItem('AllClients'));
-					this.AllClientsName = JSON.parse(this.AllClientsName);
+					if (localStorage.getItem('AllClients') !== null) {
+						this.AllClientsName = decompress(localStorage.getItem('AllClients'));
+						this.AllClientsName = JSON.parse(this.AllClientsName);
 
-					for (let x = 0; x < this.AllClientsName.length; x++) {
-						for (let y = 0; y < this.AllClients.length; y++) {
-							this.AllClients[y].ClientId = this.AllClients[y].ClientID;
-							if (this.AllClientsName[x].ClientId === this.AllClients[y].ClientID) {
-								if (this.AllClientsName[x].Client_Name) {
-									this.AllClients[y].Client_Name = this.AllClients[y].ClientName = this.AllClientsName[x].Client_Name;
+						for (let x = 0; x < this.AllClientsName.length; x++) {
+							for (let y = 0; y < this.AllClients.length; y++) {
+								this.AllClients[y].ClientId = this.AllClients[y].ClientID;
+								if (this.AllClientsName[x].ClientId === this.AllClients[y].ClientID) {
+									if (this.AllClientsName[x].Client_Name) {
+										this.AllClients[y].Client_Name = this.AllClients[y].ClientName = this.AllClientsName[x].Client_Name;
+									}
 								}
+								this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
+								// replace "" if exists in string. might be unnecessarily complex
+								this.AllClients[y].string.Exit &&= this.AllClients[y].string.Exit.replaceAll('"', '');
 							}
-							this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
-							// replace "" if exists in string. might be unnecessarily complex
-							this.AllClients[y].string.Exit &&= this.AllClients[y].string.Exit.replaceAll('"', '');
+						}
+
+						this.AllClientsSearch = this.AllClients;
+
+						for (let x = 0; x < this.AllClientsSearch.length; x++) {
+							let data = this.Dates.find(ob => ob.CreateDate.toString().slice(0, 10) === this.AllClientsSearch[x].CreateDate.toString().slice(0, 10));
+							if (data === undefined) {
+								this.Dates.push(this.AllClientsSearch[x]);
+							}
+						}
+
+						for (let x = 0; x < this.AllClientsSearch.length; x++) {
+							let data = this.Names.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
+							if (data === undefined) {
+								this.Names.push(this.AllClientsSearch[x]);
+							}
 						}
 					}
 
-					this.AllClientsSearch = this.AllClients;
-
-					for (let x = 0; x < this.AllClientsSearch.length; x++) {
-						let data = this.Dates.find(ob => ob.CreateDate.toString().slice(0, 10) === this.AllClientsSearch[x].CreateDate.toString().slice(0, 10));
-						if (data === undefined) {
-							this.Dates.push(this.AllClientsSearch[x]);
-						}
+					if (this.isAdmin) {
+						this.handleGetAgents();
 					}
-
-					for (let x = 0; x < this.AllClientsSearch.length; x++) {
-						let data = this.Names.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
-						if (data === undefined) {
-							this.Names.push(this.AllClientsSearch[x]);
-						}
-					}
-				}
-
-				if (this.isAdmin) {
-					this._ss.GetAllAgents().subscribe(res => {
-						this.Agents = res;
-						this.Agents = this.Agents.recordset;
-					});
-				}
+				},
+				error: () => {
+					alert('לא ניתן ליצור קשר עם השרת, נסו שנית מאוחר יותר');
+					history.back();
+				},
 			});
 		}
 	}
@@ -319,6 +330,51 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 				}
 			}
 		}
+	}
+
+	handleGetAgents() {
+		if (this._ss.CustomerInformation.Submanagers == '1') {
+			if (!this._ss.agentsOfSubmanager.length) {
+				this._ss.getAdminAgents().subscribe({
+					next: res => {
+						if (typeof res == 'string') {
+							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+							return;
+						}
+
+						this.agentsToGet = res.recordset.map(obj => obj.Agent);
+						this.agentsToGet.push(this._ss.AgentIdConnected);
+
+						this.getAgentList();
+					},
+					error: err => {
+						alert('שגיאת שרת');
+						history.back();
+					},
+				});
+			} else {
+				this.agentsToGet = this._ss.agentsOfSubmanager;
+				this.getAgentList();
+			}
+		} else {
+			this.getAgentList();
+		}
+	}
+
+	getAgentList() {
+		this._ss.GetAllAgents(this.agentsToGet).subscribe(res => {
+			this.Agents = res;
+			this.Agents = this.Agents.recordset;
+
+			if (this._ss.CustomerInformation.Submanagers === '1') {
+				const allowedAgents = new Set(this.Agents.map(ag => ag.AgentID));
+
+				this.AllClientsSearch = this.AllClientsSearch.filter(client => allowedAgents.has(client.AgentID));
+				this.AllClients = this.AllClients.filter(client => allowedAgents.has(client.AgentID));
+			}
+
+			this._loading.changeLoadingStatuses({ isLoading: false });
+		});
 	}
 
 	openPopup(activ: Active) {

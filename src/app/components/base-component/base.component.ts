@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { decompress } from 'lz-string';
 import { StoreService } from 'src/app/services/store.service';
 
@@ -9,10 +9,12 @@ import { StoreService } from 'src/app/services/store.service';
 	// styleUrls: ['./base.component.scss']
 })
 export class BaseComponent {
-	constructor(protected readonly _ss: StoreService) {
+	constructor() {
 		this.checkAndFillCustomerInformation();
 		this.populateHideReportBlockedPaths();
 	}
+
+	_ss = inject(StoreService);
 
 	checkAndFillCustomerInformation() {
 		if (this._ss.CustomerInformation === null) {

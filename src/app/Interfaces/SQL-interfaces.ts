@@ -1,5 +1,12 @@
 export type SQLError = 'ConnectionError' | 'RequestError';
 
+export interface SQLResponse<T> {
+	output: {};
+	recordset: T[];
+	recordsets: T[][];
+	rowsAffected: number[];
+}
+
 export type SQLErrorObject = {
 	err: boolean;
 	msg: string;

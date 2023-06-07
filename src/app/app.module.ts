@@ -37,7 +37,7 @@ import { DohotbizoimgviaComponent } from './components/dohotbizoimgvia/dohotbizo
 import { DohotbizoimazmanotComponent } from './components/dohotbizoimazmanot/dohotbizoimazmanot.component';
 import { AdminbizoaazmanotComponent } from './components/adminbizoaazmanot/adminbizoaazmanot.component';
 import { AdmindohotproductsComponent } from './components/admindohotproducts/admindohotproducts.component';
-import { AdmincakeComponent } from './components/admincake/admincake.component';
+// import { AdmincakeComponent } from './components/admincake/admincake.component';
 import { ClientactivComponent } from './components/clientactiv/clientactiv.component';
 import { AdminactivComponent } from './components/adminactiv/adminactiv.component';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -152,7 +152,7 @@ import { IsAlertActivePipe } from './Pipes/is-alert-active.pipe';
 		DohotbizoimazmanotComponent,
 		AdminbizoaazmanotComponent,
 		AdmindohotproductsComponent,
-		AdmincakeComponent,
+		// AdmincakeComponent,
 		ClientactivComponent,
 		AdminactivComponent,
 		DohotlekohotbydateComponent,
@@ -241,7 +241,7 @@ import { IsAlertActivePipe } from './Pipes/is-alert-active.pipe';
 		MatNativeDateModule,
 		SharedModule,
 	],
-	providers: [{ provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi:true }],
+	providers: [{ provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true }],
 	bootstrap: [AppComponent],
 })
 export class AppModule {}

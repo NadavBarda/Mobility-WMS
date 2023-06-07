@@ -40,6 +40,8 @@ body {
 	height: 100%;
 	overscroll-behavior: none;
 	accent-color: var(--main-color);
+	-webkit-font-smoothing: antialiased;
+
 }
 
 body {
@@ -72,7 +74,7 @@ button {
 	cursor: pointer;
 }
 
-* {
+*, *::after, *::before {
 	box-sizing: border-box;
 }
 
@@ -93,6 +95,8 @@ button {
 	--report-dashboard-item-height: 9rem;
 	--breakpoint-mobile: 768px;
 	--breakpoint-tablet: 1100px;
+	--menu-button-main-color: var(--main-color);
+	--menu-button-secondary-color: var(--secondary-color);
 }
 
 @media screen and (min-width: 400px) {
@@ -1446,6 +1450,7 @@ a {
 	}
 
 	.main-menu__row.main-menu__logo {
+		padding-top:20px;
 		margin-bottom: 50px;
 	}
 
