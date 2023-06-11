@@ -10,6 +10,6 @@ export class IsAlertActivePipe implements PipeTransform {
 			throw Error('invalid date provided to pipe');
 		}
 		const TWENTYFOUR_HOURS = 1000 * 60 * 60 * 24;
-		return value === '0' || (value === '2' && new Date().getTime() >= new Date(start).getTime() && new Date().getTime() <= new Date(end).getTime() * TWENTYFOUR_HOURS);
+		return value === '0' || (value === '2' && new Date().getTime() >= new Date(start).getTime() && new Date().getTime() <= new Date(end).getTime() + TWENTYFOUR_HOURS);
 	}
 }

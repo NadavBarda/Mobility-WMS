@@ -831,7 +831,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				}, 300);
 			}
 		} else {
-			this._alert.handleAlertLogic(MsgType.afterUpdateLocal);
+			this._alert.handleAlertLogic(MsgType.afterUpdateLocal.msgType);
 
 			if (this._ss.CustomerInformation.ClientsPageExtraInfo !== '1') {
 				this._ss.GetBizoim().subscribe({
@@ -1066,7 +1066,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	handleNavigateToProductsPage() {
-		this._alert.handleAlertLogic(MsgType.enterProductsFromHour);
+		this._alert.handleAlertLogic(MsgType.enterProductsFromHour.msgType);
 		this.router.navigate(['products']);
 	}
 

@@ -1098,32 +1098,32 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this.ConfirmTruckPop = false;
 	}
 
-	StatusChoosen() {
-		this.Teudot = [];
+	// StatusChoosen() {
+	// 	this.Teudot = [];
 
-		for (let x = 0; x < this.AllTeudotReset.length; x++) {
-			if (this.AllTeudotReset[x].Status === JSON.parse(this.form.controls['Status'].value)) {
-				this.Teudot.push(this.AllTeudotReset[x]);
-			}
-		}
-	}
+	// 	for (let x = 0; x < this.AllTeudotReset.length; x++) {
+	// 		if (this.AllTeudotReset[x].Status === JSON.parse(this.form.controls['Status'].value)) {
+	// 			this.Teudot.push(this.AllTeudotReset[x]);
+	// 		}
+	// 	}
+	// }
 
-	ShortAgents = true;
+	// ShortAgents = true;
 
-	ShortAgentOrders() {
-		if (this.ShortAgents === true) {
-			this.Teudot.sort(function (a, b) {
-				return b.AgentID - a.AgentID;
-			});
+	// ShortAgentOrders() {
+	// 	if (this.ShortAgents === true) {
+	// 		this.Teudot.sort(function (a, b) {
+	// 			return b.AgentID - a.AgentID;
+	// 		});
 
-			this.ShortAgents = false;
-		} else {
-			this.Teudot.sort(function (a, b) {
-				return a.AgentID - b.AgentID;
-			});
-			this.ShortAgents = true;
-		}
-	}
+	// 		this.ShortAgents = false;
+	// 	} else {
+	// 		this.Teudot.sort(function (a, b) {
+	// 			return a.AgentID - b.AgentID;
+	// 		});
+	// 		this.ShortAgents = true;
+	// 	}
+	// }
 
 	Restart() {
 		window.location.reload();
@@ -1190,12 +1190,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		);
 	}
 
-	PdfName;
-	DownLoadPdf = false;
+	// PdfName;
+	// DownLoadPdf = false;
 
-	showHideLogoutPopup(value: boolean): void {
-		this.showLogoutPopup = value;
-	}
+	// showHideLogoutPopup(value: boolean): void {
+	// 	this.showLogoutPopup = value;
+	// }
 
 	handleCloseTeudaPopup() {
 		this.SeeTeudaLoaded = false;
@@ -1206,76 +1206,76 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this.selectedTeudaToOpenPopupRemarks = [];
 	}
 
-	onMoving({ y }): void {
-		const newHeight = y - this.movingOffset.y;
-		const firstTable = document.getElementById('first-table');
-		const secondTable = document.getElementById('second-table');
+	// onMoving({ y }): void {
+	// 	const newHeight = y - this.movingOffset.y;
+	// 	const firstTable = document.getElementById('first-table');
+	// 	const secondTable = document.getElementById('second-table');
 
-		firstTable.style.height = (firstTable.offsetHeight + newHeight).toString() + 'px';
-		secondTable.style.height = (secondTable.offsetHeight - newHeight).toString() + 'px';
+	// 	firstTable.style.height = (firstTable.offsetHeight + newHeight).toString() + 'px';
+	// 	secondTable.style.height = (secondTable.offsetHeight - newHeight).toString() + 'px';
 
-		this.movingOffset.y = y;
-	}
+	// 	this.movingOffset.y = y;
+	// }
 
-	Back() {
-		if (this.Each === true || this.Last === true) {
-			this.Main = true;
-			this.Each = false;
-			this.Last = false;
-		} else {
-			this.showLogoutPopup = true;
-			// this.router.navigate(['dohot'])
-		}
-	}
+	// Back() {
+	// 	if (this.Each === true || this.Last === true) {
+	// 		this.Main = true;
+	// 		this.Each = false;
+	// 		this.Last = false;
+	// 	} else {
+	// 		this.showLogoutPopup = true;
+	// 		// this.router.navigate(['dohot'])
+	// 	}
+	// }
 
-	AdminAgentLoggout(AgentID) {
-		this.Loading = true;
-		this._ss.UpdateUserLogged({ AgentID: AgentID }).subscribe(
-			res => {
-				this.Loading = false;
-			},
-			err => {
-				alert('שגיאת שרת');
-			},
-		);
-	}
+	// AdminAgentLoggout(AgentID) {
+	// 	this.Loading = true;
+	// 	this._ss.UpdateUserLogged({ AgentID: AgentID }).subscribe(
+	// 		res => {
+	// 			this.Loading = false;
+	// 		},
+	// 		err => {
+	// 			alert('שגיאת שרת');
+	// 		},
+	// 	);
+	// }
 
-	OneAgent(AgentID) {
-		this.Teudot = [];
-		for (let x = 0; x < this.AllTeudotReset.length; x++) {
-			if (this.AllTeudotReset[x].AgentID === AgentID) {
-				this.Teudot.push(this.AllTeudotReset[x]);
-			}
-		}
-	}
+	// OneAgent(AgentID) {
+	// 	this.Teudot = [];
+	// 	for (let x = 0; x < this.AllTeudotReset.length; x++) {
+	// 		if (this.AllTeudotReset[x].AgentID === AgentID) {
+	// 			this.Teudot.push(this.AllTeudotReset[x]);
+	// 		}
+	// 	}
+	// }
 
-	AdminAgent(AgentID) {
-		this.Loading = true;
-		this._ss.UpdateAdminOn({ AgentID: AgentID }).subscribe(
-			res => {
-				this.Loading = false;
-			},
-			err => {
-				alert('שגיאת שרת');
-			},
-		);
-	}
+	// AdminAgent(AgentID) {
+	// 	this.Loading = true;
+	// 	this._ss.UpdateAdminOn({ AgentID: AgentID }).subscribe(
+	// 		res => {
+	// 			this.Loading = false;
+	// 		},
+	// 		err => {
+	// 			alert('שגיאת שרת');
+	// 		},
+	// 	);
+	// }
 
-	AdminAgentFalse(AgentID) {
-		this.Loading = true;
-		this._ss.UpdateAdminOff({ AgentID: AgentID }).subscribe(
-			res => {
-				this.Loading = false;
-			},
-			err => {
-				alert('שגיאת שרת');
-			},
-		);
-	}
+	// AdminAgentFalse(AgentID) {
+	// 	this.Loading = true;
+	// 	this._ss.UpdateAdminOff({ AgentID: AgentID }).subscribe(
+	// 		res => {
+	// 			this.Loading = false;
+	// 		},
+	// 		err => {
+	// 			alert('שגיאת שרת');
+	// 		},
+	// 	);
+	// }
 
-	SeeAll() {
-		this.Teudot = this.AllTeudotReset;
-	}
+	// SeeAll() {
+	// 	this.Teudot = this.AllTeudotReset;
+	// }
 
 	exitdashbord() {
 		this.router.navigate(['admin']);
@@ -1331,75 +1331,75 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	MonthCondition = false;
-	ChangeMonth() {
-		window.scrollTo(0, 0);
-		this.MonthCondition = true;
-		this.Teudot = [];
-		this.TotalArray = 0;
-		this.TotalArrayChecked = 0;
-		this.ArrayChecked = [];
+	// MonthCondition = false;
+	// ChangeMonth() {
+	// 	window.scrollTo(0, 0);
+	// 	this.MonthCondition = true;
+	// 	this.Teudot = [];
+	// 	this.TotalArray = 0;
+	// 	this.TotalArrayChecked = 0;
+	// 	this.ArrayChecked = [];
 
-		setTimeout(() => {
-			for (let x = 0; x < this.AllTeudotReset.length; x++) {
-				if (this.AllTeudotReset[x].TeudaShowDate.toString().slice(3, 5) === this.form.controls['Month'].value) {
-					this.Teudot.push(this.AllTeudotReset[x]);
-				}
-			}
+	// 	setTimeout(() => {
+	// 		for (let x = 0; x < this.AllTeudotReset.length; x++) {
+	// 			if (this.AllTeudotReset[x].TeudaShowDate.toString().slice(3, 5) === this.form.controls['Month'].value) {
+	// 				this.Teudot.push(this.AllTeudotReset[x]);
+	// 			}
+	// 		}
 
-			for (let x = 0; x < this.Teudot.length; x++) {
-				this.TotalArray += this.Teudot[x].TeudaTotalSum;
-			}
-		}, 100);
-	}
+	// 		for (let x = 0; x < this.Teudot.length; x++) {
+	// 			this.TotalArray += this.Teudot[x].TeudaTotalSum;
+	// 		}
+	// 	}, 100);
+	// }
 
-	ChangeDay() {
-		window.scrollTo(0, 0);
-		this.MonthCondition = true;
-		this.Teudot = [];
-		this.TotalArray = 0;
-		this.TotalArrayChecked = 0;
-		this.ArrayChecked = [];
+	// ChangeDay() {
+	// 	window.scrollTo(0, 0);
+	// 	this.MonthCondition = true;
+	// 	this.Teudot = [];
+	// 	this.TotalArray = 0;
+	// 	this.TotalArrayChecked = 0;
+	// 	this.ArrayChecked = [];
 
-		setTimeout(() => {
-			for (let x = 0; x < this.AllTeudotReset.length; x++) {
-				if (this.AllTeudotReset[x].TeudaShowDate.toString().slice(0, 2) === this.form.controls['Day'].value) {
-					this.Teudot.push(this.AllTeudotReset[x]);
-				}
-			}
+	// 	setTimeout(() => {
+	// 		for (let x = 0; x < this.AllTeudotReset.length; x++) {
+	// 			if (this.AllTeudotReset[x].TeudaShowDate.toString().slice(0, 2) === this.form.controls['Day'].value) {
+	// 				this.Teudot.push(this.AllTeudotReset[x]);
+	// 			}
+	// 		}
 
-			for (let x = 0; x < this.Teudot.length; x++) {
-				this.TotalArray += this.Teudot[x].TeudaTotalSum;
-			}
-		}, 100);
-	}
+	// 		for (let x = 0; x < this.Teudot.length; x++) {
+	// 			this.TotalArray += this.Teudot[x].TeudaTotalSum;
+	// 		}
+	// 	}, 100);
+	// }
 
-	ChangeAgent() {
-		this.Teudot = [];
-		this.TotalArray = 0;
-		this.TotalArrayChecked = 0;
-		this.ArrayChecked = [];
+	// ChangeAgent() {
+	// 	this.Teudot = [];
+	// 	this.TotalArray = 0;
+	// 	this.TotalArrayChecked = 0;
+	// 	this.ArrayChecked = [];
 
-		setTimeout(() => {
-			if (this.MonthCondition === true) {
-				for (let x = 0; x < this.AllTeudotReset.length; x++) {
-					if (this.AllTeudotReset[x].AgentID === this.form.controls['AgentChosen'].value && this.AllTeudotReset[x].TeudaShowDate.toString().slice(3, 5) === this.form.controls['Month'].value) {
-						this.Teudot.push(this.AllTeudotReset[x]);
-					}
-				}
-			} else {
-				for (let x = 0; x < this.AllTeudotReset.length; x++) {
-					if (this.AllTeudotReset[x].AgentID === this.form.controls['AgentChosen'].value) {
-						this.Teudot.push(this.AllTeudotReset[x]);
-					}
-				}
-			}
+	// 	setTimeout(() => {
+	// 		if (this.MonthCondition === true) {
+	// 			for (let x = 0; x < this.AllTeudotReset.length; x++) {
+	// 				if (this.AllTeudotReset[x].AgentID === this.form.controls['AgentChosen'].value && this.AllTeudotReset[x].TeudaShowDate.toString().slice(3, 5) === this.form.controls['Month'].value) {
+	// 					this.Teudot.push(this.AllTeudotReset[x]);
+	// 				}
+	// 			}
+	// 		} else {
+	// 			for (let x = 0; x < this.AllTeudotReset.length; x++) {
+	// 				if (this.AllTeudotReset[x].AgentID === this.form.controls['AgentChosen'].value) {
+	// 					this.Teudot.push(this.AllTeudotReset[x]);
+	// 				}
+	// 			}
+	// 		}
 
-			for (let x = 0; x < this.Teudot.length; x++) {
-				this.TotalArray += this.Teudot[x].TeudaTotalSum;
-			}
-		}, 100);
-	}
+	// 		for (let x = 0; x < this.Teudot.length; x++) {
+	// 			this.TotalArray += this.Teudot[x].TeudaTotalSum;
+	// 		}
+	// 	}, 100);
+	// }
 
 	OrderChecked(TeudaNum, TeudaTotalSum) {
 		let data = this.ArrayChecked.find(ob => ob.TeudaNum === TeudaNum);

@@ -404,7 +404,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			});
 		}
 
-		this._alert.handleAlertLogic(MsgType.enterProducts);
+		this._alert.handleAlertLogic(MsgType.enterProducts.msgType);
 
 		if (!this._ss.allGroupDiscounts.length) {
 			const fromLS = localStorage.getItem('allGroupDiscounts');
@@ -2398,6 +2398,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		}
 
+		this.SearchErrorPop = !this.AllProducts.length;
+
 		setTimeout(() => {
 			this.GeneralFunction();
 		}, 100);
@@ -2564,8 +2566,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
-		this._alert.handleAlertLogic(MsgType.moveToTeudaScreen);
-		this._alert.handleAlertLogic(MsgType.moveToTeudaScreenFromHour);
+		this._alert.handleAlertLogic(MsgType.moveToTeudaScreen.msgType);
+		this._alert.handleAlertLogic(MsgType.moveToTeudaScreenFromHour.msgType);
 
 		this.router.navigate(['teuda']);
 	}
@@ -2618,13 +2620,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.form.controls.NewProductAddHeara.reset();
 
 		this.AllProducts = [];
-		this.SearchErrorPop = false;
 
 		this.AllProducts = this.SearchProductInAllProducts ? this.SaveSectionSearch : this.AllProductsSearch;
 
 		if (this.selectedGroup.GroupId) {
 			this.AllProducts = this.AllProducts.filter(product => product.IGC === this.selectedGroup.GroupId);
 		}
+		this.SearchErrorPop = !this.AllProducts.length;
 
 		setTimeout(() => {
 			document.getElementById('productsearch').focus();
@@ -2765,9 +2767,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.GeneralFunction();
 
 		setTimeout(() => {
-			if (this.AllProducts.length === 0) {
-				this.SearchErrorPop = true;
-			}
+			this.SearchErrorPop = !this.AllProducts.length;
 		}, 200);
 	}
 
@@ -2804,9 +2804,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.GeneralFunction();
 
 		setTimeout(() => {
-			if (this.AllProducts.length === 0) {
-				this.SearchErrorPop = true;
-			}
+			this.SearchErrorPop = !this.AllProducts.length;
 		}, 200);
 	}
 
@@ -2843,9 +2841,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.GeneralFunction();
 
 		setTimeout(() => {
-			if (this.SaveSectionSearch.length === 0) {
-				this.SearchErrorPop = true;
-			}
+			this.SearchErrorPop = !this.SaveSectionSearch.length;
 		}, 500);
 	}
 
@@ -5222,7 +5218,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.AreYouSureDeletePop = false;
 	}
 
-	//Search start of word if >= 2 chars, otherwise search anywhere in the word
+	//Search start of word if <= 2 chars, otherwise search anywhere in the word
 	SearchProducts() {
 		this.virtualScroll.scrollToIndex(0);
 
@@ -5295,7 +5291,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						otherVal = (arrayToSearch[i][val2] || '').replace(/\s/g, '').toLowerCase();
 					}
 
-					// V8 optimizes this if statement
+					// V8 optimizes this if statement, maybe
 					if (typeof otherVal === 'string' && typeof prodWithoutSpaces === 'string') {
 						for (let j = 0; j < splitValue.length; j++) {
 							if ((prodWithoutSpaces && prodWithoutSpaces.indexOf(splitValue[j]) > -1) || (otherVal && otherVal.indexOf(splitValue[j]) > -1)) {
@@ -5370,6 +5366,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					if (counter >= splitValue.length) {
 						// rank exact matches higher in search
 						if ((rankExactSearchResult || prioritizeFirstLetters) && Product_Name && Product_Name.indexOf(productSearchValue) > -1) {
+							if (prioritizeFirstLetters && Product_Name.indexOf(productSearchValue) === 0 && arrayToSearch[i].Stock) {
+								prioritizeResultArray.unshift(arrayToSearch[i]);
+								continue;
+							}
 							prioritizeResultArray.push(arrayToSearch[i]);
 						} else {
 							this.AllProducts.push(arrayToSearch[i]);
@@ -6122,7 +6122,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const { UnBlockQty } = this._ss.CustomerInformation,
 				{ DocType } = this._ss;
 
-			if (DocType === 74) {
+			if (DocType === 74 || DocType === 174) {
 				if (UnBlockQty === '1' || UnBlockQty === '3') {
 					this.shouldOverrideAgentProductQuantities = true;
 				}
