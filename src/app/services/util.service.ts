@@ -98,10 +98,14 @@ export class UtilService {
 		return new Intl.DateTimeFormat('en-gb', intlOptions).format(new Date(value));
 	}
 
-	alertJoinedArrayContent<T = Alert>(arr: T[], property?: keyof T) {
+	alertJoinedArrayContent<T = Alert>(arr: T[], block = false, property?: keyof T) {
 		console.log(arr);
 		const propName = (property || 'Msg') as keyof T;
 		alert(arr.map(al => al[propName]).join());
+
+		if (block) {
+			history.back();
+		}
 	}
 
 	returnIDBObjectForWhereClause(): { ClientId: string; Company: number; DocType: number } {

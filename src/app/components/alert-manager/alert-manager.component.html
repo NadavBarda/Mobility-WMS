@@ -44,7 +44,7 @@
 						<tbody class="report-table__table-body">
 							<tr *ngFor="let ata of allAlerts$ | async; index as i">
 								<td class="report-table__table-body-name">{{ ata.Name }}</td>
-								<td class="report-table__table-body-name">{{ ata.MsgType | msgTypeText }}</td>
+								<td class="report-table__table-body-name">{{ MsgTypeText[ata.MsgType] }}</td>
 								<td class="report-table__table-body-name">
 									<form (ngSubmit)="msgInput.value ? handleChangeAlert($event, ata.ID, 'patch-msg', { input: msgInput, i }) : null">
 										<mat-form-field dir="rtl">
@@ -142,8 +142,8 @@
 								<mat-form-field color="primary">
 									<mat-label>סוג התראה</mat-label>
 									<mat-select formControlName="MsgType">
-										<mat-option *ngFor="let type of msgTypes" [value]="type.val">
-											{{ type.text }}
+										<mat-option *ngFor="let type of msgTypes" [value]="type.msgType">
+											{{ type.msgText }}
 										</mat-option>
 									</mat-select>
 									<mat-error *ngIf="form.controls.MsgType.invalid">שדה חסר או אינו תקין</mat-error>
@@ -203,6 +203,8 @@
 										</mat-chip-list>
 									</ng-container>
 								</ng-container>
+								<mat-checkbox formControlName="shouldBlockAgent" color="primary">עצירת סוכן</mat-checkbox>
+
 								<div class="flex radio-row">
 									<label>סטטוס: </label>
 									<mat-radio-group formControlName="Active" color="primary">

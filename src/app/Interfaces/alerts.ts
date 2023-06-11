@@ -3,14 +3,14 @@ import { AtLeast } from './util';
 export type Alert = {
 	ID: number;
 	Msg: string;
-	MsgType: MsgType;
+	MsgType: typeof MsgType[keyof typeof MsgType]['msgType'];
 	Active: '0' | '1' | '2';
 	Extra1: string;
 	Extra2: string;
 	CreateDate: string;
 	Company: number;
 	Name: string;
-	JSON: { clients?: string[]; agents?: string[]; time?: string; date?: { start: string; end: string } };
+	JSON: { clients?: string[]; agents?: string[]; time?: string; date?: { start: string; end: string }; block?: boolean };
 };
 
 export interface AlertInDatabase extends Omit<Alert, 'JSON'> {
@@ -21,37 +21,19 @@ export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {
 	JSON: string;
 }
 
-export enum MsgType {
-	// empty = '0',
-	enterProducts = '1',
-	afterUpdateLocal = '2',
-	moveToTeudaScreen = '3',
-	clientCard = '4',
-	enterProductsFromHour = '5',
-	moveToTeudaScreenFromHour = '6',
-	// productPopupOpen = '7',
-	// immediatePush = '8',
-}
+const baseMessageOptions = { clients: true as const, agents: true as const, timeSensitive: false as const, onlyOnce: false as const, block: true as const };
 
-export const text = [
-	'', // 'ללא שימוש',
-	'התראה בהזמנת לקוח',
-	'התראה לסוכן',
-	'לפני סיום הזמנה',
-	'כניסה לכרטיס לקוח',
-	'התראה בהזמנת לקוח - מתוזמנת',
-	'לפני סיום הזמנה - מתוזמנת',
-	'', //  'לחיצה על מוצר',
-	'', //   'פוש למכשיר',
-].map((text, i) => ({ text, val: String(i) }));
-
-const baseMessageOptions = { clients: true, agents: true, timeSensitive: false, onlyOnce: false };
-
-export const MsgTypeOptions: Record<MsgType, typeof baseMessageOptions> = {
-	[MsgType['enterProducts']]: { ...baseMessageOptions },
-	[MsgType['afterUpdateLocal']]: { ...baseMessageOptions, clients: false, onlyOnce: true },
-	[MsgType['moveToTeudaScreen']]: { ...baseMessageOptions },
-	[MsgType['clientCard']]: { ...baseMessageOptions },
-	[MsgType['enterProductsFromHour']]: { ...baseMessageOptions, timeSensitive: true },
-	[MsgType['moveToTeudaScreenFromHour']]: { ...baseMessageOptions, timeSensitive: true },
+export const MsgType = {
+	afterUpdateLocal: { msgText: 'התראה לסוכן', msgType: '1000', options: { ...baseMessageOptions, clients: false as const, onlyOnce: true as const } as const } as const,
+	clientCard: { msgText: 'כניסה לכרטיס לקוח', msgType: '2000', options: { ...baseMessageOptions } as const } as const,
+	enterProducts: { msgText: 'התראה בהזמנת לקוח', msgType: '3000', options: { ...baseMessageOptions } as const },
+	enterProductsFromHour: { msgText: 'התראה בהזמנת לקוח - מתוזמנת', msgType: '3010', options: { ...baseMessageOptions, timeSensitive: true as const } as const } as const,
+	moveToTeudaScreen: { msgText: 'לפני סיום הזמנה', msgType: '4000', options: { ...baseMessageOptions } as const } as const,
+	moveToTeudaScreenFromHour: { msgText: 'לפני סיום הזמנה - מתוזמנת', msgType: '4010', options: { ...baseMessageOptions, timeSensitive: true as const } as const } as const,
 } as const;
+
+type MsgTypeOptions = {
+	[K in keyof typeof MsgType as typeof MsgType[K]['msgType']]: typeof MsgType[K]['options'];
+};
+
+export const MsgTypeOptions: MsgTypeOptions = Object.fromEntries(Object.values(MsgType).map(({ msgType, options }) => [msgType, options])) as MsgTypeOptions;

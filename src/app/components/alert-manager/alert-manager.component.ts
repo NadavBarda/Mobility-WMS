@@ -8,7 +8,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter, merge, tap } from 'rxjs';
-import { Alert, AlertInDatabase, AlertPostBody, MsgType, MsgTypeOptions, text } from 'src/app/Interfaces/alerts';
+import { Alert, AlertInDatabase, AlertPostBody, MsgType, MsgTypeOptions } from 'src/app/Interfaces/alerts';
 import { AllClients } from 'src/app/Interfaces/all-clients';
 import { Users } from 'src/app/Interfaces/users';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
@@ -21,7 +21,7 @@ import { LoadingService } from 'src/app/services/loading.service';
 import { LoadingInterceptor } from 'src/app/Interceptors/http-interceptor.interceptor';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 
-type MsgText = typeof text[number];
+// type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;
 
 const YEAR = 31_104_000_000;
@@ -39,6 +39,7 @@ const formDefaultValue = {
 	agentsSearch: '',
 	shouldAffectAllClients: true,
 	shouldAffectAllAgents: true,
+	shouldBlockAgent: false,
 	StartDate: minDate,
 	EndDate: minDate,
 };
@@ -70,7 +71,10 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	alertSuccess = false;
 
-	MsgType = MsgType;
+	MsgTypeText = Object.values(MsgType).reduce((p, c) => {
+		p[c.msgType] = c.msgText;
+		return p;
+	}, {});
 	MsgTypeOptions = MsgTypeOptions;
 
 	year = 31_104_000_000;
@@ -79,8 +83,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	destroy$: Subject<void> = new Subject();
 
-	msgTypes: MsgText[] = text.filter(t => t.text);
-
+	msgTypes: typeof MsgType[keyof typeof MsgType][] = Object.values(MsgType).sort((a, b) => +a.msgType - +b.msgType);
 	allClients: AllClients[] = [];
 	allClients$ = new Observable<AllClients[]>();
 	allClientsRecord: Record<string, AllClients> = {};
@@ -107,7 +110,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	form = this._fb.nonNullable.group({
 		Name: ['', Validators.required],
-		MsgType: [<MsgType>this.msgTypes[0].val, Validators.required],
+		MsgType: [<typeof MsgType[keyof typeof MsgType]['msgType']>Object.values(MsgType)[0].msgType, Validators.required],
 		Msg: ['', Validators.required],
 		Active: this.alertStatusControl,
 		time: [''],
@@ -117,6 +120,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		agentsSearch: [''],
 		shouldAffectAllClients: [true],
 		shouldAffectAllAgents: [true],
+		shouldBlockAgent: [false],
 		StartDate: [this.dates.min],
 		EndDate: [this.dates.min],
 	});
@@ -456,11 +460,11 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			this.shouldShowDateSelection$.next(boolean);
 		});
 
-		merge(StartDate.valueChanges, EndDate.valueChanges)
-			.pipe(takeUntil(this.destroy$))
-			.subscribe(value => {
-				console.log(value);
-			});
+		// merge(StartDate.valueChanges, EndDate.valueChanges)
+		// 	.pipe(takeUntil(this.destroy$))
+		// 	.subscribe(value => {
+		// 		console.log(value);
+		// 	});
 
 		this.allClients$ = this.form.controls.clientsSearch.valueChanges.pipe(
 			startWith(''),
@@ -501,7 +505,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		// this._loading.changeLoadingStatuses({ isLoading: true });
 
-		const { Active, Msg, MsgType, time, Name, agents, clients, shouldAffectAllAgents, shouldAffectAllClients, StartDate, EndDate } = this.form.value;
+		const { Active, Msg, MsgType, time, Name, agents, clients, shouldAffectAllAgents, shouldAffectAllClients, shouldBlockAgent, StartDate, EndDate } = this.form.value;
 
 		const alertBody: AtLeast<Alert, 'Msg'> = {
 			Name,
@@ -541,6 +545,10 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		if (MsgTypeOptions[MsgType].agents && !shouldAffectAllAgents) {
 			alertBody.JSON = { ...alertBody.JSON, agents: agents.map(agent => agent.AgentID) };
+		}
+
+		if (MsgTypeOptions[MsgType].block && shouldBlockAgent) {
+			alertBody.JSON = { ...alertBody.JSON, block: true };
 		}
 
 		const body: AlertPostBody = { ...alertBody, JSON: JSON.stringify(alertBody.JSON) };
@@ -592,7 +600,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 					console.log(err);
 					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
 					this.alertSuccess = false;
-					// this._loading.changeLoadingStatuses({ isLoading: false });
+					this._loading.changeLoadingStatuses({ isLoading: false });
 
 					reject();
 				},
@@ -628,7 +636,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.form.controls.EndDate.setValue(date);
 	}
 
-	openNewAlertDrawer(formData: Required<typeof this.form.value> = { ...formDefaultValue, MsgType: this.msgTypes[0].val as MsgType }) {
+	openNewAlertDrawer(formData: Required<typeof this.form.value> = { ...formDefaultValue, MsgType: Object.values(MsgType)[0]['msgType'] }) {
 		this.showHideFilterPopup(true);
 		this.form.setValue(formData);
 		setTimeout(() => {

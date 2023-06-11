@@ -23,13 +23,13 @@ export class AlertService {
 		console.log(this.Alerts);
 	}
 
-	handleAlertLogic(type: MsgType) {
+	handleAlertLogic(type: typeof MsgType[keyof typeof MsgType]['msgType']) {
 		if (!this.Alerts?.length) return;
 
 		this.handleFilterAndSendToAlert(type);
 	}
 
-	private handleFilterAndSendToAlert(filterBy: MsgType) {
+	private handleFilterAndSendToAlert(filterBy: typeof MsgType[keyof typeof MsgType]['msgType']) {
 		if (this.hasAlreadyAlertedOnceToday && MsgTypeOptions[filterBy].onlyOnce) return;
 
 		let filtered = this.Alerts.filter(al => al.MsgType === filterBy && this.isAlertActive(al.Active, al.JSON.date?.start, al.JSON.date?.end));
@@ -66,7 +66,11 @@ export class AlertService {
 			if (!onlyFromThisHourAndUp.length) return;
 			filtered = onlyFromThisHourAndUp;
 		}
-		this._util.alertJoinedArrayContent(filtered);
+		let shouldBlockGoing = false;
+		if (MsgTypeOptions[filterBy].block) {
+			shouldBlockGoing = filtered.some(alert => alert.JSON.block);
+		}
+		this._util.alertJoinedArrayContent(filtered, shouldBlockGoing);
 
 		if (MsgTypeOptions[filterBy].onlyOnce) {
 			localStorage.setItem('alerted', 'true');

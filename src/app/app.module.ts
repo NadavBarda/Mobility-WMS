@@ -110,7 +110,6 @@ import { BaseComponent } from './components/base-component/base.component';
 import { ReportTableComponent } from './components/report-table/report-table.component';
 import { AlertManagerComponent } from './components/alert-manager/alert-manager.component';
 import { AgentGviaComponent } from './components/agent-gvia/agent-gvia.component';
-import { MsgTypeTextPipe } from './Pipes/msg-type-text.pipe';
 import { DebtParameterPipe } from './Pipes/debt-parameter.pipe';
 import { SharedModule } from './modules/shared/shared.module';
 import { DohotLekohotHovotByDateComponent } from './components/dohot-lekohot-hovot-by-date/dohot-lekohot-hovot-by-date.component';
@@ -215,7 +214,6 @@ import { IsAlertActivePipe } from './Pipes/is-alert-active.pipe';
 		ReportTableComponent,
 		AlertManagerComponent,
 		AgentGviaComponent,
-		MsgTypeTextPipe,
 		DebtParameterPipe,
 		DohotLekohotHovotByDateComponent,
 		LoadingComponent,

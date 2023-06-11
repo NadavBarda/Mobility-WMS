@@ -96,7 +96,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		}
 
 		if (!this.isPartOfPopup) {
-			this._alert.handleAlertLogic(MsgType.clientCard);
+			this._alert.handleAlertLogic(MsgType.clientCard.msgType);
 		}
 
 		if (this._ss.OneClientInfoDebt === null) {
