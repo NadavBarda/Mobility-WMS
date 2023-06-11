@@ -13,9 +13,14 @@ export type Alert = {
 	JSON: { clients?: string[]; agents?: string[]; time?: string; date?: { start: string; end: string }; block?: boolean };
 };
 
-export interface AlertInDatabase extends Omit<Alert, 'JSON'> {
-	JSON: string;
-}
+// before JSON.parse()
+export type AlertInDatabase = {
+	[K in keyof Alert]: K extends 'JSON' ? string : Alert[K];
+};
+
+// export interface AlertInDatabase extends Omit<Alert, 'JSON'> {
+// 	JSON: string;
+// }
 
 export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {
 	JSON: string;
@@ -36,4 +41,10 @@ type MsgTypeOptions = {
 	[K in keyof typeof MsgType as typeof MsgType[K]['msgType']]: typeof MsgType[K]['options'];
 };
 
+type MsgTypeText = {
+	[K in keyof typeof MsgType as typeof MsgType[K]['msgType']]: typeof MsgType[K]['msgText'];
+};
+
 export const MsgTypeOptions: MsgTypeOptions = Object.fromEntries(Object.values(MsgType).map(({ msgType, options }) => [msgType, options])) as MsgTypeOptions;
+
+export const MsgTypeText: MsgTypeText = Object.fromEntries(Object.values(MsgType).map(({ msgType, msgText }) => [msgType, msgText])) as MsgTypeText;

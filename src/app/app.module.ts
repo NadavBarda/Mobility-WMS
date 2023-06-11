@@ -115,6 +115,7 @@ import { SharedModule } from './modules/shared/shared.module';
 import { DohotLekohotHovotByDateComponent } from './components/dohot-lekohot-hovot-by-date/dohot-lekohot-hovot-by-date.component';
 import { LoadingComponent } from './components/loading/loading.component';
 import { IsAlertActivePipe } from './Pipes/is-alert-active.pipe';
+import { AlertDialogComponent } from './components/alert-dialog/alert-dialog.component';
 
 @NgModule({
 	declarations: [
@@ -218,6 +219,7 @@ import { IsAlertActivePipe } from './Pipes/is-alert-active.pipe';
 		DohotLekohotHovotByDateComponent,
 		LoadingComponent,
 		IsAlertActivePipe,
+		AlertDialogComponent,
 	],
 	imports: [
 		BrowserModule,

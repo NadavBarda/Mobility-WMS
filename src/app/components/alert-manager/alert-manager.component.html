@@ -37,7 +37,6 @@
 								<th class="report-table__table-head-name">מלל</th>
 								<th class="report-table__table-head-name">יצירה</th>
 								<th class="report-table__table-head-name">סטטוס</th>
-								<!-- <th class="report-table__table-head-name" >עריכה</th> -->
 								<th class="report-table__table-head-name">שינויים</th>
 							</tr>
 						</thead>
@@ -81,14 +80,8 @@
 								>
 									{{ (ata.Active | isAlertActive : ata.JSON.date?.start : ata.JSON.date?.end) ? 'פעיל' : 'לא פעיל' }}
 								</td>
-								<!-- <td class="report-table__table-body-name">{{ ata.EndDate | date : 'dd/MM/yy' }}</td>
-									<td class="report-table__table-body-name">{{ ata.Company }}</td> -->
 								<td class="report-table__table-body-name bold text-align-center">
 									<div class="flex gap">
-										<!-- <mat-button-toggle-group name="specialStatus" (change)="handleChangeAlert($event, ata.ID, 'patch', { status: ata.Active })" [value]="ata.Active">
-											<mat-button-toggle #button0 value="0">פעיל</mat-button-toggle>
-											<mat-button-toggle #button1 value="1">לא פעיל</mat-button-toggle>
-										</mat-button-toggle-group> -->
 										<button mat-raised-button (click)="handleEditAlert(ata)">ערוך</button>
 										<button mat-raised-button color="primary" (click)="handleChangeAlert($event, ata.ID, 'delete')">מחק</button>
 									</div>
@@ -235,195 +228,9 @@
 								</div>
 							</form>
 						</ng-template>
-
-						<ng-template #specialChangeBlock>
-							<form dir="rtl" autocomplete="off" class="flex flex-column gap">
-								<!--
-								<div class="flex gap">
-									<mat-form-field color="primary" appearance="fill">
-										<mat-error *ngIf="form.controls.clients.invalid">שדה חסר או אינו תקין</mat-error>
-										<mat-label>לקוחות</mat-label>
-										<mat-select formControlName="clients" multiple placeholder="לקוחות">
-											<mat-option *ngFor="let client of allClients" value="{{ client }}">{{ client.Client_Name }}</mat-option>
-										</mat-select>
-									</mat-form-field>
-									<button mat-raised-button color="primary" class="button-inside-form-field" type="button" (click)="resetClientSelection()">אפס</button>
-								</div> -->
-								<!-- <mat-form-field color="primary" appearance="fill">
-									<mat-error *ngIf="form.controls.products.invalid">שדה חסר או אינו תקין</mat-error>
-									<mat-label>מוצרים</mat-label>
-									<mat-select formControlName="products" multiple placeholder="מוצרים">
-										<mat-option *ngFor="let product of allProducts" value="{{ product }}">{{ product.Product_Name }}</mat-option>
-									</mat-select>
-								</mat-form-field> -->
-							</form>
-						</ng-template>
 					</div>
 				</ng-template>
 			</div>
 		</div>
 	</div>
 </div>
-<!-- end markup for sort popup -->
-
-<!-- markup for  products popup popup -->
-<!-- <div class="popup" *ngIf="isProductsPopupOpen">
-	<div class="overlay"></div>
-	<div class="order-cart__popup popup__content products">
-		<div class="order-cart__popup-block row">
-			<button class="order-cart__popup-button" *ngIf="!isEdittingSpecial" (click)="handleCloseProductsPopup()">אשר</button>
-			<button class="order-cart__popup-button order-cart__popup-button_send" (click)="handleCloseProductsPopup()">סגור</button>
-		</div>
-		<div class="order-cart__popup-block row" *ngIf="!isEdittingSpecial">
-			<div class="product-detail__button flex justify-align-center" (click)="addProductPressed = true">הוסף פריט</div>
-		</div>
-
-		<form [formGroup]="form" style="width: 100%" dir="rtl" *ngIf="addProductPressed">
-			<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
-				<mat-label>מוצרים</mat-label>
-				<input type="text" matInput [formControl]="products" [matAutocomplete]="auto" />
-				<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleProductSelect($event)">
-					<mat-option *ngFor="let product of allProductsSearch$ | async" [value]="product" style="direction: rtl">
-						<span style="unicode-bidi: isolate">{{ product.ProductId }}</span> - <span style="unicode-bidi: isolate">{{ product.Product_Name }}</span>
-					</mat-option>
-				</mat-autocomplete>
-			</mat-form-field>
-		</form>
-		<div class="table-wrapper">
-			<table *ngIf="selectedProducts.value.length" class="product-table" dir="rtl">
-				<thead>
-					<tr>
-						<th style="min-width: 200px" #TableStart>מוצר</th>
-						<th style="min-width: 50px">אריזות</th>
-						<th style="min-width: 50px">יחידות</th>
-						<th style="min-width: 50px">מחיר</th>
-						<th style="min-width: 50px">בונוס</th>
-						<th style="min-width: 50px" *ngIf="!isEdittingSpecial">מחק</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr *ngFor="let product of selectedProducts.value; let i = index">
-						<td>{{ product.ProductId + ' - ' + product.Product_Name }}</td>
-						<td>
-							<mat-form-field appearance="outline">
-								<input
-									matInput
-									type="number"
-									[disabled]="isEdittingSpecial"
-									[placeholder]="'' + product.TeudaPackQuantity"
-									min="0"
-									(keyup)="productInputsChanged('TeudaPackQuantity', $event, i)"
-								/>
-							</mat-form-field>
-							<span>({{ product.ItemPack }})</span>
-						</td>
-						<td>
-							<mat-form-field appearance="outline">
-								<input matInput type="number" [disabled]="isEdittingSpecial" [placeholder]="'' + product.TeudaQuantity" min="0" (keyup)="productInputsChanged('TeudaQuantity', $event, i)" />
-							</mat-form-field>
-						</td>
-						<td>
-							<mat-form-field appearance="outline">
-								<input
-									matInput
-									type="number"
-									[disabled]="isEdittingSpecial"
-									[placeholder]="'' + product.TeudaItemNetPrice"
-									(keyup)="productInputsChanged('TeudaItemNetPrice', $event, i)"
-									min="0"
-								/>
-							</mat-form-field>
-							<span>({{ product.Price }})</span>
-						</td>
-						<td>
-							<mat-form-field appearance="outline">
-								<input
-									matInput
-									type="number"
-									[disabled]="isEdittingSpecial"
-									[placeholder]="'' + product.TeudaBonusQuantity"
-									min="0"
-									(keyup)="productInputsChanged('TeudaBonusQuantity', $event, i)"
-								/>
-							</mat-form-field>
-						</td>
-						<td *ngIf="!isEdittingSpecial">
-							<button mat-icon-button (click)="removeItem(i)">
-								<mat-icon color="primary">delete</mat-icon>
-							</button>
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-	</div>
-</div> -->
-<!-- end markup for products popup  popup -->
-
-<!-- <div class="popup" *ngIf="allocationPopupOpen">
-	<div class="overlay"></div>
-	<div class="report-table-popup report-table-popup_sort popup__content">
-		<div class="popup__close" (click)="allocationPopupOpen = !allocationPopupOpen"></div>
-		<div class="report-table-popup__header">
-			<div class="report-table-popup__header-search"></div>
-			<div class="report-table-popup__header-title">הקצאה חדשה</div>
-		</div>
-		<div class="report-table-popup__wrapper">
-			<div class="report-table-popup__content">
-				<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
-					<form [formGroup]="allocationForm" dir="rtl" autocomplete="off" class="flex flex-column gap" (ngSubmit)="handleAllocationFormSubmit()">
-						<mat-form-field color="primary" appearance="fill">
-							<mat-label>בחר סוכן</mat-label>
-							<mat-select matInput placeholder="סוכן" type="text" formControlName="agent" required>
-								<mat-option *ngFor="let agent of agents" [value]="agent.AgentID">
-									{{ agent.AgentID + ' - ' + agent.UserName }}
-								</mat-option>
-							</mat-select>
-							<mat-error *ngIf="allocationForm.controls.agent.invalid">שדה חסר או אינו תקין</mat-error>
-						</mat-form-field>
-
-						<mat-form-field color="primary">
-							<mat-label>משך ההקצאה</mat-label>
-							<mat-error *ngIf="allocationForm.controls.startDate.invalid">תאריך אינו תקין</mat-error>
-							<mat-date-range-input [rangePicker]="picker" [min]="dates.min" [max]="dates.max" (click)="picker.open()">
-								<input matStartDate readonly="true" formControlName="startDate" />
-								<input matEndDate readonly="true" formControlName="endDate" />
-							</mat-date-range-input>
-							<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-							<mat-date-range-picker #picker></mat-date-range-picker>
-						</mat-form-field>
-
-						<mat-form-field color="primary" appearance="fill">
-							<mat-error *ngIf="products.invalid">שדה חסר</mat-error>
-							<input type="text" placeholder="בחר מוצר" matInput [formControl]="products" [matAutocomplete]="auto" />
-							<mat-label>מוצרים</mat-label>
-							<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn">
-								<mat-option *ngFor="let product of allProductsSearch$ | async" [value]="product">
-									{{ product.Product_Name }}
-								</mat-option>
-							</mat-autocomplete>
-						</mat-form-field>
-
-						<mat-form-field color="primary">
-							<mat-label>כמות</mat-label>
-							<input matInput placeholder="בחר כמות" type="number" formControlName="units" required />
-							<mat-error *ngIf="allocationForm.controls.units.invalid">שדה חסר או אינו תקין</mat-error>
-						</mat-form-field>
-
-						<div class="flex radio-row">
-							<label>סטטוס: </label>
-							<mat-radio-group formControlName="status" color="primary">
-								<mat-radio-button [value]="true">פעיל</mat-radio-button>
-								<mat-radio-button [value]="false">לא פעיל</mat-radio-button>
-							</mat-radio-group>
-						</div>
-
-						<div class="report-table-popup__button-wrapper" style="position: relative">
-							<button class="report-table-popup__button" [ngClass]="{ darken: allocationForm.invalid }">{{ isEdittingSpecial ? 'ערוך' : 'אשר' }}</button>
-						</div>
-					</form>
-				</div>
-			</div>
-		</div>
-	</div>
-</div> -->

@@ -11,9 +11,6 @@ import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter
 import { Alert, AlertInDatabase, AlertPostBody, MsgType, MsgTypeOptions } from 'src/app/Interfaces/alerts';
 import { AllClients } from 'src/app/Interfaces/all-clients';
 import { Users } from 'src/app/Interfaces/users';
-import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
-import { Special, SpecialObjectHash, specialPostBody, specialPatchBodyEdit } from 'src/app/Interfaces/special';
-// import { text } from 'src/app/Pipes/msg-type-text.pipe';
 import { AlertService } from 'src/app/services/alert.service';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 import { AtLeast } from 'src/app/Interfaces/util';
@@ -131,7 +128,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	showClientAutocomplete$ = this.form.controls.shouldAffectAllClients.valueChanges.pipe(map(value => value));
 	showAgentAutocomplete$ = this.form.controls.shouldAffectAllAgents.valueChanges.pipe(map(value => value));
-	// shouldShowDateSelection$ = this.form.controls.Active.valueChanges.pipe(map(value => value === '2'));
 
 	shouldAllowClientSelection$ = new BehaviorSubject(false);
 	shouldAllowAgentSelection$ = new BehaviorSubject(false);
@@ -140,8 +136,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	addProductPressed = false;
 
 	shouldShowNoProductsError = false;
-
-	currentlyEdittedSpecial: Special[] | null = null;
 
 	isLoadingProgressBarShowing = false;
 
@@ -655,7 +649,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		values.Active = alertObject.Active;
 		values.Msg = alertObject.Msg;
 
-		const { agents, clients, date, time } = alert.JSON;
+		const { agents, clients, date, time, block } = alert.JSON;
 
 		if (agents?.length) {
 			values.agents = agents.map(agent => this.allAgentsRecord[agent]);
@@ -679,7 +673,10 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			values.time = time;
 		}
 
-		console.log({ alertObject, id: this.selectedAlertID });
+		if (block) {
+			values.shouldBlockAgent = block;
+		}
+
 		this.openNewAlertDrawer({ ...values, MsgType: alert.MsgType });
 	}
 
@@ -767,21 +764,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	BackToDohot() {
 		history.back();
 	}
-
-	// async getLastID() {
-	// 	return await new Promise<void | number>(resolve => {
-	// 		this._ss.getLastSpecial().subscribe({
-	// 			next: (res: any) => {
-	// 				console.log(res);
-	// 				return resolve(res.recordset[0].SpecialID);
-	// 			},
-	// 			error: err => {
-	// 				console.log(err);
-	// 				return resolve();
-	// 			},
-	// 		});
-	// 	});
-	// }
 }
 
 function ValidateArrayLength(control: AbstractControl<any[]>): ValidationErrors {

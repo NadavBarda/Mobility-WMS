@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { compress, decompress } from 'lz-string';
+import { AlertDialogComponent } from '../components/alert-dialog/alert-dialog.component';
 import { Alert, MsgType, MsgTypeOptions } from '../Interfaces/alerts';
 import { IsAlertActivePipe } from '../Pipes/is-alert-active.pipe';
 import { StoreService } from './store.service';
@@ -18,7 +20,7 @@ export class AlertService {
 
 	isAlertActive = new IsAlertActivePipe().transform;
 
-	constructor(private _util: UtilService, private _ss: StoreService) {
+	constructor( private _ss: StoreService, private dialog: MatDialog) {
 		this.Alerts = JSON.parse(decompress(localStorage.getItem('Alerts') || emptyArrayCompressed));
 		console.log(this.Alerts);
 	}
@@ -54,8 +56,6 @@ export class AlertService {
 			});
 		}
 
-		if (!filtered.length) return;
-
 		if (MsgTypeOptions[filterBy].timeSensitive) {
 			console.log({ filtered });
 			const onlyFromThisHourAndUp = filtered.filter(
@@ -66,11 +66,12 @@ export class AlertService {
 			if (!onlyFromThisHourAndUp.length) return;
 			filtered = onlyFromThisHourAndUp;
 		}
-		let shouldBlockGoing = false;
-		if (MsgTypeOptions[filterBy].block) {
-			shouldBlockGoing = filtered.some(alert => alert.JSON.block);
-		}
-		this._util.alertJoinedArrayContent(filtered, shouldBlockGoing);
+		if (!filtered.length) return;
+
+		this.dialog.open(AlertDialogComponent, {
+			width: '250px',
+			data: { alerts: filtered },
+		});
 
 		if (MsgTypeOptions[filterBy].onlyOnce) {
 			localStorage.setItem('alerted', 'true');
