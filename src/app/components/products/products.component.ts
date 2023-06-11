@@ -397,7 +397,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						if (yaad) {
 							this.yaadObject.tot = yaad.Tot;
 							this.yaadObject.yaad = yaad.Yaad2 || yaad.Yaad1 || 0;
-							this.yaadObject.avg = this.yaadObject.yaad ? yaad.Tot / this.yaadObject.yaad : 0;
+							this.yaadObject.avg = this.yaadObject.yaad ? (yaad.Tot / this.yaadObject.yaad) * 100 : 0;
 						}
 					}
 				},
