@@ -75,6 +75,7 @@
 							ShowOptions === true &&
 							Loading === false &&
 							!isB2BAgent &&
+							!isLikutAgent &&
 							_update.isNewVersionDetected === false &&
 							_update.isUpdateReadyAndInstalled === false &&
 							_update.hasVersionUpdateFailed === false
@@ -96,6 +97,7 @@
 							ShowOptions === true &&
 							Loading === false &&
 							isB2BAgent &&
+							!isLikutAgent &&
 							_update.isNewVersionDetected === false &&
 							_update.isUpdateReadyAndInstalled === false &&
 							_update.hasVersionUpdateFailed === false
@@ -112,6 +114,23 @@
 						<div class="menu__item" (click)="MoveToClients()">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text">הזמנה</div>
+						</div>
+					</div>
+
+					<div
+						class="menu"
+						*ngIf="
+							ShowOptions === true &&
+							Loading === false &&
+							isLikutAgent &&
+							_update.isNewVersionDetected === false &&
+							_update.isUpdateReadyAndInstalled === false &&
+							_update.hasVersionUpdateFailed === false
+						"
+					>
+						<div class="menu__item" (click)="_router.navigate(['likut', 'clients'])">
+							<img src="/assets/images/customers.svg" alt="mobility" />
+							<div class="menu__item-text">התחל ליקוט</div>
 						</div>
 					</div>
 
@@ -213,7 +232,7 @@
 					<div class="main-menu__logo-col-descrip">{{ _ss.AgentIdConnected }}</div>
 				</div>
 			</div>
-			<ng-container *ngIf="Admin === 'Catalog'; else menuBlock">
+			<ng-container *ngIf="Admin === 'Catalog' || isLikutAgent; else menuBlock">
 				<div class="main-menu__border"></div>
 				<div class="main-menu__row">
 					<div class="main-menu__col" (click)="UpdateDb()">

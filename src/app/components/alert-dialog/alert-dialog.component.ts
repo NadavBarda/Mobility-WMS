@@ -18,8 +18,7 @@ export class AlertDialogComponent implements OnDestroy {
 		}
 	}
 
-	msg = this.data.alerts.map(alert => alert.Msg).join();
-	title = MsgTypeText[this.data.alerts[0].MsgType];
+	messages = this.data.alerts.map(alert => alert.Msg);
 
 	onNoClick(): void {
 		this.dialogRef.close();

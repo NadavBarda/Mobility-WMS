@@ -24,6 +24,7 @@ import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate } from '../Interfaces/reports';
+import { LikutFromSql } from '../Interfaces/likut';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -89,7 +90,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V634.8';
+	VersionNumber = 'V634.9';
 
 	SaveTeudotDohot = null;
 
@@ -1312,6 +1313,16 @@ export class StoreService {
 		const params = new HttpParams({ fromObject: { Company, AgentId } });
 
 		return this.get<T>(`mobil/debt/agent-gvia`, params);
+	}
+
+	getAllTeudotForLikut(args: { from?: number; to?: number; teudanum?: string } = {}) {
+		const params = new HttpParams({ fromObject: args });
+
+		return this.get<LikutFromSql>(`mobil/likut`, params);
+	}
+
+	patchTeudaForLikut(body: any) {
+		return this.patch(`mobil/likut`, body);
 	}
 
 	//=====================================================================================================================================================================================================================================================================>

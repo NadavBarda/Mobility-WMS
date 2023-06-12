@@ -71,6 +71,8 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	Admin;
 	isB2BAgent = false;
 
+	isLikutAgent = false;
+
 	Doh = false;
 
 	ChangeCustNum = false;
@@ -131,6 +133,10 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
 		if (this.Admin && this.Admin.includes('b2b')) {
 			this.isB2BAgent = true;
+		}
+
+		if (this.Admin && this.Admin.toLowerCase().includes('melaket')) {
+			this.isLikutAgent = true;
 		}
 
 		const root: HTMLElement = document.querySelector(':root');

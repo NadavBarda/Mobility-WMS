@@ -18,12 +18,15 @@ export class LoadingService {
 		this.loadingMessage$.next(message);
 	}
 
-	changeLoadingStatuses(values: { isLoading?: boolean; newMessage?: string } = { newMessage: 'טוען, אנא המתן...' }) {
+	changeLoadingStatuses(values: { isLoading?: boolean; newMessage?: string }) {
 		const { isLoading, newMessage } = values;
+
+		if (newMessage) {
+			this.changeLoadingMessage(newMessage);
+		}
+
 		if (isLoading !== undefined) {
 			this.changeLoadingStatus(isLoading);
 		}
-
-		this.changeLoadingMessage(newMessage);
 	}
 }
