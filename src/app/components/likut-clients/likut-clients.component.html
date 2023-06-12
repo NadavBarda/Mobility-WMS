@@ -20,7 +20,7 @@
 							<input
 								class="header__search-input"
 								type="text"
-								placeholder="{{ this._ss.AllClientsHoldSearch }}"
+								placeholder="חיפוש"
 								formControlName="ClientSearch"
 								style="text-align: center; font-size: 17px; font-weight: 600"
 								dir="rtl"
@@ -48,13 +48,6 @@
 						'main-content_absolute': !_ss.headerAbsolute
 					}"
 				>
-					<h3 class="performance-line clickable" *ngIf="bizoimOfMonth" (click)="router.navigate(['dohot-bizoim-agent'])">
-						ביצועים החודש:
-						<span style="position: relative">
-							<img *ngIf="bizoimReflect" [src]="bizoimReflect === 'down' ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow" />
-							{{ bizoimOfMonth | number : '1.0-2' }}
-						</span>
-					</h3>
 					<div class="header__block">
 						<div class="filter-sort__row">
 							<span class="filter-sort__row-name">{{ dateString }} </span>
@@ -66,7 +59,9 @@
 
 						<div class="filter-sort__row filter-sort__row_double">
 							<div class="filter-sort__row-block">
-								<span class="filter-sort__row-name">משימות ליקוט</span>
+								<span class="filter-sort__row-name"
+									>משימות ליקוט <span>{{ (totalLikutCompleted$ | async) || 0 }}</span> / <span>{{ (totalLikut$ | async) || 0 }}</span></span
+								>
 							</div>
 						</div>
 					</div>
@@ -76,53 +71,29 @@
 					<cdk-virtual-scroll-viewport [itemSize]="itemSize" [minBufferPx]="itemSize * 5" [maxBufferPx]="itemSize * 5 * 2" class="example-viewport">
 						<div
 							class="shop__card"
-							*cdkVirtualFor="let ac of AllClients; index as i"
-							[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC, 'shop__card-remark-open': show[i] }"
+							*cdkVirtualFor="let ac of teudotDisplay$ | async; index as i"
+							[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
 							[ngStyle]="{ '--color': ac.CC }"
+							(click)="checkIfCompleted(ac)"
 						>
-							<!-- <hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" /> -->
-
-							<!-- <div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div> -->
-
-							<!-- <div class="shop__card-block shop__card-block_center"> -->
-								<!-- <p style="position: absolute; top: -21px" *ngIf="(ac.Azmana || ac.Ahzara || ac.Azaha) && _ss.CustomerInformation.CustSeePrice !== '1' && ac.DSP !== 2">
-									<span style="color: var(--valid-color); margin: 0 5px" *ngIf="ac.Azmana">{{ ac.Azmana }}</span>
-									<span style="color: var(--invalid-color); margin: 0 5px" *ngIf="!ac.Azmana && ac.Ahzara">{{ ac.Ahzara }}</span>
-									<span style="color: var(--invalid-color); margin: 0 5px" *ngIf="!ac.Azmana && !ac.Ahzara && ac.Azaha">{{ ac.Azaha }}</span>
-								</p> -->
-
-								<!-- <div class="shop__card-title" [ngClass]="{ 'shop__card-title-pad-right': +ac.Client_Name?.length > 38 && ac.Hearot && ac.Hearot.trim().length }"> -->
-								<!-- <div class="shop__card-title-text">{{ ac.Client_Name  + (ac.ClientId ? ' - ' + ac.ClientId : '')}}</div> -->
-								<!-- <div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'true' && ac.Exit === 'false'" style="color: orange">
-										{{ ac.Client_Name }}
-									</div>
-									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'false' && ac.Exit === 'true'" style="color: #38d88b">
-										{{ ac.Client_Name }}
-									</div>
-									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'true' && ac.Exit === 'true'" style="color: red">{{ ac.Client_Name }}</div> -->
-								<!-- </div> -->
-								<!-- <div class="shop__card-number">
-									<strong>{{ ac.ClientId }}</strong> - {{ ac.Address && ac.CustCity ? ac.Address + ',' + ac.CustCity : ac.Address || ac.CustCity || '' }}
-								</div> -->
-							<!-- </div> -->
-							<!-- <div class="shop__card-chat" (click)="openSelect(i)" *ngIf="ac.Hearot && ac.Hearot.trim().length"></div> -->
-							<div class="shop__card-block" style="flex-direction: row-reverse">
+							<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': ac.status | likutText}">
 								<div class="shop__card-title">
-									<div class="shop__card-title-text">{{ ac.Client_Name + (ac.ClientId ? ' - ' + ac.ClientId : '') }}</div>
+									<div class="shop__card-title-text">{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}</div>
 								</div>
 
 								<div class="shop__card-info">
 									<div class="shop__card-info-block">
 										<div class="shop__card-info-text shop__card-info-text_title">תעודות:</div>
-										<div class="shop__card-info-text">{{ 0 }}</div>
+										<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
 									</div>
 									<div class="shop__card-info-block">
 										<div class="shop__card-info-text shop__card-info-text_title">שורות:</div>
-										<div class="shop__card-info-text shop__card-info-text_title">{{ 0 }}</div>
+										<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
 									</div>
 								</div>
 								<!-- <div class="shop__card-basket" (click)="MoveToProductsAzmana(ac.ClientId, ac.company, ac.DocType, ac.DocTypeName)"></div> -->
 							</div>
+							<span class="text-over" *ngIf="ac.status | likutText">{{ac.status | likutText}}</span>
 						</div>
 					</cdk-virtual-scroll-viewport>
 				</div>
@@ -136,7 +107,7 @@
 					<div class="shop-delivery__photo image">
 						<img src="/assets/images/shop-return/delivery-icon.gif" alt="photo" />
 					</div>
-					<h2 class="shop-delivery__title shop-delivery__title_margin">{{ this.Status }}</h2>
+					<h2 class="shop-delivery__title shop-delivery__title_margin">{{ status$ | async }}</h2>
 					<h2 class="shop-delivery__title">{{ this.Date }}</h2>
 					<h2 class="shop-delivery__title"><span class="shop-delivery__title-bold">נא לא לסגור את הדפדפן</span> סגירת הדפדפן תצריך סנכרון חדש</h2>
 				</div>
@@ -166,17 +137,20 @@
 
 		<!-- end markup for product popup -->
 		<!-- start if didn't heve filters result -->
-		<section class="shop-filter-empty" *ngIf="SearchErrorPop === true">
-			<div class="container">
-				<div class="shop-filter-empty__row row">
-					<div class="shop-filter-empty__photo image">
-						<img src="/assets/images/shop-return/no-filters-result.svg" alt="photo" />
+
+		<ng-container *ngIf="teudotDisplay$ | async as teudot">
+			<section class="shop-filter-empty" *ngIf="!teudot.length && !Loading">
+				<div class="container">
+					<div class="shop-filter-empty__row row">
+						<div class="shop-filter-empty__photo image">
+							<img src="/assets/images/shop-return/no-filters-result.svg" alt="photo" />
+						</div>
+						<h2 class="shop-filter-empty__title">אופס, לא מצאנו את מה שחיפשתם</h2>
+						<h2 class="shop-filter-empty__title">כדאי לבדוק איות או לנסות לחפש לפי פרמטר אחר</h2>
 					</div>
-					<h2 class="shop-filter-empty__title">אופס, לא מצאנו את מה שחיפשתם</h2>
-					<h2 class="shop-filter-empty__title">כדאי לבדוק איות או לנסות לחפש לפי פרמטר אחר</h2>
 				</div>
-			</div>
-		</section>
+			</section>
+		</ng-container>
 		<!-- end if didn't heve filters result -->
 	</div>
 

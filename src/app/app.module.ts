@@ -117,6 +117,7 @@ import { LoadingComponent } from './components/loading/loading.component';
 import { IsAlertActivePipe } from './Pipes/is-alert-active.pipe';
 import { AlertDialogComponent } from './components/alert-dialog/alert-dialog.component';
 import { LikutClientsComponent } from './components/likut-clients/likut-clients.component';
+import { LikutTextPipe } from './Pipes/likut-text.pipe';
 
 @NgModule({
 	declarations: [
@@ -221,7 +222,8 @@ import { LikutClientsComponent } from './components/likut-clients/likut-clients.
 		LoadingComponent,
 		IsAlertActivePipe,
 		AlertDialogComponent,
-  LikutClientsComponent
+  LikutClientsComponent,
+  LikutTextPipe
 	],
 	imports: [
 		BrowserModule,
