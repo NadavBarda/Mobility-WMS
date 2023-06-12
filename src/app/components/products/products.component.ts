@@ -978,7 +978,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
 									this.performance.push({ name: 'isHistFirst 1', time: performance.now() });
 									for (let x = 0; x < this.AllProductsSearch.length; x++) {
-										if (this._ss.DocType === 74) {
+										if (this._ss.DocType === 74 || this._ss.DocType === 174) {
 											this.AllProductsSearch[x].qt = 0;
 										}
 										if (this.AllProductsSearch[x].NumOfTimes > 0) {
@@ -1024,7 +1024,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									this.performance.push({ name: 'isHistFirst 2', time: performance.now() });
 
 									for (let x = 0; x < this.AllProductsSearch.length; x++) {
-										if (this._ss.DocType === 74) {
+										if (this._ss.DocType === 74 || this._ss.DocType === 174) {
 											this.AllProductsSearch[x].qt = 0;
 										}
 									}
@@ -1290,7 +1290,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 									if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
 										for (let x = 0; x < this.AllProductsSearch.length; x++) {
-											if (this._ss.DocType === 74) {
+											if (this._ss.DocType === 74 || this._ss.DocType === 174) {
 												this.AllProductsSearch[x].qt = 0;
 											}
 											if (this.AllProductsSearch[x].NumOfTimes > 0) {
@@ -1333,7 +1333,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 										}
 									} else {
 										for (let x = 0; x < this.AllProductsSearch.length; x++) {
-											if (this._ss.DocType === 74) {
+											if (this._ss.DocType === 74 || this._ss.DocType === 174) {
 												this.AllProductsSearch[x].qt = 0;
 											}
 										}
@@ -1606,7 +1606,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
 							for (let x = 0; x < this.AllProductsSearch.length; x++) {
-								if (this._ss.DocType === 74) {
+								if (this._ss.DocType === 74 || this._ss.DocType === 174) {
 									this.AllProductsSearch[x].qt = 0;
 								}
 								if (this.AllProductsSearch[x].NumOfTimes > 0) {
@@ -1646,7 +1646,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 						} else {
 							for (let x = 0; x < this.AllProductsSearch.length; x++) {
-								if (this._ss.DocType === 74) {
+								if (this._ss.DocType === 74 || this._ss.DocType === 174) {
 									this.AllProductsSearch[x].qt = 0;
 								}
 								this.AllProducts = this.AllProductsSearch;
@@ -1896,7 +1896,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
 				for (let x = 0; x < this.AllProductsSearch.length; x++) {
-					if (this._ss.DocType === 74) {
+					if (this._ss.DocType === 74 || this._ss.DocType === 174) {
 						this.AllProductsSearch[x].qt = 0;
 					}
 					if (this.AllProductsSearch[x].NumOfTimes > 0) {
@@ -1936,7 +1936,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			} else {
 				for (let x = 0; x < this.AllProductsSearch.length; x++) {
-					if (this._ss.DocType === 74) {
+					if (this._ss.DocType === 74 || this._ss.DocType === 174) {
 						this.AllProductsSearch[x].qt = 0;
 					}
 					this.AllProducts = this.AllProductsSearch;

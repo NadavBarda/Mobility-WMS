@@ -1,0 +1,229 @@
+<div class="main-wrapper">
+	<div
+		class="main-content"
+		[ngClass]="{
+			'main-content_active': _ss.burgerMenu,
+			'main-content_no-scroll': _ss.burgerMenuNoScroll
+		}"
+		(click)="_ss.closeMenu()"
+	>
+		<!-- global markup for header -->
+		<header class="header header_app-shop-return" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
+			<div class="content">
+				<div class="header__block row">
+					<div class="header__arrow col image" (click)="BackToHome()">
+						<img src="/assets/images/header/back-arrow.svg" alt="arrow" /> <span style="color: var(--secondary-color); font-size: 14px">חזרה</span>
+					</div>
+
+					<div class="header__search">
+						<form [formGroup]="form" (keyup)="SearchClient()">
+							<input
+								class="header__search-input"
+								type="text"
+								placeholder="{{ this._ss.AllClientsHoldSearch }}"
+								formControlName="ClientSearch"
+								style="text-align: center; font-size: 17px; font-weight: 600"
+								dir="rtl"
+								id="clientsearch"
+								autocomplete="off"
+							/>
+						</form>
+						<button class="header__clear-icon" (click)="ClearClientSearch()"></button>
+					</div>
+
+					<div class="header__burger col image">
+						<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
+					</div>
+				</div>
+			</div>
+		</header>
+		<!-- end global markup for header -->
+
+		<!-- start shop/return markup -->
+		<section class="shop" *ngIf="Loading === false">
+			<div class="content">
+				<div
+					class="shop__filters row flex-column"
+					[ngClass]="{
+						'main-content_absolute': !_ss.headerAbsolute
+					}"
+				>
+					<h3 class="performance-line clickable" *ngIf="bizoimOfMonth" (click)="router.navigate(['dohot-bizoim-agent'])">
+						ביצועים החודש:
+						<span style="position: relative">
+							<img *ngIf="bizoimReflect" [src]="bizoimReflect === 'down' ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow" />
+							{{ bizoimOfMonth | number : '1.0-2' }}
+						</span>
+					</h3>
+					<div class="header__block">
+						<div class="filter-sort__row">
+							<span class="filter-sort__row-name">{{ dateString }} </span>
+						</div>
+						<div class="filter-sort__row" *ngIf="this._ss.CompanyName !== null">
+							<span class="filter-sort__row-name">{{ this._ss.CompanyName }}</span>
+							<div class="filter-sort__row-img image"></div>
+						</div>
+
+						<div class="filter-sort__row filter-sort__row_double">
+							<div class="filter-sort__row-block">
+								<span class="filter-sort__row-name">משימות ליקוט</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="shop__cards row" *ngIf="!isB2BAgent">
+					<cdk-virtual-scroll-viewport [itemSize]="itemSize" [minBufferPx]="itemSize * 5" [maxBufferPx]="itemSize * 5 * 2" class="example-viewport">
+						<div
+							class="shop__card"
+							*cdkVirtualFor="let ac of AllClients; index as i"
+							[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC, 'shop__card-remark-open': show[i] }"
+							[ngStyle]="{ '--color': ac.CC }"
+						>
+							<!-- <hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" /> -->
+
+							<!-- <div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div> -->
+
+							<!-- <div class="shop__card-block shop__card-block_center"> -->
+								<!-- <p style="position: absolute; top: -21px" *ngIf="(ac.Azmana || ac.Ahzara || ac.Azaha) && _ss.CustomerInformation.CustSeePrice !== '1' && ac.DSP !== 2">
+									<span style="color: var(--valid-color); margin: 0 5px" *ngIf="ac.Azmana">{{ ac.Azmana }}</span>
+									<span style="color: var(--invalid-color); margin: 0 5px" *ngIf="!ac.Azmana && ac.Ahzara">{{ ac.Ahzara }}</span>
+									<span style="color: var(--invalid-color); margin: 0 5px" *ngIf="!ac.Azmana && !ac.Ahzara && ac.Azaha">{{ ac.Azaha }}</span>
+								</p> -->
+
+								<!-- <div class="shop__card-title" [ngClass]="{ 'shop__card-title-pad-right': +ac.Client_Name?.length > 38 && ac.Hearot && ac.Hearot.trim().length }"> -->
+								<!-- <div class="shop__card-title-text">{{ ac.Client_Name  + (ac.ClientId ? ' - ' + ac.ClientId : '')}}</div> -->
+								<!-- <div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'true' && ac.Exit === 'false'" style="color: orange">
+										{{ ac.Client_Name }}
+									</div>
+									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'false' && ac.Exit === 'true'" style="color: #38d88b">
+										{{ ac.Client_Name }}
+									</div>
+									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)" *ngIf="ac.Knisa === 'true' && ac.Exit === 'true'" style="color: red">{{ ac.Client_Name }}</div> -->
+								<!-- </div> -->
+								<!-- <div class="shop__card-number">
+									<strong>{{ ac.ClientId }}</strong> - {{ ac.Address && ac.CustCity ? ac.Address + ',' + ac.CustCity : ac.Address || ac.CustCity || '' }}
+								</div> -->
+							<!-- </div> -->
+							<!-- <div class="shop__card-chat" (click)="openSelect(i)" *ngIf="ac.Hearot && ac.Hearot.trim().length"></div> -->
+							<div class="shop__card-block" style="flex-direction: row-reverse">
+								<div class="shop__card-title">
+									<div class="shop__card-title-text">{{ ac.Client_Name + (ac.ClientId ? ' - ' + ac.ClientId : '') }}</div>
+								</div>
+
+								<div class="shop__card-info">
+									<div class="shop__card-info-block">
+										<div class="shop__card-info-text shop__card-info-text_title">תעודות:</div>
+										<div class="shop__card-info-text">{{ 0 }}</div>
+									</div>
+									<div class="shop__card-info-block">
+										<div class="shop__card-info-text shop__card-info-text_title">שורות:</div>
+										<div class="shop__card-info-text shop__card-info-text_title">{{ 0 }}</div>
+									</div>
+								</div>
+								<!-- <div class="shop__card-basket" (click)="MoveToProductsAzmana(ac.ClientId, ac.company, ac.DocType, ac.DocTypeName)"></div> -->
+							</div>
+						</div>
+					</cdk-virtual-scroll-viewport>
+				</div>
+			</div>
+		</section>
+		<!-- end shop/return markup -->
+
+		<section class="shop-delivery" *ngIf="Loading === true">
+			<div class="container">
+				<div class="shop-delivery__row row">
+					<div class="shop-delivery__photo image">
+						<img src="/assets/images/shop-return/delivery-icon.gif" alt="photo" />
+					</div>
+					<h2 class="shop-delivery__title shop-delivery__title_margin">{{ this.Status }}</h2>
+					<h2 class="shop-delivery__title">{{ this.Date }}</h2>
+					<h2 class="shop-delivery__title"><span class="shop-delivery__title-bold">נא לא לסגור את הדפדפן</span> סגירת הדפדפן תצריך סנכרון חדש</h2>
+				</div>
+			</div>
+		</section>
+
+		<!-- markup for product popup -->
+		<div class="popup" *ngIf="LoadingClient === true" style="z-index: 333">
+			<div class="overlay"></div>
+			<div class="product-popup popup__content">
+				<div class="order-product__item">
+					<div class="order-process__row order-process__row_success">
+						<div class="row">
+							<h2 class="order-process__title" style="text-align: center">טוען אנא המתן</h2>
+						</div>
+						<div class="row"></div>
+						<div class="row">
+							<div class="order-process__image image">
+								<img *ngIf="_ss.isConnectionFastEnough()" src="/assets/images/basket/process/success.gif" alt="photo" />
+							</div>
+						</div>
+						<div class="row"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- end markup for product popup -->
+		<!-- start if didn't heve filters result -->
+		<section class="shop-filter-empty" *ngIf="SearchErrorPop === true">
+			<div class="container">
+				<div class="shop-filter-empty__row row">
+					<div class="shop-filter-empty__photo image">
+						<img src="/assets/images/shop-return/no-filters-result.svg" alt="photo" />
+					</div>
+					<h2 class="shop-filter-empty__title">אופס, לא מצאנו את מה שחיפשתם</h2>
+					<h2 class="shop-filter-empty__title">כדאי לבדוק איות או לנסות לחפש לפי פרמטר אחר</h2>
+				</div>
+			</div>
+		</section>
+		<!-- end if didn't heve filters result -->
+	</div>
+
+	<!-- main menu markup -->
+	<div class="main-menu" [ngClass]="{ 'main-menu_active': _ss.burgerMenu }">
+		<div class="empty-line"></div>
+		<div class="main-menu__content">
+			<div class="main-menu__row main-menu__logo">
+				<div class="main-menu__logo-image image">
+					<img src="{{ this._ss.CustomerInformation?.CustImageDomain }}/companylogo.jpg" crossorigin="anonymous" alt="mobility" onerror="this.onerror=null; this.src='/assets/images/logo.svg'" />
+				</div>
+				<div class="main-menu__logo-col">
+					<div class="main-menu__logo-col-title">{{ this._ss.UserNameConnected }}</div>
+					<div class="main-menu__logo-col-descrip">{{ this._ss.AgentIdConnected }}</div>
+				</div>
+			</div>
+			<ng-container *ngIf="hasReports">
+				<div class="main-menu__border"></div>
+				<div class="main-menu__row">
+					<div class="main-menu__col" (click)="MoveToDohot()">
+						<div class="main-menu__col-icon image">
+							<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
+						</div>
+						<div class="main-menu__col-title">דוחות</div>
+					</div>
+				</div>
+			</ng-container>
+
+			<div class="main-menu__border"></div>
+			<div class="main-menu__row">
+				<div class="main-menu__col" (click)="BackToHome()">
+					<div class="main-menu__col-icon image">
+						<img src="/assets/images/arrow-back.svg" alt="icon" />
+					</div>
+					<div class="main-menu__col-title">דף הבית</div>
+				</div>
+			</div>
+
+			<div class="main-menu__border"></div>
+			<div class="main-menu__col">
+				<div class="main-menu__col-title">{{ _ss.VersionNumber }}-{{ Admin }}-{{ _ss.CustomerInformation?.CustName }}</div>
+			</div>
+		</div>
+	</div>
+	<!-- end main menu markup -->
+</div>
+
+<!-- start markup for product detail add popup -->
+
+<app-menu-button [showSortPopupSanen]="showSortPopupSanen" [showSortPopup]="showSortPopup" [LoadingClient]="LoadingClient"></app-menu-button>

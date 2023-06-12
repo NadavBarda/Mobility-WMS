@@ -89,7 +89,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V634.8';
+	VersionNumber = 'V634.9';
 
 	SaveTeudotDohot = null;
 
@@ -1312,6 +1312,16 @@ export class StoreService {
 		const params = new HttpParams({ fromObject: { Company, AgentId } });
 
 		return this.get<T>(`mobil/debt/agent-gvia`, params);
+	}
+
+	getAllTeudotForLikut(args: { from?: number; to?: number; teudanum?: string } = {}) {
+		const params = new HttpParams({ fromObject: args });
+
+		return this.get(`mobil/likut`, params);
+	}
+
+	patchTeudaForLikut(body: any) {
+		return this.patch(`mobil/likut`, body);
 	}
 
 	//=====================================================================================================================================================================================================================================================================>

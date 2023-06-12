@@ -473,26 +473,28 @@
 									</form>
 								</div>
 							</div>
-							<div class="order-step__block-row" *ngIf="this._ss.CustomerInformation.SeeDeliveryOptions === 1">
-								<div class="order-step__block-row-title">כתובת לאספקה</div>
-								<form [formGroup]="form" (change)="SupplyAdressSelect()">
-									<select formControlName="SupplyAdressSelect">
-										<option *ngFor="let sh of SelectHearotRessupply" value="{{ sh.ADDR }}">{{ sh.ADDR }}-{{ sh.ADDR1 }}</option>
-									</select>
-								</form>
-							</div>
-							<div class="order-step__block-row">
-								<div class="order-step__block-row-title">כתובת לאספקה</div>
-								<form [formGroup]="form" (change)="SupplyAdressFunction()">
-									<input class="order-step__block-row-input" type="text" formControlName="SupplyAdress" placeholder="{{ this.SupplyAdressTeuda }}" />
-								</form>
-							</div>
-							<div class="order-step__block-row">
-								<div class="order-step__block-row-double">
-									<div class="order-step__block-row-title">עיר</div>
-									<input class="order-step__block-row-input" type="text" />
+							<ng-container *ngIf="_ss.CustomerInformation.SeeDeliveryOptions !== 2">
+								<div class="order-step__block-row" *ngIf="this._ss.CustomerInformation.SeeDeliveryOptions === 1">
+									<div class="order-step__block-row-title">כתובת לאספקה</div>
+									<form [formGroup]="form" (change)="SupplyAdressSelect()">
+										<select formControlName="SupplyAdressSelect">
+											<option *ngFor="let sh of SelectHearotRessupply" value="{{ sh.ADDR }}">{{ sh.ADDR }}-{{ sh.ADDR1 }}</option>
+										</select>
+									</form>
 								</div>
-							</div>
+								<div class="order-step__block-row">
+									<div class="order-step__block-row-title">כתובת לאספקה</div>
+									<form [formGroup]="form" (change)="SupplyAdressFunction()">
+										<input class="order-step__block-row-input" type="text" formControlName="SupplyAdress" placeholder="{{ this.SupplyAdressTeuda }}" />
+									</form>
+								</div>
+								<div class="order-step__block-row">
+									<div class="order-step__block-row-double">
+										<div class="order-step__block-row-title">עיר</div>
+										<input class="order-step__block-row-input" type="text" />
+									</div>
+								</div>
+							</ng-container>
 							<!--
 							<div class="order-step__block-row">
 									<div class="order-step__block-row-double">

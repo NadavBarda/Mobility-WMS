@@ -116,6 +116,7 @@ import { DohotLekohotHovotByDateComponent } from './components/dohot-lekohot-hov
 import { LoadingComponent } from './components/loading/loading.component';
 import { IsAlertActivePipe } from './Pipes/is-alert-active.pipe';
 import { AlertDialogComponent } from './components/alert-dialog/alert-dialog.component';
+import { LikutClientsComponent } from './components/likut-clients/likut-clients.component';
 
 @NgModule({
 	declarations: [
@@ -220,6 +221,7 @@ import { AlertDialogComponent } from './components/alert-dialog/alert-dialog.com
 		LoadingComponent,
 		IsAlertActivePipe,
 		AlertDialogComponent,
+  LikutClientsComponent
 	],
 	imports: [
 		BrowserModule,
