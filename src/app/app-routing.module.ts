@@ -70,6 +70,7 @@ import { AlertManagerComponent } from './components/alert-manager/alert-manager.
 import { AgentGviaComponent } from './components/agent-gvia/agent-gvia.component';
 import { DohotLekohotHovotByDateComponent } from './components/dohot-lekohot-hovot-by-date/dohot-lekohot-hovot-by-date.component';
 import { LikutClientsComponent } from './components/likut-clients/likut-clients.component';
+import { LikutTaskComponent } from './components/likut-task/likut-task.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -171,9 +172,13 @@ const routes: Routes = [
 
 	//l
 	{ path: 'login', component: LoginComponent },
-	{ path: 'likut', children:[
-		{path:'clients', component:LikutClientsComponent}
-	] },
+	{
+		path: 'likut',
+		children: [
+			{ path: 'clients', component: LikutClientsComponent },
+			{ path: 'tasks', component: LikutTaskComponent },
+		],
+	},
 
 	//m
 	{ path: 'mobilitydashbord', component: MobilitydashbordComponent, title: `${HOST} - Dashboard` },

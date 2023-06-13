@@ -1,3 +1,5 @@
+type LikutStatus = '0' | '1' | '2' | '3' | '5';
+
 export type LikutFromSql = {
 	TeudaNum: string;
 	TeudaType: number;
@@ -56,7 +58,7 @@ export type LikutFromSql = {
 	Latitude: string;
 	Longitude: string;
 	ItemPack: number;
-	LikutStatus: string;
+	LikutStatus: LikutStatus;
 	LikutQty: string | null;
 	MelaketName: string | null;
 	CheckerName: string | null;
@@ -68,4 +70,20 @@ export type LikutFromSql = {
 	LikutCheckDate: string | null;
 	LikutPackQty: string | null;
 	OpenedBy: string | null;
+};
+
+export type LikutPatchBody = {
+	TeudaNum: string[];
+	LikutStatus?: LikutStatus;
+	LikutQty?: number;
+	MelaketName?: string;
+	CheckerName?: string;
+	LikutExtra1?: string;
+	LikutExtra2?: string;
+	LikuteDate?: string;
+	LikutSignature?: string;
+	CheckerSignature?: string;
+	LikutCheckDate?: string;
+	OpenedBy?: string;
+	OrderBy?: string;
 };

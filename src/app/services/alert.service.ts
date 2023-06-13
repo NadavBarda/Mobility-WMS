@@ -20,7 +20,7 @@ export class AlertService {
 
 	isAlertActive = new IsAlertActivePipe().transform;
 
-	constructor( private _ss: StoreService, private dialog: MatDialog) {
+	constructor(private _ss: StoreService, private dialog: MatDialog) {
 		this.Alerts = JSON.parse(decompress(localStorage.getItem('Alerts') || emptyArrayCompressed));
 		console.log(this.Alerts);
 	}
@@ -88,6 +88,13 @@ export class AlertService {
 				this.Alerts = res.recordset.map(alert => ({ ...alert, JSON: JSON.parse(alert.JSON) }));
 				return this.Alerts;
 			},
+		});
+	}
+
+	customAlert(alert: Alert[]) {
+		this.dialog.open(AlertDialogComponent, {
+			width: '250px',
+			data: { alerts: alert },
 		});
 	}
 }

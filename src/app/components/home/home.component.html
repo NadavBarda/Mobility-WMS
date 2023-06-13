@@ -141,6 +141,7 @@
 						<button mat-flat-button (click)="changeAdminStatus(Admin === 'true' ? 'false' : 'true')">
 							{{ (Admin === 'true' ? 'Remove' : 'Make') + ' Admin' }}
 						</button>
+						<button mat-flat-button (click)="makeMelaketAndReload()">make melaket user</button>
 						<button mat-flat-button (click)="deleteAndReload()">Delete localStorage and refresh</button>
 						<button mat-flat-button (click)="_router.navigate(['developer-info'])">Developer info page</button>
 						<button mat-flat-button (click)="clearCache()">Clear Image Cache</button>

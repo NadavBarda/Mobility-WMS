@@ -20,7 +20,7 @@
 							<input
 								class="header__search-input"
 								type="text"
-								placeholder="חיפוש"
+								[placeholder]="_likut.text.search"
 								formControlName="ClientSearch"
 								style="text-align: center; font-size: 17px; font-weight: 600"
 								dir="rtl"
@@ -60,40 +60,39 @@
 						<div class="filter-sort__row filter-sort__row_double">
 							<div class="filter-sort__row-block">
 								<span class="filter-sort__row-name"
-									>משימות ליקוט <span>{{ (totalLikutCompleted$ | async) || 0 }}</span> / <span>{{ (totalLikut$ | async) || 0 }}</span></span
+									>{{ _likut.text.likutTasks }} <span>{{ (totalLikutCompleted$ | async) || 0 }}</span> / <span>{{ (totalLikut$ | async) || 0 }}</span></span
 								>
 							</div>
 						</div>
 					</div>
 				</div>
 
-				<div class="shop__cards row" *ngIf="!isB2BAgent">
+				<div class="shop__cards row">
 					<cdk-virtual-scroll-viewport [itemSize]="itemSize" [minBufferPx]="itemSize * 5" [maxBufferPx]="itemSize * 5 * 2" class="example-viewport">
 						<div
 							class="shop__card"
 							*cdkVirtualFor="let ac of teudotDisplay$ | async; index as i"
 							[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
 							[ngStyle]="{ '--color': ac.CC }"
-							(click)="checkIfCompleted(ac)"
+							(click)="handleClicked(ac)"
 						>
-							<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': ac.status | likutText}">
+							<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': ac.status | likutText }">
 								<div class="shop__card-title">
 									<div class="shop__card-title-text">{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}</div>
 								</div>
 
 								<div class="shop__card-info">
 									<div class="shop__card-info-block">
-										<div class="shop__card-info-text shop__card-info-text_title">תעודות:</div>
+										<div class="shop__card-info-text shop__card-info-text_title">{{ _likut.text.totalTeudot }}:</div>
 										<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
 									</div>
 									<div class="shop__card-info-block">
-										<div class="shop__card-info-text shop__card-info-text_title">שורות:</div>
+										<div class="shop__card-info-text shop__card-info-text_title">{{ _likut.text.totalRow }}:</div>
 										<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
 									</div>
 								</div>
-								<!-- <div class="shop__card-basket" (click)="MoveToProductsAzmana(ac.ClientId, ac.company, ac.DocType, ac.DocTypeName)"></div> -->
 							</div>
-							<span class="text-over" *ngIf="ac.status | likutText">{{ac.status | likutText}}</span>
+							<span class="text-over" *ngIf="ac.status | likutText">{{ ac.status | likutText }}</span>
 						</div>
 					</cdk-virtual-scroll-viewport>
 				</div>
@@ -139,14 +138,13 @@
 		<!-- start if didn't heve filters result -->
 
 		<ng-container *ngIf="teudotDisplay$ | async as teudot">
-			<section class="shop-filter-empty" *ngIf="!teudot.length && !Loading">
+			<section class="shop-filter-empty" *ngIf="!teudot.length && !Loading && form.controls.ClientSearch.value">
 				<div class="container">
 					<div class="shop-filter-empty__row row">
 						<div class="shop-filter-empty__photo image">
 							<img src="/assets/images/shop-return/no-filters-result.svg" alt="photo" />
 						</div>
-						<h2 class="shop-filter-empty__title">אופס, לא מצאנו את מה שחיפשתם</h2>
-						<h2 class="shop-filter-empty__title">כדאי לבדוק איות או לנסות לחפש לפי פרמטר אחר</h2>
+						<h2 class="shop-filter-empty__title" *ngFor="let line of _likut.text.notFound">{{ line }}</h2>
 					</div>
 				</div>
 			</section>
@@ -174,10 +172,20 @@
 						<div class="main-menu__col-icon image">
 							<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
 						</div>
-						<div class="main-menu__col-title">דוחות</div>
+						<div class="main-menu__col-title">{{ _likut.text.reports }}</div>
 					</div>
 				</div>
 			</ng-container>
+
+			<div class="main-menu__border"></div>
+			<div class="main-menu__row">
+				<div class="main-menu__col" (click)="updateLikut()">
+					<div class="main-menu__col-icon image">
+						<img src="/assets/images/burger/icon-person.svg" alt="icon" />
+					</div>
+					<div class="main-menu__col-title">{{ _likut.text.updateTasks }}</div>
+				</div>
+			</div>
 
 			<div class="main-menu__border"></div>
 			<div class="main-menu__row">
