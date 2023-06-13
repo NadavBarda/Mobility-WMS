@@ -390,6 +390,11 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		location.reload();
 	}
 
+	makeMelaketAndReload() {
+		localStorage.setItem('Admin', 'melaket');
+		location.reload();
+	}
+
 	async updateCustomerInformation() {
 		return await new Promise<void>(resolve => {
 			this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe({
@@ -449,7 +454,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 						if (!res.recordset?.length) {
 							alert('לא התקבלו לקוחות');
 							this.ShowOptions = true;
-							return;
+							return resolve();
 						}
 						this.AllClients = res.recordset;
 

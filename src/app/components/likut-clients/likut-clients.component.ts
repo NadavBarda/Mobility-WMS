@@ -4,13 +4,15 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, defaultIfEmpty, reduce, startWith, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, defaultIfEmpty, reduce, startWith, Subject, takeUntil, throwError } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { AllClients } from 'src/app/Interfaces/all-clients';
 import { LikutFromSql } from 'src/app/Interfaces/likut';
+import { LikutService } from 'src/app/services/likut.service';
 
 type LikutDisplay = { teudot: Record<string, LikutFromSql[]>; clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: string };
 
@@ -21,7 +23,16 @@ type LikutDisplay = { teudot: Record<string, LikutFromSql[]>; clientName: string
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LikutClientsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService, private _util: UtilService, private _alert: AlertService) {}
+	constructor(
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		public _receipt: ReceiptsService,
+		private _alert: AlertService,
+		private _loading: LoadingService,
+		private _router: Router,
+		public _likut: LikutService,
+	) {}
 
 	form = this._fb.nonNullable.group({
 		ClientSearch: [''],
@@ -43,7 +54,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	totalLikut$ = new BehaviorSubject(0);
 	totalLikutCompleted$ = new BehaviorSubject(0);
 
-	status$ = new BehaviorSubject('מעדכן מוצרים...');
+	status$ = new BehaviorSubject(this._likut.text.updatingGeneral);
 	SearchErrorPop = false;
 	OrderTypeList = false;
 	shopFilterPop = false;
@@ -52,9 +63,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	HasMultipleCompanys;
 	online = window.navigator.onLine;
-
-	CustCity = [];
-	CustCitySearch;
 
 	Datetwo;
 
@@ -69,20 +77,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	Admin;
 
-	isB2BAgent = false;
-	isCatalogAgent = false;
-
 	NavigateToClientSection = null;
 
 	ShowSapakim = false;
-
-	AllDocTypesSave;
-
-	ShirionProducts;
-
-	AllProductsPricess;
-
-	SpecPriceSs;
 
 	LoadingClient = false;
 
@@ -99,14 +96,12 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	itemSize = this.windowWidth > 768 ? 80 : 70;
 
-	failedTeudotArray = [];
-
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
 		console.log('ngOnInit', performance.now());
 		if (localStorage.getItem('AllClients') === null) {
-			alert('אנא עדכן נתונים');
+			alert(this._likut.text.taskConnectionError);
 			this.router.navigate(['home']);
 			return;
 		}
@@ -144,14 +139,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 
 		if (this.Admin) {
-			if (this.Admin.includes('b2b')) {
-				this.isB2BAgent = true;
-				this._ss.AutoMoveHovot = 1;
-			}
-
-			if (this.Admin.includes('Catalog')) {
-				this.isCatalogAgent = true;
-			}
 			if (this.Admin.toLowerCase().includes('Melaket')) {
 				this.isMelaketAgent = true;
 			}
@@ -169,11 +156,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			this._ss.CustNum = localStorage.getItem('CustNum');
 		}
 
-		if (this._ss.CustNum === '11111') {
-			this.ShowSapakim = true;
-		}
-
 		this.online = window.navigator.onLine;
+		this._likut.likutOpened = [];
 
 		const { AddToSupplyDate } = this._ss.CustomerInformation;
 
@@ -212,8 +196,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		this._ss.cleanupForProductsPage();
-
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
@@ -226,11 +208,36 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			return p;
 		}, {});
 
+		await new Promise<void>((resolve, reject) => {
+			this._loading.changeLoadingStatuses({ newMessage: this._likut.text.updatingTasks });
+			this._ss
+				.getAllTeudotForLikut({ from: 1 })
+				.pipe(
+					catchError(() => throwError(() => resolve())),
+					takeUntil(this.destroy$),
+				)
+				.subscribe({
+					next: (res: any) => {
+						if (!res.recordset) return resolve();
+
+						this.allTeudot = res.recordset;
+
+						resolve();
+					},
+					error: () => {
+						alert(this._likut.text.taskConnectionError);
+						this._router.navigate(['home'], { replaceUrl: true });
+					},
+				});
+		});
+
 		this.allTeudotObject$.next(
 			this.allTeudot.reduce((p, c) => {
-				p[c.Client_Id] ||= {};
-				p[c.Client_Id][c.TeudaNum] ||= [];
-				p[c.Client_Id][c.TeudaNum].push(c);
+				if (c.TeudaSupplyDate.slice(0, 10) === Intl.DateTimeFormat('en-IL').format(new Date()).split('/').reverse().join('-') && c.LikutStatus !== '5') {
+					p[c.Client_Id + ',' + c.LikutStatus] ||= {};
+					p[c.Client_Id + ',' + c.LikutStatus][c.TeudaNum] ||= [];
+					p[c.Client_Id + ',' + c.LikutStatus][c.TeudaNum].push(c);
+				}
 				return p;
 			}, {}),
 		);
@@ -271,21 +278,17 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 								localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
 								localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
 
-								this.status$.next('מעדכן סוגי תעודות...');
+								this._loading.changeLoadingStatuses({ newMessage: 'מעדכן פרמטרים...' });
 
 								resolve();
 							},
 						});
 				});
 			} catch (error) {
-				alert('תקלה בשרת, לא עודכנו מוצרים חדשים');
+				alert(this._likut.text.taskConnectionError);
 
 				if (this._ss.isMovingToDohot) {
 					let route = 'dohot';
-
-					if (this.isB2BAgent) {
-						route += '-b2b';
-					}
 
 					this.router.navigate([route], { replaceUrl: true });
 					return;
@@ -295,50 +298,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			}
 
 			try {
-				await new Promise<void>((resolve, reject) => {
-					this._ss
-						.GetDocTypePerClientAll()
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: (res: any) => {
-								if (!res.recordset) return resolve();
-
-								this.DocTypePerClient = [];
-
-								this.AllDocTypesSave = this._ss.allDoctypeNames = res.recordset;
-
-								for (let x = 0; x < this.AllDocTypesSave.length; x++) {
-									this.AllDocTypesSave[x].Show = 1;
-								}
-
-								localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
-
-								this.status$.next('מעדכן תעודות...');
-
-								resolve();
-							},
-						});
-				});
-
-				await new Promise<void>((resolve, reject) => {
-					this._ss
-						.getAllTeudotForLikut({ from: 1 })
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: (res: any) => {
-								if (!res.recordset) return resolve();
-
-								this.allTeudot = res.recordset;
-
-								localStorage.setItem('allTeudot', compress(JSON.stringify(this.allTeudot)));
-
-								this.status$.next('מעדכן פרמטרים...');
-
-								resolve();
-							},
-						});
-				});
-
 				await new Promise<void>(resolve => {
 					this._ss
 						.GetCustInfo(this._ss.CustomerInformation.CustNum)
@@ -349,7 +308,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 								localStorage.setItem('CustomerInformation', compress(JSON.stringify(res.recordset[0])));
 
-								this.status$.next('מעדכן התראות...');
+								this._loading.changeLoadingStatuses({ newMessage: 'מעדכן התראות...' });
 
 								resolve();
 							},
@@ -372,12 +331,14 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						});
 				});
 
-				this.status$.next('מייד מסיימים...');
+				this.status$.next(this._likut.text.updateNearFinish);
+				this._loading.changeMessageBackToDefault();
+
 				setTimeout(() => {
 					window.location.reload();
 				}, 700);
 			} catch (error) {
-				this.status$.next('מייד מסיימים...');
+				this.status$.next(this._likut.text.updateNearFinish);
 				setTimeout(() => {
 					window.location.reload();
 				}, 300);
@@ -400,15 +361,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 					root.style.setProperty('--secondary-color', 'white');
 				}
 			}
-
-			if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.isB2BAgent) {
-				const root: HTMLElement = document.querySelector(':root');
-
-				if (root) {
-					root.style.setProperty('--main-color', '#4040fb');
-					root.style.setProperty('--main-color-alpha', `#4040fb70`);
-				}
-			}
 		}
 	}
 
@@ -419,6 +371,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 		this.destroy$.next();
 		this.destroy$.complete();
+		this._loading.changeLoadingStatuses({ isLoading: false });
 	}
 
 	MoveToDailyReport() {
@@ -438,16 +391,121 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this.router.navigate(['products']);
 	}
 
-	checkIfCompleted(likut: LikutDisplay) {
-		const teudaArray = Object.values(likut.teudot)[0];
-		this._ss.getAllTeudotForLikut({ teudanum: teudaArray[0].TeudaNum }).subscribe({
-			next: res => {
-				console.log(res);
-			},
+	async updateLikut() {
+		this._ss.closeMenu();
+		await new Promise<void>((resolve, reject) => {
+			this._loading.changeLoadingStatuses({ newMessage: 'מעדכן משימות...' });
+			this._ss
+				.getAllTeudotForLikut({ from: 1 })
+				.pipe(
+					catchError(() => throwError(() => resolve())),
+					takeUntil(this.destroy$),
+				)
+				.subscribe({
+					next: (res: any) => {
+						if (!res.recordset) return resolve();
+
+						this.allTeudot = res.recordset;
+
+						resolve();
+					},
+					error: () => {
+						alert(this._likut.text.taskConnectionError);
+						this._router.navigate(['home'], { replaceUrl: true });
+					},
+				});
+		});
+
+		this.allTeudotObject$.next(
+			this.allTeudot.reduce((p, c) => {
+				if (c.TeudaSupplyDate.slice(0, 10) === Intl.DateTimeFormat('en-IL').format(new Date()).split('/').reverse().join('-') && c.LikutStatus !== '5') {
+					p[c.Client_Id + ',' + c.LikutStatus] ||= {};
+					p[c.Client_Id + ',' + c.LikutStatus][c.TeudaNum] ||= [];
+					p[c.Client_Id + ',' + c.LikutStatus][c.TeudaNum].push(c);
+				}
+				return p;
+			}, {}),
+		);
+
+		this.refreshSubject('teudotDisplay');
+
+		this.refreshSubject('totalLikut');
+	}
+
+	async checkIfCompleted(likut: LikutDisplay): Promise<string | LikutFromSql[]> {
+		const teudaArray = new Set(
+			Object.values(likut.teudot)
+				.flat(1)
+				.map(t => t.TeudaNum),
+		);
+		console.log(teudaArray, likut);
+		return await new Promise((resolve, reject) => {
+			this._ss
+				.getAllTeudotForLikut({ teudanum: [...teudaArray] })
+				.pipe(
+					takeUntil(this.destroy$),
+					catchError(() => throwError(() => reject())),
+				)
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') {
+							return reject();
+						}
+
+						const isAlreadyOpen = res.recordset.find(teuda => teuda.OpenedBy && teuda.OpenedBy !== '0' && teuda.OpenedBy !== this._ss.AgentIdConnected);
+
+						if (isAlreadyOpen) {
+							return resolve(isAlreadyOpen.OpenedBy);
+						}
+
+						resolve(res.recordset);
+					},
+					error: () => {
+						reject();
+					},
+				});
+		});
+	}
+
+	async markLikutAsOpened(likut: LikutDisplay): Promise<void> {
+		return await new Promise((resolve, reject) => {
+			const teudaNums = Object.keys(likut.teudot);
+			this._ss
+				.patchTeudaForLikut({ TeudaNum: teudaNums, OpenedBy: this._ss.AgentIdConnected })
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') {
+							return reject();
+						}
+						resolve();
+					},
+					error: () => {
+						reject();
+					},
+				});
 		});
 	}
 
 	refreshSubject(type: 'teudotDisplay' | 'totalLikut') {
+		const values = Object.entries(this.allTeudotObject$.value).map(([clientidWithComma, teudot]) => {
+			const innerValues = Object.values(teudot),
+				clientid = clientidWithComma.split(',')[0];
+			let totalRow = 0,
+				totalTeudot = 0,
+				clientName = innerValues[0][0].Client_Name,
+				status = innerValues[0][0].LikutStatus;
+
+			for (const teuda of innerValues) {
+				totalRow += +teuda.length;
+				totalTeudot++;
+			}
+
+			const finalValues = { clientid, totalRow, totalTeudot, teudot, clientName, status };
+
+			return finalValues;
+		});
+
 		if (type === 'teudotDisplay') {
 			const clientSearchValue: string = this.form.controls['ClientSearch'].value?.toLowerCase?.();
 			const len = clientSearchValue?.length;
@@ -497,117 +555,43 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						}, {});
 
 			this.teudotDisplay$.next(
-				Object.entries(this.allTeudotObject$.value)
-					.map(([clientid, teudot]) => {
-						let totalRow = 0,
-							totalTeudot = 0,
-							clientName = '',
-							status = '0';
-
-						for (const teuda of Object.values(teudot)) {
-							clientName = teuda[0].Client_Name;
-							if (teuda[0].TeudaSupplyDate.slice(0, 10) === Intl.DateTimeFormat('en-IL').format(new Date()).split('/').reverse().join('-')) {
-								totalRow += +teuda.length;
-								totalTeudot++;
-								// status = teuda[0].LikutStatus;
-								status = Math.ceil(Math.random() * 5) + ''
-							}
-						}
-
-						return { clientid, totalRow, totalTeudot, teudot, clientName, status };
-					})
-					.filter(cl => {
-						return cl.totalRow && clients[cl.clientid];
-					}),
+				values.filter(cl => {
+					return cl.totalRow && clients[cl.clientid];
+				}),
 			);
-			console.log(this.teudotDisplay$.value);
 		}
 
 		if (type === 'totalLikut') {
-			const clients = this.AllClients;
-
-			const values = Object.entries(this.allTeudotObject$.value)
-				.map(([clientid, teudot]) => {
-					let totalRow = 0,
-						totalTeudot = 0,
-						clientName = '',
-						completed = false;
-
-					for (const teuda of Object.values(teudot)) {
-						clientName = teuda[0].Client_Name;
-						if (teuda[0].TeudaSupplyDate.slice(0, 10) === Intl.DateTimeFormat('en-IL').format(new Date()).split('/').reverse().join('-')) {
-							totalRow += +teuda.length;
-							totalTeudot++;
-							completed ||= ['1', '2', '3'].includes(teuda[0].LikutStatus);
-						}
-					}
-
-					return { clientid, totalRow, totalTeudot, teudot, clientName, completed };
-				})
-				.filter(cl => {
-					return cl.totalRow && clients[cl.clientid];
-				});
-
-			this.totalLikut$.next(values.length);
-			this.totalLikutCompleted$.next(values.filter(likut => likut.completed).length);
+			const filtered = values.filter(cl => cl.totalRow && this.AllClients[cl.clientid]);
+			this.totalLikut$.next(filtered.length);
+			this.totalLikutCompleted$.next(filtered.filter(likut => ['1', '2', '3'].includes(likut.status)).length);
 		}
 	}
 
-	OpenOrder;
-	GeneralFunction() {}
+	async handleClicked(likut: LikutDisplay) {
+		try {
+			const likutResponse = await this.checkIfCompleted(likut);
 
-	show: { [key: number]: boolean } = {};
+			if (!Array.isArray(likutResponse)) {
+				this._alert.customAlert([
+					{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._likut.text.alreadyOpenedByMsg} ${likutResponse}`, MsgType: '1000', Name: '' },
+				]);
+				return;
+			}
 
-	indexClose = null;
-
-	openSelect(index: number) {
-		this.show[index] = !this.show[index];
+			this._likut.likutOpened = likutResponse;
+			await this.markLikutAsOpened(likut);
+			this._router.navigate(['likut', 'tasks'], { replaceUrl: true });
+		} catch (error) {
+			console.log(error);
+			this._likut.likutOpened = [];
+			alert(this._likut.text.taskConnectionError);
+		}
 	}
-
-	openSelectClose(index: number) {
-		this.show[index] = false;
-	}
-
-	Maslul;
-
-	MaslulPickPop = false;
-
-	AllClientsHelpSort = [];
-
-	HovotOn = false;
-	ForHovotAll;
-
-	MoveToProductsOrderType(DocType, DocName, DocTypeShrion, NoObligoCheck, CheckMinPrice, MustCustRem1, MustCustRem2, MustCustRem3, MustCustRem4) {
-		this.shopFilterPop = false;
-		this.LoadingClient = true;
-
-		this._ss.Heara1 = MustCustRem1;
-		this._ss.Heara2 = MustCustRem2;
-		this._ss.Heara3 = MustCustRem3;
-		this._ss.Heara4 = MustCustRem4;
-		this._ss.NoObligoCheck = NoObligoCheck;
-		this._ss.DocTypeName = DocName;
-		this._ss.DocType = DocType;
-		this._ss.DocTypeShrion = DocTypeShrion;
-		this._ss.CheckMinPrice = CheckMinPrice;
-
-		this._ss.AllClientsHold = this.AllClients;
-
-		this._ss.performance.push({ name: 'MoveToProductsOrderType', time: performance.now() });
-
-		setTimeout(() => {
-			this.handleNavigateToProductsPage();
-		}, 100);
-	}
-
-	DocTypePerClient;
-
-	Hazaonvar;
-	Ordonvar;
-	Retonvar;
 
 	ClearClientSearch() {
-		this._ss.AllClientsHoldSearch = 'חיפוש';
+		this.form.controls.ClientSearch.reset();
+		this.refreshSubject('teudotDisplay');
 	}
 
 	SearchClient() {
@@ -628,117 +612,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	filterSortActive = false;
-	filterSortBlock = false;
-	presentBlock = false;
-	showDepartmentsPopup = false;
-	showDepartmentsList = false;
-	showProductPopup = false;
 	showSortPopup = false;
 	showSortList = false;
 	headerAbsolute = false;
 
-	showLogoutPopup = false;
-
-	commentBlock = false;
-	commentText = '0';
-
-	popupType = {
-		range: 'range',
-		filter: 'filter',
-	};
-
-	commentCharacterLimit = 140;
-
-	showHideSortBlock(value: boolean): void {
-		this.filterSortActive = value;
-		this.filterSortBlock = value;
-	}
-
-	showHideDepartmentsPopup(value: boolean): void {
-		this.showDepartmentsPopup = value;
-	}
-
-	showHideSortList(): void {
-		this.showSortList = !this.showSortList;
-	}
-
-	showHideLogoutPopup(value: boolean): void {
-		this.showLogoutPopup = value;
-	}
-
-	SendAllTeudotPop = false;
-
-	ButtonsShowSentAllTeudot = true;
-
-	SentArray = [];
-
-	Finish = false;
-
-	SendOpenTeudot() {
-		this.SendAllTeudotPop = true;
-		this.Finish = false;
-	}
-
-	CancelSendOpenTeudot() {
-		this.SendAllTeudotPop = false;
-		window.location.reload();
-	}
-
-	WichToSend = 0;
-	AllOrder;
-
-	AllOrderSwitch;
-	TotalSumOAllOrder = 0;
-	TotalSumOAllOrderPlusVat = 0;
-
-	showHideFirstStep = false;
-	showHideSecondStep = false;
-	showHideThreeStep = false;
-	showHideFourStep = false;
-	orderProcess = false;
-	orderSuccess = false;
-	CancelOrder = false;
-	orderError = false;
-	SendOrder = false;
-	SaveTeudaPop = false;
-	DeleteProductPop = false;
-	AllProductsSearch;
-
-	HelpPriceArizot = 0;
-
-	ChoosenDeleteProduct;
-	ChoosenDeleteProductId;
-	NewCart;
-	CustDiscountShow = 0;
-	CustDiscountShowVat = 0;
-
-	StatusOrder = 0;
-
-	Vorder = false;
-
-	HearaNewOrder = '';
-
-	OrderStatusNumberSend = '0';
-	OrderStatusNumber = '0';
-
 	SupplyDateTeuda = this.Date.toISOString().toString().slice(0, 10);
-
-	AllClientsHelp;
-
-	DailyOrder = [];
-	DailyOrderAllorder;
-
-	OrderGood = false;
-	DrivingTruckPop = true;
-	BackArrowPop = true;
-	OrderInProgressLine;
-
-	ResForConfirmedOrder;
-
-	SendOpenTeudotOnePopConfirm = false;
-
-	CancelSendOpenTeudotOnePopConfirm() {
-		this.SendOpenTeudotOnePopConfirm = false;
-	}
 }

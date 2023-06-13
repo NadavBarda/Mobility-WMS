@@ -5,7 +5,8 @@ import { BehaviorSubject } from 'rxjs';
 	providedIn: 'root',
 })
 export class LoadingService {
-	loadingMessage$ = new BehaviorSubject('');
+	defaultMessage = 'טוען אנא המתן...';
+	loadingMessage$ = new BehaviorSubject(this.defaultMessage);
 	isLoading$ = new BehaviorSubject<boolean>(false);
 
 	constructor() {}
@@ -28,5 +29,9 @@ export class LoadingService {
 		if (isLoading !== undefined) {
 			this.changeLoadingStatus(isLoading);
 		}
+	}
+
+	changeMessageBackToDefault() {
+		this.loadingMessage$.next(this.defaultMessage);
 	}
 }

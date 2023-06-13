@@ -11,7 +11,6 @@ export class LoadingInterceptor implements HttpInterceptor {
 		if (!location.pathname.includes('alert') && !location.pathname.includes('likut')) {
 			return next.handle(request);
 		}
-		console.log('intercepted');
 		this._loading.changeLoadingStatuses({ isLoading: true });
 		return next
 			.handle(request)
@@ -25,6 +24,7 @@ export class LoadingInterceptor implements HttpInterceptor {
 				map<HttpEvent<any>, any>((evt: HttpEvent<any>) => {
 					if (evt instanceof HttpResponse) {
 						this._loading.changeLoadingStatuses({ isLoading: false });
+						this._loading.changeMessageBackToDefault();
 					}
 					return evt;
 				}),
