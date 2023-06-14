@@ -39,7 +39,7 @@
 					<div class="col flex justify-align-center" (click)="AskRefresh()">
 						<div class="client-info__certificate">
 							<h3 class="client-info__certificate-text"><u>עדכן דו"ח יומי</u></h3>
-							<h4 class="client-info__certificate-text">סה"כ : {{ this.TotalDay | number : '1.0-2' : 'en-US' }}</h4>
+							<h4 class="client-info__certificate-text" *ngIf="canSeePrice">סה"כ : {{ this.TotalDay | number : '1.0-2' : 'en-US' }}</h4>
 						</div>
 					</div>
 					<div class="client-info__certificate col">
@@ -103,10 +103,12 @@
 						<span class="client-order__item-text"></span>
 					</div>
 					<div class="client-order__item-row client-order__item-row_summ row">
-						<div class="client-order__item-col client-order__item-col_border col">
-							<span class="client-order__item-title">סכום:</span>
-							<span class="client-order__item-text client-order__item-text_big client-order__item-text_price">{{ t.TeudaTotalSum | number : '1.0-2' : 'en-US' }}</span>
-						</div>
+						<ng-container  *ngIf="canSeePrice">
+							<div class="client-order__item-col client-order__item-col_border col">
+								<span class="client-order__item-title">סכום:</span>
+								<span class="client-order__item-text client-order__item-text_big client-order__item-text_price">{{ t.TeudaTotalSum | number : '1.0-2' : 'en-US' }}</span>
+							</div>
+						</ng-container>
 						<div class="client-order__item-col col">
 							<span class="client-order__item-title">מספר שורות:</span>
 							<span class="client-order__item-text client-order__item-text_big">{{ t.TotalLines }}</span>

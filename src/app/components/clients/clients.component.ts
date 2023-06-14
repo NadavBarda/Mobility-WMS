@@ -56,8 +56,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	AllProducts;
 	Loading = false;
 
-	// Server doesn't work with timezones, so we add hours to the date
-	Date = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds);
+	Date = new Date();
 
 	Status;
 	SearchErrorPop = false;
@@ -162,6 +161,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	watchSubscription: Subscription | null = null;
 	error: GeolocationPositionError | null = null;
 
+	canSeePrices = true;
+
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
@@ -264,6 +265,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			if (this.Admin.includes('b2b')) {
 				this.isB2BAgent = true;
 				this._ss.AutoMoveHovot = 1;
+				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
 			}
 
 			if (this.Admin.includes('Catalog')) {
@@ -445,18 +447,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			if (this.virtualScroll && selectedIndex > -1) {
 				this.virtualScroll.scrollToIndex(selectedIndex);
 			}
-			//
-			// if(document.getElementById("border"+this._ss.ClientForRETURN)!==null&&document.getElementById("border"+this._ss.ClientForRETURN)!==undefined){
-			//   var elmnt = document.getElementById("border"+this._ss.ClientForRETURN);
-			//   elmnt.scrollIntoView({block: "center"});
-			// }
-			// document.getElementById('clientsearch').focus()
 			this.GeneralFunction();
-
-			// setTimeout(() => {
-
-			// 	this.handleCheckingTeudotAlreadySentButFailed();
-			// }, 1000);
 		}, 101);
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
@@ -468,10 +459,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		console.log(this.AllClientsSearch);
 
 		this.CustCitySearch = this.CustCity = [...this.cityHolderSet];
-
-		// console.log(this.CustCitySearch)
-		// this.CustCitySearch = this.CustCity
-		//
 
 		this.form.controls.CitySearch.valueChanges.pipe(debounceTime(100), takeUntil(this.destroy$)).subscribe(val => {
 			this.CustCity = val
@@ -667,7 +654,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
+								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
 								localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(res.recordset)));
 
@@ -684,7 +671,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
+								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
 								localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
 
@@ -701,7 +688,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
+								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
 								localStorage.setItem('CustomerInformation', compress(JSON.stringify(res.recordset[0])));
 
@@ -718,7 +705,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: res => {
-								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
+								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
 								localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(res.recordset)));
 
@@ -735,7 +722,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {
-								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
+								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
 								this._ss.selectHearotForTeuda = res.recordset;
 
@@ -754,7 +741,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: res => {
-								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
+								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
 								this._ss.allSpecials = res.recordset;
 
@@ -2054,6 +2041,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	showHideSortPopup(value: boolean): void {
+		if (!this.canSeePrices){
+			return
+		}
 		if (value) {
 			setTimeout(() => {
 				document.querySelector('.order-popup.order-popup_sort.popup__content').classList.add('open');

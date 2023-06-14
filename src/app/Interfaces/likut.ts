@@ -59,7 +59,7 @@ export type LikutFromSql = {
 	Longitude: string;
 	ItemPack: number;
 	LikutStatus: LikutStatus;
-	LikutQty: string | null;
+	LikutQty: number | null;
 	MelaketName: string | null;
 	CheckerName: string | null;
 	LikutExtra1: string | null;

@@ -1822,3 +1822,11 @@ snack-bar-container.snack-bar {
 		color: var(--secondary-color);
 	}
 }
+
+.mat-checkbox-checked:not(.mat-checkbox-disabled).mat-primary .mat-ripple-element, .mat-checkbox:active:not(.mat-checkbox-disabled).mat-primary .mat-ripple-element{
+	background: var(--main-color) !important;
+}
+
+.mat-checkbox-indeterminate.mat-primary .mat-checkbox-background, .mat-checkbox-checked.mat-primary .mat-checkbox-background {
+	background-color: var(--main-color) !important;
+}

@@ -33,14 +33,16 @@
 				<div style="display: flex; justify-content: center" *ngIf="!isReclamations">
 					<div class="fixed-header">
 						<div class="report-table__button" (click)="showHideFilterPopup(true)">סינון</div>
-						<div class="box">
-							<div class="report-table-popup__label-title">סה"כ</div>
-							<strong>{{ this.TotalArray | number : '1.0-2' : 'en-US' }}</strong>
-						</div>
-						<div class="box">
-							<div class="report-table-popup__label-title">סה"כ סומנו</div>
-							<strong>{{ this.TotalArrayChecked | number : '1.0-2' : 'en-US' }}</strong>
-						</div>
+						<ng-container *ngIf="canSeePrices">
+							<div class="box">
+								<div class="report-table-popup__label-title">סה"כ</div>
+								<strong>{{ this.TotalArray | number : '1.0-2' : 'en-US' }}</strong>
+							</div>
+							<div class="box">
+								<div class="report-table-popup__label-title">סה"כ סומנו</div>
+								<strong>{{ this.TotalArrayChecked | number : '1.0-2' : 'en-US' }}</strong>
+							</div>
+						</ng-container>
 					</div>
 				</div>
 				<!-- markup for logout popup -->
@@ -56,7 +58,9 @@
 										<th class="report-table__table-head-name">תעודה</th>
 										<th class="report-table__table-head-code">שם לקוח</th>
 
-										<th class="report-table__table-head-quantity">סכום</th>
+										<ng-container *ngIf="canSeePrices">
+											<th class="report-table__table-head-quantity">סכום</th>
+										</ng-container>
 
 										<th class="report-table__table-head-quantity" style="min-width: 100px">תאריך</th>
 										<th class="report-table__table-head-quantity">שעה</th>
@@ -88,7 +92,7 @@
 										</td>
 										<td class="report-table__table-body-name">{{ t.Client_Name }}</td>
 
-										<td class="report-table__table-body-quantity" dir="ltr">{{ t.TeudaTotalSum | number : '1.0-2' : 'en-US' }}</td>
+										<td class="report-table__table-body-quantity" dir="ltr" *ngIf="canSeePrices">{{ t.TeudaTotalSum | number : '1.0-2' : 'en-US' }}</td>
 										<td class="report-table__table-body-quantity">{{ t.TeudaShowDate }}</td>
 										<td class="report-table__table-body-quantity">{{ t.TeudaShowTime }}</td>
 										<td class="report-table__table-body-quantity">{{ t.TotalLines }}</td>
@@ -152,10 +156,12 @@
 							<th class="report-table__table-head-quantity">יחידות</th>
 							<th class="report-table__table-head-quantity">אריזות</th>
 							<th class="report-table__table-head-quantity">בונוס</th>
-							<th class="report-table__table-head-quantity">מחיר</th>
-							<th class="report-table__table-head-quantity">מחיר נטו</th>
-							<th class="report-table__table-head-quantity">הנחה</th>
-							<th class="report-table__table-head-quantity">סכום שורה</th>
+							<ng-container *ngIf="canSeePrices">
+								<th class="report-table__table-head-quantity">מחיר</th>
+								<th class="report-table__table-head-quantity">מחיר נטו</th>
+								<th class="report-table__table-head-quantity">הנחה</th>
+								<th class="report-table__table-head-quantity">סכום שורה</th>
+							</ng-container>
 						</tr>
 					</thead>
 					<tbody id="second-table" class="table__body" style="height: 800px">
@@ -172,18 +178,20 @@
 							<td class="report-table__table-head-quantity">
 								<b>{{ t.TeudaBonusQuantity }}</b>
 							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaPrice | number : '1.0-2' : 'en-US' }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaItemDiscount | number : '1.0-2' : 'en-US' }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaTotalRow | number : '1.0-2' : 'en-US' }}</b>
-							</td>
+							<ng-container *ngIf="canSeePrices">
+								<td class="report-table__table-head-quantity">
+									<b>{{ t.TeudaPrice | number : '1.0-2' : 'en-US' }}</b>
+								</td>
+								<td class="report-table__table-head-quantity">
+									<b>{{ t.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}</b>
+								</td>
+								<td class="report-table__table-head-quantity">
+									<b>{{ t.TeudaItemDiscount | number : '1.0-2' : 'en-US' }}</b>
+								</td>
+								<td class="report-table__table-head-quantity">
+									<b>{{ t.TeudaTotalRow | number : '1.0-2' : 'en-US' }}</b>
+								</td>
+							</ng-container>
 						</tr>
 					</tbody>
 				</table>
@@ -199,10 +207,12 @@
 							<th class="report-table__table-head-quantity">יחידות</th>
 							<th class="report-table__table-head-quantity">אריזות</th>
 							<th class="report-table__table-head-quantity">בונוס</th>
-							<th class="report-table__table-head-quantity">מחיר</th>
-							<th class="report-table__table-head-quantity">מחיר נטו</th>
-							<th class="report-table__table-head-quantity">הנחה</th>
-							<th class="report-table__table-head-quantity">סכום שורה</th>
+							<ng-container *ngIf="canSeePrices">
+								<th class="report-table__table-head-quantity">מחיר</th>
+								<th class="report-table__table-head-quantity">מחיר נטו</th>
+								<th class="report-table__table-head-quantity">הנחה</th>
+								<th class="report-table__table-head-quantity">סכום שורה</th>
+							</ng-container>
 						</tr>
 					</thead>
 					<tbody id="second-table" class="table__body" style="height: 800px">
@@ -219,18 +229,20 @@
 							<td class="report-table__table-head-quantity">
 								<b>{{ t.TeudaBonusQuantity }}</b>
 							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaPrice | number : '1.0-2' : 'en-US' }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaItemDiscount | number : '1.0-2' : 'en-US' }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaTotalRow | number : '1.0-2' : 'en-US' }}</b>
-							</td>
+							<ng-container *ngIf="canSeePrices">
+								<td class="report-table__table-head-quantity">
+									<b>{{ t.TeudaPrice | number : '1.0-2' : 'en-US' }}</b>
+								</td>
+								<td class="report-table__table-head-quantity">
+									<b>{{ t.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}</b>
+								</td>
+								<td class="report-table__table-head-quantity">
+									<b>{{ t.TeudaItemDiscount | number : '1.0-2' : 'en-US' }}</b>
+								</td>
+								<td class="report-table__table-head-quantity">
+									<b>{{ t.TeudaTotalRow | number : '1.0-2' : 'en-US' }}</b>
+								</td>
+							</ng-container>
 						</tr>
 					</tbody>
 				</table>
@@ -302,10 +314,12 @@
 						<th>יחידות</th>
 						<th>אריזות</th>
 						<th>בונוס</th>
-						<th>מחיר</th>
-						<th>הנחה</th>
-						<th>מחיר נטו</th>
-						<th>מחיר סופי</th>
+						<ng-container *ngIf="canSeePrices">
+							<th>מחיר</th>
+							<th>הנחה</th>
+							<th>מחיר נטו</th>
+							<th>מחיר סופי</th>
+						</ng-container>
 						<th>הערה</th>
 					</tr>
 					<tr *ngFor="let pte of TeudotTableEach.length ? TeudotTableEach : TeudotEach">
@@ -314,10 +328,12 @@
 						<td>{{ pte.TeudaQuantity }}</td>
 						<td>{{ pte.TeudaPackQuantity }}</td>
 						<td>{{ pte.TeudaBonusQuantity }}</td>
-						<td>{{ pte.TeudaPrice }}</td>
-						<td>{{ pte.TeudaItemDiscount }}</td>
-						<td>{{ pte.TeudaItemNetPrice | number : '1.0-2' }}</td>
-						<td>{{ pte.TeudaTotalRow | number : '1.0-2' }}</td>
+						<ng-container *ngIf="canSeePrices">
+							<td>{{ pte.TeudaPrice }}</td>
+							<td>{{ pte.TeudaItemDiscount }}</td>
+							<td>{{ pte.TeudaItemNetPrice | number : '1.0-2' }}</td>
+							<td>{{ pte.TeudaTotalRow | number : '1.0-2' }}</td>
+						</ng-container>
 						<td>{{ pte.TeudaItemRemark }}</td>
 					</tr>
 				</table>

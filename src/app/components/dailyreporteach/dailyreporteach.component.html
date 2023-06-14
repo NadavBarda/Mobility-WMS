@@ -66,7 +66,7 @@
 						</div>
 
 						<div class="client-details__item-row client-details__item-row_summ row">
-							<div class="client-details__item-col client-details__item-col_border col" style="position: relative">
+							<div class="client-details__item-col client-details__item-col_border col" style="position: relative"  *ngIf="canSeePrice">
 								<span class="client-details__item-title">סכום:</span>
 								<span class="client-details__item-text client-details__item-text_big client-details__item-text_price">{{
 									this.TeudotDetailsEach[0].TeudaTotalSum | number : '1.0-2' : 'en-US'
@@ -122,7 +122,7 @@
 								</div>
 							</div>
 						</div>
-						<div class="client__product-block-row row">
+						<div class="client__product-block-row row"  *ngIf="canSeePrice">
 							<div class="client__product-block-box">
 								<div class="client__product-block-box-title">מחיר יחידה</div>
 								<div class="client__product-block-box-price client__product-block-box-price_small">{{ eceo.TeudaPrice | number : '1.0-2' : 'en-US' }}</div>

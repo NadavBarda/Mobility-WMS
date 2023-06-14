@@ -31,6 +31,8 @@ export class DailyreportComponent implements OnInit {
 	Intl = Intl;
 	date = Date;
 
+	Admin = localStorage.getItem('Admin');
+
 	isMultiCompany: boolean = false;
 
 	docTypes = [];
@@ -38,6 +40,8 @@ export class DailyreportComponent implements OnInit {
 
 	docTypeControl = this._fb.control('');
 	companyControl = this._fb.control('');
+
+	canSeePrice = true;
 
 	ngOnInit(): void {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -48,6 +52,10 @@ export class DailyreportComponent implements OnInit {
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+		if (this.Admin && this.Admin.includes('b2b') && this._ss.CustomerInformation.B2BCanSeePrices === '1') {
+			this.canSeePrice = false;
+		}
 
 		this._ss.CompanyNumForDuplicate = null;
 

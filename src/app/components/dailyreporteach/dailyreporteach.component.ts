@@ -36,6 +36,10 @@ export class DailyreporteachComponent implements OnInit {
 
 	document = document;
 
+	canSeePrice = true;
+
+	Admin = localStorage.getItem('Admin');
+
 	// addressToDisplay = this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
 	// ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
 	// : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || 'לא קיימת'
@@ -57,6 +61,10 @@ export class DailyreporteachComponent implements OnInit {
 		if (!this._ss.TeudotDetailsEach) {
 			this.router.navigate(['daily-report']);
 			return;
+		}
+
+		if (this.Admin && this.Admin.includes('b2b') && this._ss.CustomerInformation.B2BCanSeePrices === '1') {
+			this.canSeePrice = false;
 		}
 
 		this.agentInfo.ordon = Number(localStorage.getItem('ordon'));

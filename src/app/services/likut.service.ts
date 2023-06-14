@@ -22,6 +22,13 @@ export class LikutService {
 		alreadyOpenedByMsg: 'משימה זו כבר נפתחה ע"י סוכן',
 		updateNearFinish: 'כבר מסיימים...',
 		taskConnectionError: 'ישנה תקלה בשרת, לא ניתן לראות משימות',
+		teudaName: 'תעודת ליקוט',
+		teudaNum: 'אסמכתא',
+		ordered: 'הוזמן',
+		collected: 'לוקט',
+		quantityUpdateTitle: 'עדכון כמות לפריט',
+		quantityOrdered: 'כמות שהוזמנה',
+		quantityCollected: 'כמות שלוקטה',
 	};
 
 	constructor() {}
