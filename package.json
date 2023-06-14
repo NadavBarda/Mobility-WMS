@@ -32,6 +32,7 @@
 		"@ng-web-apis/common": "^2.1.0",
 		"@ng-web-apis/geolocation": "^2.0.0",
 		"@pdfme/generator": "^1.0.14",
+		"angular-material-css-vars": "^3.0.0",
 		"billboard.js": "^3.6.0",
 		"dexie": "^3.2.2",
 		"jspdf": "^2.5.1",

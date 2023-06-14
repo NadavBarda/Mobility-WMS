@@ -68,6 +68,8 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	datesFilter = [];
 
+	canSeePrices = true;
+
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
 
@@ -112,6 +114,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		if (this.isB2B) {
 			method = 'getB2BOrders';
 			this.title = 'ביצועים תעודות B2B';
+			this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
 		}
 
 		if (this.isReclamations) {

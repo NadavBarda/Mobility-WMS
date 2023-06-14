@@ -177,6 +177,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	windowWidth = innerWidth;
 
+	canSeePrices = true;
+
 	isBarcodePopupOpen = false;
 	supportsVideo = true;
 	@ViewChild('videoElement') videoElement: ElementRef<HTMLVideoElement>;
@@ -345,6 +347,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.isB2BAgent = true;
 				this.isB2BLeasing = this.Admin === 'b2bL' || this.Admin === 'b2bLM';
 				this._ss.AutoMoveHovot = 1;
+
+				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
 			}
 
 			if (this.Admin.includes('Catalog')) {

@@ -1,6 +1,7 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
+import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
 import { MatRadioButton } from '@angular/material/radio';
 import { Router } from '@angular/router';
@@ -10,6 +11,7 @@ import ChangedDate from 'src/app/Helpers/changedDate';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { OrderState, Product2, AllOrderOverwrites, Product, AllOrder } from 'src/app/Interfaces/all-products';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
+import { LikutFromSql } from 'src/app/Interfaces/likut';
 import { Special, SpecialInCartObj, SpecialObjectHash, SpecialInCart } from 'src/app/Interfaces/special';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { AdminTypes } from 'src/app/Interfaces/users';
@@ -20,13 +22,15 @@ import { StoreService } from 'src/app/services/store.service';
 import { UtilService, Password } from 'src/app/services/util.service';
 import { ProductInfoDialogComponent } from '../products/products.component';
 
+type ProductDisplay = { product: AllProducts; likut: LikutFromSql };
+
 @Component({
 	selector: 'app-likut-task',
 	templateUrl: './likut-task.component.html',
 	styleUrls: ['./likut-task.component.scss'],
+	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LikutTaskComponent implements OnInit, OnDestroy {
-	allProducts: Record<string, AllProducts> = {};
 	constructor(
 		public _ss: StoreService,
 		private _router: Router,
@@ -37,17 +41,20 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		public _likut: LikutService,
 	) {}
 
-	form = this._fb.group({
+	form = this._fb.nonNullable.group({
 		ProductSearch: [''],
-		ordered: [<number | null>null],
-		collected: [<number | null>null],
+		ordered: [<number>0],
+		collected: [<number>0],
 	});
-	AllProducts = [];
-	SearchErrorPop;
+	allProducts: Record<string, AllProducts> = {};
 	AllOrder = [];
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
-  productDisplay$ = new BehaviorSubject(this._likut.likutOpened)
+	checkboxState: { [product: string]: boolean } = {};
+
+	clientName: string;
+
+	productDisplay$ = new BehaviorSubject<ProductDisplay[]>([]);
 
 	windowVisibilityObservable$: Observable<Event>;
 	windowVisibilitySubscription$: Subscription;
@@ -75,24 +82,24 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	detectedCode = '';
 	intervalID;
 
+	isEditQuantityPopupShown$ = new BehaviorSubject(false);
+	currentlyEdittedTask: ProductDisplay;
+
 	// Template Variables
-	isAlternativeShowProduct = this._ss.CustomerInformation.ShowProduct && ['7', '8', '9', '10'].includes(this._ss.CustomerInformation.ShowProduct);
-	smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
-	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 253.97 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
-	inlineUnder768Size = 150;
-	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 134 * 1.2 : 134; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+	isMobile = this.windowWidth < 768;
 	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74 && this._ss.DocType !== 174);
 	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1';
-	canShowClientYaad = this._ss.CustomerInformation.YaadClients === '2';
+	showItemPack = this._ss.CustomerInformation.LikutType === '0';
 
 	// StoreService Locals
-	CustImageDomain: string = this._ss.CustomerInformation.CustImageDomain;
+	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
-		const product = localStorage.getItem('AllProducts');
+		const products = localStorage.getItem('AllProducts');
 
-		if (!product) {
+		if (!products) {
 			localStorage.setItem('Updating', 'true');
 
 			localStorage.removeItem('refresh');
@@ -121,63 +128,28 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		this.Admin ??= 'false';
-
-		if (this.Admin) {
+		if (!this._likut.likutOpened?.length) {
+			return history.back();
 		}
 
-		// this._alert.handleAlertLogic(MsgType.enterProducts.msgType);
+		console.log(this._likut.likutOpened);
 
-		// this.prices$ = this._ss
-		// 	.GetAllPrices()
-		// 	.pipe(takeUntil(this.destory$))
-		// 	.subscribe({
-		// 		next: async (res: any) => {
-		// 			if (this._ss.CustomerInformation.SkipRequest === '2') {
-		// 				clearTimeout(this.timeoutID);
-		// 			}
+		this.checkboxState = this._likut.likutOpened.reduce((p, c) => {
+			p[c.ProductId] = c.LikutQty === c.TeudaQuantity + c.TeudaPackQuantity * c.ItemPack;
+			return p;
+		}, {});
 
-		// 			// Order of products is important
-		// 			const map = new Map();
+		this.clientName = this._likut.likutOpened[0].Client_Name;
+		this.allProducts = (JSON.parse(decompress(products)) as AllProducts[]).reduce((p, c) => {
+			p[c.ProductId] = c;
+			return p;
+		}, {});
 
-		// 			const prodMapObj = this.AllProducts.reduce((prev, curr) => {
-		// 				prev.set(curr.ProductId, curr);
-		// 				return prev;
-		// 			}, map);
+		this.refreshSubjects('allProductsDisplay');
 
-		// 			for (let i = 0; i < this._ss.SpecPriceSs.length; i++) {
-		// 				const product = this._ss.SpecPriceSs[i];
-
-		// 				if (prodMapObj.has(product.ProductId)) {
-		// 					const prod = prodMapObj.get(product.ProductId);
-
-		// 					// product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100)
-		// 					// product.MinPrice = mehiron.mn
-		// 					// product.discount =
-		// 					// product.CPP = mehiron.prof
-
-		// 					// let obj:any = {}
-		// 					if (prod.passedCustGroup) {
-		// 						// obj.ChangeDiscount = obj.discount = prod.discount
-		// 						// obj.ShowPrice = obj.Price =  prod.Price
-		// 						// obj.NetPrice = obj.ChangePrice = prod.NetPrice
-		// 						// obj.MinPrice = prod.MinPrice
-		// 						// obj.CPP = prod.CPP
-		// 						product.passedCustGroup = true;
-		// 					}
-		// 					prodMapObj.set(product.ProductId, product);
-		// 				}
-		// 			}
-
-		// 			setTimeout(() => {
-		// 				console.log('before init', performance.now());
-		// 				map.clear();
-		// 				// map2.clear();
-		// 				this.postOnInitFunctions();
-		// 			}, 200);
-		// 		},
-		// 		error: () => {},
-		// 	});
+		this.form.controls.ProductSearch.valueChanges.pipe(takeUntil(this.destory$)).subscribe(() => {
+			this.refreshSubjects('allProductsDisplay');
+		});
 	}
 
 	ngOnDestroy() {
@@ -201,65 +173,67 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		clearInterval(this.intervalID);
 	}
 
-	cleanupOrFilterOrder() {
-		if (this._ss.OneClientInfo) {
-			const { ClientId, company } = this._ss.OneClientInfo;
+	cleanupOrFilterOrder() {}
 
-			const shouldKeepOrder = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0 || typeof order.SpecialID === 'number');
+	refreshSubjects(type: 'allProductsDisplay') {
+		const productSearchValue: string = this.form.controls.ProductSearch.value.toLowerCase();
+		const len = productSearchValue.length;
+		let allLikut = this._likut.likutOpened.map(likut => ({ product: this.allProducts[likut.ProductId], likut }));
 
-			if (!shouldKeepOrder.length) {
-				localStorage.removeItem('AllOrder' + ClientId + this._ss.DocType + company);
-				return;
-			}
+		if (len) {
+			const splitValue = productSearchValue.split(' ');
 
-			if (shouldKeepOrder.length !== this.AllOrder.length) {
-				localStorage.setItem('AllOrder' + ClientId + this._ss.DocType + company, JSON.stringify(shouldKeepOrder));
-			}
-		}
-	}
+			allLikut = allLikut.filter(likut => {
+				let counter = 0;
 
-	async getAllProductsFirst() {
-		await new Promise<void>((resolve, reject) => {
-			this._ss.GetAllProducts().subscribe({
-				next: res => {
-					if (typeof res === 'string') {
-						return reject();
+				const {
+					Product_Name,
+					// Product_NameFilterd,
+					ProductId,
+					//   ProductIdFilterd,
+					ItemBarcode,
+					ItemExtra1,
+				} = likut.product;
+
+				const prodNameWithoutSpaces = (Product_Name || '').replace(/\s/g, '').toLowerCase(),
+					// filteredProdNameWithoutSpaces = (Product_NameFilterd || '').replace(/\s/g, '').toLowerCase(),
+					productIdWithoutSpaces = (ProductId || '').replace(/\s/g, '').toLowerCase(),
+					// filteredProductIdWithoutSpaces = (ProductIdFilterd || '').replace(/\s/g, '').toLowerCase(),
+					itemBarcodeWithoutSpaces = (ItemBarcode || '').replace(/\s/g, '').toLowerCase(),
+					itemExtra1WithoutSpaces = (ItemExtra1 || '').replace(/\s/g, '').toLowerCase(),
+					allStrings =
+						typeof prodNameWithoutSpaces === 'string' &&
+						// typeof filteredProdNameWithoutSpaces === 'string' &&
+						// typeof filteredProductIdWithoutSpaces === 'string' &&
+						typeof itemBarcodeWithoutSpaces === 'string' &&
+						typeof itemExtra1WithoutSpaces === 'string' &&
+						typeof productIdWithoutSpaces === 'string';
+
+				// V8 optimizes this if statement, maybe
+				if (allStrings) {
+					for (let j = 0; j < splitValue.length; j++) {
+						if (
+							(prodNameWithoutSpaces && prodNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+							// (filteredProdNameWithoutSpaces && filteredProdNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+							(productIdWithoutSpaces && productIdWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+							// (filteredProductIdWithoutSpaces && filteredProductIdWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+							(itemBarcodeWithoutSpaces && itemBarcodeWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+							(itemExtra1WithoutSpaces && itemExtra1WithoutSpaces.indexOf(splitValue[j]) > -1)
+						) {
+							counter++;
+						}
 					}
 
-					this.AllProducts = res.recordset;
-
-					localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
-
-					return resolve();
-				},
-				error: () => {
-					return reject();
-				},
+					if (counter >= splitValue.length) {
+						return true;
+					}
+				}
+				return false;
 			});
-		});
-	}
+		}
 
-	isConnectionFastEnough() {
-		return (window && window?.navigator && window.navigator['connection'] && window.navigator['connection']['downlink'] && window.navigator['connection']['downlink'] > 0.5) ?? true;
-	}
-
-	returnSearchOptionInitialSelected() {
-		switch (this._ss.CustomerInformation?.CustChange5) {
-			case '0':
-			case undefined:
-				return '';
-
-			case '1':
-				return 'Name';
-
-			case '2':
-				return 'Code';
-
-			case '3':
-				return 'Barcode';
-
-			default:
-				return '';
+		if (type === 'allProductsDisplay') {
+			this.productDisplay$.next(allLikut);
 		}
 	}
 
@@ -268,144 +242,66 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		// for (let i = 0; i < this.AllProductsSearch.length; i++) {
 		//   product.Product_NameFilterd = product.Product_Name.replace(/[\/r]/gi,"")
 		// }
-
-		if (this._ss.BackToProductsFromTeuda) return;
-
-		const shouldSkipCharacter = (str: string): boolean => ['/', 'r', 'x', '+', '-', '*', '.'].includes(str);
-
-		for (let x = 0; x < this.AllProducts.length; x++) {
-			const product = this.AllProducts[x];
-
-			if (product.Product_Name) {
-				product.Product_Name = String(product.Product_Name).normalize('NFKD');
-				product.Product_NameFilterd = (product.Product_Name as string).toLowerCase();
-			} else {
-				console.log({ productWithoutName: product });
-				product.Product_Name = product.ProductId || '';
-			}
-			if (product.ProductId) {
-				product.ProductId = String(product.ProductId).normalize('NFKD');
-				product.ProductIdFilterd = product.ProductId.toLowerCase();
-			} else {
-				console.log({ productWithoutID: product });
-				product.ProductId = product.Product_Name || '';
-			}
-
-			for (let y = 0; y < product.Product_NameFilterd?.length; y++) {
-				if (shouldSkipCharacter(product.Product_NameFilterd.slice(y, y + 1))) {
-					product.Product_NameFilterd = product.Product_NameFilterd.slice(0, y) + product.Product_NameFilterd.slice(y + 1);
-				}
-			}
-
-			for (let y = 0; y < product.ProductIdFilterd?.length; y++) {
-				if (shouldSkipCharacter(product.ProductIdFilterd.slice(y, y + 1))) {
-					product.ProductIdFilterd = product.ProductIdFilterd.slice(0, y) + product.ProductIdFilterd.slice(y + 1);
-				}
-			}
-		}
-
-		this._ss.performance.push({ name: 'filter finish', time: performance.now() });
+		// if (this._ss.BackToProductsFromTeuda) return;
+		// const shouldSkipCharacter = (str: string): boolean => ['/', 'r', 'x', '+', '-', '*', '.'].includes(str);
+		// for (let x = 0; x < this.AllProducts.length; x++) {
+		// 	const product = this.AllProducts[x];
+		// 	if (product.Product_Name) {
+		// 		product.Product_Name = String(product.Product_Name).normalize('NFKD');
+		// 		product.Product_NameFilterd = (product.Product_Name as string).toLowerCase();
+		// 	} else {
+		// 		console.log({ productWithoutName: product });
+		// 		product.Product_Name = product.ProductId || '';
+		// 	}
+		// 	if (product.ProductId) {
+		// 		product.ProductId = String(product.ProductId).normalize('NFKD');
+		// 		product.ProductIdFilterd = product.ProductId.toLowerCase();
+		// 	} else {
+		// 		console.log({ productWithoutID: product });
+		// 		product.ProductId = product.Product_Name || '';
+		// 	}
+		// 	for (let y = 0; y < product.Product_NameFilterd?.length; y++) {
+		// 		if (shouldSkipCharacter(product.Product_NameFilterd.slice(y, y + 1))) {
+		// 			product.Product_NameFilterd = product.Product_NameFilterd.slice(0, y) + product.Product_NameFilterd.slice(y + 1);
+		// 		}
+		// 	}
+		// 	for (let y = 0; y < product.ProductIdFilterd?.length; y++) {
+		// 		if (shouldSkipCharacter(product.ProductIdFilterd.slice(y, y + 1))) {
+		// 			product.ProductIdFilterd = product.ProductIdFilterd.slice(0, y) + product.ProductIdFilterd.slice(y + 1);
+		// 		}
+		// 	}
+		// }
+		// this._ss.performance.push({ name: 'filter finish', time: performance.now() });
 	}
 
-	ShowTotal() {
-		if (this._ss.SeeTotalPrice === '1') {
-			this._ss.SeeTotalPrice = '0';
-		} else {
-			this._ss.SeeTotalPrice = '1';
-		}
+	handlePopupOpen(likut: ProductDisplay) {
+		this.currentlyEdittedTask = likut;
+
+		this.showHideProductDetailPopup(true);
 	}
 
-	Heshbonit;
-	HeshbonitClickPop = false;
-	loadingHeshbonit = false;
+	handlePopupClose() {
+		this.currentlyEdittedTask = null;
 
-	HeshbonitClick(DocDocNum, DocDocType, Company) {
-		this.HeshbonitClickPop = true;
-		this.loadingHeshbonit = true;
-		this.Heshbonit = [];
-
-		this._ss.GetOneTeudaAgentNew({ DocDocNum, DocDocType }, Company).subscribe({
-			next: (res: any) => {
-				this.loadingHeshbonit = false;
-				if (typeof res === 'string') {
-					return;
-				}
-
-				this.Heshbonit = res.recordset;
-				setTimeout(() => {
-					this.rightSideOfTableHistoriyaOrDohotPopupTable.nativeElement.scrollIntoView();
-				}, 10);
-			},
-			error: () => {
-				this.loadingHeshbonit = false;
-			},
-		});
-	}
-
-	CloseHeshbonitPop() {
-		this.HeshbonitClickPop = false;
+		this.showHideProductDetailPopup(false);
 	}
 
 	CloseKeybord(i) {
 		this.showPresentContent(i);
-
-		setTimeout(() => {
-			this.GeneralFunction();
-		}, 200);
 	}
 
-	StockAlert = false;
+	handleCheckboxPress(change: MouseEvent, line: ProductDisplay) {
+		const state = this.checkboxState[line.likut.ProductId];
+		const likutProduct = this._likut.likutOpened.find(likut => likut.ProductId === line.product.ProductId && likut.TeudaNum === line.likut.TeudaNum);
 
-	CloseStockAlert() {
-		this.StockAlert = false;
+		if (likutProduct) {
+			likutProduct.LikutQty = state ? 0 : line.likut.TeudaQuantity + line.likut.TeudaPackQuantity * line.likut.ItemPack;
+		} else {
+			console.log('i should never show');
+		}
+
+		// this.refreshSubjects('allProductsDisplay');
 	}
-
-	ProductPackOptions;
-	ProductPackOptionsPop = false;
-	Kamot;
-
-	GetItemPackOptions(ProductId) {
-		this.Kamot = ProductId;
-
-		this.ProductPackOptions = [];
-
-		this._ss.GetPackOptionsService(ProductId).subscribe(res => {
-			this.ProductPackOptions = res;
-			this.ProductPackOptions = this.ProductPackOptions.recordset;
-
-			if (this.ProductPackOptions.length > 1) {
-				this.ProductPackOptionsPop = true;
-			}
-		});
-	}
-
-	handlePopulateAndFilterMehironim() {}
-
-	CloseProductKmotPop() {
-		this.ProductPackOptionsPop = false;
-	}
-
-	ChangeKamotProduct(ProductID, UnitPerPack, PriceChange, Unit) {}
-
-	ChangeKamotProductInput(ProductID) {}
-
-	FilterGroup = [];
-
-	FilterGroups(mg) {}
-
-	OpenSanen() {}
-
-	itemExtraObject = {
-		itemExtra1: [],
-		itemExtra2: [],
-		itemExtra3: [],
-		itemExtra4: [],
-		itemExtra5: [],
-	};
-
-	itemExtraChosen = 0;
-
-	SanenChecked(ItemExtra1) {}
 
 	// TODO refactor all search functions into one modular function. No need for 300 lines of the same thing
 
@@ -446,37 +342,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this._router.navigate(['clients']);
 	}
 
-	MoveToHovot() {
-		this._ss.BackFromClientCard = true;
-
-		this._ss.GetOneClientInfoDebt(this._ss.OneClientInfo.ClientId).subscribe((res: any) => {
-			this._ss.OneClientInfoDebt = res.recordset;
-
-			this._router.navigate(['client-hovot']);
-		});
-	}
-
-	MoveToClientCard() {
-		this._ss.BackToProductsFromTeuda = this.AllProducts;
-		this._ss.BackFromClientCard = true;
-
-		this._router.navigate(['client-card']);
-	}
-
 	SearchClear() {
 		this.form.controls.ProductSearch.reset();
-
-		this.AllProducts = [];
-
-		if (this.selectedGroup.GroupId) {
-			this.AllProducts = this.AllProducts.filter(product => product.IGC === this.selectedGroup.GroupId);
-		}
-		this.SearchErrorPop = !this.AllProducts.length;
-
-		setTimeout(() => {
-			document.getElementById('productsearch').focus();
-			this.GeneralFunction();
-		}, 100);
 	}
 
 	ScrollUp() {
@@ -519,60 +386,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.show[index] = false;
 	}
 
-	ShowMlay: { [key: number]: boolean } = {};
-
-	openSelectMlay(index: number) {}
-
-	GeneralFunction() {}
-
-	DeleteTeudaProducts() {}
-
-	Mehiron(product: any) {}
-
-	AddedSuccess = false;
-	CloseAddedSuccess() {}
-
-	AddAhuz = 0;
-	AddPrice = 0;
-	AddArizot = 0;
-	AddKamot = 0;
-	PriceAhozTotal;
-	HelpCantChangeAdd = 0;
-
-	AddNewProduct(product: Product2) {}
-
-	ChangePriceClickLastPriceFunctionMinPrice(product) {}
-
-	LastAmount(product) {}
-
-	MinAlertChangePrice = false;
-	ShowDisAhuz = 0;
-
-	ChangePriceFunction(product: Product2) {}
-
-	ChangePriceFunctionAlternative(product: Product2) {}
-
-	changeBasePrice(product: Product2) {}
-
-	MinAlertChangeDiscount = false;
-	ChangeDiscountFunction(product: Product2) {}
-
-	ChangeDiscountFunctionAlternative(product: Product2) {}
-
-	ChangePriceClickLastPriceFunction(product: Product2, val: 'price' | 'discount') {}
-
-	HearaProduct(product) {}
-
-	Bonus(product: Product2) {}
-
-	YehidotPlus(product: Product2) {}
-
-	YehidotMinus(product: Product) {}
-
-	ArizotPlus(product: Product2) {}
-
-	ArizotMinus(product: Product) {}
-
 	stopKeyupEventIfKey(e: Event) {
 		if (e instanceof InputEvent && e.data === '.') {
 			// prevent YehidotInput/ArizotInput from going off, to allow decimal quantities
@@ -583,19 +396,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	logThisEvent(e: Event) {
 		console.log(e);
 	}
-
-	shouldStopInput = false;
-
-	YehidotInput(e: Event, product: Product2) {}
-
-	ArizotInput(e: Event, product: Product2) {}
-
-	addProductToAllOrderAndReturnOrderObject(product: Product2, overwriteProperties: AllOrderOverwrites) {}
-
-	CommentsProductChoose;
-	NewHearotParitWithClientId;
-
-	MoveToProductCard(ProductId, number) {}
 
 	AreYouSureDeletePop = false;
 
@@ -620,18 +420,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handleGroupDiscountsClientAndCompanyFilter() {}
 
-	//SEARCH SECTION // DOWN
-	viewTypes = {
-		Big: 'big',
-		Small: 'small',
-		Medium: 'medium',
-		Inline: 'inline',
-	};
-	// scrollTypes = {
-	// 	Up: 'up',
-	// 	Down: 'down',
-	// };
-	productType: string = this.viewTypes.Inline;
 	filterSortActive = false;
 	filterSortBlock = false;
 	showDepartmentsPopup = false;
@@ -644,32 +432,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	showAddPopup = false;
 
 	offsetTop = null;
-
-	setProductSmallView(): string {
-		return this.windowWidth >= 768 ? this.viewTypes.Medium : this.viewTypes.Small;
-	}
-
-	setProductMediumView(): string {
-		return this.windowWidth >= 768 ? this.viewTypes.Small : this.viewTypes.Medium;
-	}
-
-	chooseViewType(type: string): void {
-		for (let i = 0; i < this.AllProducts.length; i++) {
-			const element = this.AllProducts[i];
-			element.present.showContent = false;
-		}
-		this.productType = type;
-		window.scrollTo(0, 0);
-		this.virtualScroll.scrollToIndex(0);
-
-		localStorage.setItem('view', type);
-
-		setTimeout(() => {
-			this.handleAdjustVirtualViewportHeight();
-			this.GeneralFunction();
-		}, 50);
-		this.FormReset();
-	}
 
 	showHideSortAndDepartments(bool: boolean) {
 		this.showHideSortBlock(bool);
@@ -709,7 +471,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	showPresentContent(index): void {}
 	picname = '';
 
-	showHideProductDetailPopup(value: boolean): void {}
+	showHideProductDetailPopup(value: boolean): void {
+		this.isEditQuantityPopupShown$.next(value);
+	}
 
 	checkFaultyProduct() {}
 
@@ -744,19 +508,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handleTeudaNum() {}
 
-	handleTeudaCreateDate() {
-		//TODO refactor after 613.3
-		const isCreateDateAlreadyExisting = this.AllOrder.find(ord => ord?.TeudaCreateDate);
-
-		if (isCreateDateAlreadyExisting) {
-			this.AllOrder[this.AllOrder.length - 1].TeudaCreateDate = isCreateDateAlreadyExisting.TeudaCreateDate;
-		} else {
-			const TeudaCreateDate = new Date().toISOString();
-			this.AllOrder.forEach(ord => {
-				ord.TeudaCreateDate = TeudaCreateDate;
-			});
-		}
-	}
+	handleTeudaCreateDate() {}
 
 	preventContextAndDownload(e: PointerEvent | MouseEvent) {
 		// alert('triggers context event')
@@ -864,15 +616,15 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.FilterProductName();
 		this.handleSortProducts();
 		this.handleSpecialDoctype();
-		this.handleOnlyInPriceListParameter();
+		// this.handleOnlyInPriceListParameter();
 		this.handleSortWhenEnter();
 
 		if (this._ss.CustomerInformation.HasSpecials === '1') {
-			await this.handleGetSpecials();
-			this.markProductsAsPartOfSpecial();
+			// await this.handleGetSpecials();
+			// this.markProductsAsPartOfSpecial();
 		}
 
-		this.GeneralFunction();
+		// this.GeneralFunction();
 	}
 
 	markProductsWithClearerProperties() {}
@@ -887,30 +639,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handleSortWhenEnter() {}
 
 	handleSpecialDoctype() {}
-
-	handleOnlyInPriceListParameter() {}
-
-	handleOnlyInMigvanParameter() {}
-
-	async handleGetSpecials() {}
-
-	markProductsAsPartOfSpecial() {}
-
-	openSpecialsPopupFiltered(specialIDs: number[]) {}
-
-	handleCloseSpecialsPopup() {}
-
-	refreshSpecials() {}
-
-	handlePopulateProductHash() {}
-
-	handleChangeSpecialInCart(specialObj: Special, action: 'increment' | 'decrement', quantity: number) {}
-
-	handleIncrementSpecialInCart(special: Special[], specialInCart: SpecialInCart, quantity: number) {}
-
-	handleDecrementSpecialInCart(special: Special[], specialInCart: SpecialInCart, quantity: number) {}
-
-	handleOpenSpecialDialog(specialID: number) {}
 
 	handleSortProducts() {
 		const { SortProductsBy } = this._ss.CustomerInformation,
@@ -946,33 +674,33 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 			const isArray = Array.isArray(sortValue);
 
-			if (this.AllProducts)
-				this.AllProducts.sort((a, b) => {
-					if (isArray) {
-						const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
-						// if not 0 - same sort, try to be more specific
-						return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
-					}
+			// if (this.AllProducts)
+			// 	this.AllProducts.sort((a, b) => {
+			// 		if (isArray) {
+			// 			const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
+			// 			// if not 0 - same sort, try to be more specific
+			// 			return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
+			// 		}
 
-					// typescript doesn't understand the logic here for some reason (4.9.4)
-					//@ts-ignore
-					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
-				});
+			// 		// typescript doesn't understand the logic here for some reason (4.9.4)
+			// 		//@ts-ignore
+			// 		return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
+			// 	});
 
-			console.log('AllProducts', this.AllProducts);
+			// console.log('AllProducts', this.AllProducts);
 
-			if (this._ss.SpecPriceSs) {
-				this._ss.SpecPriceSs.sort((a, b) => {
-					if (isArray) {
-						const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
-						return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
-					}
+			// if (this._ss.SpecPriceSs) {
+			// 	this._ss.SpecPriceSs.sort((a, b) => {
+			// 		if (isArray) {
+			// 			const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
+			// 			return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
+			// 		}
 
-					// typescript doesn't understand the logic here for some reason (4.9.4)
-					//@ts-ignore
-					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
-				});
-			}
+			// 		// typescript doesn't understand the logic here for some reason (4.9.4)
+			// 		//@ts-ignore
+			// 		return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
+			// 	});
+			// }
 		}
 	}
 

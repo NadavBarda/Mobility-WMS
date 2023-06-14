@@ -237,6 +237,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74);
 	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1';
 
+	canSeePrices = true;
+
 	async ngOnInit() {
 		//  if (navigator.geolocation) {
 		//       navigator.geolocation.getCurrentPosition((position)=>{
@@ -330,6 +332,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.isLeasingOrder = ['b2bL', 'b2bLM'].includes(this.Admin);
 
 			this.isCatalogAgent = this.Admin.includes('Catalog');
+
+			if (this.isB2BAgent) {
+				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
+			}
 		}
 
 		if (this.isCatalogAgent) {
