@@ -158,9 +158,7 @@ $top: 152px;
 	&_big {
 		.order-product {
 			&__item {
-				&-image {
-					//padding: 0 30px;
-				}
+
 
 				&-title {
 					padding: 0 15px;
@@ -1088,8 +1086,7 @@ $top: 152px;
 /* end popup departments style */
 
 /* popup sort style */
-.order-popup_sort {
-}
+
 
 .order-popup_sort .order-popup__header-title:after {
 	width: 19px;
@@ -1537,6 +1534,7 @@ $top: 152px;
 		max-height: 50vh;
 		overflow-y: auto;
 		position: relative;
+		direction: rtl;
 
 		&.wrapper3 {
 			max-height: 70vh;
@@ -2517,6 +2515,9 @@ input:disabled {
 
 .finish-likut {
 	width: 36px;
+	box-shadow: inset 0 0 15px 2px white;
+	border-radius: 6px;
+	padding: 2px;
 }
 
 @media screen and (min-width: 768px) and (max-width: 1100px) {
@@ -2570,6 +2571,16 @@ input:disabled {
 		gap:16px;
 		zoom:1.6;
 
+		&-quantity{
+			padding: 4px 8px;
+			border-radius: 5px;
+			background: none;
+
+			&-equal{
+				box-shadow: inset 0 0 3px 1px var(--valid-color);
+			}
+		}
+
 		& * {
 			text-align:center;
 		}
@@ -2598,3 +2609,12 @@ input:disabled {
 	object-fit: contain;
 	min-width: 84px;
 }
+
+.content{
+	// position: relative;
+	&-button{
+		position:absolute;
+		right:1rem;
+	}
+}
+

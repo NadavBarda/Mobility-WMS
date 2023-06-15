@@ -119,6 +119,7 @@ import { AlertDialogComponent } from './components/alert-dialog/alert-dialog.com
 import { LikutClientsComponent } from './components/likut-clients/likut-clients.component';
 import { LikutTextPipe } from './Pipes/likut-text.pipe';
 import { LikutTaskComponent } from './components/likut-task/likut-task.component';
+import { LikutFinishComponent } from './components/likut-finish/likut-finish.component';
 
 @NgModule({
 	declarations: [
@@ -225,7 +226,8 @@ import { LikutTaskComponent } from './components/likut-task/likut-task.component
 		AlertDialogComponent,
   LikutClientsComponent,
   LikutTextPipe,
-  LikutTaskComponent
+  LikutTaskComponent,
+  LikutFinishComponent
 	],
 	imports: [
 		BrowserModule,

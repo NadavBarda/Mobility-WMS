@@ -13,7 +13,7 @@
 				<div class="header__block row">
 					<div class="header__box" *ngIf="_ss.OrderInProcess === false">
 						<!-- <div class="header__basket"> -->
-						<img class="finish-likut" src="/assets/images/edit-document.png" alt="finish likut" />
+						<img class="finish-likut" src="/assets/images/edit-document.png" alt="finish likut" (click)="moveToFinishTask()" />
 						<!-- </div> -->
 						<!-- <div class="header__barcode"></div> -->
 					</div>
@@ -35,7 +35,7 @@
 						</form>
 						<button class="header__clear-icon header__barcode-icon" (click)="handleBarcodePopupOpen()"></button>
 						<button class="header__clear-icon" (click)="SearchClear()"></button>
-						<span class="search-info"> מציג ({{ (productDisplay$ | async).length }}) מוצרים</span>
+						<span class="search-info"> {{ _likut.text.showingNumberOfProducts[0] }} ({{ (productDisplay$ | async).length }}) {{ _likut.text.showingNumberOfProducts[1] }}</span>
 					</div>
 
 					<!-- Search line option keyup ends and main manu-->
@@ -51,6 +51,7 @@
 		<!-- order gray section -->
 		<section class="order-gray" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
+				<button mat-raised-button class="content-button" *ngIf="_likut.isCheckerAgent" (click)="isCheckerReturnPopupOpen$.next(true)">{{ _likut.text.returnLikutTask }}</button>
 				<div class="order-gray__row row">
 					<div class="order-gray__title order-gray__title_bold">{{ _likut.text.teudaName }} - <span style="color: green">ONLINE</span></div>
 					<div class="order-gray__title">{{ clientName }}</div>
@@ -69,14 +70,13 @@
 							<div class="shop-filter-empty__photo image">
 								<img src="/assets/images/shop-return/no-filters-result.svg" alt="photo" />
 							</div>
-							<h2 class="shop-filter-empty__title" style="margin-top: 1rem">אופס, לא מצאנו את מה שחיפשתם</h2>
-							<h2 class="shop-filter-empty__title">כדאי לבדוק איות או לנסות לחפש לפי פרמטר אחר</h2>
+							<h2 class="shop-filter-empty__title" *ngFor="let text of _likut.text.notFound" style="margin-top: 1rem">{{ text }}</h2>
 						</div>
 					</div>
 				</section>
 
 				<div class="popup" *ngIf="isEditQuantityPopupShown$ | async" style="z-index: 555">
-					<div class="overlay"></div>
+					<div class="overlay" (click)="handlePopupClose()"></div>
 					<div class="product-detail-popup popup__content">
 						<div class="popup__close" (click)="handlePopupClose()"></div>
 						<div class="product-detail__wrapper">
@@ -97,10 +97,13 @@
 										<div class="filter-sort__row">
 											{{ _likut.text.quantityCollected }}
 										</div>
-										<h3>
-											{{ currentlyEdittedTask.likut.LikutQty || 0}}
-											<button class="order-product__item-info-count-button order-product__item-info-count-button_add"></button>
-										</h3>
+										<div class="flex gap justify-between align-center">
+											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="handleQuantityButtonPress('increment')"></button>
+											<span class="product-detail-popup-column-quantity" [ngClass]="{ 'product-detail-popup-column-quantity-equal': checkboxState[currentlyEdittedTask.likut.ProductId] }">{{
+												currentlyEdittedTask.likut.LikutQty || currentlyEdittedTask.likut.LikutPackQty || 0
+											}}</span>
+											<button class="order-product__item-info-count-button" (click)="handleQuantityButtonPress('decrement')"></button>
+										</div>
 									</div>
 								</div>
 							</div>
@@ -114,7 +117,7 @@
 							<img src="{{ CustImageDomain }}/{{ line.product.ItemPicName | encodeURI }}.jpg" crossorigin class="ItemPic product-line-right" appFallbackSrc alt="photo" />
 							<div class="product-line product-line-middle flex-column justify-align-center">
 								<p>{{ _likut.text.teudaNum }}: {{ line.likut.TeudaNum }}</p>
-								<p>{{ line.product.Product_Name }}</p>
+								<p style="min-height: 20px; max-height: 40px; overflow: hidden">{{ line.product.Product_Name }}</p>
 								<p>{{ line.product.ItemBarcode }}</p>
 							</div>
 							<div class="product-line product-line-left flex gap justify-between">
@@ -126,7 +129,7 @@
 										<div class="product-line-left-column-up-number">
 											{{ line.likut.TeudaQuantity + line.likut.TeudaPackQuantity * line.likut.ItemPack }}
 											<span
-												*ngIf="showItemPack"
+												*ngIf="worksInBothSinglesAndPackQuantity"
 												class="product-line-left-column-up-number-itempack"
 												[ngStyle]="{
 													left: isMobile
@@ -138,8 +141,8 @@
 											<!-- left css property based on string length. neat hack -->
 										</div>
 									</div>
-									<div class="product-line-left-column-down">
-										<mat-checkbox color="primary" [(ngModel)]="checkboxState[line.likut.ProductId]" (click)="handleCheckboxPress($event, line)"></mat-checkbox>
+									<div class="product-line-left-column-down" *ngIf="_likut.isMelaketAgent || _likut.isCheckerAgentAndCanEdit">
+										<mat-checkbox color="primary" [(ngModel)]="checkboxState[line.likut.ProductId]" (click)="handleCheckboxPress(line)"></mat-checkbox>
 									</div>
 								</div>
 								<div class="product-line-left-column flex-column justify-align-center gap">
@@ -151,7 +154,7 @@
 											{{ line.likut.LikutQty || 0 }}
 										</div>
 									</div>
-									<div class="product-line-left-column-down">
+									<div class="product-line-left-column-down" *ngIf="_likut.isMelaketAgent || _likut.isCheckerAgentAndCanEdit">
 										<button mat-icon-button aria-label="edit" class="product-line-left-column-down-button" (click)="handlePopupOpen(line)">
 											<mat-icon>edit</mat-icon>
 										</button>
@@ -182,11 +185,21 @@
 
 			<div class="main-menu__border"></div>
 			<div class="main-menu__row">
+				<div class="main-menu__col" (click)="backToTasks()">
+					<div class="main-menu__col-icon image">
+						<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
+					</div>
+					<div class="main-menu__col-title">{{ _likut.text.likutTasks }}</div>
+				</div>
+			</div>
+
+			<div class="main-menu__border"></div>
+			<div class="main-menu__row">
 				<div class="main-menu__col" (click)="BackToHome()">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/arrow-back.svg" alt="icon" />
 					</div>
-					<div class="main-menu__col-title">דף הבית</div>
+					<div class="main-menu__col-title">{{ _likut.text.homepage }}</div>
 				</div>
 			</div>
 
@@ -200,7 +213,7 @@
 </div>
 
 <!-- end markup for popup -->
-<div class="popup" *ngIf="isBarcodePopupOpen" style="z-index: 555">
+<div class="popup" *ngIf="isBarcodePopupOpen$ | async" style="z-index: 555">
 	<div class="overlay"></div>
 	<div class="product-detail-popup popup__content">
 		<div class="popup__close" (click)="handleBarcodePopupClose()" style="width: 30px; height: 30px; background-color: black"></div>
@@ -210,5 +223,19 @@
 		</div>
 	</div>
 </div>
+<div class="popup" *ngIf="isCheckerReturnPopupOpen$ | async" style="z-index: 555">
+	<div class="overlay" (click)="isCheckerReturnPopupOpen$.next(false)"></div>
+	<div class="product-detail-popup popup__content">
+		<div class="popup__close" (click)="isCheckerReturnPopupOpen$.next(false)" style="width: 30px; height: 30px; background-color: black"></div>
 
-<app-menu-button [showSortPopup]="showSortPopup" [showDepartmentsPopup]="showDepartmentsPopup" [ExtraMlayClient]="ExtraMlayClient"></app-menu-button>
+		<div class="product-detail__wrapper2 flex flex-column" style="padding: 3rem 3rem 0; gap: 3rem">
+			<div class="order-gray__title order-gray__title_bold">{{ _likut.text.returnLikutTaskConfirmation }}</div>
+			<div class="order-cart__popup-block row text-align-center">
+				<div class="order-cart__popup-button invalid" (click)="isCheckerReturnPopupOpen$.next(false)">{{ _likut.text.declineReturnLikut }}</div>
+				<div class="order-cart__popup-button" (click)="handleSendLikutBackToMelaket()">{{ _likut.text.confirmReturnLikut }}</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<app-menu-button [showSortPopup]="isEditQuantityPopupShown$ | async"></app-menu-button>

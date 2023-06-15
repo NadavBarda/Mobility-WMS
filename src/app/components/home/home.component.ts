@@ -7,6 +7,7 @@ import { NgUpdateService } from 'src/app/services/ng-update.service';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
+import { LikutService } from 'src/app/services/likut.service';
 
 @Component({
 	selector: 'app-home',
@@ -15,7 +16,7 @@ import { environment } from 'src/environments/environment';
 })
 //, OnDestroy
 export class HomeComponent extends BaseComponent implements OnInit {
-	constructor(private _fb: FormBuilder, public _update: NgUpdateService, public _router: Router, public _online: OnlineStatusService) {
+	constructor(private _fb: FormBuilder, public _update: NgUpdateService, public _router: Router, public _online: OnlineStatusService, public _likut: LikutService) {
 		super();
 	}
 
@@ -70,8 +71,6 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	LoggoutPop = false;
 	Admin;
 	isB2BAgent = false;
-
-	isLikutAgent = false;
 
 	Doh = false;
 
@@ -131,12 +130,16 @@ export class HomeComponent extends BaseComponent implements OnInit {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		if (this.Admin && this.Admin.includes('b2b')) {
-			this.isB2BAgent = true;
+		this._likut.refreshAllAdminTypes();
+
+		if (this._likut.isCheckerAgent) {
+			this._likut.text.homeScreenCollection = 'התחל בדיקה';
 		}
 
-		if (this.Admin && this.Admin.toLowerCase().includes('melaket')) {
-			this.isLikutAgent = true;
+		if (this.Admin) {
+			if (this.Admin.includes('b2b')) {
+				this.isB2BAgent = true;
+			}
 		}
 
 		const root: HTMLElement = document.querySelector(':root');
@@ -390,8 +393,8 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		location.reload();
 	}
 
-	makeMelaketAndReload() {
-		localStorage.setItem('Admin', 'melaket');
+	makeMelaketAndReload(value: 'melaket' | 'checker' | 'checkerM') {
+		localStorage.setItem('Admin', value);
 		location.reload();
 	}
 

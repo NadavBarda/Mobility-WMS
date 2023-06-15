@@ -1,18 +1,19 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { LikutStatus } from '../Interfaces/likut';
 
 @Pipe({
 	name: 'likutText',
 })
 export class LikutTextPipe implements PipeTransform {
-	transform(value: '0' | '1' | '2' | '3' | '5'): string {
+	transform(value: LikutStatus): string {
 		switch (value) {
-			case '1':
-				return 'לוקט';
 			case '2':
-				return 'אושר';
+				return 'לוקט';
 			case '3':
+				return 'אושר';
+			case '4':
 				return 'טופל';
-			case '5':
+			case '6':
 				return 'בוטל';
 
 			default:

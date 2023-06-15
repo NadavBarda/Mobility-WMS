@@ -24,7 +24,7 @@ import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate } from '../Interfaces/reports';
-import { LikutFromSql, LikutPatchBody } from '../Interfaces/likut';
+import { LikutFinishBody, LikutFromSql, LikutPatchBody } from '../Interfaces/likut';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -90,7 +90,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V635.1';
+	VersionNumber = 'V635.2';
 
 	SaveTeudotDohot = null;
 
@@ -1323,6 +1323,10 @@ export class StoreService {
 
 	patchTeudaForLikut(body: LikutPatchBody) {
 		return this.patch(`mobil/likut`, body);
+	}
+
+	patchAfterFinishLikut(body: LikutFinishBody[]) {
+		return this.patch(`mobil/likut/finish`, body);
 	}
 
 	//=====================================================================================================================================================================================================================================================================>
