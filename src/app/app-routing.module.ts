@@ -71,6 +71,9 @@ import { AgentGviaComponent } from './components/agent-gvia/agent-gvia.component
 import { DohotLekohotHovotByDateComponent } from './components/dohot-lekohot-hovot-by-date/dohot-lekohot-hovot-by-date.component';
 import { LikutClientsComponent } from './components/likut-clients/likut-clients.component';
 import { LikutTaskComponent } from './components/likut-task/likut-task.component';
+import { EmptyOpenLikutGuard } from './Guards/empty-open-likut.guard';
+import { LikutFinishComponent } from './components/likut-finish/likut-finish.component';
+import { LikutReportsComponent } from './components/likut-reports/likut-reports.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -176,7 +179,20 @@ const routes: Routes = [
 		path: 'likut',
 		children: [
 			{ path: 'clients', component: LikutClientsComponent },
-			{ path: 'tasks', component: LikutTaskComponent },
+			{
+				path: 'tasks',
+				component: LikutTaskComponent,
+				// canActivate: [EmptyOpenLikutGuard]
+			},
+			{
+				path: 'finish',
+				component: LikutFinishComponent,
+				//  canActivate: [EmptyOpenLikutGuard]
+			},
+			{
+				path: 'manage',
+				component: LikutReportsComponent,
+			},
 		],
 	},
 

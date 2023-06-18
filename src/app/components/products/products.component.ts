@@ -520,7 +520,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				product.ChangeDiscount = product.discount;
 			}
 
-			this.handlePopulateAndFilterMehironim();
+			if (this._ss.CustomerInformation.FilterMehironimOnBackFromTeuda !== '1') {
+				this.handlePopulateAndFilterMehironim();
+			}
 
 			this.isLoadingPopupOpen = false;
 			setTimeout(() => {

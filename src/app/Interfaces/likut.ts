@@ -1,6 +1,6 @@
-type LikutStatus = '0' | '1' | '2' | '3' | '5';
+export type LikutStatus = '0' | '1' | '2' | '3' | '4' | '6';
 
-export type LikutFromSql = {
+export interface LikutFromSql extends LikutExclusiveColumns {
 	TeudaNum: string;
 	TeudaType: number;
 	Client_Id: string;
@@ -58,6 +58,9 @@ export type LikutFromSql = {
 	Latitude: string;
 	Longitude: string;
 	ItemPack: number;
+}
+
+export type LikutExclusiveColumns = {
 	LikutStatus: LikutStatus;
 	LikutQty: number | null;
 	MelaketName: string | null;
@@ -68,22 +71,16 @@ export type LikutFromSql = {
 	LikutSignature: string | null;
 	CheckerSignature: string | null;
 	LikutCheckDate: string | null;
-	LikutPackQty: string | null;
+	LikutPackQty: number | null;
 	OpenedBy: string | null;
+	OrderBy: string | null;
+	MelaketRemark: string | null;
+	CheckerRemark: string | null;
+	AssignedTo: string | null;
 };
 
-export type LikutPatchBody = {
+export type LikutPatchBody = Partial<LikutExclusiveColumns> & {
 	TeudaNum: string[];
-	LikutStatus?: LikutStatus;
-	LikutQty?: number;
-	MelaketName?: string;
-	CheckerName?: string;
-	LikutExtra1?: string;
-	LikutExtra2?: string;
-	LikuteDate?: string;
-	LikutSignature?: string;
-	CheckerSignature?: string;
-	LikutCheckDate?: string;
-	OpenedBy?: string;
-	OrderBy?: string;
 };
+
+export type LikutFinishBody = { payload: Partial<LikutExclusiveColumns>; teudanum: string; productid: string };

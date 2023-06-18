@@ -7,6 +7,8 @@ import { NgUpdateService } from 'src/app/services/ng-update.service';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
+import { LikutService, LIKUT_ADMIN_TYPES } from 'src/app/services/likut.service';
+import { MatSelectChange } from '@angular/material/select';
 
 @Component({
 	selector: 'app-home',
@@ -15,7 +17,7 @@ import { environment } from 'src/environments/environment';
 })
 //, OnDestroy
 export class HomeComponent extends BaseComponent implements OnInit {
-	constructor(private _fb: FormBuilder, public _update: NgUpdateService, public _router: Router, public _online: OnlineStatusService) {
+	constructor(private _fb: FormBuilder, public _update: NgUpdateService, public _router: Router, public _online: OnlineStatusService, public _likut: LikutService) {
 		super();
 	}
 
@@ -53,6 +55,8 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	Date;
 	DateUpdate = new Date();
 
+	LIKUT_ADMIN_TYPES = LIKUT_ADMIN_TYPES;
+
 	UpdateSystem = false;
 
 	datedate = '';
@@ -70,8 +74,6 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	LoggoutPop = false;
 	Admin;
 	isB2BAgent = false;
-
-	isLikutAgent = false;
 
 	Doh = false;
 
@@ -113,7 +115,6 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		}
 		console.log({ custInfo: this._ss.CustomerInformation });
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-
 		try {
 			// @ts-ignore
 			const batteryLevel = await window.navigator.getBattery();
@@ -131,12 +132,16 @@ export class HomeComponent extends BaseComponent implements OnInit {
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		if (this.Admin && this.Admin.includes('b2b')) {
-			this.isB2BAgent = true;
+		this._likut.refreshAllAdminTypes();
+
+		if (this._likut.isCheckerAgent) {
+			this._likut.text.homeScreenCollection = 'התחל בדיקה';
 		}
 
-		if (this.Admin && this.Admin.toLowerCase().includes('melaket')) {
-			this.isLikutAgent = true;
+		if (this.Admin) {
+			if (this.Admin.includes('b2b')) {
+				this.isB2BAgent = true;
+			}
 		}
 
 		const root: HTMLElement = document.querySelector(':root');
@@ -390,10 +395,14 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		location.reload();
 	}
 
-	makeMelaketAndReload() {
-		localStorage.setItem('Admin', 'melaket');
+	makeMelaketAndReload(event: MatSelectChange) {
+		const { value } = event;
+
+		localStorage.setItem('Admin', value);
 		location.reload();
 	}
+
+	replaceSavedCustomerInformation() {}
 
 	async updateCustomerInformation() {
 		return await new Promise<void>(resolve => {

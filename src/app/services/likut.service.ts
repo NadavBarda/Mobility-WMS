@@ -1,35 +1,137 @@
 import { Injectable } from '@angular/core';
-import { LikutFromSql } from '../Interfaces/likut';
+import { Router } from '@angular/router';
+import { LikutFromSql, LikutStatus } from '../Interfaces/likut';
+import { AdminTypes } from '../Interfaces/users';
+
+export const LIKUT_ADMIN_TYPES = ['melaket', 'checker', 'checkerm', 'likutmanager'] as const;
+
+export const userAdminToValue = {
+	isMelaketAgent: 'melaket',
+	isCheckerAgent: 'checker',
+	isCheckerAndCanEdit: 'checkerm',
+	isLikutManager: 'likutmanager',
+} as const;
 
 @Injectable({
 	providedIn: 'root',
 })
 export class LikutService {
+	constructor(private _router: Router) {
+		this.refreshAllAdminTypes();
+	}
 	likutOpened: LikutFromSql[] = [];
 
+	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
+
+	likutAdminTypes: Record<typeof LIKUT_ADMIN_TYPES[number], boolean> = LIKUT_ADMIN_TYPES.reduce((p, c) => {
+		p[c] = false;
+		return p;
+	}, {} as Record<typeof LIKUT_ADMIN_TYPES[number], boolean>);
+
+	shouldSeeStatusCovering: Record<typeof userAdminToValue[keyof typeof userAdminToValue], LikutStatus> = {
+		melaket: '2',
+		checker: '3',
+		checkerm: '3',
+		likutmanager: '0',
+	};
+
+	get isMelaketAgent() {
+		return this.likutAdminTypes[userAdminToValue.isMelaketAgent];
+	}
+
+	get isCheckerAgent() {
+		return this.likutAdminTypes[userAdminToValue.isCheckerAgent];
+	}
+
+	get isCheckerAgentAndCanEdit() {
+		return this.likutAdminTypes[userAdminToValue.isCheckerAndCanEdit];
+	}
+
+	get isLikutManager() {
+		return this.likutAdminTypes[userAdminToValue.isLikutManager];
+	}
+
 	text = {
-		updatingLikut: 'מעדכן משימות',
+		updatingLikut: `מעדכן משימות`,
+		homeScreenCollection: 'התחל ליקוט',
 		date: '',
 		updatingGeneral: 'טוען אנא המתן...',
 		search: 'חיפוש',
-		likutTasks: 'משימות ליקוט',
+		likutTasks: `משימות ליקוט`,
 		totalTeudot: 'תעודות',
 		totalRow: 'שורות',
 		notFound: ['אופס, לא מצאנו את מה שחיפשתם', 'כדאי לבדוק איות או לנסות לחפש לפי פרמטר אחר'],
 		reports: 'דוחות',
-		updateTasks: 'עדכן משימות',
-		updatingTasks: 'מעדכן משימות...',
-		alreadyOpenedByMsg: 'משימה זו כבר נפתחה ע"י סוכן',
+		updateTasks: `עדכן משימות`,
+		updatingTasks: `מעדכן משימות`,
+		alreadyOpenedByMsg: `משימה זו כבר נפתחה ע"י סוכן `,
 		updateNearFinish: 'כבר מסיימים...',
-		taskConnectionError: 'ישנה תקלה בשרת, לא ניתן לראות משימות',
-		teudaName: 'תעודת ליקוט',
-		teudaNum: 'אסמכתא',
-		ordered: 'הוזמן',
-		collected: 'לוקט',
-		quantityUpdateTitle: 'עדכון כמות לפריט',
-		quantityOrdered: 'כמות שהוזמנה',
-		quantityCollected: 'כמות שלוקטה',
+		taskConnectionError: `ישנה תקלה בשרת, לא ניתן לראות משימות`,
+		missingStoredData: 'לא נמצאו פריטים, יש צורך בעדכון נתונים',
+		teudaName: `תעודת ליקוט`,
+		teudaNum: `אסמכתא`,
+		ordered: `הוזמן`,
+		collected: `לוקט`,
+		quantityUpdateTitle: `עדכון כמות לפריט`,
+		quantityOrdered: { '0': `יחידות שהוזמנו`, '0-2': 'אריזות שהוזמנו', '1': 'כמות שהוזמנה', '2': 'כמות שהוזמנה' },
+		quantityCollected: `כמות שלוקטה`,
+		showingNumberOfProducts: ['מציג', 'מוצרים'],
+		totalProducts: 'סה"כ פריטים',
+		totalQuantity: 'סה"כ כמות',
+		goBack: 'חזרה',
+		barcodeError: {
+			unsupported: 'קורא ברקוד אינו נתמך במכשיר זה',
+			needsCameraAccess: 'יש לאפשר גישה למצלמה כדי להפעיל סורק ברקוד',
+		},
+		name: {
+			'1': 'שם מלקט',
+			'2': 'שם בודק',
+			'3': 'שם מטפל',
+		},
+		signature: 'חתימה',
+		remarks: 'הערות',
+		send: 'שלח',
+		save: 'שמור',
+		couldntPatch: `ישנה תקלה בשרת, לא ניתן לעדכן משימה`,
+		backToLikut: `חזור למשימות`,
+		processSuccessful: ['בוצע בהצלחה!', 'משימה עודכנה בהצלחה'],
+		returnLikutTask: 'החזרה לליקוט',
+		returnLikutTaskConfirmation: 'האם להחזיר לליקוט משימה זו?',
+		confirmReturnLikut: 'החזר',
+		declineReturnLikut: 'בטל',
+		homepage: 'דף הבית',
+		manageLikutReportTitle: 'ניהול הזמנות ליקוט',
 	};
 
-	constructor() {}
+	private updateAdminType() {
+		this.Admin ??= localStorage.getItem('Admin') as AdminTypes;
+
+		if (!this.Admin) {
+			this._router.navigate(['home']);
+		}
+
+		for (const admin of LIKUT_ADMIN_TYPES) {
+			this.likutAdminTypes[admin] = this.isAdminLowerCase(admin);
+		}
+	}
+
+	private isAdminLowerCase(value: typeof LIKUT_ADMIN_TYPES[number]) {
+		return this.Admin.toLowerCase().includes(value);
+	}
+
+	shouldSeeTextOver(value: LikutStatus): boolean {
+		switch (value) {
+			case '2':
+				return this.likutAdminTypes['likutmanager'];
+			case '3':
+				return this.likutAdminTypes['checker'];
+
+			default:
+				return false;
+		}
+	}
+
+	refreshAllAdminTypes() {
+		this.updateAdminType();
+	}
 }

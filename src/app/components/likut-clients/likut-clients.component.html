@@ -76,7 +76,7 @@
 							[ngStyle]="{ '--color': ac.CC }"
 							(click)="handleClicked(ac)"
 						>
-							<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': ac.status | likutText }">
+							<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': _likut.shouldSeeTextOver(ac.status) }">
 								<div class="shop__card-title">
 									<div class="shop__card-title-text">{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}</div>
 								</div>
@@ -92,7 +92,7 @@
 									</div>
 								</div>
 							</div>
-							<span class="text-over" *ngIf="ac.status | likutText">{{ ac.status | likutText }}</span>
+							<span class="text-over" *ngIf="_likut.shouldSeeTextOver(ac.status)">{{ ac.status | likutText }}</span>
 						</div>
 					</cdk-virtual-scroll-viewport>
 				</div>

@@ -2041,8 +2041,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	showHideSortPopup(value: boolean): void {
-		if (!this.canSeePrices){
-			return
+		if (!this.canSeePrices) {
+			return;
 		}
 		if (value) {
 			setTimeout(() => {

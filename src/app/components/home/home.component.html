@@ -75,7 +75,9 @@
 							ShowOptions === true &&
 							Loading === false &&
 							!isB2BAgent &&
-							!isLikutAgent &&
+							!_likut.isMelaketAgent &&
+							!_likut.isLikutManager &&
+							!_likut.isCheckerAgent &&
 							_update.isNewVersionDetected === false &&
 							_update.isUpdateReadyAndInstalled === false &&
 							_update.hasVersionUpdateFailed === false
@@ -97,7 +99,9 @@
 							ShowOptions === true &&
 							Loading === false &&
 							isB2BAgent &&
-							!isLikutAgent &&
+							!_likut.isMelaketAgent &&
+							!_likut.isCheckerAgent &&
+							!_likut.isLikutManager &&
 							_update.isNewVersionDetected === false &&
 							_update.isUpdateReadyAndInstalled === false &&
 							_update.hasVersionUpdateFailed === false
@@ -122,15 +126,19 @@
 						*ngIf="
 							ShowOptions === true &&
 							Loading === false &&
-							isLikutAgent &&
+							(_likut.isMelaketAgent || _likut.isCheckerAgent || _likut.isLikutManager) &&
 							_update.isNewVersionDetected === false &&
 							_update.isUpdateReadyAndInstalled === false &&
 							_update.hasVersionUpdateFailed === false
 						"
 					>
-						<div class="menu__item" (click)="_router.navigate(['likut', 'clients'])">
+						<div class="menu__item"  *ngIf="_likut.isLikutManager" (click)="_router.navigate(['likut', 'manage'])">
+							<img src="/assets/images/reports.svg" alt="mobility" />
+							<div class="menu__item-text">{{ _likut.text.reports }}</div>
+						</div>
+						<div class="menu__item" *ngIf="!_likut.isLikutManager" (click)="_router.navigate(['likut', 'clients'])">
 							<img src="/assets/images/customers.svg" alt="mobility" />
-							<div class="menu__item-text">התחל ליקוט</div>
+							<div class="menu__item-text">{{ _likut.text.homeScreenCollection }}</div>
 						</div>
 					</div>
 
@@ -141,9 +149,15 @@
 						<button mat-flat-button (click)="changeAdminStatus(Admin === 'true' ? 'false' : 'true')">
 							{{ (Admin === 'true' ? 'Remove' : 'Make') + ' Admin' }}
 						</button>
-						<button mat-flat-button (click)="makeMelaketAndReload()">make melaket user</button>
+						<mat-form-field appearance="fill">
+							<mat-label>LIKUT</mat-label>
+							<mat-select (selectionChange)="makeMelaketAndReload($event)">
+								<mat-option *ngFor="let likut of LIKUT_ADMIN_TYPES" [value]="likut">{{ likut }}</mat-option>
+							</mat-select>
+						</mat-form-field>
 						<button mat-flat-button (click)="deleteAndReload()">Delete localStorage and refresh</button>
 						<button mat-flat-button (click)="_router.navigate(['developer-info'])">Developer info page</button>
+						<!-- <button mat-flat-button (click)="replaceSavedCustomerInformation()">replace custinfo</button> -->
 						<button mat-flat-button (click)="clearCache()">Clear Image Cache</button>
 						<!-- <button (click)="router.navigate(['barcode-reader'])">Go To Pdf View</button> -->
 					</div>
@@ -233,7 +247,7 @@
 					<div class="main-menu__logo-col-descrip">{{ _ss.AgentIdConnected }}</div>
 				</div>
 			</div>
-			<ng-container *ngIf="Admin === 'Catalog' || isLikutAgent; else menuBlock">
+			<ng-container *ngIf="Admin === 'Catalog' || _likut.isMelaketAgent; else menuBlock">
 				<div class="main-menu__border"></div>
 				<div class="main-menu__row">
 					<div class="main-menu__col" (click)="UpdateDb()">
