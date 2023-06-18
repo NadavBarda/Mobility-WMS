@@ -107,7 +107,7 @@ export class LikutService {
 		this.Admin ??= localStorage.getItem('Admin') as AdminTypes;
 
 		if (!this.Admin) {
-			this._router.navigate(['home']);
+			this._router.navigate(['login']);
 		}
 
 		for (const admin of LIKUT_ADMIN_TYPES) {
