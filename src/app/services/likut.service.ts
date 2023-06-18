@@ -40,7 +40,7 @@ export class LikutService {
 		ordered: `הוזמן`,
 		collected: `לוקט`,
 		quantityUpdateTitle: `עדכון כמות לפריט`,
-		quantityOrdered: `כמות שהוזמנה`,
+		quantityOrdered: { '0': `יחידות שהוזמנו`, '0-2': 'אריזות שהוזמנו', '1': 'כמות שהוזמנה', '2': 'כמות שהוזמנה' },
 		quantityCollected: `כמות שלוקטה`,
 		showingNumberOfProducts: ['מציג', 'מוצרים'],
 		totalProducts: 'סה"כ פריטים',
@@ -66,7 +66,7 @@ export class LikutService {
 		returnLikutTaskConfirmation: 'האם להחזיר לליקוט משימה זו?',
 		confirmReturnLikut: 'החזר',
 		declineReturnLikut: 'בטל',
-		homepage:'דף הבית',
+		homepage: 'דף הבית',
 	};
 
 	private updateAdminType(value: typeof LIKUT_ADMIN_TYPES[number]) {

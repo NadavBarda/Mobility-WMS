@@ -86,11 +86,42 @@
 								<div style="display: flex; justify-content: space-between">
 									<div class="product-detail-popup-column">
 										<div class="filter-sort__row">
-											{{ _likut.text.quantityOrdered }}
+											{{ _likut.text.quantityOrdered[LikutType] }}
 										</div>
-										<h3>
-											{{ currentlyEdittedTask.likut.TeudaQuantity + currentlyEdittedTask.likut.TeudaPackQuantity * currentlyEdittedTask.likut.ItemPack }}
-										</h3>
+										<ng-conatiner [ngSwitch]="LikutType">
+											<h3 *ngSwitchCase="'0'">
+												{{ currentlyEdittedTask.likut.TeudaQuantity }}
+											</h3>
+											<h3 *ngSwitchCase="'1'">
+												{{ currentlyEdittedTask.likut.TeudaQuantity }}
+											</h3>
+											<h3 *ngSwitchCase="'2'">
+												{{ currentlyEdittedTask.likut.TeudaPackQuantity }}
+											</h3>
+										</ng-conatiner>
+									</div>
+
+									<div class="product-detail-popup-column">
+										<div class="filter-sort__row">
+											{{ _likut.text.quantityCollected }}
+										</div>
+										<div class="flex gap justify-between align-center">
+											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="handleQuantityButtonPress('increment')"></button>
+											<span class="product-detail-popup-column-quantity" [ngClass]="{ 'product-detail-popup-column-quantity-equal': checkboxState[currentlyEdittedTask.likut.ProductId] }">{{
+												worksInBothSinglesAndPackQuantity ? currentlyEdittedTask.likut.LikutQty || 0 : currentlyEdittedTask.likut.LikutQty || currentlyEdittedTask.likut.LikutPackQty || 0
+											}}</span>
+											<button class="order-product__item-info-count-button" (click)="handleQuantityButtonPress('decrement')"></button>
+										</div>
+									</div>
+								</div>
+								<div style="display: flex; justify-content: space-between" *ngIf="worksInBothSinglesAndPackQuantity">
+									<div class="product-detail-popup-column">
+										<div class="filter-sort__row">
+											{{ _likut.text.quantityOrdered['0-2'] }}
+										</div>
+
+												{{ currentlyEdittedTask.likut.TeudaPackQuantity  }}
+
 									</div>
 
 									<div class="product-detail-popup-column">

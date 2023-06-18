@@ -2524,6 +2524,28 @@ input:disabled {
 	.finish-likut {
 		zoom: 1.2;
 	}
+	.product-detail-popup{
+		&-column{
+			// display: flex;
+			// flex-direction: column;
+			// gap:16px;
+			zoom:1.6;
+
+			// &-quantity{
+			// 	padding: 4px 8px;
+			// 	border-radius: 5px;
+			// 	background: none;
+
+			// 	&-equal{
+			// 		box-shadow: inset 0 0 3px 1px var(--valid-color);
+			// 	}
+			// }
+
+			// & * {
+			// 	text-align:center;
+			// }
+		}
+	}
 }
 
 .product-line {
@@ -2569,7 +2591,6 @@ input:disabled {
 		display: flex;
 		flex-direction: column;
 		gap:16px;
-		zoom:1.6;
 
 		&-quantity{
 			padding: 4px 8px;

@@ -66,6 +66,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	// StoreService Locals
 	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
+	LikutType: string = this._ss.CustomerInformation?.LikutType;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
@@ -239,7 +240,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handleQuantityButtonPress(action: 'increment' | 'decrement') {
 		const totalQuantity = this.currentlyEdittedTask.likut.TeudaQuantity + this.currentlyEdittedTask.likut.TeudaPackQuantity * this.currentlyEdittedTask.likut.ItemPack;
 		if (action === 'increment') {
-			
 			this.currentlyEdittedTask.likut.LikutQty = Math.min(this.currentlyEdittedTask.likut.LikutQty + 1, totalQuantity);
 		}
 
