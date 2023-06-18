@@ -177,34 +177,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-		await new Promise<void>((resolve, reject) => {
-			this._loading.changeLoadingStatuses({ newMessage: this._likut.text.updatingTasks });
-			this._ss
-				.getAllTeudotForLikut({ from: 1 })
-				.pipe(
-					catchError(() => throwError(() => resolve())),
-					takeUntil(this.destroy$),
-				)
-				.subscribe({
-					next: (res: any) => {
-						if (!res.recordset) return resolve();
-
-						this.allTeudot = res.recordset;
-
-						resolve();
-					},
-					error: () => {
-						alert(this._likut.text.taskConnectionError);
-						this._router.navigate(['home'], { replaceUrl: true });
-					},
-				});
-		});
-
-		this.buildAllTeudotObject(true);
-
-		this.refreshSubject('teudotDisplay');
-
-		this.refreshSubject('totalLikut');
+		await this.updateLikut(true);
 
 		if (this.Updating !== 'false') {
 			localStorage.removeItem('ManualUpdate');
@@ -359,7 +332,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		);
 	}
 
-	async updateLikut() {
+	async updateLikut(buildAllClients = false) {
 		this._ss.closeMenu();
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._likut.text.updatingLikut}...` });
@@ -370,10 +343,12 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 					takeUntil(this.destroy$),
 				)
 				.subscribe({
-					next: (res: any) => {
-						if (!res.recordset) return resolve();
+					next: res => {
+						if (typeof res === 'string') return resolve();
 
 						this.allTeudot = res.recordset;
+
+						console.log(res.recordset);
 
 						resolve();
 					},
@@ -384,7 +359,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				});
 		});
 
-		this.buildAllTeudotObject();
+		this.buildAllTeudotObject(buildAllClients);
 
 		this.refreshSubject('teudotDisplay');
 
@@ -524,6 +499,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 					return cl.totalRow && clients[cl.clientid] && displayTheseStatusesSet.has(cl.status);
 				}),
 			);
+
+			console.log(this.teudotDisplay$.value);
 		}
 
 		if (type === 'totalLikut') {

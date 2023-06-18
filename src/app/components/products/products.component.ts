@@ -520,7 +520,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				product.ChangeDiscount = product.discount;
 			}
 
-			if (this._ss.CustomerInformation.OnlyInClientPriceList === '1') {
+			if (this._ss.CustomerInformation.FilterMehironimOnBackFromTeuda !== '1') {
 				this.handlePopulateAndFilterMehironim();
 			}
 

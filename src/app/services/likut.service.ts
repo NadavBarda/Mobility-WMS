@@ -1,22 +1,55 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { LikutFromSql } from '../Interfaces/likut';
+import { LikutFromSql, LikutStatus } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 
-const LIKUT_ADMIN_TYPES = ['melaket', 'checker', 'checkerM'] as const;
+export const LIKUT_ADMIN_TYPES = ['melaket', 'checker', 'checkerm', 'likutmanager'] as const;
+
+export const userAdminToValue = {
+	isMelaketAgent: 'melaket',
+	isCheckerAgent: 'checker',
+	isCheckerAndCanEdit: 'checkerm',
+	isLikutManager: 'likutmanager',
+} as const;
 
 @Injectable({
 	providedIn: 'root',
 })
 export class LikutService {
-	constructor(private _router: Router) {}
+	constructor(private _router: Router) {
+		this.refreshAllAdminTypes();
+	}
 	likutOpened: LikutFromSql[] = [];
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
-	isMelaketAgent = this.Admin && this.Admin.toLowerCase().includes('melaket');
-	isCheckerAgent = this.Admin && this.Admin.toLowerCase().includes('checker');
-	isCheckerAgentAndCanEdit = this.Admin && this.Admin.includes('checkerM');
+	likutAdminTypes: Record<typeof LIKUT_ADMIN_TYPES[number], boolean> = LIKUT_ADMIN_TYPES.reduce((p, c) => {
+		p[c] = false;
+		return p;
+	}, {} as Record<typeof LIKUT_ADMIN_TYPES[number], boolean>);
+
+	shouldSeeStatusCovering: Record<typeof userAdminToValue[keyof typeof userAdminToValue], LikutStatus> = {
+		melaket: '2',
+		checker: '3',
+		checkerm: '3',
+		likutmanager: '0',
+	};
+
+	get isMelaketAgent() {
+		return this.likutAdminTypes[userAdminToValue.isMelaketAgent];
+	}
+
+	get isCheckerAgent() {
+		return this.likutAdminTypes[userAdminToValue.isCheckerAgent];
+	}
+
+	get isCheckerAgentAndCanEdit() {
+		return this.likutAdminTypes[userAdminToValue.isCheckerAndCanEdit];
+	}
+
+	get isLikutManager() {
+		return this.likutAdminTypes[userAdminToValue.isLikutManager];
+	}
 
 	text = {
 		updatingLikut: `מעדכן משימות`,
@@ -67,31 +100,38 @@ export class LikutService {
 		confirmReturnLikut: 'החזר',
 		declineReturnLikut: 'בטל',
 		homepage: 'דף הבית',
+		manageLikutReportTitle: 'ניהול הזמנות ליקוט',
 	};
 
-	private updateAdminType(value: typeof LIKUT_ADMIN_TYPES[number]) {
+	private updateAdminType() {
 		this.Admin ??= localStorage.getItem('Admin') as AdminTypes;
 
 		if (!this.Admin) {
 			this._router.navigate(['home']);
 		}
 
-		if (value === 'checker') {
-			this.isCheckerAgent = this.Admin.toLowerCase().includes(value);
+		for (const admin of LIKUT_ADMIN_TYPES) {
+			this.likutAdminTypes[admin] = this.isAdminLowerCase(admin);
 		}
+	}
 
-		if (value === 'checkerM') {
-			this.isCheckerAgentAndCanEdit = this.Admin.includes(value);
-		}
+	private isAdminLowerCase(value: typeof LIKUT_ADMIN_TYPES[number]) {
+		return this.Admin.toLowerCase().includes(value);
+	}
 
-		if (value === 'melaket') {
-			this.isMelaketAgent = this.Admin.toLowerCase().includes(value);
+	shouldSeeTextOver(value: LikutStatus): boolean {
+		switch (value) {
+			case '2':
+				return this.likutAdminTypes['likutmanager'];
+			case '3':
+				return this.likutAdminTypes['checker'];
+
+			default:
+				return false;
 		}
 	}
 
 	refreshAllAdminTypes() {
-		for (const admin of LIKUT_ADMIN_TYPES) {
-			this.updateAdminType(admin);
-		}
+		this.updateAdminType();
 	}
 }

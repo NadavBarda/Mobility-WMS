@@ -7,6 +7,10 @@ import { LikutStatus } from '../Interfaces/likut';
 export class LikutTextPipe implements PipeTransform {
 	transform(value: LikutStatus): string {
 		switch (value) {
+			case '0':
+				return 'ממתין לשיוך';
+			case '1':
+				return 'ממתין לליקוט';
 			case '2':
 				return 'לוקט';
 			case '3':

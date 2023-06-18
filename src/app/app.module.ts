@@ -120,6 +120,7 @@ import { LikutClientsComponent } from './components/likut-clients/likut-clients.
 import { LikutTextPipe } from './Pipes/likut-text.pipe';
 import { LikutTaskComponent } from './components/likut-task/likut-task.component';
 import { LikutFinishComponent } from './components/likut-finish/likut-finish.component';
+import { LikutReportsComponent } from './components/likut-reports/likut-reports.component';
 
 @NgModule({
 	declarations: [
@@ -227,7 +228,8 @@ import { LikutFinishComponent } from './components/likut-finish/likut-finish.com
   LikutClientsComponent,
   LikutTextPipe,
   LikutTaskComponent,
-  LikutFinishComponent
+  LikutFinishComponent,
+  LikutReportsComponent
 	],
 	imports: [
 		BrowserModule,

@@ -7,7 +7,8 @@ import { NgUpdateService } from 'src/app/services/ng-update.service';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
-import { LikutService } from 'src/app/services/likut.service';
+import { LikutService, LIKUT_ADMIN_TYPES } from 'src/app/services/likut.service';
+import { MatSelectChange } from '@angular/material/select';
 
 @Component({
 	selector: 'app-home',
@@ -53,6 +54,8 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
 	Date;
 	DateUpdate = new Date();
+
+	LIKUT_ADMIN_TYPES = LIKUT_ADMIN_TYPES;
 
 	UpdateSystem = false;
 
@@ -112,7 +115,6 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		}
 		console.log({ custInfo: this._ss.CustomerInformation });
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-
 		try {
 			// @ts-ignore
 			const batteryLevel = await window.navigator.getBattery();
@@ -393,155 +395,14 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		location.reload();
 	}
 
-	makeMelaketAndReload(value: 'melaket' | 'checker' | 'checkerM') {
+	makeMelaketAndReload(event: MatSelectChange) {
+		const { value } = event;
+
 		localStorage.setItem('Admin', value);
 		location.reload();
 	}
 
-	replaceSavedCustomerInformation() {
-		const changed = {
-			CustNum: '10120',
-			CustName: 'שיא שגב',
-			CustServer: 'https://siesegev.mobilityltd.net:1001',
-			CustERP: '',
-			CustNotes: '',
-			CustNotes1: '',
-			CustDomain: '',
-			CustImageDomain: '',
-			CustDashbord: '',
-			CustVersion: '0.0',
-			CustAhuzAnaha: '0',
-			CustSeeImages: '0',
-			CustSeeImageGeneral: '0',
-			CustShowExtraHarot: '0',
-			CustBlockParam3: '0',
-			CustSeeArizot: '0',
-			CustSeePrice: '0',
-			CustChangeCss: '0',
-			CustChangeCss1: '0',
-			CustChangeCss2: '0',
-			CustChangeCss3: '1',
-			CustChangeCss4: '0',
-			CustChangeCss5: '0',
-			CustExtra: '',
-			CustExtra1: '',
-			CustExtra2: '',
-			CustExtra3: '',
-			CustExtra4: '',
-			CustExtra5: '',
-			CustIP: '0.0.0.0',
-			CustChange2: '0',
-			CustChange3: '1',
-			CustChange4: '0',
-			CustChange5: '2',
-			CustChange6: '0',
-			CustChange7: '0',
-			CustChange8: '0',
-			CustChange9: '0',
-			CustChange1: '0',
-			SeeDeliveryOptions: 0,
-			EditProductName: '0',
-			EditTeuda: '0',
-			SeeProductName: '0',
-			SeeBarcode: '0',
-			SeeProductId: '0',
-			BlueOrRed: '0',
-			AnyDesk: '',
-			HasMobilityService: 0,
-			EditDate: 0,
-			ShowProduct: '0',
-			InputBarcodeNumeric: '0',
-			SkipRequest: '0',
-			OrderByInDashboard: '0',
-			CheckStockBeforeSend: '0',
-			DisplayWithVat: '0',
-			Submanagers: '0',
-			CopyRemark: '0',
-			SendPic: '',
-			RekActive: '0',
-			Graph: '0',
-			PrintOrder: '0',
-			PDFDirectory: '',
-			ItemExtraTitle: '0',
-			AgentSeeDashboard: '0',
-			IsPackDefault: '0',
-			HideMinPrice: '0',
-			ShowFileDownload: '0',
-			LoadDebtOnUpdate: '0',
-			BlockCopyCustPrice: '0',
-			ShowObligoInstead: '0',
-			PasswordFromMobility: '0',
-			CustomLogoutCode: '0',
-			AddToSupplyDate: '0',
-			HideStock: '0',
-			EnforceDefaultOrderBy: '0',
-			RecvVproductsWhenEnter: '0',
-			AllProductsHistoryFirst: '0',
-			SpecificCompanyVersion: '0',
-			CanProduceReceipt: '0',
-			RefreshClients: '0',
-			DisplayLogo: '0',
-			UpdateLogic: '0',
-			ProductExtraInfo: '0',
-			CanSendEmail: '0',
-			B2BOptions: '0',
-			DisplayAmounts: '0',
-			OrderDepartments: '0',
-			PopularDefault: '0',
-			ReportsOptions: '0',
-			UnBlockQty: '0',
-			SortProductsBy: '0',
-			BonusDisplay: '0',
-			DiscountLogic: '0',
-			BlockChangingPriceBonusDiscountOrQuantities: '0',
-			DisplayRemark: '0',
-			HasMultipleCompanies: '0',
-			ItemPackDisplay: '0',
-			ShowInlineProduct: '0',
-			SearchLogic: '0',
-			HeaderDisplay: '0',
-			ItemExtrasFilter: '0',
-			OfflineLogic: '0',
-			MainColor: '#F65944',
-			MinimumTotalOrderB2B: '0',
-			ClientsPageExtraInfo: '0',
-			SortByLastDateTeuda: '0',
-			AlertHearotWhenEnter: '0',
-			OnlyInClientPriceList: '0',
-			DisplayDohotTeudot: '0',
-			HasSpecials: '0',
-			SortWhenEnter: '0',
-			YaadAgents: '1',
-			YaadClients: '0',
-			ProductsFilterRow: '0',
-			TemporaryPassword: '0',
-			SendDiscount: '0',
-			TeudaItemRemark: '0',
-			CheckPassword: '0',
-			ColorClientName: '0',
-			AlternativeAdminReports: '0',
-			StockQuantity: '',
-			ProductDescription: '0',
-			HideReport: '0',
-			HideQuantityInPack: '0',
-			BlockIncreasePrice: '0',
-			BonusLogic: '0',
-			BikorMustIncludeReason: '0',
-			CanChangePermPrice: '0',
-			GetByMainCustID: '0',
-			ShowDebtTerm: '0',
-			NeedsPasswordFromMobility: '0',
-			ProductExtraInfoOrder: '0',
-			WhatsappB2BL: '0',
-			SendCoordinates: '0',
-			MainColorCompany2: null,
-			LikutType: '0',
-			B2BCanSeePrices: '0',
-		};
-		const info = compress(JSON.stringify(changed));
-		localStorage.setItem('CustomerInformation', info);
-		this._ss.CustomerInformation = changed;
-	}
+	replaceSavedCustomerInformation() {}
 
 	async updateCustomerInformation() {
 		return await new Promise<void>(resolve => {
