@@ -40,7 +40,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	online;
 
 	//! Changed date is necessary for SQL. doesn't know how to deal with datetime. check .ReadmeMD file note
-	Date = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds);
+	Date = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 
 	form = this._fb.nonNullable.group({
 		name: [''],
@@ -140,12 +140,12 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			payload: {
 				LikutSignature: isMelaket ? this.signaturePad.toDataURL() : likut.LikutSignature,
 				CheckerSignature: isChecker ? this.signaturePad.toDataURL() : '',
-				LikutDate: isMelaket ? new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds).toISOString() : likut.LikutDate,
+				LikutDate: isMelaket ? new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString() : likut.LikutDate,
 				AssignedTo: likut.AssignedTo,
 				CheckerName: isChecker ? name || this._ss.UserNameConnected : '',
 				MelaketName: isMelaket ? name || this._ss.UserNameConnected : likut.MelaketName,
 				MelaketRemark: isMelaket ? remarks : likut.MelaketRemark,
-				LikutCheckDate: isChecker ? new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds).toISOString() : '',
+				LikutCheckDate: isChecker ? new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString() : '',
 				CheckerRemark: isChecker ? remarks : '',
 				LikutPackQty: likut.LikutPackQty,
 				LikutQty: likut.LikutQty,

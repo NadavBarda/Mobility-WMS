@@ -9,7 +9,7 @@ $custom-typography: mat.define-typography-config(
 
 $custom-theme: mat.define-light-theme(
 	(
-		typography: $custom-typography // ,color:(primary:#f65944),,,
+		typography: $custom-typography // ,color:(primary:#f65944),,,,,
 	)
 );
 
@@ -27,11 +27,8 @@ $custom-theme: mat.define-light-theme(
 // }
 // }
 
-
 $breakpoint-mobile: 768px;
 $breakpoint-tablet: 1100px;
-
-
 
 html,
 body {
@@ -41,7 +38,6 @@ body {
 	overscroll-behavior: none;
 	accent-color: var(--main-color);
 	-webkit-font-smoothing: antialiased;
-
 }
 
 body {
@@ -74,7 +70,9 @@ button {
 	cursor: pointer;
 }
 
-*, *::after, *::before {
+*,
+*::after,
+*::before {
 	box-sizing: border-box;
 }
 
@@ -1450,7 +1448,7 @@ a {
 	}
 
 	.main-menu__row.main-menu__logo {
-		padding-top:20px;
+		padding-top: 20px;
 		margin-bottom: 50px;
 	}
 
@@ -1752,6 +1750,18 @@ snack-bar-container.snack-bar {
 	}
 }
 
+.custom-scrollbar {
+	&::-webkit-scrollbar {
+		background: transparent;
+		width: var(--scrollbar-width, 8px);
+	}
+
+	&::-webkit-scrollbar-thumb {
+		background: var(--main-color);
+		border-radius: 10px;
+	}
+}
+
 .padding-1 {
 	padding: 1rem;
 }
@@ -1823,10 +1833,13 @@ snack-bar-container.snack-bar {
 	}
 }
 
-.mat-checkbox-checked:not(.mat-checkbox-disabled).mat-primary .mat-ripple-element, .mat-checkbox:active:not(.mat-checkbox-disabled).mat-primary .mat-ripple-element{
+.mat-checkbox-checked:not(.mat-checkbox-disabled).mat-primary .mat-ripple-element,
+.mat-checkbox:active:not(.mat-checkbox-disabled).mat-primary .mat-ripple-element,
+.mat-flat-button.mat-primary,
+.mat-raised-button.mat-primary,
+.mat-fab.mat-primary,
+.mat-mini-fab.mat-primary,
+.mat-checkbox-indeterminate.mat-primary .mat-checkbox-background,
+.mat-checkbox-checked.mat-primary .mat-checkbox-background {
 	background: var(--main-color) !important;
-}
-
-.mat-checkbox-indeterminate.mat-primary .mat-checkbox-background, .mat-checkbox-checked.mat-primary .mat-checkbox-background {
-	background-color: var(--main-color) !important;
 }

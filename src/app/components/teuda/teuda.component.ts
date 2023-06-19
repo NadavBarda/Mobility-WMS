@@ -66,7 +66,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	HearaNewOrder = '';
 
 	//! Changed date is necessary for SQL. doesn't know how to deal with datetime. check .ReadmeMD file note
-	Date = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds);
+	Date = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 
 	OrderStatusNumberSend = '0';
 	OrderStatusNumber = '0';

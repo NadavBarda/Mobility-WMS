@@ -5,7 +5,8 @@ import { StoreService } from '../services/store.service';
 export type returnDateFormattedOptions = { isTrueISO?: boolean; onlyTime?: boolean };
 
 export enum Time {
-	hourInMilliseconds = 60000,
+	minuteInMilliseconds = 60000,
+	hour = minuteInMilliseconds * 60,
 }
 
 export enum Password {

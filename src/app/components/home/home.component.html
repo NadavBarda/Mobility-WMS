@@ -132,9 +132,13 @@
 							_update.hasVersionUpdateFailed === false
 						"
 					>
-						<div class="menu__item"  *ngIf="_likut.isLikutManager" (click)="_router.navigate(['likut', 'manage'])">
+						<div class="menu__item" *ngIf="_likut.isLikutManager" (click)="_router.navigate(['likut', 'manage'])">
 							<img src="/assets/images/reports.svg" alt="mobility" />
-							<div class="menu__item-text">{{ _likut.text.reports }}</div>
+							<div class="menu__item-text">{{ _likut.text.manageLikutReportTitle }}</div>
+						</div>
+						<div class="menu__item" *ngIf="_likut.isLikutManager" (click)="_router.navigate(['likut', 'manage-part'])">
+							<img src="/assets/images/reports.svg" alt="mobility" />
+							<div class="menu__item-text">{{ _likut.text.manageCertainStatusReportTitle }}</div>
 						</div>
 						<div class="menu__item" *ngIf="!_likut.isLikutManager" (click)="_router.navigate(['likut', 'clients'])">
 							<img src="/assets/images/customers.svg" alt="mobility" />

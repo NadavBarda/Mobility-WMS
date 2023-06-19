@@ -24,7 +24,7 @@ import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate } from '../Interfaces/reports';
-import { LikutFinishBody, LikutFromSql, LikutPatchBody } from '../Interfaces/likut';
+import { LikutFinishBody, LikutFromSql, LikutPatchBody, LikutStatus } from '../Interfaces/likut';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -1327,6 +1327,10 @@ export class StoreService {
 
 	patchAfterFinishLikut(body: LikutFinishBody[]) {
 		return this.patch(`mobil/likut/finish`, body);
+	}
+
+	patchChangeStatusLikut(TeudaNum: string[], status: LikutStatus) {
+		return this.patch<LikutFromSql>(`mobil/likut/${status}`, { TeudaNum });
 	}
 
 	//=====================================================================================================================================================================================================================================================================>

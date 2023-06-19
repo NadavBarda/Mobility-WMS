@@ -177,6 +177,7 @@ const routes: Routes = [
 	{ path: 'login', component: LoginComponent },
 	{
 		path: 'likut',
+		title: `${HOST} - Likut`,
 		children: [
 			{ path: 'clients', component: LikutClientsComponent },
 			{
@@ -191,6 +192,10 @@ const routes: Routes = [
 			},
 			{
 				path: 'manage',
+				component: LikutReportsComponent,
+			},
+			{
+				path: 'manage-part',
 				component: LikutReportsComponent,
 			},
 		],
