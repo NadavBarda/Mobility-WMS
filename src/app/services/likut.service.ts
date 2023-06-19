@@ -101,13 +101,18 @@ export class LikutService {
 		declineReturnLikut: 'בטל',
 		homepage: 'דף הבית',
 		manageLikutReportTitle: 'ניהול הזמנות ליקוט',
+		manageCertainStatusReportTitle: 'הזמנות לטיפול',
+		manageLikutReportTableHeaders: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר'],
+		changeStatusConfirmation: 'האם הנך בטוח שתרצה לשנות סטטוס לתעודות אלה?',
+		noStatusChecked: 'לא סומנו תעודות',
+		likutUpdatedSuccess: 'משימות ליקוט עודכנו בהצלחה',
 	};
 
 	private updateAdminType() {
 		this.Admin ??= localStorage.getItem('Admin') as AdminTypes;
 
 		if (!this.Admin) {
-			return
+			return;
 		}
 
 		for (const admin of LIKUT_ADMIN_TYPES) {
@@ -122,7 +127,7 @@ export class LikutService {
 	shouldSeeTextOver(value: LikutStatus): boolean {
 		switch (value) {
 			case '2':
-				return this.likutAdminTypes['likutmanager'];
+				return this.likutAdminTypes['melaket'];
 			case '3':
 				return this.likutAdminTypes['checker'];
 

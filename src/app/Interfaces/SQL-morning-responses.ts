@@ -82,3 +82,31 @@ export interface AllDebts {
 	Company: number;
 	DocTypeName: string;
 }
+
+export interface AllProductsLikut {
+	ProductId: string;
+	ItemGroupCode: string;
+	ItemDiscountGroupID: string;
+	Product_Name: string;
+	ItemBarcode: string;
+	ItemPack: number;
+	ItemVat: number;
+	ItemRemark: string;
+	ItemPicName: string;
+	ItemOrderInList: string;
+	ItemParams: number;
+	ItemExtra1: string;
+	ItemExtra2: string;
+	ItemExtra3: string;
+	ItemExtra4: string;
+	ItemExtra5: string;
+	ItemColor: string;
+	Price: number;
+	discount: number;
+	Stock: number;
+	ArizotPrice: number;
+	ERPCreateDate: string;
+	DefaultOrderBY: string;
+	ItemCompany: number;
+	RowNumber: number;
+}

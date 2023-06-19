@@ -17,15 +17,7 @@ import { LikutExclusiveColumns, LikutFinishBody, LikutStatus } from 'src/app/Int
 	styleUrls: ['./likut-finish.component.scss'],
 })
 export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
-	constructor(
-		private _router: Router,
-		private _fb: FormBuilder,
-		public _ss: StoreService,
-		public _online: OnlineStatusService,
-		private dialog: MatDialog,
-		private _util: UtilService,
-		public _likut: LikutService,
-	) {}
+	constructor(private _router: Router, private _fb: FormBuilder, public _ss: StoreService, public _online: OnlineStatusService, public _likut: LikutService) {}
 
 	clientName = '';
 
@@ -40,7 +32,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	online;
 
 	//! Changed date is necessary for SQL. doesn't know how to deal with datetime. check .ReadmeMD file note
-	Date = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds);
+	Date = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 
 	form = this._fb.nonNullable.group({
 		name: [''],
@@ -67,6 +59,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	signaturePad: SignaturePad;
 
+	worksInSinglesQuantity = this._ss.CustomerInformation.LikutType === '1' || this._ss.CustomerInformation.LikutType === '0';
+	worksInPackQuantity = this._ss.CustomerInformation.LikutType === '2' || this._ss.CustomerInformation.LikutType === '0';
+
 	async ngOnInit() {
 		if (!this._likut.likutOpened?.length) {
 			return history.back();
@@ -83,27 +78,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		this.likutStatus = this._likut.likutOpened[0].LikutStatus;
 
 		window.scrollTo(0, 0);
-
-		// if (this._ss.CustomerInformation.SendCoordinates === '1' && navigator?.geolocation?.getCurrentPosition) {
-		// 	try {
-		// 		navigator.geolocation.getCurrentPosition(
-		// 			pos => {
-		// 				this.location = {
-		// 					latitude: pos.coords.latitude,
-		// 					longitude: pos.coords.longitude,
-		// 				};
-		// 				console.log(pos);
-		// 			},
-		// 			err => {
-		// 				this.location = err.message;
-		// 				console.log(err);
-		// 			},
-		// 			{ enableHighAccuracy: true, timeout: 10000 },
-		// 		);
-		// 	} catch (error) {
-		// 		console.log('getting coordinates failed');
-		// 	}
-		// }
 	}
 
 	ngAfterViewInit(): void {
@@ -140,16 +114,17 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			payload: {
 				LikutSignature: isMelaket ? this.signaturePad.toDataURL() : likut.LikutSignature,
 				CheckerSignature: isChecker ? this.signaturePad.toDataURL() : '',
-				LikutDate: isMelaket ? new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds).toISOString() : likut.LikutDate,
+				LikutDate: isMelaket ? new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString() : likut.LikutDate,
 				AssignedTo: likut.AssignedTo,
 				CheckerName: isChecker ? name || this._ss.UserNameConnected : '',
 				MelaketName: isMelaket ? name || this._ss.UserNameConnected : likut.MelaketName,
 				MelaketRemark: isMelaket ? remarks : likut.MelaketRemark,
-				LikutCheckDate: isChecker ? new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds).toISOString() : '',
+				LikutCheckDate: isChecker ? new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString() : '',
 				CheckerRemark: isChecker ? remarks : '',
-				LikutPackQty: likut.LikutPackQty,
-				LikutQty: likut.LikutQty,
+				LikutPackQty: likut.LikutPackQty || 0,
+				LikutQty: likut.LikutQty || 0,
 				LikutStatus: String(+likut.LikutStatus + 1) as LikutStatus,
+				OpenedBy: null,
 			},
 			teudanum: likut.TeudaNum,
 			productid: likut.ProductId,
@@ -163,6 +138,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				}
 				this._likut.likutOpened = [];
 				this.orderProcess = true;
+			},
+			error: () => {
+				alert(this._likut.text.couldntPatch);
 			},
 		});
 	}

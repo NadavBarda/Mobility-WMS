@@ -17,14 +17,14 @@ import { ClientGoals, ClientGoalsYearly } from '../Interfaces/goals';
 import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
 import { AdminTypes, LoginUser, Submanagers, Users } from '../Interfaces/users';
 import { Alert, AlertInDatabase, AlertPostBody } from '../Interfaces/alerts';
-import { AllProducts, AllDocTypes, AllProductsPricess, ShirionProducts, AllDebts } from '../Interfaces/SQL-morning-responses';
+import { AllProducts, AllDocTypes, AllProductsPricess, ShirionProducts, AllDebts, AllProductsLikut } from '../Interfaces/SQL-morning-responses';
 import { SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
 import { CustomerInformationMobility } from '../Interfaces/customer-information-mobility';
 import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate } from '../Interfaces/reports';
-import { LikutFinishBody, LikutFromSql, LikutPatchBody } from '../Interfaces/likut';
+import { LikutFinishBody, LikutFromSql, LikutPatchBody, LikutStatus } from '../Interfaces/likut';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -90,7 +90,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V635.2';
+	VersionNumber = 'V635.3';
 
 	SaveTeudotDohot = null;
 
@@ -294,6 +294,10 @@ export class StoreService {
 
 	GetAllProducts() {
 		return this.get<AllProducts>(`mobil/user/allproducts/${this.AgentIdConnected}`);
+	}
+
+	getAllProductsWithoutAgent() {
+		return this.get<AllProductsLikut>(`mobil/likut/all-products`);
 	}
 
 	GetAllProductsandpricesnew() {
@@ -1327,6 +1331,16 @@ export class StoreService {
 
 	patchAfterFinishLikut(body: LikutFinishBody[]) {
 		return this.patch(`mobil/likut/finish`, body);
+	}
+
+	patchChangeStatusLikut(TeudaNum: string[], status: LikutStatus, args: { from?: number; to?: number; teudanum?: string[] } = {}) {
+		let path = `mobil/likut/${status}`;
+
+		if (args.from) {
+			path += `?from=${args.from}`;
+		}
+
+		return this.patch<LikutFromSql>(path, { TeudaNum });
 	}
 
 	//=====================================================================================================================================================================================================================================================================>

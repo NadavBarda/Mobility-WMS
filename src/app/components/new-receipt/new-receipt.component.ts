@@ -299,7 +299,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 				Bank: chq.bank + '',
 				Snif: chq.branch + '',
 				AccountNum: chq.accountNumber + '',
-				PayDate: new Date(new Date(chq.dueDate).getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds),
+				PayDate: new Date(new Date(chq.dueDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds),
 				PayTotal: chq.amount,
 				HeshNum: '0',
 				HeshType: '0',

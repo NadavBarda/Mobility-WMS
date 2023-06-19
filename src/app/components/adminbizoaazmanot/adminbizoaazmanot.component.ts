@@ -133,7 +133,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 		this.AdminSeeAgents = [];
 
-		let fixedDate = new Date(new Date(this.form.controls['Date'].value).getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds);
+		let fixedDate = new Date(new Date(this.form.controls['Date'].value).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 
 		this.First = true;
 		this.Second = false;
@@ -248,7 +248,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 					// Boy do I love Set. Much faster than .filter
 					companiesSet.add(this.AdminSeeAgentsMain[x].cm);
 
-					const fixedDate = new Date(new Date(this.AdminSeeAgentsMain[x].td).getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds);
+					const fixedDate = new Date(new Date(this.AdminSeeAgentsMain[x].td).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 
 					datesSet.add(fixedDate.toISOString().slice(0, 10));
 

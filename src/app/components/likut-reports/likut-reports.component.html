@@ -36,17 +36,24 @@
 
 		<!-- markup for see teuda after teuda num press-->
 		<div class="popup" *ngIf="(isLikutViewPopupOpen$ | async) && openedLikut$ | async as openedLikut" style="z-index: 555">
-			<div class="overlay"></div>
+			<div class="overlay" (click)="handleChangeLikutPopup('close')"></div>
 			<div class="product-detail__title">
 				{{ openedLikut[0].Client_Name }}
 			</div>
-			<div class="product-detail__title remarks" *ngIf="openedLikut[0].TeudaRemark || openedLikut[0].MelaketRemark || openedLikut[0].CheckerRemark">
-				<span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup?.TeudaRemark }}.
-				<span>{{ ([openedLikut[0].TeudaRemark || openedLikut[0].MelaketRemark || openedLikut[0].CheckerRemark] | filterArray).join() }}.</span>
+			<div class="product-detail__title remarks" *ngIf="doesOpenedLikutHaveAnyRemarks$ | async">
+				<ng-container *ngIf="openedLikut[0].TeudaRemark">
+					<p><span style="font-weight: 700">הערת תעודה:</span> {{ openedLikut[0].TeudaRemark }}.</p>
+				</ng-container>
+				<ng-container *ngIf="openedLikut[0].MelaketRemark">
+					<p><span style="font-weight: 700">הערת מלקט:</span> {{ openedLikut[0].MelaketRemark }}.</p>
+				</ng-container>
+				<ng-container *ngIf="openedLikut[0].CheckerRemark">
+					<p><span style="font-weight: 700">הערת בודק:</span> {{ openedLikut[0].CheckerRemark }}.</p>
+				</ng-container>
 			</div>
 			<div class="product-detail-popup popup__content">
-				<div class="popup__close" (click)="openedLikut$.next([])" style="width: 30px; height: 30px; background-color: black"></div>
-				<div class="product-detail__wrapper">
+				<div class="popup__close" (click)="handleChangeLikutPopup('close')" style="width: 30px; height: 30px; background-color: black"></div>
+				<div class="product-detail__wrapper custom-scrollbar">
 					<table>
 						<tr>
 							<th #teudotTableNames>שם פריט</th>
@@ -57,14 +64,16 @@
 							<th *ngIf="showPackQuantity">אר' לוקט</th>
 							<th>הערה</th>
 						</tr>
-						<tr *ngFor="let pte of openedLikut">
+						<tr
+							*ngFor="let pte of openedLikut"
+							[ngStyle]="{ background: (showQuantity && pte.TeudaQuantity !== pte.LikutQty) || (showPackQuantity && pte.TeudaPackQuantity !== pte.LikutPackQty) ? '#ffb6b6' : null }"
+						>
 							<td>{{ pte.ProductName }}</td>
 							<td>{{ pte.ProductId }}</td>
 							<td *ngIf="showQuantity">{{ pte.TeudaQuantity }}</td>
-							<td *ngIf="showQuantity">{{ pte.LikutQty }}</td>
+							<td *ngIf="showQuantity" [ngStyle]="{ color: showQuantity && pte.TeudaQuantity !== pte.LikutQty ? 'red' : null }">{{ pte.LikutQty }}</td>
 							<td *ngIf="showPackQuantity">{{ pte.TeudaPackQuantity }}</td>
-							<td *ngIf="showPackQuantity">{{ pte.LikutPackQty }}</td>
-
+							<td *ngIf="showPackQuantity" [ngStyle]="{ color: showPackQuantity && pte.TeudaPackQuantity !== pte.LikutPackQty ? 'red' : null }">{{ pte.LikutPackQty }}</td>
 							<td>{{ pte.TeudaItemRemark }}</td>
 						</tr>
 					</table>
@@ -75,25 +84,21 @@
 		<!--  dashboard-tables markup  -->
 		<section class="dashboard-tables" style="margin-top: 30px">
 			<div class="content">
-				<!-- markup for logout popup -->
-
-				<!-- end markup for logout popup -->
-
 				<div class="dashboard-tables__wrapper">
 					<table style="font-size: 17px; position: sticky; top: 130px; z-index: 999" class="filter-row" [ngStyle]="{ 'z-index': (isLikutViewPopupOpen$ | async) ? '99' : '999' }">
 						<tr>
-							<th style="background-color: white; width: 150px"><b>סומנו</b></th>
-							<th style="background-color: white; width: 150px"><b>שורות</b></th>
+							<!-- <th style="background-color: white; width: 150px"><b>סומנו</b></th>
+							<th style="background-color: white; width: 150px"><b>שורות</b></th> -->
 							<th style="background-color: white; width: 150px"><b>סינון מתקדם</b></th>
 						</tr>
 
 						<tr>
-							<td>
+							<!-- <td>
 								<b>{{ TotalArrayChecked | number : '1.0-2' : 'en-US' }}</b>
 							</td>
 							<td>
 								<b>{{ ArrayChecked.length }}</b>
-							</td>
+							</td> -->
 							<td>
 								<div class="justify-align-center">
 									<div class="report-table__button" (click)="showFilterPopup = true"></div>
@@ -108,36 +113,36 @@
 								<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }" cellspacing="0">
 									<thead class="report-table__table-head" #thead>
 										<tr>
-											<th class="report-table__table-head-name">תעודה</th>
-
-											<th class="report-table__table-head-code">שם לקוח</th>
-											<th class="report-table__table-head-quantity">שם מלקט</th>
-											<th class="report-table__table-head-quantity">תאריך</th>
-											<th class="report-table__table-head-quantity">שעה</th>
-											<th class="report-table__table-head-quantity">שורות</th>
-											<th class="report-table__table-head-quantity">סטטוס</th>
-											<th class="report-table__table-head-quantity">עריכה</th>
+											<th class="report-table__table-head-name">{{ _likut.text.manageLikutReportTableHeaders[0] }}</th>
+											<th class="report-table__table-head-code">{{ _likut.text.manageLikutReportTableHeaders[1] }}</th>
+											<th class="report-table__table-head-quantity">{{ _likut.text.manageLikutReportTableHeaders[2] }}</th>
+											<th class="report-table__table-head-quantity">{{ _likut.text.manageLikutReportTableHeaders[3] }}</th>
+											<th class="report-table__table-head-quantity">{{ _likut.text.manageLikutReportTableHeaders[4] }}</th>
+											<th class="report-table__table-head-quantity">{{ _likut.text.manageLikutReportTableHeaders[5] }}</th>
+											<th class="report-table__table-head-quantity">{{ _likut.text.manageLikutReportTableHeaders[6] }}</th>
+											<th class="report-table__table-head-quantity" *ngIf="isManageSpecificStatuses">
+												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup()">{{ _likut.text.manageLikutReportTableHeaders[7] }}</button>
+											</th>
+											<!-- <th class="report-table__table-head-quantity">עריכה</th> -->
 										</tr>
 									</thead>
 									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + tableHeight + ')' }">
 										<tr
 											*ngFor="let t of teudotDisplay$ | async; let index = index"
-											[ngStyle]="{ 'box-shadow': t.LikutStatus === '2' || t.LikutStatus === '4' || t.LikutStatus === '3' ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"
+											[ngStyle]="{ 'box-shadow': !t.areAllQuantitiesCollected ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"
 										>
-											<td class="report-table__table-body-name-clickable" style="color: #38d88b" (click)="openedLikut$.next(t.teudot); document.body.classList.add('no-scroll')">
+											<td class="report-table__table-body-name-clickable" style="color: #38d88b" (click)="handleChangeLikutPopup('open', t.teudot)">
 												{{ t.TeudaNum }}
 											</td>
-
 											<td class="report-table__table-body-name clickable client-name" (click)="openClientCardPopup(t)">{{ t.Client_Name }}</td>
 											<td class="report-table__table-body-quantity">{{ t.User_Name }}</td>
 											<td class="report-table__table-body-quantity" dir="ltr">{{ t.LikutDate | date : 'dd/MM/yy' : 'GMT' }}</td>
 											<td class="report-table__table-body-quantity" dir="ltr">{{ t.LikutDate | date : 'HH:mm' : 'GMT' }}</td>
-
 											<td class="report-table__table-body-quantity">{{ t.TotalLines }}</td>
 											<td class="report-table__table-body-quantity">{{ t.LikutStatus | likutText }}</td>
 
-											<td class="report-table__table-body-quantity">
-												<input type="checkbox" style="height: 20px; width: 20px" (change)="OrderChecked(t.TeudaNum, '')" />
+											<td class="report-table__table-body-quantity" *ngIf="isManageSpecificStatuses">
+												<mat-checkbox color="primary" [(ngModel)]="checkboxState[t.TeudaNum]"></mat-checkbox>
 											</td>
 										</tr>
 									</tbody>
@@ -148,25 +153,6 @@
 				</div>
 			</div>
 		</section>
-
-		<div *ngIf="TeudotEachString" style="margin-top: 100px; margin-right: 20px" dir="rtl">
-			<div class="dashboard-tables__row dashboard-tables__row_scroll">
-				<table class="dashboard-tables__table-big table" cellspacing="0">
-					<thead class="table__head">
-						<tr>
-							<th class="dashboard-tables__table-big-column_name table__head-column">סטרינג</th>
-						</tr>
-					</thead>
-					<tbody id="second-table" class="table__body">
-						<tr class="dashboard-tables__table-big-row dashboard-tables__table-big-row_active">
-							<td class="dashboard-tables__table-big-column_name table__head-column" style="height: 100%">
-								{{ TeudotEachString }}
-							</td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
-		</div>
 	</div>
 
 	<!-- end main menu markup -->
@@ -212,7 +198,7 @@
 							<form [formGroup]="form" style="width: 150px">
 								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
 									<mat-select formControlName="Agent" multiple>
-										<mat-option *ngFor="let a of AgentArray" [value]="a">{{ a }}</mat-option>
+										<mat-option *ngFor="let a of agentsToFilter" [value]="a">{{ a }}</mat-option>
 									</mat-select>
 								</mat-form-field>
 							</form>
@@ -226,7 +212,7 @@
 							<form [formGroup]="form" style="width: 150px">
 								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
 									<mat-select formControlName="Status" multiple>
-										<mat-option *ngFor="let s of statusArray" [value]="s">{{ s }}</mat-option>
+										<mat-option *ngFor="let s of statusesToFilter" [value]="s">{{ s | likutText }}</mat-option>
 									</mat-select>
 								</mat-form-field>
 							</form>
@@ -244,7 +230,7 @@
 
 <!-- start clientcard popup -->
 
-<div class="popup" *ngIf="shouldClientCardPopupShow" style="z-index: 556">
+<!-- <div class="popup" *ngIf="shouldClientCardPopupShow" style="z-index: 556">
 	<div class="overlay"></div>
 	<div class="product-detail-popup popup__content fixed">
 		<div class="product-detail__wrapper wrapper2">
@@ -258,6 +244,21 @@
 			</div>
 		</div>
 	</div>
-</div>
+</div> -->
 
 <!-- end clientcard popup -->
+
+<div class="popup" *ngIf="isChangeStatusesPopupConfirmationOpen$ | async" style="z-index: 1999">
+	<div class="overlay" (click)="isChangeStatusesPopupConfirmationOpen$.next(false)"></div>
+	<div class="product-detail-add__popup popup__content">
+		<div class="popup__close" (click)="isChangeStatusesPopupConfirmationOpen$.next(false)"></div>
+
+		<h2 style="text-align: center">{{ _likut.text.changeStatusConfirmation }}</h2>
+		<h4 style="text-align: center">{{ teudaNumsToChangeStatus }}</h4>
+
+		<div class="flex gap justify-align-center">
+			<button class="order-step__block-button order-step__block-button_green" (click)="changeStatusForTheseLikut()">{{ _likut.text.send }}</button>
+			<button class="order-step__block-button" (click)="isChangeStatusesPopupConfirmationOpen$.next(false)">{{ _likut.text.declineReturnLikut }}</button>
+		</div>
+	</div>
+</div>

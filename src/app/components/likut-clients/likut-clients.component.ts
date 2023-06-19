@@ -51,7 +51,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	dateString = Intl.DateTimeFormat('he-il', { year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' }).format(+new Date());
 
-	Date = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.hourInMilliseconds);
+	Date = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 
 	totalLikut$ = new BehaviorSubject(0);
 	totalLikutCompleted$ = new BehaviorSubject(0);
@@ -195,7 +195,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			try {
 				await new Promise<void>((resolve, reject) => {
 					this._ss
-						.GetAllProducts()
+						.getAllProductsWithoutAgent()
 						.pipe(catchError(() => throwError(() => reject())))
 						.subscribe({
 							next: res => {

@@ -11,8 +11,8 @@ CheckerSignature nvarchar (as above)
 LikutCheckDate datetime (when check made)
 OpenedBy nvarchar
 OrderBy nvarchar
-AssignedTo nvarchar (need to add in sql. manager assigns likut to user)
-MelaketRemark nvarchar (need to add in sql)
+AssignedTo nvarchar (manager assigns likut to user)
+MelaketRemark nvarchar 
 
 
 LikutStatus
@@ -99,7 +99,7 @@ user checkerM - יכול גם לערוך
 עמודות:
 ( תאריך ושעה לקבל מlikutdate) 
 ( סטטוס לפי מלל statuslikut)
-(עריכה לפי פרמטר)
+(עריכה רק אם סטטוס 0) (לא לשים לדולינה כרגע)
 תעודה / שם לקוח / שם מלקט / תאריך / שעה/ שורות / סטטוס/ עריכה
 
 
@@ -129,7 +129,7 @@ user checkerM - יכול גם לערוך
 הזמנות לטיפול  (מקבל רק ליקוטים עם סטטוס  3)
 (בסיס לפי ניהול הזמנות ליקוט, ולהוסיף את הבאים: )
 כפתור 'אשר' במקום 'סמן' ששולח את התעודות שסומנו בV
-משנה סטטוס לכל מה שסומן לטופל (לפי סטטוסים ל4)
+משנה סטטוס לכל מה שסומן לטופל (לפי סטטוסים ל4)	
 כפתור 'אשר' ליד כל V לאישור בודד של שורה
 
 
