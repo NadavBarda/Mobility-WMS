@@ -195,7 +195,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			try {
 				await new Promise<void>((resolve, reject) => {
 					this._ss
-						.GetAllProducts()
+						.getAllProductsWithoutAgent()
 						.pipe(catchError(() => throwError(() => reject())))
 						.subscribe({
 							next: res => {
