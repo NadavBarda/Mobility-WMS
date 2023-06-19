@@ -104,7 +104,7 @@ export class LikutService {
 		manageCertainStatusReportTitle: 'הזמנות לטיפול',
 		manageLikutReportTableHeaders: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר'],
 		changeStatusConfirmation: 'האם הנך בטוח שתרצה לשנות סטטוס לתעודות אלה?',
-		noStatusChecked:'לא סומנו תעודות'
+		noStatusChecked: 'לא סומנו תעודות',
 	};
 
 	private updateAdminType() {

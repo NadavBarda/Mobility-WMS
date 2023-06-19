@@ -313,7 +313,6 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 									clientidWitoutSpaces = teuda.Client_Id.replace(/\s/g, '').toLowerCase(),
 									teudaNum = teuda.TeudaNum.toLowerCase();
 
-								// V8 optimizes this if statement
 								if (typeof clientNameWithoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string' && typeof teudaNum === 'string') {
 									for (let j = 0; j < splitValue.length; j++) {
 										if (
