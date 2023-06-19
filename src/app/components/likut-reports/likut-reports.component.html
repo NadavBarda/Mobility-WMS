@@ -64,13 +64,16 @@
 							<th *ngIf="showPackQuantity">אר' לוקט</th>
 							<th>הערה</th>
 						</tr>
-						<tr *ngFor="let pte of openedLikut">
+						<tr
+							*ngFor="let pte of openedLikut"
+							[ngStyle]="{ background: (showQuantity && pte.TeudaQuantity !== pte.LikutQty) || (showPackQuantity && pte.TeudaPackQuantity !== pte.LikutPackQty) ? '#ffb6b6' : null }"
+						>
 							<td>{{ pte.ProductName }}</td>
 							<td>{{ pte.ProductId }}</td>
 							<td *ngIf="showQuantity">{{ pte.TeudaQuantity }}</td>
-							<td *ngIf="showQuantity" [ngStyle]="{ color: pte.LikutQty !== null && pte.TeudaQuantity !== pte.LikutQty ? 'red' : null }">{{ pte.LikutQty }}</td>
+							<td *ngIf="showQuantity" [ngStyle]="{ color: showQuantity && pte.TeudaQuantity !== pte.LikutQty ? 'red' : null }">{{ pte.LikutQty }}</td>
 							<td *ngIf="showPackQuantity">{{ pte.TeudaPackQuantity }}</td>
-							<td *ngIf="showPackQuantity" [ngStyle]="{ color: pte.LikutPackQty !== null && pte.TeudaPackQuantity !== pte.LikutPackQty ? 'red' : null }">{{ pte.LikutPackQty }}</td>
+							<td *ngIf="showPackQuantity" [ngStyle]="{ color: showPackQuantity && pte.TeudaPackQuantity !== pte.LikutPackQty ? 'red' : null }">{{ pte.LikutPackQty }}</td>
 							<td>{{ pte.TeudaItemRemark }}</td>
 						</tr>
 					</table>

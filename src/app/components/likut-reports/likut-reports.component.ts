@@ -1,5 +1,7 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, fromEvent, takeUntil, debounceTime, distinctUntilChanged, catchError, throwError, map, filter } from 'rxjs';
@@ -29,7 +31,7 @@ type LikutDisplay = {
 	styleUrls: ['./likut-reports.component.scss'],
 })
 export class LikutReportsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private _router: Router, private _fb: FormBuilder, public _likut: LikutService, private _loading: LoadingService, private _renderer: Renderer2) {}
+	constructor(public _ss: StoreService, private _router: Router, private _fb: FormBuilder, public _likut: LikutService, private _loading: LoadingService, private _snackbar: MatSnackBar) {}
 
 	minDate = new Date();
 
@@ -218,7 +220,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._likut.text.updatingLikut}...` });
 			this._ss
-				.getAllTeudotForLikut({ from: 1 })
+				.getAllTeudotForLikut({ from: 2 })
 				.pipe(
 					catchError(() => throwError(() => resolve())),
 					takeUntil(this.destroy$),
@@ -404,8 +406,9 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	}
 
 	changeStatusForTheseLikut() {
+		this.isChangeStatusesPopupConfirmationOpen$.next(false);
 		this._ss
-			.patchChangeStatusLikut(this.teudaNumsToChangeStatus, '4')
+			.patchChangeStatusLikut(this.teudaNumsToChangeStatus, '4', { from: 2 })
 			.pipe(takeUntil(this.destroy$))
 			.subscribe({
 				next: res => {
@@ -424,8 +427,15 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 					this.refreshSubject('totalLikut');
 
-					this.isChangeStatusesPopupConfirmationOpen$.next(false);
 					this.teudaNumsToChangeStatus = [];
+
+					this._snackbar.open(this._likut.text.likutUpdatedSuccess, 'סגור', {
+						direction: 'rtl',
+						panelClass: ['snack-bar'],
+					});
+				},
+				error: () => {
+					alert(this._likut.text.taskConnectionError);
 				},
 			});
 	}

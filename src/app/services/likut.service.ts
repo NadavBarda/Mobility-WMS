@@ -105,6 +105,7 @@ export class LikutService {
 		manageLikutReportTableHeaders: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר'],
 		changeStatusConfirmation: 'האם הנך בטוח שתרצה לשנות סטטוס לתעודות אלה?',
 		noStatusChecked: 'לא סומנו תעודות',
+		likutUpdatedSuccess: 'משימות ליקוט עודכנו בהצלחה',
 	};
 
 	private updateAdminType() {

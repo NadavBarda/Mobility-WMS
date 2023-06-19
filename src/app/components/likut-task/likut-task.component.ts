@@ -1,6 +1,6 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, FormControl, NonNullableFormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil } from 'rxjs';
@@ -23,10 +23,11 @@ type ProductDisplay = { product: AllProducts; likut: LikutFromSql };
 export class LikutTaskComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, private _router: Router, private _fb: FormBuilder, public _likut: LikutService, private _alert: AlertService) {}
 
-	form = this._fb.nonNullable.group({
-		ProductSearch: [''],
-		collected: [<number>0],
-		collectedPacks: [<number>0],
+	productSearch = new FormControl('', { nonNullable: true });
+
+	form = this._fb.group({
+		collected: [<number>null],
+		collectedPacks: [<number>null],
 	});
 	allProducts: Record<string, AllProducts> = {};
 	AllOrder = [];
@@ -70,6 +71,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	LikutType: string = this._ss.CustomerInformation?.LikutType;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
+	@ViewChild('collected') collectedInput: ElementRef<HTMLInputElement>;
 	async ngOnInit() {
 		const products = localStorage.getItem('AllProducts');
 
@@ -132,9 +134,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this.refreshSubjects('allProductsDisplay');
 
-		this.form.controls.ProductSearch.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
-			this.refreshSubjects('allProductsDisplay');
-		});
+		this.setupFormInteractivity();
 	}
 
 	ngOnDestroy() {
@@ -157,7 +157,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	refreshSubjects(type: 'allProductsDisplay') {
-		const productSearchValue: string = this.form.controls.ProductSearch.value.toLowerCase();
+		const productSearchValue: string = this.productSearch.value.toLowerCase();
 		const len = productSearchValue.length;
 		let allLikut = this._likut.likutOpened.map(likut => ({ product: this.allProducts[likut.ProductId], likut }));
 
@@ -221,11 +221,16 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handlePopupOpen(likut: ProductDisplay) {
 		this.currentlyEdittedTask = likut;
 
-		this.form.controls.collected.setValue(likut.likut.LikutQty || likut.likut.LikutPackQty || 0);
+		// this.form.controls.collected.setValue(likut.likut.LikutQty || likut.likut.LikutPackQty || 0);
 
-		this.form.controls.collectedPacks.setValue(likut.likut.LikutPackQty || 0);
+		// this.form.controls.collectedPacks.setValue(likut.likut.LikutPackQty || 0);
+		this.form.controls.collected.reset();
 
 		this.showHideProductDetailPopup(true);
+
+		setTimeout(() => {
+			this.collectedInput.nativeElement.focus();
+		}, 0);
 	}
 
 	handlePopupClose() {
@@ -239,16 +244,43 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleQuantityButtonPress(action: 'increment' | 'decrement') {
-		const totalQuantity = this.currentlyEdittedTask.likut.TeudaQuantity + this.currentlyEdittedTask.likut.TeudaPackQuantity * this.currentlyEdittedTask.likut.ItemPack;
+		let totalQuantity = 0;
+
+		if (this.worksInPackQuantity) {
+			totalQuantity = this.currentlyEdittedTask.likut.TeudaPackQuantity;
+		}
+
+		if (this.worksInSinglesQuantity) {
+			totalQuantity = this.currentlyEdittedTask.likut.TeudaQuantity;
+		}
+
+		if (this.worksInBothSinglesAndPackQuantity) {
+			totalQuantity = this.currentlyEdittedTask.likut.TeudaQuantity + this.currentlyEdittedTask.likut.TeudaPackQuantity * this.currentlyEdittedTask.likut.ItemPack;
+		}
+		// const totalQuantity = this.currentlyEdittedTask.likut.TeudaQuantity + this.currentlyEdittedTask.likut.TeudaPackQuantity * this.currentlyEdittedTask.likut.ItemPack;
 		if (action === 'increment') {
 			this.currentlyEdittedTask.likut.LikutQty = Math.min(this.currentlyEdittedTask.likut.LikutQty + 1, totalQuantity);
+			this.form.controls.collected.setValue(this.currentlyEdittedTask.likut.LikutQty);
 		}
 
 		if (action === 'decrement') {
 			this.currentlyEdittedTask.likut.LikutQty = Math.max(this.currentlyEdittedTask.likut.LikutQty - 1, 0);
+			this.form.controls.collected.setValue(this.currentlyEdittedTask.likut.LikutQty);
 		}
 
-		this.checkboxState[this.currentlyEdittedTask.likut.ProductId] = this.currentlyEdittedTask.likut.LikutQty === totalQuantity;
+		this.checkboxState[this.currentlyEdittedTask.likut.ProductId] = this.form.controls.collected.value === totalQuantity;
+	}
+
+	handleIfBackspaceOnEmptyInput(e: Event) {
+		if (e instanceof KeyboardEvent) {
+			if (e.key === '.') {
+				return;
+			}
+
+			if (e.key === 'Backspace' && this.form.controls.collected.value === null) {
+				this.form.controls.collected.setValue(0);
+			}
+		}
 	}
 
 	handleCheckboxPress(line: ProductDisplay) {
@@ -275,7 +307,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	SearchClear() {
-		this.form.controls.ProductSearch.reset();
+		this.productSearch.reset();
 	}
 
 	handleBarcodePopupOpen() {
@@ -441,6 +473,39 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 						reject();
 					},
 				});
+		});
+	}
+
+	setupFormInteractivity() {
+		this.form.controls.collected.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
+			next: value => {
+				if (value === null) return;
+				let totalQuantity = 0;
+
+				if (this.worksInPackQuantity) {
+					totalQuantity = this.currentlyEdittedTask.likut.TeudaPackQuantity;
+				}
+
+				if (this.worksInSinglesQuantity || this.worksInBothSinglesAndPackQuantity) {
+					totalQuantity = this.currentlyEdittedTask.likut.TeudaQuantity;
+				}
+
+				if (+value < 0 || isNaN(+value)) {
+					this.form.controls.collected.reset();
+				}
+
+				if (+value > this.currentlyEdittedTask.likut.TeudaQuantity) {
+					this.form.controls.collected.reset(this.currentlyEdittedTask.likut.TeudaQuantity);
+				}
+
+				this.currentlyEdittedTask.likut.LikutQty = this.form.controls.collected.value;
+
+				this.checkboxState[this.currentlyEdittedTask.likut.ProductId] = this.currentlyEdittedTask.likut.LikutQty === totalQuantity;
+			},
+		});
+
+		this.productSearch.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+			this.refreshSubjects('allProductsDisplay');
 		});
 	}
 }

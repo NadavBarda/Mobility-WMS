@@ -20,19 +20,17 @@
 
 					<!-- Search line option keyup start  and main manu 0-->
 
-					<div class="header__search header__search_small" *ngIf="_ss.SearchStyle === 1">
-						<form [formGroup]="form">
-							<input
-								class="header__search-input"
-								type="text"
-								[placeholder]="_likut.text.search"
-								formControlName="ProductSearch"
-								style="text-align: center; font-size: 17px; font-weight: 600"
-								dir="rtl"
-								id="productsearch"
-								autocomplete="off"
-							/>
-						</form>
+					<div class="header__search header__search_small">
+						<input
+							class="header__search-input"
+							type="text"
+							[placeholder]="_likut.text.search"
+							[formControl]="productSearch"
+							style="text-align: center; font-size: 17px; font-weight: 600"
+							dir="rtl"
+							id="productsearch"
+							autocomplete="off"
+						/>
 						<button class="header__clear-icon header__barcode-icon" (click)="handleBarcodePopupOpen()"></button>
 						<button class="header__clear-icon" (click)="SearchClear()"></button>
 						<span class="search-info"> {{ _likut.text.showingNumberOfProducts[0] }} ({{ (productDisplay$ | async).length }}) {{ _likut.text.showingNumberOfProducts[1] }}</span>
@@ -103,15 +101,31 @@
 									</div>
 
 									<div class="product-detail-popup-column">
-										<div class="filter-sort__row">
+										<div class="filter-sort__row justify-align-center">
 											{{ _likut.text.quantityCollected }}
 										</div>
 										<div class="flex gap justify-between align-center">
-											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="handleQuantityButtonPress('increment')"></button>
-											<span class="product-detail-popup-column-quantity" [ngClass]="{ 'product-detail-popup-column-quantity-equal': checkboxState[currentlyEdittedTask.likut.ProductId] }">{{
-												worksInBothSinglesAndPackQuantity ? currentlyEdittedTask.likut.LikutQty || 0 : currentlyEdittedTask.likut.LikutQty || currentlyEdittedTask.likut.LikutPackQty || 0
-											}}</span>
-											<button class="order-product__item-info-count-button" (click)="handleQuantityButtonPress('decrement')"></button>
+											<form [formGroup]="form" (ngSubmit)="handlePopupClose()">
+												<button
+													class="order-product__item-info-count-button order-product__item-info-count-button_add"
+													type="button"
+													(click)="handleQuantityButtonPress('increment')"
+												></button>
+												<input
+													formControlName="collected"
+													class="product-detail-popup-column-quantity"
+													inputmode="numeric"
+													(keyup)="handleIfBackspaceOnEmptyInput($event)"
+													#collected
+													[placeholder]="
+														worksInBothSinglesAndPackQuantity
+															? currentlyEdittedTask.likut.LikutQty || 0
+															: currentlyEdittedTask.likut.LikutQty || currentlyEdittedTask.likut.LikutPackQty || 0
+													"
+													[ngClass]="{ 'product-detail-popup-column-quantity-equal': checkboxState[currentlyEdittedTask.likut.ProductId] }"
+												/>
+												<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement')"></button>
+											</form>
 										</div>
 									</div>
 								</div>
@@ -121,8 +135,7 @@
 											{{ _likut.text.quantityOrdered['0-2'] }}
 										</div>
 
-												{{ currentlyEdittedTask.likut.TeudaPackQuantity  }}
-
+										{{ currentlyEdittedTask.likut.TeudaPackQuantity }}
 									</div>
 
 									<div class="product-detail-popup-column">
@@ -217,7 +230,7 @@
 
 			<div class="main-menu__border"></div>
 			<div class="main-menu__row">
-				<div class="main-menu__col" (click)="backToTasks()">
+				<div class="main-menu__col" (click)="handleMelaketGoBack()">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
 					</div>

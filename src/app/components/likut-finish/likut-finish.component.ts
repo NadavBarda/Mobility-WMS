@@ -17,15 +17,7 @@ import { LikutExclusiveColumns, LikutFinishBody, LikutStatus } from 'src/app/Int
 	styleUrls: ['./likut-finish.component.scss'],
 })
 export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
-	constructor(
-		private _router: Router,
-		private _fb: FormBuilder,
-		public _ss: StoreService,
-		public _online: OnlineStatusService,
-		private dialog: MatDialog,
-		private _util: UtilService,
-		public _likut: LikutService,
-	) {}
+	constructor(private _router: Router, private _fb: FormBuilder, public _ss: StoreService, public _online: OnlineStatusService, public _likut: LikutService) {}
 
 	clientName = '';
 
@@ -86,27 +78,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		this.likutStatus = this._likut.likutOpened[0].LikutStatus;
 
 		window.scrollTo(0, 0);
-
-		// if (this._ss.CustomerInformation.SendCoordinates === '1' && navigator?.geolocation?.getCurrentPosition) {
-		// 	try {
-		// 		navigator.geolocation.getCurrentPosition(
-		// 			pos => {
-		// 				this.location = {
-		// 					latitude: pos.coords.latitude,
-		// 					longitude: pos.coords.longitude,
-		// 				};
-		// 				console.log(pos);
-		// 			},
-		// 			err => {
-		// 				this.location = err.message;
-		// 				console.log(err);
-		// 			},
-		// 			{ enableHighAccuracy: true, timeout: 10000 },
-		// 		);
-		// 	} catch (error) {
-		// 		console.log('getting coordinates failed');
-		// 	}
-		// }
 	}
 
 	ngAfterViewInit(): void {
@@ -154,7 +125,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				LikutQty: likut.LikutQty || 0,
 				LikutStatus: String(+likut.LikutStatus + 1) as LikutStatus,
 				OpenedBy: null,
-
 			},
 			teudanum: likut.TeudaNum,
 			productid: likut.ProductId,
@@ -168,6 +138,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				}
 				this._likut.likutOpened = [];
 				this.orderProcess = true;
+			},
+			error: () => {
+				alert(this._likut.text.couldntPatch);
 			},
 		});
 	}

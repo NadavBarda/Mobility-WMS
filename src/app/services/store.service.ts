@@ -90,7 +90,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V635.2';
+	VersionNumber = 'V635.3';
 
 	SaveTeudotDohot = null;
 
@@ -1333,8 +1333,14 @@ export class StoreService {
 		return this.patch(`mobil/likut/finish`, body);
 	}
 
-	patchChangeStatusLikut(TeudaNum: string[], status: LikutStatus) {
-		return this.patch<LikutFromSql>(`mobil/likut/${status}`, { TeudaNum });
+	patchChangeStatusLikut(TeudaNum: string[], status: LikutStatus, args: { from?: number; to?: number; teudanum?: string[] } = {}) {
+		let path = `mobil/likut/${status}`;
+
+		if (args.from) {
+			path += `?from=${args.from}`;
+		}
+
+		return this.patch<LikutFromSql>(path, { TeudaNum });
 	}
 
 	//=====================================================================================================================================================================================================================================================================>
