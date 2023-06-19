@@ -67,6 +67,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	signaturePad: SignaturePad;
 
+	worksInSinglesQuantity = this._ss.CustomerInformation.LikutType === '1' || this._ss.CustomerInformation.LikutType === '0';
+	worksInPackQuantity = this._ss.CustomerInformation.LikutType === '2' || this._ss.CustomerInformation.LikutType === '0';
+
 	async ngOnInit() {
 		if (!this._likut.likutOpened?.length) {
 			return history.back();
@@ -147,10 +150,11 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				MelaketRemark: isMelaket ? remarks : likut.MelaketRemark,
 				LikutCheckDate: isChecker ? new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString() : '',
 				CheckerRemark: isChecker ? remarks : '',
-				LikutPackQty: likut.LikutPackQty,
-				LikutQty: likut.LikutQty,
+				LikutPackQty: likut.LikutPackQty || 0,
+				LikutQty: likut.LikutQty || 0,
 				LikutStatus: String(+likut.LikutStatus + 1) as LikutStatus,
 				OpenedBy: null,
+
 			},
 			teudanum: likut.TeudaNum,
 			productid: likut.ProductId,
