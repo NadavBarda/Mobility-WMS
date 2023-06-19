@@ -74,6 +74,7 @@ import { LikutTaskComponent } from './components/likut-task/likut-task.component
 import { EmptyOpenLikutGuard } from './Guards/empty-open-likut.guard';
 import { LikutFinishComponent } from './components/likut-finish/likut-finish.component';
 import { LikutReportsComponent } from './components/likut-reports/likut-reports.component';
+import { CantExitLikutGuard } from './Guards/cant-exit-likut.guard';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -184,6 +185,7 @@ const routes: Routes = [
 				path: 'tasks',
 				component: LikutTaskComponent,
 				// canActivate: [EmptyOpenLikutGuard]
+				canDeactivate: [CantExitLikutGuard],
 			},
 			{
 				path: 'finish',

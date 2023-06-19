@@ -150,7 +150,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				LikutPackQty: likut.LikutPackQty,
 				LikutQty: likut.LikutQty,
 				LikutStatus: String(+likut.LikutStatus + 1) as LikutStatus,
-				OpenedBy:null
+				OpenedBy: null,
 			},
 			teudanum: likut.TeudaNum,
 			productid: likut.ProductId,

@@ -52,6 +52,7 @@
 		<section class="order-gray" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
 				<button mat-raised-button class="content-button" *ngIf="_likut.isCheckerAgent" (click)="isCheckerReturnPopupOpen$.next(true)">{{ _likut.text.returnLikutTask }}</button>
+				<button mat-raised-button class="content-button" *ngIf="_likut.isMelaketAgent" (click)="handleMelaketGoBack()">{{ _likut.text.goBack }}</button>
 				<div class="order-gray__row row">
 					<div class="order-gray__title order-gray__title_bold">{{ _likut.text.teudaName }} - <span style="color: green">ONLINE</span></div>
 					<div class="order-gray__title">{{ clientName }}</div>

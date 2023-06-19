@@ -38,6 +38,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	productDisplay$ = new BehaviorSubject<ProductDisplay[]>([]);
 	isCheckerReturnPopupOpen$ = new BehaviorSubject(false);
+	isMelaketReleasePopupOpen$ = new BehaviorSubject(false);
 
 	windowVisibilityObservable$: Observable<Event>;
 	windowVisibilitySubscription$: Subscription;
@@ -394,11 +395,40 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	async handleMelaketGoBack() {
+		try {
+			await this.handleChangeOpenedBy();
+			this._likut.likutOpened = [];
+			history.back();
+		} catch (error) {
+			alert(this._likut.text.taskConnectionError);
+		}
+	}
+
 	async handleChangeStatus(): Promise<void> {
 		return await new Promise((resolve, reject) => {
 			const teudaNums = [...new Set(this._likut.likutOpened.map(likut => likut.TeudaNum))];
 			this._ss
 				.patchTeudaForLikut({ TeudaNum: teudaNums, LikutStatus: (+this._likut.likutOpened[0].LikutStatus - 1 + '') as LikutStatus })
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') {
+							return reject();
+						}
+						resolve();
+					},
+					error: () => {
+						reject();
+					},
+				});
+		});
+	}
+	async handleChangeOpenedBy(): Promise<void> {
+		return await new Promise((resolve, reject) => {
+			const teudaNums = [...new Set(this._likut.likutOpened.map(likut => likut.TeudaNum))];
+			this._ss
+				.patchTeudaForLikut({ TeudaNum: teudaNums, OpenedBy: null })
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {
