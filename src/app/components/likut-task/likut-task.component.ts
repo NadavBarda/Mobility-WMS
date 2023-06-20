@@ -295,10 +295,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	BackToHome() {
-		this._router.navigate(['home'], { replaceUrl: true });
-	}
-
 	moveToFinishTask() {
 		this._router.navigate(['likut', 'finish']);
 	}
@@ -428,11 +424,18 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	async handleMelaketGoBack() {
+	async handleMelaketGoBack(destination: 'back' | 'home' = 'back') {
 		try {
 			await this.handleChangeOpenedBy();
 			this._likut.likutOpened = [];
-			history.back();
+			if (destination === 'back') {
+				history.back();
+				return;
+			}
+			if (destination === 'home') {
+				this._router.navigate(['home'], { replaceUrl: true });
+				return;
+			}
 		} catch (error) {
 			alert(this._likut.text.taskConnectionError);
 		}
