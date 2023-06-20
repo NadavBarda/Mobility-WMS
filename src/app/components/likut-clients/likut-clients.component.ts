@@ -322,7 +322,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				if (buildAllClients) {
 					this.AllClients[c.Client_Id] = { clientName: c.Client_Name, clientId: c.Client_Id };
 				}
-				if (c.TeudaSupplyDate.slice(0, 10) === Intl.DateTimeFormat('en-IL').format(new Date()).split('/').reverse().join('-') && c.LikutStatus !== '6' && c.LikutStatus !== '0') {
+				if (c.LikutStatus !== '6' && c.LikutStatus !== '0') {
 					p[c.Client_Id + ',' + c.LikutStatus] ||= {};
 					p[c.Client_Id + ',' + c.LikutStatus][c.TeudaNum] ||= [];
 					p[c.Client_Id + ',' + c.LikutStatus][c.TeudaNum].push(c);

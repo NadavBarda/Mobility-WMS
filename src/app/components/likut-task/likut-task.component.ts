@@ -220,6 +220,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handlePopupOpen(likut: ProductDisplay) {
+		if (!this._likut.isMelaketAgent && !this._likut.isCheckerAgentAndCanEdit) {
+			return;
+		}
 		this.currentlyEdittedTask = likut;
 
 		likut.opened = true;
