@@ -158,8 +158,6 @@ $top: 152px;
 	&_big {
 		.order-product {
 			&__item {
-
-
 				&-title {
 					padding: 0 15px;
 				}
@@ -1086,7 +1084,6 @@ $top: 152px;
 /* end popup departments style */
 
 /* popup sort style */
-
 
 .order-popup_sort .order-popup__header-title:after {
 	width: 19px;
@@ -2527,12 +2524,12 @@ input:disabled {
 	.finish-likut {
 		zoom: 1.2;
 	}
-	.product-detail-popup{
-		&-column{
+	.product-detail-popup {
+		&-column {
 			// display: flex;
 			// flex-direction: column;
 			// gap:16px;
-			zoom:1.6;
+			zoom: 1.6;
 
 			// &-quantity{
 			// 	padding: 4px 8px;
@@ -2589,25 +2586,26 @@ input:disabled {
 	}
 }
 
-.product-detail-popup{
-	&-column{
+.product-detail-popup {
+	&-column {
 		display: flex;
 		flex-direction: column;
-		gap:16px;
+		gap: 16px;
+		width: clamp(120px, 16vw, 200px);
 
-		&-quantity{
+		&-quantity {
 			padding: 4px 8px;
 			border-radius: 5px;
 			background: none;
 			width: 3rem;
 
-			&-equal{
+			&-equal {
 				box-shadow: inset 0 0 3px 1px var(--valid-color);
 			}
 		}
 
 		& * {
-			text-align:center;
+			text-align: center;
 		}
 	}
 }
@@ -2620,7 +2618,7 @@ input:disabled {
 					&-number {
 						&-itempack {
 							left: 6px;
-							bottom:-16px;
+							bottom: -16px;
 						}
 					}
 				}
@@ -2635,11 +2633,16 @@ input:disabled {
 	min-width: 84px;
 }
 
-.content{
+.content {
 	// position: relative;
-	&-button{
-		position:absolute;
-		right:1rem;
+	&-button {
+		position: absolute;
+		right: 1rem;
+
+		font-size: 20px;
 	}
 }
 
+.filter-sort__row{
+
+}

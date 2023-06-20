@@ -1,6 +1,7 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, NonNullableFormBuilder } from '@angular/forms';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil } from 'rxjs';
@@ -21,7 +22,7 @@ type ProductDisplay = { product: AllProducts; likut: LikutFromSql };
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LikutTaskComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private _router: Router, private _fb: FormBuilder, public _likut: LikutService, private _alert: AlertService) {}
+	constructor(public _ss: StoreService, private _router: Router, private _fb: FormBuilder, public _likut: LikutService, private _alert: AlertService, private _snackbar: MatSnackBar) {}
 
 	productSearch = new FormControl('', { nonNullable: true });
 
@@ -349,21 +350,18 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 					this.mediaStream = stream;
 
-					//@ts-ignore
-					const barcodeFormatsDetect = new window.BarcodeDetector({ formats: ['code_39', 'codabar', 'ean_13'] });
+					const formats = ['code_39', 'codabar', 'ean_13'];
+
+					// needs index because window doesnt have barcodedetector
+					const barcodeFormatsDetect = new window['BarcodeDetector']({ formats });
 
 					if (!barcodeFormatsDetect) {
 						alert(this._likut.text.barcodeError.unsupported);
 						return;
 					}
-					// Save all formats to formats var
-					let formats = ['code_39', 'codabar', 'ean_13'];
 
-					// Create new barcode detector with all supported formats
-					//@ts-ignore
-					const barcodeDetector = new window.BarcodeDetector({ formats });
+					const barcodeDetector = new window['BarcodeDetector']({ formats });
 
-					// Detect code function
 					const detectCode = async () => {
 						if (!('detect' in barcodeDetector) || !this.video || this.video.paused) {
 							return;
@@ -378,7 +376,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 							if (!codes?.length) return;
 
 							for (const barcode of codes) {
-								this.form.controls['ProductSearch'].setValue(barcode.rawValue);
+								this.productSearch.reset();
+								if (!this.detectedCode?.length) {
+									this.handleScrollToProductIfExist(barcode);
+								}
 								this.detectedCode = barcode.rawValue;
 							}
 						} catch (error) {
@@ -506,6 +507,21 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this.productSearch.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
 			this.refreshSubjects('allProductsDisplay');
+		});
+	}
+
+	handleScrollToProductIfExist(productBarcode: string) {
+		const productIndex = this.productDisplay$.value.findIndex(product => product.product.ItemBarcode === productBarcode);
+
+		if (productIndex < -1) {
+			this.virtualScroll.scrollToIndex(productIndex);
+			return;
+		}
+
+		this._snackbar.open(`${this._likut.text.barcodeNotFound[0]} ${productBarcode} ${this._likut.text.barcodeNotFound[1]}`, undefined, {
+			duration: 3000,
+			direction: 'rtl',
+			panelClass: ['snack-bar'],
 		});
 	}
 }

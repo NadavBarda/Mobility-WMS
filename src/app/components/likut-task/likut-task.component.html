@@ -84,7 +84,7 @@
 								<h1 class="order-gray__title_bold text-align-center">{{ currentlyEdittedTask.product.Product_Name }}</h1>
 								<div style="display: flex; justify-content: space-between">
 									<div class="product-detail-popup-column">
-										<div class="filter-sort__row">
+										<div class="filter-sort__row justify-align-center">
 											{{ _likut.text.quantityOrdered[LikutType] }}
 										</div>
 										<ng-conatiner [ngSwitch]="LikutType">
@@ -104,8 +104,8 @@
 										<div class="filter-sort__row justify-align-center">
 											{{ _likut.text.quantityCollected }}
 										</div>
-										<div class="flex gap justify-between align-center">
-											<form [formGroup]="form" (ngSubmit)="handlePopupClose()">
+										<div class="flex gap justify-align-center align-center">
+											<form class="flex justify-between align-center" [formGroup]="form" (ngSubmit)="handlePopupClose()">
 												<button
 													class="order-product__item-info-count-button order-product__item-info-count-button_add"
 													type="button"
@@ -131,7 +131,7 @@
 								</div>
 								<div style="display: flex; justify-content: space-between" *ngIf="worksInBothSinglesAndPackQuantity">
 									<div class="product-detail-popup-column">
-										<div class="filter-sort__row">
+										<div class="filter-sort__row justify-align-center">
 											{{ _likut.text.quantityOrdered['0-2'] }}
 										</div>
 
@@ -139,7 +139,7 @@
 									</div>
 
 									<div class="product-detail-popup-column">
-										<div class="filter-sort__row">
+										<div class="filter-sort__row justify-align-center">
 											{{ _likut.text.quantityCollected }}
 										</div>
 										<div class="flex gap justify-between align-center">
@@ -162,8 +162,8 @@
 							<img src="{{ CustImageDomain }}/{{ line.product.ItemPicName | encodeURI }}.jpg" crossorigin class="ItemPic product-line-right" appFallbackSrc alt="photo" />
 							<div class="product-line product-line-middle flex-column justify-align-center">
 								<p>{{ _likut.text.teudaNum }}: {{ line.likut.TeudaNum }}</p>
-								<p style="min-height: 20px; max-height: 40px; overflow: hidden">{{ line.product.Product_Name }}</p>
-								<p>{{ line.product.ItemBarcode }}</p>
+								<p style="text-wrap: balance">{{ line.product.Product_Name.slice(0, isMobile ? 70 : 100) }}</p>
+								<p style="margin: 0">{{ line.product.ItemBarcode }}</p>
 							</div>
 							<div class="product-line product-line-left flex gap justify-between">
 								<div class="product-line-left-column flex-column justify-align-center gap">
@@ -183,7 +183,6 @@
 												}"
 												>({{ (line.likut.TeudaQuantity + line.likut.TeudaPackQuantity * line.likut.ItemPack) / line.likut.ItemPack | number : '1.0-2' }})</span
 											>
-											<!-- left css property based on string length. neat hack -->
 										</div>
 									</div>
 									<div class="product-line-left-column-down" *ngIf="_likut.isMelaketAgent || _likut.isCheckerAgentAndCanEdit">
