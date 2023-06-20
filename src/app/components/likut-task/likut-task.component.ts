@@ -378,7 +378,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 							for (const barcode of codes) {
 								this.productSearch.reset();
 								if (!this.detectedCode?.length) {
-									this.handleScrollToProductIfExist(barcode);
+									this.handleScrollToProductIfExist(barcode.rawValue);
 								}
 								this.detectedCode = barcode.rawValue;
 							}
