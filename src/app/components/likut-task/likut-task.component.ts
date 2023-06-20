@@ -502,9 +502,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					this.form.controls.collected.reset(this.currentlyEdittedTask.likut.TeudaQuantity);
 				}
 
-				this.currentlyEdittedTask.likut.LikutQty = this.form.controls.collected.value;
+				this.currentlyEdittedTask.likut.LikutQty = +this.form.controls.collected.value;
 
 				this.checkboxState[this.currentlyEdittedTask.likut.ProductId] = this.currentlyEdittedTask.likut.LikutQty === totalQuantity;
+
+				console.log({ check: this.checkboxState[this.currentlyEdittedTask.likut.ProductId], likut: this.currentlyEdittedTask.likut.LikutQty, totalQuantity });
 			},
 		});
 
