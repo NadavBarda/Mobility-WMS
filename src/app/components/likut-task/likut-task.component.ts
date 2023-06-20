@@ -13,7 +13,7 @@ import { AlertService } from 'src/app/services/alert.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { StoreService } from 'src/app/services/store.service';
 
-type ProductDisplay = { product: AllProducts; likut: LikutFromSql };
+type ProductDisplay = { product: AllProducts; likut: LikutFromSql; opened?: boolean };
 
 @Component({
 	selector: 'app-likut-task',
@@ -221,6 +221,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handlePopupOpen(likut: ProductDisplay) {
 		this.currentlyEdittedTask = likut;
+
+		likut.opened = true;
 
 		// this.form.controls.collected.setValue(likut.likut.LikutQty || likut.likut.LikutPackQty || 0);
 
@@ -505,8 +507,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				this.currentlyEdittedTask.likut.LikutQty = +this.form.controls.collected.value;
 
 				this.checkboxState[this.currentlyEdittedTask.likut.ProductId] = this.currentlyEdittedTask.likut.LikutQty === totalQuantity;
-
-				console.log({ check: this.checkboxState[this.currentlyEdittedTask.likut.ProductId], likut: this.currentlyEdittedTask.likut.LikutQty, totalQuantity });
 			},
 		});
 

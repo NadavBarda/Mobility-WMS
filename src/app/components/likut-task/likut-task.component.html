@@ -158,7 +158,7 @@
 
 				<cdk-virtual-scroll-viewport [itemSize]="inlineItemSize" class="example-viewport">
 					<div class="order-product order-product_inline">
-						<div class="order-product__item inline-over768" *cdkVirtualFor="let line of productDisplay$ | async; let i = index" style="touch-action: manipulation">
+						<div class="order-product__item" [ngClass]="{ 'order-product__item-opened': line.opened }" *cdkVirtualFor="let line of productDisplay$ | async; let i = index">
 							<img src="{{ CustImageDomain }}/{{ line.product.ItemPicName | encodeURI }}.jpg" crossorigin class="ItemPic product-line-right" appFallbackSrc alt="photo" />
 							<div class="product-line product-line-middle flex-column justify-align-center">
 								<p>{{ _likut.text.teudaNum }}: {{ line.likut.TeudaNum }}</p>

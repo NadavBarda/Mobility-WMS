@@ -242,6 +242,11 @@ $top: 152px;
 		box-shadow: 2px 2px 16px rgba(97, 97, 97, 0.2);
 		overflow: hidden;
 		max-width: 98vw;
+		touch-action: manipulation;
+
+		&-opened{
+			opacity:0.5;
+		}
 
 		&-corner {
 			position: absolute;
@@ -2641,8 +2646,4 @@ input:disabled {
 
 		font-size: 20px;
 	}
-}
-
-.filter-sort__row{
-
 }
