@@ -1,3 +1,5 @@
+import { LIKUT_ADMIN_TYPES } from '../services/likut.service';
+
 export type LikutStatus = '0' | '1' | '2' | '3' | '4' | '6';
 
 export interface LikutFromSql extends LikutExclusiveColumns {
@@ -84,3 +86,10 @@ export type LikutPatchBody = Partial<LikutExclusiveColumns> & {
 };
 
 export type LikutFinishBody = { payload: Partial<LikutExclusiveColumns>; teudanum: string; productid: string };
+
+export type LikutUsers = {
+	Admin: typeof LIKUT_ADMIN_TYPES[number];
+	melaketid: string;
+	melaketname: string;
+	pass: string;
+};

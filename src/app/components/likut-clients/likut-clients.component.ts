@@ -177,8 +177,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-		await this.updateLikut(true);
-
 		if (this.Updating !== 'false') {
 			localStorage.removeItem('ManualUpdate');
 			localStorage.removeItem('Updating');
@@ -275,6 +273,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		} else {
 			this._alert.handleAlertLogic(MsgType.afterUpdateLocal.msgType);
 
+			await this.updateLikut(true, this._likut.isCheckerAgent ? false : true);
+
 			const root: HTMLElement = document.querySelector(':root');
 			const { MainColorCompany2, MainColor } = this._ss.CustomerInformation;
 			if (this._ss.CompanyNum > 1 && MainColorCompany2 && MainColorCompany2 !== '0') {
@@ -322,7 +322,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				if (buildAllClients) {
 					this.AllClients[c.Client_Id] = { clientName: c.Client_Name, clientId: c.Client_Id };
 				}
-				if (c.TeudaSupplyDate.slice(0, 10) === Intl.DateTimeFormat('en-IL').format(new Date()).split('/').reverse().join('-') && c.LikutStatus !== '6' && c.LikutStatus !== '0') {
+				if (c.LikutStatus !== '6' && c.LikutStatus !== '0') {
 					p[c.Client_Id + ',' + c.LikutStatus] ||= {};
 					p[c.Client_Id + ',' + c.LikutStatus][c.TeudaNum] ||= [];
 					p[c.Client_Id + ',' + c.LikutStatus][c.TeudaNum].push(c);
@@ -332,12 +332,18 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		);
 	}
 
-	async updateLikut(buildAllClients = false) {
+	async updateLikut(buildAllClients = false, onlyAssigned = true) {
 		this._ss.closeMenu();
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._likut.text.updatingLikut}...` });
+			const queries = {
+				from: 1,
+			} as Parameters<typeof this._ss.getAllTeudotForLikut>[0];
+			if (onlyAssigned) {
+				queries.assignedTo = this._ss.AgentIdConnected as string;
+			}
 			this._ss
-				.getAllTeudotForLikut({ from: 1 })
+				.getAllTeudotForLikut(queries)
 				.pipe(
 					catchError(() => throwError(() => resolve())),
 					takeUntil(this.destroy$),

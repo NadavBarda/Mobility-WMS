@@ -1,6 +1,7 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, NonNullableFormBuilder } from '@angular/forms';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil } from 'rxjs';
@@ -12,7 +13,7 @@ import { AlertService } from 'src/app/services/alert.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { StoreService } from 'src/app/services/store.service';
 
-type ProductDisplay = { product: AllProducts; likut: LikutFromSql };
+type ProductDisplay = { product: AllProducts; likut: LikutFromSql; opened?: boolean };
 
 @Component({
 	selector: 'app-likut-task',
@@ -21,7 +22,7 @@ type ProductDisplay = { product: AllProducts; likut: LikutFromSql };
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LikutTaskComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private _router: Router, private _fb: FormBuilder, public _likut: LikutService, private _alert: AlertService) {}
+	constructor(public _ss: StoreService, private _router: Router, private _fb: FormBuilder, public _likut: LikutService, private _alert: AlertService, private _snackbar: MatSnackBar) {}
 
 	productSearch = new FormControl('', { nonNullable: true });
 
@@ -219,7 +220,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handlePopupOpen(likut: ProductDisplay) {
+		if (!this._likut.isMelaketAgent && !this._likut.isCheckerAgentAndCanEdit) {
+			return;
+		}
 		this.currentlyEdittedTask = likut;
+
+		likut.opened = true;
 
 		// this.form.controls.collected.setValue(likut.likut.LikutQty || likut.likut.LikutPackQty || 0);
 
@@ -294,10 +300,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	BackToHome() {
-		this._router.navigate(['home'], { replaceUrl: true });
-	}
-
 	moveToFinishTask() {
 		this._router.navigate(['likut', 'finish']);
 	}
@@ -349,21 +351,18 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 					this.mediaStream = stream;
 
-					//@ts-ignore
-					const barcodeFormatsDetect = new window.BarcodeDetector({ formats: ['code_39', 'codabar', 'ean_13'] });
+					const formats = ['code_39', 'codabar', 'ean_13'];
+
+					// needs index because window doesnt have barcodedetector
+					const barcodeFormatsDetect = new window['BarcodeDetector']({ formats });
 
 					if (!barcodeFormatsDetect) {
 						alert(this._likut.text.barcodeError.unsupported);
 						return;
 					}
-					// Save all formats to formats var
-					let formats = ['code_39', 'codabar', 'ean_13'];
 
-					// Create new barcode detector with all supported formats
-					//@ts-ignore
-					const barcodeDetector = new window.BarcodeDetector({ formats });
+					const barcodeDetector = new window['BarcodeDetector']({ formats });
 
-					// Detect code function
 					const detectCode = async () => {
 						if (!('detect' in barcodeDetector) || !this.video || this.video.paused) {
 							return;
@@ -378,7 +377,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 							if (!codes?.length) return;
 
 							for (const barcode of codes) {
-								this.form.controls['ProductSearch'].setValue(barcode.rawValue);
+								this.productSearch.reset();
+								if (!this.detectedCode?.length) {
+									this.handleScrollToProductIfExist(barcode.rawValue);
+								}
 								this.detectedCode = barcode.rawValue;
 							}
 						} catch (error) {
@@ -422,16 +424,24 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 			this._alert.customAlert([{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._likut.text.processSuccessful[0]}`, MsgType: '1000', Name: '' }]);
 			this.isCheckerReturnPopupOpen$.next(false);
+			this.handleMelaketGoBack();
 		} catch (error) {
 			alert(this._likut.text.couldntPatch);
 		}
 	}
 
-	async handleMelaketGoBack() {
+	async handleMelaketGoBack(destination: 'back' | 'home' = 'back') {
 		try {
 			await this.handleChangeOpenedBy();
 			this._likut.likutOpened = [];
-			history.back();
+			if (destination === 'back') {
+				history.back();
+				return;
+			}
+			if (destination === 'home') {
+				this._router.navigate(['home'], { replaceUrl: true });
+				return;
+			}
 		} catch (error) {
 			alert(this._likut.text.taskConnectionError);
 		}
@@ -498,7 +508,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					this.form.controls.collected.reset(this.currentlyEdittedTask.likut.TeudaQuantity);
 				}
 
-				this.currentlyEdittedTask.likut.LikutQty = this.form.controls.collected.value;
+				this.currentlyEdittedTask.likut.LikutQty = +this.form.controls.collected.value;
 
 				this.checkboxState[this.currentlyEdittedTask.likut.ProductId] = this.currentlyEdittedTask.likut.LikutQty === totalQuantity;
 			},
@@ -506,6 +516,21 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this.productSearch.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
 			this.refreshSubjects('allProductsDisplay');
+		});
+	}
+
+	handleScrollToProductIfExist(productBarcode: string) {
+		const productIndex = this.productDisplay$.value.findIndex(product => product.product.ItemBarcode === productBarcode);
+
+		if (productIndex < -1) {
+			this.virtualScroll.scrollToIndex(productIndex);
+			return;
+		}
+
+		this._snackbar.open(`${this._likut.text.barcodeNotFound[0]} ${productBarcode} ${this._likut.text.barcodeNotFound[1]}`, undefined, {
+			duration: 3000,
+			direction: 'rtl',
+			panelClass: ['snack-bar'],
 		});
 	}
 }

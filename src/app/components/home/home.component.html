@@ -122,7 +122,7 @@
 					</div>
 
 					<div
-						class="menu"
+						class="menu justify-align-center gap"
 						*ngIf="
 							ShowOptions === true &&
 							Loading === false &&
@@ -131,18 +131,23 @@
 							_update.isUpdateReadyAndInstalled === false &&
 							_update.hasVersionUpdateFailed === false
 						"
+						style="flex-wrap: wrap"
 					>
-						<div class="menu__item" *ngIf="_likut.isLikutManager" (click)="_router.navigate(['likut', 'manage'])">
+						<div class="menu__item no-margin" *ngIf="_likut.isLikutManager" (click)="_router.navigate(['likut', 'manage'])">
 							<img src="/assets/images/reports.svg" alt="mobility" />
-							<div class="menu__item-text">{{ _likut.text.manageLikutReportTitle }}</div>
+							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageLikutReportTitle }}</div>
 						</div>
-						<div class="menu__item" *ngIf="_likut.isLikutManager" (click)="_router.navigate(['likut', 'manage-part'])">
+						<div class="menu__item no-margin" *ngIf="_likut.isLikutManager" (click)="_router.navigate(['likut', 'manage-part'])">
 							<img src="/assets/images/reports.svg" alt="mobility" />
-							<div class="menu__item-text">{{ _likut.text.manageCertainStatusReportTitle }}</div>
+							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageCertainStatusReportTitle }}</div>
 						</div>
-						<div class="menu__item" *ngIf="!_likut.isLikutManager" (click)="_router.navigate(['likut', 'clients'])">
+						<div class="menu__item no-margin" *ngIf="_likut.isLikutManager || _likut.isCheckerAgentAndCanEdit" (click)="_router.navigate(['likut', 'manage-assignment'])">
+							<img src="/assets/images/reports.svg" alt="mobility" />
+							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.likutAssignment }}</div>
+						</div>
+						<div class="menu__item no-margin" *ngIf="!_likut.isLikutManager" (click)="_router.navigate(['likut', 'clients'])">
 							<img src="/assets/images/customers.svg" alt="mobility" />
-							<div class="menu__item-text">{{ _likut.text.homeScreenCollection }}</div>
+							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.homeScreenCollection }}</div>
 						</div>
 					</div>
 
@@ -251,7 +256,8 @@
 					<div class="main-menu__logo-col-descrip">{{ _ss.AgentIdConnected }}</div>
 				</div>
 			</div>
-			<ng-container *ngIf="Admin === 'Catalog' || _likut.isMelaketAgent; else menuBlock">
+			<!-- TODO combine these menus into 1 under ng-containers -->
+			<ng-container *ngIf="Admin === 'Catalog' || _likut.isLikut; else menuBlock">
 				<div class="main-menu__border"></div>
 				<div class="main-menu__row">
 					<div class="main-menu__col" (click)="UpdateDb()">
@@ -271,6 +277,10 @@
 					<div class="main-menu__border"></div>
 					<div class="main-menu__col" (click)="Privacy = true" style="margin-top: 25px">
 						<div class="main-menu__col-title">Privacy Policy - תנאי שימוש</div>
+					</div>
+					<div class="main-menu__border"></div>
+					<div class="main-menu__col">
+						<div class="main-menu__col-title" *ngIf="_ss.CustomerInformation">{{ _ss.VersionNumber }}-{{ Admin }}-{{ _ss.CustomerInformation.CustName }}</div>
 					</div>
 				</div>
 			</ng-container>
@@ -335,15 +345,6 @@
 					<div class="main-menu__col" (click)="refreshCustomerInformation()" style="margin-top: 25px">
 						<div class="main-menu__col-title">רענון</div>
 					</div>
-					<!--
-					<div class="main-menu__border"></div>
-					<div class="main-menu__col" (click)="Doh = true" style="margin-top: 25px">
-						<div class="main-menu__col-title">דוח תעודה אחרונה</div>
-					</div>
-						<div class="main-menu__border"></div>
-        <div class="main-menu__col" (click)="ChangeCustNum = true" style="margin-top: 25px;">
-          <div class="main-menu__col-title">החלפת מספר חברה - {{this._ss.CustomerInformation.CustNum}}</div>
-        </div> -->
 
 					<div class="main-menu__border"></div>
 					<div class="main-menu__col" (click)="Privacy = true" style="margin-top: 25px">
@@ -375,32 +376,6 @@
 <!-- end markup for logout popup -->
 
 <!-- markup for logout popup -->
-<!-- <div class="popup" *ngIf="ChangeCustNum === true">
-  <div class="overlay"></div>
-  <div class="popup__content popup__content_logout">
-    <div class="popup__close" (click)="ChangeCustNum = false"></div>
-
-    <h2 class="popup__content-title">הכנס קוד </h2>
-    <div class="popup__content-description">
-      <form [formGroup]="form"><input type="text" formControlName="ChangeCustNumCode"></form>
-    </div>
-    <h2 class="popup__content-title">הכנס מספר חברה </h2>
-    <div class="popup__content-description">
-      <form [formGroup]="form"><input type="text" formControlName="ChangeCustNum"></form>
-    </div>
-    <div class="popup__content-block popup__content-block_center">
-      <button class="popup__content-button" (click)="ChangeCustNumFun()" *ngIf="Loading === false">
-        החלף
-      </button>
-      <button class="popup__content-button popup__content-button_red" (click)="ChangeCustNum = false">
-        חזור
-      </button>
-    </div>
-  </div>
-</div> -->
-<!-- end markup for logout popup -->
-
-<!-- markup for logout popup -->
 <div class="popup" *ngIf="DisCode === true">
 	<div class="overlay"></div>
 	<div class="popup__content popup__content_logout">
@@ -418,32 +393,6 @@
 		</div>
 	</div>
 </div>
-<!-- end markup for logout popup -->
-
-<!-- markup for logout popup -->
-<!-- <div class="popup" *ngIf="RefreshCode === true">
-  <div class="overlay"></div>
-  <div class="popup__content popup__content_logout">
-    <div class="popup__close" (click)="RefreshCode = false"></div>
-    <div class="popup__content-image image">
-      <img src="/assets/images/logout.gif" alt="photo">
-    </div>
-    <h2 class="popup__content-title">הכנס קוד רענון </h2>
-    <form [formGroup]="form" (submit)="RefreshCodeFun()">
-      <div class="popup__content-description">
-        <input type="text" id="refresh" formControlName="RefreshCodeForm">
-      </div>
-      <div class="popup__content-block popup__content-block_center">
-        <button class="popup__content-button" type="submit" (click)="RefreshCodeFun()">
-          כן, רענן
-        </button>
-        <button class="popup__content-button popup__content-button_red" type="button" (click)="RefreshCode = false">
-          לא, חזור
-        </button>
-      </div>
-    </form>
-  </div>
-</div> -->
 <!-- end markup for logout popup -->
 
 <!-- markup for logout popup -->

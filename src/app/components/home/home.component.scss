@@ -184,6 +184,10 @@
       text-align: center;
       margin-top: 20px;
       color: #000000;
+
+      &-higher-line-height{
+        line-height: 22px;
+      }
     }
   }
 }
@@ -436,4 +440,8 @@
         margin-left:6px;
     }
   }
+}
+
+.no-margin{
+  margin:0 !important;
 }

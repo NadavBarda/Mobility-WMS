@@ -23,6 +23,8 @@ export class LikutService {
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
+	isLikut = false;
+
 	likutAdminTypes: Record<typeof LIKUT_ADMIN_TYPES[number], boolean> = LIKUT_ADMIN_TYPES.reduce((p, c) => {
 		p[c] = false;
 		return p;
@@ -100,12 +102,14 @@ export class LikutService {
 		confirmReturnLikut: 'החזר',
 		declineReturnLikut: 'בטל',
 		homepage: 'דף הבית',
-		manageLikutReportTitle: 'ניהול הזמנות ליקוט',
+		manageLikutReportTitle: 'היסטוריה הזמנות ליקוט',
 		manageCertainStatusReportTitle: 'הזמנות לטיפול',
-		manageLikutReportTableHeaders: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר'],
+		manageLikutReportTableHeaders: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר', 'בחר מלקט'],
 		changeStatusConfirmation: 'האם הנך בטוח שתרצה לשנות סטטוס לתעודות אלה?',
 		noStatusChecked: 'לא סומנו תעודות',
 		likutUpdatedSuccess: 'משימות ליקוט עודכנו בהצלחה',
+		barcodeNotFound: ['ברקוד מוצר ', ' לא נמצא.'],
+		likutAssignment: 'שיוך ליקוטים',
 	};
 
 	private updateAdminType() {
@@ -116,7 +120,9 @@ export class LikutService {
 		}
 
 		for (const admin of LIKUT_ADMIN_TYPES) {
-			this.likutAdminTypes[admin] = this.isAdminLowerCase(admin);
+			const isAdmin = this.isAdminLowerCase(admin);
+			this.likutAdminTypes[admin] = isAdmin;
+			this.isLikut ||= isAdmin;
 		}
 	}
 

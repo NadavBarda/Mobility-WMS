@@ -200,6 +200,10 @@ const routes: Routes = [
 				path: 'manage-part',
 				component: LikutReportsComponent,
 			},
+			{
+				path: 'manage-assignment',
+				component: LikutReportsComponent,
+			},
 		],
 	},
 

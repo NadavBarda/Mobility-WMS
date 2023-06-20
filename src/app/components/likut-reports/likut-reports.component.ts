@@ -1,12 +1,14 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
+import { MatOptionSelectionChange } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
+import { MatSelectChange } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, fromEvent, takeUntil, debounceTime, distinctUntilChanged, catchError, throwError, map, filter } from 'rxjs';
 import { AllClients } from 'src/app/Interfaces/all-clients';
-import { LikutFromSql, LikutStatus } from 'src/app/Interfaces/likut';
+import { LikutFromSql, LikutStatus, LikutUsers } from 'src/app/Interfaces/likut';
 import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
@@ -46,6 +48,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	agentsToFilter = [];
 	statusesToFilter = [];
 
+	agentsToAssign: LikutUsers[] = [];
+
 	Admin;
 
 	windowWidth: number;
@@ -59,6 +63,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	AllProducts;
 	isManageSpecificStatuses = location.pathname.includes('-part');
+	isAssignmentOfLikut = location.pathname.includes('-assignment');
 
 	allTeudot: LikutFromSql[] = [];
 	allTeudotObject$: BehaviorSubject<Record<string, LikutFromSql[]>> = new BehaviorSubject({});
@@ -219,6 +224,12 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		this._ss.closeMenu();
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._likut.text.updatingLikut}...` });
+
+			if (this.isAssignmentOfLikut) {
+				this.getAllUnassigned();
+				this.getMelaketUsers();
+				return resolve();
+			}
 			this._ss
 				.getAllTeudotForLikut({ from: 2 })
 				.pipe(
@@ -250,6 +261,45 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		this.refreshSubject('teudotDisplay');
 
 		this.refreshSubject('totalLikut');
+	}
+
+	getAllUnassigned() {
+		this._ss
+			.getAllLikutUnassigned()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: res => {
+					if (typeof res === 'string') return;
+					this.allTeudot = res.recordset;
+
+					this.buildAllTeudotObject();
+
+					this.refreshSubject('teudotDisplay');
+
+					this.refreshSubject('totalLikut');
+				},
+				error: () => {
+					alert(this._likut.text.taskConnectionError);
+					this._router.navigate(['home'], { replaceUrl: true });
+				},
+			});
+	}
+
+	getMelaketUsers() {
+		this._ss
+			.getAllLikutUsers()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: res => {
+					if (typeof res === 'string') return;
+
+					this.agentsToAssign = res.recordset;
+				},
+				error: () => {
+					alert(this._likut.text.taskConnectionError);
+					this._router.navigate(['home'], { replaceUrl: true });
+				},
+			});
 	}
 
 	refreshSubject(type: 'teudotDisplay' | 'totalLikut') {
@@ -436,6 +486,33 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				},
 				error: () => {
 					alert(this._likut.text.taskConnectionError);
+				},
+			});
+	}
+
+	assignThisLikutToSelectedUser(ev: MatSelectChange, teuda: LikutDisplay) {
+		console.log('object');
+		const user = ev.source.value;
+		const teudanum = teuda.TeudaNum;
+
+
+		this._ss
+			.assignTeuda(teudanum, user)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: res => {
+					if (typeof res === 'string') return alert(this._likut.text.couldntPatch);
+
+					this.getAllUnassigned();
+
+					this._snackbar.open(this._likut.text.likutUpdatedSuccess, 'סגור', {
+						direction: 'rtl',
+						duration:3000,
+						panelClass: ['snack-bar'],
+					});
+				},
+				error: () => {
+					alert(this._likut.text.couldntPatch);
 				},
 			});
 	}
