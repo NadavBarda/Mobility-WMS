@@ -424,6 +424,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 			this._alert.customAlert([{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._likut.text.processSuccessful[0]}`, MsgType: '1000', Name: '' }]);
 			this.isCheckerReturnPopupOpen$.next(false);
+			this.handleMelaketGoBack();
 		} catch (error) {
 			alert(this._likut.text.couldntPatch);
 		}

@@ -110,39 +110,44 @@
 					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top">
 						<b>
 							<section class="sticky-headers">
-								<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }" cellspacing="0">
+								<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')', 'min-width': isAssignmentOfLikut ? 'initial' : null }" cellspacing="0">
 									<thead class="report-table__table-head" #thead>
 										<tr>
-											<th class="report-table__table-head-name">{{ _likut.text.manageLikutReportTableHeaders[0] }}</th>
+											<th class="report-table__table-head-name" style="width:60px">{{ _likut.text.manageLikutReportTableHeaders[0] }}</th>
 											<th class="report-table__table-head-code">{{ _likut.text.manageLikutReportTableHeaders[1] }}</th>
-											<th class="report-table__table-head-quantity">{{ _likut.text.manageLikutReportTableHeaders[2] }}</th>
-											<th class="report-table__table-head-quantity">{{ _likut.text.manageLikutReportTableHeaders[3] }}</th>
-											<th class="report-table__table-head-quantity">{{ _likut.text.manageLikutReportTableHeaders[4] }}</th>
-											<th class="report-table__table-head-quantity">{{ _likut.text.manageLikutReportTableHeaders[5] }}</th>
-											<th class="report-table__table-head-quantity">{{ _likut.text.manageLikutReportTableHeaders[6] }}</th>
+											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut">{{ _likut.text.manageLikutReportTableHeaders[2] }}</th>
+											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut">{{ _likut.text.manageLikutReportTableHeaders[3] }}</th>
+											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut">{{ _likut.text.manageLikutReportTableHeaders[4] }}</th>
+											<th class="report-table__table-head-quantity" style="width: 60px">{{ _likut.text.manageLikutReportTableHeaders[5] }}</th>
+											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut">{{ _likut.text.manageLikutReportTableHeaders[6] }}</th>
 											<th class="report-table__table-head-quantity" *ngIf="isManageSpecificStatuses">
 												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup()">{{ _likut.text.manageLikutReportTableHeaders[7] }}</button>
 											</th>
-											<!-- <th class="report-table__table-head-quantity">עריכה</th> -->
+											<th class="report-table__table-head-quantity" *ngIf="isAssignmentOfLikut" style="width: 60px">{{ _likut.text.manageLikutReportTableHeaders[8] }}</th>
 										</tr>
 									</thead>
 									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + tableHeight + ')' }">
 										<tr
 											*ngFor="let t of teudotDisplay$ | async; let index = index"
-											[ngStyle]="{ 'box-shadow': !t.areAllQuantitiesCollected ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"
+											[ngStyle]="{ 'box-shadow': !t.areAllQuantitiesCollected && !isAssignmentOfLikut ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"
 										>
-											<td class="report-table__table-body-name-clickable" style="color: #38d88b" (click)="handleChangeLikutPopup('open', t.teudot)">
+											<td class="report-table__table-body-name-clickable" style="color: #38d88b; width: 60px" (click)="handleChangeLikutPopup('open', t.teudot)">
 												{{ t.TeudaNum }}
 											</td>
 											<td class="report-table__table-body-name clickable client-name" (click)="openClientCardPopup(t)">{{ t.Client_Name }}</td>
-											<td class="report-table__table-body-quantity">{{ t.User_Name }}</td>
-											<td class="report-table__table-body-quantity" dir="ltr">{{ t.LikutDate | date : 'dd/MM/yy' : 'GMT' }}</td>
-											<td class="report-table__table-body-quantity" dir="ltr">{{ t.LikutDate | date : 'HH:mm' : 'GMT' }}</td>
-											<td class="report-table__table-body-quantity">{{ t.TotalLines }}</td>
-											<td class="report-table__table-body-quantity">{{ t.LikutStatus | likutText }}</td>
+											<td class="report-table__table-body-quantity" *ngIf="!isAssignmentOfLikut">{{ t.User_Name }}</td>
+											<td class="report-table__table-body-quantity" dir="ltr" *ngIf="!isAssignmentOfLikut">{{ t.LikutDate | date : 'dd/MM/yy' : 'GMT' }}</td>
+											<td class="report-table__table-body-quantity" dir="ltr" *ngIf="!isAssignmentOfLikut">{{ t.LikutDate | date : 'HH:mm' : 'GMT' }}</td>
+											<td class="report-table__table-body-quantity" style="width: 60px">{{ t.TotalLines }}</td>
+											<td class="report-table__table-body-quantity" *ngIf="!isAssignmentOfLikut">{{ t.LikutStatus | likutText }}</td>
 
 											<td class="report-table__table-body-quantity" *ngIf="isManageSpecificStatuses">
 												<mat-checkbox color="primary" [(ngModel)]="checkboxState[t.TeudaNum]"></mat-checkbox>
+											</td>
+											<td class="report-table__table-body-quantity" *ngIf="isAssignmentOfLikut" style="width: 60px">
+												<mat-select (selectionChange)="assignThisLikutToSelectedUser($event, t)">
+													<mat-option *ngFor="let user of agentsToAssign" [value]="user.melaketid">{{ user.melaketid }}-{{ user.melaketname }}</mat-option>
+												</mat-select>
 											</td>
 										</tr>
 									</tbody>

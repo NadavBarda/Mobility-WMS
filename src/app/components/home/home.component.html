@@ -122,7 +122,7 @@
 					</div>
 
 					<div
-						class="menu"
+						class="menu justify-align-center gap"
 						*ngIf="
 							ShowOptions === true &&
 							Loading === false &&
@@ -131,16 +131,21 @@
 							_update.isUpdateReadyAndInstalled === false &&
 							_update.hasVersionUpdateFailed === false
 						"
+						style="flex-wrap: wrap"
 					>
-						<div class="menu__item" *ngIf="_likut.isLikutManager" (click)="_router.navigate(['likut', 'manage'])">
+						<div class="menu__item no-margin" *ngIf="_likut.isLikutManager" (click)="_router.navigate(['likut', 'manage'])">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageLikutReportTitle }}</div>
 						</div>
-						<div class="menu__item" *ngIf="_likut.isLikutManager" (click)="_router.navigate(['likut', 'manage-part'])">
+						<div class="menu__item no-margin" *ngIf="_likut.isLikutManager" (click)="_router.navigate(['likut', 'manage-part'])">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageCertainStatusReportTitle }}</div>
 						</div>
-						<div class="menu__item" *ngIf="!_likut.isLikutManager" (click)="_router.navigate(['likut', 'clients'])">
+						<div class="menu__item no-margin" *ngIf="_likut.isLikutManager || _likut.isCheckerAgentAndCanEdit" (click)="_router.navigate(['likut', 'manage-assignment'])">
+							<img src="/assets/images/reports.svg" alt="mobility" />
+							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.likutAssignment }}</div>
+						</div>
+						<div class="menu__item no-margin" *ngIf="!_likut.isLikutManager" (click)="_router.navigate(['likut', 'clients'])">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.homeScreenCollection }}</div>
 						</div>

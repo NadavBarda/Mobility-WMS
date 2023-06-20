@@ -24,7 +24,7 @@ import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate } from '../Interfaces/reports';
-import { LikutFinishBody, LikutFromSql, LikutPatchBody, LikutStatus } from '../Interfaces/likut';
+import { LikutFinishBody, LikutFromSql, LikutPatchBody, LikutStatus, LikutUsers } from '../Interfaces/likut';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -90,7 +90,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V635.3';
+	VersionNumber = 'V635.4';
 
 	SaveTeudotDohot = null;
 
@@ -1319,10 +1319,18 @@ export class StoreService {
 		return this.get<T>(`mobil/debt/agent-gvia`, params);
 	}
 
-	getAllTeudotForLikut(args: { from?: number; to?: number; teudanum?: string[] } = {}) {
+	getAllTeudotForLikut(args: { from?: number; to?: number; teudanum?: string[]; assignedTo?: string[] | string } = {}) {
 		const params = new HttpParams({ fromObject: args });
 
 		return this.get<LikutFromSql>(`mobil/likut`, params);
+	}
+
+	getAllLikutUnassigned() {
+		return this.get<LikutFromSql>(`mobil/likut/get-for-assignment`);
+	}
+
+	getAllLikutUsers() {
+		return this.get<LikutUsers>(`mobil/likut/get-likut-users`);
 	}
 
 	patchTeudaForLikut(body: LikutPatchBody) {
@@ -1341,6 +1349,10 @@ export class StoreService {
 		}
 
 		return this.patch<LikutFromSql>(path, { TeudaNum });
+	}
+
+	assignTeuda(teudanum: string, melaketid: string) {
+		return this.patch<LikutFromSql>('mobil/likut/assign', { TeudaNum: teudanum, AssignedTo: melaketid });
 	}
 
 	//=====================================================================================================================================================================================================================================================================>

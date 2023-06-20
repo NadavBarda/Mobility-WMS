@@ -102,13 +102,14 @@ export class LikutService {
 		confirmReturnLikut: 'החזר',
 		declineReturnLikut: 'בטל',
 		homepage: 'דף הבית',
-		manageLikutReportTitle: 'ניהול הזמנות ליקוט',
+		manageLikutReportTitle: 'היסטוריה הזמנות ליקוט',
 		manageCertainStatusReportTitle: 'הזמנות לטיפול',
-		manageLikutReportTableHeaders: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר'],
+		manageLikutReportTableHeaders: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר', 'בחר מלקט'],
 		changeStatusConfirmation: 'האם הנך בטוח שתרצה לשנות סטטוס לתעודות אלה?',
 		noStatusChecked: 'לא סומנו תעודות',
 		likutUpdatedSuccess: 'משימות ליקוט עודכנו בהצלחה',
 		barcodeNotFound: ['ברקוד מוצר ', ' לא נמצא.'],
+		likutAssignment: 'שיוך ליקוטים',
 	};
 
 	private updateAdminType() {
