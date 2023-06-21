@@ -187,6 +187,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	detectedCode = '';
 	intervalID;
 
+	// Only Reference Once
+	rankExactSearchResult = this._ss.CustomerInformation.SearchLogic === '1';
+	prioritizeFirstLetters = this._ss.CustomerInformation.SearchLogic === '2';
+
 	// Template Variables
 	alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
 	isMoveStockInline = this.windowWidth > 500 && this._ss.CustomerInformation.ShowInlineProduct === '3';
@@ -5247,8 +5251,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const productSearchValue: string = this.form.controls['ProductSearch'].value.toLowerCase();
 		const productSearchValueLength = productSearchValue.length;
 
-		const rankExactSearchResult = this._ss.CustomerInformation.SearchLogic === '1';
-		const prioritizeFirstLetters = this._ss.CustomerInformation.SearchLogic === '2';
+		const rankExactSearchResult = this.rankExactSearchResult;
+		const prioritizeFirstLetters = this.prioritizeFirstLetters;
 
 		if (!productSearchValue) {
 			this.AllProducts = arrayToSearch;
@@ -5333,7 +5337,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const splitValue = productSearchValue.split(' ');
 
 			const prioritizeResultArray = [];
-			// const matchesFirstLettersFirst = [];
 
 			for (let i = 0; i < arrayToSearch.length; i++) {
 				let counter = 0;
@@ -5630,17 +5633,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.allGroupDiscounts = this.allGroupDiscounts.filter(grp => grp.cl == this._ss.OneClientInfo.ClientId && grp.cm == (this._ss.OneClientInfo.company || 1));
 	}
 
-	//SEARCH SECTION // DOWN
 	viewTypes = {
 		Big: 'big',
 		Small: 'small',
 		Medium: 'medium',
 		Inline: 'inline',
 	};
-	// scrollTypes = {
-	// 	Up: 'up',
-	// 	Down: 'down',
-	// };
+
 	productType: string = this.viewTypes.Inline;
 	filterSortActive = false;
 	filterSortBlock = false;
@@ -5654,26 +5653,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	showAddPopup = false;
 
 	offsetTop = null;
-
-	// @HostListener('window:scroll', ['$event']) onScrollEvent(): void {
-	// const currentPositionY = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-	// const deltaY = this.defaultPositionY - currentPositionY;
-
-	// this.offsetTop = null;
-	// this.windowScroll = window.pageYOffset !== 0;
-	// this.scrollType = deltaY > 0 ? this.scrollTypes.Up : this.scrollTypes.Down ;
-	// this.defaultPositionY = currentPositionY;
-
-	// if (window.pageYOffset === 0) {
-	//   this.scrollType = this.scrollTypes.Up;
-	// }
-	// }
-
-	// mouseWheelFunc(event): string {
-	// 	const delta = Math.max(-1, Math.min(1, event.wheelDelta || -event.detail));
-
-	// 	return delta > 0 ? this.scrollTypes.Up : delta < 0 ? this.scrollTypes.Down : '';
-	// }
 
 	setProductSmallView(): string {
 		return this.windowWidth >= 768 ? this.viewTypes.Medium : this.viewTypes.Small;
@@ -5907,68 +5886,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.loadingHistoryaParit = false;
 		}
 	}
-
-	//   CalculaterPop = false
-	//   CalculaterPopClose() {
-	// 	 this.CalculaterPop = false
-	//   }
-
-	//   CalculaterPopOpen() {
-	// 	 this.CalculaterPop = true
-	//   }
-	//   currentNumber = '0';
-	//   firstOperand = null;
-	//   operator = null;
-	//   waitForSecondNumber = false;
-	//   getNumber(v: string) {
-
-	// 	 if (this.waitForSecondNumber) {
-	// 		this.currentNumber = v;
-	// 		this.waitForSecondNumber = false;
-	// 	 } else {
-	// 		this.currentNumber === '0' ? this.currentNumber = v : this.currentNumber += v;
-
-	// 	 }
-	//   }
-	//   getDecimal() {
-	// 	 if (!this.currentNumber.includes('.')) {
-	// 		this.currentNumber += '.';
-	// 	 }
-	//   }
-	//   private doCalculation(op, secondOp) {
-	// 	 switch (op) {
-	// 		case '+':
-	// 		  return this.firstOperand += secondOp;
-	// 		case '-':
-	// 		  return this.firstOperand -= secondOp;
-	// 		case '*':
-	// 		  return this.firstOperand *= secondOp;
-	// 		case '/':
-	// 		  return this.firstOperand /= secondOp;
-	// 		case '=':
-	// 		  return secondOp;
-	// 	 }
-	//   }
-	//   getOperation(op: string) {
-
-	// 	 if (this.firstOperand === null) {
-	// 		this.firstOperand = Number(this.currentNumber);
-
-	// 	 } else if (this.operator) {
-	// 		const result = this.doCalculation(this.operator, Number(this.currentNumber))
-	// 		this.currentNumber = String(result);
-	// 		this.firstOperand = result;
-	// 	 }
-	// 	 this.operator = op;
-	// 	 this.waitForSecondNumber = true;
-
-	//   }
-	//   clear() {
-	// 	 this.currentNumber = '0';
-	// 	 this.firstOperand = null;
-	// 	 this.operator = null;
-	// 	 this.waitForSecondNumber = false;
-	//   }
 
 	handleTeudaNum() {
 		//TODO refactor after 613.3

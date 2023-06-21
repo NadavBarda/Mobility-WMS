@@ -90,7 +90,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V635.4';
+	VersionNumber = 'V635.5';
 
 	SaveTeudotDohot = null;
 
@@ -1331,6 +1331,10 @@ export class StoreService {
 
 	getAllLikutUsers() {
 		return this.get<LikutUsers>(`mobil/likut/get-likut-users`);
+	}
+
+	getAllLikutNotFulfilled() {
+		return this.get<LikutFromSql>(`mobil/likut/get-for-not-fulfilled`);
 	}
 
 	patchTeudaForLikut(body: LikutPatchBody) {

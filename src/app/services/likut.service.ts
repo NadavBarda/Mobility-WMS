@@ -2,8 +2,11 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { LikutFromSql, LikutStatus } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
+import { StoreService } from './store.service';
 
 export const LIKUT_ADMIN_TYPES = ['melaket', 'checker', 'checkerm', 'likutmanager'] as const;
+
+export const reportsPathnames = ['manage', 'manage-part', 'manage-not-fulfilled', 'manage-assignment'] as const;
 
 export const userAdminToValue = {
 	isMelaketAgent: 'melaket',
@@ -16,8 +19,9 @@ export const userAdminToValue = {
 	providedIn: 'root',
 })
 export class LikutService {
-	constructor(private _router: Router) {
+	constructor(private _ss: StoreService) {
 		this.refreshAllAdminTypes();
+		this.handleSetupCanSeeReportsBasedOnCustomerInformation();
 	}
 	likutOpened: LikutFromSql[] = [];
 
@@ -36,6 +40,14 @@ export class LikutService {
 		checkerm: '3',
 		likutmanager: '0',
 	};
+
+	canSeeManageOrder = false;
+
+	canSeeManageCertainStatuses = false;
+
+	canSeeManageAndAssignLikut = false;
+
+	canSeeManageNotFulfilled = false;
 
 	get isMelaketAgent() {
 		return this.likutAdminTypes[userAdminToValue.isMelaketAgent];
@@ -104,6 +116,7 @@ export class LikutService {
 		homepage: 'דף הבית',
 		manageLikutReportTitle: 'היסטוריה הזמנות ליקוט',
 		manageCertainStatusReportTitle: 'הזמנות לטיפול',
+		manageNotFulfilled: 'לא לוקט',
 		manageLikutReportTableHeaders: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר', 'בחר מלקט'],
 		changeStatusConfirmation: 'האם הנך בטוח שתרצה לשנות סטטוס לתעודות אלה?',
 		noStatusChecked: 'לא סומנו תעודות',
@@ -144,5 +157,16 @@ export class LikutService {
 
 	refreshAllAdminTypes() {
 		this.updateAdminType();
+	}
+
+	handleSetupCanSeeReportsBasedOnCustomerInformation() {
+		if (!this._ss.CustomerInformation?.LikutReportsCanSee) return;
+
+		const reportsSplit: string = this._ss.CustomerInformation.LikutReportsCanSee.split(',');
+
+		this.canSeeManageOrder = reportsSplit.includes('0');
+		this.canSeeManageCertainStatuses = reportsSplit.includes('1');
+		this.canSeeManageAndAssignLikut = reportsSplit.includes('2');
+		this.canSeeManageNotFulfilled = reportsSplit.includes('3');
 	}
 }

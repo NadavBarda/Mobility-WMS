@@ -204,6 +204,10 @@ const routes: Routes = [
 				path: 'manage-assignment',
 				component: LikutReportsComponent,
 			},
+			{
+				path: 'manage-not-fulfilled',
+				component: LikutReportsComponent,
+			},
 		],
 	},
 

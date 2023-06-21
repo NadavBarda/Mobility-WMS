@@ -102,6 +102,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	canDeleteTeudaInOneQueryAndPermanently = false;
 
+	hasClientIdColumn = false;
+	clientIdKey = '';
+
 	ngOnInit(): void {
 		this._ss.OneClientInfoDebt = null;
 
@@ -411,6 +414,15 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				}
 				const companiesSet = new Set();
 
+				if (this.Teudot.length) {
+					const clientid = Object.keys(this.Teudot[0]).find(t => t.toLowerCase() === 'clientid' || t.toLowerCase() === 'client_id');
+
+					if (clientid) {
+						this.hasClientIdColumn = true;
+						this.clientIdKey = clientid;
+					}
+				}
+
 				for (let x = 0; x < this.Teudot.length; x++) {
 					const teuda = this.Teudot[x];
 					companiesSet.add(teuda.Company);
@@ -493,6 +505,15 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 				const companiesSet = new Set();
 
+				if (this.Teudot.length) {
+					const clientid = Object.keys(this.Teudot[0]).find(t => t.toLowerCase() === 'clientid' || t.toLowerCase() === 'client_id');
+
+					if (clientid) {
+						this.hasClientIdColumn = true;
+						this.clientIdKey = clientid;
+					}
+				}
+
 				for (let x = 0; x < this.Teudot.length; x++) {
 					const teuda = this.Teudot[x];
 					companiesSet.add(teuda.Company);
@@ -535,6 +556,15 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			next: (res: any) => {
 				this.autoluxDisplayArray = res.recordset;
 				this.autoluxDisplayArray$.next(this.autoluxDisplayArray);
+
+				if (this.autoluxDisplayArray.length) {
+					const clientid = Object.keys(this.autoluxDisplayArray[0]).find(t => t.toLowerCase() === 'clientid' || t.toLowerCase() === 'client_id');
+
+					if (clientid) {
+						this.hasClientIdColumn = true;
+						this.clientIdKey = clientid;
+					}
+				}
 			},
 			error: err => {
 				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');

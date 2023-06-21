@@ -358,7 +358,7 @@
 		<div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 555">
 			<div class="overlay"></div>
 			<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
-				{{ selectedTeudaToOpenPopup?.Client_Name }}
+				{{ selectedTeudaToOpenPopup?.Client_Name + hasClientIdColumn ? ' - ' + selectedTeudaToOpenPopup[clientIdKey] : '' }}
 			</div>
 			<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark">
 				<span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup?.TeudaRemark }}.
@@ -476,7 +476,7 @@
 												ערוך תעודה
 											</th>
 											<th class="report-table__table-head-code">שם לקוח</th>
-											<!-- <th class="report-table__table-head-code client-name">שם לקוח</th> -->
+											<th class="report-table__table-head-code" *ngIf="hasClientIdColumn">קוד לקוח</th>
 											<th class="report-table__table-head-quantity">סוכן</th>
 											<th class="report-table__table-head-quantity">סכום</th>
 											<th class="report-table__table-head-quantity" *ngIf="hasTeudaProfitColumn">רווחיות תעודה</th>
@@ -490,7 +490,6 @@
 											<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys">חברה</th>
 											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'">משאית</th>
 											<th class="report-table__table-head-quantity ERP">ERP סטטוס</th>
-											<!-- <th class="report-table__table-head-quantity" > הורד קובץ</th> -->
 											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1' && Admin === 'true'"><button (click)="ChooseTruckPopAll = true">בחר משאית</button></th>
 											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1'"><button (click)="checkAllOrders()">סמן</button></th>
 											<th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.PrintOrder === '1'">הדפס</th>
@@ -526,6 +525,7 @@
 												</button>
 											</td>
 											<td class="report-table__table-body-name clickable client-name" (click)="openClientCardPopup(t)">{{ t.Client_Name }}</td>
+											<td class="report-table__table-body-name clickable client-name" *ngIf="hasClientIdColumn" (click)="openClientCardPopup(t)">{{ t[clientIdKey] }}</td>
 											<td class="report-table__table-body-quantity">{{ t.AgentID }}</td>
 											<!-- ! Do not change number to currency. Yaron wants to keep it as number. 14/11/22 -->
 											<td class="report-table__table-body-quantity" dir="ltr">{{ t.TeudaTotalSum | number : '1.0-2' }}</td>

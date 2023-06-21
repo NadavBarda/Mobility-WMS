@@ -133,15 +133,23 @@
 						"
 						style="flex-wrap: wrap"
 					>
-						<div class="menu__item no-margin" *ngIf="_likut.isLikutManager" (click)="_router.navigate(['likut', 'manage'])">
+						<div class="menu__item no-margin" *ngIf="_likut.isLikutManager && _likut.canSeeManageOrder" (click)="_router.navigate(['likut', 'manage'])">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageLikutReportTitle }}</div>
 						</div>
-						<div class="menu__item no-margin" *ngIf="_likut.isLikutManager" (click)="_router.navigate(['likut', 'manage-part'])">
+						<div class="menu__item no-margin" *ngIf="_likut.isLikutManager && _likut.canSeeManageCertainStatuses" (click)="_router.navigate(['likut', 'manage-part'])">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageCertainStatusReportTitle }}</div>
 						</div>
-						<div class="menu__item no-margin" *ngIf="_likut.isLikutManager || _likut.isCheckerAgentAndCanEdit" (click)="_router.navigate(['likut', 'manage-assignment'])">
+						<div class="menu__item no-margin" *ngIf="_likut.isLikutManager && _likut.canSeeManageNotFulfilled" (click)="_router.navigate(['likut', 'manage-not-fulfilled'])">
+							<img src="/assets/images/reports.svg" alt="mobility" />
+							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageNotFulfilled }}</div>
+						</div>
+						<div
+							class="menu__item no-margin"
+							*ngIf="(_likut.isLikutManager || _likut.isCheckerAgentAndCanEdit) && _likut.canSeeManageAndAssignLikut"
+							(click)="_router.navigate(['likut', 'manage-assignment'])"
+						>
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.likutAssignment }}</div>
 						</div>
@@ -158,12 +166,12 @@
 						<button mat-flat-button (click)="changeAdminStatus(Admin === 'true' ? 'false' : 'true')">
 							{{ (Admin === 'true' ? 'Remove' : 'Make') + ' Admin' }}
 						</button>
-						<mat-form-field appearance="fill">
+						<!-- <mat-form-field appearance="fill">
 							<mat-label>LIKUT</mat-label>
 							<mat-select (selectionChange)="makeMelaketAndReload($event)">
 								<mat-option *ngFor="let likut of LIKUT_ADMIN_TYPES" [value]="likut">{{ likut }}</mat-option>
 							</mat-select>
-						</mat-form-field>
+						</mat-form-field> -->
 						<button mat-flat-button (click)="deleteAndReload()">Delete localStorage and refresh</button>
 						<button mat-flat-button (click)="_router.navigate(['developer-info'])">Developer info page</button>
 						<!-- <button mat-flat-button (click)="replaceSavedCustomerInformation()">replace custinfo</button> -->
