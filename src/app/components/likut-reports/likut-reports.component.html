@@ -112,7 +112,7 @@
 							<section class="sticky-headers">
 								<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')', 'min-width': isAssignmentOfLikut ? 'initial' : null }" cellspacing="0">
 									<thead class="report-table__table-head" #thead>
-										<tr>
+										<tr style="min-height:53px">
 											<th class="report-table__table-head-name" style="width:60px">{{ _likut.text.manageLikutReportTableHeaders[0] }}</th>
 											<th class="report-table__table-head-code">{{ _likut.text.manageLikutReportTableHeaders[1] }}</th>
 											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut">{{ _likut.text.manageLikutReportTableHeaders[2] }}</th>

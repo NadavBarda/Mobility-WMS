@@ -64,6 +64,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	AllProducts;
 	isManageSpecificStatuses = location.pathname.includes('-part');
 	isAssignmentOfLikut = location.pathname.includes('-assignment');
+	isNotFulfilled = location.pathname.includes('-not-fulfilled');
 
 	allTeudot: LikutFromSql[] = [];
 	allTeudotObject$: BehaviorSubject<Record<string, LikutFromSql[]>> = new BehaviorSubject({});
@@ -230,6 +231,12 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				this.getMelaketUsers();
 				return resolve();
 			}
+			if (this.isNotFulfilled) {
+				this.getAllNotFulfilled();
+
+				return resolve();
+			}
+
 			this._ss
 				.getAllTeudotForLikut({ from: 2 })
 				.pipe(
@@ -266,6 +273,28 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	getAllUnassigned() {
 		this._ss
 			.getAllLikutUnassigned()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: res => {
+					if (typeof res === 'string') return;
+					this.allTeudot = res.recordset;
+
+					this.buildAllTeudotObject();
+
+					this.refreshSubject('teudotDisplay');
+
+					this.refreshSubject('totalLikut');
+				},
+				error: () => {
+					alert(this._likut.text.taskConnectionError);
+					this._router.navigate(['home'], { replaceUrl: true });
+				},
+			});
+	}
+
+	getAllNotFulfilled() {
+		this._ss
+			.getAllLikutNotFulfilled()
 			.pipe(takeUntil(this.destroy$))
 			.subscribe({
 				next: res => {
@@ -495,7 +524,6 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		const user = ev.source.value;
 		const teudanum = teuda.TeudaNum;
 
-
 		this._ss
 			.assignTeuda(teudanum, user)
 			.pipe(takeUntil(this.destroy$))
@@ -507,7 +535,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 					this._snackbar.open(this._likut.text.likutUpdatedSuccess, 'סגור', {
 						direction: 'rtl',
-						duration:3000,
+						duration: 3000,
 						panelClass: ['snack-bar'],
 					});
 				},

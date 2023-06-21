@@ -337,7 +337,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._likut.text.updatingLikut}...` });
 			const queries = {
-				from: 1,
+				from: 14,
 			} as Parameters<typeof this._ss.getAllTeudotForLikut>[0];
 			if (onlyAssigned) {
 				queries.assignedTo = this._ss.AgentIdConnected as string;
