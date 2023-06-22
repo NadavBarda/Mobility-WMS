@@ -149,6 +149,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	alternativeProductCalculations = this._ss.CustomerInformation?.CanChangePermPrice === '1';
 
+	SearchExtraTeudaTypeFromSave = this._ss.CustomerInformation?.SearchExtraTeudaTypeFromSave;
+
 	location:
 		| string
 		| {
@@ -879,12 +881,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			// 	const ls = localStorage.getItem(order)
 			// }
 
+			let temporaryArrayForExtraTeudaTypesFromCustomerInformation = [];
+
+			if (this.SearchExtraTeudaTypeFromSave?.length) {
+				temporaryArrayForExtraTeudaTypesFromCustomerInformation = (this.SearchExtraTeudaTypeFromSave as string).split(',');
+			}
+
 			this.totalOpenTeudot.sum.all = 0;
 
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				const { Client_Name, ClientId, company } = this.AllClientsSearch[x];
 
-				for (const doc of TEUDA_TYPES) {
+				for (const doc of [...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation]) {
 					const ls = localStorage.getItem('AllOrder' + ClientId + doc + company);
 
 					if (ls) {
@@ -1066,11 +1074,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}).format;
 
 		setTimeout(() => {
+			let temporaryArrayForExtraTeudaTypesFromCustomerInformation = [];
+
+			if (this.SearchExtraTeudaTypeFromSave?.length) {
+				temporaryArrayForExtraTeudaTypesFromCustomerInformation = (this.SearchExtraTeudaTypeFromSave as string).split(',');
+			}
 			for (let x = 0; x < this.AllClients.length; x++) {
 				const { ClientId, company } = this.AllClients[x];
 				const string = 'AllOrder' + ClientId;
 
-				for (const teudaType of TEUDA_TYPES) {
+				for (const teudaType of [...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation]) {
 					const ls = localStorage.getItem(string + teudaType + company);
 
 					if (!ls) continue;
@@ -1089,7 +1102,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						this.AllClients[x].Ahzara = datetime(new Date(parsed[0].TeudaCreateDate));
 					}
 
-					if (TEUDA_TYPES.slice(2).includes(teudaType)) {
+					if ( [...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation].slice(2).includes(teudaType)) {
 						const total = parsed.reduce((p, c) => +p + c.TeudaTotalRow, 0);
 						this.AllClients[x].Azmana = datetime(new Date(parsed[0].TeudaCreateDate)) + ' - ' + new ToNormalNumberPipe().transform(total, 0, true);
 						continue;
@@ -1387,8 +1400,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	paintTeudaTypesPopup(ClientId, company) {
 		this.OpenOrder = {};
+		let temporaryArrayForExtraTeudaTypesFromCustomerInformation = [];
+
+		if (this.SearchExtraTeudaTypeFromSave?.length) {
+			temporaryArrayForExtraTeudaTypesFromCustomerInformation = (this.SearchExtraTeudaTypeFromSave as string).split(',');
+		}
 		setTimeout(() => {
-			for (const TeudaNum of TEUDA_TYPES) {
+			for (const TeudaNum of [...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation]) {
 				const doesOrderExistInLocalStorage = localStorage.getItem('AllOrder' + ClientId + TeudaNum + company);
 
 				if (!doesOrderExistInLocalStorage) continue;
@@ -1424,7 +1442,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				}
 			}
 
-			console.log(this.OpenOrder);
 		}, 0);
 	}
 	OpenTeudaType(ClientId) {
@@ -1941,6 +1958,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	OpenOrdersClients(val = 'all') {
 		this._ss.AllClientsHoldSearch = 'חיפוש';
 
+		let temporaryArrayForExtraTeudaTypesFromCustomerInformation = [];
+
+		if (this.SearchExtraTeudaTypeFromSave?.length) {
+			temporaryArrayForExtraTeudaTypesFromCustomerInformation = (this.SearchExtraTeudaTypeFromSave as string).split(',');
+		}
+
 		window.scrollTo(0, 0);
 
 		this.AllClients = [];
@@ -1948,7 +1971,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			const { ClientId, company } = this.AllClientsSearch[x];
 
-			let lsString = ['11', '170', '171', '172', '88', '89', '90', '91', '92', '7'];
+			let lsString = [...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation];
 
 			if (val === 'returns') {
 				lsString = ['74'];
