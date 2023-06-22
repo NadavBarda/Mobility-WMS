@@ -284,15 +284,18 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					let counter = 0;
 
 					const { Client_Name, TeudaNum, TeudaNewNum, TuedaErpDocNum } = this.teudotOriginalResponse[i];
+					const clientid = this.teudotOriginalResponse[i][this.clientIdKey];
 
 					const Client_NameWithoutSpaces = (Client_Name || '').replace(/\s/g, '').toLowerCase(),
 						TeudaNumWithoutSpaces = (TeudaNum || '').replace(/\s/g, '').toLowerCase(),
 						TeudaNewNumWithoutSpaces = (TeudaNewNum || '').replace(/\s/g, '').toLowerCase(),
 						TuedaErpDocNumWithoutSpaces = (TuedaErpDocNum || '').replace(/\s/g, '').toLowerCase(),
+						clientidWithoutSpaces = (clientid || '').replace(/\s/g, '').toLowerCase(),
 						allStrings =
 							typeof Client_NameWithoutSpaces === 'string' &&
 							typeof TeudaNumWithoutSpaces === 'string' &&
 							typeof TeudaNewNumWithoutSpaces === 'string' &&
+							typeof clientidWithoutSpaces === 'string' &&
 							typeof TuedaErpDocNumWithoutSpaces === 'string';
 
 					// V8 optimizes this if statement, maybe
@@ -302,6 +305,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 								(Client_NameWithoutSpaces && Client_NameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
 								(TeudaNumWithoutSpaces && TeudaNumWithoutSpaces.indexOf(splitValue[j]) > -1) ||
 								(TeudaNewNumWithoutSpaces && TeudaNewNumWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+								(clientidWithoutSpaces && clientidWithoutSpaces.indexOf(splitValue[j]) > -1) ||
 								(TuedaErpDocNumWithoutSpaces && TuedaErpDocNumWithoutSpaces.indexOf(splitValue[j]) > -1)
 							) {
 								counter++;
