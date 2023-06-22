@@ -37,10 +37,7 @@
 						<div *ngIf="_ss.CustNum !== '10259' && _ss.CustomerInformation.HeaderDisplay !== '1'">
 							<form [formGroup]="form" (change)="SearchProducts()">
 								<select formControlName="SearchOptions" style="height: 20px; background: white">
-									<option value="" selected>הכל</option>
-									<option value="Name">שם</option>
-									<option value="Code">קוד</option>
-									<option value="Barcode">ברקוד</option>
+									<option *ngFor="let option of searchOptions" [value]="option.value" selected>{{ option.text }}</option>
 								</select>
 							</form>
 						</div>
@@ -53,7 +50,7 @@
 						<form [formGroup]="form" (keyup)="SearchProducts()">
 							<input
 								class="header__search-input"
-								[type]="form.controls['SearchOptions'].value | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric : _ss.CustomerInformation.SpecificCompanyVersion"
+								[type]="form.controls['SearchOptions'].value | determineInputType"
 								[placeholder]="ChoosenSection"
 								formControlName="ProductSearch"
 								style="text-align: center; font-size: 17px; font-weight: 600"
@@ -78,7 +75,7 @@
 						<form [formGroup]="form" (keyup.enter)="SearchProducts()">
 							<input
 								class="header__search-input"
-								[type]="form.controls['SearchOptions'].value | determineInputType : _ss.CustomerInformation.InputBarcodeNumeric : _ss.CustomerInformation.SpecificCompanyVersion"
+								[type]="form.controls['SearchOptions'].value | determineInputType"
 								[placeholder]="ChoosenSection"
 								formControlName="ProductSearch"
 								style="text-align: center; font-size: 17px; font-weight: 600"

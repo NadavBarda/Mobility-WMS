@@ -54,7 +54,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		NewProductAddArizot: [<string | number | null>'', Validators.required],
 		NewProductAddPrice: [<string | number | null>'', Validators.required],
 		NewProductAddHeara: ['', Validators.required],
-		SearchOptions: [<ReturnType<typeof this.returnSearchOptionInitialSelected>>this.returnSearchOptionInitialSelected(), Validators.required],
+		SearchOptions: [<ReturnType<typeof this.returnSearchOptionInitialSelected> | 'ItemExtra1'>this.returnSearchOptionInitialSelected(), Validators.required],
 		NewProductAddPriceAhuz: [<string | number | null>'', Validators.required],
 		ItemPackInput: [<string | number | null>'', Validators.required],
 	});
@@ -179,6 +179,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	canSeePrices = true;
 
+	searchOptions = [
+		{ value: '', text: 'הכל' },
+		{ value: 'Name', text: 'שם' },
+		{ value: 'Code', text: 'קוד' },
+		{ value: 'Barcode', text: 'ברקוד' },
+	];
+
 	isBarcodePopupOpen = false;
 	supportsVideo = true;
 	@ViewChild('videoElement') videoElement: ElementRef<HTMLVideoElement>;
@@ -209,6 +216,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	SeeBarcode: string = this._ss.CustomerInformation.SeeBarcode;
 	CustImageDomain: string = this._ss.CustomerInformation.CustImageDomain;
 	ShowProduct: string = this._ss.CustomerInformation.ShowProduct;
+	BlockYehidotPlusIfBelowStockOne: string = this._ss.CustomerInformation.BlockYehidotPlusIfBelowStockOne;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
@@ -326,6 +334,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// 	// this._ss.CustomerInformation.SkipRequest = '1'
 		// 	this._ss.OneClientInfo.DSP = 2
 		// }
+
+		if (this._ss.CustomerInformation.SearchExtraProductFilter && this._ss.CustomerInformation.SearchExtraProductFilter !== '0') {
+			this.searchOptions.push({
+				value: 'ItemExtra1',
+				text: 'שם סינון',
+			});
+		}
 
 		console.log(this._ss.CustomerInformation);
 
@@ -4578,9 +4593,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if ((BS === 1 || BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
 				this.StockAlert = true;
 			} else {
+				// BS === 1 added in commit 7729370
 				const overwrite: AllOrderOverwrites = {
 					ChangePrice: ChangePrice || 0,
-					TeudaQuantity: BS === 1 ? 0 : 1,
+					TeudaQuantity: BS === 1 && this.BlockYehidotPlusIfBelowStockOne !== '1' ? 0 : 1,
 					ChangeDiscount: ChangeDiscount || 0,
 					YehidotPrice: Price,
 					PermPrice: PermPrice || Price,
@@ -5273,6 +5289,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				break;
 			case 'Barcode':
 				val = 'ItemBarcode';
+				break;
+			case 'ItemExtra1':
+				val = 'ItemExtra1';
 				break;
 
 			default:
