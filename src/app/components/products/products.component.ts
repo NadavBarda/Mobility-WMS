@@ -5393,15 +5393,27 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 					if (counter >= splitValue.length) {
 						// rank exact matches higher in search
-						if ((rankExactSearchResult || prioritizeFirstLetters) && Product_Name && Product_Name.indexOf(productSearchValue) > -1) {
-							if (prioritizeFirstLetters && Product_Name.indexOf(productSearchValue) === 0 && arrayToSearch[i].Stock) {
+						if ((rankExactSearchResult || prioritizeFirstLetters) && Product_Name) {
+							if (rankExactSearchResult) {
+								let counter2 = 0;
+								for (const value of splitValue) {
+									if (Product_Name.indexOf(value) > -1) {
+										counter2++;
+									}
+								}
+
+								if (counter2 >= splitValue.length) {
+									prioritizeResultArray.push(arrayToSearch[i]);
+									continue;
+								}
+							}
+							const index = Product_Name.indexOf(productSearchValue);
+							if (prioritizeFirstLetters && index > -1 && index === 0 && arrayToSearch[i].Stock) {
 								prioritizeResultArray.unshift(arrayToSearch[i]);
 								continue;
 							}
-							prioritizeResultArray.push(arrayToSearch[i]);
-						} else {
-							this.AllProducts.push(arrayToSearch[i]);
 						}
+						this.AllProducts.push(arrayToSearch[i]);
 					}
 				}
 			}
