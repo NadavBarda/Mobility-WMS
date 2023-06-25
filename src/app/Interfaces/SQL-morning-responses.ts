@@ -110,3 +110,13 @@ export interface AllProductsLikut {
 	ItemCompany: number;
 	RowNumber: number;
 }
+
+export interface StockOriginal {
+	StockWareHouse: string;
+	StockItemCode: string;
+	Stock: number;
+	StockOrder: number;
+	StockBatch: string;
+	StockOpen: number;
+	Level: number;
+}

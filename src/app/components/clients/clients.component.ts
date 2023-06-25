@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { catchError, debounceTime, distinctUntilChanged, Subject, Subscription, takeUntil, throwError } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, of, Subject, Subscription, takeUntil, throwError } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { Time, UtilService } from 'src/app/services/util.service';
@@ -1482,19 +1482,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	//NAVIGATIONS FUNCTIONS //BUTTOM
-
-	//GENERAL FUNCTIONS //TOP
-
-	// ScrollUp() {
-	// 	window.scrollTo(0, 0);
-	// 	this.virtualScroll.scrollToIndex(0);
-	// }
-
-	//GENERAL FUNCTIONS //BUTTOM
-
-	//ALL SEARCH CLIENT FUNCTIONS// TOP
-
 	ClearClientSearch() {
 		this._ss.AllClientsHoldSearch = 'חיפוש';
 
@@ -1623,30 +1610,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.GeneralFunction();
 		}, 200);
 	}
-
-	//ADDED BY DESIGN // UP
-
-	// shopRange = false;
-	// shopFilter = false;
-	// emptyResult = false;
-	// delivery = false;
-
-	// showHidePopup(value: boolean, type?: string): void {
-	// 	this.shopRange = false;
-	// 	this.shopFilter = false;
-
-	// 	if (type === this.popupType.range) {
-	// 		this.shopRange = true;
-	// 	}
-	// }
-
-	// showEmptyResult(): void {
-	// 	this.emptyResult = true;
-	// }
-
-	// showDelivery(): void {
-	// 	this.delivery = true;
-	// }
 
 	showHideMenu(value: boolean): void {
 		this._ss.burgerMenu = value;
@@ -2142,9 +2105,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		// TODO What's going on here?
 		this.CustDiscountShowVat += y;
 
-		// This is a recursive loop which keeps calling Teuda() and SendOpenTeudotConfirm() which then calls SendingTeuda() back, until all teudot are sent.
-		// It should be clearer, and easier to work with, in case of changes/breakpoints insertion in the future.
-		// TODO Refactor all of this process.
+		//2
+		this.TODOS();
 
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
 			this.Teuda();
@@ -2168,11 +2130,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-			this.HearaNewOrder = localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-		} else {
-			this.HearaNewOrder = '';
-		}
+		this.HearaNewOrder = localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
 	}
 
 	Teuda() {
@@ -2180,8 +2138,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.orderProcess = true;
 			this.orderSuccess = true;
 			this._ss.OrderInProcess = true;
-
-			// localStorage.setItem("LastOrder"+this._ss.OneClientInfo.ClientId+this._ss.DocType+this._ss.OneClientInfo.company,JSON.stringify(this.AllOrder))
 
 			this.OrderInProgressLine = 'מכין נתונים';
 
@@ -2217,32 +2173,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				}
 			}, 1000 * 60 * 3);
 
-			if (localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-				this.HearaNewOrder = localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-			} else {
-				this.HearaNewOrder = '';
-			}
-			if (localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-				this._ss.HearaNewOrder1 = localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-			} else {
-				this._ss.HearaNewOrder1 = '';
-			}
-			if (localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-				this._ss.HearaNewOrder2 = localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-			} else {
-				this._ss.HearaNewOrder2 = '';
-			}
-			if (localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-				this._ss.HearaNewOrder3 = localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-			} else {
-				this._ss.HearaNewOrder3 = '';
-			}
-			if (localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-				this._ss.HearaNewOrder4 = localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-			} else {
-				this._ss.HearaNewOrder4 = '';
-			}
+			this.HearaNewOrder = localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
+			this._ss.HearaNewOrder1 = localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
+			this._ss.HearaNewOrder2 = localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
+			this._ss.HearaNewOrder3 = localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
+			this._ss.HearaNewOrder4 = localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
 
+			this.TODOS();
+			// todo1
 			if (localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
 				this.SupplyDateTeuda = localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
 			}
@@ -2492,30 +2430,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 									}
 
 									localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									if (localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-										localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									}
-									if (localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-										localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									}
-									if (localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-										localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									}
-									if (localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-										localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									}
-									if (localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-										localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									}
+									localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+									localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+									localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+									localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+									localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+									localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
 
-									if (localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-										localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									}
-
-									this._ss.HearaNewOrder1 = '';
-									this._ss.HearaNewOrder2 = '';
-									this._ss.HearaNewOrder3 = '';
-									this._ss.HearaNewOrder4 = '';
+									this._ss.HearaNewOrder1 = this._ss.HearaNewOrder2 = this._ss.HearaNewOrder3 = this._ss.HearaNewOrder4 = '';
 
 									this.BackArrowPop = true;
 									this.OrderGood = true;
@@ -2692,11 +2614,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		setTimeout(() => {
 			this.orderProcess = true;
 			this.orderSuccess = true;
-
 			this._ss.OrderInProcess = true;
-
-			// localStorage.setItem("LastOrder"+this._ss.OneClientInfo.ClientId+this._ss.DocType+this._ss.OneClientInfo.company,JSON.stringify(this.AllOrder))
-
 			this.OrderInProgressLine = 'מכין נתונים';
 
 			this.BackArrowPop = false;
@@ -2710,33 +2628,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				}
 			}, 1000 * 60 * 3);
 
-			if (localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-				this.HearaNewOrder = localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-			} else {
-				this.HearaNewOrder = '';
-			}
+			this.HearaNewOrder = localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
+			this._ss.HearaNewOrder1 = localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
+			this._ss.HearaNewOrder2 = localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
+			this._ss.HearaNewOrder3 = localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
+			this._ss.HearaNewOrder4 = localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
 
-			if (localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-				this._ss.HearaNewOrder1 = localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-			} else {
-				this._ss.HearaNewOrder1 = '';
-			}
-			if (localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-				this._ss.HearaNewOrder2 = localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-			} else {
-				this._ss.HearaNewOrder2 = '';
-			}
-			if (localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-				this._ss.HearaNewOrder3 = localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-			} else {
-				this._ss.HearaNewOrder3 = '';
-			}
-			if (localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-				this._ss.HearaNewOrder4 = localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-			} else {
-				this._ss.HearaNewOrder4 = '';
-			}
-
+			this.TODOS();
+			// todo1
 			if (localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
 				this.SupplyDateTeuda = localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
 			}
@@ -2946,13 +2845,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 										localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
 									}
 
-									const lsArr = ['HearaNewOrder', 'HearaNewOrder1', 'HearaNewOrder2', 'HearaNewOrder3', 'HearaNewOrder4', 'SupplyDateTeuda'];
-
 									localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-
-									for (const ls of lsArr) {
-										localStorage.removeItem(ls + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									}
+									localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+									localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+									localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+									localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+									localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+									localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
 
 									this._ss.HearaNewOrder1 = this._ss.HearaNewOrder2 = this._ss.HearaNewOrder3 = this._ss.HearaNewOrder4 = '';
 
@@ -3186,8 +3085,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
 							localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
 
-							this.Status = 'מעדכן סוגי תעודות...';
-
 							resolve();
 						},
 					});
@@ -3209,6 +3106,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			window.location.reload();
 		}
 
+		this.Status = 'מעדכן סוגי תעודות...';
 		try {
 			localStorage.setItem('alerted', 'false');
 			await new Promise<void>((resolve, reject) => {
@@ -3229,13 +3127,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
 
-							this.Status = 'מעדכן מחירים...';
-
 							resolve();
 						},
 					});
 			});
 
+			this.Status = 'מעדכן מחירים...';
 			await new Promise<void>((resolve, reject) => {
 				this._ss
 					.GetAllProductsandpricesnew()
@@ -3248,13 +3145,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							localStorage.setItem('AllProductsPricess', compress(JSON.stringify(this.AllProductsPricess)));
 
-							this.Status = 'מעדכן שריונים...';
-
 							resolve();
 						},
 					});
 			});
 
+			this.Status = 'מעדכן שריונים...';
 			await new Promise<void>((resolve, reject) => {
 				this._ss
 					.GetAllPricesShirionAll()
@@ -3267,13 +3163,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							localStorage.setItem('ShirionProducts', compress(JSON.stringify(this.ShirionProducts)));
 
-							this.Status = 'מעדכן חובות לקוחות...';
-
 							resolve();
 						},
 					});
 			});
 
+			this.Status = 'מעדכן חובות לקוחות...';
 			await new Promise<void>((resolve, reject) => {
 				this._ss
 
@@ -3286,13 +3181,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));
 
-							this.Status = 'מעדכן מוצרי לקוחות...';
-
 							resolve();
 						},
 					});
 			});
 
+			this.Status = 'מעדכן מוצרי לקוחות...';
 			await new Promise<void>((resolve, reject) => {
 				this._ss
 					.GetAllPricesAll()
@@ -3304,13 +3198,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
 
-							this.Status = 'מעדכן מחירונים...';
-
 							resolve();
 						},
 					});
 			});
 
+			this.Status = 'מעדכן מחירונים...';
 			await new Promise<void>((resolve, reject) => {
 				this._ss
 					.GetPricesNew()
@@ -3338,13 +3231,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(res.recordset)));
 
-							this.Status = 'מעדכן מסלולים...';
-
 							return resolve();
 						},
 					});
 			});
 
+			this.Status = 'מעדכן מסלולים...';
 			await new Promise<void>((resolve, reject) => {
 				this._ss
 					.GetMaslol()
@@ -3355,13 +3247,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
 
-							this.Status = 'מעדכן נתונים...';
-
-							return resolve();
+							resolve();
 						},
 					});
 			});
 
+			this.Status = 'מעדכן נתונים...';
 			await new Promise<void>(resolve => {
 				this._ss
 					.GetCustInfo(this._ss.CustomerInformation.CustNum)
@@ -3372,13 +3263,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							localStorage.setItem('CustomerInformation', compress(JSON.stringify(res.recordset[0])));
 
-							this.Status = 'מעדכן מחירונים...';
-
 							resolve();
 						},
 					});
 			});
 
+			this.Status = 'מעדכן מחירונים...';
 			await new Promise<void>(resolve => {
 				this._ss
 					.GetGroupDiscounts()
@@ -3389,13 +3279,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(res.recordset)));
 
-							this.Status = 'מעדכן הערות...';
-
-							return resolve();
+							resolve();
 						},
 					});
 			});
 
+			this.Status = 'מעדכן הערות...';
 			await new Promise<void>(resolve => {
 				this._ss
 					.SelectHearot(this._ss.CompanyNum)
@@ -3408,13 +3297,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
 
-							this.Status = 'מעדכן מבצעים...';
-
 							return resolve();
 						},
 					});
 			});
 
+			this.Status = 'מעדכן מבצעים...';
 			await new Promise<void>(resolve => {
 				this._ss
 					.getAllSpecials()
@@ -3427,13 +3315,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							localStorage.setItem('allSpecials', JSON.stringify(this._ss.allSpecials));
 
-							this.Status = 'מעדכן תעודות מיוחדות...';
-
 							resolve();
 						},
 					});
 			});
 
+			this.Status = 'מעדכן תעודות מיוחדות...';
 			await new Promise<void>(resolve => {
 				this._ss
 					.getDocSpecialProducts()
@@ -3443,13 +3330,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							if (res !== 'ConnectionError' && res !== 'RequestError') {
 								localStorage.setItem('DocSpecialProducts', compress(JSON.stringify(res.recordset)));
 							}
-							this.Status = 'מעדכן התראות...';
 
 							resolve();
 						},
 					});
 			});
 
+			this.Status = 'מעדכן התראות...';
 			await new Promise<void>(resolve => {
 				this._ss
 					.getAlerts()
@@ -3459,6 +3346,22 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							if (res !== 'ConnectionError' && res !== 'RequestError') {
 								this._alert.Alerts = res.recordset.map(alert => ({ ...alert, JSON: typeof alert.JSON === 'string' ? JSON.parse(alert.JSON) : alert.JSON }));
 								localStorage.setItem('Alerts', compress(JSON.stringify(this._alert.Alerts)));
+							}
+
+							resolve();
+						},
+					});
+			});
+
+			this.Status = 'מעדכן מלאי';
+			await new Promise<void>(resolve => {
+				this._ss
+					.getStockFromStockTable()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: res => {
+							if (res !== 'ConnectionError' && res !== 'RequestError') {
+								localStorage.setItem('StockOriginal', compress(JSON.stringify(res.recordset)));
 							}
 
 							resolve();
@@ -3497,5 +3400,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				window.location.reload();
 			}, 300);
 		}
+	}
+
+	TODOS() {
+		// 1
+		// TODO check if supposed to stay unassigned
+		//2
+		// This is a recursive loop which keeps calling Teuda() and SendOpenTeudotConfirm() which then calls SendingTeuda() back, until all teudot are sent.
+		// It should be clearer, and easier to work with, in case of changes/breakpoints insertion in the future.
+		// TODO Refactor process.
 	}
 }
