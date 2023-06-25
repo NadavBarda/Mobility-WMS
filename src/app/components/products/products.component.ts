@@ -5275,6 +5275,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			return;
 		}
+		const prioritizeResultArray = [];
 
 		let val, val2;
 
@@ -5301,7 +5302,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (val) {
 			if (productSearchValueLength <= 2) {
 				for (let i = 0; i < arrayToSearch.length; i++) {
-					if (arrayToSearch[i][val].toString().slice(0, productSearchValueLength).toLowerCase() === productSearchValue) {
+					if (arrayToSearch[i][val] && arrayToSearch[i][val].slice(0, productSearchValueLength).toLowerCase() === productSearchValue) {
 						this.AllProducts.push(arrayToSearch[i]);
 					}
 				}
@@ -5329,11 +5330,33 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						}
 					}
 
-					if (counter === splitValue.length) {
+					if (counter >= splitValue.length) {
+						// rank exact matches higher in search
+						if ((rankExactSearchResult || prioritizeFirstLetters) && arrayToSearch[i][val]) {
+							if (rankExactSearchResult) {
+								let counter2 = 0;
+								for (const value of splitValue) {
+									if (arrayToSearch[i][val].indexOf(value) > -1) {
+										counter2++;
+									}
+								}
+
+								if (counter2 >= splitValue.length) {
+									prioritizeResultArray.push(arrayToSearch[i]);
+									continue;
+								}
+							}
+							const index = arrayToSearch[i][val].indexOf(productSearchValue);
+							if (prioritizeFirstLetters && index > -1 && index === 0 && arrayToSearch[i].Stock) {
+								prioritizeResultArray.push(arrayToSearch[i]);
+								continue;
+							}
+						}
 						this.AllProducts.push(arrayToSearch[i]);
 					}
 				}
 			}
+			this.AllProducts = [...prioritizeResultArray, ...this.AllProducts];
 
 			return;
 		}
@@ -5354,8 +5377,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (productSearchValueLength > 2) {
 			const splitValue = productSearchValue.split(' ');
-
-			const prioritizeResultArray = [];
 
 			for (let i = 0; i < arrayToSearch.length; i++) {
 				let counter = 0;
@@ -5409,7 +5430,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 							const index = Product_Name.indexOf(productSearchValue);
 							if (prioritizeFirstLetters && index > -1 && index === 0 && arrayToSearch[i].Stock) {
-								prioritizeResultArray.unshift(arrayToSearch[i]);
+								prioritizeResultArray.push(arrayToSearch[i]);
 								continue;
 							}
 						}
