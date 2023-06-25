@@ -17,7 +17,7 @@ import { ClientGoals, ClientGoalsYearly } from '../Interfaces/goals';
 import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
 import { AdminTypes, LoginUser, Submanagers, Users } from '../Interfaces/users';
 import { Alert, AlertInDatabase, AlertPostBody } from '../Interfaces/alerts';
-import { AllProducts, AllDocTypes, AllProductsPricess, ShirionProducts, AllDebts, AllProductsLikut } from '../Interfaces/SQL-morning-responses';
+import { AllProducts, AllDocTypes, AllProductsPricess, ShirionProducts, AllDebts, AllProductsLikut, StockOriginal } from '../Interfaces/SQL-morning-responses';
 import { SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
 import { CustomerInformationMobility } from '../Interfaces/customer-information-mobility';
 import { CustItemSales } from '../Interfaces/cust-item-sales';
@@ -90,7 +90,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V635.6';
+	VersionNumber = 'V635.7';
 
 	SaveTeudotDohot = null;
 
@@ -542,6 +542,9 @@ export class StoreService {
 
 	RefreshMlayServiceDefault1() {
 		return this.http.get<ResponseFromExpress<MlayRes>>(this.CustomerInformation.CustServer + '/mobil/user/mlay/' + 1);
+	}
+	getStockFromStockTable() {
+		return this.get<StockOriginal>('mobil/user/mlay-original');
 	}
 	//Get Historya Parit(29) ---> ( היסטוריה פריט)
 
