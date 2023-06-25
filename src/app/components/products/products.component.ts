@@ -1482,6 +1482,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								// relevantPrices[y].it = strid.toString().toLowerCase()
 								if (relevantPrices[y].it === this.AllProductsSearch[x].ProductId) {
 									this.AllProductsSearch[x].Price = relevantPrices[y].prc;
+
+									if (this._ss.CustomerInformation.OfflineLogic === '1') {
+										this.AllProductsSearch[x].NetPrice = relevantPrices[y].prc;
+										this.AllProductsSearch[x].Price = relevantPrices[y].prc / ((100 - relevantPrices[y].dsc) / 100);
+									}
 									this.AllProductsSearch[x].discount = relevantPrices[y].dsc;
 									this.AllProductsSearch[x].MinPrice = relevantPrices[y].mn;
 									this.AllProductsSearch[x].CPP = relevantPrices[y].prof;
