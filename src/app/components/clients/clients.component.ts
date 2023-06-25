@@ -477,480 +477,113 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		});
 
 		if (this.Updating !== 'false') {
-			localStorage.removeItem('ManualUpdate');
-			localStorage.removeItem('Updating');
-			localStorage.removeItem('SelectHearot');
-
-			this.Loading = true;
-
-			this.Status = 'מעדכן מוצרים...';
-
-			if (this.ManualUpdate === 'false') {
-				localStorage.removeItem('DailyOrder');
-				localStorage.removeItem('FinishBikor');
-				localStorage.removeItem('LocalSaveTrucksSent');
-			}
-
-			//TODO Block can be refactored into loop with promise factory...
-
-			try {
-				await new Promise<void>((resolve, reject) => {
-					this._ss
-						.GetAllProducts()
-						.pipe(catchError(() => throwError(() => reject())))
-						.subscribe({
-							next: res => {
-								if (typeof res === 'string') {
-									return reject();
-								}
-
-								localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
-								localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
-								localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
-
-								this.Status = 'מעדכן סוגי תעודות...';
-
-								resolve();
-							},
-						});
-				});
-			} catch (error) {
-				alert('תקלה בשרת, לא עודכנו מוצרים חדשים');
-
-				if (this._ss.isMovingToDohot) {
-					let route = 'dohot';
-
-					if (this.isB2BAgent) {
-						route += '-b2b';
-					}
-
-					this.router.navigate([route], { replaceUrl: true });
-					return;
-				}
-
-				window.location.reload();
-			}
-
-			try {
-				localStorage.setItem('alerted', 'false');
-				await new Promise<void>((resolve, reject) => {
-					this._ss
-						.GetDocTypePerClientAll()
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: (res: any) => {
-								if (!res.recordset) return resolve();
-
-								this.DocTypePerClient = [];
-
-								this.AllDocTypesSave = this._ss.allDoctypeNames = res.recordset;
-
-								for (let x = 0; x < this.AllDocTypesSave.length; x++) {
-									this.AllDocTypesSave[x].Show = 1;
-								}
-
-								localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
-
-								this.Status = 'מעדכן מחירים...';
-
-								resolve();
-							},
-						});
-				});
-
-				await new Promise<void>((resolve, reject) => {
-					this._ss
-						.GetAllProductsandpricesnew()
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: (res: any) => {
-								if (!res.recordset) return resolve();
-
-								this.AllProductsPricess = res.recordset;
-
-								localStorage.setItem('AllProductsPricess', compress(JSON.stringify(this.AllProductsPricess)));
-
-								this.Status = 'מעדכן שריונים...';
-
-								resolve();
-							},
-						});
-				});
-
-				await new Promise<void>((resolve, reject) => {
-					this._ss
-						.GetAllPricesShirionAll()
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: (res: any) => {
-								if (!res.recordset) return resolve();
-
-								this.ShirionProducts = res.recordset;
-
-								localStorage.setItem('ShirionProducts', compress(JSON.stringify(this.ShirionProducts)));
-
-								this.Status = 'מעדכן חובות לקוחות...';
-
-								resolve();
-							},
-						});
-				});
-
-				await new Promise<void>((resolve, reject) => {
-					this._ss
-
-						.GetAllClientsInfoDebt()
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: (res: any) => {
-								if (!res.recordset) return resolve();
-								this.AllHovotHeaders = res.recordset;
-
-								localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));
-
-								this.Status = 'מעדכן מוצרי לקוחות...';
-
-								resolve();
-							},
-						});
-				});
-
-				await new Promise<void>((resolve, reject) => {
-					this._ss
-						.GetAllPricesAll()
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: (res: any) => {
-								if (!res.recordset) return resolve();
-								this.SpecPriceSs = res.recordset;
-
-								localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
-
-								this.Status = 'מעדכן מחירונים...';
-
-								resolve();
-							},
-						});
-				});
-
-				await new Promise<void>((resolve, reject) => {
-					this._ss
-						.GetPricesNew()
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: (res: any) => {
-								if (!res.recordset) return resolve();
-
-								localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(res.recordset)));
-
-								this.Status = 'מעדכן מגוונים...';
-
-								resolve();
-							},
-						});
-				});
-
-				await new Promise<void>((resolve, reject) => {
-					this._ss
-						.GetMigvanFilterNew()
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: (res: any) => {
-								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
-
-								localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(res.recordset)));
-
-								this.Status = 'מעדכן מסלולים...';
-
-								return resolve();
-							},
-						});
-				});
-
-				await new Promise<void>((resolve, reject) => {
-					this._ss
-						.GetMaslol()
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: (res: any) => {
-								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
-
-								localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
-
-								this.Status = 'מעדכן נתונים...';
-
-								return resolve();
-							},
-						});
-				});
-
-				await new Promise<void>(resolve => {
-					this._ss
-						.GetCustInfo(this._ss.CustomerInformation.CustNum)
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: (res: any) => {
-								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
-
-								localStorage.setItem('CustomerInformation', compress(JSON.stringify(res.recordset[0])));
-
-								this.Status = 'מעדכן מחירונים...';
-
-								resolve();
-							},
-						});
-				});
-
-				await new Promise<void>(resolve => {
-					this._ss
-						.GetGroupDiscounts()
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: res => {
-								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
-
-								localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(res.recordset)));
-
-								this.Status = 'מעדכן הערות...';
-
-								return resolve();
-							},
-						});
-				});
-
-				await new Promise<void>(resolve => {
-					this._ss
-						.SelectHearot(this._ss.CompanyNum)
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: (res: any) => {
-								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
-
-								this._ss.selectHearotForTeuda = res.recordset;
-
-								localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
-
-								this.Status = 'מעדכן מבצעים...';
-
-								return resolve();
-							},
-						});
-				});
-
-				await new Promise<void>(resolve => {
-					this._ss
-						.getAllSpecials()
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: res => {
-								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
-
-								this._ss.allSpecials = res.recordset;
-
-								localStorage.setItem('allSpecials', JSON.stringify(this._ss.allSpecials));
-
-								this.Status = 'מעדכן תעודות מיוחדות...';
-
-								resolve();
-							},
-						});
-				});
-
-				await new Promise<void>(resolve => {
-					this._ss
-						.getDocSpecialProducts()
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: (res: any) => {
-								if (res !== 'ConnectionError' && res !== 'RequestError') {
-									localStorage.setItem('DocSpecialProducts', compress(JSON.stringify(res.recordset)));
-								}
-								this.Status = 'מעדכן התראות...';
-
-								resolve();
-							},
-						});
-				});
-
-				await new Promise<void>(resolve => {
-					this._ss
-						.getAlerts()
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: res => {
-								if (res !== 'ConnectionError' && res !== 'RequestError') {
-									this._alert.Alerts = res.recordset.map(alert => ({ ...alert, JSON: typeof alert.JSON === 'string' ? JSON.parse(alert.JSON) : alert.JSON }));
-									localStorage.setItem('Alerts', compress(JSON.stringify(this._alert.Alerts)));
-								}
-
-								resolve();
-							},
-						});
-				});
-
-				this.Status = 'מייד מסיימים...';
-				setTimeout(() => {
-					if (this._ss.isMovingToDohot) {
-						let route = 'dohot';
-
-						if (this.isB2BAgent) {
-							route += '-b2b';
+			await this.updateAllLocalStorage();
+			return;
+		}
+		this._alert.handleAlertLogic(MsgType.afterUpdateLocal.msgType);
+
+		if (this._ss.CustomerInformation.ClientsPageExtraInfo !== '1') {
+			this._ss.GetBizoim().subscribe({
+				next: (res: any) => {
+					if (res.recordset) {
+						const bizoim = res.recordset.find(b => b.MM === new Date().getMonth() + 1);
+						if (bizoim) {
+							this.bizoimOfMonth = bizoim.Tot;
+							this.bizoimReflect = bizoim.Tot > bizoim.Ltot ? 'up' : 'down';
 						}
-
-						this.router.navigate([route], { replaceUrl: true });
-						return;
 					}
-					window.location.reload();
-				}, 700);
-			} catch (error) {
-				this.Status = 'מייד מסיימים...';
+				},
+			});
+		}
 
-				setTimeout(() => {
-					if (this._ss.isMovingToDohot) {
-						let route = 'dohot';
-
-						if (this.isB2BAgent) {
-							route += '-b2b';
-						}
-
-						this.router.navigate([route], { replaceUrl: true });
-						return;
-					}
-					window.location.reload();
-				}, 300);
+		const root: HTMLElement = document.querySelector(':root');
+		const { MainColorCompany2, MainColor } = this._ss.CustomerInformation;
+		if (this._ss.CompanyNum > 1 && MainColorCompany2 && MainColorCompany2 !== '0') {
+			if (root) {
+				root.style.setProperty('--main-color', MainColorCompany2);
+				root.style.setProperty('--main-color-alpha', `${MainColorCompany2}70`);
+				root.style.setProperty('--secondary-color', 'black');
 			}
 		} else {
-			this._alert.handleAlertLogic(MsgType.afterUpdateLocal.msgType);
-
-			if (this._ss.CustomerInformation.ClientsPageExtraInfo !== '1') {
-				this._ss.GetBizoim().subscribe({
-					next: (res: any) => {
-						if (res.recordset) {
-							const bizoim = res.recordset.find(b => b.MM === new Date().getMonth() + 1);
-							if (bizoim) {
-								this.bizoimOfMonth = bizoim.Tot;
-								this.bizoimReflect = bizoim.Tot > bizoim.Ltot ? 'up' : 'down';
-
-								// setTimeout(() => {
-
-								// 	if (this.virtualScroll){
-								// 		const element = this.virtualScroll.elementRef.nativeElement
-
-								// 		const {y} = element.getBoundingClientRect()
-
-								// 		element.style.height = `calc( 100vh - ${y}px)`
-
-								// 	}
-
-								// }, 300);
-							}
-						}
-					},
-				});
+			if (root) {
+				root.style.setProperty('--main-color', MainColor);
+				root.style.setProperty('--main-color-alpha', `${MainColor}70`);
+				root.style.setProperty('--secondary-color', 'white');
 			}
+		}
 
+		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.isB2BAgent) {
 			const root: HTMLElement = document.querySelector(':root');
-			const { MainColorCompany2, MainColor } = this._ss.CustomerInformation;
-			if (this._ss.CompanyNum > 1 && MainColorCompany2 && MainColorCompany2 !== '0') {
-				if (root) {
-					root.style.setProperty('--main-color', MainColorCompany2);
-					root.style.setProperty('--main-color-alpha', `${MainColorCompany2}70`);
-					root.style.setProperty('--secondary-color', 'black');
-				}
-			} else {
-				if (root) {
-					root.style.setProperty('--main-color', MainColor);
-					root.style.setProperty('--main-color-alpha', `${MainColor}70`);
-					root.style.setProperty('--secondary-color', 'white');
-				}
+
+			if (root) {
+				root.style.setProperty('--main-color', '#4040fb');
+				root.style.setProperty('--main-color-alpha', `#4040fb70`);
 			}
+		}
 
-			if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.isB2BAgent) {
-				const root: HTMLElement = document.querySelector(':root');
+		// TODO think of a way to utilize this much much faster algorithm. need to change localstorage allorder keys to use separators ({clientid}-{doc}-{company})
+		// const allOrdersInLocalStorage = Object.keys(localStorage).filter(key => key.includes('AllOrder'))
 
-				if (root) {
-					root.style.setProperty('--main-color', '#4040fb');
-					root.style.setProperty('--main-color-alpha', `#4040fb70`);
-				}
-			}
+		// for (const order of allOrdersInLocalStorage) {
+		// 	const ls = localStorage.getItem(order)
+		// }
 
-			// TODO think of a way to utilize this much much faster algorithm. need to change localstorage allorder keys to use separators ({clientid}-{doc}-{company})
-			// const allOrdersInLocalStorage = Object.keys(localStorage).filter(key => key.includes('AllOrder'))
+		let temporaryArrayForExtraTeudaTypesFromCustomerInformation = [];
 
-			// for (const order of allOrdersInLocalStorage) {
-			// 	const ls = localStorage.getItem(order)
-			// }
+		if (this.SearchExtraTeudaTypeFromSave?.length) {
+			temporaryArrayForExtraTeudaTypesFromCustomerInformation = (this.SearchExtraTeudaTypeFromSave as string).split(',');
+		}
 
-			let temporaryArrayForExtraTeudaTypesFromCustomerInformation = [];
+		this.totalOpenTeudot.sum.all = 0;
 
-			if (this.SearchExtraTeudaTypeFromSave?.length) {
-				temporaryArrayForExtraTeudaTypesFromCustomerInformation = (this.SearchExtraTeudaTypeFromSave as string).split(',');
-			}
+		for (let x = 0; x < this.AllClientsSearch.length; x++) {
+			const { Client_Name, ClientId, company } = this.AllClientsSearch[x];
 
-			this.totalOpenTeudot.sum.all = 0;
+			for (const doc of [...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation]) {
+				const ls = localStorage.getItem('AllOrder' + ClientId + doc + company);
 
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				const { Client_Name, ClientId, company } = this.AllClientsSearch[x];
+				if (ls) {
+					const parsed = JSON.parse(ls);
+					console.log({ parsed });
 
-				for (const doc of [...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation]) {
-					const ls = localStorage.getItem('AllOrder' + ClientId + doc + company);
+					this.totalOpenTeudot.count.all += 1;
 
-					if (ls) {
-						const parsed = JSON.parse(ls);
-						console.log({ parsed });
+					let Type = 'הזמנה';
 
-						this.totalOpenTeudot.count.all += 1;
-
-						let Type = 'הזמנה';
-
-						if (doc === '7') {
-							Type = 'הצעת מחיר';
-						}
-
-						if (doc === '74') {
-							Type = 'ת. החזרה';
-							this.totalOpenTeudot.count.returns++;
-							this.totalOpenTeudot.sum.returns += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
-						} else {
-							this.totalOpenTeudot.count.orders++;
-							this.totalOpenTeudot.sum.orders += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
-						}
-
-						if (doc === '88') {
-							Type = 'הזמנה משריון';
-						}
-						this.AllOpenTeudaArray.push({
-							Client_Name,
-							Type,
-							ClientId,
-							company,
-							Status: 'בשליחה..',
-							TypeNum: +doc,
-						});
+					if (doc === '7') {
+						Type = 'הצעת מחיר';
 					}
+
+					if (doc === '74') {
+						Type = 'ת. החזרה';
+						this.totalOpenTeudot.count.returns++;
+						this.totalOpenTeudot.sum.returns += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
+					} else {
+						this.totalOpenTeudot.count.orders++;
+						this.totalOpenTeudot.sum.orders += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
+					}
+
+					if (doc === '88') {
+						Type = 'הזמנה משריון';
+					}
+					this.AllOpenTeudaArray.push({
+						Client_Name,
+						Type,
+						ClientId,
+						company,
+						Status: 'בשליחה..',
+						TypeNum: +doc,
+					});
 				}
 			}
+		}
 
-			this.totalOpenTeudot.sum.all = this.totalOpenTeudot.sum.orders + -this.totalOpenTeudot.sum.returns;
+		this.totalOpenTeudot.sum.all = this.totalOpenTeudot.sum.orders + -this.totalOpenTeudot.sum.returns;
 
-			if (this.isB2BAgent || this.isCatalogAgent) {
-				if (this.AllClients.length === 1) {
-					this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
-				}
+		if (this.isB2BAgent || this.isCatalogAgent) {
+			if (this.AllClients.length === 1) {
+				this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
 			}
-
-			// setTimeout(() => {
-
-			// 	if (this.virtualScroll){
-			// 		const element = this.virtualScroll.elementRef.nativeElement
-
-			// 		const {y} = element.getBoundingClientRect()
-
-			// 		element.style.height = `calc( 100vh - ${y}px)`
-
-			// 	}
-
-			// }, 300);
 		}
 	}
 
@@ -1102,7 +735,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						this.AllClients[x].Ahzara = datetime(new Date(parsed[0].TeudaCreateDate));
 					}
 
-					if ( [...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation].slice(2).includes(teudaType)) {
+					if ([...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation].slice(2).includes(teudaType)) {
 						const total = parsed.reduce((p, c) => +p + c.TeudaTotalRow, 0);
 						this.AllClients[x].Azmana = datetime(new Date(parsed[0].TeudaCreateDate)) + ' - ' + new ToNormalNumberPipe().transform(total, 0, true);
 						continue;
@@ -1441,7 +1074,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					docnameElement.style.color = color;
 				}
 			}
-
 		}, 0);
 	}
 	OpenTeudaType(ClientId) {
@@ -3519,6 +3151,351 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					console.log('error, probably no internet', err);
 				},
 			});
+		}
+	}
+
+	async updateAllLocalStorage() {
+		localStorage.removeItem('ManualUpdate');
+		localStorage.removeItem('Updating');
+		localStorage.removeItem('SelectHearot');
+
+		this.Loading = true;
+
+		this.Status = 'מעדכן מוצרים...';
+
+		if (this.ManualUpdate === 'false') {
+			localStorage.removeItem('DailyOrder');
+			localStorage.removeItem('FinishBikor');
+			localStorage.removeItem('LocalSaveTrucksSent');
+		}
+
+		//TODO Block can be refactored into loop with promise factory...
+
+		try {
+			await new Promise<void>((resolve, reject) => {
+				this._ss
+					.GetAllProducts()
+					.pipe(catchError(() => throwError(() => reject())))
+					.subscribe({
+						next: res => {
+							if (typeof res === 'string') {
+								return reject();
+							}
+
+							localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+							localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
+							localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
+
+							this.Status = 'מעדכן סוגי תעודות...';
+
+							resolve();
+						},
+					});
+			});
+		} catch (error) {
+			alert('תקלה בשרת, לא עודכנו מוצרים חדשים');
+
+			if (this._ss.isMovingToDohot) {
+				let route = 'dohot';
+
+				if (this.isB2BAgent) {
+					route += '-b2b';
+				}
+
+				this.router.navigate([route], { replaceUrl: true });
+				return;
+			}
+
+			window.location.reload();
+		}
+
+		try {
+			localStorage.setItem('alerted', 'false');
+			await new Promise<void>((resolve, reject) => {
+				this._ss
+					.GetDocTypePerClientAll()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: (res: any) => {
+							if (!res.recordset) return resolve();
+
+							this.DocTypePerClient = [];
+
+							this.AllDocTypesSave = this._ss.allDoctypeNames = res.recordset;
+
+							for (let x = 0; x < this.AllDocTypesSave.length; x++) {
+								this.AllDocTypesSave[x].Show = 1;
+							}
+
+							localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
+
+							this.Status = 'מעדכן מחירים...';
+
+							resolve();
+						},
+					});
+			});
+
+			await new Promise<void>((resolve, reject) => {
+				this._ss
+					.GetAllProductsandpricesnew()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: (res: any) => {
+							if (!res.recordset) return resolve();
+
+							this.AllProductsPricess = res.recordset;
+
+							localStorage.setItem('AllProductsPricess', compress(JSON.stringify(this.AllProductsPricess)));
+
+							this.Status = 'מעדכן שריונים...';
+
+							resolve();
+						},
+					});
+			});
+
+			await new Promise<void>((resolve, reject) => {
+				this._ss
+					.GetAllPricesShirionAll()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: (res: any) => {
+							if (!res.recordset) return resolve();
+
+							this.ShirionProducts = res.recordset;
+
+							localStorage.setItem('ShirionProducts', compress(JSON.stringify(this.ShirionProducts)));
+
+							this.Status = 'מעדכן חובות לקוחות...';
+
+							resolve();
+						},
+					});
+			});
+
+			await new Promise<void>((resolve, reject) => {
+				this._ss
+
+					.GetAllClientsInfoDebt()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: (res: any) => {
+							if (!res.recordset) return resolve();
+							this.AllHovotHeaders = res.recordset;
+
+							localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));
+
+							this.Status = 'מעדכן מוצרי לקוחות...';
+
+							resolve();
+						},
+					});
+			});
+
+			await new Promise<void>((resolve, reject) => {
+				this._ss
+					.GetAllPricesAll()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: (res: any) => {
+							if (!res.recordset) return resolve();
+							this.SpecPriceSs = res.recordset;
+
+							localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
+
+							this.Status = 'מעדכן מחירונים...';
+
+							resolve();
+						},
+					});
+			});
+
+			await new Promise<void>((resolve, reject) => {
+				this._ss
+					.GetPricesNew()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: (res: any) => {
+							if (!res.recordset) return resolve();
+
+							localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(res.recordset)));
+
+							this.Status = 'מעדכן מגוונים...';
+
+							resolve();
+						},
+					});
+			});
+
+			await new Promise<void>((resolve, reject) => {
+				this._ss
+					.GetMigvanFilterNew()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: (res: any) => {
+							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
+
+							localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(res.recordset)));
+
+							this.Status = 'מעדכן מסלולים...';
+
+							return resolve();
+						},
+					});
+			});
+
+			await new Promise<void>((resolve, reject) => {
+				this._ss
+					.GetMaslol()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: (res: any) => {
+							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
+
+							localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
+
+							this.Status = 'מעדכן נתונים...';
+
+							return resolve();
+						},
+					});
+			});
+
+			await new Promise<void>(resolve => {
+				this._ss
+					.GetCustInfo(this._ss.CustomerInformation.CustNum)
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: (res: any) => {
+							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
+
+							localStorage.setItem('CustomerInformation', compress(JSON.stringify(res.recordset[0])));
+
+							this.Status = 'מעדכן מחירונים...';
+
+							resolve();
+						},
+					});
+			});
+
+			await new Promise<void>(resolve => {
+				this._ss
+					.GetGroupDiscounts()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: res => {
+							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
+
+							localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(res.recordset)));
+
+							this.Status = 'מעדכן הערות...';
+
+							return resolve();
+						},
+					});
+			});
+
+			await new Promise<void>(resolve => {
+				this._ss
+					.SelectHearot(this._ss.CompanyNum)
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: (res: any) => {
+							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
+
+							this._ss.selectHearotForTeuda = res.recordset;
+
+							localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
+
+							this.Status = 'מעדכן מבצעים...';
+
+							return resolve();
+						},
+					});
+			});
+
+			await new Promise<void>(resolve => {
+				this._ss
+					.getAllSpecials()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: res => {
+							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
+
+							this._ss.allSpecials = res.recordset;
+
+							localStorage.setItem('allSpecials', JSON.stringify(this._ss.allSpecials));
+
+							this.Status = 'מעדכן תעודות מיוחדות...';
+
+							resolve();
+						},
+					});
+			});
+
+			await new Promise<void>(resolve => {
+				this._ss
+					.getDocSpecialProducts()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: (res: any) => {
+							if (res !== 'ConnectionError' && res !== 'RequestError') {
+								localStorage.setItem('DocSpecialProducts', compress(JSON.stringify(res.recordset)));
+							}
+							this.Status = 'מעדכן התראות...';
+
+							resolve();
+						},
+					});
+			});
+
+			await new Promise<void>(resolve => {
+				this._ss
+					.getAlerts()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: res => {
+							if (res !== 'ConnectionError' && res !== 'RequestError') {
+								this._alert.Alerts = res.recordset.map(alert => ({ ...alert, JSON: typeof alert.JSON === 'string' ? JSON.parse(alert.JSON) : alert.JSON }));
+								localStorage.setItem('Alerts', compress(JSON.stringify(this._alert.Alerts)));
+							}
+
+							resolve();
+						},
+					});
+			});
+
+			this.Status = 'מייד מסיימים...';
+			setTimeout(() => {
+				if (this._ss.isMovingToDohot) {
+					let route = 'dohot';
+
+					if (this.isB2BAgent) {
+						route += '-b2b';
+					}
+
+					this.router.navigate([route], { replaceUrl: true });
+					return;
+				}
+				window.location.reload();
+			}, 700);
+		} catch (error) {
+			this.Status = 'מייד מסיימים...';
+
+			setTimeout(() => {
+				if (this._ss.isMovingToDohot) {
+					let route = 'dohot';
+
+					if (this.isB2BAgent) {
+						route += '-b2b';
+					}
+
+					this.router.navigate([route], { replaceUrl: true });
+					return;
+				}
+				window.location.reload();
+			}, 300);
 		}
 	}
 }
