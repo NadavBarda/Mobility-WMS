@@ -90,7 +90,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V635.7';
+	VersionNumber = 'V635.8';
 
 	SaveTeudotDohot = null;
 
@@ -129,7 +129,11 @@ export class StoreService {
 
 	AutoMoveHovot = 0;
 
+	// V_AllProducts2Comp
+	// go to only if offline
 	AllProductsInfo = null;
+
+
 	AllProductsPricess = null;
 	ProductCompany = null;
 
@@ -137,8 +141,9 @@ export class StoreService {
 
 	BackToProductsFromTeudaSectionName = null;
 
-	//CustNum From AgentList
+	//CustNum From Users table
 	CustNum;
+
 	//CustomerInformation From Mobility
 	CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation') || '')) || null;
 
@@ -304,46 +309,6 @@ export class StoreService {
 		return this.get<AllProductsPricess>(`mobil/user/allproductspricessnew/${this.AgentIdConnected}`);
 	}
 
-	//GetAllProducts (6) ---> (כל המוצרים לאחר סינון)
-
-	// GetVCust() {
-	// 	const client = encodeURIComponent(this.OneClientInfo.ClientId);
-	// 	const agent = this.AgentIdConnected;
-
-	// 	return this.http.get(`${this.CustomerInformation.CustServer}/mobil/client/productsbyuser/${client}/${agent}`);
-	// }
-
-	//GetAllProductsByNumberOfTimes (7) ---> (תדירות)
-
-	// GetAllProductsnumoftimes() {
-	// 	const client = encodeURIComponent(this.OneClientInfo.ClientId);
-	// 	const agent = this.AgentIdConnected;
-
-	// 	return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/products/byclientid/numoftimes/${client}/${agent}/${this.OneClientInfo.company}`);
-	// }
-
-	//GetAllProductsByDocCreateDate (8) ---> (היסטוריה)
-
-	// GetAllProductsdoccreatedate() {
-	// 	const client = encodeURIComponent(this.OneClientInfo.ClientId);
-
-	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/doccreatedate/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
-	// }
-
-	//GetAllProductsByErp (9)  ---> (מוצרים חדשים)
-
-	// GetAllProductserp() {
-	// 	const client = encodeURIComponent(this.OneClientInfo.ClientId);
-
-	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/products/byclientid/erp/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
-	// }
-
-	//GetllDocsType (10) ---> (סוגי תעודות)
-
-	// GetDocsType() {
-	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/docstype');
-	// }
-
 	//GetAllClientChoosenDebt (11) ---> (טבלת מספר תעודות חובות)
 
 	GetOneClientInfoDebt(ClientId) {
@@ -379,21 +344,6 @@ export class StoreService {
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/teudot/' + this.AgentIdConnected + '/' + client);
 	}
-
-	//VerifyClientTeudaNumberForOrder (14) ---> (בירור מספר תעודה)
-
-	// GetUpdatedNewNumber(number) {
-	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/numbernew/' + number);
-	// }
-
-	//UpdateClientTeudaNumberPlusOne (15) ---> (שינוי מספר תעודה +1)
-
-	// ChangeNumber(body) {
-	// 	return this.http.post(this.CustomerInformation.CustServer + '/mobil/changenumber', body, {
-	// 		headers: { 'Content-type': 'application/json' },
-	// 		responseType: 'text',
-	// 	});
-	// }
 
 	//InsertItemsToTeuda (16) ---> (הכנסת ההזמנה לתעודה)
 
@@ -449,11 +399,6 @@ export class StoreService {
 		return this.http.get<ResponseFromExpress<CustItemSales>>(this.CustomerInformation.CustServer + '/mobil/vcustitemsales-customers/' + ProductId + '/' + this.AgentIdConnected + '/' + company);
 		// http://localhost:1000/mobil/vcustitemsales/98/1
 	}
-	// getCustItemSalesProducts(ClientId, company = 1) {
-	// 	ClientId = encodeURIComponent(ClientId);
-
-	// 	return this.http.get<ResponseFromExpress<CustItemSales>>(this.CustomerInformation.CustServer + '/mobil/vcustitemsales-products/' + ClientId + '/' + this.AgentIdConnected + '/' + company);
-	// }
 
 	//comments(20) ---> (הערות)
 
@@ -463,33 +408,12 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/productcomments/' + id + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
 	}
 
-	// GetHearotPerProductClients(id) {
-	// 	id = encodeURIComponent(id);
-
-	// 	const client = encodeURIComponent(this.OneClientInfo.ClientId);
-
-	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/productcommentsclients/' + id + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + client);
-	// }
-
-	//teudot per agent(21) ---> (תעודות לסוכן)
-
-	// GetAllTeudotPerAgentReport() {
-	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/agentteudot/' + this.AgentIdConnected);
-	// }
-
-	//teudot details per agent(22) ---> (  פרטי תעודות לסוכן  )
-
-	// GetAllTeudotPerAgentReportDetails() {
-	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/detailsagentteudot/' + this.AgentIdConnected);
-	// }
-
 	//mivza  per client(23) ---> (    מבצעים  )
 
 	Mivza() {
 		const client = encodeURIComponent(this.OneClientInfo.ClientId);
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/mivza/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
-		// .pipe(timeout(10000))
 	}
 	//get shirion(24) ---> (שריון)
 
@@ -529,11 +453,6 @@ export class StoreService {
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/checks/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
 	}
-	//get dOPen Checks per client(27) ---> ( צקים פתוחים ללקוח)
-
-	// GetSpecPricesForSave() {
-	// 	return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/specpricesforsave');
-	// }
 	//mlay refresh  (28) ---> ( רענון מלאי  )
 
 	RefreshMlayService() {
@@ -1434,14 +1353,6 @@ export class StoreService {
 	permanentlyDeleteTeudaFromBothOneStringAndTeuda(TeudaNum = '', TeudaNewNum = '') {
 		return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-database/`, { params: { TeudaNum, TeudaNewNum, checkIfImageExistInServer: true } });
 	}
-
-	//DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
-
-	// //check CustNum User (0) ---> (בדיקת מספר חברה בשרת מוביליטי)
-
-	//  GetCustInfo(CustomerNumber){
-	//   return this.http.get("http://Mobilityonchangesserver-env.eba-qyxv3pby.us-east-2.elasticbeanstalk.com"+'/mobility/custinfo/'+CustomerNumber)
-	//  }
 
 	burgerMenu = false;
 	headerRelative = false;

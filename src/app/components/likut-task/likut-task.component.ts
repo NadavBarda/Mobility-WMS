@@ -22,7 +22,7 @@ type ProductDisplay = { product: AllProducts; likut: LikutFromSql; opened?: bool
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LikutTaskComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private _router: Router, private _fb: FormBuilder, public _likut: LikutService, private _alert: AlertService, private _snackbar: MatSnackBar) {}
+	constructor(public _ss: StoreService, private _router: Router, private _fb: FormBuilder, public _likut: LikutService, private _alert: AlertService, private _snackbar: MatSnackBar) { }
 
 	productSearch = new FormControl('', { nonNullable: true });
 
@@ -66,6 +66,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	worksInBothSinglesAndPackQuantity = this._ss.CustomerInformation.LikutType === '0';
 	worksInSinglesQuantity = this._ss.CustomerInformation.LikutType === '1';
 	worksInPackQuantity = this._ss.CustomerInformation.LikutType === '2';
+	showLikutExtra1InParenthesis = this._ss.CustomerInformation.LikutRemarkExtra1 === '1';
 
 	// StoreService Locals
 	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
@@ -110,22 +111,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this._likut.refreshAllAdminTypes();
 
-		this.checkboxState = this._likut.likutOpened.reduce((p, c) => {
-			let isQuantityCollected = false;
-			if (this.worksInBothSinglesAndPackQuantity) {
-				isQuantityCollected = c.LikutQty === c.TeudaQuantity && c.LikutPackQty === c.TeudaPackQuantity;
-			}
-			if (this.worksInPackQuantity) {
-				isQuantityCollected = c.LikutPackQty === c.TeudaPackQuantity;
-			}
-			if (this.worksInSinglesQuantity) {
-				isQuantityCollected = c.LikutQty === c.TeudaQuantity;
-			}
-
-			p[c.ProductId] = isQuantityCollected;
-
-			return p;
-		}, {});
+		this.populateCheckboxState();
 
 		this.clientName = this._likut.likutOpened[0].Client_Name;
 		this.allProducts = (JSON.parse(decompress(products)) as AllProducts[]).reduce((p, c) => {
@@ -215,7 +201,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 
 		if (type === 'allProductsDisplay') {
-			this.productDisplay$.next(allLikut);
+			this.productDisplay$.next(allLikut.sort((a, b) => +b.likut.OrderBy - +a.likut.OrderBy));
 		}
 	}
 
@@ -291,6 +277,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handleCheckboxPress(line: ProductDisplay) {
 		const state = this.checkboxState[line.likut.ProductId];
+		if (this._likut.isCheckerAgent) return
 		const likutProduct = this._likut.likutOpened.find(likut => likut.ProductId === line.product.ProductId && likut.TeudaNum === line.likut.TeudaNum);
 
 		if (likutProduct) {
@@ -301,6 +288,19 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	moveToFinishTask() {
+		if (!this._likut.isCheckerAgent) {
+			this._router.navigate(['likut', 'finish']);
+			return
+		}
+
+		const uncheckedItem = Object.entries(this.checkboxState).find(([productid, state]) => !state)
+
+		if (uncheckedItem) {
+			alert(this._likut.text.cantFinishCheckAlert);
+			this.virtualScroll.scrollToIndex(this.productDisplay$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0]));
+			return
+		}
+
 		this._router.navigate(['likut', 'finish']);
 	}
 
@@ -504,7 +504,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					this.form.controls.collected.reset();
 				}
 
-				if (+value > this.currentlyEdittedTask.likut.TeudaQuantity) {
+				if (+value > this.currentlyEdittedTask.likut.TeudaQuantity && !this._likut.isMelaketAgentAndCanGoOverQuantities) {
 					this.form.controls.collected.reset(this.currentlyEdittedTask.likut.TeudaQuantity);
 				}
 
@@ -524,6 +524,15 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (productIndex < -1) {
 			this.virtualScroll.scrollToIndex(productIndex);
+
+			if (this._ss.CustomerInformation.LikutSearch === '1') {
+				const prod = this.productDisplay$.value[productIndex]
+				const likut = this._likut.likutOpened.find(opened => opened.ProductId === prod.product.ProductId)
+				if (likut) {
+					likut.LikutQty = likut.TeudaQuantity
+					this.checkboxState[likut.ProductId] = true;
+				}
+			}
 			return;
 		}
 
@@ -532,5 +541,25 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			direction: 'rtl',
 			panelClass: ['snack-bar'],
 		});
+	}
+
+	populateCheckboxState() {
+		if (!this._likut.isCheckerAgent) return
+		this.checkboxState = this._likut.likutOpened.reduce((p, c) => {
+			let isQuantityCollected = false;
+			if (this.worksInBothSinglesAndPackQuantity) {
+				isQuantityCollected = c.LikutQty === c.TeudaQuantity && c.LikutPackQty === c.TeudaPackQuantity;
+			}
+			if (this.worksInPackQuantity) {
+				isQuantityCollected = c.LikutPackQty === c.TeudaPackQuantity;
+			}
+			if (this.worksInSinglesQuantity) {
+				isQuantityCollected = c.LikutQty === c.TeudaQuantity;
+			}
+
+			p[c.ProductId] = isQuantityCollected;
+
+			return p;
+		}, {});
 	}
 }

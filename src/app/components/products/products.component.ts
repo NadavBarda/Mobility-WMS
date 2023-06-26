@@ -1008,7 +1008,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								//   price.it = price.toString().toLowerCase()
 								// }
 
-								// * hijacked filter to lower the loop counts
+								// * hijacked prices filter to lower the loop counts. morph productid to be lowercase
 								const relevantPrices = this._ss.AllProductsPricess.filter(prdprice => {
 									prdprice.it = prdprice.it.toString().toLowerCase();
 									return prdprice.ClientId == this._ss.OneClientInfo.ClientId;

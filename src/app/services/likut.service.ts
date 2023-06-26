@@ -4,12 +4,11 @@ import { LikutFromSql, LikutStatus } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
 
-export const LIKUT_ADMIN_TYPES = ['melaket', 'checker', 'checkerm', 'likutmanager'] as const;
-
-export const reportsPathnames = ['manage', 'manage-part', 'manage-not-fulfilled', 'manage-assignment'] as const;
+export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'checker', 'checkerm', 'likutmanager'] as const;
 
 export const userAdminToValue = {
 	isMelaketAgent: 'melaket',
+	isMelaketAgentAndCanGoOverQuantities: 'melaketm',
 	isCheckerAgent: 'checker',
 	isCheckerAndCanEdit: 'checkerm',
 	isLikutManager: 'likutmanager',
@@ -36,6 +35,7 @@ export class LikutService {
 
 	shouldSeeStatusCovering: Record<typeof userAdminToValue[keyof typeof userAdminToValue], LikutStatus> = {
 		melaket: '2',
+		melaketm: '2',
 		checker: '3',
 		checkerm: '3',
 		likutmanager: '0',
@@ -49,8 +49,15 @@ export class LikutService {
 
 	canSeeManageNotFulfilled = false;
 
+	canSeeDashboard = false;
+	
+	canSeeNoStatus = false;
+
 	get isMelaketAgent() {
 		return this.likutAdminTypes[userAdminToValue.isMelaketAgent];
+	}
+	get isMelaketAgentAndCanGoOverQuantities() {
+		return this.likutAdminTypes[userAdminToValue.isMelaketAgentAndCanGoOverQuantities];
 	}
 
 	get isCheckerAgent() {
@@ -123,6 +130,8 @@ export class LikutService {
 		likutUpdatedSuccess: 'משימות ליקוט עודכנו בהצלחה',
 		barcodeNotFound: ['ברקוד מוצר ', ' לא נמצא.'],
 		likutAssignment: 'שיוך ליקוטים',
+		dashboard: 'תמונת מצב',
+		cantFinishCheckAlert: 'לא כל הפריטים סומנו, אין אפשרות לסיים את הבדיקה'
 	};
 
 	private updateAdminType() {
@@ -168,5 +177,7 @@ export class LikutService {
 		this.canSeeManageCertainStatuses = reportsSplit.includes('1');
 		this.canSeeManageAndAssignLikut = reportsSplit.includes('2');
 		this.canSeeManageNotFulfilled = reportsSplit.includes('3');
+		this.canSeeDashboard = reportsSplit.includes('4');
+		this.canSeeNoStatus = reportsSplit.includes('5');
 	}
 }
