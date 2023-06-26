@@ -32,7 +32,7 @@ type TeudotStat = { all: number; orders: number; returns: number };
 	styleUrls: ['./clients.component.scss'],
 })
 export class ClientsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService, private _util: UtilService, private _alert: AlertService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService, private _util: UtilService, private _alert: AlertService) { }
 
 	form = this._fb.group({
 		ClientSearch: ['', Validators.required],
@@ -154,9 +154,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	location:
 		| string
 		| {
-				latitude: number;
-				longitude: number;
-		  } = '';
+			latitude: number;
+			longitude: number;
+		} = '';
 	position: GeolocationPosition | null = null;
 	toggle = false;
 	currentPositionUrl: SafeResourceUrl | null = null;
@@ -3143,6 +3143,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							this.AllProductsPricess = res.recordset;
 
+							// allproductspricessnew
+							// v_allproducts2comp
 							localStorage.setItem('AllProductsPricess', compress(JSON.stringify(this.AllProductsPricess)));
 
 							resolve();
@@ -3196,6 +3198,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							if (!res.recordset) return resolve();
 							this.SpecPriceSs = res.recordset;
 
+							// V_AllProducts2Comp
 							localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
 
 							resolve();
@@ -3213,14 +3216,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							if (!res.recordset) return resolve();
 
 							localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(res.recordset)));
-
-							this.Status = 'מעדכן מגוונים...';
-
 							resolve();
 						},
 					});
 			});
 
+			this.Status = 'מעדכן מגוונים...';
 			await new Promise<void>((resolve, reject) => {
 				this._ss
 					.GetMigvanFilterNew()
@@ -3246,7 +3247,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
 							localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
-
 							resolve();
 						},
 					});
@@ -3297,7 +3297,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
 
-							return resolve();
+							resolve();
 						},
 					});
 			});
@@ -3362,6 +3362,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						next: res => {
 							if (res !== 'ConnectionError' && res !== 'RequestError') {
 								localStorage.setItem('StockOriginal', compress(JSON.stringify(res.recordset)));
+								
 							}
 
 							resolve();
