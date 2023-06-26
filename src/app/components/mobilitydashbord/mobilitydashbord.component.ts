@@ -89,6 +89,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	isB2BPage = location.pathname.includes('B2B');
 	isAutoluxb2bDashboard = location.pathname.includes('mobilitydashbord-B2B-autolux');
+	isLikutManager = location.pathname.includes('likut')
 
 	hasTeudaProfitColumn = false;
 
@@ -133,7 +134,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this.Admin === 'true' ||
 			this._ss.CustomerInformation.AgentSeeDashboard === '1' ||
 			(this._ss.CustomerInformation.AgentSeeDashboard === '2' && this.Admin && this.Admin.includes('dashboard')) ||
-			(['b2bL', 'b2bLM'].includes(this.Admin) && this.isAutoluxb2bDashboard)
+			(['b2bL', 'b2bLM'].includes(this.Admin) && this.isAutoluxb2bDashboard || this.isLikutManager)
 		) {
 		} else {
 			this.router.navigate(['clients']);

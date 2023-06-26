@@ -65,6 +65,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	isManageSpecificStatuses = location.pathname.includes('-part');
 	isAssignmentOfLikut = location.pathname.includes('-assignment');
 	isNotFulfilled = location.pathname.includes('-not-fulfilled');
+	isNoStatus = location.pathname.includes('-no-status');
 
 	allTeudot: LikutFromSql[] = [];
 	allTeudotObject$: BehaviorSubject<Record<string, LikutFromSql[]>> = new BehaviorSubject({});
@@ -85,6 +86,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	showPackQuantity = this._ss.CustomerInformation.LikutType === '0' || this._ss.CustomerInformation.LikutType === '2';
 
 	teudaNumsToChangeStatus = [];
+
+	title = this._likut.text.manageLikutReportTitle;
 
 	@ViewChild('teudotTableNames') rightSideOfPopup: ElementRef<HTMLTableCellElement>;
 
@@ -120,6 +123,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				this.windowWidth = evt.currentTarget.innerWidth;
 			});
 
+			this.handleTitle();
 		window.scrollTo(0, 0);
 
 		await this.updateLikut();
@@ -129,6 +133,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 			this.minDate = new Date(val);
 		});
+
+
 
 		setTimeout(() => {
 			const [header, filterRow] = document.querySelectorAll('header, .filter-row');
@@ -562,5 +568,19 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				return p;
 			}, {}),
 		);
+	}
+
+	handleTitle(){
+		if (this.isManageSpecificStatuses){
+			this.title = this._likut.text.manageCertainStatusReportTitle 
+		}
+
+		if (this.isAssignmentOfLikut){
+			this.title = this._likut.text.likutAssignment
+		}
+
+		if (this.isNotFulfilled){
+			this.title = this._likut.text.manageNotFulfilled;
+		}
 	}
 }
