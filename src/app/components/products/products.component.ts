@@ -10,7 +10,7 @@ import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
 import { AllOrder, AllOrderOverwrites, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
-import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllProducts, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
@@ -20,6 +20,7 @@ import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { environment } from 'src/environments/environment';
+import { ProductInfoDialogComponent } from './product-info-dialog.component';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 @Component({
@@ -100,6 +101,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	SeeDateOrNumOfTimes = null;
 	ShowMainTeudaIcon = true;
 
+	warehouseStock: StockOriginal[] = [];
+
 	dis = 0;
 
 	AllProductsPricess;
@@ -120,7 +123,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	windowVisibilityObservable$: Observable<Event>;
 	windowVisibilitySubscription$: Subscription;
 
-	destory$ = new Subject<void>();
+	destroy$ = new Subject<void>();
 
 	AllOrder$;
 
@@ -259,7 +262,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange');
-		this.windowVisibilitySubscription$ = this.windowVisibilityObservable$.pipe(takeUntil(this.destory$)).subscribe(() => {
+		this.windowVisibilitySubscription$ = this.windowVisibilityObservable$.pipe(takeUntil(this.destroy$)).subscribe(() => {
 			const ls = localStorage.getItem('lastupdate');
 			if (ls === null) {
 				this.router.navigate(['home']);
@@ -649,7 +652,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				this.prices$ = this._ss
 					.GetAllPrices()
-					.pipe(takeUntil(this.destory$))
+					.pipe(takeUntil(this.destroy$))
 					.subscribe({
 						next: async (res: any) => {
 							if (this._ss.CustomerInformation.SkipRequest === '2') {
@@ -1553,8 +1556,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	ngOnDestroy() {
 		this._ss.performance = [];
 
-		this.destory$.next();
-		this.destory$.complete();
+		this.destroy$.next();
+		this.destroy$.complete();
 
 		this.cleanupOrFilterOrder();
 
@@ -2186,6 +2189,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	OpenSanen() {
 		this.showSortPopupSanen = true;
 
+		// TODO shouldnt be manipulated directly, needs to be separated into display array and logic array
+		// kept together, ex: [string, string, {object:string}, {object,string}]
+		// refactor
 		setTimeout(() => {
 			for (let x = 0; x < this.ItemRxtraSanenArray.length; x++) {
 				const element = document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1);
@@ -2212,6 +2218,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.AllProducts = [];
 		this.SaveSectionSearch = [];
 		this.FormReset();
+
+		// TODO shouldnt be manipulated directly, needs to be separated into display array and logic array
+		// kept together, ex: [string, string, {object:string}, {object,string}]
+		// refactor
 
 		let data = this.ItemRxtraSanenArray.find(ob => ob.ItemExtra1 === ItemExtra1);
 
@@ -2316,6 +2326,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		}
 
+		// TODO shouldnt be manipulated directly, needs to be separated into display array and logic array
+		// kept together, ex: [string, string, {object:string}, {object,string}]
+		// refactor
 		setTimeout(() => {
 			for (let x = 0; x < this.ItemRxtraSanenArray.length; x++) {
 				if (document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1) !== null) {
@@ -2915,10 +2928,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.SearchProducts();
 
-		this.Groups = [];
-		for (let x = 0; x < this.GroupsSearch.length; x++) {
-			this.Groups.push(this.GroupsSearch[x]);
-		}
+		this.Groups = [...this.GroupsSearch];
 
 		setTimeout(() => {
 			this.GeneralFunction();
@@ -4989,6 +4999,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}, 100);
 		}
 
+		this.handleCustChangeCssFocusInput(ProductId);
+
 		//PRODUCT IS IN LOWER CASE !!!!!!!!!
 		setTimeout(() => {
 			this._ss.GetHearotPerProduct(ProductId).subscribe(res => {
@@ -5014,6 +5026,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			});
 		}, 100);
+	}
+
+	handleCustChangeCssFocusInput(productid: string) {
+		setTimeout(() => {
+			const { CustChangeCss1 } = this._ss.CustomerInformation;
+			if (CustChangeCss1 !== '2' && CustChangeCss1 !== '3') return;
+
+			let element: HTMLElement | undefined;
+
+			if (CustChangeCss1 === '2') {
+				element = document.getElementById(`Yehidot${productid}`);
+			}
+			if (CustChangeCss1 === '3') {
+				element = document.getElementById(`Arizot${productid}`);
+			}
+
+			if (element) {
+				element.focus();
+			}
+
+			this.GeneralFunction();
+		}, 500);
 	}
 
 	// BackToProductsAll() {
@@ -5238,241 +5272,30 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	SectionSearchClear() {
-		this.Groups = this.GroupsSearch;
+		this.Groups = [...this.GroupsSearch];
 		this.form.controls['SectionSearch'].reset();
 	}
-
-	//TODO refactor this mess of a function
 
 	SearchSection() {
 		window.scrollTo(0, 0);
 
-		this.Groups = [];
+		const sectionSearchValue = this.form.controls.SectionSearch.value?.toLowerCase?.();
 
-		if (this.form.controls['SectionSearch'].value === '' || this.form.controls['SectionSearch'].value.length === 0) {
-			for (let x = 0; x < this.GroupsSearch.length; x++) {
-				this.Groups.push(this.GroupsSearch[x]);
-			}
-		}
-		if (this.form.controls['SectionSearch'].value.length === 1) {
-			for (let x = 0; x < this.GroupsSearch.length; x++) {
-				if (
-					this.GroupsSearch[x].GroupName.toString().slice(0, 1) === this.form.controls['SectionSearch'].value.toString().slice(0, 1) ||
-					this.GroupsSearch[x].GroupId.toString().slice(0, 1) === this.form.controls['SectionSearch'].value.toString().slice(0, 1)
-				) {
-					this.Groups.push(this.GroupsSearch[x]);
-					if (this.Groups.length === 30) {
-						break;
-					}
-				}
-			}
-		}
-		if (this.form.controls['SectionSearch'].value.length === 2) {
-			for (let x = 0; x < this.GroupsSearch.length; x++) {
-				if (
-					this.GroupsSearch[x].GroupName.toString().slice(0, 2) === this.form.controls['SectionSearch'].value.toString().slice(0, 2) ||
-					this.GroupsSearch[x].GroupId.toString().slice(0, 2) === this.form.controls['SectionSearch'].value.toString().slice(0, 2)
-				) {
-					this.Groups.push(this.GroupsSearch[x]);
-					if (this.Groups.length === 30) {
-						break;
-					}
-				}
-			}
-		}
-		if (this.form.controls['SectionSearch'].value.length === 3) {
-			for (let x = 0; x < this.GroupsSearch.length; x++) {
-				if (
-					this.GroupsSearch[x].GroupName.toString().slice(0, 3) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(1, 4) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(2, 5) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(3, 6) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(4, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(5, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(6, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(7, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(8, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(9, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(10, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(11, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(12, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(13, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(14, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(15, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(16, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupName.toString().slice(17, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 3) ||
-					this.GroupsSearch[x].GroupId.toString().slice(0, 3) === this.form.controls['SectionSearch'].value.toString().slice(0, 3)
-				) {
-					this.Groups.push(this.GroupsSearch[x]);
-					if (this.Groups.length === 30) {
-						break;
-					}
-				}
-			}
-		}
-		if (this.form.controls['SectionSearch'].value.length === 4) {
-			for (let x = 0; x < this.GroupsSearch.length; x++) {
-				if (
-					this.GroupsSearch[x].GroupName.toString().slice(0, 4) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(1, 4) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(2, 6) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(3, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(4, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(5, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(6, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(7, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(8, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(9, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(10, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(11, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(12, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(13, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(14, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(15, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupName.toString().slice(16, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 4) ||
-					this.GroupsSearch[x].GroupId.toString().slice(0, 4) === this.form.controls['SectionSearch'].value.toString().slice(0, 4)
-				) {
-					this.Groups.push(this.GroupsSearch[x]);
-					if (this.Groups.length === 30) {
-						break;
-					}
-				}
-			}
-		}
-		if (this.form.controls['SectionSearch'].value.length === 5) {
-			for (let x = 0; x < this.GroupsSearch.length; x++) {
-				if (
-					this.GroupsSearch[x].GroupName.toString().slice(0, 5) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupName.toString().slice(1, 6) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupName.toString().slice(2, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupName.toString().slice(3, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupName.toString().slice(4, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupName.toString().slice(5, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupName.toString().slice(6, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupName.toString().slice(7, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupName.toString().slice(8, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupName.toString().slice(9, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupName.toString().slice(10, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupName.toString().slice(11, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupName.toString().slice(12, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupName.toString().slice(13, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupName.toString().slice(14, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupName.toString().slice(15, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 5) ||
-					this.GroupsSearch[x].GroupId.toString().slice(0, 5) === this.form.controls['SectionSearch'].value.toString().slice(0, 5)
-				) {
-					this.Groups.push(this.GroupsSearch[x]);
-					if (this.Groups.length === 30) {
-						break;
-					}
-				}
-			}
-		}
-		if (this.form.controls['SectionSearch'].value.length === 6) {
-			for (let x = 0; x < this.GroupsSearch.length; x++) {
-				if (
-					this.GroupsSearch[x].GroupName.toString().slice(0, 6) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-					this.GroupsSearch[x].GroupName.toString().slice(1, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-					this.GroupsSearch[x].GroupName.toString().slice(2, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-					this.GroupsSearch[x].GroupName.toString().slice(3, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-					this.GroupsSearch[x].GroupName.toString().slice(4, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-					this.GroupsSearch[x].GroupName.toString().slice(5, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-					this.GroupsSearch[x].GroupName.toString().slice(6, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-					this.GroupsSearch[x].GroupName.toString().slice(7, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-					this.GroupsSearch[x].GroupName.toString().slice(8, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-					this.GroupsSearch[x].GroupName.toString().slice(9, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-					this.GroupsSearch[x].GroupName.toString().slice(10, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-					this.GroupsSearch[x].GroupName.toString().slice(11, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-					this.GroupsSearch[x].GroupName.toString().slice(12, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-					this.GroupsSearch[x].GroupName.toString().slice(13, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-					this.GroupsSearch[x].GroupName.toString().slice(14, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 6) ||
-					this.GroupsSearch[x].GroupId.toString().slice(0, 6) === this.form.controls['SectionSearch'].value.toString().slice(0, 6)
-				) {
-					this.Groups.push(this.GroupsSearch[x]);
-					if (this.Groups.length === 30) {
-						break;
-					}
-				}
-			}
-		}
-		if (this.form.controls['SectionSearch'].value.length === 7) {
-			for (let x = 0; x < this.GroupsSearch.length; x++) {
-				if (
-					this.GroupsSearch[x].GroupName.toString().slice(0, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-					this.GroupsSearch[x].GroupName.toString().slice(1, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-					this.GroupsSearch[x].GroupName.toString().slice(2, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-					this.GroupsSearch[x].GroupName.toString().slice(3, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-					this.GroupsSearch[x].GroupName.toString().slice(4, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-					this.GroupsSearch[x].GroupName.toString().slice(5, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-					this.GroupsSearch[x].GroupName.toString().slice(6, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-					this.GroupsSearch[x].GroupName.toString().slice(7, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-					this.GroupsSearch[x].GroupName.toString().slice(8, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-					this.GroupsSearch[x].GroupName.toString().slice(9, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-					this.GroupsSearch[x].GroupName.toString().slice(10, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-					this.GroupsSearch[x].GroupName.toString().slice(11, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-					this.GroupsSearch[x].GroupName.toString().slice(12, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-					this.GroupsSearch[x].GroupName.toString().slice(13, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 7) ||
-					this.GroupsSearch[x].GroupId.toString().slice(0, 7) === this.form.controls['SectionSearch'].value.toString().slice(0, 7)
-				) {
-					this.Groups.push(this.GroupsSearch[x]);
-					if (this.Groups.length === 30) {
-						break;
-					}
-				}
-			}
-		}
-		if (this.form.controls['SectionSearch'].value.length === 8) {
-			for (let x = 0; x < this.GroupsSearch.length; x++) {
-				if (
-					this.GroupsSearch[x].GroupName.toString().slice(0, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-					this.GroupsSearch[x].GroupName.toString().slice(1, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-					this.GroupsSearch[x].GroupName.toString().slice(2, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-					this.GroupsSearch[x].GroupName.toString().slice(3, 11) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-					this.GroupsSearch[x].GroupName.toString().slice(4, 12) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-					this.GroupsSearch[x].GroupName.toString().slice(5, 13) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-					this.GroupsSearch[x].GroupName.toString().slice(6, 14) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-					this.GroupsSearch[x].GroupName.toString().slice(7, 15) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-					this.GroupsSearch[x].GroupName.toString().slice(8, 16) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-					this.GroupsSearch[x].GroupName.toString().slice(9, 17) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-					this.GroupsSearch[x].GroupName.toString().slice(10, 18) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-					this.GroupsSearch[x].GroupName.toString().slice(11, 19) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-					this.GroupsSearch[x].GroupName.toString().slice(12, 20) === this.form.controls['SectionSearch'].value.toString().slice(0, 8) ||
-					this.GroupsSearch[x].GroupId.toString().slice(0, 8) === this.form.controls['SectionSearch'].value.toString().slice(0, 8)
-				) {
-					this.Groups.push(this.GroupsSearch[x]);
-					if (this.Groups.length === 30) {
-						break;
-					}
-				}
-			}
-		}
-		if (this.form.controls['SectionSearch'].value.length === 9) {
-			for (let x = 0; x < this.GroupsSearch.length; x++) {
-				if (
-					this.GroupsSearch[x].GroupName.toString().slice(0, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 9) ||
-					this.GroupsSearch[x].GroupId.toString().slice(0, 9) === this.form.controls['SectionSearch'].value.toString().slice(0, 9)
-				) {
-					this.Groups.push(this.GroupsSearch[x]);
-					if (this.Groups.length === 30) {
-						break;
-					}
-				}
-			}
-		}
-		if (this.form.controls['SectionSearch'].value.length === 10) {
-			for (let x = 0; x < this.GroupsSearch.length; x++) {
-				if (
-					this.GroupsSearch[x].GroupName.toString().slice(0, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 10) ||
-					this.GroupsSearch[x].GroupId.toString().slice(0, 10) === this.form.controls['SectionSearch'].value.toString().slice(0, 10)
-				) {
-					this.Groups.push(this.GroupsSearch[x]);
-					if (this.Groups.length === 30) {
-						break;
-					}
-				}
-			}
+		if (!sectionSearchValue) {
+			this.Groups = [...this.GroupsSearch];
+			return;
 		}
 
-		//-------------------->
+		if (sectionSearchValue.length <= 2) {
+			this.Groups = this.GroupsSearch.filter(
+				grp =>
+					grp.GroupName.slice(0, sectionSearchValue.length) === sectionSearchValue.slice(0, sectionSearchValue.length) ||
+					grp.GroupId.slice(0, sectionSearchValue.length) === sectionSearchValue.slice(0, sectionSearchValue.length),
+			);
+			return;
+		}
+
+		this.Groups = this.GroupsSearch.filter(grp => grp.GroupName.indexOf(sectionSearchValue) > -1 || grp.GroupId.indexOf(sectionSearchValue) > -1);
 	}
 
 	handleGroupDiscountsClientAndCompanyFilter() {
@@ -5937,7 +5760,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.markProductsAsPartOfSpecial();
 		}
 
+		if (this._ss.CustomerInformation.GetOriginalStock === '1') {
+			const stockOriginal = localStorage.getItem('StockOriginal');
+
+			if (stockOriginal) {
+				this.handleSetupOriginalStock(stockOriginal);
+			}
+		}
+
 		this.GeneralFunction();
+	}
+
+	handleSetupOriginalStock(stockOriginal: string) {
+		const productsSet = new Set(this.AllProductsSearch.map(prod => prod.ProductId));
+		const stock: StockOriginal[] = JSON.parse(decompress(stockOriginal));
+
+		if (stock.length) {
+			const filteredStock = stock.filter(stock => productsSet.has(stock.StockItemCode));
+
+			if (filteredStock.length) {
+				this.warehouseStock = filteredStock;
+			}
+		}
 	}
 
 	markProductsWithClearerProperties() {
@@ -6620,25 +6464,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			},
 		});
 	}
-}
 
-@Component({
-	selector: 'app-product-info-dialog',
-	templateUrl: 'product-info-dialog.component.html',
-	styleUrls: ['./products.component.scss'],
-})
-export class ProductInfoDialogComponent {
-	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
+	shouldStockPopupShow = false;
+	stockArrayToShow = [];
+	mlayPopupProductName = '';
 
-	reverseProductExtraInfoOrder = this._ss.CustomerInformation.ProductExtraInfoOrder === '1';
+	openMlayPopup(product: Product) {
+		if (this._ss.CustomerInformation.GetOriginalStock !== '1') return;
+		this.mlayPopupProductName = product.Product_Name;
 
-	constructor(public dialogRef: MatDialogRef<ProductInfoDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any, public _ss: StoreService) {
-		setTimeout(() => {
-			this.data.loadingComments = false;
-		}, 2000);
-	}
+		this.stockArrayToShow = [...this.warehouseStock]
+			.filter(stock => stock.StockItemCode.toLowerCase() === product.ProductId.toLowerCase())
+			.sort((a, b) => (b.StockOpen || b.Stock) - (a.StockOpen || a.Stock));
 
-	onNoClick(): void {
-		this.dialogRef.close();
+		if (this.stockArrayToShow.length < 2) return;
+
+		this.shouldStockPopupShow = true;
 	}
 }

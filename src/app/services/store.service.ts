@@ -90,7 +90,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V635.8';
+	VersionNumber = 'V635.9';
 
 	SaveTeudotDohot = null;
 
@@ -132,7 +132,6 @@ export class StoreService {
 	// V_AllProducts2Comp
 	// go to only if offline
 	AllProductsInfo = null;
-
 
 	AllProductsPricess = null;
 	ProductCompany = null;
@@ -1259,6 +1258,10 @@ export class StoreService {
 		return this.get<LikutFromSql>(`mobil/likut/get-for-not-fulfilled`);
 	}
 
+	getAllLikutNoStatus() {
+		return this.get<LikutFromSql>(`mobil/likut/get-no-status-and-date`);
+	}
+
 	patchTeudaForLikut(body: LikutPatchBody) {
 		return this.patch(`mobil/likut`, body);
 	}
@@ -1279,6 +1282,10 @@ export class StoreService {
 
 	assignTeuda(teudanum: string, melaketid: string) {
 		return this.patch<LikutFromSql>('mobil/likut/assign', { TeudaNum: teudanum, AssignedTo: melaketid });
+	}
+
+	assignStatusFromNull(TeudaNum: string[]) {
+		return this.patch<LikutFromSql>('mobil/likut/assign-status', { TeudaNum });
 	}
 
 	//=====================================================================================================================================================================================================================================================================>

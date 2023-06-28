@@ -208,6 +208,10 @@ const routes: Routes = [
 				path: 'manage-not-fulfilled',
 				component: LikutReportsComponent,
 			},
+			{
+				path: 'manage-no-status',
+				component: LikutReportsComponent,
+			},
 		],
 	},
 

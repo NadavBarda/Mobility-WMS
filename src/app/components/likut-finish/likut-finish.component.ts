@@ -67,7 +67,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			return history.back();
 		}
 
-		this.totalLikut = this._likut.likutOpened.reduce((p, c) => p + c.LikutQty, 0);
+		this.totalLikut = this._likut.likutOpened.reduce((p, c) => p + +c.LikutQty + +c.LikutPackQty, 0);
 
 		this._likut.refreshAllAdminTypes();
 
