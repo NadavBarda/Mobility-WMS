@@ -18,7 +18,9 @@ export const userAdminToValue = {
 	providedIn: 'root',
 })
 export class LikutService {
-	constructor(private _ss: StoreService) {}
+	constructor(private _ss: StoreService) {
+		this.handleLikutInit();
+	}
 	likutOpened: LikutFromSql[] = [];
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
