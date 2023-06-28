@@ -19,8 +19,7 @@ export const userAdminToValue = {
 })
 export class LikutService {
 	constructor(private _ss: StoreService) {
-		this.refreshAllAdminTypes();
-		this.handleSetupCanSeeReportsBasedOnCustomerInformation();
+		this.handleLikutInit();
 	}
 	likutOpened: LikutFromSql[] = [];
 
@@ -33,14 +32,6 @@ export class LikutService {
 		return p;
 	}, {} as Record<typeof LIKUT_ADMIN_TYPES[number], boolean>);
 
-	shouldSeeStatusCovering: Record<typeof userAdminToValue[keyof typeof userAdminToValue], LikutStatus> = {
-		melaket: '2',
-		melaketm: '2',
-		checker: '3',
-		checkerm: '3',
-		likutmanager: '0',
-	};
-
 	canSeeManageOrder = false;
 
 	canSeeManageCertainStatuses = false;
@@ -50,7 +41,7 @@ export class LikutService {
 	canSeeManageNotFulfilled = false;
 
 	canSeeDashboard = false;
-	
+
 	canSeeNoStatus = false;
 
 	get isMelaketAgent() {
@@ -131,7 +122,8 @@ export class LikutService {
 		barcodeNotFound: ['ברקוד מוצר ', ' לא נמצא.'],
 		likutAssignment: 'שיוך ליקוטים',
 		dashboard: 'תמונת מצב',
-		cantFinishCheckAlert: 'לא כל הפריטים סומנו, אין אפשרות לסיים את הבדיקה'
+		manageNoStatus: 'הזמנות לליקוט',
+		cantFinishCheckAlert: 'לא כל הפריטים סומנו, אין אפשרות לסיים את הבדיקה',
 	};
 
 	private updateAdminType() {
@@ -149,6 +141,7 @@ export class LikutService {
 	}
 
 	private isAdminLowerCase(value: typeof LIKUT_ADMIN_TYPES[number]) {
+		// 'melaketM' includes both melaket AND melaketm
 		return this.Admin.toLowerCase().includes(value);
 	}
 
@@ -179,5 +172,10 @@ export class LikutService {
 		this.canSeeManageNotFulfilled = reportsSplit.includes('3');
 		this.canSeeDashboard = reportsSplit.includes('4');
 		this.canSeeNoStatus = reportsSplit.includes('5');
+	}
+
+	handleLikutInit() {
+		this.refreshAllAdminTypes();
+		this.handleSetupCanSeeReportsBasedOnCustomerInformation();
 	}
 }

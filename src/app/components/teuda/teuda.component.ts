@@ -149,7 +149,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	clientHasEmail = '';
 	isEmailPickPopupOpen = false;
 
-	windowWidth;
+	windowWidth = innerWidth;
 
 	// logic comes from CustomerInformation.UnBlockQty
 	// this.handleUnBlockQty()
@@ -1224,7 +1224,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TeudaStatus = '';
 						order.PrintStatus = '';
 						order.EmailStatus = '';
-						order.CustEmail = this.form.controls['Email'].value;
+						order.CustEmail = this.form.controls.emailRadio.value ? this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail : this.form.controls['Email'].value;
 						order.TeudaNumDupFrom = '';
 						order.TuedaErpDocNum = '';
 						order.TeuddaErpErrMessage = '';

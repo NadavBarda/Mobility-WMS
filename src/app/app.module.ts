@@ -9,7 +9,8 @@ import { ClientcardComponent } from './components/clientcard/clientcard.componen
 import { ClientsComponent } from './components/clients/clients.component';
 import { ClienthovotComponent } from './components/clienthovot/clienthovot.component';
 import { ClientteudotComponent } from './components/clientteudot/clientteudot.component';
-import { ProductsComponent, ProductInfoDialogComponent } from './components/products/products.component';
+import { ProductsComponent } from './components/products/products.component';
+import { ProductInfoDialogComponent } from './components/products/product-info-dialog.component';
 import { TeudaComponent } from './components/teuda/teuda.component';
 import { ClientteudoteachComponent } from './components/clientteudoteach/clientteudoteach.component';
 import { ClienthovoteachComponent } from './components/clienthovoteach/clienthovoteach.component';
@@ -225,11 +226,11 @@ import { LikutReportsComponent } from './components/likut-reports/likut-reports.
 		LoadingComponent,
 		IsAlertActivePipe,
 		AlertDialogComponent,
-  LikutClientsComponent,
-  LikutTextPipe,
-  LikutTaskComponent,
-  LikutFinishComponent,
-  LikutReportsComponent
+		LikutClientsComponent,
+		LikutTextPipe,
+		LikutTaskComponent,
+		LikutFinishComponent,
+		LikutReportsComponent,
 	],
 	imports: [
 		BrowserModule,

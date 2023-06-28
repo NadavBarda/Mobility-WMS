@@ -50,6 +50,9 @@
 				<ng-container *ngIf="openedLikut[0].CheckerRemark">
 					<p><span style="font-weight: 700">הערת בודק:</span> {{ openedLikut[0].CheckerRemark }}.</p>
 				</ng-container>
+				<ng-container *ngIf="showLikutExtra1">
+					<p><span style="font-weight: 700">הערה:</span> {{ openedLikut[0].LikutExtra1 }}.</p>
+				</ng-container>
 			</div>
 			<div class="product-detail-popup popup__content">
 				<div class="popup__close" (click)="handleChangeLikutPopup('close')" style="width: 30px; height: 30px; background-color: black"></div>
@@ -112,14 +115,18 @@
 							<section class="sticky-headers">
 								<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')', 'min-width': isAssignmentOfLikut ? 'initial' : null }" cellspacing="0">
 									<thead class="report-table__table-head" #thead>
-										<tr style="min-height:53px">
-											<th class="report-table__table-head-name" style="width:60px">{{ _likut.text.manageLikutReportTableHeaders[0] }}</th>
+										<tr style="min-height: 53px">
+											<th class="report-table__table-head-name" style="width: 60px">{{ _likut.text.manageLikutReportTableHeaders[0] }}</th>
 											<th class="report-table__table-head-code">{{ _likut.text.manageLikutReportTableHeaders[1] }}</th>
 											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut">{{ _likut.text.manageLikutReportTableHeaders[2] }}</th>
 											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut">{{ _likut.text.manageLikutReportTableHeaders[3] }}</th>
-											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut">{{ _likut.text.manageLikutReportTableHeaders[4] }}</th>
-											<th class="report-table__table-head-quantity" style="width: 60px">{{ _likut.text.manageLikutReportTableHeaders[5] }}</th>
-											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut">{{ _likut.text.manageLikutReportTableHeaders[6] }}</th>
+											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ _likut.text.manageLikutReportTableHeaders[4] }}</th>
+											<th class="report-table__table-head-quantity" style="width: 60px" *ngIf="isNoStatus">{{ _likut.text.manageLikutReportTableHeaders[4] }}</th>
+											<th class="report-table__table-head-quantity" style="width: 60px" *ngIf="!isNoStatus">{{ _likut.text.manageLikutReportTableHeaders[5] }}</th>
+											<th class="report-table__table-head-quantity" *ngIf="isNoStatus">
+												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup()">{{ _likut.text.manageLikutReportTableHeaders[5] }}</button>
+											</th>
+											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ _likut.text.manageLikutReportTableHeaders[6] }}</th>
 											<th class="report-table__table-head-quantity" *ngIf="isManageSpecificStatuses">
 												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup()">{{ _likut.text.manageLikutReportTableHeaders[7] }}</button>
 											</th>
@@ -135,13 +142,15 @@
 												{{ t.TeudaNum }}
 											</td>
 											<td class="report-table__table-body-name clickable client-name" (click)="openClientCardPopup(t)">{{ t.Client_Name }}</td>
-											<td class="report-table__table-body-quantity" *ngIf="!isAssignmentOfLikut">{{ t.User_Name }}</td>
-											<td class="report-table__table-body-quantity" dir="ltr" *ngIf="!isAssignmentOfLikut">{{ t.LikutDate | date : 'dd/MM/yy' : 'GMT' }}</td>
-											<td class="report-table__table-body-quantity" dir="ltr" *ngIf="!isAssignmentOfLikut">{{ t.LikutDate | date : 'HH:mm' : 'GMT' }}</td>
+											<td class="report-table__table-body-quantity" *ngIf="isNoStatus">{{ t.TeudaCreateDate | date : 'dd/MM/yy' : 'GMT' }}</td>
+											<td class="report-table__table-body-quantity" *ngIf="isNoStatus">{{ t.TeudaSupplyDate | date : 'dd/MM/yy' : 'GMT' }}</td>
+											<td class="report-table__table-body-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ t.User_Name }}</td>
+											<td class="report-table__table-body-quantity" dir="ltr" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ t.LikutDate | date : 'dd/MM/yy' : 'GMT' }}</td>
+											<td class="report-table__table-body-quantity" dir="ltr" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ t.LikutDate | date : 'HH:mm' : 'GMT' }}</td>
 											<td class="report-table__table-body-quantity" style="width: 60px">{{ t.TotalLines }}</td>
-											<td class="report-table__table-body-quantity" *ngIf="!isAssignmentOfLikut">{{ t.LikutStatus | likutText }}</td>
+											<td class="report-table__table-body-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ t.LikutStatus | likutText }}</td>
 
-											<td class="report-table__table-body-quantity" *ngIf="isManageSpecificStatuses">
+											<td class="report-table__table-body-quantity" *ngIf="isManageSpecificStatuses || isNoStatus">
 												<mat-checkbox color="primary" [(ngModel)]="checkboxState[t.TeudaNum]"></mat-checkbox>
 											</td>
 											<td class="report-table__table-body-quantity" *ngIf="isAssignmentOfLikut" style="width: 60px">
@@ -195,34 +204,36 @@
 						</div>
 					</div>
 
-					<div class="report-table-popup__box">
-						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-							<span class="report-table-popup__content-title">מלקטים</span>
+					<ng-container *ngIf="!isNoStatus">
+						<div class="report-table-popup__box">
+							<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+								<span class="report-table-popup__content-title">מלקטים</span>
+							</div>
+							<div style="float: right; height: 75px">
+								<form [formGroup]="form" style="width: 150px">
+									<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
+										<mat-select formControlName="Agent" multiple>
+											<mat-option *ngFor="let a of agentsToFilter" [value]="a">{{ a }}</mat-option>
+										</mat-select>
+									</mat-form-field>
+								</form>
+							</div>
 						</div>
-						<div style="float: right; height: 75px">
-							<form [formGroup]="form" style="width: 150px">
-								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
-									<mat-select formControlName="Agent" multiple>
-										<mat-option *ngFor="let a of agentsToFilter" [value]="a">{{ a }}</mat-option>
-									</mat-select>
-								</mat-form-field>
-							</form>
+						<div class="report-table-popup__box">
+							<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+								<span class="report-table-popup__content-title">סטטוס</span>
+							</div>
+							<div style="float: right; height: 75px">
+								<form [formGroup]="form" style="width: 150px">
+									<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
+										<mat-select formControlName="Status" multiple>
+											<mat-option *ngFor="let s of statusesToFilter" [value]="s">{{ s | likutText }}</mat-option>
+										</mat-select>
+									</mat-form-field>
+								</form>
+							</div>
 						</div>
-					</div>
-					<div class="report-table-popup__box">
-						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-							<span class="report-table-popup__content-title">סטטוס</span>
-						</div>
-						<div style="float: right; height: 75px">
-							<form [formGroup]="form" style="width: 150px">
-								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
-									<mat-select formControlName="Status" multiple>
-										<mat-option *ngFor="let s of statusesToFilter" [value]="s">{{ s | likutText }}</mat-option>
-									</mat-select>
-								</mat-form-field>
-							</form>
-						</div>
-					</div>
+					</ng-container>
 				</div>
 				<div class="report-table-popup__button-wrapper">
 					<button class="report-table-popup__button" [attr.disabled]="dateInvalid ? true : null" [ngClass]="{ darken: dateInvalid }" (click)="handleAdvancedSearch()">הצג תוצאות</button>
