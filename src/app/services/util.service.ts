@@ -5,7 +5,7 @@ import { StoreService } from '../services/store.service';
 export type returnDateFormattedOptions = { isTrueISO?: boolean; onlyTime?: boolean };
 
 export enum Time {
-	minuteInMilliseconds = 60000,
+	minuteInMilliseconds = 60000, // 1000 * 60
 	hour = minuteInMilliseconds * 60,
 }
 
@@ -50,23 +50,19 @@ export class UtilService {
 		return str.replace(/[&%,"\/\\<>=*]/g, '');
 	}
 
+	// generate unique password PIN, with agent, company, custnum, action, and date - as seeds
 	async getPasswordPIN(AgentID: string, CompanyNumber: string, company: number, action: number, length = 4): Promise<string> {
-		// Convert date to UTC YYYYMMDD format
-		const dateStr = new Date().toISOString().slice(0, 10);
-
-		// Combine variables into a single string
-		const inputStr = AgentID + CompanyNumber + company.toString() + dateStr + action;
+		const inputStr = AgentID + CompanyNumber + company.toString() + new Date().toISOString().slice(0, 10) + action;
 
 		// Calculate a hash value using SHA-256 algorithm
 		const msgUint8 = new TextEncoder().encode(inputStr);
+		// only in https. direct memory manipulation, always gotta be careful
 		const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
 		const hashArray = Array.from(new Uint8Array(hashBuffer));
 		const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 
-		// Extract first 4 digits from the hash value
 		const pin = parseInt(hashHex.slice(0, length), 16);
 
-		// Return the pin as a string with leading zeros
 		return pin.toString().padStart(6, '0');
 	}
 
@@ -80,7 +76,7 @@ export class UtilService {
 			throw Error('invalid date was supplied');
 		}
 
-		return new Date(new Date(date).getTime() - new Date().getTimezoneOffset() * 60 * 1000);
+		return new Date(new Date(date).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 	}
 
 	returnDateFormatted(

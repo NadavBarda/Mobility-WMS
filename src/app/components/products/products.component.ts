@@ -207,7 +207,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	isAlternativeColors = false;
 	isAlternativeShowProduct = this._ss.CustomerInformation.ShowProduct && ['7', '8', '9', '10'].includes(this._ss.CustomerInformation.ShowProduct);
 	smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
-	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 253.97 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 251.99 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	inlineUnder768Size = this.alternativeInlineView ? 150 : 288;
 	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74 && this._ss.DocType !== 174);
@@ -393,6 +393,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (this.isCatalogAgent) {
 			this.productType = 'small';
+		}
+
+		if (this._ss.CustomerInformation.GetOriginalStock === '1') {
+			try {
+				this.ExtraMlayClient = true;
+				this.warehouseStock = await this.updateOriginalStock();
+			} catch (error) {}
+			this.ExtraMlayClient = false;
 		}
 
 		this.SeeDateOrNumOfTimes = localStorage.getItem('SeeDateOrNumOfTimes') ?? this.SeeDateOrNumOfTimes;
@@ -5092,7 +5100,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.AllProducts = [];
 
-		const productSearchValue: string = this.form.controls['ProductSearch'].value.toLowerCase();
+		const productSearchValue: string = this.form.controls.ProductSearch.value?.toLowerCase?.();
 		const productSearchValueLength = productSearchValue.length;
 
 		const rankExactSearchResult = this.rankExactSearchResult;
@@ -5186,6 +5194,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 			this.AllProducts = [...prioritizeResultArray, ...this.AllProducts];
 
+			if (this._ss.CustomerInformation.SearchLogic === '3') {
+				this.filterNonExactMatches(productSearchValue, val, val2);
+			}
+
 			return;
 		}
 
@@ -5268,7 +5280,43 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 
 			this.AllProducts = [...prioritizeResultArray, ...this.AllProducts];
+
+			if (this._ss.CustomerInformation.SearchLogic === '3') {
+				this.filterNonExactMatches(productSearchValue, val, 'Product_Name', 'Product_NameFilterd', 'ProductId', 'ProductIdFilterd', 'ItemBarcode', 'ItemExtra1');
+			}
 		}
+	}
+
+	filterNonExactMatches(searchValue: string, value: string, ...args: string[]) {
+		const split = searchValue.split(' ');
+
+		if (args.length) {
+			this.AllProducts = this.AllProducts.filter(prod => {
+				let counter = 0;
+
+				for (const substring of split) {
+					const anyMatch = args.some(property => prod[property] && prod[property].indexOf(substring) > -1);
+					if (anyMatch) {
+						counter++;
+					}
+				}
+
+				return counter >= split.length;
+			});
+			return;
+		}
+
+		this.AllProducts = this.AllProducts.filter(prod => {
+			let counter = 0;
+
+			for (const substring of split) {
+				if (prod[value] && prod[value].indexOf(substring) > -1) {
+					counter++;
+				}
+			}
+
+			return counter === split.length;
+		});
 	}
 
 	SectionSearchClear() {
@@ -6477,8 +6525,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			.filter(stock => stock.StockItemCode.toLowerCase() === product.ProductId.toLowerCase())
 			.sort((a, b) => (b.StockOpen || b.Stock) - (a.StockOpen || a.Stock));
 
-		if (this.stockArrayToShow.length < 2) return;
+		if (!this.stockArrayToShow.length) return;
 
 		this.shouldStockPopupShow = true;
+	}
+
+	async updateOriginalStock() {
+		return new Promise<StockOriginal[]>((resolve, reject) => {
+			this._ss
+				.getStockFromStockTable()
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') return reject();
+						resolve(res.recordset);
+					},
+					error: () => {
+						reject();
+					},
+				});
+		});
 	}
 }

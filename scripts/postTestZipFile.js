@@ -14,12 +14,13 @@ const i = setInterval(() => {
 const postRequestPassword = process.env.GUY_SERVER_PASSWORD || process.env.PASS;
 
 if (!postRequestPassword) {
+	clearIntervalAndCleanOutput();
 	throw new Error('No password detected in environment variables');
 }
 
 const options = {
 	method: 'POST',
-	url: 'https://webclient.mobilityltd.net:3000/mobil/get-test-version?pass=' + process.env.GUY_SERVER_PASSWORD,
+	url: 'https://webclient.mobilityltd.net:3000/mobil/get-test-version?pass=' + postRequestPassword,
 	headers: {},
 	formData: {
 		'': {
@@ -33,9 +34,7 @@ const options = {
 	rejectUnauthorized: false,
 };
 request(options, function (error, response) {
-	clearInterval(i);
-	process.stdout.clearLine();
-	process.stdout.cursorTo(0);
+	clearIntervalAndCleanOutput();
 	if (error) {
 		console.log(error);
 		throw new Error(error.name);
@@ -48,3 +47,9 @@ request(options, function (error, response) {
 	process.stdout.write('Updated test app successfully!\n');
 	process.exit(0);
 });
+
+function clearIntervalAndCleanOutput() {
+	clearInterval(i);
+	process.stdout.clearLine();
+	process.stdout.cursorTo(0);
+}

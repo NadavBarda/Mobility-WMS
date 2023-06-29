@@ -366,7 +366,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		let doesClientHaveEmail = !!this._ss.OneClientInfo.CustEMail || !!this._ss.OneClientInfo.CustEmail || false;
+		const doesClientHaveEmail = !!this._ss.OneClientInfo.CustEMail || !!this._ss.OneClientInfo.CustEmail || false;
 
 		if (doesClientHaveEmail) {
 			this.clientHasEmail = this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail;
@@ -1224,7 +1224,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TeudaStatus = '';
 						order.PrintStatus = '';
 						order.EmailStatus = '';
-						order.CustEmail = this.form.controls.emailRadio.value ? this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail : this.form.controls['Email'].value;
+						order.CustEmail = this.form.controls['Email'].value;
 						order.TeudaNumDupFrom = '';
 						order.TuedaErpDocNum = '';
 						order.TeuddaErpErrMessage = '';
@@ -1247,6 +1247,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TeudaCompany = this._ss.OneClientInfo.company;
 						order.Tve = this._ss.VersionNumber;
 						order.Sent = 'Regular';
+
+						if (this._ss.CustomerInformation.CanSendEmail.includes('3')){
+							order.CustEmail = this.form.controls.emailRadio.value ? this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail : this.form.controls.Email.value || '';
+						}
 
 						if (this._ss.CustomerInformation.SeeDeliveryOptions === 1) {
 							order.TeudaDeliveryAddr = this.SupplyAdressTeuda;
