@@ -395,6 +395,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.productType = 'small';
 		}
 
+		if (this._ss.CustomerInformation.GetOriginalStock === '1') {
+			try {
+				this.ExtraMlayClient = true;
+				this.warehouseStock = await this.updateOriginalStock();
+			} catch (error) {
+
+			}
+			this.ExtraMlayClient = false;
+		}
+
 		this.SeeDateOrNumOfTimes = localStorage.getItem('SeeDateOrNumOfTimes') ?? this.SeeDateOrNumOfTimes;
 
 		const isAnOrder = localStorage.getItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
@@ -6477,8 +6487,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			.filter(stock => stock.StockItemCode.toLowerCase() === product.ProductId.toLowerCase())
 			.sort((a, b) => (b.StockOpen || b.Stock) - (a.StockOpen || a.Stock));
 
-		if (this.stockArrayToShow.length < 2) return;
+		if (!this.stockArrayToShow.length) return;
 
 		this.shouldStockPopupShow = true;
+	}
+
+	async updateOriginalStock() {
+		return new Promise<StockOriginal[]>((resolve, reject) => {
+			this._ss
+				.getStockFromStockTable()
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') return reject();
+						resolve(res.recordset);
+					},
+					error: () => {
+						reject();
+					},
+				});
+		});
 	}
 }
