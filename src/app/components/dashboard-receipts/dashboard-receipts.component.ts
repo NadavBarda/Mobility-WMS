@@ -6,9 +6,9 @@ import { decompress } from 'lz-string';
 // import jspdf from 'jspdf';
 // import html2canvas from 'html2canvas';
 import { debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
-import { AllClients } from 'src/app/Interfaces/all-clients';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import mockReceiptsRes from './mockReceiptsRes';
+import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 
 @Component({
 	selector: 'app-dashboard-receipts',

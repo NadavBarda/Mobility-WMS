@@ -608,3 +608,45 @@
 
   /* end style for popup search */
 }
+
+
+
+.order-product__item-info-count-button {
+	position: relative;
+	width: 22px;
+	height: 22px;
+	border: none;
+	border-radius: 50px;
+	background-color: #e8e8e8;
+	cursor: pointer;
+}
+
+.order-product__item-info-count-button::before,
+.order-product__item-info-count-button::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 45%;
+	height: 2px;
+	background-color: #000000;
+	transform: translate(-50%, -50%);
+}
+
+.order-product__item-info-count-button_add {
+	background-color: var(--valid-color);
+}
+
+.order-product__item-info-count-button_add::after {
+	width: 2px;
+	height: 45%;
+}
+
+.pad-right {
+	padding-right: 40%;
+}
+
+.hidden {
+	opacity: 0;
+	transition: all .1s;
+}

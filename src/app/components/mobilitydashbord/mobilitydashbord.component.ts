@@ -6,7 +6,7 @@ import { decompress } from 'lz-string';
 // import jspdf from 'jspdf';
 // import html2canvas from 'html2canvas';
 import { BehaviorSubject, debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
-import { AllClients } from 'src/app/Interfaces/all-clients';
+import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 
 const TEUDA_TYPES = {
 	'11': 'הזמנה',
@@ -89,7 +89,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	isB2BPage = location.pathname.includes('B2B');
 	isAutoluxb2bDashboard = location.pathname.includes('mobilitydashbord-B2B-autolux');
-	isLikutManager = location.pathname.includes('likut')
+	isLikutManager = location.pathname.includes('likut');
 
 	hasTeudaProfitColumn = false;
 
@@ -134,7 +134,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this.Admin === 'true' ||
 			this._ss.CustomerInformation.AgentSeeDashboard === '1' ||
 			(this._ss.CustomerInformation.AgentSeeDashboard === '2' && this.Admin && this.Admin.includes('dashboard')) ||
-			(['b2bL', 'b2bLM'].includes(this.Admin) && this.isAutoluxb2bDashboard || this.isLikutManager)
+			(['b2bL', 'b2bLM'].includes(this.Admin) && this.isAutoluxb2bDashboard) ||
+			this.isLikutManager
 		) {
 		} else {
 			this.router.navigate(['clients']);

@@ -10,7 +10,6 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { LoadingService } from 'src/app/services/loading.service';
-import { AllClients } from 'src/app/Interfaces/all-clients';
 import { LikutFromSql } from 'src/app/Interfaces/likut';
 import { LikutService } from 'src/app/services/likut.service';
 

@@ -49,6 +49,12 @@
 						</div>
 						<span class="client-profile__button-text">הזמנה</span>
 					</div>
+					<div class="client-profile__button col" [ngClass]="{ 'client-profile__button_active': isShopActive }" (click)="MoveToProductsAzmana()" *ngIf="showNewOrderButton">
+						<div class="client-profile__button-image client-profile__button-image_big image">
+							<img src="/assets/images/client-profile/shop.svg" alt="image" />
+						</div>
+						<span class="client-profile__button-text">הזמנה</span>
+					</div>
 					<div
 						class="client-profile__button col"
 						[ngClass]="{ 'client-profile__button_active': isRevertActive }"

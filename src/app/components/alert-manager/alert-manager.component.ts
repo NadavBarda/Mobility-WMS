@@ -9,7 +9,6 @@ import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter, merge, tap } from 'rxjs';
 import { Alert, AlertInDatabase, AlertPostBody, MsgType, MsgTypeOptions } from 'src/app/Interfaces/alerts';
-import { AllClients } from 'src/app/Interfaces/all-clients';
 import { Users } from 'src/app/Interfaces/users';
 import { AlertService } from 'src/app/services/alert.service';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
@@ -17,6 +16,7 @@ import { AtLeast } from 'src/app/Interfaces/util';
 import { LoadingService } from 'src/app/services/loading.service';
 import { LoadingInterceptor } from 'src/app/Interceptors/http-interceptor.interceptor';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 
 // type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;

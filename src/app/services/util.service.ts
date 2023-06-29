@@ -47,7 +47,7 @@ export class UtilService {
 
 	removeProblematicCharacters(str: string): string {
 		// Remove problematic characters for SQL JSON extraction. Used to sanitize user input.
-		return str.replace(/[&%,"\/\\<>=*]/g, '');
+		return str.replace(/[^a-zA-Zא-ת0-9]/g, '');
 	}
 
 	// generate unique password PIN, with agent, company, custnum, action, and date - as seeds
@@ -56,7 +56,8 @@ export class UtilService {
 
 		// Calculate a hash value using SHA-256 algorithm
 		const msgUint8 = new TextEncoder().encode(inputStr);
-		// only in https. direct memory manipulation, always gotta be careful
+		// only available in https.
+		// direct memory manipulation, gotta be careful
 		const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
 		const hashArray = Array.from(new Uint8Array(hashBuffer));
 		const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
