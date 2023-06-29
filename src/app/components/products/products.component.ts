@@ -207,7 +207,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	isAlternativeColors = false;
 	isAlternativeShowProduct = this._ss.CustomerInformation.ShowProduct && ['7', '8', '9', '10'].includes(this._ss.CustomerInformation.ShowProduct);
 	smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
-	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 253.97 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 251.99 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	inlineUnder768Size = this.alternativeInlineView ? 150 : 288;
 	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74 && this._ss.DocType !== 174);
@@ -399,9 +399,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			try {
 				this.ExtraMlayClient = true;
 				this.warehouseStock = await this.updateOriginalStock();
-			} catch (error) {
-
-			}
+			} catch (error) {}
 			this.ExtraMlayClient = false;
 		}
 
@@ -5102,7 +5100,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.AllProducts = [];
 
-		const productSearchValue: string = this.form.controls['ProductSearch'].value.toLowerCase();
+		const productSearchValue: string = this.form.controls.ProductSearch.value?.toLowerCase?.();
 		const productSearchValueLength = productSearchValue.length;
 
 		const rankExactSearchResult = this.rankExactSearchResult;
@@ -5196,6 +5194,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 			this.AllProducts = [...prioritizeResultArray, ...this.AllProducts];
 
+			if (this._ss.CustomerInformation.SearchLogic === '3') {
+				this.filterNonExactMatches(productSearchValue, val, val2);
+			}
+
 			return;
 		}
 
@@ -5278,7 +5280,43 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 
 			this.AllProducts = [...prioritizeResultArray, ...this.AllProducts];
+
+			if (this._ss.CustomerInformation.SearchLogic === '3') {
+				this.filterNonExactMatches(productSearchValue, val, 'Product_Name', 'Product_NameFilterd', 'ProductId', 'ProductIdFilterd', 'ItemBarcode', 'ItemExtra1');
+			}
 		}
+	}
+
+	filterNonExactMatches(searchValue: string, value: string, ...args: string[]) {
+		const split = searchValue.split(' ');
+
+		if (args.length) {
+			this.AllProducts = this.AllProducts.filter(prod => {
+				let counter = 0;
+
+				for (const substring of split) {
+					const anyMatch = args.some(property => prod[property] && prod[property].indexOf(substring) > -1);
+					if (anyMatch) {
+						counter++;
+					}
+				}
+
+				return counter >= split.length;
+			});
+			return;
+		}
+
+		this.AllProducts = this.AllProducts.filter(prod => {
+			let counter = 0;
+
+			for (const substring of split) {
+				if (prod[value] && prod[value].indexOf(substring) > -1) {
+					counter++;
+				}
+			}
+
+			return counter === split.length;
+		});
 	}
 
 	SectionSearchClear() {
