@@ -4792,14 +4792,14 @@
 					<tr>
 						<th>מחסן</th>
 						<th>מלאי</th>
-						<th>זמין</th>
-						<th>אצווה</th>
+						<!-- <th>זמין</th>
+						<th>אצווה</th> -->
 					</tr>
 					<tr *ngFor="let stock of stockArrayToShow">
 						<td>{{ stock.StockWareHouse }}</td>
 						<td>{{ stock.Stock | number : '1.0-2' : 'en-US' }}</td>
-						<td>{{ stock.StockOpen | number : '1.0-2' : 'en-US' }}</td>
-						<td>{{ stock.StockBatch }}</td>
+						<!-- <td>{{ stock.StockOpen | number : '1.0-2' : 'en-US' }}</td>
+						<td>{{ stock.StockBatch }}</td> -->
 					</tr>
 				</table>
 

@@ -7,7 +7,6 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, fromEvent, takeUntil, debounceTime, distinctUntilChanged, catchError, throwError, map, filter } from 'rxjs';
-import { AllClients } from 'src/app/Interfaces/all-clients';
 import { LikutFromSql, LikutStatus, LikutUsers } from 'src/app/Interfaces/likut';
 import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';

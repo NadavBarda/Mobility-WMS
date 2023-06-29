@@ -8,6 +8,7 @@ import { ReceiptsService } from 'src/app/services/receipts.service';
 import { MismachimService } from 'src/app/services/mismachim.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
+import { AllClients, AllDocTypes } from 'src/app/Interfaces/SQL-morning-responses';
 
 @Component({
 	selector: 'app-clientcard',
@@ -18,7 +19,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, public _mismachim: MismachimService, private _alert: AlertService) {}
 
 	public form: FormGroup;
-	public OneClientInfo = this._ss.OneClientInfo;
+	public OneClientInfo: AllClients = this._ss.OneClientInfo;
 	public ForLenghtError;
 	public LoadingHovot = true;
 	public TeudotPerClient = [];
@@ -41,6 +42,13 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 	isB2BAgent = false;
 
 	destroy$ = new Subject<void>();
+
+	AllProducts;
+	DocTypePerClient: AllDocTypes[];
+	shopFilterPop;
+	LoadingClient;
+
+	showNewOrderButton = false;
 
 	ngOnInit(): void {
 		this._mismachim.docTypes = [];
@@ -97,6 +105,17 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 		if (!this.isPartOfPopup) {
 			this._alert.handleAlertLogic(MsgType.clientCard.msgType);
+
+			if (this._ss.CustomerInformation.StartOrderFromClientCard && this.OneClientInfo.AO !== 1 && this.OneClientInfo.AM !== 1) {
+				const doctypesave = localStorage.getItem('AllDocTypesSave');
+				if (doctypesave) {
+					const allDoctypes = JSON.parse(decompress(doctypesave)) as AllDocTypes[];
+					// console.log(allDoctypes);
+					this.DocTypePerClient = allDoctypes.filter(doc => doc.ClientID === this.OneClientInfo.ClientId);
+					this.showNewOrderButton = true;
+					console.log(this.DocTypePerClient);
+				}
+			}
 		}
 
 		if (this._ss.OneClientInfoDebt === null) {
@@ -406,5 +425,86 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 	showHideAttentionPopup(value: boolean): void {
 		this.showAttentionPopup = value;
+	}
+
+	OpenTeudaType(ClientId: string) {
+		this.shopFilterPop = true;
+
+		// הזמנה תמיד ראשונה ברשימת התעודות
+		this.DocTypePerClient.sort((a, b) => (a.DocType === 11 ? -1 : 1));
+
+		this.handleSettingUpItemExtraArrays();
+
+		this._ss.ClientForRETURN = ClientId;
+
+		if (this.DocTypePerClient.length === 1) {
+			this.MoveToProductsOrderType(this.DocTypePerClient[0]);
+		}
+	}
+
+	handleSettingUpItemExtraArrays() {
+		if (!this.AllProducts || !this.AllProducts.length) {
+			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
+			this.AllProducts = JSON.parse(this.AllProducts);
+		}
+
+		const itemExtraObject: { [key: string]: Set<string> } = {};
+		const numArr = ['1', '2', '3', '4', '5'];
+
+		// ItemExtra1, ItemExtra2...
+		for (const num of numArr) {
+			itemExtraObject[`itemExtra${num}Set`] = new Set();
+		}
+
+		for (let x = 0; x < this.AllProducts.length; x++) {
+			for (const num of numArr) {
+				const itemExtra = this.AllProducts[x][`ItemExtra${num}`];
+
+				if (itemExtra && itemExtra.replaceAll(' ', '')) {
+					itemExtraObject[`itemExtra${num}Set`].add(this.AllProducts[x][`ItemExtra${num}`]);
+				}
+			}
+		}
+
+		for (const num of numArr) {
+			this._ss.itemExtraObject[`itemExtra${num}`] = [...itemExtraObject[`itemExtra${num}Set`]];
+
+			const currentItemExtra = this._ss.itemExtraObject[`itemExtra${num}`];
+
+			if (!currentItemExtra.length || !currentItemExtra[0]) {
+				delete this._ss.itemExtraObject[`itemExtra${num}`];
+			}
+		}
+
+		this._ss.ItemExtra = [...itemExtraObject['itemExtra1Set']];
+		console.log(this._ss.itemExtraObject);
+	}
+
+	MoveToProductsOrderType(doctype: AllDocTypes) {
+		this.shopFilterPop = false;
+		this.LoadingClient = true;
+
+		this._ss.Heara1 = doctype.MustCustRem1;
+		this._ss.Heara2 = doctype.MustCustRem2;
+		this._ss.Heara3 = doctype.MustCustRem3;
+		this._ss.Heara4 = doctype.MustCustRem4;
+		this._ss.NoObligoCheck = doctype.NoObligoCheck;
+		this._ss.DocTypeName = doctype.DocName;
+		this._ss.DocType = doctype.DocType;
+		this._ss.DocTypeShrion = doctype.IsShrion;
+		this._ss.CheckMinPrice = doctype.CheckMinPrice;
+
+		// this._ss.AllClientsHold = this.AllClients;
+
+		this._ss.performance.push({ name: 'MoveToProductsOrderType', time: performance.now() });
+
+		setTimeout(() => {
+			this.handleNavigateToProductsPage();
+		}, 100);
+	}
+
+	handleNavigateToProductsPage() {
+		this._alert.handleAlertLogic(MsgType.enterProductsFromHour.msgType);
+		this.router.navigate(['products']);
 	}
 }

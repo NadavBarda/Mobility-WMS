@@ -4,8 +4,9 @@ import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms'
 import { Router, ActivatedRoute } from '@angular/router';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, Observable, Subscription, Subject, fromEvent, takeUntil } from 'rxjs';
-import { AllClients } from 'src/app/Interfaces/all-clients';
+
 import { ClientGoalsDisplay, ClientGoals } from 'src/app/Interfaces/goals';
+import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
 

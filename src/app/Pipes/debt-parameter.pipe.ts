@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { AllClients } from '../Interfaces/all-clients';
+import { AllClients } from '../Interfaces/SQL-morning-responses';
 import { StoreService } from '../services/store.service';
 
 @Pipe({

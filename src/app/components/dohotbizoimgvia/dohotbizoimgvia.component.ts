@@ -52,8 +52,15 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 	agentsToGet = [];
 
-	//=====================================================================================================================================================================================================================================================================>
-	//=====================================================================================================================================================================================================================================================================>
+	isClosed = true;
+
+	monthOriginalRes = [];
+	isInMonthView = false;
+	selectedMonth;
+
+	openedCompanyIndex = null;
+
+	gviaWithAgent = [];
 
 	async ngOnInit(): Promise<void> {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -152,6 +159,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 	async handleGetAdminStats() {
 		const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimGviaCustomAgent(ag.AgentID));
+		const arrayWithSuccessfulRequestsAsIndex = [];
 
 		const MAX_PARALLEL_QUERIES = 1;
 		const observables = agentsArr$;
@@ -162,8 +170,16 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 			)
 			.subscribe({
 				next: partialResults => {
-					if (typeof partialResults === 'string') return;
-					if (partialResults.recordset?.length) this.gviaAdminRes = this.gviaAdminRes.concat(partialResults);
+					if (typeof partialResults === 'string') {
+						arrayWithSuccessfulRequestsAsIndex.push(false);
+						return;
+					}
+					if (partialResults.recordset.length) {
+						this.gviaAdminRes = this.gviaAdminRes.concat(partialResults);
+						arrayWithSuccessfulRequestsAsIndex.push(true);
+					} else {
+						arrayWithSuccessfulRequestsAsIndex.push(false);
+					}
 
 					this.anyGvia ||= partialResults.recordset && !!partialResults.recordset.length;
 				},
@@ -171,17 +187,15 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 					if (this.anyGvia) {
 						// too much work to replace the old endpoint in all servers, instead we sum it up here //
 
-						const firstResult = this.gviaAdminRes.find(g => g.recordset.length);
+						const year = new Date().getFullYear() + '';
 
-						const year = new Date().getFullYear();
-
-						const i = '' + firstResult.recordset[0].yy1 === year + '' ? 0 : 1;
+						this.gviaWithAgent = [];
 
 						this.Bizoim = Object.values(
 							this.gviaAdminRes.reduce(
 								(p: Record<string, BizoimGviaResponse>, c) => {
 									// filter only current year
-									const relevant = c.recordset.filter(r => '' + r.yy1 === year + '');
+									const relevant = c.recordset.filter(r => r.yy1 === year);
 									if (relevant.length) {
 										// reduce sums and build relevant data
 										const toAdd = relevant.reduce((p, c) => ({ tsum: p.tsum + c.tsum, cash: p.cash + c.cash }), { tsum: 0, cash: 0 });
@@ -190,10 +204,14 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 									}
 									return p;
 								},
-								{ ['' + year]: { cm: 1, tsum: 0, cash: 0, yy1: '' + year } },
+								{ [year]: { cm: 1, tsum: 0, cash: 0, yy1: year } },
 							),
 						);
 					}
+
+					const finishedArray = arrayWithSuccessfulRequestsAsIndex.map((bool, i) => (bool ? this.agentsForAdmin[i].AgentID : false)).filter(agentid => agentid);
+
+					this.gviaWithAgent = this.gviaAdminRes.map((gvia, i) => ({ ...gvia.recordset[0], agentid: finishedArray[i], isAgent: true }));
 
 					this.loading = false;
 				},
@@ -287,7 +305,8 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 	public YearCompany = [];
 	public SelectedYear = [];
-	async SeeOneYear(Year) {
+	async SeeOneYear(Year, isAgent = false) {
+		if (isAgent) return
 		this.First = false;
 		this.Second = true;
 
@@ -419,8 +438,6 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 		this.form.reset();
 	}
-	//=====================================================================================================================================================================================================================================================================>
-	//=====================================================================================================================================================================================================================================================================>
 	public AllClientsSearch;
 
 	public SearchClient() {
@@ -506,5 +523,15 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 		}
 
 		this._util.sortWithIndex(value, i, arrayToSort);
+	}
+
+	handleClickAgentsButton(e: Event, i: number, company: number) {
+		e.stopPropagation();
+		if (this.isClosed) {
+			this.Bizoim = [...this.Bizoim.slice(0, +i + 1), ...this.gviaWithAgent, ...this.Bizoim.slice(+i + 1)];
+		} else {
+			this.Bizoim = [...this.Bizoim.slice(0, +i + 1), ...this.Bizoim.slice(this.gviaWithAgent.length + 1)];
+		}
+		this.isClosed = !this.isClosed;
 	}
 }
