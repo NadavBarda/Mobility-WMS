@@ -158,16 +158,18 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 	anyGvia = false;
 
 	async handleGetAdminStats() {
-		const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimGviaCustomAgent(ag.AgentID));
+		const agentsArr$ = this.agentsForAdmin.map(ag =>
+			this._ss.GetBizoimGviaCustomAgent(ag.AgentID).pipe(
+				takeUntil(this.destroy$),
+				catchError(() => of('error')),
+			),
+		);
 		const arrayWithSuccessfulRequestsAsIndex = [];
 
 		const MAX_PARALLEL_QUERIES = 1;
 		const observables = agentsArr$;
 		from(observables)
-			.pipe(
-				mergeMap(observable => observable, MAX_PARALLEL_QUERIES),
-				takeUntil(this.destroy$),
-			)
+			.pipe(mergeMap(observable => observable, MAX_PARALLEL_QUERIES))
 			.subscribe({
 				next: partialResults => {
 					if (typeof partialResults === 'string') {
@@ -306,7 +308,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 	public YearCompany = [];
 	public SelectedYear = [];
 	async SeeOneYear(Year, isAgent = false) {
-		if (isAgent) return
+		if (isAgent) return;
 		this.First = false;
 		this.Second = true;
 

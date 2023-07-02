@@ -762,7 +762,12 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 
 			const agentArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users;
 
-			const agentsArr$: Observable<Object | {}>[] = agentArr.map(ag => this._ss.AdminAgentsSalesThird(ag.AgentID, company).pipe(catchError(err => of({}))));
+			const agentsArr$: Observable<Object | {}>[] = agentArr.map(ag =>
+				this._ss.AdminAgentsSalesThird(ag.AgentID, company).pipe(
+					takeUntil(this.destroy$),
+					catchError(() => of('error')),
+				),
+			);
 
 			const MAX_PARALLEL_QUERIES = 1;
 			const observables = agentsArr$;
@@ -773,6 +778,7 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 				)
 				.subscribe({
 					next: (partialResults: any) => {
+						if (typeof partialResults === 'string') return;
 						if (partialResults.recordset) {
 							this.monthOriginalRes[partialResults.recordset[0].ag] = partialResults.recordset;
 						}

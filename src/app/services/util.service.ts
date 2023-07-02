@@ -47,7 +47,7 @@ export class UtilService {
 
 	removeProblematicCharacters(str: string): string {
 		// Remove problematic characters for SQL JSON extraction. Used to sanitize user input.
-		return str.replace(/[^a-zA-Zא-ת0-9 \+]/g, '');
+		return str.replace(/[^a-zA-Zא-ת0-9 \+\-\.]/g, '');
 	}
 
 	// generate unique password PIN, with agent, company, custnum, action, and date - as seeds

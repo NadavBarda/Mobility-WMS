@@ -155,3 +155,9 @@ export interface AllClients {
 	CustEmail?: string;
 	CustMobile?: string;
 }
+
+export interface ProductGroups {
+	GroupId: string;
+	GroupName: string;
+	company: number;
+}
