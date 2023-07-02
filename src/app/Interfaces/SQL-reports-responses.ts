@@ -81,3 +81,75 @@ export interface TDataOneStringTeuda {
 	TeudaNewNum: string;
 	TruckNum: string;
 }
+
+export interface SeeOneHov {
+	AgentId: string;
+	DocCustCode: string;
+	DocDocNum: string;
+	DocDocType: number;
+	DocCreateDate: string;
+	DocItemCode: string;
+	DocLineNum: number;
+	DocItemName: string;
+	DocQuantity: number;
+	DocPackQuantity: number;
+	DocPrice: number;
+	DocDiscount: number;
+	DocItemRemark: string;
+	DocRemark: string;
+	DocTotalRow: number;
+	DocTotalSum: number;
+	DocTotalSumVat: number;
+	DocSupplyDate: string;
+	DocOrderBy: number;
+	DocPicName: string;
+	Company: number;
+	DocTypeName: string;
+	Client_Name: string;
+}
+
+export interface GetAllPrices {
+	IC: string;
+	qt: number;
+	ClientId: string;
+	NumOfTimes: number;
+	DocPrice: number;
+	DocDiscount: number;
+	docquantity: number;
+	discount: number;
+	company: number;
+	Stock: number;
+	Product_Name: string;
+	ProductId: string;
+	BP: number;
+	BD: number;
+	BS: number;
+	SpecByLevel: number;
+	IDGR: string;
+	BM: number;
+	ItemBarcode: string;
+	IGC: string;
+	ItemPack: number;
+	ItemPicName: string;
+	MinPrice: number;
+	Price: number;
+	RE: string;
+	BB: number;
+	ItemExtra1: string;
+	PKD: number;
+	CPP: number;
+	NetPrice: number;
+	DocNetPrice: number;
+	DocCreateDateDisplay: string;
+}
+
+export interface AgentGoals {
+	AgentCode: string;
+	AgentName: string;
+	Year: string;
+	Month: string;
+	Yaad: null | number;
+	Yaad2: null | number;
+	Tot: number;
+	Ltot: number;
+}

@@ -63,7 +63,7 @@ export class AppComponent implements OnInit {
 			if (!this._ss.CustomerInformation) return;
 
 			if (this._ss.CustomerInformation.UpdateLogic === '2' || this._ss.CustomerInformation.UpdateLogic === '3') {
-				this._ss.GetAllClients().subscribe((res: any) => {
+				this._ss.GetAllClients().subscribe(res => {
 					if (typeof res === 'string') return;
 
 					localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));

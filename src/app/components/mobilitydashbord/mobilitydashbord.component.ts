@@ -204,7 +204,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				this._ss.getAdminAgents().subscribe({
 					next: res => {
 						if (typeof res == 'string') {
-							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+							alert('ישנה תקלה בשרת, לא ניתן להביא סוכנים עבור מנהל זה.');
 							return;
 						}
 

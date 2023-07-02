@@ -307,15 +307,28 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 	public YearCompany = [];
 	public SelectedYear = [];
-	async SeeOneYear(Year, isAgent = false) {
-		if (isAgent) return;
+	selectedAgent = null;
+	async SeeOneYear(Year, isAgent = false, agent?: string) {
 		this.First = false;
 		this.Second = true;
 
 		this.loading = true;
 
-		if (this.admin && this.isInAdminPage) {
+		if (this.admin && this.isInAdminPage && !isAgent) {
+			this.selectedAgent = null;
 			this.handleGetAdminStatsMonthly(Year);
+			return;
+		}
+
+		if (isAgent && agent) {
+			this._ss.GetBizoimGviaYearSelectedCustomAgent(Year, agent).subscribe((res: any) => {
+				this.selectedAgent = agent;
+				this.YearCompany = res.recordset;
+				this.SelectedYear = this.YearCompany;
+				this.totalSumMonths = this.YearCompany.reduce((p, c) => p + +c.tsum, 0);
+
+				this.loading = false;
+			});
 			return;
 		}
 
@@ -334,11 +347,29 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 	public GetByMonth(Year, Month) {
 		this.loading = true;
 
-		if (this.admin && this.isInAdminPage) {
+		if (this.admin && this.isInAdminPage && !this.selectedAgent) {
 			this.handleGetAdminStatsYearMonthSelected(Year, Month);
 			this.Second = false;
 			this.Third = true;
 
+			return;
+		}
+
+		if (this.selectedAgent) {
+			this.Second = false;
+			this.Third = true;
+			this._ss.GetBizoimGviaYearMonthSelectedCustomAgent(Year, Month, this.selectedAgent).subscribe((res: any) => {
+				this.MonthCompany = res.recordset;
+				// this.MonthCompany = this.MonthCompany
+
+				for (let x = 0; x < this.MonthCompany.length; x++) {
+					this.MonthCompany[x].Client_Name = this.MonthCompany[x].cn;
+					this.MonthCompany[x].ClientId = this.MonthCompany[x].cl;
+				}
+				this.SelectedMonth = this.MonthCompany;
+				this.AllClientsSearch = this.MonthCompany;
+				this.loading = false;
+			});
 			return;
 		}
 

@@ -29,6 +29,45 @@ type Product = {
 	NetPrice: number;
 };
 
+export interface GetAllPricesAll {
+	IC: string;
+	qt: number;
+	ClientId: string;
+	NumOfTimes: number;
+	DocPrice: number;
+	DocDiscount: number;
+	docquantity: number;
+	discount: number;
+	company: number;
+	Stock: number;
+	Product_Name: string;
+	ProductId: string;
+	BP: number;
+	BD: number;
+	BS: number;
+	SpecByLevel: number;
+	IDGR: string;
+	BM: number;
+	ItemBarcode: string;
+	IGC: string;
+	ItemPack: number;
+	ItemPicName: string;
+	MinPrice: number;
+	Price: number;
+	RE: string;
+	BB: number;
+	ItemExtra1: string;
+	ItemExtra2: string;
+	ItemExtra3: string;
+	ItemExtra4: string;
+	ItemExtra5: string;
+	PKD: number;
+	CPP: number;
+	NetPrice: number;
+	DocNetPrice: number;
+	DocCreateDateDisplay: string;
+}
+
 export interface AllDocTypes {
 	CheckMinPrice: number;
 	NoObligoCheck: number;

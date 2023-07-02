@@ -1,7 +1,7 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { DOCUMENT } from '@angular/common';
 import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
@@ -85,8 +85,10 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 		this.windowWidth = window.innerWidth;
 		this.resizeObservable$ = fromEvent(window, 'resize');
-		this.resizeSubscription$ = this.resizeObservable$.pipe(takeUntil(this.destroy$)).subscribe((evt: any) => {
-			this.windowWidth = evt.currentTarget.innerWidth;
+		this.resizeSubscription$ = this.resizeObservable$.pipe(takeUntil(this.destroy$)).subscribe((evt: UIEvent) => {
+			if (evt.currentTarget instanceof Window) {
+				this.windowWidth = evt.currentTarget.innerWidth;
+			}
 		});
 
 		if (this._ss.CustomerInformation.Submanagers == '1') {
@@ -146,16 +148,16 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		// column name different so its inside a function
 		this.totalYaad = this.selectedToEdit.reduce((a, b) => a + b.Yaad, 0);
 
-		const controlsObject: any = {};
+		const controlsObject: Record<string, FormControl> = {};
 
 		console.log(this.selectedToEdit[0].Month);
 
 		for (const agent of this.selectedToEdit) {
 			if (!agent.Yaad) {
-				controlsObject[agent.Month] = ['', [Validators.required, Validators.min(0)]];
+				controlsObject[agent.Month] = new FormControl(['', [Validators.required, Validators.min(0)]]);
 			} else {
 				if (!this.isFirstTime) {
-					controlsObject[agent.Month] = [agent.Yaad2 || 0, [Validators.min(0)]];
+					controlsObject[agent.Month] = new FormControl([agent.Yaad2 || 0, [Validators.min(0)]]);
 				}
 			}
 			this.goalsForm = this._fb.group(controlsObject);
@@ -174,16 +176,16 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		// column name different so inside function
 		this.totalYaad = this.selectedToEdit.reduce((a, b) => a + b.Yaad1, 0);
 
-		const controlsObject: any = {};
+		const controlsObject: Record<string, FormControl> = {};
 
 		console.log(this.selectedToEdit);
 
 		for (const client of this.selectedToEdit) {
 			if (!client.Yaad1) {
-				controlsObject[client.Mm1] = [null, [Validators.required, Validators.min(0)]];
+				controlsObject[client.Mm1] = new FormControl([null, [Validators.required, Validators.min(0)]]);
 			} else {
 				if (!this.isFirstTime) {
-					controlsObject[client.Mm1] = [null, [Validators.min(0)]];
+					controlsObject[client.Mm1] = new FormControl([null, [Validators.min(0)]]);
 				}
 			}
 			this.goalsForm = this._fb.group(controlsObject);

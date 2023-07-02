@@ -218,7 +218,7 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
 		this.Second = true;
 		this.First = false;
 
-		this._ss.GetAllPricesDohot(ClientId, company).subscribe(res => {
+		this._ss.GetAllPrices({ client: ClientId, company }).subscribe(res => {
 			this.ProductsNumOfTimes = res;
 			this.ProductsNumOfTimes = this.ProductsNumOfTimes.recordset;
 

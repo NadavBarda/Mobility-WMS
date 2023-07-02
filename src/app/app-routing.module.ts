@@ -184,13 +184,13 @@ const routes: Routes = [
 			{
 				path: 'tasks',
 				component: LikutTaskComponent,
-				// canActivate: [EmptyOpenLikutGuard]
 				canDeactivate: [CantExitLikutGuard],
+				canActivate: [EmptyOpenLikutGuard],
 			},
 			{
 				path: 'finish',
 				component: LikutFinishComponent,
-				//  canActivate: [EmptyOpenLikutGuard]
+				canActivate: [EmptyOpenLikutGuard],
 			},
 			{
 				path: 'manage',
