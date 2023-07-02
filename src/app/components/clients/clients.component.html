@@ -171,7 +171,7 @@
 											</div>
 										</div>
 									</ng-template>
-									<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)"  *ngIf="canSeePrices">
+									<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)" *ngIf="canSeePrices">
 										<div class="shop__card-info-text shop__card-info-text_title">חוב פתוח:</div>
 										<div class="shop__card-info-text shop__card-info-text_title" *ngIf="ac.COD <= 0" dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
 										<div class="shop__card-info-text shop__card-info-text_title" style="color: red" *ngIf="ac.COD > 0" dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
@@ -210,7 +210,7 @@
 						</div>
 						<div class="shop__card-block">
 							<div class="shop__card-info">
-								<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)"  *ngIf="canSeePrices">
+								<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)" *ngIf="canSeePrices">
 									<div class="shop__card-info-text shop__card-info-text_title">חוב פתוח:</div>
 									<div class="shop__card-info-text shop__card-info-text_title" *ngIf="ac.COD <= 0" dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
 									<div class="shop__card-info-text shop__card-info-text_title" style="color: red" *ngIf="ac.COD > 0" dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>

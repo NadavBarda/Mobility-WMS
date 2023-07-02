@@ -14,7 +14,7 @@ export class ClientteudotComponent implements OnInit {
 	public TeudotPerClient = this._ss.TeudotPerClient;
 	public EachClientEachOrder = [];
 	ForLenghtError;
-	isLoading = this._ss.CustomerInformation?.CustGetInfoWhenEnter == '1';
+	isLoading = this._ss.CustomerInformation?.CustGetInfoWhenEnter === '1';
 	history = history;
 
 	ngOnInit(): void {
@@ -24,7 +24,7 @@ export class ClientteudotComponent implements OnInit {
 			this.router.navigate(['clients']);
 		}
 
-		if (this._ss.CustomerInformation?.CustGetInfoWhenEnter == '1') {
+		if (this._ss.CustomerInformation?.CustGetInfoWhenEnter === '1') {
 			if (this._ss.AllOrdersDetailsClient === null) {
 				this._ss.GetAllTeudot().subscribe(
 					res => {

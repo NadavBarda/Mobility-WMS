@@ -226,55 +226,58 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 	async getAgentList() {
 		// await this.handleGetAgentsList();
-		this._ss.GetAgentsList(this.agentsToGet).subscribe({
-			next: (res: any) => {
-				if (!res.recordset || !res.recordset.length) {
+		this._ss
+			.GetAgentsList(this.agentsToGet)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: res => {
+					if (typeof res === 'string' || !res.recordset || !res.recordset.length) {
+						alert('ישנה תקלת תקשורת. נסו שנית מאוחר יותר');
+						return history.back();
+					}
+
+					this.AdminSeeAgents = [];
+					this.AdminSeeAgentsMain = res.recordset;
+					// this.AdminSeeAgentsMain = this.AdminSeeAgents;
+
+					const companiesSet: Set<number> = new Set();
+					const datesSet: Set<string> = new Set();
+
+					const todayCutDate = Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-');
+
+					let agentName;
+
+					for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
+						// Boy do I love Set. Much faster than .filter
+						companiesSet.add(this.AdminSeeAgentsMain[x].cm);
+
+						const fixedDate = new Date(new Date(this.AdminSeeAgentsMain[x].td).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
+
+						datesSet.add(fixedDate.toISOString().slice(0, 10));
+
+						const unchangedDate = new Date(this.AdminSeeAgentsMain[x].td).toISOString().slice(0, 10);
+
+						if (unchangedDate === todayCutDate) {
+							this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
+						}
+					}
+					this.Total = this.AdminSeeAgents.reduce((a, b) => a + b.sum1, 0);
+
+					this.datesFilter = [...datesSet];
+
+					this.shouldShowCompanies = [...companiesSet].length;
+
+					if (this.goToDateOfAgent.agent && this.goToDateOfAgent.date) {
+						const ag = this.AdminSeeAgentsMain.find(am => am.ag === this.goToDateOfAgent.agent);
+						this.ChooseDate();
+						this.GetSpecificAgentAndDay(this.goToDateOfAgent.agent, ag.agn, new Date(this.goToDateOfAgent.date).toISOString(), 1);
+					}
+				},
+				error: err => {
 					alert('ישנה תקלת תקשורת. נסו שנית מאוחר יותר');
 					history.back();
-				}
-
-				this.AdminSeeAgents = [];
-				this.AdminSeeAgentsMain = res.recordset;
-				// this.AdminSeeAgentsMain = this.AdminSeeAgents;
-
-				const companiesSet: Set<number> = new Set();
-				const datesSet: Set<string> = new Set();
-
-				const todayCutDate = Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-');
-
-				let agentName;
-
-				for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
-					// Boy do I love Set. Much faster than .filter
-					companiesSet.add(this.AdminSeeAgentsMain[x].cm);
-
-					const fixedDate = new Date(new Date(this.AdminSeeAgentsMain[x].td).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
-
-					datesSet.add(fixedDate.toISOString().slice(0, 10));
-
-					const unchangedDate = new Date(this.AdminSeeAgentsMain[x].td).toISOString().slice(0, 10);
-
-					if (unchangedDate === todayCutDate) {
-						this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
-					}
-				}
-				this.Total = this.AdminSeeAgents.reduce((a, b) => a + b.sum1, 0);
-
-				this.datesFilter = [...datesSet];
-
-				this.shouldShowCompanies = [...companiesSet].length;
-
-				if (this.goToDateOfAgent.agent && this.goToDateOfAgent.date) {
-					const ag = this.AdminSeeAgentsMain.find(am => am.ag === this.goToDateOfAgent.agent);
-					this.ChooseDate();
-					this.GetSpecificAgentAndDay(this.goToDateOfAgent.agent, ag.agn, new Date(this.goToDateOfAgent.date).toISOString(), 1);
-				}
-			},
-			error: err => {
-				alert('ישנה תקלת תקשורת. נסו שנית מאוחר יותר');
-				history.back();
-			},
-		});
+				},
+			});
 	}
 
 	// async handleGetAgentsList() {

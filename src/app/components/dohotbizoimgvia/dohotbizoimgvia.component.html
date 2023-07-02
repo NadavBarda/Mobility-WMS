@@ -48,7 +48,7 @@
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
-					<tr *ngFor="let b of Bizoim; index as i" (click)="SeeOneYear(b.yy1, b.isAgent)">
+					<tr *ngFor="let b of Bizoim; index as i" (click)="SeeOneYear(b.yy1, b.isAgent, b.agentid)">
 						<td class="report-table__table-body-name" style="width: 100px">
 							<div class="flex gap align-center">
 								<span>{{ b.isAgent ? b.agentid : b.yy1 }}</span>

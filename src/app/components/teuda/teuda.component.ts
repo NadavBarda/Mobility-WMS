@@ -1248,7 +1248,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.Tve = this._ss.VersionNumber;
 						order.Sent = 'Regular';
 
-						if (this._ss.CustomerInformation.CanSendEmail.includes('3')){
+						if (this._ss.CustomerInformation.CanSendEmail.includes('3')) {
 							order.CustEmail = this.form.controls.emailRadio.value ? this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail : this.form.controls.Email.value || '';
 						}
 

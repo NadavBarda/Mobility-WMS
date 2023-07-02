@@ -266,7 +266,7 @@ export class DohmechiraComponent implements OnInit {
 	}
 
 	getProductsOldMethod(ClientId, company) {
-		this._ss.GetAllPricesDohot(ClientId, company).subscribe({
+		this._ss.GetAllPrices({ client: ClientId, company }).subscribe({
 			next: res => {
 				this.ProductsNumOfTimes = res;
 				this.ProductsNumOfTimes = this.ProductsNumOfTimes.recordset;
