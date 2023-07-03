@@ -36,7 +36,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private dialog: MatDialog,
 		private _util: UtilService, //  public _idb:IndexedDBService
 		private _alert: AlertService,
-	) {}
+	) { }
 
 	form = this._fb.group({
 		ProductSearch: ['', Validators.required],
@@ -399,7 +399,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			try {
 				this.ExtraMlayClient = true;
 				this.warehouseStock = await this.updateOriginalStock();
-			} catch (error) {}
+			} catch (error) { }
 			this.ExtraMlayClient = false;
 		}
 
@@ -2562,7 +2562,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				this.ExtraMlayClient = false;
 			},
-			error: () => {},
+			error: () => { },
 		});
 	}
 
@@ -3638,7 +3638,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88;
 
-		if (MinPrice > changePriceInput.value && (BM === 1 || BM === 3) && changePriceInput.value && this._ss.CheckMinPrice !== 1 && !this.shouldOverrideAgentProductQuantities) {
+		if (MinPrice > +changePriceInput.value && (BM === 1 || BM === 3) && changePriceInput.value && this._ss.CheckMinPrice !== 1 && !this.shouldOverrideAgentProductQuantities) {
 			this.MinAlertChangePrice = true;
 			if (document.getElementById('ChangePrice' + ProductId) !== null) {
 				document.getElementById('ChangePrice' + ProductId).style.borderColor = 'red';
@@ -3655,7 +3655,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			document.getElementById('ChangeDiscount' + ProductId).style.borderColor = '#38D88B';
 		}
 
-		if (MinPrice > changePriceInput.value && (BM === 2 || BM === 4)) {
+		if (MinPrice > +changePriceInput.value && (BM === 2 || BM === 4)) {
 			this.MinAlertChangePrice = true;
 			if (document.getElementById('ChangePrice' + ProductId) !== null) {
 				document.getElementById('ChangePrice' + ProductId).style.borderColor = 'red';
@@ -3749,7 +3749,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const changePriceInput = this.form.controls['ChangePrice'];
 		const changePriceInputValueAsNumber = +changePriceInput.value;
 
-		if (changePriceInput.value < 0) {
+		if (+changePriceInput.value < 0) {
 			changePriceInput.setValue(0);
 		}
 
@@ -3767,7 +3767,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88;
 
-		if (MinPrice > changePriceInput.value && (BM === 1 || BM === 3) && changePriceInput.value && this._ss.CheckMinPrice !== 1 && !this.shouldOverrideAgentProductQuantities) {
+		if (MinPrice > +changePriceInput.value && (BM === 1 || BM === 3) && changePriceInput.value && this._ss.CheckMinPrice !== 1 && !this.shouldOverrideAgentProductQuantities) {
 			this.MinAlertChangePrice = true;
 			if (document.getElementById('ChangePrice' + ProductId) !== null) {
 				document.getElementById('ChangePrice' + ProductId).style.borderColor = 'red';
@@ -3784,7 +3784,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			document.getElementById('ChangeDiscount' + ProductId).style.borderColor = '#38D88B';
 		}
 
-		if (MinPrice > changePriceInput.value && (BM === 2 || BM === 4)) {
+		if (MinPrice > +changePriceInput.value && (BM === 2 || BM === 4)) {
 			this.MinAlertChangePrice = true;
 			if (document.getElementById('ChangePrice' + ProductId) !== null) {
 				document.getElementById('ChangePrice' + ProductId).style.borderColor = 'red';
@@ -3867,15 +3867,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const changeBasePriceInput = this.form.controls['ChangeBasePrice'];
 
-		if (changeBasePriceInput.value < 0) {
+		if (+changeBasePriceInput.value < 0) {
 			changeBasePriceInput.setValue(0);
 		}
 
-		if (this._ss.CustomerInformation.BlockIncreasePrice === '1' && product.ShowPrice && product.ShowPrice < changeBasePriceInput.value) {
+		if (this._ss.CustomerInformation.BlockIncreasePrice === '1' && product.ShowPrice && product.ShowPrice < +changeBasePriceInput.value) {
 			changeBasePriceInput.setValue(product.ShowPrice);
 		}
 
-		if (MinPrice > changeBasePriceInput.value && (BM === 1 || BM === 3) && changeBasePriceInput.value && this._ss.CheckMinPrice !== 1 && !this.shouldOverrideAgentProductQuantities) {
+		if (MinPrice > +changeBasePriceInput.value && (BM === 1 || BM === 3) && changeBasePriceInput.value && this._ss.CheckMinPrice !== 1 && !this.shouldOverrideAgentProductQuantities) {
 			this.MinAlertChangePrice = true;
 			if (document.getElementById('ChangeBasePrice' + ProductId) !== null) {
 				document.getElementById('ChangeBasePrice' + ProductId).style.borderColor = 'red';
@@ -3892,7 +3892,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			document.getElementById('ChangeDiscount' + ProductId).style.borderColor = '#38D88B';
 		}
 
-		if (MinPrice > changeBasePriceInput.value && (BM === 2 || BM === 4)) {
+		if (MinPrice > +changeBasePriceInput.value && (BM === 2 || BM === 4)) {
 			this.MinAlertChangePrice = true;
 			if (document.getElementById('ChangeBasePrice' + ProductId) !== null) {
 				document.getElementById('ChangeBasePrice' + ProductId).style.borderColor = 'red';
@@ -4025,11 +4025,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
 
 		if (!order) {
-			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && ItemExtra5 <= 0))) {
+			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
+			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
 				this.StockAlert = true;
 			} else {
 				// const product = this.AllProducts.find(ob => ob.ProductId === ProductId)
@@ -4051,7 +4051,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
 			}
 		} else {
-			if (!this.form.controls['ChangeDiscount'].value || !String(this.form.controls['ChangeDiscount'].value).trim()) {
+			if (!this.form.controls.ChangeDiscount.value || !String(this.form.controls.ChangeDiscount.value).trim()) {
 				order.IfChangePriceOrDisc = order.IfChangePriceOrDisc === OrderState.changedBothDiscountAndPrice ? OrderState.changedPrice : OrderState.noChangeToProduct;
 
 				order.ChangePrice = Price;
@@ -4107,7 +4107,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const changeDiscountInput = this.form.controls['ChangeDiscount'];
 		const changeDiscountInputValueAsNumber = +changeDiscountInput.value;
 
-		if (changeDiscountInput.value > 100) {
+		if (+changeDiscountInput.value > 100) {
 			changeDiscountInput.setValue(100);
 		}
 		let PriceAhoz = Price * changeDiscountInputValueAsNumber;
@@ -4155,11 +4155,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
 
 		if (!order) {
-			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && ItemExtra5 <= 0))) {
+			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +ItemExtra5 <= 0))) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
+			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
 				this.StockAlert = true;
 			} else {
 				// const product = this.AllProducts.find(ob => ob.ProductId === ProductId)
@@ -4222,7 +4222,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (
 			(BD === 1 && BP === 1) ||
-			(MinPrice > DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) ||
+			(MinPrice > +DocNetPrice && BM !== 0 && this._ss.CheckMinPrice !== 1) ||
 			this._ss.CustomerInformation.BlockCopyCustPrice === '2' ||
 			(this._ss.CustomerInformation.ProductExtraInfo === '3' && this.Admin === 'true' && isDiscount) ||
 			this.shouldDisablePriceAndDiscountInput ||
@@ -4405,7 +4405,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if ((BS === 1 || BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
 				this.StockAlert = true;
 			} else {
-				// BS === 1 added in commit 7729370
+				// BS === 1 added in commit #7729370
 				const overwrite: AllOrderOverwrites = {
 					ChangePrice: ChangePrice || 0,
 					TeudaQuantity: BS === 1 && this.BlockYehidotPlusIfBelowStockOne !== '1' ? 0 : 1,

@@ -2,6 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
 	name: 'shekels',
+	pure:true
 })
 export class ShekelsPipe implements PipeTransform {
 	transform(value: string | number, vat?: number): string {

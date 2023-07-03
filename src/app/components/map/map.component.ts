@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { icon, Map, map, Marker, tileLayer } from 'leaflet';
-import { MarkerService } from 'src/app/services/marker.service';
+import { MarkerInfo, MarkerService } from 'src/app/services/marker.service';
+import { UtilService } from 'src/app/services/util.service';
 
 const iconRetinaUrl = 'assets/marker-icon-2x.png';
 const iconUrl = 'assets/marker-icon.png';
@@ -23,20 +24,28 @@ Marker.prototype.options.icon = iconDefault;
 	styleUrls: ['./map.component.scss'],
 })
 export class MapComponent implements AfterViewInit {
-	constructor(private _marker: MarkerService) {}
+	constructor(private _marker: MarkerService, private _util: UtilService) { }
+
+	dummyCoordinates: MarkerInfo[] = [
+		{
+			latitude: 32.0985643, longitude: 34.9067341, data: { TeudaCreateDate: this._util.returnDateFormatted(new Date(), { isTrueISO: true, onlyTime: false }), TeudaTotal: this._util.returnNumberAsCurrencyShekel(10_000) }
+		},
+		{
+			latitude: 31.7585643, longitude: 35.2067341, data: { TeudaCreateDate: this._util.returnDateFormatted(new Date(), { isTrueISO: true, onlyTime: false }), TeudaTotal: this._util.returnNumberAsCurrencyShekel(10_000) }
+		},
+	]
 
 	private map: Map;
 
 	private initMap(): void {
 		this.map = map('map', {
-			center: [39.8282, -98.5795],
-			zoom: 3,
+			center: [31.49, 34.90],
+			zoom: 7,
 		});
 
 		const tiles = tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 			maxZoom: 18,
 			minZoom: 3,
-			attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 		});
 
 		tiles.addTo(this.map);
@@ -44,7 +53,8 @@ export class MapComponent implements AfterViewInit {
 
 	ngAfterViewInit(): void {
 		this.initMap();
-		// this._marker.makeCapitalMarkers(this.map);
+		this._marker.makeCapitalMarkers(this.map);
 		this._marker.makeCapitalCircleMarkers(this.map);
+		this._marker.addCoordinates(this.map, this.dummyCoordinates)
 	}
 }

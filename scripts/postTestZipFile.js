@@ -11,7 +11,7 @@ const i = setInterval(() => {
 	process.stdout.write('.');
 }, 1500);
 
-const postRequestPassword = process.env.GUY_SERVER_PASSWORD || process.env.PASS;
+const postRequestPassword = process.env.GUY_SERVER_PASSWORD || process.env.GUY_SERVER_INDEX_PASS || process.env.PASS;
 
 if (!postRequestPassword) {
 	clearIntervalAndCleanOutput();

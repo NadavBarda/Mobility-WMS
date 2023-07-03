@@ -245,6 +245,7 @@
 		box-shadow: 2px 2px 16px rgba(97, 97, 97, 0.2);
 		overflow: hidden;
 		max-width: 98vw;
+		transition: height .2s;
 
 		&-corner {
 			position: absolute;
@@ -2516,4 +2517,8 @@ input:disabled {
 
 .inline-over768{
 	height:237px;
+
+	&_opened{
+		height:360px;
+	}
 }

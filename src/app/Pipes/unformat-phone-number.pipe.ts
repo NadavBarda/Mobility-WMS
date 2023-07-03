@@ -2,6 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
 	name: 'unformatPhoneNumber',
+	pure: true
 })
 export class UnformatPhoneNumberPipe implements PipeTransform {
 	transform(value: string | null): string | void {

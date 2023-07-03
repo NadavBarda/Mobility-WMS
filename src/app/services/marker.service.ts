@@ -1,41 +1,42 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { circleMarker, Map, marker as Mark } from 'leaflet';
-import { MapPopupService } from './map-popup.service';
+
+type MarkerPopupData = { TeudaTotal: string, TeudaCreateDate: string }
+export type MarkerInfo = { longitude: number, latitude: number, data: MarkerPopupData }
+
 
 @Injectable({
 	providedIn: 'root',
 })
 export class MarkerService {
-	// capitals: string = '/assets/data/usa-capitals.geojson';
 
-	constructor(private _http: HttpClient, private _mapPopup: MapPopupService) {}
+	constructor(private _http: HttpClient) { }
 
 	makeCapitalMarkers(map: Map): void {
-		// this._http.get(this.capitals).subscribe((res: any) => {
-		// 	for (const c of res.features) {
-		// 		const lon = c.geometry.coordinates[0];
-		// 		const lat = c.geometry.coordinates[1];
-		// 		const marker = Mark([lat, lon]);
-		// 		marker.addTo(map);
-		// 	}
-		// });
+
 	}
 
 	makeCapitalCircleMarkers(map: Map): void {
-		// this._http.get(this.capitals).subscribe((res: any) => {
-		// 	const maxPop = Math.max(...res.features.map(x => x.properties.population), 0);
-		// 	for (const c of res.features) {
-		// 		const lon = c.geometry.coordinates[0];
-		// 		const lat = c.geometry.coordinates[1];
-		// 		const circle = circleMarker([lat, lon], { radius: MarkerService.scaledRadius(c.properties.population, maxPop) });
-		// 		circle.bindPopup(this._mapPopup.makeCapitalPopup(c.properties));
-		// 		circle.addTo(map);
-		// 	}
-		// });
+
 	}
 
-	static scaledRadius(val: number, maxVal: number): number {
+	addCoordinates(map: Map, coords: MarkerInfo[]) {
+		for (const coord of coords) {
+			const marker = Mark([coord.latitude, coord.longitude]);
+			marker.bindPopup(this.generatePopupTemplate(coord.data))
+			marker.addTo(map);
+		}
+	}
+
+	private static scaledRadius(val: number, maxVal: number): number {
 		return 20 * (val / maxVal);
+	}
+
+	private generatePopupTemplate(data: MarkerPopupData): string {
+
+		return `<div style="text-align:right;">סה"כ: ${data.TeudaTotal}</div>
+			<div style="text-align:right;">תאריך: ${data.TeudaCreateDate}</div>`;
+
 	}
 }
