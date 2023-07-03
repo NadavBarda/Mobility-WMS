@@ -730,7 +730,7 @@
 										style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
 									>
 										<img
-											src="{{ CustImageDomain }}/{{ ap.ItemPicName | encodeURI }}.jpg"
+											src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
 											class="ItemPic"
 											appFallbackSrc
 											alt="photo"
@@ -746,7 +746,7 @@
 										<div class="product-detail__item-price-row" [ngClass]="{ 'product-detail__item-price-row_space-between': windowWidth < 1100 }" *ngIf="!isB2BAgent">
 											<button class="product-detail__item-button" (click)="HistoryaParit(ap.ProductId)">היסטוריה</button>
 											<button class="product-detail__item-button" *ngIf="doesImageExist">
-												<a [href]="_ss.CustomerInformation.CustServer + '/mobil/download-image/' + (doesImageExist | formatStringWithEncodedSlashes)">הורד תמונה</a>
+												<a [href]="_ss.CustomerInformation.CustServer + '/mobil/download-image/' + (doesImageExist | encodeURI)">הורד תמונה</a>
 											</button>
 											<button class="product-detail__item-button" (click)="DohotParit(ap.ProductId)">דו"ח פריט</button>
 										</div>
@@ -1218,7 +1218,7 @@
 										style="height: 350px; max-width: 100%; margin: auto; display: flex; justify-content: center"
 									>
 										<img
-											src="{{ CustImageDomain }}/{{ ap.ItemPicName | encodeURI }}.jpg"
+											src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
 											class="ItemPic"
 											appFallbackSrc
 											alt="photo"
@@ -1234,7 +1234,7 @@
 										<div class="product-detail__item-price-row" [ngClass]="{ 'product-detail__item-price-row_space-between': windowWidth < 1100 }" *ngIf="!isB2BAgent">
 											<button class="product-detail__item-button" (click)="HistoryaParit(ap.ProductId)">היסטוריה</button>
 											<button class="product-detail__item-button" *ngIf="doesImageExist">
-												<a [href]="_ss.CustomerInformation.CustServer + '/mobil/download-image/' + (doesImageExist | formatStringWithEncodedSlashes)">הורד תמונה</a>
+												<a [href]="_ss.CustomerInformation.CustServer + '/mobil/download-image/' + (doesImageExist | encodeURI)">הורד תמונה</a>
 											</button>
 											<button class="product-detail__item-button" (click)="DohotParit(ap.ProductId)">דו"ח פריט</button>
 										</div>
@@ -1641,7 +1641,7 @@
 								style="height: 300px; max-width: 90%; margin: auto; display: flex; justify-content: center"
 							>
 								<img
-									src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+									src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
 									class="ItemPic"
 									appFallbackSrc
 									alt="photo"
@@ -1966,7 +1966,7 @@
 								style="height: 300px; max-width: 245px; margin: auto; display: flex; justify-content: center"
 							>
 								<img
-									src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+									src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
 									class="ItemPic"
 									crossorigin
 									appFallbackSrc
@@ -2292,7 +2292,7 @@
 									size="med"
 								>
 									<img
-										src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+										src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
 										class="ItemPic"
 										crossorigin
 										appFallbackSrc
@@ -2692,7 +2692,7 @@
 									type="image"
 								>
 									<img
-										src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+										src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
 										class="ItemPic"
 										crossorigin
 										appFallbackSrc
@@ -2865,11 +2865,9 @@
 				</cdk-virtual-scroll-viewport>
 
 				<cdk-virtual-scroll-viewport
-					itemSize="{{ 402 }}"
+					itemSize="{{ 310 * 1.2 }}"
 					class="example-viewport"
 					*ngIf="productType === setProductSmallView() && windowWidth >= 768"
-					minBufferPx="0"
-					maxBufferPx="{{ 402 * 3 * 3 * 3 }}"
 					[style]="filterSortActive ? 'top:301px' : ''"
 				>
 					<div class="order-product order-product_small">
@@ -2927,7 +2925,7 @@
 									type="image"
 								>
 									<img
-										src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+										src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
 										class="ItemPic"
 										crossorigin
 										appFallbackSrc
@@ -3236,7 +3234,7 @@
 									</div>
 									<div class="order-product__item-title-alternative-left">
 										<img
-											src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+											src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
 											class="ItemPic"
 											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
 											appFallbackSrc
@@ -3347,7 +3345,7 @@
 								<div class="order-product__item-info-count" (click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)" style="display: flex; justify-content: center">
 									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="height: 100px; margin: auto; display: flex; justify-content: center">
 										<img
-											src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+											src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
 											class="ItemPic"
 											appFallbackSrc
 											alt="photo"
@@ -3850,7 +3848,7 @@
 							id="{{ 'product-present-' + i }}"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
 							style="touch-action: manipulation"
-							[ngClass]="{ 'main-background secondary-color': isAlternativeColors }"
+							[ngClass]="{ 'main-background secondary-color': isAlternativeColors,'inline-over768_opened':product.present.showContent }"
 							id="Product{{ product.ProductId }}"
 						>
 							<div
@@ -4018,7 +4016,7 @@
 								<div class="order-product__item-info-count order-product__item-info-count_image" (click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)">
 									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="height: 100px; width: 100px; margin: auto; display: flex; justify-content: center">
 										<img
-											src="{{ CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
+											src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
 											crossorigin
 											class="ItemPic"
 											appFallbackSrc
@@ -4392,7 +4390,7 @@
 		<div class="order-popup__content" *ngIf="!showDepartmentsList" style="padding-bottom: 100px">
 			<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)">
 				<div class="order-popup__content-image image">
-					<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId }}.jpg" alt="photo" crossorigin appFallbackSrc />
+					<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId | encodeURI}}.jpg" alt="photo" crossorigin appFallbackSrc />
 				</div>
 				<div class="order-popup__content-title">{{ gn.GroupName }}</div>
 				<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>
@@ -4444,7 +4442,7 @@
 			<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)" style="justify-content: space-between">
 				<div class="right flex justify-align-center">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId }}.jpg" alt="photo" crossorigin appFallbackSrc />
+						<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId  | encodeURI}}.jpg" alt="photo" crossorigin appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">{{ gn.GroupName }}</div>
 					<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>

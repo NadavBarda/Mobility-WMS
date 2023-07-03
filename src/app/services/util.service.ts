@@ -18,7 +18,7 @@ export enum Password {
 	providedIn: 'root',
 })
 export class UtilService {
-	constructor(private _ss: StoreService) {}
+	constructor(private _ss: StoreService) { }
 
 	sortArr = [true];
 
@@ -96,6 +96,10 @@ export class UtilService {
 		return new Intl.DateTimeFormat('en-gb', intlOptions).format(new Date(value));
 	}
 
+	returnNumberAsCurrencyShekel(input: string | number, group = true):string {
+		return Intl.NumberFormat('he-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2, useGrouping: group }).format(+input)
+	}
+
 	// alertJoinedArrayContent<T = Alert>(arr: T[], block = false, property?: keyof T) {
 	// 	console.log(arr);
 	// 	const propName = (property || 'Msg') as keyof T;
@@ -113,4 +117,4 @@ export class UtilService {
 
 export type ExcelObject = { data: any[]; headers?: string[]; filename: string; extension: 'csv' | 'xlsx' };
 
-export class VoidProm extends Promise<void> {}
+export class VoidProm extends Promise<void> { }

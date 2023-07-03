@@ -1,4 +1,4 @@
-import { Attribute, Directive, ElementRef, HostListener, Renderer2 } from '@angular/core';
+import { Directive, ElementRef, HostListener, Renderer2 } from '@angular/core';
 import { StoreService } from '../services/store.service';
 import { decompress } from 'lz-string';
 
@@ -8,7 +8,7 @@ import { decompress } from 'lz-string';
 export class FallbacksrcDirective {
 	fallbackSrc = '/assets/images/logo.svg';
 
-	constructor(private _ss: StoreService, private renderer: Renderer2, private el: ElementRef) {
+	constructor(private _ss: StoreService, private renderer: Renderer2, private el: ElementRef<HTMLImageElement>) {
 		if (!_ss.CustomerInformation) {
 			const ls = localStorage.getItem('CustomerInformation');
 			console.log({ ls });
@@ -23,14 +23,14 @@ export class FallbacksrcDirective {
 	}
 
 	@HostListener('error') onError() {
-		if (window.navigator.onLine) {
-			if (!this.el.nativeElement['src'].includes('logo.svg')) {
+		// if (window.navigator.onLine) {
+			if (!this.el.nativeElement.src.includes('logo.svg')) {
 				// if companylogo doesn't exist or network error
-				if (this.el.nativeElement['src'].includes('companylogo')) {
+				if (this.el.nativeElement.src.includes('companylogo')) {
 					this.fallbackSrc = '/assets/images/logo.svg';
 				}
 				this.renderer.setAttribute(this.el.nativeElement, 'src', this.fallbackSrc);
 			}
-		}
+		// }
 	}
 }

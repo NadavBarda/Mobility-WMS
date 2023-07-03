@@ -1,5 +1,5 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild,ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormControl, NonNullableFormBuilder } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
@@ -13,7 +13,7 @@ import { AlertService } from 'src/app/services/alert.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { StoreService } from 'src/app/services/store.service';
 
-type ProductDisplay = { product: AllProducts; likut: LikutFromSql; opened?: boolean };
+type ProductDisplay = { product: AllProducts; likut: LikutFromSql & {opened?: boolean} };
 
 @Component({
 	selector: 'app-likut-task',
@@ -22,7 +22,7 @@ type ProductDisplay = { product: AllProducts; likut: LikutFromSql; opened?: bool
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LikutTaskComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private _router: Router, private _fb: FormBuilder, public _likut: LikutService, private _alert: AlertService, private _snackbar: MatSnackBar) {}
+	constructor(public _ss: StoreService, private _router: Router, private _fb: FormBuilder, public _likut: LikutService, private _alert: AlertService, private _snackbar: MatSnackBar, private _change:ChangeDetectorRef) {}
 
 	productSearch = new FormControl('', { nonNullable: true });
 
@@ -201,7 +201,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 
 		if (type === 'allProductsDisplay') {
-			this.productDisplay$.next(allLikut.sort((a, b) => +b.likut.OrderBy - +a.likut.OrderBy));
+			this.productDisplay$.next(allLikut);
 		}
 	}
 
@@ -211,7 +211,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 		this.currentlyEdittedTask = likut;
 
-		likut.opened = true;
+		likut.likut.opened = true;
 
 		// this.form.controls.collected.setValue(likut.likut.LikutQty || likut.likut.LikutPackQty || 0);
 
@@ -265,9 +265,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (quantity === 'pack') {
 			if (action === 'increment') {
-				this.currentlyEdittedTask.likut.LikutPackQty = Math.min(+this.currentlyEdittedTask.likut.LikutPackQty + 1, totalQuantity);
-				if (this._likut.isMelaketAgentAndCanGoOverQuantities) {
-					this.currentlyEdittedTask.likut.LikutPackQty = +this.currentlyEdittedTask.likut.LikutPackQty + 1;
+
+				if (this.currentlyEdittedTask.likut.LikutPackQty + 1 < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities){
+					this.currentlyEdittedTask.likut.LikutPackQty++;
 				}
 				this.form.controls.collectedPacks.setValue(this.currentlyEdittedTask.likut.LikutPackQty);
 			}
@@ -281,10 +281,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 
 		if (action === 'increment') {
-			this.currentlyEdittedTask.likut.LikutQty = Math.min(this.currentlyEdittedTask.likut.LikutQty + 1, totalQuantity);
-			if (this._likut.isMelaketAgentAndCanGoOverQuantities) {
-				this.currentlyEdittedTask.likut.LikutQty = this.currentlyEdittedTask.likut.LikutQty + 1;
+
+			if (this.currentlyEdittedTask.likut.LikutQty + 1 < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities){
+				this.currentlyEdittedTask.likut.LikutQty++;
 			}
+
 			this.form.controls.collected.setValue(this.currentlyEdittedTask.likut.LikutQty);
 		}
 
@@ -319,6 +320,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if (this.worksInBothSinglesAndPackQuantity || this.worksInPackQuantity) {
 				likutProduct.LikutPackQty = state ? 0 : line.likut.TeudaPackQuantity;
 			}
+
+			line.likut.opened = true;
+			this._change.detectChanges();
 		} else {
 			console.log('i should never show');
 		}
@@ -559,8 +563,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handleScrollToProductIfExist(productBarcode: string) {
 		const productIndex = this.productDisplay$.value.findIndex(product => product.product.ItemBarcode === productBarcode);
 
-		if (productIndex < -1) {
-			this.virtualScroll.scrollToIndex(productIndex);
+		if (productIndex > -1) {
+			this.virtualScroll.scrollToIndex(productIndex, 'smooth');
 
 			if (this._ss.CustomerInformation.LikutSearch === '1') {
 				const prod = this.productDisplay$.value[productIndex];

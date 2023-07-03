@@ -69,7 +69,6 @@ import { SetCardStyleDirective } from './Directives/set-card-style.directive';
 import { ToMatrixPipe } from './Pipes/to-matrix.pipe';
 import { DetermineInputTypePipe } from './Pipes/determine-input-type.pipe';
 import { ReturnTimeFormattedPipe } from './Pipes/return-time-formatted.pipe';
-import { FormatStringWithEncodedSlashesPipe } from './Pipes/format-string-with-encoded-slashes.pipe';
 import { GetBackgroundDirective } from './Directives/get-background.directive';
 import { MenuButtonComponent } from './components/menu-button/menu-button.component';
 import { NewReceiptComponent } from './components/new-receipt/new-receipt.component';
@@ -122,6 +121,7 @@ import { LikutTextPipe } from './Pipes/likut-text.pipe';
 import { LikutTaskComponent } from './components/likut-task/likut-task.component';
 import { LikutFinishComponent } from './components/likut-finish/likut-finish.component';
 import { LikutReportsComponent } from './components/likut-reports/likut-reports.component';
+import { GetImageNameFromPipe } from './Pipes/get-image-name-from.pipe';
 
 @NgModule({
 	declarations: [
@@ -183,7 +183,6 @@ import { LikutReportsComponent } from './components/likut-reports/likut-reports.
 		ToMatrixPipe,
 		DetermineInputTypePipe,
 		ReturnTimeFormattedPipe,
-		FormatStringWithEncodedSlashesPipe,
 		GetBackgroundDirective,
 		MenuButtonComponent,
 		NewReceiptComponent,
@@ -231,6 +230,7 @@ import { LikutReportsComponent } from './components/likut-reports/likut-reports.
 		LikutTaskComponent,
 		LikutFinishComponent,
 		LikutReportsComponent,
+		GetImageNameFromPipe,
 	],
 	imports: [
 		BrowserModule,
@@ -255,4 +255,4 @@ import { LikutReportsComponent } from './components/likut-reports/likut-reports.
 	providers: [{ provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true }],
 	bootstrap: [AppComponent],
 })
-export class AppModule {}
+export class AppModule { }

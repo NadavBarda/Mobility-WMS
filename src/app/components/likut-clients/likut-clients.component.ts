@@ -353,7 +353,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 						this.allTeudot = res.recordset;
 
-						console.log(res.recordset);
+						console.log(res);
 
 						resolve();
 					},
