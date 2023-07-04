@@ -102,14 +102,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		ChangePrice: [<number | null>null, Validators.required],
 		ChangeBasePrice: [<number | null>null, Validators.required],
 		ChangeDiscount: [<number | null>null, Validators.required],
-		TotalPrecentAllOrderSum: ['', Validators.required],
-		HearaForOrderProduct: ['', Validators.required],
-		AspakaDateForOrder: ['', Validators.required],
 		Bonus: ['', Validators.required],
 		ProductSearch: ['', Validators.required],
 		Cd: ['', Validators.required],
 		SupplyDate: [this.SupplyDateTeuda, Validators.required],
-		HearaForOrderSelect: ['', Validators.required],
 		SupplyAdress: ['', Validators.required],
 		SelectHeara1: ['', Validators.required],
 		SelectHeara2: ['', Validators.required],
@@ -239,6 +235,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	canSeePrices = true;
 
+	shouldSendEmail = false;
+
 	async ngOnInit() {
 		//  if (navigator.geolocation) {
 		//       navigator.geolocation.getCurrentPosition((position)=>{
@@ -366,6 +364,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
+		this.handleFormInteractivity();
+
 		const doesClientHaveEmail = !!this._ss.OneClientInfo.CustEMail || !!this._ss.OneClientInfo.CustEmail || false;
 
 		if (doesClientHaveEmail) {
@@ -389,7 +389,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		const localstorageKeysArray = ['HearaNewOrder', 'HearaNewOrder1', 'HearaNewOrder2', 'HearaNewOrder3', 'HearaNewOrder4', 'SupplyDateTeuda', 'AllOrder'] as const,
+		const localstorageKeysArray = ['HearaNewOrder', 'HearaNewOrder1', 'HearaNewOrder2', 'HearaNewOrder3', 'HearaNewOrder4', 'SupplyDateTeuda', 'AllOrder', 'Email'] as const,
 			identifier = '' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company;
 
 		for (const key of localstorageKeysArray) {
@@ -407,11 +407,15 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			if (ls) {
 				if (/\d/.test(key)) {
 					// HearaNewOrder1, 2, 3...
+					if (this._util.testProblematicCharacters(ls)) {
+						this._ss[key] = this._util.removeProblematicCharacters(ls);
+						continue;
+					}
 					this._ss[key] = ls;
 					continue;
 				}
 
-				this[key] = ls;
+				this[key] = this._util.testProblematicCharacters(ls) ? this._util.removeProblematicCharacters(ls) : ls;
 
 				if (key === 'SupplyDateTeuda') {
 					this.form.controls.SupplyDate.setValue(this.SupplyDateTeuda);
@@ -534,6 +538,18 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
+	}
+
+	handleFormInteractivity() {
+		const controls = ['Email', 'HearaForOrder', 'HearaForOrder1', 'HearaForOrder2', 'HearaForOrder3', 'HearaForOrder4', 'HearaForOrder5', 'SupplyAdress'];
+
+		for (const control of controls) {
+			this.form.controls[control].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+				if (val && this._util.testProblematicCharacters(val)) {
+					this.form.controls[control].setValue(this._util.removeProblematicCharacters(val));
+				}
+			});
+		}
 	}
 
 	populateSpecials() {
@@ -1190,7 +1206,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 						// order.ProductId =  order.ProductIdNoChange
 						order.TeudaLineNum = x + 1;
-						order.ProductName = order.Product_Name = this._util.removeProblematicCharacters(order.Product_Name || '');
+						order.ProductName = order.Product_Name = order.Product_Name || '';
 						order.TeudaQuantity = order.TeudaQuantity;
 						order.TeudaPackQuantity = order.TeudaPackQuantity;
 						order.TeudaBonusQuantity = order.TeudaBonusQuantity;
@@ -1204,8 +1220,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TeudaItemProfit = Math.min(order.TeudaItemProfit, 1000);
 
 						order.TeudaItemDiscount = 0;
-						order.TeudaItemRemark = this._util.removeProblematicCharacters(order.TeudaItemRemark || '');
-						order.TeudaRemark = this._util.removeProblematicCharacters(this.HearaNewOrder || '');
+						order.TeudaItemRemark = order.TeudaItemRemark || '';
+						order.TeudaRemark = this.HearaNewOrder || '';
 						order.TeudaTotalRow = order.YehidotPrice + order.ArizotPrice || order.TeudaTotalRow;
 						order.TeudaTotalSumBrouto = 0;
 						order.TeudaTotalSumBeforeVat = 0;
@@ -1217,24 +1233,24 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TeudaDiscount = 0;
 						order.TeudaAgent = this._ss.AgentIdConnected;
 						order.CartId = 0;
-						order.Client_Name = this._util.removeProblematicCharacters(this._ss.OneClientInfo?.Client_Name || '');
+						order.Client_Name = this._ss.OneClientInfo?.Client_Name || '';
 						order.Arizot = order.TeudaPackQuantity;
 						order.Amount = order.TeudaQuantity;
 						order.User_Name = this._ss.UserNameConnected;
 						order.TeudaStatus = '';
 						order.PrintStatus = '';
 						order.EmailStatus = '';
-						order.CustEmail = this.form.controls['Email'].value;
+						order.CustEmail = '';
 						order.TeudaNumDupFrom = '';
 						order.TuedaErpDocNum = '';
 						order.TeuddaErpErrMessage = '';
-						order.TeudaRemark1 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder1 || '');
-						order.TeudaRemark2 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder2 || '');
-						order.TeudaRemark3 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder3 || '');
-						order.TeudaRemark4 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder4 || '');
-						order.TeudaRemark5 = this._util.removeProblematicCharacters(order.TeudaRemark5 || ''); // For CopyRemark == 1
-						order.TeudaDeliveryAddr = this._util.removeProblematicCharacters(this._ss.OneClientInfo?.Address || '');
-						order.TeudaDeliveryCity = this._util.removeProblematicCharacters(this._ss.OneClientInfo?.CustCity || '');
+						order.TeudaRemark1 = this._ss.HearaNewOrder1 || '';
+						order.TeudaRemark2 = this._ss.HearaNewOrder2 || '';
+						order.TeudaRemark3 = this._ss.HearaNewOrder3 || '';
+						order.TeudaRemark4 = this._ss.HearaNewOrder4 || '';
+						order.TeudaRemark5 = order.TeudaRemark5 || ''; // For CopyRemark == 1
+						order.TeudaDeliveryAddr = this._ss.OneClientInfo?.Address || '';
+						order.TeudaDeliveryCity = this._ss.OneClientInfo?.CustCity || '';
 						order.TeudaRef = '';
 						order.TeudaCompany = '';
 						order.TeudaUnitPerPack = order.ItemPack;
@@ -1248,7 +1264,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.Tve = this._ss.VersionNumber;
 						order.Sent = 'Regular';
 
-						if (this._ss.CustomerInformation.CanSendEmail.includes('3')) {
+						if (this._ss.CustomerInformation.CanSendEmail.includes('3') && this.shouldSendEmail) {
 							order.CustEmail = this.form.controls.emailRadio.value ? this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail : this.form.controls.Email.value || '';
 						}
 
@@ -1279,11 +1295,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						}
 
 						if (this.isCatalogAgent) {
-							order.TeudaRemark1 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark1.value);
-							order.TeudaRemark2 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark2.value);
-							order.TeudaRemark3 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark3.value);
-							order.TeudaRemark4 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark4.value);
-							order.TeudaRemark5 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark5.value); // For CopyRemark == 1
+							order.TeudaRemark1 = this.catalogForm.controls.teudaRemark1.value;
+							order.TeudaRemark2 = this.catalogForm.controls.teudaRemark2.value;
+							order.TeudaRemark3 = this.catalogForm.controls.teudaRemark3.value;
+							order.TeudaRemark4 = this.catalogForm.controls.teudaRemark4.value;
+							order.TeudaRemark5 = this.catalogForm.controls.teudaRemark5.value; // For CopyRemark == 1
 						}
 					}
 
@@ -1383,7 +1399,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 								Client_Name: this._ss.OneClientInfo.Client_Name,
 								TeudaTotalSum: this.CustDiscountShow,
 								TotalLines: this.AllOrder.length,
-								TeudaRemark: this._util.removeProblematicCharacters(this.HearaNewOrder || ''),
+								TeudaRemark: this.HearaNewOrder || '',
 								Company: this._ss.OneClientInfo.company,
 								Status: this.OrderStatusNumberSend,
 								ClientId: this._ss.OneClientInfo.ClientId,
@@ -1498,7 +1514,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 								Client_Name: this._ss.OneClientInfo.Client_Name,
 								TeudaTotalSum: this.CustDiscountShow,
 								TotalLines: this.AllOrder.length,
-								TeudaRemark: this._util.removeProblematicCharacters(this.HearaNewOrder || ''),
+								TeudaRemark: this.HearaNewOrder || '',
 								Company: this._ss.OneClientInfo.company,
 								Status: this.OrderStatusNumberSend,
 							})
@@ -1897,9 +1913,13 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		if (event.target instanceof HTMLInputElement) {
 			const { value } = event.target;
 
-			console.log(value);
+			let inputted = value;
 
-			product.TeudaItemRemark = value ? value : 'אין הערה';
+			if (value && this._util.testProblematicCharacters(value)) {
+				inputted = this._util.removeProblematicCharacters(value);
+			}
+
+			product.TeudaItemRemark = inputted ? inputted : 'אין הערה';
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 		}
 	}
