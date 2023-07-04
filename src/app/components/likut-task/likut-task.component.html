@@ -104,7 +104,7 @@
 
 									<div class="product-detail-popup-column">
 										<div class="filter-sort__row justify-align-center">
-											{{ _likut.text.quantityCollected }}
+											{{ _likut.text.quantityCollected[LikutType] }}
 										</div>
 										<div class="flex gap justify-align-center align-center">
 											<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
@@ -142,7 +142,7 @@
 
 									<div class="product-detail-popup-column">
 										<div class="filter-sort__row justify-align-center">
-											{{ _likut.text.quantityCollected }}
+											{{ _likut.text.quantityCollected['0-2'] }}
 										</div>
 										<div class="flex gap justify-align-center align-center">
 											<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">

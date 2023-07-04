@@ -86,7 +86,7 @@ export class LikutService {
 		collected: `לוקט`,
 		quantityUpdateTitle: `עדכון כמות לפריט`,
 		quantityOrdered: { '0': `יחידות שהוזמנו`, '0-2': 'אריזות שהוזמנו', '1': 'כמות שהוזמנה', '2': 'כמות שהוזמנה' },
-		quantityCollected: `כמות שלוקטה`,
+		quantityCollected: { '0': `יחידות שלוקטו`, '0-2': 'אריזות שלוקטו', '1': 'כמות שלוקטה', '2': 'כמות שלוקטה' },
 		showingNumberOfProducts: ['מציג', 'מוצרים'],
 		totalProducts: 'סה"כ פריטים',
 		totalQuantity: 'סה"כ כמות',

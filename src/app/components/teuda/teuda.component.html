@@ -127,7 +127,7 @@
 						class="order-cart-gray__row row"
 						style="flex-direction: column; justify-content: center; margin: 1rem 0"
 						*ngIf="_ss.CustomerInformation.CanSendEmail && _ss.CustomerInformation.CanSendEmail.includes('3')"
-						(click)="isEmailPickPopupOpen = true"
+						(click)="isEmailPickPopupOpen = true; shouldSendEmail = true"
 					>
 						<button class="order-cart-gray__block-button order-cart-gray__block-button_gray">דוא"ל</button>
 						<form [formGroup]="form">
