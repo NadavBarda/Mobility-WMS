@@ -1,11 +1,12 @@
 import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
+import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import bb, { Chart, pie } from 'billboard.js';
 import { catchError, from, mergeMap, of, Subject, takeUntil } from 'rxjs';
 import { Users } from 'src/app/Interfaces/users';
+import { AdminAgentsSalesThird } from 'src/app/Interfaces/SQL-reports-responses';
 
 @Component({
 	selector: 'app-graph',
@@ -187,7 +188,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 						takeUntil(this.destroy$),
 					)
 					.subscribe({
-						next: partialResults => {
+						next: (partialResults: ResponseFromExpress<AdminAgentsSalesThird>) => {
 							this.monthsResData = this.monthsResData.concat(partialResults);
 						},
 						complete: () => {
@@ -225,7 +226,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 				.AdminAgentsSalesSecond(1)
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
-					next: (res: any) => {
+					next: res => {
 						if (typeof res === 'object' && res.recordset) {
 							if (this._ss.CustomerInformation.Graph === '1') {
 								return resolve(res.recordset.filter(obj => obj.tot != 0));

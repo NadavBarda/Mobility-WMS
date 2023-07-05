@@ -1272,6 +1272,13 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							order.TeudaDeliveryAddr = this.SupplyAdressTeuda;
 						}
 
+						if (this._util.testProblematicCharacters(order.TeudaDeliveryCity)) {
+							order.TeudaDeliveryCity = this._util.removeProblematicCharacters(order.TeudaDeliveryCity);
+						}
+
+						if (this._util.testProblematicCharacters(order.TeudaDeliveryAddr)) {
+							order.TeudaDeliveryAddr = this._util.removeProblematicCharacters(order.TeudaDeliveryAddr);
+						}
 						if (order.Unit) {
 							delete order.Unit;
 						}

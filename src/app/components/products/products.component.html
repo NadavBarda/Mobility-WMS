@@ -3250,7 +3250,7 @@
 								</div>
 							</ng-template>
 							<div class="order-product__item-block">
-								<div class="order-product__item-info">
+								<div class="order-product__item-info" [ngClass]="{ 'without-quantities': alternativeInlineView }">
 									<div class="order-product__item-info-wrapper" *ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing">
 										<div class="order-product__item-info-title" style="font-size: 16px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
 											{{ SeeBarcode === '2' ? product.RE.split(':')[0] + ': ' : SeeBarcode !== '6' ? 'ברקוד:' : '' }}
@@ -3848,7 +3848,7 @@
 							id="{{ 'product-present-' + i }}"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
 							style="touch-action: manipulation"
-							[ngClass]="{ 'main-background secondary-color': isAlternativeColors,'inline-over768_opened':product.present.showContent }"
+							[ngClass]="{ 'main-background secondary-color': isAlternativeColors, 'inline-over768_opened': product.present.showContent }"
 							id="Product{{ product.ProductId }}"
 						>
 							<div
@@ -4390,7 +4390,7 @@
 		<div class="order-popup__content" *ngIf="!showDepartmentsList" style="padding-bottom: 100px">
 			<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)">
 				<div class="order-popup__content-image image">
-					<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId | encodeURI}}.jpg" alt="photo" crossorigin appFallbackSrc />
+					<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId | encodeURI }}.jpg" alt="photo" crossorigin appFallbackSrc />
 				</div>
 				<div class="order-popup__content-title">{{ gn.GroupName }}</div>
 				<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>
@@ -4442,7 +4442,7 @@
 			<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)" style="justify-content: space-between">
 				<div class="right flex justify-align-center">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId  | encodeURI}}.jpg" alt="photo" crossorigin appFallbackSrc />
+						<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId | encodeURI }}.jpg" alt="photo" crossorigin appFallbackSrc />
 					</div>
 					<div class="order-popup__content-title">{{ gn.GroupName }}</div>
 					<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>

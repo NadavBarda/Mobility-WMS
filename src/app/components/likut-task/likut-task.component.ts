@@ -1,5 +1,5 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild,ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormControl, NonNullableFormBuilder } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
@@ -13,7 +13,7 @@ import { AlertService } from 'src/app/services/alert.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { StoreService } from 'src/app/services/store.service';
 
-type ProductDisplay = { product: AllProducts; likut: LikutFromSql & {opened?: boolean} };
+type ProductDisplay = { product: AllProducts; likut: LikutFromSql & { opened?: boolean } };
 
 @Component({
 	selector: 'app-likut-task',
@@ -22,7 +22,15 @@ type ProductDisplay = { product: AllProducts; likut: LikutFromSql & {opened?: bo
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LikutTaskComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private _router: Router, private _fb: FormBuilder, public _likut: LikutService, private _alert: AlertService, private _snackbar: MatSnackBar, private _change:ChangeDetectorRef) {}
+	constructor(
+		public _ss: StoreService,
+		private _router: Router,
+		private _fb: FormBuilder,
+		public _likut: LikutService,
+		private _alert: AlertService,
+		private _snackbar: MatSnackBar,
+		private _change: ChangeDetectorRef,
+	) {}
 
 	productSearch = new FormControl('', { nonNullable: true });
 
@@ -265,8 +273,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (quantity === 'pack') {
 			if (action === 'increment') {
-
-				if (this.currentlyEdittedTask.likut.LikutPackQty + 1 < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities){
+				if (this.currentlyEdittedTask.likut.LikutPackQty + 1 < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities) {
 					this.currentlyEdittedTask.likut.LikutPackQty++;
 				}
 				this.form.controls.collectedPacks.setValue(this.currentlyEdittedTask.likut.LikutPackQty);
@@ -281,8 +288,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 
 		if (action === 'increment') {
-
-			if (this.currentlyEdittedTask.likut.LikutQty + 1 < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities){
+			if (this.currentlyEdittedTask.likut.LikutQty + 1 < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities) {
 				this.currentlyEdittedTask.likut.LikutQty++;
 			}
 

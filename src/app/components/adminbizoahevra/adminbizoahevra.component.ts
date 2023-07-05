@@ -463,8 +463,11 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 		if (this._ss.CustomerInformation.CustChange3 !== '1' && this._ss.CustomerInformation.YaadAgents !== '1') {
 			this._ss.AdminAgentsSalesSecond(company, this.agentsToGet).subscribe(
 				res => {
-					this.AgentsSalesAllSecond = res;
-					this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.recordset;
+					if (typeof res === 'string') {
+						alert('ישנה תקלה בשרת, לא ניתן לראות נתונים');
+						return history.back();
+					}
+					this.AgentsSalesAllSecond = res.recordset;
 
 					this.AgentsSalesAllSecond.sort((a, b) => (a.AgentCode ?? a.ag) - (b.AgentCode ?? b.ag));
 
@@ -589,8 +592,11 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 		if (this._ss.CustomerInformation.CustChange3 !== '1' && this._ss.CustomerInformation.YaadAgents !== '1') {
 			this._ss.AdminAgentsSalesThird(ag, company).subscribe(
 				res => {
-					this.AgentsSalesAllThird = res;
-					this.AgentsSalesAllThird = this.AgentsSalesAllThird.recordset;
+					if (typeof res === 'string') {
+						alert('ישנה תקלה בשרת');
+						return history.back();
+					}
+					this.AgentsSalesAllThird = res.recordset;
 
 					this.refreshSubjects('agentsSalesAllThird');
 

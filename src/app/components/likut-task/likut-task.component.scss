@@ -2572,6 +2572,8 @@ input:disabled {
 				}
 				&-number {
 					position: relative;
+					display: flex;
+					justify-content: space-between;
 
 					&-itempack {
 						position: absolute;

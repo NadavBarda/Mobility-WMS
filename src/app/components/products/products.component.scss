@@ -601,6 +601,10 @@
 			line-height: 12px;
 			letter-spacing: 0;
 
+			&.without-quantities {
+				width:65%;
+			}
+
 			&:after {
 				content: '';
 				position: absolute;
@@ -781,6 +785,7 @@
 			&.without-quantities {
 				padding-right: 10px;
 				justify-content: space-between;
+				width:35%;
 			}
 
 			&_edit {

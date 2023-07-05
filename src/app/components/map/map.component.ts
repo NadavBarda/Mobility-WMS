@@ -24,23 +24,27 @@ Marker.prototype.options.icon = iconDefault;
 	styleUrls: ['./map.component.scss'],
 })
 export class MapComponent implements AfterViewInit {
-	constructor(private _marker: MarkerService, private _util: UtilService) { }
+	constructor(private _marker: MarkerService, private _util: UtilService) {}
 
 	dummyCoordinates: MarkerInfo[] = [
 		{
-			latitude: 32.0985643, longitude: 34.9067341, data: { TeudaCreateDate: this._util.returnDateFormatted(new Date(), { isTrueISO: true, onlyTime: false }), TeudaTotal: this._util.returnNumberAsCurrencyShekel(10_000) }
+			latitude: 32.0985643,
+			longitude: 34.9067341,
+			data: { TeudaCreateDate: this._util.returnDateFormatted(new Date(), { isTrueISO: true, onlyTime: false }), TeudaTotal: this._util.returnNumberAsCurrencyShekel(10_000) },
 		},
 		{
-			latitude: 31.7585643, longitude: 35.2067341, data: { TeudaCreateDate: this._util.returnDateFormatted(new Date(), { isTrueISO: true, onlyTime: false }), TeudaTotal: this._util.returnNumberAsCurrencyShekel(10_000) }
+			latitude: 31.7585643,
+			longitude: 35.2067341,
+			data: { TeudaCreateDate: this._util.returnDateFormatted(new Date(), { isTrueISO: true, onlyTime: false }), TeudaTotal: this._util.returnNumberAsCurrencyShekel(10_000) },
 		},
-	]
+	];
 
 	private map: Map;
 
 	private initMap(): void {
 		this.map = map('map', {
-			center: [31.49, 34.90],
-			zoom: 7,
+			center: [31.99, 35],
+			zoom: 8,
 		});
 
 		const tiles = tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -55,6 +59,6 @@ export class MapComponent implements AfterViewInit {
 		this.initMap();
 		this._marker.makeCapitalMarkers(this.map);
 		this._marker.makeCapitalCircleMarkers(this.map);
-		this._marker.addCoordinates(this.map, this.dummyCoordinates)
+		this._marker.addCoordinates(this.map, this.dummyCoordinates);
 	}
 }
