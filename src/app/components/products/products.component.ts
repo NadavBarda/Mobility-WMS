@@ -4785,6 +4785,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const ArizotInput = this.form.controls['Arizot'];
 		const YehidotInput = this.form.controls['Yehidot'];
 
+		if (ArizotInput.value && String(ArizotInput.value)[String(ArizotInput.value).length - 1] === '.'){
+			return
+		}
+
 		if (e instanceof KeyboardEvent) {
 			if (e.key === '.') return;
 
