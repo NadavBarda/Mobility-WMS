@@ -36,7 +36,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private dialog: MatDialog,
 		private _util: UtilService, //  public _idb:IndexedDBService
 		private _alert: AlertService,
-	) { }
+	) {}
 
 	form = this._fb.group({
 		ProductSearch: ['', Validators.required],
@@ -399,7 +399,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			try {
 				this.ExtraMlayClient = true;
 				this.warehouseStock = await this.updateOriginalStock();
-			} catch (error) { }
+			} catch (error) {}
 			this.ExtraMlayClient = false;
 		}
 
@@ -2562,7 +2562,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				this.ExtraMlayClient = false;
 			},
-			error: () => { },
+			error: () => {},
 		});
 	}
 
@@ -4654,6 +4654,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const yehidotInput = this.form.controls['Yehidot'];
 			const arizotInput = this.form.controls['Arizot'];
 
+			if (yehidotInput.value && String(yehidotInput.value)[String(yehidotInput.value).length - 1] === '.'){
+				return
+			}
+
 			if (e instanceof KeyboardEvent) {
 				if (e.key === '.') {
 					return;
@@ -4784,6 +4788,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const ArizotInput = this.form.controls['Arizot'];
 		const YehidotInput = this.form.controls['Yehidot'];
+
+		if (ArizotInput.value && String(ArizotInput.value)[String(ArizotInput.value).length - 1] === '.'){
+			return
+		}
 
 		if (e instanceof KeyboardEvent) {
 			if (e.key === '.') return;
