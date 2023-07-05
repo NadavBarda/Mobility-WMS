@@ -36,7 +36,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private dialog: MatDialog,
 		private _util: UtilService, //  public _idb:IndexedDBService
 		private _alert: AlertService,
-	) { }
+	) {}
 
 	form = this._fb.group({
 		ProductSearch: ['', Validators.required],
@@ -399,7 +399,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			try {
 				this.ExtraMlayClient = true;
 				this.warehouseStock = await this.updateOriginalStock();
-			} catch (error) { }
+			} catch (error) {}
 			this.ExtraMlayClient = false;
 		}
 
@@ -2562,7 +2562,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				this.ExtraMlayClient = false;
 			},
-			error: () => { },
+			error: () => {},
 		});
 	}
 
