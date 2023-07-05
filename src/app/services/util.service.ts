@@ -18,9 +18,12 @@ export enum Password {
 	providedIn: 'root',
 })
 export class UtilService {
-	constructor(private _ss: StoreService) { }
+	constructor(private _ss: StoreService) {}
 
 	sortArr = [true];
+
+	// create new regex class, since reusing the same one can lead to false positivies
+	problematicCharactersRegex = () => new RegExp(/[&<>'"]/g);
 
 	sortWithIndex(valueToSortBy: string, i: number, arrayToSort: any[]) {
 		// Morph array to get sorted by value provided
@@ -45,9 +48,13 @@ export class UtilService {
 		return arr.reduce((p, c) => p + (c[propertyName] || 0), 0);
 	}
 
+	testProblematicCharacters(str: string): boolean {
+		return this.problematicCharactersRegex().test(str);
+	}
+
 	removeProblematicCharacters(str: string): string {
 		// Remove problematic characters for SQL JSON extraction. Used to sanitize user input.
-		return str.replace(/[&%,"\/\\<>=*]/g, '');
+		return str.replace(this.problematicCharactersRegex(), '');
 	}
 
 	// generate unique password PIN, with agent, company, custnum, action, and date - as seeds
@@ -96,8 +103,8 @@ export class UtilService {
 		return new Intl.DateTimeFormat('en-gb', intlOptions).format(new Date(value));
 	}
 
-	returnNumberAsCurrencyShekel(input: string | number, group = true):string {
-		return Intl.NumberFormat('he-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2, useGrouping: group }).format(+input)
+	returnNumberAsCurrencyShekel(input: string | number, group = true): string {
+		return Intl.NumberFormat('he-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2, useGrouping: group }).format(+input);
 	}
 
 	// alertJoinedArrayContent<T = Alert>(arr: T[], block = false, property?: keyof T) {
@@ -117,4 +124,4 @@ export class UtilService {
 
 export type ExcelObject = { data: any[]; headers?: string[]; filename: string; extension: 'csv' | 'xlsx' };
 
-export class VoidProm extends Promise<void> { }
+export class VoidProm extends Promise<void> {}
