@@ -1843,3 +1843,12 @@ snack-bar-container.snack-bar {
 .mat-checkbox-checked.mat-primary .mat-checkbox-background {
 	background: var(--main-color) !important;
 }
+
+
+.leaflet-touch .leaflet-control-attribution{
+	display:none;
+}
+
+.leaflet-control-zoom.leaflet-bar.leaflet-control{
+	z-index:5;
+}

@@ -2,7 +2,6 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
 import { DeveloperInfoComponent } from 'src/app/components/developer-info/developer-info.component';
-import { MapComponent } from 'src/app/components/map/map.component';
 import { SharedModule } from '../shared/shared.module';
 
 const routes: Routes = [
@@ -19,7 +18,7 @@ const routes: Routes = [
 export class DeveloperInfoRoutingModule {}
 
 @NgModule({
-	declarations: [DeveloperInfoComponent, MapComponent],
+	declarations: [DeveloperInfoComponent],
 	imports: [CommonModule, DeveloperInfoRoutingModule, SharedModule],
 })
 export class DeveloperInfoModule {}

@@ -1544,6 +1544,12 @@ tr:nth-child(even) {
 	}
 }
 
+.sticky-headers.with-map table{
+	width:unset;
+	min-width:unset;
+	flex:5;
+}
+
 @media (min-width: 1100px) {
 	.sticky-headers table {
 		max-width: 90vw;
@@ -1582,6 +1588,10 @@ section.sticky-headers {
 	table-layout: fixed;
 }
 
+.sticky-headers.with-map tr{
+	width:unset;
+}
+
 // .sticky-headers th,
 // .sticky-headers td,
 // .sticky-headers th div {
@@ -1615,5 +1625,6 @@ section.sticky-headers {
 	width: 7.4rem;
 }
 
-.popup-content {
+.map-wrapper{
+	flex:2;
 }

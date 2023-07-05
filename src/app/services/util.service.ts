@@ -23,7 +23,7 @@ export class UtilService {
 	sortArr = [true];
 
 	// create new regex class, since reusing the same one can lead to false positivies
-	problematicCharactersRegex = () => new RegExp(/[&%,"\/\\<>=*]/g);
+	problematicCharactersRegex = () => new RegExp(/[&%,'"\/\\<>=*]/g);
 
 	sortWithIndex(valueToSortBy: string, i: number, arrayToSort: any[]) {
 		// Morph array to get sorted by value provided

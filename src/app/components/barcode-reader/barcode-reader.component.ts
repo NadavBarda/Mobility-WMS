@@ -223,7 +223,7 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 				.AdminAgentsSalesSecond(1)
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
-					next: (res: any) => {
+					next: res => {
 						if (typeof res === 'object' && res.recordset) {
 							if (this._ss.CustomerInformation.Graph === '1') {
 								return resolve(res.recordset.filter(obj => obj.tot != 0));

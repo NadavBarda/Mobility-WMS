@@ -36,7 +36,7 @@ import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate } from '../Interfaces/reports';
 import { LikutFinishBody, LikutFromSql, LikutPatchBody, LikutStatus, LikutUsers } from '../Interfaces/likut';
-import { AgentGoals, GetAllPrices, SeeOneHov, TDataOneStringTeuda, TeudaFromAllTeudot, TotalAgentPerDay } from '../Interfaces/SQL-reports-responses';
+import { AdminAgentsSalesSecond, AdminAgentsSalesThird, AgentGoals, GetAllPrices, SeeOneHov, TDataOneStringTeuda, TeudaFromAllTeudot, TotalAgentPerDay } from '../Interfaces/SQL-reports-responses';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -102,7 +102,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V636.5';
+	VersionNumber = 'V636.6';
 
 	SaveTeudotDohot = null;
 
@@ -637,16 +637,16 @@ export class StoreService {
 
 	//admin get sales all agents Second(41) ---> ( מנהל מכירות כל הסוכנים)
 
-	AdminAgentsSalesSecond(company, agents = []) {
-		const agentsToQuery = addAgentsQuery(agents);
+	AdminAgentsSalesSecond(company, agents: string[] = []) {
+		const params = new HttpParams({ fromObject: { agents } });
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssalessecond/' + company + '?' + agentsToQuery);
+		return this.get<AdminAgentsSalesSecond>(`mobil/user/adminagentssalessecond/${company}`, params);
 	}
 
 	//admin get sales all agents Third(42) ---> ( מנהל מכירות כל הסוכנים)
 
 	AdminAgentsSalesThird(ag, company) {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssalesthird/' + ag + '/' + company);
+		return this.get<AdminAgentsSalesThird>(`mobil/user/adminagentssalesthird/${ag}/${company}`);
 	}
 
 	//admin get sales all agents Third(42) ---> ( מנהל מכירות כל הסוכנים)

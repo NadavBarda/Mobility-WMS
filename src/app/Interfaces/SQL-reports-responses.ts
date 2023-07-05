@@ -153,3 +153,16 @@ export interface AgentGoals {
 	Tot: number;
 	Ltot: number;
 }
+
+export interface AdminAgentsSalesSecond {
+	ag: string;
+	YY: number;
+	tot: number;
+	ltot: number;
+	ahuz: number;
+	cm: number;
+}
+
+export interface AdminAgentsSalesThird extends AdminAgentsSalesSecond {
+	mm: number;
+}

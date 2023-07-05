@@ -7,6 +7,7 @@ import { decompress } from 'lz-string';
 // import html2canvas from 'html2canvas';
 import { BehaviorSubject, debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+import { environment } from 'src/environments/environment';
 
 const TEUDA_TYPES = {
 	'11': 'הזמנה',
@@ -90,6 +91,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	isB2BPage = location.pathname.includes('B2B');
 	isAutoluxb2bDashboard = location.pathname.includes('mobilitydashbord-B2B-autolux');
 	isLikutManager = location.pathname.includes('likut');
+	isRegularDashboard = !this.isB2BPage && !this.isLikutManager && !this.isAutoluxb2bDashboard;
+
+	isNonProduction = !environment.production;
 
 	hasTeudaProfitColumn = false;
 

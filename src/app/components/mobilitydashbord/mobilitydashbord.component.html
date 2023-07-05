@@ -30,7 +30,7 @@
 		</header>
 
 		<!-- markup for product detail popup -->
-		<div class="popup" *ngIf="EditTrueFalse" style="z-index: 555">
+		<div class="popup" *ngIf="EditTrueFalse" style="z-index: 1002">
 			<div class="overlay"></div>
 			<div class="product-detail-popup popup__content">
 				<div
@@ -126,7 +126,7 @@
 
 		<!-- start markup edit supply date popup -->
 
-		<div class="popup" *ngIf="shouldSupplyDateEditPopupShow" style="z-index: 556">
+		<div class="popup" *ngIf="shouldSupplyDateEditPopupShow" style="z-index: 1004">
 			<div class="overlay"></div>
 			<div class="product-detail-popup popup__content">
 				<div class="product-detail__wrapper wrapper2">
@@ -200,7 +200,7 @@
 
 		<!-- start markup for delete teuda confirmation popup -->
 
-		<div class="popup" *ngIf="teudaDeletePopupConfirmation" style="z-index: 560">
+		<div class="popup" *ngIf="teudaDeletePopupConfirmation" style="z-index: 1003">
 			<div class="overlay"></div>
 			<div class="product-detail-popup popup__content">
 				<div
@@ -224,7 +224,7 @@
 
 		<!-- start markup for edit teuda product popup -->
 
-		<div class="popup" *ngIf="selectedProductToEdit" style="z-index: 556">
+		<div class="popup" *ngIf="selectedProductToEdit" style="z-index: 1003">
 			<div class="overlay"></div>
 			<div class="product-detail-popup popup__content">
 				<div class="product-detail__wrapper wrapper2">
@@ -355,7 +355,7 @@
 		<!-- end markup for edit teuda product popup -->
 
 		<!-- markup for see teuda after teuda num press-->
-		<div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 555">
+		<div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 9990">
 			<div class="overlay"></div>
 			<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
 				{{ selectedTeudaToOpenPopup?.Client_Name + hasClientIdColumn ? ' - ' + selectedTeudaToOpenPopup[clientIdKey] : '' }}
@@ -464,7 +464,10 @@
 
 					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top">
 						<b>
-							<section class="sticky-headers">
+							<section class="sticky-headers" [ngClass]="{ 'flex with-map':windowWidth > 1000 && isRegularDashboard && isNonProduction }">
+								<div class="map-wrapper"  [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }"  *ngIf="windowWidth > 1000 && isRegularDashboard && isNonProduction">
+									<app-map></app-map>
+								</div>
 								<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }" cellspacing="0" *ngIf="!isAutoluxb2bDashboard; else autoluxTableBlock">
 									<thead class="report-table__table-head" #thead>
 										<tr>
