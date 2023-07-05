@@ -1295,11 +1295,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						}
 
 						if (this.isCatalogAgent) {
-							order.TeudaRemark1 = this.catalogForm.controls.teudaRemark1.value;
-							order.TeudaRemark2 = this.catalogForm.controls.teudaRemark2.value;
-							order.TeudaRemark3 = this.catalogForm.controls.teudaRemark3.value;
-							order.TeudaRemark4 = this.catalogForm.controls.teudaRemark4.value;
-							order.TeudaRemark5 = this.catalogForm.controls.teudaRemark5.value; // For CopyRemark == 1
+							order.TeudaRemark1 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark1.value);
+							order.TeudaRemark2 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark2.value);
+							order.TeudaRemark3 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark3.value);
+							order.TeudaRemark4 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark4.value);
+							order.TeudaRemark5 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark5.value); // For CopyRemark == 1
 						}
 					}
 
