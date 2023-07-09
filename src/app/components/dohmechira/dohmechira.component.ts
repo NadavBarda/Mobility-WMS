@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
+import { TextService } from 'src/app/services/text.service';
 
 @Component({
 	selector: 'app-dohmechira',
@@ -20,7 +21,7 @@ export class DohmechiraComponent implements OnInit {
 	errorLoadingTeuda: boolean;
 	hasUpdatedQueryWithDocNumAndDocType = false;
 
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
 
 	public form: FormGroup;
 

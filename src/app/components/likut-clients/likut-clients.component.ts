@@ -272,7 +272,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		} else {
 			this._alert.handleAlertLogic(MsgType.afterUpdateLocal.msgType);
 
-			await this.updateLikut(true, this._likut.isCheckerAgent ? false : true);
+			await this.updateLikut(true);
 
 			const root: HTMLElement = document.querySelector(':root');
 			const { MainColorCompany2, MainColor } = this._ss.CustomerInformation;
@@ -338,15 +338,12 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const queries = {
 				from: 14,
 			} as Parameters<typeof this._ss.getAllTeudotForLikut>[0];
-			if (onlyAssigned) {
+			if (onlyAssigned && !this._likut.isCheckerAgent) {
 				queries.assignedTo = this._ss.AgentIdConnected as string;
 			}
 			this._ss
 				.getAllTeudotForLikut(queries)
-				.pipe(
-					catchError(() => throwError(() => resolve())),
-					takeUntil(this.destroy$),
-				)
+				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {
 						if (typeof res === 'string') return resolve();

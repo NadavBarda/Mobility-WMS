@@ -273,7 +273,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (quantity === 'pack') {
 			if (action === 'increment') {
-				if (this.currentlyEdittedTask.likut.LikutPackQty + 1 < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities) {
+				if (this.currentlyEdittedTask.likut.LikutPackQty < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities) {
 					this.currentlyEdittedTask.likut.LikutPackQty++;
 				}
 				this.form.controls.collectedPacks.setValue(this.currentlyEdittedTask.likut.LikutPackQty);
@@ -288,7 +288,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 
 		if (action === 'increment') {
-			if (this.currentlyEdittedTask.likut.LikutQty + 1 < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities) {
+			if (this.currentlyEdittedTask.likut.LikutQty < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities) {
 				this.currentlyEdittedTask.likut.LikutQty++;
 			}
 
@@ -315,7 +315,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handleCheckboxPress(line: ProductDisplay) {
 		const state = this.checkboxState[line.likut.ProductId];
-		if (this._likut.isCheckerAgent) return;
+		if (this._likut.isCheckerAgent) {
+			this.checkboxState[line.likut.ProductId] = !state;
+			return;
+		}
 		const likutProduct = this._likut.likutOpened.find(likut => likut.ProductId === line.product.ProductId && likut.TeudaNum === line.likut.TeudaNum);
 
 		if (likutProduct) {
@@ -577,6 +580,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				const likut = this._likut.likutOpened.find(opened => opened.ProductId === prod.product.ProductId);
 				if (likut) {
 					likut.LikutQty = likut.TeudaQuantity;
+					likut.LikutPackQty = likut.TeudaPackQuantity;
 					this.checkboxState[likut.ProductId] = true;
 				}
 			}

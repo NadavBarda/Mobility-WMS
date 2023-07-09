@@ -14,6 +14,7 @@ import { specialPostBody, specialPatchBodyEdit, Special, SpecialObjectHash } fro
 import { AllProducts } from './../../Interfaces/SQL-morning-responses';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { TextService } from 'src/app/services/text.service';
 
 interface Product extends AllProducts {
 	TeudaQuantity: number;
@@ -42,7 +43,7 @@ interface Product extends AllProducts {
 	styleUrls: ['./specials.component.scss'],
 })
 export class SpecialsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _date: DateAdapter<any, 'he-il'>, private _snackBar: MatSnackBar) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _date: DateAdapter<any, 'he-il'>, private _snackBar: MatSnackBar, public _text: TextService) {}
 
 	allSpecials: Special[] = [];
 	allSpecials$ = new BehaviorSubject<Special[]>([]);

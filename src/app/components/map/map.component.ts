@@ -1,5 +1,5 @@
-import { AfterViewInit, Component, OnInit } from '@angular/core';
-import { icon, Map, map, Marker, tileLayer } from 'leaflet';
+import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
+import { icon, LatLngTuple, Map, map, Marker, tileLayer } from 'leaflet';
 import { MarkerInfo, MarkerService } from 'src/app/services/marker.service';
 import { UtilService } from 'src/app/services/util.service';
 
@@ -26,26 +26,29 @@ Marker.prototype.options.icon = iconDefault;
 export class MapComponent implements AfterViewInit {
 	constructor(private _marker: MarkerService, private _util: UtilService) {}
 
-	dummyCoordinates: MarkerInfo[] = [
-		{
-			latitude: 32.0985643,
-			longitude: 34.9067341,
-			data: { TeudaCreateDate: this._util.returnDateFormatted(new Date(), { isTrueISO: true, onlyTime: false }), TeudaTotal: this._util.returnNumberAsCurrencyShekel(10_000) },
-		},
-		{
-			latitude: 31.7585643,
-			longitude: 35.2067341,
-			data: { TeudaCreateDate: this._util.returnDateFormatted(new Date(), { isTrueISO: true, onlyTime: false }), TeudaTotal: this._util.returnNumberAsCurrencyShekel(10_000) },
-		},
-	];
+	@Input() coordinates: MarkerInfo[];
+
+	// dummyCoordinates: MarkerInfo[] = [
+	// 	{
+	// 		latitude: 32.0985643,
+	// 		longitude: 34.9067341,
+	// 		data: { TeudaCreateDate: this._util.returnDateFormatted(new Date(), { isTrueISO: true, onlyTime: false }), TeudaTotal: this._util.returnNumberAsCurrencyShekel(10_000) },
+	// 	},
+	// 	{
+	// 		latitude: 31.7585643,
+	// 		longitude: 35.2067341,
+	// 		data: { TeudaCreateDate: this._util.returnDateFormatted(new Date(), { isTrueISO: true, onlyTime: false }), TeudaTotal: this._util.returnNumberAsCurrencyShekel(10_000) },
+	// 	},
+	// ];
 
 	private map: Map;
 
 	private initMap(): void {
-		this.map = map('map', {
-			center: [31.99, 35],
-			zoom: 8,
-		});
+		this.map = map('map');
+
+		this.map.fitBounds(this.coordinates.map(coord => [+coord.latitude, +coord.longitude] as LatLngTuple));
+
+		// zoom 14
 
 		const tiles = tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 			maxZoom: 18,
@@ -57,8 +60,6 @@ export class MapComponent implements AfterViewInit {
 
 	ngAfterViewInit(): void {
 		this.initMap();
-		this._marker.makeCapitalMarkers(this.map);
-		this._marker.makeCapitalCircleMarkers(this.map);
-		this._marker.addCoordinates(this.map, this.dummyCoordinates);
+		this._marker.addCoordinates(this.map, this.coordinates);
 	}
 }

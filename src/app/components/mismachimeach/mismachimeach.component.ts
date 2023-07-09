@@ -3,6 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { MismachimService } from 'src/app/services/mismachim.service';
+import { TextService } from 'src/app/services/text.service';
 
 @Component({
 	selector: 'app-mismachimeach',
@@ -10,7 +11,7 @@ import { MismachimService } from 'src/app/services/mismachim.service';
 	styleUrls: ['./mismachimeach.component.scss'],
 })
 export class MismachimeachComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _mismachim: MismachimService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _mismachim: MismachimService, public _text: TextService) {}
 
 	public EachClientEachOrder: any = [];
 

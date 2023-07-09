@@ -2205,7 +2205,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				order.TeudaBonusPackQuantity = 0;
 				order.TeudaPrice = order.PermPrice;
 				order.TeudaItemNetPrice = order.Price;
-				order.TeudaItemProfit = 0;
+
+				order.TeudaItemProfit = ((order.Price - order.CPP) / order.Price) * 100;
+				order.TeudaItemProfit = Math.max(Math.min(+order.TeudaItemProfit, 1000), -99.99);
+
 				order.TeudaItemDiscount = 0;
 				order.TeudaItemRemark = this._util.removeProblematicCharacters(order.TeudaItemRemark || '');
 				order.TeudaTotalRow = order.YehidotPrice + order.ArizotPrice;
@@ -2659,7 +2662,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.AllOrder[x].TeudaBonusPackQuantity = 0;
 				this.AllOrder[x].TeudaPrice = this.AllOrder[x].PermPrice;
 				this.AllOrder[x].TeudaItemNetPrice = this.AllOrder[x].Price;
-				this.AllOrder[x].TeudaItemProfit = 0;
+
+				this.AllOrder[x].TeudaItemProfit = this.AllOrder[x].CPP ? ((this.AllOrder[x].Price - this.AllOrder[x].CPP) / this.AllOrder[x].Price) * 100 : 0;
+				this.AllOrder[x].TeudaItemProfit = Math.max(Math.min(+this.AllOrder[x].TeudaItemProfit, 1000), -99.99);
+
 				this.AllOrder[x].TeudaItemDiscount = 0;
 				this.AllOrder[x].TeudaItemRemark = this._util.removeProblematicCharacters(this.AllOrder[x].TeudaItemRemark || '');
 				this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].YehidotPrice + this.AllOrder[x].ArizotPrice;

@@ -83,7 +83,7 @@
 								<tr>
 									<th class="report-table__table-head-name" style="width: 120px">קוד לקוח</th>
 									<th class="report-table__table-head-name" [style.width.px]="widthForClientName">שם לקוח</th>
-									<th class="report-table__table-head-name" style="width: 120px">סכום{{_ss.CustomerInformation.DisplayWithVat === '2' ? ' כולל מע"מ ' : ''}}</th>
+									<th class="report-table__table-head-name" style="width: 120px">סכום{{ _ss.CustomerInformation.DisplayWithVat === '2' ? ' כולל מע"מ ' : '' }}</th>
 									<th class="report-table__table-head-name" style="width: 120px">תאריך</th>
 									<th class="report-table__table-head-name" *ngIf="!isUndelivered" style="width: 120px">סוג תעודה</th>
 									<th class="report-table__table-head-name" style="width: 120px">הערה</th>
@@ -280,7 +280,7 @@
 					<th #teudotTableNames>שם פריט</th>
 					<th>קוד פריט</th>
 					<th>יחידות</th>
-					<th>אריזות</th>
+					<th>{{ _text.packQuantityText }}</th>
 					<th>מחיר יחידה</th>
 					<!-- <th> הנחה</th> -->
 					<!-- <th> מחיר נטו</th> -->

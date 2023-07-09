@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { UtilService } from 'src/app/services/util.service';
+import { TextService } from 'src/app/services/text.service';
 
 @Component({
 	selector: 'app-dohotteudoteach',
@@ -11,7 +12,7 @@ import { UtilService } from 'src/app/services/util.service';
 	styleUrls: ['./dohotteudoteach.component.scss'],
 })
 export class DohotteudoteachComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _util: UtilService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _util: UtilService, public _text: TextService) {}
 
 	public TeudotDetailsEach = [];
 

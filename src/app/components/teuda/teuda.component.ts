@@ -13,6 +13,7 @@ import { SpecialInfoDialog } from '../specials/special-dialog.component';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { OrderState } from 'src/app/Interfaces/all-products';
 import { SafeResourceUrl } from '@angular/platform-browser';
+import { TextService } from 'src/app/services/text.service';
 // import { SpecialInfoDialog } from '../products/products.component';
 
 type Heara = { text: string; id: number };
@@ -28,7 +29,15 @@ type CatalogRemark = {
 	styleUrls: ['./teuda.component.scss'],
 })
 export class TeudaComponent implements OnInit, OnDestroy {
-	constructor(private router: Router, private _fb: FormBuilder, public _ss: StoreService, public _online: OnlineStatusService, private dialog: MatDialog, private _util: UtilService) {}
+	constructor(
+		private router: Router,
+		private _fb: FormBuilder,
+		public _ss: StoreService,
+		public _online: OnlineStatusService,
+		private dialog: MatDialog,
+		private _util: UtilService,
+		public _text: TextService,
+	) {}
 
 	AllOrder = [];
 	AllOrderSwitch;
@@ -1216,8 +1225,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 						// mor yam - teudaprice = teudaitemnetprice
 
-						order.TeudaItemProfit = ((order.Price - order.CPP) / order.Price) * 100;
-						order.TeudaItemProfit = Math.min(order.TeudaItemProfit, 1000);
+						order.TeudaItemProfit = order.CPP ? ((order.Price - order.CPP) / order.Price) * 100 : 0;
+						order.TeudaItemProfit = Math.max(Math.min(+order.TeudaItemProfit, 1000), -99.99);
 
 						order.TeudaItemDiscount = 0;
 						order.TeudaItemRemark = this._util.removeProblematicCharacters(order.TeudaItemRemark || '');
@@ -1236,7 +1245,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.Client_Name = this._util.removeProblematicCharacters(this._ss.OneClientInfo?.Client_Name || '');
 						order.Arizot = order.TeudaPackQuantity;
 						order.Amount = order.TeudaQuantity;
-						order.User_Name = this._ss.UserNameConnected;
+						order.User_Name = this._util.removeProblematicCharacters(this._ss.UserNameConnected);
 						order.TeudaStatus = '';
 						order.PrintStatus = '';
 						order.EmailStatus = '';
@@ -1255,7 +1264,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TeudaCompany = '';
 						order.TeudaUnitPerPack = order.ItemPack;
 						order.TotalLines = this.AllOrder.length;
-						order.PicName = order.ItemPicName;
+						order.PicName = this._util.removeProblematicCharacters(order.ItemPicName);
 						order.Stock = order.Stock;
 						order.Longitude = typeof this.location === 'string' ? '0' : this.location.longitude;
 						order.Latitude = typeof this.location === 'string' ? '0' : this.location.latitude;

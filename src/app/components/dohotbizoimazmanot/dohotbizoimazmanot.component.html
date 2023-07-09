@@ -154,7 +154,7 @@
 						<tr>
 							<th class="report-table__table-head-quantity">שם מוצר</th>
 							<th class="report-table__table-head-quantity">יחידות</th>
-							<th class="report-table__table-head-quantity">אריזות</th>
+							<th class="report-table__table-head-quantity">{{ _text.packQuantityText }}</th>
 							<th class="report-table__table-head-quantity">בונוס</th>
 							<ng-container *ngIf="canSeePrices">
 								<th class="report-table__table-head-quantity">מחיר</th>
@@ -205,7 +205,7 @@
 						<tr>
 							<th class="report-table__table-head-quantity">שם מוצר</th>
 							<th class="report-table__table-head-quantity">יחידות</th>
-							<th class="report-table__table-head-quantity">אריזות</th>
+							<th class="report-table__table-head-quantity">{{ _text.packQuantityText }}</th>
 							<th class="report-table__table-head-quantity">בונוס</th>
 							<ng-container *ngIf="canSeePrices">
 								<th class="report-table__table-head-quantity">מחיר</th>
@@ -312,7 +312,7 @@
 						<th #teudotTableNames>שם פריט</th>
 						<th>קוד פריט</th>
 						<th>יחידות</th>
-						<th>אריזות</th>
+						<th>{{ _text.packQuantityText }}</th>
 						<th>בונוס</th>
 						<ng-container *ngIf="canSeePrices">
 							<th>מחיר</th>

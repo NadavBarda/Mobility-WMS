@@ -138,6 +138,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 			if (this.admin) this.admin = JSON.parse(this.admin);
 
+			console.log(this.admin);
+
 			this.Loading = true;
 
 			if (this._ss.CustomerInformation.YaadClients === '1' || this._ss.CustomerInformation.YaadClients === '2') {
@@ -654,8 +656,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		if (searchInputLength <= 2) {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				if (
-					this.AllClientsSearch[x].Client_Name.toString().slice(0, searchInputLength).toLowerCase() === searchInput ||
-					this.AllClientsSearch[x].ClientId.toString().slice(0, searchInputLength).toLowerCase() === searchInput
+					(this.AllClientsSearch[x].Client_Name || this.AllClientsSearch[x].Cn || '').slice(0, searchInputLength).toLowerCase() === searchInput ||
+					(this.AllClientsSearch[x].ClientId || this.AllClientsSearch[x].Cl || '').slice(0, searchInputLength).toLowerCase() === searchInput
 				) {
 					this.Bizoim.push(this.AllClientsSearch[x]);
 				}
@@ -667,12 +669,12 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 			for (let z = 0; z < 50; z++) {
 				const len = searchInputLength + z;
 
-				if (this.AllClientsSearch[x].Client_Name.toString().slice(z, len) === searchInput) {
+				if ((this.AllClientsSearch[x].Client_Name || this.AllClientsSearch[x].Cn || '').slice(z, len) === searchInput) {
 					this.Bizoim.push(this.AllClientsSearch[x]);
 					break;
 				}
 
-				if (this.AllClientsSearch[x].ClientId.toString().slice(z, len) === searchInput) {
+				if ((this.AllClientsSearch[x].ClientId || this.AllClientsSearch[x].Cl || '').slice(z, len) === searchInput) {
 					this.Bizoim.push(this.AllClientsSearch[x]);
 					break;
 				}
@@ -769,13 +771,19 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 			}, 0);
 
 			if (this._ss.ParamBitzoimClientCard !== null) {
-				console.log(this._ss.ParamBitzoimClientCard);
+				console.log(this._ss.ParamBitzoimClientCard, this.Bizoim);
 
-				let data = this.Bizoim.find(ob => ob.cl === this._ss.ParamBitzoimClientCard);
+				// Yaad comes with different names
+
+				let data = this.Bizoim.find(ob => (ob.cl || ob.Cl) === this._ss.ParamBitzoimClientCard);
 				if (data !== undefined) {
-					console.log(data);
-
-					this.MoveToDohotBizoimLekohotEachYear({ ClientId: data.cl, AgentId: data.ag, Company: data.cm, Year: data.Yy1, Client_Name: data.Client_Name });
+					this.MoveToDohotBizoimLekohotEachYear({
+						ClientId: data.cl || data.Cl,
+						AgentId: data.ag || this._ss.UserIdConnected,
+						Company: data.cm,
+						Year: data.Yy1,
+						Client_Name: data.Client_Name || data.Cn,
+					});
 				}
 			}
 		});

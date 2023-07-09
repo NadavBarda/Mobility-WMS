@@ -6,6 +6,7 @@ import { decompress } from 'lz-string';
 import { debounceTime, Subject, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { MatCheckbox } from '@angular/material/checkbox';
+import { TextService } from 'src/app/services/text.service';
 
 type DocType = {
 	DocType: string;
@@ -19,7 +20,7 @@ type Methods = 'GetAllOrdersOneAgent' | 'handleGetBrandTable' | 'getB2BOnlyOrder
 	styleUrls: ['./dohotbizoimazmanot.component.scss'],
 })
 export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, public _text: TextService) {}
 
 	public form: FormGroup;
 	public AllOrdersBitzoimPerAgent;

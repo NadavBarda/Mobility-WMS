@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Alert } from '../Interfaces/alerts';
 import { StoreService } from '../services/store.service';
 
-export type returnDateFormattedOptions = { isTrueISO?: boolean; onlyTime?: boolean };
+export type formatAsDateOptions = { isTrueISO?: boolean; onlyTime?: boolean };
 
 export enum Time {
 	minuteInMilliseconds = 60000, // 1000 * 60
@@ -22,7 +22,7 @@ export class UtilService {
 
 	sortArr = [true];
 
-	// create new regex class, since reusing the same one can lead to false positivies
+	// create new regex instance, since reusing the same one can lead to false negatives
 	problematicCharactersRegex = () => new RegExp(/[&%,'"\/\\<>=*]/g);
 
 	sortWithIndex(valueToSortBy: string, i: number, arrayToSort: any[]) {
@@ -87,9 +87,9 @@ export class UtilService {
 		return new Date(new Date(date).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 	}
 
-	returnDateFormatted(
+	formatAsDate(
 		value: string | number | Date,
-		options: returnDateFormattedOptions = {
+		options: formatAsDateOptions = {
 			isTrueISO: false,
 			onlyTime: false,
 		},
@@ -103,7 +103,8 @@ export class UtilService {
 		return new Intl.DateTimeFormat('en-gb', intlOptions).format(new Date(value));
 	}
 
-	returnNumberAsCurrencyShekel(input: string | number, group = true): string {
+	// yaron doesn't want to see shekel signs, so keep as is
+	formatAsNormalNumber(input: string | number, group = true): string {
 		return Intl.NumberFormat('he-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2, useGrouping: group }).format(+input);
 	}
 
