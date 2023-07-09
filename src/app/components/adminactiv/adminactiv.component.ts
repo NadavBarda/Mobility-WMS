@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
-import { ExcelObject, returnDateFormattedOptions, UtilService } from 'src/app/services/util.service';
+import { ExcelObject, formatAsDateOptions, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
 import { DatePipe } from '@angular/common';
 import { LoadingService } from 'src/app/services/loading.service';
@@ -415,13 +415,13 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	downloadExcel() {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
-		const getFormatOptions = (str: 'date' | 'hour'): returnDateFormattedOptions => ({ isTrueISO: true, onlyTime: str === 'hour' });
+		const getFormatOptions = (str: 'date' | 'hour'): formatAsDateOptions => ({ isTrueISO: true, onlyTime: str === 'hour' });
 
 		const longestStringInColumn: any = {};
 
 		dataObject.data = this.AllClients.map(b => {
 			const obj: { [key: string]: string | number } = {
-				תאריך: this._util.returnDateFormatted(b.CreateDate, getFormatOptions('date')),
+				תאריך: this._util.formatAsDate(b.CreateDate, getFormatOptions('date')),
 				לקוח: b.Client_Name ?? b.ClientName,
 				'סיכום ביקור': b.ResDesc,
 			};
@@ -433,10 +433,10 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 				obj['קוד לקוח'] = b.ClientID;
 				obj['פירוט'] = b.Remark;
 				if (!this.hasString) {
-					obj['שעה'] = this._util.returnDateFormatted(b.CreateDate, getFormatOptions('hour'));
+					obj['שעה'] = this._util.formatAsDate(b.CreateDate, getFormatOptions('hour'));
 				} else {
-					obj['כניסה'] = this._util.returnDateFormatted(b.string.Enter, getFormatOptions('hour'));
-					obj['יציאה'] = this._util.returnDateFormatted(b.string.Exit, getFormatOptions('hour'));
+					obj['כניסה'] = this._util.formatAsDate(b.string.Enter, getFormatOptions('hour'));
+					obj['יציאה'] = this._util.formatAsDate(b.string.Exit, getFormatOptions('hour'));
 				}
 
 				if (this.hasReasonVisitText) {

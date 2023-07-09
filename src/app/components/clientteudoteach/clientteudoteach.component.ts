@@ -6,6 +6,7 @@ import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
 import { LoginResponse } from 'src/app/Interfaces/login-response';
 import { Order } from 'src/app/Interfaces/order';
+import { TextService } from 'src/app/services/text.service';
 
 @Component({
 	selector: 'app-clientteudoteach',
@@ -13,7 +14,7 @@ import { Order } from 'src/app/Interfaces/order';
 	styleUrls: ['./clientteudoteach.component.scss'],
 })
 export class ClientteudoteachComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
 
 	public EachClientEachOrder = this._ss.EachClientEachOrder;
 	addressToDisplay =

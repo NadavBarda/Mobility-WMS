@@ -3,6 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { Location } from '@angular/common';
+import { TextService } from 'src/app/services/text.service';
 
 @Component({
 	selector: 'app-clienthovoteach',
@@ -10,7 +11,7 @@ import { Location } from '@angular/common';
 	styleUrls: ['./clienthovoteach.component.scss'],
 })
 export class ClienthovoteachComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, public _text: TextService) {}
 
 	public form: FormGroup;
 	public EachClientEachHov;

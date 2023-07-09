@@ -8,6 +8,7 @@ import { decompress } from 'lz-string';
 import bb, { Chart, pie } from 'billboard.js';
 import { catchError, from, mergeMap, of, Subject, takeUntil } from 'rxjs';
 import { Users } from 'src/app/Interfaces/users';
+import { UtilService } from 'src/app/services/util.service';
 
 @Component({
 	selector: 'app-barcode-reader',
@@ -86,7 +87,7 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 
 	timeoutID;
 
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _zone: NgZone, private _acr: ActivatedRoute) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _zone: NgZone, private _acr: ActivatedRoute, private _util: UtilService) {}
 
 	ngOnInit(): void {
 		if (this._ss.CustomerInformation === null) {
@@ -262,7 +263,7 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 				const { tot } = this.monthsResData[i][this.selectedMonth];
 				this.monthTotal += tot;
 
-				secondChartData.columns.push([agentName + ' - ' + Intl.NumberFormat('he-IL').format(tot), tot]);
+				secondChartData.columns.push([agentName + ' - ' + this._util.formatAsNormalNumber(tot), tot]);
 			}
 		}
 
@@ -277,7 +278,7 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 		for (const agent of yearly) {
 			const agentUser = this.agentsFromV_Users.find(vuser => agent.ag === vuser.AgentID);
 			if (agentUser) {
-				thirdCharData.columns.push([agentUser.AgentID + ' - ' + agentUser.UserName + ' - ' + Intl.NumberFormat('he-IL').format(agent.tot), agent.tot]);
+				thirdCharData.columns.push([agentUser.AgentID + ' - ' + agentUser.UserName + ' - ' + this._util.formatAsNormalNumber(agent.tot), agent.tot]);
 
 				this.yearTotal += agent.tot;
 			}
@@ -290,7 +291,7 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 				format: {
 					value: function (value, ratio, id) {
 						return (
-							+Intl.NumberFormat('he-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(ratio * 100) +
+							+this._util.formatAsNormalNumber(ratio * 100) +
 							'%' +
 							' | ' +
 							Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value)

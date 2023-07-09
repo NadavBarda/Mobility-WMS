@@ -1542,12 +1542,18 @@ tr:nth-child(even) {
 			min-width: 170px;
 		}
 	}
-}
 
-.sticky-headers.with-map table{
-	width:unset;
-	min-width:unset;
-	flex:5;
+	&.with-map table {
+		width:unset;
+		min-width:unset;
+		flex:5;
+
+		& td,th {
+			width:initial;
+			min-width: initial;
+			max-width: initial;
+		}
+	}
 }
 
 @media (min-width: 1100px) {
@@ -1588,9 +1594,9 @@ section.sticky-headers {
 	table-layout: fixed;
 }
 
-.sticky-headers.with-map tr{
-	width:unset;
-}
+// .sticky-headers.with-map tr{
+// 	width:unset;
+// }
 
 // .sticky-headers th,
 // .sticky-headers td,

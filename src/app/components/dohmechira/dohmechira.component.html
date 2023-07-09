@@ -95,18 +95,9 @@
 
 <div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 555">
 	<div class="overlay"></div>
-	<!-- <div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
-		{{ selectedTeudaToOpenPopup?.Client_Name}}
-		<br/>
-		קוד: {{selectedTeudaToOpenPopup.DocCustCode}}
-		<br/>
-		תעודה: {{selectedTeudaToOpenPopup.DocDocNum}}
-	</div> -->
 	<div class="product-detail__title">
 		{{ ChoosenClient }}
 	</div>
-	<!-- <div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup.DocRemark"><span
-			style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup.DocRemark }}</div> -->
 	<div class="product-detail-popup popup__content">
 		<div class="popup__close" (click)="handleClosePopup()" style="width: 30px; height: 30px; background-color: black"></div>
 		<div class="product-detail__wrapper">
@@ -115,12 +106,9 @@
 					<th #teudotTableNames>שם פריט</th>
 					<th>קוד פריט</th>
 					<th>יחידות</th>
-					<th>אריזות</th>
+					<th>{{ _text.packQuantityText }}</th>
 					<th>מחיר יחידה</th>
-					<!-- <th> הנחה</th> -->
-					<!-- <th> מחיר נטו</th> -->
 					<th>סכום</th>
-					<!-- <th> הערה</th> -->
 				</tr>
 				<tr *ngFor="let pte of TeudotEach">
 					<td>{{ pte.DocItemName }}</td>
@@ -130,12 +118,9 @@
 					<td [style.fontWeight]="shouldColorRedAndBolden ? '600' : null" [style.color]="shouldColorRedAndBolden ? 'red' : null">
 						{{ pte.DocPrice | number : '1.0-2' }}
 					</td>
-					<!-- <td>{{pte.DocDiscount}}</td> -->
-					<!-- <td>{{pte.TeudaItemNetPrice | number: '1.0-2'}}</td> -->
 					<td [style.fontWeight]="shouldColorRedAndBolden ? '600' : null" [style.color]="shouldColorRedAndBolden ? 'red' : null">
 						{{ pte.DocTotalRow | number : '1.0-2' }}
 					</td>
-					<!-- <td>{{pte.DocItemRemark}}</td> -->
 				</tr>
 			</table>
 			<div class="product-detail__wrapper__already-sent" *ngIf="LoadingSeeTeuda || errorLoadingTeuda">

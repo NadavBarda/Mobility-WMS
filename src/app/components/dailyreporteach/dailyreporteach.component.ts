@@ -5,6 +5,7 @@ import { FormBuilder } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { LoginResponse } from 'src/app/Interfaces/login-response';
 import { Order } from 'src/app/Interfaces/order';
+import { TextService } from 'src/app/services/text.service';
 
 @Component({
 	selector: 'app-dailyreporteach',
@@ -12,7 +13,7 @@ import { Order } from 'src/app/Interfaces/order';
 	styleUrls: ['./dailyreporteach.component.scss'],
 })
 export class DailyreporteachComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
 
 	public TeudotDetailsEach = this._ss.TeudotDetailsEach || [{ Client_Name: '' }];
 

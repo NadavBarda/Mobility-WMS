@@ -8,6 +8,9 @@ import { decompress } from 'lz-string';
 import { BehaviorSubject, debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { environment } from 'src/environments/environment';
+import { TextService } from 'src/app/services/text.service';
+import { MarkerInfo } from 'src/app/services/marker.service';
+import { UtilService } from 'src/app/services/util.service';
 
 const TEUDA_TYPES = {
 	'11': 'הזמנה',
@@ -26,7 +29,7 @@ const TEUDA_TYPES = {
 	styleUrls: ['./mobilitydashbord.component.scss'],
 })
 export class MobilitydashbordComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _text: TextService, private _util: UtilService) {}
 
 	form: FormGroup;
 	Teudot;
@@ -109,6 +112,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	hasClientIdColumn = false;
 	clientIdKey = '';
+
+	coordinates = [];
+	shouldMapShow = false;
 
 	ngOnInit(): void {
 		this._ss.OneClientInfoDebt = null;
@@ -433,6 +439,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					}
 				}
 
+				const coordinatesArray: MarkerInfo[] = [];
+
 				for (let x = 0; x < this.Teudot.length; x++) {
 					const teuda = this.Teudot[x];
 					companiesSet.add(teuda.Company);
@@ -452,6 +460,22 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					this.Doc.add(teuda.TeudaTypeName);
 					this.AgentSet.add(teuda.AgentID);
 					this.statusSet.add(teuda.Status);
+
+					if (teuda.Longitude && teuda.Latitude && teuda.Longitude !== '0' && teuda.Latitude !== '0') {
+						coordinatesArray.push({
+							longitude: teuda.Longitude,
+							latitude: teuda.Latitude,
+							data: {
+								TeudaCreateDate: this._util.formatAsDate(new Date(teuda.TeudaDate || teuda.TeudaCreateDate), { isTrueISO: true, onlyTime: false }),
+								TeudaTotal: this._util.formatAsNormalNumber(teuda.TeudaTotalSum),
+							},
+						});
+					}
+				}
+
+				if (coordinatesArray.length) {
+					this.coordinates = coordinatesArray;
+					this.shouldMapShow = true;
 				}
 
 				this.HasMultipleCompanys = companiesSet.size > 1;

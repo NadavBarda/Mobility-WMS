@@ -94,7 +94,7 @@
 							<div class="order-cart-gray__block-number order-cart-gray__block-number_price">{{ TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}</div>
 						</div>
 						<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="this.TotalArizot !== 0">
-							<div class="order-cart-gray__block-title">סה“כ אריזות</div>
+							<div class="order-cart-gray__block-title">סה“כ {{ _text.packQuantityText }}</div>
 							<div class="order-cart-gray__block-number">{{ TotalArizot | number : '1.0-2' : 'en-US' }}</div>
 						</div>
 						<div class="order-cart-gray__block order-cart-gray__block_double">
@@ -210,7 +210,7 @@
 										</div>
 										<div class="order-step__product-block-col order-step__product-block-col_input">
 											<div class="row" [ngClass]="{ expandable: ap.TeudaQuantity > 9999 }" *ngIf="(this._ss.SeeArizot && !hidePacks) || shouldOverrideAgentProductQuantities">
-												<h3 class="order-product__product-block-count-title">אריזות</h3>
+												<h3 class="order-product__product-block-count-title">{{ _text.packQuantityText }}</h3>
 												<div class="order-product__product-block-count-row">
 													<button class="order-product__product-block-count-button order-product__product-block-count-button_add" (click)="ArizotPlus(ap)"></button>
 													<form [formGroup]="form" (keyup)="ArizotInput(ap)">

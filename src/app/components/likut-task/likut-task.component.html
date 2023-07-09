@@ -119,7 +119,7 @@
 											<ng-container *ngIf="LikutType === '0'"> <span>אר': </span>{{ line.likut.TeudaPackQuantity }}</ng-container>
 										</div>
 									</div>
-									<div class="product-line-left-column-down" *ngIf="_likut.isMelaketAgent || _likut.isCheckerAgentAndCanEdit">
+									<div class="product-line-left-column-down">
 										<mat-checkbox color="primary" [(ngModel)]="checkboxState[line.likut.ProductId]" (click)="handleCheckboxPress(line)"></mat-checkbox>
 									</div>
 								</div>

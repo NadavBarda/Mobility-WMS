@@ -21,6 +21,7 @@ import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { environment } from 'src/environments/environment';
 import { ProductInfoDialogComponent } from './product-info-dialog.component';
+import { TextService } from 'src/app/services/text.service';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 @Component({
@@ -36,13 +37,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private dialog: MatDialog,
 		private _util: UtilService, //  public _idb:IndexedDBService
 		private _alert: AlertService,
+		public _text: TextService,
 	) {}
 
 	form = this._fb.group({
 		ProductSearch: ['', Validators.required],
 		SectionSearch: ['', Validators.required],
-		Yehidot: [<number | null>null, Validators.required],
-		Arizot: [<number | null>null, Validators.required],
+		Yehidot: [<string | null>null, Validators.required],
+		Arizot: [<string | null>null, Validators.required],
 		ChangePrice: [<string | number | null>'', Validators.required],
 		ChangeBasePrice: [<string | number | null>'', Validators.required],
 		ChangeDiscount: [<string | number | null>'', Validators.required],
@@ -213,6 +215,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74 && this._ss.DocType !== 174);
 	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1';
 	canShowClientYaad = this._ss.CustomerInformation.YaadClients === '2';
+	packQuantityText = this._ss.CustomerInformation.PackQuantityText === '1' ? 'כמות' : 'אריזות';
 
 	// StoreService Locals
 	HideStock: string = this._ss.CustomerInformation.HideStock;
@@ -4654,8 +4657,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const yehidotInput = this.form.controls['Yehidot'];
 			const arizotInput = this.form.controls['Arizot'];
 
-			if (yehidotInput.value && String(yehidotInput.value)[String(yehidotInput.value).length - 1] === '.'){
-				return
+			if (yehidotInput.value && String(yehidotInput.value)[String(yehidotInput.value).length - 1] === '.') {
+				return;
 			}
 
 			if (e instanceof KeyboardEvent) {
@@ -4664,21 +4667,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 
 				if (e.key === 'Backspace' && !yehidotInput.value) {
-					yehidotInput.setValue(0);
+					yehidotInput.setValue('0');
 				}
 			}
 
 			if (isNaN(+yehidotInput.value) || +yehidotInput.value < 0 || yehidotInput.value === null) {
-				yehidotInput.reset(0);
+				yehidotInput.reset('0');
 				return;
 			}
 
 			const yehidotInputAsNumber = +yehidotInput.value;
 
-			const str = yehidotInput.value + '';
+			const str = yehidotInput.value;
 
 			if (str && str.split('.')[1] !== undefined && str.split('.')[1].length > 3) {
-				yehidotInput.reset(Number(str.split('.')[0] + '.' + str.split('.')[1].slice(0, 3)));
+				yehidotInput.reset(str.split('.')[0] + '.' + str.split('.')[1].slice(0, 3));
 				return;
 			}
 
@@ -4689,7 +4692,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if (!order) {
 				if (
 					(BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) &&
-					(Stock < yehidotInput.value || (isRallyanceWithDoctype88 && +product.ItemExtra5 < yehidotInput.value)) &&
+					(Stock < yehidotInputAsNumber || (isRallyanceWithDoctype88 && +product.ItemExtra5 < yehidotInputAsNumber)) &&
 					!this.shouldOverrideAgentProductQuantities
 				) {
 					this.StockAlert = true;
@@ -4697,7 +4700,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					arizotInput.reset();
 				}
 
-				if ((BS === 2 || BS === 4) && (Stock < yehidotInput.value || (isRallyanceWithDoctype88 && +product.ItemExtra5 < yehidotInput.value)) && !this.shouldOverrideAgentProductQuantities) {
+				if ((BS === 2 || BS === 4) && (Stock < yehidotInputAsNumber || (isRallyanceWithDoctype88 && +product.ItemExtra5 < yehidotInputAsNumber)) && !this.shouldOverrideAgentProductQuantities) {
 					console.log({ BS, Stock });
 
 					this.StockAlert = true;
@@ -4789,29 +4792,29 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const ArizotInput = this.form.controls['Arizot'];
 		const YehidotInput = this.form.controls['Yehidot'];
 
-		if (ArizotInput.value && String(ArizotInput.value)[String(ArizotInput.value).length - 1] === '.'){
-			return
+		if (ArizotInput.value && ArizotInput.value[ArizotInput.value.length - 1] === '.') {
+			return;
 		}
 
 		if (e instanceof KeyboardEvent) {
 			if (e.key === '.') return;
 
 			if (e.key === 'Backspace' && !ArizotInput.value) {
-				ArizotInput.setValue(0);
+				ArizotInput.setValue('0');
 			}
 		}
 
-		if (isNaN(+ArizotInput.value) || ArizotInput.value < 0 || ArizotInput.value === null) {
-			ArizotInput.reset(0);
+		if (isNaN(+ArizotInput.value) || +ArizotInput.value < 0 || ArizotInput.value === null) {
+			ArizotInput.reset('0');
 			return;
 		}
 
 		const arizotInputValueAsNumber = +ArizotInput.value;
 
-		const str = ArizotInput.value + '';
+		const str = ArizotInput.value;
 
 		if (str && str.split('.')[1] !== undefined && str.split('.')[1].length > 3) {
-			ArizotInput.reset(Number(str.split('.')[0] + '.' + str.split('.')[1].slice(0, 3)));
+			ArizotInput.reset(str.split('.')[0] + '.' + str.split('.')[1].slice(0, 3));
 			return;
 		}
 
@@ -4853,14 +4856,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				YehidotInput.reset();
 				ArizotInput.reset();
 			} else {
-				order.TeudaPackQuantity = ArizotInput.value;
+				order.TeudaPackQuantity = arizotInputValueAsNumber;
 				order.ArizotPrice = order.TeudaPackQuantity * ItemPack;
 				order.ArizotPrice = order.ArizotPrice * order.Price;
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
 		}
 
-		if (ArizotInput.value === null || ArizotInput.value === 0) {
+		if (ArizotInput.value === null || arizotInputValueAsNumber === 0) {
 			order.TeudaPackQuantity = 0;
 			order.ArizotPrice = order.TeudaPackQuantity * ItemPack;
 			order.ArizotPrice = order.ArizotPrice * order.Price;

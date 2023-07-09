@@ -385,9 +385,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			if (this.percentageInputControl.invalid) return;
 
 			for (const selected of this.selectedToEdit) {
-				this.goalsForm.controls[this.isAgents ? selected.Month : selected.Mm1].setValue(
-					Intl.NumberFormat('en-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2, useGrouping: false }).format(selected.Ltot * (1 + val / 100)),
-				);
+				this.goalsForm.controls[this.isAgents ? selected.Month : selected.Mm1].setValue(this._util.formatAsNormalNumber(selected.Ltot * (1 + val / 100), false));
 			}
 		}
 
@@ -399,9 +397,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			if (isNaN(+val) || val < 12) return;
 
 			for (const selected of this.selectedToEdit) {
-				this.goalsForm.controls[this.isAgents ? selected.Month : selected.Mm1].setValue(
-					Intl.NumberFormat('en-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2, useGrouping: false }).format(val / 12),
-				);
+				this.goalsForm.controls[this.isAgents ? selected.Month : selected.Mm1].setValue(this._util.formatAsNormalNumber(val / 12, false));
 			}
 		}
 	}

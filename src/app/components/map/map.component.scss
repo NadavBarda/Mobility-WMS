@@ -7,6 +7,17 @@
 	// margin: 30px;
 	// overflow: hidden;
 	height:100%;
+	position: relative;
+ }
+
+ .open-fullscreen{
+	position: absolute;
+	top: 0;
+	right:0;
+	z-index: 9999;
+	& *{
+		z-index: 9999;
+	}
  }
 
  .map-frame {

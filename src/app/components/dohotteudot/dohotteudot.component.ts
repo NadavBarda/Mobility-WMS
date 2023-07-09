@@ -5,6 +5,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { Subject, takeUntil } from 'rxjs';
 import mockRes from './mockRes';
+import { TextService } from 'src/app/services/text.service';
 
 @Component({
 	selector: 'app-dohotteudot',
@@ -12,7 +13,7 @@ import mockRes from './mockRes';
 	styleUrls: ['./dohotteudot.component.scss'],
 })
 export class DohotteudotComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
 
 	public AllClients = [];
 
