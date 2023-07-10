@@ -107,11 +107,11 @@
 							_update.hasVersionUpdateFailed === false
 						"
 					>
-						<div class="menu__item" *ngIf="_ss.CustomerInformation.B2BOptions === '2'" (click)="MoveToDohot('b2b')">
+						<div class="menu__item" *ngIf="_ss.CustomerInformation.B2BOptions === '2' && !isB2BAgentNoPricesAndNoParameters" (click)="MoveToDohot('b2b')">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">דוחות</div>
 						</div>
-						<div class="menu__item" *ngIf="_ss.CustomerInformation.B2BOptions === '3'" (click)="_router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])">
+						<div class="menu__item" *ngIf="_ss.CustomerInformation.B2BOptions === '3'&& !isB2BAgentNoPricesAndNoParameters" (click)="_router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">מעקב הזמנות</div>
 						</div>

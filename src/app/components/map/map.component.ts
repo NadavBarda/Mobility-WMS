@@ -1,5 +1,6 @@
-import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { icon, LatLngTuple, Map, map, Marker, tileLayer } from 'leaflet';
+import { BehaviorSubject, Subject, delay, takeUntil } from 'rxjs';
 import { MarkerInfo, MarkerService } from 'src/app/services/marker.service';
 import { UtilService } from 'src/app/services/util.service';
 
@@ -23,32 +24,21 @@ Marker.prototype.options.icon = iconDefault;
 	templateUrl: './map.component.html',
 	styleUrls: ['./map.component.scss'],
 })
-export class MapComponent implements AfterViewInit {
+export class MapComponent implements AfterViewInit, OnDestroy {
 	constructor(private _marker: MarkerService, private _util: UtilService) {}
 
 	@Input() coordinates: MarkerInfo[];
-
-	// dummyCoordinates: MarkerInfo[] = [
-	// 	{
-	// 		latitude: 32.0985643,
-	// 		longitude: 34.9067341,
-	// 		data: { TeudaCreateDate: this._util.returnDateFormatted(new Date(), { isTrueISO: true, onlyTime: false }), TeudaTotal: this._util.returnNumberAsCurrencyShekel(10_000) },
-	// 	},
-	// 	{
-	// 		latitude: 31.7585643,
-	// 		longitude: 35.2067341,
-	// 		data: { TeudaCreateDate: this._util.returnDateFormatted(new Date(), { isTrueISO: true, onlyTime: false }), TeudaTotal: this._util.returnNumberAsCurrencyShekel(10_000) },
-	// 	},
-	// ];
+	@Output() isFullscreenEvent = new EventEmitter<boolean>();
 
 	private map: Map;
+	private isFullscreen = new BehaviorSubject(false);
+
+	private destroy$ = new Subject<void>();
 
 	private initMap(): void {
 		this.map = map('map');
 
 		this.map.fitBounds(this.coordinates.map(coord => [+coord.latitude, +coord.longitude] as LatLngTuple));
-
-		// zoom 14
 
 		const tiles = tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 			maxZoom: 18,
@@ -56,10 +46,30 @@ export class MapComponent implements AfterViewInit {
 		});
 
 		tiles.addTo(this.map);
+
+		this.isFullscreen.pipe(
+			delay(50), 
+			takeUntil(this.destroy$)).subscribe(()=>{
+			this.map.invalidateSize();
+		})
 	}
 
 	ngAfterViewInit(): void {
 		this.initMap();
 		this._marker.addCoordinates(this.map, this.coordinates);
+	}
+
+	ngOnDestroy(): void {
+		this.destroy$.next();
+		this.destroy$.complete();
+	}
+
+	handleFullscreenButtonPress(){
+		this.isFullscreen.next(!this.isFullscreen.value)
+		this.isFullscreenEvent.emit(this.isFullscreen.value)
+	}
+
+	handleClearAllMarkers(){
+		this._marker.clearMap();
 	}
 }

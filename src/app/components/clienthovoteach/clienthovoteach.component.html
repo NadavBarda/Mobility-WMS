@@ -192,7 +192,7 @@
 								<mat-radio-button [value]="false">
 									<mat-form-field>
 										<mat-label>כתובת דוא"ל</mat-label>
-										<input matInput [formControl]="emailInput" dir="rtl" placeholder='כתובת דוא"ל' />
+										<input matInput (focus)="emailRadios.setValue(false)" [formControl]="emailInput" dir="rtl" placeholder='כתובת דוא"ל' />
 									</mat-form-field>
 								</mat-radio-button>
 							</mat-radio-group>

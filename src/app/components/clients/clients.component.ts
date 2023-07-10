@@ -33,7 +33,7 @@ type TeudotStat = { all: number; orders: number; returns: number };
 })
 export class ClientsComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService, private _util: UtilService, private _alert: AlertService) {}
-
+	
 	form = this._fb.group({
 		ClientSearch: ['', Validators.required],
 		CitySearch: ['', Validators.required],
@@ -94,6 +94,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	isB2BAgent = false;
 	isCatalogAgent = false;
+	isB2BAgentNoPricesAndNoParameters = false;
 
 	NavigateToClientSection = null;
 
@@ -164,6 +165,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	error: GeolocationPositionError | null = null;
 
 	canSeePrices = true;
+
+	blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation.BlockClientTeudaSend === '1';
+
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
@@ -264,10 +268,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 
 		if (this.Admin) {
-			if (this.Admin.includes('b2b')) {
+			if ((this.Admin as string).toLowerCase().includes('b2b')) {
 				this.isB2BAgent = true;
 				this._ss.AutoMoveHovot = 1;
 				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
+				if ((this.Admin as string).toLowerCase().includes('b2bp')){
+					this.isB2BAgentNoPricesAndNoParameters = true;
+					this.canSeePrices = false;
+				}
 			}
 
 			if (this.Admin.includes('Catalog')) {
@@ -2114,12 +2122,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
 				this.Teuda();
 			} else {
-				if (this._ss.OneClientInfo.BCO === 1) {
+				if (this._ss.OneClientInfo.BCO === 1  && !this.blockBeforeSendTeudaIfObligoWarning) {
 					alert('התראה: חריגת אובליגו ');
 					this.Teuda();
 				}
 
-				if (this._ss.OneClientInfo.BCO === 2) {
+				if (this._ss.OneClientInfo.BCO === 2 || (this._ss.OneClientInfo.BCO === 1  && this.blockBeforeSendTeudaIfObligoWarning)) {
 					this.SentArray[this.SentArray.indexOf(this.SentArray.find(ob => ob.id === 'id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company))].Status =
 						'חסימת אובליגו';
 					setTimeout(() => {
@@ -2583,7 +2591,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
 			this.TeudaOne();
-			//מה קורה בתוך ההתניה
 		} else {
 			if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
 				this.TeudaOne();

@@ -95,6 +95,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	isB2BAgent = false;
 	isLeasingOrder = false;
 	isCatalogAgent = false;
+	isB2BAgentNoPricesAndNoParameters = false;
 
 	searchString: string | null = '';
 	form = this._fb.group({
@@ -342,6 +343,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 			if (this.isB2BAgent) {
 				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
+				if ((this.Admin as string).toLowerCase().includes('b2bp')){
+					this.canSeePrices = false;
+					this.isB2BAgentNoPricesAndNoParameters = true;
+				}
 			}
 		}
 
@@ -709,7 +714,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				order.TeudaTotalRow = order.TeudaItemNetPrice * order.quantity;
 			}
 			this.TotalSumOAllOrder += order.TeudaTotalRow;
-			this.Pikadon += (order.TeudaQuantity + order.TeudaPackQuantity * order.ItemPack) * order.PKD;
+			this.Pikadon += (order.TeudaQuantity + order.TeudaPackQuantity * order.ItemPack) * (order.PKD || 0);
 		}
 
 		// this.TotalSumOAllOrder = this.TotalSumOAllOrder+this.Pikadon
@@ -724,6 +729,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		this.CustDiscountShowVat = this.CustDiscountShow;
 		const bb = (this.CustDiscountShow * this._ss.OneClientInfo.CustVat) / 100;
 		this.CustDiscountShowVat += y;
+		this.CustDiscountShowVat += this.Pikadon;
+
+
 
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
 			//מה קורה בתוך ההתניה

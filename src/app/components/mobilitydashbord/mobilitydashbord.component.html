@@ -465,8 +465,8 @@
 					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top">
 						<b>
 							<section class="sticky-headers" [ngClass]="{ 'flex with-map': windowWidth > 1000 && isRegularDashboard && isNonProduction }">
-								<div class="map-wrapper" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }" *ngIf="windowWidth > 1000 && isRegularDashboard && isNonProduction && shouldMapShow">
-									<app-map [coordinates]="coordinates"></app-map>
+								<div class="map-wrapper" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }" *ngIf="windowWidth > 1000 && isRegularDashboard && isNonProduction && shouldMapShow"  [ngClass]="{fullscreen: isFullscreen}">
+									<app-map [coordinates]="coordinates" (isFullscreenEvent)="changeFullscreen($event)"></app-map>
 								</div>
 								<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }" cellspacing="0" *ngIf="!isAutoluxb2bDashboard; else autoluxTableBlock">
 									<thead class="report-table__table-head" #thead>

@@ -38,7 +38,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _util: UtilService, //  public _idb:IndexedDBService
 		private _alert: AlertService,
 		public _text: TextService,
-	) {}
+	) { }
 
 	form = this._fb.group({
 		ProductSearch: ['', Validators.required],
@@ -94,6 +94,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	isB2BAgent = false;
 	isCatalogAgent = false;
 	isB2BLeasing = false;
+	isB2BAgentNoPricesAndNoParameters = false;
 	ShowProfit;
 	AddProductTrueOrFalse;
 	SeeImages = 0;
@@ -202,6 +203,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	// Only Reference Once
 	rankExactSearchResult = this._ss.CustomerInformation.SearchLogic === '1';
 	prioritizeFirstLetters = this._ss.CustomerInformation.SearchLogic === '2';
+	blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation.BlockClientTeudaSend === '1';
 
 	// Template Variables
 	alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
@@ -232,36 +234,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		console.log(this._ss.OneClientInfo);
 
-		if (this._ss.OneClientInfo.BCU === 1) {
-			if (this._ss.CustomerInformation.TemporaryPassword === '1') {
-				const input = prompt('לקוח זה חסום. אם ידועה לך סיסמה אנא הקש אותה כעת.');
+		const isCheckOk = this.performObligoOrBlockCheckOnChosenClient();
 
-				(async () => {
-					if (input != (await this._util.getPasswordPIN(this._ss.AgentIdConnected, this._ss.OneClientInfo.ClientId, this._ss.CompanyNum, Password.bypassBlockedClient))) {
-						alert('סיסמה שגויה');
-						this.router.navigate(['clients']);
-						return;
-					}
-				})();
-			} else {
-				alert('לקוח חסום');
-				this.router.navigate(['clients']);
-				return;
-			}
-		}
-
-		// TODO Figure out how to denest this. Last Time I tried it broke the app for some users
-		if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
-		} else {
-			if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
-				alert('התראה: חריגת אובליגו ');
-			}
-
-			if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
-				alert(' חסימה עקב חריגת אובליגו ');
-				this.router.navigate(['clients']);
-				return;
-			}
+		if (!isCheckOk) {
+			return
 		}
 
 		this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange');
@@ -363,15 +339,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.Admin ??= 'false';
 
 		if (this.Admin) {
-			if (this.Admin.includes('b2b')) {
+			if (this.Admin.toLowerCase().includes('b2b')) {
 				this.isB2BAgent = true;
 				this.isB2BLeasing = this.Admin === 'b2bL' || this.Admin === 'b2bLM';
 				this._ss.AutoMoveHovot = 1;
 
 				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
+				if (this.Admin.toLowerCase().includes('b2bp')) {
+					this.isB2BAgentNoPricesAndNoParameters = true;
+					this.canSeePrices = false;
+				}
 			}
 
-			if (this.Admin.includes('Catalog')) {
+			if (this.Admin.toLowerCase().includes('Catalog')) {
 				this.isCatalogAgent = true;
 			}
 		}
@@ -402,7 +382,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			try {
 				this.ExtraMlayClient = true;
 				this.warehouseStock = await this.updateOriginalStock();
-			} catch (error) {}
+			} catch (error) { }
 			this.ExtraMlayClient = false;
 		}
 
@@ -2376,7 +2356,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	MoveToTeuda() {
 		console.log(this.AllOrder);
 
-		if (this.isB2BAgent && this._ss.CustomerInformation.MinimumTotalOrderB2B) {
+		const isCheckOk =
+			this.performObligoOrBlockCheckOnChosenClient(false, true);
+
+		if (!isCheckOk) {
+			return
+		}
+
+
+		if (this.isB2BAgent && this._ss.CustomerInformation.MinimumTotalOrderB2B && !this.isB2BAgentNoPricesAndNoParameters) {
 			const shouldPrompt = /\?/.test(this._ss.CustomerInformation.MinimumTotalOrderB2B);
 
 			const shouldCalculateCustDiscount = /%/.test(this._ss.CustomerInformation.MinimumTotalOrderB2B);
@@ -2442,6 +2430,52 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	BackToClients() {
 		this.router.navigate(['clients']);
+	}
+
+	performObligoOrBlockCheckOnChosenClient(checkPassword = true, useParameterToBlockFromSending = false): boolean {
+
+		if (this._ss.OneClientInfo.BCU === 1) {
+			if (this._ss.CustomerInformation.TemporaryPassword === '1' && checkPassword) {
+				const input = prompt('לקוח זה חסום. אם ידועה לך סיסמה אנא הקש אותה כעת.');
+
+				(async () => {
+					if (input != (await this._util.getPasswordPIN(this._ss.AgentIdConnected, this._ss.OneClientInfo.ClientId, this._ss.CompanyNum, Password.bypassBlockedClient))) {
+						alert('סיסמה שגויה');
+						this.router.navigate(['clients']);
+						return false;
+					}
+
+					return true
+				})();
+			} else {
+				alert('לקוח חסום');
+				this.router.navigate(['clients']);
+				return false
+			}
+		}
+
+		// TODO Figure out how to denest this. Last Time I tried it broke the app for some users
+		if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
+		} else {
+			if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
+				if (useParameterToBlockFromSending && this.blockBeforeSendTeudaIfObligoWarning) {
+					alert('חסימה עקב חריגת אובליגו');
+					history.back();
+					return false
+
+				}
+				alert('התראה: חריגת אובליגו ');
+
+			}
+
+			if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
+				alert(' חסימה עקב חריגת אובליגו ');
+				this.router.navigate(['clients']);
+				return false
+			}
+		}
+
+		return true
 	}
 
 	MoveToHovot() {
@@ -2565,7 +2599,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				this.ExtraMlayClient = false;
 			},
-			error: () => {},
+			error: () => { },
 		});
 	}
 

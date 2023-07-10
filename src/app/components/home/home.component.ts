@@ -9,6 +9,7 @@ import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
 import { LikutService, LIKUT_ADMIN_TYPES } from 'src/app/services/likut.service';
 import { MatSelectChange } from '@angular/material/select';
+import { AdminTypes } from 'src/app/Interfaces/users';
 
 @Component({
 	selector: 'app-home',
@@ -72,8 +73,9 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	Spec;
 
 	LoggoutPop = false;
-	Admin;
+	Admin: AdminTypes | null = localStorage.getItem('Admin') as null | AdminTypes;
 	isB2BAgent = false;
+	isB2BAgentNoPricesAndNoParameters = false;
 
 	Doh = false;
 
@@ -113,7 +115,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
 			this.CustomerInformation = this._ss.CustomerInformation = JSON.parse(decompress(ls));
 		}
-		console.log({ custInfo: this._ss.CustomerInformation });
+
 		this._likut.handleLikutInit();
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		try {
@@ -130,7 +132,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		}
 
 		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin');
+			this.Admin = localStorage.getItem('Admin') as AdminTypes 
 		}
 
 		this._likut.refreshAllAdminTypes();
@@ -140,8 +142,12 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		}
 
 		if (this.Admin) {
-			if (this.Admin.includes('b2b')) {
+			
+			if (this.Admin.toLowerCase().includes('b2b')) {
 				this.isB2BAgent = true;
+				if (this.Admin.toLowerCase().includes('b2bp')){
+					this.isB2BAgentNoPricesAndNoParameters = true;
+				}
 			}
 		}
 
@@ -386,7 +392,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
 	// ngOnDestroy(): void {}
 
-	changeAdminStatus(string: string) {
+	changeAdminStatus(string: AdminTypes) {
 		localStorage.setItem('Admin', string);
 		this.Admin = string;
 	}
