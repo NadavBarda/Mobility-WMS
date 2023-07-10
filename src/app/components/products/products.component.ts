@@ -38,7 +38,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _util: UtilService, //  public _idb:IndexedDBService
 		private _alert: AlertService,
 		public _text: TextService,
-	) {}
+	) { }
 
 	form = this._fb.group({
 		ProductSearch: ['', Validators.required],
@@ -234,7 +234,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		console.log(this._ss.OneClientInfo);
 
-		this.performObligoOrBlockCheckOnChosenClient()
+		const isCheckOk = this.performObligoOrBlockCheckOnChosenClient();
+
+		if (!isCheckOk) {
+			return
+		}
 
 		this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange');
 		this.windowVisibilitySubscription$ = this.windowVisibilityObservable$.pipe(takeUntil(this.destroy$)).subscribe(() => {
@@ -341,7 +345,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this._ss.AutoMoveHovot = 1;
 
 				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
-				if (this.Admin.toLowerCase().includes('b2bp')){
+				if (this.Admin.toLowerCase().includes('b2bp')) {
 					this.isB2BAgentNoPricesAndNoParameters = true;
 					this.canSeePrices = false;
 				}
@@ -378,7 +382,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			try {
 				this.ExtraMlayClient = true;
 				this.warehouseStock = await this.updateOriginalStock();
-			} catch (error) {}
+			} catch (error) { }
 			this.ExtraMlayClient = false;
 		}
 
@@ -2352,9 +2356,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	MoveToTeuda() {
 		console.log(this.AllOrder);
 
-		this.performObligoOrBlockCheckOnChosenClient(false, true);
+		const isCheckOk =
+			this.performObligoOrBlockCheckOnChosenClient(false, true);
 
-		if (this.isB2BAgent && this._ss.CustomerInformation.MinimumTotalOrderB2B&& !this.isB2BAgentNoPricesAndNoParameters) {
+		if (!isCheckOk) {
+			return
+		}
+
+
+		if (this.isB2BAgent && this._ss.CustomerInformation.MinimumTotalOrderB2B && !this.isB2BAgentNoPricesAndNoParameters) {
 			const shouldPrompt = /\?/.test(this._ss.CustomerInformation.MinimumTotalOrderB2B);
 
 			const shouldCalculateCustDiscount = /%/.test(this._ss.CustomerInformation.MinimumTotalOrderB2B);
@@ -2422,7 +2432,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.router.navigate(['clients']);
 	}
 
-	performObligoOrBlockCheckOnChosenClient(checkPassword = true, useParameterToBlockFromSending = false){
+	performObligoOrBlockCheckOnChosenClient(checkPassword = true, useParameterToBlockFromSending = false): boolean {
 
 		if (this._ss.OneClientInfo.BCU === 1) {
 			if (this._ss.CustomerInformation.TemporaryPassword === '1' && checkPassword) {
@@ -2432,24 +2442,26 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					if (input != (await this._util.getPasswordPIN(this._ss.AgentIdConnected, this._ss.OneClientInfo.ClientId, this._ss.CompanyNum, Password.bypassBlockedClient))) {
 						alert('סיסמה שגויה');
 						this.router.navigate(['clients']);
-						return;
+						return false;
 					}
+
+					return true
 				})();
 			} else {
 				alert('לקוח חסום');
 				this.router.navigate(['clients']);
-				return;
+				return false
 			}
 		}
 
 		// TODO Figure out how to denest this. Last Time I tried it broke the app for some users
-		if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0 ) {
+		if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
 		} else {
 			if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
-				if( useParameterToBlockFromSending && this.blockBeforeSendTeudaIfObligoWarning){
+				if (useParameterToBlockFromSending && this.blockBeforeSendTeudaIfObligoWarning) {
 					alert('חסימה עקב חריגת אובליגו');
 					history.back();
-					return 
+					return false
 
 				}
 				alert('התראה: חריגת אובליגו ');
@@ -2459,9 +2471,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
 				alert(' חסימה עקב חריגת אובליגו ');
 				this.router.navigate(['clients']);
-				return;
+				return false
 			}
 		}
+
+		return true
 	}
 
 	MoveToHovot() {
@@ -2585,7 +2599,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				this.ExtraMlayClient = false;
 			},
-			error: () => {},
+			error: () => { },
 		});
 	}
 
