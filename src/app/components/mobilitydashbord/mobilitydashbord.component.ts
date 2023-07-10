@@ -116,6 +116,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	coordinates = [];
 	shouldMapShow = false;
 
+	isFullscreen = false;
+
 	ngOnInit(): void {
 		this._ss.OneClientInfoDebt = null;
 
@@ -333,6 +335,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				for (let x = 0; x < this.Teudot.length; x++) {
 					this.TotalArray += this.Teudot[x].TeudaTotalSum;
 				}
+
+
 				return;
 			}
 
@@ -1490,6 +1494,23 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 		for (const chkbx of checkboxes) {
 			chkbx.click();
+		}
+	}
+
+	changeFullscreen(newValue:boolean){
+		this.isFullscreen = newValue;
+	}
+
+	translateTeudaToCoordinates(teuda:any, coordinates:MarkerInfo[]){
+		if (teuda.Longitude && teuda.Latitude && teuda.Longitude !== '0' && teuda.Latitude !== '0') {
+			coordinates.push({
+				longitude: teuda.Longitude,
+				latitude: teuda.Latitude,
+				data: {
+					TeudaCreateDate: this._util.formatAsDate(new Date(teuda.TeudaDate || teuda.TeudaCreateDate), { isTrueISO: true, onlyTime: false }),
+					TeudaTotal: this._util.formatAsNormalNumber(teuda.TeudaTotalSum),
+				},
+			});
 		}
 	}
 }

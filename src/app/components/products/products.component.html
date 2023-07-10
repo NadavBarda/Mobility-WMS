@@ -4248,7 +4248,7 @@
 					</div>
 					<div class="main-menu__col-title">חזרה</div>
 				</div> -->
-					<div class="main-menu__col" *ngIf="Admin !== 'b2bL' && _ss.CustomerInformation.B2BOptions !== '3'" (click)="MoveToHovot()">
+					<div class="main-menu__col" *ngIf="Admin !== 'b2bL' && _ss.CustomerInformation.B2BOptions !== '3' && !isB2BAgentNoPricesAndNoParameters" (click)="MoveToHovot()">
 						<div class="main-menu__col-icon image">
 							<img src="/assets/images/burger/icon-person.svg" alt="icon" />
 						</div>

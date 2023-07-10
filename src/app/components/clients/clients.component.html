@@ -379,7 +379,7 @@
 						</div>
 					</div>
 
-					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px" *ngIf="!isB2BAgent || !_ss.CustomerInformation.MinimumTotalOrderB2B">
+					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px" *ngIf="!isB2BAgent || (!_ss.CustomerInformation.MinimumTotalOrderB2B && !isB2BAgentNoPricesAndNoParameters)">
 						<div class="order-popup__row-first" (click)="SendOpenTeudotOne()">
 							<div class="order-popup__content-title">שלח תעודות פתוחות</div>
 							<!-- <div class="order-popup__content-number"></div> -->
@@ -409,7 +409,7 @@
 						</div>
 					</div>
 
-					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px" *ngIf="!isB2BAgent || !_ss.CustomerInformation.MinimumTotalOrderB2B">
+					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px" *ngIf="!isB2BAgent || (!_ss.CustomerInformation.MinimumTotalOrderB2B && !isB2BAgentNoPricesAndNoParameters)">
 						<div class="order-popup__row-first" (click)="SendOpenTeudot()">
 							<div class="order-popup__content-title">שלח תעודות פתוחות (לפי סוג תעודה)</div>
 							<!-- <div class="order-popup__content-number"></div> -->

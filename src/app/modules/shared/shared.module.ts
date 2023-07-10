@@ -7,7 +7,7 @@ import { MapComponent } from 'src/app/components/map/map.component';
 
 @NgModule({
 	declarations: [ReturnMonthHebrewPipe, MapComponent],
-	imports: [MaterialModule],
+	imports: [MaterialModule, CommonModule],
 	exports: [ReturnMonthHebrewPipe, MaterialModule, ReactiveFormsModule, MapComponent],
 })
 export class SharedModule {}

@@ -94,6 +94,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	isB2BAgent = false;
 	isCatalogAgent = false;
+	isB2BAgentNoPricesAndNoParameters = false;
 
 	NavigateToClientSection = null;
 
@@ -264,10 +265,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 
 		if (this.Admin) {
-			if (this.Admin.includes('b2b')) {
+			if ((this.Admin as string).toLowerCase().includes('b2b')) {
 				this.isB2BAgent = true;
 				this._ss.AutoMoveHovot = 1;
 				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
+				if ((this.Admin as string).toLowerCase().includes('b2bp')){
+					this.isB2BAgentNoPricesAndNoParameters = true;
+					this.canSeePrices = false;
+				}
 			}
 
 			if (this.Admin.includes('Catalog')) {

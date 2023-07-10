@@ -130,6 +130,9 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 					if (this.isAdmin) {
 						this.handleGetAgents();
+					} else {
+						this._loading.changeLoadingStatuses({ isLoading: false });
+
 					}
 					console.log(this.AllClients);
 				},
