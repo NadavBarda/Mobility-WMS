@@ -1272,7 +1272,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TeudaCompany = '';
 						order.TeudaUnitPerPack = order.ItemPack;
 						order.TotalLines = this.AllOrder.length;
-						order.PicName = this._util.removeProblematicCharacters(order.ItemPicName);
+						order.PicName = this._util.removeProblematicCharacters(order.ItemPicName || '');
 						order.Stock = order.Stock;
 						order.Longitude = typeof this.location === 'string' ? '0' : this.location.longitude;
 						order.Latitude = typeof this.location === 'string' ? '0' : this.location.latitude;
