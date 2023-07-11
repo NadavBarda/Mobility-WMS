@@ -641,6 +641,12 @@
 				font-size: 16px;
 				font-weight: 400;
 			}
+
+			&-active{
+				background: var(--valid-color);
+				color:white;
+			}
+
 		}
 	}
 

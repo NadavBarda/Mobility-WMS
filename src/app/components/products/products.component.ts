@@ -351,7 +351,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 
-			if (this.Admin.toLowerCase().includes('Catalog')) {
+			if (this.Admin.toLowerCase().includes('catalog')) {
 				this.isCatalogAgent = true;
 			}
 		}
@@ -2457,7 +2457,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
 				if (useParameterToBlockFromSending && this.blockBeforeSendTeudaIfObligoWarning) {
 					alert('חסימה עקב חריגת אובליגו');
-					history.back();
+					// history.back();
 					return false;
 				}
 				alert('התראה: חריגת אובליגו ');

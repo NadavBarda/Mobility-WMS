@@ -106,7 +106,7 @@
 												*ngIf="worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis"
 												class="product-line-left-column-up-number-itempack"
 												[ngStyle]="{
-													left: isMobile ? null : '-44px'
+													left: isMobile ? null : '-54px'
 												}"
 												>({{
 													showLikutExtra1InParenthesis
@@ -201,7 +201,7 @@
 										[placeholder]="
 											worksInBothSinglesAndPackQuantity ? currentlyEdittedTask.likut.LikutQty || 0 : currentlyEdittedTask.likut.LikutQty || currentlyEdittedTask.likut.LikutPackQty || 0
 										"
-										[ngClass]="{ 'product-detail-popup-column-quantity-equal': checkboxState[currentlyEdittedTask.likut.ProductId] }"
+										[ngClass]="{ 'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId] }"
 									/>
 									<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement')"></button>
 								</form>
@@ -235,7 +235,7 @@
 										(keyup)="handleIfBackspaceOnEmptyInput($event)"
 										#collectedPacks
 										[placeholder]="currentlyEdittedTask.likut.LikutPackQty || 0"
-										[ngClass]="{ 'product-detail-popup-column-quantity-equal': checkboxState[currentlyEdittedTask.likut.ProductId] }"
+										[ngClass]="{ 'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId] }"
 									/>
 									<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', 'pack')"></button>
 								</form>

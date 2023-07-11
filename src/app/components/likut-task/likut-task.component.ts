@@ -43,6 +43,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
 	checkboxState: { [product: string]: boolean } = {};
+	validQuantitiesState: { [product: string]: boolean } = {};
 
 	clientName: string;
 
@@ -120,6 +121,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this._likut.refreshAllAdminTypes();
 
 		this.populateCheckboxState();
+		this.populateValidQuantitiesState();
 
 		this.clientName = this._likut.likutOpened[0].Client_Name;
 		this.allProducts = (JSON.parse(decompress(products)) as AllProducts[]).reduce((p, c) => {
@@ -259,8 +261,18 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 
 		if (this.worksInBothSinglesAndPackQuantity) {
+			this.validQuantitiesState[this.currentlyEdittedTask.likut.ProductId] =
+				(+this.form.controls.collected.value || LikutQty) === +TeudaQuantity && (+this.form.controls.collectedPacks.value || LikutPackQty) === +TeudaPackQuantity;
+			if (this._likut.isCheckerAgent) {
+				return;
+			}
 			this.checkboxState[this.currentlyEdittedTask.likut.ProductId] =
 				(+this.form.controls.collected.value || LikutQty) === +TeudaQuantity && (+this.form.controls.collectedPacks.value || LikutPackQty) === +TeudaPackQuantity;
+			return;
+		}
+
+		this.validQuantitiesState[this.currentlyEdittedTask.likut.ProductId] = this.form.controls.collected.value === totalQuantity;
+		if (this._likut.isCheckerAgent) {
 			return;
 		}
 
@@ -316,7 +328,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handleCheckboxPress(line: ProductDisplay) {
 		const state = this.checkboxState[line.likut.ProductId];
 		if (this._likut.isCheckerAgent) {
-			this.checkboxState[line.likut.ProductId] = !state;
+			// this.checkboxState[line.likut.ProductId] = !state;
+			// this._change.detectChanges();
 			return;
 		}
 		const likutProduct = this._likut.likutOpened.find(likut => likut.ProductId === line.product.ProductId && likut.TeudaNum === line.likut.TeudaNum);
@@ -345,9 +358,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		const uncheckedItem = Object.entries(this.checkboxState).find(([productid, state]) => !state);
 
-		if (uncheckedItem) {
+		if (uncheckedItem || !Object.entries(this.checkboxState).length || Object.entries(this.checkboxState).length !== this._likut.likutOpened.length) {
 			alert(this._likut.text.cantFinishCheckAlert);
-			this.virtualScroll.scrollToIndex(this.productDisplay$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0]));
+			if (uncheckedItem) {
+				this.virtualScroll.scrollToIndex(this.productDisplay$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0]));
+			}
 			return;
 		}
 
@@ -560,7 +575,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 				this.currentlyEdittedTask.likut.LikutQty = +this.form.controls.collected.value;
 
-				this.checkboxState[this.currentlyEdittedTask.likut.ProductId] = this.currentlyEdittedTask.likut.LikutQty === totalQuantity;
+				// this.checkboxState[this.currentlyEdittedTask.likut.ProductId] = this.currentlyEdittedTask.likut.LikutQty === totalQuantity;
 			},
 		});
 
@@ -597,6 +612,25 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	populateCheckboxState() {
 		if (this._likut.isCheckerAgent) return;
 		this.checkboxState = this._likut.likutOpened.reduce((p, c) => {
+			let isQuantityCollected = false;
+			if (this.worksInBothSinglesAndPackQuantity) {
+				isQuantityCollected = c.LikutQty === c.TeudaQuantity && c.LikutPackQty === c.TeudaPackQuantity;
+			}
+			if (this.worksInPackQuantity) {
+				isQuantityCollected = c.LikutPackQty === c.TeudaPackQuantity;
+			}
+			if (this.worksInSinglesQuantity) {
+				isQuantityCollected = c.LikutQty === c.TeudaQuantity;
+			}
+
+			p[c.ProductId] = isQuantityCollected;
+
+			return p;
+		}, {});
+	}
+
+	populateValidQuantitiesState() {
+		this.validQuantitiesState = this._likut.likutOpened.reduce((p, c) => {
 			let isQuantityCollected = false;
 			if (this.worksInBothSinglesAndPackQuantity) {
 				isQuantityCollected = c.LikutQty === c.TeudaQuantity && c.LikutPackQty === c.TeudaPackQuantity;
