@@ -7,7 +7,6 @@
 	position: absolute;
 	top: 230px;
 	left: 0px;
-	transition: width 0.3s, top 0.3s, height 0.1s;
 
 	&::-webkit-scrollbar {
 		background: transparent;
@@ -76,7 +75,6 @@
 	right: 0;
 	background-color: #ffffff;
 	z-index: 9;
-	transition: all 0.5s;
 
 	&_hide {
 		transform: translateY(-100%);
@@ -245,7 +243,6 @@
 		box-shadow: 2px 2px 16px rgba(97, 97, 97, 0.2);
 		overflow: hidden;
 		max-width: 98vw;
-		transition: height .2s;
 
 		&-corner {
 			position: absolute;
@@ -602,7 +599,7 @@
 			letter-spacing: 0;
 
 			&.without-quantities {
-				width:65%;
+				width: 65%;
 			}
 
 			&:after {
@@ -785,7 +782,7 @@
 			&.without-quantities {
 				padding-right: 10px;
 				justify-content: space-between;
-				width:35%;
+				width: 35%;
 			}
 
 			&_edit {
@@ -1077,7 +1074,7 @@
 	background-repeat: no-repeat;
 	background-size: cover;
 	transform: rotate(0deg);
-	transition: all 0.3s;
+
 	cursor: pointer;
 }
 
@@ -1495,7 +1492,6 @@
 					background-image: url('/assets/images/select-arrow.svg');
 					background-repeat: no-repeat;
 					background-size: cover;
-					transition: all 0.3s;
 				}
 
 				&_active {
@@ -2260,7 +2256,6 @@
 	letter-spacing: 0;
 	background-color: var(--valid-color);
 	cursor: pointer;
-	transition: all 0.4s;
 
 	&.invalid {
 		background: var(--invalid-color);
@@ -2269,7 +2264,6 @@
 
 	&:hover {
 		box-shadow: 0 0 10px 4px var(--valid-color-rgba);
-		transition: all 0.2s;
 	}
 }
 
@@ -2493,7 +2487,10 @@ input:disabled {
 		height: 130px;
 	}
 	&-opened {
-		height: 468px;
+		height: 394px;
+		&.with-remark {
+			height: 468px;
+		}
 	}
 }
 
@@ -2520,10 +2517,55 @@ input:disabled {
 	}
 }
 
-.inline-over768{
-	height:237px;
+.inline-over768 {
+	height: 237px;
 
-	&_opened{
-		height:360px;
+	&_opened {
+		height: 360px;
+
+		&.with-remark {
+			height: 460px;
+		}
+	}
+}
+
+// transitions
+
+@media (prefers-reduced-motion: no-preference) {
+	.example-viewport {
+		transition: width 0.3s, top 0.3s, height 0.1s;
+	}
+
+	.order-filters {
+		transition: all 0.5s;
+	}
+
+	.order-product {
+		&__item {
+			transition: height 0.2s;
+		}
+	}
+
+	.order-popup__content-arrow {
+		transition: all 0.3s;
+	}
+
+	.product-detail {
+		&__item {
+			&-more {
+				&-title {
+					&:before {
+						transition: all 0.3s;
+					}
+				}
+			}
+		}
+	}
+	.order-cart__popup-button {
+		transition: all 0.4s;
+
+		&:hover {
+			transition: all 0.2s;
+		}
 	}
 }

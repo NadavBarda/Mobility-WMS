@@ -343,7 +343,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 			if (this.isB2BAgent) {
 				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
-				if ((this.Admin as string).toLowerCase().includes('b2bp')){
+				if ((this.Admin as string).toLowerCase().includes('b2bp')) {
 					this.canSeePrices = false;
 					this.isB2BAgentNoPricesAndNoParameters = true;
 				}
@@ -731,24 +731,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		this.CustDiscountShowVat += y;
 		this.CustDiscountShowVat += this.Pikadon;
 
-
-
-		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
-			//מה קורה בתוך ההתניה
-		} else {
-			// CustOpenDebt + CustOpenChecks + sumallorder < CustMaxCredit || blockcustobligo ?
-			if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
-			} else {
-				if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
-					alert('התראה: חריגת אובליגו ');
-				}
-
-				if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
-					alert(' חסימה עקב חריגת אובליגו ');
-					this.router.navigate(['products']);
-				}
-			}
-		}
+		this.handleObligoCheck();
 
 		this.TotalSumOAllOrderProfit = this.TotalSumOAllOrder;
 
@@ -941,6 +924,25 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		} else {
 			this.HearaExtra.push({ Heara: id, HearaCommet: text });
 			document.getElementById('heara' + id).style.backgroundColor = 'green';
+		}
+	}
+
+	handleObligoCheck() {
+		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
+			//מה קורה בתוך ההתניה
+		} else {
+			// CustOpenDebt + CustOpenChecks + sumallorder < CustMaxCredit || blockcustobligo ?
+			if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
+			} else {
+				// if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1 && !skipAlert) {
+				// 	alert('התראה: חריגת אובליגו ');
+				// }
+
+				if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
+					alert(' חסימה עקב חריגת אובליגו ');
+					this.router.navigate(['products']);
+				}
+			}
 		}
 	}
 
@@ -1272,7 +1274,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.TeudaCompany = '';
 						order.TeudaUnitPerPack = order.ItemPack;
 						order.TotalLines = this.AllOrder.length;
-						order.PicName = this._util.removeProblematicCharacters(order.ItemPicName);
+						order.PicName = this._util.removeProblematicCharacters(order.ItemPicName || '');
 						order.Stock = order.Stock;
 						order.Longitude = typeof this.location === 'string' ? '0' : this.location.longitude;
 						order.Latitude = typeof this.location === 'string' ? '0' : this.location.latitude;

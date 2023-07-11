@@ -117,6 +117,8 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		}
 
 		this._likut.handleLikutInit();
+
+		console.log({ custInfo: this._ss.CustomerInformation });
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		try {
 			// @ts-ignore
@@ -132,7 +134,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		}
 
 		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin') as AdminTypes 
+			this.Admin = localStorage.getItem('Admin') as AdminTypes;
 		}
 
 		this._likut.refreshAllAdminTypes();
@@ -142,10 +144,9 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		}
 
 		if (this.Admin) {
-			
 			if (this.Admin.toLowerCase().includes('b2b')) {
 				this.isB2BAgent = true;
-				if (this.Admin.toLowerCase().includes('b2bp')){
+				if (this.Admin.toLowerCase().includes('b2bp')) {
 					this.isB2BAgentNoPricesAndNoParameters = true;
 				}
 			}
@@ -676,6 +677,15 @@ export class HomeComponent extends BaseComponent implements OnInit {
 			res => {
 				this.Loading = false;
 
+				// TODO Bring back this logic after testing
+				// if (typeof res === 'string') {
+				// 	this.Loading = false;
+				// 	alert('ישנה תקלה בשרת');
+				// 	return;
+				// }
+
+				// this._ss.CustomerInformation = res.recordset;
+
 				this._ss.CustomerInformation = res;
 				this._ss.CustomerInformation = this._ss.CustomerInformation.recordset;
 
@@ -684,6 +694,8 @@ export class HomeComponent extends BaseComponent implements OnInit {
 					localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
 
 					this.populateHideReportBlockedPaths();
+					// console.log(res.recordset[0]);
+					console.log(this._ss.CustomerInformation);
 				}
 			},
 			err => {

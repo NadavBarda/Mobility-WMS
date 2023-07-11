@@ -33,7 +33,7 @@ type TeudotStat = { all: number; orders: number; returns: number };
 })
 export class ClientsComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService, private _util: UtilService, private _alert: AlertService) {}
-	
+
 	form = this._fb.group({
 		ClientSearch: ['', Validators.required],
 		CitySearch: ['', Validators.required],
@@ -168,6 +168,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation.BlockClientTeudaSend === '1';
 
+	showingOnlyMaslul = false;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
@@ -272,13 +273,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.isB2BAgent = true;
 				this._ss.AutoMoveHovot = 1;
 				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
-				if ((this.Admin as string).toLowerCase().includes('b2bp')){
+				if ((this.Admin as string).toLowerCase().includes('b2bp')) {
 					this.isB2BAgentNoPricesAndNoParameters = true;
 					this.canSeePrices = false;
 				}
 			}
 
-			if (this.Admin.includes('Catalog')) {
+			if ((this.Admin as string).toLowerCase().includes('catalog')) {
 				this.isCatalogAgent = true;
 			}
 		}
@@ -434,6 +435,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				this.AllClients.push(this._ss.AllClientsHold[x]);
 			}
+
+			// this.showingOnlyMaslul = true;
 		} else {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				for (let y = 0; y < this.PendingBikor.length; y++) {
@@ -606,6 +609,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	Sapakim() {
+		// this.resetOtherFilters();
 		this.showHideMenu(false);
 		this.AllClients = [];
 
@@ -621,6 +625,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	KnisaToday() {
+		// this.resetOtherFilters();
 		this.showHideMenu(false);
 		this.AllClients = [];
 
@@ -636,6 +641,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	ExitToday() {
+		// this.resetOtherFilters();
 		this.showHideMenu(false);
 		this.AllClients = [];
 
@@ -804,6 +810,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	filterByLastDateTeuda(range: 30 | 60) {
+		// this.resetOtherFilters();
 		const dateRange = new Date().getTime() - 1000 * 60 * 60 * 24 * range;
 		this.AllClients = this.AllClientsSearch.filter(ac => ac.Ldt && new Date(ac.Ldt.split('-').reverse().join('-')).getTime() < dateRange);
 
@@ -867,6 +874,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	maslol() {
 		this.MaslulPickPop = false;
 
+		this.resetOtherFilters();
+
 		if (this.form.controls['MaslulDate'].value === '' || this.form.controls['MaslulDate'].value === null) {
 			if (localStorage.getItem('Maslul') !== null) {
 				this.AllClients = [];
@@ -885,32 +894,39 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					}
 				}
 
+				this.showingOnlyMaslul = true;
 				setTimeout(() => {
 					this.GeneralFunction();
 				}, 1000);
 			} else {
-				this._ss.GetMaslol().subscribe(res => {
-					this.AllClients = [];
-					this.Maslul = res;
-					this.Maslul = this.Maslul.recordset;
+				this._ss.GetMaslol().subscribe({
+					next: res => {
+						this.AllClients = [];
+						this.Maslul = res;
+						this.Maslul = this.Maslul.recordset;
 
-					localStorage.setItem('Maslul', compress(JSON.stringify(this.Maslul)));
+						localStorage.setItem('Maslul', compress(JSON.stringify(this.Maslul)));
 
-					for (let x = 0; x < this.Maslul.length; x++) {
-						for (let y = 0; y < this.AllClientsSearch.length; y++) {
-							if (
-								this.Maslul[x].cm === this._ss.CompanyNum &&
-								this.Maslul[x].cl === this.AllClientsSearch[y].ClientId &&
-								this.Maslul[x].dt.toString().slice(0, 10) === this.Date.toISOString().toString().slice(0, 10)
-							) {
-								this.AllClients.push(this.AllClientsSearch[y]);
+						for (let x = 0; x < this.Maslul.length; x++) {
+							for (let y = 0; y < this.AllClientsSearch.length; y++) {
+								if (
+									this.Maslul[x].cm === this._ss.CompanyNum &&
+									this.Maslul[x].cl === this.AllClientsSearch[y].ClientId &&
+									this.Maslul[x].dt.toString().slice(0, 10) === this.Date.toISOString().toString().slice(0, 10)
+								) {
+									this.AllClients.push(this.AllClientsSearch[y]);
+								}
 							}
 						}
-					}
 
-					setTimeout(() => {
-						this.GeneralFunction();
-					}, 1000);
+						this.showingOnlyMaslul = true;
+						setTimeout(() => {
+							this.GeneralFunction();
+						}, 1000);
+					},
+					error: () => {
+						alert('ישנה תקלה בשרת, לא ניתן להציג מסלול');
+					},
 				});
 			}
 		} else {
@@ -931,6 +947,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					}
 				}
 
+				this.showingOnlyMaslul = true;
 				setTimeout(() => {
 					this.form.controls['MaslulDate'].reset();
 					this.GeneralFunction();
@@ -954,6 +971,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							}
 						}
 					}
+					this.showingOnlyMaslul = true;
 
 					setTimeout(() => {
 						this.form.controls['MaslulDate'].reset();
@@ -1009,6 +1027,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	HovotOn = false;
 	ForHovotAll;
 	HovotClients() {
+		// this.resetOtherFilters();
 		this._ss.AllClientsHoldSearch = 'חיפוש';
 
 		window.scrollTo(0, 0);
@@ -1490,7 +1509,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	resetOtherFilters() {
+		this.showingOnlyMaslul = false;
+		this.CityCheckedArray = [];
+	}
+
 	ClearClientSearch() {
+		// this.resetOtherFilters();
 		this._ss.AllClientsHoldSearch = 'חיפוש';
 
 		localStorage.removeItem('NavigateToClientSection');
@@ -2122,12 +2147,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
 				this.Teuda();
 			} else {
-				if (this._ss.OneClientInfo.BCO === 1  && !this.blockBeforeSendTeudaIfObligoWarning) {
+				if (this._ss.OneClientInfo.BCO === 1 && !this.blockBeforeSendTeudaIfObligoWarning) {
 					alert('התראה: חריגת אובליגו ');
 					this.Teuda();
 				}
 
-				if (this._ss.OneClientInfo.BCO === 2 || (this._ss.OneClientInfo.BCO === 1  && this.blockBeforeSendTeudaIfObligoWarning)) {
+				if (this._ss.OneClientInfo.BCO === 2 || (this._ss.OneClientInfo.BCO === 1 && this.blockBeforeSendTeudaIfObligoWarning)) {
 					this.SentArray[this.SentArray.indexOf(this.SentArray.find(ob => ob.id === 'id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company))].Status =
 						'חסימת אובליגו';
 					setTimeout(() => {
@@ -2367,112 +2392,131 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					Company: this._ss.OneClientInfo.company,
 					Status: this.OrderStatusNumberSend,
 				})
-				.subscribe(res => {
-					this.OrderInProgressLine = 'שולח תעודה';
+				.subscribe({
+					next: res => {
+						this.OrderInProgressLine = 'שולח תעודה';
 
-					setTimeout(() => {
-						this._ss.CheckConfirmedOrder(this.NewCart).subscribe(res => {
-							this.ResForConfirmedOrder = res;
-							this.ResForConfirmedOrder = this.ResForConfirmedOrder.recordset;
+						setTimeout(() => {
+							this._ss.CheckConfirmedOrder(this.NewCart).subscribe(res => {
+								this.ResForConfirmedOrder = res;
+								this.ResForConfirmedOrder = this.ResForConfirmedOrder.recordset;
 
-							setTimeout(() => {
-								if (this.ResForConfirmedOrder.length === 0 || this.ResForConfirmedOrder === null || this.ResForConfirmedOrder === undefined) {
-									this.SentArray[
-										this.SentArray.indexOf(this.SentArray.find(ob => ob.id === 'id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company))
-									].Status = 'נכשל';
+								setTimeout(() => {
+									if (this.ResForConfirmedOrder.length === 0 || this.ResForConfirmedOrder === null || this.ResForConfirmedOrder === undefined) {
+										this.SentArray[
+											this.SentArray.indexOf(this.SentArray.find(ob => ob.id === 'id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company))
+										].Status = 'נכשל';
 
-									setTimeout(() => {
-										document.getElementById('id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company).style.color = 'red';
-									}, 200);
+										setTimeout(() => {
+											document.getElementById('id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company).style.color = 'red';
+										}, 200);
 
-									this.orderError = true;
-									this.OrderGood = false;
-									this.DrivingTruckPop = false;
-									this.BackArrowPop = true;
-									this._ss.OrderInProcess = false;
-									setTimeout(() => {
-										this.SendOpenTeudotConfirm(this.WichToSend);
-									}, 2000);
-								} else {
-									this.SentArray[
-										this.SentArray.indexOf(this.SentArray.find(ob => ob.id === 'id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company))
-									].Status = 'נשלח';
-									setTimeout(() => {
-										document.getElementById('id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company).style.color = 'green';
-									}, 200);
-
-									if (localStorage.getItem('DailyOrder') !== null) {
-										this.DailyOrderAllorder = localStorage.getItem('DailyOrder');
-										this.DailyOrderAllorder = JSON.parse(this.DailyOrderAllorder);
-										this.DailyOrder = this.DailyOrderAllorder;
-										this.AAABBB = [];
-										for (let x = 0; x < this.AllOrder.length; x++) {
-											this.AAABBB.push({
-												Product_Name: this.AllOrder[x].Product_Name,
-												TeudaQuantity: this.AllOrder[x].TeudaQuantity,
-												TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
-												Price: this.AllOrder[x].Price,
-												TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
-												TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
-												TeudaNum: this.AllOrder[x].TeudaNum,
-												Client_Name: this.AllOrder[x].Client_Name,
-												TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
-											});
-										}
-										this.DailyOrder.push({ Order: this.AAABBB });
-										localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+										this.orderError = true;
+										this.OrderGood = false;
+										this.DrivingTruckPop = false;
+										this.BackArrowPop = true;
+										this._ss.OrderInProcess = false;
+										setTimeout(() => {
+											this.SendOpenTeudotConfirm(this.WichToSend);
+										}, 2000);
 									} else {
-										this.AAABBB = [];
-										for (let x = 0; x < this.AllOrder.length; x++) {
-											this.AAABBB.push({
-												Product_Name: this.AllOrder[x].Product_Name,
-												TeudaQuantity: this.AllOrder[x].TeudaQuantity,
-												TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
-												Price: this.AllOrder[x].Price,
-												TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
-												TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
-												TeudaNum: this.AllOrder[x].TeudaNum,
-												Client_Name: this.AllOrder[x].Client_Name,
-												TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
-											});
+										this.SentArray[
+											this.SentArray.indexOf(this.SentArray.find(ob => ob.id === 'id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company))
+										].Status = 'נשלח';
+										setTimeout(() => {
+											document.getElementById('id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company).style.color = 'green';
+										}, 200);
+
+										if (localStorage.getItem('DailyOrder') !== null) {
+											this.DailyOrderAllorder = localStorage.getItem('DailyOrder');
+											this.DailyOrderAllorder = JSON.parse(this.DailyOrderAllorder);
+											this.DailyOrder = this.DailyOrderAllorder;
+											this.AAABBB = [];
+											for (let x = 0; x < this.AllOrder.length; x++) {
+												this.AAABBB.push({
+													Product_Name: this.AllOrder[x].Product_Name,
+													TeudaQuantity: this.AllOrder[x].TeudaQuantity,
+													TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
+													Price: this.AllOrder[x].Price,
+													TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
+													TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
+													TeudaNum: this.AllOrder[x].TeudaNum,
+													Client_Name: this.AllOrder[x].Client_Name,
+													TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
+												});
+											}
+											this.DailyOrder.push({ Order: this.AAABBB });
+											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+										} else {
+											this.AAABBB = [];
+											for (let x = 0; x < this.AllOrder.length; x++) {
+												this.AAABBB.push({
+													Product_Name: this.AllOrder[x].Product_Name,
+													TeudaQuantity: this.AllOrder[x].TeudaQuantity,
+													TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
+													Price: this.AllOrder[x].Price,
+													TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
+													TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
+													TeudaNum: this.AllOrder[x].TeudaNum,
+													Client_Name: this.AllOrder[x].Client_Name,
+													TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
+												});
+											}
+											this.DailyOrder.push({ Order: this.AAABBB });
+											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
 										}
-										this.DailyOrder.push({ Order: this.AAABBB });
-										localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
-									}
 
-									localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+										localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+										localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+										localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+										localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+										localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+										localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+										localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
 
-									this._ss.HearaNewOrder1 = this._ss.HearaNewOrder2 = this._ss.HearaNewOrder3 = this._ss.HearaNewOrder4 = '';
+										this._ss.HearaNewOrder1 = this._ss.HearaNewOrder2 = this._ss.HearaNewOrder3 = this._ss.HearaNewOrder4 = '';
 
-									this.BackArrowPop = true;
-									this.OrderGood = true;
-									this._ss.OrderInProcess = false;
-									this.Vorder = true;
-									this._ss.TeudotDetails = null;
-									this._ss.Teudot = null;
-									this._ss.TeudotAll = null;
-									this.AllOrder = [];
-									this.TotalSumOAllOrder = 0;
+										this.BackArrowPop = true;
+										this.OrderGood = true;
+										this._ss.OrderInProcess = false;
+										this.Vorder = true;
+										this._ss.TeudotDetails = null;
+										this._ss.Teudot = null;
+										this._ss.TeudotAll = null;
+										this.AllOrder = [];
+										this.TotalSumOAllOrder = 0;
 
-									for (let x = 0; x < this.AllClients.length; x++) {
-										if (this._ss.OneClientInfo.ClientId === this.AllClients[x].ClientId) {
-											this._ss.OneClientInfo.CustDiscount = this.AllClients[x].CustDiscount;
+										for (let x = 0; x < this.AllClients.length; x++) {
+											if (this._ss.OneClientInfo.ClientId === this.AllClients[x].ClientId) {
+												this._ss.OneClientInfo.CustDiscount = this.AllClients[x].CustDiscount;
+											}
 										}
-									}
 
-									setTimeout(() => {
-										this.SendOpenTeudotConfirm(this.WichToSend);
-									}, 2000);
-								}
-							}, 500);
-						});
-					}, 1500);
+										setTimeout(() => {
+											this.SendOpenTeudotConfirm(this.WichToSend);
+										}, 2000);
+									}
+								}, 500);
+							});
+						}, 1500);
+					},
+					error: () => {
+						this.SentArray[this.SentArray.indexOf(this.SentArray.find(ob => ob.id === 'id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company))].Status =
+							'נכשל';
+
+						setTimeout(() => {
+							document.getElementById('id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company).style.color = 'red';
+						}, 200);
+
+						this.orderError = true;
+						this.OrderGood = false;
+						this.DrivingTruckPop = false;
+						this.BackArrowPop = true;
+						this._ss.OrderInProcess = false;
+						setTimeout(() => {
+							this.SendOpenTeudotConfirm(this.WichToSend);
+						}, 2000);
+					},
 				});
 		}, 200);
 	}
@@ -2596,6 +2640,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.TeudaOne();
 			} else {
 				if (this._ss.OneClientInfo.BCO === 1) {
+					if (this.blockBeforeSendTeudaIfObligoWarning) {
+						alert(' חסימה עקב חריגת אובליגו ');
+						this.CancelSendOpenTeudotOne();
+
+						return;
+						// location.reload()
+					}
 					alert('התראה: חריגת אובליגו ');
 					this.TeudaOne();
 				}
@@ -2800,180 +2851,193 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					Company: this._ss.OneClientInfo.company,
 					Status: this.OrderStatusNumberSend,
 				})
-				.subscribe(res => {
-					this.OrderInProgressLine = 'שולח תעודה';
+				.subscribe({
+					next: res => {
+						this.OrderInProgressLine = 'שולח תעודה';
 
-					setTimeout(() => {
-						this._ss.CheckConfirmedOrder(this.NewCart).subscribe(res => {
-							this.ResForConfirmedOrder = res;
-							this.ResForConfirmedOrder = this.ResForConfirmedOrder.recordset;
+						setTimeout(() => {
+							this._ss.CheckConfirmedOrder(this.NewCart).subscribe(res => {
+								this.ResForConfirmedOrder = res;
+								this.ResForConfirmedOrder = this.ResForConfirmedOrder.recordset;
 
-							setTimeout(() => {
-								if (this.ResForConfirmedOrder.length === 0 || this.ResForConfirmedOrder === null || this.ResForConfirmedOrder === undefined) {
-									this.orderError = true;
-									this.OrderGood = false;
-									this.DrivingTruckPop = false;
-									this.BackArrowPop = true;
-									this._ss.OrderInProcess = false;
-									setTimeout(() => {
-										alert('ישנה תקלה אנא נסה שנית');
-									}, 2000);
-								} else {
-									if (localStorage.getItem('DailyOrder') !== null) {
-										this.DailyOrderAllorder = localStorage.getItem('DailyOrder');
-										this.DailyOrderAllorder = JSON.parse(this.DailyOrderAllorder);
-										this.DailyOrder = this.DailyOrderAllorder;
-										this.AAABBB = [];
-										for (let x = 0; x < this.AllOrder.length; x++) {
-											this.AAABBB.push({
-												Product_Name: this.AllOrder[x].Product_Name,
-												TeudaQuantity: this.AllOrder[x].TeudaQuantity,
-												TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
-												Price: this.AllOrder[x].Price,
-												TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
-												TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
-												TeudaNum: this.AllOrder[x].TeudaNum,
-												Client_Name: this.AllOrder[x].Client_Name,
-												TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
-											});
-										}
-										this.DailyOrder.push({ Order: this.AAABBB });
-										localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+								setTimeout(() => {
+									if (this.ResForConfirmedOrder.length === 0 || this.ResForConfirmedOrder === null || this.ResForConfirmedOrder === undefined) {
+										this.orderError = true;
+										this.OrderGood = false;
+										this.DrivingTruckPop = false;
+										this.BackArrowPop = true;
+										this._ss.OrderInProcess = false;
+										setTimeout(() => {
+											alert('ישנה תקלה אנא נסה שנית');
+										}, 2000);
 									} else {
-										this.AAABBB = [];
-										for (let x = 0; x < this.AllOrder.length; x++) {
-											this.AAABBB.push({
-												Product_Name: this.AllOrder[x].Product_Name,
-												TeudaQuantity: this.AllOrder[x].TeudaQuantity,
-												TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
-												Price: this.AllOrder[x].Price,
-												TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
-												TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
-												TeudaNum: this.AllOrder[x].TeudaNum,
-												Client_Name: this.AllOrder[x].Client_Name,
-												TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
-											});
+										if (localStorage.getItem('DailyOrder') !== null) {
+											this.DailyOrderAllorder = localStorage.getItem('DailyOrder');
+											this.DailyOrderAllorder = JSON.parse(this.DailyOrderAllorder);
+											this.DailyOrder = this.DailyOrderAllorder;
+											this.AAABBB = [];
+											for (let x = 0; x < this.AllOrder.length; x++) {
+												this.AAABBB.push({
+													Product_Name: this.AllOrder[x].Product_Name,
+													TeudaQuantity: this.AllOrder[x].TeudaQuantity,
+													TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
+													Price: this.AllOrder[x].Price,
+													TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
+													TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
+													TeudaNum: this.AllOrder[x].TeudaNum,
+													Client_Name: this.AllOrder[x].Client_Name,
+													TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
+												});
+											}
+											this.DailyOrder.push({ Order: this.AAABBB });
+											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+										} else {
+											this.AAABBB = [];
+											for (let x = 0; x < this.AllOrder.length; x++) {
+												this.AAABBB.push({
+													Product_Name: this.AllOrder[x].Product_Name,
+													TeudaQuantity: this.AllOrder[x].TeudaQuantity,
+													TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
+													Price: this.AllOrder[x].Price,
+													TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
+													TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
+													TeudaNum: this.AllOrder[x].TeudaNum,
+													Client_Name: this.AllOrder[x].Client_Name,
+													TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
+												});
+											}
+											this.DailyOrder.push({ Order: this.AAABBB });
+											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
 										}
-										this.DailyOrder.push({ Order: this.AAABBB });
-										localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+
+										localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+										localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+										localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+										localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+										localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+										localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+										localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+
+										this._ss.HearaNewOrder1 = this._ss.HearaNewOrder2 = this._ss.HearaNewOrder3 = this._ss.HearaNewOrder4 = '';
+
+										this.BackArrowPop = true;
+										this.OrderGood = true;
+										this._ss.OrderInProcess = false;
+										this.Vorder = true;
+										this._ss.TeudotDetails = null;
+										this._ss.Teudot = null;
+										this._ss.TeudotAll = null;
+										this.AllOrder = [];
+										this.TotalSumOAllOrder = 0;
+
+										for (let x = 0; x < this.AllClients.length; x++) {
+											if (this._ss.OneClientInfo.ClientId === this.AllClients[x].ClientId) {
+												this._ss.OneClientInfo.CustDiscount = this.AllClients[x].CustDiscount;
+											}
+										}
+
+										setTimeout(() => {
+											this.AllOpenTeudaArray = [];
+											for (let x = 0; x < this.AllClientsSearch.length; x++) {
+												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company) !== null) {
+													this._ss.OneClientInfo = this.AllClientsSearch[x];
+													this.AllOpenTeudaArray.push({
+														Client_Name: this.AllClientsSearch[x].Client_Name,
+														Status: 'בשליחה..',
+														Type: 'הזמנה',
+														TypeNum: 11,
+														ClientId: this.AllClientsSearch[x].ClientId,
+														company: this.AllClientsSearch[x].company,
+													});
+												}
+
+												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '170' + this.AllClientsSearch[x].company) !== null) {
+													this._ss.OneClientInfo = this.AllClientsSearch[x];
+													this.AllOpenTeudaArray.push({
+														Client_Name: this.AllClientsSearch[x].Client_Name,
+														Status: 'בשליחה..',
+														Type: 'הזמנה',
+														TypeNum: 170,
+														ClientId: this.AllClientsSearch[x].ClientId,
+														company: this.AllClientsSearch[x].company,
+													});
+												}
+												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '171' + this.AllClientsSearch[x].company) !== null) {
+													this._ss.OneClientInfo = this.AllClientsSearch[x];
+													this.AllOpenTeudaArray.push({
+														Client_Name: this.AllClientsSearch[x].Client_Name,
+														Status: 'בשליחה..',
+														Type: 'הזמנה',
+														TypeNum: 171,
+														ClientId: this.AllClientsSearch[x].ClientId,
+														company: this.AllClientsSearch[x].company,
+													});
+												}
+												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '172' + this.AllClientsSearch[x].company) !== null) {
+													this._ss.OneClientInfo = this.AllClientsSearch[x];
+													this.AllOpenTeudaArray.push({
+														Client_Name: this.AllClientsSearch[x].Client_Name,
+														Status: 'בשליחה..',
+														Type: 'הזמנה',
+														TypeNum: 172,
+														ClientId: this.AllClientsSearch[x].ClientId,
+														company: this.AllClientsSearch[x].company,
+													});
+												}
+												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '7' + this.AllClientsSearch[x].company) !== null) {
+													this._ss.OneClientInfo = this.AllClientsSearch[x];
+													this.AllOpenTeudaArray.push({
+														Client_Name: this.AllClientsSearch[x].Client_Name,
+														Status: 'בשליחה..',
+														Type: 'הצעת מחיר',
+														TypeNum: 7,
+														ClientId: this.AllClientsSearch[x].ClientId,
+														company: this.AllClientsSearch[x].company,
+													});
+												}
+												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '74' + this.AllClientsSearch[x].company) !== null) {
+													this._ss.OneClientInfo = this.AllClientsSearch[x];
+													this.AllOpenTeudaArray.push({
+														Client_Name: this.AllClientsSearch[x].Client_Name,
+														Status: 'בשליחה..',
+														Type: 'ת. החזרה',
+														TypeNum: 74,
+														ClientId: this.AllClientsSearch[x].ClientId,
+														company: this.AllClientsSearch[x].company,
+													});
+												}
+
+												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company) !== null) {
+													this._ss.OneClientInfo = this.AllClientsSearch[x];
+													this.AllOpenTeudaArray.push({
+														Client_Name: this.AllClientsSearch[x].Client_Name,
+														Status: 'בשליחה..',
+														Type: 'הזמנה משריון',
+														TypeNum: 88,
+														ClientId: this.AllClientsSearch[x].ClientId,
+														company: this.AllClientsSearch[x].company,
+													});
+												}
+											}
+											this.ButtonsShowSentAllTeudotOne = false;
+											this.SendOpenTeudotOnePopConfirm = true;
+										}, 2000);
 									}
-
-									localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-									localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-
-									this._ss.HearaNewOrder1 = this._ss.HearaNewOrder2 = this._ss.HearaNewOrder3 = this._ss.HearaNewOrder4 = '';
-
-									this.BackArrowPop = true;
-									this.OrderGood = true;
-									this._ss.OrderInProcess = false;
-									this.Vorder = true;
-									this._ss.TeudotDetails = null;
-									this._ss.Teudot = null;
-									this._ss.TeudotAll = null;
-									this.AllOrder = [];
-									this.TotalSumOAllOrder = 0;
-
-									for (let x = 0; x < this.AllClients.length; x++) {
-										if (this._ss.OneClientInfo.ClientId === this.AllClients[x].ClientId) {
-											this._ss.OneClientInfo.CustDiscount = this.AllClients[x].CustDiscount;
-										}
-									}
-
-									setTimeout(() => {
-										this.AllOpenTeudaArray = [];
-										for (let x = 0; x < this.AllClientsSearch.length; x++) {
-											if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company) !== null) {
-												this._ss.OneClientInfo = this.AllClientsSearch[x];
-												this.AllOpenTeudaArray.push({
-													Client_Name: this.AllClientsSearch[x].Client_Name,
-													Status: 'בשליחה..',
-													Type: 'הזמנה',
-													TypeNum: 11,
-													ClientId: this.AllClientsSearch[x].ClientId,
-													company: this.AllClientsSearch[x].company,
-												});
-											}
-
-											if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '170' + this.AllClientsSearch[x].company) !== null) {
-												this._ss.OneClientInfo = this.AllClientsSearch[x];
-												this.AllOpenTeudaArray.push({
-													Client_Name: this.AllClientsSearch[x].Client_Name,
-													Status: 'בשליחה..',
-													Type: 'הזמנה',
-													TypeNum: 170,
-													ClientId: this.AllClientsSearch[x].ClientId,
-													company: this.AllClientsSearch[x].company,
-												});
-											}
-											if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '171' + this.AllClientsSearch[x].company) !== null) {
-												this._ss.OneClientInfo = this.AllClientsSearch[x];
-												this.AllOpenTeudaArray.push({
-													Client_Name: this.AllClientsSearch[x].Client_Name,
-													Status: 'בשליחה..',
-													Type: 'הזמנה',
-													TypeNum: 171,
-													ClientId: this.AllClientsSearch[x].ClientId,
-													company: this.AllClientsSearch[x].company,
-												});
-											}
-											if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '172' + this.AllClientsSearch[x].company) !== null) {
-												this._ss.OneClientInfo = this.AllClientsSearch[x];
-												this.AllOpenTeudaArray.push({
-													Client_Name: this.AllClientsSearch[x].Client_Name,
-													Status: 'בשליחה..',
-													Type: 'הזמנה',
-													TypeNum: 172,
-													ClientId: this.AllClientsSearch[x].ClientId,
-													company: this.AllClientsSearch[x].company,
-												});
-											}
-											if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '7' + this.AllClientsSearch[x].company) !== null) {
-												this._ss.OneClientInfo = this.AllClientsSearch[x];
-												this.AllOpenTeudaArray.push({
-													Client_Name: this.AllClientsSearch[x].Client_Name,
-													Status: 'בשליחה..',
-													Type: 'הצעת מחיר',
-													TypeNum: 7,
-													ClientId: this.AllClientsSearch[x].ClientId,
-													company: this.AllClientsSearch[x].company,
-												});
-											}
-											if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '74' + this.AllClientsSearch[x].company) !== null) {
-												this._ss.OneClientInfo = this.AllClientsSearch[x];
-												this.AllOpenTeudaArray.push({
-													Client_Name: this.AllClientsSearch[x].Client_Name,
-													Status: 'בשליחה..',
-													Type: 'ת. החזרה',
-													TypeNum: 74,
-													ClientId: this.AllClientsSearch[x].ClientId,
-													company: this.AllClientsSearch[x].company,
-												});
-											}
-
-											if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company) !== null) {
-												this._ss.OneClientInfo = this.AllClientsSearch[x];
-												this.AllOpenTeudaArray.push({
-													Client_Name: this.AllClientsSearch[x].Client_Name,
-													Status: 'בשליחה..',
-													Type: 'הזמנה משריון',
-													TypeNum: 88,
-													ClientId: this.AllClientsSearch[x].ClientId,
-													company: this.AllClientsSearch[x].company,
-												});
-											}
-										}
-										this.ButtonsShowSentAllTeudotOne = false;
-										this.SendOpenTeudotOnePopConfirm = true;
-									}, 2000);
-								}
-							}, 500);
-						});
-					}, 1500);
+								}, 500);
+							});
+						}, 1500);
+					},
+					error: () => {
+						this.orderError = true;
+						this.OrderGood = false;
+						this.DrivingTruckPop = false;
+						this.BackArrowPop = true;
+						this._ss.OrderInProcess = false;
+						setTimeout(() => {
+							alert('ישנה תקלה אנא נסה שנית');
+							this.CancelSendOpenTeudotOne();
+						}, 1000);
+					},
 				});
 		}, 200);
 	}
