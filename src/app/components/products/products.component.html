@@ -3163,7 +3163,8 @@
 							[ngClass]="{
 								'main-background secondary-color': isAlternativeColors,
 								'without-quantities inline-under768-general0-smaller-height': alternativeInlineView,
-								'inline-under768-general0-opened': product.present?.showContent
+								'inline-under768-general0-opened': product.present?.showContent,
+								'with-remark': addComment
 							}"
 							style="touch-action: manipulation"
 							id="Product{{ product.ProductId }}"
@@ -3852,7 +3853,7 @@
 							id="{{ 'product-present-' + i }}"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
 							style="touch-action: manipulation"
-							[ngClass]="{ 'main-background secondary-color': isAlternativeColors, 'inline-over768_opened': product.present.showContent }"
+							[ngClass]="{ 'main-background secondary-color': isAlternativeColors, 'inline-over768_opened': product.present.showContent, 'with-remark':addComment }"
 							id="Product{{ product.ProductId }}"
 						>
 							<div

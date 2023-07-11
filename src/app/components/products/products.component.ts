@@ -38,7 +38,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _util: UtilService, //  public _idb:IndexedDBService
 		private _alert: AlertService,
 		public _text: TextService,
-	) { }
+	) {}
 
 	form = this._fb.group({
 		ProductSearch: ['', Validators.required],
@@ -237,7 +237,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const isCheckOk = this.performObligoOrBlockCheckOnChosenClient();
 
 		if (!isCheckOk) {
-			return
+			return;
 		}
 
 		this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange');
@@ -382,7 +382,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			try {
 				this.ExtraMlayClient = true;
 				this.warehouseStock = await this.updateOriginalStock();
-			} catch (error) { }
+			} catch (error) {}
 			this.ExtraMlayClient = false;
 		}
 
@@ -2356,13 +2356,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	MoveToTeuda() {
 		console.log(this.AllOrder);
 
-		const isCheckOk =
-			this.performObligoOrBlockCheckOnChosenClient(false, true);
+		const isCheckOk = this.performObligoOrBlockCheckOnChosenClient(false, true);
 
 		if (!isCheckOk) {
-			return
+			return;
 		}
-
 
 		if (this.isB2BAgent && this._ss.CustomerInformation.MinimumTotalOrderB2B && !this.isB2BAgentNoPricesAndNoParameters) {
 			const shouldPrompt = /\?/.test(this._ss.CustomerInformation.MinimumTotalOrderB2B);
@@ -2433,9 +2431,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	performObligoOrBlockCheckOnChosenClient(checkPassword = true, useParameterToBlockFromSending = false): boolean {
-
-		if (this._ss.OneClientInfo.BCU === 1) {
-			if (this._ss.CustomerInformation.TemporaryPassword === '1' && checkPassword) {
+		if (this._ss.OneClientInfo.BCU === 1 && checkPassword) {
+			if (this._ss.CustomerInformation.TemporaryPassword === '1') {
 				const input = prompt('לקוח זה חסום. אם ידועה לך סיסמה אנא הקש אותה כעת.');
 
 				(async () => {
@@ -2445,12 +2442,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						return false;
 					}
 
-					return true
+					return true;
 				})();
 			} else {
 				alert('לקוח חסום');
 				this.router.navigate(['clients']);
-				return false
+				return false;
 			}
 		}
 
@@ -2461,21 +2458,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				if (useParameterToBlockFromSending && this.blockBeforeSendTeudaIfObligoWarning) {
 					alert('חסימה עקב חריגת אובליגו');
 					history.back();
-					return false
-
+					return false;
 				}
 				alert('התראה: חריגת אובליגו ');
-
 			}
 
 			if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
 				alert(' חסימה עקב חריגת אובליגו ');
 				this.router.navigate(['clients']);
-				return false
+				return false;
 			}
 		}
 
-		return true
+		return true;
 	}
 
 	MoveToHovot() {
@@ -2599,7 +2594,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				this.ExtraMlayClient = false;
 			},
-			error: () => { },
+			error: () => {},
 		});
 	}
 
