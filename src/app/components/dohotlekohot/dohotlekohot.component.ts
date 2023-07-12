@@ -44,6 +44,8 @@ export class DohotlekohotComponent extends BaseComponent implements OnInit {
 		this._ss.HearaNewOrder4 = '';
 		this._ss.HearotHeadForTeuda = null;
 
+		this._debtByDate.debtDateControl.reset();
+
 		// if (!this.hasAgentGvia) {
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 

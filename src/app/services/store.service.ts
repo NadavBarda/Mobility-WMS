@@ -431,7 +431,7 @@ export class StoreService {
 	//get companys(25) ---> (טבלת חברות)
 
 	GetComppanys() {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/companys/' + this.AgentIdConnected);
+		return this.get<CompaniesResponse>('mobil/user/companys/' + this.AgentIdConnected);
 	}
 
 	GetCompaniesWithoutAgent() {

@@ -12,6 +12,7 @@ import { environment } from 'src/environments/environment';
 import { LoadingService } from 'src/app/services/loading.service';
 import { DebtByDateService, DebtMode, RefreshSubjectArguements } from 'src/app/services/debt-by-date.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+import { CompaniesResponse } from 'src/app/Interfaces/companies';
 
 @Component({
 	selector: 'app-dohot-lekohot-hovot-by-date',
@@ -191,7 +192,7 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 			this._debtByDate.allDebtsByDate$.next(
 				Object.values(
 					arrayToReduce.reduce((prev: Record<string, ByDateDisplay>, curr) => {
-						if (!curr.tothov) return prev;
+						if (!curr.tothov || this._debtByDate.companyControl.value !== curr.company) return prev;
 						prev[curr.mm + '-' + curr.yy] ??= { date: curr.mm + '-' + curr.yy, tothov: 0, yy: curr.yy, mm: curr.mm };
 						prev[curr.mm + '-' + curr.yy].tothov += curr.tothov;
 
@@ -213,7 +214,7 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 			this._debtByDate.allClientsByDebt$.next(
 				Object.values(
 					arrayToReduce.reduce((prev: Record<string, any>, curr: ByDate) => {
-						if (curr.mm !== mm || curr.yy !== yy || !curr.tothov) return prev;
+						if (curr.mm !== mm || curr.yy !== yy || !curr.tothov || this._debtByDate.companyControl.value !== curr.company) return prev;
 
 						prev[curr.DebtCustCode] ??= { id: curr.DebtCustCode, name: curr.Client_Name, tothov: 0 };
 						prev[curr.DebtCustCode].tothov += curr.tothov;
@@ -270,8 +271,26 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 			.getAllDebtByDates(mode)
 			.pipe(takeUntil(this.destroy$))
 			.subscribe({
-				next: res => {
+				next: async res => {
 					if (typeof res === 'string') return alert('ישנה תקלה בשרת');
+
+					this._debtByDate.hasMoreThanOneCompany ||= res.recordset.some(debt => debt.company > 1);
+
+					if (this._debtByDate.hasMoreThanOneCompany) {
+						await new Promise<void>(resolve => {
+							this._ss.GetComppanys().subscribe({
+								next: res => {
+									if (typeof res === 'string') {
+										return resolve();
+									}
+
+									this._debtByDate.companies = res.recordset;
+									return resolve();
+								},
+								error: () => {},
+							});
+						});
+					}
 
 					if (mode === 'by-create') {
 						this._debtByDate.allDebtsByCreate = res.recordset;
@@ -337,6 +356,11 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 					}
 					this.refreshSubjects('allDebtsSum');
 				}
+			},
+		});
+		this._debtByDate.companyControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
+			next: () => {
+				this._debtByDate.debtDateControl.setValue(this._debtByDate.debtDateControl.value);
 			},
 		});
 	}

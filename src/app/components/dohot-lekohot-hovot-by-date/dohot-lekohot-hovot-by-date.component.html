@@ -27,6 +27,14 @@
 						<mat-button-toggle value="by-create" [ngClass]="{ active: _debtByDate.debtDateControl.value === 'by-create' }">יצירה</mat-button-toggle>
 					</mat-button-toggle-group>
 				</div>
+				<div class="box gap-xs" *ngIf="_debtByDate.hasMoreThanOneCompany">
+					<mat-form-field dir="rtl" style="text-align: right">
+						<mat-label>חברה</mat-label>
+						<mat-select [formControl]="_debtByDate.companyControl">
+							<mat-option *ngFor="let company of _debtByDate.companies" [value]="company.Company">{{ company.CompanyName }} </mat-option>
+						</mat-select>
+					</mat-form-field>
+				</div>
 				<div class="box gap-xs" *ngIf="Second">
 					<span>תקופה:</span> <span dir="ltr">{{ _debtByDate.selectedDate.mm }}-{{ _debtByDate.selectedDate.yy }}</span>
 				</div>
