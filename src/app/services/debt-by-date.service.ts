@@ -2,6 +2,7 @@ import { Injectable, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { BehaviorSubject, filter, Subscription } from 'rxjs';
+import { CompaniesResponse } from '../Interfaces/companies';
 import { ByClient, ByDate, ByDateDisplay } from '../Interfaces/reports';
 import { StoreService } from './store.service';
 
@@ -19,7 +20,13 @@ export class DebtByDateService {
 	allDebtsByDate$ = new BehaviorSubject<ByDateDisplay[]>([]);
 	allClientsByDebt$ = new BehaviorSubject<ByClient[]>([]);
 
-	debtDateControl = new FormControl<DebtMode>('by-pay');
+	debtDateControl = new FormControl<DebtMode>('by-pay', { nonNullable: true });
+	companyControl = new FormControl<number>(1, { nonNullable: true });
+
+	companies: CompaniesResponse[] = [];
+
+	hasMoreThanOneCompany = false;
+
 
 	allDebtsSum$ = new BehaviorSubject(0);
 
@@ -43,13 +50,11 @@ export class DebtByDateService {
 		if (this.resetDebts$) this.resetDebts$.unsubscribe();
 
 		this.resetDebts$ = this._router.events.pipe(filter(e => e instanceof NavigationStart)).subscribe((event: NavigationStart) => {
-			const shouldClear = ['/client-card', '/dohot-lekohot-hovot-by-date', '/client-hovot', '/client-hovot-each'].includes(event.url) === false;
-			if (shouldClear) {
-				console.log('clearing');
+			const shouldClearIfPathIsnt = ['/client-card', '/dohot-lekohot-hovot-by-date', '/client-hovot', '/client-hovot-each'].includes(event.url) === false;
+			if (shouldClearIfPathIsnt) {
 				this.clearAll();
 
 				if (this.resetDebts$) {
-					console.log('unsubbing');
 					this.resetDebts$.unsubscribe();
 				}
 			}
