@@ -36,7 +36,7 @@ import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate } from '../Interfaces/reports';
 import { LikutFinishBody, LikutFromSql, LikutPatchBody, LikutStatus, LikutUsers } from '../Interfaces/likut';
-import { AdminAgentsSalesSecond, AdminAgentsSalesThird, AgentGoals, GetAllPrices, SeeOneHov, TDataOneStringTeuda, TeudaFromAllTeudot, TotalAgentPerDay } from '../Interfaces/SQL-reports-responses';
+import { AdminAgentsSalesSecond, AdminAgentsSalesThird, AgentGoals, BIReports, GetAllPrices, SeeOneHov, TDataOneStringTeuda, TeudaFromAllTeudot, TotalAgentPerDay } from '../Interfaces/SQL-reports-responses';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -102,7 +102,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V637';
+	VersionNumber = 'V637.1';
 
 	SaveTeudotDohot = null;
 
@@ -213,6 +213,8 @@ export class StoreService {
 
 	hasWhatsappIcon$ = new BehaviorSubject<boolean>(this.CustomerInformation?.WhatsappB2BL && this.CustomerInformation.WhatsappB2BL !== '0' && this.Admin && this.Admin.includes('b2bL'));
 	whatsappNumber$ = new BehaviorSubject<string | undefined>(this.CustomerInformation?.WhatsappB2BL);
+
+	biUserAvailableReports = [];
 
 	// use instead of sending query on back from client-hovot
 	copyOfAllClientsFromDohotLekohotHovotAdmin;
@@ -1289,6 +1291,10 @@ export class StoreService {
 
 	assignStatusFromNull(TeudaNum: string[]) {
 		return this.patch<LikutFromSql>('mobil/likut/assign-status', { TeudaNum });
+	}
+
+	getBIReport(report: string) {
+		return this.get<BIReports>(`mobil/reports/dynamic-reports/${report}`);
 	}
 
 	//=====================================================================================================================================================================================================================================================================>

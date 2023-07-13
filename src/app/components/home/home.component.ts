@@ -18,11 +18,11 @@ import { AdminTypes } from 'src/app/Interfaces/users';
 })
 //, OnDestroy
 export class HomeComponent extends BaseComponent implements OnInit {
-	constructor(private _fb: FormBuilder, public _update: NgUpdateService, public _router: Router, public _online: OnlineStatusService, public _likut: LikutService) {
+	constructor(private _fb: FormBuilder, protected _update: NgUpdateService, protected _router: Router, protected _online: OnlineStatusService, protected _likut: LikutService) {
 		super();
 	}
 
-	form = this._fb.group({
+	protected form = this._fb.group({
 		Client_Name: ['', Validators.required],
 		Product_Name: ['', Validators.required],
 		Amount: ['', Validators.required],
@@ -76,6 +76,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as null | AdminTypes;
 	isB2BAgent = false;
 	isB2BAgentNoPricesAndNoParameters = false;
+	isBIUser = false;
 
 	Doh = false;
 
@@ -97,6 +98,8 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	Updating = false;
 
 	isProduction = environment.production;
+
+	reportsEndpointsArray = new Array(11).fill(`${this._ss.CustomerInformation?.CustServer}/mobil/reports/dynamic-reports/report`).map((endpoint, i) => endpoint + i + '?checkIfExistsInIndex=true');
 
 	async ngOnInit() {
 		//TODO Check if webview supports
@@ -144,11 +147,16 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		}
 
 		if (this.Admin) {
-			if (this.Admin.toLowerCase().includes('b2b')) {
+			const admin = this.Admin.toLowerCase();
+			if (admin.includes('b2b')) {
 				this.isB2BAgent = true;
-				if (this.Admin.toLowerCase().includes('b2bp')) {
+				if (admin.includes('b2bp')) {
 					this.isB2BAgentNoPricesAndNoParameters = true;
 				}
+			}
+
+			if (admin.includes('bi')) {
+				this.isBIUser = true;
 			}
 		}
 
@@ -224,6 +232,19 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
 		if (!this._ss.CustomerInformation.CustNum) {
 			this._router.navigate(['login']);
+		}
+
+		if (this.isBIUser && !this._ss.biUserAvailableReports.length) {
+			const resultsArray = [];
+
+			for (const response of await Promise.allSettled(this.reportsEndpointsArray.map(endpoint => fetch(endpoint)))) {
+				if (response.status === 'fulfilled' && response.value.ok) {
+					const reportName = response.value.url.split('/')[response.value.url.split('/').length - 1]
+					this._ss.biUserAvailableReports.push(reportName.split('?')[0]);
+				}
+			}
+
+			console.log(this._ss.biUserAvailableReports);
 		}
 
 		if (localStorage.getItem('lastupdate') !== null) {

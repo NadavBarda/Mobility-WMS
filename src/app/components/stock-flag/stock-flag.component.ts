@@ -1,5 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Product } from 'src/app/Interfaces/product';
+import { AdminTypes } from 'src/app/Interfaces/users';
 import { StoreService } from 'src/app/services/store.service';
 
 @Component({
@@ -12,15 +13,19 @@ import { StoreService } from 'src/app/services/store.service';
 export class StockFlagComponent {
 	@Input() product: Product;
 	@Input() Stock: number;
+	@Input() ItemPack: number;
 	@Input() ShowMlay: boolean = false;
-	@Input() Admin: 'b2b' | 'b2bL' | 'b2bLM' | 'simple' | 'true' | 'false' | null;
+	@Input() Admin: AdminTypes | null;
 	@Input() showArrivalDate: boolean = true;
 	@Input() isB2BLeasing = false;
 	@Input() isMoveStockInline = false;
 
 	windowWidth = window.innerWidth;
+	showTranslatedStock: boolean;
 
-	constructor(public _ss: StoreService) {}
+	constructor(public _ss: StoreService) {
+		this.showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1' && Boolean(this.ItemPack);
+	}
 
 	// ngOnInit(): void {}
 }

@@ -1,20 +1,20 @@
 <div class="order-product__item-count" *ngIf="product.BS | shouldStockShow : 'StockToggle1' : ShowMlay : Admin">
-	<div class="order-product__item-count-info" appGetBackground [Stock]="Stock">!</div>
+	<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? Stock / ItemPack : Stock">!</div>
 </div>
 
 <div class="order-product__item-count" *ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay : Admin">
-	<div class="order-product__item-count-info" appGetBackground [Stock]="Stock">!</div>
+	<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? Stock / ItemPack : Stock">!</div>
 	<div class="order-product__item-count-text">{{ isMoveStockInline ? 'מלאי' : '' }}</div>
 	<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': Stock <= 0 }">
-		{{ Stock | number : '1.0-2' : 'en-US' }}
+		{{ (showTranslatedStock ? Stock / ItemPack : Stock) | number : '1.0-2' : 'en-US' }}
 	</div>
 </div>
 
 <div class="order-product__item-count" *ngIf="product.BS | shouldStockShow : 'productBrowser' : false : Admin">
-	<div class="order-product__item-count-info" appGetBackground [Stock]="Stock">!</div>
+	<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? Stock / ItemPack : Stock">!</div>
 	<div class="order-product__item-count-text">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : isMoveStockInline ? 'מלאי' : '' }}</div>
 	<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': Stock <= 0 }">
-		{{ Stock | number : '1.0-2' : 'en-US' }}
+		{{ (showTranslatedStock ? Stock / ItemPack : Stock) | number : '1.0-2' : 'en-US' }}
 	</div>
 </div>
 
