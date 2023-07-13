@@ -218,6 +218,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1';
 	canShowClientYaad = this._ss.CustomerInformation.YaadClients === '2';
 	packQuantityText = this._ss.CustomerInformation.PackQuantityText === '1' ? 'כמות' : 'אריזות';
+	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
 
 	// StoreService Locals
 	HideStock: string = this._ss.CustomerInformation.HideStock;
@@ -5236,6 +5237,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			if (this._ss.CustomerInformation.SearchLogic === '3') {
 				this.filterNonExactMatches(productSearchValue, val, val2);
+				this.rankByExactResult(productSearchValue, val, val2);
 			}
 
 			return;
@@ -5335,8 +5337,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				let counter = 0;
 
 				for (const substring of split) {
+					const firstValueMatch = prod[value] && prod[value].indexOf(substring) > -1;
 					const anyMatch = args.some(property => prod[property] && prod[property].indexOf(substring) > -1);
-					if (anyMatch) {
+					if (anyMatch || firstValueMatch) {
 						counter++;
 					}
 				}
@@ -5356,6 +5359,27 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 
 			return counter === split.length;
+		});
+	}
+
+	rankByExactResult(searchValue: string, value: string, ...args: string[]) {
+		if (args.length) {
+			this.AllProducts.sort((a, b) => {
+				if ((b[value] && b[value].indexOf(searchValue) > -1) || args.some(property => b[property] && b[property].indexOf(searchValue) > -1)) {
+					return 1;
+				}
+
+				return -1;
+			});
+			return;
+		}
+
+		this.AllProducts.sort((a, b) => {
+			if (b[value] && b[value].indexOf(searchValue) > -1) {
+				return 1;
+			}
+
+			return -1;
 		});
 	}
 

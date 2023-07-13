@@ -59,8 +59,8 @@
 								<b>{{ _ss.UserNameConnected }}</b>
 							</div>
 						</span>
-						<span class="greeting__info"
-							><b>{{ _ss.AgentIdConnected }} :</b>מספר סוכן
+						<span class="greeting__info">
+							<b>{{ _ss.AgentIdConnected }} :</b>מספר סוכן
 						</span>
 					</div>
 					<div class="title" *ngIf="ShowOptions === false">מוריד נתונים...</div>
@@ -75,6 +75,7 @@
 							ShowOptions === true &&
 							Loading === false &&
 							!isB2BAgent &&
+							!isBIUser &&
 							!_likut.isMelaketAgent &&
 							!_likut.isLikutManager &&
 							!_likut.isCheckerAgent &&
@@ -99,6 +100,7 @@
 							ShowOptions === true &&
 							Loading === false &&
 							isB2BAgent &&
+							!isBIUser &&
 							!_likut.isMelaketAgent &&
 							!_likut.isCheckerAgent &&
 							!_likut.isLikutManager &&
@@ -169,6 +171,23 @@
 						<div class="menu__item no-margin" *ngIf="!_likut.isLikutManager" (click)="_router.navigate(['likut', 'clients'])">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.homeScreenCollection }}</div>
+						</div>
+					</div>
+					<div
+						class="menu justify-align-center gap"
+						*ngIf="
+							ShowOptions === true &&
+							Loading === false &&
+							isBIUser &&
+							_update.isNewVersionDetected === false &&
+							_update.isUpdateReadyAndInstalled === false &&
+							_update.hasVersionUpdateFailed === false
+						"
+						style="flex-wrap: wrap"
+					>
+						<div class="menu__item no-margin" *ngFor="let report of _ss.biUserAvailableReports; index as i" (click)="_router.navigate(['dynamic-report', report])">
+							<img src="/assets/images/reports.svg" alt="mobility" />
+							<div class="menu__item-text menu__item-text-higher-line-height">דוח BI {{ i + 1 }}</div>
 						</div>
 					</div>
 

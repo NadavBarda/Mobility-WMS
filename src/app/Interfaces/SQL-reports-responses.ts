@@ -166,3 +166,5 @@ export interface AdminAgentsSalesSecond {
 export interface AdminAgentsSalesThird extends AdminAgentsSalesSecond {
 	mm: number;
 }
+
+export interface BIReports extends Record<string, string | number> {}

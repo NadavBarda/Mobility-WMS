@@ -122,6 +122,7 @@ import { LikutTaskComponent } from './components/likut-task/likut-task.component
 import { LikutFinishComponent } from './components/likut-finish/likut-finish.component';
 import { LikutReportsComponent } from './components/likut-reports/likut-reports.component';
 import { GetImageNameFromPipe } from './Pipes/get-image-name-from.pipe';
+import { DynamicReportComponent } from './components/dynamic-report/dynamic-report.component';
 
 @NgModule({
 	declarations: [
@@ -231,6 +232,7 @@ import { GetImageNameFromPipe } from './Pipes/get-image-name-from.pipe';
 		LikutFinishComponent,
 		LikutReportsComponent,
 		GetImageNameFromPipe,
+  DynamicReportComponent,
 	],
 	imports: [
 		BrowserModule,

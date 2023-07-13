@@ -75,6 +75,7 @@ import { EmptyOpenLikutGuard } from './Guards/empty-open-likut.guard';
 import { LikutFinishComponent } from './components/likut-finish/likut-finish.component';
 import { LikutReportsComponent } from './components/likut-reports/likut-reports.component';
 import { CantExitLikutGuard } from './Guards/cant-exit-likut.guard';
+import { DynamicReportComponent } from './components/dynamic-report/dynamic-report.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -166,6 +167,7 @@ const routes: Routes = [
 	{ path: 'dohot-teudot', component: DohotteudotComponent },
 	{ path: 'dohot-teudot-each', component: DohotteudoteachComponent },
 	{ path: 'dohot-teudot-undelivered', component: DohotteudotComponent },
+	{ path: 'dynamic-report/:report', component: DynamicReportComponent },
 
 	//g
 	{ path: 'graph', loadChildren: () => import('./modules/graph/graph.module').then(m => m.GraphModule) },
