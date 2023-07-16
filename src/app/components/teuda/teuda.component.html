@@ -199,7 +199,7 @@
 											<div class="row" *ngIf="product.BS === 0 || product.BS === 1">
 												<div class="order-step__product-block-text order-step__product-block-text_gray">מלאי</div>
 												<div class="order-step__product-block-text order-step__product-block-text_bold" dir="ltr">
-													{{ showTranslatedStock ? product.Stock / product.ItemPack : (product.Stock | number : '1.0-2' : 'en-US') }}
+													{{ (showTranslatedStock ? product.Stock / product.ItemPack : product.Stock | number : '1.0-2' : 'en-US') }}
 												</div>
 											</div>
 										</div>
