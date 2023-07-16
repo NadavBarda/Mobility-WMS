@@ -3968,7 +3968,7 @@
 										<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? product.Stock / product.ItemPack : product.Stock">!</div>
 										<div class="order-product__item-count-text">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : '' }}</div>
 										<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': product.Stock <= 0 }">
-											{{ (showTranslatedStock ? product.Stock : product.Stock / product.ItemPack) | number : '1.0-2' : 'en-US' }}
+											{{ (showTranslatedStock ?product.Stock / product.ItemPack : product.Stock ) | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
 									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88">
