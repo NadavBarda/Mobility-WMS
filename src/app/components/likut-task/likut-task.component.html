@@ -26,6 +26,7 @@
 							type="text"
 							[placeholder]="_likut.text.search"
 							[formControl]="productSearch"
+							(keydown)="handlePressEnterOnSearch($event)"
 							style="text-align: center; font-size: 17px; font-weight: 600"
 							dir="rtl"
 							id="productsearch"
@@ -75,7 +76,11 @@
 
 				<cdk-virtual-scroll-viewport [itemSize]="inlineItemSize" class="example-viewport">
 					<div class="order-product order-product_inline">
-						<div class="order-product__item" [ngClass]="{ 'order-product__item-opened': line.likut.opened }" *cdkVirtualFor="let line of productDisplay$ | async; let i = index">
+						<div
+							class="order-product__item"
+							[ngClass]="{ 'order-product__item-opened': line.likut.opened, 'order-product__item-matches-search': line.matchesSearch }"
+							*cdkVirtualFor="let line of productDisplay$ | async; let i = index"
+						>
 							<img
 								src="{{ CustImageDomain }}/{{ line.product.ItemPicName | encodeURI }}.jpg"
 								crossorigin

@@ -2314,7 +2314,7 @@
 									{{ product.RE }}
 								</div>
 								<h2 class="order-product__item-title" style="height: 50px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
-									{{ product.Product_Name.toString().slice(0, 39) }}
+									{{ product.Product_Name.toString().slice(0, maxProductNameMobile) }}
 									<div
 										class="order-product__item-title-packaging"
 										(click)="GetItemPackOptions(product.ProductId)"
@@ -2714,7 +2714,7 @@
 									{{ product.RE }}
 								</div>
 								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
-									{{ product.Product_Name.toString().slice(0, 39) }}
+									{{ product.Product_Name.toString().slice(0, maxProductNameMobile) }}
 								</h2>
 								<div appSetCardStyle size="small" type="info" *ngIf="ShowProduct !== '1' && !isAlternativeShowProduct">
 									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1' && _ss.CustomerInformation.SeeProductId !== '2'">
@@ -2947,7 +2947,7 @@
 									{{ product.RE }}
 								</div>
 								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
-									{{ product.Product_Name.toString().slice(0, 39) }}
+									{{ product.Product_Name.toString().slice(0, maxProductName) }}
 								</h2>
 								<div appSetCardStyle size="small" type="info" *ngIf="ShowProduct !== '1'">
 									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1'">
@@ -3216,7 +3216,7 @@
 								*ngIf="_ss.CustomerInformation.ShowInlineProduct !== '2'; else alternativeInlineBlock"
 								(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
 							>
-								{{ !product.SpecialID ? product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? 60 : 90) : '' }}
+								{{ !product.SpecialID ? product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? maxProductNameMobile : 90) : '' }}
 								<div
 									class="order-product__item-title-packaging"
 									(click)="GetItemPackOptions(product.ProductId)"
@@ -3902,7 +3902,7 @@
 								{{ product.RE }}
 							</div>
 							<h2 class="order-product__item-title" [ngStyle]="{ margin: _ss.CustomerInformation.HasSpecials === '1' ? '28px 0 0 0' : null }">
-								{{ product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? 60 : 90) }}
+								{{ product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? maxProductName : 90) }}
 								<div
 									class="order-product__item-title-packaging"
 									(click)="GetItemPackOptions(product.ProductId)"
@@ -3968,7 +3968,7 @@
 										<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? product.Stock / product.ItemPack : product.Stock">!</div>
 										<div class="order-product__item-count-text">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : '' }}</div>
 										<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': product.Stock <= 0 }">
-											{{ (showTranslatedStock ?product.Stock / product.ItemPack : product.Stock ) | number : '1.0-2' : 'en-US' }}
+											{{ (showTranslatedStock ? product.Stock / product.ItemPack : product.Stock) | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
 									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88">

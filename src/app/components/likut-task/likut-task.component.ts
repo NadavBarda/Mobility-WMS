@@ -12,8 +12,9 @@ import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { AlertService } from 'src/app/services/alert.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { StoreService } from 'src/app/services/store.service';
+import { environment } from 'src/environments/environment';
 
-type ProductDisplay = { product: AllProducts; likut: LikutFromSql & { opened?: boolean } };
+type ProductDisplay = { product: AllProducts; likut: LikutFromSql & { opened?: boolean } } & { matchesSearch?: boolean };
 
 @Component({
 	selector: 'app-likut-task',
@@ -68,6 +69,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	isEditQuantityPopupShown$ = new BehaviorSubject(false);
 	currentlyEdittedTask: ProductDisplay;
+
+	isLocal = !environment.production;
 
 	// Template Variables
 	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 134 * 1.2 : 134; // is tablet zoom css on, or pc putting 2 inline in 1 row.
@@ -156,12 +159,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	refreshSubjects(type: 'allProductsDisplay') {
 		const productSearchValue: string = this.productSearch.value.toLowerCase();
 		const len = productSearchValue.length;
-		let allLikut = this._likut.likutOpened.map(likut => ({ product: this.allProducts[likut.ProductId], likut }));
+		let allLikut: ProductDisplay[] = this._likut.likutOpened.map(likut => ({ product: this.allProducts[likut.ProductId], likut }));
 
 		if (len) {
 			const splitValue = productSearchValue.split(' ');
 
-			allLikut = allLikut.filter(likut => {
+			allLikut = allLikut.map(likut => {
 				let counter = 0;
 
 				const {
@@ -203,15 +206,20 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					}
 
 					if (counter >= splitValue.length) {
-						return true;
+						return { ...likut, matchesSearch: true };
 					}
 				}
-				return false;
+				return likut;
 			});
 		}
 
 		if (type === 'allProductsDisplay') {
+			// allLikut.sort((a,b)=> b.matchesSearch ? 1 : -1)
 			this.productDisplay$.next(allLikut);
+			const isAnyMatch = allLikut.filter(likut => likut.matchesSearch);
+			if (isAnyMatch.length) {
+				this.virtualScroll.scrollToIndex(allLikut.findIndex(likut => likut.product.ProductId === isAnyMatch[0].product.ProductId));
+			}
 		}
 	}
 
@@ -532,6 +540,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		});
 	}
 	async handleChangeOpenedBy(): Promise<void> {
+		if (this.isLocal) {
+			return;
+		}
 		return await new Promise((resolve, reject) => {
 			const teudaNums = [...new Set(this._likut.likutOpened.map(likut => likut.TeudaNum))];
 			this._ss
@@ -646,5 +657,22 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 			return p;
 		}, {});
+	}
+
+	handlePressEnterOnSearch(e?: KeyboardEvent) {
+		if (e.key !== 'Enter') return;
+		console.log(e);
+		const relevantProducts = this.productDisplay$.value.filter(f => f.matchesSearch);
+		if (relevantProducts.length === 1) {
+			const prod = relevantProducts[0];
+			const likut = this._likut.likutOpened.find(opened => opened.ProductId === prod.product.ProductId);
+			if (likut) {
+				if (!this._likut.isCheckerAgent && this._ss.CustomerInformation.LikutSearch === '1') {
+					this.checkboxState[likut.ProductId] = true;
+					likut.LikutQty = likut.TeudaQuantity;
+					likut.LikutPackQty = likut.TeudaPackQuantity;
+				}
+			}
+		}
 	}
 }

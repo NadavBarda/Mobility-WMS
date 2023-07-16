@@ -248,6 +248,11 @@ $top: 152px;
 			opacity:0.5;
 		}
 
+		&-matches-search{
+
+			box-shadow: 2px 2px 16px rgba(97, 97, 97, 0.2), inset 1px 1px 16px var(--valid-color);
+		}
+
 		&-corner {
 			position: absolute;
 			top: -18px;

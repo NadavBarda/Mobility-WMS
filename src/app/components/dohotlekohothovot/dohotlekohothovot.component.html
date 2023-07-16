@@ -129,7 +129,7 @@
 							[style.color]="ac.COD < 0 ? 'red' : null" dir="ltr">
 							{{ ac.COD | number : '1.0-2' }}
 						</td> -->
-						<td class="report-table__table-body-code" *ngIf="HasMultipleCompanys > 1">{{ ac.company }}</td>
+						<td class="report-table__table-body-code" *ngIf="HasMultipleCompanys > 1">{{ showCompaniesObject[ac.company].CompanyName }}</td>
 						<td class="report-table__table-body-code" *ngIf="isAdmin">
 							<mat-checkbox (change)="handleCheck(ac)" [checked]="ac.ClientId | shouldCheckboxBeMarked : checkedArray" color="primary"></mat-checkbox>
 						</td>
@@ -153,8 +153,7 @@
 						<th class="report-table__table-head-quantity sortable-clickable" style="width: 100px" (click)="sort('CMC-COC+COD', 'AllClients')">יתרה לניצול</th>
 						<th class="report-table__table-head-quantity sortable-clickable" style="width: 100px" (click)="sort('COC+COD', 'AllClients')">אשראי מנוצל</th>
 						<th class="report-table__table-head-quantity sortable-clickable" style="width: 100px" (click)="sort('COC', 'AllClients')">צ'קים דחויים</th>
-						<th class="report-table__table-head-quantity sortable-clickable" style="width: 100px" (click)="sort('COC', 'AllClients')">לפי תקופה</th>
-						<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys > 1">חברה</th>
+						<th class="report-table__table-head-quantity" style="width: 100px" *ngIf="HasMultipleCompanys > 1">חברה</th>
 						<th class="report-table__table-head-quantity" (click)="sortByChecked()" *ngIf="isAdmin">סמן</th>
 					</tr>
 				</thead>
@@ -171,7 +170,7 @@
 						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.CMC - (ac.COC + ac.COD) | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.COC + ac.COD | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.COC | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-code" *ngIf="HasMultipleCompanys > 1">{{ ac.company }}</td>
+						<td class="report-table__table-body-code" *ngIf="HasMultipleCompanys > 1">{{ showCompaniesObject[ac.company].CompanyName }}</td>
 						<td class="report-table__table-body-code" *ngIf="isAdmin">
 							<mat-checkbox (change)="handleCheck(ac)" [checked]="ac.ClientId | shouldCheckboxBeMarked : checkedArray" color="primary"></mat-checkbox>
 						</td>
