@@ -123,25 +123,20 @@
 						<button class="order-cart-gray__block-button order-cart-gray__block-button_gray" (click)="SaveTeudaFunction()" *ngIf="!isReclamationOrder">שמור</button>
 						<div class="order-cart-gray__block-void" (click)="CancelOrderFunction()">מחק</div>
 					</div>
-					<div
-						class="order-cart-gray__row row"
-						style="flex-direction: column; justify-content: center; margin: 1rem 0"
-						*ngIf="_ss.CustomerInformation.CanSendEmail && _ss.CustomerInformation.CanSendEmail.includes('3')"
-						(click)="isEmailPickPopupOpen = true; shouldSendEmail = true"
-					>
+					<div class="order-cart-gray__row row" style="flex-direction: column; justify-content: center; margin: 1rem 0" *ngIf="canOpenEmailPopup" (click)="isEmailPickPopupOpen = true">
 						<button class="order-cart-gray__block-button order-cart-gray__block-button_gray">דוא"ל</button>
 						<form [formGroup]="form">
-							<input
-								type="text"
-								class="order-cart-gray__block-number"
-								formControlName="Email"
-								*ngIf="!form.controls['emailRadio'].value; else clientHasEmailBlock"
-								readonly
-								style="background: unset; border: unset; user-select: none"
-							/>
-							<ng-template #clientHasEmailBlock>
-								<h3>{{ clientHasEmail }}</h3>
-							</ng-template>
+							<ng-container [ngSwitch]="form.controls.emailRadio.value">
+								<ng-container *ngSwitchCase="'user'">
+									<input type="text" class="order-cart-gray__block-number" formControlName="Email" readonly style="background: unset; border: unset; user-select: none" />
+								</ng-container>
+								<ng-container *ngSwitchCase="'client'">
+									<h3>{{ clientHasEmail }}</h3>
+								</ng-container>
+								<ng-container *ngSwitchCase="'none'">
+									<h3>לא יישלח דוא"ל</h3>
+								</ng-container>
+							</ng-container>
 						</form>
 					</div>
 				</ng-container>
@@ -965,13 +960,14 @@
 				<div style="padding: 1rem">
 					<form [formGroup]="form" (ngSubmit)="isEmailPickPopupOpen = false">
 						<mat-radio-group color="primary" [ngClass]="{ 'radio-group': windowWidth > 768 }" dir="rtl" formControlName="emailRadio">
-							<mat-radio-button [value]="true" [disabled]="!clientHasEmail">{{ clientHasEmail || 'לא נמצאה כתובת לקוח' }}</mat-radio-button>
-							<mat-radio-button [value]="false">
+							<mat-radio-button value="client" [disabled]="!clientHasEmail">{{ clientHasEmail || 'לא נמצאה כתובת לקוח' }}</mat-radio-button>
+							<mat-radio-button value="user">
 								<mat-form-field>
 									<mat-label>כתובת דוא"ל</mat-label>
 									<input matInput inputmode="email" #input (input)="form.controls['Email'].setValue(input.value)" formControlName="Email" dir="rtl" placeholder='כתובת דוא"ל' />
 								</mat-form-field>
 							</mat-radio-button>
+							<mat-radio-button value="none">ללא שליחה</mat-radio-button>
 						</mat-radio-group>
 						<div style="text-align: center">
 							<button mat-raised-button color="primary" [disabled]="form.controls['Email'].invalid && !form.controls['emailRadio'].value">אשר</button>

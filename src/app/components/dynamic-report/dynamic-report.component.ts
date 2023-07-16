@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, Subject, Observable, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
@@ -27,7 +27,7 @@ const valuesObject = {
 	templateUrl: './dynamic-report.component.html',
 	styleUrls: ['./dynamic-report.component.scss'],
 })
-export class DynamicReportComponent implements OnInit, OnDestroy {
+export class DynamicReportComponent implements OnInit, OnDestroy, AfterViewInit {
 	constructor(public _router: Router, public _fb: FormBuilder, public _util: UtilService, public _ss: StoreService, private _acr: ActivatedRoute) {}
 
 	public form: FormGroup;
@@ -63,7 +63,10 @@ export class DynamicReportComponent implements OnInit, OnDestroy {
 	headers = [];
 	displayValues = [];
 
+	reportName = 'דוח BI';
+
 	@ViewChild('secondTable') secondTable: ElementRef<HTMLTableElement>;
+	@ViewChild('header') header: ElementRef<HTMLHeadingElement>;
 
 	async ngOnInit() {
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
@@ -171,8 +174,8 @@ export class DynamicReportComponent implements OnInit, OnDestroy {
 		if (!this.reportEndpoint) {
 			this._router.navigate(['home']);
 		}
-
-    this.handleGetInfo();
+		this.handlePopulateName();
+		this.handleGetInfo();
 	}
 
 	ngOnDestroy(): void {
@@ -180,6 +183,24 @@ export class DynamicReportComponent implements OnInit, OnDestroy {
 
 		this.destroy$.next();
 		this.destroy$.complete();
+	}
+
+	ngAfterViewInit(): void {
+		let height = 0;
+		const buttonRowHeight = 48;
+
+		const zoomFactor = window.innerWidth > 768 ? 1.5 : 1;
+
+		if (this.header.nativeElement) {
+			height += this.header.nativeElement.getBoundingClientRect().height;
+		}
+
+		console.log({ height });
+
+		const root: HTMLElement = document.querySelector(':root');
+		if (root) {
+			root.style.setProperty('--table-body-height', document.body.offsetHeight - height * zoomFactor * 2 + 'px');
+		}
 	}
 
 	handleGetInfo() {
@@ -196,8 +217,10 @@ export class DynamicReportComponent implements OnInit, OnDestroy {
 					}
 
 					this.headers = Object.keys(res.recordset[0]);
+
+					console.log({ headers: this.headers });
 					this.displayValues = res.recordset;
-          this.loading = false;
+					this.loading = false;
 				},
 				error: () => {
 					this.loading = false;
@@ -206,6 +229,15 @@ export class DynamicReportComponent implements OnInit, OnDestroy {
 					return;
 				},
 			});
+	}
+
+	handlePopulateName() {
+		console.log({ reports: this._ss.biUserAvailableReports, endpoint: this.reportEndpoint });
+		const report = this._ss.biUserAvailableReports.find(report => report.ID === this.reportEndpoint.split('report')[this.reportEndpoint.split('report').length - 1]);
+
+		if (report) {
+			this.reportName = report.Name;
+		}
 	}
 
 	refreshSubjects(mode: 'agentsSalesAll' | 'agentsSalesAllSecond' | 'agentsSalesAllThird' | 'agentsSalesAllFourth' | 'agentsSalesAllFifth') {
@@ -843,10 +875,6 @@ export class DynamicReportComponent implements OnInit, OnDestroy {
 			if (title) {
 				dataObject.filename = title.textContent;
 			}
-			if (this.Third) dataObject.filename = 'ביצועי סוכן ' + this.selectedAgent + (this.agentName.length ? ', ' + this.agentName : '');
-			if (this.Fourth) dataObject.filename = `ביצועים לקוחות - סוכן ${this.DayArray[0].ag} - ${transform(this.DayArray[1].mm - 1)} `;
-			if (this.Fifth) dataObject.filename = 'תעודות לקוח  ' + this.clientName;
-			if (this.Sixth) dataObject.filename = 'תעודה ' + this.teudaNum;
 
 			const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31), cellStyles: true });
 

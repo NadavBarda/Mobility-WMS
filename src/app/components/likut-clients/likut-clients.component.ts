@@ -12,6 +12,7 @@ import { AlertService } from 'src/app/services/alert.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { LikutFromSql } from 'src/app/Interfaces/likut';
 import { LikutService } from 'src/app/services/likut.service';
+import { environment } from 'src/environments/environment';
 
 type LikutDisplay = { teudot: Record<string, LikutFromSql[]>; clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: string };
 
@@ -94,6 +95,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	zoomLevel = this.windowWidth > 767 && this.windowWidth < 1099 ? 1.2 : 1;
 
 	itemSize = this.windowWidth > 768 ? 80 : 70;
+
+	isLocal = !environment.production;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
@@ -374,6 +377,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				.flat(1)
 				.map(t => t.TeudaNum),
 		);
+		if (this.isLocal){
+			return Object.values(likut.teudot).flat()
+		}
 		console.log(teudaArray, likut);
 		return await new Promise((resolve, reject) => {
 			this._ss
@@ -404,6 +410,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async markLikutAsOpened(likut: LikutDisplay): Promise<void> {
+		if (this.isLocal) return
 		return await new Promise((resolve, reject) => {
 			const teudaNums = Object.keys(likut.teudot);
 			this._ss

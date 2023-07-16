@@ -219,6 +219,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	canShowClientYaad = this._ss.CustomerInformation.YaadClients === '2';
 	packQuantityText = this._ss.CustomerInformation.PackQuantityText === '1' ? 'כמות' : 'אריזות';
 	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
+	maxProductName = this._ss.CustomerInformation.MaxProductNameLength && +this._ss.CustomerInformation.MaxProductNameLength > 0 ? this._ss.CustomerInformation.MaxProductNameLength : 60;
+	maxProductNameMobile = this.maxProductName - 21;
 
 	// StoreService Locals
 	HideStock: string = this._ss.CustomerInformation.HideStock;

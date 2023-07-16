@@ -121,7 +121,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		SelectHeara2: ['', Validators.required],
 		Email: [''],
 		SupplyAdressSelect: ['', Validators.required],
-		emailRadio: [false],
+		emailRadio: ['none'],
 	});
 
 	ShowProfit;
@@ -245,10 +245,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	canSeePrices = true;
 
-	shouldSendEmail = false;
+	canOpenEmailPopup = this._ss.CustomerInformation.CanSendEmail && (this._ss.CustomerInformation.CanSendEmail.includes(3) || this._ss.CustomerInformation.CanSendEmail.includes(5));
 
 	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
-
 
 	async ngOnInit() {
 		//  if (navigator.geolocation) {
@@ -383,11 +382,16 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		this.handleFormInteractivity();
 
-		const doesClientHaveEmail = !!this._ss.OneClientInfo.CustEMail || !!this._ss.OneClientInfo.CustEmail || false;
+		if (this.canOpenEmailPopup) {
+			const doesClientHaveEmail = !!this._ss.OneClientInfo.CustEMail || !!this._ss.OneClientInfo.CustEmail || false;
 
-		if (doesClientHaveEmail) {
-			this.clientHasEmail = this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail;
-			this.form.controls.emailRadio.setValue(true);
+			if (doesClientHaveEmail) {
+				this.clientHasEmail = this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail;
+
+				if (this._ss.CustomerInformation.CanSendEmail.includes(5)) {
+					this.form.controls.emailRadio.setValue('client');
+				}
+			}
 		}
 
 		this.AllClientsHelp = decompress(localStorage.getItem('AllClients'));
@@ -1286,8 +1290,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.Tve = this._ss.VersionNumber;
 						order.Sent = 'Regular';
 
-						if (this._ss.CustomerInformation.CanSendEmail.includes('3') && this.shouldSendEmail) {
-							order.CustEmail = this.form.controls.emailRadio.value ? this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail : this.form.controls.Email.value || '';
+						if (this.form.controls.emailRadio.value !== 'none') {
+							order.CustEmail = this.form.controls.emailRadio.value === 'client' ? this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail : this.form.controls.Email.value || '';
 						}
 
 						if (this._ss.CustomerInformation.SeeDeliveryOptions === 1) {

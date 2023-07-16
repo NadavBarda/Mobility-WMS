@@ -36,7 +36,17 @@ import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate } from '../Interfaces/reports';
 import { LikutFinishBody, LikutFromSql, LikutPatchBody, LikutStatus, LikutUsers } from '../Interfaces/likut';
-import { AdminAgentsSalesSecond, AdminAgentsSalesThird, AgentGoals, BIReports, GetAllPrices, SeeOneHov, TDataOneStringTeuda, TeudaFromAllTeudot, TotalAgentPerDay } from '../Interfaces/SQL-reports-responses';
+import {
+	AdminAgentsSalesSecond,
+	AdminAgentsSalesThird,
+	AgentGoals,
+	BIReports,
+	GetAllPrices,
+	SeeOneHov,
+	TDataOneStringTeuda,
+	TeudaFromAllTeudot,
+	TotalAgentPerDay,
+} from '../Interfaces/SQL-reports-responses';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 

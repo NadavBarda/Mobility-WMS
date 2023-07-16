@@ -30,6 +30,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	});
 
 	ShowCompanys;
+	showCompaniesObject: { [company: number]: { CompanyName: string; Company: number } };
 
 	HasMultipleCompanys;
 
@@ -95,11 +96,19 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 			if (localStorage.getItem('ShowCompanys') !== null) {
 				this.ShowCompanys = localStorage.getItem('ShowCompanys');
 				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+				this.showCompaniesObject = this.ShowCompanys.reduce((prev, curr) => {
+					prev[curr.Company] = curr;
+					return prev;
+				}, {});
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
 					this.ShowCompanys = res;
 					this.ShowCompanys = this.ShowCompanys.recordset;
 					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					this.showCompaniesObject = this.ShowCompanys.reduce((prev, curr) => {
+						prev[curr.Company] = curr;
+						return prev;
+					}, {});
 				});
 			}
 		}
@@ -347,7 +356,8 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 				this.AllClientsSearch.push(this.MainAc[x]);
 			}
 		}
-		this.AllClients = this.AllClientsSearch;
+		this.form.controls.ClientSearch.setValue(this.form.controls.ClientSearch.value || '');
+		this.SearchClient();
 	}
 
 	BackToDohot() {
@@ -478,7 +488,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	SearchClear() {
 		if (this.loading) return;
-		this.AllClients = this.AllClientsSearch;
+		this.AllClients = this.AllClientsSearch = this.MainAc;
 		this.form.controls.ClientSearch.reset();
 		this.form.controls.Company.reset();
 		this.agents.setValue([]);
@@ -500,7 +510,8 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		const clientSearchValueLength = clientSearchValue.length;
 
 		if (!clientSearchValue) {
-			this.SearchClear();
+			this.AllClients = this.AllClientsSearch;
+			this.refreshSubjects('allClientsSum');
 			return;
 		}
 

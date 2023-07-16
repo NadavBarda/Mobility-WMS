@@ -1,3 +1,7 @@
+:root{
+	--table-body-height:800;
+}
+
 /* start report table styles */
 .report-table {
 	direction: rtl;
@@ -13,8 +17,8 @@
 
 .report-table__row_full-width {
 	width: calc(100% + 40px);
-	margin: 0 -20px;
-	overflow-x: auto;
+	margin: 0 -40px;
+	overflow: auto;
 }
 
 .report-table__row_between {
@@ -676,4 +680,37 @@
 .hidden {
 	opacity: 0;
 	transition: all .1s;
+}
+
+.flex-row .box{
+	height:48px;
+}
+
+.report-table__row{
+	height: var(--table-body-height);
+}
+
+section.sticky-headers{
+	overflow: hidden;
+	position: relative;
+	overflow-x: auto;
+}
+
+.sticky-headers table {
+	display: block;
+	width: -moz-fit-content;
+	width: fit-content;
+	margin: auto;
+	min-width: 90vw;
+}
+
+.sticky-headers thead, .sticky-headers tbody {
+	display: block;
+}
+
+.sticky-headers tr {
+	display: table;
+	border-collapse: collapse;
+	width: 100%;
+	table-layout: fixed;
 }

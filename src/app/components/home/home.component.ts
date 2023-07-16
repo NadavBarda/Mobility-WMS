@@ -235,13 +235,18 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		}
 
 		if (this.isBIUser && !this._ss.biUserAvailableReports.length) {
-			const resultsArray = [];
-
 			for (const response of await Promise.allSettled(this.reportsEndpointsArray.map(endpoint => fetch(endpoint)))) {
 				if (response.status === 'fulfilled' && response.value.ok) {
-					const reportName = response.value.url.split('/')[response.value.url.split('/').length - 1]
+					const reportName = response.value.url.split('/')[response.value.url.split('/').length - 1];
 					this._ss.biUserAvailableReports.push(reportName.split('?')[0]);
 				}
+			}
+
+			const names = await fetch(`${this._ss.CustomerInformation?.CustServer}/mobil/reports/dynamic-reports/report-names`);
+
+			if (names.ok) {
+				const body = await names.json();
+				this._ss.biUserAvailableReports = (this._ss.biUserAvailableReports as string[]).map(report => body.recordset.find(b => b.ID === report.split('report')[report.split('report').length - 1]));
 			}
 
 			console.log(this._ss.biUserAvailableReports);
