@@ -247,6 +247,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	shouldSendEmail = false;
 
+	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
+
+
 	async ngOnInit() {
 		//  if (navigator.geolocation) {
 		//       navigator.geolocation.getCurrentPosition((position)=>{
