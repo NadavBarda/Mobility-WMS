@@ -5,6 +5,8 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { environment } from '../../../environments/environment';
 import { Password, UtilService } from 'src/app/services/util.service';
+import { LikutService } from 'src/app/services/likut.service';
+import { AdminTypes } from 'src/app/Interfaces/users';
 
 @Component({
 	selector: 'app-login',
@@ -12,7 +14,7 @@ import { Password, UtilService } from 'src/app/services/util.service';
 	styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService, private _likut:LikutService) {}
 
 	public form: FormGroup;
 
@@ -163,9 +165,13 @@ export class LoginComponent implements OnInit {
 						this._ss.UserNameConnected = verifiedUser.UserName;
 						this._ss.AgentIdConnected = verifiedUser.AgentID;
 
+						this._likut.Admin = verifiedUser.Admin as AdminTypes;
+
+						this._likut.handleLikutInit();
+
 						if (
 							verifiedUser.Logged === '1' &&
-							(this._ss.CustomerInformation.CustExtra4 === '1' || (this._ss.CustomerInformation.CustExtra4 === '2' && !['b2b', 'b2bL', 'b2bLM', 'true'].includes(verifiedUser.Admin)))
+							(this._ss.CustomerInformation.CustExtra4 === '1' || (this._ss.CustomerInformation.CustExtra4 === '2' && !['b2b', 'b2bL', 'b2bLM', 'true'].includes(verifiedUser.Admin)) || this._likut.isCheckerAgent || this._likut.isMelaketAgent || this._likut.isLikutManager)
 						) {
 							this.AlreadyLogged = true;
 							this.Loading = false;
