@@ -103,7 +103,14 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
 	async ngOnInit() {
 		//TODO Check if webview supports
-		if (!(location && window.location?.href && window.location.href.split(':')[0] == 'http') && !this._ss.isLocalhost) this._update.checkNewVersion();
+		if (!this._ss.isLocalhost || true) {
+			this._update.checkNewVersion();
+			await this._update.isNewUpdateActivated();
+
+			// if (this._update.isNewUpdateActivated()) {
+			// 	return location.reload();
+			// }
+		}
 
 		this._ss.CompanyName = null;
 		this._ss.CompanyNum = null;

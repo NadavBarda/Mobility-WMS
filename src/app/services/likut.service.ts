@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 import { LikutFromSql, LikutStatus } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
@@ -25,8 +26,6 @@ export class LikutService {
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
-	isLikut = false;
-
 	likutAdminTypes: Record<typeof LIKUT_ADMIN_TYPES[number], boolean> = LIKUT_ADMIN_TYPES.reduce((p, c) => {
 		p[c] = false;
 		return p;
@@ -44,23 +43,25 @@ export class LikutService {
 
 	canSeeNoStatus = false;
 
+	isLikutAppActive$ = new BehaviorSubject(false);
+
 	get isMelaketAgent() {
-		return this.likutAdminTypes[userAdminToValue.isMelaketAgent];
+		return this.likutAdminState(userAdminToValue.isMelaketAgent);
 	}
 	get isMelaketAgentAndCanGoOverQuantities() {
-		return this.likutAdminTypes[userAdminToValue.isMelaketAgentAndCanGoOverQuantities];
+		return this.likutAdminState(userAdminToValue.isMelaketAgentAndCanGoOverQuantities);
 	}
 
 	get isCheckerAgent() {
-		return this.likutAdminTypes[userAdminToValue.isCheckerAgent];
+		return this.likutAdminState(userAdminToValue.isCheckerAgent);
 	}
 
 	get isCheckerAgentAndCanEdit() {
-		return this.likutAdminTypes[userAdminToValue.isCheckerAndCanEdit];
+		return this.likutAdminState(userAdminToValue.isCheckerAndCanEdit);
 	}
 
 	get isLikutManager() {
-		return this.likutAdminTypes[userAdminToValue.isLikutManager];
+		return this.likutAdminState(userAdminToValue.isLikutManager);
 	}
 
 	text = {
@@ -136,13 +137,20 @@ export class LikutService {
 		for (const admin of LIKUT_ADMIN_TYPES) {
 			const isAdmin = this.isAdminLowerCase(admin);
 			this.likutAdminTypes[admin] = isAdmin;
-			this.isLikut ||= isAdmin;
 		}
 	}
 
 	private isAdminLowerCase(value: typeof LIKUT_ADMIN_TYPES[number]) {
 		// 'melaketM' includes both melaket AND melaketm
 		return this.Admin.toLowerCase().includes(value);
+	}
+
+	private likutAdminState(propertyToLookup: typeof LIKUT_ADMIN_TYPES[number]) {
+		const val = this.likutAdminTypes[propertyToLookup];
+		if (!this.isLikutAppActive$.value) {
+			this.isLikutAppActive$.next(val);
+		}
+		return val;
 	}
 
 	shouldSeeTextOver(value: LikutStatus): boolean {
