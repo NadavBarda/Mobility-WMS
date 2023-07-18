@@ -46,6 +46,7 @@ import {
 	TDataOneStringTeuda,
 	TeudaFromAllTeudot,
 	TotalAgentPerDay,
+	VisitsPlannedVsUnplanned,
 } from '../Interfaces/SQL-reports-responses';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
@@ -112,7 +113,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V637.3';
+	VersionNumber = 'V637.4';
 
 	SaveTeudotDohot = null;
 
@@ -1305,6 +1306,10 @@ export class StoreService {
 
 	getBIReport(report: string) {
 		return this.get<BIReports>(`mobil/reports/dynamic-reports/${report}`);
+	}
+
+	getPlannedVsUnplannedReport() {
+		return this.get<VisitsPlannedVsUnplanned>(`mobil/reports/maslul/planned-vs-unplanned`);
 	}
 
 	//=====================================================================================================================================================================================================================================================================>

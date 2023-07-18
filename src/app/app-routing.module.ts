@@ -102,6 +102,13 @@ const routes: Routes = [
 			{ path: ':day', component: AdminbizoaazmanotComponent },
 		],
 	},
+	{
+		path: 'admin-bizoa-azmanot-planned-vs-unplanned',
+		children: [
+			{ path: '', component: AdminbizoaazmanotComponent },
+			{ path: ':day', component: AdminbizoaazmanotComponent },
+		],
+	},
 	{ path: 'admin-bizoa-hevra', component: AdminbizoahevraComponent },
 	{ path: 'admin-bizoa-teudot', component: AdminbizoateudotComponent },
 	{ path: 'admin-bizoa-teudot-undelivered', component: AdminbizoateudotComponent },

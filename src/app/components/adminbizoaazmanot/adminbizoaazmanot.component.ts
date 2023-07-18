@@ -4,10 +4,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { DateAdapter } from '@angular/material/core';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, filter, map, Subject, take, takeUntil } from 'rxjs';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { Users } from 'src/app/Interfaces/users';
 import { Time, UtilService } from 'src/app/services/util.service';
+import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
 
 @Component({
 	selector: 'app-adminbizoaazmanot',
@@ -55,6 +56,13 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	checkedArray = [];
 	checkedArray$ = new BehaviorSubject(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
 
+	todayCutDate = Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-');
+
+	isVisitsPlannedVsUnplanned = location.pathname.includes('planned-vs-unplanned');
+	visits: VisitsPlannedVsUnplanned[] = [];
+	visits$ = new BehaviorSubject<VisitsPlannedVsUnplanned[]>([]);
+	visitsDisplay$ = this.visits$.pipe(map(visits => visits.filter(visit => new Date(visit.docdate).toISOString().slice(0, 10) === this.todayCutDate)));
+
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
 
@@ -93,6 +101,11 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 		// 	unSelectAllText: 'הוצא סימון',
 		// 	itemsShowLimit: 1,
 		// };
+
+		if (this.isVisitsPlannedVsUnplanned) {
+			this.getPlannedVsUnplannedVisits();
+			return;
+		}
 
 		if (this._ss.CustomerInformation.Submanagers == '1') {
 			if (!this._ss.agentsOfSubmanager.length) {
@@ -306,6 +319,57 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 					},
 				});
 		});
+	}
+
+	getPlannedVsUnplannedVisits() {
+		this._ss
+			.getPlannedVsUnplannedReport()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: res => {
+					if (typeof res === 'string' || !res.recordset?.length) {
+						alert('ישנה תקלת תקשורת. נסו שנית מאוחר יותר');
+						return history.back();
+					}
+
+					this.AdminSeeAgents = [];
+					this.AdminSeeAgentsMain = [];
+					// this.AdminSeeAgentsMain = this.AdminSeeAgents;
+
+					const companiesSet: Set<number> = new Set();
+					const datesSet: Set<string> = new Set();
+
+					for (let x = 0; x < res.recordset.length; x++) {
+						const visit = res.recordset[x];
+						companiesSet.add(visit.company);
+
+						const fixedDate = new Date(new Date(visit.docdate).getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
+
+						datesSet.add(fixedDate.toISOString().slice(0, 10));
+					}
+
+					this.visits = res.recordset;
+					this.visits$.next(this.visits);
+					this.visitsDisplay$.pipe(take(1)).subscribe(val => {
+						this.Total = val.reduce((a, b) => a + b.TeudaTotalSumBeforeVat, 0);
+						console.log({ val });
+					});
+
+					this.datesFilter = [...datesSet];
+
+					this.shouldShowCompanies = [...companiesSet].length;
+
+					// if (this.goToDateOfAgent.agent && this.goToDateOfAgent.date) {
+					// 	const ag = this.AdminSeeAgentsMain.find(am => am.ag === this.goToDateOfAgent.agent);
+					// 	this.ChooseDate();
+					// 	this.GetSpecificAgentAndDay(this.goToDateOfAgent.agent, ag.agn, new Date(this.goToDateOfAgent.date).toISOString(), 1);
+					// }
+				},
+				error: err => {
+					alert('ישנה תקלת תקשורת. נסו שנית מאוחר יותר');
+					history.back();
+				},
+			});
 	}
 
 	handleAdvancedSearch(action: 'clear' | 'all' | 'single') {

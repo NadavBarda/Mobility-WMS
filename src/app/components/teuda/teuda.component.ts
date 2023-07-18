@@ -503,6 +503,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 
 		console.log(this.AllOrder && this.AllOrder[0]);
+		this.handleObligoCheck({ alertObligoWarning: true });
 		this.GeneralFunction();
 
 		console.log(this.AllOrder && this.AllOrder[0]);
@@ -934,16 +935,18 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleObligoCheck() {
+	handleObligoCheck(options?: { alertObligoWarning: boolean }) {
+		const alertObligoWarning = options.alertObligoWarning || false;
+
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
 			//מה קורה בתוך ההתניה
 		} else {
 			// CustOpenDebt + CustOpenChecks + sumallorder < CustMaxCredit || blockcustobligo ?
 			if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
 			} else {
-				// if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1 && !skipAlert) {
-				// 	alert('התראה: חריגת אובליגו ');
-				// }
+				if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1 && alertObligoWarning) {
+					alert('התראה: חריגת אובליגו ');
+				}
 
 				if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
 					alert(' חסימה עקב חריגת אובליגו ');

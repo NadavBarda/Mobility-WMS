@@ -168,3 +168,17 @@ export interface AdminAgentsSalesThird extends AdminAgentsSalesSecond {
 }
 
 export interface BIReports extends Record<string, string | number> {}
+
+export type VisitsPlannedVsUnplanned = {
+	ActivityID: string;
+	OwnerAgentID: string;
+	ClientID: string;
+	docdate: string;
+	company: number;
+	clientname: string;
+	TeudaTotalSumBeforeVat: number;
+	Remark: string;
+	ResDesc: string;
+	ResonID: string;
+	IfNotPlaned: string;
+};

@@ -32,7 +32,7 @@ type TeudotStat = { all: number; orders: number; returns: number };
 	styleUrls: ['./clients.component.scss'],
 })
 export class ClientsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService, private _util: UtilService, private _alert: AlertService) { }
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService, private _util: UtilService, private _alert: AlertService) {}
 
 	form = this._fb.group({
 		ClientSearch: ['', Validators.required],
@@ -155,9 +155,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	location:
 		| string
 		| {
-			latitude: number;
-			longitude: number;
-		} = '';
+				latitude: number;
+				longitude: number;
+		  } = '';
 	position: GeolocationPosition | null = null;
 	toggle = false;
 	currentPositionUrl: SafeResourceUrl | null = null;
@@ -594,6 +594,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (this.isB2BAgent || this.isCatalogAgent) {
 			if (this.AllClients.length === 1) {
 				this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
+				return;
+			}
+		} else {
+			if (this._ss.CustomerInformation.MaslulDefaultClients === '1') {
+				this.maslol();
 			}
 		}
 	}
@@ -2560,6 +2565,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					localStorage['receiptsToSend'] = ls;
 				} else {
 					localStorage.removeItem('receiptsToSend');
+					this._receipt.chequesArray = [];
 				}
 			} catch (err) {
 				rcpt.failed = true;
@@ -3259,7 +3265,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							this.AllHovotHeaders = res.recordset;
 
 							try {
-								localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));	
+								localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));
 							} catch (error) {
 								console.log(error);
 							}
@@ -3280,8 +3286,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							this.SpecPriceSs = res.recordset;
 
 							try {
-
-
 								// V_AllProducts2Comp
 								localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
 							} catch (error) {
@@ -3302,12 +3306,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						next: (res: any) => {
 							if (!res.recordset) return resolve();
 
-
 							try {
 								localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(res.recordset)));
 							} catch (error) {
 								console.log(error);
-
 							}
 							resolve();
 						},
@@ -3327,7 +3329,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 								localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(res.recordset)));
 							} catch (error) {
 								console.log(error);
-
 							}
 
 							return resolve();

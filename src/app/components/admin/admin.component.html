@@ -158,6 +158,17 @@
 							</div>
 							<span class="report-dashboard__item-text">ביקורים</span>
 						</div>
+
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							*ngIf="hasBikurimPlannedVsUnplanned"
+							(click)="router.navigate(['admin-bizoa-azmanot-planned-vs-unplanned'])"
+						>
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">ביקורים - תיכנון מול ביצוע</span>
+						</div>
 						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['admin-users'])">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />

@@ -54,26 +54,56 @@
 		<div class="report-table__row report-table__row_between"></div>
 		<div class="report-table__row"></div>
 
-		<div class="report-table__row report-table__row_full-width" *ngIf="First === true">
+		<div class="report-table__row report-table__row_full-width" *ngIf="First === true" [ngStyle]="{ 'max-height': isVisitsPlannedVsUnplanned ? '74vh' : null }">
 			<table class="report-table__table" cellspacing="0">
-				<thead class="report-table__table-head">
-					<tr>
-						<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('agn', 'First')">שם סוכן</th>
-						<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('ag', 'First')">קוד סוכן</th>
-						<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('sum1', 'First')">סה"כ יומי</th>
-						<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('td', 'First')">תאריך</th>
-						<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('cm', 'First')" *ngIf="shouldShowCompanies > 1">חברה</th>
-					</tr>
-				</thead>
-				<tbody class="report-table__table-body">
-					<tr *ngFor="let asa of AdminSeeAgents" (click)="GetSpecificAgentAndDay(asa.ag, asa.agn, asa.td, asa.cm)">
-						<td class="report-table__table-body-quantity">{{ asa.agn.toString().slice(0, 10) }}</td>
-						<td class="report-table__table-body-quantity">{{ asa.ag }}</td>
-						<td class="report-table__table-body-quantity">{{ asa.sum1 | number : '1.0-3' : 'en-US' }}</td>
-						<td class="report-table__table-body-quantity">{{ asa.td.toString().slice(8, 10) }}.{{ asa.td.toString().slice(5, 7) }}.{{ asa.td.toString().slice(0, 4) }}</td>
-						<td class="report-table__table-body-quantity" *ngIf="shouldShowCompanies > 1">{{ asa.cm }}</td>
-					</tr>
-				</tbody>
+				<ng-container *ngIf="!isVisitsPlannedVsUnplanned; else visitsBlock">
+					<thead class="report-table__table-head">
+						<tr>
+							<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('agn', 'First')">שם סוכן</th>
+							<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('ag', 'First')">קוד סוכן</th>
+							<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('sum1', 'First')">סה"כ יומי</th>
+							<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('td', 'First')">תאריך</th>
+							<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('cm', 'First')" *ngIf="shouldShowCompanies > 1">חברה</th>
+						</tr>
+					</thead>
+					<tbody class="report-table__table-body">
+						<tr *ngFor="let asa of AdminSeeAgents" (click)="GetSpecificAgentAndDay(asa.ag, asa.agn, asa.td, asa.cm)">
+							<td class="report-table__table-body-quantity">{{ asa.agn.toString().slice(0, 10) }}</td>
+							<td class="report-table__table-body-quantity">{{ asa.ag }}</td>
+							<td class="report-table__table-body-quantity">{{ asa.sum1 | number : '1.0-3' : 'en-US' }}</td>
+							<td class="report-table__table-body-quantity">{{ asa.td.toString().slice(8, 10) }}.{{ asa.td.toString().slice(5, 7) }}.{{ asa.td.toString().slice(0, 4) }}</td>
+							<td class="report-table__table-body-quantity" *ngIf="shouldShowCompanies > 1">{{ asa.cm }}</td>
+						</tr>
+					</tbody>
+				</ng-container>
+				<ng-template #visitsBlock>
+					<thead class="report-table__table-head">
+						<tr>
+							<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('td', 'First')">תאריך</th>
+							<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('td', 'First')">שעה</th>
+							<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('ag', 'First')">מס סוכן</th>
+							<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('ag', 'First')">שם סוכן</th>
+							<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('sum1', 'First')">מפתח לקוח</th>
+							<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('sum1', 'First')">שם לקוח</th>
+							<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('agn', 'First')">סטטוס</th>
+							<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('td', 'First')">סיכום בקור</th>
+							<th class="report-table__table-head-quantity sortable-clickable" (click)="translateForSort('cm', 'First')" *ngIf="shouldShowCompanies > 1">חברה</th>
+						</tr>
+					</thead>
+					<tbody class="report-table__table-body">
+						<tr *ngFor="let visit of visitsDisplay$ | async">
+							<td class="report-table__table-body-quantity">{{ visit.docdate | date : 'dd/MM/yy' : 'GMT' }}</td>
+							<td class="report-table__table-body-quantity">{{ visit.docdate | date : 'HH:mm' : 'GMT' }}</td>
+							<td class="report-table__table-body-quantity">{{ visit.OwnerAgentID }}</td>
+							<td class="report-table__table-body-quantity">{{ visit.OwnerAgentID }}</td>
+							<td class="report-table__table-body-quantity">{{ visit.ClientID }}</td>
+							<td class="report-table__table-body-quantity">{{ visit.clientname }}</td>
+							<td class="report-table__table-body-quantity">{{ visit.Remark }}</td>
+							<td class="report-table__table-body-quantity">{{ visit.TeudaTotalSumBeforeVat | number : '1.0-3' : 'en-US' }}</td>
+							<td class="report-table__table-body-quantity" *ngIf="shouldShowCompanies > 1">{{ visit.company }}</td>
+						</tr>
+					</tbody>
+				</ng-template>
 			</table>
 		</div>
 

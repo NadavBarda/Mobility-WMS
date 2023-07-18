@@ -1,29 +1,29 @@
 import { Injectable } from '@angular/core';
-import { SwUpdate } from '@angular/service-worker';
+import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
+import { BehaviorSubject } from 'rxjs';
+
+export type ServiceWorkerVersionStates = 'noNewVersion' | 'updating' | 'updateSuccessful' | 'updateFailed';
 
 @Injectable({
 	providedIn: 'root',
 })
 export class NgUpdateService {
-	isNewVersionDetected = false;
-	isUpdateReadyAndInstalled = false;
-	hasVersionUpdateFailed = false;
+	swVersionState$ = new BehaviorSubject<ServiceWorkerVersionStates>('noNewVersion');
 
-	constructor(public updates: SwUpdate) {
+	constructor(private updates: SwUpdate) {
 		updates.versionUpdates.subscribe(evt => {
 			switch (evt.type) {
 				case 'VERSION_DETECTED':
 					console.log(`Downloading new app version: ${evt.version.hash}`);
-					this.isNewVersionDetected = true;
-					this.isUpdateReadyAndInstalled = false;
-					this.hasVersionUpdateFailed = false;
+
+					this.swVersionState$.next('updating');
 					break;
 				case 'VERSION_READY':
 					console.log(`Current app version: ${evt.currentVersion.hash}`);
 					console.log(`New app version ready for use: ${evt.latestVersion.hash}`);
-					this.isNewVersionDetected = false;
-					this.isUpdateReadyAndInstalled = true;
-					this.hasVersionUpdateFailed = false;
+
+					this.swVersionState$.next('updateSuccessful');
+					// this.updates.activateUpdate();
 					setTimeout(() => {
 						if (location.pathname.includes('home') || location.pathname.includes('login')) {
 							window.location.reload();
@@ -32,18 +32,37 @@ export class NgUpdateService {
 					break;
 				case 'VERSION_INSTALLATION_FAILED':
 					console.log(`Failed to install app version '${evt.version.hash}': ${evt.error}`);
-					this.isNewVersionDetected = false;
-					this.isUpdateReadyAndInstalled = false;
-					this.hasVersionUpdateFailed = true;
+
+					this.swVersionState$.next('updateFailed');
 					break;
 			}
+
+			// if ()
 		});
 	}
 
-	checkNewVersion() {
-		this.isNewVersionDetected = false;
-		this.isUpdateReadyAndInstalled = false;
-		this.hasVersionUpdateFailed = false;
-		this.updates.checkForUpdate();
+	async checkNewVersion() {
+		try {
+			await this.updates.checkForUpdate();
+		} catch (err) {
+			console.log(err.stack);
+		}
+	}
+
+	async isNewUpdateActivated() {
+		try {
+			const isNewVersionAvailableToActivate = await this.updates.checkForUpdate();
+			if (isNewVersionAvailableToActivate) {
+				const isActivatedSuccessfully = await this.updates.activateUpdate();
+				if (isActivatedSuccessfully && (location.pathname.includes('home') || location.pathname.includes('login'))) {
+					location.reload();
+					return true;
+				}
+			}
+			console.log('no new version');
+			return false;
+		} catch (err) {
+			return false;
+		}
 	}
 }
