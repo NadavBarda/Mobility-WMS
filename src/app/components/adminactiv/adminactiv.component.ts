@@ -81,7 +81,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 		this._loading.changeLoadingStatuses({ isLoading: true });
 
-		if (this._ss.CustomerInformation.CustChange1 !== '1') {
+		if (false) {
 			this._ss.GetAllReportsAdmin().subscribe({
 				next: res => {
 					this.AllClients = res;
@@ -144,8 +144,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 		} else {
 			this._ss.GetAllReportsAdminnew().subscribe({
 				next: async (res: any) => {
-					this.AllClients = res;
-					this.AllClients = this.AllClients.recordset;
+					this.AllClients = res.recordset;
 
 					if (!this.isAdmin) {
 						this.AllClients = this.AllClients.filter(ac => ac.AgentID === this._ss.AgentIdConnected);
@@ -156,8 +155,6 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 							next: (res: any) => {
 								if (!res.recordset) return resolve();
 								const reasons = res.recordset.filter(r => [2, 3].includes(r.rem));
-
-								console.log(reasons);
 
 								if (reasons.length) {
 									for (const client of this.AllClients) {

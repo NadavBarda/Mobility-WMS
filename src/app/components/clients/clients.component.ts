@@ -32,7 +32,7 @@ type TeudotStat = { all: number; orders: number; returns: number };
 	styleUrls: ['./clients.component.scss'],
 })
 export class ClientsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService, private _util: UtilService, private _alert: AlertService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService, private _util: UtilService, private _alert: AlertService) { }
 
 	form = this._fb.group({
 		ClientSearch: ['', Validators.required],
@@ -155,9 +155,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	location:
 		| string
 		| {
-				latitude: number;
-				longitude: number;
-		  } = '';
+			latitude: number;
+			longitude: number;
+		} = '';
 	position: GeolocationPosition | null = null;
 	toggle = false;
 	currentPositionUrl: SafeResourceUrl | null = null;
@@ -3258,7 +3258,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							if (!res.recordset) return resolve();
 							this.AllHovotHeaders = res.recordset;
 
-							localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));
+							try {
+								localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));	
+							} catch (error) {
+								console.log(error);
+							}
 
 							resolve();
 						},
@@ -3275,8 +3279,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							if (!res.recordset) return resolve();
 							this.SpecPriceSs = res.recordset;
 
-							// V_AllProducts2Comp
-							localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
+							try {
+
+
+								// V_AllProducts2Comp
+								localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
+							} catch (error) {
+								console.log(error);
+							}
 
 							resolve();
 						},
@@ -3292,7 +3302,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						next: (res: any) => {
 							if (!res.recordset) return resolve();
 
-							localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(res.recordset)));
+
+							try {
+								localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(res.recordset)));
+							} catch (error) {
+								console.log(error);
+
+							}
 							resolve();
 						},
 					});
@@ -3307,7 +3323,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						next: (res: any) => {
 							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
-							localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(res.recordset)));
+							try {
+								localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(res.recordset)));
+							} catch (error) {
+								console.log(error);
+
+							}
 
 							return resolve();
 						},
