@@ -6,6 +6,9 @@ export interface NewReceiptBody {
 	AgentID: string;
 	receiptArray: ReceiptArray[];
 	failed?: boolean;
+	ClientEmail: string;
+	Company: number;
+	TeudaStatus: number;
 }
 
 export interface ReceiptArray {

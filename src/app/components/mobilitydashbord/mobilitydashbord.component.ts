@@ -209,6 +209,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			next: res => {
 				this.canDeleteTeudaInOneQueryAndPermanently = true;
 			},
+			error:()=>{
+				
+			}
 		});
 
 		if (this._ss.CustomerInformation.Submanagers == '1') {

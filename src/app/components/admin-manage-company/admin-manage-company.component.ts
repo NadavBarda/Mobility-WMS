@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
+import { ReceiptsService } from 'src/app/services/receipts.service';
 import { StoreService } from 'src/app/services/store.service';
 
 @Component({
@@ -10,7 +11,7 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./admin-manage-company.component.scss'],
 })
 export class AdminManageCompanyComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService) {}
 
 	public HasMultipleCompanys;
 	public HasMultiplleCompanysPop;
@@ -36,6 +37,8 @@ export class AdminManageCompanyComponent implements OnInit {
 			this.router.navigate(['login']);
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+		this._receipts.refreshReceiptsParameters();
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 

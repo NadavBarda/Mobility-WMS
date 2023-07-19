@@ -1,13 +1,16 @@
 import { Component, OnInit, OnDestroy, Input, Output, LOCALE_ID, EventEmitter } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { StoreService } from 'src/app/services/store.service';
 import { ToNormalNumberPipe } from '../../Pipes/to-normal-number.pipe';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, take, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { ReceiptsService } from 'src/app/services/receipts.service';
-import { NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
+import { NewReceiptBody, NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
 import { compress, decompress } from 'lz-string';
 import { Time, UtilService } from 'src/app/services/util.service';
+
+export type ClosePopupValues = 'close' | 'error';
+export type EmailPopupState = 'open' | 'close';
 
 @Component({
 	selector: 'app-new-receipt',
@@ -16,15 +19,15 @@ import { Time, UtilService } from 'src/app/services/util.service';
 	providers: [{ provide: LOCALE_ID, useValue: 'en-IL' }],
 })
 export class NewReceiptComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, public _receipt: ReceiptsService, private _util: UtilService) {}
+	constructor(public _ss: StoreService, private _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, public _receipts: ReceiptsService, private _util: UtilService) {}
 
 	@Input() TotalSumDebtChecked: number;
 	@Input() DebtArray: any[];
-	@Output() closeMe = new EventEmitter<number>();
+	@Output() closePopup = new EventEmitter<ClosePopupValues>();
 
 	refrenceNums;
 
-	totalLeftToPay;
+	totalLeftToPay: number;
 
 	receiptDocNum = new Date().getTime() + '00032' + this._ss.AgentIdConnected;
 
@@ -49,22 +52,18 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	dates = { min: new Date(new Date().getTime() - this.year), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
 
-	numReqControl = () => new FormControl<number>(null, { validators: [Validators.required, Validators.min(1)] });
+	numReqControl = (...validators: ValidatorFn[]) => new FormControl<number>(null, { validators: [Validators.required, Validators.min(1), ...validators] });
 
 	chequeForm = new FormGroup({
 		bank: this.numReqControl(),
 		branch: this.numReqControl(),
 		accountNumber: this.numReqControl(),
 		chequeNumber: this.numReqControl(),
-
+		amount: this.numReqControl(Validators.max(1_000_000)),
 		remark: new FormControl<string>('', { nonNullable: true }),
-
 		dueDate: new FormControl<Date>(new Date(), {
 			nonNullable: true,
 			validators: [Validators.min(this.dates.min.getTime()), Validators.max(this.dates.max.getTime())],
-		}),
-		amount: new FormControl<number>(null, {
-			validators: [Validators.required, Validators.min(1), Validators.max(1_000_000)],
 		}),
 	});
 
@@ -78,6 +77,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		this.form.controls.cash.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
 			this.renewTotals();
 		});
+
+		this._receipts.refreshReceiptsParameters();
 
 		if (this.DebtArray.length) {
 			this.refrenceNums = this.DebtArray.map(deb => deb.debtObject.DebtDocNum).join(', ') + '.';
@@ -107,8 +108,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	newCheque(val: boolean) {
 		this.mainScreen = val;
-		if (this._receipt.chequesArray.length) {
-			const lastCheque = this._receipt.chequesArray[this._receipt.chequesArray.length - 1];
+		if (this._receipts.chequesArray.length) {
+			const lastCheque = this._receipts.chequesArray[this._receipts.chequesArray.length - 1];
 			this.chequeForm.setValue({
 				bank: lastCheque.bank,
 				branch: lastCheque.branch,
@@ -139,7 +140,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	handleBack(val: 'main' | 'cheque') {
 		if (val === 'main') {
-			this.closeMe.emit(0);
+			this.closePopup.emit('close');
 			return;
 		}
 		if (val === 'cheque') {
@@ -170,8 +171,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 			const { value } = this.chequeForm;
 			if (
-				this._receipt.chequesArray.length &&
-				!!this._receipt.chequesArray.find(chq => {
+				this._receipts.chequesArray.length &&
+				!!this._receipts.chequesArray.find(chq => {
 					return value.accountNumber === chq.accountNumber && value.bank === chq.bank && value.branch === chq.branch && value.chequeNumber === chq.chequeNumber;
 				})
 			) {
@@ -179,7 +180,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 				return;
 			}
 
-			this._receipt.chequesArray.push(value as Required<typeof value>);
+			this._receipts.chequesArray.push(value as Required<typeof value>);
 		} else {
 			this.chequeForm.markAllAsTouched();
 			return;
@@ -195,7 +196,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	deleteCheque(i: number) {
 		const decision = confirm('האם אתה בטוח שתרצה למחוק המחאה זו? הפעולה אינה הפיכה');
 		if (!decision) return;
-		this._receipt.chequesArray.splice(i, 1);
+		this._receipts.chequesArray.splice(i, 1);
 
 		this.renewTotals();
 
@@ -205,14 +206,14 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	handleExistingChequeEdit() {
 		// after form is valid
 		const { value } = this.chequeForm;
-		this._receipt.chequesArray[this.chequeIndex] = value as Required<typeof value>;
+		this._receipts.chequesArray[this.chequeIndex] = value as Required<typeof value>;
 
 		this.renewTotals();
 		this.newCheque(true);
 	}
 
 	renewTotals() {
-		const chequesTotal = this._util.reduceArrayToNumber(this._receipt.chequesArray, 'amount');
+		const chequesTotal = this._util.reduceArrayToNumber(this._receipts.chequesArray, 'amount');
 
 		this.totalLeftToPay = this.totalLeftToPay === 0 ? 0 : this.totalLeftToPay - chequesTotal;
 
@@ -230,7 +231,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	chipClicked(index: number) {
 		this.chequeIndex = index;
-		const cheque = this._receipt.chequesArray[this.chequeIndex];
+		const cheque = this._receipts.chequesArray[this.chequeIndex];
 		this.chequeForm.setValue(cheque);
 
 		this.isEdittingCheque = true;
@@ -238,12 +239,32 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		this.mainScreen = !this.mainScreen;
 	}
 
-	handleNewReceipt() {
-		if (this.totalLeftToPay !== 0) {
-			const confirm = window.confirm('הוקש סכום שונה מסך כל החובות. האם להמשיך בהפקת הקבלה?');
-			if (!confirm) return;
-		}
+	handleReceiptSubmitProcess() {
+		// TODO refactor this implementation.
+		// Email popup should be self containing, independant component, that emits email to relevant listeners
+		// de-tangle email popup from client-hovot
+		if (!this.checkIfLeftToPay()) return;
 
+		if (!this._receipts.handleEmailCheckAndEmitPopupOpenIfNeedBe()) return;
+
+		this._receipts.emailOkToContinue$.pipe(take(1)).subscribe(() => {
+			this.handlePostNewReceipt();
+		});
+	}
+
+	checkIfLeftToPay(): boolean {
+		if (this.totalLeftToPay === 0) return true;
+
+		const confirm = window.confirm('הוקש סכום שונה מסך כל החובות. האם להמשיך בהפקת הקבלה?');
+		return confirm;
+	}
+
+	handleGetEmail(): boolean {
+		const hasAgentProvidedOrChoseEmail = !this._receipts.canProvideEmail || typeof this._receipts.emailForReceipt === 'string';
+		return hasAgentProvidedOrChoseEmail;
+	}
+
+	handlePostNewReceipt() {
 		const { cash } = this.form.controls;
 
 		let totalCash = 0;
@@ -252,7 +273,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			totalCash += +cash.value;
 		}
 
-		const chequesTotal = this._util.reduceArrayToNumber(this._receipt.chequesArray, 'amount');
+		const chequesTotal = this._util.reduceArrayToNumber(this._receipts.chequesArray, 'amount');
 
 		const DocRemark = this.form.controls.remarks.value || '';
 
@@ -260,37 +281,38 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 		const receiptArray: ReceiptArray[] = [];
 
-		const body = {
+		const body: NewReceiptBody = {
 			DocNum: this.receiptDocNum,
 			CreateDate: today,
 			DocTotal: totalCash + chequesTotal,
 			ClientID: this.OneClientInfo.ClientId,
 			AgentID: this._ss.AgentIdConnected,
 			Company: this._ss.CompanyNum || 1,
-			TeudaStatus: this._ss.CustomerInformation.CanProduceReceipt === '2' ? 2 : 0,
+			ClientEmail: this._receipts.emailForReceipt || '',
+			TeudaStatus: this._receipts.adminCanDeleteAndEditReceipt ? 2 : 0,
 			receiptArray,
 		};
 
-		if (totalCash) {
-			body.receiptArray.push({
-				Sug: 1,
-				PayRemark: '',
-				DocRemark,
-				CheckNum: '0',
-				Bank: '0',
-				Snif: '0',
-				AccountNum: '0',
-				PayDate: today,
-				PayTotal: totalCash,
-				HeshNum: '0',
-				HeshType: '0',
-				HexhSUm: 0,
-			});
-		}
+		// if (totalCash) {
+		body.receiptArray.push({
+			Sug: 1,
+			PayRemark: '',
+			DocRemark,
+			CheckNum: '0',
+			Bank: '0',
+			Snif: '0',
+			AccountNum: '0',
+			PayDate: today,
+			PayTotal: totalCash,
+			HeshNum: '0',
+			HeshType: '0',
+			HexhSUm: 0,
+		});
+		// }
 
 		// Server doesn't work with timezones, so we add hours to the date
 
-		for (const chq of this._receipt.chequesArray) {
+		for (const chq of this._receipts.chequesArray) {
 			body.receiptArray.push({
 				Sug: 2,
 				PayRemark: chq.remark,
@@ -333,17 +355,17 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			arr.push(...parsed);
 		}
 
-		this._receipt.postNewReceipt(body).subscribe({
-			next: (res: any) => {
-				this._receipt.receiptSent = true;
-				this._receipt.chequesArray = [];
-				this._receipt.lastDocnumSent = this.receiptDocNum;
+		this._receipts.postNewReceipt(body).subscribe({
+			next: res => {
+				this._receipts.receiptSent = true;
+				this._receipts.chequesArray = [];
+				this._receipts.lastDocnumSent = this.receiptDocNum;
 			},
 			error: err => {
 				if (err.msg === 'duplicate docnum detected') {
-					this._receipt.chequesArray = [];
-					this._receipt.lastDocnumSent = this.receiptDocNum;
-					this._receipt.receiptSent = true;
+					this._receipts.chequesArray = [];
+					this._receipts.lastDocnumSent = this.receiptDocNum;
+					this._receipts.receiptSent = true;
 					return;
 				}
 
@@ -359,15 +381,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 				localStorage['receiptsToSend'] = compress(JSON.stringify([...arr, { ...body, Client_Name: this.OneClientInfo.Client_Name }]));
 
-				this.closeMe.emit(1);
+				this.closePopup.emit('error');
 			},
 		});
 	}
-
-	// @HostListener('window:beforeunload', ['$event'])
-	// beforeUnloadHander() {
-	//   // or directly false
-	//   return false
-
-	// }
 }

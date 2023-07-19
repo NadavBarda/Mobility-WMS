@@ -23,6 +23,8 @@ type CatalogRemark = {
 	type: 'number' | 'text';
 	maxLength: number;
 };
+
+export type EmailRadioValues = 'none' | 'client' | 'user';
 @Component({
 	selector: 'app-teuda',
 	templateUrl: './teuda.component.html',
@@ -121,7 +123,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		SelectHeara2: ['', Validators.required],
 		Email: [''],
 		SupplyAdressSelect: ['', Validators.required],
-		emailRadio: ['none'],
+		emailRadio: [<EmailRadioValues>'none'],
 	});
 
 	ShowProfit;

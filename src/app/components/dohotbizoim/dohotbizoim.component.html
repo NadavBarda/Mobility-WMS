@@ -137,7 +137,7 @@
 					<div
 						class="report-dashboard__item report-dashboard__item_products col"
 						(click)="router.navigate(['dashboard-receipts-agent'])"
-						*ngIf="(_ss.CustomerInformation.CanProduceReceipt === '1' || _ss.CustomerInformation.CanProduceReceipt === '2') && !_ss.blockPaths['dashboard-receipts-agent']"
+						*ngIf="_receipts.hasReceipts && !_ss.blockPaths['dashboard-receipts-agent']"
 					>
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/customers-icon.svg" alt="photo" />

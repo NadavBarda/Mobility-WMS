@@ -32,7 +32,7 @@ type TeudotStat = { all: number; orders: number; returns: number };
 	styleUrls: ['./clients.component.scss'],
 })
 export class ClientsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipt: ReceiptsService, private _util: UtilService, private _alert: AlertService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, private _util: UtilService, private _alert: AlertService) {}
 
 	form = this._fb.group({
 		ClientSearch: ['', Validators.required],
@@ -192,6 +192,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+		this._receipts.refreshReceiptsParameters();
 
 		this.online = window.navigator.onLine;
 		this.windowWidth = window.innerWidth;
@@ -1708,8 +1710,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			const ls = localStorage['receiptsToSend'];
 			if (ls) {
-				this._receipt.receiptsWaitingToBeSent = JSON.parse(decompress(ls));
-				console.log(this._receipt.receiptsWaitingToBeSent);
+				this._receipts.receiptsWaitingToBeSent = JSON.parse(decompress(ls));
+				console.log(this._receipts.receiptsWaitingToBeSent);
 			}
 		} else {
 			setTimeout(() => {
@@ -2534,14 +2536,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	async sendReceipts() {
 		this.sendingReceipts = true;
 
-		for (const rcpt of this._receipt.receiptsWaitingToBeSent) {
+		for (const rcpt of this._receipts.receiptsWaitingToBeSent) {
 			const rcptWithoutName = { ...rcpt };
 
 			delete rcptWithoutName.Client_Name;
 
 			try {
 				await new Promise<void>((resolve, reject) => {
-					this._receipt.postNewReceipt(rcptWithoutName).subscribe({
+					this._receipts.postNewReceipt(rcptWithoutName).subscribe({
 						next: res => {
 							resolve();
 						},
@@ -2557,15 +2559,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				rcpt.failed = false;
 
-				this._receipt.receiptsWaitingToBeSent = this._receipt.receiptsWaitingToBeSent.filter(rcp => rcp.DocNum !== rcpt.DocNum);
+				this._receipts.receiptsWaitingToBeSent = this._receipts.receiptsWaitingToBeSent.filter(rcp => rcp.DocNum !== rcpt.DocNum);
 
-				if (this._receipt.receiptsWaitingToBeSent.length) {
-					const ls = compress(JSON.stringify(this._receipt.receiptsWaitingToBeSent));
+				if (this._receipts.receiptsWaitingToBeSent.length) {
+					const ls = compress(JSON.stringify(this._receipts.receiptsWaitingToBeSent));
 
 					localStorage['receiptsToSend'] = ls;
 				} else {
 					localStorage.removeItem('receiptsToSend');
-					this._receipt.chequesArray = [];
+					this._receipts.chequesArray = [];
 				}
 			} catch (err) {
 				rcpt.failed = true;

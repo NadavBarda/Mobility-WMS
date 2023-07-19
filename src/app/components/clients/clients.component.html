@@ -392,18 +392,13 @@
 						</div>
 					</div>
 
-					<div
-						class="order-popup__row"
-						(click)="showHideSortPopup(false)"
-						style="margin-top: 25px"
-						*ngIf="_ss.CustomerInformation.CanProduceReceipt === '1' || _ss.CustomerInformation.CanProduceReceipt === '2'"
-					>
+					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px" *ngIf="_receipts.hasReceipts">
 						<div class="order-popup__row-first" (click)="shouldReceiptPopupShow = true">
 							<div
 								class="order-popup__content-title"
 								matBadgeSize="small"
-								[matBadgeHidden]="!_receipt.receiptsWaitingToBeSent.length"
-								[matBadge]="_receipt.receiptsWaitingToBeSent.length"
+								[matBadgeHidden]="!_receipts.receiptsWaitingToBeSent.length"
+								[matBadge]="_receipts.receiptsWaitingToBeSent.length"
 								matBadgePosition="before"
 								matBadgecolor="primary"
 								matBadgeOverlap="false"
@@ -895,17 +890,17 @@
 			<div class="product-detail__item">
 				<div class="popup__close" style="position: absolute; top: 0px; background-color: black" (click)="shouldReceiptPopupShow = false"></div>
 
-				<div class="product-detail-add__popup-row" *ngIf="!_receipt.receiptsWaitingToBeSent.length">
+				<div class="product-detail-add__popup-row" *ngIf="!_receipts.receiptsWaitingToBeSent.length">
 					<h2 class="product-detail-add__popup-title" dir="rtl">{{ allreceiptsSent ? 'כל הקבלות נשלחו!' : 'אין קבלות לשלוח ' }}</h2>
 				</div>
 
-				<table *ngIf="_receipt.receiptsWaitingToBeSent.length">
+				<table *ngIf="_receipts.receiptsWaitingToBeSent.length">
 					<tr>
 						<th>לקוח</th>
 						<th>סכום קבלה</th>
 						<th>סטטוס</th>
 					</tr>
-					<tr *ngFor="let sa of _receipt.receiptsWaitingToBeSent; index as i">
+					<tr *ngFor="let sa of _receipts.receiptsWaitingToBeSent; index as i">
 						<td style="padding-bottom: 10px; padding-top: 10px">{{ sa.Client_Name }}</td>
 						<td style="padding-bottom: 10px; padding-top: 10px; text-align: center">{{ sa.DocTotal | number : '1.0-2' }}</td>
 						<td style="padding-bottom: 10px; padding-top: 10px; color: var(--valid-color)" dir="rtl" *ngIf="sendingReceipts && !i">שולח</td>
@@ -914,7 +909,7 @@
 				</table>
 
 				<div class="product-detail-add__popup-row">
-					<button class="product-detail-add__popup-button valid-background" *ngIf="_receipt.receiptsWaitingToBeSent.length" (click)="sendReceipts()">שלח הכל</button>
+					<button class="product-detail-add__popup-button valid-background" *ngIf="_receipts.receiptsWaitingToBeSent.length" (click)="sendReceipts()">שלח הכל</button>
 					<button class="product-detail-add__popup-button" (click)="shouldReceiptPopupShow = false; sendingReceipts = false; allreceiptsSent = false">חזור</button>
 				</div>
 				<div class="product-detail-add__popup-row"></div>
