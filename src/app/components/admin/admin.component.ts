@@ -6,6 +6,7 @@ import { decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
 import { AgentGviaService } from 'src/app/services/agent-gvia.service';
+import { ReceiptsService } from 'src/app/services/receipts.service';
 
 @Component({
 	selector: 'app-admin',
@@ -13,7 +14,7 @@ import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 	styleUrls: ['./admin.component.scss'],
 })
 export class AdminComponent extends BaseComponent implements OnInit {
-	constructor(public router: Router, public _fb: FormBuilder, private _agentGvia: AgentGviaService) {
+	constructor(public router: Router, public _fb: FormBuilder, private _agentGvia: AgentGviaService, public _receipts: ReceiptsService) {
 		super();
 	}
 
@@ -79,6 +80,8 @@ export class AdminComponent extends BaseComponent implements OnInit {
 			this.router.navigate(['login']);
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+		this._receipts.refreshReceiptsParameters();
 
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 

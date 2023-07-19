@@ -36,11 +36,7 @@
 						</div>
 						<span class="report-dashboard__item-text">ניהול מבצעים</span>
 					</div>
-					<div
-						class="report-dashboard__item report-dashboard__item_performence col"
-						(click)="router.navigate(['dashboard-receipts'])"
-						*ngIf="_ss.CustomerInformation.CanProduceReceipt === '2' || _ss.CustomerInformation.CanProduceReceipt === '1'"
-					>
+					<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['dashboard-receipts'])" *ngIf="_receipts.hasReceipts">
 						<div class="report-dashboard__item-photo image">
 							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 						</div>

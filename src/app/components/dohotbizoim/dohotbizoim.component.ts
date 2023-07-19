@@ -6,6 +6,7 @@ import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
+import { ReceiptsService } from 'src/app/services/receipts.service';
 
 @Component({
 	selector: 'app-dohotbizoim',
@@ -13,7 +14,7 @@ import { environment } from 'src/environments/environment';
 	styleUrls: ['./dohotbizoim.component.scss'],
 })
 export class DohotbizoimComponent extends BaseComponent implements OnInit {
-	constructor(public router: Router, public _fb: FormBuilder) {
+	constructor(public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService) {
 		super();
 	}
 
@@ -31,6 +32,8 @@ export class DohotbizoimComponent extends BaseComponent implements OnInit {
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);
+
+		this._receipts.refreshReceiptsParameters();
 
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 

@@ -138,6 +138,8 @@ export class LikutService {
 			const isAdmin = this.isAdminLowerCase(admin);
 			this.likutAdminTypes[admin] = isAdmin;
 		}
+
+		this.isLikutAppActive$.next(Object.values(this.likutAdminTypes).some(admin => admin));
 	}
 
 	private isAdminLowerCase(value: typeof LIKUT_ADMIN_TYPES[number]) {

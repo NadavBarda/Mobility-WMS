@@ -51,7 +51,7 @@
 							<div class="flex flex-wrap pad-inside">
 								<div class="shop-activity__item-title justify-align-center">המחאות:</div>
 								<mat-chip-list dir="rtl">
-									<mat-chip *ngFor="let chq of _receipt.chequesArray; let i = index" style="padding: 0 12px" (click)="chipClicked(i)">
+									<mat-chip *ngFor="let chq of _receipts.chequesArray; let i = index" style="padding: 0 12px" (click)="chipClicked(i)">
 										{{ chq.chequeNumber }}
 										<!-- <button matChipAvatar> -->
 										<mat-icon matChipAvatar>edit_note</mat-icon>
@@ -72,7 +72,7 @@
 							class="shop-activity__action-button shop-activity__action-button_gray"
 							[ngClass]="{ 'valid-background': totalPaid }"
 							[attr.disabled]="totalPaid < 1 || null"
-							(click)="handleNewReceipt()"
+							(click)="handleReceiptSubmitProcess()"
 						>
 							הפק קבלה
 						</button>
@@ -126,7 +126,7 @@
 								<mat-hint
 									>נשאר לתשלום:
 									{{(totalLeftToPay |
-									displayAmountLeftToPay:chequeForm.controls.amount.value:isEdittingCheque:(_receipt.chequesArray?.[chequeIndex]?.amount
+									displayAmountLeftToPay:chequeForm.controls.amount.value:isEdittingCheque:(_receipts.chequesArray?.[chequeIndex]?.amount
 									|| 0)) | number : '1.0-2'}}
 								</mat-hint>
 								<mat-error *ngIf="chequeForm.controls.amount.getError('required')">שדה חסר או אינו תקין</mat-error>

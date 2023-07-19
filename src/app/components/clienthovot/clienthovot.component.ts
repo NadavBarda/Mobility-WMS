@@ -1,14 +1,16 @@
 import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from '@angular/router';
+import { NavigationStart, Router, RouterEvent } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { OneClientInfoDebt } from 'src/app/Interfaces/one-client-info-debt';
-import { Subject, takeUntil } from 'rxjs';
+import { filter, fromEvent, Subject, take, takeUntil } from 'rxjs';
 import { decompress } from 'lz-string';
 import { Location } from '@angular/common';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { UtilService } from 'src/app/services/util.service';
+import { ClosePopupValues } from '../new-receipt/new-receipt.component';
+import { EmailRadioValues } from '../teuda/teuda.component';
 
 interface OCIDWithRowNum extends OneClientInfoDebt {
 	rownum?: number;
@@ -20,15 +22,7 @@ interface OCIDWithRowNum extends OneClientInfoDebt {
 	styleUrls: ['./clienthovot.component.scss'],
 })
 export class ClienthovotComponent implements OnInit, OnDestroy {
-	constructor(
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		private _location: Location,
-		public _receipt: ReceiptsService,
-		private _snackBar: MatSnackBar,
-		private _util: UtilService,
-	) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, private _snackBar: MatSnackBar, private _util: UtilService) {}
 
 	form = this._fb.group({
 		CreateMonth: [null],
@@ -61,10 +55,8 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
 	isNewReceiptPopupOpen = false;
 
-	locSub$;
-
-	emailRadios = new FormControl(false);
-	emailInput = new FormControl('', [Validators.required]);
+	emailRadios = new FormControl<EmailRadioValues>('none');
+	emailInput = new FormControl('', [Validators.required, Validators.email]);
 
 	ngOnInit(): void {
 		window.scrollTo(0, 0);
@@ -86,11 +78,13 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 			this.router.navigate(['clients']);
 		}
 
+		this._receipts.refreshReceiptsParameters();
+
 		this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false;
 
 		if (this.clientHasEmail) {
 			// this.emailInput.setValue(this.OneClientInfo.CustEMail || this.OneClientInfo.CustEmail)
-			this.emailRadios.setValue(true);
+			this.emailRadios.setValue('client');
 		}
 
 		console.log({ oneClientInfo: this._ss.OneClientInfo, OneClientInfoDebt: this._ss.OneClientInfoDebt });
@@ -128,9 +122,6 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		this.form.controls['DueMonth'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: string | null) => {
 			if (val) {
 				this.form.controls['CreateMonth'].reset();
-				// for (const debt of this.DebtArray){
-				//   document.getElementById('hov' + debt.DebtDocNum).style.color = "black"
-				// }
 
 				document.querySelectorAll('input[type="checkbox"]').forEach((chkbx: HTMLInputElement) => {
 					chkbx.checked = false;
@@ -172,6 +163,8 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 
 		this._snackBar.dismiss();
+
+		this.handleReceiptsReset();
 	}
 
 	BackToClientCard() {
@@ -179,34 +172,49 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	}
 
 	handleReceiptPopupOpen() {
+		if (this._receipts.needsAtLeastOneHovCheckedToProduceReceipt && this.TotalSumDebtChecked < 1) {
+			alert('כדי להפיק קבלה יש לסמן לפחות חוב');
+			return;
+		}
+
 		document.body.classList.add('no-scroll');
 		this.isNewReceiptPopupOpen = true;
 
 		history.pushState({}, '');
 
-		this.locSub$ = this._location.subscribe((popStateEvent: PopStateEvent) => {
-			if (popStateEvent.type === 'popstate') {
+		fromEvent(window, 'popstate')
+			.pipe(
+				filter(evt => evt instanceof PopStateEvent),
+				take(1),
+			)
+			.subscribe(() => {
 				this.isNewReceiptPopupOpen = false;
-				document.body.classList.remove('no-scroll');
-
-				this.locSub$.unsubscribe();
-			}
-		});
+				this.handleReceiptsReset();
+			});
 	}
 
 	closeReceiptPopup() {
-		if (!this._receipt.receiptSent && this._receipt.chequesArray.length) {
+		if (!this._receipts.receiptSent && this._receipts.chequesArray.length) {
 			const decision = confirm('האם אתה בטוח שתרצה לסגור את מסך הקבלות? הפרטים שהוכנסו לא יישמרו');
 			if (!decision) return;
 		}
 
 		history.back();
 
-		this.isNewReceiptPopupOpen = false;
-		this._receipt.lastDocnumSent = null;
-		this._receipt.receiptSent = false;
-		this._receipt.chequesArray = [];
+		this.handleReceiptsReset();
+	}
+
+	handleCloseEmailPopup() {
+		this._receipts.shouldOpenEmailPopup$.next(false);
+		this.isEmailPickPopupOpen = false;
+	}
+
+	handleReceiptsReset() {
+		this._receipts.lastDocnumSent = null;
+		this._receipts.receiptSent = false;
+		this._receipts.chequesArray = [];
 		document.body.classList.remove('no-scroll');
+		this._receipts.shouldOpenEmailPopup$.next(false);
 	}
 
 	checkAll() {
@@ -227,16 +235,19 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	receiptSendFailed() {
 		alert('ישנה תקלה בשרת או בחיבור שלכם, אנא נסו לשלוח קבלה זו ממסך הלקוחות במועד מאוחר יותר.');
 		history.back();
+		this.handleReceiptsReset();
 	}
 
-	handleCloseMeEvent(num: number) {
-		if (num === 0) {
+	handleCloseReceiptPopupEvent(value: ClosePopupValues) {
+		if (value === 'close') {
 			this.closeReceiptPopup();
 		}
 
-		if (num === 1) {
+		if (value === 'error') {
 			this.receiptSendFailed();
 		}
+
+		this._receipts.emailForReceipt = null;
 	}
 
 	ChosenTeuda = null;
@@ -335,7 +346,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		// const to = CustEMail || CustEmail;
 
 		const to =
-			this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('2') && !this.emailRadios.value && this.emailInput.valid
+			this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('2') && this.emailRadios.value === 'client' && this.emailInput.valid
 				? this.emailInput.value
 				: CustEMail || CustEmail;
 
@@ -367,14 +378,16 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
 		this._ss.createPDFInIndex(body, 'hovot').subscribe({
 			next: (res: any) => {
-				if (!res.err) {
-					this._snackBar.open(`חובות ללקוח ${Client_Name} נשלחו בהצלחה`, 'סגור', {
-						direction: 'rtl',
-						panelClass: ['snack-bar'],
-					});
-				} else {
+				if (res.err) {
 					alert(returnError());
+					return;
 				}
+
+				this._snackBar.open(`חובות ללקוח ${Client_Name} נשלחו בהצלחה`, 'סגור', {
+					direction: 'rtl',
+					panelClass: ['snack-bar'],
+				});
+
 				this.shouldDisableSendButton = false;
 			},
 			error: err => {
@@ -385,6 +398,26 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	}
 
 	handleSubmitEmail() {
+		if (this._receipts.shouldOpenEmailPopup$.value) {
+			let value = '';
+
+			switch (this.emailRadios.value) {
+				case 'client':
+					value = this.OneClientInfo.CustEMail || this.OneClientInfo.CustEmail;
+					break;
+				case 'user':
+					value = this.emailInput.value;
+					break;
+
+				default:
+					break;
+			}
+
+			this._receipts.emailForReceipt = value;
+			this._receipts.shouldOpenEmailPopup$.next(false);
+			this._receipts.emailOkToContinue$.next(true);
+			return;
+		}
 		this.createPdfInServer();
 	}
 }

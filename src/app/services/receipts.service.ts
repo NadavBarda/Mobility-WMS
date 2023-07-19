@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { decompress } from 'lz-string';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { NewReceiptBody, NewReceiptBodyWithClientName } from '../Interfaces/new-receipt-body';
 import { StoreService } from './store.service';
 
@@ -31,7 +32,28 @@ export class ReceiptsService {
 
 	receiptsWaitingToBeSent: NewReceiptBodyWithClientName[] = [];
 
+	hasReceipts = false;
+	adminCanDeleteAndEditReceipt = false;
+	needsAtLeastOneHovCheckedToProduceReceipt = false;
+	canProvideEmail = false;
+
+	emailForReceipt: null | string = null;
+
+	shouldOpenEmailPopup$ = new BehaviorSubject<boolean>(false);
+	emailOkToContinue$ = new Subject<boolean>();
+
 	constructor(private _http: HttpClient, private _ss: StoreService) {}
+
+	refreshReceiptsParameters() {
+		if (!this._ss.CustomerInformation) return;
+		this.hasReceipts =
+			this._ss.CustomerInformation.CanProduceReceipt &&
+			(this._ss.CustomerInformation.CanProduceReceipt === '1' || this._ss.CustomerInformation.CanProduceReceipt === '2' || this._ss.CustomerInformation.CanProduceReceipt.includes('1'));
+
+		this.adminCanDeleteAndEditReceipt = this.hasReceipts && (this._ss.CustomerInformation.CanProduceReceipt === '2' || this._ss.CustomerInformation.CanProduceReceipt.includes('2'));
+		this.needsAtLeastOneHovCheckedToProduceReceipt = this.hasReceipts && this._ss.CustomerInformation.CanProduceReceipt.includes('3');
+		this.canProvideEmail = this.hasReceipts && this._ss.CustomerInformation.CanProduceReceipt.includes('3');
+	}
 
 	getAllReceipts(options) {
 		const params = {};
@@ -74,5 +96,11 @@ export class ReceiptsService {
 
 	postNewReceipt(body: NewReceiptBody) {
 		return this._http.post(`${this._ss.CustomerInformation.CustServer}/mobil/post-new-receipt`, body);
+	}
+
+	handleEmailCheckAndEmitPopupOpenIfNeedBe(): boolean {
+		const shouldStopAndOpenPopup = this.canProvideEmail && typeof this.emailForReceipt !== 'string';
+		this.shouldOpenEmailPopup$.next(shouldStopAndOpenPopup);
+		return !shouldStopAndOpenPopup;
 	}
 }

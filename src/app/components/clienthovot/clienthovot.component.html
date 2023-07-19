@@ -72,12 +72,7 @@
 						<div class="client-indebt__button client-indebt__button_active" (click)="_ss.prefersHovotFullTableDesign = !_ss.prefersHovotFullTableDesign" style="margin: 0 0.7rem">
 							<span class="client-indebt__button-text client-indebt__button-text_message">החלף עיצוב</span>
 						</div>
-						<div
-							class="client-indebt__button client-indebt__button_active highlight"
-							*ngIf="_ss.CustomerInformation.CanProduceReceipt === '1' || _ss.CustomerInformation.CanProduceReceipt === '2'"
-							style="margin: 0 0.7rem"
-							(click)="handleReceiptPopupOpen()"
-						>
+						<div class="client-indebt__button client-indebt__button_active highlight" *ngIf="_receipts.hasReceipts" style="margin: 0 0.7rem" (click)="handleReceiptPopupOpen()">
 							<span class="client-indebt__button-text client-indebt__button-text_message">בצע קבלה</span>
 						</div>
 					</div>
@@ -219,13 +214,13 @@
 		<div class="product-detail__item">
 			<div class="popup__close" (click)="closeReceiptPopup()" style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
 
-			<app-new-receipt *ngIf="!_receipt.receiptSent" [TotalSumDebtChecked]="TotalSumDebtChecked" [DebtArray]="DebtArray" (closeMe)="receiptSendFailed()"></app-new-receipt>
+			<app-new-receipt *ngIf="!_receipts.receiptSent" [TotalSumDebtChecked]="TotalSumDebtChecked" [DebtArray]="DebtArray" (closePopup)="handleCloseReceiptPopupEvent($event)"></app-new-receipt>
 
-			<div *ngIf="_receipt.receiptSent">
+			<div *ngIf="_receipts.receiptSent">
 				<h2 class="product-detail-add__popup-title">קבלה נשלחה בהצלחה</h2>
 
 				<h3 style="text-align: center">{{ this._ss.OneClientInfo.Client_Name }}</h3>
-				<h4 style="text-align: center">מספר אישור: {{ _receipt.lastDocnumSent }}</h4>
+				<h4 style="text-align: center">מספר אישור: {{ _receipts.lastDocnumSent }}</h4>
 
 				<div class="auth__help-image image">
 					<img src="/assets/images/auth/plane-icon.gif" alt="photo" />
@@ -239,11 +234,11 @@
 	</div>
 </div>
 
-<div class="popup" *ngIf="isEmailPickPopupOpen" style="z-index: 556">
+<div class="popup" *ngIf="isEmailPickPopupOpen || (_receipts.shouldOpenEmailPopup$ | async)" style="z-index: 556">
 	<div class="overlay"></div>
 	<div class="product-detail-popup popup__content fixed wrapper">
 		<div class="product-detail__item">
-			<div class="popup__close" (click)="isEmailPickPopupOpen = false" style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
+			<div class="popup__close" (click)="handleCloseEmailPopup()" style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
 
 			<div>
 				<h2 class="product-detail-add__popup-title">בחר כתובת דוא"ל לשליחה</h2>
@@ -251,8 +246,9 @@
 				<div style="padding: 1rem">
 					<form (ngSubmit)="handleSubmitEmail()">
 						<mat-radio-group color="primary" [ngClass]="{ 'radio-group': windowWidth > 768 }" dir="rtl" [formControl]="emailRadios">
-							<mat-radio-button [value]="true" [disabled]="!clientHasEmail">{{ OneClientInfo.CustEmail || OneClientInfo.CustEMail || 'לא נמצאה כתובת לקוח' }}</mat-radio-button>
-							<mat-radio-button [value]="false">
+							<mat-radio-button value="none" *ngIf="_receipts.shouldOpenEmailPopup$ | async">ללא שליחה</mat-radio-button>
+							<mat-radio-button value="client" [disabled]="!clientHasEmail">{{ OneClientInfo.CustEmail || OneClientInfo.CustEMail || 'לא נמצאה כתובת לקוח' }}</mat-radio-button>
+							<mat-radio-button value="user">
 								<mat-form-field>
 									<mat-label>כתובת דוא"ל</mat-label>
 									<input matInput [formControl]="emailInput" dir="rtl" placeholder='כתובת דוא"ל' />
@@ -260,7 +256,7 @@
 							</mat-radio-button>
 						</mat-radio-group>
 						<div style="text-align: center">
-							<button mat-raised-button color="primary" [disabled]="emailInput.invalid && !emailRadios.value">שלח</button>
+							<button mat-raised-button color="primary" [disabled]="emailInput.invalid && emailRadios.value === 'user'">{{ (_receipts.shouldOpenEmailPopup$ | async) ? 'אשר' : 'שלח' }}</button>
 						</div>
 					</form>
 				</div>

@@ -95,6 +95,8 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		this._receipts.refreshReceiptsParameters();
+
 		this.addressToShow = this.OneClientInfo.CE5 == 'AA' ? this.OneClientInfo.CE1 : `${this.OneClientInfo.Address}, ${this.OneClientInfo.CustCity}`;
 
 		this.custExtraArray = [this.OneClientInfo.CE1, this.OneClientInfo.CE2, this.OneClientInfo.CE3, this.OneClientInfo.CE4, this.OneClientInfo.CE5].filter(ce => ce);
@@ -212,20 +214,22 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		}
 
 		if (this._ss.CustomerInformation.CustGetInfoWhenEnter !== '1' && !this.isPartOfPopup) {
-			this._receipts
-				.getReceiptsFiltered(this.OneClientInfo.ClientId, this._ss.AgentIdConnected, this.OneClientInfo.company)
-				.pipe(takeUntil(this.destroy$))
-				.subscribe({
-					next: (res: any) => {
-						if (typeof res === 'string') {
-							console.log('receipts error');
-							console.log({ res });
-							return;
-						}
+			if (this._receipts.hasReceipts) {
+				this._receipts
+					.getReceiptsFiltered(this.OneClientInfo.ClientId, this._ss.AgentIdConnected, this.OneClientInfo.company)
+					.pipe(takeUntil(this.destroy$))
+					.subscribe({
+						next: (res: any) => {
+							if (typeof res === 'string') {
+								console.log('receipts error');
+								console.log({ res });
+								return;
+							}
 
-						this.receipts = this._receipts.receipts = res.recordset;
-					},
-				});
+							this.receipts = this._receipts.receipts = res.recordset;
+						},
+					});
+			}
 
 			if (this._ss.AllOrdersDetailsClient === null) {
 				this._ss

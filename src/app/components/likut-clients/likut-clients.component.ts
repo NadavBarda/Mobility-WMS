@@ -5,7 +5,6 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, catchError, defaultIfEmpty, interval, Observable, reduce, startWith, Subject, takeUntil, throwError } from 'rxjs';
-import { ReceiptsService } from 'src/app/services/receipts.service';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
@@ -29,7 +28,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		public _ss: StoreService,
 		public router: Router,
 		public _fb: FormBuilder,
-		public _receipt: ReceiptsService,
 		private _alert: AlertService,
 		private _loading: LoadingService,
 		private _router: Router,
@@ -377,8 +375,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				.flat(1)
 				.map(t => t.TeudaNum),
 		);
-		if (this.isLocal){
-			return Object.values(likut.teudot).flat()
+		if (this.isLocal) {
+			return Object.values(likut.teudot).flat();
 		}
 		console.log(teudaArray, likut);
 		return await new Promise((resolve, reject) => {
@@ -410,7 +408,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async markLikutAsOpened(likut: LikutDisplay): Promise<void> {
-		if (this.isLocal) return
+		if (this.isLocal) return;
 		return await new Promise((resolve, reject) => {
 			const teudaNums = Object.keys(likut.teudot);
 			this._ss
