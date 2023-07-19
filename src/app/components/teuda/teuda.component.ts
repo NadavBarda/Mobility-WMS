@@ -938,7 +938,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	}
 
 	handleObligoCheck(options?: { alertObligoWarning: boolean }) {
-		const alertObligoWarning = options.alertObligoWarning || false;
+		const alertObligoWarning = options?.alertObligoWarning || false;
 
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
 			//מה קורה בתוך ההתניה
