@@ -40,7 +40,7 @@ export class ReceiptsService {
 	emailForReceipt: null | string = null;
 
 	shouldOpenEmailPopup$ = new BehaviorSubject<boolean>(false);
-	emailOkToContinue$ = new Subject<boolean>();
+	emailOkToContinue$ = new BehaviorSubject<boolean>(false);
 
 	constructor(private _http: HttpClient, private _ss: StoreService) {}
 

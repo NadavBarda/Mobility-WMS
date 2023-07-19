@@ -172,8 +172,8 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	}
 
 	handleReceiptPopupOpen() {
-		if (this._receipts.needsAtLeastOneHovCheckedToProduceReceipt && this.TotalSumDebtChecked < 1) {
-			alert('כדי להפיק קבלה יש לסמן לפחות חוב');
+		if (this._receipts.needsAtLeastOneHovCheckedToProduceReceipt && (!this.DebtArray.length || this.TotalSumDebtChecked < 1)) {
+			alert('כדי להפיק קבלה יש לסמן לפחות חוב אחד');
 			return;
 		}
 
@@ -211,10 +211,12 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
 	handleReceiptsReset() {
 		this._receipts.lastDocnumSent = null;
+		this._receipts.emailForReceipt = null;
 		this._receipts.receiptSent = false;
 		this._receipts.chequesArray = [];
 		document.body.classList.remove('no-scroll');
 		this._receipts.shouldOpenEmailPopup$.next(false);
+		this._receipts.emailOkToContinue$.next(false);
 	}
 
 	checkAll() {
@@ -416,6 +418,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 			this._receipts.emailForReceipt = value;
 			this._receipts.shouldOpenEmailPopup$.next(false);
 			this._receipts.emailOkToContinue$.next(true);
+			console.log('object');
 			return;
 		}
 		this.createPdfInServer();

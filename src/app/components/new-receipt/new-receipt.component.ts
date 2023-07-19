@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, Input, Output, LOCALE_ID, EventEmitter } 
 import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { StoreService } from 'src/app/services/store.service';
 import { ToNormalNumberPipe } from '../../Pipes/to-normal-number.pipe';
-import { Subject, take, takeUntil } from 'rxjs';
+import { filter, Subject, take, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { NewReceiptBody, NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
@@ -245,11 +245,18 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		// de-tangle email popup from client-hovot
 		if (!this.checkIfLeftToPay()) return;
 
-		if (!this._receipts.handleEmailCheckAndEmitPopupOpenIfNeedBe()) return;
-
-		this._receipts.emailOkToContinue$.pipe(take(1)).subscribe(() => {
-			this.handlePostNewReceipt();
-		});
+		if (!this._receipts.handleEmailCheckAndEmitPopupOpenIfNeedBe()) {
+			this._receipts.emailOkToContinue$
+				.pipe(
+					filter(val => val),
+					take(1),
+				)
+				.subscribe(val => {
+					console.log('object');
+					this.handlePostNewReceipt();
+				});
+			return;
+		}
 	}
 
 	checkIfLeftToPay(): boolean {

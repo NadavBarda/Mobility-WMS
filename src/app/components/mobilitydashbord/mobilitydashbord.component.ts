@@ -209,9 +209,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			next: res => {
 				this.canDeleteTeudaInOneQueryAndPermanently = true;
 			},
-			error:()=>{
-				
-			}
+			error: () => {},
 		});
 
 		if (this._ss.CustomerInformation.Submanagers == '1') {
@@ -338,7 +336,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				for (let x = 0; x < this.Teudot.length; x++) {
 					this.TotalArray += this.Teudot[x].TeudaTotalSum;
 				}
-
 
 				return;
 			}
@@ -1500,11 +1497,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	changeFullscreen(newValue:boolean){
+	changeFullscreen(newValue: boolean) {
 		this.isFullscreen = newValue;
 	}
 
-	translateTeudaToCoordinates(teuda:any, coordinates:MarkerInfo[]){
+	translateTeudaToCoordinates(teuda: any, coordinates: MarkerInfo[]) {
 		if (teuda.Longitude && teuda.Latitude && teuda.Longitude !== '0' && teuda.Latitude !== '0') {
 			coordinates.push({
 				longitude: teuda.Longitude,
