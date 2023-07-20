@@ -167,7 +167,7 @@
 							{{ ac.COD | number : '1.0-2' }}
 						</td>
 						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.CMC | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.CMC - (ac.COC + ac.COD) | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.CMC - (ac.COC + ac.COD + (+ac.AddObligo || 0)) | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.COC + ac.COD | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.COC | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-code" *ngIf="HasMultipleCompanys > 1">{{ showCompaniesObject[ac.company].CompanyName }}</td>

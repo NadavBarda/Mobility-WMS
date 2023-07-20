@@ -163,11 +163,15 @@
 										<div
 											class="shop__card-info-block"
 											(click)="MoveToClientHovot(ac.ClientId)"
-											[ngStyle]="{ border: (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) >= 0 ? 'initial' : '3px solid red' }"
+											[ngStyle]="{ border: (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) - +(ac.AddObligo || 0) >= 0 ? 'initial' : '3px solid red' }"
 										>
 											<div class="shop__card-info-text shop__card-info-text_title">אובליגו זמין:</div>
-											<div class="shop__card-info-text" [ngStyle]="{ color: (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) >= 0 ? '#38D88B' : 'black' }" style="direction: ltr">
-												{{ (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) }}
+											<div
+												class="shop__card-info-text"
+												[ngStyle]="{ color: (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) - +(ac.AddObligo || 0) >= 0 ? '#38D88B' : 'black' }"
+												style="direction: ltr"
+											>
+												{{ (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) - +(ac.AddObligo || 0) }}
 											</div>
 										</div>
 									</ng-template>

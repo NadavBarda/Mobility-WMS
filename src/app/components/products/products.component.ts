@@ -2455,7 +2455,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		// TODO Figure out how to denest this. Last Time I tried it broke the app for some users
-		if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
+		if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + (+this._ss.OneClientInfo.AddObligo || 0) < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
 		} else {
 			if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
 				if (useParameterToBlockFromSending && this.blockBeforeSendTeudaIfObligoWarning) {

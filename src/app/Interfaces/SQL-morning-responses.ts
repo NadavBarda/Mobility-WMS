@@ -193,6 +193,7 @@ export interface AllClients {
 	CustEMail?: string;
 	CustEmail?: string;
 	CustMobile?: string;
+	AddObligo?: number;
 }
 
 export interface ProductGroups {
