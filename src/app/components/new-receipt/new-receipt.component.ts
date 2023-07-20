@@ -257,6 +257,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 				});
 			return;
 		}
+
+		this.handlePostNewReceipt();
 	}
 
 	checkIfLeftToPay(): boolean {
