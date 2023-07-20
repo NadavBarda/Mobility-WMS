@@ -592,7 +592,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this._ss.ProductCompany[x].ChangePrice = this._ss.ProductCompany[x].NetPrice;
 					this._ss.ProductCompany[x].ChangeDiscount = this._ss.ProductCompany[x].discount;
 					this._ss.ProductCompany[x].TeudaTotalRow = 0;
-					this._ss.ProductCompany[x].Heara = 'הוסף הערה...';
+					this._ss.ProductCompany[x].Heara = '';
 					this._ss.ProductCompany[x].ShowPrice = this._ss.ProductCompany[x].Price;
 					this.AllProductsSearch.push(this._ss.ProductCompany[x]);
 				}
@@ -677,7 +677,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice;
 								this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount;
 								this._ss.SpecPriceSs[z].TeudaTotalRow = 0;
-								this._ss.SpecPriceSs[z].Heara = 'הוסף הערה...';
+								this._ss.SpecPriceSs[z].Heara = '';
 								this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price;
 							}
 
@@ -1060,7 +1060,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice;
 									this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount;
 									this._ss.SpecPriceSs[z].TeudaTotalRow = 0;
-									this._ss.SpecPriceSs[z].Heara = 'הוסף הערה...';
+									this._ss.SpecPriceSs[z].Heara = '';
 									this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price;
 								}
 
@@ -1280,7 +1280,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							this.AllProductsSearch[z].ChangePrice = this.AllProductsSearch[z].NetPrice;
 							this.AllProductsSearch[z].ChangeDiscount = this.AllProductsSearch[z].discount;
 							this.AllProductsSearch[z].TeudaTotalRow = 0;
-							this.AllProductsSearch[z].Heara = 'הוסף הערה...';
+							this.AllProductsSearch[z].Heara = '';
 							this.AllProductsSearch[z].ShowPrice = this.AllProductsSearch[z].Price;
 						}
 
@@ -1367,7 +1367,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice;
 							this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount;
 							this._ss.SpecPriceSs[z].TeudaTotalRow = 0;
-							this._ss.SpecPriceSs[z].Heara = 'הוסף הערה...';
+							this._ss.SpecPriceSs[z].Heara = '';
 							this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price;
 						}
 
@@ -1642,7 +1642,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this._ss.SpecPriceSs[z].ChangePrice = this._ss.SpecPriceSs[z].NetPrice;
 				this._ss.SpecPriceSs[z].ChangeDiscount = this._ss.SpecPriceSs[z].discount;
 				this._ss.SpecPriceSs[z].TeudaTotalRow = 0;
-				this._ss.SpecPriceSs[z].Heara = 'הוסף הערה...';
+				this._ss.SpecPriceSs[z].Heara = '';
 				this._ss.SpecPriceSs[z].ShowPrice = this._ss.SpecPriceSs[z].Price;
 			}
 
@@ -2455,7 +2455,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		// TODO Figure out how to denest this. Last Time I tried it broke the app for some users
-		if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
+		if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + (+this._ss.OneClientInfo.AddObligo || 0) < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
 		} else {
 			if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
 				if (useParameterToBlockFromSending && this.blockBeforeSendTeudaIfObligoWarning) {
@@ -3323,7 +3323,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.AllProducts[x].ChangePrice = this.AllProducts[x].Price;
 			this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount;
 			this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice;
-			this.AllProducts[x].Heara = 'הוסף הערה...';
+			this.AllProducts[x].Heara = '';
 		}
 
 		this.isDuplicateOrder = false;
@@ -4364,7 +4364,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.StockAlert = true;
 			} else {
 				const overwrite: AllOrderOverwrites = {
-					TeudaItemRemark: this.form.controls['HearaForProduct'].value,
+					TeudaItemRemark: this.form.controls['HearaForProduct'].value || '',
 				};
 				if (dontTouchPriceOrDiscount) {
 					overwrite.dontTouchPriceOrDiscount = true;
@@ -4373,7 +4373,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
 			}
 		} else {
-			order.TeudaItemRemark = this.form.controls['HearaForProduct'].value || 'אין הערה';
+			order.TeudaItemRemark = this.form.controls['HearaForProduct'].value || '';
 		}
 
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
@@ -5156,7 +5156,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 		const prioritizeResultArray = [];
 
-		let val, val2;
+		let val: string, val2: string | undefined;
 
 		switch (this.form.controls['SearchOptions'].value) {
 			case 'Name':
@@ -5238,7 +5238,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.AllProducts = [...prioritizeResultArray, ...this.AllProducts];
 
 			if (this._ss.CustomerInformation.SearchLogic === '3') {
-				this.filterNonExactMatches(productSearchValue, val, val2);
+				this.filterNonExactMatches(productSearchValue, val, (val2 !== 'Product_NameFilterd' && val2) || '');
 				this.rankByExactResult(productSearchValue, val, val2);
 			}
 
@@ -6475,7 +6475,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.AllProductsSearch[z].ChangeDiscount = this.AllProductsSearch[z].discount;
 					this.AllProductsSearch[z].TeudaTotalRow = 0;
 					this.AllProductsSearch[z].ShowPrice = this.AllProductsSearch[z].Price;
-					this.AllProductsSearch[z].Heara = 'הוסף הערה...';
+					this.AllProductsSearch[z].Heara = '';
 				}
 
 				if (this._ss.OneClientInfo.HM === 1 && this.online === true) {

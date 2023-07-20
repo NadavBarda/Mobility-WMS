@@ -944,7 +944,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			//מה קורה בתוך ההתניה
 		} else {
 			// CustOpenDebt + CustOpenChecks + sumallorder < CustMaxCredit || blockcustobligo ?
-			if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
+			if (
+				this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder + (+this._ss.OneClientInfo.AddObligo || 0) < this._ss.OneClientInfo.CMC ||
+				this._ss.OneClientInfo.BCO === 0
+			) {
 			} else {
 				if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1 && alertObligoWarning) {
 					alert('התראה: חריגת אובליגו ');

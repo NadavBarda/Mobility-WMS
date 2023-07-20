@@ -20,7 +20,7 @@ export class DebtParameterPipe implements PipeTransform {
 		}
 
 		if (ShowDebtTerm === '1') {
-			return 'יתרה לניצול: ' + (client.CMC - (client.COC + client.COD));
+			return 'יתרה לניצול: ' + (client.CMC - (client.COC + client.COD + (+client.AddObligo || 0)));
 		}
 
 		if (ShowDebtTerm === '2') {

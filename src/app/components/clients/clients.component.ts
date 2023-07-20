@@ -2151,7 +2151,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
 			this.Teuda();
 		} else {
-			if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
+			if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder + (+this._ss.OneClientInfo.AddObligo || 0) < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
 				this.Teuda();
 			} else {
 				if (this._ss.OneClientInfo.BCO === 1 && !this.blockBeforeSendTeudaIfObligoWarning) {
@@ -2644,7 +2644,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
 			this.TeudaOne();
 		} else {
-			if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
+			if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder + (+this._ss.OneClientInfo.AddObligo || 0) < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
 				this.TeudaOne();
 			} else {
 				if (this._ss.OneClientInfo.BCO === 1) {

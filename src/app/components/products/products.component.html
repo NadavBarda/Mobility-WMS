@@ -716,7 +716,7 @@
 												<form [formGroup]="form" (keyup)="HearaProduct(ap)">
 													<input
 														type="text"
-														placeholder="{{ ap.Heara }}"
+														placeholder="{{ ap.Heara || 'הוסף הערה...' }}"
 														formControlName="HearaForProduct"
 														(keyup.enter)="showHideProductDetailPopup(false)"
 														style="font-size: 15px"
@@ -3216,7 +3216,11 @@
 								*ngIf="_ss.CustomerInformation.ShowInlineProduct !== '2'; else alternativeInlineBlock"
 								(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
 							>
-								{{ !product.SpecialID ? product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? maxProductName : 90) : '' }}
+								{{
+									!product.SpecialID
+										? product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? maxProductName : 90)
+										: ''
+								}}
 								<div
 									class="order-product__item-title-packaging"
 									(click)="GetItemPackOptions(product.ProductId)"
