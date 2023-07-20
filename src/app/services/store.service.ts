@@ -127,6 +127,7 @@ export class StoreService {
 
 	// hearotForTeuda = []
 	selectHearotForTeuda = [];
+	
 
 	Heara1 = 0;
 	Heara2 = 0;
