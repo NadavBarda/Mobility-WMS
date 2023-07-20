@@ -5156,7 +5156,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 		const prioritizeResultArray = [];
 
-		let val, val2;
+		let val: string, val2: string | undefined;
 
 		switch (this.form.controls['SearchOptions'].value) {
 			case 'Name':
@@ -5238,7 +5238,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.AllProducts = [...prioritizeResultArray, ...this.AllProducts];
 
 			if (this._ss.CustomerInformation.SearchLogic === '3') {
-				this.filterNonExactMatches(productSearchValue, val, val2);
+				this.filterNonExactMatches(productSearchValue, val, (val2 !== 'Product_NameFilterd' && val2) || '');
 				this.rankByExactResult(productSearchValue, val, val2);
 			}
 

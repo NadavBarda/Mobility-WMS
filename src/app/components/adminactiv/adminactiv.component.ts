@@ -132,7 +132,6 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 						this.handleGetAgents();
 					} else {
 						this._loading.changeLoadingStatuses({ isLoading: false });
-
 					}
 					console.log(this.AllClients);
 				},
@@ -189,7 +188,11 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 										this.AllClients[y].Client_Name = this.AllClients[y].ClientName = this.AllClientsName[x].Client_Name;
 									}
 								}
-								this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
+								try {
+									this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
+								} catch (err) {
+									this.AllClients[y].string = '';
+								}
 								// replace "" if exists in string. might be unnecessarily complex
 								this.AllClients[y].string.Exit &&= this.AllClients[y].string.Exit.replaceAll('"', '');
 							}
