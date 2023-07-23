@@ -10,6 +10,7 @@ import { environment } from 'src/environments/environment';
 import { LikutService, LIKUT_ADMIN_TYPES } from 'src/app/services/likut.service';
 import { MatSelectChange } from '@angular/material/select';
 import { AdminTypes } from 'src/app/Interfaces/users';
+import { TruckLoadingService, TRUCK_LOADING_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 
 @Component({
 	selector: 'app-home',
@@ -18,7 +19,14 @@ import { AdminTypes } from 'src/app/Interfaces/users';
 })
 //, OnDestroy
 export class HomeComponent extends BaseComponent implements OnInit {
-	constructor(private _fb: FormBuilder, protected _update: NgUpdateService, protected _router: Router, protected _online: OnlineStatusService, protected _likut: LikutService) {
+	constructor(
+		private _fb: FormBuilder,
+		protected _update: NgUpdateService,
+		protected _router: Router,
+		protected _online: OnlineStatusService,
+		protected _likut: LikutService,
+		protected _truck: TruckLoadingService,
+	) {
 		super();
 	}
 
@@ -56,7 +64,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	Date;
 	DateUpdate = new Date();
 
-	LIKUT_ADMIN_TYPES = LIKUT_ADMIN_TYPES;
+	adminTypes = [...TRUCK_LOADING_ADMIN_TYPES, ...LIKUT_ADMIN_TYPES];
 
 	UpdateSystem = false;
 
@@ -77,6 +85,8 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	isB2BAgent = false;
 	isB2BAgentNoPricesAndNoParameters = false;
 	isBIUser = false;
+
+	isCatalogUser = false;
 
 	Doh = false;
 
@@ -436,7 +446,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		location.reload();
 	}
 
-	makeMelaketAndReload(event: MatSelectChange) {
+	changeAdminAndReload(event: MatSelectChange) {
 		const { value } = event;
 
 		localStorage.setItem('Admin', value);
@@ -534,54 +544,6 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		});
 	}
 
-	// ChangeCustNumFun() {
-
-	//   const changeNumValue = this.form.controls['ChangeCustNumCode'].value
-	//   const customCode = this._ss.CustomerInformation.CustomLogoutCode
-
-	//   if (!changeNumValue || changeNumValue === '0') return
-
-	//   if (customCode !== '0' && changeNumValue === '8491' && customCode !== '8491') return
-
-	//   if (changeNumValue.toLowerCase() === (customCode || '8491')) {
-
-	//     this.Loading = true
-
-	//     this._ss.GetCustInfo(this.form.controls['ChangeCustNum'].value).subscribe(
-	//       res => {
-
-	//         this.Loading = false
-
-	//         this._ss.CustomerInformation = res
-	//         this._ss.CustomerInformation = this._ss.CustomerInformation.recordset
-
-	//         if (this._ss.CustomerInformation.length === 0 || res == "RequestError" || res === "ConnectionError") {
-
-	//           this._ss.CustomerInformation = this.CustomerInformation
-
-	//           alert("קוד או מספר חברה לא תקין")
-
-	//         } else {
-
-	//           this._ss.CustomerInformation = this._ss.CustomerInformation[0]
-	//           localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
-	//           this.form.reset()
-	//           alert("בוצע בהצלחה" + "-" + this._ss.CustomerInformation.CustNum)
-	//         }
-
-	//       }, err => {
-	//         this.Loading = false
-	//         alert("ישנה תקלה בשרת")
-	//       }
-
-	//     )
-
-	//   } else {
-	//     alert("קוד או מספר חברה לא תקין")
-	//   }
-
-	// }
-
 	DisconnectAndMoveToLogin() {
 		this.DisconnectPop = true;
 	}
@@ -664,7 +626,6 @@ export class HomeComponent extends BaseComponent implements OnInit {
 					next: res => {
 						this._ss.loginServiceDisconnected(this._ss.AgentIdConnected).subscribe((res: any) => {
 							this.HelpDisconnect = res.recordset;
-							// this.HelpDisconnect = this.HelpDisconnect.recordset
 
 							if (
 								this.HelpDisconnect.length === 0 ||
@@ -852,7 +813,9 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	}
 
 	numberOfTimesPressed = 0;
-	handleSecretDisconnect() {
+	handleSecretDisconnect(e: MouseEvent | TouchEvent | PointerEvent) {
+		return;
+		if (e instanceof TouchEvent || e instanceof PointerEvent) return;
 		if (this.numberOfTimesPressed < 12) {
 			this.numberOfTimesPressed++;
 		} else {

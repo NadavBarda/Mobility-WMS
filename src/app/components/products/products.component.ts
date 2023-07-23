@@ -5238,7 +5238,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.AllProducts = [...prioritizeResultArray, ...this.AllProducts];
 
 			if (this._ss.CustomerInformation.SearchLogic === '3') {
-				this.filterNonExactMatches(productSearchValue, val, (val2 !== 'Product_NameFilterd' && val2) || '');
+				this.filterNonExactMatches(productSearchValue, val, (val2 !== 'Product_NameFilterd' && val2) || null);
 				this.rankByExactResult(productSearchValue, val, val2);
 			}
 
@@ -5339,8 +5339,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				let counter = 0;
 
 				for (const substring of split) {
-					const firstValueMatch = prod[value] && prod[value].indexOf(substring) > -1;
-					const anyMatch = args.some(property => prod[property] && prod[property].indexOf(substring) > -1);
+					const firstValueMatch = prod[value] && prod[value].toLowerCase().indexOf(substring) > -1;
+					const anyMatch = args.some(property => prod[property] && prod[property].toLowerCase().indexOf(substring) > -1);
 					if (anyMatch || firstValueMatch) {
 						counter++;
 					}
@@ -5355,7 +5355,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			let counter = 0;
 
 			for (const substring of split) {
-				if (prod[value] && prod[value].indexOf(substring) > -1) {
+				if (prod[value] && prod[value].toLowerCase().indexOf(substring) > -1) {
 					counter++;
 				}
 			}

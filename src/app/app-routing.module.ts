@@ -264,6 +264,44 @@ const routes: Routes = [
 	{ path: 'temporary-password', component: PasswordForBypassComponent },
 	{ path: 'tests', component: BarcodeReaderComponent },
 	{ path: 'teuda', component: TeudaComponent, canActivate: [CanEnterPageGuard], title: `${HOST} - Teuda` },
+	{
+		path: 'truck-loading',
+		title: `${HOST} - Truck Loading`,
+		children: [
+			{ path: 'clients', component: LikutClientsComponent },
+			{
+				path: 'tasks',
+				component: LikutTaskComponent,
+				canDeactivate: [CantExitLikutGuard],
+				canActivate: [EmptyOpenLikutGuard],
+			},
+			{
+				path: 'finish',
+				component: LikutFinishComponent,
+				canActivate: [EmptyOpenLikutGuard],
+			},
+			// {
+			// 	path: 'manage',
+			// 	component: LikutReportsComponent,
+			// },
+			// {
+			// 	path: 'manage-part',
+			// 	component: LikutReportsComponent,
+			// },
+			// {
+			// 	path: 'manage-assignment',
+			// 	component: LikutReportsComponent,
+			// },
+			// {
+			// 	path: 'manage-not-fulfilled',
+			// 	component: LikutReportsComponent,
+			// },
+			// {
+			// 	path: 'manage-no-status',
+			// 	component: LikutReportsComponent,
+			// },
+		],
+	},
 
 	//*
 	{ path: '**', redirectTo: '' },

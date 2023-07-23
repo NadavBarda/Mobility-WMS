@@ -113,7 +113,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V637.6';
+	VersionNumber = 'V637.7';
 
 	SaveTeudotDohot = null;
 
@@ -127,7 +127,6 @@ export class StoreService {
 
 	// hearotForTeuda = []
 	selectHearotForTeuda = [];
-	
 
 	Heara1 = 0;
 	Heara2 = 0;
