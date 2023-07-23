@@ -20,7 +20,7 @@
 						<img width="auto" height="16px" src="/assets/images/bell.svg" alt="''" class="call-control__icon" />
 					</div>
 				</div>
-				<div class="logo" (mousedown)="handleSecretDisconnect()">
+				<div class="logo" (mousedown)="handleSecretDisconnect($event)">
 					<img src="/assets/images/logo.svg" alt="mobility" />
 				</div>
 				<div class="header-burger image"></div>
@@ -64,7 +64,7 @@
 						</span>
 					</div>
 					<div class="title" *ngIf="ShowOptions === false">מוריד נתונים...</div>
-					<div class="title" *ngIf="Loading === true">אנא המתן בזמן טעינה...</div>
+					<div class="title" *ngIf="Loading">אנא המתן בזמן טעינה...</div>
 					<ng-container *ngIf="_update.swVersionState$ | async as updateState">
 						<div class="title" *ngIf="updateState !== 'noNewVersion'" [ngSwitch]="updateState">
 							<span *ngSwitchCase="'updating'">אנא המתן בעת הורדת גרסה חדשה...</span>
@@ -75,7 +75,15 @@
 
 					<div
 						class="menu"
-						*ngIf="ShowOptions === true && Loading === false && !isB2BAgent && !isBIUser && (_likut.isLikutAppActive$ | async) === false && (_update.swVersionState$ | async) === 'noNewVersion'"
+						*ngIf="
+							ShowOptions &&
+							Loading === false &&
+							!isB2BAgent &&
+							!isBIUser &&
+							(_likut.isLikutAppActive$ | async) === false &&
+							(_truck.isTruckLoadingAppActive$ | async) === false &&
+							(_update.swVersionState$ | async) === 'noNewVersion'
+						"
 					>
 						<div class="menu__item" *ngIf="Admin !== 'simple' && Admin !== 'Catalog'" (click)="MoveToDohot()">
 							<img src="/assets/images/reports.svg" alt="mobility" />
@@ -89,7 +97,15 @@
 
 					<div
 						class="menu"
-						*ngIf="ShowOptions === true && Loading === false && isB2BAgent && !isBIUser && (_likut.isLikutAppActive$ | async) === false && (_update.swVersionState$ | async) === 'noNewVersion'"
+						*ngIf="
+							ShowOptions &&
+							Loading === false &&
+							isB2BAgent &&
+							!isBIUser &&
+							(_likut.isLikutAppActive$ | async) === false &&
+							(_truck.isTruckLoadingAppActive$ | async) === false &&
+							(_update.swVersionState$ | async) === 'noNewVersion'
+						"
 					>
 						<div class="menu__item" *ngIf="_ss.CustomerInformation.B2BOptions === '2' && !isB2BAgentNoPricesAndNoParameters" (click)="MoveToDohot('b2b')">
 							<img src="/assets/images/reports.svg" alt="mobility" />
@@ -107,7 +123,13 @@
 
 					<div
 						class="menu justify-align-center gap"
-						*ngIf="ShowOptions === true && Loading === false && (_likut.isLikutAppActive$ | async) === true && (_update.swVersionState$ | async) === 'noNewVersion'"
+						*ngIf="
+							ShowOptions &&
+							Loading === false &&
+							(_likut.isLikutAppActive$ | async) &&
+							(_truck.isTruckLoadingAppActive$ | async) === false &&
+							(_update.swVersionState$ | async) === 'noNewVersion'
+						"
 						style="flex-wrap: wrap"
 					>
 						<ng-container *ngIf="_likut.isLikutManager">
@@ -148,7 +170,57 @@
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.homeScreenCollection }}</div>
 						</div>
 					</div>
-					<div class="menu justify-align-center gap" *ngIf="ShowOptions === true && Loading === false && isBIUser && (_update.swVersionState$ | async) === 'noNewVersion'" style="flex-wrap: wrap">
+					<div
+						class="menu justify-align-center gap"
+						*ngIf="
+							ShowOptions &&
+							Loading === false &&
+							(_truck.isTruckLoadingAppActive$ | async) &&
+							(_likut.isLikutAppActive$ | async) === false &&
+							(_update.swVersionState$ | async) === 'noNewVersion'
+						"
+						style="flex-wrap: wrap"
+					>
+						<!-- <ng-container *ngIf="_likut.isLikutManager">
+							<div class="menu__item no-margin" *ngIf="_likut.canSeeManageOrder" (click)="_router.navigate(['likut', 'manage'])">
+								<img src="/assets/images/reports.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageLikutReportTitle }}</div>
+							</div>
+
+							<div class="menu__item no-margin" *ngIf="_likut.canSeeManageCertainStatuses" (click)="_router.navigate(['likut', 'manage-part'])">
+								<img src="/assets/images/reports.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageCertainStatusReportTitle }}</div>
+							</div>
+							<div class="menu__item no-margin" *ngIf="_likut.canSeeManageNotFulfilled" (click)="_router.navigate(['likut', 'manage-not-fulfilled'])">
+								<img src="/assets/images/reports.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageNotFulfilled }}</div>
+							</div>
+						</ng-container> -->
+						<!-- <div
+							class="menu__item no-margin"
+							*ngIf="(_likut.isLikutManager || _likut.isCheckerAgentAndCanEdit) && _likut.canSeeManageAndAssignLikut"
+							(click)="_router.navigate(['likut', 'manage-assignment'])"
+						>
+							<img src="/assets/images/reports.svg" alt="mobility" />
+							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.likutAssignment }}</div>
+						</div> -->
+						<!-- <ng-container *ngIf="_likut.isLikutManager">
+							<div class="menu__item no-margin" *ngIf="_likut.canSeeDashboard" (click)="_router.navigate(['mobilitydashbord-likut'])">
+								<img src="/assets/images/reports.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.dashboard }}</div>
+							</div>
+							<div class="menu__item no-margin" *ngIf="_likut.canSeeNoStatus" (click)="_router.navigate(['likut', 'manage-no-status'])">
+								<img src="/assets/images/reports.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageNoStatus }}</div>
+							</div>
+						</ng-container> -->
+						<div class="menu__item no-margin" *ngIf="!_truck.isTruckLoadingManager" (click)="_router.navigate(['truck-loading', 'clients'])">
+							<img src="/assets/images/customers.svg" alt="mobility" />
+							<div class="menu__item-text menu__item-text-higher-line-height">{{ _truck.text.homeScreenLoading }}</div>
+						</div>
+					</div>
+
+					<div class="menu justify-align-center gap" *ngIf="ShowOptions && Loading === false && isBIUser && (_update.swVersionState$ | async) === 'noNewVersion'" style="flex-wrap: wrap">
 						<div class="menu__item no-margin" *ngFor="let report of _ss.biUserAvailableReports; index as i" (click)="_router.navigate(['dynamic-report', 'report' + report.ID])">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ report.Name }}</div>
@@ -163,9 +235,9 @@
 							{{ (Admin === 'true' ? 'Remove' : 'Make') + ' Admin' }}
 						</button>
 						<mat-form-field appearance="fill">
-							<mat-label>LIKUT</mat-label>
-							<mat-select (selectionChange)="makeMelaketAndReload($event)">
-								<mat-option *ngFor="let likut of LIKUT_ADMIN_TYPES" [value]="likut">{{ likut }}</mat-option>
+							<mat-label>Change Admin In Localstorage</mat-label>
+							<mat-select (selectionChange)="changeAdminAndReload($event)">
+								<mat-option *ngFor="let likut of adminTypes" [value]="likut">{{ likut }}</mat-option>
 							</mat-select>
 						</mat-form-field>
 						<button mat-flat-button (click)="deleteAndReload()">Delete localStorage and refresh</button>
@@ -180,28 +252,7 @@
 	</div>
 
 	<!-- markup for popup -->
-	<!-- <div class="popup" *ngIf="UpdateSystem === true">
-    <div class="overlay"></div>
-    <div class="order-cart__popup popup__content">
-      <div class="popup__close" (click)="NoUpdate()"></div>
-      <div class="order-cart__popup-image image">
-        <img src="/assets/images/basket/cancel-icon.gif" alt="photo">
-      </div>
-      <h2 class="order-cart__popup-title"> ברצונך לעדכן נתונים ?</h2>
-      <div class="order-cart__popup-block row">
-        <button class="order-cart__popup-button order-cart__popup-button_send" (click)="NoUpdate()">
-          לא, חזור
-        </button>
-        <button class="order-cart__popup-button" (click)="YesUpdate()">
-          כן, עדכן
-        </button>
-      </div>
-    </div>
-  </div> -->
-	<!-- end markup for popup -->
-
-	<!-- markup for popup -->
-	<div class="popup" *ngIf="DisconnectPop === true && LoggoutPop === false">
+	<div class="popup" *ngIf="DisconnectPop && LoggoutPop === false">
 		<div class="overlay"></div>
 		<div class="order-cart__popup popup__content">
 			<div class="popup__close" (click)="NoDisconnect()"></div>
@@ -217,7 +268,7 @@
 		</div>
 	</div>
 
-	<div class="popup" *ngIf="LoggoutPop === true">
+	<div class="popup" *ngIf="LoggoutPop">
 		<div class="overlay"></div>
 		<div class="order-cart__popup popup__content">
 			<div class="order-cart__popup-image image">
@@ -228,7 +279,7 @@
 	<!-- end markup for popup -->
 
 	<!-- markup for popup -->
-	<div class="popup" *ngIf="HasMultiplleCompanysPop === true">
+	<div class="popup" *ngIf="HasMultiplleCompanysPop">
 		<div class="overlay"></div>
 		<div class="order-cart__popup popup__content">
 			<div class="popup__close" (click)="NoChoose()"></div>
@@ -380,7 +431,7 @@
 <!-- end markup for logout popup -->
 
 <!-- markup for logout popup -->
-<div class="popup" *ngIf="DisCode === true">
+<div class="popup" *ngIf="DisCode">
 	<div class="overlay"></div>
 	<div class="popup__content popup__content_logout">
 		<div class="popup__close" (click)="DisCode = false"></div>
@@ -400,7 +451,7 @@
 <!-- end markup for logout popup -->
 
 <!-- markup for logout popup -->
-<div class="popup" *ngIf="Doh === true">
+<div class="popup" *ngIf="Doh">
 	<div class="overlay"></div>
 	<div class="popup__content popup__content_logout">
 		<div class="popup__close" (click)="Doh = false"></div>
@@ -414,7 +465,7 @@
 <!-- end markup for logout popup -->
 
 <!-- ========================= -->
-<div class="popup" *ngIf="Privacy === true" style="z-index: 1999">
+<div class="popup" *ngIf="Privacy" style="z-index: 1999">
 	<div class="overlay"></div>
 	<div class="product-detail-add__popup popup__content">
 		<!-- <div

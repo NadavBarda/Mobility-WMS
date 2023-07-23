@@ -10,6 +10,7 @@ import { environment } from 'src/environments/environment';
 import { LikutService, LIKUT_ADMIN_TYPES } from 'src/app/services/likut.service';
 import { MatSelectChange } from '@angular/material/select';
 import { AdminTypes } from 'src/app/Interfaces/users';
+import { TruckLoadingService, TRUCK_LOADING_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 
 @Component({
 	selector: 'app-home',
@@ -18,7 +19,14 @@ import { AdminTypes } from 'src/app/Interfaces/users';
 })
 //, OnDestroy
 export class HomeComponent extends BaseComponent implements OnInit {
-	constructor(private _fb: FormBuilder, protected _update: NgUpdateService, protected _router: Router, protected _online: OnlineStatusService, protected _likut: LikutService) {
+	constructor(
+		private _fb: FormBuilder,
+		protected _update: NgUpdateService,
+		protected _router: Router,
+		protected _online: OnlineStatusService,
+		protected _likut: LikutService,
+		protected _truck: TruckLoadingService,
+	) {
 		super();
 	}
 
@@ -56,7 +64,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	Date;
 	DateUpdate = new Date();
 
-	LIKUT_ADMIN_TYPES = LIKUT_ADMIN_TYPES;
+	adminTypes = [...TRUCK_LOADING_ADMIN_TYPES, ...LIKUT_ADMIN_TYPES];
 
 	UpdateSystem = false;
 
@@ -438,7 +446,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		location.reload();
 	}
 
-	makeMelaketAndReload(event: MatSelectChange) {
+	changeAdminAndReload(event: MatSelectChange) {
 		const { value } = event;
 
 		localStorage.setItem('Admin', value);
@@ -805,7 +813,9 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	}
 
 	numberOfTimesPressed = 0;
-	handleSecretDisconnect() {
+	handleSecretDisconnect(e: MouseEvent | TouchEvent | PointerEvent) {
+		return;
+		if (e instanceof TouchEvent || e instanceof PointerEvent) return;
 		if (this.numberOfTimesPressed < 12) {
 			this.numberOfTimesPressed++;
 		} else {
