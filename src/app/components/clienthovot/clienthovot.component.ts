@@ -348,7 +348,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		// const to = CustEMail || CustEmail;
 
 		const to =
-			this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('2') && this.emailRadios.value === 'client' && this.emailInput.valid
+			this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('2') && this.emailRadios.value === 'user' && this.emailInput.valid
 				? this.emailInput.value
 				: CustEMail || CustEmail;
 
@@ -369,6 +369,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 			replyTo,
 			to,
 			UserName: this._ss.UserNameConnected,
+			company: this._ss.CompanyNum,
 			debtArray: arrToMap.map(debt => ({
 				DebtDocNum: debt.DebtDocNum,
 				DebtDocOpenToPay: returnWithCurrency(debt.DebtDocOpenToPay),
@@ -418,7 +419,6 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 			this._receipts.emailForReceipt = value;
 			this._receipts.shouldOpenEmailPopup$.next(false);
 			this._receipts.emailOkToContinue$.next(true);
-			console.log('object');
 			return;
 		}
 		this.createPdfInServer();

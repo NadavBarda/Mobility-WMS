@@ -66,10 +66,10 @@
 					<div class="title" *ngIf="ShowOptions === false">מוריד נתונים...</div>
 					<div class="title" *ngIf="Loading === true">אנא המתן בזמן טעינה...</div>
 					<ng-container *ngIf="_update.swVersionState$ | async as updateState">
-						<div class="title" *ngIf="updateState !== 'noNewVersion'">
-							<span *ngSwitchCase="updateState === 'updating'">אנא המתן בעת הורדת גרסה חדשה...</span>
-							<span *ngSwitchCase="updateState === 'updateSuccessful'">גרסה חדשה הותקנה! אנא המתן בעת טעינת נתונים...</span>
-							<span *ngSwitchCase="updateState === 'updateFailed'">קרתה תקלה בעת עדכון נתונים. נסו למחוק את האפליקציה ולנסות שנית. אם התקלה ממשיכה, אנא צרו קשר עם חברת מוביליטי.</span>
+						<div class="title" *ngIf="updateState !== 'noNewVersion'" [ngSwitch]="updateState">
+							<span *ngSwitchCase="'updating'">אנא המתן בעת הורדת גרסה חדשה...</span>
+							<span *ngSwitchCase="'updateSuccessful'">גרסה חדשה הותקנה! אנא המתן בעת טעינת נתונים...</span>
+							<span *ngSwitchCase="'updateFailed'">קרתה תקלה בעת עדכון נתונים. נסו למחוק את האפליקציה ולנסות שנית. אם התקלה ממשיכה, אנא צרו קשר עם חברת מוביליטי.</span>
 						</div>
 					</ng-container>
 
