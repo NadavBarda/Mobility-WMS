@@ -46,8 +46,8 @@ export class MismachimComponent implements OnInit, AfterViewInit {
 					alert('אירעה שגיאה בקבלת תעודות ללקוח');
 					return;
 				}
-
-				this._mismachim.allMismachimClient = res.recordset;
+				//TODO Most indexes already sort by dtorder desc. Check if some others don't
+				this._mismachim.allMismachimClient = res.recordset.sort((a, b) => new Date(b.dtorder).getTime() - new Date(a.dtorder).getTime());
 
 				this._mismachim.allMismachimClient$.next(this._mismachim.allMismachimClient);
 

@@ -54,9 +54,7 @@
 					</div>
 					<div class="client-order__item-row row">
 						<span class="client-order__item-title">תאריך:</span>
-						<span class="client-order__item-text client-order__item-text_bold" dir="rtl"
-							>{{ aodc.dtorder.toString().slice(8, 10) }}-{{ aodc.dtorder.toString().slice(5, 7) }}-{{ aodc.dtorder.toString().slice(0, 4) }}</span
-						>
+						<span class="client-order__item-text client-order__item-text_bold" dir="rtl">{{ aodc.dtorder | date : 'dd-MM-yy' : 'GMT' }}</span>
 						<span class="client-order__item-text"></span>
 					</div>
 					<div class="client-order__item-row row">
