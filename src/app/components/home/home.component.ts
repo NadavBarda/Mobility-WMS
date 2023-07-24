@@ -815,17 +815,17 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	numberOfTimesPressed = 0;
 	handleSecretDisconnect(e: MouseEvent | TouchEvent | PointerEvent) {
 		return;
-		if (e instanceof TouchEvent || e instanceof PointerEvent) return;
-		if (this.numberOfTimesPressed < 12) {
-			this.numberOfTimesPressed++;
-		} else {
-			this.LoggoutPop = true;
+		// if (e instanceof TouchEvent || e instanceof PointerEvent) return;
+		// if (this.numberOfTimesPressed < 12) {
+		// 	this.numberOfTimesPressed++;
+		// } else {
+		// 	this.LoggoutPop = true;
 
-			localStorage.clear();
-			setTimeout(() => {
-				window.location.reload();
-			}, 1000);
-		}
+		// 	localStorage.clear();
+		// 	setTimeout(() => {
+		// 		window.location.reload();
+		// 	}, 1000);
+		// }
 	}
 
 	// downloadImage(src,filename){

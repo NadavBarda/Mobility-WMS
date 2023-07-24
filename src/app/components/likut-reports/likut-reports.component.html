@@ -145,7 +145,7 @@
 											<td class="report-table__table-body-quantity" dir="ltr" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ t.LikutDate | date : 'dd/MM/yy' : 'GMT' }}</td>
 											<td class="report-table__table-body-quantity" dir="ltr" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ t.LikutDate | date : 'HH:mm' : 'GMT' }}</td>
 											<td class="report-table__table-body-quantity" style="width: 60px">{{ t.TotalLines }}</td>
-											<td class="report-table__table-body-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ t.LikutStatus | likutText }}</td>
+											<td class="report-table__table-body-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ t.LikutStatus | taskText }}</td>
 
 											<td class="report-table__table-body-quantity" *ngIf="isManageSpecificStatuses || isNoStatus">
 												<mat-checkbox color="primary" [(ngModel)]="checkboxState[t.TeudaNum]"></mat-checkbox>
@@ -224,7 +224,7 @@
 								<form [formGroup]="form" style="width: 150px">
 									<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
 										<mat-select formControlName="Status" multiple>
-											<mat-option *ngFor="let s of statusesToFilter" [value]="s">{{ s | likutText }}</mat-option>
+											<mat-option *ngFor="let s of statusesToFilter" [value]="s">{{ s | taskText }}</mat-option>
 										</mat-select>
 									</mat-form-field>
 								</form>

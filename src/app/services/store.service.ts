@@ -48,6 +48,7 @@ import {
 	TotalAgentPerDay,
 	VisitsPlannedVsUnplanned,
 } from '../Interfaces/SQL-reports-responses';
+import { TruckLoadingMainSQL } from '../Interfaces/truck-loading';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -73,7 +74,7 @@ export class StoreService {
 	OneClientInfoDebt;
 	AllOrdersDetailsClient = null;
 	TeudaNumForSeeTeudaInner;
-	TeudotPerClient;
+	TeudotPerClient: TeudaFromAllTeudot[];
 	EachClientEachOrder;
 	EachClientEachHov;
 
@@ -113,7 +114,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V637.7';
+	VersionNumber = 'V637.8';
 
 	SaveTeudotDohot = null;
 
@@ -321,8 +322,14 @@ export class StoreService {
 		return this.get<AllProducts>(`mobil/user/allproducts/${this.AgentIdConnected}`);
 	}
 
-	getAllProductsWithoutAgent() {
-		return this.get<AllProductsLikut>(`mobil/likut/all-products`);
+	getAllProductsWithoutAgent(mode: 'likut' | 'truckLoading' = 'likut') {
+		let endpoint = `mobil/truck-loading/all-products`;
+
+		if (mode === 'truckLoading') {
+			endpoint = 'mobil/truck-loading/all-products';
+		}
+
+		return this.get<AllProductsLikut>(endpoint);
 	}
 
 	GetAllProductsandpricesnew() {
@@ -1302,6 +1309,20 @@ export class StoreService {
 
 	assignStatusFromNull(TeudaNum: string[]) {
 		return this.patch<LikutFromSql>('mobil/likut/assign-status', { TeudaNum });
+	}
+
+	getAllTruckLoadingTasksForMain(onlyAssigned?: string) {
+		let endpoint = '';
+
+		if (onlyAssigned) {
+			endpoint = 'get-all-assigned-main-as-driver-or-loader/' + onlyAssigned;
+		}
+
+		if (!onlyAssigned) {
+			endpoint = 'get-all-main-as-driver-or-loader';
+		}
+
+		return this.get<TruckLoadingMainSQL>('/mobil/truck-loading/' + endpoint);
 	}
 
 	getBIReport(report: string) {

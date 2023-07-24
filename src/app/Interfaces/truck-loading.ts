@@ -1,0 +1,27 @@
+export interface TruckLoadingMainSQL {
+	DocID: string;
+	DocNum: string;
+	OrderNum: string;
+	LoadDate: string | null;
+	LoadingStatus: string | null;
+	AssignTo: string | null;
+	SignatureString: string | null;
+	PDFfile: string | null;
+	Haluka: string | null;
+	Extra1: string | null;
+	Extra2: string | null;
+	Extra3: string | null;
+	Extra4: string | null;
+	Extra5: string | null;
+	ClientID: string;
+	Comment: string | null;
+	OpenedBy: string | null;
+	RowsNum: string;
+	LoadID: string | null;
+	LikutDate: string | null;
+	ClientName: string | null;
+}
+
+type TruckLoadingSubSQL = {};
+
+export type TruckLoadingDisplay = { teudot: Record<string, TruckLoadingMainSQL>; clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: string };

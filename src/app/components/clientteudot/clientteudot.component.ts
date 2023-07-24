@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
+import { TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
 
 @Component({
 	selector: 'app-clientteudot',
@@ -11,7 +12,7 @@ export class ClientteudotComponent implements OnInit {
 	constructor(public _ss: StoreService, public router: Router) {}
 
 	public AllOrdersDetailsClient = this._ss.AllOrdersDetailsClient;
-	public TeudotPerClient = this._ss.TeudotPerClient;
+	public TeudotPerClient: TeudaFromAllTeudot[] = this._ss.TeudotPerClient;
 	public EachClientEachOrder = [];
 	ForLenghtError;
 	isLoading = this._ss.CustomerInformation?.CustGetInfoWhenEnter === '1';
@@ -46,6 +47,9 @@ export class ClientteudotComponent implements OnInit {
 						}
 						this.isLoading = false;
 						this._ss.TeudotPerClient = this.TeudotPerClient;
+
+						// Currently SQL orders by teudanum
+						this.TeudotPerClient.sort((a, b) => new Date(b.TeudaCreateDate).getTime() - new Date(a.TeudaCreateDate).getTime());
 					},
 					err => {},
 				);

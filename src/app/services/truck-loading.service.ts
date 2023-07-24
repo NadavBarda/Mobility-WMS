@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
+import { TruckLoadingMainSQL } from '../Interfaces/truck-loading';
 // import { LikutStatus } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
@@ -21,7 +22,7 @@ export class TruckLoadingService {
 	constructor(private _ss: StoreService) {
 		this.handleTruckLoadingInit();
 	}
-	truckLoadOpened: any[] = [];
+	truckLoadOpened: TruckLoadingMainSQL[] = [];
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
@@ -135,17 +136,17 @@ export class TruckLoadingService {
 		return val;
 	}
 
-	shouldSeeTextOver(value: string): boolean {
-		switch (value) {
-			case '2':
-			// return this.truckLoadingAdminTypes['melaket'];
-			case '3':
-			// return this.truckLoadingAdminTypes['checker'];
+	// shouldSeeTextOver(value: string): boolean {
+	// 	switch (value) {
+	// 		case '2':
+	// 		// return this.truckLoadingAdminTypes['melaket'];
+	// 		case '3':
+	// 		// return this.truckLoadingAdminTypes['checker'];
 
-			default:
-				return false;
-		}
-	}
+	// 		default:
+	// 			return false;
+	// 	}
+	// }
 
 	refreshAllAdminTypes() {
 		this.updateAdminType();
