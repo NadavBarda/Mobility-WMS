@@ -10,6 +10,7 @@ import { SafeResourceUrl } from '@angular/platform-browser';
 import { LikutService } from 'src/app/services/likut.service';
 import SignaturePad from 'signature_pad';
 import { LikutExclusiveColumns, LikutFinishBody, LikutStatus } from 'src/app/Interfaces/likut';
+import { TextService } from 'src/app/services/text.service';
 
 @Component({
 	selector: 'app-likut-finish',
@@ -17,7 +18,7 @@ import { LikutExclusiveColumns, LikutFinishBody, LikutStatus } from 'src/app/Int
 	styleUrls: ['./likut-finish.component.scss'],
 })
 export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
-	constructor(private _router: Router, private _fb: FormBuilder, public _ss: StoreService, public _online: OnlineStatusService, public _likut: LikutService) {}
+	constructor(private _router: Router, private _fb: FormBuilder, public _ss: StoreService, public _online: OnlineStatusService, public _likut: LikutService, public _text: TextService) {}
 
 	clientName = '';
 
@@ -133,14 +134,14 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		this._ss.patchAfterFinishLikut(body).subscribe({
 			next: res => {
 				if (typeof res === 'string') {
-					alert(this._likut.text.couldntPatch);
+					alert(this._text.store.shared.couldntPatch);
 					return;
 				}
 				this._likut.likutOpened = [];
 				this.orderProcess = true;
 			},
 			error: () => {
-				alert(this._likut.text.couldntPatch);
+				alert(this._text.store.shared.couldntPatch);
 			},
 		});
 	}

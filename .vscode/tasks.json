@@ -16,6 +16,9 @@
             "detail": "ng serve -o",
             "runOptions": {
                 "runOn": "folderOpen"
+            },
+            "presentation": {
+                "clear": true
             }
         },
         {
@@ -53,17 +56,6 @@
             "problemMatcher": [],
             "label": "build & upload",
             "detail": "send new build to test.mobilityltd.net"
-        },
-        {
-            "type": "npm",
-            "script": "start:open",
-            "group": "none",
-            "label": "client",
-            "detail": "ng serve -o",
-            "runOptions": {
-                "runOn": "folderOpen"
-            },
-            "problemMatcher": []
         }
     ]
 }

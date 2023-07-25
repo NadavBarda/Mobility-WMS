@@ -114,7 +114,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V637.8';
+	VersionNumber = 'V637.9';
 
 	SaveTeudotDohot = null;
 
@@ -1322,7 +1322,7 @@ export class StoreService {
 			endpoint = 'get-all-main-as-driver-or-loader';
 		}
 
-		return this.get<TruckLoadingMainSQL>('/mobil/truck-loading/' + endpoint);
+		return this.get<TruckLoadingMainSQL>('mobil/truck-loading/' + endpoint);
 	}
 
 	getBIReport(report: string) {

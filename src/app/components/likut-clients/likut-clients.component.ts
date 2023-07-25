@@ -15,6 +15,7 @@ import { environment } from 'src/environments/environment';
 import responseSample from './likut-response-sample.json';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingDisplay, TruckLoadingMainSQL } from 'src/app/Interfaces/truck-loading';
+import { TextService } from 'src/app/services/text.service';
 
 type LikutDisplay = { teudot: Record<string, LikutFromSql[]>; clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: string };
 
@@ -39,6 +40,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		private _router: Router,
 		public _likut: LikutService,
 		public _truckLoading: TruckLoadingService,
+		public _text: TextService,
 	) {}
 
 	form = this._fb.nonNullable.group({
@@ -65,7 +67,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	totalTasks$ = new BehaviorSubject(0);
 	totalTasksCompleted$ = new BehaviorSubject(0);
 
-	status$ = new BehaviorSubject(this._likut.text.updatingGeneral);
+	status$ = new BehaviorSubject(this._text.store.shared.updatingGeneral);
 	SearchErrorPop = false;
 	OrderTypeList = false;
 	shopFilterPop = false;
@@ -143,7 +145,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			this._likut.refreshAllAdminTypes();
 
 			if (this._likut.isCheckerAgent) {
-				this._likut.text.likutTasks = 'משימות בדיקה';
+				this._text.store.likut.likutTasks = 'משימות בדיקה';
 			}
 			this._likut.likutOpened = [];
 
@@ -213,18 +215,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				localStorage.removeItem('LocalSaveTrucksSent');
 			}
 
-			let updateNearFinish = '';
-			let connectionError = '';
-
-			if (this.isLikut) {
-				updateNearFinish = this._likut.text.updateNearFinish;
-				connectionError = this._likut.text.taskConnectionError;
-			}
-
-			if (this.isTruckLoading) {
-				updateNearFinish = this._truckLoading.text.updateNearFinish;
-				connectionError = this._truckLoading.text.taskConnectionError;
-			}
+			const updateNearFinish = this._text.store.shared.updateNearFinish;
+			const connectionError = this._text.store.shared.taskConnectionError;
 
 			try {
 				await new Promise<void>((resolve, reject) => {
@@ -313,6 +305,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				await this.updateLikut(true);
 			}
 
+			if (this.isTruckLoading) {
+				await this.updateTruckLoadingTasks(true);
+			}
+
 			const root: HTMLElement = document.querySelector(':root');
 			const { MainColorCompany2, MainColor } = this._ss.CustomerInformation;
 			if (this._ss.CompanyNum > 1 && MainColorCompany2 && MainColorCompany2 !== '0') {
@@ -373,7 +369,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	async updateLikut(buildAllClients = false, onlyAssigned = true) {
 		this._ss.closeMenu();
 		await new Promise<void>((resolve, reject) => {
-			this._loading.changeLoadingStatuses({ newMessage: `${this._likut.text.updatingLikut}...` });
+			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.shared.updatingTasks}...` });
 			const queries = {
 				from: 14,
 			} as Parameters<typeof this._ss.getAllTeudotForLikut>[0];
@@ -394,7 +390,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						resolve();
 					},
 					error: () => {
-						alert(this._likut.text.taskConnectionError);
+						alert(this._text.store.shared.taskConnectionError);
 						this._router.navigate(['home'], { replaceUrl: true });
 					},
 				});
@@ -410,7 +406,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	async updateTruckLoadingTasks(buildAllClients = false, onlyAssigned = false) {
 		this._ss.closeMenu();
 		await new Promise<void>((resolve, reject) => {
-			this._loading.changeLoadingStatuses({ newMessage: `${this._truckLoading.text.updatingTasks}...` });
+			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.shared.updatingTasks}...` });
 
 			this._ss
 				.getAllTruckLoadingTasksForMain(onlyAssigned ? this._ss.AgentIdConnected : null)
@@ -426,7 +422,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						resolve();
 					},
 					error: () => {
-						alert(this._likut.text.taskConnectionError);
+						alert(this._text.store.shared.taskConnectionError);
 						this._router.navigate(['home'], { replaceUrl: true });
 					},
 				});
@@ -695,7 +691,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 			if (!Array.isArray(likutResponse)) {
 				this._alert.customAlert([
-					{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._likut.text.alreadyOpenedByMsg} ${likutResponse}`, MsgType: '1000', Name: '' },
+					{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._text.store.shared.alreadyOpenedByMsg} ${likutResponse}`, MsgType: '1000', Name: '' },
 				]);
 				return;
 			}
@@ -706,7 +702,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		} catch (error) {
 			console.log(error);
 			this._likut.likutOpened = [];
-			alert(this._likut.text.taskConnectionError);
+			alert(this._text.store.shared.taskConnectionError);
 		}
 	}
 

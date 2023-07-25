@@ -12,6 +12,7 @@ import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { AlertService } from 'src/app/services/alert.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { StoreService } from 'src/app/services/store.service';
+import { TextService } from 'src/app/services/text.service';
 import { environment } from 'src/environments/environment';
 
 type ProductDisplay = { product: AllProducts; likut: LikutFromSql & { opened?: boolean } } & { matchesSearch?: boolean };
@@ -31,6 +32,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		private _alert: AlertService,
 		private _snackbar: MatSnackBar,
 		private _change: ChangeDetectorRef,
+		public _text: TextService,
 	) {}
 
 	productSearch = new FormControl('', { nonNullable: true });
@@ -93,7 +95,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			localStorage.setItem('Updating', 'true');
 
 			localStorage.removeItem('refresh');
-			alert(this._likut.text.missingStoredData);
+			alert(this._text.store.shared.missingStoredData);
 			this._router.navigate(['home'], { replaceUrl: true });
 		}
 
@@ -367,7 +369,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		const uncheckedItem = Object.entries(this.checkboxState).find(([productid, state]) => !state);
 
 		if (uncheckedItem || !Object.entries(this.checkboxState).length || Object.entries(this.checkboxState).length !== this._likut.likutOpened.length) {
-			alert(this._likut.text.cantFinishCheckAlert);
+			alert(this._text.store.likut.cantFinishCheckAlert);
 			if (uncheckedItem) {
 				this.virtualScroll.scrollToIndex(this.productDisplay$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0]));
 			}
@@ -398,7 +400,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				}
 
 				if (!('BarcodeDetector' in window)) {
-					alert(this._likut.text.barcodeError.unsupported);
+					alert(this._text.store.shared.barcodeError.unsupported);
 					throw new Error();
 				}
 
@@ -430,7 +432,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					const barcodeFormatsDetect = new window['BarcodeDetector']({ formats });
 
 					if (!barcodeFormatsDetect) {
-						alert(this._likut.text.barcodeError.unsupported);
+						alert(this._text.store.shared.barcodeError.unsupported);
 						return;
 					}
 
@@ -467,7 +469,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				})
 				.catch(() => {
 					this.supportsVideo = false;
-					alert(this._likut.text.barcodeError.needsCameraAccess);
+					alert(this._text.store.shared.barcodeError.needsCameraAccess);
 					this.handleBarcodePopupClose();
 				});
 		}, 0);
@@ -495,11 +497,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		try {
 			await this.handleChangeStatus();
 
-			this._alert.customAlert([{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._likut.text.processSuccessful[0]}`, MsgType: '1000', Name: '' }]);
+			this._alert.customAlert([
+				{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._text.store.shared.processSuccessful[0]}`, MsgType: '1000', Name: '' },
+			]);
 			this.isCheckerReturnPopupOpen$.next(false);
 			this.handleMelaketGoBack();
 		} catch (error) {
-			alert(this._likut.text.couldntPatch);
+			alert(this._text.store.shared.couldntPatch);
 		}
 	}
 
@@ -516,7 +520,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				return;
 			}
 		} catch (error) {
-			alert(this._likut.text.taskConnectionError);
+			alert(this._text.store.shared.taskConnectionError);
 		}
 	}
 
@@ -613,7 +617,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		this._snackbar.open(`${this._likut.text.barcodeNotFound[0]} ${productBarcode} ${this._likut.text.barcodeNotFound[1]}`, undefined, {
+		this._snackbar.open(`${this._text.store.shared.barcodeNotFound[0]} ${productBarcode} ${this._text.store.shared.barcodeNotFound[1]}`, undefined, {
 			duration: 3000,
 			direction: 'rtl',
 			panelClass: ['snack-bar'],
