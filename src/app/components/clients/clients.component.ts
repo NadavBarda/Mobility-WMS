@@ -2151,7 +2151,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
 			this.Teuda();
 		} else {
-			if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder + (+this._ss.OneClientInfo.AddObligo || 0) < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
+			if (
+				this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder + (+this._ss.OneClientInfo.AddObligo || 0) < this._ss.OneClientInfo.CMC ||
+				this._ss.OneClientInfo.BCO === 0
+			) {
 				this.Teuda();
 			} else {
 				if (this._ss.OneClientInfo.BCO === 1 && !this.blockBeforeSendTeudaIfObligoWarning) {
@@ -2644,7 +2647,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
 			this.TeudaOne();
 		} else {
-			if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder + (+this._ss.OneClientInfo.AddObligo || 0) < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
+			if (
+				this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder + (+this._ss.OneClientInfo.AddObligo || 0) < this._ss.OneClientInfo.CMC ||
+				this._ss.OneClientInfo.BCO === 0
+			) {
 				this.TeudaOne();
 			} else {
 				if (this._ss.OneClientInfo.BCO === 1) {
@@ -3470,6 +3476,53 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							},
 						});
 				});
+			}
+
+			if (this._receipts.sendAllOpenReceiptsOnMorningDBUpdate) {
+				this.Status = 'שולח קבלות פתוחות';
+
+				const ls = localStorage['receiptsToSend'];
+				if (ls) {
+					this._receipts.receiptsWaitingToBeSent = JSON.parse(decompress(ls));
+
+					for (const rcpt of this._receipts.receiptsWaitingToBeSent) {
+						const rcptWithoutName = { ...rcpt };
+
+						delete rcptWithoutName.Client_Name;
+
+						try {
+							await new Promise<void>((resolve, reject) => {
+								this._receipts.postNewReceipt(rcptWithoutName).subscribe({
+									next: res => {
+										resolve();
+									},
+									error: http => {
+										if (http.error.msg === 'duplicate docnum detected') {
+											return resolve();
+										}
+
+										reject();
+									},
+								});
+							});
+
+							rcpt.failed = false;
+
+							this._receipts.receiptsWaitingToBeSent = this._receipts.receiptsWaitingToBeSent.filter(rcp => rcp.DocNum !== rcpt.DocNum);
+
+							if (this._receipts.receiptsWaitingToBeSent.length) {
+								const ls = compress(JSON.stringify(this._receipts.receiptsWaitingToBeSent));
+
+								localStorage['receiptsToSend'] = ls;
+							} else {
+								localStorage.removeItem('receiptsToSend');
+								this._receipts.chequesArray = [];
+							}
+						} catch (err) {
+							rcpt.failed = true;
+						}
+					}
+				}
 			}
 			this.Status = 'מייד מסיימים...';
 			setTimeout(() => {

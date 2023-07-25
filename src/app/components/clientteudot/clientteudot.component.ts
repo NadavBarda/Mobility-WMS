@@ -65,6 +65,7 @@ export class ClientteudotComponent implements OnInit {
 					}
 				}
 				this._ss.TeudotPerClient = this.TeudotPerClient;
+				this.TeudotPerClient.sort((a, b) => new Date(b.TeudaCreateDate).getTime() - new Date(a.TeudaCreateDate).getTime());
 			}
 		}
 	}

@@ -36,6 +36,7 @@ export class ReceiptsService {
 	adminCanDeleteAndEditReceipt = false;
 	needsAtLeastOneHovCheckedToProduceReceipt = false;
 	canProvideEmail = false;
+	sendAllOpenReceiptsOnMorningDBUpdate = false;
 
 	emailForReceipt: null | string = null;
 
@@ -45,14 +46,15 @@ export class ReceiptsService {
 	constructor(private _http: HttpClient, private _ss: StoreService) {}
 
 	refreshReceiptsParameters() {
-		if (!this._ss.CustomerInformation) return;
-		this.hasReceipts =
-			this._ss.CustomerInformation.CanProduceReceipt &&
-			(this._ss.CustomerInformation.CanProduceReceipt === '1' || this._ss.CustomerInformation.CanProduceReceipt === '2' || this._ss.CustomerInformation.CanProduceReceipt.includes('1'));
+		if (!this._ss.CustomerInformation?.CanProduceReceipt) return;
 
-		this.adminCanDeleteAndEditReceipt = this.hasReceipts && (this._ss.CustomerInformation.CanProduceReceipt === '2' || this._ss.CustomerInformation.CanProduceReceipt.includes('2'));
-		this.needsAtLeastOneHovCheckedToProduceReceipt = this.hasReceipts && this._ss.CustomerInformation.CanProduceReceipt.includes('3');
-		this.canProvideEmail = this.hasReceipts && this._ss.CustomerInformation.CanProduceReceipt.includes('3');
+		const produceReceiptParameter = this._ss.CustomerInformation.CanProduceReceipt.split('_');
+
+		this.hasReceipts = produceReceiptParameter.includes('1');
+		this.adminCanDeleteAndEditReceipt = this.hasReceipts && produceReceiptParameter.includes('2');
+		this.needsAtLeastOneHovCheckedToProduceReceipt = this.hasReceipts && produceReceiptParameter.includes('3');
+		this.canProvideEmail = this.hasReceipts && produceReceiptParameter.includes('4');
+		this.sendAllOpenReceiptsOnMorningDBUpdate = this.hasReceipts && produceReceiptParameter.includes('5');
 	}
 
 	getAllReceipts(options) {

@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
-import { TruckLoadingMainSQL } from '../Interfaces/truck-loading';
+import { TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingSubSQL } from '../Interfaces/truck-loading';
 // import { LikutStatus } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
+import { TextService } from './text.service';
 
 export const TRUCK_LOADING_ADMIN_TYPES = ['maamis', 'nahag', 'nahagmaamis', 'loadingmanager'] as const;
 
@@ -19,10 +20,11 @@ const userAdminToValue = {
 	providedIn: 'root',
 })
 export class TruckLoadingService {
-	constructor(private _ss: StoreService) {
+	constructor(private _ss: StoreService, private _text: TextService) {
 		this.handleTruckLoadingInit();
 	}
-	truckLoadOpened: TruckLoadingMainSQL[] = [];
+
+	truckLoadOpened: { sub: TruckLoadingSubSQL[]; task: TruckLoadingDisplay[] } = { sub: [], task: [] };
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
@@ -30,6 +32,18 @@ export class TruckLoadingService {
 		p[c] = false;
 		return p;
 	}, {} as Record<typeof TRUCK_LOADING_ADMIN_TYPES[number], boolean>);
+
+	uniqueText = {
+		homeScreenAction: 'התחל העמסה',
+		mainTasks: `משימות העמסה`,
+		teudaName: `תעודת העמסה`,
+		name: {
+			'1': 'שם מעמיס',
+			'2': 'שם הנהג',
+			'3': 'שם מנהל',
+		},
+		backToTasks: `חזור למשימות`,
+	};
 
 	isTruckLoadingAppActive$ = new BehaviorSubject(false);
 
@@ -46,67 +60,6 @@ export class TruckLoadingService {
 	get isTruckLoadingManager() {
 		return this.truckAdminState(userAdminToValue.isTruckLoadingManager);
 	}
-
-	text = {
-		updatingTasks: `מעדכן משימות`,
-		homeScreenLoading: 'התחל העמסה',
-		date: '',
-		updatingGeneral: 'טוען אנא המתן...',
-		search: 'חיפוש',
-		truckTasks: `משימות העמסה`,
-		totalTeudot: 'תעודות',
-		totalRow: 'שורות',
-		notFound: ['אופס, לא מצאנו את מה שחיפשתם', 'כדאי לבדוק איות או לנסות לחפש לפי פרמטר אחר'],
-		reports: 'דוחות',
-		updateTasks: `עדכן משימות`,
-		alreadyOpenedByMsg: `משימה זו כבר נפתחה ע"י סוכן `,
-		updateNearFinish: 'כבר מסיימים...',
-		taskConnectionError: `ישנה תקלה בשרת, לא ניתן לראות משימות`,
-		missingStoredData: 'לא נמצאו פריטים, יש צורך בעדכון נתונים',
-		teudaName: `תעודת העמסה`,
-		teudaNum: `אסמכתא`,
-		ordered: `הוזמן`,
-		// quantityUpdateTitle: `עדכון כמות לפריט`,
-		// quantityOrdered: { '0': `יחידות שהוזמנו`, '0-2': 'אריזות שהוזמנו', '1': 'כמות שהוזמנה', '2': 'כמות שהוזמנה' },
-		// quantityCollected: { '0': `יחידות שלוקטו`, '0-2': 'אריזות שלוקטו', '1': 'כמות שלוקטה', '2': 'כמות שלוקטה' },
-		showingNumberOfProducts: ['מציג', 'מוצרים'],
-		totalProducts: 'סה"כ פריטים',
-		totalQuantity: 'סה"כ כמות',
-		goBack: 'חזרה',
-		barcodeError: {
-			unsupported: 'קורא ברקוד אינו נתמך במכשיר זה',
-			needsCameraAccess: 'יש לאפשר גישה למצלמה כדי להפעיל סורק ברקוד',
-		},
-		name: {
-			'1': 'שם מעמיס',
-			'2': 'שם הנג',
-			'3': 'שם מנהל',
-		},
-		signature: 'חתימה',
-		remarks: 'הערות',
-		send: 'שלח',
-		save: 'שמור',
-		couldntPatch: `ישנה תקלה בשרת, לא ניתן לעדכן משימה`,
-		backToTasks: `חזור למשימות`,
-		processSuccessful: ['בוצע בהצלחה!', 'משימה עודכנה בהצלחה'],
-		// returnLikutTask: 'החזרה לליקוט',
-		// returnLikutTaskConfirmation: 'האם להחזיר לליקוט משימה זו?',
-		confirmReturnLikut: 'החזר',
-		declineReturnLikut: 'בטל',
-		homepage: 'דף הבית',
-		// manageLikutReportTitle: 'היסטוריה הזמנות ליקוט',
-		// manageCertainStatusReportTitle: 'הזמנות לטיפול',
-		// manageNotFulfilled: 'לא לוקט',
-		// manageLikutReportTableHeaders: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר', 'בחר מלקט'],
-		// changeStatusConfirmation: 'האם הנך בטוח שתרצה לשנות סטטוס לתעודות אלה?',
-		// noStatusChecked: 'לא סומנו תעודות',
-		// likutUpdatedSuccess: 'משימות ליקוט עודכנו בהצלחה',
-		barcodeNotFound: ['ברקוד מוצר ', ' לא נמצא.'],
-		// likutAssignment: 'שיוך ליקוטים',
-		// dashboard: 'תמונת מצב',
-		// manageNoStatus: 'הזמנות לליקוט',
-		// cantFinishCheckAlert: 'לא כל הפריטים סומנו, אין אפשרות לסיים את הבדיקה',
-	};
 
 	private updateAdminType() {
 		this.Admin ??= localStorage.getItem('Admin') as AdminTypes;
@@ -136,18 +89,6 @@ export class TruckLoadingService {
 		return val;
 	}
 
-	// shouldSeeTextOver(value: string): boolean {
-	// 	switch (value) {
-	// 		case '2':
-	// 		// return this.truckLoadingAdminTypes['melaket'];
-	// 		case '3':
-	// 		// return this.truckLoadingAdminTypes['checker'];
-
-	// 		default:
-	// 			return false;
-	// 	}
-	// }
-
 	refreshAllAdminTypes() {
 		this.updateAdminType();
 	}
@@ -166,5 +107,12 @@ export class TruckLoadingService {
 	handleTruckLoadingInit() {
 		this.refreshAllAdminTypes();
 		this.handleSetupCanSeeReportsBasedOnCustomerInformation();
+		if (this.isTruckLoadingAppActive$.value) {
+			this.replaceTextForTruckLoading();
+		}
+	}
+
+	private replaceTextForTruckLoading() {
+		this._text.updateTextStore(this.uniqueText);
 	}
 }

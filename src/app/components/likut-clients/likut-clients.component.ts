@@ -14,7 +14,8 @@ import { LikutService } from 'src/app/services/likut.service';
 import { environment } from 'src/environments/environment';
 import responseSample from './likut-response-sample.json';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
-import { TruckLoadingDisplay, TruckLoadingMainSQL } from 'src/app/Interfaces/truck-loading';
+import { TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
+import { TextService } from 'src/app/services/text.service';
 
 type LikutDisplay = { teudot: Record<string, LikutFromSql[]>; clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: string };
 
@@ -39,6 +40,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		private _router: Router,
 		public _likut: LikutService,
 		public _truckLoading: TruckLoadingService,
+		public _text: TextService,
 	) {}
 
 	form = this._fb.nonNullable.group({
@@ -65,7 +67,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	totalTasks$ = new BehaviorSubject(0);
 	totalTasksCompleted$ = new BehaviorSubject(0);
 
-	status$ = new BehaviorSubject(this._likut.text.updatingGeneral);
+	status$ = new BehaviorSubject(this._text.store.updatingGeneral);
 	SearchErrorPop = false;
 	OrderTypeList = false;
 	shopFilterPop = false;
@@ -143,7 +145,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			this._likut.refreshAllAdminTypes();
 
 			if (this._likut.isCheckerAgent) {
-				this._likut.text.likutTasks = 'משימות בדיקה';
+				this._text.store.mainTasks = 'משימות בדיקה';
 			}
 			this._likut.likutOpened = [];
 
@@ -213,18 +215,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				localStorage.removeItem('LocalSaveTrucksSent');
 			}
 
-			let updateNearFinish = '';
-			let connectionError = '';
-
-			if (this.isLikut) {
-				updateNearFinish = this._likut.text.updateNearFinish;
-				connectionError = this._likut.text.taskConnectionError;
-			}
-
-			if (this.isTruckLoading) {
-				updateNearFinish = this._truckLoading.text.updateNearFinish;
-				connectionError = this._truckLoading.text.taskConnectionError;
-			}
+			const updateNearFinish = this._text.store.updateNearFinish;
+			const connectionError = this._text.store.taskConnectionError;
 
 			try {
 				await new Promise<void>((resolve, reject) => {
@@ -313,6 +305,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				await this.updateLikut(true);
 			}
 
+			if (this.isTruckLoading) {
+				await this.updateTruckLoadingTasks(true);
+			}
+
 			const root: HTMLElement = document.querySelector(':root');
 			const { MainColorCompany2, MainColor } = this._ss.CustomerInformation;
 			if (this._ss.CompanyNum > 1 && MainColorCompany2 && MainColorCompany2 !== '0') {
@@ -370,10 +366,19 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		);
 	}
 
+	handleUpdateTasks() {
+		if (this.isTruckLoading) {
+			this.updateTruckLoadingTasks();
+			return;
+		}
+
+		this.updateLikut();
+	}
+
 	async updateLikut(buildAllClients = false, onlyAssigned = true) {
 		this._ss.closeMenu();
 		await new Promise<void>((resolve, reject) => {
-			this._loading.changeLoadingStatuses({ newMessage: `${this._likut.text.updatingLikut}...` });
+			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 			const queries = {
 				from: 14,
 			} as Parameters<typeof this._ss.getAllTeudotForLikut>[0];
@@ -394,7 +399,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						resolve();
 					},
 					error: () => {
-						alert(this._likut.text.taskConnectionError);
+						alert(this._text.store.taskConnectionError);
 						this._router.navigate(['home'], { replaceUrl: true });
 					},
 				});
@@ -410,7 +415,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	async updateTruckLoadingTasks(buildAllClients = false, onlyAssigned = false) {
 		this._ss.closeMenu();
 		await new Promise<void>((resolve, reject) => {
-			this._loading.changeLoadingStatuses({ newMessage: `${this._truckLoading.text.updatingTasks}...` });
+			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 
 			this._ss
 				.getAllTruckLoadingTasksForMain(onlyAssigned ? this._ss.AgentIdConnected : null)
@@ -426,7 +431,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						resolve();
 					},
 					error: () => {
-						alert(this._likut.text.taskConnectionError);
+						alert(this._text.store.taskConnectionError);
 						this._router.navigate(['home'], { replaceUrl: true });
 					},
 				});
@@ -452,6 +457,56 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				return p;
 			}, {}),
 		);
+	}
+
+	async checkIfTruckTaskCompleted(task: TruckLoadingDisplay) {
+		const docnumArray = Object.keys(task.teudot);
+		return await new Promise<false | string[]>((resolve, reject) => {
+			this._ss
+				.getOneMainTruckLoadingTask({ docnums: docnumArray })
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						console.log(res);
+						if (typeof res === 'string') {
+							return reject(res);
+						}
+
+						const isAlreadyOpen = res.recordset.find(task => task.OpenedBy && task.OpenedBy !== '0' && task.OpenedBy !== this._ss.AgentIdConnected);
+
+						if (isAlreadyOpen) {
+							return resolve(false);
+						}
+
+						resolve(docnumArray);
+					},
+					error: err => {
+						console.log(err);
+						reject();
+					},
+				});
+		});
+	}
+
+	async getOneTruckTaskFromLoadingSub(docnums: string[]) {
+		return await new Promise<TruckLoadingSubSQL[]>((resolve, reject) => {
+			this._ss
+				.getOneSubTruckLoadingTask({ docnums })
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') {
+							return reject();
+						}
+
+						resolve(res.recordset);
+					},
+					error: err => {
+						console.log(err);
+						reject();
+					},
+				});
+		});
 	}
 
 	async checkIfCompleted(likut: LikutDisplay): Promise<string | LikutFromSql[]> {
@@ -498,6 +553,25 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const teudaNums = Object.keys(likut.teudot);
 			this._ss
 				.patchTeudaForLikut({ TeudaNum: teudaNums, OpenedBy: this._ss.AgentIdConnected })
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') {
+							return reject();
+						}
+						resolve();
+					},
+					error: () => {
+						reject();
+					},
+				});
+		});
+	}
+
+	async markTruckLoadingTaskAsOpened(DocNum: string[]): Promise<void> {
+		return await new Promise((resolve, reject) => {
+			this._ss
+				.markTaskAsOpenedByAgent({ DocNum, OpenedBy: this._ss.AgentIdConnected })
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {
@@ -686,7 +760,18 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	async handleClicked(likut: LikutDisplay) {
+	async handleClicked(task: LikutDisplay | TruckLoadingDisplay, mode: 'likut' | 'truckLoading' = 'likut') {
+		if (mode === 'likut') {
+			if (!this._likut.isLikutAppActive$.value) throw 'Likut app isnt active, did you mean to do this?';
+			this.handleLikutClicked(task as LikutDisplay);
+			return;
+		}
+
+		if (!this._truckLoading.isTruckLoadingAppActive$.value) throw 'TruckLoading app isnt active, did you mean to do this?';
+		this.handleTruckLoadingClicked(task as TruckLoadingDisplay);
+	}
+
+	async handleLikutClicked(likut: LikutDisplay) {
 		if ((likut.status === '2' && this._likut.isMelaketAgent) || (likut.status === '3' && this._likut.isCheckerAgent)) {
 			return;
 		}
@@ -695,7 +780,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 			if (!Array.isArray(likutResponse)) {
 				this._alert.customAlert([
-					{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._likut.text.alreadyOpenedByMsg} ${likutResponse}`, MsgType: '1000', Name: '' },
+					{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._text.store.alreadyOpenedByMsg} ${likutResponse}`, MsgType: '1000', Name: '' },
 				]);
 				return;
 			}
@@ -706,7 +791,33 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		} catch (error) {
 			console.log(error);
 			this._likut.likutOpened = [];
-			alert(this._likut.text.taskConnectionError);
+			alert(this._text.store.taskConnectionError);
+		}
+	}
+
+	async handleTruckLoadingClicked(task: TruckLoadingDisplay) {
+		if (task.status === '1') return;
+
+		try {
+			const truckReponse = await this.checkIfTruckTaskCompleted(task);
+
+			if (truckReponse === false) {
+				this._alert.customAlert([
+					{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._text.store.alreadyOpenedByMsg} ${truckReponse}`, MsgType: '1000', Name: '' },
+				]);
+				return;
+			}
+
+			const truckSub = await this.getOneTruckTaskFromLoadingSub(truckReponse);
+
+			this._truckLoading.truckLoadOpened.sub = truckSub;
+			await this.markTruckLoadingTaskAsOpened(truckReponse);
+
+			this._router.navigate(['truck-loading', 'tasks']);
+		} catch (error) {
+			console.log(error);
+			this._truckLoading.truckLoadOpened.sub = [];
+			alert(this._text.store.taskConnectionError);
 		}
 	}
 

@@ -48,7 +48,7 @@ import {
 	TotalAgentPerDay,
 	VisitsPlannedVsUnplanned,
 } from '../Interfaces/SQL-reports-responses';
-import { TruckLoadingMainSQL } from '../Interfaces/truck-loading';
+import { TruckLoadingMainSQL, TruckLoadingSubSQL } from '../Interfaces/truck-loading';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -114,7 +114,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V637.8';
+	VersionNumber = 'V637.9';
 
 	SaveTeudotDohot = null;
 
@@ -323,7 +323,7 @@ export class StoreService {
 	}
 
 	getAllProductsWithoutAgent(mode: 'likut' | 'truckLoading' = 'likut') {
-		let endpoint = `mobil/truck-loading/all-products`;
+		let endpoint = `mobil/likut/all-products`;
 
 		if (mode === 'truckLoading') {
 			endpoint = 'mobil/truck-loading/all-products';
@@ -1322,7 +1322,27 @@ export class StoreService {
 			endpoint = 'get-all-main-as-driver-or-loader';
 		}
 
-		return this.get<TruckLoadingMainSQL>('/mobil/truck-loading/' + endpoint);
+		return this.get<TruckLoadingMainSQL>('mobil/truck-loading/' + endpoint);
+	}
+
+	getOneMainTruckLoadingTask(options: { docnums: string[] }) {
+		let params = new HttpParams();
+
+		params = params.appendAll({ DocNum: options.docnums });
+
+		return this.get<TruckLoadingMainSQL>('mobil/truck-loading/get-one-main-as-driver-or-loader', params);
+	}
+
+	getOneSubTruckLoadingTask(options: { docnums: string[] }) {
+		let params = new HttpParams();
+
+		params = params.appendAll({ DocNum: options.docnums });
+
+		return this.get<TruckLoadingSubSQL>('mobil/truck-loading/get-sub-task-as-driver-or-loader', params);
+	}
+
+	markTaskAsOpenedByAgent(body: { DocNum: string[]; OpenedBy: string }) {
+		return this.patch('mobil/truck-loading/mark-sub-task-as-opened-by-driver-or-loader', body);
 	}
 
 	getBIReport(report: string) {

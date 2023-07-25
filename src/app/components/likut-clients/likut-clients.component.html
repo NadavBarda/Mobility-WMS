@@ -20,7 +20,7 @@
 							<input
 								class="header__search-input"
 								type="text"
-								[placeholder]="_likut.text.search"
+								[placeholder]="_text.store.search"
 								formControlName="ClientSearch"
 								style="text-align: center; font-size: 17px; font-weight: 600"
 								dir="rtl"
@@ -60,7 +60,7 @@
 						<div class="filter-sort__row filter-sort__row_double">
 							<div class="filter-sort__row-block">
 								<span class="filter-sort__row-name"
-									>{{ _likut.text.likutTasks }} <span>{{ (totalTasksCompleted$ | async) || 0 }}</span> / <span>{{ (totalTasks$ | async) || 0 }}</span></span
+									>{{ _text.store.mainTasks }} <span>{{ (totalTasksCompleted$ | async) || 0 }}</span> / <span>{{ (totalTasks$ | async) || 0 }}</span></span
 								>
 							</div>
 						</div>
@@ -83,11 +83,11 @@
 									</div>
 									<div class="shop__card-info">
 										<div class="shop__card-info-block">
-											<div class="shop__card-info-text shop__card-info-text_title">{{ _likut.text.totalTeudot }}:</div>
+											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
 											<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
 										</div>
 										<div class="shop__card-info-block">
-											<div class="shop__card-info-text shop__card-info-text_title">{{ _likut.text.totalRow }}:</div>
+											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
 											<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
 										</div>
 									</div>
@@ -101,7 +101,7 @@
 								*cdkVirtualFor="let ac of allTruckLoadingTeudotDisplay$ | async; index as i"
 								[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
 								[ngStyle]="{ '--color': ac.CC }"
-								(click)="handleClicked(ac)"
+								(click)="handleClicked(ac, 'truckLoading')"
 							>
 								<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': ac.status === '1' }">
 									<div class="shop__card-title">
@@ -109,16 +109,16 @@
 									</div>
 									<div class="shop__card-info">
 										<div class="shop__card-info-block">
-											<div class="shop__card-info-text shop__card-info-text_title">{{ _likut.text.totalTeudot }}:</div>
+											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
 											<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
 										</div>
 										<div class="shop__card-info-block">
-											<div class="shop__card-info-text shop__card-info-text_title">{{ _likut.text.totalRow }}:</div>
+											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
 											<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
 										</div>
 									</div>
 								</div>
-								<span class="text-over" *ngIf="ac.status === '1'">{{ ac.status | taskText }}</span>
+								<span class="text-over" *ngIf="ac.status === '1'">{{ ac.status | taskText : 'truckLoading' }}</span>
 							</div>
 						</ng-template>
 					</cdk-virtual-scroll-viewport>
@@ -171,7 +171,7 @@
 						<div class="shop-filter-empty__photo image">
 							<img src="/assets/images/shop-return/no-filters-result.svg" alt="photo" />
 						</div>
-						<h2 class="shop-filter-empty__title" *ngFor="let line of _likut.text.notFound">{{ line }}</h2>
+						<h2 class="shop-filter-empty__title" *ngFor="let line of _text.store.notFound">{{ line }}</h2>
 					</div>
 				</div>
 			</section>
@@ -199,18 +199,18 @@
 						<div class="main-menu__col-icon image">
 							<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
 						</div>
-						<div class="main-menu__col-title">{{ _likut.text.reports }}</div>
+						<div class="main-menu__col-title">{{ _text.store.reports }}</div>
 					</div>
 				</div>
 			</ng-container>
 
 			<div class="main-menu__border"></div>
 			<div class="main-menu__row">
-				<div class="main-menu__col" (click)="updateLikut()">
+				<div class="main-menu__col" (click)="handleUpdateTasks()">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/burger/icon-person.svg" alt="icon" />
 					</div>
-					<div class="main-menu__col-title">{{ _likut.text.updateTasks }}</div>
+					<div class="main-menu__col-title">{{ _text.store.updateTasks }}</div>
 				</div>
 			</div>
 

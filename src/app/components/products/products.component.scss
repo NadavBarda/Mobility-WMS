@@ -150,6 +150,11 @@
 		font-style: italic;
 		text-decoration: underline;
 		color: #5376ff;
+		max-height:1rem;
+		white-space:nowrap;
+		overflow:hidden;
+		text-overflow:ellipsis;
+		max-width:88vw;
 	}
 
 	/* style for big type of product */

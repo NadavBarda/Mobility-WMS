@@ -4,6 +4,7 @@ import { BehaviorSubject } from 'rxjs';
 import { LikutFromSql, LikutStatus } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
+import { TextService } from './text.service';
 
 export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'checker', 'checkerm', 'likutmanager'] as const;
 
@@ -19,7 +20,7 @@ export const userAdminToValue = {
 	providedIn: 'root',
 })
 export class LikutService {
-	constructor(private _ss: StoreService) {
+	constructor(private _ss: StoreService, private _text: TextService) {
 		this.handleLikutInit();
 	}
 	likutOpened: LikutFromSql[] = [];
@@ -45,6 +46,28 @@ export class LikutService {
 
 	isLikutAppActive$ = new BehaviorSubject(false);
 
+	uniqueText = {
+		homeScreenAction: 'התחל ליקוט',
+		mainTasks: `משימות ליקוט`,
+		teudaName: `תעודת ליקוט`,
+		collected: `לוקט`,
+		quantityCollected: { '0': `יחידות שלוקטו`, '0-2': 'אריזות שלוקטו', '1': 'כמות שלוקטה', '2': 'כמות שלוקטה' },
+		name: {
+			'1': 'שם מלקט',
+			'2': 'שם בודק',
+			'3': 'שם מטפל',
+		},
+		returnTask: 'החזרה לליקוט',
+		returnTaskConfirmation: 'האם להחזיר לליקוט משימה זו?',
+		manageTaskReportTitle: 'היסטוריה הזמנות ליקוט',
+		manageCertainStatusReportTitle: 'הזמנות לטיפול',
+		manageNotFulfilled: 'לא לוקט',
+		manageReportTableHeaders1: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר', 'בחר מלקט'],
+		taskUpdatedSuccess: 'משימות ליקוט עודכנו בהצלחה',
+		taskAssignmentReport: 'שיוך ליקוטים',
+		manageNoStatus: 'הזמנות לליקוט',
+	};
+
 	get isMelaketAgent() {
 		return this.likutAdminState(userAdminToValue.isMelaketAgent);
 	}
@@ -63,69 +86,6 @@ export class LikutService {
 	get isLikutManager() {
 		return this.likutAdminState(userAdminToValue.isLikutManager);
 	}
-
-	text = {
-		updatingLikut: `מעדכן משימות`,
-		homeScreenCollection: 'התחל ליקוט',
-		date: '',
-		updatingGeneral: 'טוען אנא המתן...',
-		search: 'חיפוש',
-		likutTasks: `משימות ליקוט`,
-		totalTeudot: 'תעודות',
-		totalRow: 'שורות',
-		notFound: ['אופס, לא מצאנו את מה שחיפשתם', 'כדאי לבדוק איות או לנסות לחפש לפי פרמטר אחר'],
-		reports: 'דוחות',
-		updateTasks: `עדכן משימות`,
-		updatingTasks: `מעדכן משימות`,
-		alreadyOpenedByMsg: `משימה זו כבר נפתחה ע"י סוכן `,
-		updateNearFinish: 'כבר מסיימים...',
-		taskConnectionError: `ישנה תקלה בשרת, לא ניתן לראות משימות`,
-		missingStoredData: 'לא נמצאו פריטים, יש צורך בעדכון נתונים',
-		teudaName: `תעודת ליקוט`,
-		teudaNum: `אסמכתא`,
-		ordered: `הוזמן`,
-		collected: `לוקט`,
-		quantityUpdateTitle: `עדכון כמות לפריט`,
-		quantityOrdered: { '0': `יחידות שהוזמנו`, '0-2': 'אריזות שהוזמנו', '1': 'כמות שהוזמנה', '2': 'כמות שהוזמנה' },
-		quantityCollected: { '0': `יחידות שלוקטו`, '0-2': 'אריזות שלוקטו', '1': 'כמות שלוקטה', '2': 'כמות שלוקטה' },
-		showingNumberOfProducts: ['מציג', 'מוצרים'],
-		totalProducts: 'סה"כ פריטים',
-		totalQuantity: 'סה"כ כמות',
-		goBack: 'חזרה',
-		barcodeError: {
-			unsupported: 'קורא ברקוד אינו נתמך במכשיר זה',
-			needsCameraAccess: 'יש לאפשר גישה למצלמה כדי להפעיל סורק ברקוד',
-		},
-		name: {
-			'1': 'שם מלקט',
-			'2': 'שם בודק',
-			'3': 'שם מטפל',
-		},
-		signature: 'חתימה',
-		remarks: 'הערות',
-		send: 'שלח',
-		save: 'שמור',
-		couldntPatch: `ישנה תקלה בשרת, לא ניתן לעדכן משימה`,
-		backToLikut: `חזור למשימות`,
-		processSuccessful: ['בוצע בהצלחה!', 'משימה עודכנה בהצלחה'],
-		returnLikutTask: 'החזרה לליקוט',
-		returnLikutTaskConfirmation: 'האם להחזיר לליקוט משימה זו?',
-		confirmReturnLikut: 'החזר',
-		declineReturnLikut: 'בטל',
-		homepage: 'דף הבית',
-		manageLikutReportTitle: 'היסטוריה הזמנות ליקוט',
-		manageCertainStatusReportTitle: 'הזמנות לטיפול',
-		manageNotFulfilled: 'לא לוקט',
-		manageLikutReportTableHeaders: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר', 'בחר מלקט'],
-		changeStatusConfirmation: 'האם הנך בטוח שתרצה לשנות סטטוס לתעודות אלה?',
-		noStatusChecked: 'לא סומנו תעודות',
-		likutUpdatedSuccess: 'משימות ליקוט עודכנו בהצלחה',
-		barcodeNotFound: ['ברקוד מוצר ', ' לא נמצא.'],
-		likutAssignment: 'שיוך ליקוטים',
-		dashboard: 'תמונת מצב',
-		manageNoStatus: 'הזמנות לליקוט',
-		cantFinishCheckAlert: 'לא כל הפריטים סומנו, אין אפשרות לסיים את הבדיקה',
-	};
 
 	private updateAdminType() {
 		this.Admin ??= localStorage.getItem('Admin') as AdminTypes;
@@ -187,5 +147,12 @@ export class LikutService {
 	handleLikutInit() {
 		this.refreshAllAdminTypes();
 		this.handleSetupCanSeeReportsBasedOnCustomerInformation();
+		if (this.isLikutAppActive$.value) {
+			this.replaceTextForLikut();
+		}
+	}
+
+	private replaceTextForLikut() {
+		this._text.updateTextStore(this.uniqueText);
 	}
 }

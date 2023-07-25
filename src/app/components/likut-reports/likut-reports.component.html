@@ -113,21 +113,21 @@
 								<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')', 'min-width': isAssignmentOfLikut ? 'initial' : null }" cellspacing="0">
 									<thead class="report-table__table-head" #thead>
 										<tr style="min-height: 53px">
-											<th class="report-table__table-head-name" style="width: 60px">{{ _likut.text.manageLikutReportTableHeaders[0] }}</th>
-											<th class="report-table__table-head-code">{{ _likut.text.manageLikutReportTableHeaders[1] }}</th>
-											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut">{{ _likut.text.manageLikutReportTableHeaders[2] }}</th>
-											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut">{{ _likut.text.manageLikutReportTableHeaders[3] }}</th>
-											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ _likut.text.manageLikutReportTableHeaders[4] }}</th>
-											<th class="report-table__table-head-quantity" style="width: 60px" *ngIf="isNoStatus">{{ _likut.text.manageLikutReportTableHeaders[4] }}</th>
-											<th class="report-table__table-head-quantity" style="width: 60px" *ngIf="!isNoStatus">{{ _likut.text.manageLikutReportTableHeaders[5] }}</th>
+											<th class="report-table__table-head-name" style="width: 60px">{{ _text.store.manageReportTableHeaders1[0] }}</th>
+											<th class="report-table__table-head-code">{{ _text.store.manageReportTableHeaders1[1] }}</th>
+											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut">{{ _text.store.manageReportTableHeaders1[2] }}</th>
+											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut">{{ _text.store.manageReportTableHeaders1[3] }}</th>
+											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ _text.store.manageReportTableHeaders1[4] }}</th>
+											<th class="report-table__table-head-quantity" style="width: 60px" *ngIf="isNoStatus">{{ _text.store.manageReportTableHeaders1[4] }}</th>
+											<th class="report-table__table-head-quantity" style="width: 60px" *ngIf="!isNoStatus">{{ _text.store.manageReportTableHeaders1[5] }}</th>
 											<th class="report-table__table-head-quantity" *ngIf="isNoStatus">
-												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup()">{{ _likut.text.manageLikutReportTableHeaders[5] }}</button>
+												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup()">{{ _text.store.manageReportTableHeaders1[5] }}</button>
 											</th>
-											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ _likut.text.manageLikutReportTableHeaders[6] }}</th>
+											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ _text.store.manageReportTableHeaders1[6] }}</th>
 											<th class="report-table__table-head-quantity" *ngIf="isManageSpecificStatuses">
-												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup()">{{ _likut.text.manageLikutReportTableHeaders[7] }}</button>
+												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup()">{{ _text.store.manageReportTableHeaders1[7] }}</button>
 											</th>
-											<th class="report-table__table-head-quantity" *ngIf="isAssignmentOfLikut" style="width: 60px">{{ _likut.text.manageLikutReportTableHeaders[8] }}</th>
+											<th class="report-table__table-head-quantity" *ngIf="isAssignmentOfLikut" style="width: 60px">{{ _text.store.manageReportTableHeaders1[8] }}</th>
 										</tr>
 									</thead>
 									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + tableHeight + ')' }">
@@ -266,12 +266,12 @@
 	<div class="product-detail-add__popup popup__content">
 		<div class="popup__close" (click)="isChangeStatusesPopupConfirmationOpen$.next(false)"></div>
 
-		<h2 style="text-align: center">{{ _likut.text.changeStatusConfirmation }}</h2>
+		<h2 style="text-align: center">{{ _text.store.changeStatusConfirmation }}</h2>
 		<h4 style="text-align: center">{{ teudaNumsToChangeStatus }}</h4>
 
 		<div class="flex gap justify-align-center">
-			<button class="order-step__block-button order-step__block-button_green" (click)="changeStatusForTheseLikut()">{{ _likut.text.send }}</button>
-			<button class="order-step__block-button" (click)="isChangeStatusesPopupConfirmationOpen$.next(false)">{{ _likut.text.declineReturnLikut }}</button>
+			<button class="order-step__block-button order-step__block-button_green" (click)="changeStatusForTheseLikut()">{{ _text.store.send }}</button>
+			<button class="order-step__block-button" (click)="isChangeStatusesPopupConfirmationOpen$.next(false)">{{ _text.store.declineReturn }}</button>
 		</div>
 	</div>
 </div>

@@ -11,6 +11,7 @@ import { LikutService, LIKUT_ADMIN_TYPES } from 'src/app/services/likut.service'
 import { MatSelectChange } from '@angular/material/select';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { TruckLoadingService, TRUCK_LOADING_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
+import { TextService } from 'src/app/services/text.service';
 
 @Component({
 	selector: 'app-home',
@@ -26,6 +27,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		protected _online: OnlineStatusService,
 		protected _likut: LikutService,
 		protected _truck: TruckLoadingService,
+		protected _text: TextService,
 	) {
 		super();
 	}
@@ -160,7 +162,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		this._likut.refreshAllAdminTypes();
 
 		if (this._likut.isCheckerAgent) {
-			this._likut.text.homeScreenCollection = 'התחל בדיקה';
+			this._text.store.homeScreenAction = 'התחל בדיקה';
 		}
 
 		if (this.Admin) {

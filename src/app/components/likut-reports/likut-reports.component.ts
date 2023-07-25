@@ -11,6 +11,7 @@ import { LikutFromSql, LikutStatus, LikutUsers } from 'src/app/Interfaces/likut'
 import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
+import { TextService } from 'src/app/services/text.service';
 import { Time } from 'src/app/services/util.service';
 import { TEUDA_TYPES } from '../clients/clients.component';
 
@@ -34,7 +35,15 @@ type LikutDisplay = {
 	styleUrls: ['./likut-reports.component.scss'],
 })
 export class LikutReportsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private _router: Router, private _fb: FormBuilder, public _likut: LikutService, private _loading: LoadingService, private _snackbar: MatSnackBar) {}
+	constructor(
+		public _ss: StoreService,
+		private _router: Router,
+		private _fb: FormBuilder,
+		public _likut: LikutService,
+		private _loading: LoadingService,
+		private _snackbar: MatSnackBar,
+		public _text: TextService,
+	) {}
 
 	minDate = new Date();
 
@@ -89,7 +98,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	teudaNumsToChangeStatus = [];
 
-	title = this._likut.text.manageLikutReportTitle;
+	title = this._text.store.manageTaskReportTitle;
 
 	@ViewChild('teudotTableNames') rightSideOfPopup: ElementRef<HTMLTableCellElement>;
 
@@ -231,7 +240,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	async updateLikut() {
 		this._ss.closeMenu();
 		await new Promise<void>((resolve, reject) => {
-			this._loading.changeLoadingStatuses({ newMessage: `${this._likut.text.updatingLikut}...` });
+			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 
 			if (this.isAssignmentOfLikut) {
 				this.getAllUnassigned();
@@ -270,7 +279,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 						resolve();
 					},
 					error: () => {
-						alert(this._likut.text.taskConnectionError);
+						alert(this._text.store.taskConnectionError);
 						this._router.navigate(['home'], { replaceUrl: true });
 					},
 				});
@@ -299,7 +308,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 					this.refreshSubject('totalLikut');
 				},
 				error: () => {
-					alert(this._likut.text.taskConnectionError);
+					alert(this._text.store.taskConnectionError);
 					this._router.navigate(['home'], { replaceUrl: true });
 				},
 			});
@@ -321,7 +330,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 					this.refreshSubject('totalLikut');
 				},
 				error: () => {
-					alert(this._likut.text.taskConnectionError);
+					alert(this._text.store.taskConnectionError);
 					this._router.navigate(['home'], { replaceUrl: true });
 				},
 			});
@@ -343,7 +352,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 					this.refreshSubject('totalLikut');
 				},
 				error: () => {
-					alert(this._likut.text.taskConnectionError);
+					alert(this._text.store.taskConnectionError);
 					this._router.navigate(['home'], { replaceUrl: true });
 				},
 			});
@@ -360,7 +369,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 					this.agentsToAssign = res.recordset;
 				},
 				error: () => {
-					alert(this._likut.text.taskConnectionError);
+					alert(this._text.store.taskConnectionError);
 					this._router.navigate(['home'], { replaceUrl: true });
 				},
 			});
@@ -540,7 +549,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	handleOpenStatusChangePopup() {
 		const teudaNums = Object.entries(this.checkboxState).filter(entry => entry[1]);
 		if (!teudaNums.length) {
-			alert(this._likut.text.noStatusChecked);
+			alert(this._text.store.noStatusChecked);
 			return;
 		}
 
@@ -560,7 +569,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			.pipe(takeUntil(this.destroy$))
 			.subscribe({
 				next: res => {
-					if (typeof res === 'string') return alert(this._likut.text.couldntPatch);
+					if (typeof res === 'string') return alert(this._text.store.couldntPatch);
 
 					this.allTeudot = res.recordset;
 
@@ -577,13 +586,13 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 					this.teudaNumsToChangeStatus = [];
 
-					this._snackbar.open(this._likut.text.likutUpdatedSuccess, 'סגור', {
+					this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
 						direction: 'rtl',
 						panelClass: ['snack-bar'],
 					});
 				},
 				error: () => {
-					alert(this._likut.text.taskConnectionError);
+					alert(this._text.store.taskConnectionError);
 				},
 			});
 	}
@@ -595,7 +604,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			.pipe(takeUntil(this.destroy$))
 			.subscribe({
 				next: res => {
-					if (typeof res === 'string') return alert(this._likut.text.couldntPatch);
+					if (typeof res === 'string') return alert(this._text.store.couldntPatch);
 
 					this.allTeudot = res.recordset;
 
@@ -609,13 +618,13 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 					this.teudaNumsToChangeStatus = [];
 
-					this._snackbar.open(this._likut.text.likutUpdatedSuccess, 'סגור', {
+					this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
 						direction: 'rtl',
 						panelClass: ['snack-bar'],
 					});
 				},
 				error: () => {
-					alert(this._likut.text.taskConnectionError);
+					alert(this._text.store.taskConnectionError);
 				},
 			});
 	}
@@ -630,18 +639,18 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			.pipe(takeUntil(this.destroy$))
 			.subscribe({
 				next: res => {
-					if (typeof res === 'string') return alert(this._likut.text.couldntPatch);
+					if (typeof res === 'string') return alert(this._text.store.couldntPatch);
 
 					this.getAllUnassigned();
 
-					this._snackbar.open(this._likut.text.likutUpdatedSuccess, 'סגור', {
+					this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
 						direction: 'rtl',
 						duration: 3000,
 						panelClass: ['snack-bar'],
 					});
 				},
 				error: () => {
-					alert(this._likut.text.couldntPatch);
+					alert(this._text.store.couldntPatch);
 				},
 			});
 	}
@@ -667,28 +676,28 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	handleTitle() {
 		if (this.isManageSpecificStatuses) {
-			this.title = this._likut.text.manageCertainStatusReportTitle;
+			this.title = this._text.store.manageCertainStatusReportTitle;
 		}
 
 		if (this.isAssignmentOfLikut) {
-			this.title = this._likut.text.likutAssignment;
+			this.title = this._text.store.taskAssignmentReport;
 		}
 
 		if (this.isNotFulfilled) {
-			this.title = this._likut.text.manageNotFulfilled;
+			this.title = this._text.store.manageNotFulfilled;
 		}
 		if (this.isNoStatus) {
-			this.title = this._likut.text.manageNoStatus;
+			this.title = this._text.store.manageNoStatus;
 		}
 	}
 
 	overrideTableHeaders(to: 'default' | 'no-status' = 'default') {
 		if (to === 'default') {
-			this._likut.text.manageLikutReportTableHeaders = ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר', 'בחר מלקט'];
+			this._text.store.manageReportTableHeaders1 = ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר', 'בחר מלקט'];
 		}
 
 		if (to === 'no-status') {
-			this._likut.text.manageLikutReportTableHeaders = ['תעודה', 'שם לקוח', 'ת. הזמנה', 'ת. אספקה', 'שורות', 'אשר'];
+			this._text.store.manageReportTableHeaders1 = ['תעודה', 'שם לקוח', 'ת. הזמנה', 'ת. אספקה', 'שורות', 'אשר'];
 		}
 	}
 }

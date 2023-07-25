@@ -7,5 +7,73 @@ import { StoreService } from './store.service';
 export class TextService {
 	constructor(private _ss: StoreService) {}
 
-	packQuantityText = this._ss.CustomerInformation.PackQuantityText === '1' ? 'כמות' : 'אריזות';
+	packQuantityText = this._ss.CustomerInformation?.PackQuantityText === '1' ? 'כמות' : 'אריזות';
+
+	store = {
+		homeScreenAction: '',
+		mainTasks: '',
+		teudaName: '',
+		backToTasks: '',
+		name: {
+			'1': '',
+			'2': '',
+			'3': '',
+		},
+		collected: '',
+
+		quantityOrdered: { '0': `יחידות שהוזמנו`, '0-2': 'אריזות שהוזמנו', '1': 'כמות שהוזמנה', '2': 'כמות שהוזמנה' },
+		quantityCollected: { '0': ``, '0-2': '', '1': '', '2': '' },
+		updatingTasks: `מעדכן משימות`,
+		returnTask: '',
+		returnTaskConfirmation: '',
+		confirmReturn: 'החזר',
+		declineReturn: 'בטל',
+		manageTaskReportTitle: '',
+		manageCertainStatusReportTitle: 'הזמנות לטיפול',
+		manageNotFulfilled: '',
+		manageReportTableHeaders1: [],
+		changeStatusConfirmation: 'האם הנך בטוח שתרצה לשנות סטטוס לתעודות אלה?',
+		noStatusChecked: 'לא סומנו תעודות',
+		taskUpdatedSuccess: '',
+		taskAssignmentReport: 'שיוך ליקוטים',
+		dashboard: 'תמונת מצב',
+		manageNoStatus: '',
+		cantFinishCheckAlert: 'לא כל הפריטים סומנו, אין אפשרות לסיים את הבדיקה',
+		date: '',
+		updatingGeneral: 'טוען אנא המתן...',
+		search: 'חיפוש',
+		barcodeNotFound: ['ברקוד מוצר ', ' לא נמצא.'],
+		totalTeudot: 'תעודות',
+		totalRow: 'שורות',
+		notFound: ['אופס, לא מצאנו את מה שחיפשתם', 'כדאי לבדוק איות או לנסות לחפש לפי פרמטר אחר'],
+		reports: 'דוחות',
+		updateTasks: `עדכן משימות`,
+		alreadyOpenedByMsg: `משימה זו כבר נפתחה ע"י סוכן `,
+		updateNearFinish: 'כבר מסיימים...',
+		taskConnectionError: `ישנה תקלה בשרת, לא ניתן לראות משימות`,
+		missingStoredData: 'לא נמצאו פריטים, יש צורך בעדכון נתונים',
+		teudaNum: `אסמכתא`,
+		ordered: `הוזמן`,
+		quantityUpdateTitle: `עדכון כמות לפריט`,
+		showingNumberOfProducts: ['מציג', 'מוצרים'],
+		totalProducts: 'סה"כ פריטים',
+		totalQuantity: 'סה"כ כמות',
+		goBack: 'חזרה',
+		barcodeError: {
+			unsupported: 'קורא ברקוד אינו נתמך במכשיר זה',
+			needsCameraAccess: 'יש לאפשר גישה למצלמה כדי להפעיל סורק ברקוד',
+		},
+		signature: 'חתימה',
+		remarks: 'הערות',
+		send: 'שלח',
+		save: 'שמור',
+		couldntPatch: `ישנה תקלה בשרת, לא ניתן לעדכן משימה`,
+		backToLikut: `חזור למשימות`,
+		processSuccessful: ['בוצע בהצלחה!', 'משימה עודכנה בהצלחה'],
+		homepage: 'דף הבית',
+	};
+
+	updateTextStore(input: Partial<typeof this.store>) {
+		this.store = { ...this.store, ...input };
+	}
 }
