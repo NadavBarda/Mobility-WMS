@@ -134,14 +134,14 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		this._ss.patchAfterFinishLikut(body).subscribe({
 			next: res => {
 				if (typeof res === 'string') {
-					alert(this._text.store.shared.couldntPatch);
+					alert(this._text.store.couldntPatch);
 					return;
 				}
 				this._likut.likutOpened = [];
 				this.orderProcess = true;
 			},
 			error: () => {
-				alert(this._text.store.shared.couldntPatch);
+				alert(this._text.store.couldntPatch);
 			},
 		});
 	}

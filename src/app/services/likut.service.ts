@@ -4,6 +4,7 @@ import { BehaviorSubject } from 'rxjs';
 import { LikutFromSql, LikutStatus } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
+import { TextService } from './text.service';
 
 export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'checker', 'checkerm', 'likutmanager'] as const;
 
@@ -19,7 +20,7 @@ export const userAdminToValue = {
 	providedIn: 'root',
 })
 export class LikutService {
-	constructor(private _ss: StoreService) {
+	constructor(private _ss: StoreService, private _text: TextService) {
 		this.handleLikutInit();
 	}
 	likutOpened: LikutFromSql[] = [];
@@ -44,6 +45,28 @@ export class LikutService {
 	canSeeNoStatus = false;
 
 	isLikutAppActive$ = new BehaviorSubject(false);
+
+	uniqueText = {
+		homeScreenAction: 'התחל ליקוט',
+		mainTasks: `משימות ליקוט`,
+		teudaName: `תעודת ליקוט`,
+		collected: `לוקט`,
+		quantityCollected: { '0': `יחידות שלוקטו`, '0-2': 'אריזות שלוקטו', '1': 'כמות שלוקטה', '2': 'כמות שלוקטה' },
+		name: {
+			'1': 'שם מלקט',
+			'2': 'שם בודק',
+			'3': 'שם מטפל',
+		},
+		returnTask: 'החזרה לליקוט',
+		returnTaskConfirmation: 'האם להחזיר לליקוט משימה זו?',
+		manageTaskReportTitle: 'היסטוריה הזמנות ליקוט',
+		manageCertainStatusReportTitle: 'הזמנות לטיפול',
+		manageNotFulfilled: 'לא לוקט',
+		manageReportTableHeaders1: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר', 'בחר מלקט'],
+		taskUpdatedSuccess: 'משימות ליקוט עודכנו בהצלחה',
+		taskAssignmentReport: 'שיוך ליקוטים',
+		manageNoStatus: 'הזמנות לליקוט',
+	};
 
 	get isMelaketAgent() {
 		return this.likutAdminState(userAdminToValue.isMelaketAgent);
@@ -124,5 +147,12 @@ export class LikutService {
 	handleLikutInit() {
 		this.refreshAllAdminTypes();
 		this.handleSetupCanSeeReportsBasedOnCustomerInformation();
+		if (this.isLikutAppActive$.value) {
+			this.replaceTextForLikut();
+		}
+	}
+
+	private replaceTextForLikut() {
+		this._text.updateTextStore(this.uniqueText);
 	}
 }

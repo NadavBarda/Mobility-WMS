@@ -7,15 +7,22 @@ import { decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil } from 'rxjs';
 import { LikutFromSql, LikutStatus } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
+import { TruckLoadingSubOpened } from 'src/app/Interfaces/truck-loading';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { AlertService } from 'src/app/services/alert.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
+import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { environment } from 'src/environments/environment';
 
-type ProductDisplay = { product: AllProducts; likut: LikutFromSql & { opened?: boolean } } & { matchesSearch?: boolean };
+type Opened = { opened?: boolean };
+
+type ProductDisplayBase = { product: AllProducts; matchesSearch?: boolean };
+type ProductDisplayMode = { likut: LikutFromSql & Opened } | { truckTask: TruckLoadingSubOpened & Opened };
+
+type ProductDisplay = ProductDisplayBase & ProductDisplayMode;
 
 @Component({
 	selector: 'app-likut-task',
@@ -33,6 +40,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		private _snackbar: MatSnackBar,
 		private _change: ChangeDetectorRef,
 		public _text: TextService,
+		public _truckLoading: TruckLoadingService,
 	) {}
 
 	productSearch = new FormControl('', { nonNullable: true });
@@ -74,6 +82,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	isLocal = !environment.production;
 
+	isLikut = this._likut.isLikutAppActive$.value;
+	isTruckLoading = this._truckLoading.isTruckLoadingAppActive$.value;
+
 	// Template Variables
 	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 134 * 1.2 : 134; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	isMobile = this.windowWidth < 768;
@@ -95,7 +106,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			localStorage.setItem('Updating', 'true');
 
 			localStorage.removeItem('refresh');
-			alert(this._text.store.shared.missingStoredData);
+			alert(this._text.store.missingStoredData);
 			this._router.navigate(['home'], { replaceUrl: true });
 		}
 
@@ -117,18 +128,30 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		if (!this._likut.likutOpened?.length) {
-			return history.back();
-		}
+		// if ((this.isLikut && !this._likut.likutOpened?.length) || ()) {
+		// 	return history.back();
+		// }
 
 		console.log(this._likut.likutOpened);
 
-		this._likut.refreshAllAdminTypes();
+		if (this.isLikut) {
+			this._likut.refreshAllAdminTypes();
+		}
+
+		if (this.isTruckLoading) {
+			this._truckLoading.refreshAllAdminTypes();
+		}
 
 		this.populateCheckboxState();
 		this.populateValidQuantitiesState();
 
-		this.clientName = this._likut.likutOpened[0].Client_Name;
+		if (this.isLikut) {
+			this.clientName = this._likut.likutOpened[0].Client_Name;
+		}
+
+		if (this.isTruckLoading) {
+			// this.clientName = this._truckLoading.truckLoadOpened[0]
+		}
 		this.allProducts = (JSON.parse(decompress(products)) as AllProducts[]).reduce((p, c) => {
 			p[c.ProductId] = c;
 			return p;
@@ -226,7 +249,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handlePopupOpen(likut: ProductDisplay) {
-		if (!this._likut.isMelaketAgent && !this._likut.isCheckerAgentAndCanEdit) {
+		if ((!this._likut.isMelaketAgent && !this._likut.isCheckerAgentAndCanEdit) || !('likut' in likut)) {
 			return;
 		}
 		this.currentlyEdittedTask = likut;
@@ -256,6 +279,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleQuantityButtonPress(action: 'increment' | 'decrement', quantity: 'single' | 'pack' = 'single') {
+		if (!('likut' in this.currentlyEdittedTask)) return;
 		this.handleQuantityIncrementOrDecrement(action, quantity);
 
 		const { TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty } = this.currentlyEdittedTask.likut;
@@ -291,6 +315,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleQuantityIncrementOrDecrement(action: 'increment' | 'decrement', quantity: 'single' | 'pack') {
+		if (!('likut' in this.currentlyEdittedTask)) return;
+
 		const totalQuantity = quantity === 'single' ? +this.currentlyEdittedTask.likut.TeudaQuantity : +this.currentlyEdittedTask.likut.TeudaPackQuantity;
 
 		if (quantity === 'pack') {
@@ -336,6 +362,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleCheckboxPress(line: ProductDisplay) {
+		if (!('likut' in line)) return;
+
 		const state = this.checkboxState[line.likut.ProductId];
 		if (this._likut.isCheckerAgent) {
 			// this.checkboxState[line.likut.ProductId] = !state;
@@ -369,7 +397,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		const uncheckedItem = Object.entries(this.checkboxState).find(([productid, state]) => !state);
 
 		if (uncheckedItem || !Object.entries(this.checkboxState).length || Object.entries(this.checkboxState).length !== this._likut.likutOpened.length) {
-			alert(this._text.store.likut.cantFinishCheckAlert);
+			alert(this._text.store.cantFinishCheckAlert);
 			if (uncheckedItem) {
 				this.virtualScroll.scrollToIndex(this.productDisplay$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0]));
 			}
@@ -400,7 +428,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				}
 
 				if (!('BarcodeDetector' in window)) {
-					alert(this._text.store.shared.barcodeError.unsupported);
+					alert(this._text.store.barcodeError.unsupported);
 					throw new Error();
 				}
 
@@ -432,7 +460,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					const barcodeFormatsDetect = new window['BarcodeDetector']({ formats });
 
 					if (!barcodeFormatsDetect) {
-						alert(this._text.store.shared.barcodeError.unsupported);
+						alert(this._text.store.barcodeError.unsupported);
 						return;
 					}
 
@@ -469,7 +497,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				})
 				.catch(() => {
 					this.supportsVideo = false;
-					alert(this._text.store.shared.barcodeError.needsCameraAccess);
+					alert(this._text.store.barcodeError.needsCameraAccess);
 					this.handleBarcodePopupClose();
 				});
 		}, 0);
@@ -497,13 +525,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		try {
 			await this.handleChangeStatus();
 
-			this._alert.customAlert([
-				{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._text.store.shared.processSuccessful[0]}`, MsgType: '1000', Name: '' },
-			]);
+			this._alert.customAlert([{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._text.store.processSuccessful[0]}`, MsgType: '1000', Name: '' }]);
 			this.isCheckerReturnPopupOpen$.next(false);
 			this.handleMelaketGoBack();
 		} catch (error) {
-			alert(this._text.store.shared.couldntPatch);
+			alert(this._text.store.couldntPatch);
 		}
 	}
 
@@ -520,7 +546,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				return;
 			}
 		} catch (error) {
-			alert(this._text.store.shared.taskConnectionError);
+			alert(this._text.store.taskConnectionError);
 		}
 	}
 
@@ -570,6 +596,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.form.controls.collected.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
 			next: value => {
 				if (value === null) return;
+				if (!('likut' in this.currentlyEdittedTask)) return;
+
 				let totalQuantity = 0;
 
 				if (this.worksInPackQuantity) {
@@ -617,31 +645,51 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		this._snackbar.open(`${this._text.store.shared.barcodeNotFound[0]} ${productBarcode} ${this._text.store.shared.barcodeNotFound[1]}`, undefined, {
+		this._snackbar.open(`${this._text.store.barcodeNotFound[0]} ${productBarcode} ${this._text.store.barcodeNotFound[1]}`, undefined, {
 			duration: 3000,
 			direction: 'rtl',
 			panelClass: ['snack-bar'],
 		});
 	}
 
-	populateCheckboxState() {
-		if (this._likut.isCheckerAgent) return;
-		this.checkboxState = this._likut.likutOpened.reduce((p, c) => {
-			let isQuantityCollected = false;
-			if (this.worksInBothSinglesAndPackQuantity) {
-				isQuantityCollected = c.LikutQty === c.TeudaQuantity && c.LikutPackQty === c.TeudaPackQuantity;
-			}
-			if (this.worksInPackQuantity) {
-				isQuantityCollected = c.LikutPackQty === c.TeudaPackQuantity;
-			}
-			if (this.worksInSinglesQuantity) {
-				isQuantityCollected = c.LikutQty === c.TeudaQuantity;
-			}
+	populateCheckboxState(mode: 'likut' | 'truckLoading' = 'likut') {
+		if (mode === 'likut') {
+			if (this._likut.isCheckerAgent) return;
+			this.checkboxState = this._likut.likutOpened.reduce((p, c) => {
+				let isQuantityCollected = false;
+				if (this.worksInBothSinglesAndPackQuantity) {
+					isQuantityCollected = c.LikutQty === c.TeudaQuantity && c.LikutPackQty === c.TeudaPackQuantity;
+				}
+				if (this.worksInPackQuantity) {
+					isQuantityCollected = c.LikutPackQty === c.TeudaPackQuantity;
+				}
+				if (this.worksInSinglesQuantity) {
+					isQuantityCollected = c.LikutQty === c.TeudaQuantity;
+				}
 
-			p[c.ProductId] = isQuantityCollected;
+				p[c.ProductId] = isQuantityCollected;
 
-			return p;
-		}, {});
+				return p;
+			}, {});
+			return;
+		}
+
+		// this.checkboxState = this._truckLoading.truckLoadOpened.reduce((p, c) => {
+		// 	let isQuantityCollected = false;
+		// 	if (this.worksInBothSinglesAndPackQuantity) {
+		// 		isQuantityCollected = c.Quantity === c.TeudaQuantity && c.LikutPackQty === c.TeudaPackQuantity;
+		// 	}
+		// 	if (this.worksInPackQuantity) {
+		// 		isQuantityCollected = c.LikutPackQty === c.TeudaPackQuantity;
+		// 	}
+		// 	if (this.worksInSinglesQuantity) {
+		// 		isQuantityCollected = c.LikutQty === c.TeudaQuantity;
+		// 	}
+
+		// 	p[c.ProductId] = isQuantityCollected;
+
+		// 	return p;
+		// }, {});
 	}
 
 	populateValidQuantitiesState() {
@@ -678,5 +726,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				}
 			}
 		}
+	}
+
+	productWithLikut(product: ProductDisplay): product is ProductDisplayBase & { likut: LikutFromSql & Opened } {
+		return 'likut' in product;
 	}
 }

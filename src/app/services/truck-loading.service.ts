@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
-import { TruckLoadingMainSQL } from '../Interfaces/truck-loading';
+import { TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingSubSQL } from '../Interfaces/truck-loading';
 // import { LikutStatus } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
+import { TextService } from './text.service';
 
 export const TRUCK_LOADING_ADMIN_TYPES = ['maamis', 'nahag', 'nahagmaamis', 'loadingmanager'] as const;
 
@@ -19,10 +20,11 @@ const userAdminToValue = {
 	providedIn: 'root',
 })
 export class TruckLoadingService {
-	constructor(private _ss: StoreService) {
+	constructor(private _ss: StoreService, private _text: TextService) {
 		this.handleTruckLoadingInit();
 	}
-	truckLoadOpened: TruckLoadingMainSQL[] = [];
+
+	truckLoadOpened: { sub: TruckLoadingSubSQL[]; task: TruckLoadingDisplay[] } = { sub: [], task: [] };
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
@@ -30,6 +32,18 @@ export class TruckLoadingService {
 		p[c] = false;
 		return p;
 	}, {} as Record<typeof TRUCK_LOADING_ADMIN_TYPES[number], boolean>);
+
+	uniqueText = {
+		homeScreenAction: 'התחל העמסה',
+		mainTasks: `משימות העמסה`,
+		teudaName: `תעודת העמסה`,
+		name: {
+			'1': 'שם מעמיס',
+			'2': 'שם הנהג',
+			'3': 'שם מנהל',
+		},
+		backToTasks: `חזור למשימות`,
+	};
 
 	isTruckLoadingAppActive$ = new BehaviorSubject(false);
 
@@ -75,18 +89,6 @@ export class TruckLoadingService {
 		return val;
 	}
 
-	// shouldSeeTextOver(value: string): boolean {
-	// 	switch (value) {
-	// 		case '2':
-	// 		// return this.truckLoadingAdminTypes['melaket'];
-	// 		case '3':
-	// 		// return this.truckLoadingAdminTypes['checker'];
-
-	// 		default:
-	// 			return false;
-	// 	}
-	// }
-
 	refreshAllAdminTypes() {
 		this.updateAdminType();
 	}
@@ -105,5 +107,12 @@ export class TruckLoadingService {
 	handleTruckLoadingInit() {
 		this.refreshAllAdminTypes();
 		this.handleSetupCanSeeReportsBasedOnCustomerInformation();
+		if (this.isTruckLoadingAppActive$.value) {
+			this.replaceTextForTruckLoading();
+		}
+	}
+
+	private replaceTextForTruckLoading() {
+		this._text.updateTextStore(this.uniqueText);
 	}
 }

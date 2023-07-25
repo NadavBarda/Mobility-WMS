@@ -162,7 +162,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		this._likut.refreshAllAdminTypes();
 
 		if (this._likut.isCheckerAgent) {
-			this._text.store.likut.homeScreenCollection = 'התחל בדיקה';
+			this._text.store.homeScreenAction = 'התחל בדיקה';
 		}
 
 		if (this.Admin) {
