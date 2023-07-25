@@ -250,6 +250,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 								}
 							}
 							this._ss.TeudotPerClient = this.TeudotPerClient;
+							this.TeudotPerClient.sort((a, b) => new Date(b.TeudaCreateDate).getTime() - new Date(a.TeudaCreateDate).getTime());
 							if (this._ss.AutoMoveHovot === 1) {
 								this.router.navigate(['client-hovot'], { replaceUrl: true });
 							}
@@ -271,6 +272,8 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 					}
 				}
 				this._ss.TeudotPerClient = this.TeudotPerClient;
+				this.TeudotPerClient.sort((a, b) => new Date(b.TeudaCreateDate).getTime() - new Date(a.TeudaCreateDate).getTime());
+
 				if (this._ss.AutoMoveHovot === 1) {
 					this.router.navigate(['client-hovot'], { replaceUrl: true });
 				}
