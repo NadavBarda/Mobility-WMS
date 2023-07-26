@@ -39,7 +39,7 @@ export interface TruckLoadingSubSQL {
 	DocID: null | string;
 }
 
-export type TruckLoadingSubOpened = {
+export type TruckLoadingSubOpened = TruckLoadingSubSQL & {
 	collected: boolean;
 };
 

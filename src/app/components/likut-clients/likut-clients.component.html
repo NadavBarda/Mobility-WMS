@@ -70,30 +70,59 @@
 				<div class="shop__cards row">
 					<cdk-virtual-scroll-viewport [itemSize]="itemSize" [minBufferPx]="itemSize * 5" [maxBufferPx]="itemSize * 5 * 2" class="example-viewport">
 						<ng-container *ngIf="isLikut; else truckLoadingBlock">
-							<div
-								class="shop__card"
-								*cdkVirtualFor="let ac of teudotDisplay$ | async; index as i"
-								[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
-								[ngStyle]="{ '--color': ac.CC }"
-								(click)="handleClicked(ac)"
-							>
-								<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': _likut.shouldSeeTextOver(ac.status) }">
-									<div class="shop__card-title">
-										<div class="shop__card-title-text">{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}</div>
-									</div>
-									<div class="shop__card-info">
-										<div class="shop__card-info-block">
-											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
-											<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
+							<ng-container *ngIf="_likut.isLikutAppActiveWithAlternateRoutes$ | async; else regularLikutBlock">
+								<div
+									class="shop__card"
+									*cdkVirtualFor="let ac of allTeudotNewRouteTeudotDisplay$ | async; index as i"
+									[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
+									[ngStyle]="{ '--color': ac.CC }"
+									(click)="handleClicked(ac, 'likutNewRoutes')"
+								>
+									<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': _likut.shouldSeeTextOver(ac.status) }">
+										<div class="shop__card-title">
+											<div class="shop__card-title-text">{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}</div>
+											<div class="shop__card-title-text">{{ (ac.address ? ac.address : '') + (ac.city ? ', ' + ac.city : '') }}</div>
 										</div>
-										<div class="shop__card-info-block">
-											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
-											<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
+										<div class="shop__card-info">
+											<div class="shop__card-info-block">
+												<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
+												<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
+											</div>
+											<div class="shop__card-info-block">
+												<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
+												<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
+											</div>
 										</div>
 									</div>
+									<span class="text-over" *ngIf="_likut.shouldSeeTextOver(ac.status)">{{ ac.status | taskText }}</span>
 								</div>
-								<span class="text-over" *ngIf="_likut.shouldSeeTextOver(ac.status)">{{ ac.status | taskText }}</span>
-							</div>
+							</ng-container>
+							<ng-template #regularLikutBlock>
+								<div
+									class="shop__card"
+									*cdkVirtualFor="let ac of teudotDisplay$ | async; index as i"
+									[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
+									[ngStyle]="{ '--color': ac.CC }"
+									(click)="handleClicked(ac)"
+								>
+									<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': _likut.shouldSeeTextOver(ac.status) }">
+										<div class="shop__card-title">
+											<div class="shop__card-title-text">{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}</div>
+										</div>
+										<div class="shop__card-info">
+											<div class="shop__card-info-block">
+												<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
+												<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
+											</div>
+											<div class="shop__card-info-block">
+												<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
+												<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
+											</div>
+										</div>
+									</div>
+									<span class="text-over" *ngIf="_likut.shouldSeeTextOver(ac.status)">{{ ac.status | taskText }}</span>
+								</div>
+							</ng-template>
 						</ng-container>
 						<ng-template #truckLoadingBlock>
 							<div

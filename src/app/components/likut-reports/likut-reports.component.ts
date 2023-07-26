@@ -677,14 +677,17 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	handleTitle() {
 		if (this.isManageSpecificStatuses) {
 			this.title = this._text.store.manageCertainStatusReportTitle;
+			return
 		}
 
 		if (this.isAssignmentOfLikut) {
 			this.title = this._text.store.taskAssignmentReport;
+			return
 		}
 
 		if (this.isNotFulfilled) {
 			this.title = this._text.store.manageNotFulfilled;
+			return
 		}
 		if (this.isNoStatus) {
 			this.title = this._text.store.manageNoStatus;

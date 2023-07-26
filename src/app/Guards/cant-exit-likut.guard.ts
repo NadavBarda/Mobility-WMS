@@ -16,7 +16,7 @@ export class CantExitLikutGuard implements CanDeactivate<unknown> {
 		currentState: RouterStateSnapshot,
 		nextState?: RouterStateSnapshot,
 	): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-		if ((this._likut.likutOpened.length || this._truckLoading.truckLoadOpened.sub.length) && !nextState.url.includes('finish')) {
+		if ((this._likut.likutOpened.length || this._likut.likutOpenedNewRoutesState.sub.length || this._truckLoading.truckLoadOpened.sub.length) && !nextState.url.includes('finish')) {
 			this._router.navigate([currentState.url.slice(1)]);
 
 			return false;

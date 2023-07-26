@@ -35,7 +35,7 @@ import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate } from '../Interfaces/reports';
-import { LikutFinishBody, LikutFromSql, LikutPatchBody, LikutStatus, LikutUsers } from '../Interfaces/likut';
+import { LikutFinishBody, LikutFromSql, LikutMainSQL, LikutPatchBody, LikutStatus, LikutSubSQL, LikutUsers } from '../Interfaces/likut';
 import {
 	AdminAgentsSalesSecond,
 	AdminAgentsSalesThird,
@@ -114,7 +114,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V637.9';
+	VersionNumber = 'V638';
 
 	SaveTeudotDohot = null;
 
@@ -1267,6 +1267,43 @@ export class StoreService {
 		const params = new HttpParams({ fromObject: args });
 
 		return this.get<LikutFromSql>(`mobil/likut`, params);
+	}
+
+	getAllTeudotForLikutNewRoute(args: { role: 'melaket' | 'checker'; assigned: boolean }) {
+		let endpoint = 'mobil/likut';
+
+		if (args.role === 'melaket') {
+			endpoint += '/get-all-main-for-melaket';
+		}
+
+		if (args.role === 'checker') {
+			endpoint += '/get-all-main-for-checker';
+		}
+
+		if (args.assigned) {
+			endpoint += '-only-assigned/' + this.AgentIdConnected;
+		}
+
+		return this.get<LikutMainSQL>(endpoint);
+	}
+
+	getLikutByTeudaNumMain(TeudaNum: string[] | string, mode: 'get' | 'mark') {
+		let endpoint = 'mobil/likut/';
+		const body: { TeudaNum: string[] | string; OpenedBy?: string } = { TeudaNum };
+
+		if (mode === 'get') {
+			endpoint += 'get-one-main';
+		}
+		if (mode === 'mark') {
+			endpoint += 'mark-one-main-as-openedby';
+			body.OpenedBy = this.AgentIdConnected;
+		}
+
+		return this.post<LikutMainSQL>(`${endpoint}`, body);
+	}
+
+	getLikutByTeudaNumSub(TeudaNum: string[]) {
+		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
 	}
 
 	getAllLikutUnassigned() {
