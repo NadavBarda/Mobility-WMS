@@ -61,7 +61,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	AllClients = null;
 	AllClientsMatch;
 	AllClientsSerach;
-	ShowOptions = true;
+	ShowOptions = false;
 
 	Date;
 	DateUpdate = new Date();
@@ -114,20 +114,24 @@ export class HomeComponent extends BaseComponent implements OnInit {
 	reportsEndpointsArray = new Array(11).fill(`${this._ss.CustomerInformation?.CustServer}/mobil/reports/dynamic-reports/report`).map((endpoint, i) => endpoint + i + '?checkIfExistsInIndex=true');
 
 	async ngOnInit() {
-		//TODO Check if webview supports
-		if (!this._ss.isLocalhost || true) {
-			this._update.checkNewVersion();
-			await this._update.isNewUpdateActivated();
-
-			// if (this._update.isNewUpdateActivated()) {
-			// 	return location.reload();
-			// }
+		if (localStorage.getItem('Admin') !== null) {
+			this.Admin = localStorage.getItem('Admin') as AdminTypes;
 		}
 
-		this._ss.CompanyName = null;
-		this._ss.CompanyNum = null;
+		if (this.Admin) {
+			const admin = this.Admin.toLowerCase();
+			if (admin.includes('b2b')) {
+				this.isB2BAgent = true;
+				if (admin.includes('b2bp')) {
+					this.isB2BAgentNoPricesAndNoParameters = true;
+				}
+			}
 
-		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+			if (admin.includes('bi')) {
+				this.isBIUser = true;
+			}
+		}
+
 		if (this._ss.CustomerInformation === null) {
 			const ls = localStorage.getItem('CustomerInformation');
 			if (!ls) {
@@ -137,6 +141,13 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
 			this.CustomerInformation = this._ss.CustomerInformation = JSON.parse(decompress(ls));
 		}
+
+		this._likut.refreshAllAdminTypes();
+
+		this._ss.CompanyName = null;
+		this._ss.CompanyNum = null;
+
+		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		this._likut.handleLikutInit();
 
@@ -155,28 +166,8 @@ export class HomeComponent extends BaseComponent implements OnInit {
 			this.battery = 'לא ניתן לקבל נתונים';
 		}
 
-		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin') as AdminTypes;
-		}
-
-		this._likut.refreshAllAdminTypes();
-
 		if (this._likut.isCheckerAgent) {
 			this._text.store.homeScreenAction = 'התחל בדיקה';
-		}
-
-		if (this.Admin) {
-			const admin = this.Admin.toLowerCase();
-			if (admin.includes('b2b')) {
-				this.isB2BAgent = true;
-				if (admin.includes('b2bp')) {
-					this.isB2BAgentNoPricesAndNoParameters = true;
-				}
-			}
-
-			if (admin.includes('bi')) {
-				this.isBIUser = true;
-			}
 		}
 
 		const root: HTMLElement = document.querySelector(':root');
@@ -200,6 +191,11 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		if (localStorage.getItem('err') !== null) {
 			this.erra = localStorage.getItem('err');
 			this.erra = JSON.parse(this.erra);
+		}
+
+		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
+			localStorage.clear();
+			this._router.navigate(['login']);
 		}
 
 		if (!this.online) {
@@ -228,11 +224,6 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		//   location.reload()
 		// }
 
-		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
-			localStorage.clear();
-			this._router.navigate(['login']);
-		}
-
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
@@ -251,6 +242,16 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
 		if (!this._ss.CustomerInformation.CustNum) {
 			this._router.navigate(['login']);
+		}
+
+		//TODO Check if webview supports
+		if (!this._ss.isLocalhost) {
+			this._update.checkNewVersion();
+			await this._update.isNewUpdateActivated();
+
+			// if (this._update.isNewUpdateActivated()) {
+			// 	return location.reload();
+			// }
 		}
 
 		if (this.isBIUser && !this._ss.biUserAvailableReports.length) {
@@ -282,7 +283,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 			}
 
 			if (this.Date.toString().slice(0, 10) !== this.DateUpdate.toISOString().toString().slice(0, 10)) {
-				this.ShowOptions = false;
+				// this.ShowOptions = false;
 
 				// console.log(performance.now(), 'start');
 
@@ -353,9 +354,12 @@ export class HomeComponent extends BaseComponent implements OnInit {
 						this.ShowOptions = true;
 					},
 				);
+			} else {
+				this.ShowOptions = true;
+
 			}
 		} else {
-			this.ShowOptions = false;
+			// this.ShowOptions = false;
 
 			console.log(performance.now(), 'start');
 
