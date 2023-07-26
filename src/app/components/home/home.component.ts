@@ -244,7 +244,6 @@ export class HomeComponent extends BaseComponent implements OnInit {
 			this._router.navigate(['login']);
 		}
 
-		//TODO Check if webview supports
 		if (!this._ss.isLocalhost) {
 			this._update.checkNewVersion();
 			await this._update.isNewUpdateActivated();
@@ -356,7 +355,6 @@ export class HomeComponent extends BaseComponent implements OnInit {
 				);
 			} else {
 				this.ShowOptions = true;
-
 			}
 		} else {
 			// this.ShowOptions = false;

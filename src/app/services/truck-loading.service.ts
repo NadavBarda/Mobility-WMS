@@ -24,7 +24,7 @@ export class TruckLoadingService {
 		this.handleTruckLoadingInit();
 	}
 
-	truckLoadOpened: { sub: TruckLoadingSubSQL[]; task: TruckLoadingDisplay[] } = { sub: [], task: [] };
+	truckLoadOpened: { sub: TruckLoadingSubSQL[]; task: TruckLoadingDisplay } = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0 } };
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 

@@ -28,7 +28,7 @@ export class NgUpdateService {
 						if (location.pathname.includes('home') || location.pathname.includes('login')) {
 							window.location.reload();
 						}
-					}, 1000);
+					}, 1700);
 					break;
 				case 'VERSION_INSTALLATION_FAILED':
 					console.log(`Failed to install app version '${evt.version.hash}': ${evt.error}`);

@@ -5,7 +5,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil } from 'rxjs';
-import { LikutFromSql, LikutStatus } from 'src/app/Interfaces/likut';
+import { LikutFromSql, LikutStatus, LikutSubSQL } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { TruckLoadingSubOpened } from 'src/app/Interfaces/truck-loading';
 import { AdminTypes } from 'src/app/Interfaces/users';
@@ -102,7 +102,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	async ngOnInit() {
 		const products = localStorage.getItem('AllProducts');
 
-		if (!products || !this.Admin) {
+		if ((!products && !this._likut.isLikutAppActiveWithAlternateRoutes$.value) || !this.Admin) {
 			localStorage.setItem('Updating', 'true');
 
 			localStorage.removeItem('refresh');
@@ -132,8 +132,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		// 	return history.back();
 		// }
 
-		console.log(this._likut.likutOpened);
-
 		if (this.isLikut) {
 			this._likut.refreshAllAdminTypes();
 		}
@@ -147,17 +145,19 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (this.isLikut) {
 			this.clientName = this._likut.likutOpened[0].Client_Name;
+			console.log(this._likut.likutOpened);
 		}
 
 		if (this.isTruckLoading) {
-			// this.clientName = this._truckLoading.truckLoadOpened[0]
+			console.log(this._truckLoading.truckLoadOpened);
+			this.clientName = this._truckLoading.truckLoadOpened.task.clientName;
 		}
 		this.allProducts = (JSON.parse(decompress(products)) as AllProducts[]).reduce((p, c) => {
 			p[c.ProductId] = c;
 			return p;
 		}, {});
 
-		this.refreshSubjects('allProductsDisplay');
+		this.refreshSubjects('allProductsDisplay', this.isTruckLoading ? 'truckLoading' : 'likut');
 
 		this.setupFormInteractivity();
 	}
@@ -181,15 +181,24 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		clearInterval(this.intervalID);
 	}
 
-	refreshSubjects(type: 'allProductsDisplay') {
+	refreshSubjects(type: 'allProductsDisplay', mode: 'likut' | 'truckLoading') {
 		const productSearchValue: string = this.productSearch.value.toLowerCase();
 		const len = productSearchValue.length;
-		let allLikut: ProductDisplay[] = this._likut.likutOpened.map(likut => ({ product: this.allProducts[likut.ProductId], likut }));
+
+		let allProducts: ProductDisplay[] = [];
+
+		if (mode === 'likut') {
+			allProducts = this._likut.likutOpened.map(likut => ({ product: this.allProducts[likut.ProductId], likut }));
+		}
+
+		if (mode === 'truckLoading') {
+			allProducts = this._truckLoading.truckLoadOpened.sub.map(task => ({ product: { ...this.allProducts[task.ProductID] }, truckTask: { ...task, collected: false } }));
+		}
 
 		if (len) {
 			const splitValue = productSearchValue.split(' ');
 
-			allLikut = allLikut.map(likut => {
+			allProducts = allProducts.map(display => {
 				let counter = 0;
 
 				const {
@@ -199,7 +208,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					//   ProductIdFilterd,
 					ItemBarcode,
 					ItemExtra1,
-				} = likut.product;
+				} = display.product;
 
 				const prodNameWithoutSpaces = (Product_Name || '').replace(/\s/g, '').toLowerCase(),
 					// filteredProdNameWithoutSpaces = (Product_NameFilterd || '').replace(/\s/g, '').toLowerCase(),
@@ -231,19 +240,19 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					}
 
 					if (counter >= splitValue.length) {
-						return { ...likut, matchesSearch: true };
+						return { ...display, matchesSearch: true };
 					}
 				}
-				return likut;
+				return display;
 			});
 		}
 
 		if (type === 'allProductsDisplay') {
 			// allLikut.sort((a,b)=> b.matchesSearch ? 1 : -1)
-			this.productDisplay$.next(allLikut);
-			const isAnyMatch = allLikut.filter(likut => likut.matchesSearch);
+			this.productDisplay$.next(allProducts);
+			const isAnyMatch = allProducts.filter(likut => likut.matchesSearch);
 			if (isAnyMatch.length) {
-				this.virtualScroll.scrollToIndex(allLikut.findIndex(likut => likut.product.ProductId === isAnyMatch[0].product.ProductId));
+				this.virtualScroll.scrollToIndex(allProducts.findIndex(display => display.product.ProductId === isAnyMatch[0].product.ProductId));
 			}
 		}
 	}
@@ -623,7 +632,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		});
 
 		this.productSearch.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
-			this.refreshSubjects('allProductsDisplay');
+			this.refreshSubjects('allProductsDisplay', this.isTruckLoading ? 'truckLoading' : 'likut');
 		});
 	}
 
@@ -652,10 +661,29 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	populateCheckboxState(mode: 'likut' | 'truckLoading' = 'likut') {
+	populateCheckboxState(mode: 'likut' | 'truckLoading' | 'likutNewRoutes' = 'likut') {
+		if (this._likut.isCheckerAgent) return;
 		if (mode === 'likut') {
-			if (this._likut.isCheckerAgent) return;
 			this.checkboxState = this._likut.likutOpened.reduce((p, c) => {
+				let isQuantityCollected = false;
+				if (this.worksInBothSinglesAndPackQuantity) {
+					isQuantityCollected = c.LikutQty === c.TeudaQuantity && c.LikutPackQty === c.TeudaPackQuantity;
+				}
+				if (this.worksInPackQuantity) {
+					isQuantityCollected = c.LikutPackQty === c.TeudaPackQuantity;
+				}
+				if (this.worksInSinglesQuantity) {
+					isQuantityCollected = c.LikutQty === c.TeudaQuantity;
+				}
+
+				p[c.ProductId] = isQuantityCollected;
+
+				return p;
+			}, {});
+			return;
+		}
+		if (mode === 'likutNewRoutes') {
+			this.checkboxState = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => {
 				let isQuantityCollected = false;
 				if (this.worksInBothSinglesAndPackQuantity) {
 					isQuantityCollected = c.LikutQty === c.TeudaQuantity && c.LikutPackQty === c.TeudaPackQuantity;
@@ -693,7 +721,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	populateValidQuantitiesState() {
-		this.validQuantitiesState = this._likut.likutOpened.reduce((p, c) => {
+		let arr: (LikutFromSql | LikutSubSQL)[] = this._likut.likutOpened;
+
+		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
+			arr = this._likut.likutOpenedNewRoutesState.sub;
+		}
+
+		this.validQuantitiesState = arr.reduce((p, c) => {
 			let isQuantityCollected = false;
 			if (this.worksInBothSinglesAndPackQuantity) {
 				isQuantityCollected = c.LikutQty === c.TeudaQuantity && c.LikutPackQty === c.TeudaPackQuantity;
@@ -728,7 +762,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	// type completion for template
 	productWithLikut(product: ProductDisplay): product is ProductDisplayBase & { likut: LikutFromSql & Opened } {
 		return 'likut' in product;
+	}
+	productWithTruckLoading(product: ProductDisplay): product is ProductDisplayBase & { truckTask: TruckLoadingSubOpened & Opened } {
+		return 'truckTask' in product;
 	}
 }

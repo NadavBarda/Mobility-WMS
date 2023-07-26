@@ -93,3 +93,63 @@ export type LikutUsers = {
 	melaketname: string;
 	pass: string;
 };
+
+export type LikutMainSQL = {
+	TeudaNum: string;
+	TeudaType: number;
+	Client_Id: string;
+	TeudaCreateDate: string;
+	TeudaSupplyDate: string;
+	TeudaAgent: string;
+	Client_Name: string;
+	User_Name: string;
+	TuedaErpDocNum: string;
+	Address: string;
+	City: string;
+	TeudaCompany: number;
+	LikutStatus: string | null;
+	MelaketName: string | null;
+	CheckerName: string | null;
+	LikutExtra1: string | null;
+	LikutExtra2: string | null;
+	LikutDate: string | null;
+	LikutSignature: string | null;
+	CheckerSignature: string | null;
+	LikutCheckDate: string | null;
+	OpenedBy: string | null;
+	CheckerRemark: string | null;
+	MelaketRemark: string | null;
+	AssignedTo: string | null;
+	TotalLines: number;
+};
+
+export type LikutSubSQL = {
+	TeudaNum: string;
+	TeudaType: number;
+	ProductId: string;
+	TeudaLineNum: number;
+	ProductName: string;
+	TeudaQuantity: number;
+	TeudaPackQuantity: number;
+	TeudaBonusQuantity: number;
+	TeudaBonusPackQuantity: number;
+	TeudaItemRemark: string;
+	Amount: number;
+	Arizot: number;
+	TeudaUnitPerPack: number;
+	PicName: string;
+	Stock: number;
+	ItemPack: number;
+	LStatus: string | null;
+	LikutQty: number | null;
+	Extra1: string | null;
+	Extra2: string | null;
+	LikutPackQty: number | null;
+};
+
+type LikutDisplayBase = { clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: string };
+export type LikutDisplayTeuda = LikutDisplayBase & LikutFromTeuda;
+export type LikutDisplayMain = LikutDisplayBase & LikutFromLikutMain;
+
+type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL>; address: string; city: string };
+type LikutFromTeuda = { teudot: Record<string, LikutFromSql[]> };

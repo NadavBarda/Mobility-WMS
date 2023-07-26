@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
-import { LikutFromSql, LikutStatus } from '../Interfaces/likut';
+import { LikutDisplayMain, LikutFromSql, LikutStatus, LikutSubSQL } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
@@ -24,6 +24,10 @@ export class LikutService {
 		this.handleLikutInit();
 	}
 	likutOpened: LikutFromSql[] = [];
+	likutOpenedNewRoutesState: { sub: LikutSubSQL[]; task: LikutDisplayMain } = {
+		sub: [],
+		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '' },
+	};
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
@@ -45,6 +49,7 @@ export class LikutService {
 	canSeeNoStatus = false;
 
 	isLikutAppActive$ = new BehaviorSubject(false);
+	isLikutAppActiveWithAlternateRoutes$ = new BehaviorSubject(false);
 
 	uniqueText = {
 		homeScreenAction: 'התחל ליקוט',
@@ -100,6 +105,12 @@ export class LikutService {
 		}
 
 		this.isLikutAppActive$.next(Object.values(this.likutAdminTypes).some(admin => admin));
+
+		if (this.isLikutAppActive$.value) {
+			let bool = this._ss.CustomerInformation.CustNum === '10123.6';
+			this.isLikutAppActiveWithAlternateRoutes$.next(bool);
+			console.log('alternate routes actived for likut activated:', bool);
+		}
 	}
 
 	private isAdminLowerCase(value: typeof LIKUT_ADMIN_TYPES[number]) {
@@ -154,5 +165,12 @@ export class LikutService {
 
 	private replaceTextForLikut() {
 		this._text.updateTextStore(this.uniqueText);
+	}
+
+	resetLikutState() {
+		this.likutOpenedNewRoutesState = {
+			sub: [],
+			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '' },
+		};
 	}
 }
