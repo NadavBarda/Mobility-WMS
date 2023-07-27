@@ -114,7 +114,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V638';
+	VersionNumber = 'V638.1';
 
 	SaveTeudotDohot = null;
 
@@ -1308,6 +1308,31 @@ export class StoreService {
 
 	getLikutByTeudaNumSub(TeudaNum: string[]) {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
+	}
+
+	getAllForLikutReport(mode: 'all' | 'unassigned' | 'not-fulfilled' | 'no-status') {
+		let base = 'mobil/likut/get-main';
+		switch (mode) {
+			case 'all':
+				return this.get<LikutMainSQL>(`${base.slice(0, -5)}-all-main`);
+			case 'unassigned':
+				return this.get<LikutMainSQL>(`${base}-for-assignment`);
+			case 'not-fulfilled':
+				return this.get<LikutMainSQL>(`${base}-for-not-fulfilled`);
+			case 'no-status':
+				return this.get<LikutMainSQL>(`${base}-no-status-for-activate-likut`);
+
+			default:
+				return this.get<LikutMainSQL>('i should  never be reached');
+		}
+	}
+
+	activateTeudotForLikut(teudanum: string | string[]) {
+		return this.patch<LikutMainSQL>(`mobil/likut/set-main-and-sub-status-for-activate-likut`, { TeudaNum: teudanum });
+	}
+
+	assignLikutToUserNewRoute(teudanum: string, user: string) {
+		return this.patch<LikutFromSql>(`mobil/likut/assign-task-in-main-and-sub/${user}/${teudanum}`, {});
 	}
 
 	getAllLikutUnassigned() {

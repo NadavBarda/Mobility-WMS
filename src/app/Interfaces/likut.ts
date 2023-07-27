@@ -133,7 +133,7 @@ export type LikutMainSQL = {
 	Address: string;
 	City: string;
 	TeudaCompany: number;
-	LikutStatus: string | null;
+	LikutStatus: LikutStatus | null;
 	MelaketName: string | null;
 	CheckerName: string | null;
 	LikutExtra1: string | null;

@@ -401,15 +401,14 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 			if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-				console.log('overriding onlyAssigned');
 				let role: Parameters<typeof this._ss.getAllTeudotForLikutNewRoute>[0]['role'] = 'melaket';
-				let assigned = false;
 
 				if (this._likut.isCheckerAgent) {
 					role = 'checker';
+					onlyAssigned = false;
 				}
 				this._ss
-					.getAllTeudotForLikutNewRoute({ role, assigned })
+					.getAllTeudotForLikutNewRoute({ role, assigned: onlyAssigned })
 					.pipe(takeUntil(this.destroy$))
 					.subscribe({
 						next: res => {
@@ -454,16 +453,14 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			}
 		});
 
-		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-			this.buildAllLikutTeudotObject(buildAllClients);
+		this.buildAllLikutTeudotObject(buildAllClients);
 
+		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
 			this.refreshSubject('teudotNewRouteDisplay');
 
 			this.refreshSubject('totalLikutNewRoute');
 			return;
 		}
-
-		this.buildAllLikutTeudotObject(buildAllClients);
 
 		this.refreshSubject('teudotDisplay');
 
@@ -1014,6 +1011,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	async handleLikutNewRoutesClicked(task: LikutDisplayMain) {
 		try {
 			console.log(task);
+			if ((task.status === '2' && this._likut.isMelaketAgent) || (task.status === '3' && this._likut.isCheckerAgent)) {
+				return;
+			}
 			const likutRespose = await this.checkIfLikutNewRoutesCompleted(task);
 
 			if (likutRespose === false) {

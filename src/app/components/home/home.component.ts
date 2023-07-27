@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
@@ -13,14 +13,35 @@ import { AdminTypes } from 'src/app/Interfaces/users';
 import { TruckLoadingService, TRUCK_LOADING_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
+import {
+	auditTime,
+	buffer,
+	debounce,
+	debounceTime,
+	delay,
+	filter,
+	fromEvent,
+	interval,
+	map,
+	mergeMap,
+	Observable,
+	of,
+	race,
+	Subject,
+	switchMap,
+	takeUntil,
+	tap,
+	throttle,
+	throttleTime,
+	zip,
+} from 'rxjs';
 
 @Component({
 	selector: 'app-home',
 	templateUrl: './home.component.html',
 	styleUrls: ['./home.component.scss'],
 })
-//, OnDestroy
-export class HomeComponent extends BaseComponent implements OnInit {
+export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	constructor(
 		private _fb: FormBuilder,
 		protected _update: NgUpdateService,
@@ -115,7 +136,10 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
 	reportsEndpointsArray = new Array(11).fill(`${this._ss.CustomerInformation?.CustServer}/mobil/reports/dynamic-reports/report`).map((endpoint, i) => endpoint + i + '?checkIfExistsInIndex=true');
 
+	private destroy$ = new Subject<void>();
+
 	async ngOnInit() {
+		this.setupClickTracker();
 		if (localStorage.getItem('Admin') !== null) {
 			this.Admin = localStorage.getItem('Admin') as AdminTypes;
 		}
@@ -440,7 +464,10 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		}
 	}
 
-	// ngOnDestroy(): void {}
+	ngOnDestroy(): void {
+		this.destroy$.next();
+		this.destroy$.complete();
+	}
 
 	changeAdminStatus(string: AdminTypes) {
 		localStorage.setItem('Admin', string);
@@ -815,6 +842,10 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		if (this._ss.burgerMenu) this.showHideMenu();
 		localStorage.removeItem('lastupdate');
 		localStorage.setItem('ManualUpdate', 'true');
+		if (this._likut.isLikutAppActive$.value) {
+			this._router.navigate(['likut', 'clients']);
+			return;
+		}
 		this._router.navigate(['clients']);
 	}
 
@@ -832,20 +863,11 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		return this._cookies.get(key);
 	}
 
-	numberOfTimesPressed = 0;
-	handleSecretDisconnect(e: MouseEvent | TouchEvent | PointerEvent) {
-		return;
-		// if (e instanceof TouchEvent || e instanceof PointerEvent) return;
-		// if (this.numberOfTimesPressed < 12) {
-		// 	this.numberOfTimesPressed++;
-		// } else {
-		// 	this.LoggoutPop = true;
-
-		// 	localStorage.clear();
-		// 	setTimeout(() => {
-		// 		window.location.reload();
-		// 	}, 1000);
-		// }
+	handleNewRouteLikutNavigation(mode: 'not-fulfilled') {
+		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
+			this._router.navigate(['likut', 'manage-not-fulfilled']);
+			return
+		}
 	}
 
 	// downloadImage(src,filename){
@@ -871,6 +893,35 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
 	//  image.src = src;
 	// }
+
+	@ViewChild('clickToLogoutElement', { static: true }) clickToLogoutElement: ElementRef;
+
+	private setupClickTracker() {
+		let clickCount = 0;
+		const CLICK_THRESHOLD = 12;
+		const TIME_INTERVAL = 200;
+
+		const click$ = fromEvent(this.clickToLogoutElement.nativeElement, 'click');
+
+		click$
+			.pipe(
+				mergeMap((e: MouseEvent) => {
+					clickCount++;
+					if (clickCount >= CLICK_THRESHOLD) {
+						this.LoggoutPop = true;
+
+						localStorage.clear();
+						setTimeout(() => {
+							window.location.reload();
+						}, 1000);
+					}
+					return interval(TIME_INTERVAL).pipe(takeUntil(click$));
+				}),
+			)
+			.subscribe(_ => {
+				clickCount = 0;
+			});
+	}
 
 	showHideMenu(): void {
 		this._ss.openMenuAndAnimateButton(document.querySelector('label.toggle'));
