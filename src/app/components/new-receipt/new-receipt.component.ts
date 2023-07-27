@@ -8,6 +8,7 @@ import { ReceiptsService } from 'src/app/services/receipts.service';
 import { NewReceiptBody, NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
 import { compress, decompress } from 'lz-string';
 import { Time, UtilService } from 'src/app/services/util.service';
+import { BanksList } from 'src/app/Interfaces/SQL-reports-responses';
 
 export type ClosePopupValues = 'close' | 'error';
 export type EmailPopupState = 'open' | 'close';
@@ -42,6 +43,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	shouldPadTop = this.OneClientInfo.Client_Name && this.OneClientInfo.Client_Name.length > (this.windowWidth > 768 ? 27 : 18);
 
+	banks: BanksList[] = [];
+
 	totalPaid = 0;
 
 	mainScreen = true;
@@ -52,10 +55,11 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	dates = { min: new Date(new Date().getTime() - this.year), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
 
-	numReqControl = (...validators: ValidatorFn[]) => new FormControl<number>(null, { validators: [Validators.required, Validators.min(1), ...validators] });
+	numReqControl = <TControl = number>(...validators: ValidatorFn[]) => new FormControl<TControl>(null, { validators: [Validators.required, Validators.min(1), ...validators] });
 
 	chequeForm = new FormGroup({
 		bank: this.numReqControl(),
+		bankSelect: new FormControl<string>(''),
 		branch: this.numReqControl(),
 		accountNumber: this.numReqControl(),
 		chequeNumber: this.numReqControl(),
@@ -72,7 +76,28 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
 
-		console.log(this.DebtArray)
+		if (this._receipts.useBanksList) {
+			const ls = localStorage.getItem('Banks');
+
+			if (ls) {
+				this.banks = JSON.parse(decompress(ls));
+				this.chequeForm.controls.bank.setValidators([]);
+				this.chequeForm.controls.bankSelect.setValidators(Validators.required);
+			} else {
+				this._receipts.getBanksList().subscribe({
+					next: res => {
+						if (typeof res === 'string') {
+							return;
+						}
+
+						this.banks = res.recordset;
+						this.chequeForm.controls.bank.setValidators([]);
+						this.chequeForm.controls.bankSelect.setValidators(Validators.required);
+					},
+					error: () => {},
+				});
+			}
+		}
 
 		this.totalLeftToPay = this.DebtArray.length ? this.TotalSumDebtChecked : 0;
 
@@ -90,7 +115,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			this.chequeForm.controls.accountNumber.setValue(this.OneClientInfo.CustAccountNum);
 		}
 
-		if (this.OneClientInfo.CustBank) {
+		if (this.OneClientInfo.CustBank && !this.banks.length) {
 			this.chequeForm.controls.bank.setValue(this.OneClientInfo.CustBank);
 		}
 
@@ -112,8 +137,17 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		this.mainScreen = val;
 		if (this._receipts.chequesArray.length) {
 			const lastCheque = this._receipts.chequesArray[this._receipts.chequesArray.length - 1];
+			const bankValues = {
+				bank: 0,
+				bankSelect: '',
+			};
+			if (this.banks.length) {
+				bankValues.bankSelect = String(lastCheque.bank);
+			} else {
+				bankValues.bank = lastCheque.bank;
+			}
 			this.chequeForm.setValue({
-				bank: lastCheque.bank,
+				...bankValues,
 				branch: lastCheque.branch,
 				accountNumber: lastCheque.accountNumber,
 				chequeNumber: Number(lastCheque.chequeNumber) + 1,
@@ -165,28 +199,27 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	}
 
 	handleChequeSubmit() {
-		if (this.chequeForm.valid) {
-			if (this.isEdittingCheque) {
-				this.handleExistingChequeEdit();
-				return;
-			}
-
-			const { value } = this.chequeForm;
-			if (
-				this._receipts.chequesArray.length &&
-				!!this._receipts.chequesArray.find(chq => {
-					return value.accountNumber === chq.accountNumber && value.bank === chq.bank && value.branch === chq.branch && value.chequeNumber === chq.chequeNumber;
-				})
-			) {
-				alert('המחאה זו כבר קיימת ברשימה');
-				return;
-			}
-
-			this._receipts.chequesArray.push(value as Required<typeof value>);
-		} else {
+		if (this.chequeForm.invalid) {
 			this.chequeForm.markAllAsTouched();
 			return;
 		}
+		if (this.isEdittingCheque) {
+			this.handleExistingChequeEdit();
+			return;
+		}
+
+		const { value } = this.chequeForm;
+		if (
+			this._receipts.chequesArray.length &&
+			!!this._receipts.chequesArray.find(chq => {
+				return value.accountNumber === chq.accountNumber && (value.bankSelect || value.bank) === chq.bank && value.branch === chq.branch && value.chequeNumber === chq.chequeNumber;
+			})
+		) {
+			alert('המחאה זו כבר קיימת ברשימה');
+			return;
+		}
+
+		this._receipts.chequesArray.push({ ...value, bank: value.bankSelect || value.bank } as Required<Exclude<typeof value, typeof value['bankSelect']>>);
 
 		this.renewTotals();
 
@@ -234,7 +267,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	chipClicked(index: number) {
 		this.chequeIndex = index;
 		const cheque = this._receipts.chequesArray[this.chequeIndex];
-		this.chequeForm.setValue(cheque);
+		this.chequeForm.setValue({ ...cheque, bankSelect: String(cheque.bank) });
 
 		this.isEdittingCheque = true;
 

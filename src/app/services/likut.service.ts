@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { LikutDisplayMain, LikutFromSql, LikutStatus, LikutSubSQL } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
@@ -115,6 +114,7 @@ export class LikutService {
 
 	private isAdminLowerCase(value: typeof LIKUT_ADMIN_TYPES[number]) {
 		// 'melaketM' includes both melaket AND melaketm
+		if (!this.Admin) return false;
 		return this.Admin.toLowerCase().includes(value);
 	}
 

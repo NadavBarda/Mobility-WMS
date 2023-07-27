@@ -56,7 +56,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	teudotDisplay$: BehaviorSubject<LikutDisplayTeuda[]> = new BehaviorSubject([]);
 
 	allTeudotNewRoute: LikutMainSQL[] = [];
-	allTeudotNewRouteObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<TeudaNum, LikutMainSQL>>> = new BehaviorSubject({});
+	allTeudotNewRouteObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<TeudaNum, LikutMainSQL[]>>> = new BehaviorSubject({});
 	allTeudotNewRouteTeudotDisplay$: BehaviorSubject<LikutDisplayMain[]> = new BehaviorSubject([]);
 
 	allTruckLoadingTeudot: TruckLoadingMainSQL[] = [];
@@ -223,28 +223,26 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const connectionError = this._text.store.taskConnectionError;
 
 			try {
-				if (!this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-					await new Promise<void>((resolve, reject) => {
-						this._ss
-							.getAllProductsWithoutAgent(this.isTruckLoading ? 'truckLoading' : 'likut')
-							.pipe(catchError(() => throwError(() => reject())))
-							.subscribe({
-								next: res => {
-									if (typeof res === 'string') {
-										return reject();
-									}
+				await new Promise<void>((resolve, reject) => {
+					this._ss
+						.getAllProductsWithoutAgent(this.isTruckLoading ? 'truckLoading' : 'likut')
+						.pipe(catchError(() => throwError(() => reject())))
+						.subscribe({
+							next: res => {
+								if (typeof res === 'string') {
+									return reject();
+								}
 
-									localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
-									localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
-									localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
+								localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+								localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
+								localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
 
-									this._loading.changeLoadingStatuses({ newMessage: 'מעדכן פרמטרים...' });
+								this._loading.changeLoadingStatuses({ newMessage: 'מעדכן פרמטרים...' });
 
-									resolve();
-								},
-							});
-					});
-				}
+								resolve();
+							},
+						});
+				});
 			} catch (error) {
 				alert(connectionError);
 
@@ -1030,10 +1028,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			this._likut.likutOpenedNewRoutesState = { task, sub: likutSub };
 			await this.markLikutAsOpened(task);
 
-			this._router.navigate(['truck-loading', 'tasks']);
+			this._router.navigate(['likut', 'tasks']);
 		} catch (error) {
 			console.log(error);
-			this._truckLoading.truckLoadOpened.sub = [];
+			this._likut.resetLikutState();
 			alert(this._text.store.taskConnectionError);
 		}
 	}

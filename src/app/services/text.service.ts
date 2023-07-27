@@ -31,7 +31,7 @@ export class TextService {
 		manageTaskReportTitle: '',
 		manageCertainStatusReportTitle: 'הזמנות לטיפול',
 		manageNotFulfilled: '',
-		manageReportTableHeaders1: [],
+		manageReportTableHeaders1: <string[]>[],
 		changeStatusConfirmation: 'האם הנך בטוח שתרצה לשנות סטטוס לתעודות אלה?',
 		noStatusChecked: 'לא סומנו תעודות',
 		taskUpdatedSuccess: '',
