@@ -73,6 +73,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	destroy$ = new Subject<void>();
 
+	isSendingReceipt = false;
+
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
 
@@ -309,6 +311,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	}
 
 	handlePostNewReceipt() {
+		if (this.isSendingReceipt) return;
+		this.isSendingReceipt = true;
 		const { cash } = this.form.controls;
 
 		let totalCash = 0;
@@ -404,8 +408,10 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 				this._receipts.receiptSent = true;
 				this._receipts.chequesArray = [];
 				this._receipts.lastDocnumSent = this.receiptDocNum;
+				this.isSendingReceipt = false;
 			},
 			error: err => {
+				this.isSendingReceipt = false;
 				if (err.msg === 'duplicate docnum detected') {
 					this._receipts.chequesArray = [];
 					this._receipts.lastDocnumSent = this.receiptDocNum;
