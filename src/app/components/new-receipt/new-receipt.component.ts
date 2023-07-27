@@ -72,6 +72,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
 
+		console.log(this.DebtArray)
+
 		this.totalLeftToPay = this.DebtArray.length ? this.TotalSumDebtChecked : 0;
 
 		this.form.controls.cash.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {

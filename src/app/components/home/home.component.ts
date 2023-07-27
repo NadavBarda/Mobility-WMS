@@ -12,6 +12,7 @@ import { MatSelectChange } from '@angular/material/select';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { TruckLoadingService, TRUCK_LOADING_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
+import { CookieService } from 'ngx-cookie';
 
 @Component({
 	selector: 'app-home',
@@ -28,6 +29,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		protected _likut: LikutService,
 		protected _truck: TruckLoadingService,
 		protected _text: TextService,
+		protected _cookies: CookieService,
 	) {
 		super();
 	}
@@ -814,6 +816,20 @@ export class HomeComponent extends BaseComponent implements OnInit {
 		localStorage.removeItem('lastupdate');
 		localStorage.setItem('ManualUpdate', 'true');
 		this._router.navigate(['clients']);
+	}
+
+	setCookies() {
+		this._cookies.put('skipPassword', 'true');
+		this.logCookies();
+	}
+
+	logCookies() {
+		console.log(this.getCookie());
+	}
+
+	getCookie(key?: string) {
+		if (!key) return this._cookies.getAll();
+		return this._cookies.get(key);
 	}
 
 	numberOfTimesPressed = 0;

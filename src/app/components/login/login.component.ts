@@ -7,6 +7,7 @@ import { environment } from '../../../environments/environment';
 import { Password, UtilService } from 'src/app/services/util.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
+import { CookieService } from 'ngx-cookie';
 
 @Component({
 	selector: 'app-login',
@@ -14,7 +15,7 @@ import { AdminTypes } from 'src/app/Interfaces/users';
 	styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService, private _likut:LikutService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService, private _likut: LikutService, private _cookies: CookieService) {}
 
 	public form: FormGroup;
 
@@ -38,6 +39,8 @@ export class LoginComponent implements OnInit {
 
 	isLocalhost;
 
+	cookieState: Record<string, string>;
+
 	ngOnInit(): void {
 		this.online = window.navigator.onLine;
 
@@ -51,6 +54,8 @@ export class LoginComponent implements OnInit {
 
 			this.router.navigate(['home'], { replaceUrl: true });
 		}
+
+		this.cookieState = this._cookies.getAll();
 
 		this.form = this._fb.group({
 			AgentId: ['', Validators.required],
@@ -171,14 +176,24 @@ export class LoginComponent implements OnInit {
 
 						if (
 							verifiedUser.Logged === '1' &&
-							(this._ss.CustomerInformation.CustExtra4 === '1' || (this._ss.CustomerInformation.CustExtra4 === '2' && !['b2b', 'b2bL', 'b2bLM', 'true'].includes(verifiedUser.Admin)) || this._likut.isCheckerAgent || this._likut.isMelaketAgent || this._likut.isLikutManager)
+							(this._ss.CustomerInformation.CustExtra4 === '1' ||
+								(this._ss.CustomerInformation.CustExtra4 === '2' && !['b2b', 'b2bL', 'b2bLM', 'true'].includes(verifiedUser.Admin)) ||
+								this._likut.isCheckerAgent ||
+								this._likut.isMelaketAgent ||
+								this._likut.isLikutManager)
 						) {
 							this.AlreadyLogged = true;
 							this.Loading = false;
 							return;
 						}
 
-						if (this._ss.CustomerInformation.NeedsPasswordFromMobility === '1' && verifiedUser.Admin && !verifiedUser.Admin.includes('b2b') && !verifiedUser.Admin.includes('Catalog')) {
+						if (
+							this._ss.CustomerInformation.NeedsPasswordFromMobility === '1' &&
+							verifiedUser.Admin &&
+							!verifiedUser.Admin.includes('b2b') &&
+							!verifiedUser.Admin.includes('Catalog') &&
+							!this.cookieState['skipPassword']
+						) {
 							const pass = prompt('יש צורך בסיסמה נוספת. אנא צור קשר עם חברת מוביליטי 050-8992950');
 							const getPass = await this._util.getPasswordPIN(agentIdInput, customerNumberInput, 1, Password.generateLoginPassword, 6);
 

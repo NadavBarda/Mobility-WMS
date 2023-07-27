@@ -123,6 +123,7 @@ import { LikutFinishComponent } from './components/likut-finish/likut-finish.com
 import { LikutReportsComponent } from './components/likut-reports/likut-reports.component';
 import { GetImageNameFromPipe } from './Pipes/get-image-name-from.pipe';
 import { DynamicReportComponent } from './components/dynamic-report/dynamic-report.component';
+import { CookieModule } from 'ngx-cookie';
 
 @NgModule({
 	declarations: [
@@ -232,7 +233,7 @@ import { DynamicReportComponent } from './components/dynamic-report/dynamic-repo
 		LikutFinishComponent,
 		LikutReportsComponent,
 		GetImageNameFromPipe,
-  DynamicReportComponent,
+		DynamicReportComponent,
 	],
 	imports: [
 		BrowserModule,
@@ -253,8 +254,9 @@ import { DynamicReportComponent } from './components/dynamic-report/dynamic-repo
 		NgMultiSelectDropDownModule,
 		MatNativeDateModule,
 		SharedModule,
+		CookieModule.withOptions(),
 	],
 	providers: [{ provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true }],
 	bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}
