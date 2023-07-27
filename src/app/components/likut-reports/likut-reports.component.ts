@@ -7,7 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, fromEvent, takeUntil, debounceTime, distinctUntilChanged, catchError, throwError, map, filter } from 'rxjs';
-import { LikutFromSql, LikutStatus, LikutUsers } from 'src/app/Interfaces/likut';
+import { LikutFromSql, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
 import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
@@ -17,6 +17,20 @@ import { TEUDA_TYPES } from '../clients/clients.component';
 
 type LikutDisplay = {
 	teudot: LikutFromSql[];
+	TeudaNum: string;
+	Client_Name: string;
+	Client_Id: string;
+	User_Name: string;
+	LikutDate: string;
+	LikutStatus: LikutStatus;
+	TotalLines: number;
+	areAllQuantitiesCollected: boolean;
+	TeudaCreateDate: string;
+	TeudaSupplyDate: string;
+};
+
+type LikutDisplayNewRoute = {
+	teudot: string[];
 	TeudaNum: string;
 	Client_Name: string;
 	Client_Id: string;
@@ -81,12 +95,19 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	allTeudotObject$: BehaviorSubject<Record<string, LikutFromSql[]>> = new BehaviorSubject({});
 	teudotDisplay$: BehaviorSubject<LikutDisplay[]> = new BehaviorSubject([]);
 
+	allTeudotNewRoutes: LikutMainSQL[] = [];
+	allTeudotNewRoutesObject$: BehaviorSubject<Record<string, LikutMainSQL[]>> = new BehaviorSubject({});
+	teudotDisplayNewRoute$: BehaviorSubject<LikutDisplayNewRoute[]> = new BehaviorSubject([]);
+
 	scrollY = 0;
 
 	tableHeight: string | number = '';
 
 	openedLikut$ = new BehaviorSubject<LikutFromSql[]>([]);
+	openedLikutNewRoute$ = new BehaviorSubject<{ main: LikutMainSQL; sub: LikutSubSQL[] }>(undefined);
 	isLikutViewPopupOpen$ = this.openedLikut$.pipe(map(value => value.length));
+	isLikutViewPopupOpenNewRoutes$ = this.openedLikutNewRoute$.pipe(map(value => value));
+
 	doesOpenedLikutHaveAnyRemarks$ = this.openedLikut$.pipe(filter(likut => Boolean(likut[0]?.TeudaRemark || likut[0]?.MelaketRemark || likut[0]?.CheckerRemark)));
 	isChangeStatusesPopupConfirmationOpen$ = new BehaviorSubject(false);
 
@@ -96,7 +117,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	showPackQuantity = this._ss.CustomerInformation.LikutType === '0' || this._ss.CustomerInformation.LikutType === '2';
 	showLikutExtra1 = this._ss.CustomerInformation.LikutRemarkExtra1 === '1';
 
-	teudaNumsToChangeStatus = [];
+	teudaNumsToChangeStatus: string[] = [];
 
 	title = this._text.store.manageTaskReportTitle;
 
@@ -198,8 +219,33 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		}
 		if (stateToChange === 'close') {
 			this.openedLikut$.next([]);
+			this.openedLikutNewRoute$.next(undefined);
 			document.body.classList.remove('no-scroll');
 		}
+	}
+
+	handleGetLikutDetails(task: LikutDisplayNewRoute) {
+		const teudanumArray = [task.TeudaNum];
+		this._ss.getLikutByTeudaNumSub(teudanumArray).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					alert(this._text.store.taskConnectionError);
+					this._router.navigate(['home'], { replaceUrl: true });
+					return;
+				}
+
+				this.openedLikutNewRoute$.next({ sub: res.recordset, main: this.allTeudotNewRoutesObject$.value[task.TeudaNum][0] });
+				document.body.classList.add('no-scroll');
+
+				setTimeout(() => {
+					this.rightSideOfPopup.nativeElement.scrollIntoView();
+				}, 0);
+			},
+			error: () => {
+				alert(this._text.store.taskConnectionError);
+				this._router.navigate(['home'], { replaceUrl: true });
+			},
+		});
 	}
 
 	dateInvalid = false;
@@ -259,6 +305,36 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				return resolve();
 			}
 
+			// this.isManageSpecificStatuses
+
+			if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
+				this._ss
+					.getAllForLikutReport('all')
+					.pipe(
+						catchError(() => throwError(() => resolve())),
+						takeUntil(this.destroy$),
+					)
+					.subscribe({
+						next: res => {
+							if (typeof res === 'string') return resolve();
+
+							this.allTeudotNewRoutes = res.recordset;
+
+							this.agentsToFilter = [...new Set(this.allTeudot.map(teuda => teuda.User_Name))];
+							this.statusesToFilter = [...new Set(this.allTeudot.map(teuda => teuda.LikutStatus))];
+
+							console.log(res);
+
+							resolve();
+						},
+						error: () => {
+							alert(this._text.store.taskConnectionError);
+							this._router.navigate(['home'], { replaceUrl: true });
+						},
+					});
+				return;
+			}
+
 			this._ss
 				.getAllTeudotForLikut({ from: 2 })
 				.pipe(
@@ -285,7 +361,17 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				});
 		});
 
-		this.buildAllTeudotObject();
+		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
+			this.buildAllTeudotObject('likutNewRoutes');
+
+			this.refreshSubjectNewLikutRoutes('teudotDisplay');
+
+			this.refreshSubjectNewLikutRoutes('totalLikut');
+
+			return;
+		}
+
+		this.buildAllTeudotObject('likut');
 
 		this.refreshSubject('teudotDisplay');
 
@@ -293,6 +379,29 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	}
 
 	getAllUnassigned() {
+		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
+			this._ss
+				.getAllForLikutReport('unassigned')
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') return;
+						this.allTeudotNewRoutes = res.recordset;
+
+						this.buildAllTeudotObject('likutNewRoutes');
+
+						this.refreshSubjectNewLikutRoutes('teudotDisplay');
+
+						this.refreshSubjectNewLikutRoutes('totalLikut');
+					},
+					error: () => {
+						alert(this._text.store.taskConnectionError);
+						this._router.navigate(['home'], { replaceUrl: true });
+					},
+				});
+			return;
+		}
+
 		this._ss
 			.getAllLikutUnassigned()
 			.pipe(takeUntil(this.destroy$))
@@ -301,7 +410,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 					if (typeof res === 'string') return;
 					this.allTeudot = res.recordset;
 
-					this.buildAllTeudotObject();
+					this.buildAllTeudotObject('likut');
 
 					this.refreshSubject('teudotDisplay');
 
@@ -315,6 +424,28 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	}
 
 	getAllNotFulfilled() {
+		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
+			this._ss
+				.getAllForLikutReport('not-fulfilled')
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') return;
+						this.allTeudotNewRoutes = res.recordset;
+
+						this.buildAllTeudotObject('likutNewRoutes');
+
+						this.refreshSubjectNewLikutRoutes('teudotDisplay');
+
+						this.refreshSubjectNewLikutRoutes('totalLikut');
+					},
+					error: () => {
+						alert(this._text.store.taskConnectionError);
+						this._router.navigate(['home'], { replaceUrl: true });
+					},
+				});
+			return;
+		}
 		this._ss
 			.getAllLikutNotFulfilled()
 			.pipe(takeUntil(this.destroy$))
@@ -323,7 +454,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 					if (typeof res === 'string') return;
 					this.allTeudot = res.recordset;
 
-					this.buildAllTeudotObject();
+					this.buildAllTeudotObject('likut');
 
 					this.refreshSubject('teudotDisplay');
 
@@ -337,6 +468,29 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	}
 
 	getAllNoStatus() {
+		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
+			this._ss
+				.getAllForLikutReport('no-status')
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') return;
+						this.allTeudotNewRoutes = res.recordset;
+
+						this.buildAllTeudotObject('likutNewRoutes');
+
+						this.refreshSubjectNewLikutRoutes('teudotDisplay');
+
+						this.refreshSubjectNewLikutRoutes('totalLikut');
+					},
+					error: () => {
+						alert(this._text.store.taskConnectionError);
+						this._router.navigate(['home'], { replaceUrl: true });
+					},
+				});
+			return;
+		}
+
 		this._ss
 			.getAllLikutNoStatus()
 			.pipe(takeUntil(this.destroy$))
@@ -345,7 +499,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 					if (typeof res === 'string') return;
 					this.allTeudot = res.recordset;
 
-					this.buildAllTeudotObject();
+					this.buildAllTeudotObject('likut');
 
 					this.refreshSubject('teudotDisplay');
 
@@ -400,9 +554,18 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			agentsSet.add(User_Name);
 			statusesSet.add(LikutStatus);
 
-			const areAllQuantitiesCollected =
-				teudot.filter(teuda => (teuda.LikutQty === teuda.TeudaQuantity || !this.showQuantity) && (teuda.LikutPackQty === teuda.TeudaPackQuantity || !this.showPackQuantity)).length ===
-				teudot.length;
+			let areAllQuantitiesCollected;
+
+			if (this._likut.isLikutAppActiveWithAlternateRoutes$.value && this.isNotFulfilled) {
+				areAllQuantitiesCollected = false;
+			} else {
+				if (this.isLikutMainOrOldRoute(teudot)) {
+					areAllQuantitiesCollected =
+						//@ts-ignore
+						teudot.filter(teuda => (teuda.LikutQty === teuda.TeudaQuantity || !this.showQuantity) && (teuda.LikutPackQty === teuda.TeudaPackQuantity || !this.showPackQuantity)).length ===
+						teudot.length;
+				}
+			}
 
 			return { Client_Id, LikutStatus, Client_Name, LikutDate, User_Name, TeudaNum, TotalLines, teudot, areAllQuantitiesCollected, TeudaCreateDate, TeudaSupplyDate };
 		});
@@ -493,7 +656,177 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 					return p;
 				}, {});
 
+			if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
+			}
+
 			this.teudotDisplay$.next(
+				this.isNoStatus
+					? values
+							.filter(cl => {
+								return filteredValues[cl.TeudaNum];
+							})
+							.sort((a, b) => {
+								// order by TeudaCreateDate, TeudaSupplyDate
+								const num = +new Date(a.TeudaCreateDate) - +new Date(b.TeudaCreateDate);
+
+								if (!num) {
+									return +new Date(a.TeudaSupplyDate) - +new Date(b.TeudaSupplyDate);
+								}
+
+								return num;
+							})
+							.map(cl => ({ ...cl, teudot: cl.teudot as LikutFromSql[] }))
+					: values
+							.filter(cl => {
+								return filteredValues[cl.TeudaNum] && displayTheseStatusesSet.has(cl.LikutStatus);
+							})
+							.sort((a, b) => {
+								// order by LikutStatus, LikutDate
+								const num = +a.LikutStatus - +b.LikutStatus;
+
+								if (!num) {
+									return +new Date(a.LikutDate) - +new Date(b.LikutDate);
+								}
+
+								return num;
+							}),
+			);
+		}
+
+		if (type === 'totalLikut') {
+			// const filtered = values.filter(cl => displayTheseStatusesSet.has(cl.LikutStatus));
+			// // this.totalLikut$.next(filtered.length);
+			// const completedStatusArray = new Set();
+			// if (this._likut.isMelaketAgent) {
+			// 	completedStatusArray.add('2');
+			// }
+			// if (this._likut.isCheckerAgent) {
+			// 	completedStatusArray.add('3');
+			// }
+			// // this.totalLikutCompleted$.next(filtered.filter(likut => completedStatusArray.has(likut.status)).length);
+		}
+	}
+
+	refreshSubjectNewLikutRoutes(type: 'teudotDisplay' | 'totalLikut') {
+		const agentsSet = new Set<string>();
+		const statusesSet = new Set<string>();
+		const day = Time.hour * 24;
+
+		const values = Object.values(this.allTeudotNewRoutesObject$.value).map(teudot => {
+			const innerValues = teudot[0];
+			const { Client_Id, LikutStatus, Client_Name, LikutDate, User_Name, TeudaNum, TotalLines, TeudaCreateDate, TeudaSupplyDate } = innerValues;
+
+			agentsSet.add(User_Name);
+			statusesSet.add(LikutStatus);
+
+			let areAllQuantitiesCollected = true;
+
+			if (this.isNotFulfilled) {
+				areAllQuantitiesCollected = false;
+			}
+
+			return {
+				Client_Id,
+				LikutStatus,
+				Client_Name,
+				LikutDate,
+				User_Name,
+				TeudaNum,
+				TotalLines,
+				teudot: [...new Set(teudot.map(t => t.TeudaNum))],
+				areAllQuantitiesCollected,
+				TeudaCreateDate,
+				TeudaSupplyDate,
+			};
+		});
+
+		this.agentsToFilter = [...agentsSet];
+		this.statusesToFilter = [...statusesSet].sort((a, b) => +a - +b);
+
+		if (type === 'teudotDisplay') {
+			const clientSearchValue: string = this.form.controls['ClientSearch'].value?.toLowerCase?.();
+			const len = clientSearchValue?.length;
+			const { FromDate, ToDate, Agent, Status } = this.form.value;
+
+			const filteredValues = (
+				!len
+					? values
+					: values.filter(teuda => {
+							if (len && len <= 2) {
+								if (
+									(teuda.Client_Name ?? '').toLowerCase().slice(0, len) === clientSearchValue ||
+									(teuda.Client_Id ?? '').toLowerCase().slice(0, len) === clientSearchValue ||
+									(teuda.TeudaNum ?? '').toLowerCase().slice(0, len) === clientSearchValue
+								) {
+									return true;
+								}
+								return false;
+							}
+							if (len > 2) {
+								const splitValue = clientSearchValue.split(' ');
+
+								let counter = 0;
+
+								const clientNameWithoutSpaces = teuda.Client_Name.replace(/\s/g, '').toLowerCase(),
+									clientidWitoutSpaces = teuda.Client_Id.replace(/\s/g, '').toLowerCase(),
+									teudaNum = teuda.TeudaNum.toLowerCase();
+
+								if (typeof clientNameWithoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string' && typeof teudaNum === 'string') {
+									for (let j = 0; j < splitValue.length; j++) {
+										if (
+											(clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+											(clientidWitoutSpaces && clientidWitoutSpaces.indexOf(splitValue[j]) > -1) ||
+											(teudaNum && teudaNum.indexOf(splitValue[j]) > -1)
+										) {
+											counter++;
+										}
+									}
+								}
+
+								if (counter === splitValue.length) {
+									return true;
+								}
+
+								return false;
+							}
+
+							return true;
+					  })
+			)
+				.filter(value => {
+					if (this.isNoStatus) {
+						if (
+							FromDate &&
+							ToDate &&
+							!(
+								(new Date(value.TeudaCreateDate).getTime() >= new Date(FromDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds &&
+									new Date(value.TeudaCreateDate).getTime() <= new Date(ToDate).getTime() + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds) ||
+								(new Date(value.TeudaSupplyDate).getTime() >= new Date(FromDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds &&
+									new Date(value.TeudaSupplyDate).getTime() <= new Date(ToDate).getTime() + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds)
+							)
+						)
+							return false;
+						return true;
+					}
+					if (
+						(Agent.length && !Agent.includes(value.User_Name)) ||
+						(Status.length && !Status.includes(value.LikutStatus)) ||
+						(FromDate &&
+							ToDate &&
+							!(
+								new Date(value.LikutDate).getTime() >= new Date(FromDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds &&
+								new Date(value.LikutDate).getTime() <= new Date(ToDate).getTime() + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds
+							))
+					)
+						return false;
+					return true;
+				})
+				.reduce((p, c) => {
+					p[c.TeudaNum] = c;
+					return p;
+				}, {});
+
+			this.teudotDisplayNewRoute$.next(
 				this.isNoStatus
 					? values
 							.filter(cl => {
@@ -511,7 +844,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 							})
 					: values
 							.filter(cl => {
-								return filteredValues[cl.TeudaNum] && displayTheseStatusesSet.has(cl.LikutStatus);
+								return filteredValues[cl.TeudaNum];
 							})
 							.sort((a, b) => {
 								// order by LikutStatus, LikutDate
@@ -578,13 +911,14 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 					console.log(res);
 
-					this.buildAllTeudotObject();
+					this.buildAllTeudotObject('likut');
 
 					this.refreshSubject('teudotDisplay');
 
 					this.refreshSubject('totalLikut');
 
 					this.teudaNumsToChangeStatus = [];
+					this.checkboxState = {};
 
 					this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
 						direction: 'rtl',
@@ -599,6 +933,30 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	changeStatusForTheseLikutFromNoStatus() {
 		this.isChangeStatusesPopupConfirmationOpen$.next(false);
+		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
+			this._ss
+				.activateTeudotForLikut(this.teudaNumsToChangeStatus)
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') return alert(this._text.store.couldntPatch);
+
+						this.teudaNumsToChangeStatus = [];
+						this.checkboxState = {};
+
+						this.getAllNoStatus();
+
+						this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
+							direction: 'rtl',
+							panelClass: ['snack-bar'],
+						});
+					},
+					error: () => {
+						alert(this._text.store.taskConnectionError);
+					},
+				});
+			return;
+		}
 		this._ss
 			.assignStatusFromNull(this.teudaNumsToChangeStatus)
 			.pipe(takeUntil(this.destroy$))
@@ -610,13 +968,14 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 					console.log(res);
 
-					this.buildAllTeudotObject();
+					this.buildAllTeudotObject('likut');
 
 					this.refreshSubject('teudotDisplay');
 
 					this.refreshSubject('totalLikut');
 
 					this.teudaNumsToChangeStatus = [];
+					this.checkboxState = {};
 
 					this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
 						direction: 'rtl',
@@ -630,12 +989,34 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	}
 
 	assignThisLikutToSelectedUser(ev: MatSelectChange, teuda: LikutDisplay) {
-		console.log('object');
 		const user = ev.source.value;
 		const teudanum = teuda.TeudaNum;
 
 		this._ss
 			.assignTeuda(teudanum, user)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: res => {
+					if (typeof res === 'string') return alert(this._text.store.couldntPatch);
+
+					this.getAllUnassigned();
+
+					this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
+						direction: 'rtl',
+						duration: 3000,
+						panelClass: ['snack-bar'],
+					});
+				},
+				error: () => {
+					alert(this._text.store.couldntPatch);
+				},
+			});
+	}
+
+	assignLikutNewRoute(ev: MatSelectChange, teudanum: string) {
+		const user = ev.source.value;
+		this._ss
+			.assignLikutToUserNewRoute(teudanum, user)
 			.pipe(takeUntil(this.destroy$))
 			.subscribe({
 				next: res => {
@@ -664,7 +1045,18 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		this.refreshSubject('teudotDisplay');
 	}
 
-	buildAllTeudotObject() {
+	buildAllTeudotObject(mode: 'likut' | 'likutNewRoutes') {
+		if (mode === 'likutNewRoutes') {
+			this.allTeudotNewRoutesObject$.next(
+				this.allTeudotNewRoutes.reduce((p, c) => {
+					p[c.TeudaNum] ||= [];
+					p[c.TeudaNum].push(c);
+					return p;
+				}, {}),
+			);
+
+			return;
+		}
 		this.allTeudotObject$.next(
 			this.allTeudot.reduce((p, c) => {
 				p[c.TeudaNum] ||= [];
@@ -677,17 +1069,17 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	handleTitle() {
 		if (this.isManageSpecificStatuses) {
 			this.title = this._text.store.manageCertainStatusReportTitle;
-			return
+			return;
 		}
 
 		if (this.isAssignmentOfLikut) {
 			this.title = this._text.store.taskAssignmentReport;
-			return
+			return;
 		}
 
 		if (this.isNotFulfilled) {
 			this.title = this._text.store.manageNotFulfilled;
-			return
+			return;
 		}
 		if (this.isNoStatus) {
 			this.title = this._text.store.manageNoStatus;
@@ -702,5 +1094,9 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		if (to === 'no-status') {
 			this._text.store.manageReportTableHeaders1 = ['תעודה', 'שם לקוח', 'ת. הזמנה', 'ת. אספקה', 'שורות', 'אשר'];
 		}
+	}
+
+	isLikutMainOrOldRoute(likut): likut is LikutFromSql {
+		return 'LikutQty' in likut;
 	}
 }

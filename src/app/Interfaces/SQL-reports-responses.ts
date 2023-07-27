@@ -182,3 +182,8 @@ export type VisitsPlannedVsUnplanned = {
 	ResonID: string;
 	IfNotPlaned: string;
 };
+
+export type BanksList = {
+	BankName: string;
+	BankNum: string;
+};

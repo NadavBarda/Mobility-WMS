@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { NewReceiptBody, NewReceiptBodyWithClientName } from '../Interfaces/new-receipt-body';
+import { BanksList } from '../Interfaces/SQL-reports-responses';
 import { StoreService } from './store.service';
 
 export type Cheque = {
@@ -14,6 +15,7 @@ export type Cheque = {
 	amount: number;
 	remark: string;
 };
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -37,6 +39,7 @@ export class ReceiptsService {
 	needsAtLeastOneHovCheckedToProduceReceipt = false;
 	canProvideEmail = false;
 	sendAllOpenReceiptsOnMorningDBUpdate = false;
+	useBanksList = false;
 
 	emailForReceipt: null | string = null;
 
@@ -55,6 +58,7 @@ export class ReceiptsService {
 		this.needsAtLeastOneHovCheckedToProduceReceipt = this.hasReceipts && produceReceiptParameter.includes('3');
 		this.canProvideEmail = this.hasReceipts && produceReceiptParameter.includes('4');
 		this.sendAllOpenReceiptsOnMorningDBUpdate = this.hasReceipts && produceReceiptParameter.includes('5');
+		this.useBanksList = this.hasReceipts && produceReceiptParameter.includes('6');
 	}
 
 	getAllReceipts(options) {
@@ -104,5 +108,9 @@ export class ReceiptsService {
 		const shouldStopAndOpenPopup = this.canProvideEmail && typeof this.emailForReceipt !== 'string';
 		this.shouldOpenEmailPopup$.next(shouldStopAndOpenPopup);
 		return !shouldStopAndOpenPopup;
+	}
+
+	getBanksList() {
+		return this._ss.get<BanksList>(`mobil/get-bank-list`);
 	}
 }

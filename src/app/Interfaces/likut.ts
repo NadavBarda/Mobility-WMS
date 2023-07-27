@@ -87,6 +87,32 @@ export type LikutPatchBody = Partial<LikutExclusiveColumns> & {
 
 export type LikutFinishBody = { payload: Partial<LikutExclusiveColumns>; teudanum: string; productid: string };
 
+export type LikutFinishBodyNewRoutes = {
+	TeudaNum: string;
+	TeudaType: number;
+} & (LikutFinishBodyNewRoutesMainTable | LikutFinishBodyNewRoutesSubTable);
+
+type LikutFinishBodyNewRoutesSubTable = {
+	table: 'sub';
+	ProductId: string;
+	LStatus: string;
+	LikutQty: number;
+	LikutPackQty: number;
+};
+
+type LikutFinishBodyNewRoutesMainTable = {
+	table: 'main';
+	LikutStatus: string;
+	MelaketName: string;
+	CheckerName: string;
+	LikutSignature: string;
+	CheckerSignature: string;
+	LikutCheckDate: string;
+	LikutDate: string;
+	MelaketRemark: string;
+	CheckerRemark: string;
+};
+
 export type LikutUsers = {
 	Admin: typeof LIKUT_ADMIN_TYPES[number];
 	melaketid: string;
@@ -107,7 +133,7 @@ export type LikutMainSQL = {
 	Address: string;
 	City: string;
 	TeudaCompany: number;
-	LikutStatus: string | null;
+	LikutStatus: LikutStatus | null;
 	MelaketName: string | null;
 	CheckerName: string | null;
 	LikutExtra1: string | null;
@@ -151,5 +177,5 @@ type LikutDisplayBase = { clientName: string; clientid: string; totalRow: number
 export type LikutDisplayTeuda = LikutDisplayBase & LikutFromTeuda;
 export type LikutDisplayMain = LikutDisplayBase & LikutFromLikutMain;
 
-type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL>; address: string; city: string };
+type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL[]>; address: string; city: string };
 type LikutFromTeuda = { teudot: Record<string, LikutFromSql[]> };

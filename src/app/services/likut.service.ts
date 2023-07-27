@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { LikutDisplayMain, LikutFromSql, LikutStatus, LikutSubSQL } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
@@ -65,8 +64,8 @@ export class LikutService {
 		returnTask: 'החזרה לליקוט',
 		returnTaskConfirmation: 'האם להחזיר לליקוט משימה זו?',
 		manageTaskReportTitle: 'היסטוריה הזמנות ליקוט',
-		manageCertainStatusReportTitle: 'הזמנות לטיפול',
-		manageNotFulfilled: 'לא לוקט',
+		manageCertainStatusReportTitle: 'לא לוקט',
+		manageNotFulfilled: 'הזמנות לטיפול',
 		manageReportTableHeaders1: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר', 'בחר מלקט'],
 		taskUpdatedSuccess: 'משימות ליקוט עודכנו בהצלחה',
 		taskAssignmentReport: 'שיוך ליקוטים',
@@ -115,6 +114,7 @@ export class LikutService {
 
 	private isAdminLowerCase(value: typeof LIKUT_ADMIN_TYPES[number]) {
 		// 'melaketM' includes both melaket AND melaketm
+		if (!this.Admin) return false;
 		return this.Admin.toLowerCase().includes(value);
 	}
 

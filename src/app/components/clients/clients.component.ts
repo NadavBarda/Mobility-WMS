@@ -3524,6 +3524,23 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					}
 				}
 			}
+			if (this._receipts.useBanksList) {
+				this.Status = 'מוריד רשימת בנקים';
+				await new Promise<void>(resolve => {
+					this._receipts
+						.getBanksList()
+						.pipe(catchError(() => throwError(() => resolve())))
+						.subscribe({
+							next: res => {
+								if (res !== 'ConnectionError' && res !== 'RequestError') {
+									localStorage.setItem('Banks', compress(JSON.stringify(res.recordset)));
+								}
+
+								resolve();
+							},
+						});
+				});
+			}
 			this.Status = 'מייד מסיימים...';
 			setTimeout(() => {
 				if (this._ss.isMovingToDohot) {

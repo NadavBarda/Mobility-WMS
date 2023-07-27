@@ -86,8 +86,16 @@
 						<form [formGroup]="chequeForm" dir="rtl" autocomplete="off" class="flex flex-column chequeForm" (submit)="handleChequeSubmit()">
 							<mat-form-field color="primary">
 								<mat-label>בנק</mat-label>
-								<input matInput placeholder="מס בנק" type="number" formControlName="bank" required [readonly]="isEdittingCheque" />
-								<mat-error *ngIf="chequeForm.controls.bank.invalid">שדה חסר או אינו תקין</mat-error>
+								<ng-container *ngIf="!banks.length; else bankSelectBlock">
+									<input matInput placeholder="מס בנק" type="number" formControlName="bank" [readonly]="isEdittingCheque" />
+									<mat-error *ngIf="chequeForm.controls.bank.invalid">שדה חסר או אינו תקין</mat-error>
+								</ng-container>
+								<ng-template #bankSelectBlock>
+									<mat-select formControlName="bankSelect">
+										<mat-option *ngFor="let bank of banks" [value]="bank.BankNum">{{ bank.BankName }}</mat-option>
+									</mat-select>
+									<mat-error *ngIf="chequeForm.controls.bankSelect.invalid && chequeForm.controls.bankSelect.touched">שדה חסר או אינו תקין</mat-error>
+								</ng-template>
 							</mat-form-field>
 							<mat-form-field color="primary">
 								<mat-label>סניף</mat-label>

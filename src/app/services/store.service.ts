@@ -35,7 +35,7 @@ import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate } from '../Interfaces/reports';
-import { LikutFinishBody, LikutFromSql, LikutMainSQL, LikutPatchBody, LikutStatus, LikutSubSQL, LikutUsers } from '../Interfaces/likut';
+import { LikutFinishBody, LikutFinishBodyNewRoutes, LikutFromSql, LikutMainSQL, LikutPatchBody, LikutStatus, LikutSubSQL, LikutUsers } from '../Interfaces/likut';
 import {
 	AdminAgentsSalesSecond,
 	AdminAgentsSalesThird,
@@ -114,7 +114,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V638';
+	VersionNumber = 'V638.1';
 
 	SaveTeudotDohot = null;
 
@@ -1287,23 +1287,52 @@ export class StoreService {
 		return this.get<LikutMainSQL>(endpoint);
 	}
 
-	getLikutByTeudaNumMain(TeudaNum: string[] | string, mode: 'get' | 'mark') {
+	getLikutByTeudaNumMain(TeudaNum: string[] | string, mode: 'get' | 'mark' | 'freeup') {
 		let endpoint = 'mobil/likut/';
 		const body: { TeudaNum: string[] | string; OpenedBy?: string } = { TeudaNum };
 
 		if (mode === 'get') {
 			endpoint += 'get-one-main';
 		}
-		if (mode === 'mark') {
+		if (mode === 'mark' || mode === 'freeup') {
 			endpoint += 'mark-one-main-as-openedby';
-			body.OpenedBy = this.AgentIdConnected;
+			body.OpenedBy = mode === 'freeup' ? null : this.AgentIdConnected;
 		}
 
 		return this.post<LikutMainSQL>(`${endpoint}`, body);
 	}
 
+	finishAndSendLikutNewRoute(body: LikutFinishBodyNewRoutes[]) {
+		return this.patch(`mobil/likut/finish-task-as-melaket-or-checker`, body);
+	}
+
 	getLikutByTeudaNumSub(TeudaNum: string[]) {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
+	}
+
+	getAllForLikutReport(mode: 'all' | 'unassigned' | 'not-fulfilled' | 'no-status') {
+		let base = 'mobil/likut/get-main';
+		switch (mode) {
+			case 'all':
+				return this.get<LikutMainSQL>(`${base.slice(0, -5)}-all-main`);
+			case 'unassigned':
+				return this.get<LikutMainSQL>(`${base}-for-assignment`);
+			case 'not-fulfilled':
+				return this.get<LikutMainSQL>(`${base}-for-not-fulfilled`);
+			case 'no-status':
+				return this.get<LikutMainSQL>(`${base}-no-status-for-activate-likut`);
+
+			default:
+				return this.get<LikutMainSQL>('i should  never be reached');
+		}
+	}
+
+	activateTeudotForLikut(teudanum: string | string[]) {
+		return this.patch<LikutMainSQL>(`mobil/likut/set-main-and-sub-status-for-activate-likut`, { TeudaNum: teudanum });
+	}
+
+	assignLikutToUserNewRoute(teudanum: string, user: string) {
+		return this.patch<LikutFromSql>(`mobil/likut/assign-task-in-main-and-sub/${user}/${teudanum}`, {});
 	}
 
 	getAllLikutUnassigned() {
