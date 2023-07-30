@@ -887,6 +887,28 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			return;
 		}
 		this.isChangeStatusesPopupConfirmationOpen$.next(false);
+
+		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
+			this.pipeDestroyer(this._ss.patchMainAndTaskForLikut('confirm-checker', this.teudaNumsToChangeStatus)).subscribe({
+				next: res => {
+					if (typeof res === 'string') return alert(this._text.store.couldntPatch);
+
+					this.teudaNumsToChangeStatus = [];
+					this.checkboxState = {};
+
+					this.getAllAfterCheckerChecked();
+
+					this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
+						direction: 'rtl',
+						panelClass: ['snack-bar'],
+					});
+				},
+				error: () => {
+					alert(this._text.store.taskConnectionError);
+				},
+			});
+			return;
+		}
 		this.pipeDestroyer(this._ss.patchChangeStatusLikut(this.teudaNumsToChangeStatus, '4', { from: 2 })).subscribe({
 			next: res => {
 				if (typeof res === 'string') return alert(this._text.store.couldntPatch);
