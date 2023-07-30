@@ -25,7 +25,7 @@ export interface TruckLoadingMainSQL {
 export interface TruckLoadingSubSQL {
 	DocNum: string;
 	Barcode: null | string;
-	Status: null | '0' | '1';
+	LoadingStatus: null | '0' | '1';
 	ProductID: null | string;
 	Quantity: null | number;
 	PackQTY: null | number;

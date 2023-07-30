@@ -1342,8 +1342,6 @@ export class StoreService {
 			default:
 				return this.get<LikutMainSQL>('i should  never be reached');
 		}
-
-		return this.patch<LikutMainSQL>(`mobil/likut/`, { TeudaNum: teudanum });
 	}
 
 	assignLikutToUserNewRoute(teudanum: string, user: string) {
@@ -1422,8 +1420,17 @@ export class StoreService {
 		return this.get<TruckLoadingSubSQL>('mobil/truck-loading/get-sub-task-as-driver-or-loader', params);
 	}
 
-	markTaskAsOpenedByAgent(body: { DocNum: string[]; OpenedBy: string }) {
-		return this.patch('mobil/truck-loading/mark-sub-task-as-opened-by-driver-or-loader', body);
+	markTaskAsOpenedByAgent(body: { DocNum: string[]; OpenedBy: string | null }) {
+		let base = `mobil/truck-loading/mark-sub-task-as`;
+
+		switch (body.OpenedBy) {
+			case null:
+			case '':
+				return this.patch(`${base}-free-driver-or-loader`, body);
+
+			default:
+				return this.patch(`${base}-opened-by-driver-or-loader`, body);
+		}
 	}
 
 	getBIReport(report: string) {

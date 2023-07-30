@@ -40,6 +40,7 @@ export class ReceiptsService {
 	canProvideEmail = false;
 	sendAllOpenReceiptsOnMorningDBUpdate = false;
 	useBanksList = false;
+	alertIfChequeIsFartherThanClosestDebt = false;
 
 	emailForReceipt: null | string = null;
 
@@ -59,6 +60,7 @@ export class ReceiptsService {
 		this.canProvideEmail = this.hasReceipts && produceReceiptParameter.includes('4');
 		this.sendAllOpenReceiptsOnMorningDBUpdate = this.hasReceipts && produceReceiptParameter.includes('5');
 		this.useBanksList = this.hasReceipts && produceReceiptParameter.includes('6');
+		this.alertIfChequeIsFartherThanClosestDebt = this.hasReceipts && produceReceiptParameter.includes('7');
 	}
 
 	getAllReceipts(options) {

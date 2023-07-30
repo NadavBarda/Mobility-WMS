@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { Subject, BehaviorSubject, takeUntil, map, catchError, of, from, mergeMap, take, tap, Subscription } from 'rxjs';
-import { HovotHeaders } from 'src/app/Interfaces/hovot-headers';
 import { ByClient, ByDate, ByDateDisplay } from 'src/app/Interfaces/reports';
 import { Users } from 'src/app/Interfaces/users';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';

@@ -168,6 +168,7 @@ export class LikutService {
 	}
 
 	resetLikutState() {
+		this.likutOpened = [];
 		this.likutOpenedNewRoutesState = {
 			sub: [],
 			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },

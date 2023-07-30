@@ -518,8 +518,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	moveToFinishTask() {
+		const subPath = this.isTruckLoading ? 'truck-loading' : 'likut';
 		if (!this._likut.isCheckerAgent) {
-			this._router.navigate(['likut', 'finish']);
+			this._router.navigate([subPath, 'finish']);
 			return;
 		}
 
@@ -541,7 +542,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		this._router.navigate(['likut', 'finish']);
+		this._router.navigate([subPath, 'finish']);
 	}
 
 	backToTasks() {
@@ -673,7 +674,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	async handleMelaketGoBack(destination: 'back' | 'home' = 'back') {
 		try {
 			await this.handleChangeOpenedBy();
-			this._likut.resetLikutState();
+			if (this.isTruckLoading) {
+				this._truckLoading.resetTruckLoadingState();
+			}
+			if (this.isLikut) {
+				this._likut.resetLikutState();
+			}
 			if (destination === 'back') {
 				history.back();
 				return;
@@ -712,6 +718,26 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				const teudaNums = [...new Set(this._likut.likutOpenedNewRoutesState.sub.map(likut => likut.TeudaNum))];
 				this._ss
 					.getLikutByTeudaNumMain(teudaNums, 'freeup')
+					.pipe(takeUntil(this.destroy$))
+					.subscribe({
+						next: res => {
+							if (typeof res === 'string') {
+								return reject();
+							}
+							resolve();
+						},
+						error: () => {
+							reject();
+						},
+					});
+			});
+		}
+
+		if (this.isTruckLoading) {
+			return await new Promise((resolve, reject) => {
+				const DocNum = [...new Set(this._truckLoading.truckLoadOpened.sub.map(sub => sub.DocNum))];
+				this._ss
+					.markTaskAsOpenedByAgent({ DocNum, OpenedBy: null })
 					.pipe(takeUntil(this.destroy$))
 					.subscribe({
 						next: res => {

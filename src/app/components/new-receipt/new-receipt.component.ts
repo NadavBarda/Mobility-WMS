@@ -8,10 +8,16 @@ import { ReceiptsService } from 'src/app/services/receipts.service';
 import { NewReceiptBody, NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
 import { compress, decompress } from 'lz-string';
 import { Time, UtilService } from 'src/app/services/util.service';
-import { BanksList } from 'src/app/Interfaces/SQL-reports-responses';
+import { BanksList, HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
 
 export type ClosePopupValues = 'close' | 'error';
 export type EmailPopupState = 'open' | 'close';
+
+type DebtArray = {
+	DebtDocNum: number;
+	DebtDocOpenToPay: number;
+	debtObject: HovotHeaders;
+};
 
 @Component({
 	selector: 'app-new-receipt',
@@ -23,7 +29,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, private _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, public _receipts: ReceiptsService, private _util: UtilService) {}
 
 	@Input() TotalSumDebtChecked: number;
-	@Input() DebtArray: any[];
+	@Input() DebtArray: DebtArray[];
 	@Output() closePopup = new EventEmitter<ClosePopupValues>();
 
 	refrenceNums;
@@ -54,6 +60,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	year = 31_104_000_000;
 
 	dates = { min: new Date(new Date().getTime() - this.year), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
+
+	farthestDebtDate: Date;
 
 	numReqControl = <TControl = number>(...validators: ValidatorFn[]) => new FormControl<TControl>(null, { validators: [Validators.required, Validators.min(1), ...validators] });
 
@@ -125,7 +133,9 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			this.chequeForm.controls.branch.setValue(this.OneClientInfo.CustBranch);
 		}
 
-		console.log({ info: this.OneClientInfo, debts: this.DebtArray });
+		if (this._receipts.alertIfChequeIsFartherThanClosestDebt) {
+			this.farthestDebtDate = new Date(Math.max(...this.DebtArray.map(debt => new Date(debt.debtObject.DebtDocToPayDate).getTime())));
+		}
 	}
 
 	ngOnDestroy(): void {
@@ -282,6 +292,10 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		// de-tangle email popup from client-hovot
 		if (!this.checkIfLeftToPay()) return;
 
+		if (!this.checkIfDebtIsCloserThanAllCheques()) {
+			alert(`תאריך הצ'קים רחוק יותר מתאריכי החוב`);
+		}
+
 		if (!this._receipts.handleEmailCheckAndEmitPopupOpenIfNeedBe()) {
 			this._receipts.emailOkToContinue$
 				.pipe(
@@ -305,6 +319,14 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		return confirm;
 	}
 
+	checkIfDebtIsCloserThanAllCheques(): boolean {
+		if (!this._receipts.alertIfChequeIsFartherThanClosestDebt || !this._receipts.chequesArray.length || !this.farthestDebtDate) return true;
+
+		if (this.farthestDebtDate.getTime() < Math.min(...this._receipts.chequesArray.map(cheque => new Date(cheque.dueDate).getTime()))) return false;
+
+		return true;
+	}
+
 	handleGetEmail(): boolean {
 		const hasAgentProvidedOrChoseEmail = !this._receipts.canProvideEmail || typeof this._receipts.emailForReceipt === 'string';
 		return hasAgentProvidedOrChoseEmail;
@@ -312,6 +334,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	handlePostNewReceipt() {
 		if (this.isSendingReceipt) return;
+
 		this.isSendingReceipt = true;
 		const { cash } = this.form.controls;
 
@@ -323,7 +346,11 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 		const chequesTotal = this._util.reduceArrayToNumber(this._receipts.chequesArray, 'amount');
 
-		const DocRemark = this.form.controls.remarks.value || '';
+		let DocRemark = this.form.controls.remarks.value || '';
+
+		if (!this.checkIfDebtIsCloserThanAllCheques()) {
+			DocRemark += '**';
+		}
 
 		const today = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 
