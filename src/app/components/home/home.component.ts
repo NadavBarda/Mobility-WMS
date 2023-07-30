@@ -486,7 +486,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		location.reload();
 	}
 
-	replaceSavedCustomerInformation() {}
+	replaceSavedCustomerInformation() { }
 
 	async updateCustomerInformation() {
 		return await new Promise<void>(resolve => {
@@ -850,7 +850,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	setCookies() {
-		this._cookies.put('skipPassword', 'true');
+		this._cookies.put('skipPassword', 'true', { domain: 'mobilityltd.net' });
 		this.logCookies();
 	}
 
