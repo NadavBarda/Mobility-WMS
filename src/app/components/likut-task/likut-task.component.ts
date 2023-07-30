@@ -1,11 +1,11 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 import { FormBuilder, FormControl, NonNullableFormBuilder } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil } from 'rxjs';
-import { LikutFromSql, LikutStatus, LikutSubSQL } from 'src/app/Interfaces/likut';
+import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, mergeMap } from 'rxjs';
+import { LikutFromSql, LikutMainSQL, LikutStatus, LikutSubSQL } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { TruckLoadingSubOpened } from 'src/app/Interfaces/truck-loading';
 import { AdminTypes } from 'src/app/Interfaces/users';
@@ -24,7 +24,9 @@ type ProductDisplayMode = { likut: LikutFromSql & Opened } | { truckTask: TruckL
 
 type ProductDisplay = ProductDisplayBase & ProductDisplayMode;
 
-type LikutProductDisplayNewRoute = ProductDisplayBase & { likut: LikutSubSQL; opened?: boolean };
+type LikutProductDisplayNewRoute = ProductDisplayBase & { likut: LikutSubSQL; opened?: boolean; mismatchedQuantitiesToShowChecker?: boolean };
+
+type ProductDisplayOnlyLikutTypes = ProductDisplayBase & { likut: LikutFromSql | LikutSubSQL; opened?: boolean; mismatchedQuantitiesToShowChecker?: boolean };
 
 @Component({
 	selector: 'app-likut-task',
@@ -65,6 +67,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	isMelaketReleasePopupOpen$ = new BehaviorSubject(false);
 
 	likutProductDisplayNewRoutes$ = new BehaviorSubject<LikutProductDisplayNewRoute[]>([]);
+
+	totalShown$ = new BehaviorSubject(0);
 
 	windowVisibilityObservable$: Observable<Event>;
 	windowVisibilitySubscription$: Subscription;
@@ -157,6 +161,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.handleUsingRefresh();
 
 		this.setupFormInteractivity();
+
+		this.totalShown$.next(this.productDisplay$.value.length || this.likutProductDisplayNewRoutes$.value.length);
 	}
 
 	ngOnDestroy() {
@@ -216,6 +222,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			allProducts = allProducts.map(display => {
 				let counter = 0;
 
+				if (!display.product) return display;
+
 				const {
 					Product_Name,
 					// Product_NameFilterd,
@@ -264,8 +272,15 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (type === 'allProductsDisplay') {
 			// allLikut.sort((a,b)=> b.matchesSearch ? 1 : -1)
+
+			if (this._likut.isCheckerAgent) {
+				allProducts = allProducts.map(display => ({
+					...display,
+					mismatchedQuantitiesToShowChecker: display.likut.TeudaQuantity !== display.likut.LikutQty || display.likut.TeudaPackQuantity !== display.likut.LikutPackQty,
+				}));
+			}
+
 			this.likutProductDisplayNewRoutes$.next(allProducts);
-			console.log(this.likutProductDisplayNewRoutes$.value);
 			const isAnyMatch = allProducts.filter(likut => likut.matchesSearch);
 			if (isAnyMatch.length) {
 				this.virtualScroll.scrollToIndex(allProducts.findIndex(display => display.product.ProductId === isAnyMatch[0].product.ProductId));
@@ -291,6 +306,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			const splitValue = productSearchValue.split(' ');
 
 			allProducts = allProducts.map(display => {
+				if (!display.product) return display;
+
 				let counter = 0;
 
 				const {
@@ -350,7 +367,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handlePopupOpen(likut: ProductDisplay) {
-		if ((!this._likut.isMelaketAgent && !this._likut.isCheckerAgentAndCanEdit) || !('likut' in likut)) {
+		if ((!this._likut.isMelaketAgent && !this._likut.isCheckerAgentAndCanEdit) || !('likut' in likut) || !likut.product) {
 			return;
 		}
 		this.currentlyEdittedTask = likut;
@@ -399,6 +416,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			this.validQuantitiesState[this.currentlyEdittedTask.likut.ProductId] =
 				(+this.form.controls.collected.value || LikutQty) === +TeudaQuantity && (+this.form.controls.collectedPacks.value || LikutPackQty) === +TeudaPackQuantity;
 			if (this._likut.isCheckerAgent) {
+				if ('mismatchedQuantitiesToShowChecker' in this.currentlyEdittedTask) {
+					this.currentlyEdittedTask.mismatchedQuantitiesToShowChecker = !this.validQuantitiesState[this.currentlyEdittedTask.likut.ProductId];
+				}
 				return;
 			}
 			this.checkboxState[this.currentlyEdittedTask.likut.ProductId] =
@@ -408,6 +428,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this.validQuantitiesState[this.currentlyEdittedTask.likut.ProductId] = this.form.controls.collected.value === totalQuantity;
 		if (this._likut.isCheckerAgent) {
+			if ('mismatchedQuantitiesToShowChecker' in this.currentlyEdittedTask) {
+				this.currentlyEdittedTask.mismatchedQuantitiesToShowChecker = !this.validQuantitiesState[this.currentlyEdittedTask.likut.ProductId];
+			}
 			return;
 		}
 
@@ -463,7 +486,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleCheckboxPress(line: ProductDisplay) {
-		if (!('likut' in line)) return;
+		if (!('likut' in line) || !line.product) return;
 
 		const state = this.checkboxState[line.likut.ProductId];
 		if (this._likut.isCheckerAgent) {
@@ -495,8 +518,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	moveToFinishTask() {
+		const subPath = this.isTruckLoading ? 'truck-loading' : 'likut';
 		if (!this._likut.isCheckerAgent) {
-			this._router.navigate(['likut', 'finish']);
+			this._router.navigate([subPath, 'finish']);
 			return;
 		}
 
@@ -518,7 +542,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		this._router.navigate(['likut', 'finish']);
+		this._router.navigate([subPath, 'finish']);
 	}
 
 	backToTasks() {
@@ -650,7 +674,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	async handleMelaketGoBack(destination: 'back' | 'home' = 'back') {
 		try {
 			await this.handleChangeOpenedBy();
-			this._likut.resetLikutState();
+			if (this.isTruckLoading) {
+				this._truckLoading.resetTruckLoadingState();
+			}
+			if (this.isLikut) {
+				this._likut.resetLikutState();
+			}
 			if (destination === 'back') {
 				history.back();
 				return;
@@ -689,6 +718,26 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				const teudaNums = [...new Set(this._likut.likutOpenedNewRoutesState.sub.map(likut => likut.TeudaNum))];
 				this._ss
 					.getLikutByTeudaNumMain(teudaNums, 'freeup')
+					.pipe(takeUntil(this.destroy$))
+					.subscribe({
+						next: res => {
+							if (typeof res === 'string') {
+								return reject();
+							}
+							resolve();
+						},
+						error: () => {
+							reject();
+						},
+					});
+			});
+		}
+
+		if (this.isTruckLoading) {
+			return await new Promise((resolve, reject) => {
+				const DocNum = [...new Set(this._truckLoading.truckLoadOpened.sub.map(sub => sub.DocNum))];
+				this._ss
+					.markTaskAsOpenedByAgent({ DocNum, OpenedBy: null })
 					.pipe(takeUntil(this.destroy$))
 					.subscribe({
 						next: res => {
@@ -748,8 +797,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				}
 
 				this.currentlyEdittedTask.likut.LikutQty = +this.form.controls.collected.value;
-
-				// this.checkboxState[this.currentlyEdittedTask.likut.ProductId] = this.currentlyEdittedTask.likut.LikutQty === totalQuantity;
 			},
 		});
 
@@ -759,7 +806,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleScrollToProductIfExist(productBarcode: string) {
-		const productIndex = this.productDisplay$.value.findIndex(product => product.product.ItemBarcode === productBarcode);
+		const productIndex = this.productDisplay$.value.findIndex(product => product.product?.ItemBarcode === productBarcode);
 
 		if (productIndex > -1) {
 			this.virtualScroll.scrollToIndex(productIndex, 'smooth');
@@ -874,7 +921,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handlePressEnterOnSearch(e?: KeyboardEvent) {
 		if (e.key !== 'Enter') return;
-		console.log(e);
 		const relevantProducts = this.productDisplay$.value.filter(f => f.matchesSearch);
 		if (relevantProducts.length === 1) {
 			const prod = relevantProducts[0];

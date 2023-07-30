@@ -730,7 +730,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				clientName = innerValues[0][0].Client_Name,
 				address = innerValues[0][0].Address,
 				city = innerValues[0][0].City,
-				status = innerValues[0][0].LikutStatus;
+				status = innerValues[0][0].LikutStatus,
+				quantitiesMatch = innerValues[0][0].QuantitiesMatch;
 			let totalRow = 0,
 				totalTeudot = 0;
 
@@ -739,7 +740,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				totalTeudot++;
 			}
 
-			const finalValues: LikutDisplayMain = { clientid, totalRow, totalTeudot, teudot, clientName, status, address, city };
+			const finalValues: LikutDisplayMain = { clientid, totalRow, totalTeudot, teudot, clientName, status, address, city, quantitiesMatch };
 
 			return finalValues;
 		});

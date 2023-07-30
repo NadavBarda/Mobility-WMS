@@ -114,7 +114,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V638.1';
+	VersionNumber = 'V638.2';
 
 	SaveTeudotDohot = null;
 
@@ -1310,11 +1310,15 @@ export class StoreService {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
 	}
 
-	getAllForLikutReport(mode: 'all' | 'unassigned' | 'not-fulfilled' | 'no-status') {
+	getAllForLikutReport(mode: 'all' | 'all-history' | 'all-after-checker' | 'unassigned' | 'not-fulfilled' | 'no-status') {
 		let base = 'mobil/likut/get-main';
 		switch (mode) {
 			case 'all':
 				return this.get<LikutMainSQL>(`${base.slice(0, -5)}-all-main`);
+			case 'all-after-checker':
+				return this.get<LikutMainSQL>(`${base.slice(0, -5)}-task-with-checker-checked-status`);
+			case 'all-history':
+				return this.get<LikutMainSQL>(`${base.slice(0, -5)}-all-main-history`);
 			case 'unassigned':
 				return this.get<LikutMainSQL>(`${base}-for-assignment`);
 			case 'not-fulfilled':
@@ -1327,8 +1331,17 @@ export class StoreService {
 		}
 	}
 
-	activateTeudotForLikut(teudanum: string | string[]) {
-		return this.patch<LikutMainSQL>(`mobil/likut/set-main-and-sub-status-for-activate-likut`, { TeudaNum: teudanum });
+	patchMainAndTaskForLikut(mode: 'assign-status-from-null-to-activate' | 'confirm-checker', teudanum: string | string[]) {
+		let base = 'mobil/likut/set-main-and-sub';
+		switch (mode) {
+			case 'assign-status-from-null-to-activate':
+				return this.patch<LikutMainSQL>(`${base}-status-for-activate-likut`, { TeudaNum: teudanum });
+			case 'confirm-checker':
+				return this.patch<LikutMainSQL>(`mobil/likut/set-task-with-checker-checked-status`, { TeudaNum: teudanum });
+
+			default:
+				return this.get<LikutMainSQL>('i should  never be reached');
+		}
 	}
 
 	assignLikutToUserNewRoute(teudanum: string, user: string) {
@@ -1407,8 +1420,17 @@ export class StoreService {
 		return this.get<TruckLoadingSubSQL>('mobil/truck-loading/get-sub-task-as-driver-or-loader', params);
 	}
 
-	markTaskAsOpenedByAgent(body: { DocNum: string[]; OpenedBy: string }) {
-		return this.patch('mobil/truck-loading/mark-sub-task-as-opened-by-driver-or-loader', body);
+	markTaskAsOpenedByAgent(body: { DocNum: string[]; OpenedBy: string | null }) {
+		let base = `mobil/truck-loading/mark-sub-task-as`;
+
+		switch (body.OpenedBy) {
+			case null:
+			case '':
+				return this.patch(`${base}-free-driver-or-loader`, body);
+
+			default:
+				return this.patch(`${base}-opened-by-driver-or-loader`, body);
+		}
 	}
 
 	getBIReport(report: string) {

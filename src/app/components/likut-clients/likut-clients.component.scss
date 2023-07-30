@@ -68,6 +68,11 @@
 	border: 6px solid #ffffff;
 	box-shadow: 0 0 14px rgba(97, 97, 97, 0.18);
 
+	&.unmatched-quantities{
+		box-shadow:inset 0 0 13px var(--invalid-color), 0 0 14px rgba(97, 97, 97, 0.18);
+
+	}
+
 	&_green {
 		border-color: #a5edcb;
 	}
@@ -638,7 +643,7 @@
 			// margin-left: 20px;
 
 			&_double {
-				
+
 				padding: 10px;
 			}
 

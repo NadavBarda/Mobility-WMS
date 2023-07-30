@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { Alert } from '../Interfaces/alerts';
 import { StoreService } from '../services/store.service';
 
@@ -120,6 +121,10 @@ export class UtilService {
 
 	returnIDBObjectForWhereClause(): { ClientId: string; Company: number; DocType: number } {
 		return { ClientId: this._ss.OneClientInfo.ClientId, Company: this._ss.OneClientInfo.company, DocType: this._ss.DocType };
+	}
+
+	subscribeWithTakeUntil<T>(observable: Observable<T>, destroyer: Subject<void>) {
+		return observable.pipe(takeUntil(destroyer));
 	}
 }
 

@@ -850,7 +850,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	setCookies() {
-		this._cookies.put('skipPassword', 'true');
+		this._cookies.put('skipPassword', 'true', { domain: 'mobilityltd.net' });
 		this.logCookies();
 	}
 
@@ -866,7 +866,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	handleNewRouteLikutNavigation(mode: 'not-fulfilled') {
 		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
 			this._router.navigate(['likut', 'manage-not-fulfilled']);
-			return
+			return;
 		}
 	}
 

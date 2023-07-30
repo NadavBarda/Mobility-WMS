@@ -38,9 +38,10 @@ export class TruckLoadingService {
 		mainTasks: `משימות העמסה`,
 		teudaName: `תעודת העמסה`,
 		name: {
-			'1': 'שם מעמיס',
-			'2': 'שם הנהג',
-			'3': 'שם מנהל',
+			'0': 'שם מעמיס',
+			'1': 'שם הנהג',
+			'2': 'שם מנהל',
+			'3': 'לא בשימוש',
 		},
 		backToTasks: `חזור למשימות`,
 	};
@@ -114,5 +115,9 @@ export class TruckLoadingService {
 
 	private replaceTextForTruckLoading() {
 		this._text.updateTextStore(this.uniqueText);
+	}
+
+	resetTruckLoadingState() {
+		this.truckLoadOpened = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0 } };
 	}
 }

@@ -3,7 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
-import { HovotHeaders } from 'src/app/Interfaces/hovot-headers';
+import { HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
 // import { read, utils, writeFile } from 'xlsx';
 
 @Component({

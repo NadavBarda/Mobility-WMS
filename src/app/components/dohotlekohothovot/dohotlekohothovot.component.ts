@@ -6,7 +6,8 @@ import { compress, decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
 import { BehaviorSubject, catchError, from, map, mergeMap, of, Subject, takeUntil } from 'rxjs';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
-import { HovotHeaders } from 'src/app/Interfaces/hovot-headers';
+import { HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
+
 
 @Component({
 	selector: 'app-dohotlekohothovot',

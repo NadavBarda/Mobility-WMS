@@ -57,6 +57,8 @@ export class LoginComponent implements OnInit {
 
 		this.cookieState = this._cookies.getAll();
 
+		console.log(this.cookieState);
+
 		this.form = this._fb.group({
 			AgentId: ['', Validators.required],
 			Password: ['', Validators.required],
@@ -135,6 +137,10 @@ export class LoginComponent implements OnInit {
 		}
 
 		if (this.isLocalhost) this._ss.environmentApiUrl = environment.HTTPS.api_url;
+
+		if (customerNumberInput === 'skipPassword') {
+			location.href = `${this._ss.environmentApiUrl}/mobility/custinfo/skipPassword`;
+		}
 
 		this._ss.GetCustInfo(customerNumberInput).subscribe(
 			res => {
