@@ -325,7 +325,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 		const DocRemark = this.form.controls.remarks.value || '';
 
-		const today = new Date();
+		const today = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 
 		const receiptArray: ReceiptArray[] = [];
 

@@ -57,6 +57,8 @@ export class LoginComponent implements OnInit {
 
 		this.cookieState = this._cookies.getAll();
 
+		console.log(this.cookieState);
+
 		this.form = this._fb.group({
 			AgentId: ['', Validators.required],
 			Password: ['', Validators.required],
