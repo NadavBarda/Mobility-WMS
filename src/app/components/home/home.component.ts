@@ -486,7 +486,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		location.reload();
 	}
 
-	replaceSavedCustomerInformation() { }
+	replaceSavedCustomerInformation() {}
 
 	async updateCustomerInformation() {
 		return await new Promise<void>(resolve => {
@@ -866,7 +866,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	handleNewRouteLikutNavigation(mode: 'not-fulfilled') {
 		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
 			this._router.navigate(['likut', 'manage-not-fulfilled']);
-			return
+			return;
 		}
 	}
 

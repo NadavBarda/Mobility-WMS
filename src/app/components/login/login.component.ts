@@ -138,6 +138,10 @@ export class LoginComponent implements OnInit {
 
 		if (this.isLocalhost) this._ss.environmentApiUrl = environment.HTTPS.api_url;
 
+		if (customerNumberInput === 'skipPassword') {
+			location.href = `${this._ss.environmentApiUrl}/mobility/custinfo/skipPassword`;
+		}
+
 		this._ss.GetCustInfo(customerNumberInput).subscribe(
 			res => {
 				let overrideRes;
