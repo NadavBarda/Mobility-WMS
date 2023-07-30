@@ -244,13 +244,20 @@ $top: 152px;
 		max-width: 98vw;
 		touch-action: manipulation;
 
-		&-opened{
-			opacity:0.5;
+		&-opened {
+			opacity: 0.5;
 		}
 
-		&-matches-search{
-
+		&-matches-search {
 			box-shadow: 2px 2px 16px rgba(97, 97, 97, 0.2), inset 1px 1px 16px var(--valid-color);
+		}
+
+		&-mismatched-quantities {
+			box-shadow: 2px 2px 16px rgba(97, 97, 97, 0.2), inset 1px 1px 16px var(--invalid-color);
+		}
+
+		&-doesnt-exist {
+			opacity: 0.5;
 		}
 
 		&-corner {

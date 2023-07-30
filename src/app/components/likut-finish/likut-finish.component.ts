@@ -130,6 +130,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	}
 
 	sendLikut() {
+		this.isSendingOrder = true;
 		const { name, remarks } = this.form.value;
 
 		const isMelaket = this._likut.isMelaketAgent;
@@ -166,11 +167,16 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			},
 			error: () => {
 				alert(this._text.store.couldntPatch);
+				this.isSendingOrder = false;
 			},
 		});
 	}
 
+	isSendingOrder = false;
+
 	sendLikutNewRoutes() {
+		if (this.isSendingOrder) return;
+		this.isSendingOrder = true;
 		const { name, remarks } = this.form.value;
 
 		const isMelaket = this._likut.isMelaketAgent;
@@ -180,7 +186,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		let body: LikutFinishBodyNewRoutes[];
 
-		body = this._likut.likutOpenedNewRoutesState.sub.map(likut => ({
+		const teudotArray = Object.values(this._likut.likutOpenedNewRoutesState.sub);
+
+		body = teudotArray.map(likut => ({
 			table: 'sub',
 			TeudaNum: likut.TeudaNum,
 			TeudaType: likut.TeudaType,
@@ -190,9 +198,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			LikutQty: likut.LikutQty || 0,
 		}));
 
-		/*
-				OpenedBy: null,
-				*/
+		const QuantitiesMatch = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty);
 
 		const taskBody: LikutFinishBodyNewRoutes[] = Object.values(this._likut.likutOpenedNewRoutesState.task.teudot).map(([task]) => ({
 			table: 'main',
@@ -209,6 +215,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			MelaketRemark: isMelaket ? remarks : task.MelaketRemark,
 			CheckerRemark: isChecker ? remarks : '',
 			LikutStatus: String(Number(this.likutStatus) + 1) as LikutStatus,
+			QuantitiesMatch,
 		}));
 
 		this._ss.finishAndSendLikutNewRoute(body.concat(taskBody)).subscribe({
@@ -222,6 +229,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			},
 			error: () => {
 				alert(this._text.store.couldntPatch);
+				this.isSendingOrder = false;
 			},
 		});
 	}

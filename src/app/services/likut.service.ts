@@ -25,7 +25,7 @@ export class LikutService {
 	likutOpened: LikutFromSql[] = [];
 	likutOpenedNewRoutesState: { sub: LikutSubSQL[]; task: LikutDisplayMain } = {
 		sub: [],
-		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '' },
+		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
 	};
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
@@ -64,8 +64,8 @@ export class LikutService {
 		returnTask: 'החזרה לליקוט',
 		returnTaskConfirmation: 'האם להחזיר לליקוט משימה זו?',
 		manageTaskReportTitle: 'היסטוריה הזמנות ליקוט',
-		manageCertainStatusReportTitle: 'לא לוקט',
-		manageNotFulfilled: 'הזמנות לטיפול',
+		manageCertainStatusReportTitle: 'הזמנות לטיפול',
+		manageNotFulfilled: 'לא לוקט',
 		manageReportTableHeaders1: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר', 'בחר מלקט'],
 		taskUpdatedSuccess: 'משימות ליקוט עודכנו בהצלחה',
 		taskAssignmentReport: 'שיוך ליקוטים',
@@ -170,7 +170,7 @@ export class LikutService {
 	resetLikutState() {
 		this.likutOpenedNewRoutesState = {
 			sub: [],
-			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '' },
+			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
 		};
 	}
 }

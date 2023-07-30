@@ -74,7 +74,7 @@
 								<div
 									class="shop__card"
 									*cdkVirtualFor="let ac of allTeudotNewRouteTeudotDisplay$ | async; index as i"
-									[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
+									[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC, 'unmatched-quantities': !ac.quantitiesMatch && _likut.isCheckerAgent }"
 									[ngStyle]="{ '--color': ac.CC }"
 									(click)="handleClicked(ac, 'likutNewRoutes')"
 								>

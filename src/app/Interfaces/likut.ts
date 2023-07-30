@@ -111,6 +111,7 @@ type LikutFinishBodyNewRoutesMainTable = {
 	LikutDate: string;
 	MelaketRemark: string;
 	CheckerRemark: string;
+	QuantitiesMatch: boolean;
 };
 
 export type LikutUsers = {
@@ -147,6 +148,7 @@ export type LikutMainSQL = {
 	MelaketRemark: string | null;
 	AssignedTo: string | null;
 	TotalLines: number;
+	QuantitiesMatch: boolean | null;
 };
 
 export type LikutSubSQL = {
@@ -177,5 +179,5 @@ type LikutDisplayBase = { clientName: string; clientid: string; totalRow: number
 export type LikutDisplayTeuda = LikutDisplayBase & LikutFromTeuda;
 export type LikutDisplayMain = LikutDisplayBase & LikutFromLikutMain;
 
-type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL[]>; address: string; city: string };
+type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL[]>; address: string; city: string; quantitiesMatch: boolean };
 type LikutFromTeuda = { teudot: Record<string, LikutFromSql[]> };

@@ -30,7 +30,7 @@ export class TextService {
 		declineReturn: 'בטל',
 		manageTaskReportTitle: '',
 		manageCertainStatusReportTitle: '',
-		manageNotFulfilled: 'הזמנות לטיפול',
+		manageNotFulfilled: 'לא לוקט',
 		manageReportTableHeaders1: <string[]>[],
 		changeStatusConfirmation: 'האם הנך בטוח שתרצה לשנות סטטוס לתעודות אלה?',
 		noStatusChecked: 'לא סומנו תעודות',
