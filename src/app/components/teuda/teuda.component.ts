@@ -1401,11 +1401,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 					const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord => ord.TeudaNum);
 					//TODO refactor this after V613.2
-					let intDate = +new Date();
 
-					this.NewCart = JSON.stringify(intDate);
-
-					this.NewCart = this.NewCart + '000' + this._ss.AgentIdConnected;
+					this.NewCart = +new Date() + '000' + this._ss.AgentIdConnected;
 
 					this.OrderInProgressLine = 'מספר תעודה' + this.NewCart + 'אנא המתן';
 

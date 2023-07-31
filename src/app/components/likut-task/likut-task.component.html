@@ -13,7 +13,7 @@
 				<div class="header__block row">
 					<div class="header__box" *ngIf="_ss.OrderInProcess === false">
 						<!-- <div class="header__basket"> -->
-						<img class="finish-likut" src="/assets/images/edit-document.png" alt="finish likut" (click)="moveToFinishTask()" />
+						<img class="finish-likut" [src]="isTruckLoading ? '/assets/images/delivery23.svg' : '/assets/images/edit-document.png'" alt="finish likut" (click)="moveToFinishTask()" />
 						<!-- </div> -->
 						<!-- <div class="header__barcode"></div> -->
 					</div>

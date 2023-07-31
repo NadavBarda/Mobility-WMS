@@ -44,3 +44,25 @@ export type TruckLoadingSubOpened = TruckLoadingSubSQL & {
 };
 
 export type TruckLoadingDisplay = { teudot: Record<string, TruckLoadingMainSQL>; clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: string };
+
+export type TruckLoadingFinishBody = {
+	DocNum: string;
+} & (TruckLoadingFinishBodyMainTable | TruckLoadingFinishBodySubTable);
+
+type TruckLoadingFinishBodySubTable = {
+	table: 'sub';
+	ProductID: string;
+	LoadingStatus: string;
+	// Quantity: number;
+	// PackQTY: number;
+};
+
+type TruckLoadingFinishBodyMainTable = {
+	table: 'main';
+	LoadingStatus: string;
+	SignatureString: string;
+	LoadDate: string;
+	LoadID: string;
+	Comment: string;
+	DocID: string;
+};

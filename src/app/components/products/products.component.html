@@ -790,8 +790,8 @@
 													<div class="product-detail__item-more-block-text">{{ ap.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 												</div>
 												<div class="product-detail__item-more-block-row row">
-													<div class="product-detail__item-more-block-title">מספר מחלקה</div>
-													<div class="product-detail__item-more-block-text">{{ ap.IGC }}</div>
+													<div class="product-detail__item-more-block-title">מחלקה</div>
+													<div class="product-detail__item-more-block-text">{{ ap.IGC + (ap.IGC && groupNamesDictionary[ap.IGC] ? ' - ' + groupNamesDictionary[ap.IGC].GroupName : '') }}</div>
 												</div>
 												<div class="product-detail__item-more-block-row row">
 													<div class="product-detail__item-more-block-title">שם סינון</div>
@@ -1281,8 +1281,10 @@
 													<div class="product-detail__item-more-block-text" style="font-size: 20px">{{ ap.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 												</div>
 												<div class="product-detail__item-more-block-row row">
-													<div class="product-detail__item-more-block-title" style="font-size: 20px">מספר מחלקה</div>
-													<div class="product-detail__item-more-block-text" style="font-size: 20px">{{ ap.IGC }}</div>
+													<div class="product-detail__item-more-block-title" style="font-size: 20px">מחלקה</div>
+													<div class="product-detail__item-more-block-text" style="font-size: 20px">
+														{{ ap.IGC + (ap.IGC && groupNamesDictionary[ap.IGC] ? ' - ' + groupNamesDictionary[ap.IGC].GroupName : '') }}
+													</div>
 												</div>
 												<div class="product-detail__item-more-block-row row">
 													<div class="product-detail__item-more-block-title" style="font-size: 20px">שם סינון</div>
