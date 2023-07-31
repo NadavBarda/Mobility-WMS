@@ -806,13 +806,20 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleScrollToProductIfExist(productBarcode: string) {
-		const productIndex = this.productDisplay$.value.findIndex(product => product.product?.ItemBarcode === productBarcode);
+		let productIndex = this.productDisplay$.value.findIndex(product => product.product?.ItemBarcode === productBarcode);
+
+		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
+			productIndex = this.likutProductDisplayNewRoutes$.value.findIndex(product => product.product?.ItemBarcode === productBarcode);
+		}
 
 		if (productIndex > -1) {
 			this.virtualScroll.scrollToIndex(productIndex, 'smooth');
 
 			if (this._ss.CustomerInformation.LikutSearch === '1') {
-				const prod = this.productDisplay$.value[productIndex];
+				let prod: LikutProductDisplayNewRoute | ProductDisplay = this.productDisplay$.value[productIndex];
+				if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
+					prod = this.likutProductDisplayNewRoutes$.value[productIndex];
+				}
 				let likut;
 				if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
 					likut = this._likut.likutOpenedNewRoutesState.sub.find(opened => opened.ProductId === prod.product.ProductId);
