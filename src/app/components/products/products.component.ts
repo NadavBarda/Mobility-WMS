@@ -123,6 +123,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	allGroupDiscounts: AllGroupDiscounts[] = [];
 
+	groupNamesDictionary: Record<string, { GroupName: string; GroupdId: string }> = {};
+
 	windowVisibilityObservable$: Observable<Event>;
 	windowVisibilitySubscription$: Subscription;
 
@@ -466,6 +468,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						this._ss.SaveMainGroups = JSON.parse(this._ss.SaveMainGroups);
 						this.GroupsSearch = this._ss.SaveMainGroups;
 						this.Groups = this._ss.SaveMainGroups;
+						console.log(this.Groups);
 					} else {
 						this._ss.GetMainGroups().subscribe(res => {
 							this.Groups = res;
@@ -477,12 +480,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 							this.GroupsSearch = this.Groups;
 							this._ss.SaveMainGroups = this.Groups;
+							console.log(this.Groups);
+
+							this.groupNamesDictionary = (this.Groups as any[]).reduce((p, c) => {
+								p[c.GroupId] = c;
+								return p;
+							});
 
 							localStorage.setItem('SaveMainGroups', JSON.stringify(this._ss.SaveMainGroups));
 
 							this._ss.SecondGroupSecond().subscribe(res => {
 								this._ss.AllSavedMahlakot = res;
 								this._ss.AllSavedMahlakot = this._ss.AllSavedMahlakot.recordset;
+								console.log(this._ss.AllSavedMahlakot);
 								localStorage.setItem('AllSavedMahlakot', JSON.stringify(this._ss.AllSavedMahlakot));
 							});
 						});
@@ -490,17 +500,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				} else {
 					this.Groups = this._ss.SaveMainGroups;
 					this.GroupsSearch = this._ss.SaveMainGroups;
+					console.log(this.Groups);
 				}
 			} else {
 				const groupCompany = localStorage.getItem('GroupName');
 				if (groupCompany) {
 					this.GroupsSearch = this.Groups = JSON.parse(groupCompany).filter(gc => gc.company === this._ss.OneClientInfo.company);
+					this.groupNamesDictionary = (this.Groups as any[]).reduce((p, c) => {
+						p[c.GroupId] = c;
+						return p;
+					});
+					console.log(this.Groups);
 				}
 			}
 		} else {
 			const groupCompany = localStorage.getItem('GroupName');
 			if (groupCompany) {
 				this.GroupsSearch = this.Groups = JSON.parse(groupCompany).filter(gc => gc.company === this._ss.OneClientInfo.company);
+				this.groupNamesDictionary = (this.Groups as any[]).reduce((p, c) => {
+					p[c.GroupId] = c;
+					return p;
+				});
+				console.log(this.Groups);
 			}
 		}
 
@@ -5797,7 +5818,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 100);
 
 		this.dialog.open(ProductInfoDialogComponent, {
-			data: { ap: this.testpop[0], CommentsProduct: this.CommentsProduct, ShowProfit: this.ShowProfit, loadingComments: true },
+			data: {
+				ap: {
+					...this.testpop[0],
+					IGC: this.testpop[0].IGC + (this.testpop[0].IGC && this.groupNamesDictionary[this.testpop[0].IGC] ? ' - ' + this.groupNamesDictionary[this.testpop[0].IGC].GroupName : ''),
+				},
+				CommentsProduct: this.CommentsProduct,
+				ShowProfit: this.ShowProfit,
+				loadingComments: true,
+			},
 			maxHeight: '80vh',
 		});
 

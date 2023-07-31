@@ -115,6 +115,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	isLikut = location.pathname.includes('likut');
 	isTruckLoading = location.pathname.includes('truck-loading');
 
+	savedOrders = [];
+
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
@@ -141,6 +143,14 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			this.allTeudot = JSON.parse(decompress(ls6)) as LikutFromSql[];
 			// console.log(this.allTeudot);
 		}
+
+		// const savedTruckLoading = Object.keys(localStorage)
+		// 	.filter(key => key.includes('TRCK'))
+		// 	.map(key => localStorage[key]);
+
+		// if (savedTruckLoading.length) {
+		// 	this.savedOrders = savedTruckLoading;
+		// }
 
 		const updateTasks = interval(1000 * 60 * 5);
 

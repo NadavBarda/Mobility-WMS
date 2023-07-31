@@ -48,7 +48,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		protected _router: Router,
 		protected _online: OnlineStatusService,
 		protected _likut: LikutService,
-		protected _truck: TruckLoadingService,
+		protected _truckLoading: TruckLoadingService,
 		protected _text: TextService,
 		protected _cookies: CookieService,
 	) {

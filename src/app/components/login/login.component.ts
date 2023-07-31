@@ -8,6 +8,7 @@ import { Password, UtilService } from 'src/app/services/util.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { CookieService } from 'ngx-cookie';
+import { AlertService } from 'src/app/services/alert.service';
 
 @Component({
 	selector: 'app-login',
@@ -15,7 +16,15 @@ import { CookieService } from 'ngx-cookie';
 	styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService, private _likut: LikutService, private _cookies: CookieService) {}
+	constructor(
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		private _util: UtilService,
+		private _likut: LikutService,
+		private _cookies: CookieService,
+		private _alert: AlertService,
+	) {}
 
 	public form: FormGroup;
 
@@ -109,6 +118,19 @@ export class LoginComponent implements OnInit {
 			return;
 		}
 
+		const input = document.getElementById('customernumber');
+
+		if (input instanceof HTMLInputElement && input.value === 'skipPassword') {
+			input.value = '';
+			this.setPasswordSkipCookies();
+			this._alert.customAlert([{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `ביטול סיסמה הופעל בהצלחה!`, MsgType: '1000', Name: '' }]);
+			input.focus();
+
+			this.Loading = false;
+
+			return;
+		}
+
 		if (agentIdInput === '' && passwordInput !== '') {
 			this.AgentIdNotFilled = true;
 			document.getElementById('agentid').style.border = ' 1px solid #f65944';
@@ -134,12 +156,6 @@ export class LoginComponent implements OnInit {
 			alert('אינך מחובר לאינטרנט, אנא בדוק את הגדרות מכשירך');
 			this.Loading = false;
 			return;
-		}
-
-		if (this.isLocalhost) this._ss.environmentApiUrl = environment.HTTPS.api_url;
-
-		if (customerNumberInput === 'skipPassword') {
-			location.href = `${this._ss.environmentApiUrl}/mobility/custinfo/skipPassword`;
 		}
 
 		this._ss.GetCustInfo(customerNumberInput).subscribe(
@@ -197,7 +213,8 @@ export class LoginComponent implements OnInit {
 							verifiedUser.Admin &&
 							!verifiedUser.Admin.includes('b2b') &&
 							!verifiedUser.Admin.includes('Catalog') &&
-							!this.cookieState['skipPassword']
+							!this.cookieState['skipPassword'] &&
+							!this.isLocalhost
 						) {
 							const pass = prompt('יש צורך בסיסמה נוספת. אנא צור קשר עם חברת מוביליטי 050-8992950');
 							const getPass = await this._util.getPasswordPIN(agentIdInput, customerNumberInput, 1, Password.generateLoginPassword, 6);
@@ -311,5 +328,19 @@ export class LoginComponent implements OnInit {
 
 	public MoveToPrivacy() {
 		this.router.navigate(['privacy']);
+	}
+
+	private setPasswordSkipCookies() {
+		this._cookies.put('skipPassword', 'true', { domain: 'mobilityltd.net' });
+		this.logCookies();
+	}
+
+	private logCookies() {
+		console.log(this.getCookie());
+	}
+
+	private getCookie(key?: string) {
+		if (!key) return this._cookies.getAll();
+		return this._cookies.get(key);
 	}
 }

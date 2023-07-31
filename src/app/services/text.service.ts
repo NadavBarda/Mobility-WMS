@@ -38,7 +38,7 @@ export class TextService {
 		taskAssignmentReport: 'שיוך ליקוטים',
 		dashboard: 'תמונת מצב',
 		manageNoStatus: '',
-		cantFinishCheckAlert: 'לא כל הפריטים סומנו, אין אפשרות לסיים את הבדיקה',
+		cantFinishAlert: 'לא כל הפריטים סומנו, אין אפשרות לסיים את המשימה',
 		date: '',
 		updatingGeneral: 'טוען אנא המתן...',
 		search: 'חיפוש',

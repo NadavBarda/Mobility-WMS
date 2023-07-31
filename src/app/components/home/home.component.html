@@ -81,7 +81,7 @@
 							!isB2BAgent &&
 							!isBIUser &&
 							(_likut.isLikutAppActive$ | async) === false &&
-							(_truck.isTruckLoadingAppActive$ | async) === false &&
+							(_truckLoading.isTruckLoadingAppActive$ | async) === false &&
 							(_update.swVersionState$ | async) === 'noNewVersion'
 						"
 					>
@@ -103,7 +103,7 @@
 							isB2BAgent &&
 							!isBIUser &&
 							(_likut.isLikutAppActive$ | async) === false &&
-							(_truck.isTruckLoadingAppActive$ | async) === false &&
+							(_truckLoading.isTruckLoadingAppActive$ | async) === false &&
 							(_update.swVersionState$ | async) === 'noNewVersion'
 						"
 					>
@@ -127,7 +127,7 @@
 							ShowOptions &&
 							Loading === false &&
 							(_likut.isLikutAppActive$ | async) &&
-							(_truck.isTruckLoadingAppActive$ | async) === false &&
+							(_truckLoading.isTruckLoadingAppActive$ | async) === false &&
 							(_update.swVersionState$ | async) === 'noNewVersion'
 						"
 						style="flex-wrap: wrap"
@@ -175,7 +175,7 @@
 						*ngIf="
 							ShowOptions &&
 							Loading === false &&
-							(_truck.isTruckLoadingAppActive$ | async) &&
+							(_truckLoading.isTruckLoadingAppActive$ | async) &&
 							(_likut.isLikutAppActive$ | async) === false &&
 							(_update.swVersionState$ | async) === 'noNewVersion'
 						"
@@ -214,7 +214,7 @@
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageNoStatus }}</div>
 							</div>
 						</ng-container> -->
-						<div class="menu__item no-margin" *ngIf="!_truck.isTruckLoadingManager" (click)="_router.navigate(['truck-loading', 'clients'])">
+						<div class="menu__item no-margin" *ngIf="!_truckLoading.isTruckLoadingManager" (click)="_router.navigate(['truck-loading', 'clients'])">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>
 						</div>
@@ -313,7 +313,7 @@
 				</div>
 			</div>
 			<!-- TODO combine these menus into 1 under ng-containers -->
-			<ng-container *ngIf="Admin === 'Catalog' || (_likut.isLikutAppActive$ | async); else menuBlock">
+			<ng-container *ngIf="Admin === 'Catalog' || (_likut.isLikutAppActive$ | async) || (_truckLoading.isTruckLoadingAppActive$ | async); else menuBlock">
 				<div class="main-menu__border"></div>
 				<div class="main-menu__row">
 					<div class="main-menu__col" (click)="UpdateDb()">

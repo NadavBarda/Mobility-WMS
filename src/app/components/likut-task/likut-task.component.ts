@@ -7,7 +7,7 @@ import { decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, mergeMap } from 'rxjs';
 import { LikutFromSql, LikutMainSQL, LikutStatus, LikutSubSQL } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
-import { TruckLoadingSubOpened } from 'src/app/Interfaces/truck-loading';
+import { TruckLoadingSubOpened, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { AlertService } from 'src/app/services/alert.service';
@@ -299,7 +299,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 
 		if (mode === 'truckLoading') {
-			allProducts = this._truckLoading.truckLoadOpened.sub.map(task => ({ product: { ...this.allProducts[task.ProductID] }, truckTask: { ...task, collected: false } }));
+			allProducts = this._truckLoading.truckLoadOpened.sub.map(task => ({ product: this.allProducts[task.ProductID], truckTask: { ...task, collected: false } }));
 		}
 
 		if (len) {
@@ -319,7 +319,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					ItemExtra1,
 				} = display.product;
 
-				const prodNameWithoutSpaces = (Product_Name || '').replace(/\s/g, '').toLowerCase(),
+				let prodNameWithoutSpaces = (Product_Name || '').replace(/\s/g, '').toLowerCase(),
 					// filteredProdNameWithoutSpaces = (Product_NameFilterd || '').replace(/\s/g, '').toLowerCase(),
 					productIdWithoutSpaces = (ProductId || '').replace(/\s/g, '').toLowerCase(),
 					// filteredProductIdWithoutSpaces = (ProductIdFilterd || '').replace(/\s/g, '').toLowerCase(),
@@ -332,6 +332,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 						typeof itemBarcodeWithoutSpaces === 'string' &&
 						typeof itemExtra1WithoutSpaces === 'string' &&
 						typeof productIdWithoutSpaces === 'string';
+
+				if (this.isTruckLoading && this.productWithTruckLoading(display)) {
+					itemBarcodeWithoutSpaces = display.truckTask.Barcode.replace(/\s/g, '').toLowerCase();
+				}
 
 				// V8 optimizes this if statement, maybe
 				if (allStrings) {
@@ -358,6 +362,21 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (type === 'allProductsDisplay') {
 			// allLikut.sort((a,b)=> b.matchesSearch ? 1 : -1)
+
+			if (this.isTruckLoading) {
+				let onlyTruckTasks = allProducts.filter(this.productWithTruckLoading);
+
+				if (onlyTruckTasks.length) {
+					onlyTruckTasks.sort((a, b) => (b.truckTask.opened ? -1 : 1));
+				}
+				this.productDisplay$.next(onlyTruckTasks);
+				const isAnyMatch = allProducts.filter(likut => likut.matchesSearch);
+				if (isAnyMatch.length) {
+					this.virtualScroll.scrollToIndex(allProducts.findIndex(display => display.product.ProductId === isAnyMatch[0].product.ProductId));
+				}
+				return;
+			}
+
 			this.productDisplay$.next(allProducts);
 			const isAnyMatch = allProducts.filter(likut => likut.matchesSearch);
 			if (isAnyMatch.length) {
@@ -519,23 +538,29 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	moveToFinishTask() {
 		const subPath = this.isTruckLoading ? 'truck-loading' : 'likut';
-		if (!this._likut.isCheckerAgent) {
+		if (!this._likut.isCheckerAgent && (!this.isTruckLoading || this.isLocal)) {
 			this._router.navigate([subPath, 'finish']);
 			return;
 		}
 
 		const uncheckedItem = Object.entries(this.checkboxState).find(([productid, state]) => !state);
 
-		let array: LikutFromSql[] | LikutSubSQL[];
+		let array: LikutFromSql[] | LikutSubSQL[] | TruckLoadingSubSQL[];
 
-		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-			array = this._likut.likutOpenedNewRoutesState.sub;
-		} else {
+		if (this.isLikut) {
 			array = this._likut.likutOpened;
+
+			if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
+				array = this._likut.likutOpenedNewRoutesState.sub;
+			}
+		}
+
+		if (this.isTruckLoading) {
+			array = this._truckLoading.truckLoadOpened.sub;
 		}
 
 		if (uncheckedItem || !Object.entries(this.checkboxState).length || Object.entries(this.checkboxState).length !== array.length) {
-			alert(this._text.store.cantFinishCheckAlert);
+			alert(this._text.store.cantFinishAlert);
 			if (uncheckedItem) {
 				this.virtualScroll.scrollToIndex(this.productDisplay$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0]));
 			}

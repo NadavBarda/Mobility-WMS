@@ -48,7 +48,7 @@ import {
 	TotalAgentPerDay,
 	VisitsPlannedVsUnplanned,
 } from '../Interfaces/SQL-reports-responses';
-import { TruckLoadingMainSQL, TruckLoadingSubSQL } from '../Interfaces/truck-loading';
+import { TruckLoadingFinishBody, TruckLoadingMainSQL, TruckLoadingSubSQL } from '../Interfaces/truck-loading';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -114,7 +114,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V638.3';
+	VersionNumber = 'V638.4';
 
 	SaveTeudotDohot = null;
 
@@ -1431,6 +1431,12 @@ export class StoreService {
 			default:
 				return this.patch(`${base}-opened-by-driver-or-loader`, body);
 		}
+	}
+
+	finishTruckLoadingTask(body: TruckLoadingFinishBody[]) {
+		let base = `mobil/truck-loading`;
+
+		return this.patch(`${base}/finish-loading-task-as-driver-or-loader`, { lines: body });
 	}
 
 	getBIReport(report: string) {

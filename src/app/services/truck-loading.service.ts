@@ -51,7 +51,7 @@ export class TruckLoadingService {
 	get isMaamisAgent() {
 		return this.truckAdminState(userAdminToValue.isMaamisAgent);
 	}
-	get isNahagAgent() {
+	private get isNahagAgent() {
 		return this.truckAdminState(userAdminToValue.isNahagAgent);
 	}
 	get isBothMaamisAndNahag() {

@@ -46,8 +46,13 @@
 						<div class="order-step__block">
 							<form [formGroup]="form">
 								<div class="order-step__block-row">
-									<div class="order-step__block-row-title">{{ _text.store.name[taskStatus] }}</div>
-									<input class="order-step__block-row-input" [placeholder]="form.controls.name.value || _ss.UserNameConnected" formControlName="name" type="text" />
+									<ng-container *ngIf="isTruckLoading; else inputNameBlock">
+										<div class="order-step__block-row-title">{{ _ss.UserNameConnected }}</div>
+									</ng-container>
+									<ng-template #inputNameBlock>
+										<div class="order-step__block-row-title">{{ _text.store.name[taskStatus] }}</div>
+										<input class="order-step__block-row-input" [placeholder]="form.controls.name.value || _ss.UserNameConnected" formControlName="name" type="text" />
+									</ng-template>
 								</div>
 								<div class="order-step__block-row">
 									<div class="order-step__block-row-title">{{ _text.store.remarks }}</div>
