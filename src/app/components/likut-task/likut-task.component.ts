@@ -299,7 +299,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 
 		if (mode === 'truckLoading') {
-			allProducts = this._truckLoading.truckLoadOpened.sub.map(task => ({ product: { ...this.allProducts[task.ProductID] }, truckTask: { ...task, collected: false } }));
+			allProducts = this._truckLoading.truckLoadOpened.sub.map(task => ({ product: this.allProducts[task.ProductID], truckTask: { ...task, collected: false } }));
 		}
 
 		if (len) {
@@ -319,7 +319,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					ItemExtra1,
 				} = display.product;
 
-				const prodNameWithoutSpaces = (Product_Name || '').replace(/\s/g, '').toLowerCase(),
+				let prodNameWithoutSpaces = (Product_Name || '').replace(/\s/g, '').toLowerCase(),
 					// filteredProdNameWithoutSpaces = (Product_NameFilterd || '').replace(/\s/g, '').toLowerCase(),
 					productIdWithoutSpaces = (ProductId || '').replace(/\s/g, '').toLowerCase(),
 					// filteredProductIdWithoutSpaces = (ProductIdFilterd || '').replace(/\s/g, '').toLowerCase(),
@@ -332,6 +332,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 						typeof itemBarcodeWithoutSpaces === 'string' &&
 						typeof itemExtra1WithoutSpaces === 'string' &&
 						typeof productIdWithoutSpaces === 'string';
+
+				if (this.isTruckLoading && this.productWithTruckLoading(display)) {
+					itemBarcodeWithoutSpaces = display.truckTask.Barcode.replace(/\s/g, '').toLowerCase();
+				}
 
 				// V8 optimizes this if statement, maybe
 				if (allStrings) {
@@ -358,6 +362,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (type === 'allProductsDisplay') {
 			// allLikut.sort((a,b)=> b.matchesSearch ? 1 : -1)
+			console.log({ allProducts });
 			this.productDisplay$.next(allProducts);
 			const isAnyMatch = allProducts.filter(likut => likut.matchesSearch);
 			if (isAnyMatch.length) {

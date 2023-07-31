@@ -153,8 +153,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			return;
 		}
 
-		if (this.isTruckLoading){
-
+		if (this.isTruckLoading) {
+			this.sendTruckLoadingTask();
+			return;
 		}
 
 		this.sendLikut();
