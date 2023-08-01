@@ -2460,7 +2460,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const input = prompt('לקוח זה חסום. אם ידועה לך סיסמה אנא הקש אותה כעת.');
 
 				(async () => {
-					if (input != (await this._util.getPasswordPIN(this._ss.AgentIdConnected, this._ss.OneClientInfo.ClientId, this._ss.CompanyNum, Password.bypassBlockedClient))) {
+					if (
+						input !=
+						(await this._util.getPasswordPIN({
+							AgentID: this._ss.AgentIdConnected,
+							CompanyNumber: this._ss.OneClientInfo.ClientId,
+							company: this._ss.CompanyNum,
+							action: Password.bypassBlockedClient,
+						}))
+					) {
 						alert('סיסמה שגויה');
 						this.router.navigate(['clients']);
 						return false;

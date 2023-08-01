@@ -113,7 +113,7 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 
 					control.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(async val => {
 						if (val) {
-							const pass = await this._util.getPasswordPIN(ag.AgentID, this.selectedToEdit.ClientId, this.company, +val);
+							const pass = await this._util.getPasswordPIN({ AgentID: ag.AgentID, CompanyNumber: this.selectedToEdit.ClientId, company: this.company, action: +val });
 							this.passwordObject[ag.AgentID] = pass;
 						}
 					});

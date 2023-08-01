@@ -33,7 +33,7 @@ export class TruckLoadingService {
 		this.handleTruckLoadingInit();
 	}
 
-	truckLoadOpened: { sub: TruckLoadingSubSQL[]; task: TruckLoadingDisplay } = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0 } };
+	truckLoadOpened: { sub: TruckLoadingSubSQL[]; task: TruckLoadingDisplay } = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '' } };
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
@@ -135,7 +135,7 @@ export class TruckLoadingService {
 	}
 
 	resetTruckLoadingState() {
-		this.truckLoadOpened = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0 } };
+		this.truckLoadOpened = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '' } };
 		this.deliveryLineChosen = { Extra1: null, Extra2: null, Name: '', UserID: '' };
 	}
 
@@ -185,7 +185,7 @@ export class TruckLoadingService {
 		}
 	}
 
-	getAllTruckLoadingTasksForMain(mode: 'assignment' | 'clientsTask', onlyAssigned?: string) {
+	getAllTruckLoadingTasksForMain(mode: 'assignment' | 'clientsTask' | 'password', onlyAssigned?: string) {
 		let endpoint = 'get-all-main-as-driver-or-loader';
 
 		if (mode === 'assignment') {
@@ -197,6 +197,10 @@ export class TruckLoadingService {
 			if (onlyAssigned) {
 				endpoint += '/' + onlyAssigned;
 			}
+		}
+
+		if (mode === 'password') {
+			endpoint = 'get-all-main-as-manager-for-password';
 		}
 
 		return this._ss.get<TruckLoadingMainSQL>(`${this.truckLoadingPathEntry}/${endpoint}`);

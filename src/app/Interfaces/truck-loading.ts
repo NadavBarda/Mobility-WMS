@@ -20,6 +20,8 @@ export interface TruckLoadingMainSQL {
 	LoadID: string | null;
 	LikutDate: string | null;
 	ClientName: string | null;
+	Address: string | null;
+	City: string | null;
 }
 
 export interface TruckLoadingSubSQL {
@@ -43,7 +45,7 @@ export type TruckLoadingSubOpened = TruckLoadingSubSQL & {
 	collected: boolean;
 };
 
-export type TruckLoadingDisplay = { teudot: Record<string, TruckLoadingMainSQL>; clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: string };
+export type TruckLoadingDisplay = { teudot: Record<string, TruckLoadingMainSQL>; clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: string; address: string };
 
 export type TruckLoadingFinishBody = {
 	DocNum: string;

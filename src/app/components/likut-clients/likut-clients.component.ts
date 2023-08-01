@@ -17,7 +17,6 @@ import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
 import { TextService } from 'src/app/services/text.service';
 
-type clientIDWithStatus = string;
 type clientIDWithStatusAndAddressAndCity = string;
 type DocNum = string;
 type TeudaNum = string;
@@ -40,6 +39,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		public _likut: LikutService,
 		public _truckLoading: TruckLoadingService,
 		public _text: TextService,
+		private _util: UtilService,
 	) {}
 
 	form = this._fb.nonNullable.group({
@@ -60,7 +60,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	allTeudotNewRouteTeudotDisplay$: BehaviorSubject<LikutDisplayMain[]> = new BehaviorSubject([]);
 
 	allTruckLoadingTeudot: TruckLoadingMainSQL[] = [];
-	allTruckLoadingTeudotObject$: BehaviorSubject<Record<clientIDWithStatus, Record<DocNum, TruckLoadingMainSQL>>> = new BehaviorSubject({});
+	allTruckLoadingTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, TruckLoadingMainSQL>>> = new BehaviorSubject({});
 	allTruckLoadingTeudotDisplay$: BehaviorSubject<TruckLoadingDisplay[]> = new BehaviorSubject([]);
 
 	dateString = Intl.DateTimeFormat('he-il', { year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' }).format(+new Date());
@@ -487,7 +487,25 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
+			if (this._truckLoading.isTruckLoadingManager) {
+				this._truckLoading
+					.getAllTruckLoadingTasksForMain('password')
+					.pipe(takeUntil(this.destroy$))
+					.subscribe({
+						next: res => {
+							if (typeof res === 'string') return resolve();
 
+							this.allTruckLoadingTeudot = res.recordset;
+
+							resolve();
+						},
+						error: () => {
+							alert(this._text.store.taskConnectionError);
+							this._router.navigate(['home'], { replaceUrl: true });
+						},
+					});
+				return;
+			}
 			this._truckLoading
 				.getAllTruckLoadingTasksForMain('clientsTask', onlyAssigned ? this._ss.AgentIdConnected : null)
 				.pipe(takeUntil(this.destroy$))
@@ -520,8 +538,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 					this.AllClients[c.ClientID] = { clientName: c.ClientName, clientId: c.ClientID };
 				}
 
-				p[c.ClientID + ',' + c.LoadingStatus] ||= {};
-				p[c.ClientID + ',' + c.LoadingStatus][c.DocNum] = c;
+				p[c.ClientID + ',' + c.LoadingStatus + c.Address + c.City] ||= {};
+				p[c.ClientID + ',' + c.LoadingStatus + c.Address + c.City][c.DocNum] = c;
 
 				return p;
 			}, {}),
@@ -925,9 +943,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				totalTeudot = innerValues.length,
 				clientName = innerValues[0].ClientName,
 				status = innerValues[0].LoadingStatus,
-				totalRow = innerValues.reduce((p, c) => p + +c.RowsNum, 0);
+				totalRow = innerValues.reduce((p, c) => p + +c.RowsNum, 0),
+				address = (innerValues[0].Address && innerValues[0].Address && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '';
 
-			const finalValues = { clientid, totalTeudot, teudot: teudotObject, totalRow, clientName, status };
+			const finalValues = { clientid, totalTeudot, teudot: teudotObject, totalRow, clientName, status, address };
 
 			return finalValues;
 		});
@@ -996,6 +1015,14 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 
 		if (!this._truckLoading.isTruckLoadingAppActive$.value) throw 'TruckLoading app isnt active, did you mean to do this?';
+		if (this.isOnlyForPassword) {
+			const { Address, City, ClientID } = Object.values(task.teudot as Record<DocNum, TruckLoadingMainSQL>)[0];
+
+			const password = await this._util.getPasswordPIN({ AgentID: Address + City, CompanyNumber: ClientID });
+
+			prompt('הסיסמה היא', password);
+			return;
+		}
 		this.handleTruckLoadingClicked(task as TruckLoadingDisplay);
 	}
 
