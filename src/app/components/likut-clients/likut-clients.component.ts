@@ -115,6 +115,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	isLikut = location.pathname.includes('likut');
 	isTruckLoading = location.pathname.includes('truck-loading');
 
+	isOnlyForPassword = location.pathname.includes('password');
+
 	savedOrders = [];
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
@@ -479,19 +481,21 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	async updateTruckLoadingTasks(buildAllClients = false, onlyAssigned = false) {
 		this._ss.closeMenu();
+
+		if (this.isTruckLoading) {
+			onlyAssigned = true;
+		}
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 
-			this._ss
-				.getAllTruckLoadingTasksForMain(onlyAssigned ? this._ss.AgentIdConnected : null)
+			this._truckLoading
+				.getAllTruckLoadingTasksForMain('clientsTask', onlyAssigned ? this._ss.AgentIdConnected : null)
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {
 						if (typeof res === 'string') return resolve();
 
 						this.allTruckLoadingTeudot = res.recordset;
-
-						console.log(res);
 
 						resolve();
 					},
@@ -556,7 +560,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	async checkIfTruckTaskCompleted(task: TruckLoadingDisplay) {
 		const docnumArray = Object.keys(task.teudot);
 		return await new Promise<false | string[]>((resolve, reject) => {
-			this._ss
+			this._truckLoading
 				.getOneMainTruckLoadingTask({ docnums: docnumArray })
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
@@ -584,7 +588,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	async getOneTruckTaskFromLoadingSub(docnums: string[]) {
 		return await new Promise<TruckLoadingSubSQL[]>((resolve, reject) => {
-			this._ss
+			this._truckLoading
 				.getOneSubTruckLoadingTask({ docnums })
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
@@ -699,10 +703,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	async markTruckLoadingTaskAsOpened(DocNum: string[]): Promise<void> {
+	async markTruckLoadingTaskAsOpenedOrFree(DocNum: string[], OpenedBy = this._ss.AgentIdConnected): Promise<void> {
 		return await new Promise((resolve, reject) => {
-			this._ss
-				.markTaskAsOpenedByAgent({ DocNum, OpenedBy: this._ss.AgentIdConnected })
+			this._truckLoading
+				.markTaskAsOpenedByAgent({ DocNum, OpenedBy })
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {
@@ -1062,8 +1066,14 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 			const truckSub = await this.getOneTruckTaskFromLoadingSub(truckReponse);
 
+			if (!truckSub.length) {
+				await this.markTruckLoadingTaskAsOpenedOrFree(truckReponse, null);
+				alert(this._text.store.taskConnectionErrorSpecific);
+				return;
+			}
+
 			this._truckLoading.truckLoadOpened = { task, sub: truckSub };
-			await this.markTruckLoadingTaskAsOpened(truckReponse);
+			await this.markTruckLoadingTaskAsOpenedOrFree(truckReponse);
 
 			this._router.navigate(['truck-loading', 'tasks']);
 		} catch (error) {

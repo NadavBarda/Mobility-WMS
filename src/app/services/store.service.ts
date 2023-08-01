@@ -48,7 +48,6 @@ import {
 	TotalAgentPerDay,
 	VisitsPlannedVsUnplanned,
 } from '../Interfaces/SQL-reports-responses';
-import { TruckLoadingFinishBody, TruckLoadingMainSQL, TruckLoadingSubSQL } from '../Interfaces/truck-loading';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -1388,55 +1387,6 @@ export class StoreService {
 
 	assignStatusFromNull(TeudaNum: string[]) {
 		return this.patch<LikutFromSql>('mobil/likut/assign-status', { TeudaNum });
-	}
-
-	getAllTruckLoadingTasksForMain(onlyAssigned?: string) {
-		let endpoint = '';
-
-		if (onlyAssigned) {
-			endpoint = 'get-all-assigned-main-as-driver-or-loader/' + onlyAssigned;
-		}
-
-		if (!onlyAssigned) {
-			endpoint = 'get-all-main-as-driver-or-loader';
-		}
-
-		return this.get<TruckLoadingMainSQL>('mobil/truck-loading/' + endpoint);
-	}
-
-	getOneMainTruckLoadingTask(options: { docnums: string[] }) {
-		let params = new HttpParams();
-
-		params = params.appendAll({ DocNum: options.docnums });
-
-		return this.get<TruckLoadingMainSQL>('mobil/truck-loading/get-one-main-as-driver-or-loader', params);
-	}
-
-	getOneSubTruckLoadingTask(options: { docnums: string[] }) {
-		let params = new HttpParams();
-
-		params = params.appendAll({ DocNum: options.docnums });
-
-		return this.get<TruckLoadingSubSQL>('mobil/truck-loading/get-sub-task-as-driver-or-loader', params);
-	}
-
-	markTaskAsOpenedByAgent(body: { DocNum: string[]; OpenedBy: string | null }) {
-		let base = `mobil/truck-loading/mark-sub-task-as`;
-
-		switch (body.OpenedBy) {
-			case null:
-			case '':
-				return this.patch(`${base}-free-driver-or-loader`, body);
-
-			default:
-				return this.patch(`${base}-opened-by-driver-or-loader`, body);
-		}
-	}
-
-	finishTruckLoadingTask(body: TruckLoadingFinishBody[]) {
-		let base = `mobil/truck-loading`;
-
-		return this.patch(`${base}/finish-loading-task-as-driver-or-loader`, { lines: body });
 	}
 
 	getBIReport(report: string) {

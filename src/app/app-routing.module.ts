@@ -269,6 +269,7 @@ const routes: Routes = [
 		title: `${HOST} - Truck Loading`,
 		children: [
 			{ path: 'clients', component: LikutClientsComponent },
+			{ path: 'password', component: LikutClientsComponent },
 			{
 				path: 'tasks',
 				component: LikutTaskComponent,
@@ -288,10 +289,10 @@ const routes: Routes = [
 			// 	path: 'manage-part',
 			// 	component: LikutReportsComponent,
 			// },
-			// {
-			// 	path: 'manage-assignment',
-			// 	component: LikutReportsComponent,
-			// },
+			{
+				path: 'manage-assignment',
+				component: LikutReportsComponent,
+			},
 			// {
 			// 	path: 'manage-not-fulfilled',
 			// 	component: LikutReportsComponent,

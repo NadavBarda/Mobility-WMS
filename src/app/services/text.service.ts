@@ -51,6 +51,7 @@ export class TextService {
 		alreadyOpenedByMsg: `משימה זו כבר נפתחה ע"י סוכן `,
 		updateNearFinish: 'כבר מסיימים...',
 		taskConnectionError: `ישנה תקלה בשרת, לא ניתן לראות משימות`,
+		taskConnectionErrorSpecific: `ישנה תקלה בשרת, לא ניתן להביא נתונים עבור משימה זו`,
 		missingStoredData: 'לא נמצאו פריטים, יש צורך בעדכון נתונים',
 		teudaNum: `אסמכתא`,
 		ordered: `הוזמן`,

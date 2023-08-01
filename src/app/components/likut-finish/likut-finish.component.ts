@@ -302,7 +302,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			LoadID,
 		}));
 
-		this._ss.finishTruckLoadingTask(body.concat(taskBody)).subscribe({
+		this._truckLoading.finishTruckLoadingTask(body.concat(taskBody)).subscribe({
 			next: res => {
 				this.isSendingOrder = false;
 				if (typeof res === 'string') {

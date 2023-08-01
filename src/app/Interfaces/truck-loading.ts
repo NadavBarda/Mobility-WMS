@@ -66,3 +66,21 @@ type TruckLoadingFinishBodyMainTable = {
 	Comment: string;
 	DocID: string;
 };
+
+export type TruckLoadingAssignmentTable = {
+	Extra4: string;
+	TotalLines: number;
+};
+
+export type TruckLoadingUsers = {
+	AgentID: string;
+	Admin: string;
+	UserName: string;
+};
+
+export type TruckLoadingDeliveryLinesResponse = {
+	UserID: string;
+	Name: string;
+	Extra1: string | null;
+	Extra2: string | null;
+};

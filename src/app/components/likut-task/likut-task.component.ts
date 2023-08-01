@@ -26,8 +26,6 @@ type ProductDisplay = ProductDisplayBase & ProductDisplayMode;
 
 type LikutProductDisplayNewRoute = ProductDisplayBase & { likut: LikutSubSQL; opened?: boolean; mismatchedQuantitiesToShowChecker?: boolean };
 
-type ProductDisplayOnlyLikutTypes = ProductDisplayBase & { likut: LikutFromSql | LikutSubSQL; opened?: boolean; mismatchedQuantitiesToShowChecker?: boolean };
-
 @Component({
 	selector: 'app-likut-task',
 	templateUrl: './likut-task.component.html',
@@ -761,7 +759,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		if (this.isTruckLoading) {
 			return await new Promise((resolve, reject) => {
 				const DocNum = [...new Set(this._truckLoading.truckLoadOpened.sub.map(sub => sub.DocNum))];
-				this._ss
+				this._truckLoading
 					.markTaskAsOpenedByAgent({ DocNum, OpenedBy: null })
 					.pipe(takeUntil(this.destroy$))
 					.subscribe({
@@ -907,23 +905,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			}, {});
 			return;
 		}
-
-		// this.checkboxState = this._truckLoading.truckLoadOpened.reduce((p, c) => {
-		// 	let isQuantityCollected = false;
-		// 	if (this.worksInBothSinglesAndPackQuantity) {
-		// 		isQuantityCollected = c.Quantity === c.TeudaQuantity && c.LikutPackQty === c.TeudaPackQuantity;
-		// 	}
-		// 	if (this.worksInPackQuantity) {
-		// 		isQuantityCollected = c.LikutPackQty === c.TeudaPackQuantity;
-		// 	}
-		// 	if (this.worksInSinglesQuantity) {
-		// 		isQuantityCollected = c.LikutQty === c.TeudaQuantity;
-		// 	}
-
-		// 	p[c.ProductId] = isQuantityCollected;
-
-		// 	return p;
-		// }, {});
 	}
 
 	populateValidQuantitiesState() {
