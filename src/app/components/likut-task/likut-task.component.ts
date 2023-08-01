@@ -15,6 +15,7 @@ import { LikutService } from 'src/app/services/likut.service';
 import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
+import { UtilService } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
 
 type Opened = { opened?: boolean };
@@ -25,8 +26,6 @@ type ProductDisplayMode = { likut: LikutFromSql & Opened } | { truckTask: TruckL
 type ProductDisplay = ProductDisplayBase & ProductDisplayMode;
 
 type LikutProductDisplayNewRoute = ProductDisplayBase & { likut: LikutSubSQL; opened?: boolean; mismatchedQuantitiesToShowChecker?: boolean };
-
-type ProductDisplayOnlyLikutTypes = ProductDisplayBase & { likut: LikutFromSql | LikutSubSQL; opened?: boolean; mismatchedQuantitiesToShowChecker?: boolean };
 
 @Component({
 	selector: 'app-likut-task',
@@ -45,6 +44,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		private _change: ChangeDetectorRef,
 		public _text: TextService,
 		public _truckLoading: TruckLoadingService,
+		private _util: UtilService,
 	) {}
 
 	productSearch = new FormControl('', { nonNullable: true });
@@ -536,9 +536,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	moveToFinishTask() {
+	async moveToFinishTask() {
 		const subPath = this.isTruckLoading ? 'truck-loading' : 'likut';
-		if (!this._likut.isCheckerAgent && (!this.isTruckLoading || this.isLocal)) {
+		if (!this._likut.isCheckerAgent && (!this.isTruckLoading)) {
 			this._router.navigate([subPath, 'finish']);
 			return;
 		}
@@ -560,11 +560,30 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 
 		if (uncheckedItem || !Object.entries(this.checkboxState).length || Object.entries(this.checkboxState).length !== array.length) {
-			alert(this._text.store.cantFinishAlert);
-			if (uncheckedItem) {
-				this.virtualScroll.scrollToIndex(this.productDisplay$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0]));
+			if (this.isLikut) {
+				alert(this._text.store.cantFinishAlert);
+				if (uncheckedItem) {
+					this.virtualScroll.scrollToIndex(this.productDisplay$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0]));
+				}
+				return;
 			}
-			return;
+
+			if (this.isTruckLoading) {
+				const passwordInput = prompt(this._text.store.passwordPrompt);
+				let neededPassword = '';
+
+				try {
+					const { Address, City, ClientID } = Object.values(this._truckLoading.truckLoadOpened.task.teudot)[0];
+					neededPassword = await this._util.getPasswordPIN({ AgentID: Address + City, CompanyNumber: ClientID });
+				} catch (error) {
+					neededPassword = '';
+				}
+
+				if (passwordInput !== neededPassword) {
+					alert(this._text.store.wrongPassword);
+					return;
+				}
+			}
 		}
 
 		this._router.navigate([subPath, 'finish']);
@@ -761,7 +780,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		if (this.isTruckLoading) {
 			return await new Promise((resolve, reject) => {
 				const DocNum = [...new Set(this._truckLoading.truckLoadOpened.sub.map(sub => sub.DocNum))];
-				this._ss
+				this._truckLoading
 					.markTaskAsOpenedByAgent({ DocNum, OpenedBy: null })
 					.pipe(takeUntil(this.destroy$))
 					.subscribe({
@@ -907,23 +926,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			}, {});
 			return;
 		}
-
-		// this.checkboxState = this._truckLoading.truckLoadOpened.reduce((p, c) => {
-		// 	let isQuantityCollected = false;
-		// 	if (this.worksInBothSinglesAndPackQuantity) {
-		// 		isQuantityCollected = c.Quantity === c.TeudaQuantity && c.LikutPackQty === c.TeudaPackQuantity;
-		// 	}
-		// 	if (this.worksInPackQuantity) {
-		// 		isQuantityCollected = c.LikutPackQty === c.TeudaPackQuantity;
-		// 	}
-		// 	if (this.worksInSinglesQuantity) {
-		// 		isQuantityCollected = c.LikutQty === c.TeudaQuantity;
-		// 	}
-
-		// 	p[c.ProductId] = isQuantityCollected;
-
-		// 	return p;
-		// }, {});
 	}
 
 	populateValidQuantitiesState() {

@@ -8,7 +8,7 @@ export class LoadingInterceptor implements HttpInterceptor {
 	constructor(private _loading: LoadingService) {}
 
 	intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-		if (!location.pathname.includes('alert') && !location.pathname.includes('likut')) {
+		if (!location.pathname.includes('alert') && !location.pathname.includes('likut') && !location.pathname.includes('truck-loading')) {
 			return next.handle(request);
 		}
 		this._loading.changeLoadingStatuses({ isLoading: true });

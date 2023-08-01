@@ -59,8 +59,13 @@ export class UtilService {
 	}
 
 	// generate unique password PIN, with agent, company, custnum, action, and date - as seeds
-	async getPasswordPIN(AgentID: string, CompanyNumber: string, company: number, action: number, length = 4): Promise<string> {
-		const inputStr = AgentID + CompanyNumber + company.toString() + new Date().toISOString().slice(0, 10) + action;
+	async getPasswordPIN(options?: { AgentID?: string; CompanyNumber?: string; company?: number; action?: number; length?: number }): Promise<string> {
+		const AgentID = options.AgentID || '';
+		const CompanyNumber = options.CompanyNumber || '';
+		const company = options.company || '';
+		const action = options.action || '';
+		const length = options.length || 4;
+		const inputStr = AgentID + CompanyNumber + company + new Date().toISOString().slice(0, 10) + action;
 
 		// Calculate a hash value using SHA-256 algorithm
 		const msgUint8 = new TextEncoder().encode(inputStr);

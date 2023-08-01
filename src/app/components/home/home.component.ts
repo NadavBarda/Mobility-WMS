@@ -13,28 +13,9 @@ import { AdminTypes } from 'src/app/Interfaces/users';
 import { TruckLoadingService, TRUCK_LOADING_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
-import {
-	auditTime,
-	buffer,
-	debounce,
-	debounceTime,
-	delay,
-	filter,
-	fromEvent,
-	interval,
-	map,
-	mergeMap,
-	Observable,
-	of,
-	race,
-	Subject,
-	switchMap,
-	takeUntil,
-	tap,
-	throttle,
-	throttleTime,
-	zip,
-} from 'rxjs';
+import { BehaviorSubject, fromEvent, interval, mergeMap, Observable, of, race, Subject, switchMap, takeUntil } from 'rxjs';
+import { UtilService } from 'src/app/services/util.service';
+import { TruckLoadingDeliveryLinesResponse } from 'src/app/Interfaces/truck-loading';
 
 @Component({
 	selector: 'app-home',
@@ -51,6 +32,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		protected _truckLoading: TruckLoadingService,
 		protected _text: TextService,
 		protected _cookies: CookieService,
+		protected _util: UtilService,
 	) {
 		super();
 	}
@@ -136,6 +118,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	reportsEndpointsArray = new Array(11).fill(`${this._ss.CustomerInformation?.CustServer}/mobil/reports/dynamic-reports/report`).map((endpoint, i) => endpoint + i + '?checkIfExistsInIndex=true');
 
+	isTruckDeliveryLinePopupShowing$ = new BehaviorSubject(false);
+
 	private destroy$ = new Subject<void>();
 
 	async ngOnInit() {
@@ -176,6 +160,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		this._likut.handleLikutInit();
+
+		this._truckLoading.resetTruckLoadingState();
 
 		console.log({ custInfo: this._ss.CustomerInformation });
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -486,7 +472,58 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		location.reload();
 	}
 
-	replaceSavedCustomerInformation() {}
+	async handleTruckLoadingNavigation(mode: 'likut' | 'truck-loading', route: 'clients' | 'manage-assignment' | 'password') {
+		try {
+			if (route === 'clients') {
+				if (!this._truckLoading.deliveryLineChosen.UserID) {
+					return await new Promise<void>((resolve, reject) => {
+						// if (this._truckLoading.truckDeliveryLines$.value.length) {
+						// 	this.isTruckDeliveryLinePopupShowing$.next(true);
+						// 	return resolve();
+						// }
+						this.pipeDestroyer(this._truckLoading.getDeliveryLinesList()).subscribe({
+							next: async res => {
+								if (typeof res === 'string' || !res.recordset.length) {
+									return reject();
+								}
+
+								if (this._truckLoading.isBothMaamisAndNahag) {
+									const haluka = res.recordset.find(line => line.UserID === this._ss.AgentIdConnected);
+									if (!haluka) {
+										return reject();
+									}
+									this._truckLoading.deliveryLineChosen = haluka;
+									await this.handleTruckLoadingNavigation(mode, route);
+									return;
+								}
+
+								this._truckLoading.truckDeliveryLines$.next(res.recordset);
+								this.isTruckDeliveryLinePopupShowing$.next(true);
+								resolve();
+							},
+							error: () => {
+								reject();
+							},
+						});
+					});
+				}
+
+				if (this._truckLoading.isBothMaamisAndNahag) {
+					this._truckLoading.deliveryLineChosen = { Extra1: '', Extra2: '', Name: this._ss.UserNameConnected, UserID: this._ss.AgentIdConnected };
+				}
+			}
+
+			this._router.navigate([mode, route]);
+		} catch (err) {
+			alert(this._text.store.taskConnectionError);
+			return;
+		}
+	}
+
+	handleTruckDeliveryChosen(line: TruckLoadingDeliveryLinesResponse) {
+		this._truckLoading.deliveryLineChosen = line;
+		this.handleTruckLoadingNavigation('truck-loading', 'clients');
+	}
 
 	async updateCustomerInformation() {
 		return await new Promise<void>(resolve => {
@@ -959,5 +996,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 				alert('error occured');
 				console.log(err);
 			});
+	}
+
+	pipeDestroyer<T>(storeServiceMethod: Observable<T>) {
+		return this._util.subscribeWithTakeUntil(storeServiceMethod, this.destroy$);
 	}
 }

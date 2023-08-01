@@ -1,7 +1,16 @@
+import { HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
-import { TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingSubSQL } from '../Interfaces/truck-loading';
+import {
+	TruckLoadingAssignmentTable,
+	TruckLoadingDeliveryLinesResponse,
+	TruckLoadingDisplay,
+	TruckLoadingFinishBody,
+	TruckLoadingMainSQL,
+	TruckLoadingSubSQL,
+	TruckLoadingUsers,
+} from '../Interfaces/truck-loading';
 // import { LikutStatus } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
@@ -24,7 +33,7 @@ export class TruckLoadingService {
 		this.handleTruckLoadingInit();
 	}
 
-	truckLoadOpened: { sub: TruckLoadingSubSQL[]; task: TruckLoadingDisplay } = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0 } };
+	truckLoadOpened: { sub: TruckLoadingSubSQL[]; task: TruckLoadingDisplay } = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '' } };
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
@@ -44,9 +53,17 @@ export class TruckLoadingService {
 			'3': 'לא בשימוש',
 		},
 		backToTasks: `חזור למשימות`,
+		taskAssignmentReport: 'שיוך העמסות',
+		taskUpdatedSuccess: 'משימת העמסה שויכה בהצלחה',
 	};
 
 	isTruckLoadingAppActive$ = new BehaviorSubject(false);
+
+	truckDeliveryLines$ = new BehaviorSubject<TruckLoadingDeliveryLinesResponse[]>([]);
+
+	deliveryLineChosen: TruckLoadingDeliveryLinesResponse = { Extra1: null, Extra2: null, Name: '', UserID: '' };
+
+	private readonly truckLoadingPathEntry = 'mobil/truck-loading';
 
 	get isMaamisAgent() {
 		return this.truckAdminState(userAdminToValue.isMaamisAgent);
@@ -118,6 +135,82 @@ export class TruckLoadingService {
 	}
 
 	resetTruckLoadingState() {
-		this.truckLoadOpened = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0 } };
+		this.truckLoadOpened = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '' } };
+		this.deliveryLineChosen = { Extra1: null, Extra2: null, Name: '', UserID: '' };
+	}
+
+	getAllTruckLoadingUsers() {
+		return this._ss.get<TruckLoadingUsers>(`${this.truckLoadingPathEntry}/get-truck-loading-users`);
+	}
+
+	getTruckAssignment(mode: 'main' = 'main') {
+		let endpoint = '';
+
+		if (mode === 'main') {
+			endpoint = 'get-not-assigned';
+		}
+		return this._ss.get<TruckLoadingAssignmentTable>(`${this.truckLoadingPathEntry}/${endpoint}`);
+	}
+
+	finishTruckLoadingTask(body: TruckLoadingFinishBody[]) {
+		return this._ss.patch(`${this.truckLoadingPathEntry}/finish-loading-task-as-driver-or-loader`, { lines: body });
+	}
+
+	getOneMainTruckLoadingTask(options: { docnums: string[] }) {
+		let params = new HttpParams();
+
+		params = params.appendAll({ DocNum: options.docnums });
+
+		return this._ss.get<TruckLoadingMainSQL>(`${this.truckLoadingPathEntry}/get-one-main-as-driver-or-loader`, params);
+	}
+
+	getOneSubTruckLoadingTask(options: { docnums: string[] }) {
+		let params = new HttpParams();
+
+		params = params.appendAll({ DocNum: options.docnums });
+
+		return this._ss.get<TruckLoadingSubSQL>(`${this.truckLoadingPathEntry}/get-sub-task-as-driver-or-loader`, params);
+	}
+
+	markTaskAsOpenedByAgent(body: { DocNum: string[]; OpenedBy: string | null }) {
+		let base = `${this.truckLoadingPathEntry}/mark-sub-task-as`;
+
+		switch (body.OpenedBy) {
+			case null:
+			case '':
+				return this._ss.patch(`${base}-free-driver-or-loader`, body);
+
+			default:
+				return this._ss.patch(`${base}-opened-by-driver-or-loader`, body);
+		}
+	}
+
+	getAllTruckLoadingTasksForMain(mode: 'assignment' | 'clientsTask' | 'password', onlyAssigned?: string) {
+		let endpoint = 'get-all-main-as-driver-or-loader';
+
+		if (mode === 'assignment') {
+			if (!onlyAssigned) throw 'Not Allowed';
+			endpoint = 'get-not-assigned/' + onlyAssigned;
+		}
+
+		if (mode === 'clientsTask') {
+			if (onlyAssigned) {
+				endpoint += '/' + onlyAssigned;
+			}
+		}
+
+		if (mode === 'password') {
+			endpoint = 'get-all-main-as-manager-for-password';
+		}
+
+		return this._ss.get<TruckLoadingMainSQL>(`${this.truckLoadingPathEntry}/${endpoint}`);
+	}
+
+	assignTaskToUser(body: { Extra4: string; AssignTo: string }) {
+		return this._ss.patch(`${this.truckLoadingPathEntry}/set-not-assigned`, body);
+	}
+
+	getDeliveryLinesList() {
+		return this._ss.get<TruckLoadingDeliveryLinesResponse>(`${this.truckLoadingPathEntry}/get-truck-loading-delivery-lines`);
 	}
 }

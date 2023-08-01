@@ -125,6 +125,40 @@
 				</div>
 			</div>
 		</div>
+		<div class="popup" *ngIf="(isTruckLoadingPopupOpen$ | async) && openedTruckLoading$ | async as openedLoadingTasks" style="z-index: 555">
+			<div class="overlay" (click)="handleChangeLikutPopup('close')"></div>
+			<div class="product-detail__title">
+				{{ openedLoadingTasks[0].Extra4 }}
+			</div>
+			<!-- <div class="product-detail__title remarks" *ngIf="doesOpenedLikutHaveAnyRemarks$ | async">
+				<ng-container *ngIf="openedLikut[0].TeudaRemark">
+					<p><span style="font-weight: 700">הערת תעודה:</span> {{ openedLikut[0].TeudaRemark }}</p>
+				</ng-container>
+				<ng-container *ngIf="openedLikut[0].MelaketRemark">
+					<p><span style="font-weight: 700">הערת מלקט:</span> {{ openedLikut[0].MelaketRemark }}</p>
+				</ng-container>
+				<ng-container *ngIf="openedLikut[0].CheckerRemark">
+					<p><span style="font-weight: 700">הערת בודק:</span> {{ openedLikut[0].CheckerRemark }}</p>
+				</ng-container>
+			</div> -->
+			<div class="product-detail-popup popup__content">
+				<div class="popup__close" (click)="handleChangeLikutPopup('close')" style="width: 30px; height: 30px; background-color: black"></div>
+				<div class="product-detail__wrapper custom-scrollbar">
+					<table>
+						<tr>
+							<th #teudotTableNames>לקוח</th>
+							<th>מס תעודה</th>
+							<th>שורות</th>
+						</tr>
+						<tr *ngFor="let pte of openedLoadingTasks">
+							<td>{{ pte.ClientID + ' - ' + pte.ClientName }}</td>
+							<td>{{ pte.DocNum }}</td>
+							<td>{{ pte.RowsNum }}</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+		</div>
 
 		<!--  dashboard-tables markup  -->
 		<section class="dashboard-tables" style="margin-top: 30px">
@@ -133,7 +167,7 @@
 					<table
 						style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
 						class="filter-row"
-						[ngStyle]="{ 'z-index': (isLikutViewPopupOpen$ | async) || (isLikutViewPopupOpenNewRoutes$ | async) ? '99' : '999' }"
+						[ngStyle]="{ 'z-index': (isLikutViewPopupOpen$ | async) || (isLikutViewPopupOpenNewRoutes$ | async) || (isTruckLoadingPopupOpen$ | async) ? '99' : '999' }"
 					>
 						<tr>
 							<!-- <th style="background-color: white; width: 150px"><b>סומנו</b></th>
@@ -159,7 +193,12 @@
 					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top">
 						<b>
 							<section class="sticky-headers">
-								<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')', 'min-width': isAssignmentOfLikut ? 'initial' : null }" cellspacing="0">
+								<table
+									class="report-table__table"
+									*ngIf="isLikut; else truckLoadingTable"
+									[ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')', 'min-width': isAssignmentOfLikut ? 'initial' : null }"
+									cellspacing="0"
+								>
 									<thead class="report-table__table-head" #thead>
 										<tr style="min-height: 53px">
 											<th class="report-table__table-head-name" style="width: 60px">{{ _text.store.manageReportTableHeaders1[0] }}</th>
@@ -236,6 +275,30 @@
 										</ng-template>
 									</tbody>
 								</table>
+								<ng-template #truckLoadingTable>
+									<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')', 'min-width': isAssignmentOfLikut ? 'initial' : null }" cellspacing="0">
+										<thead class="report-table__table-head" #thead>
+											<tr style="min-height: 53px">
+												<th class="report-table__table-head-name">{{ _text.store.manageReportTableHeaders1[0] }}</th>
+												<th class="report-table__table-head-code" style="width: 60px">{{ _text.store.manageReportTableHeaders1[1] }}</th>
+												<th class="report-table__table-head-quantity" style="width: 60px">{{ _text.store.manageReportTableHeaders1[2] }}</th>
+											</tr>
+										</thead>
+										<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + tableHeight + ')' }">
+											<tr *ngFor="let t of truckLoadingAllAssignments$ | async; let index = index">
+												<td class="report-table__table-body-name-clickable" style="color: #38d88b" (click)="handleGetTruckLoadingWaveDetails(t.Extra4)">
+													{{ t.Extra4 }}
+												</td>
+												<td class="report-table__table-body-name clickable" style="width: 60px">{{ t.TotalLines }}</td>
+												<td class="report-table__table-body-quantity" *ngIf="isAssignmentOfLikut" style="width: 60px">
+													<mat-select (selectionChange)="assignNewTruckLoading($event, t.Extra4)" dir="rtl">
+														<mat-option *ngFor="let user of truckLoadingAllUsers$ | async" [value]="user.AgentID">{{ user.AgentID }}-{{ user.UserName }}</mat-option>
+													</mat-select>
+												</td>
+											</tr>
+										</tbody>
+									</table>
+								</ng-template>
 							</section>
 						</b>
 					</div>

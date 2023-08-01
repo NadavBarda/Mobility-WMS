@@ -181,40 +181,18 @@
 						"
 						style="flex-wrap: wrap"
 					>
-						<!-- <ng-container *ngIf="_likut.isLikutManager">
-							<div class="menu__item no-margin" *ngIf="_likut.canSeeManageOrder" (click)="_router.navigate(['likut', 'manage'])">
+						<ng-container *ngIf="_truckLoading.isTruckLoadingManager">
+							<div class="menu__item no-margin" (click)="handleTruckLoadingNavigation('truck-loading', 'manage-assignment')">
 								<img src="/assets/images/reports.svg" alt="mobility" />
-								<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageLikutReportTitle }}</div>
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport }}</div>
 							</div>
+							<div class="menu__item no-margin" (click)="handleTruckLoadingNavigation('truck-loading', 'password')">
+								<img src="/assets/images/reports.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.generatePassword }}</div>
+							</div>
+						</ng-container>
 
-							<div class="menu__item no-margin" *ngIf="_likut.canSeeManageCertainStatuses" (click)="_router.navigate(['likut', 'manage-part'])">
-								<img src="/assets/images/reports.svg" alt="mobility" />
-								<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageCertainStatusReportTitle }}</div>
-							</div>
-							<div class="menu__item no-margin" *ngIf="_likut.canSeeManageNotFulfilled" (click)="_router.navigate(['likut', 'manage-not-fulfilled'])">
-								<img src="/assets/images/reports.svg" alt="mobility" />
-								<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageNotFulfilled }}</div>
-							</div>
-						</ng-container> -->
-						<!-- <div
-							class="menu__item no-margin"
-							*ngIf="(_likut.isLikutManager || _likut.isCheckerAgentAndCanEdit) && _likut.canSeeManageAndAssignLikut"
-							(click)="_router.navigate(['likut', 'manage-assignment'])"
-						>
-							<img src="/assets/images/reports.svg" alt="mobility" />
-							<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.likutAssignment }}</div>
-						</div> -->
-						<!-- <ng-container *ngIf="_likut.isLikutManager">
-							<div class="menu__item no-margin" *ngIf="_likut.canSeeDashboard" (click)="_router.navigate(['mobilitydashbord-likut'])">
-								<img src="/assets/images/reports.svg" alt="mobility" />
-								<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.dashboard }}</div>
-							</div>
-							<div class="menu__item no-margin" *ngIf="_likut.canSeeNoStatus" (click)="_router.navigate(['likut', 'manage-no-status'])">
-								<img src="/assets/images/reports.svg" alt="mobility" />
-								<div class="menu__item-text menu__item-text-higher-line-height">{{ _likut.text.manageNoStatus }}</div>
-							</div>
-						</ng-container> -->
-						<div class="menu__item no-margin" *ngIf="!_truckLoading.isTruckLoadingManager" (click)="_router.navigate(['truck-loading', 'clients'])">
+						<div class="menu__item no-margin" *ngIf="!_truckLoading.isTruckLoadingManager" (click)="handleTruckLoadingNavigation('truck-loading', 'clients')">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>
 						</div>
@@ -293,6 +271,23 @@
 			<div class="order-cart__popup-block row">
 				<button class="order-cart__popup-button" (click)="CompanyChoosen(sc.Company, sc.CompanyName)" *ngFor="let sc of ShowCompanys">
 					{{ sc.CompanyName }}
+				</button>
+			</div>
+		</div>
+	</div>
+	<div class="popup" *ngIf="isTruckDeliveryLinePopupShowing$ | async">
+		<div class="overlay"></div>
+		<div class="order-cart__popup popup__content">
+			<div class="popup__close" (click)="isTruckDeliveryLinePopupShowing$.next(false)"></div>
+			<div class="order-cart__popup-image image">
+				<img src="/assets/images/basket/cancel-icon.gif" alt="photo" />
+			</div>
+			<h2 class="order-cart__popup-title">בחר חלוקה</h2>
+			<button class="order-cart__popup-button order-cart__popup-button_send" (click)="isTruckDeliveryLinePopupShowing$.next(false)">חזור</button>
+			<br />
+			<div class="order-cart__popup-block row">
+				<button class="order-cart__popup-button" (click)="handleTruckDeliveryChosen(line)" *ngFor="let line of _truckLoading.truckDeliveryLines$ | async">
+					{{ line.Name }}
 				</button>
 			</div>
 		</div>
