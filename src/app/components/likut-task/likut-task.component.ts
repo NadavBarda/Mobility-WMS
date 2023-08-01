@@ -538,7 +538,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	async moveToFinishTask() {
 		const subPath = this.isTruckLoading ? 'truck-loading' : 'likut';
-		if (!this._likut.isCheckerAgent && (!this.isTruckLoading || this.isLocal)) {
+		if (!this._likut.isCheckerAgent && (!this.isTruckLoading)) {
 			this._router.navigate([subPath, 'finish']);
 			return;
 		}
