@@ -65,6 +65,7 @@
 			<div class="content">
 				<div class="client-order__item row" *ngFor="let t of Teudot">
 					<div class="client-order__item-status client-order__item-status_green" id="Status{{ t.TeudaNum }}" *ngIf="t.Status === 1">טופל</div>
+					<div class="client-order__item-status client-order__item-status_blue" *ngIf="t.Status === 11">ממתין להעברה לERP</div>
 					<div class="client-order__item-status client-order__item-status_blue" *ngIf="t.Status === 0">בטיפול</div>
 					<!-- <div class="client-order__item-status client-order__item-status_green">בטיפול</div> -->
 					<div class="client-order__item-row row">

@@ -54,6 +54,20 @@
 										<input class="order-step__block-row-input" [placeholder]="form.controls.name.value || _ss.UserNameConnected" formControlName="name" type="text" />
 									</ng-template>
 								</div>
+
+								<div class="order-step__block-row" *ngIf="isTruckLoading">
+									<ng-container *ngIf="_truckLoading.isBothMaamisAndNahag; else deliveryLineSelectBlock">
+										<div class="order-step__block-row-title">{{ _truckLoading.deliveryLineChosen.Name }}</div>
+									</ng-container>
+									<ng-template #deliveryLineSelectBlock>
+										<div class="order-step__block-row-title">{{ _text.store.deliveryLine }}</div>
+										<form [formGroup]="form">
+											<mat-select dir="rtl" formControlName="deliveryLine">
+												<mat-option *ngFor="let line of _truckLoading.truckDeliveryLines$ | async as list" [value]="line.UserID">{{ line.UserID }} - {{ line.Name }}</mat-option>
+											</mat-select>
+										</form>
+									</ng-template>
+								</div>
 								<div class="order-step__block-row">
 									<div class="order-step__block-row-title">{{ _text.store.remarks }}</div>
 									<input class="order-step__block-row-input" formControlName="remarks" type="text" />

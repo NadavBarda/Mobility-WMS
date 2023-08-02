@@ -714,9 +714,6 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 					return p;
 				}, {});
 
-			if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-			}
-
 			this.teudotDisplay$.next(
 				this.isNoStatus
 					? values
@@ -749,6 +746,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 								return num;
 							}),
 			);
+
+			console.log(this.teudotDisplay$.value);
 		}
 
 		if (type === 'totalLikut') {
@@ -772,16 +771,10 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 		const values = Object.values(this.allTeudotNewRoutesObject$.value).map(teudot => {
 			const innerValues = teudot[0];
-			const { Client_Id, LikutStatus, Client_Name, LikutDate, User_Name, TeudaNum, TotalLines, TeudaCreateDate, TeudaSupplyDate } = innerValues;
+			const { Client_Id, LikutStatus, Client_Name, LikutDate, User_Name, TeudaNum, TotalLines, TeudaCreateDate, TeudaSupplyDate, QuantitiesMatch } = innerValues;
 
 			agentsSet.add(User_Name);
 			statusesSet.add(LikutStatus);
-
-			let areAllQuantitiesCollected = true;
-
-			if (this.isNotFulfilled) {
-				areAllQuantitiesCollected = false;
-			}
 
 			return {
 				Client_Id,
@@ -792,7 +785,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				TeudaNum,
 				TotalLines,
 				teudot: [...new Set(teudot.map(t => t.TeudaNum))],
-				areAllQuantitiesCollected,
+				areAllQuantitiesCollected: !!QuantitiesMatch,
 				TeudaCreateDate,
 				TeudaSupplyDate,
 			};
@@ -915,6 +908,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 								return num;
 							}),
 			);
+
+			console.log(this.teudotDisplayNewRoute$.value);
 		}
 
 		if (type === 'totalLikut') {
