@@ -92,19 +92,23 @@
 							<ng-template #bankSelectBlock>
 								<mat-form-field color="primary">
 									<mat-label>בנק</mat-label>
-									<mat-select formControlName="bank">
-										<mat-option *ngFor="let bank of banksDisplay$ | async" [value]="bank.Bank_Code">{{ bank.Bank_Name }}</mat-option>
-									</mat-select>
-									<mat-error *ngIf="chequeForm.controls.bank.invalid && chequeForm.controls.bank.touched">שדה חסר או אינו תקין</mat-error>
+									<input type="text" placeholder="בנק" aria-label="bank" matInput formControlName="bank" [matAutocomplete]="auto" [readonly]="isEdittingCheque" />
+									<mat-autocomplete autoActiveFirstOption #auto="matAutocomplete">
+										<mat-option *ngFor="let bank of filteredBanks$ | async" [value]="bank.Bank_Code"> {{ bank.Bank_Code }} - {{ bank.Bank_Name }} </mat-option>
+									</mat-autocomplete>
+									<mat-error *ngIf="chequeForm.controls.bank.invalid && chequeForm.controls.bank.touched && !chequeForm.controls.bank.hasError('noBank')">שדה חסר או אינו תקין</mat-error>
+									<mat-error *ngIf="chequeForm.controls.bank.invalid && chequeForm.controls.bank.touched && chequeForm.controls.bank.hasError('noBank')">יש לבחור בנק מרשימת הבנקים</mat-error>
 								</mat-form-field>
 							</ng-template>
 							<ng-container *ngIf="branchesDisplay$ | async as branches; else branchInputBlock">
 								<mat-form-field color="primary" *ngIf="branches.length; else branchInputBlock">
 									<mat-label>סניף</mat-label>
-									<mat-select formControlName="branch">
-										<mat-option *ngFor="let branch of branches" [value]="branch.Branch_Code">{{ branch.Branch_Name }}</mat-option>
-									</mat-select>
-									<mat-error *ngIf="chequeForm.controls.branch.invalid">שדה חסר או אינו תקין</mat-error>
+									<input type="text" placeholder="סניף" aria-label="branch" matInput formControlName="branch" [matAutocomplete]="auto" [readonly]="isEdittingCheque" />
+									<mat-autocomplete autoActiveFirstOption #auto="matAutocomplete">
+										<mat-option *ngFor="let branch of filteredBranches$ | async" [value]="branch.Branch_Code"> {{ branch.Branch_Code }} - {{ branch.Branch_Name }} </mat-option>
+									</mat-autocomplete>
+									<mat-error *ngIf="chequeForm.controls.branch.invalid && !chequeForm.controls.branch.hasError('noBranch')">שדה חסר או אינו תקין</mat-error>
+									<mat-error *ngIf="chequeForm.controls.branch.touched && chequeForm.controls.branch.hasError('noBranch')">יש לבחור סניף מרשימת הסניפים</mat-error>
 								</mat-form-field>
 							</ng-container>
 							<ng-template #branchInputBlock>

@@ -1,8 +1,8 @@
 import { Component, OnInit, OnDestroy, Input, Output, LOCALE_ID, EventEmitter } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { StoreService } from 'src/app/services/store.service';
 import { ToNormalNumberPipe } from '../../Pipes/to-normal-number.pipe';
-import { BehaviorSubject, filter, map, Observable, reduce, Subject, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, filter, map, Observable, reduce, startWith, Subject, take, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { NewReceiptBody, NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
@@ -63,6 +63,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	allBanks$ = new BehaviorSubject<BanksList[]>([]);
 	allBanksRecord$ = new BehaviorSubject<BanksRecord>({});
 	branchesDisplay$ = new BehaviorSubject<Branches[]>([]);
+	filteredBanks$: Observable<BanksRecord[string][]>;
+	filteredBranches$: Observable<Branches[]>;
 
 	banksDisplay$ = new BehaviorSubject<BanksRecord[string][]>([]);
 	totalPaid = 0;
@@ -80,8 +82,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	numReqControl = <TControl = number>(...validators: ValidatorFn[]) => new FormControl<TControl>(null, { validators: [Validators.required, Validators.min(1), ...validators] });
 
 	chequeForm = new FormGroup({
-		bank: this.numReqControl(),
-		branch: this.numReqControl(),
+		bank: this.numReqControl(this.validateBank.bind(this)),
+		branch: this.numReqControl(this.validateBranch.bind(this)),
 		accountNumber: this.numReqControl(),
 		chequeNumber: this.numReqControl(),
 		amount: this.numReqControl(Validators.max(1_000_000)),
@@ -175,19 +177,37 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 		this.pipeADestroyer(this.chequeForm.controls.bank.valueChanges).subscribe(bankCode => {
 			if (!this._receipts.useBanksList) return;
+			console.log(bankCode);
 			this.chequeForm.controls.branch.reset();
 			if (!bankCode) {
 				this.branchesDisplay$.next([]);
 				return;
 			}
-			this.branchesDisplay$.next(this.allBanksRecord$.value[bankCode].branches);
+			const branches = this.allBanksRecord$.value[bankCode]?.branches || [];
+			this.branchesDisplay$.next(branches.sort((a, b) => +a.Branch_Code - +b.Branch_Code));
 		});
 
 		this.pipeADestroyer(this.allBanksRecord$).subscribe(record => {
 			if (record) {
-				this.banksDisplay$.next(Object.values(record));
+				this.banksDisplay$.next(Object.values(record).sort((a, b) => +a.Bank_Code - +b.Bank_Code));
 			}
 		});
+
+		this.filteredBanks$ = this.chequeForm.controls.bank.valueChanges.pipe(
+			startWith(''),
+			map(value => this._filter<BanksRecord[string]>(value || '', this.banksDisplay$.value, 'Bank_Code')),
+		);
+
+		this.filteredBranches$ = this.chequeForm.controls.branch.valueChanges.pipe(
+			startWith(''),
+			map(value => this._filter<Branches>(value || '', this.branchesDisplay$.value, 'Branch_Code')),
+		);
+	}
+
+	private _filter<T>(value: string | number, array: T[], key: keyof T extends string ? keyof T : never): T[] {
+		const filterValue = String(value).toLowerCase();
+
+		return array.filter(branch => String(branch[key]).toLowerCase().includes(filterValue));
 	}
 
 	newCheque(val: boolean) {
@@ -499,6 +519,20 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 				this.closePopup.emit('error');
 			},
 		});
+	}
+
+	validateBank(control: FormControl) {
+		if (this._receipts.useBanksList && !this.allBanksRecord$.value[control.value]) {
+			return { noBank: true };
+		}
+		return null;
+	}
+
+	validateBranch(control: FormControl) {
+		if (this._receipts.useBanksList && this.branchesDisplay$.value.length && !this.branchesDisplay$.value.find(branch => branch.Branch_Code === +control.value)) {
+			return { noBranch: true };
+		}
+		return null;
 	}
 
 	pipeADestroyer<T>(observableToPipe: Observable<T>) {
