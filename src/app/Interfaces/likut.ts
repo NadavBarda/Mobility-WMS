@@ -148,7 +148,7 @@ export type LikutMainSQL = {
 	MelaketRemark: string | null;
 	AssignedTo: string | null;
 	TotalLines: number;
-	QuantitiesMatch: boolean | null;
+	QuantitiesMatch: number | null;
 };
 
 export type LikutSubSQL = {

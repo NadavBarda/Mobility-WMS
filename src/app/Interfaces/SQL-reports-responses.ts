@@ -184,8 +184,10 @@ export type VisitsPlannedVsUnplanned = {
 };
 
 export type BanksList = {
-	BankName: string;
-	BankNum: string;
+	Bank_Name: string;
+	Bank_Code: number;
+	Branch_Name: string;
+	Branch_Code: number;
 };
 
 export interface HovotHeaders {

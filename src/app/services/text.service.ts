@@ -75,6 +75,7 @@ export class TextService {
 		backToLikut: `חזור למשימות`,
 		processSuccessful: ['בוצע בהצלחה!', 'משימה עודכנה בהצלחה'],
 		homepage: 'דף הבית',
+		deliveryLine: 'קו חלוקה',
 	};
 
 	updateTextStore(input: Partial<typeof this.store>) {

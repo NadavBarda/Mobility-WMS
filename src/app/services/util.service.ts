@@ -128,7 +128,7 @@ export class UtilService {
 		return { ClientId: this._ss.OneClientInfo.ClientId, Company: this._ss.OneClientInfo.company, DocType: this._ss.DocType };
 	}
 
-	subscribeWithTakeUntil<T>(observable: Observable<T>, destroyer: Subject<void>) {
+	pipeASubjectDestoryer<T>(observable: Observable<T>, destroyer: Subject<void>) {
 		return observable.pipe(takeUntil(destroyer));
 	}
 }

@@ -239,7 +239,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	handleGetLikutDetails(task: LikutDisplayNewRoute) {
 		const teudanumArray = [task.TeudaNum];
-		this.pipeDestroyer(this._ss.getLikutByTeudaNumSub(teudanumArray)).subscribe({
+		this.pipeADestroyer(this._ss.getLikutByTeudaNumSub(teudanumArray)).subscribe({
 			next: res => {
 				if (typeof res === 'string') {
 					alert(this._text.store.taskConnectionError);
@@ -262,7 +262,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	}
 
 	handleGetTruckLoadingWaveDetails(wave: string) {
-		this.pipeDestroyer(this._truckLoading.getAllTruckLoadingTasksForMain('assignment', wave)).subscribe({
+		this.pipeADestroyer(this._truckLoading.getAllTruckLoadingTasksForMain('assignment', wave)).subscribe({
 			next: res => {
 				if (typeof res === 'string') {
 					alert(this._text.store.taskConnectionError);
@@ -352,7 +352,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			}
 
 			if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-				this.pipeDestroyer(this._ss.getAllForLikutReport('all-history')).subscribe({
+				this.pipeADestroyer(this._ss.getAllForLikutReport('all-history')).subscribe({
 					next: res => {
 						if (typeof res === 'string') return resolve();
 
@@ -373,7 +373,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				return;
 			}
 
-			this.pipeDestroyer(this._ss.getAllTeudotForLikut({ from: 2 })).subscribe({
+			this.pipeADestroyer(this._ss.getAllTeudotForLikut({ from: 2 })).subscribe({
 				next: res => {
 					if (typeof res === 'string') return resolve();
 
@@ -411,7 +411,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	}
 
 	getTruckUsers() {
-		this.pipeDestroyer(this._truckLoading.getAllTruckLoadingUsers()).subscribe({
+		this.pipeADestroyer(this._truckLoading.getAllTruckLoadingUsers()).subscribe({
 			next: res => {
 				if (typeof res === 'string') return;
 				this.truckLoadingAllUsers$.next(res.recordset);
@@ -425,7 +425,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	getAllUnassigned() {
 		if (this.isTruckLoading) {
-			this.pipeDestroyer(this._truckLoading.getTruckAssignment()).subscribe({
+			this.pipeADestroyer(this._truckLoading.getTruckAssignment()).subscribe({
 				next: res => {
 					if (typeof res === 'string') return;
 					this.truckLoadingAllAssignments$.next(res.recordset);
@@ -440,7 +440,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		}
 
 		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-			this.pipeDestroyer(this._ss.getAllForLikutReport('unassigned')).subscribe({
+			this.pipeADestroyer(this._ss.getAllForLikutReport('unassigned')).subscribe({
 				next: res => {
 					if (typeof res === 'string') return;
 					this.allTeudotNewRoutes = res.recordset;
@@ -459,7 +459,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		this.pipeDestroyer(this._ss.getAllLikutUnassigned()).subscribe({
+		this.pipeADestroyer(this._ss.getAllLikutUnassigned()).subscribe({
 			next: res => {
 				if (typeof res === 'string') return;
 				this.allTeudot = res.recordset;
@@ -479,7 +479,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	getAllNotFulfilled() {
 		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-			this.pipeDestroyer(this._ss.getAllForLikutReport('not-fulfilled')).subscribe({
+			this.pipeADestroyer(this._ss.getAllForLikutReport('not-fulfilled')).subscribe({
 				next: res => {
 					if (typeof res === 'string') return;
 					this.allTeudotNewRoutes = res.recordset;
@@ -497,7 +497,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			});
 			return;
 		}
-		this.pipeDestroyer(this._ss.getAllLikutNotFulfilled()).subscribe({
+		this.pipeADestroyer(this._ss.getAllLikutNotFulfilled()).subscribe({
 			next: res => {
 				if (typeof res === 'string') return;
 				this.allTeudot = res.recordset;
@@ -517,7 +517,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	getAllNoStatus() {
 		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-			this.pipeDestroyer(this._ss.getAllForLikutReport('no-status')).subscribe({
+			this.pipeADestroyer(this._ss.getAllForLikutReport('no-status')).subscribe({
 				next: res => {
 					if (typeof res === 'string') return;
 					this.allTeudotNewRoutes = res.recordset;
@@ -536,7 +536,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		this.pipeDestroyer(this._ss.getAllLikutNoStatus()).subscribe({
+		this.pipeADestroyer(this._ss.getAllLikutNoStatus()).subscribe({
 			next: res => {
 				if (typeof res === 'string') return;
 				this.allTeudot = res.recordset;
@@ -555,7 +555,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	}
 
 	getMelaketUsers() {
-		this.pipeDestroyer(this._ss.getAllLikutUsers()).subscribe({
+		this.pipeADestroyer(this._ss.getAllLikutUsers()).subscribe({
 			next: res => {
 				if (typeof res === 'string') return;
 
@@ -569,7 +569,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	}
 
 	getAllAfterCheckerChecked() {
-		this.pipeDestroyer(this._ss.getAllForLikutReport('all-after-checker')).subscribe({
+		this.pipeADestroyer(this._ss.getAllForLikutReport('all-after-checker')).subscribe({
 			next: res => {
 				if (typeof res === 'string') return;
 				this.allTeudotNewRoutes = res.recordset;
@@ -714,9 +714,6 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 					return p;
 				}, {});
 
-			if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-			}
-
 			this.teudotDisplay$.next(
 				this.isNoStatus
 					? values
@@ -749,6 +746,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 								return num;
 							}),
 			);
+
+			console.log(this.teudotDisplay$.value);
 		}
 
 		if (type === 'totalLikut') {
@@ -772,16 +771,10 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 		const values = Object.values(this.allTeudotNewRoutesObject$.value).map(teudot => {
 			const innerValues = teudot[0];
-			const { Client_Id, LikutStatus, Client_Name, LikutDate, User_Name, TeudaNum, TotalLines, TeudaCreateDate, TeudaSupplyDate } = innerValues;
+			const { Client_Id, LikutStatus, Client_Name, LikutDate, User_Name, TeudaNum, TotalLines, TeudaCreateDate, TeudaSupplyDate, QuantitiesMatch } = innerValues;
 
 			agentsSet.add(User_Name);
 			statusesSet.add(LikutStatus);
-
-			let areAllQuantitiesCollected = true;
-
-			if (this.isNotFulfilled) {
-				areAllQuantitiesCollected = false;
-			}
 
 			return {
 				Client_Id,
@@ -792,7 +785,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				TeudaNum,
 				TotalLines,
 				teudot: [...new Set(teudot.map(t => t.TeudaNum))],
-				areAllQuantitiesCollected,
+				areAllQuantitiesCollected: !!QuantitiesMatch,
 				TeudaCreateDate,
 				TeudaSupplyDate,
 			};
@@ -915,6 +908,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 								return num;
 							}),
 			);
+
+			console.log(this.teudotDisplayNewRoute$.value);
 		}
 
 		if (type === 'totalLikut') {
@@ -957,7 +952,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		this.isChangeStatusesPopupConfirmationOpen$.next(false);
 
 		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-			this.pipeDestroyer(this._ss.patchMainAndTaskForLikut('confirm-checker', this.teudaNumsToChangeStatus)).subscribe({
+			this.pipeADestroyer(this._ss.patchMainAndTaskForLikut('confirm-checker', this.teudaNumsToChangeStatus)).subscribe({
 				next: res => {
 					if (typeof res === 'string') return alert(this._text.store.couldntPatch);
 
@@ -977,7 +972,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			});
 			return;
 		}
-		this.pipeDestroyer(this._ss.patchChangeStatusLikut(this.teudaNumsToChangeStatus, '4', { from: 2 })).subscribe({
+		this.pipeADestroyer(this._ss.patchChangeStatusLikut(this.teudaNumsToChangeStatus, '4', { from: 2 })).subscribe({
 			next: res => {
 				if (typeof res === 'string') return alert(this._text.store.couldntPatch);
 
@@ -1011,7 +1006,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	changeStatusForTheseLikutFromNoStatus() {
 		this.isChangeStatusesPopupConfirmationOpen$.next(false);
 		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-			this.pipeDestroyer(this._ss.patchMainAndTaskForLikut('assign-status-from-null-to-activate', this.teudaNumsToChangeStatus)).subscribe({
+			this.pipeADestroyer(this._ss.patchMainAndTaskForLikut('assign-status-from-null-to-activate', this.teudaNumsToChangeStatus)).subscribe({
 				next: res => {
 					if (typeof res === 'string') return alert(this._text.store.couldntPatch);
 
@@ -1031,7 +1026,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			});
 			return;
 		}
-		this.pipeDestroyer(this._ss.assignStatusFromNull(this.teudaNumsToChangeStatus)).subscribe({
+		this.pipeADestroyer(this._ss.assignStatusFromNull(this.teudaNumsToChangeStatus)).subscribe({
 			next: res => {
 				if (typeof res === 'string') return alert(this._text.store.couldntPatch);
 
@@ -1063,7 +1058,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		const user = ev.source.value;
 		const teudanum = teuda.TeudaNum;
 
-		this.pipeDestroyer(this._ss.assignTeuda(teudanum, user)).subscribe({
+		this.pipeADestroyer(this._ss.assignTeuda(teudanum, user)).subscribe({
 			next: res => {
 				if (typeof res === 'string') return alert(this._text.store.couldntPatch);
 
@@ -1083,7 +1078,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	assignLikutNewRoute(ev: MatSelectChange, teudanum: string) {
 		const user = ev.source.value;
-		this.pipeDestroyer(this._ss.assignLikutToUserNewRoute(teudanum, user)).subscribe({
+		this.pipeADestroyer(this._ss.assignLikutToUserNewRoute(teudanum, user)).subscribe({
 			next: res => {
 				if (typeof res === 'string') return alert(this._text.store.couldntPatch);
 
@@ -1103,7 +1098,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	assignNewTruckLoading(ev: MatSelectChange, Extra4: string) {
 		const AssignTo = ev.source.value;
-		this.pipeDestroyer(this._truckLoading.assignTaskToUser({ AssignTo, Extra4 })).subscribe({
+		this.pipeADestroyer(this._truckLoading.assignTaskToUser({ AssignTo, Extra4 })).subscribe({
 			next: res => {
 				if (typeof res === 'string') return alert(this._text.store.couldntPatch);
 
@@ -1187,8 +1182,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	pipeDestroyer<T>(storeServiceMethod: Observable<T>) {
-		return this._util.subscribeWithTakeUntil(storeServiceMethod, this.destroy$);
+	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {
+		return this._util.pipeASubjectDestoryer(storeServiceMethod, this.destroy$);
 	}
 
 	// template type narrowers

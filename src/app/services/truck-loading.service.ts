@@ -63,6 +63,12 @@ export class TruckLoadingService {
 
 	deliveryLineChosen: TruckLoadingDeliveryLinesResponse = { Extra1: null, Extra2: null, Name: '', UserID: '' };
 
+	worksIn: 'singles' | 'packs' | 'both' = 'singles';
+
+	hasTruckLoading = false;
+	cantCheckLoadingTask = false;
+	checkAfterScanner = false;
+
 	private readonly truckLoadingPathEntry = 'mobil/truck-loading';
 
 	get isMaamisAgent() {
@@ -111,22 +117,46 @@ export class TruckLoadingService {
 		this.updateAdminType();
 	}
 
-	handleSetupCanSeeReportsBasedOnCustomerInformation() {
-		// if (!this._ss.CustomerInformation?.LikutReportsCanSee) return;
-		// const reportsSplit: string = this._ss.CustomerInformation.LikutReportsCanSee.split(',');
-		// this.canSeeManageOrder = reportsSplit.includes('0');
-		// this.canSeeManageCertainStatuses = reportsSplit.includes('1');
-		// this.canSeeManageAndAssignLikut = reportsSplit.includes('2');
-		// this.canSeeManageNotFulfilled = reportsSplit.includes('3');
-		// this.canSeeDashboard = reportsSplit.includes('4');
-		// this.canSeeNoStatus = reportsSplit.includes('5');
+	private handleInitializeCustomerInformationParameters() {
+		this.handleSetupQuantityTypes();
+
+		if (!this._ss.CustomerInformation?.LoadingAndDistribution) return;
+		const splitParameters: string[] = this._ss.CustomerInformation.LoadingAndDistribution.split('_');
+		this.hasTruckLoading = splitParameters.includes('1');
+		this.cantCheckLoadingTask = splitParameters.includes('2');
+		this.checkAfterScanner = splitParameters.includes('3');
 	}
 
 	handleTruckLoadingInit() {
 		this.refreshAllAdminTypes();
-		this.handleSetupCanSeeReportsBasedOnCustomerInformation();
+		this.handleInitializeCustomerInformationParameters();
 		if (this.isTruckLoadingAppActive$.value) {
 			this.replaceTextForTruckLoading();
+		}
+	}
+
+	private handleSetupQuantityTypes() {
+		if (this._ss.CustomerInformation?.LoadingAndDistributionQuantities) {
+			const { LoadingAndDistributionQuantities } = this._ss.CustomerInformation;
+			let value: typeof this.worksIn;
+
+			switch (LoadingAndDistributionQuantities) {
+				case '0':
+					value = 'singles';
+					break;
+				case '1':
+					value = 'packs';
+					break;
+				case '2':
+					value = 'both';
+					break;
+
+				default:
+					value = 'singles';
+					break;
+			}
+
+			this.worksIn = value;
 		}
 	}
 

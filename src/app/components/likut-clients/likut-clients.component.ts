@@ -772,7 +772,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				totalTeudot++;
 			}
 
-			const finalValues: LikutDisplayMain = { clientid, totalRow, totalTeudot, teudot, clientName, status, address, city, quantitiesMatch };
+			const finalValues: LikutDisplayMain = { clientid, totalRow, totalTeudot, teudot, clientName, status, address, city, quantitiesMatch: !!quantitiesMatch };
 
 			return finalValues;
 		});

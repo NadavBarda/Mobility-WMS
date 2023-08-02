@@ -275,23 +275,6 @@
 			</div>
 		</div>
 	</div>
-	<div class="popup" *ngIf="isTruckDeliveryLinePopupShowing$ | async">
-		<div class="overlay"></div>
-		<div class="order-cart__popup popup__content">
-			<div class="popup__close" (click)="isTruckDeliveryLinePopupShowing$.next(false)"></div>
-			<div class="order-cart__popup-image image">
-				<img src="/assets/images/basket/cancel-icon.gif" alt="photo" />
-			</div>
-			<h2 class="order-cart__popup-title">בחר חלוקה</h2>
-			<button class="order-cart__popup-button order-cart__popup-button_send" (click)="isTruckDeliveryLinePopupShowing$.next(false)">חזור</button>
-			<br />
-			<div class="order-cart__popup-block row">
-				<button class="order-cart__popup-button" (click)="handleTruckDeliveryChosen(line)" *ngFor="let line of _truckLoading.truckDeliveryLines$ | async">
-					{{ line.Name }}
-				</button>
-			</div>
-		</div>
-	</div>
 	<!-- end markup for popup -->
 
 	<!-- main menu markup -->

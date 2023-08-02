@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
-import { Subject, Subscription } from 'rxjs';
+import { Observable, Subject, Subscription } from 'rxjs';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { MatDialog } from '@angular/material/dialog';
 import { Time, UtilService } from 'src/app/services/util.service';
@@ -28,6 +28,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		public _likut: LikutService,
 		public _text: TextService,
 		public _truckLoading: TruckLoadingService,
+		private _util: UtilService,
 	) {}
 
 	clientName = '';
@@ -51,6 +52,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	form = this._fb.nonNullable.group({
 		name: [''],
 		remarks: [''],
+		deliveryLine: [''],
 	});
 
 	long = '0';
@@ -120,13 +122,44 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		this.destroy$.complete();
 	}
 
-	handlePopulateInfo() {
+	async handlePopulateInfo() {
 		if (this.isTruckLoading) {
 			this.totalQuantities = this._truckLoading.truckLoadOpened.sub.reduce((p, c) => p + +(c.Quantity || 0) + +(c.PackQTY || 0), 0);
 			this.totalLinesProducts = this._truckLoading.truckLoadOpened.sub.length;
 			this.clientName = this._truckLoading.truckLoadOpened.task.clientName;
 			this.taskStatus = this._truckLoading.truckLoadOpened.task.status;
-			console.log(this.taskStatus);
+
+			try {
+				if (!this._truckLoading.deliveryLineChosen.UserID) {
+					return await new Promise<void>((resolve, reject) => {
+						this.pipeADestroyer(this._truckLoading.getDeliveryLinesList()).subscribe({
+							next: async res => {
+								if (typeof res === 'string' || !res.recordset.length) {
+									return reject();
+								}
+
+								if (this._truckLoading.isBothMaamisAndNahag) {
+									const haluka = res.recordset.find(line => line.UserID === this._ss.AgentIdConnected);
+									if (!haluka) {
+										return reject();
+									}
+									this._truckLoading.deliveryLineChosen = haluka;
+									return;
+								}
+
+								this._truckLoading.truckDeliveryLines$.next(res.recordset);
+								resolve();
+							},
+							error: () => {
+								reject();
+							},
+						});
+					});
+				}
+			} catch (err) {
+				alert(this._text.store.taskConnectionError);
+				history.back();
+			}
 			return;
 		}
 
@@ -270,11 +303,16 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		});
 	}
 	sendTruckLoadingTask() {
-		this.isSendingOrder = true;
 		const { remarks } = this.form.value;
 
 		if (!this.signaturePad) return;
 
+		if (!this.form.controls.deliveryLine.value && !this._truckLoading.deliveryLineChosen.UserID) {
+			alert('אנא בחר קו חלוקה');
+			return;
+		}
+
+		this.isSendingOrder = true;
 		let body: TruckLoadingFinishBody[];
 
 		const LoadID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
@@ -291,11 +329,14 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			// Quantity: task.Quantity || 0,
 		}));
 
+		const haluka = this._truckLoading.deliveryLineChosen.UserID || this._truckLoading.truckDeliveryLines$.value.find(line => line.UserID === this.form.controls.deliveryLine.value).UserID;
+
 		const taskBody: TruckLoadingFinishBody[] = Object.values(this._truckLoading.truckLoadOpened.task.teudot).map(task => ({
 			table: 'main',
 			DocNum: task.DocNum,
 			DocID: task.DocID,
 			Comment: remarks,
+			Haluka: haluka,
 			SignatureString: this.signaturePad.toDataURL(),
 			LoadDate: new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
 			LoadingStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
@@ -322,5 +363,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	backToLikutClients() {
 		let pathname = this.isTruckLoading ? 'truck-loading' : 'likut';
 		this._router.navigate([pathname, 'clients']);
+	}
+
+	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {
+		return this._util.pipeASubjectDestoryer(storeServiceMethod, this.destroy$);
 	}
 }

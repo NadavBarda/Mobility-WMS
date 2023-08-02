@@ -118,8 +118,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	reportsEndpointsArray = new Array(11).fill(`${this._ss.CustomerInformation?.CustServer}/mobil/reports/dynamic-reports/report`).map((endpoint, i) => endpoint + i + '?checkIfExistsInIndex=true');
 
-	isTruckDeliveryLinePopupShowing$ = new BehaviorSubject(false);
-
 	private destroy$ = new Subject<void>();
 
 	async ngOnInit() {
@@ -473,56 +471,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	async handleTruckLoadingNavigation(mode: 'likut' | 'truck-loading', route: 'clients' | 'manage-assignment' | 'password') {
-		try {
-			if (route === 'clients') {
-				if (!this._truckLoading.deliveryLineChosen.UserID) {
-					return await new Promise<void>((resolve, reject) => {
-						// if (this._truckLoading.truckDeliveryLines$.value.length) {
-						// 	this.isTruckDeliveryLinePopupShowing$.next(true);
-						// 	return resolve();
-						// }
-						this.pipeDestroyer(this._truckLoading.getDeliveryLinesList()).subscribe({
-							next: async res => {
-								if (typeof res === 'string' || !res.recordset.length) {
-									return reject();
-								}
 
-								if (this._truckLoading.isBothMaamisAndNahag) {
-									const haluka = res.recordset.find(line => line.UserID === this._ss.AgentIdConnected);
-									if (!haluka) {
-										return reject();
-									}
-									this._truckLoading.deliveryLineChosen = haluka;
-									await this.handleTruckLoadingNavigation(mode, route);
-									return;
-								}
 
-								this._truckLoading.truckDeliveryLines$.next(res.recordset);
-								this.isTruckDeliveryLinePopupShowing$.next(true);
-								resolve();
-							},
-							error: () => {
-								reject();
-							},
-						});
-					});
-				}
+		this._router.navigate([mode, route]);
 
-				if (this._truckLoading.isBothMaamisAndNahag) {
-					this._truckLoading.deliveryLineChosen = { Extra1: '', Extra2: '', Name: this._ss.UserNameConnected, UserID: this._ss.AgentIdConnected };
-				}
-			}
-
-			this._router.navigate([mode, route]);
-		} catch (err) {
-			alert(this._text.store.taskConnectionError);
-			return;
-		}
-	}
-
-	handleTruckDeliveryChosen(line: TruckLoadingDeliveryLinesResponse) {
-		this._truckLoading.deliveryLineChosen = line;
-		this.handleTruckLoadingNavigation('truck-loading', 'clients');
 	}
 
 	async updateCustomerInformation() {
@@ -998,7 +950,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			});
 	}
 
-	pipeDestroyer<T>(storeServiceMethod: Observable<T>) {
-		return this._util.subscribeWithTakeUntil(storeServiceMethod, this.destroy$);
+	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {
+		return this._util.pipeASubjectDestoryer(storeServiceMethod, this.destroy$);
 	}
 }
