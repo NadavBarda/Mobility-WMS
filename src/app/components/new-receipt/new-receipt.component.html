@@ -92,10 +92,10 @@
 							<ng-template #bankSelectBlock>
 								<mat-form-field color="primary">
 									<mat-label>בנק</mat-label>
-									<mat-select formControlName="bankSelect">
+									<mat-select formControlName="bank">
 										<mat-option *ngFor="let bank of banksDisplay$ | async" [value]="bank.Bank_Code">{{ bank.Bank_Name }}</mat-option>
 									</mat-select>
-									<mat-error *ngIf="chequeForm.controls.bankSelect.invalid && chequeForm.controls.bankSelect.touched">שדה חסר או אינו תקין</mat-error>
+									<mat-error *ngIf="chequeForm.controls.bank.invalid && chequeForm.controls.bank.touched">שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 							</ng-template>
 							<ng-container *ngIf="branchesDisplay$ | async as branches; else branchInputBlock">
