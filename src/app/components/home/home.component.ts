@@ -481,7 +481,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 						// 	this.isTruckDeliveryLinePopupShowing$.next(true);
 						// 	return resolve();
 						// }
-						this.pipeDestroyer(this._truckLoading.getDeliveryLinesList()).subscribe({
+						this.pipeADestroyer(this._truckLoading.getDeliveryLinesList()).subscribe({
 							next: async res => {
 								if (typeof res === 'string' || !res.recordset.length) {
 									return reject();
@@ -998,7 +998,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			});
 	}
 
-	pipeDestroyer<T>(storeServiceMethod: Observable<T>) {
-		return this._util.subscribeWithTakeUntil(storeServiceMethod, this.destroy$);
+	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {
+		return this._util.pipeASubjectDestoryer(storeServiceMethod, this.destroy$);
 	}
 }

@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, Input, Output, LOCALE_ID, EventEmitter } 
 import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { StoreService } from 'src/app/services/store.service';
 import { ToNormalNumberPipe } from '../../Pipes/to-normal-number.pipe';
-import { filter, Subject, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, filter, map, Observable, reduce, Subject, take, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { NewReceiptBody, NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
@@ -18,6 +18,17 @@ type DebtArray = {
 	DebtDocOpenToPay: number;
 	debtObject: HovotHeaders;
 };
+
+type Branches = { Branch_Name: string; Branch_Code: number };
+
+type BanksRecord = Record<
+	string,
+	{
+		Bank_Name: string;
+		Bank_Code: number;
+		branches: Branches[];
+	}
+>;
 
 @Component({
 	selector: 'app-new-receipt',
@@ -49,8 +60,11 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	shouldPadTop = this.OneClientInfo.Client_Name && this.OneClientInfo.Client_Name.length > (this.windowWidth > 768 ? 27 : 18);
 
-	banks: BanksList[] = [];
+	allBanks$ = new BehaviorSubject<BanksList[]>([]);
+	allBanksRecord$ = new BehaviorSubject<BanksRecord>({});
+	branchesDisplay$ = new BehaviorSubject<Branches[]>([]);
 
+	banksDisplay$ = new BehaviorSubject<BanksRecord[string][]>([]);
 	totalPaid = 0;
 
 	mainScreen = true;
@@ -67,7 +81,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	chequeForm = new FormGroup({
 		bank: this.numReqControl(),
-		bankSelect: new FormControl<string>(''),
+		bankSelect: this.numReqControl(),
 		branch: this.numReqControl(),
 		accountNumber: this.numReqControl(),
 		chequeNumber: this.numReqControl(),
@@ -90,7 +104,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			const ls = localStorage.getItem('Banks');
 
 			if (ls) {
-				this.banks = JSON.parse(decompress(ls));
+				this.allBanks$.next(JSON.parse(decompress(ls)));
 				this.chequeForm.controls.bank.setValidators([]);
 				this.chequeForm.controls.bankSelect.setValidators(Validators.required);
 			} else {
@@ -100,7 +114,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 							return;
 						}
 
-						this.banks = res.recordset;
+						this.allBanks$.next(res.recordset);
 						this.chequeForm.controls.bank.setValidators([]);
 						this.chequeForm.controls.bankSelect.setValidators(Validators.required);
 					},
@@ -111,9 +125,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 		this.totalLeftToPay = this.DebtArray.length ? this.TotalSumDebtChecked : 0;
 
-		this.form.controls.cash.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
-			this.renewTotals();
-		});
+		this.setupFormInteractivity();
 
 		this._receipts.refreshReceiptsParameters();
 
@@ -125,7 +137,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			this.chequeForm.controls.accountNumber.setValue(this.OneClientInfo.CustAccountNum);
 		}
 
-		if (this.OneClientInfo.CustBank && !this.banks.length) {
+		if (this.OneClientInfo.CustBank && !this.allBanks$.value.length) {
 			this.chequeForm.controls.bank.setValue(this.OneClientInfo.CustBank);
 		}
 
@@ -145,16 +157,50 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 	}
 
+	setupFormInteractivity() {
+		this.pipeADestroyer(this.form.controls.cash.valueChanges).subscribe(() => {
+			this.renewTotals();
+		});
+
+		this.pipeADestroyer(this.allBanks$).subscribe(allBanks => {
+			this.allBanksRecord$.next(
+				allBanks.reduce((p: BanksRecord, c: BanksList) => {
+					p[c.Bank_Code] ||= { Bank_Code: c.Bank_Code, Bank_Name: c.Bank_Name, branches: [] };
+					if (c.Branch_Code !== 0) {
+						p[c.Bank_Code].branches.push({ Branch_Code: c.Branch_Code, Branch_Name: c.Branch_Name });
+					}
+					return p;
+				}, {}),
+			);
+		});
+
+		this.pipeADestroyer(this.chequeForm.controls.bankSelect.valueChanges).subscribe(bankCode => {
+			this.chequeForm.controls.branch.reset();
+			if (!bankCode) {
+				this.branchesDisplay$.next([]);
+				return;
+			}
+			this.branchesDisplay$.next(this.allBanksRecord$.value[bankCode].branches);
+		});
+
+		this.pipeADestroyer(this.allBanksRecord$).subscribe(record => {
+			if (record) {
+				this.banksDisplay$.next(Object.values(record));
+			}
+		});
+	}
+
 	newCheque(val: boolean) {
+		this.banksDisplay$.pipe(take(1)).subscribe(val => console.log(val));
 		this.mainScreen = val;
 		if (this._receipts.chequesArray.length) {
 			const lastCheque = this._receipts.chequesArray[this._receipts.chequesArray.length - 1];
 			const bankValues = {
 				bank: 0,
-				bankSelect: '',
+				bankSelect: 0,
 			};
-			if (this.banks.length) {
-				bankValues.bankSelect = String(lastCheque.bank);
+			if (this.allBanks$.value.length) {
+				bankValues.bankSelect = lastCheque.bank;
 			} else {
 				bankValues.bank = lastCheque.bank;
 			}
@@ -163,7 +209,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 				branch: lastCheque.branch,
 				accountNumber: lastCheque.accountNumber,
 				chequeNumber: Number(lastCheque.chequeNumber) + 1,
-				remark: null,
+				remark: '',
 				dueDate: new Date(),
 				amount: null,
 			});
@@ -461,5 +507,9 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 				this.closePopup.emit('error');
 			},
 		});
+	}
+
+	pipeADestroyer<T>(observableToPipe: Observable<T>) {
+		return this._util.pipeASubjectDestoryer(observableToPipe, this.destroy$);
 	}
 }
