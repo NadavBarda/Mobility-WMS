@@ -199,6 +199,7 @@ export class LoginComponent implements OnInit {
 						if (
 							verifiedUser.Logged === '1' &&
 							!this.isLocalhost &&
+							!this.cookieState['skipPassword'] &&
 							(this._ss.CustomerInformation.CustExtra4 === '1' ||
 								(this._ss.CustomerInformation.CustExtra4 === '2' && !['b2b', 'b2bL', 'b2bLM', 'true'].includes(verifiedUser.Admin)) ||
 								this._likut.isLikutAppActive$.value)

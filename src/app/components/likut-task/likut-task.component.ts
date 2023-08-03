@@ -476,7 +476,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (quantity === 'pack') {
 			if (action === 'increment') {
-				if (this.currentlyEdittedTask.likut.LikutPackQty < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities) {
+				if (this.currentlyEdittedTask.likut.LikutPackQty < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities || this._likut.isCheckerAgentAndCanEdit) {
 					this.currentlyEdittedTask.likut.LikutPackQty++;
 				}
 				this.form.controls.collectedPacks.setValue(this.currentlyEdittedTask.likut.LikutPackQty);
@@ -491,7 +491,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 
 		if (action === 'increment') {
-			if (this.currentlyEdittedTask.likut.LikutQty < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities) {
+			if (this.currentlyEdittedTask.likut.LikutQty < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities || this._likut.isCheckerAgentAndCanEdit) {
 				this.currentlyEdittedTask.likut.LikutQty++;
 			}
 
