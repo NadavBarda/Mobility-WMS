@@ -81,6 +81,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	isLikut = location.pathname.includes('likut');
 	isTruckLoading = location.pathname.includes('truck-loading');
 
+	LoadID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
+
 	async ngOnInit() {
 		// if (!this._likut.likutOpened?.length ) {
 		// 	return history.back();
@@ -315,8 +317,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		this.isSendingOrder = true;
 		let body: TruckLoadingFinishBody[];
 
-		const LoadID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
-
 		const teudotArray = Object.values(this._truckLoading.truckLoadOpened.sub);
 
 		body = teudotArray.map(task => ({
@@ -337,10 +337,11 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			DocID: task.DocID,
 			Comment: remarks,
 			Haluka: haluka,
+			ImageName: this.image ? `${this.LoadID}.jpg` : '',
 			SignatureString: this.signaturePad.toDataURL(),
 			LoadDate: new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
 			LoadingStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
-			LoadID,
+			LoadID: this.LoadID,
 		}));
 
 		this._truckLoading.finishTruckLoadingTask(body.concat(taskBody)).subscribe({
@@ -358,6 +359,25 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				this.isSendingOrder = false;
 			},
 		});
+	}
+
+	image: File;
+
+	async setImage(event) {
+		const input = event.target as HTMLInputElement;
+		input.classList.remove('error');
+		input.classList.add('uploading');
+		const file = new File(event.target.files, `${this.LoadID}.jpg`, { type: event.target.files[0].type });
+		console.log('await');
+		const bool = await this._truckLoading.handleFileUpload(file);
+		console.log('bool', bool);
+		if (bool) {
+			this.image = file;
+		} else {
+			input.classList.add('error');
+		}
+
+		input.classList.remove('uploading');
 	}
 
 	backToLikutClients() {

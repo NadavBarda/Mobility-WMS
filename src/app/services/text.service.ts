@@ -81,4 +81,8 @@ export class TextService {
 	updateTextStore(input: Partial<typeof this.store>) {
 		this.store = { ...this.store, ...input };
 	}
+
+	refreshCustomerParameters(){
+		this.packQuantityText = this._ss.CustomerInformation?.PackQuantityText === '1' ? 'כמות' : 'אריזות';
+	}
 }

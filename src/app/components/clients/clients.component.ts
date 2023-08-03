@@ -11,6 +11,7 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { SafeResourceUrl } from '@angular/platform-browser';
+import { TextService } from 'src/app/services/text.service';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -32,7 +33,15 @@ type TeudotStat = { all: number; orders: number; returns: number };
 	styleUrls: ['./clients.component.scss'],
 })
 export class ClientsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, private _util: UtilService, private _alert: AlertService) {}
+	constructor(
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		public _receipts: ReceiptsService,
+		private _util: UtilService,
+		private _alert: AlertService,
+		private _text: TextService,
+	) {}
 
 	form = this._fb.group({
 		ClientSearch: ['', Validators.required],
@@ -3365,10 +3374,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetCustInfo(this._ss.CustomerInformation.CustNum)
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: (res: any) => {
+						next: res => {
 							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
-							localStorage.setItem('CustomerInformation', compress(JSON.stringify(res.recordset[0])));
+							this._ss.CustomerInformation = res.recordset[0];
+
+							localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
+
+							this._receipts.refreshReceiptsParameters();
+							this._text.refreshCustomerParameters();
 
 							resolve();
 						},

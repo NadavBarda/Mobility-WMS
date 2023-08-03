@@ -66,6 +66,7 @@ type TruckLoadingFinishBodyMainTable = {
 	LoadDate: string;
 	Haluka: string;
 	LoadID: string;
+	ImageName: string;
 	Comment: string;
 	DocID: string;
 };

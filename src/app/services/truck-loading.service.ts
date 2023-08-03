@@ -68,6 +68,7 @@ export class TruckLoadingService {
 	hasTruckLoading = false;
 	cantCheckLoadingTask = false;
 	checkAfterScanner = false;
+	canAttachPicture = false;
 
 	private readonly truckLoadingPathEntry = 'mobil/truck-loading';
 
@@ -122,9 +123,9 @@ export class TruckLoadingService {
 
 		if (!this._ss.CustomerInformation?.LoadingAndDistribution) return;
 		const splitParameters: string[] = this._ss.CustomerInformation.LoadingAndDistribution.split('_');
-		this.hasTruckLoading = splitParameters.includes('1');
-		this.cantCheckLoadingTask = splitParameters.includes('2');
-		this.checkAfterScanner = splitParameters.includes('3');
+		this.cantCheckLoadingTask = splitParameters.includes('1');
+		this.checkAfterScanner = splitParameters.includes('2');
+		this.canAttachPicture = splitParameters.includes('3');
 	}
 
 	handleTruckLoadingInit() {
@@ -242,5 +243,30 @@ export class TruckLoadingService {
 
 	getDeliveryLinesList() {
 		return this._ss.get<TruckLoadingDeliveryLinesResponse>(`${this.truckLoadingPathEntry}/get-truck-loading-delivery-lines`);
+	}
+
+	async handleFileUpload(file: File) {
+		const fd = new FormData();
+
+		fd.append(file.name, file);
+
+		try {
+			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/${this.truckLoadingPathEntry}/upload-camera-picture`, {
+				method: 'POST',
+				body: fd,
+			});
+
+			if (!res.ok) {
+				const data = await res.json();
+				console.log(data);
+				return false;
+			}
+
+			console.log('finished fetch');
+			return true;
+		} catch (error) {
+			console.log(error);
+			return false;
+		}
 	}
 }

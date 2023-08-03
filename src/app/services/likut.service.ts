@@ -106,9 +106,7 @@ export class LikutService {
 		this.isLikutAppActive$.next(Object.values(this.likutAdminTypes).some(admin => admin));
 
 		if (this.isLikutAppActive$.value) {
-			let bool = this._ss.CustomerInformation.CustNum === '10123.6';
-			this.isLikutAppActiveWithAlternateRoutes$.next(bool);
-			console.log('alternate routes actived for likut activated:', bool);
+			this.isLikutAppActiveWithAlternateRoutes$.next(true);
 		}
 	}
 
