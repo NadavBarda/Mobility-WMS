@@ -68,6 +68,10 @@
 										</form>
 									</ng-template>
 								</div>
+								<div class="order-step__block-row" *ngIf="isTruckLoading && _truckLoading.canAttachPicture">
+									<div class="order-step__block-row-title">העלאת תמונה</div>
+									<input class="order-step__block-row-input" [ngClass]="{ success: image }" type="file" accept="image/*" capture="camera" (change)="setImage($event)" />
+								</div>
 								<div class="order-step__block-row">
 									<div class="order-step__block-row-title">{{ _text.store.remarks }}</div>
 									<input class="order-step__block-row-input" formControlName="remarks" type="text" />

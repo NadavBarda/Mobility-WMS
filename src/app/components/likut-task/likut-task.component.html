@@ -79,7 +79,7 @@
 						<ng-container *ngIf="(_likut.isLikutAppActiveWithAlternateRoutes$ | async) === false; else likutNewRoutesBlock">
 							<div
 								class="order-product__item"
-								[ngClass]="{ 'order-product__item-opened': line.likut?.opened || line.truckTask?.opened, 'order-product__item-matches-search': line.matchesSearch }"
+								[ngClass]="{ 'order-product__item-opened': line.truckTask?.opened, 'order-product__item-matches-search': line.matchesSearch }"
 								*cdkVirtualFor="let line of productDisplay$ | async; let i = index"
 							>
 								<img
@@ -90,123 +90,52 @@
 									alt="photo"
 									(click)="handlePopupOpen(line)"
 								/>
-								<ng-container *ngIf="isLikut; else truckLoadingBlock">
-									<div class="product-line product-line-middle flex-column justify-align-center">
-										<p>{{ _text.store.teudaNum }}: {{ line.likut.TeudaNum }}</p>
-										<p style="text-wrap: balance">{{ line.product?.Product_Name?.slice?.(0, isMobile ? 70 : 100) }}</p>
-										<p style="margin: 0">{{ line.product.ItemBarcode }}</p>
-									</div>
-									<div class="product-line product-line-left flex gap justify-between">
-										<div class="product-line-left-column flex-column justify-align-center gap">
-											<div class="product-line-left-column-up">
-												<div class="product-line-left-column-up-title">
-													{{ _text.store.ordered }}
-												</div>
-												<div class="product-line-left-column-up-number">
-													<span *ngIf="LikutType === '0'">יח': </span>
-													<ng-container [ngSwitch]="LikutType">
-														<span *ngSwitchCase="'0'">{{ line.likut.TeudaQuantity }}</span>
-														<span *ngSwitchCase="'1'">{{ line.likut.TeudaQuantity }}</span>
-														<span *ngSwitchCase="'2'">{{ line.likut.TeudaPackQuantity }}</span>
-													</ng-container>
-													<span
-														*ngIf="worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis"
-														class="product-line-left-column-up-number-itempack"
-														[ngStyle]="{
-															left: isMobile ? null : '-54px'
-														}"
-														>({{
-															showLikutExtra1InParenthesis
-																? line.likut.LikutExtra1
-																: ((line.likut.TeudaQuantity + line.likut.TeudaPackQuantity * line.likut.ItemPack) / line.likut.ItemPack | number : '1.0-2')
-														}})</span
-													>
-												</div>
-												<div class="product-line-left-column-up-number">
-													<ng-container *ngIf="LikutType === '0'"> <span>אר': </span>{{ line.likut.TeudaPackQuantity }}</ng-container>
-												</div>
-											</div>
-											<div class="product-line-left-column-down">
-												<mat-checkbox color="primary" [(ngModel)]="checkboxState[line.likut.ProductId]" [disabled]="!line.product" (click)="handleCheckboxPress(line)"></mat-checkbox>
-											</div>
-										</div>
-										<div class="product-line-left-column flex-column justify-align-center gap">
-											<div class="product-line-left-column-up">
-												<div class="product-line-left-column-up-title">
-													{{ _text.store.collected }}
-												</div>
-												<div class="product-line-left-column-up-number">
-													<ng-container [ngSwitch]="LikutType">
-														<span *ngSwitchCase="'0'">{{ line.likut.LikutQty || 0 }}</span>
-														<span *ngSwitchCase="'1'">{{ line.likut.LikutQty || 0 }}</span>
-														<span *ngSwitchCase="'2'">{{ line.likut.LikutPackQty || 0 }}</span>
-													</ng-container>
-												</div>
-												<div class="product-line-left-column-up-number">
-													<ng-container *ngIf="LikutType === '0'">
-														<span>{{ line.likut.LikutPackQty || 0 }}</span>
-													</ng-container>
-												</div>
-											</div>
-											<div class="product-line-left-column-down" *ngIf="line.product && (_likut.isMelaketAgent || _likut.isCheckerAgentAndCanEdit)">
-												<button mat-icon-button aria-label="edit" class="product-line-left-column-down-button" [disabled]="!line.product" (click)="handlePopupOpen(line)">
-													<mat-icon>edit</mat-icon>
-												</button>
-											</div>
-										</div>
-									</div>
-								</ng-container>
 
-								<ng-template #truckLoadingBlock>
-									<ng-container *ngIf="productWithTruckLoading(line)">
-										<div class="product-line product-line-middle flex-column justify-align-center">
-											<p>{{ _text.store.teudaNum }}: {{ line.truckTask.DocNum }}</p>
-											<p style="text-wrap: balance">{{ line.truckTask.ProductID }}</p>
-											<p style="margin: 0">{{ line.truckTask.Barcode }}</p>
-										</div>
-										<div class="product-line product-line-left flex gap justify-between">
-											<div class="product-line-left-column flex-column justify-align-center gap">
-												<div class="product-line-left-column-up">
-													<div class="product-line-left-column-up-title">
-														{{ _text.store.ordered }}
-													</div>
-													<div class="product-line-left-column-up-number">
-														<span>יח': </span>
-														<ng-container [ngSwitch]="_truckLoading.worksIn">
-															<span *ngSwitchCase="'singles'">{{ line.truckTask.Quantity || 0 }}</span>
-															<span *ngSwitchCase="'packs'">{{ line.truckTask.PackQTY || 0 }}</span>
-															<span *ngSwitchCase="'both'">{{ line.truckTask.Quantity || 0 }}</span>
-														</ng-container>
-														<span
-															*ngIf="worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis"
-															class="product-line-left-column-up-number-itempack"
-															[ngStyle]="{
-																left: isMobile ? '-24px' : '-54px'
-															}"
-															>({{
-																showLikutExtra1InParenthesis
-																	? line.truckTask.Extra1
-																	: (((line.truckTask.Quantity || 0) + (line.truckTask.PackQTY || 0) * (line.product?.ItemPack || 0)) / (line.product?.ItemPack || 1)
-																	  | number : '1.0-2')
-															}})</span
-														>
-													</div>
-													<div class="product-line-left-column-up-number">
-														<ng-container *ngIf="_truckLoading.worksIn === 'both'"> <span>אר': </span>{{ line.truckTask.PackQTY || 0 }}</ng-container>
-													</div>
-												</div>
-												<div class="product-line-left-column-down">
-													<mat-checkbox
-														color="primary"
-														[(ngModel)]="checkboxState[line.truckTask.Barcode]"
-														[disabled]="_truckLoading.cantCheckLoadingTask"
-														(click)="handleCheckboxPress(line)"
-													></mat-checkbox>
-												</div>
+								<div class="product-line product-line-middle flex-column justify-align-center">
+									<p>{{ _text.store.teudaNum }}: {{ line.truckTask.DocNum }}</p>
+									<p style="text-wrap: balance">{{ line.truckTask.ProductID }}</p>
+									<p style="margin: 0">{{ line.truckTask.Barcode }}</p>
+								</div>
+								<div class="product-line product-line-left flex gap justify-between">
+									<div class="product-line-left-column flex-column justify-align-center gap">
+										<div class="product-line-left-column-up">
+											<div class="product-line-left-column-up-title">
+												{{ _text.store.ordered }}
+											</div>
+											<div class="product-line-left-column-up-number">
+												<span>יח': </span>
+												<ng-container [ngSwitch]="_truckLoading.worksIn">
+													<span *ngSwitchCase="'singles'">{{ line.truckTask.Quantity || 0 }}</span>
+													<span *ngSwitchCase="'packs'">{{ line.truckTask.PackQTY || 0 }}</span>
+													<span *ngSwitchCase="'both'">{{ line.truckTask.Quantity || 0 }}</span>
+												</ng-container>
+												<span
+													*ngIf="worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis"
+													class="product-line-left-column-up-number-itempack"
+													[ngStyle]="{
+														left: isMobile ? '-24px' : '-54px'
+													}"
+													>({{
+														showLikutExtra1InParenthesis
+															? line.truckTask.Extra1
+															: (((line.truckTask.Quantity || 0) + (line.truckTask.PackQTY || 0) * (line.product?.ItemPack || 0)) / (line.product?.ItemPack || 1) | number : '1.0-2')
+													}})</span
+												>
+											</div>
+											<div class="product-line-left-column-up-number">
+												<ng-container *ngIf="_truckLoading.worksIn === 'both'"> <span>אר': </span>{{ line.truckTask.PackQTY || 0 }}</ng-container>
 											</div>
 										</div>
-									</ng-container>
-								</ng-template>
+										<div class="product-line-left-column-down">
+											<mat-checkbox
+												color="primary"
+												[(ngModel)]="checkboxState[line.truckTask.Barcode]"
+												[disabled]="_truckLoading.cantCheckLoadingTask"
+												(click)="handleCheckboxPress(line)"
+											></mat-checkbox>
+										</div>
+									</div>
+								</div>
 							</div>
 						</ng-container>
 						<ng-template #likutNewRoutesBlock>
