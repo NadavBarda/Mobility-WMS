@@ -35,7 +35,7 @@ import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate } from '../Interfaces/reports';
-import { LikutFinishBody, LikutFinishBodyNewRoutes, LikutFromSql, LikutMainSQL, LikutPatchBody, LikutStatus, LikutSubSQL, LikutUsers } from '../Interfaces/likut';
+import { LikutFinishBodyNewRoutes, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from '../Interfaces/likut';
 import {
 	AdminAgentsSalesSecond,
 	AdminAgentsSalesThird,
@@ -1262,12 +1262,6 @@ export class StoreService {
 		return this.get<T>(`mobil/debt/agent-gvia`, params);
 	}
 
-	getAllTeudotForLikut(args: { from?: number; to?: number; teudanum?: string[]; assignedTo?: string[] | string } = {}) {
-		const params = new HttpParams({ fromObject: args });
-
-		return this.get<LikutFromSql>(`mobil/likut`, params);
-	}
-
 	getAllTeudotForLikutNewRoute(args: { role: 'melaket' | 'checker'; assigned: boolean }) {
 		let endpoint = 'mobil/likut';
 
@@ -1344,49 +1338,15 @@ export class StoreService {
 	}
 
 	assignLikutToUserNewRoute(teudanum: string, user: string) {
-		return this.patch<LikutFromSql>(`mobil/likut/assign-task-in-main-and-sub/${user}/${teudanum}`, {});
+		return this.patch(`mobil/likut/assign-task-in-main-and-sub/${user}/${teudanum}`, {});
 	}
 
-	getAllLikutUnassigned() {
-		return this.get<LikutFromSql>(`mobil/likut/get-for-assignment`);
-	}
+	// getAllLikutUnassigned() {
+	// 	return this.get<LikutFromSql>(`mobil/likut/get-for-assignment`);
+	// }
 
 	getAllLikutUsers() {
 		return this.get<LikutUsers>(`mobil/likut/get-likut-users`);
-	}
-
-	getAllLikutNotFulfilled() {
-		return this.get<LikutFromSql>(`mobil/likut/get-for-not-fulfilled`);
-	}
-
-	getAllLikutNoStatus() {
-		return this.get<LikutFromSql>(`mobil/likut/get-no-status-and-date`);
-	}
-
-	patchTeudaForLikut(body: LikutPatchBody) {
-		return this.patch(`mobil/likut`, body);
-	}
-
-	patchAfterFinishLikut(body: LikutFinishBody[]) {
-		return this.patch(`mobil/likut/finish`, body);
-	}
-
-	patchChangeStatusLikut(TeudaNum: string[], status: LikutStatus, args: { from?: number; to?: number; teudanum?: string[] } = {}) {
-		let path = `mobil/likut/${status}`;
-
-		if (args.from) {
-			path += `?from=${args.from}`;
-		}
-
-		return this.patch<LikutFromSql>(path, { TeudaNum });
-	}
-
-	assignTeuda(teudanum: string, melaketid: string) {
-		return this.patch<LikutFromSql>('mobil/likut/assign', { TeudaNum: teudanum, AssignedTo: melaketid });
-	}
-
-	assignStatusFromNull(TeudaNum: string[]) {
-		return this.patch<LikutFromSql>('mobil/likut/assign-status', { TeudaNum });
 	}
 
 	getBIReport(report: string) {

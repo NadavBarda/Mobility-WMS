@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { LikutDisplayMain, LikutFromSql, LikutStatus, LikutSubSQL } from '../Interfaces/likut';
+import { LikutDisplayMain, LikutStatus, LikutSubSQL } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
@@ -22,7 +22,6 @@ export class LikutService {
 	constructor(private _ss: StoreService, private _text: TextService) {
 		this.handleLikutInit();
 	}
-	likutOpened: LikutFromSql[] = [];
 	likutOpenedNewRoutesState: { sub: LikutSubSQL[]; task: LikutDisplayMain } = {
 		sub: [],
 		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
@@ -166,7 +165,6 @@ export class LikutService {
 	}
 
 	resetLikutState() {
-		this.likutOpened = [];
 		this.likutOpenedNewRoutesState = {
 			sub: [],
 			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },

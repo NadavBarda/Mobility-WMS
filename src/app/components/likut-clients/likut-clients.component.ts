@@ -9,7 +9,7 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { LoadingService } from 'src/app/services/loading.service';
-import { LikutFromSql, LikutMainSQL, LikutDisplayMain, LikutDisplayTeuda, LikutSubSQL } from 'src/app/Interfaces/likut';
+import { LikutMainSQL, LikutDisplayMain, LikutSubSQL } from 'src/app/Interfaces/likut';
 import { LikutService } from 'src/app/services/likut.service';
 import { environment } from 'src/environments/environment';
 import responseSample from './likut-response-sample.json';
@@ -50,10 +50,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	AllProducts;
 	Loading = false;
 	hasReports = false;
-
-	allTeudot: LikutFromSql[] = [];
-	allTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<TeudaNum, LikutFromSql[]>>> = new BehaviorSubject({});
-	teudotDisplay$: BehaviorSubject<LikutDisplayTeuda[]> = new BehaviorSubject([]);
 
 	allTeudotNewRoute: LikutMainSQL[] = [];
 	allTeudotNewRouteObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<TeudaNum, LikutMainSQL[]>>> = new BehaviorSubject({});
@@ -140,11 +136,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				this._ss.ProductCompany = JSON.parse(decompress(ls5));
 			}
 		}
-		const ls6 = localStorage.getItem('allTeudot');
-		if (ls6) {
-			this.allTeudot = JSON.parse(decompress(ls6)) as LikutFromSql[];
-			// console.log(this.allTeudot);
-		}
 
 		// const savedTruckLoading = Object.keys(localStorage)
 		// 	.filter(key => key.includes('TRCK'))
@@ -162,7 +153,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			if (this._likut.isCheckerAgent) {
 				this._text.store.mainTasks = 'משימות בדיקה';
 			}
-			this._likut.likutOpened = [];
 			this._likut.resetLikutState();
 
 			updateTasks.pipe(takeUntil(this.destroy$)).subscribe(async () => {
@@ -367,36 +357,20 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	buildAllLikutTeudotObject(buildAllClients = false) {
-		if (this._likut.isLikutAppActiveWithAlternateRoutes$) {
-			this.allTeudotNewRouteObject$.next(
-				this.allTeudotNewRoute.reduce((p, c) => {
-					if (buildAllClients) {
-						this.AllClients[c.Client_Id] = { clientName: c.Client_Name, clientId: c.Client_Id };
-					}
-					const displaySeparator = `${c.Client_Id},${c.LikutStatus},${(c.Address || '') + (c.City || '')}`;
-					p[displaySeparator] ||= {};
-					p[displaySeparator][c.TeudaNum] ||= [];
-					p[displaySeparator][c.TeudaNum].push(c);
-
-					return p;
-				}, {}),
-			);
-			console.log(this.allTeudotNewRouteObject$.value);
-			return;
-		}
-		this.allTeudotObject$.next(
-			this.allTeudot.reduce((p, c) => {
+		this.allTeudotNewRouteObject$.next(
+			this.allTeudotNewRoute.reduce((p, c) => {
 				if (buildAllClients) {
 					this.AllClients[c.Client_Id] = { clientName: c.Client_Name, clientId: c.Client_Id };
 				}
-				if (c.LikutStatus !== '6' && c.LikutStatus !== '0') {
-					p[c.Client_Id + ',' + c.LikutStatus] ||= {};
-					p[c.Client_Id + ',' + c.LikutStatus][c.TeudaNum] ||= [];
-					p[c.Client_Id + ',' + c.LikutStatus][c.TeudaNum].push(c);
-				}
+				const displaySeparator = `${c.Client_Id},${c.LikutStatus},${(c.Address || '') + (c.City || '')}`;
+				p[displaySeparator] ||= {};
+				p[displaySeparator][c.TeudaNum] ||= [];
+				p[displaySeparator][c.TeudaNum].push(c);
+
 				return p;
 			}, {}),
 		);
+		console.log(this.allTeudotNewRouteObject$.value);
 	}
 
 	handleUpdateTasks() {
@@ -412,71 +386,37 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this._ss.closeMenu();
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
-			if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-				let role: Parameters<typeof this._ss.getAllTeudotForLikutNewRoute>[0]['role'] = 'melaket';
+			let role: Parameters<typeof this._ss.getAllTeudotForLikutNewRoute>[0]['role'] = 'melaket';
 
-				if (this._likut.isCheckerAgent) {
-					role = 'checker';
-					onlyAssigned = false;
-				}
-				this._ss
-					.getAllTeudotForLikutNewRoute({ role, assigned: onlyAssigned })
-					.pipe(takeUntil(this.destroy$))
-					.subscribe({
-						next: res => {
-							if (typeof res === 'string') return resolve();
-
-							this.allTeudotNewRoute = res.recordset;
-
-							console.log(res);
-
-							resolve();
-						},
-						error: () => {
-							alert(this._text.store.taskConnectionError);
-							this._router.navigate(['home'], { replaceUrl: true });
-						},
-					});
-			} else {
-				const queries = {
-					from: 14,
-				} as Parameters<typeof this._ss.getAllTeudotForLikut>[0];
-				if (onlyAssigned && !this._likut.isCheckerAgent) {
-					queries.assignedTo = this._ss.AgentIdConnected as string;
-				}
-				this._ss
-					.getAllTeudotForLikut(queries)
-					.pipe(takeUntil(this.destroy$))
-					.subscribe({
-						next: res => {
-							if (typeof res === 'string') return resolve();
-
-							this.allTeudot = res.recordset;
-
-							console.log(res);
-
-							resolve();
-						},
-						error: () => {
-							alert(this._text.store.taskConnectionError);
-							this._router.navigate(['home'], { replaceUrl: true });
-						},
-					});
+			if (this._likut.isCheckerAgent) {
+				role = 'checker';
+				onlyAssigned = false;
 			}
+			this._ss
+				.getAllTeudotForLikutNewRoute({ role, assigned: onlyAssigned })
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') return resolve();
+
+						this.allTeudotNewRoute = res.recordset;
+
+						console.log(res);
+
+						resolve();
+					},
+					error: () => {
+						alert(this._text.store.taskConnectionError);
+						this._router.navigate(['home'], { replaceUrl: true });
+					},
+				});
 		});
 
 		this.buildAllLikutTeudotObject(buildAllClients);
 
-		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-			this.refreshSubject('teudotNewRouteDisplay');
+		this.refreshSubject('teudotNewRouteDisplay');
 
-			this.refreshSubject('totalLikutNewRoute');
-			return;
-		}
-
-		this.refreshSubject('teudotDisplay');
-
-		this.refreshSubject('totalLikut');
+		this.refreshSubject('totalLikutNewRoute');
 	}
 
 	async updateTruckLoadingTasks(buildAllClients = false, onlyAssigned = false) {
@@ -646,66 +586,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	async checkIfCompleted(likut: LikutDisplayTeuda | LikutDisplayMain): Promise<string | LikutFromSql[]> {
-		const teudaArray = new Set(
-			Object.values(likut.teudot)
-				.flat(1)
-				.map(t => t.TeudaNum),
-		);
-
-		console.log(teudaArray, likut);
-		return await new Promise((resolve, reject) => {
-			this._ss
-				.getAllTeudotForLikut({ teudanum: [...teudaArray] })
-				.pipe(
-					takeUntil(this.destroy$),
-					catchError(() => throwError(() => reject())),
-				)
-				.subscribe({
-					next: res => {
-						if (typeof res === 'string') {
-							return reject();
-						}
-
-						const isAlreadyOpen = res.recordset.find(teuda => teuda.OpenedBy && teuda.OpenedBy !== '0' && teuda.OpenedBy !== this._ss.AgentIdConnected);
-
-						if (isAlreadyOpen) {
-							return resolve(isAlreadyOpen.OpenedBy);
-						}
-
-						resolve(res.recordset);
-					},
-					error: () => {
-						reject();
-					},
-				});
-		});
-	}
-
-	async markLikutAsOpened(likut: LikutDisplayTeuda | LikutDisplayMain): Promise<void> {
-		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-			return await new Promise((resolve, reject) => {
-				const teudaNums = Object.keys(likut.teudot);
-				this._ss
-					.getLikutByTeudaNumMain(teudaNums, 'mark')
-					.pipe(takeUntil(this.destroy$))
-					.subscribe({
-						next: res => {
-							if (typeof res === 'string') {
-								return reject();
-							}
-							resolve();
-						},
-						error: () => {
-							reject();
-						},
-					});
-			});
-		}
+	async markLikutAsOpened(likut: LikutDisplayMain): Promise<void> {
 		return await new Promise((resolve, reject) => {
 			const teudaNums = Object.keys(likut.teudot);
 			this._ss
-				.patchTeudaForLikut({ TeudaNum: teudaNums, OpenedBy: this._ss.AgentIdConnected })
+				.getLikutByTeudaNumMain(teudaNums, 'mark')
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {
@@ -740,11 +625,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	refreshSubject(type: 'teudotDisplay' | 'totalLikut' | 'truckLoadingDisplay' | 'truckLoadingTotals' | 'teudotNewRouteDisplay' | 'totalLikutNewRoute') {
-		if (type === 'teudotDisplay' || type === 'totalLikut') {
-			this.handleRefreshLikutSubjects(type);
-			return;
-		}
+	refreshSubject(type: 'truckLoadingDisplay' | 'truckLoadingTotals' | 'teudotNewRouteDisplay' | 'totalLikutNewRoute') {
 		if (type === 'teudotNewRouteDisplay' || type === 'totalLikutNewRoute') {
 			this.handleRefreshLikutSubjectsWithNewRoutes(type);
 			return;
@@ -846,96 +727,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleRefreshLikutSubjects(type: 'teudotDisplay' | 'totalLikut') {
-		const displayTheseStatusesSet = new Set<string>();
-
-		const values = Object.entries(this.allTeudotObject$.value).map(([clientidWithCommaAndAddress, teudot]) => {
-			const innerValues = Object.values(teudot),
-				clientid = clientidWithCommaAndAddress.split(',')[0];
-			let totalRow = 0,
-				totalTeudot = 0,
-				clientName = innerValues[0][0].Client_Name,
-				status = innerValues[0][0].LikutStatus;
-
-			if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-			} else {
-				for (const teuda of innerValues) {
-					totalRow += +(teuda as LikutFromSql[]).length;
-					totalTeudot++;
-				}
-			}
-
-			const finalValues = { clientid, totalRow, totalTeudot, teudot, clientName, status };
-
-			return finalValues;
-		});
-
-		if (type === 'teudotDisplay') {
-			const clientSearchValue: string = this.form.controls['ClientSearch'].value?.toLowerCase?.();
-			const len = clientSearchValue?.length;
-			const clients = !len
-				? this.AllClients
-				: Object.values(this.AllClients)
-						.filter(client => {
-							if (len && len <= 2) {
-								if ((client.clientName ?? '').toLowerCase().slice(0, len) === clientSearchValue || (client.clientId ?? '').toLowerCase().slice(0, len) === clientSearchValue) {
-									return true;
-								}
-								return false;
-							}
-							if (len > 2) {
-								const splitValue = clientSearchValue.split(' ');
-
-								let counter = 0;
-
-								const clientNameWithoutSpaces = client.clientName.replace(/\s/g, '').toLowerCase(),
-									clientidWitoutSpaces = client.clientId.replace(/\s/g, '').toLowerCase();
-
-								// V8 optimizes this if statement
-								if (typeof clientNameWithoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string') {
-									for (let j = 0; j < splitValue.length; j++) {
-										if ((clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1) || (clientidWitoutSpaces && clientidWitoutSpaces.indexOf(splitValue[j]) > -1)) {
-											counter++;
-										}
-									}
-								}
-
-								if (counter === splitValue.length) {
-									return true;
-								}
-
-								return false;
-							}
-							return true;
-						})
-						.reduce((p, c) => {
-							p[c.clientId] = c;
-							return p;
-						}, {});
-
-			this.teudotDisplay$.next(
-				values.filter(cl => {
-					return cl.totalRow && clients[cl.clientid] && displayTheseStatusesSet.has(cl.status);
-				}),
-			);
-			return;
-		}
-
-		if (type === 'totalLikut') {
-			const filtered = values.filter(cl => cl.totalRow && displayTheseStatusesSet.has(cl.status));
-			this.totalTasks$.next(filtered.length);
-			const completedStatusArray = new Set();
-			if (this._likut.isMelaketAgent) {
-				completedStatusArray.add('2');
-			}
-			if (this._likut.isCheckerAgent) {
-				completedStatusArray.add('3');
-			}
-			this.totalTasksCompleted$.next(filtered.filter(likut => completedStatusArray.has(likut.status)).length);
-			return;
-		}
-	}
-
 	handleRefreshTruckLoadingSubjects(type: 'truckLoadingDisplay' | 'truckLoadingTotals') {
 		const values = Object.entries(this.allTruckLoadingTeudotObject$.value).map(([clientidWithComma, teudotObject]) => {
 			const innerValues = Object.values(teudotObject),
@@ -1002,12 +793,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	async handleClicked(task: LikutDisplayTeuda | TruckLoadingDisplay | LikutDisplayMain, mode: 'likut' | 'truckLoading' | 'likutNewRoutes' = 'likut') {
-		if (mode === 'likut') {
-			if (!this._likut.isLikutAppActive$.value) throw 'Likut app isnt active, did you mean to do this?';
-			this.handleLikutClicked(task as LikutDisplayTeuda);
-			return;
-		}
+	async handleClicked(task: TruckLoadingDisplay | LikutDisplayMain, mode: 'truckLoading' | 'likutNewRoutes') {
 		if (mode === 'likutNewRoutes') {
 			if (!this._likut.isLikutAppActiveWithAlternateRoutes$.value) throw 'New Routes likut app isnt active, did you mean to do this?';
 			this.handleLikutNewRoutesClicked(task as LikutDisplayMain);
@@ -1024,30 +810,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 		this.handleTruckLoadingClicked(task as TruckLoadingDisplay);
-	}
-
-	async handleLikutClicked(likut: LikutDisplayTeuda) {
-		if ((likut.status === '2' && this._likut.isMelaketAgent) || (likut.status === '3' && this._likut.isCheckerAgent)) {
-			return;
-		}
-		try {
-			const likutResponse = await this.checkIfCompleted(likut);
-
-			if (!Array.isArray(likutResponse)) {
-				this._alert.customAlert([
-					{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._text.store.alreadyOpenedByMsg} ${likutResponse}`, MsgType: '1000', Name: '' },
-				]);
-				return;
-			}
-
-			this._likut.likutOpened = likutResponse;
-			await this.markLikutAsOpened(likut);
-			this._router.navigate(['likut', 'tasks']);
-		} catch (error) {
-			console.log(error);
-			this._likut.likutOpened = [];
-			alert(this._text.store.taskConnectionError);
-		}
 	}
 
 	async handleLikutNewRoutesClicked(task: LikutDisplayMain) {
@@ -1112,11 +874,15 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	ClearClientSearch() {
 		this.form.controls.ClientSearch.reset();
-		this.refreshSubject('teudotDisplay');
+		this.SearchClient();
 	}
 
 	SearchClient() {
-		this.refreshSubject('teudotDisplay');
+		if (this.isTruckLoading) {
+			this.refreshSubject('truckLoadingDisplay');
+			return;
+		}
+		this.refreshSubject('teudotNewRouteDisplay');
 	}
 
 	showHideMenu(value: boolean): void {

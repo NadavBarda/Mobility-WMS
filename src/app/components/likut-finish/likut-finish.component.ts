@@ -9,7 +9,7 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { LikutService } from 'src/app/services/likut.service';
 import SignaturePad from 'signature_pad';
-import { LikutExclusiveColumns, LikutFinishBody, LikutFinishBodyNewRoutes, LikutStatus } from 'src/app/Interfaces/likut';
+import { LikutFinishBodyNewRoutes, LikutStatus } from 'src/app/Interfaces/likut';
 import { TextService } from 'src/app/services/text.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingFinishBody } from 'src/app/Interfaces/truck-loading';
@@ -165,20 +165,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			return;
 		}
 
-		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-			this.totalQuantities = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => p + +(c.LikutQty || 0) + +(c.LikutPackQty || 0), 0);
-			this.totalLinesProducts = this._likut.likutOpenedNewRoutesState.sub.length;
-			this.clientName = this._likut.likutOpenedNewRoutesState.task.clientName;
-			this.taskStatus = this._likut.likutOpenedNewRoutesState.task.status;
-
-			console.log(this.taskStatus);
-			return;
-		}
-
-		this.totalQuantities = this._likut.likutOpened.reduce((p, c) => p + +(c.LikutQty || 0) + +(c.LikutPackQty || 0), 0);
-		this.totalLinesProducts = this._likut.likutOpened.length;
-		this.clientName = this._likut.likutOpened[0].Client_Name;
-		this.taskStatus = this._likut.likutOpened[0].LikutStatus;
+		this.totalQuantities = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => p + +(c.LikutQty || 0) + +(c.LikutPackQty || 0), 0);
+		this.totalLinesProducts = this._likut.likutOpenedNewRoutesState.sub.length;
+		this.clientName = this._likut.likutOpenedNewRoutesState.task.clientName;
+		this.taskStatus = this._likut.likutOpenedNewRoutesState.task.status;
 	}
 
 	BackToProducts() {
@@ -188,61 +178,12 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	decideWhichMethodToUseForSend() {
 		if (this.isSendingOrder) return;
 
-		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
+		if (this.isLikut) {
 			this.sendLikutNewRoutes();
 			return;
 		}
 
-		if (this.isTruckLoading) {
-			this.sendTruckLoadingTask();
-			return;
-		}
-
-		this.sendLikut();
-	}
-
-	sendLikut() {
-		this.isSendingOrder = true;
-		const { name, remarks } = this.form.value;
-
-		const isMelaket = this._likut.isMelaketAgent;
-		const isChecker = this._likut.isCheckerAgent;
-
-		const body: LikutFinishBody[] = this._likut.likutOpened.map(likut => ({
-			payload: {
-				LikutSignature: isMelaket ? this.signaturePad.toDataURL() : likut.LikutSignature,
-				CheckerSignature: isChecker ? this.signaturePad.toDataURL() : '',
-				LikutDate: isMelaket ? new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString() : likut.LikutDate,
-				AssignedTo: likut.AssignedTo,
-				CheckerName: isChecker ? name || this._ss.UserNameConnected : '',
-				MelaketName: isMelaket ? name || this._ss.UserNameConnected : likut.MelaketName,
-				MelaketRemark: isMelaket ? remarks : likut.MelaketRemark,
-				LikutCheckDate: isChecker ? new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString() : '',
-				CheckerRemark: isChecker ? remarks : '',
-				LikutPackQty: likut.LikutPackQty || 0,
-				LikutQty: likut.LikutQty || 0,
-				LikutStatus: String(+likut.LikutStatus + 1) as LikutStatus,
-				OpenedBy: null,
-			},
-			teudanum: likut.TeudaNum,
-			productid: likut.ProductId,
-		}));
-
-		this._ss.patchAfterFinishLikut(body).subscribe({
-			next: res => {
-				this.isSendingOrder = false;
-				if (typeof res === 'string') {
-					alert(this._text.store.couldntPatch);
-					return;
-				}
-				this._likut.resetLikutState();
-				this.orderProcess = true;
-			},
-			error: () => {
-				alert(this._text.store.couldntPatch);
-				this.isSendingOrder = false;
-			},
-		});
+		this.sendTruckLoadingTask();
 	}
 
 	sendLikutNewRoutes() {
@@ -324,9 +265,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			DocNum: task.DocNum,
 			ProductID: task.ProductID,
 			LoadingStatus: String(Number(this.taskStatus) + 1),
-			// quantities unused for now
-			// PackQTY: task.PackQTY || 0,
-			// Quantity: task.Quantity || 0,
 		}));
 
 		const haluka = this._truckLoading.deliveryLineChosen.UserID || this._truckLoading.truckDeliveryLines$.value.find(line => line.UserID === this.form.controls.deliveryLine.value).UserID;
