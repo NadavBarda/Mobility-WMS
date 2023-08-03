@@ -512,6 +512,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handleCheckboxPress(line: ProductDisplay) {
 		line.truckTask.opened = true;
+		this.checkboxState[line.truckTask.Barcode] = !this.checkboxState[line.truckTask.Barcode];
 		const notOpened = this.productDisplay$.value.filter((prod: ProductDisplayBase & { truckTask: TruckLoadingSubOpened & Opened }) => !prod.truckTask.opened);
 		const opened = this.productDisplay$.value.filter((prod: ProductDisplayBase & { truckTask: TruckLoadingSubOpened & Opened }) => prod.truckTask.opened);
 		this.productDisplay$.next([...notOpened, ...opened]);
@@ -760,7 +761,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.form.controls.collected.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
 			next: value => {
 				if (value === null) return;
-				if (!('likut' in this.currentlyEdittedTask)) return;
 
 				let totalQuantity = 0;
 
@@ -790,14 +790,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleScrollToProductIfExist(productBarcode: string) {
-		let productIndex = this.productDisplay$.value.findIndex(product => product.product?.ItemBarcode === productBarcode);
+		let productIndex = this.productDisplay$.value.findIndex(task => task.truckTask.Barcode === productBarcode);
 
-		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
+		if (this.isLikut) {
 			productIndex = this.likutProductDisplayNewRoutes$.value.findIndex(product => product.product?.ItemBarcode === productBarcode);
-		}
-
-		if (this.isTruckLoading) {
-			productIndex = this.productDisplay$.value.findIndex((task: ProductDisplayBase & { truckTask: TruckLoadingSubOpened & Opened }) => task.truckTask.Barcode === productBarcode);
 		}
 
 		if (productIndex > -1) {

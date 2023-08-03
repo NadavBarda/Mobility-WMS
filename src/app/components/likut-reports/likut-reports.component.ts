@@ -302,8 +302,9 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 			if (this.isAssignmentOfLikut) {
 				this.getAllUnassigned();
+				this.overrideTableHeaders('assignment');
+
 				if (this.isTruckLoading) {
-					this.overrideTableHeaders('assignment');
 					this.getTruckUsers();
 					return resolve();
 				}
@@ -982,10 +983,15 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		}
 
 		if (to === 'assignment') {
+			this._text.store.manageReportTableHeaders1 = ['תעודה', 'שם לקוח', 'ת. אספקה', 'שורות', 'בחר מלקט'];
 			if (this.isTruckLoading) {
 				this._text.store.manageReportTableHeaders1 = ['גל', 'מספר', 'שיוך'];
 			}
 		}
+	}
+
+	setupTableData(){
+		
 	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {

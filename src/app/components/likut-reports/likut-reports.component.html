@@ -159,11 +159,11 @@
 										<tr style="min-height: 53px">
 											<th class="report-table__table-head-name" style="width: 60px">{{ _text.store.manageReportTableHeaders1[0] }}</th>
 											<th class="report-table__table-head-code">{{ _text.store.manageReportTableHeaders1[1] }}</th>
-											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut">{{ _text.store.manageReportTableHeaders1[2] }}</th>
-											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut">{{ _text.store.manageReportTableHeaders1[3] }}</th>
+											<th class="report-table__table-head-quantity">{{ _text.store.manageReportTableHeaders1[2] }}</th>
+											<th class="report-table__table-head-quantity">{{ _text.store.manageReportTableHeaders1[3] }}</th>
 											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ _text.store.manageReportTableHeaders1[4] }}</th>
 											<th class="report-table__table-head-quantity" style="width: 60px" *ngIf="isNoStatus">{{ _text.store.manageReportTableHeaders1[4] }}</th>
-											<th class="report-table__table-head-quantity" style="width: 60px" *ngIf="!isNoStatus">{{ _text.store.manageReportTableHeaders1[5] }}</th>
+											<th class="report-table__table-head-quantity" style="width: 60px" *ngIf="!isNoStatus && !isAssignmentOfLikut">{{ _text.store.manageReportTableHeaders1[5] }}</th>
 											<th class="report-table__table-head-quantity" *ngIf="isNoStatus">
 												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup()">{{ _text.store.manageReportTableHeaders1[5] }}</button>
 											</th>
@@ -171,7 +171,7 @@
 											<th class="report-table__table-head-quantity" *ngIf="isManageSpecificStatuses">
 												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup()">{{ _text.store.manageReportTableHeaders1[7] }}</button>
 											</th>
-											<th class="report-table__table-head-quantity" *ngIf="isAssignmentOfLikut" style="width: 60px">{{ _text.store.manageReportTableHeaders1[8] }}</th>
+											<th class="report-table__table-head-quantity" *ngIf="isAssignmentOfLikut" style="width: 60px">{{ _text.store.manageReportTableHeaders1[4] }}</th>
 										</tr>
 									</thead>
 									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + tableHeight + ')' }">
@@ -188,6 +188,7 @@
 											<td class="report-table__table-body-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ t.User_Name }}</td>
 											<td class="report-table__table-body-quantity" dir="ltr" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ t.LikutDate | date : 'dd/MM/yy' : 'GMT' }}</td>
 											<td class="report-table__table-body-quantity" dir="ltr" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ t.LikutDate | date : 'HH:mm' : 'GMT' }}</td>
+											<td class="report-table__table-body-quantity" *ngIf="isAssignmentOfLikut">{{ t.TeudaSupplyDate | date : 'dd/MM/yy' : 'GMT' }}</td>
 											<td class="report-table__table-body-quantity" style="width: 60px">{{ t.TotalLines }}</td>
 											<td class="report-table__table-body-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ t.LikutStatus | taskText }}</td>
 
