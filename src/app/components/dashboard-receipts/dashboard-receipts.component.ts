@@ -1,13 +1,12 @@
 import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 // import jspdf from 'jspdf';
 // import html2canvas from 'html2canvas';
 import { debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
-import mockReceiptsRes from './mockReceiptsRes';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 
 @Component({
@@ -16,9 +15,17 @@ import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 	styleUrls: ['./dashboard-receipts.component.scss'],
 })
 export class DashboardReceiptsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, private _acr: ActivatedRoute) {}
 
-	public form: FormGroup;
+	minDate = new Date();
+
+	public form = this._fb.group({
+		Search: [''],
+		FromDate: ['', Validators.required],
+		ToDate: ['', [Validators.required, Validators.min(this.minDate.getTime())]],
+		Agent: [null],
+		Status: [null],
+	});
 	public Teudot;
 	teudotOriginalResponse;
 	public AllTeudotReset;
@@ -61,8 +68,6 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 	LoadingBack = false;
 
 	showFilterPopup = false;
-
-	minDate = new Date();
 
 	// Doc: Set<string> = new Set();
 	// DocArr = [];
@@ -125,15 +130,6 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-		this.form = this._fb.group({
-			Search: [''],
-			FromDate: ['', Validators.required],
-			ToDate: ['', [Validators.required, Validators.min(this.minDate.getTime())]],
-			DocType: [null],
-			Agent: [null],
-			Status: [null],
-		});
-
 		this.windowWidth = window.innerWidth;
 
 		window.scrollTo(0, 0);
@@ -164,17 +160,16 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 			this.getAllReceipts();
 		}
 
-		this.form.controls['Search'].valueChanges.pipe(distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
+		this.form.controls.Search.valueChanges.pipe(distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
 			this.TotalArray = 0;
 			this.TotalArrayChecked = 0;
 			this.ArrayChecked = [];
 			this.receipts = [];
 
-			this.form.controls['Status'].reset();
-			this.form.controls['DocType'].reset();
-			this.form.controls['Agent'].reset();
-			this.form.controls['FromDate'].reset();
-			this.form.controls['ToDate'].reset();
+			this.form.controls.Status.reset();
+			this.form.controls.Agent.reset();
+			this.form.controls.FromDate.reset();
+			this.form.controls.ToDate.reset();
 
 			if (val) {
 				const splitValue = val.split(' ');
@@ -229,8 +224,8 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 			this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
 		});
 
-		this.form.controls['FromDate'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-			this.form.controls['ToDate'].reset();
+		this.form.controls.FromDate.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+			this.form.controls.ToDate.reset();
 
 			this.minDate = new Date(val);
 		});
@@ -264,11 +259,6 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 		try {
 			let response;
 			await new Promise<void>((resolve, rej) => {
-				// if (this._ss.isLocalhost) {
-				// 	res = mockReceiptsRes
-				// 	console.log({mockReceiptsRes});
-				// 	return resolve()
-				// }
 				const options = { isAdmin: this.isAdmin };
 				this._receipts.getAllReceipts(options).subscribe({
 					next: (res: any) => {
@@ -286,8 +276,6 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 					},
 				});
 			});
-
-			console.log(response);
 
 			this.receipts = this._receipts.receipts = Object.values(
 				response.recordset.reduce((prev, curr) => {
@@ -320,6 +308,12 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 			// this.DocArr = [...this.Doc];
 			this.AgentArray = [...this.AgentSet];
 			this.statusArray = [...this.statusSet];
+
+			if (this._acr.snapshot.queryParamMap.has('date')) {
+				const { Search, Agent, Status } = this.form.value;
+				this.form.setValue({ Search: Search || '', Agent: Agent || [], Status: Status || [], FromDate: this.minDate.toISOString().slice(0, 10), ToDate: this.minDate.toISOString() });
+				this.handleAdvancedSearch();
+			}
 		} catch (error) {
 			alert('חלה תקלה בהבאת קבלות. נסו שנית מאוחר יותר ');
 			console.log({ error });

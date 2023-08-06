@@ -214,22 +214,20 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		}
 
 		if (this._ss.CustomerInformation.CustGetInfoWhenEnter !== '1' && !this.isPartOfPopup) {
-			if (this._receipts.hasReceipts) {
-				this._receipts
-					.getReceiptsFiltered(this.OneClientInfo.ClientId, this._ss.AgentIdConnected, this.OneClientInfo.company)
-					.pipe(takeUntil(this.destroy$))
-					.subscribe({
-						next: (res: any) => {
-							if (typeof res === 'string') {
-								console.log('receipts error');
-								console.log({ res });
-								return;
-							}
+			this._ss
+				.getVKabalaReceipts(this.OneClientInfo.ClientId, this._ss.AgentIdConnected, this.OneClientInfo.company)
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: (res: any) => {
+						if (typeof res === 'string') {
+							console.log('receipts error');
+							console.log({ res });
+							return;
+						}
 
-							this.receipts = this._receipts.receipts = res.recordset;
-						},
-					});
-			}
+						this.receipts = this._receipts.receipts = res.recordset;
+					},
+				});
 
 			if (this._ss.AllOrdersDetailsClient === null) {
 				this._ss

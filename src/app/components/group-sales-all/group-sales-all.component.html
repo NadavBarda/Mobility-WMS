@@ -52,10 +52,7 @@
 				</form>
 				<button *ngIf="Third" mat-raised-button color="primary" (click)="differentLayout = !differentLayout">החלף עיצוב</button>
 				<div class="flex gap" *ngIf="windowWidth > 768">
-					<button mat-raised-button (click)="downloadExcel()" [ngStyle]="{opacity:differentLayout && Third ? 0 : 1}">
-						<img src="../../../assets/images/export-excel-48.png" />
-						הורד דוח
-					</button>
+					<app-excel-button [ngStyle]="{ opacity: differentLayout && Third ? 0 : 1 }" [downloadFunction]="downloadExcel"></app-excel-button>
 					<!-- <mat-radio-group color="primary" [formControl]="radioControl" class="justify-align-center gap" dir="rtl">
 						<mat-radio-button value="basic">בסיסי</mat-radio-button>
 						<mat-radio-button value="detailed">מפורט</mat-radio-button>

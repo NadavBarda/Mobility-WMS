@@ -25,10 +25,7 @@
 <section class="report-table" style="margin-top: 50px">
 	<div class="flex-row" *ngIf="!loading">
 		<div class="box" style="position: absolute; left: 0">
-			<button mat-raised-button (click)="downloadExcel()">
-				<img src="../../../assets/images/export-excel-48.png" />
-				הורד דוח
-			</button>
+			<app-excel-button></app-excel-button>
 		</div>
 	</div>
 	<div class="content">
@@ -36,7 +33,7 @@
 		<h2 style="text-align: center" *ngIf="Fifth || Sixth">{{ clientName }}</h2>
 		<h2 style="text-align: center" *ngIf="Sixth">תעודה מספר {{ teudaNum }}</h2> -->
 
-		<div class="report-table__row report-table__row_full-width custom-scrollbar" style="margin-right: 0px; width:100%;">
+		<div class="report-table__row report-table__row_full-width custom-scrollbar" style="margin-right: 0px; width: 100%">
 			<h1 *ngIf="loading">טוען...</h1>
 			<h1 *ngIf="!loading && !displayValues.length">לא נמצאו תוצאות</h1>
 

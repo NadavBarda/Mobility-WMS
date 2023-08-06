@@ -152,11 +152,11 @@
 								<table
 									class="report-table__table"
 									*ngIf="isLikut; else truckLoadingTable"
-									[ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')', 'min-width': isAssignmentOfLikut ? 'initial' : null }"
+									[ngStyle]="{ height: 'calc(99vh - ' + (tableHeight || 0) + ')', 'min-width': isAssignmentOfLikut ? 'initial' : null }"
 									cellspacing="0"
 								>
 									<thead class="report-table__table-head" #thead>
-										<tr style="min-height: 53px">
+										<tr style="height: 54px">
 											<th class="report-table__table-head-name" style="width: 60px">{{ _text.store.manageReportTableHeaders1[0] }}</th>
 											<th class="report-table__table-head-code">{{ _text.store.manageReportTableHeaders1[1] }}</th>
 											<th class="report-table__table-head-quantity">{{ _text.store.manageReportTableHeaders1[2] }}</th>
@@ -165,16 +165,16 @@
 											<th class="report-table__table-head-quantity" style="width: 60px" *ngIf="isNoStatus">{{ _text.store.manageReportTableHeaders1[4] }}</th>
 											<th class="report-table__table-head-quantity" style="width: 60px" *ngIf="!isNoStatus && !isAssignmentOfLikut">{{ _text.store.manageReportTableHeaders1[5] }}</th>
 											<th class="report-table__table-head-quantity" *ngIf="isNoStatus">
-												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup()">{{ _text.store.manageReportTableHeaders1[5] }}</button>
+												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup('activate')">{{ _text.store.manageReportTableHeaders1[5] }}</button>
 											</th>
 											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ _text.store.manageReportTableHeaders1[6] }}</th>
 											<th class="report-table__table-head-quantity" *ngIf="isManageSpecificStatuses">
-												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup()">{{ _text.store.manageReportTableHeaders1[7] }}</button>
+												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup('activate')">{{ _text.store.manageReportTableHeaders1[7] }}</button>
 											</th>
 											<th class="report-table__table-head-quantity" *ngIf="isAssignmentOfLikut" style="width: 60px">{{ _text.store.manageReportTableHeaders1[4] }}</th>
 										</tr>
 									</thead>
-									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + tableHeight + ')' }">
+									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 1) + ')' }">
 										<tr
 											*ngFor="let t of teudotDisplayNewRoute$ | async; let index = index"
 											[ngStyle]="{ 'box-shadow': !t.areAllQuantitiesCollected && !isAssignmentOfLikut ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"
@@ -193,7 +193,12 @@
 											<td class="report-table__table-body-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ t.LikutStatus | taskText }}</td>
 
 											<td class="report-table__table-body-quantity" *ngIf="isManageSpecificStatuses || isNoStatus">
-												<mat-checkbox color="primary" [(ngModel)]="checkboxState[t.TeudaNum]"></mat-checkbox>
+												<div class="flex gap justify-align-center">
+													<mat-checkbox color="primary" [(ngModel)]="checkboxState[t.TeudaNum]"></mat-checkbox>
+													<ng-container *ngIf="isNoStatus">
+														<button mat-raised-button color="warn" (click)="handleOpenStatusChangePopup('cancel', t.TeudaNum)">בטל</button>
+													</ng-container>
+												</div>
 											</td>
 											<td class="report-table__table-body-quantity" *ngIf="isAssignmentOfLikut" style="width: 60px">
 												<mat-select (selectionChange)="assignLikutNewRoute($event, t.TeudaNum)">
@@ -204,7 +209,7 @@
 									</tbody>
 								</table>
 								<ng-template #truckLoadingTable>
-									<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')', 'min-width': isAssignmentOfLikut ? 'initial' : null }" cellspacing="0">
+									<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + (tableHeight || 0) + ')', 'min-width': isAssignmentOfLikut ? 'initial' : null }" cellspacing="0">
 										<thead class="report-table__table-head" #thead>
 											<tr style="min-height: 53px">
 												<th class="report-table__table-head-name">{{ _text.store.manageReportTableHeaders1[0] }}</th>
@@ -212,7 +217,7 @@
 												<th class="report-table__table-head-quantity" style="width: 60px">{{ _text.store.manageReportTableHeaders1[2] }}</th>
 											</tr>
 										</thead>
-										<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + tableHeight + ')' }">
+										<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 0) + ')' }">
 											<tr *ngFor="let t of truckLoadingAllAssignments$ | async; let index = index">
 												<td class="report-table__table-body-name-clickable" style="color: #38d88b" (click)="handleGetTruckLoadingWaveDetails(t.Extra4)">
 													{{ t.Extra4 }}

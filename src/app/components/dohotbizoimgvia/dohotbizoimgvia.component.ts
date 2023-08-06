@@ -6,9 +6,10 @@ import { Location } from '@angular/common';
 import { decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
 import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
-import { UtilService } from 'src/app/services/util.service';
+import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { BizoimGviaResponse } from 'src/app/Interfaces/reports';
 import { SQLResponse } from '../../Interfaces/SQL-interfaces';
+import { utils, writeFile } from 'xlsx';
 
 @Component({
 	selector: 'app-dohotbizoimgvia',

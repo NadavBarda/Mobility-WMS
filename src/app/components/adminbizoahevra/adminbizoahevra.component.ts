@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, catchError, from, mergeMap, Observable, of, Subject, takeUntil } from 'rxjs';
@@ -30,7 +30,7 @@ const valuesObject = {
 	styleUrls: ['./adminbizoahevra.component.scss'],
 })
 export class AdminbizoahevraComponent extends BaseComponent implements OnInit, OnDestroy {
-	constructor(public router: Router, public _fb: FormBuilder, public _util: UtilService) {
+	constructor(public router: Router, public _fb: FormBuilder, public _util: UtilService, private _acr: ActivatedRoute) {
 		super();
 	}
 
@@ -78,6 +78,8 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 	selectedMonth;
 
 	windowWidth = innerWidth;
+
+	excelFilename$ = new BehaviorSubject('');
 
 	@ViewChild('secondTable') secondTable: ElementRef<HTMLTableElement>;
 
@@ -269,6 +271,8 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 			this.Fourth = false;
 			this.DayArray = [];
 
+			this.excelFilename$.next('ביצועי סוכן ' + this.selectedAgent + (this.agentName.length ? ', ' + this.agentName : ''));
+
 			this.refreshSubjects('agentsSalesAllThird');
 		}
 
@@ -276,12 +280,16 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 			this.Fourth = true;
 			this.Fifth = false;
 
+			this.excelFilename$.next(`ביצועים לקוחות - סוכן ${this.DayArray[0].ag} - ${new ReturnMonthHebrewPipe().transform(this.DayArray[1].mm - 1)} `);
+
 			this.refreshSubjects('agentsSalesAllFourth');
 		}
 
 		if (this.Sixth === true) {
 			this.Fifth = true;
 			this.Sixth = false;
+
+			this.excelFilename$.next('תעודות לקוח  ' + this.clientName);
 
 			this.refreshSubjects('agentsSalesAllFifth');
 		}
@@ -673,6 +681,8 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 		this.Fifth = false;
 		this.Sixth = true;
 
+		this.excelFilename$.next('תעודה ' + this.teudaNum);
+
 		try {
 			this._ss.GetOneTeudaDohot(number).subscribe({
 				next: (res: any) => {
@@ -900,7 +910,6 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
 		const { transform } = new ReturnMonthHebrewPipe();
-		// const transform = () => undefined;
 
 		const table = document.querySelector('table');
 		const title = document.querySelector('.header__title');
@@ -916,30 +925,12 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 
 			const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31), cellStyles: true });
 
-			console.log({ wb });
-
 			if (!wb.Workbook) wb.Workbook = {};
 			if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
 			wb.Workbook.Views[0].RTL = true;
 
-			// const percentage = '0.00%';
-			// for (let col of [3]) {
-			// 	this.formatColumn(wb.Sheets[wb.SheetNames[0]], col, percentage);
-			// }
-
 			writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
 			return;
-		}
-	}
-
-	formatColumn(worksheet, col, fmt) {
-		const range = utils.decode_range(worksheet['!ref']);
-		// note: range.s.r + 1 skips the header row
-		for (let row = range.s.r + 1; row <= range.e.r; ++row) {
-			const ref = utils.encode_cell({ r: row, c: col });
-			if (worksheet[ref] && worksheet[ref].t === 'n') {
-				worksheet[ref].z = fmt;
-			}
 		}
 	}
 }

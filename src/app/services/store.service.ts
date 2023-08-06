@@ -113,7 +113,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V638.7';
+	VersionNumber = 'V638.8';
 
 	SaveTeudotDohot = null;
 
@@ -577,9 +577,13 @@ export class StoreService {
 	GetAllTeudotAgentNewClient(ClientId) {
 		ClientId = encodeURIComponent(ClientId);
 
-		return this.http.get<ResponseFromExpress<Mismachim>>(
-			this.CustomerInformation.CustServer + '/mobil/user/agenthistoryclient/' + this.AgentIdConnected + '/' + ClientId + (this.CompanyNum ? '?cm=' + this.CompanyNum : ''),
-		);
+		let params = new HttpParams();
+
+		if (this.CompanyNum) {
+			params = params.set('cm', this.CompanyNum);
+		}
+
+		return this.get<Mismachim>(`mobil/user/agenthistoryclient/${this.AgentIdConnected}/${ClientId}`, params);
 	}
 
 	//Historya Agent teuda(35) ---> (היסטוריה סוכן תעודה)
@@ -649,9 +653,9 @@ export class StoreService {
 	//admin get sales all agents(40) ---> ( מנהל מכירות כל הסוכנים)
 
 	AdminAgentsSales(agents = []) {
-		const agentsToQuery = addAgentsQuery(agents);
+		const params = new HttpParams({ fromObject: { agents } });
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssales?' + agentsToQuery);
+		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminagentssales', { params });
 	}
 
 	//admin get sales all agents Second(41) ---> ( מנהל מכירות כל הסוכנים)
@@ -677,10 +681,10 @@ export class StoreService {
 	// get sales of agent per month - clients
 
 	getAgentsSalesWithClientsPerMonth(mm, YY, ag, cm, checkIfExistsInIndex?: boolean) {
-		const params: { checkIfExistsInIndex?: boolean } = {};
+		let params = new HttpParams();
 
 		if (checkIfExistsInIndex) {
-			params.checkIfExistsInIndex = true;
+			params = params.set('checkIfExistsInIndex', true);
 		}
 
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/user/agent-bizoim-client-month/${mm}/${YY}/${ag}/${cm}`, { params });
@@ -689,23 +693,22 @@ export class StoreService {
 	//Historya Agent (43) ---> (היסטוריה סוכן)
 
 	GetAllTeudotAdmin(Company, agents = []) {
-		const agentsToQuery = addAgentsQuery(agents);
+		let params = new HttpParams({ fromObject: { agents } });
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory/' + Company + '?' + agentsToQuery, {
+		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory/' + Company, {
+			...params,
 			reportProgress: true,
 		});
 	}
 
 	getAllTeudotUndeliveredAdmin(poll: boolean, Company: number, agents = []) {
-		const obj: any = {};
+		let params = new HttpParams({ fromObject: { agents } });
 
 		if (poll) {
-			obj.params = { checkIfExistsInIndex: true };
+			params = params.set('checkIfExistsInIndex', true);
 		}
 
-		const agentsToQuery = addAgentsQuery(agents);
-
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory-undelivered/' + Company + '?' + agentsToQuery, obj);
+		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory-undelivered/' + Company, { params });
 	}
 
 	//itempack (44) ---> ( אריזות )
@@ -753,19 +756,19 @@ export class StoreService {
 	//ADMIN get products (51) ---> (מנהל - מוצרים)
 
 	GetAdminProducts(agents = []) {
-		const agentsToQuery = addAgentsQuery(agents);
+		const params = new HttpParams({ fromObject: { agents } });
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/admingetproducts?' + agentsToQuery);
+		return this.http.get(this.CustomerInformation.CustServer + '/mobil/admingetproducts', { params });
 	}
 
 	//ADMIN get numoftimes product - clients (52) ---> ( מנהל - מוצרים - לקוחות)
 
 	GetNumPfTimeAllClientsPerProductService(ProductId, agents = []) {
-		const agentsToQuery = addAgentsQuery(agents);
+		const params = new HttpParams({ fromObject: { agents } });
 
 		ProductId = encodeURIComponent(ProductId);
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/productnumoftimeclients/' + ProductId + '?' + agentsToQuery);
+		return this.http.get(this.CustomerInformation.CustServer + '/mobil/productnumoftimeclients/' + ProductId, { params });
 	}
 	//ADMIN get products teuda (53) ---> (מוצר - תעודה)
 
@@ -1121,7 +1124,8 @@ export class StoreService {
 	}
 
 	handleGetLatestReclamationID() {
-		return this.http.get<SQLResponse<AllReclamationsResponse>>(`${this.CustomerInformation.CustServer}/mobil/reclamation/get-reclamations?getOnlyLastRekID=true`);
+		let params = new HttpParams({ fromObject: { getOnlyLastRekID: true } });
+		return this.http.get<SQLResponse<AllReclamationsResponse>>(`${this.CustomerInformation.CustServer}/mobil/reclamation/get-reclamations`, { params });
 	}
 
 	handleReclamationOrder(body) {
@@ -1324,11 +1328,13 @@ export class StoreService {
 		}
 	}
 
-	patchMainAndTaskForLikut(mode: 'assign-status-from-null-to-activate' | 'confirm-checker', teudanum: string | string[]) {
+	patchMainAndTaskForLikut(mode: 'assign-status-from-null-to-activate' | 'confirm-checker' | 'assign-status-from-null-to-cancelled', teudanum: string | string[]) {
 		let base = 'mobil/likut/set-main-and-sub';
 		switch (mode) {
 			case 'assign-status-from-null-to-activate':
 				return this.patch<LikutMainSQL>(`${base}-status-for-activate-likut`, { TeudaNum: teudanum });
+			case 'assign-status-from-null-to-cancelled':
+				return this.patch<LikutMainSQL>(`${base}-status-for-cancel-likut`, { TeudaNum: teudanum });
 			case 'confirm-checker':
 				return this.patch<LikutMainSQL>(`mobil/likut/set-task-with-checker-checked-status`, { TeudaNum: teudanum });
 
@@ -1357,12 +1363,27 @@ export class StoreService {
 		return this.get<VisitsPlannedVsUnplanned>(`mobil/reports/maslul/planned-vs-unplanned`);
 	}
 
+	getVKabalaReceipts(ClientId: string, AgentID?: string, company?: number) {
+		ClientId = encodeURIComponent(ClientId);
+
+		let params = new HttpParams();
+
+		if (AgentID) {
+			params = params.set('AgentID', AgentID);
+		}
+		if (company) {
+			params = params.set('company', company);
+		}
+
+		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-all-receipts/${ClientId}`, { params });
+	}
+
 	//=====================================================================================================================================================================================================================================================================>
 	//DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
 	GetTeudotDashbord(agents = []) {
-		const agentsToQuery = addAgentsQuery(agents);
+		const params = new HttpParams({ fromObject: { agents } });
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord/?' + agentsToQuery);
+		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord', { params });
 	}
 
 	getB2BDashboard() {
@@ -1374,7 +1395,8 @@ export class StoreService {
 	}
 
 	getAdminAgents() {
-		return this.get<Submanagers>('mobil/get-TAdminAgents/?admin=' + this.AgentIdConnected);
+		const params = new HttpParams({ fromObject: { admin: this.AgentIdConnected } });
+		return this.get<Submanagers>('mobil/get-TAdminAgents', params);
 	}
 
 	GetTeudotEach(TeudaNum) {
@@ -1386,9 +1408,9 @@ export class StoreService {
 	}
 
 	GetAllAgents(agents = []) {
-		const agentsToQuery = addAgentsQuery(agents);
+		const params = new HttpParams({ fromObject: { agents } });
 
-		return this.http.get<ResponseFromExpress<Users>>(this.CustomerInformation.CustServer + '/mobil/user/all?' + agentsToQuery);
+		return this.get<Users>('mobil/user/all', params);
 	}
 
 	GetProductsToEditTeuda(value) {
@@ -1490,17 +1512,6 @@ export class StoreService {
 
 		this.HearaNewOrder1 = this.HearaNewOrder2 = this.HearaNewOrder3 = this.HearaNewOrder4 = '';
 	}
-}
-
-function addAgentsQuery(agents) {
-	let addendum = '';
-
-	for (const agnt of agents) {
-		if (addendum) addendum += '&';
-		addendum += `agents=${agnt}`;
-	}
-
-	return addendum;
 }
 
 type getAgentSalesProductsQuantitiesDatesBody = {

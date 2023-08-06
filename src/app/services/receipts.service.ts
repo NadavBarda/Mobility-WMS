@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, OnInit } from '@angular/core';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { NewReceiptBody, NewReceiptBodyWithClientName } from '../Interfaces/new-receipt-body';
@@ -47,7 +47,9 @@ export class ReceiptsService {
 	shouldOpenEmailPopup$ = new BehaviorSubject<boolean>(false);
 	emailOkToContinue$ = new BehaviorSubject<boolean>(false);
 
-	constructor(private _http: HttpClient, private _ss: StoreService) {}
+	constructor(private _http: HttpClient, private _ss: StoreService) {
+		this.refreshReceiptsParameters();
+	}
 
 	refreshReceiptsParameters() {
 		if (!this._ss.CustomerInformation?.CanProduceReceipt) return;

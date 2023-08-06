@@ -49,10 +49,7 @@
 
 			<div class="flex-row" [ngClass]="{ hidden: openedCompanyIndex === null && First }" *ngIf="!loading">
 				<div class="box" style="position: absolute; left: 0">
-					<button mat-raised-button *ngIf="windowWidth > 768 && !First" (click)="downloadExcel()">
-						<img src="../../../assets/images/export-excel-48.png" />
-						הורד דוח
-					</button>
+					<app-excel-button *ngIf="windowWidth > 768 && !First" [downloadFunction]="downloadExcel"></app-excel-button>
 				</div>
 				<div class="box" *ngIf="!Sixth">
 					<b>סה"כ</b>
