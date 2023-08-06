@@ -510,17 +510,24 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleCheckboxPress(line: ProductDisplay) {
-		line.truckTask.opened = true;
-		this.checkboxState[line.truckTask.Barcode] = !this.checkboxState[line.truckTask.Barcode];
-		const notOpened = this.productDisplay$.value.filter((prod: ProductDisplayBase & { truckTask: TruckLoadingSubOpened & Opened }) => !prod.truckTask.opened);
-		const opened = this.productDisplay$.value.filter((prod: ProductDisplayBase & { truckTask: TruckLoadingSubOpened & Opened }) => prod.truckTask.opened);
-		this.productDisplay$.next([...notOpened, ...opened]);
-		setTimeout(() => {
-			this.virtualScroll.scrollToIndex(0, 'smooth');
-			window.scrollTo({ top: 0 });
-		}, 0);
-		return;
+	handleCheckboxPress(line: ProductDisplay | LikutProductDisplayNewRoute) {
+		if (this.isTruckLoading && 'truckTask' in line) {
+			line.truckTask.opened = true;
+			this.checkboxState[line.truckTask.Barcode] = !this.checkboxState[line.truckTask.Barcode];
+			const notOpened = this.productDisplay$.value.filter((prod: ProductDisplayBase & { truckTask: TruckLoadingSubOpened & Opened }) => !prod.truckTask.opened);
+			const opened = this.productDisplay$.value.filter((prod: ProductDisplayBase & { truckTask: TruckLoadingSubOpened & Opened }) => prod.truckTask.opened);
+			this.productDisplay$.next([...notOpened, ...opened]);
+			setTimeout(() => {
+				this.virtualScroll.scrollToIndex(0, 'smooth');
+				window.scrollTo({ top: 0 });
+			}, 0);
+			return;
+		}
+
+		if (this.isLikut && 'likut' in line) {
+			line.opened = true;
+			this.checkboxState[line.product.ProductId] = !this.checkboxState[line.product.ProductId];
+		}
 	}
 
 	async moveToFinishTask() {

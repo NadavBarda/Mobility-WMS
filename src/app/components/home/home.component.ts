@@ -16,6 +16,7 @@ import { CookieService } from 'ngx-cookie';
 import { BehaviorSubject, fromEvent, interval, mergeMap, Observable, of, race, Subject, switchMap, takeUntil } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
 import { TruckLoadingDeliveryLinesResponse } from 'src/app/Interfaces/truck-loading';
+import { ReceiptsService } from 'src/app/services/receipts.service';
 
 @Component({
 	selector: 'app-home',
@@ -33,6 +34,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		protected _text: TextService,
 		protected _cookies: CookieService,
 		protected _util: UtilService,
+		protected _receipts: ReceiptsService,
 	) {
 		super();
 	}
@@ -160,6 +162,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this._likut.handleLikutInit();
 
 		this._truckLoading.resetTruckLoadingState();
+
+		this._receipts.refreshReceiptsParameters();
 
 		console.log({ custInfo: this._ss.CustomerInformation });
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -471,10 +475,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	async handleTruckLoadingNavigation(mode: 'likut' | 'truck-loading', route: 'clients' | 'manage-assignment' | 'password') {
-
-
 		this._router.navigate([mode, route]);
-
 	}
 
 	async updateCustomerInformation() {
@@ -822,6 +823,15 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		if (localStorage.getItem('Updating') === null) {
 			this.Loading = true;
 			this._router.navigate(['daily-report']);
+		} else {
+			this.MoveToClients();
+		}
+	}
+
+	MoveToDailyReportReceipts() {
+		if (localStorage.getItem('Updating') === null) {
+			this.Loading = true;
+			this._router.navigate(['dashboard-receipts-agent'], { queryParams: { date: 'today' } });
 		} else {
 			this.MoveToClients();
 		}
