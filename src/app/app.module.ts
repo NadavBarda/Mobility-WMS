@@ -124,6 +124,7 @@ import { LikutReportsComponent } from './components/likut-reports/likut-reports.
 import { GetImageNameFromPipe } from './Pipes/get-image-name-from.pipe';
 import { DynamicReportComponent } from './components/dynamic-report/dynamic-report.component';
 import { CookieModule } from 'ngx-cookie';
+import { ExcelButtonComponent } from './components/excel-button/excel-button.component';
 
 @NgModule({
 	declarations: [
@@ -234,6 +235,7 @@ import { CookieModule } from 'ngx-cookie';
 		LikutReportsComponent,
 		GetImageNameFromPipe,
 		DynamicReportComponent,
+  ExcelButtonComponent,
 	],
 	imports: [
 		BrowserModule,

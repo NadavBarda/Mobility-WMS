@@ -113,7 +113,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V638.7';
+	VersionNumber = 'V638.8';
 
 	SaveTeudotDohot = null;
 
@@ -1324,11 +1324,13 @@ export class StoreService {
 		}
 	}
 
-	patchMainAndTaskForLikut(mode: 'assign-status-from-null-to-activate' | 'confirm-checker', teudanum: string | string[]) {
+	patchMainAndTaskForLikut(mode: 'assign-status-from-null-to-activate' | 'confirm-checker' | 'assign-status-from-null-to-cancelled', teudanum: string | string[]) {
 		let base = 'mobil/likut/set-main-and-sub';
 		switch (mode) {
 			case 'assign-status-from-null-to-activate':
 				return this.patch<LikutMainSQL>(`${base}-status-for-activate-likut`, { TeudaNum: teudanum });
+			case 'assign-status-from-null-to-cancelled':
+				return this.patch<LikutMainSQL>(`${base}-status-for-cancel-likut`, { TeudaNum: teudanum });
 			case 'confirm-checker':
 				return this.patch<LikutMainSQL>(`mobil/likut/set-task-with-checker-checked-status`, { TeudaNum: teudanum });
 

@@ -861,47 +861,4 @@ export class DynamicReportComponent implements OnInit, OnDestroy, AfterViewInit 
 
 		this._util.sortWithIndex(value, i, arrayToSort);
 	}
-
-	downloadExcel() {
-		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
-
-		const { transform } = new ReturnMonthHebrewPipe();
-		// const transform = () => undefined;
-
-		const table = document.querySelector('table');
-		const title = document.querySelector('.header__title');
-
-		if (table) {
-			if (title) {
-				dataObject.filename = title.textContent;
-			}
-
-			const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31), cellStyles: true });
-
-			console.log({ wb });
-
-			if (!wb.Workbook) wb.Workbook = {};
-			if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
-			wb.Workbook.Views[0].RTL = true;
-
-			// const percentage = '0.00%';
-			// for (let col of [3]) {
-			// 	this.formatColumn(wb.Sheets[wb.SheetNames[0]], col, percentage);
-			// }
-
-			writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
-			return;
-		}
-	}
-
-	formatColumn(worksheet, col, fmt) {
-		const range = utils.decode_range(worksheet['!ref']);
-		// note: range.s.r + 1 skips the header row
-		for (let row = range.s.r + 1; row <= range.e.r; ++row) {
-			const ref = utils.encode_cell({ r: row, c: col });
-			if (worksheet[ref] && worksheet[ref].t === 'n') {
-				worksheet[ref].z = fmt;
-			}
-		}
-	}
 }

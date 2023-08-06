@@ -24,12 +24,18 @@
 <section class="report-table">
 	<div class="content">
 		<div class="report-table__row report-table__row_between" style="margin-top: 70px">
-			<div *ngIf="ShowCompanys !== null && Third === true">
-				<form [formGroup]="form" (change)="ChangeCompany()">
-					<select formControlName="Company" style="width: 150px; height: 35px">
-						<option *ngFor="let c of ShowCompanys" value="{{ c.Company }}">{{ c.CompanyName }}</option>
-					</select>
-				</form>
+			<div class="flex-row" style="height: 48px" *ngIf="!loading">
+				<div class="box" style="position: absolute; left: 0">
+					<app-excel-button *ngIf="!First"></app-excel-button>
+				</div>
+
+				<div *ngIf="ShowCompanys !== null && Third === true">
+					<form [formGroup]="form" (change)="ChangeCompany()">
+						<select formControlName="Company" style="width: 150px; height: 35px">
+							<option *ngFor="let c of ShowCompanys" value="{{ c.Company }}">{{ c.CompanyName }}</option>
+						</select>
+					</form>
+				</div>
 			</div>
 		</div>
 

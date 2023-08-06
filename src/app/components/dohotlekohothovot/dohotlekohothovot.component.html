@@ -54,6 +54,9 @@
 				<div class="box button">
 					<button mat-raised-button color="primary" (click)="newStyle = !newStyle">החלף עיצוב</button>
 				</div>
+				<div class="box button">
+					<app-excel-button></app-excel-button>
+				</div>
 			</div>
 			<ng-template #nonAdminBlock>
 				<div class="fixed-header">
@@ -64,6 +67,9 @@
 					<mat-divider vertical="true"></mat-divider>
 					<div class="box" style="border: none">
 						<button mat-raised-button color="primary" (click)="newStyle = !newStyle">החלף עיצוב</button>
+					</div>
+					<div class="box button">
+						<app-excel-button></app-excel-button>
 					</div>
 				</div>
 			</ng-template>
