@@ -63,6 +63,8 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 	gviaWithAgent = [];
 
+	windowWidth = innerWidth;
+
 	async ngOnInit(): Promise<void> {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {

@@ -311,7 +311,7 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 
 			if (this._acr.snapshot.queryParamMap.has('date')) {
 				const { Search, Agent, Status } = this.form.value;
-				this.form.setValue({ Search: Search || '', Agent: Agent || [], Status: Status || [], FromDate: this.minDate.toISOString().slice(0, 10), ToDate: this.minDate.toISOString() });
+				this.form.setValue({ Search: Search || '', Agent: Agent || [], Status: Status || [], FromDate: this.minDate.toISOString().slice(0, 10), ToDate: this.minDate.toISOString().slice(0, 10) });
 				this.handleAdvancedSearch();
 			}
 		} catch (error) {

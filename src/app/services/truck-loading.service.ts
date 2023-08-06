@@ -137,23 +137,23 @@ export class TruckLoadingService {
 	}
 
 	private handleSetupQuantityTypes() {
-		if (this._ss.CustomerInformation?.LoadingAndDistributionQuantities) {
-			const { LoadingAndDistributionQuantities } = this._ss.CustomerInformation;
+		if (this._ss.CustomerInformation?.LoadingAndDistribution_Quantities) {
+			const { LoadingAndDistribution_Quantities } = this._ss.CustomerInformation;
 			let value: typeof this.worksIn;
 
-			switch (LoadingAndDistributionQuantities) {
+			switch (LoadingAndDistribution_Quantities) {
 				case '0':
-					value = 'singles';
+					value = 'both';
 					break;
 				case '1':
-					value = 'packs';
+					value = 'singles';
 					break;
 				case '2':
-					value = 'both';
+					value = 'packs';
 					break;
 
 				default:
-					value = 'singles';
+					value = 'both';
 					break;
 			}
 

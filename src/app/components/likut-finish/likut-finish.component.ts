@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
-import { Observable, Subject, Subscription } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { MatDialog } from '@angular/material/dialog';
 import { Time, UtilService } from 'src/app/services/util.service';
@@ -82,6 +82,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	isTruckLoading = location.pathname.includes('truck-loading');
 
 	LoadID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
+
+	isZeroQuantityPopupOpen$ = new BehaviorSubject(false);
 
 	async ngOnInit() {
 		// if (!this._likut.likutOpened?.length ) {
@@ -187,6 +189,13 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	}
 
 	sendLikutNewRoutes() {
+		if (!this.checkIfAnyQuantityZero('likut')) {
+			this.isZeroQuantityPopupOpen$.next(true);
+			return;
+		}
+
+		this.isZeroQuantityPopupOpen$.next(false);
+
 		this.isSendingOrder = true;
 		const { name, remarks } = this.form.value;
 
@@ -245,6 +254,26 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			},
 		});
 	}
+
+	checkIfAnyQuantityZero(mode: 'likut' | 'truck-loading'): boolean {
+		if (this.isZeroQuantityPopupOpen$.value) return true;
+		if (mode === 'likut') {
+			if (this.worksInSinglesQuantity) {
+				const singles = this._likut.likutOpenedNewRoutesState.sub.some(sub => sub.LikutQty < 1);
+				if (!singles) return singles;
+			}
+
+			if (this.worksInPackQuantity) {
+				const packs = this._likut.likutOpenedNewRoutesState.sub.some(sub => sub.LikutPackQty < 1);
+				if (!packs) return packs;
+			}
+			return true;
+		}
+
+		// TODO need to implement truck-loading
+		return true;
+	}
+
 	sendTruckLoadingTask() {
 		const { remarks } = this.form.value;
 
