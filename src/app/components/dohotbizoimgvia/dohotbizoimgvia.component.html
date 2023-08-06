@@ -23,9 +23,9 @@
 <!-- start report table markup -->
 <section class="report-table">
 	<div class="content">
-		<div class="report-table__row report-table__row_between" style="margin-top: 70px">
+		<div class="report-table__row report-table__row_between mt-m" [ngClass]="{ 'mt-m-custom': Third }">
 			<div class="flex-row" style="height: 48px" *ngIf="!loading">
-				<div class="box" style="position: absolute; left: 0">
+				<div class="box">
 					<app-excel-button *ngIf="!First"></app-excel-button>
 				</div>
 

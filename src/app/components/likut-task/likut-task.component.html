@@ -311,6 +311,7 @@
 											class="product-detail-popup-column-quantity"
 											inputmode="numeric"
 											(keyup)="handleIfBackspaceOnEmptyInput($event)"
+
 											#collectedPacks
 											[placeholder]="currentlyEdittedTask.likut.LikutPackQty || 0"
 											[ngClass]="{ 'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId] }"

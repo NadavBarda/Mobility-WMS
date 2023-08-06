@@ -27,6 +27,7 @@ export class TextService {
 		returnTask: '',
 		returnTaskConfirmation: '',
 		confirmReturn: 'החזר',
+		confirmContinue: 'המשך',
 		declineReturn: 'בטל',
 		manageTaskReportTitle: '',
 		manageCertainStatusReportTitle: '',
@@ -76,13 +77,14 @@ export class TextService {
 		processSuccessful: ['בוצע בהצלחה!', 'משימה עודכנה בהצלחה'],
 		homepage: 'דף הבית',
 		deliveryLine: 'קו חלוקה',
+		zeroQuantity: 'אחד הפריטים בכמות 0, האם אתם בטוחים שתרצו להמשיך?',
 	};
 
 	updateTextStore(input: Partial<typeof this.store>) {
 		this.store = { ...this.store, ...input };
 	}
 
-	refreshCustomerParameters(){
+	refreshCustomerParameters() {
 		this.packQuantityText = this._ss.CustomerInformation?.PackQuantityText === '1' ? 'כמות' : 'אריזות';
 	}
 }

@@ -355,7 +355,7 @@
 							<div class="main-menu__col-title">דו"ח יומי</div>
 						</div>
 					</div>
-					<ng-container *ngIf="_receipts.hasReceipts">
+					<ng-container *ngIf="_receipts.hasReceipts && !_ss.blockPaths['dashboard-receipts-agent']">
 						<div class="main-menu__border"></div>
 						<div class="main-menu__row">
 							<div class="main-menu__col" (click)="MoveToDailyReportReceipts()">

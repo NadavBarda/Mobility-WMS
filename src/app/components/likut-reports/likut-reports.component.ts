@@ -337,7 +337,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 					this.allTeudotNewRoutes = res.recordset;
 
-					this.agentsToFilter = [...new Set(this.allTeudotNewRoutes.map(teuda => teuda.User_Name))];
+					this.agentsToFilter = [...new Set(this.allTeudotNewRoutes.map(teuda => teuda.MelaketName))];
 					this.statusesToFilter = [...new Set(this.allTeudotNewRoutes.map(teuda => teuda.LikutStatus))];
 
 					console.log(res);
@@ -488,7 +488,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 		const values = Object.values(this.allTeudotNewRoutesObject$.value).map(teudot => {
 			const innerValues = teudot[0];
-			const { Client_Id, LikutStatus, Client_Name, LikutDate, User_Name, TeudaNum, TotalLines, TeudaCreateDate, TeudaSupplyDate, QuantitiesMatch } = innerValues;
+			const { Client_Id, LikutStatus, Client_Name, LikutDate, MelaketName: User_Name, TeudaNum, TotalLines, TeudaCreateDate, TeudaSupplyDate, QuantitiesMatch } = innerValues;
 
 			agentsSet.add(User_Name);
 			statusesSet.add(LikutStatus);
