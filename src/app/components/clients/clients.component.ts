@@ -3491,6 +3491,23 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						});
 				});
 			}
+			if (this._ss.CustomerInformation.ConcentratedProducts === '1') {
+				this.Status = 'מעדכן מוצרים מרכזים';
+				await new Promise<void>(resolve => {
+					this._ss
+						.getConcentrateProducts()
+						.pipe(catchError(() => throwError(() => resolve())))
+						.subscribe({
+							next: res => {
+								if (res !== 'ConnectionError' && res !== 'RequestError') {
+									localStorage.setItem('Concentrate', compress(JSON.stringify(res.recordset)));
+								}
+
+								resolve();
+							},
+						});
+				});
+			}
 
 			if (this._receipts.sendAllOpenReceiptsOnMorningDBUpdate) {
 				this.Status = 'שולח קבלות פתוחות';

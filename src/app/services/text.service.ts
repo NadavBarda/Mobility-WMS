@@ -77,7 +77,7 @@ export class TextService {
 		processSuccessful: ['בוצע בהצלחה!', 'משימה עודכנה בהצלחה'],
 		homepage: 'דף הבית',
 		deliveryLine: 'קו חלוקה',
-		zeroQuantity: 'אחד הפריטים בכמות 0, האם אתם בטוחים שתרצו להמשיך?',
+		mismatchedQuantityErrorMessage: 'הכמויות לא תואמות באחד מן הפריטים, האם אתם בטוחים שתרצו להמשיך?',
 	};
 
 	updateTextStore(input: Partial<typeof this.store>) {

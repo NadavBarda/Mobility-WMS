@@ -1,12 +1,12 @@
-export interface TotalAgentPerDay {
+export type TotalAgentPerDay = {
 	ag: string;
 	agn: string;
 	sum1: number;
 	td: string;
 	cm: number;
-}
+};
 
-export interface TeudaFromAllTeudot {
+export type TeudaFromAllTeudot = {
 	TeudaNum: string;
 	TeudaType: number;
 	Client_Id: string;
@@ -64,9 +64,9 @@ export interface TeudaFromAllTeudot {
 	Latitude: string;
 	Longitude: string;
 	ItemPack: number;
-}
+};
 
-export interface TDataOneStringTeuda {
+export type TDataOneStringTeuda = {
 	DATAString: string;
 	TeudaNum: string;
 	TeudaType: number;
@@ -80,9 +80,9 @@ export interface TDataOneStringTeuda {
 	Company: number;
 	TeudaNewNum: string;
 	TruckNum: string;
-}
+};
 
-export interface SeeOneHov {
+export type SeeOneHov = {
 	AgentId: string;
 	DocCustCode: string;
 	DocDocNum: string;
@@ -106,9 +106,9 @@ export interface SeeOneHov {
 	Company: number;
 	DocTypeName: string;
 	Client_Name: string;
-}
+};
 
-export interface GetAllPrices {
+export type GetAllPrices = {
 	IC: string;
 	qt: number;
 	ClientId: string;
@@ -141,9 +141,9 @@ export interface GetAllPrices {
 	NetPrice: number;
 	DocNetPrice: number;
 	DocCreateDateDisplay: string;
-}
+};
 
-export interface AgentGoals {
+export type AgentGoals = {
 	AgentCode: string;
 	AgentName: string;
 	Year: string;
@@ -152,16 +152,16 @@ export interface AgentGoals {
 	Yaad2: null | number;
 	Tot: number;
 	Ltot: number;
-}
+};
 
-export interface AdminAgentsSalesSecond {
+export type AdminAgentsSalesSecond = {
 	ag: string;
 	YY: number;
 	tot: number;
 	ltot: number;
 	ahuz: number;
 	cm: number;
-}
+};
 
 export interface AdminAgentsSalesThird extends AdminAgentsSalesSecond {
 	mm: number;
@@ -190,7 +190,7 @@ export type BanksList = {
 	Branch_Code: number;
 };
 
-export interface HovotHeaders {
+export type HovotHeaders = {
 	AgentId: string;
 	DebtCustCode: string;
 	DebtDocNum: string;
@@ -203,4 +203,11 @@ export interface HovotHeaders {
 	DebtColor: string;
 	Company: number;
 	DocTypeName?: any;
-}
+};
+
+export type ProductCommentSelect = {
+	itm: string;
+	rem: string;
+	cm: number;
+	ag: string;
+};

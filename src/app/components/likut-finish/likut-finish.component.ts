@@ -83,7 +83,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	LoadID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
 
-	isZeroQuantityPopupOpen$ = new BehaviorSubject(false);
+	isMismatchedQuantityPopupOpen$ = new BehaviorSubject(false);
 
 	async ngOnInit() {
 		// if (!this._likut.likutOpened?.length ) {
@@ -189,12 +189,12 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	}
 
 	sendLikutNewRoutes() {
-		if (!this.checkIfAnyQuantityZero('likut')) {
-			this.isZeroQuantityPopupOpen$.next(true);
+		if (!this.checkIfAnyQuantityIsMismatched('likut')) {
+			this.isMismatchedQuantityPopupOpen$.next(true);
 			return;
 		}
 
-		this.isZeroQuantityPopupOpen$.next(false);
+		this.isMismatchedQuantityPopupOpen$.next(false);
 
 		this.isSendingOrder = true;
 		const { name, remarks } = this.form.value;
@@ -255,17 +255,17 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		});
 	}
 
-	checkIfAnyQuantityZero(mode: 'likut' | 'truck-loading'): boolean {
-		if (this.isZeroQuantityPopupOpen$.value) return true;
+	checkIfAnyQuantityIsMismatched(mode: 'likut' | 'truck-loading'): boolean {
+		if (this.isMismatchedQuantityPopupOpen$.value) return true;
 		if (mode === 'likut') {
 			if (this.worksInSinglesQuantity) {
-				const singles = this._likut.likutOpenedNewRoutesState.sub.some(sub => sub.LikutQty < 1);
-				if (!singles) return singles;
+				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutQty || 0) !== sub.TeudaQuantity);
+				if (isOneSubQuantityNotEqual) return false;
 			}
 
 			if (this.worksInPackQuantity) {
-				const packs = this._likut.likutOpenedNewRoutesState.sub.some(sub => sub.LikutPackQty < 1);
-				if (!packs) return packs;
+				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutPackQty || 0) !== sub.TeudaPackQuantity);
+				if (isOneSubQuantityNotEqual) return false;
 			}
 			return true;
 		}

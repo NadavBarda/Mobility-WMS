@@ -50,7 +50,7 @@
 						<form [formGroup]="form" (keyup)="SearchProducts()">
 							<input
 								class="header__search-input"
-								[type]="form.controls['SearchOptions'].value | determineInputType"
+								[type]="form.controls.SearchOptions.value | determineInputType"
 								[placeholder]="ChoosenSection"
 								formControlName="ProductSearch"
 								style="text-align: center; font-size: 17px; font-weight: 600"
@@ -75,7 +75,7 @@
 						<form [formGroup]="form" (keyup.enter)="SearchProducts()">
 							<input
 								class="header__search-input"
-								[type]="form.controls['SearchOptions'].value | determineInputType"
+								[type]="form.controls.SearchOptions.value | determineInputType"
 								[placeholder]="ChoosenSection"
 								formControlName="ProductSearch"
 								style="text-align: center; font-size: 17px; font-weight: 600"
@@ -694,7 +694,7 @@
 											</div>
 										</div>
 										<div class="order-product__item-present-block order-product__item-present-block_big" style="font-size: 16px; font-weight: 600" *ngIf="ShowExtraHearot">
-											<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
+											<div class="order-product__item-present-block-input order-product__item-present-block-input_big" *ngIf="CommentsProductChoose.length">
 												<span>בחר הערה: </span>
 												<form [formGroup]="form" (change)="HearaProduct(ap)">
 													<select formControlName="HearaForProduct" style="height: 20px">
@@ -791,7 +791,9 @@
 												</div>
 												<div class="product-detail__item-more-block-row row">
 													<div class="product-detail__item-more-block-title">מחלקה</div>
-													<div class="product-detail__item-more-block-text">{{ ap.IGC + (ap.IGC && groupNamesDictionary[ap.IGC] ? ' - ' + groupNamesDictionary[ap.IGC].GroupName : '') }}</div>
+													<div class="product-detail__item-more-block-text">
+														{{ ap.IGC + (ap.IGC && groupNamesDictionary[ap.IGC] ? ' - ' + groupNamesDictionary[ap.IGC].GroupName : '') }}
+													</div>
 												</div>
 												<div class="product-detail__item-more-block-row row">
 													<div class="product-detail__item-more-block-title">שם סינון</div>
@@ -1179,7 +1181,7 @@
 											</div>
 										</div>
 										<div class="order-product__item-present-block order-product__item-present-block_big" style="font-size: 16px; font-weight: 600" *ngIf="ShowExtraHearot">
-											<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
+											<div class="order-product__item-present-block-input order-product__item-present-block-input_big" *ngIf="CommentsProductChoose.length">
 												<span>בחר הערה: </span>
 												<form [formGroup]="form" (change)="HearaProduct(ap)">
 													<select formControlName="HearaForProduct" style="height: 20px">
@@ -1650,7 +1652,7 @@
 							<div
 								*ngIf="SeeImages === 0"
 								class="order-product__item-info-count-image image"
-								(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
+								(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
 								style="height: 300px; max-width: 90%; margin: auto; display: flex; justify-content: center"
 							>
 								<img
@@ -1666,7 +1668,7 @@
 							<div
 								*ngIf="SeeImages === 1"
 								class="order-product__item-info-count-image image"
-								(click)="MoveToProductCard(product.ProductId, 0)"
+								(click)="MoveToProductCard(product, 0)"
 								style="height: 300px; max-width: 245px; margin: auto; display: flex; justify-content: center"
 							>
 								<img src="/assets/images/logo.svg" class="ItemPic" appFallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
@@ -1725,7 +1727,7 @@
 
 										<div
 											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
+											(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
 											[ngClass]="{ active: product.TeudaPackQuantity }"
 											style="font-weight: 700; font-size: 20px"
@@ -1782,7 +1784,7 @@
 
 										<div
 											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
+											(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
 											*ngIf="product.qt === 0 || product.qt === 3"
 											[ngClass]="{ active: product.TeudaQuantity }"
 											style="font-weight: 700; font-size: 20px"
@@ -1982,7 +1984,7 @@
 							<div
 								*ngIf="SeeImages === 0"
 								class="order-product__item-info-count-image image"
-								(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
+								(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
 								style="height: 300px; max-width: 245px; margin: auto; display: flex; justify-content: center"
 							>
 								<img
@@ -1998,7 +2000,7 @@
 							<div
 								*ngIf="SeeImages === 1"
 								class="order-product__item-info-count-image image"
-								(click)="MoveToProductCard(product.ProductId, 0)"
+								(click)="MoveToProductCard(product, 0)"
 								style="height: 300px; max-width: 245px; margin: auto; display: flex; justify-content: center"
 							>
 								<img src="/assets/images/logo.svg" class="ItemPic" appFallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
@@ -2056,7 +2058,7 @@
 
 										<div
 											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
+											(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
 											[ngClass]="{ active: product.TeudaPackQuantity }"
 											style="font-weight: 700; font-size: 20px"
@@ -2113,7 +2115,7 @@
 
 										<div
 											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
+											(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
 											*ngIf="product.qt === 0 || product.qt === 3"
 											[ngClass]="{ active: product.TeudaQuantity }"
 											style="font-weight: 700; font-size: 20px"
@@ -2314,7 +2316,7 @@
 								<div
 									*ngIf="SeeImages === 0"
 									class="order-product__item-info-count-image image"
-									(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
+									(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
 									appSetCardStyle
 									size="med"
 								>
@@ -2327,7 +2329,7 @@
 										style="height: 100%; object-fit: contain; margin: auto"
 									/>
 								</div>
-								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product.ProductId, 0)" appSetCardStyle size="med">
+								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product, 0)" appSetCardStyle size="med">
 									<img src="/assets/images/logo.svg" class="ItemPic" appFallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 								</div>
 								<div
@@ -2492,7 +2494,7 @@
 											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="ArizotPlus(product)"></button>
 											<div
 												class="order-product__item-info-count-input"
-												(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
+												(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
 												*ngIf="product.qt === 0 || product.qt === 2"
 												[ngClass]="{ active: product.TeudaPackQuantity }"
 												style="font-weight: 700; font-size: 20px"
@@ -2511,7 +2513,7 @@
 											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
 											<div
 												class="order-product__item-info-count-input"
-												(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
+												(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
 												*ngIf="product.qt === 0 || product.qt === 3"
 												[ngClass]="{ active: product.TeudaQuantity }"
 												style="font-weight: 700; font-size: 20px"
@@ -2717,7 +2719,7 @@
 								<div
 									*ngIf="SeeImages === 0"
 									class="order-product__item-info-count-image image"
-									(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
+									(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
 									appSetCardStyle
 									size="small"
 									type="image"
@@ -2731,7 +2733,7 @@
 										style="height: 100%; object-fit: contain; margin: auto"
 									/>
 								</div>
-								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product.ProductId, 0)" appSetCardStyle size="small" type="image">
+								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product, 0)" appSetCardStyle size="small" type="image">
 									<img src="/assets/images/logo.svg" class="ItemPic" appFallbackSrc crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 								</div>
 								<div
@@ -2828,7 +2830,7 @@
 												<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
 												<div
 													class="order-product__item-info-count-input"
-													(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
+													(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
 													*ngIf="product.qt === 0 || product.qt === 3"
 													[ngClass]="{ active: product.TeudaQuantity }"
 													style="font-weight: 700; font-size: 20px"
@@ -2954,7 +2956,7 @@
 								<div
 									*ngIf="SeeImages === 0"
 									class="order-product__item-info-count-image image"
-									(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
+									(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
 									appSetCardStyle
 									size="small"
 									type="image"
@@ -2968,7 +2970,7 @@
 										style="height: 100%; object-fit: contain; margin: auto"
 									/>
 								</div>
-								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product.ProductId, 0)" appSetCardStyle size="small" type="image">
+								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product, 0)" appSetCardStyle size="small" type="image">
 									<img src="/assets/images/logo.svg" class="ItemPic" crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 								</div>
 								<div
@@ -3113,7 +3115,7 @@
 								>
 									{{ product.RE }}
 								</div>
-								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" (click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)">
+								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" (click)="picname = product.ItemPicName; MoveToProductCard(product, 0)">
 									{{ product.Product_Name }}
 								</h2>
 								<div style="position: relative; top: 10px; width: 99%; margin: auto">
@@ -3256,7 +3258,7 @@
 								style="height: 50px; font-size: 17px"
 								[ngStyle]="{ margin: _ss.CustomerInformation.HasSpecials === '1' ? '28px 0 0 0' : null }"
 								*ngIf="_ss.CustomerInformation.ShowInlineProduct !== '2'; else alternativeInlineBlock"
-								(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
+								(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
 							>
 								{{
 									!product.SpecialID
@@ -3287,7 +3289,7 @@
 										<img
 											src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
 											class="ItemPic"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
+											(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
 											appFallbackSrc
 											alt="photo"
 											crossorigin
@@ -3369,7 +3371,7 @@
 
 										<div
 											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
+											(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
 											[ngClass]="{ active: product.TeudaPackQuantity }"
 											style="font-weight: 600; font-size: 18px"
@@ -3395,7 +3397,7 @@
 									></app-stock-flag>
 								</div>
 
-								<div class="order-product__item-info-count" (click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)" style="display: flex; justify-content: center">
+								<div class="order-product__item-info-count" (click)="picname = product.ItemPicName; MoveToProductCard(product, 0)" style="display: flex; justify-content: center">
 									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="height: 100px; margin: auto; display: flex; justify-content: center">
 										<img
 											src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
@@ -3426,7 +3428,7 @@
 
 											<div
 												class="order-product__item-info-count-input"
-												(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
+												(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
 												*ngIf="product.qt === 0 || product.qt === 3"
 												[ngClass]="{ active: product.TeudaQuantity }"
 												style="font-weight: 600; font-size: 18px"
@@ -3644,7 +3646,7 @@
 								class="order-product__item-title"
 								style="height: 50px; font-size: 17px"
 								[ngStyle]="{ margin: _ss.CustomerInformation.HasSpecials === '1' ? '28px 0 0 0' : null }"
-								(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)"
+								(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
 							>
 								{{ product.Product_Name }}
 								<div
@@ -3708,7 +3710,7 @@
 
 										<div
 											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
+											(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
 											[ngClass]="{ active: product.TeudaPackQuantity }"
 											style="font-weight: 600; font-size: 18px"
@@ -3746,7 +3748,7 @@
 
 											<div
 												class="order-product__item-info-count-input"
-												(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
+												(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
 												*ngIf="product.qt === 0 || product.qt === 3"
 												[ngClass]="{ active: product.TeudaQuantity }"
 												style="font-weight: 600; font-size: 18px"
@@ -4069,7 +4071,7 @@
 
 										<div
 											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 2)"
+											(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
 											[ngClass]="{ active: product.TeudaPackQuantity }"
 											style="font-weight: 700; font-size: 20px"
@@ -4083,7 +4085,7 @@
 									</div>
 								</div>
 
-								<div class="order-product__item-info-count order-product__item-info-count_image" (click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 0)">
+								<div class="order-product__item-info-count order-product__item-info-count_image" (click)="picname = product.ItemPicName; MoveToProductCard(product, 0)">
 									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="height: 100px; width: 100px; margin: auto; display: flex; justify-content: center">
 										<img
 											src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
@@ -4112,7 +4114,7 @@
 
 											<div
 												class="order-product__item-info-count-input"
-												(click)="picname = product.ItemPicName; MoveToProductCard(product.ProductId, 1)"
+												(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
 												*ngIf="product.qt === 0 || product.qt === 3"
 												[ngClass]="{ active: product.TeudaQuantity }"
 												style="font-weight: 700; font-size: 20px"
@@ -4490,12 +4492,7 @@
 			<div class="order-popup__header-search">
 				<form [formGroup]="form" (keyup)="SearchSection()" style="position: relative">
 					<button class="header__clear-icon" style="right: 8px" (click)="SectionSearchClear()"></button>
-					<input
-						type="text"
-						class="order-popup__header-input"
-						[placeholder]="form.controls['SectionSearch'].value ? form.controls['SectionSearch'].value : 'חפש שם או קוד'"
-						formControlName="SectionSearch"
-					/>
+					<input type="text" class="order-popup__header-input" [placeholder]="form.controls.SectionSearch.value || 'חפש שם או קוד'" formControlName="SectionSearch" />
 				</form>
 			</div>
 
@@ -4873,6 +4870,58 @@
 
 				<div class="product-detail-add__popup-row">
 					<button class="product-detail-add__popup-button" (click)="shouldStockPopupShow = false">חזור</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="popup" *ngIf="isConcentratedProductPopupShowing$ | async" style="z-index: 553">
+	<div class="overlay"></div>
+	<div class="product-detail-add__popup popup__content" style="height: 94vh; width: 95vw">
+		<div
+			class="popup__close popup__close_red"
+			(click)="isConcentratedProductPopupShowing$.next(false)"
+		></div>
+		<div class="product-detail__wrapper">
+			<div class="product-detail__item">
+				<div class="product-detail-add__popup-row">
+					<div class="header__search header__search_small">
+						<form [formGroup]="form" (keyup)="SearchProducts()">
+							<input
+								class="header__search-input"
+								[type]="form.controls.SearchOptions.value | determineInputType"
+								[placeholder]="ChoosenSection"
+								formControlName="ProductSearch"
+								style="text-align: center; font-size: 17px; font-weight: 600"
+								dir="rtl"
+								id="productsearch"
+								autocomplete="off"
+							/>
+						</form>
+						<button class="header__clear-icon header__barcode-icon" (click)="handleBarcodePopupOpen()"></button>
+						<button class="header__clear-icon" (click)="SearchClear()"></button>
+						<span class="search-info"> מציג ({{ AllProducts.length }}) מוצרים</span>
+					</div>
+				</div>
+
+				<table style="text-align: center; width: 99%; margin: auto">
+					<tr>
+						<th>מחסן</th>
+						<th>מלאי</th>
+						<!-- <th>זמין</th>
+						<th>אצווה</th> -->
+					</tr>
+					<tr *ngFor="let product of concentratedProductsUnderMain$ | async">
+						<td>{{ product.ProductId }}</td>
+						<td>{{ product.Stock | number : '1.0-2' : 'en-US' }}</td>
+						<!-- <td>{{ stock.StockOpen | number : '1.0-2' : 'en-US' }}</td>
+						<td>{{ stock.StockBatch }}</td> -->
+					</tr>
+				</table>
+
+				<div class="product-detail-add__popup-row">
+					<button class="product-detail-add__popup-button" (click)="isConcentratedProductPopupShowing$.next(false)">חזור</button>
 				</div>
 			</div>
 		</div>

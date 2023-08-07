@@ -23,7 +23,7 @@ export class ExcelButtonComponent implements OnInit {
 			return;
 		}
 
-		this.downloadExcel;
+		this.downloadExcel();
 	}
 
 	downloadExcel() {

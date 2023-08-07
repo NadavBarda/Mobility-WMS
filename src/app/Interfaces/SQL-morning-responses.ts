@@ -27,6 +27,7 @@ type Product = {
 	PKD: number;
 	CPP: number;
 	NetPrice: number;
+	IsMainProduct?: 0 | 1;
 };
 
 export interface GetAllPricesAll {
@@ -201,3 +202,12 @@ export interface ProductGroups {
 	GroupName: string;
 	company: number;
 }
+
+export type ConcentratedProducts = {
+	AgentID: string;
+	company: number;
+	MainProductID: string;
+	ProductID: string;
+	ItemColor: string;
+	ItemSize: string;
+};

@@ -4,13 +4,13 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject } from 'rxjs';
+import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith } from 'rxjs';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
 import { AllOrder, AllOrderOverwrites, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
-import { AllProducts, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllProducts, ConcentratedProducts, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
@@ -22,6 +22,7 @@ import { AlertService } from 'src/app/services/alert.service';
 import { environment } from 'src/environments/environment';
 import { ProductInfoDialogComponent } from './product-info-dialog.component';
 import { TextService } from 'src/app/services/text.service';
+import { ProductCommentSelect } from 'src/app/Interfaces/SQL-reports-responses';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 @Component({
@@ -60,6 +61,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		SearchOptions: [<ReturnType<typeof this.returnSearchOptionInitialSelected> | 'ItemExtra1'>this.returnSearchOptionInitialSelected(), Validators.required],
 		NewProductAddPriceAhuz: [<string | number | null>'', Validators.required],
 		ItemPackInput: [<string | number | null>'', Validators.required],
+	});
+
+	concentratedProductsForm = this._fb.nonNullable.group({
+		concentratedProductsSearch: [''],
+		concentratedProductsItemSize: [<string[]>[]],
+		concentratedProductsItemColor: [<string[]>[]],
 	});
 	AllProductsSearch = [];
 	AllProducts = [];
@@ -187,6 +194,42 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	canSeePrices = true;
 
+	concentratedProducts: Record<string, ConcentratedProducts[]> = {};
+	concentratedProductsFilters: { ItemColor: Record<string, Set<string>>; ItemSize: Record<string, Set<string>> } = {
+		ItemColor: {},
+		ItemSize: {},
+	};
+	isConcentratedProductPopupShowing$ = new BehaviorSubject(false);
+	concentratedProductsUnderMain$ = new BehaviorSubject<(AllProducts & ConcentratedProducts)[]>([]);
+	concentratedProductsShown$ = this.concentratedProductsForm.controls.concentratedProductsSearch.valueChanges.pipe(
+		map(searchValue => {
+			let allProducts = this.concentratedProductsUnderMain$.value;
+			if (searchValue) {
+				allProducts = allProducts.filter(prod => (prod.Product_Name as string).indexOf(searchValue) > -1);
+			}
+
+			if (this.concentratedProductsForm.controls.concentratedProductsItemSize.value.length) {
+				let array: string[] = [];
+				for (const filter of this.concentratedProductsForm.controls.concentratedProductsItemSize.value) {
+					array = array.concat([...this.concentratedProductsFilters.ItemSize[filter]]);
+				}
+				const productSet = new Set(array);
+				allProducts = allProducts.filter(prod => productSet.has(prod.ProductId));
+			}
+
+			if (this.concentratedProductsForm.controls.concentratedProductsItemColor.value.length) {
+				let array: string[] = [];
+				for (const filter of this.concentratedProductsForm.controls.concentratedProductsItemColor.value) {
+					array = array.concat([...this.concentratedProductsFilters.ItemColor[filter]]);
+				}
+				const productSet = new Set(array);
+				allProducts = allProducts.filter(prod => productSet.has(prod.ProductId));
+			}
+
+			return allProducts;
+		}),
+	);
+
 	searchOptions = [
 		{ value: '', text: 'הכל' },
 		{ value: 'Name', text: 'שם' },
@@ -305,7 +348,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.SeeImagesGeneral = 1;
 		}
 
-		if (this._ss.CustomerInformation.CustChangeCss2 === '1') {
+		if (this._ss.CustomerInformation.CustChangeCss2 === '1' || this._ss.CustomerInformation.CustChangeCss2 === '2') {
 			this.ShowExtraHearot = true;
 		}
 
@@ -422,6 +465,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this._alert.handleAlertLogic(MsgType.enterProducts.msgType);
+
+		if (!this._ss.allConcentratedProducts.length && this._ss.CustomerInformation.ConcentratedProducts === '1') {
+			const concentrated = localStorage.getItem('Concentrate');
+
+			if (concentrated) {
+				const parsed = JSON.parse(decompress(concentrated));
+				this._ss.allConcentratedProducts = parsed;
+				console.log({ parsed });
+			}
+		}
 
 		if (!this._ss.allGroupDiscounts.length) {
 			const fromLS = localStorage.getItem('allGroupDiscounts');
@@ -709,7 +762,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							// Order of products is important
 							const map = new Map();
 
-							const prodMapObj = this.AllProductsSearch.reduce((prev, curr) => {
+							const prodMapObj: Map<string, any> = this.AllProductsSearch.reduce((prev, curr) => {
 								prev.set(curr.ProductId, curr);
 								return prev;
 							}, map);
@@ -3023,10 +3076,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	indexClose = null;
 
 	CloseopenSelect(index: number) {
-		this.form.controls['ChangeDiscount'].reset();
-		this.form.controls['ChangePrice'].reset();
-		this.form.controls['Bonus'].reset();
-		this.form.controls['HearaForProduct'].reset();
+		this.form.controls.ChangeDiscount.reset();
+		this.form.controls.ChangePrice.reset();
+		this.form.controls.Bonus.reset();
+		this.form.controls.HearaForProduct.reset();
 
 		this.show[index] = false;
 	}
@@ -5002,11 +5055,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		return orderToPush;
 	}
 
-	CommentsProductChoose;
+	CommentsProductChoose: ProductCommentSelect[];
 	NewHearotParitWithClientId;
 
-	MoveToProductCard(ProductId, number) {
-		if (this.isB2BLeasing) return;
+	MoveToProductCard(product: AllProducts, number) {
+		const { ProductId } = product;
+		if (this.isB2BLeasing || !ProductId) return;
+
+		if (product.IsMainProduct) {
+			this.openConcentratedProductPopup(product);
+			return;
+		}
 
 		if (this.isCatalogAgent) number = null;
 
@@ -5098,14 +5157,37 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.profitNumber = profit.DataLineStr;
 				}
 
-				if (this._ss.CustomerInformation.CustChangeCss2 === '1') {
+				if (this._ss.CustomerInformation.CustChangeCss2 === '1' || this._ss.CustomerInformation.CustChangeCss2 === '2') {
 					this._ss.GetHearotPerProductClick(ProductId).subscribe(res => {
-						this.CommentsProductChoose = res;
-						this.CommentsProductChoose = this.CommentsProductChoose.recordset;
+						if (typeof res === 'string') {
+							return;
+						}
+						this.CommentsProductChoose = res.recordset;
+
+						if (this._ss.CustomerInformation.CustChangeCss2 === '2' && this._ss.DocType === 11) {
+							this.CommentsProductChoose = this.CommentsProductChoose.filter(comment => !comment.rem.includes('החזרה'));
+						}
 					});
 				}
 			});
 		}, 100);
+	}
+
+	openConcentratedProductPopup(product: AllProducts) {
+		const mainID = product.Product_Name;
+
+		const productsRecord: Record<string, AllProducts> = this.AllProductsSearch.reduce((p, c: AllProducts) => {
+			p[c.ProductId] = c;
+			return p;
+		}, {} as Record<string, AllProducts>);
+
+		this.concentratedProductsUnderMain$.next(this.concentratedProducts[mainID].map(concentrated => ({ ...productsRecord[concentrated.ProductID], ...concentrated })));
+
+		console.log(this.concentratedProductsUnderMain$.value);
+
+		this.buildConcentratedProductsFilters();
+
+		this.isConcentratedProductPopupShowing$.next(true);
 	}
 
 	handleCustChangeCssFocusInput(productid: string) {
@@ -5811,10 +5893,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 					this.dialog.openDialogs[0].componentInstance.data.CommentsProduct = this.CommentsProduct;
 
-					if (this._ss.CustomerInformation.CustChangeCss2 === '1') {
+					if (this._ss.CustomerInformation.CustChangeCss2 === '1' || this._ss.CustomerInformation.CustChangeCss2 === '2') {
 						this._ss.GetHearotPerProductClick(product.ProductId).subscribe(res => {
-							this.CommentsProductChoose = res;
-							this.CommentsProductChoose = this.CommentsProductChoose.recordset;
+							if (typeof res === 'string') {
+								return;
+							}
+							this.CommentsProductChoose = res.recordset;
+
+							if (this._ss.CustomerInformation.CustChangeCss2 === '2' && this._ss.DocType === 11) {
+								this.CommentsProductChoose = this.CommentsProductChoose.filter(comment => !comment.rem.includes('החזרה'));
+							}
 						});
 					}
 				},
@@ -5905,6 +5993,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.handleSpecialDoctype();
 		this.handleOnlyInPriceListParameter();
 		this.handleSortWhenEnter();
+		this.handleBuildConcentratedProductsList();
 
 		if (this._ss.CustomerInformation.HasSpecials === '1') {
 			await this.handleGetSpecials();
@@ -6053,6 +6142,37 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (byDate?.length) {
 			this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate.filter(prd => priceListSet.has(prd.ProductId));
+		}
+	}
+
+	handleBuildConcentratedProductsList() {
+		if (!this._ss.allConcentratedProducts.length) return;
+
+		// const productsSet = new Set(this.AllProductsSearch.map(prod => prod.ProductId));
+		// let counter = 0;
+
+		this.concentratedProducts = this._ss.allConcentratedProducts.reduce((p, c) => {
+			// if (!productsSet.has(c.ProductID)) {
+			// 	counter++;
+			// 	return p;
+			// }
+			p[c.MainProductID] ||= [];
+			p[c.MainProductID].push(c);
+
+			return p;
+		}, {} as Record<string, ConcentratedProducts[]>);
+	}
+
+	buildConcentratedProductsFilters() {
+		this.concentratedProductsFilters.ItemColor = {};
+		this.concentratedProductsFilters.ItemSize = {};
+
+		for (const product of this.concentratedProductsUnderMain$.value) {
+			this.concentratedProductsFilters.ItemColor[product.ItemColor] ||= new Set();
+			this.concentratedProductsFilters.ItemColor[product.ItemColor].add(product.ProductID);
+
+			this.concentratedProductsFilters.ItemSize[product.ItemSize] ||= new Set();
+			this.concentratedProductsFilters.ItemSize[product.ItemSize].add(product.ProductID);
 		}
 	}
 
