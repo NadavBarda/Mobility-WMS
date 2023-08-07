@@ -67,14 +67,16 @@
 						</tr>
 						<tr
 							*ngFor="let pte of openedLikut.sub"
-							[ngStyle]="{ background: (showQuantity && pte.TeudaQuantity !== pte.LikutQty) || (showPackQuantity && pte.TeudaPackQuantity !== pte.LikutPackQty) ? '#ffb6b6' : null }"
+							[ngStyle]="{
+								background: !isNoStatus && ((showQuantity && pte.TeudaQuantity !== pte.LikutQty) || (showPackQuantity && pte.TeudaPackQuantity !== pte.LikutPackQty)) ? '#ffb6b6' : null
+							}"
 						>
 							<td>{{ pte.ProductName }}</td>
 							<td>{{ pte.ProductId }}</td>
 							<td *ngIf="showQuantity">{{ pte.TeudaQuantity }}</td>
-							<td *ngIf="showQuantity" [ngStyle]="{ color: showQuantity && pte.TeudaQuantity !== pte.LikutQty ? 'red' : null }">{{ pte.LikutQty }}</td>
+							<td *ngIf="showQuantity" [ngStyle]="{ color: !isNoStatus && showQuantity && pte.TeudaQuantity !== pte.LikutQty ? 'red' : null }">{{ pte.LikutQty }}</td>
 							<td *ngIf="showPackQuantity">{{ pte.TeudaPackQuantity }}</td>
-							<td *ngIf="showPackQuantity" [ngStyle]="{ color: showPackQuantity && pte.TeudaPackQuantity !== pte.LikutPackQty ? 'red' : null }">{{ pte.LikutPackQty }}</td>
+							<td *ngIf="showPackQuantity" [ngStyle]="{ color: !isNoStatus && showPackQuantity && pte.TeudaPackQuantity !== pte.LikutPackQty ? 'red' : null }">{{ pte.LikutPackQty }}</td>
 							<td>{{ openedLikut.main.LikutExtra1 || pte.TeudaItemRemark }}</td>
 						</tr>
 					</table>
@@ -177,7 +179,7 @@
 									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 1) + ')' }">
 										<tr
 											*ngFor="let t of teudotDisplayNewRoute$ | async; let index = index"
-											[ngStyle]="{ 'box-shadow': !t.areAllQuantitiesCollected && !isAssignmentOfLikut ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"
+											[ngStyle]="{ 'box-shadow': !t.areAllQuantitiesCollected && !isAssignmentOfLikut && !isNoStatus ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"
 										>
 											<td class="report-table__table-body-name-clickable" style="color: #38d88b; width: 60px" (click)="handleGetLikutDetails(t)">
 												{{ t.TeudaNum }}

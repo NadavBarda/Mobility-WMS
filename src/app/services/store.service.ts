@@ -28,6 +28,7 @@ import {
 	ProductGroups,
 	GetAllPricesAll,
 	AllClients,
+	ConcentratedProducts,
 } from '../Interfaces/SQL-morning-responses';
 import { SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
 import { CustomerInformationMobility } from '../Interfaces/customer-information-mobility';
@@ -42,6 +43,7 @@ import {
 	AgentGoals,
 	BIReports,
 	GetAllPrices,
+	ProductCommentSelect,
 	SeeOneHov,
 	TDataOneStringTeuda,
 	TeudaFromAllTeudot,
@@ -113,7 +115,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V638.9';
+	VersionNumber = 'V639';
 
 	SaveTeudotDohot = null;
 
@@ -226,6 +228,8 @@ export class StoreService {
 	whatsappNumber$ = new BehaviorSubject<string | undefined>(this.CustomerInformation?.WhatsappB2BL);
 
 	biUserAvailableReports = [];
+
+	allConcentratedProducts: ConcentratedProducts[] = [];
 
 	// use instead of sending query on back from client-hovot
 	copyOfAllClientsFromDohotLekohotHovotAdmin;
@@ -485,6 +489,11 @@ export class StoreService {
 	}
 	getStockFromStockTable() {
 		return this.get<StockOriginal>('mobil/user/mlay-original');
+	}
+
+	getConcentrateProducts(agent = this.AgentIdConnected) {
+		agent = encodeURIComponent(agent);
+		return this.get(`mobil/product-concentrate/get-all-main-products/${agent}`);
 	}
 	//Get Historya Parit(29) ---> ( היסטוריה פריט)
 
@@ -848,7 +857,7 @@ export class StoreService {
 	GetHearotPerProductClick(ProductId) {
 		ProductId = encodeURIComponent(ProductId);
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/hearotforparit/' + this.OneClientInfo.company + '/' + this.AgentIdConnected + '/' + ProductId);
+		return this.get<ProductCommentSelect>(`mobil/hearotforparit/${this.OneClientInfo.company}/${this.AgentIdConnected}/${ProductId}`);
 	}
 	//headers type dohot for agent (61) ---> (כותרות דוחות לסוכן)
 

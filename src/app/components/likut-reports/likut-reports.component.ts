@@ -535,8 +535,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 								let counter = 0;
 
-								const clientNameWithoutSpaces = teuda.Client_Name.replace(/\s/g, '').toLowerCase(),
-									clientidWitoutSpaces = teuda.Client_Id.replace(/\s/g, '').toLowerCase(),
+								const clientNameWithoutSpaces = (teuda.Client_Name || '').replace(/\s/g, '').toLowerCase(),
+									clientidWitoutSpaces = (teuda.Client_Id || '').replace(/\s/g, '').toLowerCase(),
 									teudaNum = teuda.TeudaNum.toLowerCase();
 
 								if (typeof clientNameWithoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string' && typeof teudaNum === 'string') {

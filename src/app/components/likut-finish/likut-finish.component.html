@@ -118,16 +118,16 @@
 	</div>
 </div>
 
-<div class="popup" *ngIf="isZeroQuantityPopupOpen$ | async">
+<div class="popup" *ngIf="isMismatchedQuantityPopupOpen$ | async">
 	<div class="overlay"></div>
 	<div class="order-cart__popup popup__content">
-		<div class="popup__close" (click)="isZeroQuantityPopupOpen$.next(false)"></div>
+		<div class="popup__close" (click)="isMismatchedQuantityPopupOpen$.next(false)"></div>
 		<div class="order-cart__popup-image image">
 			<img src="/assets/images/basket/cancel-icon.gif" alt="photo" />
 		</div>
-		<h2 class="order-cart__popup-title">{{ _text.store.zeroQuantity }}</h2>
+		<h2 class="order-cart__popup-title">{{ _text.store.mismatchedQuantityErrorMessage }}</h2>
 		<div class="order-cart__popup-block row">
-			<button class="order-cart__popup-button" style="background: var(--invalid-color); color: var(--secondary-color)" (click)="isZeroQuantityPopupOpen$.next(false)">
+			<button class="order-cart__popup-button" style="background: var(--invalid-color); color: var(--secondary-color)" (click)="isMismatchedQuantityPopupOpen$.next(false)">
 				{{ _text.store.declineReturn }}
 			</button>
 			<button class="order-cart__popup-button" (click)="decideWhichMethodToUseForSend()" style="background-color: #38d88b">{{ _text.store.confirmContinue }}</button>

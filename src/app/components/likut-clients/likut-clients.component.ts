@@ -501,7 +501,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 						const isAlreadyOpen = res.recordset.find(task => task.OpenedBy && task.OpenedBy !== '0' && task.OpenedBy !== this._ss.AgentIdConnected);
 
-						if (isAlreadyOpen) {
+						if (isAlreadyOpen && !this.isLocal) {
 							return resolve(false);
 						}
 
@@ -830,7 +830,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const likutSub = await this.getOneTaskFromLikutSub(likutRespose);
 
 			this._likut.likutOpenedNewRoutesState = { task, sub: likutSub };
-			await this.markLikutAsOpened(task);
+			if (!this.isLocal) {
+				await this.markLikutAsOpened(task);
+			}
 
 			this._router.navigate(['likut', 'tasks']);
 		} catch (error) {
