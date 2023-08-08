@@ -7,10 +7,20 @@ import { LoadingService } from '../services/loading.service';
 export class LoadingInterceptor implements HttpInterceptor {
 	constructor(private _loading: LoadingService) {}
 
+	// TODO refactor into opposite - where NOT to open popup, should be shorter
+	private readonly openPopupInThesePaths = ['alert', 'likut', 'truck-loading', 'activ'];
+
 	intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-		if (!location.pathname.includes('alert') && !location.pathname.includes('likut') && !location.pathname.includes('truck-loading')) {
-			return next.handle(request);
+		for (const path of this.openPopupInThesePaths) {
+			if (location.pathname.includes(path)) {
+				return this.handleWithLoadingPopup(request, next);
+			}
 		}
+
+		return next.handle(request);
+	}
+
+	private handleWithLoadingPopup(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
 		this._loading.changeLoadingStatuses({ isLoading: true });
 		return next
 			.handle(request)

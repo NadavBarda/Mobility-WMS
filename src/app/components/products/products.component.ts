@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith } from 'rxjs';
+import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith, combineLatest, shareReplay, merge } from 'rxjs';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -87,7 +87,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	CommentsProduct;
 	Mode;
 	testpop = [];
-	// HelpNumOfTimesProducts = [];
 	stockSortDescending = true;
 	LastBoughtOn = false;
 	OnMivza = false;
@@ -185,8 +184,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	yaadObject = { avg: 0, tot: 0, yaad: 0 };
 
-	// orderProductsMargin = '';
-
 	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
 	reverseProductExtraInfoOrder = this._ss.CustomerInformation.ProductExtraInfoOrder === '1';
 
@@ -195,40 +192,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	canSeePrices = true;
 
 	concentratedProducts: Record<string, ConcentratedProducts[]> = {};
-	concentratedProductsFilters: { ItemColor: Record<string, Set<string>>; ItemSize: Record<string, Set<string>> } = {
+	concentratedProductsFilters: { ItemColor: Record<string, string[]>; allItemColors: string[]; ItemSize: Record<string, string[]>; allItemSizes: string[] } = {
 		ItemColor: {},
 		ItemSize: {},
+		allItemColors: [],
+		allItemSizes: [],
 	};
 	isConcentratedProductPopupShowing$ = new BehaviorSubject(false);
-	concentratedProductsUnderMain$ = new BehaviorSubject<(AllProducts & ConcentratedProducts)[]>([]);
-	concentratedProductsShown$ = this.concentratedProductsForm.controls.concentratedProductsSearch.valueChanges.pipe(
-		map(searchValue => {
-			let allProducts = this.concentratedProductsUnderMain$.value;
-			if (searchValue) {
-				allProducts = allProducts.filter(prod => (prod.Product_Name as string).indexOf(searchValue) > -1);
-			}
-
-			if (this.concentratedProductsForm.controls.concentratedProductsItemSize.value.length) {
-				let array: string[] = [];
-				for (const filter of this.concentratedProductsForm.controls.concentratedProductsItemSize.value) {
-					array = array.concat([...this.concentratedProductsFilters.ItemSize[filter]]);
-				}
-				const productSet = new Set(array);
-				allProducts = allProducts.filter(prod => productSet.has(prod.ProductId));
-			}
-
-			if (this.concentratedProductsForm.controls.concentratedProductsItemColor.value.length) {
-				let array: string[] = [];
-				for (const filter of this.concentratedProductsForm.controls.concentratedProductsItemColor.value) {
-					array = array.concat([...this.concentratedProductsFilters.ItemColor[filter]]);
-				}
-				const productSet = new Set(array);
-				allProducts = allProducts.filter(prod => productSet.has(prod.ProductId));
-			}
-
-			return allProducts;
-		}),
-	);
+	concentratedProductPopupView$ = new BehaviorSubject<'inline' | 'medium'>('inline');
+	concentratedProductsUnderMain$ = new BehaviorSubject<{ product: AllProducts; concentrated: ConcentratedProducts }[]>([]);
+	concentratedProductsShown$: Observable<{ product: AllProducts; concentrated: ConcentratedProducts }[]>;
 
 	searchOptions = [
 		{ value: '', text: 'הכל' },
@@ -258,6 +231,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
 	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 251.99 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	inlineUnder768Size = this.alternativeInlineView ? 150 : 288;
+	inlineConcentratedPopupSize = 257;
+	mediumConcentratedPopupSize = 350;
 	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74 && this._ss.DocType !== 174);
 	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1';
@@ -2832,7 +2807,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	ShowChosenMahlaka(GroupId, GroupName) {
 		this.selectedGroup = { GroupId, GroupName };
 		this.virtualScroll.scrollToIndex(0);
-		const sectionSearchValue = this.form.controls['SectionSearch'].value;
+		const sectionSearchValue = this.form.controls.SectionSearch.value;
 
 		const grp = this.GroupsSearch.find(gs => gs.GroupId === GroupId);
 
@@ -2843,7 +2818,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (this.HasMahlakotMain === 1) {
 			this.FilterGroups(GroupId);
 			this.HasMahlakotMain = 0;
-			this.form.controls['SectionSearch'].reset();
+			this.form.controls.SectionSearch.reset();
 			return;
 		}
 
@@ -2857,9 +2832,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.form.reset();
 
-		this.form.controls['SearchOptions'].reset('');
+		this.form.controls.SearchOptions.reset('');
 
-		this.form.controls['SectionSearch'].setValue(sectionSearchValue);
+		this.form.controls.SectionSearch.setValue(sectionSearchValue);
 
 		if (this.LastBoughtOn === false) {
 			this.SaveSectionSearch = [];
@@ -3514,10 +3489,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	AddedSuccess = false;
 	CloseAddedSuccess() {
 		this.AddedSuccess = false;
-		this.form.controls['NewProductAdd'].reset();
-		this.form.controls['NewProductAddPrice'].reset();
-		this.form.controls['NewProductAddKamot'].reset();
-		this.form.controls['NewProductAddHeara'].reset();
+		this.form.controls.NewProductAdd.reset();
+		this.form.controls.NewProductAddPrice.reset();
+		this.form.controls.NewProductAddKamot.reset();
+		this.form.controls.NewProductAddHeara.reset();
 	}
 
 	AddAhuz = 0;
@@ -3535,13 +3510,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const randomNumber = Math.round(range.min + Math.random() * delta);
 
-		this.AddAhuz = +this.form.controls['NewProductAddPriceAhuz'].value || 0;
+		this.AddAhuz = +this.form.controls.NewProductAddPriceAhuz.value || 0;
 
-		this.AddArizot = +this.form.controls['NewProductAddArizot'].value || 0;
+		this.AddArizot = +this.form.controls.NewProductAddArizot.value || 0;
 
-		this.AddPrice = +this.form.controls['NewProductAddPrice'].value || 0;
+		this.AddPrice = +this.form.controls.NewProductAddPrice.value || 0;
 
-		this.AddKamot = +this.form.controls['NewProductAddKamot'].value || 0;
+		this.AddKamot = +this.form.controls.NewProductAddKamot.value || 0;
 
 		setTimeout(() => {
 			this.PriceAhozTotal = this.AddPrice * this.AddAhuz;
@@ -3550,17 +3525,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			const overwrite = {
 				ProductId: JSON.stringify(randomNumber) + '12345',
-				Product_Name: String(this.form.controls['NewProductAdd'].value || Product_Name),
+				Product_Name: String(this.form.controls.NewProductAdd.value || Product_Name),
 				Price: this.HelpCantChangeAdd,
 				TeudaQuantity: this.AddKamot,
 				TeudaPackQuantity: this.AddArizot,
 				YehidotPrice: this.HelpCantChangeAdd * this.AddKamot,
 				ArizotPrice: this.AddArizot * (ItemPack * this.HelpCantChangeAdd),
-				TeudaItemRemark: this.form.controls['NewProductAddHeara'].value,
+				TeudaItemRemark: this.form.controls.NewProductAddHeara.value,
 				ChangePrice: this.HelpCantChangeAdd,
 				ChangeDiscount: this.AddAhuz,
 				Duplicate: ProductId,
-				PriceInInput: +this.form.controls['NewProductAddPrice'].value,
+				PriceInInput: +this.form.controls.NewProductAddPrice.value,
 			};
 
 			const order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
@@ -3730,11 +3705,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.ChangePriceFunctionAlternative(product);
 			return;
 		}
-		this.form.controls['ChangeDiscount'].reset();
+		this.form.controls.ChangeDiscount.reset();
 
 		const { ShowPrice, Stock, ProductId, Price, ItemPack, MinPrice, BM, BS } = product;
 
-		const changePriceInput = this.form.controls['ChangePrice'];
+		const changePriceInput = this.form.controls.ChangePrice;
 		const changePriceInputValueAsNumber = +changePriceInput.value;
 
 		if (changePriceInputValueAsNumber < 0) {
@@ -3858,12 +3833,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	ChangePriceFunctionAlternative(product: Product2) {
-		this.form.controls['ChangeDiscount'].reset();
-		this.form.controls['ChangeBasePrice'].reset();
+		this.form.controls.ChangeDiscount.reset();
+		this.form.controls.ChangeBasePrice.reset();
 
 		const { ShowPrice, Stock, ProductId, Price, ItemPack, MinPrice, BM, BS, basePrice, basePriceInputted } = product;
 
-		const changePriceInput = this.form.controls['ChangePrice'];
+		const changePriceInput = this.form.controls.ChangePrice;
 		const changePriceInputValueAsNumber = +changePriceInput.value;
 
 		if (+changePriceInput.value < 0) {
@@ -3977,12 +3952,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	changeBasePrice(product: Product2) {
-		this.form.controls['ChangePrice'].reset();
-		this.form.controls['ChangeDiscount'].reset();
+		this.form.controls.ChangePrice.reset();
+		this.form.controls.ChangeDiscount.reset();
 
 		const { ShowPrice, Stock, ProductId, ChangeDiscount, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP, discount } = product;
 
-		const changeBasePriceInput = this.form.controls['ChangeBasePrice'];
+		const changeBasePriceInput = this.form.controls.ChangeBasePrice;
 
 		if (+changeBasePriceInput.value < 0) {
 			changeBasePriceInput.setValue(0);
@@ -4093,7 +4068,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const changeDiscountInput = this.form.controls.ChangeDiscount;
 		const changeDiscountInputValueAsNumber = +changeDiscountInput.value;
 
-		this.form.controls['ChangePrice'].reset();
+		this.form.controls.ChangePrice.reset();
 		if (changeDiscountInputValueAsNumber > 100) {
 			changeDiscountInput.setValue(100);
 		}
@@ -4152,7 +4127,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				// const product = this.AllProducts.find(ob => ob.ProductId === ProductId)
 
 				// if (product) {
-				//   product.ChangeDiscount = product.discount = this.form.controls['ChangeDiscount'].value
+				//   product.ChangeDiscount = product.discount = this.form.controls.ChangeDiscount.value
 				//   product.NetPrice = Price - this.PriceAhoz
 
 				//   product.Price = Price - this.PriceAhoz
@@ -4185,14 +4160,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 
 				order.ChangePrice = Price - PriceAhoz;
-				order.ChangeDiscount = this.form.controls['ChangeDiscount'].value;
+				order.ChangeDiscount = this.form.controls.ChangeDiscount.value;
 				order.Price = Price - PriceAhoz;
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
 		}
 
 		setTimeout(() => {
-			if (this.form.controls['ChangeDiscount'].value === null || this.form.controls['ChangeDiscount'].value === 0) {
+			if (this.form.controls.ChangeDiscount.value === null || this.form.controls.ChangeDiscount.value === 0) {
 				order.IfChangePriceOrDisc = order.IfChangePriceOrDisc === OrderState.changedBothDiscountAndPrice ? OrderState.changedPrice : OrderState.noChangeToProduct;
 
 				order.ChangePrice = 0;
@@ -4218,10 +4193,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	ChangeDiscountFunctionAlternative(product: Product2) {
 		const { Stock, ProductId, Price, ItemPack, MinPrice, BM, BS, ItemExtra5, ShowPrice, basePrice, basePriceInputted } = product;
 
-		this.form.controls['ChangePrice'].reset();
-		this.form.controls['ChangeBasePrice'].reset();
+		this.form.controls.ChangePrice.reset();
+		this.form.controls.ChangeBasePrice.reset();
 
-		const changeDiscountInput = this.form.controls['ChangeDiscount'];
+		const changeDiscountInput = this.form.controls.ChangeDiscount;
 		const changeDiscountInputValueAsNumber = +changeDiscountInput.value;
 
 		if (+changeDiscountInput.value > 100) {
@@ -4446,7 +4421,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.StockAlert = true;
 			} else {
 				const overwrite: AllOrderOverwrites = {
-					TeudaItemRemark: this.form.controls['HearaForProduct'].value || '',
+					TeudaItemRemark: this.form.controls.HearaForProduct.value || '',
 				};
 				if (dontTouchPriceOrDiscount) {
 					overwrite.dontTouchPriceOrDiscount = true;
@@ -4455,7 +4430,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
 			}
 		} else {
-			order.TeudaItemRemark = this.form.controls['HearaForProduct'].value || '';
+			order.TeudaItemRemark = this.form.controls.HearaForProduct.value || '';
 		}
 
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
@@ -4481,7 +4456,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.StockAlert = true;
 			} else {
 				const overwrite: AllOrderOverwrites = {
-					TeudaBonusQuantity: +this.form.controls['Bonus'].value,
+					TeudaBonusQuantity: +this.form.controls.Bonus.value,
 				};
 				if (dontTouchPriceOrDiscount) {
 					overwrite.dontTouchPriceOrDiscount = true;
@@ -4490,7 +4465,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
 			}
 		} else {
-			order.TeudaBonusQuantity = +this.form.controls['Bonus'].value || 0;
+			order.TeudaBonusQuantity = +this.form.controls.Bonus.value || 0;
 		}
 
 		setTimeout(() => {
@@ -4503,8 +4478,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) || SpecialID) return;
 
-		const arizotInput = this.form.controls['Arizot'];
-		const yehidotInput = this.form.controls['Yehidot'];
+		const arizotInput = this.form.controls.Arizot;
+		const yehidotInput = this.form.controls.Yehidot;
 
 		yehidotInput.reset();
 		arizotInput.reset();
@@ -4562,8 +4537,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
 		} else {
-			this.form.controls['Yehidot'].reset();
-			this.form.controls['Arizot'].reset();
+			this.form.controls.Yehidot.reset();
+			this.form.controls.Arizot.reset();
 
 			let productInExistingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
@@ -4619,8 +4594,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	ArizotPlus(product: Product2) {
 		const { Stock, ProductId, Price, ItemPack, qt, BS, SpecialID, dontTouchPriceOrDiscount } = product;
 
-		const arizotInput = this.form.controls['Arizot'];
-		const yehidotInput = this.form.controls['Yehidot'];
+		const arizotInput = this.form.controls.Arizot;
+		const yehidotInput = this.form.controls.Yehidot;
 
 		if (((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) || SpecialID) {
 		} else {
@@ -4683,8 +4658,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) || !order) return;
 
-		this.form.controls['Yehidot'].reset();
-		this.form.controls['Arizot'].reset();
+		this.form.controls.Yehidot.reset();
+		this.form.controls.Arizot.reset();
 
 		if (order.TeudaPackQuantity <= 0) {
 			order.TeudaPackQuantity = 0;
@@ -4768,8 +4743,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
 		} else {
-			const yehidotInput = this.form.controls['Yehidot'];
-			const arizotInput = this.form.controls['Arizot'];
+			const yehidotInput = this.form.controls.Yehidot;
+			const arizotInput = this.form.controls.Arizot;
 
 			if (yehidotInput.value && String(yehidotInput.value)[String(yehidotInput.value).length - 1] === '.') {
 				return;
@@ -4903,8 +4878,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-		const ArizotInput = this.form.controls['Arizot'];
-		const YehidotInput = this.form.controls['Yehidot'];
+		const ArizotInput = this.form.controls.Arizot;
+		const YehidotInput = this.form.controls.Yehidot;
 
 		if (ArizotInput.value && ArizotInput.value[ArizotInput.value.length - 1] === '.') {
 			return;
@@ -5181,12 +5156,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return p;
 		}, {} as Record<string, AllProducts>);
 
-		this.concentratedProductsUnderMain$.next(this.concentratedProducts[mainID].map(concentrated => ({ ...productsRecord[concentrated.ProductID], ...concentrated })));
-
-		console.log(this.concentratedProductsUnderMain$.value);
+		this.concentratedProductsUnderMain$.next(this.concentratedProducts[mainID].map(concentrated => ({ product: productsRecord[concentrated.ProductID], concentrated })));
 
 		this.buildConcentratedProductsFilters();
-
 		this.isConcentratedProductPopupShowing$.next(true);
 	}
 
@@ -5238,7 +5210,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	SearchProducts() {
 		this.virtualScroll.scrollToIndex(0);
 
-		if (this.form.controls['ProductSearch'].value === null) return;
+		if (this.form.controls.ProductSearch.value === null) return;
 
 		this.FormReset();
 
@@ -5269,7 +5241,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		let val: string, val2: string | undefined;
 
-		switch (this.form.controls['SearchOptions'].value) {
+		switch (this.form.controls.SearchOptions.value) {
 			case 'Name':
 				val = 'Product_Name';
 				val2 = 'Product_NameFilterd';
@@ -5498,7 +5470,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	SectionSearchClear() {
 		this.Groups = [...this.GroupsSearch];
-		this.form.controls['SectionSearch'].reset();
+		this.form.controls.SectionSearch.reset();
 	}
 
 	SearchSection() {
@@ -5994,6 +5966,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.handleOnlyInPriceListParameter();
 		this.handleSortWhenEnter();
 		this.handleBuildConcentratedProductsList();
+		this.setupConcentratedProductsFormInteractivity();
 
 		if (this._ss.CustomerInformation.HasSpecials === '1') {
 			await this.handleGetSpecials();
@@ -6145,6 +6118,43 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	setupConcentratedProductsFormInteractivity() {
+		if (!this._ss.allConcentratedProducts.length) return;
+
+		const searchValue$ = this.concentratedProductsForm.controls.concentratedProductsSearch.valueChanges.pipe(startWith(''));
+		const itemSizeValue$ = this.concentratedProductsForm.controls.concentratedProductsItemSize.valueChanges.pipe(startWith([]));
+		const itemColorValue$ = this.concentratedProductsForm.controls.concentratedProductsItemColor.valueChanges.pipe(startWith([]));
+
+		this.concentratedProductsShown$ = combineLatest([this.concentratedProductsUnderMain$, searchValue$, itemSizeValue$, itemColorValue$]).pipe(
+			map(([allProducts, searchValue, itemSizeValues, itemColorValues]) => {
+				let filteredProducts = [...allProducts];
+
+				if (searchValue) {
+					filteredProducts = filteredProducts.filter(prod => (prod.product.Product_Name as string).indexOf(searchValue) > -1);
+				}
+
+				const filterProductIds = (filterValues: string[], filterProperty: string) => {
+					const array: string[] = [];
+					for (const filter of filterValues) {
+						array.push(...this.concentratedProductsFilters[filterProperty][filter]);
+					}
+					const productSet = new Set(array);
+					return filteredProducts.filter(prod => productSet.has(prod.product.ProductId));
+				};
+
+				if (itemSizeValues.length) {
+					filteredProducts = filterProductIds(itemSizeValues, 'ItemSize');
+				}
+
+				if (itemColorValues.length) {
+					filteredProducts = filterProductIds(itemColorValues, 'ItemColor');
+				}
+
+				return filteredProducts;
+			}),
+		);
+	}
+
 	handleBuildConcentratedProductsList() {
 		if (!this._ss.allConcentratedProducts.length) return;
 
@@ -6164,15 +6174,31 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	buildConcentratedProductsFilters() {
+		this.concentratedProductsForm.reset();
+
 		this.concentratedProductsFilters.ItemColor = {};
 		this.concentratedProductsFilters.ItemSize = {};
+		this.concentratedProductsFilters.allItemColors = [];
+		this.concentratedProductsFilters.allItemSizes = [];
+
+		const colorSet: Record<string, Set<string>> = {};
+		const sizeSet: Record<string, Set<string>> = {};
 
 		for (const product of this.concentratedProductsUnderMain$.value) {
-			this.concentratedProductsFilters.ItemColor[product.ItemColor] ||= new Set();
-			this.concentratedProductsFilters.ItemColor[product.ItemColor].add(product.ProductID);
+			colorSet[product.concentrated.ItemColor] ||= new Set();
+			colorSet[product.concentrated.ItemColor].add(product.concentrated.ProductID);
 
-			this.concentratedProductsFilters.ItemSize[product.ItemSize] ||= new Set();
-			this.concentratedProductsFilters.ItemSize[product.ItemSize].add(product.ProductID);
+			sizeSet[product.concentrated.ItemSize] ||= new Set();
+			sizeSet[product.concentrated.ItemSize].add(product.concentrated.ProductID);
+		}
+
+		for (const key in colorSet) {
+			this.concentratedProductsFilters.ItemColor[key] = [...colorSet[key]];
+			this.concentratedProductsFilters.allItemColors.push(key);
+		}
+		for (const key in sizeSet) {
+			this.concentratedProductsFilters.ItemSize[key] = [...sizeSet[key]];
+			this.concentratedProductsFilters.allItemSizes.push(key);
 		}
 	}
 
@@ -6571,8 +6597,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							if (!codes?.length) return;
 
 							for (const barcode of codes) {
-								this.form.controls['ProductSearch'].setValue(barcode.rawValue);
 								this.detectedCode = barcode.rawValue;
+
+								const searchControl = this.isConcentratedProductPopupShowing$.value ? this.concentratedProductsForm.controls.concentratedProductsSearch : this.form.controls.ProductSearch;
+
+								searchControl.setValue(barcode.rawValue);
 							}
 							this.SearchProducts();
 						} catch (error) {
@@ -6583,7 +6612,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					};
 
 					this.intervalID = setInterval(detectCode, 200);
-					console.log('interval set');
 				})
 				.catch(err => {
 					this.supportsVideo = false;
