@@ -5,6 +5,7 @@
 			'main-content_active': _ss.burgerMenu,
 			'main-content_no-scroll': _ss.burgerMenuNoScroll
 		}"
+		[ngStyle]="{ 'z-index': (isConcentratedProductPopupShowing$ | async) && showProductDetailPopup ? 555 : 1 }"
 		(click)="_ss.closeMenu()"
 	>
 		<!-- global markup for header -->
@@ -4878,51 +4879,372 @@
 
 <div class="popup" *ngIf="isConcentratedProductPopupShowing$ | async" style="z-index: 553">
 	<div class="overlay"></div>
-	<div class="product-detail-add__popup popup__content" style="height: 94vh; width: 95vw">
-		<div
-			class="popup__close popup__close_red"
-			(click)="isConcentratedProductPopupShowing$.next(false)"
-		></div>
-		<div class="product-detail__wrapper">
-			<div class="product-detail__item">
-				<div class="product-detail-add__popup-row">
+	<div class="product-detail-add__popup popup__content normal-zoom" style="height: 94vh; width: 95vw; padding: 0">
+		<div class="popup__close popup__close_red" (click)="isConcentratedProductPopupShowing$.next(false)"></div>
+		<div class="product-detail__wrapper product-detail__wrapper-concentrated" style="max-height: initial; height: 100%">
+			<div class="product-detail__item" style="padding: 0; height: 100%">
+				<div class="product-detail-add__popup-row justify-center" style="background: var(--main-color); padding: 1rem 3rem; height: 78px">
 					<div class="header__search header__search_small">
-						<form [formGroup]="form" (keyup)="SearchProducts()">
+						<form [formGroup]="concentratedProductsForm" style="height: 100%">
 							<input
 								class="header__search-input"
-								[type]="form.controls.SearchOptions.value | determineInputType"
-								[placeholder]="ChoosenSection"
-								formControlName="ProductSearch"
-								style="text-align: center; font-size: 17px; font-weight: 600"
+								type="text"
+								[placeholder]="'מוצרים'"
+								formControlName="concentratedProductsSearch"
+								style="text-align: center; font-size: 17px; font-weight: 600; height: 100%"
 								dir="rtl"
 								id="productsearch"
 								autocomplete="off"
 							/>
 						</form>
 						<button class="header__clear-icon header__barcode-icon" (click)="handleBarcodePopupOpen()"></button>
-						<button class="header__clear-icon" (click)="SearchClear()"></button>
-						<span class="search-info"> מציג ({{ AllProducts.length }}) מוצרים</span>
+						<button class="header__clear-icon" (click)="concentratedProductsForm.reset()"></button>
+						<!-- <span class="search-info"> מציג ({{ AllProducts.length }}) מוצרים</span> -->
 					</div>
 				</div>
 
-				<table style="text-align: center; width: 99%; margin: auto">
-					<tr>
-						<th>מחסן</th>
-						<th>מלאי</th>
-						<!-- <th>זמין</th>
-						<th>אצווה</th> -->
-					</tr>
-					<tr *ngFor="let product of concentratedProductsUnderMain$ | async">
-						<td>{{ product.ProductId }}</td>
-						<td>{{ product.Stock | number : '1.0-2' : 'en-US' }}</td>
-						<!-- <td>{{ stock.StockOpen | number : '1.0-2' : 'en-US' }}</td>
-						<td>{{ stock.StockBatch }}</td> -->
-					</tr>
-				</table>
-
-				<div class="product-detail-add__popup-row">
-					<button class="product-detail-add__popup-button" (click)="isConcentratedProductPopupShowing$.next(false)">חזור</button>
+				<div class="order-filters__row row order-filters-popup">
+					<div class="filter-sort__box gap">
+						<form [formGroup]="concentratedProductsForm">
+							<mat-form-field color="primary" appearance="fill" dir="rtl" style="text-align: right">
+								<mat-label>צבע</mat-label>
+								<mat-select multiple formControlName="concentratedProductsItemColor">
+									<mat-option *ngFor="let color of this.concentratedProductsFilters.allItemColors" [value]="color">{{ color }}</mat-option>
+								</mat-select>
+							</mat-form-field>
+						</form>
+						<form [formGroup]="concentratedProductsForm">
+							<mat-form-field appearance="fill" dir="rtl" style="text-align: right">
+								<mat-label>גודל</mat-label>
+								<mat-select multiple formControlName="concentratedProductsItemSize">
+									<mat-option *ngFor="let size of this.concentratedProductsFilters.allItemSizes" [value]="size">{{ size }}</mat-option>
+								</mat-select>
+							</mat-form-field>
+						</form>
+					</div>
+					<div class="filter-sort__row filter-sort__row_view">
+						<div
+							class="filter-sort__row-view-type filter-sort__row-view-type_medium"
+							[ngClass]="{ 'filter-sort__row-view-type_active': (concentratedProductPopupView$ | async) === 'medium' }"
+							(click)="concentratedProductPopupView$.next('medium')"
+						></div>
+						<div
+							class="filter-sort__row-view-type filter-sort__row-view-type_inline"
+							[ngClass]="{ 'filter-sort__row-view-type_active': (concentratedProductPopupView$ | async) === 'inline' }"
+							(click)="concentratedProductPopupView$.next('inline')"
+						></div>
+					</div>
 				</div>
+
+				<ng-container [ngSwitch]="concentratedProductPopupView$ | async">
+					<cdk-virtual-scroll-viewport *ngSwitchCase="'inline'" [itemSize]="inlineConcentratedPopupSize" class="example-viewport example-viewport-popup">
+						<div class="order-product order-product_inline" style="margin-inline: 10px">
+							<div
+								class="flex justify-between order-product__item-concentrated"
+								id="{{ 'product-present-' + i }}"
+								*cdkVirtualFor="let prod of concentratedProductsShown$ | async; let i = index"
+								style="touch-action: manipulation; width: 100%"
+								[ngClass]="{ 'main-background secondary-color': isAlternativeColors, 'inline-over768_opened': prod.product.present.showContent, 'with-remark': addComment }"
+								id="Product{{ prod.product.ProductId }}"
+							>
+								<div
+									class="order-product__item-corner"
+									[attr.id]="prod.product.TeudaPackQuantity > 0 || prod.product.TeudaQuantity > 0 || prod.product.TeudaBonusQuantity > 0 ? undefined : 'InOrder' + prod.product.ProductId"
+									appGetBorderColor
+									[TeudaPackQuantity]="prod.product.TeudaPackQuantity"
+									[TeudaQuantity]="prod.product.TeudaQuantity"
+									[TeudaBonusQuantity]="prod.product.TeudaBonusQuantity"
+									[NumOfTimes]="prod.product.NumOfTimes"
+									[IC]="prod.product.IC"
+								></div>
+								<button mat-icon-button class="expand-icon" style="z-index: 1" (click)="openDialog(prod.product)" *ngIf="!isB2BAgent">
+									<mat-icon>unfold_more</mat-icon>
+								</button>
+								<div
+									class="order-product__item-info-count order-product__item-info-count_image"
+									style="margin: 0"
+									(click)="picname = prod.product.ItemPicName; MoveToProductCard(prod.product, 0)"
+								>
+									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="height: 100%">
+										<img
+											src="{{ CustImageDomain }}/{{ prod.product | getImageNameFrom | encodeURI }}.jpg"
+											crossorigin
+											class="ItemPic"
+											appFallbackSrc
+											alt="photo"
+											style="height: 100%; object-fit: contain"
+										/>
+									</div>
+									<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" style="height: 100px; width: 100px; margin: auto; display: flex; justify-content: center">
+										<img src="/assets/images/logo.svg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
+									</div>
+								</div>
+								<h2 class="order-product__item-title" style="overflow: hidden; white-space: nowrap; text-wrap: balance">
+									{{ prod.product.Product_Name }}
+								</h2>
+								<div class="grid" style="place-items: center">
+									<div
+										class="order-product__item-info-count order-product__item-info-count_center bigger-font"
+										(click)="openSelectMlay(i)"
+										*ngIf="prod.product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[i] : Admin"
+									>
+										<div class="order-product__item-count justify-align-center">
+											<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock">!</div>
+										</div>
+									</div>
+									<div
+										class="order-product__item-info-count order-product__item-info-count_center bigger-font"
+										(click)="openSelectMlay(i)"
+										*ngIf="prod.product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin"
+									>
+										<div class="order-product__item-count justify-align-center">
+											<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock">!</div>
+											<!-- <div class="order-product__item-count-text">מלאי</div> -->
+											<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': prod.product.Stock <= 0 }">
+												{{ (showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock) | number : '1.0-2' : 'en-US' }}
+											</div>
+										</div>
+									</div>
+									<div
+										class="order-product__item-info-count order-product__item-info-count_center bigger-font"
+										(click)="openMlayPopup(prod.product)"
+										*ngIf="prod.product.BS | shouldStockShow : 'productBrowser' : false : Admin"
+									>
+										<div class="order-product__item-count justify-align-center">
+											<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock">!</div>
+											<div class="order-product__item-count-text">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : '' }}</div>
+											<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': prod.product.Stock <= 0 }">
+												{{ (showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock) | number : '1.0-2' : 'en-US' }}
+											</div>
+										</div>
+										<div class="order-product__item-count justify-align-center" *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88">
+											<div class="order-product__item-count-info" appGetBackground [Stock]="prod.product.ItemExtra5">!</div>
+											<div class="order-product__item-count-text">מלאי</div>
+											<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': prod.product.ItemExtra5 <= 0 }">
+												{{ prod.product.ItemExtra5 | number : '1.0-2' : 'en-US' }}
+											</div>
+										</div>
+									</div>
+									<div class="flex">
+										<div
+											class="order-product__item-block order-product__item-block_center"
+											[ngClass]="{ 'justify-evenly': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 }"
+										>
+											<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot === true">
+												<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">{{ _text.packQuantityText }}</h3>
+												<div class="order-product__item-info-count-box" style="position: relative">
+													<button
+														class="order-product__item-info-count-button order-product__item-info-count-button_add"
+														(click)="ArizotPlus(prod.product)"
+														style="position: relative"
+													></button>
+													<div
+														class="order-product__item-info-count-input"
+														(click)="picname = prod.product.ItemPicName; MoveToProductCard(prod.product, 2)"
+														*ngIf="prod.product.qt === 0 || prod.product.qt === 2"
+														[ngClass]="{ active: prod.product.TeudaPackQuantity }"
+														style="font-weight: 700; font-size: 20px"
+													>
+														{{ prod.product.TeudaPackQuantity }}
+													</div>
+													<div class="order-product__item-info-count-input" *ngIf="prod.product.qt === 1 || prod.product.qt === 3" style="font-weight: 700; font-size: 20px; color: red">
+														{{ prod.product.TeudaPackQuantity }}
+													</div>
+													<button class="order-product__item-info-count-button" (click)="ArizotMinus(prod.product)" style="position: relative"></button>
+												</div>
+											</div>
+											<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
+												<ng-container *ngIf="!hideSingles">
+													<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">יחידות</h3>
+													<div class="order-product__item-info-count-box" style="position: relative">
+														<button
+															class="order-product__item-info-count-button order-product__item-info-count-button_add"
+															(click)="YehidotPlus(prod.product)"
+															style="position: relative"
+														></button>
+														<div
+															class="order-product__item-info-count-input"
+															(click)="picname = prod.product.ItemPicName; MoveToProductCard(prod.product, 1)"
+															*ngIf="prod.product.qt === 0 || prod.product.qt === 3"
+															[ngClass]="{ active: prod.product.TeudaQuantity }"
+															style="font-weight: 700; font-size: 20px"
+														>
+															{{ prod.product.TeudaQuantity }}
+														</div>
+														<div
+															class="order-product__item-info-count-input"
+															*ngIf="prod.product.qt === 1 || prod.product.qt === 2"
+															style="font-weight: 700; font-size: 20px; color: red"
+														>
+															{{ prod.product.TeudaQuantity }}
+														</div>
+														<button class="order-product__item-info-count-button" (click)="YehidotMinus(prod.product)" style="position: relative"></button>
+													</div>
+												</ng-container>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</cdk-virtual-scroll-viewport>
+					<cdk-virtual-scroll-viewport *ngSwitchCase="'medium'" [itemSize]="mediumConcentratedPopupSize" class="example-viewport example-viewport-popup">
+						<div class="order-product order-product_small">
+							<div class="product-row product-row__small" *cdkVirtualFor="let row of concentratedProductsShown$ | async | toMatrix : 3; let idx = index">
+								<div
+									class="order-product__item small-above768 flex flex-column"
+									*ngFor="let prod of row; let i = index"
+									[ngClass]="{ 'main-background secondary-color': isAlternativeColors }"
+									style="touch-action: manipulation; height: 310px; flex: 1;    padding: 25px 15px;"
+									id="Product{{ prod.product.ProductId }}"
+									[ngStyle]="{ padding: ShowProduct === '1' ? '0' : null }"
+								>
+									<div
+										class="order-product__item-present"
+										[ngClass]="{ active: prod.product.TeudaBonusQuantity }"
+										*ngIf="prod.product.present && prod.product.present.icon && !isB2BAgent && !prod.product.inSpecial"
+										style="font-size: larger"
+									>
+										+<span id="Bonus{{ prod.product.ProductId }}"
+											>{{ prod.product.TeudaBonusQuantity | getBonusNumber : prod.product.TeudaQuantity : prod.product.TeudaPackQuantity : prod.product.ItemPack }}
+										</span>
+									</div>
+
+									<div
+										class="order-product__item-corner"
+										[attr.id]="prod.product.TeudaPackQuantity > 0 || prod.product.TeudaQuantity > 0 || prod.product.TeudaBonusQuantity > 0 ? undefined : 'InOrder' + prod.product.ProductId"
+										appGetBorderColor
+										[TeudaPackQuantity]="prod.product.TeudaPackQuantity"
+										[TeudaQuantity]="prod.product.TeudaQuantity"
+										[TeudaBonusQuantity]="prod.product.TeudaBonusQuantity"
+										[NumOfTimes]="prod.product.NumOfTimes"
+										[IC]="prod.product.IC"
+									></div>
+									<button mat-icon-button class="expand-icon" (click)="openDialog(prod.product)" *ngIf="!isB2BAgent">
+										<mat-icon>unfold_more</mat-icon>
+									</button>
+
+									<div
+										*ngIf="SeeImages === 0"
+										class="order-product__item-info-count-image image"
+										style="flex:1"
+										(click)="picname = prod.product.ItemPicName; MoveToProductCard(prod.product, 0)"
+										appSetCardStyle
+										size="small"
+										type="image"
+									>
+										<img
+											src="{{ CustImageDomain }}/{{ prod.product | getImageNameFrom | encodeURI }}.jpg"
+											class="ItemPic"
+											crossorigin
+											appFallbackSrc
+											alt="photo"
+											style="height: 100%; object-fit: contain;"
+										/>
+									</div>
+									<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(prod.product, 0)" appSetCardStyle size="small" type="image">
+										<img src="/assets/images/logo.svg" class="ItemPic" crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
+									</div>
+
+									<div appSetCardStyle size="small" class="flex justify-align-center" type="info" *ngIf="ShowProduct !== '1'">
+										<div
+											class="order-product__item-count order-product__item-count_margin bigger-font"
+											(click)="openSelectMlay(3 * idx + +i)"
+											*ngIf="prod.product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[3 * idx + +i] : Admin"
+										>
+											<div class="order-product__item-count">
+												<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock">!</div>
+											</div>
+										</div>
+										<div
+											class="order-product__item-count order-product__item-count_margin bigger-font"
+											(click)="openSelectMlay(3 * idx + +i)"
+											*ngIf="prod.product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[3 * idx + +i] : Admin"
+										>
+											<div class="order-product__item-count">
+												<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock">!</div>
+												<!-- <div class="order-product__item-count-text">מלאי</div> -->
+												<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': prod.product.Stock <= 0 }">
+													{{ (showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock) | number : '1.0-2' : 'en-US' }}
+												</div>
+											</div>
+										</div>
+										<div
+											class="order-product__item-count order-product__item-count_margin bigger-font"
+											(click)="openMlayPopup(prod.product)"
+											*ngIf="prod.product.BS | shouldStockShow : 'productBrowser' : false : Admin"
+										>
+											<div class="order-product__item-count">
+												<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock">!</div>
+												<!-- <div class="order-product__item-count-text">מלאי</div> -->
+												<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': prod.product.Stock <= 0 }">
+													{{ (showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock) | number : '1.0-2' : 'en-US' }}
+												</div>
+											</div>
+										</div>
+									</div>
+									<div
+										class="order-product__item-block order-product__item-block_center"
+										[ngClass]="{ 'justify-evenly': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 }"
+									>
+										<div class="order-product__item-info-count order-product__item-info-count_big"  style="width:100%" *ngIf="_ss.SeeArizot === true">
+											<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">{{ _text.packQuantityText }}</h3>
+											<div class="order-product__item-info-count-box" style="position: relative">
+												<button
+													class="order-product__item-info-count-button order-product__item-info-count-button_add"
+													(click)="ArizotPlus(prod.product)"
+													style="position: relative"
+												></button>
+												<div
+													class="order-product__item-info-count-input"
+													(click)="picname = prod.product.ItemPicName; MoveToProductCard(prod.product, 2)"
+													*ngIf="prod.product.qt === 0 || prod.product.qt === 2"
+													[ngClass]="{ active: prod.product.TeudaPackQuantity }"
+													style="font-weight: 700; font-size: 20px"
+												>
+													{{ prod.product.TeudaPackQuantity }}
+												</div>
+												<div class="order-product__item-info-count-input" *ngIf="prod.product.qt === 1 || prod.product.qt === 3" style="font-weight: 700; font-size: 20px; color: red">
+													{{ prod.product.TeudaPackQuantity }}
+												</div>
+												<button class="order-product__item-info-count-button" (click)="ArizotMinus(prod.product)" style="position: relative"></button>
+											</div>
+										</div>
+										<div class="order-product__item-info-count order-product__item-info-count_big" style="width:100%;" dir="ltr">
+											<ng-container *ngIf="!hideSingles">
+												<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">יחידות</h3>
+												<div class="order-product__item-info-count-box" style="position: relative">
+													<button
+														class="order-product__item-info-count-button order-product__item-info-count-button_add"
+														(click)="YehidotPlus(prod.product)"
+														style="position: relative"
+													></button>
+													<div
+														class="order-product__item-info-count-input"
+														(click)="picname = prod.product.ItemPicName; MoveToProductCard(prod.product, 1)"
+														*ngIf="prod.product.qt === 0 || prod.product.qt === 3"
+														[ngClass]="{ active: prod.product.TeudaQuantity }"
+														style="font-weight: 700; font-size: 20px"
+													>
+														{{ prod.product.TeudaQuantity }}
+													</div>
+													<div class="order-product__item-info-count-input" *ngIf="prod.product.qt === 1 || prod.product.qt === 2" style="font-weight: 700; font-size: 20px; color: red">
+														{{ prod.product.TeudaQuantity }}
+													</div>
+													<button class="order-product__item-info-count-button" (click)="YehidotMinus(prod.product)" style="position: relative"></button>
+												</div>
+											</ng-container>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</cdk-virtual-scroll-viewport>
+				</ng-container>
+
+				<!-- <div class="product-detail-add__popup-row">
+					<button class="product-detail-add__popup-button" (click)="isConcentratedProductPopupShowing$.next(false)">חזור</button>
+				</div> -->
 			</div>
 		</div>
 	</div>

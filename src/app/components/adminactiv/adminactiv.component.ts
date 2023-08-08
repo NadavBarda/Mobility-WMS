@@ -79,8 +79,6 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 			this.router.navigate(['login']);
 		}
 
-		this._loading.changeLoadingStatuses({ isLoading: true });
-
 		if (false) {
 			this._ss.GetAllReportsAdmin().subscribe({
 				next: res => {
@@ -217,7 +215,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 					if (this.isAdmin) {
 						this.handleGetAgents();
-					}
+					} 
 				},
 				error: () => {
 					alert('לא ניתן ליצור קשר עם השרת, נסו שנית מאוחר יותר');

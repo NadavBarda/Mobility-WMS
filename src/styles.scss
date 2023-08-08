@@ -9,7 +9,7 @@ $custom-typography: mat.define-typography-config(
 
 $custom-theme: mat.define-light-theme(
 	(
-		typography: $custom-typography // ,color:(primary:#f65944),,,,,
+		typography: $custom-typography // ,color:(primary:#f65944),,,,,,
 	)
 );
 
@@ -201,7 +201,11 @@ a {
 	height: 100%;
 	margin: 0;
 	background-color: #ffffff;
-	transition: all 1s;
+	// TODO change transitions from right/top to transformsX/Y (better performance)
+	transition-duration: 1s;
+	transition-timing-function: ease;
+	transition-delay: 0s;
+	transition-property: top, right, width, height, background, margin;
 	z-index: 1;
 }
 
@@ -1262,6 +1266,13 @@ a {
 		zoom: 1.2;
 	}
 
+	.popup__content.normal-zoom {
+		zoom: 1;
+		& * {
+			zoom: 1;
+		}
+	}
+
 	.hamburger-button {
 		zoom: 1.5;
 	}
@@ -1844,11 +1855,10 @@ snack-bar-container.snack-bar {
 	background: var(--main-color) !important;
 }
 
-
-.leaflet-touch .leaflet-control-attribution{
-	display:none;
+.leaflet-touch .leaflet-control-attribution {
+	display: none;
 }
 
-.leaflet-control-zoom.leaflet-bar.leaflet-control{
-	z-index:5;
+.leaflet-control-zoom.leaflet-bar.leaflet-control {
+	z-index: 5;
 }

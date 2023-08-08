@@ -64,7 +64,7 @@ export class LoginComponent implements OnInit {
 			this.router.navigate(['home'], { replaceUrl: true });
 		}
 
-		this.cookieState = this._cookies.getAll();
+		this.refreshCookieState();
 
 		console.log(this.cookieState);
 
@@ -123,6 +123,7 @@ export class LoginComponent implements OnInit {
 		if (input instanceof HTMLInputElement && input.value === 'skipPassword') {
 			input.value = '';
 			this.setPasswordSkipCookies();
+			this.refreshCookieState();
 			this._alert.customAlert([{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `ביטול סיסמה הופעל בהצלחה!`, MsgType: '1000', Name: '' }]);
 			input.focus();
 
@@ -334,6 +335,11 @@ export class LoginComponent implements OnInit {
 	private setPasswordSkipCookies() {
 		this._cookies.put('skipPassword', 'true', { domain: 'mobilityltd.net' });
 		this.logCookies();
+	}
+
+	private refreshCookieState(){
+		this.cookieState = this._cookies.getAll();
+
 	}
 
 	private logCookies() {
