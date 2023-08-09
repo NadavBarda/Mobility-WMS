@@ -9,6 +9,7 @@ import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { FormControl } from '@angular/forms';
 import { liveQuery } from 'dexie';
 import { WindowWithBarcodeDetector } from 'src/app/Interfaces/window-with-barcode-generator';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
 
 const lorem = `		Lorem ipsum dolor sit, amet consectetur adipisicing elit. Reiciendis dolorum eius possimus nisi assumenda atque, ullam velit. Quae vitae porro beatae et asperiores obcaecati natus fuga assumenda, distinctio, ipsam eius.
 Architecto inventore repudiandae id nostrum eum ipsa ut impedit, quis ducimus accusamus magnam, distinctio facere provident vitae nobis eos. Magni, eius in earum labore deserunt perspiciatis tenetur soluta voluptatum natus?
@@ -61,6 +62,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		private readonly domSanitizer: DomSanitizer,
 		private readonly changeDetectorRef: ChangeDetectorRef,
 		public _idb: IndexedDBService,
+		public _device: DeviceInfoService,
 	) {}
 
 	supportedInputTypes = Array.from(getSupportedInputTypes()).join(', ');

@@ -92,7 +92,6 @@
 					<!-- Search line option click ends  and main manu -->
 
 					<div class="header__burger col image">
-						<!-- <app-menu-button [showSortPopupSanen]="showSortPopupSanen" [showSortPopup]="showSortPopup" [showDepartmentsPopup]="showDepartmentsPopup"></app-menu-button> -->
 						<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
 					</div>
 				</div>
@@ -4903,7 +4902,7 @@
 					</div>
 				</div>
 
-				<div class="order-filters__row row order-filters-popup">
+				<div class="order-filters__row row order-filters__row-popup">
 					<div class="filter-sort__box gap">
 						<form [formGroup]="concentratedProductsForm">
 							<mat-form-field color="primary" appearance="fill" dir="rtl" style="text-align: right">
@@ -4922,7 +4921,7 @@
 							</mat-form-field>
 						</form>
 					</div>
-					<div class="filter-sort__row filter-sort__row_view">
+					<div class="filter-sort__row filter-sort__row_view" [ngStyle]="{ scale: windowWidth > 768 ? 1.3 : 1.5 }" style="padding: 11px 11px 0; min-width: 90px">
 						<div
 							class="filter-sort__row-view-type filter-sort__row-view-type_medium"
 							[ngClass]="{ 'filter-sort__row-view-type_active': (concentratedProductPopupView$ | async) === 'medium' }"
@@ -4962,7 +4961,7 @@
 								</button>
 								<div
 									class="order-product__item-info-count order-product__item-info-count_image"
-									style="margin: 0"
+									style="margin: 0; padding: 0"
 									(click)="picname = prod.product.ItemPicName; MoveToProductCard(prod.product, 0)"
 								>
 									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="height: 100%">
@@ -4987,6 +4986,7 @@
 										class="order-product__item-info-count order-product__item-info-count_center bigger-font"
 										(click)="openSelectMlay(i)"
 										*ngIf="prod.product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[i] : Admin"
+										style="padding: 0"
 									>
 										<div class="order-product__item-count justify-align-center">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock">!</div>
@@ -4996,6 +4996,7 @@
 										class="order-product__item-info-count order-product__item-info-count_center bigger-font"
 										(click)="openSelectMlay(i)"
 										*ngIf="prod.product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin"
+										style="padding: 0"
 									>
 										<div class="order-product__item-count justify-align-center">
 											<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock">!</div>
@@ -5007,6 +5008,7 @@
 									</div>
 									<div
 										class="order-product__item-info-count order-product__item-info-count_center bigger-font"
+										style="padding: 0"
 										(click)="openMlayPopup(prod.product)"
 										*ngIf="prod.product.BS | shouldStockShow : 'productBrowser' : false : Admin"
 									>
@@ -5027,10 +5029,10 @@
 									</div>
 									<div class="flex">
 										<div
-											class="order-product__item-block order-product__item-block_center"
+											class="order-product__item-block order-product__item-block_center gap"
 											[ngClass]="{ 'justify-evenly': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 }"
 										>
-											<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot === true">
+											<div class="order-product__item-info-count order-product__item-info-count_big" style="padding: 0; width: 100%" *ngIf="_ss.SeeArizot === true">
 												<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">{{ _text.packQuantityText }}</h3>
 												<div class="order-product__item-info-count-box" style="position: relative">
 													<button
@@ -5053,7 +5055,7 @@
 													<button class="order-product__item-info-count-button" (click)="ArizotMinus(prod.product)" style="position: relative"></button>
 												</div>
 											</div>
-											<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
+											<div class="order-product__item-info-count order-product__item-info-count_big" style="padding: 0; width: 100%" dir="ltr">
 												<ng-container *ngIf="!hideSingles">
 													<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">יחידות</h3>
 													<div class="order-product__item-info-count-box" style="position: relative">
@@ -5095,7 +5097,7 @@
 									class="order-product__item small-above768 flex flex-column"
 									*ngFor="let prod of row; let i = index"
 									[ngClass]="{ 'main-background secondary-color': isAlternativeColors }"
-									style="touch-action: manipulation; height: 310px; flex: 1;    padding: 25px 15px;"
+									style="touch-action: manipulation; height: 310px; flex: 1; padding: 25px 15px"
 									id="Product{{ prod.product.ProductId }}"
 									[ngStyle]="{ padding: ShowProduct === '1' ? '0' : null }"
 								>
@@ -5127,7 +5129,7 @@
 									<div
 										*ngIf="SeeImages === 0"
 										class="order-product__item-info-count-image image"
-										style="flex:1"
+										style="flex: 1"
 										(click)="picname = prod.product.ItemPicName; MoveToProductCard(prod.product, 0)"
 										appSetCardStyle
 										size="small"
@@ -5139,7 +5141,7 @@
 											crossorigin
 											appFallbackSrc
 											alt="photo"
-											style="height: 100%; object-fit: contain;"
+											style="height: 100%; object-fit: contain"
 										/>
 									</div>
 									<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(prod.product, 0)" appSetCardStyle size="small" type="image">
@@ -5187,7 +5189,7 @@
 										class="order-product__item-block order-product__item-block_center"
 										[ngClass]="{ 'justify-evenly': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 }"
 									>
-										<div class="order-product__item-info-count order-product__item-info-count_big"  style="width:100%" *ngIf="_ss.SeeArizot === true">
+										<div class="order-product__item-info-count order-product__item-info-count_big" style="width: 100%" *ngIf="_ss.SeeArizot === true">
 											<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">{{ _text.packQuantityText }}</h3>
 											<div class="order-product__item-info-count-box" style="position: relative">
 												<button
@@ -5210,7 +5212,7 @@
 												<button class="order-product__item-info-count-button" (click)="ArizotMinus(prod.product)" style="position: relative"></button>
 											</div>
 										</div>
-										<div class="order-product__item-info-count order-product__item-info-count_big" style="width:100%;" dir="ltr">
+										<div class="order-product__item-info-count order-product__item-info-count_big" style="width: 100%" dir="ltr">
 											<ng-container *ngIf="!hideSingles">
 												<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">יחידות</h3>
 												<div class="order-product__item-info-count-box" style="position: relative">
@@ -5251,10 +5253,5 @@
 </div>
 
 <app-menu-button
-	[showSortPopupSanen]="showSortPopupSanen"
-	[showSortPopup]="showSortPopup"
-	[showDepartmentsPopup]="showDepartmentsPopup"
-	[OnMivza]="OnMivza"
-	[ExtraInfoClient]="ExtraInfoClient"
-	[ExtraMlayClient]="ExtraMlayClient"
+	[shouldChangeToPositionInitial]="showSortPopupSanen || showSortPopup || showDepartmentsPopup || OnMivza || ExtraInfoClient || ExtraMlayClient || showProductDetailPopup"
 ></app-menu-button>

@@ -268,11 +268,15 @@
 			<h2 class="order-cart__popup-title">בחר חברה</h2>
 			<button class="order-cart__popup-button order-cart__popup-button_send" (click)="NoChoose()">חזור</button>
 			<br />
-			<div class="order-cart__popup-block row">
-				<button class="order-cart__popup-button" (click)="CompanyChoosen(sc.Company, sc.CompanyName)" *ngFor="let sc of ShowCompanys">
-					{{ sc.CompanyName }}
-				</button>
-			</div>
+			<ngx-skeleton-loader *ngIf="!ShowCompanys?.length; else companiesBlock"></ngx-skeleton-loader>
+
+			<ng-template #companiesBlock>
+				<div class="order-cart__popup-block row">
+					<button class="order-cart__popup-button" (click)="CompanyChoosen(sc.Company, sc.CompanyName)" *ngFor="let sc of ShowCompanys">
+						{{ sc.CompanyName }}
+					</button>
+				</div>
+			</ng-template>
 		</div>
 	</div>
 	<!-- end markup for popup -->

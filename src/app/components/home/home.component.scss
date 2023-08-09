@@ -1,3 +1,7 @@
+@use '../../../variables' as *;
+@use '../../../mixins' as *;
+
+
 .header {
   &-home {
     position: relative;
@@ -67,7 +71,7 @@
   flex-flow: column;
   height: 70%;
   position: relative;
-  background: var(--main-color);
+  background: $main-color;
   border-radius: 20px 20px 0 0;
 
   &__header {

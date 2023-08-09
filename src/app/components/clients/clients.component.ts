@@ -602,15 +602,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.totalOpenTeudot.sum.all = this.totalOpenTeudot.sum.orders + -this.totalOpenTeudot.sum.returns;
 
-		if (this.isB2BAgent || this.isCatalogAgent) {
-			if (this.AllClients.length === 1) {
-				this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
-				return;
-			}
-		} else {
-			if (this._ss.CustomerInformation.MaslulDefaultClients === '1') {
-				this.maslol();
-			}
+		if ((this.isB2BAgent || this.isCatalogAgent) && this.AllClients.length === 1) {
+			this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
+			return;
+		}
+
+		if (this._ss.CustomerInformation.MaslulDefaultClients === '1') {
+			this.maslol();
 		}
 	}
 
@@ -910,7 +908,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					}
 				}
 
-				this.showingOnlyMaslul = true;
+				// this.showingOnlyMaslul = true;
 				setTimeout(() => {
 					this.GeneralFunction();
 				}, 1000);
@@ -935,7 +933,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							}
 						}
 
-						this.showingOnlyMaslul = true;
+						// this.showingOnlyMaslul = true;
 						setTimeout(() => {
 							this.GeneralFunction();
 						}, 1000);
@@ -963,7 +961,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					}
 				}
 
-				this.showingOnlyMaslul = true;
+				// this.showingOnlyMaslul = true;
 				setTimeout(() => {
 					this.form.controls['MaslulDate'].reset();
 					this.GeneralFunction();
@@ -987,7 +985,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							}
 						}
 					}
-					this.showingOnlyMaslul = true;
+					// this.showingOnlyMaslul = true;
 
 					setTimeout(() => {
 						this.form.controls['MaslulDate'].reset();

@@ -1,4 +1,6 @@
-@import '../../../mixins';
+@use '../../../variables' as *;
+@use '../../../mixins' as *;
+
 
 .example-viewport {
 	height: 80%;
@@ -8,14 +10,7 @@
 	top: 230px;
 	left: 0px;
 
-	&::-webkit-scrollbar {
-		background: transparent;
-		width: 8px;
-	}
-	&::-webkit-scrollbar-thumb {
-		background: var(--main-color);
-		border-radius: 10px;
-	}
+	@include custom-scrollbar;
 
 	&-catalog {
 		top: 112px;
@@ -48,7 +43,7 @@
 }
 /* order grey title */
 .order-gray {
-	position: fixed;
+	position: absolute;
 	top: 76px;
 	left: 0;
 	right: 0;
@@ -79,7 +74,7 @@
 
 /* order filters style */
 .order-filters {
-	position: fixed;
+	position: absolute;
 	top: 140px;
 	left: 0;
 	right: 0;
@@ -100,6 +95,7 @@
 		padding: 15px 20px;
 		&-popup {
 			height: 100px;
+			overflow-x:scroll;
 		}
 	}
 }
@@ -2476,16 +2472,6 @@ input:disabled {
 	}
 }
 
-.custom-scrollbar {
-	&::-webkit-scrollbar {
-		background: transparent;
-		width: 8px;
-	}
-	&::-webkit-scrollbar-thumb {
-		background: var(--main-color);
-		border-radius: 10px;
-	}
-}
 
 .product-row__small {
 	max-width: 96vw;

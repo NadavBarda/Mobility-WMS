@@ -923,7 +923,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	showHideMenu(): void {
-		this._ss.openMenuAndAnimateButton(document.querySelector('label.toggle'));
+		this._ss.openMenuAndAnimateButton();
 	}
 
 	showLogoutPopup = false;

@@ -286,7 +286,6 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 					});
 
 					// console.log({ bizSorted: this.Bizoim.map(bz => bz.cl).sort() });
-					console.log({ agents: this.agentsSet });
 
 					this.Loading = false;
 

@@ -1,3 +1,6 @@
+@use '../../../variables' as *;
+@use '../../../mixins' as *;
+
 .example-viewport {
 	height: calc(100vh - 186px);
 	width: 99%;
@@ -9,14 +12,9 @@
 	-ms-overflow-style: none; /* Internet Explorer 10+ */
 	scrollbar-width: none; /* Firefox */
 
-	&::-webkit-scrollbar {
-		background: transparent;
-		width: 8px;
-	}
-	&::-webkit-scrollbar-thumb {
-		background: var(--main-color);
-		border-radius: 10px;
-	}
+
+	@include custom-scrollbar;
+	
 	&.override-height {
 		height: calc(100vh - 210px);
 	}

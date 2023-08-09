@@ -36,8 +36,8 @@
 		</div>
 
 		<div class="flex-row" style="position: relative">
-			<div class="box" style="position: absolute; left: 0">
-				<app-excel-button *ngIf="windowWidth > 768" [downloadFunction]="downloadExcel"></app-excel-button>
+			<div class="box" >
+				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
 			</div>
 			<div class="box">
 				<b>סה"כ</b>
@@ -129,8 +129,8 @@
 		</div>
 
 		<div class="flex-row" style="position: relative">
-			<div class="box" style="position: absolute; left: 0">
-				<app-excel-button *ngIf="windowWidth > 768" [downloadFunction]="downloadExcel"></app-excel-button>
+			<div class="box">
+				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
 			</div>
 			<div class="box">
 				<b>סה"כ</b>
@@ -211,8 +211,8 @@
 <section class="report-table" *ngIf="ThirdPage === true">
 	<div class="content">
 		<div class="flex-row m-top" style="position: relative">
-			<div class="box" style="position: absolute; left: 0">
-				<app-excel-button *ngIf="windowWidth > 768" [downloadFunction]="downloadExcel"></app-excel-button>
+			<div class="box">
+				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
 			</div>
 			<div class="box">
 				<b>סה"כ</b>
@@ -263,8 +263,8 @@
 <section class="report-table" *ngIf="FourthPage === true">
 	<div class="content">
 		<div class="flex-row m-top" style="position: relative">
-			<div class="box" style="position: absolute; left: 0">
-				<app-excel-button *ngIf="windowWidth > 768" [downloadFunction]="downloadExcel"></app-excel-button>
+			<div class="box">
+				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
 			</div>
 		</div>
 		<!-- <div class="flex-row m-top">

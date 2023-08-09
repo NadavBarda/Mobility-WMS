@@ -2,6 +2,8 @@
 /* custom style for markup */
 
 @use '@angular/material' as mat;
+@use 'variables' as *;
+@use 'mixins' as *;
 
 $custom-typography: mat.define-typography-config(
 	$font-family: '"Arimo",sans-serif',
@@ -9,26 +11,12 @@ $custom-typography: mat.define-typography-config(
 
 $custom-theme: mat.define-light-theme(
 	(
-		typography: $custom-typography // ,color:(primary:#f65944),,,,,,
+		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,
 	)
 );
 
 @include mat.core($custom-typography);
 @include mat.all-component-themes($custom-theme);
-
-// * {
-//   &::-webkit-scrollbar {
-//     background: transparent;
-//     width:var(--scrollbar-width, 8px);
-//   }
-//   &::-webkit-scrollbar-thumb {
-//     background: var(--main-color);
-//     border-radius:10px;
-// }
-// }
-
-$breakpoint-mobile: 768px;
-$breakpoint-tablet: 1100px;
 
 html,
 body {
@@ -97,24 +85,6 @@ button {
 	--menu-button-secondary-color: var(--secondary-color);
 }
 
-@media screen and (min-width: 400px) {
-	:root {
-		--report-dashboard-item-height: 8rem;
-	}
-}
-
-@media screen and (min-width: $breakpoint-mobile) {
-	:root {
-		--report-dashboard-item-height: 10rem;
-	}
-}
-
-// @media screen and (min-width:$breakpoint-tablet) {
-//   :root {
-//     --report-dashboard-item-height: 9rem;
-//   }
-// }
-
 .order-popup__content {
 	overflow: auto;
 }
@@ -173,12 +143,6 @@ a {
 	}
 }
 
-@media (max-width: $breakpoint-mobile) {
-	.flex-row .box {
-		font-size: 14px;
-	}
-}
-
 .justify-align-center {
 	display: flex;
 	justify-content: center;
@@ -190,7 +154,8 @@ a {
 	position: relative;
 	width: 100%;
 	height: 100%;
-	background-color: var(--main-color, #f65944);
+	background-color: $main-color;
+	overflow-x: hidden;
 }
 
 .main-content {
@@ -214,7 +179,7 @@ a {
 	height: calc(100vh - 20vh);
 	margin: 10vh 0;
 	border-radius: 30px;
-	filter: drop-shadow(1px 4px 30px rgba(90, 90, 90, 0.2));
+	// filter: drop-shadow(1px 4px 30px rgba(90, 90, 90, 0.2));
 }
 
 .main-content_active:before {
@@ -238,20 +203,23 @@ a {
 .main-menu {
 	direction: rtl;
 	float: right;
-	display: none;
+	// position:absolute;
+	// display: none;
 	width: 85%;
 	height: 100%;
 	padding: 30px 20px 20px;
 	opacity: 0;
-	transform: translateY(150px);
-	transition: all 1s;
+	transform: translateX(20vw);
+	// transform: translateY(150px);
+	transition: all 1.1s ease;
 	overflow-y: auto;
 }
 
 .main-menu_active {
-	display: block;
 	opacity: 1;
-	transform: translateY(0);
+	transition: all 0.3s ease-out;
+	transform: translateX(0);
+	// transform: translateY(0);
 }
 
 .main-menu__close {
@@ -556,7 +524,7 @@ a {
 .popup__content_logout .popup__content-button_red {
 	box-shadow: 1px 4px 14px 0 var(--main-color-alpha, #f65944);
 	color: var(--secondary-color, white);
-	background-color: var(--main-color, #f65944);
+	background-color: $main-color;
 }
 
 /* end custom style for popup */
@@ -647,12 +615,12 @@ a {
 
 /* global style for header */
 .header {
-	position: fixed;
+	position: absolute;
 	top: 0;
 	left: 0;
 	right: 0;
 	padding: 30px 20px;
-	background-color: var(--main-color, #f65944);
+	background-color: $main-color;
 	z-index: 10;
 }
 
@@ -989,7 +957,7 @@ a {
 }
 
 .filter-sort__row_active {
-	background-color: var(--main-color, #f65944);
+	background-color:  $main-color;
 }
 
 .filter-sort__row_active .filter-sort__row-name {
@@ -1162,7 +1130,7 @@ a {
 }
 
 .toogle__input:checked ~ .toogle__circle {
-	background-color: var(--main-color, #f65944);
+	background-color:  $main-color;
 }
 
 .toogle__input:checked ~ .toogle__circle:before {
@@ -1172,164 +1140,6 @@ a {
 /* end general toogle styles */
 
 /* new response style for tablet */
-@media (min-width: $breakpoint-mobile) and (max-width: $breakpoint-tablet) {
-	.shop__card-marker,
-	.shop__card-block,
-	.filter-sort__row,
-	.order-gray__row,
-	.header__block,
-	.order-product__item,
-	.order-popup__header-search,
-	.order-popup__header-title,
-	.order-popup__row,
-	.order-sort__row,
-	.order-popup__button,
-	.auth__avatar,
-	.auth__form-controls,
-	.auth__actions,
-	.call-control,
-	.auth__form-close,
-	.auth__form-title,
-	.auth__help *,
-	.header-home *,
-	.content__header *,
-	.greeting,
-	.question,
-	.client-info__title,
-	.client-info__number,
-	.client-info__block,
-	.client-info__certificate,
-	.client-profile__button,
-	.client-profile__block *,
-	.client-profile__rejected-table *,
-	.client-reports__date,
-	.client-reports__name,
-	.client-reports__comment,
-	.popup__content *,
-	.shop-activity__products,
-	.shop-activity__product-summ,
-	.client-order__item-row *,
-	.client-order__item-status,
-	.client-details__item-row *,
-	.client-details__item-status,
-	.client__product-title,
-	.client__product-block-row,
-	.client-details__block-button,
-	.report-dashboard__item *,
-	.product-detail__back,
-	.product-detail__item-corner,
-	.product-detail__item-title,
-	.product-detail__item-info-title,
-	.product-detail__item-info-number,
-	.product-detail__item-count-col,
-	.product-detail__item-price-block,
-	.product-detail__item-more-title,
-	.product-detail__item-more-block-row,
-	.product-detail__item-button,
-	.order-cart-gray__row,
-	.order-step__item,
-	.order-step__product-row,
-	.order-step__product-close,
-	.order-step__product-title,
-	.order-step__product-block-row,
-	.order-step__block-row,
-	.order-step__block-button,
-	.order-process__row,
-	.report-table__type,
-	.report-table__table,
-	.report-table__col,
-	.report-table__button,
-	.report-table__search-result,
-	.report-table-popup,
-	.report-graph__type,
-	.report-graph__vertical,
-	.graph-horizontal__legend-value,
-	.graph-horizontal__legend-param,
-	.product-detail__button,
-	.product-detail__popup-row,
-	.drivers__title,
-	.drivers__travel,
-	.drivers__item-title,
-	.drivers__item-code,
-	.drivers__item-number,
-	.drivers__item-address-text,
-	.driver-details__gray-title,
-	.driver-details__gray-block,
-	.driver-details__table th,
-	.driver-details__table td,
-	.driver-details__summary-col,
-	.driver-details__notes-title,
-	.driver-details__notes-button,
-	.success-process__row .row,
-	.dashboard .dashboard__row,
-	.dashboard-tables .dashboard-tables__row {
-		zoom: 1.2;
-	}
-
-	.popup__content.normal-zoom {
-		zoom: 1;
-		& * {
-			zoom: 1;
-		}
-	}
-
-	.hamburger-button {
-		zoom: 1.5;
-	}
-
-	.report-table-popup *,
-	.shop-range__block *,
-	.product-detail__popup *,
-	.product-popup *,
-	.product-detail-popup * {
-		zoom: 1;
-	}
-
-	.product-popup {
-		.order-product__item-title,
-		.order-product__item-info,
-		.order-product__item-price-title,
-		.order-product__item-price-number,
-		.order-product__item-info-count {
-			zoom: 1.2;
-		}
-	}
-
-	.product-detail-popup {
-		.product-detail__item-corner,
-		.product-detail__item-title,
-		.product-detail__item-info-title,
-		.product-detail__item-info-number,
-		.product-detail__item-count-col,
-		.product-detail__item-price-block,
-		.product-detail__item-more-title,
-		.product-detail__item-more-block-row,
-		.product-detail__item-button {
-			zoom: 1.2;
-		}
-	}
-
-	.client__wrapper {
-		padding-top: 225px;
-	}
-
-	.header__clear-icon {
-		width: 25px;
-		height: 25px;
-	}
-
-	section.order-cart-gray {
-		margin-top: 93px;
-	}
-
-	.success-process {
-		padding-top: 93px;
-	}
-
-	.graph-horizontal__legend-param .graph-horizontal__legend-param-item .graph-horizontal__legend-param-item-line-wrapper {
-		width: calc(100% - 69px);
-	}
-}
 
 /* end new response style for tablet */
 
@@ -1595,16 +1405,6 @@ a {
 	/* end logout popup */
 }
 
-@media (max-width: 359px) {
-	.filter-sort__row {
-		padding: 10px;
-	}
-
-	.filter-sort__row_view {
-		padding: 0;
-	}
-}
-
 /* end styles for tablet */
 
 .sortable-clickable {
@@ -1623,7 +1423,6 @@ a {
 
 .hamburger-button {
 	background: transparent;
-	// border: 5px solid var(--main-color, #000);
 	border: unset;
 	border-radius: 1rem;
 	position: fixed;
@@ -1672,21 +1471,6 @@ a {
 	}
 }
 
-@media (min-width: $breakpoint-mobile) {
-	.hamburger-button {
-		top: 1.2vh;
-		top: 1.2dvh;
-		right: 1.2vw;
-		right: 1.2dvw;
-	}
-}
-
-@media (min-width: $breakpoint-tablet) {
-	.hamburger-button {
-		zoom: 1.4;
-	}
-}
-
 .empty-line {
 	margin-bottom: 45px;
 	display: block;
@@ -1714,11 +1498,11 @@ a {
 
 .main {
 	&-color {
-		color: var(--main-color);
+		color: $main-color;
 	}
 
 	&-background {
-		background: var(--main-color);
+		background: $main-color;
 	}
 }
 
@@ -1737,7 +1521,7 @@ a {
 }
 
 snack-bar-container.snack-bar {
-	background: var(--main-color);
+	background:  $main-color;
 	color: var(--secondary-color, white);
 
 	& button {
@@ -1747,30 +1531,15 @@ snack-bar-container.snack-bar {
 
 .report-dashboard {
 	& .container {
-		background: var(--main-color);
+		background:  $main-color;
 
-		&::-webkit-scrollbar {
-			background: transparent;
-			width: var(--scrollbar-width, 8px);
-		}
+		@include custom-scrollbar;
 
-		&::-webkit-scrollbar-thumb {
-			background: var(--main-color);
-			border-radius: 10px;
-		}
 	}
 }
 
 .custom-scrollbar {
-	&::-webkit-scrollbar {
-		background: transparent;
-		width: var(--scrollbar-width, 8px);
-	}
-
-	&::-webkit-scrollbar-thumb {
-		background: var(--main-color);
-		border-radius: 10px;
-	}
+	@include custom-scrollbar;
 }
 
 .padding-1 {
@@ -1852,7 +1621,7 @@ snack-bar-container.snack-bar {
 .mat-mini-fab.mat-primary,
 .mat-checkbox-indeterminate.mat-primary .mat-checkbox-background,
 .mat-checkbox-checked.mat-primary .mat-checkbox-background {
-	background: var(--main-color) !important;
+	background:  $main-color !important;
 }
 
 .leaflet-touch .leaflet-control-attribution {
@@ -1861,4 +1630,211 @@ snack-bar-container.snack-bar {
 
 .leaflet-control-zoom.leaflet-bar.leaflet-control {
 	z-index: 5;
+}
+
+@media (max-width: 359px) {
+	.filter-sort__row {
+		padding: 10px;
+	}
+
+	.filter-sort__row_view {
+		padding: 0;
+	}
+}
+
+@media (min-width: 400px) {
+	:root {
+		--report-dashboard-item-height: 8rem;
+	}
+}
+
+@media (max-width: $breakpoint-mobile) {
+	.flex-row .box {
+		font-size: 14px;
+	}
+
+	.main-content {
+		transition-duration: 0.75s;
+		transition-timing-function: cubic-bezier(0.26, 0.71, 0.76, 0.94);
+	}
+}
+
+@media (min-width: $breakpoint-mobile) {
+	:root {
+		--report-dashboard-item-height: 10rem;
+	}
+	.hamburger-button {
+		top: 1.2vh;
+		top: 1.2dvh;
+		right: 1.2vw;
+		right: 1.2dvw;
+	}
+}
+
+@media (min-width: $breakpoint-tablet) {
+	:root {
+		--report-dashboard-item-height: 9rem;
+	}
+	.hamburger-button {
+		zoom: 1.4;
+	}
+}
+
+@media ($breakpoint-mobile <= width <= $breakpoint-tablet) {
+	.shop__card-marker,
+	.shop__card-block,
+	.filter-sort__row,
+	.order-gray__row,
+	.header__block,
+	.order-product__item,
+	.order-popup__header-search,
+	.order-popup__header-title,
+	.order-popup__row,
+	.order-sort__row,
+	.order-popup__button,
+	.auth__avatar,
+	.auth__form-controls,
+	.auth__actions,
+	.call-control,
+	.auth__form-close,
+	.auth__form-title,
+	.auth__help *,
+	.header-home *,
+	.content__header *,
+	.greeting,
+	.question,
+	.client-info__title,
+	.client-info__number,
+	.client-info__block,
+	.client-info__certificate,
+	.client-profile__button,
+	.client-profile__block *,
+	.client-profile__rejected-table *,
+	.client-reports__date,
+	.client-reports__name,
+	.client-reports__comment,
+	.popup__content *,
+	.shop-activity__products,
+	.shop-activity__product-summ,
+	.client-order__item-row *,
+	.client-order__item-status,
+	.client-details__item-row *,
+	.client-details__item-status,
+	.client__product-title,
+	.client__product-block-row,
+	.client-details__block-button,
+	.report-dashboard__item *,
+	.product-detail__back,
+	.product-detail__item-corner,
+	.product-detail__item-title,
+	.product-detail__item-info-title,
+	.product-detail__item-info-number,
+	.product-detail__item-count-col,
+	.product-detail__item-price-block,
+	.product-detail__item-more-title,
+	.product-detail__item-more-block-row,
+	.product-detail__item-button,
+	.order-cart-gray__row,
+	.order-step__item,
+	.order-step__product-row,
+	.order-step__product-close,
+	.order-step__product-title,
+	.order-step__product-block-row,
+	.order-step__block-row,
+	.order-step__block-button,
+	.order-process__row,
+	.report-table__type,
+	.report-table__table,
+	.report-table__col,
+	.report-table__button,
+	.report-table__search-result,
+	.report-table-popup,
+	.report-graph__type,
+	.report-graph__vertical,
+	.graph-horizontal__legend-value,
+	.graph-horizontal__legend-param,
+	.product-detail__button,
+	.product-detail__popup-row,
+	.drivers__title,
+	.drivers__travel,
+	.drivers__item-title,
+	.drivers__item-code,
+	.drivers__item-number,
+	.drivers__item-address-text,
+	.driver-details__gray-title,
+	.driver-details__gray-block,
+	.driver-details__table th,
+	.driver-details__table td,
+	.driver-details__summary-col,
+	.driver-details__notes-title,
+	.driver-details__notes-button,
+	.success-process__row .row,
+	.dashboard .dashboard__row,
+	.dashboard-tables .dashboard-tables__row {
+		zoom: 1.2;
+	}
+
+	.popup__content.normal-zoom {
+		zoom: 1;
+		& * {
+			zoom: 1;
+		}
+	}
+
+	.hamburger-button {
+		zoom: 1.5;
+	}
+
+	.report-table-popup *,
+	.shop-range__block *,
+	.product-detail__popup *,
+	.product-popup *,
+	.product-detail-popup * {
+		zoom: 1;
+	}
+
+	.product-popup {
+		.order-product__item-title,
+		.order-product__item-info,
+		.order-product__item-price-title,
+		.order-product__item-price-number,
+		.order-product__item-info-count {
+			zoom: 1.2;
+		}
+	}
+
+	.product-detail-popup {
+		.product-detail__item-corner,
+		.product-detail__item-title,
+		.product-detail__item-info-title,
+		.product-detail__item-info-number,
+		.product-detail__item-count-col,
+		.product-detail__item-price-block,
+		.product-detail__item-more-title,
+		.product-detail__item-more-block-row,
+		.product-detail__item-button {
+			zoom: 1.2;
+		}
+	}
+
+	.client__wrapper {
+		padding-top: 225px;
+	}
+
+	.header__clear-icon {
+		width: 25px;
+		height: 25px;
+	}
+
+	section.order-cart-gray {
+		margin-top: 93px;
+	}
+
+	.success-process {
+		padding-top: 93px;
+	}
+
+	.graph-horizontal__legend-param .graph-horizontal__legend-param-item .graph-horizontal__legend-param-item-line-wrapper {
+		width: calc(100% - 69px);
+	}
 }
