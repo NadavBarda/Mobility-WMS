@@ -25,6 +25,8 @@ import { TextService } from 'src/app/services/text.service';
 import { ProductCommentSelect } from 'src/app/Interfaces/SQL-reports-responses';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
+type ConcentratedProductsDisplay = { product: AllProducts; concentrated: ConcentratedProducts };
+
 @Component({
 	selector: 'app-products',
 	templateUrl: './products.component.html',
@@ -200,8 +202,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	};
 	isConcentratedProductPopupShowing$ = new BehaviorSubject(false);
 	concentratedProductPopupView$ = new BehaviorSubject<'inline' | 'medium'>('inline');
-	concentratedProductsUnderMain$ = new BehaviorSubject<{ product: AllProducts; concentrated: ConcentratedProducts }[]>([]);
-	concentratedProductsShown$: Observable<{ product: AllProducts; concentrated: ConcentratedProducts }[]>;
+	concentratedProductsUnderMain$ = new BehaviorSubject<ConcentratedProductsDisplay[]>([]);
+	concentratedProductsShown$: Observable<ConcentratedProductsDisplay[]>;
 
 	searchOptions = [
 		{ value: '', text: 'הכל' },
@@ -231,7 +233,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
 	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 251.99 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	inlineUnder768Size = this.alternativeInlineView ? 150 : 288;
-	inlineConcentratedPopupSize = 257;
+	inlineConcentratedPopupSize = 124;
 	mediumConcentratedPopupSize = 350;
 	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74 && this._ss.DocType !== 174);
@@ -5055,7 +5057,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.FormReset();
 
+		// TODO find out if can use same product passed as arguement. check against all filters/sorts
 		this.testpop = [this.AllProducts.find(prd => prd.ProductId === ProductId)];
+
+		if (this.isConcentratedProductPopupShowing$.value) {
+			this.testpop = [product];
+		}
 
 		console.log(this.testpop);
 
@@ -6119,6 +6126,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	setupConcentratedProductsFormInteractivity() {
+
+
 		if (!this._ss.allConcentratedProducts.length) return;
 
 		const searchValue$ = this.concentratedProductsForm.controls.concentratedProductsSearch.valueChanges.pipe(startWith(''));
@@ -6127,10 +6136,53 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.concentratedProductsShown$ = combineLatest([this.concentratedProductsUnderMain$, searchValue$, itemSizeValue$, itemColorValue$]).pipe(
 			map(([allProducts, searchValue, itemSizeValues, itemColorValues]) => {
-				let filteredProducts = [...allProducts];
+				let filteredProducts: ConcentratedProductsDisplay[] = [...allProducts];
+				const stringSearchArray: ConcentratedProductsDisplay[] = [];
 
 				if (searchValue) {
-					filteredProducts = filteredProducts.filter(prod => (prod.product.Product_Name as string).indexOf(searchValue) > -1);
+					const splitValue = searchValue.split(' ');
+
+					for (let i = 0; i < filteredProducts.length; i++) {
+						let counter = 0;
+
+						const { Product_Name, ProductId, ItemBarcode, ItemExtra1 } = filteredProducts[i].product,
+							{ ItemColor, ItemSize } = filteredProducts[i].concentrated;
+
+						const prodNameWithoutSpaces = (Product_Name || '').replace(/\s/g, '').toLowerCase(),
+							itemColorWithoutSpaces = (ItemColor || '').replace(/\s/g, '').toLowerCase(),
+							productIdWithoutSpaces = (ProductId || '').replace(/\s/g, '').toLowerCase(),
+							itemExtra1WithoutSpaces = (ItemExtra1 || '').replace(/\s/g, '').toLowerCase(),
+							itemSizeWithoutSpaces = (ItemSize || '').replace(/\s/g, '').toLowerCase(),
+							itemBarcodeWithoutSpaces = (ItemBarcode || '').replace(/\s/g, '').toLowerCase(),
+							allStrings =
+								typeof prodNameWithoutSpaces === 'string' &&
+								typeof itemColorWithoutSpaces === 'string' &&
+								typeof itemSizeWithoutSpaces === 'string' &&
+								typeof itemBarcodeWithoutSpaces === 'string' &&
+								typeof productIdWithoutSpaces === 'string';
+
+						// V8 optimizes this if statement, maybe
+						if (allStrings) {
+							for (let j = 0; j < splitValue.length; j++) {
+								if (
+									(prodNameWithoutSpaces && prodNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+									(itemColorWithoutSpaces && itemColorWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+									(productIdWithoutSpaces && productIdWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+									(itemExtra1WithoutSpaces && itemExtra1WithoutSpaces.indexOf(splitValue[j]) > -1) ||
+									(itemBarcodeWithoutSpaces && itemBarcodeWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+									(itemSizeWithoutSpaces && itemSizeWithoutSpaces.indexOf(splitValue[j]) > -1)
+								) {
+									counter++;
+								}
+							}
+
+							if (counter >= splitValue.length) {
+								stringSearchArray.push(filteredProducts[i]);
+							}
+						}
+					}
+
+					filteredProducts = stringSearchArray;
 				}
 
 				const filterProductIds = (filterValues: string[], filterProperty: string) => {

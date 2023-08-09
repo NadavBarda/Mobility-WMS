@@ -9,7 +9,7 @@ $custom-typography: mat.define-typography-config(
 
 $custom-theme: mat.define-light-theme(
 	(
-		typography: $custom-typography // ,color:(primary:#f65944),,,,,,
+		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,
 	)
 );
 
@@ -214,7 +214,7 @@ a {
 	height: calc(100vh - 20vh);
 	margin: 10vh 0;
 	border-radius: 30px;
-	filter: drop-shadow(1px 4px 30px rgba(90, 90, 90, 0.2));
+	// filter: drop-shadow(1px 4px 30px rgba(90, 90, 90, 0.2));
 }
 
 .main-content_active:before {
@@ -647,7 +647,7 @@ a {
 
 /* global style for header */
 .header {
-	position: fixed;
+	position: absolute;
 	top: 0;
 	left: 0;
 	right: 0;

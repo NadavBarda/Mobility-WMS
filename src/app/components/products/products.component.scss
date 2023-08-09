@@ -48,7 +48,7 @@
 }
 /* order grey title */
 .order-gray {
-	position: fixed;
+	position: absolute;
 	top: 76px;
 	left: 0;
 	right: 0;
@@ -79,7 +79,7 @@
 
 /* order filters style */
 .order-filters {
-	position: fixed;
+	position: absolute;
 	top: 140px;
 	left: 0;
 	right: 0;
@@ -100,6 +100,7 @@
 		padding: 15px 20px;
 		&-popup {
 			height: 100px;
+			overflow-x:scroll;
 		}
 	}
 }
