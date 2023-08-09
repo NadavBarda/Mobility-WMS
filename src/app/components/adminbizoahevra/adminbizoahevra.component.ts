@@ -3,7 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, catchError, from, mergeMap, Observable, of, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, catchError, from, map, mergeMap, Observable, of, Subject, takeUntil, throwError } from 'rxjs';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
@@ -79,8 +79,10 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 
 	windowWidth = innerWidth;
 
-	excelFilename$ = new BehaviorSubject('');
-
+	excelFilename$: Observable<string>;
+	currentPage$ = new BehaviorSubject<'First' | 'Second' | 'Third' | 'Fourth' | 'Fifth' | 'Sixth'>('First');
+	title$: Observable<string>;
+	showSearch$: Observable<boolean>;
 	@ViewChild('secondTable') secondTable: ElementRef<HTMLTableElement>;
 
 	async ngOnInit() {
@@ -97,6 +99,8 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 		if (this._ss.CustomerInformation.HasMultipleCompanies !== '0') {
 			this.HasMultipleCompanys = Number(this._ss.CustomerInformation.HasMultipleCompanies) + 1;
 		}
+
+		this.setupPipes();
 
 		if (this.HasMultipleCompanys > 1) {
 			await new Promise<void>(resolve => {
@@ -202,10 +206,12 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 			const arr = this.AgentsSalesAll.filter(sale => (byMonth ? sale.isMonth : !sale.isMonth));
 			this.displayTotal$.next(arr.reduce((p, c) => p + (c.tot ?? c.Tot), 0));
 			this.displayAverage$.next(arr.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / (byMonth ? new Date().getMonth() + 1 : arr.length));
+			this.currentPage$.next('First');
 			return;
 		}
 
 		if (mode === 'agentsSalesAllSecond') {
+			this.currentPage$.next('Second');
 			const arr = this.AgentsSalesAllSecondWithGoals$.value.length ? this.AgentsSalesAllSecondWithGoals$.value : this.AgentsSalesAllSecond;
 			if (!arr) return;
 			this.displayTotal$.next(arr.reduce((p, c) => p + (c.total ?? c.Tot ?? c.tot), 0));
@@ -214,22 +220,26 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 		}
 
 		if (mode === 'agentsSalesAllThird') {
+			this.currentPage$.next('Third');
 			if (!this.AgentsSalesAllThird) return;
 
 			this.displayTotal$.next(this.AgentsSalesAllThird.reduce((p, c) => p + (c.tot ?? c.Tot), 0));
 			this.displayAverage$.next(this.AgentsSalesAllThird.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / (this.AgentsSalesAllThird.length ? new Date().getMonth() + 1 : 1));
+
 			return;
 		}
 
 		if (mode === 'agentsSalesAllFourth') {
 			this.displayTotal$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + (c.tot ?? c.Tot), 0));
 			this.displayAverage$.next(this.AgentsSalesAllFourth.reduce((p, c) => p + (c.tot ?? c.Tot), 0) / (this.AgentsSalesAllFourth.length || 1));
+			this.currentPage$.next('Fourth');
 			return;
 		}
 
 		if (mode === 'agentsSalesAllFifth') {
 			this.displayTotal$.next(this.AgentsSalesAllFifth.reduce((p, c) => p + c.tsum, 0));
 			this.displayAverage$.next(this.AgentsSalesAllFifth.reduce((p, c) => p + c.tsum, 0) / (this.AgentsSalesAllFifth.length || 1));
+			this.currentPage$.next('Fifth');
 			return;
 		}
 	}
@@ -271,8 +281,6 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 			this.Fourth = false;
 			this.DayArray = [];
 
-			this.excelFilename$.next('ביצועי סוכן ' + this.selectedAgent + (this.agentName.length ? ', ' + this.agentName : ''));
-
 			this.refreshSubjects('agentsSalesAllThird');
 		}
 
@@ -280,16 +288,12 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 			this.Fourth = true;
 			this.Fifth = false;
 
-			this.excelFilename$.next(`ביצועים לקוחות - סוכן ${this.DayArray[0].ag} - ${new ReturnMonthHebrewPipe().transform(this.DayArray[1].mm - 1)} `);
-
 			this.refreshSubjects('agentsSalesAllFourth');
 		}
 
 		if (this.Sixth === true) {
 			this.Fifth = true;
 			this.Sixth = false;
-
-			this.excelFilename$.next('תעודות לקוח  ' + this.clientName);
 
 			this.refreshSubjects('agentsSalesAllFifth');
 		}
@@ -681,23 +685,31 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 		this.Fifth = false;
 		this.Sixth = true;
 
-		this.excelFilename$.next('תעודה ' + this.teudaNum);
+		this.currentPage$.next('Sixth');
 
 		try {
-			this._ss.GetOneTeudaDohot(number).subscribe({
-				next: (res: any) => {
-					if (!res.recordset) {
-						throw new Error('No recordset');
-					}
+			this._ss
+				.GetOneTeudaDohot(number)
+				.pipe(
+					catchError(err => {
+						this.currentPage$.next('Fifth');
+						return throwError(() => new Error(err));
+					}),
+				)
+				.subscribe({
+					next: (res: any) => {
+						if (!res.recordset) {
+							throw new Error('No recordset');
+						}
 
-					this.OneTeudaInfo = res.recordset;
+						this.OneTeudaInfo = res.recordset;
 
-					this.loading = false;
-				},
-				error: err => {
-					throw new Error(err);
-				},
-			});
+						this.loading = false;
+					},
+					error: err => {
+						throw new Error(err);
+					},
+				});
 		} catch (error) {
 			alert('ישנה תקלה בשרת, אנא נסה שנית מאוחר יותר');
 			this.Fifth = true;
@@ -906,31 +918,47 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 		this._util.sortWithIndex(value, i, arrayToSort);
 	}
 
-	downloadExcel() {
-		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
+	setupPipes() {
+		this.title$ = this.currentPage$.pipe(
+			map(page => {
+				switch (page) {
+					case 'First':
+						return 'ביצועי חברה';
+					case 'Second':
+						return 'ביצועי סוכנים';
+					case 'Third':
+						return 'ביצועי סוכן לפי חודש';
+					case 'Fourth':
+						return 'ביצועי סוכן לקוח חודשי';
+					case 'Fifth':
+						return 'תעודות ללקוח בחודש';
+					case 'Sixth':
+						return 'פירוט תעודה';
 
-		const { transform } = new ReturnMonthHebrewPipe();
+					default:
+						return 'ביצועי חברה';
+				}
+			}),
+		);
 
-		const table = document.querySelector('table');
-		const title = document.querySelector('.header__title');
+		this.showSearch$ = this.currentPage$.pipe(map(page => page === 'Fourth'));
 
-		if (table) {
-			if (title) {
-				dataObject.filename = title.textContent;
-			}
-			if (this.Third) dataObject.filename = 'ביצועי סוכן ' + this.selectedAgent + (this.agentName.length ? ', ' + this.agentName : '');
-			if (this.Fourth) dataObject.filename = `ביצועים לקוחות - סוכן ${this.DayArray[0].ag} - ${transform(this.DayArray[1].mm - 1)} `;
-			if (this.Fifth) dataObject.filename = 'תעודות לקוח  ' + this.clientName;
-			if (this.Sixth) dataObject.filename = 'תעודה ' + this.teudaNum;
+		this.excelFilename$ = this.currentPage$.pipe(
+			map(page => {
+				switch (page) {
+					case 'Third':
+						return 'ביצועי סוכן ' + this.selectedAgent + (this.agentName.length ? ', ' + this.agentName : '');
+					case 'Fourth':
+						return `ביצועים לקוחות - סוכן ${this.DayArray[0].ag} - ${new ReturnMonthHebrewPipe().transform(this.DayArray[1].mm - 1)} `;
+					case 'Fifth':
+						return 'תעודות לקוח  ' + this.clientName;
+					case 'Sixth':
+						return 'תעודה ' + this.teudaNum;
 
-			const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31), cellStyles: true });
-
-			if (!wb.Workbook) wb.Workbook = {};
-			if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
-			wb.Workbook.Views[0].RTL = true;
-
-			writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
-			return;
-		}
+					default:
+						return '';
+				}
+			}),
+		);
 	}
 }

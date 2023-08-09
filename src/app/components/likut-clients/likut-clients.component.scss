@@ -1,3 +1,6 @@
+@use '../../../variables' as *;
+@use '../../../mixins' as *;
+
 .example-viewport {
 	--top: 182px;
 
@@ -8,14 +11,7 @@
 	top: var(--top);
 	left: 0px;
 	transition: all 0.2s ease-in-out;
-	&::-webkit-scrollbar {
-		background: transparent;
-		width: 8px;
-	}
-	&::-webkit-scrollbar-thumb {
-		background: var(--main-color);
-		border-radius: 10px;
-	}
+	@include custom-scrollbar;
 	&.bizoim {
 		--top: 248px;
 	}
@@ -68,9 +64,8 @@
 	border: 6px solid #ffffff;
 	box-shadow: 0 0 14px rgba(97, 97, 97, 0.18);
 
-	&.unmatched-quantities{
-		box-shadow:inset 0 0 13px var(--invalid-color), 0 0 14px rgba(97, 97, 97, 0.18);
-
+	&.unmatched-quantities {
+		box-shadow: inset 0 0 13px var(--invalid-color), 0 0 14px rgba(97, 97, 97, 0.18);
 	}
 
 	&_green {
@@ -621,7 +616,7 @@
 // start responsive style
 /* styles for tablet */
 @media (min-width: 768px) {
-	.header{
+	.header {
 		padding: 20px;
 	}
 	.performance-line {
@@ -631,7 +626,7 @@
 	.shop__filters {
 		top: 82px;
 		justify-content: flex-end;
-		padding:20px 40px;
+		padding: 20px 40px;
 	}
 
 	.filter-sort {
@@ -643,7 +638,6 @@
 			// margin-left: 20px;
 
 			&_double {
-
 				padding: 10px;
 			}
 
@@ -656,7 +650,7 @@
 
 	.shop__card {
 		padding: 10px 30px;
-		height:70px;
+		height: 70px;
 
 		&-marker {
 			width: 14px;
@@ -2253,15 +2247,15 @@ tr {
 	border-radius: 17px 0 0 18px;
 }
 
-.filter-sort__row_double .filter-sort__row-block:first-child:before{
-	display:none;
+.filter-sort__row_double .filter-sort__row-block:first-child:before {
+	display: none;
 }
 
-.has-status{
-	opacity:0.3;
+.has-status {
+	opacity: 0.3;
 }
 
-.text-over{
+.text-over {
 	position: absolute;
 	top: 50%;
 	font-size: 36px;
@@ -2274,5 +2268,4 @@ tr {
 	-webkit-text-fill-color: var(--valid-color);
 	-webkit-text-stroke-width: 1px;
 	-webkit-text-stroke-color: black;
-
 }

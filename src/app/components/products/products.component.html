@@ -92,7 +92,6 @@
 					<!-- Search line option click ends  and main manu -->
 
 					<div class="header__burger col image">
-						<!-- <app-menu-button [showSortPopupSanen]="showSortPopupSanen" [showSortPopup]="showSortPopup" [showDepartmentsPopup]="showDepartmentsPopup"></app-menu-button> -->
 						<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
 					</div>
 				</div>
@@ -5254,10 +5253,5 @@
 </div>
 
 <app-menu-button
-	[showSortPopupSanen]="showSortPopupSanen"
-	[showSortPopup]="showSortPopup"
-	[showDepartmentsPopup]="showDepartmentsPopup"
-	[OnMivza]="OnMivza"
-	[ExtraInfoClient]="ExtraInfoClient"
-	[ExtraMlayClient]="ExtraMlayClient"
+	[shouldChangeToPositionInitial]="showSortPopupSanen || showSortPopup || showDepartmentsPopup || OnMivza || ExtraInfoClient || ExtraMlayClient || showProductDetailPopup"
 ></app-menu-button>

@@ -8,6 +8,7 @@ import { ExcelObject, formatAsDateOptions, UtilService } from 'src/app/services/
 import { utils, writeFile } from 'xlsx';
 import { DatePipe } from '@angular/common';
 import { LoadingService } from 'src/app/services/loading.service';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
 
 type Active = {
 	VisitID: string;
@@ -34,7 +35,7 @@ type Active = {
 	styleUrls: ['./adminactiv.component.scss'],
 })
 export class AdminactivComponent extends BaseComponent implements OnInit {
-	constructor(public router: Router, public _fb: FormBuilder, private _util: UtilService, private _loading: LoadingService) {
+	constructor(public router: Router, public _fb: FormBuilder, private _util: UtilService, private _loading: LoadingService, public _device: DeviceInfoService) {
 		super();
 	}
 
@@ -215,7 +216,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 					if (this.isAdmin) {
 						this.handleGetAgents();
-					} 
+					}
 				},
 				error: () => {
 					alert('לא ניתן ליצור קשר עם השרת, נסו שנית מאוחר יותר');
@@ -417,6 +418,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
 		const getFormatOptions = (str: 'date' | 'hour'): formatAsDateOptions => ({ isTrueISO: true, onlyTime: str === 'hour' });
+
+		console.log(this.AllClients);
 
 		const longestStringInColumn: any = {};
 

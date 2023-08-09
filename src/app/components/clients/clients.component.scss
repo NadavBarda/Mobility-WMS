@@ -1,3 +1,6 @@
+@use '../../../variables' as *;
+@use '../../../mixins' as *;
+
 .example-viewport {
 	--top: 215px;
 
@@ -8,14 +11,9 @@
 	top: var(--top);
 	left: 0px;
 	transition: all 0.2s ease-in-out;
-	&::-webkit-scrollbar {
-		background: transparent;
-		width: 8px;
-	}
-	&::-webkit-scrollbar-thumb {
-		background: var(--main-color);
-		border-radius: 10px;
-	}
+
+	@include custom-scrollbar;
+
 	&.bizoim {
 		--top: 248px;
 	}
@@ -28,10 +26,6 @@
 			--top: 13.1rem;
 		}
 	}
-}
-
-/* start shop/return styles */
-.shop {
 }
 
 /* start filters style */
@@ -612,6 +606,14 @@
 	text-align: center;
 }
 
+.filter-sort {
+	&__row {
+		&-active {
+			@include valid-color-and-background;
+		}
+	}
+}
+
 // start responsive style
 /* styles for tablet */
 @media (min-width: 768px) {
@@ -642,11 +644,9 @@
 				font-weight: 400;
 			}
 
-			&-active{
-				background: var(--valid-color);
-				color:white;
+			&-active {
+				@include valid-color-and-background;
 			}
-
 		}
 	}
 

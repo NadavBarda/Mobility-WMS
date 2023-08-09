@@ -1,6 +1,10 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { ExcelObject } from 'src/app/services/util.service';
+import { FormControl } from '@angular/forms';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
+import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
+// import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
+
 
 @Component({
 	selector: 'app-excel-button',
@@ -10,8 +14,10 @@ import { utils, writeFile } from 'xlsx';
 export class ExcelButtonComponent implements OnInit {
 	@Input() downloadFunction?: () => void;
 	@Input() filename?: string;
+	@Input() AllClients?: any[];
+	@Input() radioControl?: FormControl<string>;
 
-	constructor() {}
+	constructor(public _device: DeviceInfoService, private _util: UtilService) {}
 
 	ngOnInit(): void {
 		const emptyString = '';

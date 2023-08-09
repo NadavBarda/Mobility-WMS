@@ -1,4 +1,7 @@
-// for teuda edit popup start
+@use '../../../variables' as *;
+@use '../../../mixins' as *;
+
+
 
 // response for tablet
 @media (min-width: 768px) {
@@ -1534,7 +1537,7 @@ tr:nth-child(even) {
 		width: fit-content;
 		margin: auto;
 		min-width: 90vw;
-		
+
 		// max-width: max(97vw, 1200px);
 		&.report-table__table-alt {
 			width: 1030px;
@@ -1543,14 +1546,14 @@ tr:nth-child(even) {
 				min-width: 170px;
 			}
 		}
-		
-		
+
+
 	}
 	&.with-map table{
 		width:unset;
 		min-width:unset;
 		flex:6;
-	
+
 		& td,th {
 			width:initial;
 			min-width: initial;
@@ -1580,14 +1583,8 @@ section.sticky-headers {
 	overflow-x: hidden;
 	overflow-y: auto;
 	width:fit-content;
-	&::-webkit-scrollbar {
-		background: transparent;
-		width: 8px;
-	}
-	&::-webkit-scrollbar-thumb {
-		background: var(--main-color);
-		border-radius: 10px;
-	}
+	@include custom-scrollbar;
+
 }
 
 .sticky-headers tr {

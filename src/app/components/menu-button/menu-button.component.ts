@@ -8,13 +8,7 @@ import { BaseComponent } from '../base-component/base.component';
 	styleUrls: ['./menu-button.component.scss'],
 })
 export class MenuButtonComponent extends BaseComponent implements OnInit {
-	@Input() showSortPopupSanen: boolean;
-	@Input() showSortPopup: boolean;
-	@Input() showDepartmentsPopup: boolean;
-	@Input() LoadingClient: boolean;
-	@Input() OnMivza: boolean;
-	@Input() ExtraMlayClient: boolean;
-	@Input() ExtraInfoClient: boolean;
+	@Input() shouldChangeToPositionInitial: boolean;
 
 	shouldFillMainColor = ['home', 'dohot', 'dohot-bizoim', 'dohot-lekohot', 'dohot-motzarim', 'admin-manage-company', 'admin-reports-company'];
 

@@ -1,4 +1,4 @@
-<label class="toggle" [ngClass]="{ 'position-initial': showSortPopupSanen || showSortPopup || showDepartmentsPopup || LoadingClient || OnMivza || ExtraMlayClient }">
+<label class="toggle" [ngClass]="{ 'position-initial': shouldChangeToPositionInitial }">
 	<input type="checkbox" #btn (click)="_ss.openMenuAndAnimateButton(btn)" aria-expanded="false" />
 	<div>
 		<div>

@@ -5658,7 +5658,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	showHideMenu(value: boolean): void {
-		this._ss.openMenuAndAnimateButton(document.querySelector('.hamburger-button'));
+		this._ss.openMenuAndAnimateButton();
 	}
 
 	scrollTo(id: string, position?): void {

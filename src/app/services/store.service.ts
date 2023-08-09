@@ -50,6 +50,7 @@ import {
 	TotalAgentPerDay,
 	VisitsPlannedVsUnplanned,
 } from '../Interfaces/SQL-reports-responses';
+import { DeviceInfoService } from './device-info.service';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -991,11 +992,11 @@ export class StoreService {
 	}
 
 	checkIfPDFExistInServer(directory, filename) {
-		return this.http.post(`${this.CustomerInformation.CustServer}/mobil/does-pdf-exist/`, { directory, filename });
+		return this.http.post(`${this.CustomerInformation.CustServer}/mobil/does-pdf-exist`, { directory, filename });
 	}
 
 	sendPDFThroughEmail(to, path, filename) {
-		return this.http.post(`${this.CustomerInformation.CustServer}/mobil/send-pdf-email/`, { to, path, filename });
+		return this.http.post(`${this.CustomerInformation.CustServer}/mobil/send-pdf-email`, { to, path, filename });
 	}
 
 	changeSupplyDateTeudaTable(body) {
@@ -1188,7 +1189,7 @@ export class StoreService {
 			params['agents'] = agents.join(',');
 		}
 
-		return this.http.get<ResponseFromExpress<Invoices>>(`${this.CustomerInformation.CustServer}/mobil/reports/daily-invoices/`, { params });
+		return this.http.get<ResponseFromExpress<Invoices>>(`${this.CustomerInformation.CustServer}/mobil/reports/daily-invoices`, { params });
 	}
 
 	getSalesVsReturnsAdmin() {
@@ -1450,7 +1451,7 @@ export class StoreService {
 	}
 
 	getObligoTeudaDashboard() {
-		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-teudot-obligo/`);
+		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-teudot-obligo`);
 	}
 
 	sendPostRequestToChangeTeudaPrintStatus(TeudaNum) {
@@ -1458,7 +1459,7 @@ export class StoreService {
 	}
 
 	permanentlyDeleteTeudaFromBothOneStringAndTeuda(TeudaNum = '', TeudaNewNum = '') {
-		return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-database/`, { params: { TeudaNum, TeudaNewNum, checkIfImageExistInServer: true } });
+		return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-database`, { params: { TeudaNum, TeudaNewNum, checkIfImageExistInServer: true } });
 	}
 
 	burgerMenu = false;
@@ -1470,8 +1471,10 @@ export class StoreService {
 
 	//TODO might be shorter to list the secondary color pages
 
-	openMenuAndAnimateButton(btn: HTMLElement) {
-		const currentState = btn.getAttribute('data-state');
+	openMenuAndAnimateButton(btn?: HTMLInputElement) {
+		btn ||= document.querySelector('label.toggle input') as HTMLInputElement;
+
+		const currentState = btn ? btn.getAttribute('data-state') : null;
 		const isClosed = (currentState ?? 'closed') === 'closed';
 
 		this.burgerMenu = isClosed;

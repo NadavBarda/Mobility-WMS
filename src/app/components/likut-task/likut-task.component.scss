@@ -1,4 +1,5 @@
-@import '../../../mixins';
+@use '../../../variables' as *;
+@use '../../../mixins' as *;
 
 $top: 152px;
 
@@ -11,14 +12,8 @@ $top: 152px;
 	left: 0px;
 	transition: width 0.3s, top 0.3s, height 0.1s;
 
-	&::-webkit-scrollbar {
-		background: transparent;
-		width: 8px;
-	}
-	&::-webkit-scrollbar-thumb {
-		background: var(--main-color);
-		border-radius: 10px;
-	}
+	@include custom-scrollbar;
+
 
 	&-catalog {
 		top: 112px;
@@ -2454,17 +2449,6 @@ input:disabled {
 	&::placeholder {
 		color: #838383;
 		-webkit-text-stroke: 0.5px #00000047;
-	}
-}
-
-.custom-scrollbar {
-	&::-webkit-scrollbar {
-		background: transparent;
-		width: 8px;
-	}
-	&::-webkit-scrollbar-thumb {
-		background: var(--main-color);
-		border-radius: 10px;
 	}
 }
 

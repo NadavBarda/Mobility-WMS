@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, map, Observable, Subject, takeUntil } from 'rxjs';
 import { BrandResponse } from 'src/app/Interfaces/brand-response';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 import { StoreService } from 'src/app/services/store.service';
@@ -63,6 +63,9 @@ export class GroupSalesAllComponent implements OnInit, OnDestroy {
 	windowWidth = innerWidth;
 
 	differentLayout = this.windowWidth < 520;
+
+	currentPage$ = new BehaviorSubject<'First' | 'Second' | 'Third'>('First');
+	excelFilename$: Observable<string>;
 
 	ngOnInit(): void {
 		if (this._ss.CustomerInformation === null) {
@@ -193,6 +196,8 @@ export class GroupSalesAllComponent implements OnInit, OnDestroy {
 			this.Second = true;
 			this.First = this.loading = false;
 
+			this.currentPage$.next('Second');
+
 			this.handleFilter(this.form.controls.qtyOrMoney.value);
 			return;
 		}
@@ -217,6 +222,7 @@ export class GroupSalesAllComponent implements OnInit, OnDestroy {
 					this.productsOfGroup$.next(this.productsOfGroup);
 					this.Third = true;
 					this.Second = this.loading = false;
+					this.currentPage$.next('Third');
 					return;
 				}
 
@@ -375,6 +381,8 @@ export class GroupSalesAllComponent implements OnInit, OnDestroy {
 			this.First = true;
 			this.Second = false;
 			// this.refreshSubjects('bizoim')
+
+			this.currentPage$.next('First');
 			return;
 		}
 
@@ -383,6 +391,7 @@ export class GroupSalesAllComponent implements OnInit, OnDestroy {
 			this.Third = false;
 			this.chosenMonth = null;
 			this.form.controls.search.setValue('');
+			this.currentPage$.next('Second');
 			return;
 		}
 
@@ -391,30 +400,23 @@ export class GroupSalesAllComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	downloadExcel() {
-		if (this.Third && this.differentLayout) return;
-		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
+	setupPipes() {
+		this.excelFilename$ = this.currentPage$.pipe(
+			map(page => {
+				let title = 'ביצועים מחלקות';
+				switch (page) {
+					case 'Second':
+						title += ' - ' + this.groupYearly[0].ItmsGrpNam;
+						break;
 
-		const table = document.querySelector('table');
-		const title = document.querySelector('.header__title');
+					case 'Third':
+						return title + ' - ' + this.groupYearly[0].ItmsGrpNam + ' - ' + this.chosenYear + ' - ' + new ReturnMonthHebrewPipe().transform(+this.chosenMonth);
 
-		const { transform } = new ReturnMonthHebrewPipe();
-
-		if (table) {
-			if (title) {
-				dataObject.filename = title.textContent;
-			}
-			if (this.Second || this.Third) dataObject.filename += ' - ' + this.groupYearly[0].ItmsGrpNam;
-			if (this.Third) dataObject.filename += ' - ' + this.chosenYear + ' - ' + transform(+this.chosenMonth);
-
-			const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31), cellStyles: true });
-
-			if (!wb.Workbook) wb.Workbook = {};
-			if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
-			wb.Workbook.Views[0].RTL = true;
-
-			writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
-			return;
-		}
+					default:
+						break;
+				}
+				return title;
+			}),
+		);
 	}
 }

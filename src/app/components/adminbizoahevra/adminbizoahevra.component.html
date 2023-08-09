@@ -4,24 +4,15 @@
 		<div class="header__block row">
 			<div class="header__arrow col image" (click)="BackToAdmin()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
 
-			<div class="header__title col" *ngIf="First">ביצועי חברה</div>
+			<div class="header__title col">{{ title$ | async }}</div>
 
-			<div class="header__title col" *ngIf="Second">ביצועי סוכנים</div>
-
-			<div class="header__title col" *ngIf="Third">ביצועי סוכן לפי חודש</div>
-
-			<div class="header__title col" *ngIf="Fourth">ביצועי סוכן לקוח חודשי</div>
-
-			<div class="header__title col" *ngIf="Fifth">תעודות ללקוח בחודש</div>
-
-			<div class="header__title col" *ngIf="Sixth">פירוט תעודה</div>
 			<div class="header__burger col image">
 				<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
 			</div>
 		</div>
 	</div>
 
-	<div class="report-table__row" *ngIf="Fourth === true">
+	<div class="report-table__row" *ngIf="showSearch$ | async">
 		<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
 			<form [formGroup]="form" (keyup)="SearchClient()">
 				<input class="header__search-input" type="text" placeholder=" חפש לקוח" formControlName="ClientSearch" style="text-align: center" />
@@ -48,9 +39,6 @@
 			</div> -->
 
 			<div class="flex-row" [ngClass]="{ hidden: openedCompanyIndex === null && First }" *ngIf="!loading">
-				<div class="box" style="position: absolute; left: 0">
-					<app-excel-button *ngIf="windowWidth > 768 && !First" [downloadFunction]="downloadExcel"></app-excel-button>
-				</div>
 				<div class="box" *ngIf="!Sixth">
 					<b>סה"כ</b>
 					<span>
@@ -62,6 +50,9 @@
 					<span>
 						{{ displayAverage$ | async | number : '1.0-2' }}
 					</span>
+				</div>
+				<div class="box">
+					<app-excel-button *ngIf="!First" [filename]="excelFilename$ | async"></app-excel-button>
 				</div>
 			</div>
 		</div>
@@ -82,7 +73,7 @@
 				לא נמצאו תוצאות
 			</h1>
 
-			<table class="report-table__table" cellspacing="0" *ngIf="!loading && First && AgentsSalesAll && AgentsSalesAll.length">
+			<table class="report-table__table" cellspacing="0" *ngIf="!loading && First && AgentsSalesAll?.length">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name" style="width: 150px">חברה</th>
@@ -116,7 +107,7 @@
 				</tbody>
 			</table>
 
-			<table class="report-table__table" dir="rtl" cellspacing="0" #secondTable *ngIf="!loading && Second && AgentsSalesAllSecond && AgentsSalesAllSecond.length">
+			<table class="report-table__table" dir="rtl" cellspacing="0" #secondTable *ngIf="!loading && Second && AgentsSalesAllSecond?.length">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort('cm', 'Second')" *ngIf="ShowCompanys && ShowCompanys.length > 1">חברה</th>
@@ -132,7 +123,7 @@
 				</thead>
 				<tbody class="report-table__table-body" *ngIf="!hasAgentsGoals; else goalsTableBlockSecond">
 					<tr *ngFor="let a of AgentsSalesAllSecond" (click)="ThirdPageAdminAgentsSales(a.ag, a.cm, a.agn)">
-						<td class="report-table__table-body-name" *ngIf="ShowCompanys && ShowCompanys.length > 1">{{ a.cm }}</td>
+						<td class="report-table__table-body-name" *ngIf="ShowCompanys?.length > 1">{{ a.cm }}</td>
 						<td class="report-table__table-body-name">{{ a.ag + (a.agn ? ' - ' + a.agn : '') }}</td>
 						<td class="report-table__table-body-name">{{ a.tot | number : '1.0-2' : 'en-US' }}</td>
 						<td class="report-table__table-body-name">{{ a.ltot | number : '1.0-2' : 'en-US' }}</td>
@@ -142,7 +133,7 @@
 				<ng-template #goalsTableBlockSecond>
 					<tbody class="report-table__table-body">
 						<tr *ngFor="let a of AgentsSalesAllSecondWithGoals$ | async" (click)="ThirdPageAdminAgentsSales(a.AgentCode, a.cm, a.AgentName)">
-							<td class="report-table__table-body-name" *ngIf="ShowCompanys && ShowCompanys.length > 1">{{ a.CompanyName }}</td>
+							<td class="report-table__table-body-name" *ngIf="ShowCompanys?.length > 1">{{ a.CompanyName }}</td>
 							<td class="report-table__table-body-name">{{ a.AgentCode + (a.AgentName ? ' - ' + a.AgentName : '') }}</td>
 							<td class="report-table__table-body-name">{{ a.total | number : '1.0-2' }}</td>
 							<td class="report-table__table-body-name">{{ a.currentYearGoal ? (a.currentYearGoal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
@@ -154,7 +145,7 @@
 				</ng-template>
 			</table>
 
-			<table class="report-table__table" cellspacing="0" *ngIf="!loading && Third && AgentsSalesAllThird && AgentsSalesAllThird.length">
+			<table class="report-table__table" cellspacing="0" *ngIf="!loading && Third && AgentsSalesAllThird?.length">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'MM' : 'mm', 'Third')">חודש</th>
@@ -192,7 +183,7 @@
 				</ng-template>
 			</table>
 
-			<table class="report-table__table" cellspacing="0" *ngIf="!loading && Fourth && AgentsSalesAllFourth && AgentsSalesAllFourth.length">
+			<table class="report-table__table" cellspacing="0" *ngIf="!loading && Fourth && AgentsSalesAllFourth?.length">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort('Cl', 'Fourth')">קוד לקוח</th>
@@ -215,7 +206,7 @@
 				</tbody>
 			</table>
 
-			<table class="report-table__table" cellspacing="0" *ngIf="!loading && Fifth && AgentsSalesAllFifth && AgentsSalesAllFifth.length">
+			<table class="report-table__table" cellspacing="0" *ngIf="!loading && Fifth && AgentsSalesAllFifth?.length">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort('dd', 'Fifth')">תאריך</th>
@@ -232,7 +223,7 @@
 				</tbody>
 			</table>
 
-			<table class="report-table__table" cellspacing="0" *ngIf="!loading && Sixth && OneTeudaInfo && OneTeudaInfo.length">
+			<table class="report-table__table" cellspacing="0" *ngIf="!loading && Sixth && OneTeudaInfo?.length">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort('pr', 'Sixth')">קוד פריט</th>
