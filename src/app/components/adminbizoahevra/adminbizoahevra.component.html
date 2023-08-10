@@ -25,11 +25,11 @@
 <!-- start report table markup -->
 <section class="report-table" style="margin-top: 50px">
 	<div class="content">
-		<h3 style="text-align: center; font-size: x-large; font-weight: 600" *ngIf="Third || Fourth">סוכן מס' {{ selectedAgent + (agentName.length ? ', ' + agentName : '') }}</h3>
-		<h2 style="text-align: center" *ngIf="Fifth || Sixth">{{ clientName }}</h2>
-		<h2 style="text-align: center" *ngIf="Sixth">תעודה מספר {{ teudaNum }}</h2>
 
-		<div class="report-table__row report-table__row_between" style="margin-top: 50px">
+		<div class="report-table__row report-table__row_between flex-column" style="margin-top: 50px">
+			<h2 style="text-align: center;" *ngIf="Third || Fourth">סוכן מס' {{ selectedAgent + (agentName.length ? ', ' + agentName : '') }}</h2>
+			<h2 style="text-align: center" *ngIf="Fifth || Sixth">{{ clientName }}</h2>
+			<h2 style="text-align: center" *ngIf="Sixth">תעודה מספר {{ teudaNum }}</h2>
 			<!-- <div *ngIf="HasMultipleCompanys > 1">
 				<form [formGroup]="form">
 					<select formControlName="Company" style="width: 150px; height: 35px">

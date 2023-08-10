@@ -172,6 +172,7 @@ export interface BIReports extends Record<string, string | number> {}
 export type VisitsPlannedVsUnplanned = {
 	ActivityID: string;
 	OwnerAgentID: string;
+	AgentName: string;
 	ClientID: string;
 	docdate: string;
 	company: number;

@@ -4,11 +4,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { DateAdapter } from '@angular/material/core';
-import { BehaviorSubject, filter, map, Subject, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, filter, map, Observable, startWith, Subject, take, takeUntil } from 'rxjs';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { Users } from 'src/app/Interfaces/users';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
+import { environment } from 'src/environments/environment';
 
 @Component({
 	selector: 'app-adminbizoaazmanot',
@@ -26,7 +27,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	agents = new FormControl<{ AgentID: string; UserName: string }[]>([]);
 	companyControl = new FormControl<number>(0);
 
-	form = this._fb.group({
+	form = this._fb.nonNullable.group({
 		Date: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
 		ClientSearch: ['', Validators.required],
 		agents: this.agents,
@@ -50,6 +51,12 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 	goToDateOfAgent: { agent?: string; date?: string } = {};
 
+	pageMode$ = new BehaviorSubject<'daily-sales' | 'planned-vs-unplanned' | ''>('');
+
+	title$: Observable<string>;
+	showSearch$: Observable<boolean>;
+	totalSum$: Observable<number>;
+
 	currentlyViewedAgent = '';
 	currentlyViewedClientTeuda = '';
 
@@ -62,6 +69,8 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	visits: VisitsPlannedVsUnplanned[] = [];
 	visits$ = new BehaviorSubject<VisitsPlannedVsUnplanned[]>([]);
 	visitsDisplay$ = this.visits$.pipe(map(visits => visits.filter(visit => new Date(visit.docdate).toISOString().slice(0, 10) === this.todayCutDate)));
+
+	maxVisitsLength = environment.production ? 0 : 0;
 
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
@@ -86,12 +95,20 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (localStorage.getItem('UserName') !== null || localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
+		const username = localStorage.getItem('UserName');
+		const agentid = localStorage.getItem('AgentId');
+
+		if (!username || !agentid) {
 			this.router.navigate(['login']);
+			return;
 		}
+
+		this._ss.UserNameConnected = localStorage.getItem('UserName');
+		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+
+		this.setupPipes();
+		this.setupPlannedVsUnplannedInteractivity();
+
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		// this.dropdownSettings = {
@@ -142,11 +159,13 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	public Total = 0;
 
 	public ChooseDate() {
+		if (this.pageMode$.value === 'planned-vs-unplanned') return;
+
 		this.Total = 0;
 
 		this.AdminSeeAgents = [];
 
-		let fixedDate = new Date(new Date(this.form.controls['Date'].value).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
+		let fixedDate = new Date(new Date(this.form.controls.Date.value).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 
 		this.First = true;
 		this.Second = false;
@@ -163,12 +182,15 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 				this.Total += this.AdminSeeAgentsMain[x].sum1;
 			}
 		}
+
+		this.totalSum$ = new BehaviorSubject(this.Total);
 	}
 
 	public ResetDate() {
 		this.AdminSeeAgents = this.AdminSeeAgentsMain;
 		this.form.controls['Date'].reset();
 		this.Total = this.AdminSeeAgents.reduce((a, b) => a + b.sum1, 0);
+		this.totalSum$ = new BehaviorSubject(this.Total);
 	}
 
 	public First = true;
@@ -276,6 +298,8 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 					}
 					this.Total = this.AdminSeeAgents.reduce((a, b) => a + b.sum1, 0);
 
+					this.totalSum$ = new BehaviorSubject(this.Total);
+
 					this.datesFilter = [...datesSet];
 
 					this.shouldShowCompanies = [...companiesSet].length;
@@ -293,11 +317,9 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 			});
 	}
 
-	// async handleGetAgentsList() {
-	// 	try {
-	// 		// this.dropdownList = await this.getAgentsList();
-	// 	} catch (error) {}
-	// }
+	SearchClear() {
+		this.form.controls.ClientSearch.reset();
+	}
 
 	async getAgentsList() {
 		return await new Promise<Users[]>((resolve, rej) => {
@@ -350,10 +372,6 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 					this.visits = res.recordset;
 					this.visits$.next(this.visits);
-					this.visitsDisplay$.pipe(take(1)).subscribe(val => {
-						this.Total = val.reduce((a, b) => a + b.TeudaTotalSumBeforeVat, 0);
-						console.log({ val });
-					});
 
 					this.datesFilter = [...datesSet];
 
@@ -432,5 +450,95 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 		}
 
 		this._util.sortWithIndex(value, i, arrayToSort);
+	}
+
+	setupPipes() {
+		this.pageMode$.next(this.isVisitsPlannedVsUnplanned ? 'planned-vs-unplanned' : 'daily-sales');
+
+		this.title$ = this.pageMode$.pipe(
+			map(page => {
+				switch (page) {
+					case 'daily-sales':
+						return 'מכירות יומי';
+					case 'planned-vs-unplanned':
+						return 'ביקורים - תיכנון מול ביצוע';
+
+					default:
+						return '';
+				}
+			}),
+		);
+
+		this.showSearch$ = this.pageMode$.pipe(
+			map(page => {
+				switch (page) {
+					case 'daily-sales':
+						return false;
+					case 'planned-vs-unplanned':
+						return true;
+
+					default:
+						return false;
+				}
+			}),
+		);
+	}
+
+	setupPlannedVsUnplannedInteractivity() {
+		if (this.pageMode$.value !== 'planned-vs-unplanned') return;
+
+		const searchValue$ = this.form.controls.ClientSearch.valueChanges.pipe(startWith(''));
+		const dateValue$ = this.form.controls.Date.valueChanges.pipe(
+			startWith(Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')),
+		);
+
+		this.visitsDisplay$ = combineLatest([this.visits$, searchValue$, dateValue$]).pipe(
+			map(([allVisits, searchValue, dateValue]: [VisitsPlannedVsUnplanned[], string, string | Date]) => {
+				let filteredVisits: VisitsPlannedVsUnplanned[] = [...allVisits.slice(0, this.maxVisitsLength || allVisits.length)];
+				const stringSearchArray: any[] = [];
+
+				if (searchValue) {
+					const splitValue = searchValue.split(' ');
+
+					for (let i = 0; i < filteredVisits.length; i++) {
+						let counter = 0;
+
+						const { ClientID, clientname } = filteredVisits[i];
+
+						const clientIDWithoutSpaces = (clientname || '').replace(/\s/g, '').toLowerCase(),
+							clientNameWithoutSpaces = (ClientID || '').replace(/\s/g, '').toLowerCase(),
+							allStrings = typeof clientIDWithoutSpaces === 'string' && typeof clientNameWithoutSpaces === 'string';
+
+						// V8 optimizes this if statement, maybe
+						if (allStrings) {
+							for (let j = 0; j < splitValue.length; j++) {
+								if ((clientIDWithoutSpaces && clientIDWithoutSpaces.indexOf(splitValue[j]) > -1) || (clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1)) {
+									counter++;
+								}
+							}
+
+							if (counter >= splitValue.length) {
+								stringSearchArray.push(filteredVisits[i]);
+							}
+						}
+					}
+
+					filteredVisits = stringSearchArray;
+				}
+
+				if (dateValue) {
+					if (typeof dateValue === 'string') {
+						return (filteredVisits = filteredVisits.filter(visit => new Date(visit.docdate).toISOString().slice(0, 10) === this.todayCutDate));
+					}
+					let fixedDate = new Date(dateValue.getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
+
+					filteredVisits = filteredVisits.filter(visit => new Date(visit.docdate).toISOString().slice(0, 10) === fixedDate.toISOString().slice(0, 10));
+				}
+
+				return filteredVisits;
+			}),
+		);
+
+		this.totalSum$ = this.visitsDisplay$.pipe(map(visits => visits.reduce((a, b) => a + b.TeudaTotalSumBeforeVat, 0)));
 	}
 }

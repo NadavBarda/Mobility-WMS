@@ -243,6 +243,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
 	maxProductName = this._ss.CustomerInformation.MaxProductNameLength && +this._ss.CustomerInformation.MaxProductNameLength > 0 ? this._ss.CustomerInformation.MaxProductNameLength : 60;
 	maxProductNameMobile = this.maxProductName - 21;
+	showConcentratedStock = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('1');
+	showConcentratedPrice = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('2');
 
 	// StoreService Locals
 	HideStock: string = this._ss.CustomerInformation.HideStock;
@@ -6126,8 +6128,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	setupConcentratedProductsFormInteractivity() {
-
-
 		if (!this._ss.allConcentratedProducts.length) return;
 
 		const searchValue$ = this.concentratedProductsForm.controls.concentratedProductsSearch.valueChanges.pipe(startWith(''));

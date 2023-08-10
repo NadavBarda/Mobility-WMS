@@ -1,10 +1,9 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, ElementRef, Input, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
 // import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
-
 
 @Component({
 	selector: 'app-excel-button',
@@ -14,6 +13,8 @@ import { utils, writeFile } from 'xlsx';
 export class ExcelButtonComponent implements OnInit {
 	@Input() downloadFunction?: () => void;
 	@Input() filename?: string;
+	@Input() hideText?: boolean;
+	@Input() tableQuerySelector?: string;
 	@Input() AllClients?: any[];
 	@Input() radioControl?: FormControl<string>;
 
@@ -35,8 +36,10 @@ export class ExcelButtonComponent implements OnInit {
 	downloadExcel() {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
-		const table = document.querySelector('table');
+		const table = document.querySelector(this.tableQuerySelector || 'table');
 		const title = document.querySelector('.header__title');
+
+		console.log(table);
 
 		if (table) {
 			if (title) {
