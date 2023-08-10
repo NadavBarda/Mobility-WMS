@@ -155,7 +155,7 @@ a {
 	width: 100%;
 	height: 100%;
 	background-color: $main-color;
-	overflow-x: hidden;
+	overflow-x: clip;
 }
 
 .main-content {
@@ -167,10 +167,10 @@ a {
 	margin: 0;
 	background-color: #ffffff;
 	// TODO change transitions from right/top to transformsX/Y (better performance)
-	transition-duration: 1s;
+	transition-duration:  1s;
 	transition-timing-function: ease;
 	transition-delay: 0s;
-	transition-property: top, right, width, height, background, margin;
+	transition-property:  top, right, width, height, background, margin;
 	z-index: 1;
 }
 
@@ -179,7 +179,6 @@ a {
 	height: calc(100vh - 20vh);
 	margin: 10vh 0;
 	border-radius: 30px;
-	// filter: drop-shadow(1px 4px 30px rgba(90, 90, 90, 0.2));
 }
 
 .main-content_active:before {
@@ -190,6 +189,8 @@ a {
 	right: 0;
 	bottom: 0;
 	z-index: 11;
+	cursor:pointer;
+
 }
 
 .main-content_no-scroll {

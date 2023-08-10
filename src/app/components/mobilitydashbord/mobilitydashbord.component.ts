@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, OnDestroy, AfterViewInit } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy, AfterViewInit, ViewChildren } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
@@ -11,6 +11,7 @@ import { environment } from 'src/environments/environment';
 import { TextService } from 'src/app/services/text.service';
 import { MarkerInfo } from 'src/app/services/marker.service';
 import { UtilService } from 'src/app/services/util.service';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
 
 const TEUDA_TYPES = {
 	'11': 'הזמנה',
@@ -29,7 +30,7 @@ const TEUDA_TYPES = {
 	styleUrls: ['./mobilitydashbord.component.scss'],
 })
 export class MobilitydashbordComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _text: TextService, private _util: UtilService) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _text: TextService, private _util: UtilService, public _device: DeviceInfoService) {}
 
 	form: FormGroup;
 	Teudot;

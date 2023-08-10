@@ -442,6 +442,7 @@
 							<th style="background-color: white; width: 150px"><b>סומנו</b></th>
 							<th style="background-color: white; width: 150px"><b>שורות</b></th>
 							<th style="background-color: white; width: 150px"><b>סינון מתקדם</b></th>
+							<th style="background-color: white; width: 150px"><b>הורד דוח</b></th>
 						</tr>
 
 						<tr>
@@ -459,6 +460,9 @@
 									<div class="report-table__button" (click)="showFilterPopup = true"></div>
 								</div>
 							</td>
+							<td>
+								<app-excel-button [hideText]="true" tableQuerySelector=".report-table__table"></app-excel-button>
+							</td>
 						</tr>
 					</table>
 
@@ -468,7 +472,7 @@
 								<div class="map-wrapper" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }" *ngIf="windowWidth > 1000 && isRegularDashboard && isNonProduction && shouldMapShow"  [ngClass]="{fullscreen: isFullscreen}">
 									<app-map [coordinates]="coordinates" (isFullscreenEvent)="changeFullscreen($event)"></app-map>
 								</div>
-								<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }" cellspacing="0" *ngIf="!isAutoluxb2bDashboard; else autoluxTableBlock">
+								<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }" cellspacing="0" #regularTable *ngIf="!isAutoluxb2bDashboard; else autoluxTableBlock">
 									<thead class="report-table__table-head" #thead>
 										<tr>
 											<th class="report-table__table-head-name">תעודה</th>
@@ -577,7 +581,7 @@
 							</section>
 
 							<ng-template #autoluxTableBlock>
-								<table class="report-table__table report-table__table-alt" cellspacing="0" [ngStyle]="{ height: 'calc(98vh - ' + tableHeight + ')' }">
+								<table class="report-table__table report-table__table-alt" #autoluxCarTable cellspacing="0" [ngStyle]="{ height: 'calc(98vh - ' + tableHeight + ')' }">
 									<thead class="report-table__table-head">
 										<tr>
 											<th class="report-table__table-head-name">מס רכב</th>
