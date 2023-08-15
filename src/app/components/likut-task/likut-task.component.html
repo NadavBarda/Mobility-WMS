@@ -198,7 +198,12 @@
 											</div>
 										</div>
 										<div class="product-line-left-column-down">
-											<mat-checkbox color="primary" [(ngModel)]="checkboxState[line.likut.ProductId]" [disabled]="!line.product" (click)="handleCheckboxPress(line)"></mat-checkbox>
+											<mat-checkbox
+												color="primary"
+												[(ngModel)]="checkboxState[line.likut.ProductId + ' - ' + line.likut.TeudaNum]"
+												[disabled]="!line.product"
+												(click)="handleCheckboxPress(line)"
+											></mat-checkbox>
 										</div>
 									</div>
 									<div class="product-line-left-column flex-column justify-align-center gap">
@@ -311,7 +316,6 @@
 											class="product-detail-popup-column-quantity"
 											inputmode="numeric"
 											(keyup)="handleIfBackspaceOnEmptyInput($event)"
-
 											#collectedPacks
 											[placeholder]="currentlyEdittedTask.likut.LikutPackQty || 0"
 											[ngClass]="{ 'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId] }"

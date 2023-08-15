@@ -181,8 +181,10 @@ export type VisitsPlannedVsUnplanned = {
 	Remark: string;
 	ResDesc: string;
 	ResonID: string;
-	IfNotPlaned: string;
+	IfNotPlaned: typeof visistsPlannedVsUnplannedStatuses[number];
 };
+
+export const visistsPlannedVsUnplannedStatuses = ['0', '1', '2', '3'] as const;
 
 export type BanksList = {
 	Bank_Name: string;

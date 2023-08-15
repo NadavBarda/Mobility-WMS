@@ -694,7 +694,7 @@
 											</div>
 										</div>
 										<div class="order-product__item-present-block order-product__item-present-block_big" style="font-size: 16px; font-weight: 600" *ngIf="ShowExtraHearot">
-											<div class="order-product__item-present-block-input order-product__item-present-block-input_big" *ngIf="CommentsProductChoose.length">
+											<div class="order-product__item-present-block-input order-product__item-present-block-input_big" *ngIf="CommentsProductChoose?.length">
 												<span>בחר הערה: </span>
 												<form [formGroup]="form" (change)="HearaProduct(ap)">
 													<select formControlName="HearaForProduct" style="height: 20px">
