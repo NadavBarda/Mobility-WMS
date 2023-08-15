@@ -135,7 +135,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 			method.pipe(takeUntil(this.destroy$)).subscribe({
 				next: (res: any) => {
-					if (!res.recordset || !res.recordset.length) {
+					if (!res.recordset) {
 						this.Loading = false;
 						alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
 						history.back();
@@ -165,7 +165,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 					this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length), 0);
 					this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 8 : this.longestClientName * 5.7);
-					console.log(this.longestClientName);
+					this.widthForClientName ||= 100;
 				},
 				error: err => {
 					this.Loading = false;
@@ -181,7 +181,8 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 			this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length));
 			this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 7 : this.longestClientName * 5.2);
-			console.log(this.longestClientName);
+			this.widthForClientName ||= 100;
+
 
 			this.LoadingBack = false;
 		}

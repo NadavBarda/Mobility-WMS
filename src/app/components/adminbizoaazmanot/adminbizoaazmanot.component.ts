@@ -10,6 +10,7 @@ import { Users } from 'src/app/Interfaces/users';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
 import { environment } from 'src/environments/environment';
+import { LoadingService } from 'src/app/services/loading.service';
 
 @Component({
 	selector: 'app-adminbizoaazmanot',
@@ -17,7 +18,15 @@ import { environment } from 'src/environments/environment';
 	styleUrls: ['./adminbizoaazmanot.component.scss'],
 })
 export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _acr: ActivatedRoute, public _util: UtilService) {}
+	constructor(
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		private _date: DateAdapter<any, 'he-IL'>,
+		private _acr: ActivatedRoute,
+		public _util: UtilService,
+		private _loading: LoadingService,
+	) {}
 
 	AdminSeeAgents;
 	AgentPerDate;
@@ -83,8 +92,6 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 			}
 
 			this.form.controls.Date.setValue(this.goToDateOfAgent.date);
-
-			// console.log(this.goToDateOfAgent);
 		});
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -152,6 +159,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
+		this._loading.changeLoadingStatuses({ isLoading: false });
 		this.destroy$.next();
 		this.destroy$.complete();
 	}

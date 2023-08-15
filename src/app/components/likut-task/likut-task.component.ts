@@ -57,8 +57,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	AllOrder = [];
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
-	checkboxState: { [product: string]: boolean } = {};
-	validQuantitiesState: { [product: string]: boolean } = {};
+	checkboxState: { [productAndTeudaNum: string]: boolean } = {};
+	validQuantitiesState: { [productAndTeudaNum: string]: boolean } = {};
 
 	clientName: string;
 
@@ -150,7 +150,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 
 		this.populateCheckboxState('likutNewRoutes');
-		this.populateValidQuantitiesState('likutNewRoutes');
+		this.populateValidQuantitiesState();
 
 		this.handleSettingUpClientName();
 
@@ -423,15 +423,15 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		if (!('likut' in this.currentlyEdittedTask)) return;
 		this.handleQuantityIncrementOrDecrement(action, quantity);
 
-		const { TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty } = this.currentlyEdittedTask.likut;
+		const { TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty, ProductId, TeudaNum } = this.currentlyEdittedTask.likut;
 
 		const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
 
-		if (!this.handleChangeValidityColor({ TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty, totalQuantity })) {
+		if (!this.handleChangeValidityColor({ TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty, totalQuantity, ProductId, TeudaNum })) {
 			return;
 		}
 
-		this.checkboxState[this.currentlyEdittedTask.likut.ProductId] = this.form.controls.collected.value === totalQuantity;
+		this.checkboxState[ProductId + ' - ' + TeudaNum] = this.form.controls.collected.value === totalQuantity;
 		return;
 	}
 
@@ -450,27 +450,35 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		return totalQuantity;
 	}
 
-	handleChangeValidityColor(quantities: { TeudaQuantity: number; TeudaPackQuantity: number; LikutQty: number; LikutPackQty: number; totalQuantity: number }): boolean {
-		const { TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty, totalQuantity } = quantities;
+	handleChangeValidityColor(quantities: {
+		TeudaQuantity: number;
+		TeudaPackQuantity: number;
+		LikutQty: number;
+		LikutPackQty: number;
+		totalQuantity: number;
+		ProductId: string;
+		TeudaNum: string;
+	}): boolean {
+		const { TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty, totalQuantity, ProductId, TeudaNum } = quantities;
 
 		if (this.worksInBothSinglesAndPackQuantity) {
-			this.validQuantitiesState[this.currentlyEdittedTask.likut.ProductId] =
+			this.validQuantitiesState[ProductId + ' - ' + TeudaNum] =
 				(+this.form.controls.collected.value || LikutQty) === +TeudaQuantity && (+this.form.controls.collectedPacks.value || LikutPackQty) === +TeudaPackQuantity;
 			if (this._likut.isCheckerAgent) {
 				if ('mismatchedQuantitiesToShowChecker' in this.currentlyEdittedTask) {
-					this.currentlyEdittedTask.mismatchedQuantitiesToShowChecker = !this.validQuantitiesState[this.currentlyEdittedTask.likut.ProductId];
+					this.currentlyEdittedTask.mismatchedQuantitiesToShowChecker = !this.validQuantitiesState[ProductId + ' - ' + TeudaNum];
 				}
 				return false;
 			}
-			this.checkboxState[this.currentlyEdittedTask.likut.ProductId] =
+			this.checkboxState[ProductId + ' - ' + TeudaNum] =
 				(+this.form.controls.collected.value || LikutQty) === +TeudaQuantity && (+this.form.controls.collectedPacks.value || LikutPackQty) === +TeudaPackQuantity;
 			return false;
 		}
 
-		this.validQuantitiesState[this.currentlyEdittedTask.likut.ProductId] = this.form.controls.collected.value === totalQuantity;
+		this.validQuantitiesState[ProductId + ' - ' + TeudaNum] = this.form.controls.collected.value === totalQuantity;
 		if (this._likut.isCheckerAgent) {
 			if ('mismatchedQuantitiesToShowChecker' in this.currentlyEdittedTask) {
-				this.currentlyEdittedTask.mismatchedQuantitiesToShowChecker = !this.validQuantitiesState[this.currentlyEdittedTask.likut.ProductId];
+				this.currentlyEdittedTask.mismatchedQuantitiesToShowChecker = !this.validQuantitiesState[ProductId + ' - ' + TeudaNum];
 			}
 			return false;
 		}
@@ -548,7 +556,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			line.opened = true;
 			if (!('likut' in line) || !line.product) return;
 
-			const state = this.checkboxState[line.likut.ProductId];
+			const { TeudaNum, ProductId } = line.likut;
+
+			const state = this.checkboxState[ProductId + ' - ' + TeudaNum];
 			if (this._likut.isCheckerAgent) {
 				return;
 			}
@@ -573,7 +583,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	async moveToFinishTask() {
 		const subPath = this.isTruckLoading ? 'truck-loading' : 'likut';
 
-
 		if (!this._likut.isCheckerAgent && !this.isTruckLoading) {
 			this._router.navigate([subPath, 'finish']);
 			return;
@@ -595,7 +604,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if (this.isLikut) {
 				alert(this._text.store.cantFinishAlert);
 				if (uncheckedItem) {
-					this.virtualScroll.scrollToIndex(this.productDisplay$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0]));
+					this.virtualScroll.scrollToIndex(this.productDisplay$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0].split(' - ')[0]));
 				}
 				return;
 			}
@@ -618,31 +627,25 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			}
 		}
 
-
-
 		this._router.navigate([subPath, 'finish']);
 	}
 
-	checkAllProductsForTesting(){
+	checkAllProductsForTesting() {
 		// if (this.isLikut && 'likut' in line) {
 		// 	line.opened = true;
 		// 	if (!('likut' in line) || !line.product) return;
-
 		// 	const state = this.checkboxState[line.likut.ProductId];
 		// 	if (this._likut.isCheckerAgent) {
 		// 		return;
 		// 	}
 		// 	const likutProduct = this._likut.likutOpenedNewRoutesState.sub.find(likut => likut.ProductId === line.product.ProductId && likut.TeudaNum === line.likut.TeudaNum);
-
 		// 	if (likutProduct) {
 		// 		if (this.worksInBothSinglesAndPackQuantity || this.worksInSinglesQuantity) {
 		// 			likutProduct.LikutQty = state ? 0 : line.likut.TeudaQuantity;
 		// 		}
-
 		// 		if (this.worksInBothSinglesAndPackQuantity || this.worksInPackQuantity) {
 		// 			likutProduct.LikutPackQty = state ? 0 : line.likut.TeudaPackQuantity;
 		// 		}
-
 		// 		this._change.detectChanges();
 		// 	} else {
 		// 		console.log('i should never show');
@@ -850,10 +853,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 				this.currentlyEdittedTask.likut.LikutQty = +this.form.controls.collected.value;
 
-				const { TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty } = this.currentlyEdittedTask.likut;
+				const { TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty, ProductId, TeudaNum } = this.currentlyEdittedTask.likut;
 				const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
 
-				this.handleChangeValidityColor({ LikutPackQty, LikutQty, TeudaPackQuantity, TeudaQuantity, totalQuantity });
+				this.handleChangeValidityColor({ LikutPackQty, LikutQty, TeudaPackQuantity, TeudaQuantity, totalQuantity, ProductId, TeudaNum });
 			},
 		});
 		this.form.controls.collectedPacks.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
@@ -870,10 +873,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 				this.currentlyEdittedTask.likut.LikutPackQty = +this.form.controls.collectedPacks.value;
 
-				const { TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty } = this.currentlyEdittedTask.likut;
+				const { TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty, TeudaNum, ProductId } = this.currentlyEdittedTask.likut;
 				const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
 
-				this.handleChangeValidityColor({ LikutPackQty, LikutQty, TeudaPackQuantity, TeudaQuantity, totalQuantity });
+				this.handleChangeValidityColor({ LikutPackQty, LikutQty, TeudaPackQuantity, TeudaQuantity, totalQuantity, ProductId, TeudaNum });
 			},
 		});
 
@@ -904,12 +907,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				const prod = this.likutProductDisplayNewRoutes$.value[productIndex];
 				if (!prod) return;
 
-				const likut = this._likut.likutOpenedNewRoutesState.sub.find(opened => opened.ProductId === prod.product.ProductId);
+				const likut = this._likut.likutOpenedNewRoutesState.sub.find(line => line.ProductId === prod.product.ProductId);
 
 				if (likut) {
 					likut.LikutQty = likut.TeudaQuantity;
 					likut.LikutPackQty = likut.TeudaPackQuantity;
-					this.checkboxState[likut.ProductId] = true;
+					this.checkboxState[likut.ProductId + ' - ' + likut.TeudaNum] = true;
 				}
 			}
 			return;
@@ -938,7 +941,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					isQuantityCollected = c.LikutQty === c.TeudaQuantity;
 				}
 
-				p[c.ProductId] = isQuantityCollected;
+				p[c.ProductId + ' - ' + c.TeudaNum] = isQuantityCollected;
 
 				return p;
 			}, {});
@@ -946,10 +949,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	populateValidQuantitiesState(mode: 'truckLoading' | 'likutNewRoutes') {
-		let arr = this._likut.likutOpenedNewRoutesState.sub;
+	populateValidQuantitiesState() {
+		// let arr = this._likut.likutOpenedNewRoutesState.sub;
 
-		this.validQuantitiesState = arr.reduce((p, c) => {
+		this.validQuantitiesState = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => {
 			let isQuantityCollected = false;
 			if (this.worksInBothSinglesAndPackQuantity) {
 				isQuantityCollected = c.LikutQty === c.TeudaQuantity && c.LikutPackQty === c.TeudaPackQuantity;
@@ -961,7 +964,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				isQuantityCollected = c.LikutQty === c.TeudaQuantity;
 			}
 
-			p[c.ProductId] = isQuantityCollected;
+			p[c.ProductId + ' - ' + c.TeudaNum] = isQuantityCollected;
 
 			return p;
 		}, {});
@@ -982,7 +985,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if (this.isLikut && 'likut' in prod) {
 				const likut = this._likut.likutOpenedNewRoutesState.sub.find(opened => opened.ProductId === prod.product?.ProductId);
 				if (likut && !this._likut.isCheckerAgent && this._ss.CustomerInformation.LikutSearch === '1') {
-					this.checkboxState[likut.ProductId] = true;
+					this.checkboxState[likut.ProductId + ' - ' + likut.TeudaNum] = true;
 
 					prod.opened = true;
 

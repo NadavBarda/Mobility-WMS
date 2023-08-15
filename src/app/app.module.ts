@@ -125,6 +125,8 @@ import { GetImageNameFromPipe } from './Pipes/get-image-name-from.pipe';
 import { DynamicReportComponent } from './components/dynamic-report/dynamic-report.component';
 import { CookieModule } from 'ngx-cookie';
 import { ExcelButtonComponent } from './components/excel-button/excel-button.component';
+import { PlannedVsUnplannedComponent } from './components/planned-vs-unplanned/planned-vs-unplanned.component';
+import { VisitStatusTextPipe } from './Pipes/visit-status-text.pipe';
 
 @NgModule({
 	declarations: [
@@ -236,6 +238,8 @@ import { ExcelButtonComponent } from './components/excel-button/excel-button.com
 		GetImageNameFromPipe,
 		DynamicReportComponent,
   ExcelButtonComponent,
+  PlannedVsUnplannedComponent,
+  VisitStatusTextPipe,
 	],
 	imports: [
 		BrowserModule,

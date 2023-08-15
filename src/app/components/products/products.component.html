@@ -694,7 +694,7 @@
 											</div>
 										</div>
 										<div class="order-product__item-present-block order-product__item-present-block_big" style="font-size: 16px; font-weight: 600" *ngIf="ShowExtraHearot">
-											<div class="order-product__item-present-block-input order-product__item-present-block-input_big" *ngIf="CommentsProductChoose.length">
+											<div class="order-product__item-present-block-input order-product__item-present-block-input_big" *ngIf="CommentsProductChoose?.length">
 												<span>בחר הערה: </span>
 												<form [formGroup]="form" (change)="HearaProduct(ap)">
 													<select formControlName="HearaForProduct" style="height: 20px">
@@ -1685,7 +1685,11 @@
 								<div
 									class="order-product__item-title-packaging"
 									(click)="GetItemPackOptions(product.ProductId)"
-									*ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')||product.IsMainProduct === 1"
+									*ngIf="
+										(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
+										(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
+										product.IsMainProduct === 1
+									"
 									[ngSwitch]="product.IsMainProduct === 1"
 								>
 									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.Product_Name]?.length || 0 }}</ng-container>
@@ -2018,7 +2022,11 @@
 								<div
 									class="order-product__item-title-packaging"
 									(click)="GetItemPackOptions(product.ProductId)"
-									*ngIf="(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')||product.IsMainProduct === 1"
+									*ngIf="
+										(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
+										(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
+										product.IsMainProduct === 1
+									"
 									[ngSwitch]="product.IsMainProduct === 1"
 								>
 									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.Product_Name]?.length || 0 }}</ng-container>
@@ -5029,83 +5037,87 @@
 										<img src="/assets/images/logo.svg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 									</div>
 								</div>
-								<h2 class="order-product__item-title" style="overflow: hidden; white-space: nowrap; text-wrap: balance; flex: 3">
-									{{ prod.product.Product_Name }}
-								</h2>
-								<div class="grid" style="place-items: center; flex: 2">
-									<ng-container #stockBlock>
-										<div
-											class="order-product__item-info-count order-product__item-info-count_center bigger-font"
-											(click)="openSelectMlay(i)"
-											*ngIf="prod.product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[i] : Admin"
-											style="padding: 0"
-										>
-											<ng-container *ngIf="showConcentratedStock">
-												<div class="order-product__item-count justify-align-center">
-													<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock">
-														!
-													</div>
-												</div>
-											</ng-container>
-											<ng-container *ngTemplateOutlet="priceInlineTemplate"></ng-container>
-										</div>
-										<div
-											class="order-product__item-info-count order-product__item-info-count_center bigger-font"
-											(click)="openSelectMlay(i)"
-											*ngIf="prod.product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin"
-											style="padding: 0"
-										>
-											<div class="order-product__item-count justify-align-center">
+								<div class="grid" style="flex:6">
+									<h2 class="order-product__item-title" style="overflow: hidden; white-space: nowrap; text-wrap: balance; margin: 0">
+										{{ prod.product.Product_Name }}
+									</h2>
+									<div class="flex justify-align-center">
+										<ng-container #stockBlock>
+											<div
+												class="order-product__item-info-count order-product__item-info-count_center bigger-font"
+												(click)="openSelectMlay(i)"
+												*ngIf="prod.product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[i] : Admin"
+												style="padding: 0"
+											>
 												<ng-container *ngIf="showConcentratedStock">
-													<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock">
-														!
-													</div>
-													<!-- <div class="order-product__item-count-text">מלאי</div> -->
-													<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': prod.product.Stock <= 0 }">
-														{{ (showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock) | number : '1.0-2' : 'en-US' }}
-													</div>
-												</ng-container>
-											</div>
-											<ng-container *ngTemplateOutlet="priceInlineTemplate"></ng-container>
-										</div>
-										<div
-											class="order-product__item-info-count order-product__item-info-count_center bigger-font"
-											style="padding: 0; transform: none"
-											(click)="openMlayPopup(prod.product)"
-											*ngIf="prod.product.BS | shouldStockShow : 'productBrowser' : false : Admin"
-										>
-											<div class="order-product__item-count justify-align-center">
-												<ng-container *ngIf="showConcentratedStock">
-													<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock">
-														!
-													</div>
-													<div class="order-product__item-count-text">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : '' }}</div>
-													<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': prod.product.Stock <= 0 }">
-														{{ (showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock) | number : '1.0-2' : 'en-US' }}
+													<div class="order-product__item-count justify-align-center">
+														<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock">
+															!
+														</div>
 													</div>
 												</ng-container>
 												<ng-container *ngTemplateOutlet="priceInlineTemplate"></ng-container>
 											</div>
-											<div class="order-product__item-count justify-align-center" *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88">
-												<div class="order-product__item-count-info" appGetBackground [Stock]="prod.product.ItemExtra5">!</div>
-												<div class="order-product__item-count-text">מלאי</div>
-												<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': prod.product.ItemExtra5 <= 0 }">
-													{{ prod.product.ItemExtra5 | number : '1.0-2' : 'en-US' }}
+											<div
+												class="order-product__item-info-count order-product__item-info-count_center bigger-font"
+												(click)="openSelectMlay(i)"
+												*ngIf="prod.product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin"
+												style="padding: 0"
+											>
+												<div class="order-product__item-count justify-align-center">
+													<ng-container *ngIf="showConcentratedStock">
+														<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock">
+															!
+														</div>
+														<!-- <div class="order-product__item-count-text">מלאי</div> -->
+														<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': prod.product.Stock <= 0 }">
+															{{ (showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock) | number : '1.0-2' : 'en-US' }}
+														</div>
+													</ng-container>
 												</div>
+												<ng-container *ngTemplateOutlet="priceInlineTemplate"></ng-container>
 											</div>
-										</div>
-										<ng-template #priceInlineTemplate>
-											<ng-container *ngIf="showConcentratedPrice">
-												<div class="divider" style="width: 20px; height: 1px"></div>
-												<div class="grid">
-													<div class="order-product__item-price-title">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : 'מחיר' }}</div>
-													<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': prod.product.NetPrice !== prod.product.ShowPrice }">
-														{{ prod.product.NetPrice | number : '1.0-2' : 'en-US' }}
+											<div
+												class="order-product__item-info-count order-product__item-info-count_center bigger-font"
+												style="padding: 0; transform: none"
+												(click)="openMlayPopup(prod.product)"
+												*ngIf="prod.product.BS | shouldStockShow : 'productBrowser' : false : Admin"
+											>
+												<div class="order-product__item-count justify-align-center">
+													<ng-container *ngIf="showConcentratedStock">
+														<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock">
+															!
+														</div>
+														<div class="order-product__item-count-text">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : '' }}</div>
+														<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': prod.product.Stock <= 0 }">
+															{{ (showTranslatedStock ? prod.product.Stock / prod.product.ItemPack : prod.product.Stock) | number : '1.0-2' : 'en-US' }}
+														</div>
+													</ng-container>
+													<ng-container *ngTemplateOutlet="priceInlineTemplate"></ng-container>
+												</div>
+												<div class="order-product__item-count justify-align-center" *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88">
+													<div class="order-product__item-count-info" appGetBackground [Stock]="prod.product.ItemExtra5">!</div>
+													<div class="order-product__item-count-text">מלאי</div>
+													<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': prod.product.ItemExtra5 <= 0 }">
+														{{ prod.product.ItemExtra5 | number : '1.0-2' : 'en-US' }}
 													</div>
 												</div>
-											</ng-container>
-										</ng-template>
-									</ng-container>
+											</div>
+											<ng-template #priceInlineTemplate>
+												<ng-container *ngIf="showConcentratedPrice">
+													<div class="divider" style="width: 20px; height: 1px"></div>
+													<div class="flex" style="gap:6px;">
+														<div >{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : 'מחיר' }}:</div>
+														<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': prod.product.NetPrice !== prod.product.ShowPrice }">
+															{{ prod.product.NetPrice | number : '1.0-2' : 'en-US' }}
+														</div>
+													</div>
+												</ng-container>
+											</ng-template>
+										</ng-container>
+									</div>
+								</div>
+								<div class="grid" style="place-items: center; flex: 2">
 									<div class="flex">
 										<div
 											class="order-product__item-block order-product__item-block_center gap"
@@ -5268,8 +5280,8 @@
 										</ng-container>
 										<ng-container *ngIf="showConcentratedPrice">
 											<div class="divider" style="width: 20px; height: 1px"></div>
-											<div class="grid">
-												<div class="order-product__item-price-title">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : 'מחיר' }}</div>
+											<div class="flex" style="gap:6px;">
+												<div style="font-size:20px">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : 'מחיר' }}: </div>
 												<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': prod.product.NetPrice !== prod.product.ShowPrice }">
 													{{ prod.product.NetPrice | number : '1.0-2' : 'en-US' }}
 												</div>

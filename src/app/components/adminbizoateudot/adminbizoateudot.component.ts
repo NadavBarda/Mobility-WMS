@@ -4,8 +4,10 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { FormControl } from '@angular/forms';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
 import { BaseComponent } from '../base-component/base.component';
+import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
+import { Time } from 'src/app/services/util.service';
 
 @Component({
 	selector: 'app-adminbizoateudot',
@@ -46,7 +48,13 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 
 	monthInMS = 1000 * 60 * 60 * 24 * 30;
 
-	dateSortArr = [true, false, false, false, false];
+	dateSortArr: { name: string; active: boolean }[] = [
+		{ active: true, name: 'all' },
+		{ active: false, name: 'last20' },
+		{ active: false, name: 'monthStart' },
+		{ active: false, name: 'prevMonth' },
+		{ active: false, name: '30Days' },
+	];
 
 	minDate = new Date();
 
@@ -61,6 +69,12 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 
 	isUndelivered = location.pathname.includes('undelivered');
 
+	title$: Observable<string>;
+	showSearch$: Observable<boolean>;
+	totalSum$: Observable<number>;
+
+	maxVisitsLength = 0;
+
 	form = this._fb.group({
 		ClientSearch: ['', Validators.required],
 		FromDate: ['', Validators.required],
@@ -70,14 +84,8 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 		Page: this.numOfItemsPerPage,
 	});
 
-	//==========================================================================================================================================================>
-	//==========================================================================================================================================================>
-
 	ngOnInit(): void {
 		this._ss.CompanyNumForDuplicate = null;
-
-		// this.form.controls.Agent.setValue([])
-		// this.form.controls.DocType.setValue([])
 
 		window.scrollTo(0, 0);
 
@@ -119,18 +127,16 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 			this.getAllTeudot();
 		}
 
-		this.form.controls['Page'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+		this.form.controls.Page.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
 			this.numOfItemsPerPage = Number(val);
 			this.currentPage = Math.ceil(this.AllClients.length / val) < this.currentPage ? Math.ceil(this.AllClients.length / val) : this.currentPage;
 		});
-		this.form.controls['FromDate'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-			this.form.controls['ToDate'].reset();
+		this.form.controls.FromDate.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+			this.form.controls.ToDate.reset();
 
 			this.minDate = new Date(val);
 		});
 	}
-
-	//==========================================================================================================================================================>
 
 	async getAllTeudot() {
 		if (this.isUndelivered) {
@@ -224,7 +230,7 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 					.pipe(takeUntil(this.destroy$))
 					.subscribe({
 						next: (res: any) => {
-							if (!res.recordset || !res.recordset.length) {
+							if (typeof res === 'string' || !res.recordset) {
 								this.Loading = false;
 								alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
 								history.back();
@@ -266,6 +272,7 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 							resolve();
 						},
 						error: err => {
+							console.log(err);
 							this.Loading = false;
 							alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
 							history.back();
@@ -303,30 +310,30 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 	dateInvalid = false;
 
 	handleDateChange(val) {
-		this.dateSortArr = this.dateSortArr.map(() => false);
+		this.dateSortArr = this.dateSortArr.map(date => ({ ...date, active: false }));
 
 		console.log(val);
 		if (val == 'from') {
-			this.dateInvalid = this.form.controls['FromDate'].invalid || this.form.controls['ToDate'].invalid;
-			console.log({ dateInvalid: this.dateInvalid, from: this.form.controls['FromDate'].invalid, to: this.form.controls['ToDate'].invalid });
+			this.dateInvalid = this.form.controls.FromDate.invalid || this.form.controls.ToDate.invalid;
+			console.log({ dateInvalid: this.dateInvalid, from: this.form.controls.FromDate.invalid, to: this.form.controls.ToDate.invalid });
 		} else {
-			if (!this.form.controls['FromDate'].value || new Date(this.form.controls['FromDate'].value).getTime() > new Date(this.form.controls['ToDate'].value).getTime()) {
-				const msg = !this.form.controls['FromDate'].value ? "ערך 'מתאריך' אינו תקין" : "ערך 'עד תאריך' אינו יכול להיות קטן מערך 'מתאריך'";
+			if (!this.form.controls.FromDate.value || new Date(this.form.controls.FromDate.value).getTime() > new Date(this.form.controls.ToDate.value).getTime()) {
+				const msg = !this.form.controls.FromDate.value ? "ערך 'מתאריך' אינו תקין" : "ערך 'עד תאריך' אינו יכול להיות קטן מערך 'מתאריך'";
 				alert(msg);
 				this.dateInvalid = true;
-				this.form.controls['ToDate'].reset();
+				this.form.controls.ToDate.reset();
 			} else {
 				this.dateInvalid = false;
 			}
 		}
 	}
 
-	changeDateSort(val) {
-		this.dateSortArr = this.dateSortArr.map((bool, i) => val == i);
+	changeDateSort(index: number) {
+		this.dateSortArr = this.dateSortArr.map((date, i) => ({ ...date, active: index === i }));
 		this.dateInvalid = false;
 
-		this.form.controls['FromDate'].reset();
-		this.form.controls['ToDate'].reset();
+		this.form.controls.FromDate.reset();
+		this.form.controls.ToDate.reset();
 	}
 
 	changePage(val: string) {
@@ -342,10 +349,6 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 		this.destroy$.next();
 		this.destroy$.complete();
 	}
-
-	//==========================================================================================================================================================>
-	//==========================================================================================================================================================>
-	//==========================================================================================================================================================>
 
 	toogleInput = false;
 	toogleInputDate = false;
@@ -367,9 +370,9 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 		this.FilterLoading = true;
 		this.currentPage = 1;
 
-		const agentArr = this.form.controls['Agent'].value;
-		const docArr = this.form.controls['DocType'].value;
-		const dateFilter = this.dateSortArr.findIndex(d => d);
+		const agentArr = this.form.controls.Agent.value;
+		const docArr = this.form.controls.DocType.value;
+		const dateFilter = this.dateSortArr.findIndex(date => date.active);
 
 		console.log({ agentArr, docArr, dateFilter });
 
@@ -409,8 +412,8 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 			case -1:
 				searcher = this.AllClientsSearch.filter(
 					client =>
-						new Date(client.dtorder).getTime() >= new Date(this.form.controls['FromDate'].value).getTime() &&
-						new Date(client.dtorder).getTime() <= new Date(this.form.controls['ToDate'].value).getTime(),
+						new Date(client.dtorder).getTime() >= new Date(this.form.controls.FromDate.value).getTime() &&
+						new Date(client.dtorder).getTime() <= new Date(this.form.controls.ToDate.value).getTime(),
 				);
 				break;
 
@@ -457,8 +460,6 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 	public PickMonth = 0;
 	public PickDay = 0;
 
-	//==========================================================================================================================================================>
-	//==========================================================================================================================================================>
 	public TeudaClicked(DocDocNum, DocDocType, Company, AgentId) {
 		this.Loading = true;
 
@@ -473,19 +474,17 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 				this.router.navigate(['dohot-teudot-each']);
 			});
 	}
-	//==========================================================================================================================================================>
 	public BackToDohot() {
 		history.back();
 	}
 
-	//==========================================================================================================================================================>
 	public SearchClear() {
 		window.scrollTo(0, 0);
 
-		const numOfItems = this.form.controls['Page'].value;
+		const numOfItems = this.form.controls.Page.value;
 
 		this.form.reset();
-		this.form.controls['Page'].setValue(numOfItems);
+		this.form.controls.Page.setValue(numOfItems);
 		this.form.controls.Agent.setValue([]);
 		this.form.controls.DocType.setValue([]);
 		this.currentPage = 1;
@@ -493,7 +492,7 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 		this.HelpAllClients = [];
 		this.AllClients = [];
 
-		this.dateSortArr = this.dateSortArr.map((bool, i) => i < 1);
+		this.resetDateSort();
 
 		let maxLoop = this.AllClientsSearch.length;
 		for (let x = 0; x < maxLoop; x++) {
@@ -501,7 +500,6 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 			// this.total$.next(this.total$.value + this.AllClientsSearch[x].DocTotalSum)
 		}
 	}
-	//==========================================================================================================================================================>
 	public SearchClient() {
 		window.scrollTo(0, 0);
 
@@ -509,7 +507,7 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 
 		this.currentPage = 1;
 
-		const value = this.form.controls['ClientSearch'].value?.toLowerCase?.();
+		const value = this.form.controls.ClientSearch.value?.toLowerCase?.();
 
 		if (!value) {
 			this.AllClients = this.AllClientsSearch;
@@ -528,5 +526,15 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 				: this.AllClients.length && !this.currentPage
 				? 1
 				: this.currentPage;
+	}
+
+	resetDateSort() {
+		this.dateSortArr = [
+			{ active: true, name: 'all' },
+			{ active: false, name: 'last20' },
+			{ active: false, name: 'monthStart' },
+			{ active: false, name: 'prevMonth' },
+			{ active: false, name: '30Days' },
+		];
 	}
 }
