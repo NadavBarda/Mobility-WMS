@@ -75,7 +75,7 @@
 								*cdkVirtualFor="let ac of allTeudotNewRouteTeudotDisplay$ | async; index as i"
 								[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC, 'unmatched-quantities': !ac.quantitiesMatch && _likut.isCheckerAgent }"
 								[ngStyle]="{ '--color': ac.CC }"
-								(click)="handleClicked(ac, 'likutNewRoutes')"
+								(click)="handleClicked(ac, 'likut')"
 							>
 								<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': _likut.shouldSeeTextOver(ac.status) }">
 									<div class="shop__card-title">
@@ -103,7 +103,7 @@
 								*cdkVirtualFor="let ac of allTruckLoadingTeudotDisplay$ | async; index as i"
 								[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
 								[ngStyle]="{ '--color': ac.CC }"
-								(click)="handleClicked(ac, 'truckLoading')"
+								(click)="handleClicked(ac, 'truck-loading')"
 							>
 								<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': ac.status === '1' }">
 									<div class="shop__card-title">
@@ -125,13 +125,13 @@
 							</div>
 						</ng-container>
 
-						<ng-container #truckDistributionBlock  *ngSwitchCase="'truck-distribution'">
+						<ng-container #truckDistributionBlock *ngSwitchCase="'truck-distribution'">
 							<div
 								class="shop__card"
 								*cdkVirtualFor="let ac of allTruckDistributionTeudotDisplay$ | async; index as i"
 								[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
 								[ngStyle]="{ '--color': ac.CC }"
-								(click)="handleClicked(ac, 'truckLoading')"
+								(click)="handleClicked(ac, 'truck-distribution')"
 							>
 								<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': ac.status === '1' }">
 									<div class="shop__card-info">
