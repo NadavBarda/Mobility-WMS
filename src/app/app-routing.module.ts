@@ -76,6 +76,7 @@ import { LikutFinishComponent } from './components/likut-finish/likut-finish.com
 import { LikutReportsComponent } from './components/likut-reports/likut-reports.component';
 import { CantExitLikutGuard } from './Guards/cant-exit-likut.guard';
 import { DynamicReportComponent } from './components/dynamic-report/dynamic-report.component';
+import { PlannedVsUnplannedComponent } from './components/planned-vs-unplanned/planned-vs-unplanned.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -100,13 +101,14 @@ const routes: Routes = [
 		children: [
 			{ path: '', component: AdminbizoaazmanotComponent },
 			{ path: ':day', component: AdminbizoaazmanotComponent },
+			{ path: 'planned-vs-unplanned', children: [{ path: '', component: AdminbizoaazmanotComponent }] },
 		],
 	},
 	{
-		path: 'admin-bizoa-azmanot-planned-vs-unplanned',
+		path: 'planned-vs-unplanned-admin',
 		children: [
-			{ path: '', component: AdminbizoaazmanotComponent },
-			{ path: ':day', component: AdminbizoaazmanotComponent },
+			{ path: '', component: PlannedVsUnplannedComponent },
+			{ path: ':day', component: PlannedVsUnplannedComponent },
 		],
 	},
 	{ path: 'admin-bizoa-hevra', component: AdminbizoahevraComponent },

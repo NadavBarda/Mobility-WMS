@@ -86,11 +86,11 @@ export class UtilService {
 	}
 
 	translateDateForServer(date: string | Date): Date {
-		if (isNaN(+new Date(+date))) {
+		if (isNaN(+new Date(date))) {
 			throw Error('invalid date was supplied');
 		}
 
-		return new Date(new Date(date).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
+		return new Date(new Date(date).getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 	}
 
 	formatAsDate(

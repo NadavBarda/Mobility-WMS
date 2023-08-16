@@ -1522,11 +1522,11 @@
 							<div class="product-detail-add__popup-row product-detail-add__popup-row_bouble">
 								<div class="product-detail-add__popup-label">
 									<h3 class="product-detail-add__popup-label-title">{{ _text.packQuantityText }}</h3>
-									<input type="number" class="product-detail-add__popup-label-input" formControlName="NewProductAddArizot" />
+									<input type="number" class="product-detail-add__popup-label-input" formControlName="NewProductAddArizot" placeholder="0"/>
 								</div>
 								<div class="product-detail-add__popup-label">
 									<h3 class="product-detail-add__popup-label-title">יחידות</h3>
-									<input type="number" class="product-detail-add__popup-label-input" formControlName="NewProductAddKamot" />
+									<input type="number" class="product-detail-add__popup-label-input" formControlName="NewProductAddKamot" placeholder="0"/>
 								</div>
 							</div>
 							<div class="product-detail-add__popup-row product-detail-add__popup-row_bouble">
@@ -1542,7 +1542,7 @@
 							<div class="product-detail-add__popup-row">
 								<div class="product-detail-add__popup-label">
 									<h3 class="product-detail-add__popup-label-title">הוסף הערה</h3>
-									<input type="text" class="product-detail-add__popup-label-input" formControlName="NewProductAddHeara" maxlength="99" />
+									<input type="text" class="product-detail-add__popup-label-input" formControlName="NewProductAddHeara" maxlength="99" placeholder="הערת פריט"/>
 								</div>
 							</div>
 							<div class="product-detail-add__popup-row">
@@ -5047,7 +5047,7 @@
 												class="order-product__item-info-count order-product__item-info-count_center bigger-font"
 												(click)="openSelectMlay(i)"
 												*ngIf="prod.product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[i] : Admin"
-												style="padding: 0"
+												style="padding: 0;width:100%"
 											>
 												<ng-container *ngIf="showConcentratedStock">
 													<div class="order-product__item-count justify-align-center">
@@ -5062,7 +5062,7 @@
 												class="order-product__item-info-count order-product__item-info-count_center bigger-font"
 												(click)="openSelectMlay(i)"
 												*ngIf="prod.product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin"
-												style="padding: 0"
+												style="padding: 0;width:100%"
 											>
 												<div class="order-product__item-count justify-align-center">
 													<ng-container *ngIf="showConcentratedStock">
@@ -5079,7 +5079,7 @@
 											</div>
 											<div
 												class="order-product__item-info-count order-product__item-info-count_center bigger-font"
-												style="padding: 0; transform: none"
+												style="padding: 0; transform: none;width:100%"
 												(click)="openMlayPopup(prod.product)"
 												*ngIf="prod.product.BS | shouldStockShow : 'productBrowser' : false : Admin"
 											>

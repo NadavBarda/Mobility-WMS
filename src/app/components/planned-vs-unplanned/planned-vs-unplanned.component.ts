@@ -1,23 +1,19 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil, Observable, map, startWith, combineLatest } from 'rxjs';
+import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil, Observable, map, startWith, combineLatest, tap } from 'rxjs';
 import { Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated } from 'src/app/Interfaces/agent-sales-quantities';
 import { SQLError } from 'src/app/Interfaces/SQL-interfaces';
 import { visistsPlannedVsUnplannedStatuses, VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
 import { Users } from 'src/app/Interfaces/users';
+import { LoadingService } from 'src/app/services/loading.service';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
-
-type PlannedVsUnplannedStatistics = {
-	agent: string;
-	status: typeof visistsPlannedVsUnplannedStatuses[number];
-	totalOf: number;
-	totalSum: number;
-};
+import { parseISO, isSameDay } from 'date-fns';
+import { PlannedVsUnplannedStatistics, VisitsService } from 'src/app/services/visits.service';
 
 @Component({
 	selector: 'app-planned-vs-unplanned',
@@ -25,7 +21,15 @@ type PlannedVsUnplannedStatistics = {
 	styleUrls: ['./planned-vs-unplanned.component.scss'],
 })
 export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _util: UtilService) {}
+	constructor(
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		private _date: DateAdapter<any, 'he-IL'>,
+		private _util: UtilService,
+		public _loading: LoadingService,
+		public _visits: VisitsService,
+	) {}
 
 	dates = {
 		min: (() => {
@@ -36,14 +40,7 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 		max: new Date(),
 	};
 
-	form = this._fb.nonNullable.group({
-		Search: [''],
-		from: [new Date(), Validators.required],
-		to: [new Date(), Validators.required],
-		Agent: [<string[]>[]],
-	});
-
-	mustPickDatePopup = true;
+	mustPickDatePopup = !this._visits.scrollYPosition$.value && !this._visits.visitsPerAgentStatistics$.value.length;
 
 	toogleInputNew = false;
 	ShowCompanys = null;
@@ -69,21 +66,18 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 
 	hasGetAgentSalesNextQuery = false;
 
-	mode$ = new BehaviorSubject<'First' | 'Second'>('First');
+	mode$ = new BehaviorSubject<'First'>('First');
 	isFirstPage$ = this.mode$.pipe(map(page => page === 'First'));
-	isSecondPage$ = this.mode$.pipe(map(page => page === 'Second'));
+	// isSecondPage$ = this.mode$.pipe(map(page => page === 'Second'));
 
 	todayCutDate = Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-');
 
-	visits: VisitsPlannedVsUnplanned[] = [];
-	visits$ = new BehaviorSubject<VisitsPlannedVsUnplanned[]>([]);
-	visitsDisplay$: Observable<VisitsPlannedVsUnplanned[]>;
-
-	visitsPerAgentStatistics$ = new BehaviorSubject<PlannedVsUnplannedStatistics[]>([]);
+	visitsDisplay$: Observable<PlannedVsUnplannedStatistics[]>;
 
 	agentsToGet = [];
 
-	maxLengthToSlice = environment.production ? 0 : 1000;
+	totalSum$: Observable<number>;
+	totalAverage$: Observable<number>;
 
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
@@ -131,50 +125,13 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
 		this.setupPlannedVsUnplannedInteractivity();
-
-		this.form.controls['Search'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-			if (val) {
-				const splitValue = val.split(' ').map(v => v.toLowerCase());
-				const arr = [];
-
-				// for (let i = 0; i < this.Bizoim.length; i++) {
-				let counter = 0;
-
-				// const { ProductId, Product_Name } = this.Bizoim[i];
-
-				// const ProductIdWithoutSpaces = (ProductId || '').replace(/\s/g, '').toLowerCase(),
-				// 	Product_NameWithoutSpaces = (Product_Name || '').replace(/\s/g, '').toLowerCase(),
-				// 	allStrings = typeof ProductIdWithoutSpaces === 'string' && typeof Product_NameWithoutSpaces === 'string';
-
-				// V8 optimizes this if statement, maybe
-				// if (allStrings) {
-				// 	for (let j = 0; j < splitValue.length; j++) {
-				// 		if ((ProductIdWithoutSpaces && ProductIdWithoutSpaces.indexOf(splitValue[j]) > -1) || (Product_NameWithoutSpaces && Product_NameWithoutSpaces.indexOf(splitValue[j]) > -1)) {
-				// 			counter++;
-				// 		}
-				// 	}
-				// }
-
-				if (counter === splitValue.length) {
-					// arr.push(this.Bizoim[i]);
-				}
-				// }
-
-				// const
-
-				// this.Bizoim$.next(arr);
-				// this.refreshSubjects('Bizoim');
-				return;
-			}
-
-			// this.Bizoim$.next(this.Bizoim);
-			// this.refreshSubjects('Bizoim');
-		});
 	}
 
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
+
+		this._loading.changeLoadingStatuses({ isLoading: false });
 	}
 
 	handleClosePopup() {
@@ -211,12 +168,12 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 		const statistics = await this.buildPlannedVsUnplannedStatistics();
 
 		if (statistics) {
-			this.visitsPerAgentStatistics$.next(statistics);
+			this._visits.visitsPerAgentStatistics$.next(statistics);
 		}
 
 		// this.loadingMainQuery = false;
 
-		this.form.controls.Search.setValue(this.form.controls.Search.value);
+		// this._visits.plannedVsUnplannedForm.controls.agentSearch.setValue(this._visits.plannedVsUnplannedForm.controls.agentSearch.value);
 	}
 
 	handleError() {
@@ -251,8 +208,8 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 							datesSet.add(fixedDate.toISOString().slice(0, 10));
 						}
 
-						this.visits = res.recordset;
-						this.visits$.next(this.visits);
+						this._visits.allVisits = res.recordset;
+						this._visits.visits$.next(res.recordset);
 
 						return resolve();
 
@@ -275,86 +232,26 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 	}
 
 	changeDateValue(val: 'month' | 'year') {
-		const { from, to } = this.form.value;
+		let { from, to } = this._visits.plannedVsUnplannedForm.value;
 
 		if (val === 'month') {
+			if (typeof from === 'string') from = new Date(from);
 			from.setMonth(from.getMonth() - 1);
-			// to.setMonth(to.getMonth() - 1);
 		} else {
+			if (typeof from === 'string') from = new Date(from);
 			from.setFullYear(from.getFullYear() - 1);
-			// to.setFullYear(to.getFullYear() - 1);
 		}
 
-		this.form.patchValue({ from, to });
+		this._visits.plannedVsUnplannedForm.patchValue({ from, to });
 
 		// this.handleFormSubmit();
 	}
 
 	SearchClear() {
-		if (this.form.controls['Search'].value) {
-			this.form.controls['Search'].reset();
-		}
-
-		this.clearEverything();
+		this._visits.plannedVsUnplannedForm.controls.agentSearch.reset();
 	}
 
-	//TODO refactor into two different methods
-
-	clearEverything() {
-		// this.Bizoim$.next(this.Bizoim);
-		// this.refreshSubjects('Bizoim');
-	}
-
-	public ChangeCompany() {
-		// this.Bizoim = [];
-		// for (let x = 0; x < this.BizoimCompany.length; x++) {
-		// 	if (this.BizoimCompany[x].COMPANY === JSON.parse(this.form.controls['Company'].value)) {
-		// 		this.Bizoim.push(this.BizoimCompany[x]);
-		// 	}
-		// }
-	}
-
-	compareProductWithClients(productid: string) {
-		if (!this.hasGetAgentSalesNextQuery) return;
-
-		this.loadingMainQuery = true;
-
-		const { from, to, Agent } = this.form.value;
-
-		let toAdd = [];
-
-		if (!this.isAdmin) {
-			toAdd.push(this._ss.AgentIdConnected);
-		}
-
-		if (this.isAdmin && Agent && Agent.length) {
-			toAdd = [Agent, true];
-		}
-
-		// this._ss.getAgentSalesProductsQuantitiesDatesSpecificProduct(productid, from, to, ...toAdd).subscribe({
-		// 	next: res => {
-		// 		if (res === 'ConnectionError' || res === 'RequestError') {
-		// 			console.log('Error:', res);
-		// 			return;
-		// 		}
-
-		// 		this.BizoimClients = res.recordset;
-
-		// 		console.log(this.BizoimClients);
-
-		// 		this.BizoimClients$.next(res.recordset.map(rcd => ({ Client_Name: rcd.Client_Name, ClientId: rcd.ClientId, totqty: rcd.DocQuantity || rcd.totqty, totsum: rcd.DocPrice || rcd.totsum })));
-		// 		this.Second = true;
-		// 		this.First = false;
-
-		// 		this.refreshSubjects('BizoimClients');
-
-		// 		this.loadingMainQuery = false;
-		// 	},
-		// 	error: err => {},
-		// });
-	}
-
-	getTeudotOfClient(ClientId: string) {}
+	public ChangeCompany() {}
 
 	async getAgents(): Promise<void> {
 		if (this._ss.CustomerInformation.Submanagers === '1') {
@@ -401,8 +298,13 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 					return;
 				}
 
-				this.AgentArray = res.recordset;
+				this.AgentArray = res.recordset.sort((a, b) => +a.AgentID - +b.AgentID);
 				this.loadingAgents = false;
+
+				if (this._visits.visitsPerAgentStatistics$.value.length && this._visits.scrollYPosition$.value) {
+					scrollBy({ top: this._visits.scrollYPosition$.value, behavior: this._visits.scrollYPosition$.value < 420 ? 'smooth' : 'auto' });
+					this._visits.scrollYPosition$.next(0);
+				}
 			},
 			error: err => {
 				alert('אירעה שגיאה בקבלת נתונים מהשרת, אנא נסה שנית');
@@ -422,7 +324,7 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 
 		let arrOverride: Bizoim[] | BizoimClient[];
 
-		if (this.form.controls.Search.value) {
+		if (this._visits.plannedVsUnplannedForm.controls.agentSearch.value) {
 			// if (this.First) arrOverride = this.Bizoim$.getValue();
 			// if (this.Second) arrOverride = this.BizoimClients$.getValue();
 		}
@@ -464,36 +366,28 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 	}
 
 	setupPlannedVsUnplannedInteractivity() {
-		const searchValue$ = this.form.controls.Search.valueChanges.pipe(startWith(''));
-		const agentsValue$ = this.form.controls.Agent.valueChanges.pipe(startWith([]));
-		const dateFromValue$ = this.form.controls.from.valueChanges.pipe(
-			startWith(Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')),
-		);
-		const dateToValue$ = this.form.controls.to.valueChanges.pipe(
-			startWith(Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')),
-		);
+		const searchValue$ = this._visits.plannedVsUnplannedForm.controls.agentSearch.valueChanges.pipe(startWith(''));
 
-		this.visitsDisplay$ = combineLatest([this.visits$, searchValue$, agentsValue$, dateFromValue$, dateToValue$]).pipe(
-			map(([allVisits, searchValue, agentsValue, dateFromValue, dateToValue]: [VisitsPlannedVsUnplanned[], string, string[], string | Date, string | Date]) => {
-				let filteredVisits: VisitsPlannedVsUnplanned[] = [...allVisits.slice(0, this.maxLengthToSlice)];
+		this.visitsDisplay$ = combineLatest([this._visits.visitsPerAgentStatistics$, searchValue$]).pipe(
+			map(([allVisits, searchValue]: [PlannedVsUnplannedStatistics[], string]) => {
+				let filteredVisits: PlannedVsUnplannedStatistics[] = [...allVisits];
 				const stringSearchArray: any[] = [];
 
 				if (searchValue) {
-					const splitValue = searchValue.split(' ');
+					const splitValue = searchValue.toLowerCase().split(' ');
 
 					for (let i = 0; i < filteredVisits.length; i++) {
 						let counter = 0;
 
-						const { ClientID, clientname } = filteredVisits[i];
+						const { agent } = filteredVisits[i];
 
-						const clientIDWithoutSpaces = (clientname || '').replace(/\s/g, '').toLowerCase(),
-							clientNameWithoutSpaces = (ClientID || '').replace(/\s/g, '').toLowerCase(),
-							allStrings = typeof clientIDWithoutSpaces === 'string' && typeof clientNameWithoutSpaces === 'string';
+						const agentWithoutSpaces = ((agent || '') + (this._visits.namesRecord[agent] || '')).replace(/\s/g, '').toLowerCase(),
+							allStrings = typeof agentWithoutSpaces === 'string';
 
 						// V8 optimizes this if statement, maybe
 						if (allStrings) {
 							for (let j = 0; j < splitValue.length; j++) {
-								if ((clientIDWithoutSpaces && clientIDWithoutSpaces.indexOf(splitValue[j]) > -1) || (clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1)) {
+								if (agentWithoutSpaces && agentWithoutSpaces.indexOf(splitValue[j]) > -1) {
 									counter++;
 								}
 							}
@@ -507,43 +401,49 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 					filteredVisits = stringSearchArray;
 				}
 
-				// if (dateValue) {
-				// 	if (typeof dateValue === 'string') {
-				// 		return (filteredVisits = filteredVisits.filter(visit => new Date(visit.docdate).toISOString().slice(0, 10) === this.todayCutDate));
-				// 	}
-				// 	let fixedDate = new Date(dateValue.getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
-
-				// 	filteredVisits = filteredVisits.filter(visit => new Date(visit.docdate).toISOString().slice(0, 10) === fixedDate.toISOString().slice(0, 10));
-				// }
-
 				return filteredVisits;
 			}),
 		);
 
-		// this.totalSum$ = this.visitsDisplay$.pipe(map(visits => visits.reduce((a, b) => a + b.TeudaTotalSumBeforeVat, 0)));
+		this.totalSum$ = this.visitsDisplay$.pipe(
+			map(visits => visits.reduce((a, b) => a + b.totalSum, 0)),
+			startWith(0),
+		);
+		this.totalAverage$ = combineLatest([this.visitsDisplay$.pipe(startWith<PlannedVsUnplannedStatistics[]>([])), this.totalSum$.pipe(startWith(0))]).pipe(
+			map(([allVisits, totalSum]) => totalSum / (allVisits.length / visistsPlannedVsUnplannedStatuses.length) || 0),
+		);
 	}
 
 	async buildPlannedVsUnplannedStatistics() {
 		return new Promise<PlannedVsUnplannedStatistics[]>(resolve => {
+			const { agents: agentsValue, from: dateFromValue, to: dateToValue } = this._visits.plannedVsUnplannedForm.value;
+
+			const translatedDateFromValue: Date =
+				typeof dateFromValue === 'string' ? this._util.translateDateForServer(dateFromValue) : this._util.translateDateForServer(dateFromValue.toISOString().slice(0, 10));
+			const translatedDateToValue: Date =
+				typeof dateToValue === 'string' ? this._util.translateDateForServer(dateToValue) : this._util.translateDateForServer(dateToValue.toISOString().slice(0, 10));
+
 			const record: Record<string, Record<typeof visistsPlannedVsUnplannedStatuses[number], { totalOf: number; totalSum: number }>> = {};
-      const namesRecord: Record<string,string> = {}
-			for (const visit of this.visits$.value) {
+			const namesRecord: Record<string, string> = {};
+			for (const visit of this._visits.visits$.value) {
 				if (!record[visit.OwnerAgentID]) {
+					if (agentsValue.length && !agentsValue.includes(visit.OwnerAgentID)) {
+						continue;
+					}
 					record[visit.OwnerAgentID] = {} as Record<any, any>;
 					for (const status of visistsPlannedVsUnplannedStatuses) {
 						record[visit.OwnerAgentID][status] = { totalOf: 0, totalSum: 0 };
 					}
 				}
 
-        namesRecord[visit.OwnerAgentID] = visit.AgentName;
+				namesRecord[visit.OwnerAgentID] = visit.AgentName;
 
-				const existingRecord = record[visit.OwnerAgentID][visit.IfNotPlaned];
+				if (translatedDateFromValue.getTime() > new Date(visit.docdate).getTime() || translatedDateToValue.getTime() + Time.hour * 24 < new Date(visit.docdate).getTime()) {
+					continue;
+				}
 
-				record[visit.OwnerAgentID][visit.IfNotPlaned] = {
-					...record[visit.OwnerAgentID][visit.IfNotPlaned],
-					totalOf: existingRecord.totalOf + 1,
-					totalSum: existingRecord.totalSum + +visit.TeudaTotalSumBeforeVat,
-				};
+				record[visit.OwnerAgentID][visit.IfNotPlaned].totalOf++;
+				record[visit.OwnerAgentID][visit.IfNotPlaned].totalSum += +visit.TeudaTotalSumBeforeVat;
 			}
 
 			const flattened: PlannedVsUnplannedStatistics[] = [];
@@ -560,8 +460,33 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 				}
 			}
 
-			console.log(flattened);
+			this._visits.namesRecord = namesRecord;
 			resolve(flattened);
 		});
+	}
+
+	handleTableRowClick(line: PlannedVsUnplannedStatistics) {
+		console.log(line);
+
+		const { agent, status } = line;
+		const { from: dateFromValue, to: dateToValue } = this._visits.plannedVsUnplannedForm.value;
+
+		const from: Date = typeof dateFromValue === 'string' ? this._util.translateDateForServer(dateFromValue) : this._util.translateDateForServer(dateFromValue.toISOString().slice(0, 10));
+		const to: Date = typeof dateToValue === 'string' ? this._util.translateDateForServer(dateToValue) : this._util.translateDateForServer(dateToValue.toISOString().slice(0, 10));
+
+		this._visits.chosenLineToView$.next({ agent, status, from, to });
+
+		const filtered = this._visits.allVisits.filter(
+			visit =>
+				visit.OwnerAgentID === agent && visit.IfNotPlaned === status && from.getTime() < new Date(visit.docdate).getTime() && to.getTime() + Time.hour * 24 > new Date(visit.docdate).getTime(),
+		);
+
+		this._visits.visits$.next(filtered);
+
+		console.log(scrollY);
+
+		this._visits.scrollYPosition$.next(scrollY);
+
+		this.router.navigate(['admin-bizoa-azmanot', 'planned-vs-unplanned']);
 	}
 }

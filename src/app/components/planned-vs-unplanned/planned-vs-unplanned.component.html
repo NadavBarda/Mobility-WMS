@@ -11,12 +11,12 @@
 	</div>
 	<div class="report-table__row">
 		<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
-			<form [formGroup]="form">
+			<form [formGroup]="_visits.plannedVsUnplannedForm">
 				<input
 					class="header__search-input"
 					type="text"
-					[placeholder]="windowWidth > 768 ? 'חפש לפי שם/קוד פריט' : 'חפש'"
-					formControlName="Search"
+					[placeholder]="windowWidth > 768 ? 'חפש סוכן' : 'חפש'"
+					formControlName="agentSearch"
 					id="search-Input"
 					style="text-align: center; direction: rtl"
 				/>
@@ -49,13 +49,13 @@
 			<div class="box">
 				<b>סה"כ</b>
 				<span>
-					{{ bizoimTotalSum$ | async | toNormalNumber : 0 : true }}
+					{{ totalSum$ | async | toNormalNumber : 0 : true }}
 				</span>
 			</div>
 			<div class="box">
 				<b>ממוצע</b>
 				<span>
-					{{ bizoimAverageSum$ | async | toNormalNumber : 0 : true }}
+					{{ totalAverage$ | async | toNormalNumber : 0 : true }}
 				</span>
 			</div>
 			<div class="box" *ngIf="isFirstPage$ | async">
@@ -65,28 +65,32 @@
 
 		<!-- <div class="flex-row">סינון סוכנים</div> -->
 
-		<div class="report-table__row report-table__row_full-width" style="margin-right: 0px">
+		<div class="report-table__row report-table__row_full-width" style="margin-right: 0px; display: block">
 			<table class="report-table__table" cellspacing="0" *ngIf="isFirstPage$ | async">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-quantity">סוכן</th>
 						<th class="report-table__table-head-quantity">סטטוס</th>
-						<th class="report-table__table-head-quantity">סה"כ תנועות</th>
-						<th class="report-table__table-head-quantity">סכום</th>
+						<th class="report-table__table-head-quantity" style="width: 80px">סה"כ תנועות</th>
+						<th class="report-table__table-head-quantity" style="width: 100px">סכום</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
-					<tr *ngFor="let visit of visitsPerAgentStatistics$ | async">
-						<td class="report-table__table-body-quantity">{{ visit.agent }}</td>
+					<tr *ngFor="let visit of visitsDisplay$ | async" (click)="handleTableRowClick(visit)">
+						<td class="report-table__table-body-quantity">{{ visit.agent + ' - ' + _visits.namesRecord[visit.agent] }}</td>
 						<td class="report-table__table-body-quantity">{{ visit.status | visitStatusText }}</td>
 						<td class="report-table__table-body-quantity">{{ visit.totalOf }}</td>
-						<td class="report-table__table-body-quantity">{{ visit.totalSum }}</td>
+						<td class="report-table__table-body-quantity">{{ visit.totalSum | number : '1.0-2' }}</td>
 						<!-- <td class="report-table__table-body-quantity" *ngIf="shouldShowCompanies > 1">{{ visit.company }}</td> -->
 					</tr>
 				</tbody>
 			</table>
 
-			<div class="report-table__row report-table__row_full-width" style="margin-right: 0px" *ngIf="(isFirstPage$ | async) && (visits$ | async).length === 0 && !mustPickDatePopup">
+			<div
+				class="report-table__row report-table__row_full-width"
+				style="margin-right: 0px"
+				*ngIf="(visitsDisplay$ | async).length === 0 && !mustPickDatePopup && (_loading.isLoading$ | async) === false"
+			>
 				<h2>אין נתונים להציג</h2>
 			</div>
 		</div>
@@ -105,10 +109,10 @@
 		<div class="product-detail__wrapper" *ngIf="!loadingMainQuery; else elseBlock">
 			<h3 style="text-align: center">אנא בחר תקופה להציג</h3>
 
-			<form [formGroup]="form" dir="rtl" (ngSubmit)="handleFormSubmit()" class="flex flex-column gap">
+			<form [formGroup]="_visits.plannedVsUnplannedForm" dir="rtl" (ngSubmit)="handleFormSubmit()" class="flex flex-column gap">
 				<mat-form-field color="primary">
 					<mat-label>תקופה</mat-label>
-					<mat-error *ngIf="form.controls.from.invalid">תאריך אינו תקין</mat-error>
+					<mat-error *ngIf="_visits.plannedVsUnplannedForm.controls.from.invalid">תאריך אינו תקין</mat-error>
 					<mat-date-range-input [rangePicker]="picker" [min]="dates.min" [max]="dates.max" (click)="picker.open()">
 						<input matStartDate readonly="true" formControlName="from" />
 						<input matEndDate readonly="true" formControlName="to" />
@@ -124,10 +128,10 @@
 
 				<div class="report-table-popup__box" *ngIf="isAdmin">
 					<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border" *ngIf="!loadingAgents; else loadingAgentsBlock">
-						<form [formGroup]="form" style="width: 100%">
+						<form [formGroup]="_visits.plannedVsUnplannedForm" style="width: 100%">
 							<mat-form-field color="primary" appearance="fill" dir="rtl" style="width: 100%">
 								<mat-label>סוכנים</mat-label>
-								<mat-select formControlName="Agent" multiple>
+								<mat-select formControlName="agents" multiple>
 									<mat-option *ngFor="let a of AgentArray" [value]="a.AgentID">{{ a.AgentID + ' - ' + a.UserName }}</mat-option>
 								</mat-select>
 							</mat-form-field>
@@ -138,7 +142,7 @@
 					</ng-template>
 				</div>
 
-				<button mat-raised-button color="primary" [disabled]="form.controls.to.invalid || (loadingAgents && isAdmin)">בחר</button>
+				<button mat-raised-button color="primary" [disabled]="_visits.plannedVsUnplannedForm.controls.to.invalid || (loadingAgents && isAdmin)">בחר</button>
 			</form>
 		</div>
 		<ng-template #elseBlock>
