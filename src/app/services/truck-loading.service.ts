@@ -44,6 +44,7 @@ export class TruckLoadingService {
 
 	uniqueText = {
 		homeScreenAction: 'התחל העמסה',
+		homeScreenAction2: 'התחל הפצה',
 		mainTasks: `משימות העמסה`,
 		teudaName: `תעודת העמסה`,
 		name: {
@@ -75,7 +76,7 @@ export class TruckLoadingService {
 	get isMaamisAgent() {
 		return this.truckAdminState(userAdminToValue.isMaamisAgent);
 	}
-	private get isNahagAgent() {
+	get isNahagAgent() {
 		return this.truckAdminState(userAdminToValue.isNahagAgent);
 	}
 	get isBothMaamisAndNahag() {
@@ -84,6 +85,13 @@ export class TruckLoadingService {
 
 	get isTruckLoadingManager() {
 		return this.truckAdminState(userAdminToValue.isTruckLoadingManager);
+	}
+
+	get canStartLoading() {
+		return this.isBothMaamisAndNahag || this.isMaamisAgent;
+	}
+	get canStartDistribution() {
+		return this.isBothMaamisAndNahag || this.isMaamisAgent;
 	}
 
 	private updateAdminType() {

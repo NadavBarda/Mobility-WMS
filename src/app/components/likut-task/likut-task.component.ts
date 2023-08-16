@@ -540,6 +540,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handleCheckboxPress(line: ProductDisplay | LikutProductDisplayNewRoute) {
 		if (this.isTruckLoading && 'truckTask' in line) {
+			if (this._truckLoading.cantCheckLoadingTask) return;
 			line.truckTask.opened = true;
 			this.checkboxState[line.truckTask.Barcode] = !this.checkboxState[line.truckTask.Barcode];
 			const notOpened = this.productDisplay$.value.filter((prod: ProductDisplayBase & { truckTask: TruckLoadingSubOpened & Opened }) => !prod.truckTask.opened);
@@ -999,6 +1000,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				if (truck && this._truckLoading.checkAfterScanner) {
 					this.checkboxState[truck.Barcode] = true;
 					prod.truckTask.opened = true;
+					this.productSearch.reset();
 				}
 			}
 		}

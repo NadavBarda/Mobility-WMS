@@ -337,9 +337,8 @@ export class LoginComponent implements OnInit {
 		this.logCookies();
 	}
 
-	private refreshCookieState(){
+	private refreshCookieState() {
 		this.cookieState = this._cookies.getAll();
-
 	}
 
 	private logCookies() {

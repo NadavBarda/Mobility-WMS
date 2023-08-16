@@ -16,6 +16,12 @@ import responseSample from './likut-response-sample.json';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
 import { TextService } from 'src/app/services/text.service';
+import { TruckDistributionDisplay, TruckDistributionMainSQL } from 'src/app/Interfaces/truck-distribution';
+import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
+
+type TruckMode = 'truck-loading' | 'truck-distribution';
+type LikutMode = 'likut';
+type PageModes = LikutMode | TruckMode;
 
 type clientIDWithStatusAndAddressAndCity = string;
 type DocNum = string;
@@ -38,6 +44,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		private _router: Router,
 		public _likut: LikutService,
 		public _truckLoading: TruckLoadingService,
+		public _truckDistribution: TruckDistributionService,
 		public _text: TextService,
 		private _util: UtilService,
 	) {}
@@ -58,6 +65,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	allTruckLoadingTeudot: TruckLoadingMainSQL[] = [];
 	allTruckLoadingTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, TruckLoadingMainSQL>>> = new BehaviorSubject({});
 	allTruckLoadingTeudotDisplay$: BehaviorSubject<TruckLoadingDisplay[]> = new BehaviorSubject([]);
+
+	allTruckDistributionTeudot: TruckDistributionMainSQL[] = [];
+	allTruckDistributionTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, TruckDistributionMainSQL>>> = new BehaviorSubject({});
+	allTruckDistributionTeudotDisplay$: BehaviorSubject<TruckDistributionDisplay[]> = new BehaviorSubject([]);
 
 	dateString = Intl.DateTimeFormat('he-il', { year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' }).format(+new Date());
 
@@ -110,6 +121,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	isLikut = location.pathname.includes('likut');
 	isTruckLoading = location.pathname.includes('truck-loading');
+	isTruckDistribution = location.pathname.includes('truck-distribution');
+
+	pageMode$ = new BehaviorSubject<PageModes>('likut');
 
 	isOnlyForPassword = location.pathname.includes('password');
 
@@ -118,6 +132,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
+		this.resolvePageMode();
+
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
 				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
@@ -164,6 +180,13 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			this._truckLoading.refreshAllAdminTypes();
 			updateTasks.pipe(takeUntil(this.destroy$)).subscribe(async () => {
 				await this.updateTruckLoadingTasks();
+			});
+		}
+
+		if (this.isTruckDistribution) {
+			this._truckLoading.refreshAllAdminTypes();
+			updateTasks.pipe(takeUntil(this.destroy$)).subscribe(async () => {
+				await this.updateTruckDistributionTasks();
 			});
 		}
 
@@ -226,8 +249,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 			try {
 				await new Promise<void>((resolve, reject) => {
+					let path: 'likut' | 'truckLoading' | 'truckDistribution' = 'likut';
+					if (this.isTruckDistribution) path = 'truckDistribution';
+					if (this.isTruckLoading) path = 'truckLoading';
 					this._ss
-						.getAllProductsWithoutAgent(this.isTruckLoading ? 'truckLoading' : 'likut')
+						.getAllProductsWithoutAgent(path)
 						.pipe(catchError(() => throwError(() => reject())))
 						.subscribe({
 							next: res => {
@@ -315,6 +341,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				await this.updateTruckLoadingTasks(true);
 			}
 
+			if (this.isTruckDistribution) {
+				await this.updateTruckDistributionTasks(true);
+			}
+
 			const root: HTMLElement = document.querySelector(':root');
 			const { MainColorCompany2, MainColor } = this._ss.CustomerInformation;
 			if (this._ss.CompanyNum > 1 && MainColorCompany2 && MainColorCompany2 !== '0') {
@@ -379,6 +409,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		if (this.isTruckDistribution) {
+			this.updateTruckDistributionTasks();
+			return;
+		}
+
 		this.updateLikut();
 	}
 
@@ -419,6 +454,38 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this.refreshSubject('totalLikutNewRoute');
 	}
 
+	async updateTruckDistributionTasks(buildAllClients = false, onlyAssigned = false) {
+		this._ss.closeMenu();
+
+		if (this.isTruckLoading) {
+			onlyAssigned = true;
+		}
+		await new Promise<void>((resolve, reject) => {
+			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
+			this._truckDistribution
+				.getAllTruckDistributionTasksForMain('clientsTask', onlyAssigned ? this._ss.AgentIdConnected : null)
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') return resolve();
+
+						this.allTruckDistributionTeudot = res.recordset;
+
+						resolve();
+					},
+					error: () => {
+						alert(this._text.store.taskConnectionError);
+						this._router.navigate(['home'], { replaceUrl: true });
+					},
+				});
+		});
+
+		this.buildAllTruckTeudotObject('truck-distribution', buildAllClients);
+
+		this.refreshSubject('truckDistributionDisplay');
+
+		this.refreshSubject('truckDistributionTotals');
+	}
 	async updateTruckLoadingTasks(buildAllClients = false, onlyAssigned = false) {
 		this._ss.closeMenu();
 
@@ -464,26 +531,43 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				});
 		});
 
-		this.buildAllTruckTeudotObject(buildAllClients);
+		this.buildAllTruckTeudotObject('truck-loading', buildAllClients);
 
 		this.refreshSubject('truckLoadingDisplay');
 
 		this.refreshSubject('truckLoadingTotals');
 	}
 
-	buildAllTruckTeudotObject(buildAllClients = false) {
-		this.allTruckLoadingTeudotObject$.next(
-			this.allTruckLoadingTeudot.reduce((p, c) => {
+	buildAllTruckTeudotObject(mode: TruckMode, buildAllClients = false) {
+		if (mode === 'truck-loading') {
+			this.allTruckLoadingTeudotObject$.next(
+				this.allTruckLoadingTeudot.reduce((p, c) => {
+					if (buildAllClients) {
+						this.AllClients[c.ClientID] = { clientName: c.ClientName, clientId: c.ClientID };
+					}
+
+					p[c.ClientID + ',' + c.LoadingStatus + c.Address + c.City] ||= {};
+					p[c.ClientID + ',' + c.LoadingStatus + c.Address + c.City][c.DocNum] = c;
+
+					return p;
+				}, {}),
+			);
+			return;
+		}
+
+		this.allTruckDistributionTeudotObject$.next(
+			this.allTruckDistributionTeudot.reduce((p, c) => {
 				if (buildAllClients) {
 					this.AllClients[c.ClientID] = { clientName: c.ClientName, clientId: c.ClientID };
 				}
 
-				p[c.ClientID + ',' + c.LoadingStatus + c.Address + c.City] ||= {};
-				p[c.ClientID + ',' + c.LoadingStatus + c.Address + c.City][c.DocNum] = c;
+				p[c.ClientID + ',' + c.PODStatus + c.Address + c.City] ||= {};
+				p[c.ClientID + ',' + c.PODStatus + c.Address + c.City][c.DocNum] = c;
 
 				return p;
 			}, {}),
 		);
+		return;
 	}
 
 	async checkIfLikutNewRoutesCompleted(task: LikutDisplayMain) {
@@ -625,7 +709,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	refreshSubject(type: 'truckLoadingDisplay' | 'truckLoadingTotals' | 'teudotNewRouteDisplay' | 'totalLikutNewRoute') {
+	refreshSubject(type: 'truckLoadingDisplay' | 'truckLoadingTotals' | 'truckDistributionDisplay' | 'truckDistributionTotals' | 'teudotNewRouteDisplay' | 'totalLikutNewRoute') {
 		if (type === 'teudotNewRouteDisplay' || type === 'totalLikutNewRoute') {
 			this.handleRefreshLikutSubjectsWithNewRoutes(type);
 			return;
@@ -633,6 +717,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 		if (type === 'truckLoadingDisplay' || type === 'truckLoadingTotals') {
 			this.handleRefreshTruckLoadingSubjects(type);
+			return;
+		}
+
+		if (type === 'truckDistributionDisplay' || type === 'truckDistributionTotals') {
+			this.handleRefreshTruckDistributionSubjects(type);
 		}
 	}
 
@@ -659,7 +748,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		});
 
 		if (type === 'teudotNewRouteDisplay') {
-			const clientSearchValue: string = this.form.controls['ClientSearch'].value?.toLowerCase?.();
+			const clientSearchValue: string = this.form.controls.ClientSearch.value?.toLowerCase?.();
 			const len = clientSearchValue?.length;
 			const clients = !len
 				? this.AllClients
@@ -727,6 +816,74 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	handleRefreshTruckDistributionSubjects(type: 'truckDistributionDisplay' | 'truckDistributionTotals') {
+		const values = Object.entries(this.allTruckDistributionTeudotObject$.value).map(([clientidWithComma, teudotObject]) => {
+			const innerValues = Object.values(teudotObject),
+				clientid = clientidWithComma.split(',')[0],
+				totalTeudot = innerValues.length,
+				clientName = innerValues[0].ClientName,
+				status = innerValues[0].PODStatus,
+				totalRow = innerValues.reduce((p, c) => p + +c.RowsNum, 0),
+				phone = innerValues[0].Phone,
+				address = (innerValues[0].Address && innerValues[0].Address && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '';
+
+			const finalValues: TruckDistributionDisplay = { clientid, totalTeudot, teudot: teudotObject, totalRow, clientName, status, address, phone };
+
+			return finalValues;
+		});
+
+		if (type === 'truckDistributionDisplay') {
+			const clientSearchValue: string = this.form.controls.ClientSearch.value?.toLowerCase?.();
+			const len = clientSearchValue?.length;
+			const clients = !len
+				? this.AllClients
+				: Object.values(this.AllClients)
+						.filter(client => {
+							if (len < 3) {
+								return (client.clientName ?? '').toLowerCase().slice(0, len) === clientSearchValue || (client.clientId ?? '').toLowerCase().slice(0, len) === clientSearchValue;
+							}
+
+							const splitValue = clientSearchValue.split(' ');
+
+							let counter = 0;
+
+							const clientNameWithoutSpaces = client.clientName.replace(/\s/g, '').toLowerCase(),
+								clientidWitoutSpaces = client.clientId.replace(/\s/g, '').toLowerCase();
+
+							// V8 optimizes this if statement
+							if (typeof clientNameWithoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string') {
+								for (let i = 0; i < splitValue.length; i++) {
+									if ((clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[i]) > -1) || (clientidWitoutSpaces && clientidWitoutSpaces.indexOf(splitValue[i]) > -1)) {
+										counter++;
+									}
+								}
+							}
+
+							if (counter === splitValue.length) {
+								return true;
+							}
+
+							return false;
+						})
+						.reduce((p, c) => {
+							p[c.clientId] = c;
+							return p;
+						}, {});
+
+			console.log({ values, page: this.pageMode$.value });
+
+			this.allTruckDistributionTeudotDisplay$.next(len ? values.filter(v => clients[v.clientid]) : values);
+			return;
+		}
+
+		if (type === 'truckDistributionTotals') {
+			this.totalTasks$.next(values.length);
+			const completedStatusArray = new Set('1');
+
+			this.totalTasksCompleted$.next(values.filter(likut => completedStatusArray.has(likut.status)).length);
+			return;
+		}
+	}
 	handleRefreshTruckLoadingSubjects(type: 'truckLoadingDisplay' | 'truckLoadingTotals') {
 		const values = Object.entries(this.allTruckLoadingTeudotObject$.value).map(([clientidWithComma, teudotObject]) => {
 			const innerValues = Object.values(teudotObject),
@@ -743,7 +900,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		});
 
 		if (type === 'truckLoadingDisplay') {
-			const clientSearchValue: string = this.form.controls['ClientSearch'].value?.toLowerCase?.();
+			const clientSearchValue: string = this.form.controls.ClientSearch.value?.toLowerCase?.();
 			const len = clientSearchValue?.length;
 			const clients = !len
 				? this.AllClients
@@ -885,6 +1042,15 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 		this.refreshSubject('teudotNewRouteDisplay');
+	}
+
+	resolvePageMode() {
+		let page: PageModes = 'likut';
+
+		if (this.isTruckLoading) page = 'truck-loading';
+		if (this.isTruckDistribution) page = 'truck-distribution';
+
+		this.pageMode$.next(page);
 	}
 
 	showHideMenu(value: boolean): void {

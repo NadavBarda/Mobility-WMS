@@ -11,6 +11,7 @@ export class TextService {
 
 	store = {
 		homeScreenAction: '',
+		homeScreenAction2: '',
 		mainTasks: '',
 		teudaName: '',
 		backToTasks: '',

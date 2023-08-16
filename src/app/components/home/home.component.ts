@@ -162,6 +162,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this._likut.handleLikutInit();
 
 		this._truckLoading.resetTruckLoadingState();
+		this._truckLoading.handleTruckLoadingInit();
 
 		this._receipts.refreshReceiptsParameters();
 
@@ -474,7 +475,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		location.reload();
 	}
 
-	async handleTruckLoadingNavigation(mode: 'likut' | 'truck-loading', route: 'clients' | 'manage-assignment' | 'password') {
+	async handleTruckLoadingNavigation(mode: 'likut' | 'truck-loading' | 'truck-distribution', route: 'clients' | 'manage-assignment' | 'password') {
 		this._router.navigate([mode, route]);
 	}
 
