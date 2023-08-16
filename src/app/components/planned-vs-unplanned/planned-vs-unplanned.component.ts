@@ -12,7 +12,6 @@ import { LoadingService } from 'src/app/services/loading.service';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
-import { parseISO, isSameDay } from 'date-fns';
 import { PlannedVsUnplannedStatistics, VisitsService } from 'src/app/services/visits.service';
 
 @Component({
