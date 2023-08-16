@@ -237,9 +237,9 @@ import { VisitStatusTextPipe } from './Pipes/visit-status-text.pipe';
 		LikutReportsComponent,
 		GetImageNameFromPipe,
 		DynamicReportComponent,
-  ExcelButtonComponent,
-  PlannedVsUnplannedComponent,
-  VisitStatusTextPipe,
+		ExcelButtonComponent,
+		PlannedVsUnplannedComponent,
+		VisitStatusTextPipe,
 	],
 	imports: [
 		BrowserModule,

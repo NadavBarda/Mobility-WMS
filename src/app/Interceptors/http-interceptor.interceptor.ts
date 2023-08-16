@@ -8,7 +8,7 @@ export class LoadingInterceptor implements HttpInterceptor {
 	constructor(private _loading: LoadingService) {}
 
 	// TODO refactor into opposite - where NOT to open popup, should be shorter
-	private readonly openPopupInThesePaths = ['alert', 'likut', 'truck-loading', 'activ'];
+	private readonly openPopupInThesePaths = ['alert', 'likut', 'truck-loading', 'truck-distribution', 'activ', 'planned-vs-unplanned'];
 
 	intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
 		for (const path of this.openPopupInThesePaths) {

@@ -7,6 +7,7 @@ import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
 import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 import { ReceiptsService } from 'src/app/services/receipts.service';
+import { VisitsService } from 'src/app/services/visits.service';
 
 @Component({
 	selector: 'app-admin',
@@ -14,7 +15,7 @@ import { ReceiptsService } from 'src/app/services/receipts.service';
 	styleUrls: ['./admin.component.scss'],
 })
 export class AdminComponent extends BaseComponent implements OnInit {
-	constructor(public router: Router, public _fb: FormBuilder, private _agentGvia: AgentGviaService, public _receipts: ReceiptsService) {
+	constructor(public router: Router, public _fb: FormBuilder, private _agentGvia: AgentGviaService, public _receipts: ReceiptsService, private _visits: VisitsService) {
 		super();
 	}
 
@@ -82,6 +83,7 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		this._receipts.refreshReceiptsParameters();
+		this._visits.resetAll();
 
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 

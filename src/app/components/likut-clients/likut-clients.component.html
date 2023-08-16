@@ -68,14 +68,14 @@
 				</div>
 
 				<div class="shop__cards row">
-					<cdk-virtual-scroll-viewport [itemSize]="itemSize" [minBufferPx]="itemSize * 5" [maxBufferPx]="itemSize * 5 * 2" class="example-viewport">
-						<ng-container *ngIf="isLikut; else truckLoadingBlock">
+					<cdk-virtual-scroll-viewport [itemSize]="itemSize" [minBufferPx]="itemSize * 5" [maxBufferPx]="itemSize * 5 * 2" class="example-viewport" [ngSwitch]="pageMode$ | async">
+						<ng-container *ngSwitchCase="'likut'">
 							<div
 								class="shop__card"
 								*cdkVirtualFor="let ac of allTeudotNewRouteTeudotDisplay$ | async; index as i"
 								[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC, 'unmatched-quantities': !ac.quantitiesMatch && _likut.isCheckerAgent }"
 								[ngStyle]="{ '--color': ac.CC }"
-								(click)="handleClicked(ac, 'likutNewRoutes')"
+								(click)="handleClicked(ac, 'likut')"
 							>
 								<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': _likut.shouldSeeTextOver(ac.status) }">
 									<div class="shop__card-title">
@@ -97,13 +97,13 @@
 							</div>
 						</ng-container>
 
-						<ng-template #truckLoadingBlock>
+						<ng-container #truckLoadingBlock *ngSwitchCase="'truck-loading'">
 							<div
 								class="shop__card"
 								*cdkVirtualFor="let ac of allTruckLoadingTeudotDisplay$ | async; index as i"
 								[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
 								[ngStyle]="{ '--color': ac.CC }"
-								(click)="handleClicked(ac, 'truckLoading')"
+								(click)="handleClicked(ac, 'truck-loading')"
 							>
 								<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': ac.status === '1' }">
 									<div class="shop__card-title">
@@ -123,7 +123,45 @@
 								</div>
 								<span class="text-over" *ngIf="ac.status === '1'">{{ ac.status | taskText : 'truckLoading' }}</span>
 							</div>
-						</ng-template>
+						</ng-container>
+
+						<ng-container #truckDistributionBlock *ngSwitchCase="'truck-distribution'">
+							<div
+								class="shop__card"
+								*cdkVirtualFor="let ac of allTruckDistributionTeudotDisplay$ | async; index as i"
+								[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
+								[ngStyle]="{ '--color': ac.CC }"
+								(click)="handleClicked(ac, 'truck-distribution')"
+							>
+								<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': ac.status === '1' }">
+									<div class="shop__card-info">
+										<div class="shop__card-info-block">
+											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
+											<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
+										</div>
+										<div class="shop__card-info-block">
+											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
+											<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
+										</div>
+									</div>
+									<div class="shop__card-title">
+										<div class="shop__card-title-text">{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}</div>
+										<div class="shop__card-title-text">{{ ac.address }}</div>
+									</div>
+									<div class="shop__card-info">
+										<div class="shop__card-info-block">
+											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
+											<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
+										</div>
+										<div class="shop__card-info-block">
+											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
+											<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
+										</div>
+									</div>
+								</div>
+								<span class="text-over" *ngIf="ac.status === '1'">{{ ac.status | taskText : 'truckLoading' }}</span>
+							</div>
+						</ng-container>
 					</cdk-virtual-scroll-viewport>
 				</div>
 			</div>

@@ -116,7 +116,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V639.4';
+	VersionNumber = 'V639.5';
 
 	SaveTeudotDohot = null;
 
@@ -326,12 +326,12 @@ export class StoreService {
 		return this.get<AllProducts>(`mobil/user/allproducts/${this.AgentIdConnected}`);
 	}
 
-	getAllProductsWithoutAgent(mode: 'likut' | 'truckLoading' = 'likut') {
+	getAllProductsWithoutAgent(mode: 'likut' | 'truckLoading' | 'truckDistribution') {
 		let endpoint = `mobil/likut/all-products`;
 
-		if (mode === 'truckLoading') {
-			endpoint = 'mobil/truck-loading/all-products';
-		}
+		if (mode === 'truckLoading') endpoint = 'mobil/truck-loading/all-products';
+
+		if (mode === 'truckDistribution') endpoint = `mobil/truck-distribution/all-products`;
 
 		return this.get<AllProductsLikut>(endpoint);
 	}

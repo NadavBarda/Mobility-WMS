@@ -192,9 +192,14 @@
 							</div>
 						</ng-container>
 
-						<div class="menu__item no-margin" *ngIf="!_truckLoading.isTruckLoadingManager" (click)="handleTruckLoadingNavigation('truck-loading', 'clients')">
+						<div class="menu__item no-margin" *ngIf="_truckLoading.canStartLoading" (click)="handleTruckLoadingNavigation('truck-loading', 'clients')">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>
+						</div>
+
+						<div class="menu__item no-margin" *ngIf="_truckLoading.canStartDistribution" (click)="handleTruckLoadingNavigation('truck-distribution', 'clients')">
+							<img src="/assets/images/customers.svg" alt="mobility" />
+							<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction2 }}</div>
 						</div>
 					</div>
 

@@ -76,6 +76,7 @@ import { LikutFinishComponent } from './components/likut-finish/likut-finish.com
 import { LikutReportsComponent } from './components/likut-reports/likut-reports.component';
 import { CantExitLikutGuard } from './Guards/cant-exit-likut.guard';
 import { DynamicReportComponent } from './components/dynamic-report/dynamic-report.component';
+import { PlannedVsUnplannedComponent } from './components/planned-vs-unplanned/planned-vs-unplanned.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -100,13 +101,14 @@ const routes: Routes = [
 		children: [
 			{ path: '', component: AdminbizoaazmanotComponent },
 			{ path: ':day', component: AdminbizoaazmanotComponent },
+			{ path: 'planned-vs-unplanned', children: [{ path: '', component: AdminbizoaazmanotComponent }] },
 		],
 	},
 	{
-		path: 'admin-bizoa-azmanot-planned-vs-unplanned',
+		path: 'planned-vs-unplanned-admin',
 		children: [
-			{ path: '', component: AdminbizoaazmanotComponent },
-			{ path: ':day', component: AdminbizoaazmanotComponent },
+			{ path: '', component: PlannedVsUnplannedComponent },
+			{ path: ':day', component: PlannedVsUnplannedComponent },
 		],
 	},
 	{ path: 'admin-bizoa-hevra', component: AdminbizoahevraComponent },
@@ -265,6 +267,29 @@ const routes: Routes = [
 	{ path: 'tests', component: BarcodeReaderComponent },
 	{ path: 'teuda', component: TeudaComponent, canActivate: [CanEnterPageGuard], title: `${HOST} - Teuda` },
 	{
+		path: 'truck-distribution',
+		title: `${HOST} - Truck Distribution`,
+		children: [
+			{ path: 'clients', component: LikutClientsComponent },
+			{ path: 'password', component: LikutClientsComponent },
+			{
+				path: 'tasks',
+				component: LikutTaskComponent,
+				canDeactivate: [CantExitLikutGuard],
+				canActivate: [EmptyOpenLikutGuard],
+			},
+			{
+				path: 'finish',
+				component: LikutFinishComponent,
+				canActivate: [EmptyOpenLikutGuard],
+			},
+			{
+				path: 'manage-assignment',
+				component: LikutReportsComponent,
+			},
+		],
+	},
+	{
 		path: 'truck-loading',
 		title: `${HOST} - Truck Loading`,
 		children: [
@@ -281,26 +306,10 @@ const routes: Routes = [
 				component: LikutFinishComponent,
 				canActivate: [EmptyOpenLikutGuard],
 			},
-			// {
-			// 	path: 'manage',
-			// 	component: LikutReportsComponent,
-			// },
-			// {
-			// 	path: 'manage-part',
-			// 	component: LikutReportsComponent,
-			// },
 			{
 				path: 'manage-assignment',
 				component: LikutReportsComponent,
 			},
-			// {
-			// 	path: 'manage-not-fulfilled',
-			// 	component: LikutReportsComponent,
-			// },
-			// {
-			// 	path: 'manage-no-status',
-			// 	component: LikutReportsComponent,
-			// },
 		],
 	},
 

@@ -3,7 +3,7 @@ export interface TruckLoadingMainSQL {
 	DocNum: string;
 	OrderNum: string;
 	LoadDate: string | null;
-	LoadingStatus: string | null;
+	LoadingStatus: null | '0' | '1';
 	AssignTo: string | null;
 	SignatureString: string | null;
 	PDFfile: string | null;
@@ -22,6 +22,7 @@ export interface TruckLoadingMainSQL {
 	ClientName: string | null;
 	Address: string | null;
 	City: string | null;
+	ImageName: string | null;
 }
 
 export interface TruckLoadingSubSQL {

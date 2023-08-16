@@ -3507,7 +3507,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	HelpCantChangeAdd = 0;
 
 	AddNewProduct(product: Product2) {
-		const { ProductId, Product_Name, ItemPack } = product;
+		const { ProductId, Product_Name, ItemPack, Price } = product;
 
 		const range = { min: 1, max: 1000000 };
 		const delta = range.max - range.min;
@@ -3518,7 +3518,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.AddArizot = +this.form.controls.NewProductAddArizot.value || 0;
 
-		this.AddPrice = +this.form.controls.NewProductAddPrice.value || 0;
+		this.AddPrice = +this.form.controls.NewProductAddPrice.value || Price || 0;
 
 		this.AddKamot = +this.form.controls.NewProductAddKamot.value || 0;
 

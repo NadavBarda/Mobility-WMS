@@ -11,6 +11,7 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
 import { environment } from 'src/environments/environment';
 import { LoadingService } from 'src/app/services/loading.service';
+import { VisitsService } from 'src/app/services/visits.service';
 
 @Component({
 	selector: 'app-adminbizoaazmanot',
@@ -26,6 +27,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 		private _acr: ActivatedRoute,
 		public _util: UtilService,
 		private _loading: LoadingService,
+		public _visits: VisitsService,
 	) {}
 
 	AdminSeeAgents;
@@ -127,6 +129,9 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 		// };
 
 		if (this.isVisitsPlannedVsUnplanned) {
+			if (this._visits.chosenLineToView$.value) {
+				return;
+			}
 			this.getPlannedVsUnplannedVisits();
 			return;
 		}
@@ -160,6 +165,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 	ngOnDestroy(): void {
 		this._loading.changeLoadingStatuses({ isLoading: false });
+		this._visits.resetChosenLineState();
 		this.destroy$.next();
 		this.destroy$.complete();
 	}
@@ -500,7 +506,9 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 			startWith(Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')),
 		);
 
-		this.visitsDisplay$ = combineLatest([this.visits$, searchValue$, dateValue$]).pipe(
+		const allVisits$ = this._visits.chosenLineToView$.value ? this._visits.visits$.asObservable() : this.visits$;
+
+		this.visitsDisplay$ = combineLatest([allVisits$, searchValue$, dateValue$]).pipe(
 			map(([allVisits, searchValue, dateValue]: [VisitsPlannedVsUnplanned[], string, string | Date]) => {
 				let filteredVisits: VisitsPlannedVsUnplanned[] = [...allVisits.slice(0, this.maxVisitsLength || allVisits.length)];
 				const stringSearchArray: any[] = [];
@@ -534,7 +542,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 					filteredVisits = stringSearchArray;
 				}
 
-				if (dateValue) {
+				if (dateValue && !this._visits.chosenLineToView$.value) {
 					if (typeof dateValue === 'string') {
 						return (filteredVisits = filteredVisits.filter(visit => new Date(visit.docdate).toISOString().slice(0, 10) === this.todayCutDate));
 					}

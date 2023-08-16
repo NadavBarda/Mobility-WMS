@@ -159,11 +159,7 @@
 							<span class="report-dashboard__item-text">ביקורים</span>
 						</div>
 
-						<div
-							class="report-dashboard__item report-dashboard__item_performence col"
-							*ngIf="hasBikurimPlannedVsUnplanned"
-							(click)="router.navigate(['admin-bizoa-azmanot-planned-vs-unplanned'])"
-						>
+						<div class="report-dashboard__item report-dashboard__item_performence col" *ngIf="hasBikurimPlannedVsUnplanned" (click)="router.navigate(['planned-vs-unplanned-admin'])">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
