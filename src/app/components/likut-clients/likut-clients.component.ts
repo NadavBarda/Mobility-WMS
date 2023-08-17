@@ -742,7 +742,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async markTruckTaskAsOpenedOrFree(DocNum: string[], OpenedBy = this._ss.AgentIdConnected): Promise<void> {
-
 		if (this.isTruckDistribution) {
 			return await new Promise((resolve, reject) => {
 				this._truckDistribution

@@ -19,9 +19,15 @@ import { TextService } from './text.service';
 export class TruckDistributionService {
 	constructor(private _ss: StoreService, private _text: TextService) {}
 
-	uniqueText = {
+	uniqueText: Partial<typeof this._text.store> = {
 		mainTasks: `משימות הפצה`,
 		teudaName: `תעודת הפצה`,
+		name: {
+			'1': 'שם הנהג',
+			'2': 'שם מנהל',
+			'3': 'לא בשימוש',
+		},
+		ordered: 'כמות',
 	};
 
 	truckDistributionOpened: { sub: TruckDistributionSubSQL[]; task: TruckDistributionDisplay } = {

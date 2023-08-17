@@ -74,7 +74,7 @@ import { LikutTaskComponent } from './components/likut-task/likut-task.component
 import { EmptyOpenLikutGuard } from './Guards/empty-open-likut.guard';
 import { LikutFinishComponent } from './components/likut-finish/likut-finish.component';
 import { LikutReportsComponent } from './components/likut-reports/likut-reports.component';
-import { CantExitLikutGuard } from './Guards/cant-exit-likut.guard';
+import { CantExitTruckOrLikutGuard } from './Guards/cant-exit-truck-or-likut.guard';
 import { DynamicReportComponent } from './components/dynamic-report/dynamic-report.component';
 import { PlannedVsUnplannedComponent } from './components/planned-vs-unplanned/planned-vs-unplanned.component';
 
@@ -195,7 +195,7 @@ const routes: Routes = [
 			{
 				path: 'tasks',
 				component: LikutTaskComponent,
-				canDeactivate: [CantExitLikutGuard],
+				canDeactivate: [CantExitTruckOrLikutGuard],
 				canActivate: [EmptyOpenLikutGuard],
 			},
 			{
@@ -275,7 +275,7 @@ const routes: Routes = [
 			{
 				path: 'tasks',
 				component: LikutTaskComponent,
-				canDeactivate: [CantExitLikutGuard],
+				canDeactivate: [CantExitTruckOrLikutGuard],
 				canActivate: [EmptyOpenLikutGuard],
 			},
 			{
@@ -298,7 +298,7 @@ const routes: Routes = [
 			{
 				path: 'tasks',
 				component: LikutTaskComponent,
-				canDeactivate: [CantExitLikutGuard],
+				canDeactivate: [CantExitTruckOrLikutGuard],
 				canActivate: [EmptyOpenLikutGuard],
 			},
 			{

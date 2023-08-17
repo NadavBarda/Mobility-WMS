@@ -51,7 +51,7 @@
 									</ng-container>
 									<ng-template #inputNameBlock>
 										<div class="order-step__block-row-title">{{ _text.store.name[taskStatus] }}</div>
-										<input class="order-step__block-row-input" [placeholder]="form.controls.name.value || _ss.UserNameConnected" formControlName="name" type="text" />
+										<input class="order-step__block-row-input" [placeholder]="_ss.UserNameConnected" formControlName="name" type="text" />
 									</ng-template>
 								</div>
 
@@ -68,7 +68,7 @@
 										</form>
 									</ng-template>
 								</div>
-								<div class="order-step__block-row" *ngIf="isTruckLoading && _truckLoading.canAttachPicture">
+								<div class="order-step__block-row" *ngIf="(isTruckLoading || isTruckDistribution) && _truckLoading.canAttachPicture">
 									<div class="order-step__block-row-title">העלאת תמונה</div>
 									<input class="order-step__block-row-input" [ngClass]="{ success: image }" type="file" accept="image/*" capture="camera" (change)="setImage($event)" />
 								</div>

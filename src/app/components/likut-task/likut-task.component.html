@@ -13,7 +13,12 @@
 				<div class="header__block row">
 					<div class="header__box" *ngIf="_ss.OrderInProcess === false">
 						<!-- <div class="header__basket"> -->
-						<img class="finish-likut" [src]="isTruckLoading ? '/assets/images/delivery23.svg' : '/assets/images/edit-document.png'" alt="finish likut" (click)="moveToFinishTask()" />
+						<img
+							class="finish-likut"
+							[src]="isTruckLoading || isTruckDistribution ? '/assets/images/delivery23.svg' : '/assets/images/edit-document.png'"
+							alt="finish likut"
+							(click)="moveToFinishTask()"
+						/>
 						<!-- </div> -->
 						<!-- <div class="header__barcode"></div> -->
 					</div>
@@ -110,7 +115,7 @@
 													<span *ngSwitchCase="'both'">{{ line.truckTask.Quantity || 0 }}</span>
 												</ng-container>
 												<span
-													*ngIf="worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis"
+													*ngIf="(worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis) && !isTruckLoading"
 													class="product-line-left-column-up-number-itempack"
 													[ngStyle]="{
 														left: isMobile ? '-24px' : '-54px'
@@ -126,13 +131,8 @@
 												<ng-container *ngIf="_truckLoading.worksIn === 'both'"> <span>אר': </span>{{ line.truckTask.PackQTY || 0 }}</ng-container>
 											</div>
 										</div>
-										<div class="product-line-left-column-down">
-											<mat-checkbox
-												color="primary"
-												[(ngModel)]="checkboxState[line.truckTask.Barcode]"
-												[disabled]="_truckLoading.cantCheckLoadingTask"
-												(click)="handleCheckboxPress(line)"
-											></mat-checkbox>
+										<div class="product-line-left-column-down" *ngIf="isTruckLoading">
+											<mat-checkbox color="primary" [(ngModel)]="checkboxState[line.truckTask.Barcode]" disabled (click)="handleCheckboxPress(line)"></mat-checkbox>
 										</div>
 									</div>
 								</div>
