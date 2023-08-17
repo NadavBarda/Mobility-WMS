@@ -84,11 +84,11 @@
 						<ng-container *ngIf="(_likut.isLikutAppActiveWithAlternateRoutes$ | async) === false; else likutNewRoutesBlock">
 							<div
 								class="order-product__item"
-								[ngClass]="{ 'order-product__item-opened': line.truckTask?.opened, 'order-product__item-matches-search': line.matchesSearch }"
+								[ngClass]="{ 'order-product__item-opened': line.truckTask.opened, 'order-product__item-matches-search': line.matchesSearch }"
 								*cdkVirtualFor="let line of productDisplay$ | async; let i = index"
 							>
 								<img
-									src="{{ CustImageDomain }}/{{ line.product?.ItemPicName | encodeURI }}.jpg"
+									src="{{ CustImageDomain }}/{{ line.truckTask.ItemPicName | encodeURI }}.jpg"
 									crossorigin
 									class="ItemPic product-line-right"
 									appFallbackSrc
@@ -110,22 +110,28 @@
 											<div class="product-line-left-column-up-number">
 												<span>יח': </span>
 												<ng-container [ngSwitch]="_truckLoading.worksIn">
-													<span *ngSwitchCase="'singles'">{{ line.truckTask.Quantity || 0 }}</span>
+													<span *ngSwitchCase="'singles'">{{ (line.truckTask.Quantity || 0) !== line.truckTask.PODQuantity ? line.truckTask.PODQuantity : line.truckTask.Quantity }}</span>
 													<span *ngSwitchCase="'packs'">{{ line.truckTask.PackQTY || 0 }}</span>
 													<span *ngSwitchCase="'both'">{{ line.truckTask.Quantity || 0 }}</span>
 												</ng-container>
 												<span
-													*ngIf="(worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis) && !isTruckLoading"
+													*ngIf="
+														!isTruckLoading &&
+														(((worksInSinglesQuantity || worksInBothSinglesAndPackQuantity) && (line.truckTask.Quantity || 0) !== line.truckTask.PODQuantity) ||
+															(worksInPackQuantity && (line.truckTask.PackQTY || 0) !== line.truckTask.PODPackQTY))
+													"
 													class="product-line-left-column-up-number-itempack"
+													style="bottom:0"
 													[ngStyle]="{
-														left: isMobile ? '-24px' : '-54px'
+														left: isMobile ? '-40px' : '-54px'
 													}"
-													>({{
-														showLikutExtra1InParenthesis
-															? line.truckTask.Extra1
-															: (((line.truckTask.Quantity || 0) + (line.truckTask.PackQTY || 0) * (line.product?.ItemPack || 0)) / (line.product?.ItemPack || 1) | number : '1.0-2')
-													}})</span
-												>
+													>(<ng-container *ngIf="worksInSinglesQuantity || worksInBothSinglesAndPackQuantity">
+														{{ line.truckTask.Quantity }}
+													</ng-container>
+													<ng-container *ngIf="worksInPackQuantity">
+														{{ line.truckTask.PackQTY }} </ng-container
+													>)
+												</span>
 											</div>
 											<div class="product-line-left-column-up-number">
 												<ng-container *ngIf="_truckLoading.worksIn === 'both'"> <span>אר': </span>{{ line.truckTask.PackQTY || 0 }}</ng-container>

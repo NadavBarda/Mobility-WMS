@@ -144,19 +144,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		// if ((this.isLikut && !this._likut.likutOpened?.length) || ()) {
-		// 	return history.back();
-		// }
+		this._likut.refreshAllAdminTypes();
+		this._truckLoading.refreshAllAdminTypes();
 
 		if (this.isLikut) {
-			this._likut.refreshAllAdminTypes();
+			this.populateCheckboxState('likutNewRoutes');
 		}
 
-		if (this.isTruckLoading) {
-			this._truckLoading.refreshAllAdminTypes();
-		}
-
-		this.populateCheckboxState('likutNewRoutes');
 		this.populateValidQuantitiesState();
 
 		this.handleSettingUpClientName();
@@ -906,7 +900,28 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	populateValidQuantitiesState() {
-		// let arr = this._likut.likutOpenedNewRoutesState.sub;
+		if (this.isTruckLoading) return;
+
+		if (this.isTruckDistribution) {
+			this.validQuantitiesState = this._truckDistribution.truckDistributionOpened.sub.reduce((p, c) => {
+				let isQuantityCollected = false;
+				if (this.worksInBothSinglesAndPackQuantity) {
+					isQuantityCollected = c.Quantity === c.PODQuantity && c.PackQTY === c.PODPackQTY;
+				}
+				if (this.worksInPackQuantity) {
+					isQuantityCollected = c.PackQTY === c.PODPackQTY;
+				}
+				if (this.worksInSinglesQuantity) {
+					isQuantityCollected = c.Quantity === c.PODQuantity;
+				}
+
+				p[c.ProductID + ' - ' + c.DocNum] = isQuantityCollected;
+
+				return p;
+			}, {});
+
+			return;
+		}
 
 		this.validQuantitiesState = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => {
 			let isQuantityCollected = false;
