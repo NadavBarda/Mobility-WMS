@@ -269,6 +269,10 @@
 			padding-left: 10px;
 			border-left: 1px solid #e8e8e8;
 
+			& img {
+				max-height:25px;
+			}
+
 			&:last-child {
 				padding-right: 10px;
 				padding-left: 0;
@@ -2268,4 +2272,11 @@ tr {
 	-webkit-text-fill-color: var(--valid-color);
 	-webkit-text-stroke-width: 1px;
 	-webkit-text-stroke-color: black;
+}
+
+.text-overflow{
+	max-height: 1rem;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }

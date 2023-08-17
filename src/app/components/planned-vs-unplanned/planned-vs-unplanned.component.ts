@@ -67,7 +67,6 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 
 	mode$ = new BehaviorSubject<'First'>('First');
 	isFirstPage$ = this.mode$.pipe(map(page => page === 'First'));
-	// isSecondPage$ = this.mode$.pipe(map(page => page === 'Second'));
 
 	todayCutDate = Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-');
 
@@ -140,28 +139,6 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 	async handleFormSubmit() {
 		this.mustPickDatePopup = false;
 
-		// let { from, to, Agent } = this.form.value;
-
-		// let toAdd = [];
-
-		// if (!this.isAdmin) {
-		// 	toAdd.push(this._ss.AgentIdConnected);
-		// }
-
-		// if (this.isAdmin && Agent && Agent.length) {
-		// 	toAdd = [Agent, true];
-		// }
-
-		// from = new Date(Intl.DateTimeFormat('en-il', {}).format(new Date(+from)).split('/').reverse().join('/'));
-		// to = new Date(Intl.DateTimeFormat('en-il', {}).format(new Date(+to)).split('/').reverse().join('/'));
-
-		// from = this._util.translateDateForServer(from);
-		// to = this._util.translateDateForServer(to);
-
-		// if (from.getTime() === to.getTime()) {
-		// to.setHours(24 - new Date().getTimezoneOffset() / 60);
-		// }
-
 		await this.getPlannedVsUnplannedVisits();
 
 		const statistics = await this.buildPlannedVsUnplannedStatistics();
@@ -169,10 +146,6 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 		if (statistics) {
 			this._visits.visitsPerAgentStatistics$.next(statistics);
 		}
-
-		// this.loadingMainQuery = false;
-
-		// this._visits.plannedVsUnplannedForm.controls.agentSearch.setValue(this._visits.plannedVsUnplannedForm.controls.agentSearch.value);
 	}
 
 	handleError() {
@@ -242,8 +215,6 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 		}
 
 		this._visits.plannedVsUnplannedForm.patchValue({ from, to });
-
-		// this.handleFormSubmit();
 	}
 
 	SearchClear() {
@@ -465,8 +436,6 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 	}
 
 	handleTableRowClick(line: PlannedVsUnplannedStatistics) {
-		console.log(line);
-
 		const { agent, status } = line;
 		const { from: dateFromValue, to: dateToValue } = this._visits.plannedVsUnplannedForm.value;
 
@@ -481,8 +450,6 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 		);
 
 		this._visits.visits$.next(filtered);
-
-		console.log(scrollY);
 
 		this._visits.scrollYPosition$.next(scrollY);
 

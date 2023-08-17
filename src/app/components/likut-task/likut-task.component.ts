@@ -7,6 +7,7 @@ import { decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, mergeMap } from 'rxjs';
 import { LikutMainSQL, LikutStatus, LikutSubSQL } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
+import { TruckDistributionSubOpened } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingSubOpened, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
@@ -14,6 +15,7 @@ import { AlertService } from 'src/app/services/alert.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
+import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { UtilService } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
@@ -21,7 +23,7 @@ import { environment } from 'src/environments/environment';
 type Opened = { opened?: boolean };
 
 type ProductDisplayBase = { product?: AllProducts; matchesSearch?: boolean };
-type ProductDisplayMode = { truckTask: TruckLoadingSubOpened & Opened };
+type ProductDisplayMode = { truckTask: (TruckLoadingSubOpened | TruckDistributionSubOpened) & Opened };
 
 type ProductDisplay = ProductDisplayBase & ProductDisplayMode;
 
@@ -44,6 +46,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		private _change: ChangeDetectorRef,
 		public _text: TextService,
 		public _truckLoading: TruckLoadingService,
+		public _truckDistribution: TruckDistributionService,
 		private _util: UtilService,
 	) {}
 

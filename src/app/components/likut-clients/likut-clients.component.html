@@ -93,7 +93,7 @@
 										</div>
 									</div>
 								</div>
-								<span class="text-over" *ngIf="_likut.shouldSeeTextOver(ac.status)">{{ ac.status | taskText }}</span>
+								<span class="text-over" *ngIf="_likut.shouldSeeTextOver(ac.status)">{{ ac.status | taskText : 'likut' }}</span>
 							</div>
 						</ng-container>
 
@@ -121,7 +121,7 @@
 										</div>
 									</div>
 								</div>
-								<span class="text-over" *ngIf="ac.status === '1'">{{ ac.status | taskText : 'truckLoading' }}</span>
+								<span class="text-over" *ngIf="ac.status === '1'">{{ ac.status | taskText : 'truck-loading' }}</span>
 							</div>
 						</ng-container>
 
@@ -133,33 +133,38 @@
 								[ngStyle]="{ '--color': ac.CC }"
 								(click)="handleClicked(ac, 'truck-distribution')"
 							>
-								<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': ac.status === '1' }">
-									<div class="shop__card-info">
-										<div class="shop__card-info-block">
-											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
-											<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
-										</div>
-										<div class="shop__card-info-block">
-											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
-											<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
-										</div>
+								<div class="grid" [ngClass]="{ 'has-status': ac.status === '1' }">
+									<div class="bold text-overflow" style="text-align: center">
+										{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}
 									</div>
-									<div class="shop__card-title">
-										<div class="shop__card-title-text">{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}</div>
-										<div class="shop__card-title-text">{{ ac.address }}</div>
-									</div>
-									<div class="shop__card-info">
-										<div class="shop__card-info-block">
-											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
-											<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
+
+									<div class="flex justify-between rtl">
+										<div class="shop__card-info">
+											<div class="shop__card-info-block">
+												<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
+												<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
+											</div>
+											<div class="shop__card-info-block">
+												<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
+												<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
+											</div>
 										</div>
-										<div class="shop__card-info-block">
-											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
-											<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
+										<div class="shop__card-info" style="flex: 1; justify-content: center">
+											<div class="shop__card-title-text">{{ ac.address }}</div>
+										</div>
+										<div class="shop__card-info">
+											<div class="shop__card-info-block">
+												<a href="https://waze.com/ul?q={{ ac.address }}" target="_blank" rel="noopener noreferrer"
+													><img src="/assets/images/client-profile/simple-icons_waze.svg" alt="image"
+												/></a>
+											</div>
+											<div class="shop__card-info-block">
+												<a [href]="'tel:' + ac.phone"><img src="/assets/images/client-profile/whatsapp-icon.svg" alt="image" /></a>
+											</div>
 										</div>
 									</div>
 								</div>
-								<span class="text-over" *ngIf="ac.status === '1'">{{ ac.status | taskText : 'truckLoading' }}</span>
+								<span class="text-over" *ngIf="ac.status === '1'">{{ ac.status | taskText : 'truck-distribution' }}</span>
 							</div>
 						</ng-container>
 					</cdk-virtual-scroll-viewport>

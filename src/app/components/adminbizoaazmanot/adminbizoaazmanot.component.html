@@ -34,6 +34,7 @@
 					</mat-form-field>
 					<button mat-raised-button *ngIf="!isVisitsPlannedVsUnplanned" (click)="ResetDate()" style="height: 50%; align-self: center" color="primary">כל המכירות</button>
 				</ng-container>
+				<app-excel-button></app-excel-button>
 				<div style="margin-top: 10px; font-size: 15.5px; font-weight: 425" *ngFor="let number of [1, 2, 3]">
 					<ng-container [ngSwitch]="number">
 						<ng-container *ngSwitchCase="1"> סה"כ: {{ totalSum$ | async | number : '1.0-2' : 'en-US' }} </ng-container>
