@@ -13,6 +13,8 @@ import { LikutFinishBodyNewRoutes, LikutStatus } from 'src/app/Interfaces/likut'
 import { TextService } from 'src/app/services/text.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingFinishBody } from 'src/app/Interfaces/truck-loading';
+import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
+import { TruckDistributionFinishBody } from 'src/app/Interfaces/truck-distribution';
 
 @Component({
 	selector: 'app-likut-finish',
@@ -28,6 +30,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		public _likut: LikutService,
 		public _text: TextService,
 		public _truckLoading: TruckLoadingService,
+		public _truckDistribution: TruckDistributionService,
 		private _util: UtilService,
 	) {}
 
@@ -47,7 +50,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	isSendingOrder = false;
 
 	//! Changed date is necessary for SQL. doesn't know how to deal with datetime. check .ReadmeMD file note
-	Date = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
+	Date = new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 
 	form = this._fb.nonNullable.group({
 		name: [''],
@@ -80,6 +83,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	isLikut = location.pathname.includes('likut');
 	isTruckLoading = location.pathname.includes('truck-loading');
+	isTruckDistribution = location.pathname.includes('truck-distribution');
 
 	LoadID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
 
@@ -90,13 +94,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		// 	return history.back();
 		// }
 
-		if (this.isLikut) {
-			this._likut.refreshAllAdminTypes();
-		}
-
-		if (this.isTruckLoading) {
-			this._truckLoading.refreshAllAdminTypes();
-		}
+		this._truckLoading.refreshAllAdminTypes();
+		this._likut.refreshAllAdminTypes();
 
 		this.online = window.navigator.onLine;
 
@@ -167,6 +166,15 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			return;
 		}
 
+		if (this.isTruckDistribution) {
+			const { sub, task } = this._truckDistribution.truckDistributionOpened;
+			this.totalQuantities = sub.reduce((p, c) => p + +(c.Quantity || 0) + +(c.PackQTY || 0), 0);
+			this.totalLinesProducts = sub.length;
+			this.clientName = task.clientName;
+			this.taskStatus = task.status;
+			return;
+		}
+
 		this.totalQuantities = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => p + +(c.LikutQty || 0) + +(c.LikutPackQty || 0), 0);
 		this.totalLinesProducts = this._likut.likutOpenedNewRoutesState.sub.length;
 		this.clientName = this._likut.likutOpenedNewRoutesState.task.clientName;
@@ -228,10 +236,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			CheckerName: isChecker ? name || this._ss.UserNameConnected : '',
 			LikutSignature: isMelaket ? this.signaturePad.toDataURL() : task.LikutSignature || '',
 			CheckerSignature: isChecker ? this.signaturePad.toDataURL() : '',
-			LikutCheckDate: isChecker ? new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString() : '',
+			LikutCheckDate: isChecker ? new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString() : '',
 			LikutDate: isMelaket
-				? new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString()
-				: task.LikutDate || new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
+				? new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString()
+				: task.LikutDate || new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
 			MelaketRemark: isMelaket ? remarks : task.MelaketRemark,
 			CheckerRemark: isChecker ? remarks : '',
 			LikutStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
@@ -306,12 +314,67 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			Haluka: haluka,
 			ImageName: this.image ? `${this.LoadID}.jpg` : '',
 			SignatureString: this.signaturePad.toDataURL(),
-			LoadDate: new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
+			LoadDate: new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
 			LoadingStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
 			LoadID: this.LoadID,
 		}));
 
 		this._truckLoading.finishTruckLoadingTask(body.concat(taskBody)).subscribe({
+			next: res => {
+				this.isSendingOrder = false;
+				if (typeof res === 'string') {
+					alert(this._text.store.couldntPatch);
+					return;
+				}
+				this._truckLoading.resetTruckLoadingState();
+				this.orderProcess = true;
+			},
+			error: () => {
+				alert(this._text.store.couldntPatch);
+				this.isSendingOrder = false;
+			},
+		});
+	}
+	sendTruckDistributionTask() {
+		const { remarks } = this.form.value;
+
+		if (!this.signaturePad) return;
+
+		// if (!this.form.controls.deliveryLine.value && !this._truckLoading.deliveryLineChosen.UserID) {
+		// 	alert('אנא בחר קו חלוקה');
+		// 	return;
+		// }
+
+		this.isSendingOrder = true;
+		let body: TruckDistributionFinishBody[];
+
+		const teudotArray = Object.values(this._truckDistribution.truckDistributionOpened.sub);
+
+		body = teudotArray.map(task => ({
+			table: 'sub',
+			DocNum: task.DocNum,
+			ProductID: task.ProductID,
+			PODStatus: String(Number(this.taskStatus) + 1),
+			PODQuantity: task.PODQuantity,
+			PODPackQTY: task.PODPackQTY,
+		}));
+
+		const haluka = this._truckLoading.deliveryLineChosen.UserID || this._truckLoading.truckDeliveryLines$.value.find(line => line.UserID === this.form.controls.deliveryLine.value).UserID;
+
+		const taskBody: TruckDistributionFinishBody[] = Object.values(this._truckLoading.truckLoadOpened.task.teudot).map(task => ({
+			table: 'main',
+			DocNum: task.DocNum,
+			DocID: task.DocID,
+			Comment: remarks,
+			Haluka: haluka,
+			ImageName: this.image ? `${this.LoadID}.jpg` : '',
+			SignatureString: this.signaturePad.toDataURL(),
+			PODDate: new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
+			PODStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
+			PODID: this.LoadID,
+		}));
+
+		this._truckDistribution.finishTruckDistributionTask(body.concat(taskBody)).subscribe({
 			next: res => {
 				this.isSendingOrder = false;
 				if (typeof res === 'string') {

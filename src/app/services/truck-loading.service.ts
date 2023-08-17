@@ -2,6 +2,7 @@ import { HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
+import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
 import {
 	TruckLoadingAssignmentTable,
 	TruckLoadingDeliveryLinesResponse,
@@ -15,6 +16,7 @@ import {
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
+import { TruckDistributionService } from './truck-distribution.service';
 
 export const TRUCK_LOADING_ADMIN_TYPES = ['maamis', 'nahag', 'nahagmaamis', 'loadingmanager'] as const;
 
@@ -29,7 +31,7 @@ const userAdminToValue = {
 	providedIn: 'root',
 })
 export class TruckLoadingService {
-	constructor(private _ss: StoreService, private _text: TextService) {
+	constructor(private _ss: StoreService, private _text: TextService, private _truckDistribution: TruckDistributionService) {
 		this.handleTruckLoadingInit();
 	}
 
@@ -171,6 +173,17 @@ export class TruckLoadingService {
 
 	private replaceTextForTruckLoading() {
 		this._text.updateTextStore(this.uniqueText);
+	}
+
+	switchTaskAndTeudaNames(mode: TruckOrLikutModes) {
+		if (mode === 'truck-distribution') {
+			this._truckDistribution.overrideText();
+			return;
+		}
+
+		if (mode === 'truck-loading') {
+			this.replaceTextForTruckLoading();
+		}
 	}
 
 	resetTruckLoadingState() {

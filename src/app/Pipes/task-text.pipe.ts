@@ -1,12 +1,26 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
 import { LikutStatus } from '../Interfaces/likut';
 
 @Pipe({
 	name: 'taskText',
 })
 export class LikutTextPipe implements PipeTransform {
-	transform(value: LikutStatus, type: 'likut' | 'truckLoading' = 'likut'): string {
-		if (type === 'truckLoading') {
+	transform(value: LikutStatus, type: TruckOrLikutModes): string {
+		if (type === 'truck-distribution') {
+			switch (value) {
+				case '0':
+					return 'ממתין לשיוך';
+				case '1':
+					return 'הופץ';
+				case '2':
+					return 'אושר';
+
+				default:
+					break;
+			}
+		}
+		if (type === 'truck-loading') {
 			switch (value) {
 				case '0':
 					return 'ממתין לשיוך';
