@@ -127,6 +127,7 @@ import { CookieModule } from 'ngx-cookie';
 import { ExcelButtonComponent } from './components/excel-button/excel-button.component';
 import { PlannedVsUnplannedComponent } from './components/planned-vs-unplanned/planned-vs-unplanned.component';
 import { VisitStatusTextPipe } from './Pipes/visit-status-text.pipe';
+import { AreQuantitiesDifferentPipe } from './Pipes/are-quantities-different.pipe';
 
 @NgModule({
 	declarations: [
@@ -240,6 +241,7 @@ import { VisitStatusTextPipe } from './Pipes/visit-status-text.pipe';
 		ExcelButtonComponent,
 		PlannedVsUnplannedComponent,
 		VisitStatusTextPipe,
+  AreQuantitiesDifferentPipe,
 	],
 	imports: [
 		BrowserModule,

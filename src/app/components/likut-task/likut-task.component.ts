@@ -3,8 +3,8 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, View
 import { FormBuilder, FormControl, NonNullableFormBuilder } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
-import { decompress } from 'lz-string';
-import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, mergeMap } from 'rxjs';
+import { compress, decompress } from 'lz-string';
+import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, mergeMap, map, single } from 'rxjs';
 import { LikutMainSQL, LikutStatus, LikutSubSQL } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { TruckDistributionMainSQL, TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
@@ -27,6 +27,8 @@ type ProductDisplayBase = { product?: AllProducts; matchesSearch?: boolean };
 type ProductDisplayMode = { truckTask: (TruckLoadingSubOpened | TruckDistributionSubOpened) & Opened };
 
 type ProductDisplay = ProductDisplayBase & ProductDisplayMode;
+
+export type ProductDisplayLikutOrTruck = ProductDisplay | LikutProductDisplayNewRoute;
 
 type LikutProductDisplayNewRoute = ProductDisplayBase & { likut: LikutSubSQL; opened?: boolean; mismatchedQuantitiesToShowChecker?: boolean };
 
@@ -90,7 +92,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	intervalID;
 
 	isEditQuantityPopupShown$ = new BehaviorSubject(false);
-	currentlyEdittedTask: LikutProductDisplayNewRoute;
+	currentlyEdittedTask: ProductDisplayLikutOrTruck;
 
 	isLocal = !environment.production;
 
@@ -99,6 +101,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	isTruckDistribution = location.pathname.includes('truck-distribution');
 
 	pageMode$ = new BehaviorSubject<TruckOrLikutModes>(location.pathname.split('/')[1] as TruckOrLikutModes);
+	isTrucks$ = this.pageMode$.pipe(map(page => page.includes('truck')));
 
 	// Template Variables
 	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 134 * 1.2 : 134; // is tablet zoom css on, or pc putting 2 inline in 1 row.
@@ -336,7 +339,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 				const isAnyMatch = allProducts.filter(task => task.matchesSearch);
 				if (isAnyMatch.length) {
-					this.virtualScroll.scrollToIndex(allProducts.findIndex(display => this.productWithTruckLoading(isAnyMatch[0]) && display.truckTask.Barcode === isAnyMatch[0].truckTask.Barcode));
+					this.virtualScroll.scrollToIndex(allProducts.findIndex(display => this.isProductWithTruckLoading(isAnyMatch[0]) && display.truckTask.Barcode === isAnyMatch[0].truckTask.Barcode));
 				}
 
 				return;
@@ -344,13 +347,18 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handlePopupOpen(likut: LikutProductDisplayNewRoute) {
-		if ((!this._likut.isMelaketAgent && !this._likut.isCheckerAgentAndCanEdit) || !likut.product) {
+	handlePopupOpen(task: ProductDisplayLikutOrTruck) {
+		if ((!this._likut.isMelaketAgent && !this._likut.isCheckerAgentAndCanEdit && !this.isTruckDistribution) || !task.product) {
 			return;
 		}
-		this.currentlyEdittedTask = likut;
+		this.currentlyEdittedTask = task;
 
-		likut.opened = true;
+		if (this.isProductWithLikut(task)) {
+			task.opened = true;
+		} else {
+			task.truckTask.opened = true;
+		}
+
 		this.form.controls.collected.reset();
 		this.form.controls.collectedPacks.reset();
 
@@ -372,65 +380,58 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleQuantityButtonPress(action: 'increment' | 'decrement', quantity: 'single' | 'pack' = 'single') {
-		if (!('likut' in this.currentlyEdittedTask)) return;
+		// if (!('likut' in this.currentlyEdittedTask)) return;
 		this.handleQuantityIncrementOrDecrement(action, quantity);
 
-		const { TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty, ProductId, TeudaNum } = this.currentlyEdittedTask.likut;
+		const { collected, collectedPacks, docID, itemID, packs, singles } = this.getCollectedInCurrentlyEdittedProduct();
 
 		const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
 
-		if (!this.handleChangeValidityColor({ TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty, totalQuantity, ProductId, TeudaNum })) {
+		if (!this.handleChangeValidityColor({ collected, collectedPacks, docID, itemID, packs, singles, totalQuantity })) {
 			return;
 		}
 
-		this.checkboxState[ProductId + ' - ' + TeudaNum] = this.form.controls.collected.value === totalQuantity;
-		return;
+		this.checkboxState[itemID + ' - ' + docID] = this.form.controls.collected.value === totalQuantity;
+		// this.productDisplay$.next([...this.productDisplay$.value])
+		// this._change.detectChanges();
+		// return;
 	}
 
 	getTotalQuantityOfCurrentlyEdittedTask(): number {
-		const { TeudaPackQuantity, TeudaQuantity } = this.currentlyEdittedTask.likut;
+		const { singles, packs } = this.getSinglesAndPacksInCurrentlyEdittedProduct();
+
 		let totalQuantity = 0;
 
 		if (this.worksInPackQuantity || this.worksInBothSinglesAndPackQuantity) {
-			totalQuantity += +TeudaPackQuantity;
+			totalQuantity += +packs;
 		}
 
 		if (this.worksInSinglesQuantity || this.worksInBothSinglesAndPackQuantity) {
-			totalQuantity += +TeudaQuantity;
+			totalQuantity += +singles;
 		}
 
 		return totalQuantity;
 	}
 
-	handleChangeValidityColor(quantities: {
-		TeudaQuantity: number;
-		TeudaPackQuantity: number;
-		LikutQty: number;
-		LikutPackQty: number;
-		totalQuantity: number;
-		ProductId: string;
-		TeudaNum: string;
-	}): boolean {
-		const { TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty, totalQuantity, ProductId, TeudaNum } = quantities;
+	handleChangeValidityColor(quantities: { singles: number; packs: number; itemID: string; collected: number; collectedPacks: number; docID: string; totalQuantity: number }): boolean {
+		const { singles, packs, itemID, collected, collectedPacks, docID, totalQuantity } = quantities;
 
 		if (this.worksInBothSinglesAndPackQuantity) {
-			this.validQuantitiesState[ProductId + ' - ' + TeudaNum] =
-				(+this.form.controls.collected.value || LikutQty) === +TeudaQuantity && (+this.form.controls.collectedPacks.value || LikutPackQty) === +TeudaPackQuantity;
+			this.validQuantitiesState[itemID + ' - ' + docID] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
 			if (this._likut.isCheckerAgent) {
 				if ('mismatchedQuantitiesToShowChecker' in this.currentlyEdittedTask) {
-					this.currentlyEdittedTask.mismatchedQuantitiesToShowChecker = !this.validQuantitiesState[ProductId + ' - ' + TeudaNum];
+					this.currentlyEdittedTask.mismatchedQuantitiesToShowChecker = !this.validQuantitiesState[itemID + ' - ' + docID];
 				}
 				return false;
 			}
-			this.checkboxState[ProductId + ' - ' + TeudaNum] =
-				(+this.form.controls.collected.value || LikutQty) === +TeudaQuantity && (+this.form.controls.collectedPacks.value || LikutPackQty) === +TeudaPackQuantity;
+			this.checkboxState[itemID + ' - ' + docID] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
 			return false;
 		}
 
-		this.validQuantitiesState[ProductId + ' - ' + TeudaNum] = this.form.controls.collected.value === totalQuantity;
+		this.validQuantitiesState[itemID + ' - ' + docID] = this.form.controls.collected.value === totalQuantity;
 		if (this._likut.isCheckerAgent) {
 			if ('mismatchedQuantitiesToShowChecker' in this.currentlyEdittedTask) {
-				this.currentlyEdittedTask.mismatchedQuantitiesToShowChecker = !this.validQuantitiesState[ProductId + ' - ' + TeudaNum];
+				this.currentlyEdittedTask.mismatchedQuantitiesToShowChecker = !this.validQuantitiesState[itemID + ' - ' + docID];
 			}
 			return false;
 		}
@@ -439,37 +440,40 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleQuantityIncrementOrDecrement(action: 'increment' | 'decrement', quantity: 'single' | 'pack') {
-		if (!('likut' in this.currentlyEdittedTask)) return;
+		// if (!('likut' in this.currentlyEdittedTask)) return;
 
-		const totalQuantity = quantity === 'single' ? +this.currentlyEdittedTask.likut.TeudaQuantity : +this.currentlyEdittedTask.likut.TeudaPackQuantity;
+		let totalQuantity = 0,
+			totalQuantityCollected = 0,
+			taskObject = {},
+			taskQuantityProperty = '',
+			taskCollectedProperty = '';
 
-		if (quantity === 'pack') {
-			if (action === 'increment') {
-				if (this.currentlyEdittedTask.likut.LikutPackQty < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities || this._likut.isCheckerAgentAndCanEdit) {
-					this.currentlyEdittedTask.likut.LikutPackQty++;
-				}
-				this.form.controls.collectedPacks.setValue(this.currentlyEdittedTask.likut.LikutPackQty);
+		if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+			taskObject = this.currentlyEdittedTask.likut;
+			taskQuantityProperty = quantity === 'single' ? 'TeudaQuantity' : 'TeudaPackQuantity';
+			taskCollectedProperty = quantity === 'single' ? 'LikutQty' : 'LikutPackQty';
+		} else {
+			if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
+				taskObject = this.currentlyEdittedTask.truckTask;
+				taskQuantityProperty = quantity === 'single' ? 'Quantity' : 'PackQTY';
+				taskCollectedProperty = quantity === 'single' ? 'PODQuantity' : 'PODPackQTY';
 			}
-
-			if (action === 'decrement') {
-				this.currentlyEdittedTask.likut.LikutPackQty = Math.max(this.currentlyEdittedTask.likut.LikutPackQty - 1, 0);
-				this.form.controls.collectedPacks.setValue(this.currentlyEdittedTask.likut.LikutPackQty);
-			}
-
-			return;
 		}
+		totalQuantity = taskObject[taskQuantityProperty];
+		totalQuantityCollected = taskObject[taskCollectedProperty];
+
+		const canIncrement = totalQuantityCollected < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities || this._likut.isCheckerAgentAndCanEdit;
 
 		if (action === 'increment') {
-			if (this.currentlyEdittedTask.likut.LikutQty < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities || this._likut.isCheckerAgentAndCanEdit) {
-				this.currentlyEdittedTask.likut.LikutQty++;
+			if (canIncrement) {
+				taskObject[taskCollectedProperty]++;
 			}
-
-			this.form.controls.collected.setValue(this.currentlyEdittedTask.likut.LikutQty);
+			this.form.controls[quantity === 'single' ? 'collected' : 'collectedPacks'].setValue(taskObject[taskCollectedProperty]);
 		}
 
 		if (action === 'decrement') {
-			this.currentlyEdittedTask.likut.LikutQty = Math.max(this.currentlyEdittedTask.likut.LikutQty - 1, 0);
-			this.form.controls.collected.setValue(this.currentlyEdittedTask.likut.LikutQty);
+			taskObject[taskCollectedProperty] = Math.max(totalQuantityCollected - 1, 0);
+			this.form.controls[quantity === 'single' ? 'collected' : 'collectedPacks'].setValue(taskObject[taskCollectedProperty]);
 		}
 	}
 
@@ -797,16 +801,24 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					this.form.controls.collected.reset();
 				}
 
-				if (+value > this.currentlyEdittedTask.likut.TeudaQuantity && !this._likut.isMelaketAgentAndCanGoOverQuantities && !this._likut.isCheckerAgentAndCanEdit) {
-					this.form.controls.collected.reset(this.currentlyEdittedTask.likut.TeudaQuantity);
+				const { singles, packs } = this.getSinglesAndPacksInCurrentlyEdittedProduct();
+
+				if (+value > singles && !this._likut.isMelaketAgentAndCanGoOverQuantities && !this._likut.isCheckerAgentAndCanEdit) {
+					this.form.controls.collected.reset(singles);
 				}
 
-				this.currentlyEdittedTask.likut.LikutQty = +this.form.controls.collected.value;
+				if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+					this.currentlyEdittedTask.likut.LikutQty = +this.form.controls.collected.value;
+				} else {
+					if ('PODQuantity' in this.currentlyEdittedTask.truckTask) {
+						this.currentlyEdittedTask.truckTask.PODQuantity = +this.form.controls.collected.value;
+					}
+				}
 
-				const { TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty, ProductId, TeudaNum } = this.currentlyEdittedTask.likut;
+				const { itemID, collected, collectedPacks, docID } = this.getCollectedInCurrentlyEdittedProduct();
 				const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
 
-				this.handleChangeValidityColor({ LikutPackQty, LikutQty, TeudaPackQuantity, TeudaQuantity, totalQuantity, ProductId, TeudaNum });
+				this.handleChangeValidityColor({ itemID, collected, collectedPacks, docID, packs, singles, totalQuantity });
 			},
 		});
 		this.form.controls.collectedPacks.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
@@ -814,24 +826,39 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				if (value === null) return;
 
 				if (+value < 0 || isNaN(+value)) {
-					this.form.controls.collected.reset();
+					this.form.controls.collectedPacks.reset();
 				}
 
-				if (+value > this.currentlyEdittedTask.likut.TeudaPackQuantity && !this._likut.isMelaketAgentAndCanGoOverQuantities && !this._likut.isCheckerAgentAndCanEdit) {
-					this.form.controls.collected.reset(this.currentlyEdittedTask.likut.TeudaQuantity);
+				const { singles, packs } = this.getSinglesAndPacksInCurrentlyEdittedProduct();
+
+				if (+value > packs && !this._likut.isMelaketAgentAndCanGoOverQuantities && !this._likut.isCheckerAgentAndCanEdit) {
+					this.form.controls.collected.reset(packs);
 				}
 
-				this.currentlyEdittedTask.likut.LikutPackQty = +this.form.controls.collectedPacks.value;
+				if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+					this.currentlyEdittedTask.likut.LikutPackQty = +this.form.controls.collectedPacks.value;
+				} else {
+					if ('PODQuantity' in this.currentlyEdittedTask.truckTask) {
+						this.currentlyEdittedTask.truckTask.PODQuantity = +this.form.controls.collectedPacks.value;
+					}
+				}
 
-				const { TeudaQuantity, TeudaPackQuantity, LikutQty, LikutPackQty, TeudaNum, ProductId } = this.currentlyEdittedTask.likut;
+				const { itemID, collected, collectedPacks, docID } = this.getCollectedInCurrentlyEdittedProduct();
 				const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
 
-				this.handleChangeValidityColor({ LikutPackQty, LikutQty, TeudaPackQuantity, TeudaQuantity, totalQuantity, ProductId, TeudaNum });
+				this.handleChangeValidityColor({ itemID, collected, collectedPacks, docID, packs, singles, totalQuantity });
 			},
 		});
 
 		this.productSearch.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
 			this.handleUsingRefresh();
+		});
+
+		// once per oninit
+		this.getOrSetDisplayTask('get');
+
+		this.productDisplay$.subscribe(val => {
+			this.getOrSetDisplayTask('set', val);
 		});
 	}
 
@@ -847,7 +874,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 			if ((this.isTruckLoading || this.isTruckDistribution) && this._truckLoading.checkAfterScanner) {
 				const line = this.productDisplay$.value[productIndex];
-				if (this.productWithTruckLoading(line)) {
+				if (this.isProductWithTruckLoading(line)) {
 					this.checkboxState[line.truckTask.Barcode] = true;
 				}
 				return;
@@ -964,7 +991,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					likut.LikutPackQty = likut.TeudaPackQuantity;
 				}
 			}
-			if (this.productWithTruckLoading(prod) && (this.isTruckLoading || this.isTruckDistribution)) {
+			if (this.isProductWithTruckLoading(prod) && (this.isTruckLoading || this.isTruckDistribution)) {
 				const arr: (TruckLoadingSubSQL | TruckDistributionSubSQL)[] = this.isTruckDistribution ? this._truckDistribution.truckDistributionOpened.sub : this._truckLoading.truckLoadOpened.sub;
 				const truck = arr.find(opened => opened.Barcode === prod.truckTask.Barcode);
 				if (truck && this._truckLoading.checkAfterScanner) {
@@ -976,11 +1003,69 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	getSinglesAndPacksInCurrentlyEdittedProduct(): { singles: number; packs: number } {
+		let singles = 0,
+			packs = 0;
+
+		if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+			singles = this.currentlyEdittedTask.likut.TeudaQuantity;
+			packs = this.currentlyEdittedTask.likut.TeudaPackQuantity;
+		} else {
+			singles = this.currentlyEdittedTask.truckTask.Quantity;
+			packs = this.currentlyEdittedTask.truckTask.PackQTY;
+		}
+
+		return { singles, packs };
+	}
+
+	getCollectedInCurrentlyEdittedProduct() {
+		const { singles, packs } = this.getSinglesAndPacksInCurrentlyEdittedProduct();
+		let itemID = '',
+			collected = 0,
+			collectedPacks = 0,
+			docID = '';
+
+		if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+			itemID = this.currentlyEdittedTask.likut.ProductId;
+			collected = this.currentlyEdittedTask.likut.LikutQty;
+			collectedPacks = this.currentlyEdittedTask.likut.LikutPackQty;
+			docID = this.currentlyEdittedTask.likut.TeudaNum;
+		} else {
+			if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
+				itemID = this.currentlyEdittedTask.truckTask.ProductID;
+				collected = this.currentlyEdittedTask.truckTask.PODQuantity;
+				collectedPacks = this.currentlyEdittedTask.truckTask.PODPackQTY;
+				docID = this.currentlyEdittedTask.truckTask.DocNum;
+			}
+		}
+
+		return { singles, packs, itemID, collected, collectedPacks, docID };
+	}
+
+	getOrSetDisplayTask(mode: 'get'): void;
+	getOrSetDisplayTask(mode: 'set', newValue: ProductDisplay[]): void;
+	getOrSetDisplayTask(mode: string, newValue = this.productDisplay$.value): void {
+		if (mode === 'get') {
+			const stored = localStorage.getItem('order');
+			if (stored) {
+				this.productDisplay$.next(JSON.parse(decompress(stored)));
+			}
+		}
+
+		if (mode === 'set') {
+			const stringified = compress(JSON.stringify(newValue));
+			localStorage.setItem('order', stringified);
+		}
+	}
+
 	// type completion for template
-	productWithLikut(product: ProductDisplay | LikutProductDisplayNewRoute): product is LikutProductDisplayNewRoute {
+	isProductWithLikut(product: ProductDisplay | LikutProductDisplayNewRoute): product is LikutProductDisplayNewRoute {
 		return 'likut' in product;
 	}
-	productWithTruckLoading(product: ProductDisplay | LikutProductDisplayNewRoute): product is ProductDisplay {
+	isProductWithTruckLoading(product: ProductDisplay | LikutProductDisplayNewRoute): product is ProductDisplay {
 		return 'truckTask' in product;
+	}
+	isProductWithTruckDistribution(product: ProductDisplay | LikutProductDisplayNewRoute): product is ProductDisplayBase & { truckTask: TruckDistributionSubOpened & Opened } {
+		return 'truckTask' in product && 'PODQuantity' in product.truckTask;
 	}
 }

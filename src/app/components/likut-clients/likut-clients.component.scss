@@ -310,8 +310,9 @@
 	.shop__card {
 		// cdk itemsize, otherwise scroll jumps around
 		height: 60px;
-		&-remark-open {
-			height: unset;
+
+		&-distribution{
+			height:68px;
 		}
 		&-title-pad-right {
 			// Text overflows chat marker in top right corner
