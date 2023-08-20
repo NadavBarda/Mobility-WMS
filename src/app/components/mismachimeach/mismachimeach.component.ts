@@ -52,7 +52,7 @@ export class MismachimeachComponent implements OnInit {
 				this.EachClientEachOrder = res;
 				this.EachClientEachOrder = this.EachClientEachOrder.recordset;
 
-				if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('4')) {
+				if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('4') && this.EachClientEachOrder?.[0]?.DocPicName) {
 					this._ss.checkIfPDFExistInServer(this.pdfFolderLookup, this.EachClientEachOrder?.[0]?.DocPicName).subscribe({
 						next: (value: any) => {
 							this.doesPDFExistInServer = true;

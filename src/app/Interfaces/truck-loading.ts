@@ -40,6 +40,7 @@ export interface TruckLoadingSubSQL {
 	ProductName: null | string;
 	LineNum: null | string;
 	DocID: null | string;
+	collected?: boolean;
 }
 
 export type TruckLoadingSubOpened = TruckLoadingSubSQL & {
