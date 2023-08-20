@@ -92,7 +92,7 @@
 								*cdkVirtualFor="let line of productDisplay$ | async; let i = index"
 							>
 								<img
-									src="{{ CustImageDomain }}/{{ line?.product.ItemPicName | encodeURI }}.jpg"
+									src="{{ CustImageDomain }}/{{ (line?.product?.ItemPicName ? line.product.ItemPicName : '') | encodeURI }}.jpg"
 									crossorigin
 									class="ItemPic product-line-right"
 									appFallbackSrc
@@ -102,8 +102,13 @@
 
 								<div class="product-line product-line-middle flex-column justify-align-center">
 									<p>{{ _text.store.teudaNum }}: {{ line.truckTask.DocNum }}</p>
-									<p style="text-wrap: balance">{{ line.product ? line.product.Product_Name.slice(0, isMobile ? 70 : 100) : line.truckTask.ProductID }}</p>
-									<p style="margin: 0">{{ line.truckTask.Barcode }}</p>
+									<ng-container *ngIf="line.product; else productInactiveBlock">
+										<p style="text-wrap: balance">{{ line.product.Product_Name ? line.product.Product_Name.slice(0, isMobile ? 70 : 120) : line.truckTask.ProductID }}</p>
+										<p style="margin: 0">{{ line.truckTask.Barcode }}</p>
+									</ng-container>
+									<ng-template #productInactiveBlock>
+										<h1 class="invalid-color">לא פעיל</h1>
+									</ng-template>
 								</div>
 								<div class="product-line product-line-left flex gap justify-between">
 									<div class="product-line-left-column flex-column justify-align-center gap">

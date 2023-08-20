@@ -88,7 +88,7 @@ export class TruckDistributionService {
 	}
 
 	finishTruckDistributionTask(body: TruckDistributionFinishBody[]) {
-		return this._ss.patch(`${this.pathEntry}/finish-loading-task-as-driver-or-loader`, { lines: body });
+		return this._ss.patch(`${this.pathEntry}/finish-distribution-task-as-driver`, { lines: body });
 	}
 
 	getOneMainTruckDistributionTask(options: { docnums: string[] }) {

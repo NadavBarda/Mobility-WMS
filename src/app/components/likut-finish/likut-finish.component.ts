@@ -168,7 +168,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		if (this.isTruckDistribution) {
 			const { sub, task } = this._truckDistribution.truckDistributionOpened;
-			this.totalQuantities = sub.reduce((p, c) => p + +(c.Quantity || 0) + +(c.PackQTY || 0), 0);
+			this.totalQuantities = sub.reduce((p, c) => p + +(c.PODPackQTY || 0) + +(c.PODQuantity || 0), 0);
 			this.totalLinesProducts = sub.length;
 			this.clientName = task.clientName;
 			this.taskStatus = task.status;
@@ -190,6 +190,11 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		if (this.isLikut) {
 			this.sendLikutNewRoutes();
+			return;
+		}
+
+		if (this.isTruckDistribution) {
+			this.sendTruckDistributionTask();
 			return;
 		}
 
@@ -340,11 +345,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		if (!this.signaturePad) return;
 
-		// if (!this.form.controls.deliveryLine.value && !this._truckLoading.deliveryLineChosen.UserID) {
-		// 	alert('אנא בחר קו חלוקה');
-		// 	return;
-		// }
-
 		this.isSendingOrder = true;
 		let body: TruckDistributionFinishBody[];
 
@@ -354,19 +354,19 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			table: 'sub',
 			DocNum: task.DocNum,
 			ProductID: task.ProductID,
-			PODStatus: String(Number(this.taskStatus) + 1),
+			PODStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
 			PODQuantity: task.PODQuantity,
 			PODPackQTY: task.PODPackQTY,
 		}));
 
-		const haluka = this._truckLoading.deliveryLineChosen.UserID || this._truckLoading.truckDeliveryLines$.value.find(line => line.UserID === this.form.controls.deliveryLine.value).UserID;
+		// const haluka = this._truckLoading.deliveryLineChosen.UserID || this._truckLoading.truckDeliveryLines$.value.find(line => line.UserID === this.form.controls.deliveryLine.value).UserID;
 
-		const taskBody: TruckDistributionFinishBody[] = Object.values(this._truckLoading.truckLoadOpened.task.teudot).map(task => ({
+		const taskBody: TruckDistributionFinishBody[] = Object.values(this._truckDistribution.truckDistributionOpened.task.teudot).map(task => ({
 			table: 'main',
 			DocNum: task.DocNum,
 			DocID: task.DocID,
 			Comment: remarks,
-			Haluka: haluka,
+			// Haluka: haluka,
 			ImageName: this.image ? `${this.LoadID}.jpg` : '',
 			SignatureString: this.signaturePad.toDataURL(),
 			PODDate: new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
@@ -381,7 +381,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 					alert(this._text.store.couldntPatch);
 					return;
 				}
-				this._truckLoading.resetTruckLoadingState();
+				this._truckDistribution.resetTruckDistributionState();
 				this.orderProcess = true;
 			},
 			error: () => {

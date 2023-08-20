@@ -43,6 +43,7 @@ export type TruckDistributionSubSQL = {
 	DocID: null | string;
 	PODQuantity: number | null;
 	PODPackQTY: number | null;
+	collected?: boolean;
 };
 
 export type TruckDistributionSubOpened = TruckDistributionSubSQL & {
@@ -77,7 +78,7 @@ type TruckDistributionFinishBodyMainTable = {
 	PODStatus: string;
 	SignatureString: string;
 	PODDate: string;
-	Haluka: string;
+	// Haluka: string;
 	PODID: string;
 	ImageName: string;
 	Comment: string;
