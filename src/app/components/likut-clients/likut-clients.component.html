@@ -127,7 +127,7 @@
 
 						<ng-container #truckDistributionBlock *ngSwitchCase="'truck-distribution'">
 							<div
-								class="shop__card"
+								class="shop__card shop__card-distribution"
 								*cdkVirtualFor="let ac of allTruckDistributionTeudotDisplay$ | async; index as i"
 								[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
 								[ngStyle]="{ '--color': ac.CC }"
@@ -153,12 +153,12 @@
 											<div class="shop__card-title-text">{{ ac.address }}</div>
 										</div>
 										<div class="shop__card-info">
-											<div class="shop__card-info-block">
+											<div class="shop__card-info-block" (click)="stopPropogation($event)">
 												<a href="https://waze.com/ul?q={{ ac.address }}" target="_blank" rel="noopener noreferrer"
 													><img src="/assets/images/client-profile/simple-icons_waze.svg" alt="image"
 												/></a>
 											</div>
-											<div class="shop__card-info-block">
+											<div class="shop__card-info-block" (click)="stopPropogation($event)">
 												<a [href]="'tel:' + ac.phone"><img src="/assets/images/client-profile/whatsapp-icon.svg" alt="image" /></a>
 											</div>
 										</div>

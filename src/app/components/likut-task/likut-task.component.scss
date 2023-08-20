@@ -2,6 +2,7 @@
 @use '../../../mixins' as *;
 
 $top: 152px;
+$top-gray: 76px;
 
 .example-viewport {
 	height: calc(100vh - $top);
@@ -13,7 +14,6 @@ $top: 152px;
 	transition: width 0.3s, top 0.3s, height 0.1s;
 
 	@include custom-scrollbar;
-
 
 	&-catalog {
 		top: 112px;
@@ -35,7 +35,7 @@ $top: 152px;
 /* order grey title */
 .order-gray {
 	position: absolute;
-	top: 76px;
+	top: $top-gray;
 	left: 0;
 	right: 0;
 	padding: 8px 0;
@@ -946,7 +946,7 @@ $top: 152px;
 }
 
 .order-popup__content {
-	height: calc(100% - 76px);
+	height: calc(100% - $top-gray);
 	background-color: #ffffff;
 }
 
@@ -2643,5 +2643,21 @@ input:disabled {
 		right: 1rem;
 
 		font-size: 20px;
+	}
+}
+
+.main-title {
+	// margin: 0;
+	position: absolute;
+	top: calc(52px + $top-gray);
+	width:100%;
+	&-text{
+		margin:0;
+	}
+}
+
+@media screen and (min-width:$breakpoint-mobile) {
+	.main-title {
+		top: calc(82px + $top-gray);
 	}
 }

@@ -56,7 +56,7 @@
 		<section class="order-gray" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
 				<!-- <button mat-raised-button class="content-button" *ngIf="_likut.isCheckerAgent" (click)="isCheckerReturnPopupOpen$.next(true)">{{ _likut.text.returnLikutTask }}</button> -->
-				<button mat-raised-button class="content-button" *ngIf="_likut.isMelaketAgent || isTruckLoading" (click)="handleMelaketGoBack()">{{ _text.store.goBack }}</button>
+				<button mat-raised-button class="content-button" *ngIf="_likut.isMelaketAgent || isTruckLoading || isTruckDistribution" (click)="handleMelaketGoBack()">{{ _text.store.goBack }}</button>
 				<div class="order-gray__row row">
 					<div class="order-gray__title order-gray__title_bold">{{ _text.store.teudaName }} - <span style="color: green">ONLINE</span></div>
 					<div class="order-gray__title">{{ clientName }}</div>
@@ -64,6 +64,10 @@
 			</div>
 		</section>
 		<!-- end order gray section -->
+
+		<section class="main-title">
+			<h2 class="order-gray__title order-gray__title_bold main-title-text" *ngIf="isTruckDistribution">פריטי אספקה ללקוח</h2>
+		</section>
 
 		<!-- products section -->
 		<section class="order-products">
@@ -81,14 +85,14 @@
 
 				<cdk-virtual-scroll-viewport [itemSize]="inlineItemSize" class="example-viewport">
 					<div class="order-product order-product_inline">
-						<ng-container *ngIf="(_likut.isLikutAppActiveWithAlternateRoutes$ | async) === false; else likutNewRoutesBlock">
+						<ng-container *ngIf="isTrucks$ | async; else likutNewRoutesBlock">
 							<div
 								class="order-product__item"
 								[ngClass]="{ 'order-product__item-opened': line.truckTask.opened, 'order-product__item-matches-search': line.matchesSearch }"
 								*cdkVirtualFor="let line of productDisplay$ | async; let i = index"
 							>
 								<img
-									src="{{ CustImageDomain }}/{{ line.truckTask.ItemPicName | encodeURI }}.jpg"
+									src="{{ CustImageDomain }}/{{ line?.product.ItemPicName | encodeURI }}.jpg"
 									crossorigin
 									class="ItemPic product-line-right"
 									appFallbackSrc
@@ -98,7 +102,7 @@
 
 								<div class="product-line product-line-middle flex-column justify-align-center">
 									<p>{{ _text.store.teudaNum }}: {{ line.truckTask.DocNum }}</p>
-									<p style="text-wrap: balance">{{ line.truckTask.ProductID }}</p>
+									<p style="text-wrap: balance">{{ line.product ? line.product.Product_Name.slice(0, isMobile ? 70 : 100) : line.truckTask.ProductID }}</p>
 									<p style="margin: 0">{{ line.truckTask.Barcode }}</p>
 								</div>
 								<div class="product-line product-line-left flex gap justify-between">
@@ -110,31 +114,36 @@
 											<div class="product-line-left-column-up-number">
 												<span>יח': </span>
 												<ng-container [ngSwitch]="_truckLoading.worksIn">
-													<span *ngSwitchCase="'singles'">{{ (line.truckTask.Quantity || 0) !== line.truckTask.PODQuantity ? line.truckTask.PODQuantity : line.truckTask.Quantity }}</span>
-													<span *ngSwitchCase="'packs'">{{ line.truckTask.PackQTY || 0 }}</span>
-													<span *ngSwitchCase="'both'">{{ line.truckTask.Quantity || 0 }}</span>
+													<span *ngSwitchCase="'singles'" [ngClass]="{ 'valid-color': line | areQuantitiesDifferent : 'truck' : 'single' }">{{ line.truckTask.PODQuantity }}</span>
+													<span *ngSwitchCase="'packs'" [ngClass]="{ 'valid-color': line | areQuantitiesDifferent : 'truck' : 'pack' }">{{ line.truckTask.PODPackQTY }}</span>
+													<span *ngSwitchCase="'both'" [ngClass]="{ 'valid-color': line | areQuantitiesDifferent : 'truck' : 'single' }">{{ line.truckTask.PODQuantity }}</span>
 												</ng-container>
 												<span
-													*ngIf="
-														!isTruckLoading &&
-														(((worksInSinglesQuantity || worksInBothSinglesAndPackQuantity) && (line.truckTask.Quantity || 0) !== line.truckTask.PODQuantity) ||
-															(worksInPackQuantity && (line.truckTask.PackQTY || 0) !== line.truckTask.PODPackQTY))
-													"
+													*ngIf="line | areQuantitiesDifferent : 'truck' : 'both'"
 													class="product-line-left-column-up-number-itempack"
-													style="bottom:0"
+													style="bottom: 0"
 													[ngStyle]="{
 														left: isMobile ? '-40px' : '-54px'
 													}"
-													>(<ng-container *ngIf="worksInSinglesQuantity || worksInBothSinglesAndPackQuantity">
+													>(<ng-container *ngIf="(worksInSinglesQuantity || worksInBothSinglesAndPackQuantity) && line | areQuantitiesDifferent : 'truck' : 'single'">
 														{{ line.truckTask.Quantity }}
 													</ng-container>
-													<ng-container *ngIf="worksInPackQuantity">
-														{{ line.truckTask.PackQTY }} </ng-container
-													>)
+													<ng-container *ngIf="worksInPackQuantity && (line | areQuantitiesDifferent : 'truck' : 'pack')"> {{ line.truckTask.PackQTY }} </ng-container>)
 												</span>
 											</div>
 											<div class="product-line-left-column-up-number">
-												<ng-container *ngIf="_truckLoading.worksIn === 'both'"> <span>אר': </span>{{ line.truckTask.PackQTY || 0 }}</ng-container>
+												<ng-container *ngIf="_truckLoading.worksIn === 'both'">
+													<span>אר': </span><span [ngClass]="{ 'valid-color': line | areQuantitiesDifferent : 'truck' : 'pack' }">{{ line.truckTask.PODPackQTY }}</span>
+													<span
+														*ngIf="line | areQuantitiesDifferent : 'truck' : 'pack'"
+														class="product-line-left-column-up-number-itempack"
+														style="bottom: 0"
+														[ngStyle]="{
+															left: isMobile ? '-40px' : '-54px'
+														}"
+														>( {{ line.truckTask.PackQTY }})
+													</span>
+												</ng-container>
 											</div>
 										</div>
 										<div class="product-line-left-column-down" *ngIf="isTruckLoading">
@@ -250,7 +259,7 @@
 		<div class="overlay" (click)="handlePopupClose()"></div>
 		<div class="product-detail-popup popup__content">
 			<div class="popup__close" (click)="handlePopupClose()"></div>
-			<ng-conatiner [ngSwitch]="LikutType" *ngIf="productWithLikut(currentlyEdittedTask)">
+			<ng-conatiner [ngSwitch]="LikutType" *ngIf="isProductWithLikut(currentlyEdittedTask)">
 				<div class="product-detail__wrapper">
 					<div class="product-detail__item">
 						<h1 class="order-gray__title_bold text-align-center">{{ _text.store.quantityUpdateTitle }}</h1>
@@ -264,7 +273,7 @@
 									{{ _text.store.quantityOrdered[LikutType] }}
 								</div>
 								<h3 *ngSwitchCase="'0'">
-									{{ currentlyEdittedTask.likut?.TeudaQuantity }}
+									{{ currentlyEdittedTask.likut.TeudaQuantity }}
 								</h3>
 								<h3 *ngSwitchCase="'1'">
 									{{ currentlyEdittedTask.likut.TeudaQuantity }}
@@ -290,7 +299,7 @@
 											[placeholder]="
 												worksInBothSinglesAndPackQuantity ? currentlyEdittedTask.likut.LikutQty || 0 : currentlyEdittedTask.likut.LikutQty || currentlyEdittedTask.likut.LikutPackQty || 0
 											"
-											[ngClass]="{ 'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId] }"
+											[ngClass]="{ 'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId + ' - ' + currentlyEdittedTask.likut.TeudaNum] }"
 										/>
 										<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement')"></button>
 									</form>
@@ -324,7 +333,97 @@
 											(keyup)="handleIfBackspaceOnEmptyInput($event)"
 											#collectedPacks
 											[placeholder]="currentlyEdittedTask.likut.LikutPackQty || 0"
-											[ngClass]="{ 'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId] }"
+											[ngClass]="{ 'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId + ' - ' + currentlyEdittedTask.likut.TeudaNum] }"
+										/>
+										<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', 'pack')"></button>
+									</form>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</ng-conatiner>
+			<ng-conatiner [ngSwitch]="LikutType" *ngIf="isProductWithTruckDistribution(currentlyEdittedTask)">
+				<div class="product-detail__wrapper">
+					<div class="product-detail__item">
+						<h1 class="order-gray__title_bold text-align-center">{{ _text.store.quantityUpdateTitle }}</h1>
+						<h1 class="order-gray__title_bold text-align-center">{{ currentlyEdittedTask.product.Product_Name }}</h1>
+						<!-- <h1 class="order-gray__title_bold text-align-center" *ngIf="currentlyEdittedTask.likut.LikutExtra1 && currentlyEdittedTask.likut.LikutExtra1 !== '0'">
+						{{ currentlyEdittedTask.likut.LikutExtra1 }}
+					</h1> -->
+						<div style="display: flex; justify-content: space-between">
+							<div class="product-detail-popup-column">
+								<div class="filter-sort__row justify-align-center">
+									{{ _text.store.quantityOrdered[LikutType] }}
+								</div>
+								<h3 *ngSwitchCase="'0'">
+									{{ currentlyEdittedTask.truckTask.Quantity }}
+								</h3>
+								<h3 *ngSwitchCase="'1'">
+									{{ currentlyEdittedTask.truckTask.Quantity }}
+								</h3>
+								<h3 *ngSwitchCase="'2'">
+									{{ currentlyEdittedTask.truckTask.PackQTY }}
+								</h3>
+							</div>
+
+							<div class="product-detail-popup-column">
+								<div class="filter-sort__row justify-align-center">
+									{{ _text.store.quantityCollected[LikutType] }}
+								</div>
+								<div class="flex gap justify-align-center align-center">
+									<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
+										<button class="order-product__item-info-count-button order-product__item-info-count-button_add" type="button" (click)="handleQuantityButtonPress('increment')"></button>
+										<input
+											formControlName="collected"
+											class="product-detail-popup-column-quantity"
+											inputmode="numeric"
+											(keyup)="handleIfBackspaceOnEmptyInput($event)"
+											#collected
+											[placeholder]="
+												worksInBothSinglesAndPackQuantity
+													? currentlyEdittedTask.truckTask.PODQuantity
+													: currentlyEdittedTask.truckTask.PODQuantity || currentlyEdittedTask.truckTask.PODPackQTY || 0
+											"
+											[ngClass]="{
+												'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.truckTask.ProductID + ' - ' + currentlyEdittedTask.truckTask.DocNum]
+											}"
+										/>
+										<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement')"></button>
+									</form>
+								</div>
+							</div>
+						</div>
+						<div style="display: flex; justify-content: space-between" *ngIf="worksInBothSinglesAndPackQuantity">
+							<div class="product-detail-popup-column text-align-center">
+								<div class="filter-sort__row justify-align-center">
+									{{ _text.store.quantityOrdered['0-2'] }}
+								</div>
+
+								{{ currentlyEdittedTask.truckTask.PackQTY }}
+							</div>
+
+							<div class="product-detail-popup-column">
+								<div class="filter-sort__row justify-align-center">
+									{{ _text.store.quantityCollected['0-2'] }}
+								</div>
+								<div class="flex gap justify-align-center align-center">
+									<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
+										<button
+											class="order-product__item-info-count-button order-product__item-info-count-button_add"
+											type="button"
+											(click)="handleQuantityButtonPress('increment', 'pack')"
+										></button>
+										<input
+											formControlName="collectedPacks"
+											class="product-detail-popup-column-quantity"
+											inputmode="numeric"
+											(keyup)="handleIfBackspaceOnEmptyInput($event)"
+											#collectedPacks
+											[placeholder]="currentlyEdittedTask.truckTask.PODPackQTY"
+											[ngClass]="{
+												'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.truckTask.ProductID + ' - ' + currentlyEdittedTask.truckTask.DocNum]
+											}"
 										/>
 										<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', 'pack')"></button>
 									</form>

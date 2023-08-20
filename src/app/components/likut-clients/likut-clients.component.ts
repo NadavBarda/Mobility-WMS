@@ -1049,7 +1049,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			}
 			const likutRespose = await this.checkIfLikutNewRoutesCompleted(task);
 
-			if (likutRespose === false) {
+			if (likutRespose) {
 				this._alert.customAlert([
 					{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._text.store.alreadyOpenedByMsg} ${likutRespose}`, MsgType: '1000', Name: '' },
 				]);
@@ -1182,4 +1182,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	headerAbsolute = false;
 
 	SupplyDateTeuda = this.Date.toISOString().toString().slice(0, 10);
+
+	stopPropogation(e: MouseEvent) {
+		e.stopPropagation();
+	}
 }
