@@ -838,7 +838,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				if (this.isProductWithLikut(this.currentlyEdittedTask)) {
 					this.currentlyEdittedTask.likut.LikutPackQty = +this.form.controls.collectedPacks.value;
 				} else {
-					if ('PODQuantity' in this.currentlyEdittedTask.truckTask) {
+					if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
 						this.currentlyEdittedTask.truckTask.PODQuantity = +this.form.controls.collectedPacks.value;
 					}
 				}
@@ -854,12 +854,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			this.handleUsingRefresh();
 		});
 
-		// once per oninit
-		this.getOrSetDisplayTask('get');
-
-		this.productDisplay$.subscribe(val => {
-			this.getOrSetDisplayTask('set', val);
-		});
+		if (this.isTruckDistribution) {
+			// once per oninit
+			this.getOrSetDisplayTask('get');
+			this.productDisplay$.pipe(takeUntil(this.destroy$)).subscribe(val => {
+				this.getOrSetDisplayTask('set', val);
+			});
+		}
 	}
 
 	handleScrollToProductIfExist(productBarcode: string) {
