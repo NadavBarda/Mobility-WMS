@@ -52,7 +52,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		public _truckLoading: TruckLoadingService,
 		public _truckDistribution: TruckDistributionService,
 		private _util: UtilService,
-		private _loading: LoadingService,
 	) {}
 
 	productSearch = new FormControl('', { nonNullable: true });
@@ -586,12 +585,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		const uncheckedItem = Object.entries(this.checkboxState).find(([productid, state]) => !state);
+		let uncheckedItem = Object.entries(this.checkboxState).find(([productid, state]) => !state);
 
 		let array: (LikutSubSQL | TruckLoadingSubSQL)[];
 
 		if (this.isLikut) {
-			array = this._likut.likutOpenedNewRoutesState.sub;
+			array = this._likut.likutOpenedNewRoutesState.sub.filter(sub => this.allProducts[sub.ProductId]);
+			uncheckedItem = Object.entries(this.checkboxState).find(([productid, state]) => !state && this.allProducts[productid.split(' - ')[0]]);
 		}
 
 		if (this.isTruckLoading) {
@@ -602,7 +602,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if (this.isLikut) {
 				alert(this._text.store.cantFinishAlert);
 				if (uncheckedItem) {
-					this.virtualScroll.scrollToIndex(this.productDisplay$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0].split(' - ')[0]));
+					this.virtualScroll.scrollToIndex(this.likutProductDisplayNewRoutes$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0].split(' - ')[0]));
 				}
 				return;
 			}
