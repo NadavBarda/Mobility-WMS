@@ -285,6 +285,7 @@
 	padding: 5px;
 	border: 1px solid #dcdcdc;
 	border-radius: 3px;
+	position:relative;
 }
 
 .order-step__block-row-textatea_delete {
@@ -1303,16 +1304,4 @@ div .valid-background {
 
 .gray-background {
 	background-color: #f3f3f3;
-}
-
-.success {
-	border: var(--valid-color) 1px solid;
-}
-
-.uploading {
-	border: #3b3bff 1px solid;
-}
-
-.error {
-	border: var(--invalid-color) 1px solid;
 }

@@ -39,27 +39,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		super();
 	}
 
-	protected form = this._fb.group({
-		Client_Name: ['', Validators.required],
-		Product_Name: ['', Validators.required],
-		Amount: ['', Validators.required],
-		Arizot: ['', Validators.required],
-		OrderBy: ['', Validators.required],
-		OrderByProducts: ['', Validators.required],
-		HearaForOrder: ['', Validators.required],
-		Anaha: ['', Validators.required],
-		Ahozim: ['', Validators.required],
-		TotalPrecentAllOrderSum: ['', Validators.required],
-		OrderType: ['', Validators.required],
-		OrderTypeBack: ['', Validators.required],
-		HearaForOrderProduct: ['', Validators.required],
-		AspakaDateForOrder: ['', Validators.required],
-		bonus: ['', Validators.required],
-		MahlakotType: ['', Validators.required],
-		DisCodeForm: ['', Validators.required],
-		RefreshCodeForm: ['', Validators.required],
-		ChangeCustNum: ['', Validators.required],
-		ChangeCustNumCode: ['', Validators.required],
+	protected form = this._fb.nonNullable.group({
+		disconnectInput: ['', Validators.required],
 	});
 
 	online = navigator.onLine;
@@ -574,8 +555,89 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	HelpDisconnect;
 
-	YesDisconnect() {
+	// YesDisconnect() {
+	// 	this.Loading = true;
+
+	// 	if (this.online === true) {
+	// 		this.LoggoutPop = true;
+
+	// 		this._ss.UpdateUserLogged({ AgentID: this._ss.AgentIdConnected }).subscribe({
+	// 			next: res => {
+	// 				this._ss.loginServiceDisconnected(this._ss.AgentIdConnected).subscribe((res: any) => {
+	// 					this.HelpDisconnect = res.recordset;
+	// 					// this.HelpDisconnect = this.HelpDisconnect.recordset
+
+	// 					if (
+	// 						this.HelpDisconnect.length === 0 ||
+	// 						this.HelpDisconnect === null ||
+	// 						this.HelpDisconnect === undefined ||
+	// 						this.HelpDisconnect[0].Logged === '1' ||
+	// 						res === 'RequestError' ||
+	// 						res === 'ConnectionError'
+	// 					) {
+	// 						alert('אין אפשרות להתנתק, ישנה תקלה בשרת');
+	// 						this.Loading = false;
+	// 						this.LoggoutPop = false;
+	// 						this.DisconnectPop = false;
+	// 					} else {
+	// 						localStorage.clear();
+	// 						setTimeout(() => {
+	// 							window.location.reload();
+	// 						}, 2500);
+	// 					}
+	// 				});
+	// 			},
+	// 			error: err => {
+	// 				alert('אין אפשרות להתנתק, ישנה תקלה בשרת');
+	// 				this.Loading = false;
+	// 				this.LoggoutPop = false;
+	// 				this.DisconnectPop = false;
+	// 			},
+	// 		});
+	// 	} else {
+	// 		this.Loading = false;
+	// 		this.LoggoutPop = false;
+	// 		alert('אין חיבור לרשת בכדי להתנתק');
+	// 		this.DisconnectPop = false;
+	// 	}
+	// }
+
+	NoDisconnect() {
+		this.DisconnectPop = false;
+	}
+
+	MoveAdmin() {
+		this._router.navigate(['admin']);
+	}
+
+	isDisconnectionInputPopupOpen = false;
+
+	handleDisconnectionPopup(action: 'open' | 'close') {
+		if (!environment.production && action === 'open') {
+			this.handleDisconnection();
+			return;
+		}
+
+		this.isDisconnectionInputPopupOpen = action === 'open';
+	}
+
+	handleDisconnection() {
+		const disconectInputValue = this.form.controls.disconnectInput.value;
+		const customCode = this._ss.CustomerInformation.CustomLogoutCode;
+		const shouldCheckAndCompareDisconnectionCode = environment.production;
+
+		if (shouldCheckAndCompareDisconnectionCode) {
+			if (!disconectInputValue || disconectInputValue === '0') return;
+
+			if (customCode !== '0' && disconectInputValue === '8491' && customCode !== '8491') return;
+
+			if (disconectInputValue.toLowerCase() !== customCode && disconectInputValue.toLowerCase() !== '8491') {
+				return;
+			}
+		}
+
 		this.Loading = true;
+		this.isDisconnectionInputPopupOpen = false;
 
 		if (this.online === true) {
 			this.LoggoutPop = true;
@@ -584,7 +646,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 				next: res => {
 					this._ss.loginServiceDisconnected(this._ss.AgentIdConnected).subscribe((res: any) => {
 						this.HelpDisconnect = res.recordset;
-						// this.HelpDisconnect = this.HelpDisconnect.recordset
 
 						if (
 							this.HelpDisconnect.length === 0 ||
@@ -618,72 +679,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			this.LoggoutPop = false;
 			alert('אין חיבור לרשת בכדי להתנתק');
 			this.DisconnectPop = false;
-		}
-	}
-
-	NoDisconnect() {
-		this.DisconnectPop = false;
-	}
-
-	MoveAdmin() {
-		this._router.navigate(['admin']);
-	}
-
-	DisCode = false;
-
-	DisCodeFun() {
-		const disCodeValue = this.form.controls['DisCodeForm'].value;
-		const customCode = this._ss.CustomerInformation.CustomLogoutCode;
-
-		if (!disCodeValue || disCodeValue === '0') return;
-
-		if (customCode && customCode !== '0' && disCodeValue === '8491' && customCode !== '8491') return;
-
-		if (disCodeValue.toLowerCase() === customCode || disCodeValue.toLowerCase() === '8491') {
-			this.Loading = true;
-			this.DisCode = false;
-
-			if (this.online === true) {
-				this.LoggoutPop = true;
-
-				this._ss.UpdateUserLogged({ AgentID: this._ss.AgentIdConnected }).subscribe({
-					next: res => {
-						this._ss.loginServiceDisconnected(this._ss.AgentIdConnected).subscribe((res: any) => {
-							this.HelpDisconnect = res.recordset;
-
-							if (
-								this.HelpDisconnect.length === 0 ||
-								this.HelpDisconnect === null ||
-								this.HelpDisconnect === undefined ||
-								this.HelpDisconnect[0].Logged === '1' ||
-								res === 'RequestError' ||
-								res === 'ConnectionError'
-							) {
-								alert('אין אפשרות להתנתק, ישנה תקלה בשרת');
-								this.Loading = false;
-								this.LoggoutPop = false;
-								this.DisconnectPop = false;
-							} else {
-								localStorage.clear();
-								setTimeout(() => {
-									window.location.reload();
-								}, 2500);
-							}
-						});
-					},
-					error: err => {
-						alert('אין אפשרות להתנתק, ישנה תקלה בשרת');
-						this.Loading = false;
-						this.LoggoutPop = false;
-						this.DisconnectPop = false;
-					},
-				});
-			} else {
-				this.Loading = false;
-				this.LoggoutPop = false;
-				alert('אין חיבור לרשת בכדי להתנתק');
-				this.DisconnectPop = false;
-			}
 		}
 	}
 

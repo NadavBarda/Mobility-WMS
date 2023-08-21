@@ -1,9 +1,11 @@
 import { HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { BehaviorSubject, map } from 'rxjs';
 import {
 	TruckDistributionAssignmentTable,
 	TruckDistributionDeliveryLinesResponse,
 	TruckDistributionDisplay,
+	TruckDistributionExtrasResponse,
 	TruckDistributionFinishBody,
 	TruckDistributionMainSQL,
 	TruckDistributionSubSQL,
@@ -33,7 +35,7 @@ export class TruckDistributionService {
 
 	truckDistributionOpened: { sub: TruckDistributionSubSQL[]; task: TruckDistributionDisplay } = {
 		sub: [],
-		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '' },
+		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '' },
 	};
 
 	deliveryLineChosen: TruckDistributionDeliveryLinesResponse = { Extra1: null, Extra2: null, Name: '', UserID: '' };
@@ -41,6 +43,9 @@ export class TruckDistributionService {
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
 	worksIn: 'singles' | 'packs' | 'both' = 'singles';
+
+	extras$ = new BehaviorSubject<TruckDistributionExtrasResponse[]>([]);
+	extrasDisplay$ = this.extras$.pipe(map(extras => extras));
 
 	private readonly pathEntry = 'mobil/truck-distribution';
 
@@ -69,9 +74,21 @@ export class TruckDistributionService {
 		this._text.updateTextStore(this.uniqueText);
 	}
 
-	resetTruckDistributionState() {
-		this.truckDistributionOpened = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '' } };
+	resetTruckDistributionState(options?: { clearStored?: boolean }) {
+		const clearStored = options?.clearStored || false;
+		if (clearStored) {
+			this.deleteStoredTask();
+		}
+
+		this.truckDistributionOpened = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '' } };
 		this.deliveryLineChosen = { Extra1: null, Extra2: null, Name: '', UserID: '' };
+	}
+
+	deleteStoredTask() {
+		const { clientid, address, status } = this.truckDistributionOpened.task;
+		const key = `Task-${clientid},${status},${address}`;
+
+		localStorage.removeItem(key);
 	}
 
 	getAllTruckDistributionUsers() {
@@ -97,6 +114,10 @@ export class TruckDistributionService {
 		params = params.appendAll({ DocNum: options.docnums });
 
 		return this._ss.get<TruckDistributionMainSQL>(`${this.pathEntry}/get-one-main-as-driver`, params);
+	}
+
+	getTruckDistributionExtras() {
+		return this._ss.get<TruckDistributionExtrasResponse>(`${this.pathEntry}/get-all-extras`);
 	}
 
 	getOneSubTruckDistributionTask(options: { docnums: string[] }) {

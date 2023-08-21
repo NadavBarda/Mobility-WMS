@@ -7,12 +7,13 @@ import { compress, decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, mergeMap, map, single } from 'rxjs';
 import { LikutMainSQL, LikutStatus, LikutSubSQL } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
-import { TruckDistributionMainSQL, TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
+import { TruckDistributionDisplay, TruckDistributionMainSQL, TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingMainSQL, TruckLoadingSubOpened, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { AlertService } from 'src/app/services/alert.service';
 import { LikutService } from 'src/app/services/likut.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
@@ -26,7 +27,7 @@ type Opened = { opened?: boolean };
 type ProductDisplayBase = { product?: AllProducts; matchesSearch?: boolean };
 type ProductDisplayMode = { truckTask: (TruckLoadingSubOpened | TruckDistributionSubOpened) & Opened };
 
-type ProductDisplay = ProductDisplayBase & ProductDisplayMode;
+export type ProductDisplay = ProductDisplayBase & ProductDisplayMode;
 
 export type ProductDisplayLikutOrTruck = ProductDisplay | LikutProductDisplayNewRoute;
 
@@ -103,6 +104,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	pageMode$ = new BehaviorSubject<TruckOrLikutModes>(location.pathname.split('/')[1] as TruckOrLikutModes);
 	isTrucks$ = this.pageMode$.pipe(map(page => page.includes('truck')));
 
+	taskID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
+
 	// Template Variables
 	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 134 * 1.2 : 134; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	isMobile = this.windowWidth < 768;
@@ -152,6 +155,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (this.isLikut) {
 			this.populateCheckboxState('likutNewRoutes');
+		}
+
+		if (this.isTruckDistribution) {
+			this.getOrSetDisplayTask('get');
 		}
 
 		this.populateValidQuantitiesState();
@@ -571,16 +578,20 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		const subPath = this.pageMode$.value;
 
 		if (!this._likut.isCheckerAgent && !this.isTruckLoading) {
+			if (this.isTruckDistribution) {
+				// this._loading.changeLoadingStatuses({ isLoading: true });
+			}
 			this._router.navigate([subPath, 'finish']);
 			return;
 		}
 
-		const uncheckedItem = Object.entries(this.checkboxState).find(([productid, state]) => !state);
+		let uncheckedItem = Object.entries(this.checkboxState).find(([productid, state]) => !state);
 
 		let array: (LikutSubSQL | TruckLoadingSubSQL)[];
 
 		if (this.isLikut) {
-			array = this._likut.likutOpenedNewRoutesState.sub;
+			array = this._likut.likutOpenedNewRoutesState.sub.filter(sub => this.allProducts[sub.ProductId]);
+			uncheckedItem = Object.entries(this.checkboxState).find(([productid, state]) => !state && this.allProducts[productid.split(' - ')[0]]);
 		}
 
 		if (this.isTruckLoading) {
@@ -591,7 +602,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if (this.isLikut) {
 				alert(this._text.store.cantFinishAlert);
 				if (uncheckedItem) {
-					this.virtualScroll.scrollToIndex(this.productDisplay$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0].split(' - ')[0]));
+					this.virtualScroll.scrollToIndex(this.likutProductDisplayNewRoutes$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0].split(' - ')[0]));
 				}
 				return;
 			}
@@ -889,9 +900,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		});
 
 		if (this.isTruckDistribution) {
-			// once per oninit
-			this.getOrSetDisplayTask('get');
-
 			this.productDisplay$.pipe(takeUntil(this.destroy$)).subscribe(val => {
 				this.getOrSetDisplayTask('set', val);
 			});
@@ -1081,29 +1089,34 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	getOrSetDisplayTask(mode: 'get'): void;
 	getOrSetDisplayTask(mode: 'set', newValue: ProductDisplay[]): void;
 	getOrSetDisplayTask(mode: 'get' | 'set', newValue = this.productDisplay$.value): void {
-		let key = '';
+		let key = '',
+			clientid = '',
+			address = '',
+			status = '';
 		if (this._truckDistribution.truckDistributionOpened.task) {
-			const { clientid, address, status } = this._truckDistribution.truckDistributionOpened.task;
-			key = clientid + ',' + status + address;
+			({ clientid, address, status } = this._truckDistribution.truckDistributionOpened.task);
+			key = `Task-${clientid},${status},${address}`;
 		}
 		if (mode === 'get') {
-			if (!key) return;
+			if (!key || !clientid || !address || !status) return;
 			const stored = localStorage.getItem(key);
 			if (stored) {
-				const parsed = JSON.parse(decompress(stored));
+				const parsed: { sub: ProductDisplay[]; main: TruckDistributionDisplay } = JSON.parse(decompress(stored));
 
-				if (parsed?.length && this.pageMode$.value.includes('truck')) {
+				if (parsed?.sub?.length && this.pageMode$.value.includes('truck')) {
 					console.log(parsed);
-					this.productDisplay$.next(parsed);
+
+					this.productDisplay$.next(parsed.sub);
+					this.taskID = parsed.main.taskID;
 					if (this.isTruckDistribution) {
-						this._truckDistribution.truckDistributionOpened.sub = parsed.map(task => task.truckTask);
+						this._truckDistribution.truckDistributionOpened.sub = parsed.sub.map(task => task.truckTask as TruckDistributionSubOpened);
 					}
 				}
 			}
 		}
 
 		if (mode === 'set' && this.isTruckDistribution) {
-			const stringified = compress(JSON.stringify(newValue));
+			const stringified = compress(JSON.stringify({ sub: newValue, main: this._truckDistribution.truckDistributionOpened.task }));
 			localStorage.setItem(key, stringified);
 		}
 	}

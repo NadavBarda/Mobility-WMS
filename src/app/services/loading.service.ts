@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, filter, mergeMap, switchMapTo, timer } from 'rxjs';
 
 @Injectable({
 	providedIn: 'root',
@@ -8,8 +8,19 @@ export class LoadingService {
 	defaultMessage = 'טוען אנא המתן...';
 	loadingMessage$ = new BehaviorSubject(this.defaultMessage);
 	isLoading$ = new BehaviorSubject<boolean>(false);
+	maxWaitTime = 20000;
 
-	constructor() {}
+	constructor() {
+		// if load takes more than maxWaitTime / is stuck
+		this.isLoading$
+			.pipe(
+				filter(() => this.isLoading$.value),
+				mergeMap(() => timer(this.maxWaitTime)),
+			)
+			.subscribe(() => {
+				this.isLoading$.next(false);
+			});
+	}
 
 	private changeLoadingStatus(value: boolean) {
 		this.isLoading$.next(value);

@@ -236,7 +236,7 @@
 	</div>
 
 	<!-- markup for popup -->
-	<div class="popup" *ngIf="DisconnectPop && LoggoutPop === false">
+	<!-- <div class="popup" *ngIf="DisconnectPop && LoggoutPop === false">
 		<div class="overlay"></div>
 		<div class="order-cart__popup popup__content">
 			<div class="popup__close" (click)="NoDisconnect()"></div>
@@ -250,7 +250,7 @@
 				<button class="order-cart__popup-button" (click)="YesDisconnect()">כן, התנתק</button>
 			</div>
 		</div>
-	</div>
+	</div> -->
 
 	<div class="popup" *ngIf="LoggoutPop">
 		<div class="overlay"></div>
@@ -310,7 +310,7 @@
 						<div class="main-menu__col-title">עדכן נתונים</div>
 					</div>
 					<div class="main-menu__border"></div>
-					<div class="main-menu__col" (click)="DisCode = true" style="margin-top: 25px">
+					<div class="main-menu__col" (click)="handleDisconnectionPopup('open')" style="margin-top: 25px">
 						<div class="main-menu__col-title">התנתקות</div>
 					</div>
 					<div class="main-menu__border"></div>
@@ -392,7 +392,7 @@
 					</div>
 
 					<div class="main-menu__border"></div>
-					<div class="main-menu__col" (click)="DisCode = true" style="margin-top: 25px">
+					<div class="main-menu__col" (click)="handleDisconnectionPopup('open')" style="margin-top: 25px">
 						<div class="main-menu__col-title">התנתקות</div>
 					</div>
 					<div class="main-menu__border"></div>
@@ -430,20 +430,20 @@
 <!-- end markup for logout popup -->
 
 <!-- markup for logout popup -->
-<div class="popup" *ngIf="DisCode">
+<div class="popup" *ngIf="isDisconnectionInputPopupOpen">
 	<div class="overlay"></div>
 	<div class="popup__content popup__content_logout">
-		<div class="popup__close" (click)="DisCode = false"></div>
+		<div class="popup__close" (click)="handleDisconnectionPopup('close')"></div>
 		<div class="popup__content-image image">
 			<img src="/assets/images/logout.gif" alt="photo" />
 		</div>
 		<h2 class="popup__content-title">הכנס קוד התנתקות</h2>
 		<div class="popup__content-description">
-			<form [formGroup]="form"><input type="text" formControlName="DisCodeForm" /></form>
+			<form [formGroup]="form"><input type="text" formControlName="disconnectInput" /></form>
 		</div>
 		<div class="popup__content-block popup__content-block_center">
-			<button class="popup__content-button" (click)="DisCodeFun()">כן, התנתק</button>
-			<button class="popup__content-button popup__content-button_red" (click)="DisCode = false">לא, חזור</button>
+			<button class="popup__content-button" (click)="handleDisconnection()">כן, התנתק</button>
+			<button class="popup__content-button popup__content-button_red" (click)="handleDisconnectionPopup('close')">לא, חזור</button>
 		</div>
 	</div>
 </div>

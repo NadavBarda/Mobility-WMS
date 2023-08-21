@@ -16,7 +16,7 @@ import responseSample from './likut-response-sample.json';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
 import { TextService } from 'src/app/services/text.service';
-import { TruckDistributionDisplay, TruckDistributionMainSQL, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
+import { StoredDistributionTask, TruckDistributionDisplay, TruckDistributionMainSQL, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 
 type TruckMode = 'truck-loading' | 'truck-distribution';
@@ -127,7 +127,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	isOnlyForPassword = location.pathname.includes('password');
 
-	savedOrders = [];
+	savedOrders: Record<string, StoredDistributionTask> = {};
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
@@ -152,14 +152,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				this._ss.ProductCompany = JSON.parse(decompress(ls5));
 			}
 		}
-
-		// const savedTruckLoading = Object.keys(localStorage)
-		// 	.filter(key => key.includes('TRCK'))
-		// 	.map(key => localStorage[key]);
-
-		// if (savedTruckLoading.length) {
-		// 	this.savedOrders = savedTruckLoading;
-		// }
 
 		const updateTasks = interval(1000 * 60 * 5);
 
@@ -250,6 +242,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const connectionError = this._text.store.taskConnectionError;
 
 			try {
+				this.clearSavedOrders();
+
 				await new Promise<void>((resolve, reject) => {
 					let path: 'likut' | 'truckLoading' | 'truckDistribution' = 'likut';
 					if (this.isTruckDistribution) path = 'truckDistribution';
@@ -487,6 +481,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this.refreshSubject('truckDistributionDisplay');
 
 		this.refreshSubject('truckDistributionTotals');
+
+		this.buildAndMarkOpenTasks();
 	}
 	async updateTruckLoadingTasks(buildAllClients = false, onlyAssigned = false) {
 		this._ss.closeMenu();
@@ -547,6 +543,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 					if (buildAllClients) {
 						this.AllClients[c.ClientID] = { clientName: c.ClientName, clientId: c.ClientID };
 					}
+
+					const identifier = c.ClientID;
 
 					p[c.ClientID + ',' + c.LoadingStatus + c.Address + c.City] ||= {};
 					p[c.ClientID + ',' + c.LoadingStatus + c.Address + c.City][c.DocNum] = c;
@@ -894,9 +892,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				status = innerValues[0].PODStatus,
 				totalRow = innerValues.reduce((p, c) => p + +c.RowsNum, 0),
 				phone = innerValues[0].Phone,
-				address = (innerValues[0].Address && innerValues[0].Address && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '';
+				address = (innerValues[0].Address && innerValues[0].Address && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '',
+				storageKey = `Task-${clientid},${status},${address}`;
 
-			const finalValues: TruckDistributionDisplay = { clientid, totalTeudot, teudot: teudotObject, totalRow, clientName, status, address, phone };
+			const finalValues: TruckDistributionDisplay = { clientid, totalTeudot, teudot: teudotObject, totalRow, clientName, status, address, phone, taskID: '', storageKey };
 
 			return finalValues;
 		});
@@ -1138,6 +1137,31 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			console.log(error);
 			this._truckLoading.truckLoadOpened.sub = [];
 			alert(this._text.store.taskConnectionError);
+		}
+	}
+
+	clearSavedOrders() {
+		const keys = Object.keys(localStorage).filter(key => key.slice(0, 4) === 'Task');
+
+		for (const key of keys) {
+			localStorage.removeItem(key);
+		}
+	}
+
+	buildAndMarkOpenTasks() {
+		if (this.isTruckDistribution) {
+			const savedTruckDistribution = Object.keys(localStorage)
+				.filter(key => key.includes('Task-'))
+				.map(key => JSON.parse(decompress(localStorage[key])));
+
+			if (savedTruckDistribution.length) {
+				this.savedOrders = savedTruckDistribution.reduce((p, c: StoredDistributionTask) => {
+					p[c.main.clientid + c.main.status + c.main.address] = c;
+					return p;
+				}, {});
+
+				console.log(this.savedOrders, this.allTruckDistributionTeudotDisplay$.value);
+			}
 		}
 	}
 

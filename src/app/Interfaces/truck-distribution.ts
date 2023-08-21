@@ -1,3 +1,5 @@
+import { ProductDisplay } from '../components/likut-task/likut-task.component';
+
 export type TruckDistributionMainSQL = {
 	DocID: string;
 	DocNum: string;
@@ -59,6 +61,8 @@ export type TruckDistributionDisplay = {
 	status: string;
 	address: string;
 	phone: string;
+	taskID: string;
+	storageKey: string;
 };
 
 export type TruckDistributionFinishBody = {
@@ -79,6 +83,11 @@ type TruckDistributionFinishBodyMainTable = {
 	SignatureString: string;
 	PODDate: string;
 	// Haluka: string;
+	Extra1?: string;
+	Extra2?: string;
+	Extra3?: string;
+	Extra4?: string;
+	Extra5?: string;
 	PODID: string;
 	ImageName: string;
 	Comment: string;
@@ -102,3 +111,10 @@ export type TruckDistributionDeliveryLinesResponse = {
 	Extra1: string | null;
 	Extra2: string | null;
 };
+export type TruckDistributionExtrasResponse = {
+	EName: 'Extra1' | 'Extra2' | 'Extra3' | 'Extra4' | 'Extra5';
+	HebName: string;
+	MustFill: 0 | 1;
+};
+
+export type StoredDistributionTask = { sub: ProductDisplay[]; main: TruckDistributionDisplay };
