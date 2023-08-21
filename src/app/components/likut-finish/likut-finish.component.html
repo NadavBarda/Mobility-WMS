@@ -68,10 +68,23 @@
 										</form>
 									</ng-template>
 								</div>
-								<div class="order-step__block-row" *ngIf="(isTruckLoading || isTruckDistribution) && _truckLoading.canAttachPicture">
-									<div class="order-step__block-row-title">העלאת תמונה</div>
-									<input class="order-step__block-row-input" [ngClass]="{ success: image }" type="file" accept="image/*" capture="camera" (change)="setImage($event)" />
+								<div class="order-step__block-row" *ngIf="(isTruckLoading || isTruckDistribution) && _truckLoading.canAttachPicture && useImage">
+									<div class="order-step__block-row-title">בחר תמונה לצרף</div>
+									<input class="order-step__block-row-input" #imageInput [ngClass]="{ success: image }" type="file" accept="image/*" capture="camera" (change)="setImage($event)" />
+									<img *ngIf="blobUrl" [src]="blobUrl" style="height: 100px" />
 								</div>
+								<ng-container *ngIf="isTruckDistribution" formArrayName="extras">
+									<div class="order-step__block-row" *ngFor="let extra of _truckDistribution.extrasDisplay$ | async; index as i">
+										<div class="order-step__block-row-title">{{ extra.HebName }}<ng-container *ngIf="extra.MustFill">*</ng-container></div>
+										<input
+											class="order-step__block-row-input"
+											[ngClass]="{ error: form.controls.extras.controls[i]?.invalid && form.controls.extras.controls[i]?.touched }"
+											[formControlName]="i"
+											type="text"
+										/>
+										<span class="invalid-color" *ngIf="form.controls.extras.controls[i]?.invalid && form.controls.extras.controls[i]?.touched">שדה חובה</span>
+									</div>
+								</ng-container>
 								<div class="order-step__block-row">
 									<div class="order-step__block-row-title">{{ _text.store.remarks }}</div>
 									<input class="order-step__block-row-input" formControlName="remarks" type="text" />

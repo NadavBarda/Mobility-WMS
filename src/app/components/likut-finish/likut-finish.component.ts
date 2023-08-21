@@ -1,12 +1,12 @@
-import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, Sanitizer, SecurityContext, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormBuilder } from '@angular/forms';
+import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
 import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { MatDialog } from '@angular/material/dialog';
 import { Time, UtilService } from 'src/app/services/util.service';
-import { SafeResourceUrl } from '@angular/platform-browser';
+import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
 import { LikutService } from 'src/app/services/likut.service';
 import SignaturePad from 'signature_pad';
 import { LikutFinishBodyNewRoutes, LikutStatus } from 'src/app/Interfaces/likut';
@@ -15,6 +15,9 @@ import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingFinishBody } from 'src/app/Interfaces/truck-loading';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { TruckDistributionFinishBody } from 'src/app/Interfaces/truck-distribution';
+import { compress, decompress } from 'lz-string';
+import { LoadingService } from 'src/app/services/loading.service';
+import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
 
 @Component({
 	selector: 'app-likut-finish',
@@ -32,6 +35,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		public _truckLoading: TruckLoadingService,
 		public _truckDistribution: TruckDistributionService,
 		private _util: UtilService,
+		private _sanitizer: DomSanitizer,
+		private _change: ChangeDetectorRef,
+		private _loading: LoadingService,
 	) {}
 
 	clientName = '';
@@ -56,7 +62,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		name: [''],
 		remarks: [''],
 		deliveryLine: [''],
+		extras: this._fb.array([]),
 	});
+
+	pageMode$ = new BehaviorSubject<TruckOrLikutModes>(location.pathname.split('/')[1] as TruckOrLikutModes);
 
 	long = '0';
 
@@ -89,11 +98,14 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	isMismatchedQuantityPopupOpen$ = new BehaviorSubject(false);
 
-	async ngOnInit() {
-		// if (!this._likut.likutOpened?.length ) {
-		// 	return history.back();
-		// }
+	controlsObject: Record<string, FormControl> = {};
 
+	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
+	blobUrl: SafeUrl | null = null;
+
+	useImage = false;
+
+	ngOnInit() {
 		this._truckLoading.refreshAllAdminTypes();
 		this._likut.refreshAllAdminTypes();
 
@@ -118,11 +130,27 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		ctx.lineCap = 'round';
 		ctx.fillStyle = '#ffffff';
 		ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+		if (this.useImage) {
+			const image = this.handleImageStoring('get');
+
+			if (image) {
+				this.readBase64AsFileAndSetToInput(image);
+				this.imageInput.nativeElement.classList.add('success');
+				this.imageInput.nativeElement.placeholder = '';
+				this._change.detectChanges();
+			}
+			this._loading.changeLoadingStatuses({ isLoading: false });
+		}
 	}
 
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
+
+		if (this.blobUrl) {
+			URL.revokeObjectURL(this.blobUrl as string);
+		}
 	}
 
 	async handlePopulateInfo() {
@@ -172,6 +200,38 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			this.totalLinesProducts = sub.length;
 			this.clientName = task.clientName;
 			this.taskStatus = task.status;
+			if (!this._truckDistribution.extras$.value.length) {
+				this._truckDistribution.getTruckDistributionExtras().subscribe({
+					next: res => {
+						if (typeof res === 'string') {
+							return;
+						}
+
+						this._truckDistribution.extras$.next(res.recordset);
+
+						for (const extra of res.recordset) {
+							const requiredArray = [];
+							if (extra.MustFill) {
+								requiredArray.push(Validators.required);
+							}
+							const control = new FormControl('', requiredArray);
+							this.controlsObject[extra.EName] = control;
+							this.form.controls.extras.push(control);
+						}
+					},
+					error: () => {},
+				});
+			} else {
+				for (const extra of this._truckDistribution.extras$.value) {
+					const requiredArray = [];
+					if (extra.MustFill) {
+						requiredArray.push(Validators.required);
+					}
+					const control = new FormControl('', requiredArray);
+					this.form.controls.extras.push(control);
+				}
+			}
+
 			return;
 		}
 
@@ -194,6 +254,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		}
 
 		if (this.isTruckDistribution) {
+			if (this.form.invalid) {
+				this.form.markAllAsTouched();
+				return;
+			}
 			this.sendTruckDistributionTask();
 			return;
 		}
@@ -361,12 +425,19 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		// const haluka = this._truckLoading.deliveryLineChosen.UserID || this._truckLoading.truckDeliveryLines$.value.find(line => line.UserID === this.form.controls.deliveryLine.value).UserID;
 
+		const extras = Object.fromEntries(
+			Object.entries(this.controlsObject).map(entry => {
+				entry[1] = entry[1].value;
+				return entry;
+			}),
+		);
+
 		const taskBody: TruckDistributionFinishBody[] = Object.values(this._truckDistribution.truckDistributionOpened.task.teudot).map(task => ({
+			...extras,
 			table: 'main',
 			DocNum: task.DocNum,
 			DocID: task.DocID,
 			Comment: remarks,
-			// Haluka: haluka,
 			ImageName: this.image ? `${this.LoadID}.jpg` : '',
 			SignatureString: this.signaturePad.toDataURL(),
 			PODDate: new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
@@ -381,7 +452,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 					alert(this._text.store.couldntPatch);
 					return;
 				}
-				this._truckDistribution.resetTruckDistributionState();
+				this._truckDistribution.resetTruckDistributionState({ clearStored: true });
 				this.orderProcess = true;
 			},
 			error: () => {
@@ -394,12 +465,26 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	image: File;
 
 	async setImage(event) {
+		if (this.blobUrl) {
+			URL.revokeObjectURL(this.blobUrl as string);
+		}
 		const input = event.target as HTMLInputElement;
 		input.classList.remove('error');
 		input.classList.add('uploading');
 		const file = new File(event.target.files, `${this.LoadID}.jpg`, { type: event.target.files[0].type });
-		console.log('await');
-		const bool = await this._truckLoading.handleFileUpload(file);
+		let bool = false;
+		if (this.isTruckDistribution) {
+			const image = await this.readImageFileAsBase64(file);
+			if (image) {
+				this.handleImageStoring('set', image);
+				this.readBase64AsFileAndSetToInput(image);
+				bool = true;
+				this._loading.changeLoadingStatuses({ isLoading: false });
+			}
+		}
+		if (this.isTruckLoading) {
+			bool = await this._truckLoading.handleFileUpload(file);
+		}
 		console.log('bool', bool);
 		if (bool) {
 			this.image = file;
@@ -410,12 +495,84 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		input.classList.remove('uploading');
 	}
 
+	async readImageFileAsBase64(selectedFile: File) {
+		return new Promise<string>(resolve => {
+			try {
+				if (selectedFile) {
+					const reader = new FileReader();
+					reader.onload = () => {
+						const base64String = reader.result.toString();
+
+						resolve(base64String);
+					};
+					reader.readAsDataURL(selectedFile);
+				}
+			} catch (err) {
+				resolve('');
+			}
+		});
+	}
+
+	readBase64AsFileAndSetToInput(base64String: string) {
+		if (!base64String) return;
+		const blob = this.base64ToBlob(base64String);
+		const blobUrl = URL.createObjectURL(blob);
+
+		this.blobUrl = this._sanitizer.bypassSecurityTrustUrl(blobUrl);
+	}
+
+	handleImageStoring(mode: 'delete'): string;
+	handleImageStoring(mode: 'get'): string;
+	handleImageStoring(mode: 'set', base64String: string): string;
+	handleImageStoring(mode: 'set' | 'get' | 'delete', base64String?: string): string {
+		if (mode === 'get') {
+			const image = localStorage.getItem('image');
+
+			this._loading.changeLoadingStatuses({ isLoading: true });
+			return image ? decompress(image) : '';
+		}
+
+		if (mode === 'delete') {
+			localStorage.removeItem('image');
+			return '';
+		}
+
+		if (mode === 'set') {
+			this._loading.changeLoadingStatuses({ isLoading: true });
+			const compressed = compress(base64String || '');
+			localStorage.setItem('image', compressed);
+			return '';
+		}
+
+		return '';
+	}
+
 	backToLikutClients() {
-		let pathname = this.isTruckLoading ? 'truck-loading' : 'likut';
+		const pathname = this.pageMode$.value;
+
 		this._router.navigate([pathname, 'clients']);
 	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {
 		return this._util.pipeASubjectDestoryer(storeServiceMethod, this.destroy$);
+	}
+
+	base64ToBlob(base64: string, type: string = 'image/jpeg') {
+		const byteCharacters = window.atob(base64.split(',')[1]);
+		const byteArrays = [];
+
+		for (let offset = 0; offset < byteCharacters.length; offset += 512) {
+			const slice = byteCharacters.slice(offset, offset + 512);
+
+			const byteNumbers = new Array(slice.length);
+			for (let i = 0; i < slice.length; i++) {
+				byteNumbers[i] = slice.charCodeAt(i);
+			}
+
+			const byteArray = new Uint8Array(byteNumbers);
+			byteArrays.push(byteArray);
+		}
+
+		return new Blob(byteArrays, { type });
 	}
 }
