@@ -108,6 +108,7 @@
 									</ng-container>
 									<ng-template #productInactiveBlock>
 										<h1 class="invalid-color">לא פעיל</h1>
+										<p style="text-wrap: balance">{{ line.truckTask.ProductName }}</p>
 									</ng-template>
 								</div>
 								<div class="product-line product-line-left flex gap justify-between">
@@ -185,6 +186,7 @@
 									</ng-container>
 									<ng-template #productInactiveBlock>
 										<h1 class="invalid-color">לא פעיל</h1>
+										<p style="text-wrap: balance">{{ line.likut.Product_Name.slice(0, isMobile ? 70 : 100) }}</p>
 									</ng-template>
 								</div>
 								<div class="product-line product-line-left flex gap justify-between">
@@ -201,7 +203,7 @@
 													<span *ngSwitchCase="'2'">{{ line.likut.TeudaPackQuantity }}</span>
 												</ng-container>
 												<span
-													*ngIf="worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis"
+													*ngIf="(worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis) && !dontShowParenthesisAtAll"
 													class="product-line-left-column-up-number-itempack"
 													[ngStyle]="{
 														left: isMobile ? null : '-54px'

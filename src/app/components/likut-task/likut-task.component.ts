@@ -113,6 +113,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	worksInSinglesQuantity = this._ss.CustomerInformation.LikutType === '1';
 	worksInPackQuantity = this._ss.CustomerInformation.LikutType === '2';
 	showLikutExtra1InParenthesis = this._ss.CustomerInformation.LikutRemarkExtra1 === '1';
+	dontShowParenthesisAtAll = this._ss.CustomerInformation.LikutRemarkExtra1 === '2';
 
 	// StoreService Locals
 	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;

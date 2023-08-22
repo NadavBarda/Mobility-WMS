@@ -135,4 +135,35 @@ export class UtilService {
 
 export type ExcelObject = { data: any[]; headers?: string[]; filename: string; extension: 'csv' | 'xlsx' };
 
-export class VoidProm extends Promise<void> {}
+export class EmptyPromise extends Promise<void> {}
+
+export class CustomMap<K extends string, V> {
+	private data: Record<K, V> = {} as Record<K, V>;
+	private size: number = 0;
+
+	set(key: K, value: V): void {
+		if (!this.has(key)) {
+			this.size++;
+		}
+		this.data[key] = value;
+	}
+
+	get(key: K): V | undefined {
+		return this.data[key];
+	}
+
+	delete(key: K): void {
+		if (this.has(key)) {
+			this.size--;
+			delete this.data[key];
+		}
+	}
+
+	has(key: K): boolean {
+		return this.data.hasOwnProperty(key);
+	}
+
+	isEmpty(): boolean {
+		return this.size === 0;
+	}
+}
