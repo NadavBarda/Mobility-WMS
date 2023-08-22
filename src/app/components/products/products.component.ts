@@ -14,7 +14,7 @@ import { AllProducts, ConcentratedProducts, StockOriginal } from 'src/app/Interf
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
-import { Password, UtilService, VoidProm } from 'src/app/services/util.service';
+import { CustomMap, Password, UtilService, EmptyPromise } from 'src/app/services/util.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { MsgType } from 'src/app/Interfaces/alerts';
@@ -192,6 +192,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	windowWidth = innerWidth;
 
 	canSeePrices = true;
+
+	allProductsMap: CustomMap<string, AllProducts> = new CustomMap();
 
 	concentratedProducts: Record<string, ConcentratedProducts[]> = {};
 	concentratedProductsFilters: { ItemColor: Record<string, string[]>; allItemColors: string[]; ItemSize: Record<string, string[]>; allItemSizes: string[] } = {
@@ -5976,6 +5978,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.handleSortWhenEnter();
 		this.handleBuildConcentratedProductsList();
 		this.setupConcentratedProductsFormInteractivity();
+		this.setImageNameForConcentratedProducts();
 
 		if (this._ss.CustomerInformation.HasSpecials === '1') {
 			await this.handleGetSpecials();
@@ -6009,6 +6012,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	markProductsWithClearerProperties() {
 		for (const product of this.AllProductsSearch) {
 			product.basePrice = product.NetPrice;
+		}
+	}
+
+	setImageNameForConcentratedProducts() {
+		if (this.allProductsMap.isEmpty()) return;
+		for (const product of this.AllProductsSearch) {
+			const prod = product as AllProducts;
+			if (prod.IsMainProduct !== 1) return;
+			prod.ItemPicName = this.allProductsMap[prod.ProductId].ItemPicName;
 		}
 	}
 
@@ -6210,14 +6222,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	handleBuildConcentratedProductsList() {
 		if (!this._ss.allConcentratedProducts.length) return;
 
-		// const productsSet = new Set(this.AllProductsSearch.map(prod => prod.ProductId));
-		// let counter = 0;
+		for (let i = 0; i < this.AllProductsSearch.length; i++) {
+			const element = this.AllProductsSearch[i] as AllProducts;
+			this.allProductsMap.set(element.ProductId, element);
+		}
+
+		// this.allProductsRecord = this.AllProductsSearch.reduce((p, c: AllProducts) => {
+		// 	p[c.ProductId] = c;
+		// 	return p;
+		// }, {} as Record<string, AllProducts>);
 
 		this.concentratedProducts = this._ss.allConcentratedProducts.reduce((p, c) => {
-			// if (!productsSet.has(c.ProductID)) {
-			// 	counter++;
-			// 	return p;
-			// }
 			p[c.MainProductID] ||= [];
 			p[c.MainProductID].push(c);
 
