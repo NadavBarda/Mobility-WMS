@@ -69,6 +69,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		concentratedProductsSearch: [''],
 		concentratedProductsItemSize: [<string[]>[]],
 		concentratedProductsItemColor: [<string[]>[]],
+		concentratedSingles: [<string>''],
+		concentratedPacks: [<string>''],
 	});
 	AllProductsSearch = [];
 	AllProducts = [];
@@ -206,6 +208,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	concentratedProductPopupView$ = new BehaviorSubject<'inline' | 'medium'>('inline');
 	concentratedProductsUnderMain$ = new BehaviorSubject<ConcentratedProductsDisplay[]>([]);
 	concentratedProductsShown$: Observable<ConcentratedProductsDisplay[]>;
+	@ViewChild('concentratedSingles') concentratedSinglesInput: ElementRef<HTMLInputElement>;
+	@ViewChild('concentratedPacks') concentratedPacksInput: ElementRef<HTMLInputElement>;
 
 	searchOptions = [
 		{ value: '', text: 'הכל' },
@@ -3082,8 +3086,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		for (let x = 0; x < this.AllOrder.length; x++) {
 			if (this._ss.MivzaA !== null && !this.AllOrder[x].passedCustGroup && typeof this.AllOrder[x].SpecialID !== 'number' && !this.AllOrder[x].dontTouchPriceOrDiscount) {
-				console.log('is MivzaA');
-
 				for (let y = 0; y < this._ss.MivzaA.length; y++) {
 					if (
 						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
@@ -4539,8 +4541,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	YehidotMinus(product: Product) {
 		const { ProductId, qt } = product;
 
-		console.log(product);
-
 		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
 		} else {
 			this.form.controls.Yehidot.reset();
@@ -4744,137 +4744,136 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	shouldStopInput = false;
 
-	YehidotInput(e: Event, product: Product2) {
+	YehidotInput(e: Event, product: Product2, useConcentrated = false) {
 		const { Stock, ProductId, Price, ItemPack, qt, BS, ChangeDiscount, ChangePrice, dontTouchPriceOrDiscount } = product;
 
-		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
-		} else {
-			const yehidotInput = this.form.controls.Yehidot;
-			const arizotInput = this.form.controls.Arizot;
+		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) return;
 
-			if (yehidotInput.value && String(yehidotInput.value)[String(yehidotInput.value).length - 1] === '.') {
+		const yehidotInput = useConcentrated ? this.concentratedProductsForm.controls.concentratedSingles : this.form.controls.Yehidot;
+		const arizotInput = this.form.controls.Arizot;
+
+		if (yehidotInput.value && String(yehidotInput.value)[String(yehidotInput.value).length - 1] === '.') {
+			return;
+		}
+
+		if (e instanceof KeyboardEvent) {
+			if (e.key === '.') {
 				return;
 			}
 
-			if (e instanceof KeyboardEvent) {
-				if (e.key === '.') {
-					return;
-				}
+			if (e.key === 'Backspace' && !yehidotInput.value) {
+				yehidotInput.setValue('0');
+			}
+		}
 
-				if (e.key === 'Backspace' && !yehidotInput.value) {
-					yehidotInput.setValue('0');
-				}
+		if (isNaN(+yehidotInput.value) || +yehidotInput.value < 0 || yehidotInput.value === null) {
+			yehidotInput.reset('0');
+			return;
+		}
+
+		const yehidotInputAsNumber = +yehidotInput.value;
+
+		const str = yehidotInput.value;
+
+		if (str && str.split('.')[1] !== undefined && str.split('.')[1].length > 3) {
+			yehidotInput.reset(str.split('.')[0] + '.' + str.split('.')[1].slice(0, 3));
+			return;
+		}
+
+		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88;
+
+		let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
+
+		if (!order) {
+			if (
+				(BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) &&
+				(Stock < yehidotInputAsNumber || (isRallyanceWithDoctype88 && +product.ItemExtra5 < yehidotInputAsNumber)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
+				this.StockAlert = true;
+				yehidotInput.reset();
+				arizotInput.reset();
 			}
 
-			if (isNaN(+yehidotInput.value) || +yehidotInput.value < 0 || yehidotInput.value === null) {
-				yehidotInput.reset('0');
-				return;
-			}
+			if ((BS === 2 || BS === 4) && (Stock < yehidotInputAsNumber || (isRallyanceWithDoctype88 && +product.ItemExtra5 < yehidotInputAsNumber)) && !this.shouldOverrideAgentProductQuantities) {
+				console.log({ BS, Stock });
 
-			const yehidotInputAsNumber = +yehidotInput.value;
-
-			const str = yehidotInput.value;
-
-			if (str && str.split('.')[1] !== undefined && str.split('.')[1].length > 3) {
-				yehidotInput.reset(str.split('.')[0] + '.' + str.split('.')[1].slice(0, 3));
-				return;
-			}
-
-			const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88;
-
-			let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
-
-			if (!order) {
-				if (
-					(BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) &&
-					(Stock < yehidotInputAsNumber || (isRallyanceWithDoctype88 && +product.ItemExtra5 < yehidotInputAsNumber)) &&
-					!this.shouldOverrideAgentProductQuantities
-				) {
-					this.StockAlert = true;
-					yehidotInput.reset();
-					arizotInput.reset();
-				}
-
-				if ((BS === 2 || BS === 4) && (Stock < yehidotInputAsNumber || (isRallyanceWithDoctype88 && +product.ItemExtra5 < yehidotInputAsNumber)) && !this.shouldOverrideAgentProductQuantities) {
-					console.log({ BS, Stock });
-
-					this.StockAlert = true;
-					yehidotInput.reset();
-					arizotInput.reset();
-				} else {
-					const overwrite: AllOrderOverwrites = {
-						ChangePrice: ChangePrice || 0,
-						ChangeDiscount: ChangeDiscount || 0,
-						TeudaQuantity: yehidotInputAsNumber,
-						YehidotPrice: Price * yehidotInputAsNumber,
-					};
-					if (dontTouchPriceOrDiscount) {
-						overwrite.dontTouchPriceOrDiscount = true;
-					}
-
-					order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
-				}
+				this.StockAlert = true;
+				yehidotInput.reset();
+				arizotInput.reset();
 			} else {
-				const quantitiesCheck = yehidotInputAsNumber + order.TeudaPackQuantity * ItemPack;
-
-				if (BS === 1 && (Stock < quantitiesCheck || (isRallyanceWithDoctype88 && +product.ItemExtra5 < quantitiesCheck)) && !this.shouldOverrideAgentProductQuantities) {
-					this.StockAlert = true;
-					yehidotInput.reset();
-					arizotInput.reset();
-				} else {
-					order.TeudaQuantity = yehidotInputAsNumber;
-					order.YehidotPrice = yehidotInputAsNumber * order.Price;
-					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+				const overwrite: AllOrderOverwrites = {
+					ChangePrice: ChangePrice || 0,
+					ChangeDiscount: ChangeDiscount || 0,
+					TeudaQuantity: yehidotInputAsNumber,
+					YehidotPrice: Price * yehidotInputAsNumber,
+				};
+				if (dontTouchPriceOrDiscount) {
+					overwrite.dontTouchPriceOrDiscount = true;
 				}
-			}
 
-			if (yehidotInput.value === null) {
-				order.TeudaQuantity = 0;
-				order.YehidotPrice = order.TeudaQuantity * order.Price;
+				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
+			}
+		} else {
+			const quantitiesCheck = yehidotInputAsNumber + order.TeudaPackQuantity * ItemPack;
+
+			if (BS === 1 && (Stock < quantitiesCheck || (isRallyanceWithDoctype88 && +product.ItemExtra5 < quantitiesCheck)) && !this.shouldOverrideAgentProductQuantities) {
+				this.StockAlert = true;
+				yehidotInput.reset();
+				arizotInput.reset();
+			} else {
+				order.TeudaQuantity = yehidotInputAsNumber;
+				order.YehidotPrice = yehidotInputAsNumber * order.Price;
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
-
-			if (order.TeudaQuantity === 0 && order.TeudaPackQuantity === 0) {
-				// this.FormReset()
-
-				setTimeout(() => {
-					if (order && order.TeudaQuantity === 0 && order.TeudaPackQuantity === 0) {
-						this.FormReset();
-					}
-				}, 2500);
-
-				//
-				const product = this.AllProducts.find(ob => ob.ProductId === ProductId);
-				const productInPopup = this.testpop.find(ob => ob.ProductId === ProductId);
-				if (product) {
-					product.TeudaTotalRow = 0;
-					product.TeudaQuantity = 0;
-					product.TeudaPackQuantity = 0;
-					product.TeudaBonusQuantity = 0;
-					product.ChangePrice = product.NetPrice;
-					product.ChangeDiscount = product.discount;
-					// if (BD === 0) {
-					//   this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].NetPrice = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price
-					// }
-				}
-				if (productInPopup) {
-					productInPopup.TeudaTotalRow = 0;
-					productInPopup.TeudaQuantity = 0;
-					productInPopup.TeudaPackQuantity = 0;
-					productInPopup.TeudaBonusQuantity = 0;
-					productInPopup.ChangePrice = productInPopup.NetPrice;
-					productInPopup.ChangeDiscount = productInPopup.discount;
-					// if (BD === 0) {
-					//   this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].NetPrice = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].Price
-					// }
-				}
-				//
-
-				this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
-			}
-
-			this.GeneralFunction();
 		}
+
+		if (yehidotInput.value === null) {
+			order.TeudaQuantity = 0;
+			order.YehidotPrice = order.TeudaQuantity * order.Price;
+			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+		}
+
+		if (order.TeudaQuantity === 0 && order.TeudaPackQuantity === 0) {
+			// this.FormReset()
+
+			setTimeout(() => {
+				if (order && order.TeudaQuantity === 0 && order.TeudaPackQuantity === 0) {
+					this.FormReset();
+				}
+			}, 2500);
+
+			//
+			const product = this.AllProducts.find(ob => ob.ProductId === ProductId);
+			const productInPopup = this.testpop.find(ob => ob.ProductId === ProductId);
+			if (product) {
+				product.TeudaTotalRow = 0;
+				product.TeudaQuantity = 0;
+				product.TeudaPackQuantity = 0;
+				product.TeudaBonusQuantity = 0;
+				product.ChangePrice = product.NetPrice;
+				product.ChangeDiscount = product.discount;
+				// if (BD === 0) {
+				//   this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].NetPrice = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price
+				// }
+			}
+			if (productInPopup) {
+				productInPopup.TeudaTotalRow = 0;
+				productInPopup.TeudaQuantity = 0;
+				productInPopup.TeudaPackQuantity = 0;
+				productInPopup.TeudaBonusQuantity = 0;
+				productInPopup.ChangePrice = productInPopup.NetPrice;
+				productInPopup.ChangeDiscount = productInPopup.discount;
+				// if (BD === 0) {
+				//   this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].NetPrice = this.testpop[this.testpop.indexOf(this.testpop.find(ob => ob.ProductId === ProductId))].Price
+				// }
+			}
+			//
+
+			this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+		}
+
+		this.GeneralFunction();
 	}
 
 	ArizotInput(e: Event, product: Product2) {
@@ -5978,7 +5977,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.handleSortWhenEnter();
 		this.handleBuildConcentratedProductsList();
 		this.setupConcentratedProductsFormInteractivity();
-		this.setImageNameForConcentratedProducts();
+		// this.setImageNameForConcentratedProducts();
 
 		if (this._ss.CustomerInformation.HasSpecials === '1') {
 			await this.handleGetSpecials();
@@ -6012,15 +6011,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	markProductsWithClearerProperties() {
 		for (const product of this.AllProductsSearch) {
 			product.basePrice = product.NetPrice;
-		}
-	}
-
-	setImageNameForConcentratedProducts() {
-		if (this.allProductsMap.isEmpty()) return;
-		for (const product of this.AllProductsSearch) {
-			const prod = product as AllProducts;
-			if (prod.IsMainProduct !== 1) return;
-			prod.ItemPicName = this.allProductsMap[prod.ProductId].ItemPicName;
 		}
 	}
 
@@ -6513,70 +6503,36 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			const isArray = Array.isArray(sortValue);
 
-			if (this.AllProducts)
-				this.AllProducts.sort((a, b) => {
-					if (isArray) {
-						const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
-						// if not 0 - same sort, try to be more specific
-						return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
-					}
+			const sortCompare = (a, b) => {
+				if (isArray) {
+					const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
+					// if not 0 - same sort, try to be more specific
+					return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
+				}
 
-					// typescript doesn't understand the logic here for some reason (4.9.4)
-					//@ts-ignore
-					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
-				});
+				// typescript doesn't understand the logic here for some reason (4.9.4)
+				//@ts-ignore
+				return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
+			};
 
-			console.log('AllProducts', this.AllProducts);
+			if (this.AllProducts) {
+				this.AllProducts.sort(sortCompare);
+			}
 
-			if (this.AllProductsSearch)
-				this.AllProductsSearch.sort((a, b) => {
-					if (isArray) {
-						const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
-						return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
-					}
-
-					// typescript doesn't understand the logic here for some reason (4.9.4)
-					//@ts-ignore
-					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
-				});
+			if (this.AllProductsSearch) {
+				this.AllProductsSearch.sort(sortCompare);
+			}
 
 			if (this._ss.SpecPriceSs) {
-				this._ss.SpecPriceSs.sort((a, b) => {
-					if (isArray) {
-						const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
-						return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
-					}
-
-					// typescript doesn't understand the logic here for some reason (4.9.4)
-					//@ts-ignore
-					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
-				});
+				this._ss.SpecPriceSs.sort(sortCompare);
 			}
 
 			if (this.SaveSectionSearch) {
-				this.SaveSectionSearch.sort((a, b) => {
-					if (isArray) {
-						const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
-						return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
-					}
-
-					// typescript doesn't understand the logic here for some reason (4.9.4)
-					//@ts-ignore
-					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
-				});
+				this.SaveSectionSearch.sort(sortCompare);
 			}
 
 			if (this.SaveSectionSearchOnlySpecPricessOrderByDate) {
-				this.SaveSectionSearchOnlySpecPricessOrderByDate.sort((a, b) => {
-					if (isArray) {
-						const result = Intl.Collator('he-il', opt).compare(a[sortValue[0]], b[sortValue[0]]);
-						return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
-					}
-
-					// typescript doesn't understand the logic here for some reason (4.9.4)
-					//@ts-ignore
-					return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
-				});
+				this.SaveSectionSearchOnlySpecPricessOrderByDate.sort(sortCompare);
 			}
 		}
 	}
@@ -6829,6 +6785,56 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			},
 		});
+	}
+
+	incrementOrDecrementAllPopupProducts(mode: 'increment' | 'decrement', quantity: 'singles' | 'packs', concentratedProducts: ConcentratedProductsDisplay[]) {
+		for (const concentrate of concentratedProducts) {
+			if (mode === 'increment') {
+				if (quantity === 'singles') {
+					this.YehidotPlus(concentrate.product as Product2);
+				} else {
+					this.ArizotPlus(concentrate.product as Product2);
+				}
+			}
+			if (mode === 'decrement') {
+				if (quantity === 'singles') {
+					this.YehidotMinus(concentrate.product as Product2);
+				} else {
+					this.ArizotMinus(concentrate.product as Product2);
+				}
+			}
+		}
+	}
+
+	inputQuantityAllPopupProducts(event: Event, quantity: 'singles' | 'packs', concentratedProducts: ConcentratedProductsDisplay[]) {
+		const allOrderRecord: Record<string, { singles: boolean; packs: boolean }> = {};
+		if (this.AllOrder.length) {
+			for (const order of this.AllOrder) {
+				if (order.TeudaPackQuantity || order.TeudaQuantity) {
+					allOrderRecord[order.ProductId] = { packs: !!order.TeudaPackQuantity, singles: !!order.TeudaQuantity };
+				}
+			}
+		}
+		if (quantity === 'singles') {
+			if (isNaN(+this.concentratedProductsForm.controls.concentratedSingles.value)) {
+				this.concentratedProductsForm.controls.concentratedSingles.reset();
+				return;
+			}
+
+			for (const concentrate of concentratedProducts) {
+				if (!allOrderRecord[concentrate.product.ProductId]?.singles || this.concentratedProductsForm.controls.concentratedSingles.value === '0') {
+					this.YehidotInput(event, concentrate.product as Product2, true);
+				}
+			}
+			this.concentratedProductsForm.controls.concentratedSingles.reset();
+		}
+
+		if (quantity === 'packs') {
+			// TODO Implement packs method
+			// if (!allOrderRecord[concentrate.product.ProductId].singles){
+			// this.YehidotInput(event, concentrate.product as Product2, true);
+			// }
+		}
 	}
 
 	shouldStockPopupShow = false;

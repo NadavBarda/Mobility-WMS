@@ -17,7 +17,7 @@
 	}
 
 	&-popup {
-		--popup_filter_height: 178px;
+		--popup_filter_height: 204px;
 		top: var(--popup_filter_height);
 		height: calc(94vh - var(--popup_filter_height));
 	}
@@ -94,8 +94,9 @@
 		justify-content: space-between;
 		padding: 15px 20px;
 		&-popup {
-			height: 100px;
+			height: 126px;
 			overflow-x:scroll;
+			display:block;
 		}
 	}
 }

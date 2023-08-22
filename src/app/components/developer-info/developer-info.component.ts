@@ -144,7 +144,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 						default:
 							break;
 					}
-					console.log(err);
+					console.log(JSON.stringify(err));
 					alert(msg);
 				},
 				{ enableHighAccuracy: true, timeout: 10000 },
@@ -238,7 +238,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 				})
 				.catch(err => {
 					this.supportsVideo = false;
-					console.log(err);
+					console.log(JSON.stringify(err));
 					alert(err);
 				});
 		} else {
@@ -268,7 +268,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 				this.changeDetectorRef.markForCheck();
 			},
 			error => {
-				console.log(error);
+				console.log(JSON.stringify(error));
 				this.error = error;
 				this.changeDetectorRef.markForCheck();
 				alert(error.message);
@@ -312,6 +312,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 				this.video.play();
 			})
 			.catch(err => {
+				console.error(JSON.stringify(err));
 				alert(err);
 			});
 	}
