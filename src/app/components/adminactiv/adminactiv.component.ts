@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
@@ -35,7 +35,7 @@ type Active = {
 	styleUrls: ['./adminactiv.component.scss'],
 })
 export class AdminactivComponent extends BaseComponent implements OnInit {
-	constructor(public router: Router, public _fb: FormBuilder, private _util: UtilService, private _loading: LoadingService, public _device: DeviceInfoService) {
+	constructor(public router: Router, public _fb: FormBuilder, private _util: UtilService, private _loading: LoadingService, public _device: DeviceInfoService, private _acr: ActivatedRoute) {
 		super();
 	}
 
@@ -69,6 +69,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	selectedActive: Active | null = null;
 
 	windowWidth = innerWidth;
+
+	shouldFilterByClient = this._acr.snapshot.queryParams['clientid'];
 
 	radioControl = new FormControl<string>('basic');
 
@@ -216,6 +218,11 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 					if (this.isAdmin) {
 						this.handleGetAgents();
+					}
+
+					if (this.shouldFilterByClient) {
+						this.form.controls.Name.setValue(this.shouldFilterByClient);
+						this.NameReports();
 					}
 				},
 				error: () => {

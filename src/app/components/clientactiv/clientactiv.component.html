@@ -20,7 +20,8 @@
 			<div class="content">
 				<div class="shop-activity__products" *ngIf="showActivityProducts">
 					<div class="shop-activity__action">
-						<button class="shop-activity__action-button" (click)="showActivityProducts = !showActivityProducts">דיווח חדש</button>
+						<button class="shop-activity__action-button shop-activity__action-button_gray" (click)="handleNavigationToVisitsReport()">היסטוריית ביקורים</button>
+						<button class="shop-activity__action-button" (click)="newReport()">דיווח חדש</button>
 					</div>
 					<div class="shop-activity__item" *ngFor="let raa of ResAgentActivity">
 						<div class="shop-activity__item-row shop-activity__item-row_gray row">
@@ -86,6 +87,10 @@
 								<textarea class="shop-activity__item-textarea" placeholder="ספרו לנו עוד" formControlName="Report" maxlength="100"></textarea>
 							</div>
 							<div class="shop-activity__item-row row">
+								<div class="shop-activity__item-title">צרף תמונה:</div>
+								<input class="order-step__block-row-input" #imageInput [ngClass]="{ success: image }" type="file" accept="image/*" capture="camera" (change)="setImage($event)" />
+							</div>
+							<div class="shop-activity__item-row row">
 								<div class="shop-activity__item-title">סיכום ביקור:</div>
 								<select class="shop-activity__item-select" formControlName="Reason">
 									<option value="{{ r.rid }}" *ngFor="let r of Reasons">{{ r.rds }}</option>
@@ -117,7 +122,7 @@
 
 				<h3 class="product-detail-add__popup-title">ביקור נשלח בהצלחה</h3>
 
-				<h3 class="product-detail-add__popup-title">מספר ביקור:{{ this.NewCartBikor }}</h3>
+				<h3 class="product-detail-add__popup-title">מספר ביקור:{{ this.VisitID }}</h3>
 
 				<div class="auth__help-image image">
 					<img src="/assets/images/auth/plane-icon.gif" alt="photo" />

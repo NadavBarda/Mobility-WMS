@@ -50,6 +50,8 @@ export class SetCardStyleDirective implements OnInit {
 
 				if (isMainProduct) {
 					stylesobject.height = '170px';
+					// stylesobject.height = null;
+					// stylesobject.minHeight = '170px'
 				}
 			}
 

@@ -512,4 +512,8 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		this._alert.handleAlertLogic(MsgType.enterProductsFromHour.msgType);
 		this.router.navigate(['products']);
 	}
+
+	handleNavigationToVisitsReport() {
+		this.router.navigate(['activ'], { queryParams: { clientid: this.OneClientInfo.ClientId } });
+	}
 }
