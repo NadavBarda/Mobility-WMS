@@ -160,7 +160,8 @@ export class Clientactiv3Component implements OnInit {
 
 		localStorage.setItem('PendingBikor', JSON.stringify(this.PendingBikor));
 
-		this.router.navigate(['client-card']);
+		// this.router.navigate(['client-card']);
+		history.back();
 	}
 
 	public CloseSentReportPopOpen() {
@@ -170,7 +171,8 @@ export class Clientactiv3Component implements OnInit {
 
 		this.NewCartBikor;
 
-		this.router.navigate(['client-card']);
+		// this.router.navigate(['client-card']);
+		history.back();
 	}
 
 	public RemCheck;

@@ -1,5 +1,6 @@
 import { Directive, Input, ElementRef, OnInit } from '@angular/core';
 import { StoreService } from '../services/store.service';
+import { Properties } from 'csstype';
 
 @Directive({
 	selector: '[appSetCardStyle]',
@@ -8,7 +9,7 @@ export class SetCardStyleDirective implements OnInit {
 	@Input() type;
 	@Input() size;
 
-	constructor(private element: ElementRef, private _ss: StoreService) {}
+	constructor(private element: ElementRef<HTMLDivElement>, private _ss: StoreService) {}
 
 	ngOnInit() {
 		// Customer 10123.1
@@ -19,79 +20,79 @@ export class SetCardStyleDirective implements OnInit {
 
 		const el: HTMLDivElement = this.element.nativeElement;
 
-		const obj = {};
+		const stylesobject: Properties = {};
+		const isMainProduct = this.element.nativeElement.classList.contains('IsMainProduct');
 
 		if (this.size === 'small') {
 			if (this.type === 'image') {
-				obj['max-width'] = areAllDetailsHidden ? '200px' : null;
-				obj['max-height'] = areAllDetailsHidden ? '200px' : null;
-				obj['height'] = areAllDetailsHidden ? null : '100px';
-				obj['margin'] = 'auto';
-				obj['display'] = 'flex';
-				obj['justify-content'] = 'center';
+				stylesobject.maxHeight = areAllDetailsHidden ? '200px' : null;
+				stylesobject.maxHeight = areAllDetailsHidden ? '200px' : null;
+				stylesobject.height = areAllDetailsHidden ? null : '100px';
+				stylesobject.margin = 'auto';
+				stylesobject.display = 'flex';
+				stylesobject.justifyContent = 'center';
 
 				if (this._ss.CustomerInformation.ShowProduct === '1') {
-					obj['height'] = '80%';
+					stylesobject.height = '80%';
 				}
 
 				if (this._ss.CustomerInformation.ShowProduct === '8') {
-					obj['height'] = '65px';
+					stylesobject.height = '65px';
 				}
 
 				if (this._ss.CustomerInformation.ShowProduct === '9' || this._ss.CustomerInformation.ShowProduct === '10') {
-					obj['height'] = '45px';
+					stylesobject.height = '45px';
 				}
 
-				if (this._ss.CustomerInformation.ShowProduct === '11') {
-					obj['height'] = '140px';
+				if (this._ss.CustomerInformation.ShowProduct === '11' ) {
+					stylesobject.height = '140px';
+				}
+
+				if (isMainProduct) {
+					stylesobject.height = '170px';
 				}
 			}
 
 			if (this.type === 'info') {
-				obj['top'] = areAllDetailsHidden ? '30px' : '10px';
-				obj['display'] = areAllDetailsHidden ? 'flex' : null;
-				obj['flex-direction'] = areAllDetailsHidden ? 'column' : null;
-				obj['width'] = areAllDetailsHidden ? null : '99%';
-				obj['align-items'] = obj['justify-content'] = areAllDetailsHidden ? 'center' : null;
-				obj['margin'] = areAllDetailsHidden ? null : 'auto';
-				obj['position'] = 'relative';
+				stylesobject.top = areAllDetailsHidden ? '30px' : '10px';
+				stylesobject.display = areAllDetailsHidden ? 'flex' : null;
+				stylesobject.flexDirection = areAllDetailsHidden ? 'column' : null;
+				stylesobject.width = areAllDetailsHidden ? null : '99%';
+				stylesobject.alignItems = stylesobject.justifyContent = areAllDetailsHidden ? 'center' : null;
+				stylesobject.margin = areAllDetailsHidden ? null : 'auto';
+				stylesobject.position = 'relative';
 			}
 		}
 
 		if (!this.type && this.size === 'med') {
-			obj['max-width'] = areAllDetailsHidden ? '300px' : null;
-			(obj['max-height'] = areAllDetailsHidden ? '300px' : null), (obj['height'] = areAllDetailsHidden ? null : '150px');
-			obj['margin'] = 'auto';
-			obj['display'] = 'flex';
-			obj['justify-content'] = 'center';
+			stylesobject.maxWidth = areAllDetailsHidden ? '300px' : null;
+			stylesobject.maxHeight = areAllDetailsHidden ? '300px' : null;
+			stylesobject.height = areAllDetailsHidden ? null : '150px';
+			stylesobject.margin = 'auto';
+			stylesobject.display = 'flex';
+			stylesobject.justifyContent = 'center';
 
 			if (this._ss.CustomerInformation.ShowProduct === '2' || this._ss.CustomerInformation.ShowProduct === '3') {
-				obj['height'] = '200px';
+				stylesobject.height = '200px';
 			}
 
 			if (this._ss.CustomerInformation.ShowProduct === '5') {
-				obj['height'] = '215px';
+				stylesobject.height = '215px';
 			}
 
-			if (this._ss.CustomerInformation.SeeBarcode === '1' && this._ss.CustomerInformation.SeeProductId === '1' && this._ss.CustomerInformation.SeeProductName !== '1') {
-				obj['height'] = '250px';
+			if ((this._ss.CustomerInformation.SeeBarcode === '1' && this._ss.CustomerInformation.SeeProductId === '1' && this._ss.CustomerInformation.SeeProductName !== '1') || isMainProduct) {
+				stylesobject.height = '250px';
 
 				if (this._ss.CustomerInformation.ShowProduct === '4') {
-					obj['height'] = '300px';
+					stylesobject.height = '300px';
 				}
 			}
 		}
 
 		if (el && el instanceof HTMLDivElement) {
-			for (const key in obj) {
-				if (Object.prototype.hasOwnProperty.call(obj, key)) {
-					const i = key.search('-');
-					let keyTemp;
-					if (i > -1) {
-						keyTemp = key.slice(0, i) + key.slice(i, i + 1).toUpperCase() + key.slice(i + 1);
-					}
-
-					el.style[keyTemp || key] = obj[key];
+			for (const key in stylesobject) {
+				if (Object.prototype.hasOwnProperty.call(stylesobject, key)) {
+					el.style[key] = stylesobject[key];
 				}
 			}
 		}

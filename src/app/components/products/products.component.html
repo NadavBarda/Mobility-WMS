@@ -2330,6 +2330,7 @@
 									class="order-product__item-info-count-image image"
 									(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
 									appSetCardStyle
+									[ngClass]="{'IsMainProduct':product.IsMainProduct === 1}"
 									size="med"
 								>
 									<img
@@ -2380,7 +2381,8 @@
 										_ss.CustomerInformation?.ShowProduct !== '2' &&
 										_ss.CustomerInformation?.ShowProduct !== '3' &&
 										SeeBarcode !== '5' &&
-										!isB2BLeasing
+										!isB2BLeasing &&
+										product.IsMainProduct !== 1
 									"
 								>
 									<div class="order-product__item-count" *ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263'">
@@ -2740,6 +2742,7 @@
 									*ngIf="SeeImages === 0"
 									class="order-product__item-info-count-image image"
 									(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
+									[ngClass]="{'IsMainProduct':product.IsMainProduct === 1}"
 									appSetCardStyle
 									size="small"
 									type="image"
@@ -2982,6 +2985,7 @@
 									*ngIf="SeeImages === 0"
 									class="order-product__item-info-count-image image"
 									(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
+									[ngClass]="{IsMainProduct :product.IsMainProduct === 1}"
 									appSetCardStyle
 									size="small"
 									type="image"

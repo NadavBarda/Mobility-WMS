@@ -252,6 +252,18 @@
 			background-color: #e8e8e8;
 			background-image: url('/assets/images/shop-return/basket-refresh.svg');
 		}
+
+		&_bikur{
+			background-size: contain;
+			&-out{
+				background-color: rgb(250, 106, 106);
+				background-image: url('/assets/images/bikur-out.svg');
+			}
+			&-in{
+				background-color: #5dacff;
+				background-image: url('/assets/images/bikur-in.svg');
+			}
+		}
 	}
 
 	&-info {
