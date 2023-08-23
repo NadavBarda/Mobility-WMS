@@ -195,6 +195,10 @@ export interface AllClients {
 	CustEmail?: string;
 	CustMobile?: string;
 	AddObligo?: number;
+	Failed?: boolean;
+	Azmana?: string;
+	Ahzara?: string;
+	Azaha?: string;
 }
 
 export interface ProductGroups {

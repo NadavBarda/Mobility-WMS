@@ -153,6 +153,12 @@
 							</div>
 							<div class="shop__card-chat" (click)="openSelect(i)" *ngIf="ac.Hearot && ac.Hearot.trim().length"></div>
 							<div class="shop__card-block">
+								<div
+									class="shop__card-basket shop__card-basket_bikur"
+									(click)="handleBikurShortcutNavigate(ac)"
+									[ngClass]="{ 'shop__card-basket_bikur-in': ac.Knisa === 'false', 'shop__card-basket_bikur-out': true }"
+									*ngIf="hasBikurIcon"
+								></div>
 								<div class="shop__card-basket shop__card-basket_refresh" *ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1" (click)="MoveToProductsAhzara(ac)"></div>
 								<div class="shop__card-info">
 									<div class="shop__card-info-block" *ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1'; else elseBlock" (click)="MoveToDailyReport()">

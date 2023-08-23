@@ -12,6 +12,7 @@ import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { TextService } from 'src/app/services/text.service';
+import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -48,7 +49,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		CitySearch: ['', Validators.required],
 		MaslulDate: ['', Validators.required],
 	});
-	AllClients = [];
+	AllClients: AllClients[] = [];
 	AllClientsSearch;
 
 	DocsType = [
@@ -178,6 +179,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation.BlockClientTeudaSend === '1';
 
 	showingOnlyMaslul = false;
+
+	//template
+	hasBikurIcon = this._ss.CustomerInformation.ShowVisitInClientsPage === '1';
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
@@ -3099,6 +3103,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this._ss.ItemExtra = [...itemExtraObject['itemExtra1Set']];
 		console.log(this._ss.itemExtraObject);
+	}
+
+	handleBikurShortcutNavigate(client: AllClients) {
+		this._ss.OneClientInfo = client;
+
+		if (this._ss.CustomerInformation.CustChange1 === '1') {
+			this.router.navigate(['client-activ2']);
+		} else if (this._ss.CustomerInformation.CustChange1 === '2') {
+			this.router.navigate(['client-activ3']);
+		} else {
+			this.router.navigate(['client-activ']);
+		}
 	}
 
 	handleCheckingTeudotAlreadySentButFailed() {

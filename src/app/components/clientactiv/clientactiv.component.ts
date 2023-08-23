@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -11,7 +11,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 export class ClientactivComponent implements OnInit {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
-	form = this._fb.group({
+	form = this._fb.nonNullable.group({
 		Report: ['', Validators.required],
 		Reason: ['', Validators.required],
 		Status: ['', Validators.required],
@@ -34,10 +34,26 @@ export class ClientactivComponent implements OnInit {
 
 	public Loading = false;
 
+	canAttachPicture = false;
+
+	VisitID = '';
+	image: File | null = null;
+
+	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
+
 	//==========================================================================================================================================================>
 	//==========================================================================================================================================================>
 
 	ngOnInit(): void {
+		if (!this._ss.OneClientInfo?.ClientId) {
+			history.back();
+			return;
+		}
+
+		if (this._ss.CustomerInformation?.VisitsTakePicture === '1') {
+			this.canAttachPicture = true;
+		}
+
 		this._ss.GetAllReportsAgent().subscribe(res => {
 			this.ResAgentActivity = res;
 			this.ResAgentActivity = this.ResAgentActivity.recordset;
@@ -60,9 +76,7 @@ export class ClientactivComponent implements OnInit {
 	public CloseSentReportPopOpen() {
 		this.ConfirmSentReport = false;
 
-		this.form.reset();
-
-		this.NewCartBikor;
+		this.clearAllState();
 	}
 
 	public RemCheck;
@@ -72,6 +86,11 @@ export class ClientactivComponent implements OnInit {
 	public ConfirmBikor() {
 		if (this._ss.CustomerInformation?.BikorMustIncludeReason === '1' && !this.form.controls.Reason.value?.length) {
 			alert('חייב לבחור סיכום ביקור');
+			return;
+		}
+
+		if (this.imageInput.nativeElement.classList.contains('uploading')) {
+			alert('אנא המתינו לסיום העלאת תמונה');
 			return;
 		}
 
@@ -101,20 +120,14 @@ export class ClientactivComponent implements OnInit {
 			alert('חייב להכניס פירוט אי מכירה');
 			this.Loading = false;
 		} else {
-			let intDate = +new Date();
-
-			this.NewCartBikor = JSON.stringify(intDate);
-
-			this.NewCartBikor = this.NewCartBikor + '000' + this._ss.AgentIdConnected;
-
 			setTimeout(() => {
 				this._ss
 					.BikorConfirm({
-						VisitID: this.NewCartBikor,
+						VisitID: this.VisitID,
 						ClientID: this._ss.OneClientInfo.ClientId,
 						ResonID: this.form.controls['Reason'].value,
 						Remark: this.StatusRemark,
-						PicName: '0',
+						PicName: this.image?.name || '0',
 						company: this._ss.OneClientInfo.company,
 						Latitude: '0',
 						Longitude: '0',
@@ -140,7 +153,68 @@ export class ClientactivComponent implements OnInit {
 		}
 	}
 
+	clearAllState() {
+		this.form.reset();
+		this.refreshVisitID();
+		this.image = null;
+		this.imageInput.nativeElement.value = null;
+	}
+
+	newReport() {
+		this.refreshVisitID();
+		this.showActivityProducts = false;
+	}
+
+	async setImage(event) {
+		const input = event.target as HTMLInputElement;
+		input.classList.remove('error');
+		input.classList.add('uploading');
+
+		if (!event.target?.files?.length) {
+			input.classList.remove('uploading', 'success');
+			return;
+		}
+		const file = new File(event.target.files, `${this.VisitID}.jpg`, { type: event.target.files[0].type });
+		console.log('await');
+		const bool = await this.handleFileUpload(file);
+		console.log('bool', bool);
+		if (bool) {
+			this.image = file;
+		} else {
+			input.classList.add('error');
+		}
+
+		input.classList.remove('uploading');
+	}
+
+	async handleFileUpload(file: File) {
+		const fd = new FormData();
+
+		fd.append(file.name, file);
+
+		try {
+			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/new-image/visits`, {
+				method: 'POST',
+				body: fd,
+			});
+
+			const data = await res.json();
+			return true;
+		} catch (error) {
+			console.log(error);
+			return false;
+		}
+	}
+
 	showHideLogoutPopup(value: boolean): void {
 		this.showLogoutPopup = value;
+	}
+
+	refreshVisitID() {
+		this.VisitID = `${JSON.stringify(new Date().getTime())}000${this._ss.AgentIdConnected}`;
+	}
+
+	handleNavigationToVisitsReport() {
+		this.router.navigate(['activ'], { queryParams: { clientid: this._ss.OneClientInfo.ClientId } });
 	}
 }
