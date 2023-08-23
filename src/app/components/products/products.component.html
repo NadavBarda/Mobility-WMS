@@ -1689,8 +1689,8 @@
 									<ng-container *ngSwitchCase="false"> {{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }} </ng-container>
 								</div>
 							</h2>
-							<div class="order-product__item-block"*ngIf="product.IsMainProduct !== 1">
-								<div class="order-product__item-info" >
+							<div class="order-product__item-block" *ngIf="product.IsMainProduct !== 1">
+								<div class="order-product__item-info">
 									<div
 										class="order-product__item-info-wrapper"
 										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
@@ -2023,9 +2023,7 @@
 								<div class="order-product__item-info">
 									<div
 										class="order-product__item-info-wrapper"
-										*ngIf="
-											 _ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing
-										"
+										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
 									>
 										<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6'">ברקוד:</div>
 										<div class="order-product__item-info-number" *ngIf="SeeBarcode !== '2'">
@@ -2906,7 +2904,8 @@
 						</div>
 					</div>
 				</cdk-virtual-scroll-viewport>
-
+				
+				<!-- 402 is the right number for device emulator scroll on pc -->
 				<cdk-virtual-scroll-viewport
 					itemSize="{{ 402 }}"
 					class="example-viewport"
