@@ -1,0 +1,33 @@
+import { Pipe, PipeTransform } from '@angular/core';
+
+// const LOCALE = navigator.languages ? navigator.languages[0] : navigator.language || (navigator as any).userLanguage;
+const LOCALE = 'he-IL';
+
+type Formats = 'short' | 'medium' | 'shortDate' | 'mediumTime';
+
+const predefinedFormats: Record<Formats, Intl.DateTimeFormatOptions> = {
+	short: {
+		timeStyle: 'short',
+		dateStyle: 'short',
+	},
+	medium: {
+		timeStyle: 'medium',
+		dateStyle: 'medium',
+	},
+	shortDate: {
+		dateStyle: 'short',
+	},
+	mediumTime: {
+		timeStyle: 'medium',
+	},
+};
+
+@Pipe({
+	name: 'appDate',
+	// standalone: true,
+})
+export class DatePipe implements PipeTransform {
+	transform(value: Parameters<Intl.DateTimeFormat['format']>[0], format: Formats = 'short') {
+		return new Intl.DateTimeFormat(LOCALE, predefinedFormats[format]).format(value);
+	}
+}

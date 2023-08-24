@@ -128,6 +128,8 @@ import { ExcelButtonComponent } from './components/excel-button/excel-button.com
 import { PlannedVsUnplannedComponent } from './components/planned-vs-unplanned/planned-vs-unplanned.component';
 import { VisitStatusTextPipe } from './Pipes/visit-status-text.pipe';
 import { AreQuantitiesDifferentPipe } from './Pipes/are-quantities-different.pipe';
+import { GetTextColorDirective } from './Directives/get-text-color.directive';
+import { DatePipe } from './Pipes/date.pipe';
 
 @NgModule({
 	declarations: [
@@ -242,6 +244,8 @@ import { AreQuantitiesDifferentPipe } from './Pipes/are-quantities-different.pip
 		PlannedVsUnplannedComponent,
 		VisitStatusTextPipe,
   AreQuantitiesDifferentPipe,
+  GetTextColorDirective,
+  DatePipe,
 	],
 	imports: [
 		BrowserModule,

@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 
 @Component({
@@ -8,14 +8,14 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 	templateUrl: './clientactiv2.component.html',
 	styleUrls: ['./clientactiv2.component.scss'],
 })
-export class Clientactiv2Component implements OnInit {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+export class Clientactiv2Component implements OnInit, OnDestroy {
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _acr: ActivatedRoute) {}
 
 	public form = this._fb.group({
-		Report: ['', Validators.required],
-		Reason: ['', Validators.required],
-		reasonVisit: ['', Validators.required],
-		Status: ['', Validators.required],
+		Report: [<string | null>'', Validators.required],
+		Reason: [<string | null>'', Validators.required],
+		reasonVisit: [<string | null>'', Validators.required],
+		Status: [<string | null>'', Validators.required],
 	});
 	showActivityProducts = true;
 	showLogoutPopup = false;
@@ -51,59 +51,72 @@ export class Clientactiv2Component implements OnInit {
 	ngOnInit(): void {
 		if (this._ss.OneClientInfo === null) {
 			this.router.navigate(['clients']);
-		} else {
-			if (localStorage.getItem('knisa' + this._ss.OneClientInfo.ClientId) !== null) {
-				this.ShowExit = true;
+			return;
+		}
 
-				this.KnisaTime = localStorage.getItem('knisa' + this._ss.OneClientInfo.ClientId);
+		if (this._acr.snapshot.queryParams['exit']) {
+			this.showActivityProducts = false;
+		}
 
-				this.KnisaTime = JSON.parse(this.KnisaTime);
-			}
+		if (localStorage.getItem('knisa' + this._ss.OneClientInfo.ClientId) !== null) {
+			this.ShowExit = true;
 
-			this.PendingBikor = [];
-			if (localStorage.getItem('PendingBikor') !== null) {
-				this.PendingBikor = localStorage.getItem('PendingBikor');
-				this.PendingBikor = JSON.parse(this.PendingBikor);
-			}
+			this.KnisaTime = localStorage.getItem('knisa' + this._ss.OneClientInfo.ClientId);
 
-			this.FinishBikor = [];
-			if (localStorage.getItem('FinishBikor') !== null) {
-				this.FinishBikor = localStorage.getItem('FinishBikor');
-				this.FinishBikor = JSON.parse(this.FinishBikor);
-			}
+			this.KnisaTime = JSON.parse(this.KnisaTime);
+		}
 
-			this._ss.GetAllReportsAgentnew().subscribe(res => {
-				this.ResAgentActivity = res;
-				this.ResAgentActivity = this.ResAgentActivity.recordset;
+		this.PendingBikor = [];
+		if (localStorage.getItem('PendingBikor') !== null) {
+			this.PendingBikor = localStorage.getItem('PendingBikor');
+			this.PendingBikor = JSON.parse(this.PendingBikor);
+		}
 
-				for (const resAct in this.ResAgentActivity) {
-					if (this.ResAgentActivity[resAct].DATAString) {
-						this.ResAgentActivity[resAct] = { ...this.ResAgentActivity[resAct], ...JSON.parse(this.ResAgentActivity[resAct].DATAString) };
-					}
+		this.FinishBikor = [];
+		if (localStorage.getItem('FinishBikor') !== null) {
+			this.FinishBikor = localStorage.getItem('FinishBikor');
+			this.FinishBikor = JSON.parse(this.FinishBikor);
+		}
+
+		this._ss.GetAllReportsAgentnew().subscribe(res => {
+			this.ResAgentActivity = res;
+			this.ResAgentActivity = this.ResAgentActivity.recordset;
+
+			for (const resAct in this.ResAgentActivity) {
+				if (this.ResAgentActivity[resAct].DATAString) {
+					this.ResAgentActivity[resAct] = { ...this.ResAgentActivity[resAct], ...JSON.parse(this.ResAgentActivity[resAct].DATAString) };
 				}
+			}
 
-				console.log(this.ResAgentActivity);
+			console.log(this.ResAgentActivity);
 
-				this._ss.GetAllReportsAgentReasons().subscribe((res: any) => {
-					this.Reasons = res;
-					this.Reasons = this.Reasons.recordset;
+			this._ss.GetAllReportsAgentReasons().subscribe((res: any) => {
+				this.Reasons = res;
+				this.Reasons = this.Reasons.recordset;
 
-					if (this.Reasons.some(r => [2, 3].includes(r.rem))) {
-						this.Reasons = res.recordset.filter(r => [0, 1].includes(r.rem));
-						this.reasonsForVisit = res.recordset.filter(r => [2, 3].includes(r.rem));
+				if (this.Reasons.some(r => [2, 3].includes(r.rem))) {
+					this.Reasons = res.recordset.filter(r => [0, 1].includes(r.rem));
+					this.reasonsForVisit = res.recordset.filter(r => [2, 3].includes(r.rem));
 
-						for (const key in this.reasonsForVisit) {
-							const element = this.reasonsForVisit[key];
+					for (const key in this.reasonsForVisit) {
+						const element = this.reasonsForVisit[key];
 
-							const visits = this.ResAgentActivity.filter(r => r.ResonVisitID);
+						const visits = this.ResAgentActivity.filter(r => r.ResonVisitID);
 
-							for (const visit of visits) {
-								visit.ResonVisitIDText = element.rds;
-							}
+						for (const visit of visits) {
+							visit.ResonVisitIDText = element.rds;
 						}
 					}
-				});
+				}
 			});
+		});
+	}
+
+	ngOnDestroy(): void {
+		if (this._acr.snapshot.queryParams['exit']) {
+			const clientid = this._ss.OneClientInfo.ClientId;
+			localStorage.removeItem('knisa' + clientid);
+			localStorage.removeItem('PendingBikor');
 		}
 	}
 

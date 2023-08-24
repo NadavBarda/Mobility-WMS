@@ -1815,6 +1815,11 @@
 		// styles for big item
 		&_big {
 			.order-product__item {
+				height:507px;
+
+				&.opened{
+					height:778px;
+				}
 				&-image,
 				&-title,
 				&-block {

@@ -37,7 +37,7 @@
 							</div>
 							<div class="shop-activity__item-col">
 								<div class="shop-activity__item-title">שעת ביקור:</div>
-								<div class="shop-activity__item-text">{{ raa.CreateDate | date : 'HH:MM:SS' : 'GMT' }}</div>
+								<div class="shop-activity__item-text">{{ raa.CreateDate | date : 'HH:MM:ss' : 'GMT' }}</div>
 							</div>
 
 							<div class="shop-activity__item-col">
@@ -75,7 +75,7 @@
 								</div>
 								<div class="shop-activity__item-col">
 									<div class="shop-activity__item-title">שעת כניסה:</div>
-									<div class="shop-activity__item-text">{{ this.KnisaTime | date : 'mediumTime' }}</div>
+									<div class="shop-activity__item-text">{{ this.knisaTimeParsed | appDate : 'mediumTime' }}</div>
 								</div>
 							</div>
 							<!-- <div class="shop-activity__item-row row">

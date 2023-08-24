@@ -86,7 +86,7 @@
 								<div class="shop-activity__item-title">פירוט:</div>
 								<textarea class="shop-activity__item-textarea" placeholder="ספרו לנו עוד" formControlName="Report" maxlength="100"></textarea>
 							</div>
-							<div class="shop-activity__item-row row">
+							<div class="shop-activity__item-row row" *ngIf="canAttachPicture && (isNotWebview$ | async)">
 								<div class="shop-activity__item-title">צרף תמונה:</div>
 								<input class="order-step__block-row-input" #imageInput [ngClass]="{ success: image }" type="file" accept="image/*" capture="camera" (change)="setImage($event)" />
 							</div>
