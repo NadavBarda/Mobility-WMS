@@ -5,11 +5,11 @@ import { StoreService } from '../services/store.service';
 	selector: '[appGetBackground]',
 })
 export class GetBackgroundDirective implements OnChanges {
-	@Input() CC: string | undefined;
-	@Input() Azmana: boolean | string | undefined;
-	@Input() Ahzara: boolean | string | undefined;
-	@Input() Azaha: boolean | string | undefined;
-	@Input() Stock: number | string | undefined;
+	@Input() CC?: string;
+	@Input() Azmana?: boolean | string;
+	@Input() Ahzara?: boolean | string;
+	@Input() Azaha?: boolean | string;
+	@Input() Stock?: number | string;
 
 	constructor(private element: ElementRef, private _ss: StoreService) {}
 
@@ -45,11 +45,11 @@ export class GetBackgroundDirective implements OnChanges {
 			}
 
 			if (!this.Azmana && this.Ahzara) {
-				color = 'red';
+				color = 'var(--invalid-color)';
 			}
 
 			if (!this.Azmana && !this.Ahzara && this.Azaha) {
-				color = 'red';
+				color = 'var(--invalid-color)';
 			}
 
 			el.style.background = color;
@@ -79,9 +79,3 @@ export class GetBackgroundDirective implements OnChanges {
 		}
 	}
 }
-
-//                 <div class="order-product__item-count-info" style="background-color: yellow;"
-// *ngIf="product.Stock < 100 && product.Stock > 0 ">!</div>
-// <div class="order-product__item-count-info" style="background-color: #38D88B;"
-//   *ngIf="product.Stock > 100">!</div>
-// <div class="order-product__item-count-info" *ngIf="product.Stock <= 0">!</div>

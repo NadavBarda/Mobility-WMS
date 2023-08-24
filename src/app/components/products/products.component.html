@@ -1926,7 +1926,7 @@
 				</cdk-virtual-scroll-viewport>
 
 				<cdk-virtual-scroll-viewport
-					[itemSize]="_ss.CustomerInformation.SeeProductName !== '1' ? 644 : 604"
+					[itemSize]="_ss.CustomerInformation.SeeProductName !== '1' ? 630 : 604"
 					class="example-viewport"
 					*ngIf="productType === viewTypes.Big && windowWidth >= 768"
 					[style]="filterSortActive ? 'top:301px' : ''"
@@ -1935,7 +1935,7 @@
 						<div
 							class="order-product__item"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
-							[ngClass]="{ 'main-background secondary-color': isAlternativeColors }"
+							[ngClass]="{ 'main-background secondary-color': isAlternativeColors, opened: product.present.showContent }"
 							style="touch-action: manipulation"
 							id="Product{{ product.ProductId }}"
 						>
@@ -2904,7 +2904,7 @@
 						</div>
 					</div>
 				</cdk-virtual-scroll-viewport>
-				
+
 				<!-- 402 is the right number for device emulator scroll on pc -->
 				<cdk-virtual-scroll-viewport
 					itemSize="{{ 402 }}"
@@ -2976,6 +2976,7 @@
 									appSetCardStyle
 									size="small"
 									type="image"
+									over768="true"
 								>
 									<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
 								</div>
@@ -4004,23 +4005,23 @@
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
-							<div
-								class="order-product__remarks"
-								*ngIf="product.RE && _ss.CustomerInformation.CustNotes1 !== '1' && SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'"
-								#tooltip="matTooltip"
-								[matTooltip]="product.RE"
-								(click)="tooltip.toggle()"
-								dir="rtl"
-							>
-								{{ product.RE }}
-							</div>
-
-							<div
-								*ngIf="_ss.CustomerInformation.CustNotes1 === '1' && SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'"
-								style="width: 99%; margin: auto; text-align: center"
-							>
-								{{ product.RE }}
-							</div>
+							<ng-container *ngIf="product.RE && SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'">
+								<div
+									class="order-product__remarks"
+									*ngIf="_ss.CustomerInformation.CustNotes1 !== '1'; else custNotes1Block"
+									#tooltip="matTooltip"
+									[matTooltip]="product.RE"
+									(click)="tooltip.toggle()"
+									dir="rtl"
+								>
+									{{ product.RE }}
+								</div>
+								<ng-template #custNotes1Block>
+									<div style="width: 99%; margin: auto; text-align: center">
+										{{ product.RE }}
+									</div>
+								</ng-template>
+							</ng-container>
 							<h2 class="order-product__item-title" [ngStyle]="{ margin: _ss.CustomerInformation.HasSpecials === '1' ? '28px 0 0 0' : null }">
 								{{ product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? maxProductName : 90) }}
 								<div
@@ -4038,12 +4039,9 @@
 								</div>
 							</h2>
 
-							<div class="order-product__item-block">
+							<div class="order-product__item-block" *ngIf="product.IsMainProduct !== 1">
 								<div class="order-product__item-info">
-									<div
-										class="order-product__item-info-wrapper"
-										*ngIf="product.IsMainProduct !== 1 && _ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing"
-									>
+									<div class="order-product__item-info-wrapper" *ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing">
 										<div class="order-product__item-info-title" style="font-size: 18px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
 											{{ SeeBarcode === '2' ? product.RE.split(':')[0] + ': ' : SeeBarcode !== '6' ? 'ברקוד:' : '' }}
 										</div>
@@ -4067,7 +4065,7 @@
 								<div
 									class="order-product__item-info-count order-product__item-info-count_center bigger-font"
 									(click)="openSelectMlay(i)"
-									*ngIf="product.IsMainProduct !== 1 && (product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[i] : Admin)"
+									*ngIf="product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[i] : Admin"
 								>
 									<div class="order-product__item-count">
 										<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? product.Stock / product.ItemPack : product.Stock">!</div>
@@ -4077,7 +4075,7 @@
 								<div
 									class="order-product__item-info-count order-product__item-info-count_center bigger-font"
 									(click)="openSelectMlay(i)"
-									*ngIf="product.IsMainProduct !== 1 && (product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin)"
+									*ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin"
 								>
 									<div class="order-product__item-count">
 										<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? product.Stock / product.ItemPack : product.Stock">!</div>
@@ -4091,7 +4089,7 @@
 								<div
 									class="order-product__item-info-count order-product__item-info-count_center bigger-font"
 									(click)="openMlayPopup(product)"
-									*ngIf="product.IsMainProduct !== 1 && (product.BS | shouldStockShow : 'productBrowser' : false : Admin)"
+									*ngIf="product.BS | shouldStockShow : 'productBrowser' : false : Admin"
 								>
 									<div class="order-product__item-count">
 										<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? product.Stock / product.ItemPack : product.Stock">!</div>
@@ -4125,7 +4123,7 @@
 							</div>
 							<div
 								class="order-product__item-block order-product__item-block_center"
-								[ngClass]="{ 'justify-evenly': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 }"
+								[ngClass]="{ 'justify-evenly': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88, height100: product.IsMainProduct === 1 }"
 							>
 								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot === true">
 									<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">{{ _text.packQuantityText }}</h3>
@@ -4152,20 +4150,29 @@
 									</div>
 								</div>
 
-								<div class="order-product__item-info-count order-product__item-info-count_image" (click)="picname = product.ItemPicName; MoveToProductCard(product, 0)">
-									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="height: 100px; width: 100px; margin: auto; display: flex; justify-content: center">
+								<div
+									class="order-product__item-info-count order-product__item-info-count_image"
+									[ngStyle]="{ width: product.IsMainProduct !== 1 ? null : '33%' }"
+									(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
+								>
+									<div
+										class="order-product__item-info-count-image image"
+										style="margin: auto; display: flex; justify-content: center"
+										[ngStyle]="{
+											'height.px': product.IsMainProduct !== 1 ? 100 : null,
+											'width.px': product.IsMainProduct !== 1 ? 100 : null,
+											'max-width': product.IsMainProduct !== 1 ? null : 'unset'
+										}"
+									>
 										<img
-											src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
+											[src]="SeeImages === 1 ? '/assets/images/logo.svg' : CustImageDomain + '/' + (product | getImageNameFrom | encodeURI) + '.jpg'"
 											crossorigin
 											class="ItemPic"
 											appFallbackSrc
 											alt="photo"
-											style="height: 100%; object-fit: contain; margin: auto"
+											style="margin: auto"
+											[ngStyle]="{ margin: product.IsMainProduct !== 1 ? 'auto' : 0, 'max-height': product.IsMainProduct !== 1 ? null : '170px' }"
 										/>
-									</div>
-
-									<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" style="height: 100px; width: 100px; margin: auto; display: flex; justify-content: center">
-										<img src="/assets/images/logo.svg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
 									</div>
 								</div>
 

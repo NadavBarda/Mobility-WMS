@@ -176,12 +176,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	canSeePrices = true;
 
-	blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation.BlockClientTeudaSend === '1';
+	readonly blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation.BlockClientTeudaSend === '1';
 
 	showingOnlyMaslul = false;
 
+	readonly hasVisitsNoSale = this._ss.CustomerInformation.VisitsHasNoSaleOption === '1' && (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.CustChange1 === '2');
+
 	//template
-	hasBikurIcon = this._ss.CustomerInformation.ShowVisitInClientsPage === '1';
+	readonly hasBikurIcon = this._ss.CustomerInformation.ShowVisitInClientsPage === '1';
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
@@ -3105,13 +3107,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		console.log(this._ss.itemExtraObject);
 	}
 
-	handleBikurShortcutNavigate(client: AllClients) {
+	handleBikurShortcutNavigate(client: AllClients, openOnExit = false) {
 		this._ss.OneClientInfo = client;
 
 		if (this._ss.CustomerInformation.CustChange1 === '1') {
-			this.router.navigate(['client-activ2']);
+			this.router.navigate(['client-activ2'], { queryParams: { exit: openOnExit ? true : null } });
 		} else if (this._ss.CustomerInformation.CustChange1 === '2') {
-			this.router.navigate(['client-activ3']);
+			this.router.navigate(['client-activ3'], { queryParams: { exit: openOnExit ? true : null } });
 		} else {
 			this.router.navigate(['client-activ']);
 		}
@@ -3617,6 +3619,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				window.location.reload();
 			}, 300);
 		}
+	}
+
+	createNoSaleReportAndNavigateToClientActiv() {
+		const date = new Date();
+		const clientid = this._ss.OneClientInfo.ClientId;
+		localStorage.setItem('knisa' + clientid, JSON.stringify(date));
+		localStorage.setItem('PendingBikor', JSON.stringify({ Knisa: clientid }));
+
+		this.handleBikurShortcutNavigate(this._ss.OneClientInfo, true);
 	}
 
 	TODOS() {

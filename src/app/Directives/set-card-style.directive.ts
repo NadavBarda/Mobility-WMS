@@ -8,6 +8,7 @@ import { Properties } from 'csstype';
 export class SetCardStyleDirective implements OnInit {
 	@Input() type;
 	@Input() size;
+	@Input() over768;
 
 	constructor(private element: ElementRef<HTMLDivElement>, private _ss: StoreService) {}
 
@@ -44,12 +45,15 @@ export class SetCardStyleDirective implements OnInit {
 					stylesobject.height = '45px';
 				}
 
-				if (this._ss.CustomerInformation.ShowProduct === '11' ) {
+				if (this._ss.CustomerInformation.ShowProduct === '11') {
 					stylesobject.height = '140px';
 				}
 
 				if (isMainProduct) {
-					stylesobject.height = '170px';
+					stylesobject.height = '210px';
+					if (this.over768) {
+						stylesobject.height = '170px';
+					}
 					// stylesobject.height = null;
 					// stylesobject.minHeight = '170px'
 				}

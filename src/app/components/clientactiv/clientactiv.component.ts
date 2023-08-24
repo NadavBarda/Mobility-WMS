@@ -2,6 +2,9 @@ import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
+import { catchError, from, map, Observable, switchMap } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
 	selector: 'app-clientactiv',
@@ -9,7 +12,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 	styleUrls: ['./clientactiv.component.scss'],
 })
 export class ClientactivComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _device: DeviceInfoService, private _http: HttpClient) {}
 
 	form = this._fb.nonNullable.group({
 		Report: ['', Validators.required],
@@ -17,8 +20,6 @@ export class ClientactivComponent implements OnInit {
 		Status: ['', Validators.required],
 	});
 	showActivityProducts = true;
-
-	showLogoutPopup = false;
 
 	public ResAgentActivity;
 
@@ -34,24 +35,18 @@ export class ClientactivComponent implements OnInit {
 
 	public Loading = false;
 
-	canAttachPicture = false;
+	readonly canAttachPicture = this._ss.CustomerInformation?.VisitsTakePicture === '1';
+	readonly isNotWebview$ = this._device.isWebview$.pipe(map(value => !value));
 
 	VisitID = '';
 	image: File | null = null;
 
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
-	//==========================================================================================================================================================>
-	//==========================================================================================================================================================>
-
 	ngOnInit(): void {
 		if (!this._ss.OneClientInfo?.ClientId) {
 			history.back();
 			return;
-		}
-
-		if (this._ss.CustomerInformation?.VisitsTakePicture === '1') {
-			this.canAttachPicture = true;
 		}
 
 		this._ss.GetAllReportsAgent().subscribe(res => {
@@ -65,13 +60,10 @@ export class ClientactivComponent implements OnInit {
 		});
 	}
 
-	// localStorage.removeItem("knisa"+this._ss.OneClientInfo.ClientId)
-
 	public BackToClientCard() {
 		// this.router.navigate(['clientcard'])
 		history.back();
 	}
-	//==========================================================================================================================================================>
 
 	public CloseSentReportPopOpen() {
 		this.ConfirmSentReport = false;
@@ -165,7 +157,7 @@ export class ClientactivComponent implements OnInit {
 		this.showActivityProducts = false;
 	}
 
-	async setImage(event) {
+	setImage(event): void {
 		const input = event.target as HTMLInputElement;
 		input.classList.remove('error');
 		input.classList.add('uploading');
@@ -174,40 +166,43 @@ export class ClientactivComponent implements OnInit {
 			input.classList.remove('uploading', 'success');
 			return;
 		}
-		const file = new File(event.target.files, `${this.VisitID}.jpg`, { type: event.target.files[0].type });
-		console.log('await');
-		const bool = await this.handleFileUpload(file);
-		console.log('bool', bool);
-		if (bool) {
-			this.image = file;
-		} else {
-			input.classList.add('error');
-		}
 
-		input.classList.remove('uploading');
+		const file = new File(event.target.files, `${this.VisitID}.jpg`, { type: event.target.files[0].type });
+
+		this.handleFileUpload(file)
+			.pipe(
+				switchMap(bool => {
+					if (bool) {
+						this.image = file;
+					} else {
+						input.classList.add('error');
+					}
+					return from([bool]);
+				}),
+			)
+			.subscribe({
+				next: () => {
+					input.classList.remove('uploading');
+				},
+				error: error => {
+					console.log(error);
+					input.classList.add('error');
+					input.classList.remove('uploading');
+				},
+			});
 	}
 
-	async handleFileUpload(file: File) {
+	handleFileUpload(file: File): Observable<boolean> {
 		const fd = new FormData();
-
 		fd.append(file.name, file);
 
-		try {
-			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/new-image/visits`, {
-				method: 'POST',
-				body: fd,
-			});
-
-			const data = await res.json();
-			return true;
-		} catch (error) {
-			console.log(error);
-			return false;
-		}
-	}
-
-	showHideLogoutPopup(value: boolean): void {
-		this.showLogoutPopup = value;
+		return this._http.post(`${this._ss.CustomerInformation.CustServer}/mobil/new-image/visits`, fd).pipe(
+			map(() => true), // If the response is successful, return true
+			catchError(error => {
+				console.log(error);
+				return from([false]);
+			}),
+		);
 	}
 
 	refreshVisitID() {
