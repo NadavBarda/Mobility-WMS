@@ -81,7 +81,7 @@ export class ClientactivComponent implements OnInit {
 			return;
 		}
 
-		if (this.imageInput.nativeElement.classList.contains('uploading')) {
+		if (this.canAttachPicture && this.imageInput.nativeElement.classList.contains('uploading')) {
 			alert('אנא המתינו לסיום העלאת תמונה');
 			return;
 		}
@@ -149,7 +149,9 @@ export class ClientactivComponent implements OnInit {
 		this.form.reset();
 		this.refreshVisitID();
 		this.image = null;
-		this.imageInput.nativeElement.value = null;
+		if (this.imageInput.nativeElement) {
+			this.imageInput.nativeElement.value = null;
+		}
 	}
 
 	newReport() {
