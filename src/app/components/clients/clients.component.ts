@@ -13,6 +13,7 @@ import { AlertService } from 'src/app/services/alert.service';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { TextService } from 'src/app/services/text.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllClientsLocal } from 'src/app/Interfaces/clients';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -49,7 +50,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		CitySearch: ['', Validators.required],
 		MaslulDate: ['', Validators.required],
 	});
-	AllClients: AllClients[] = [];
+	AllClients: AllClientsLocal[] = [];
 	AllClientsSearch;
 
 	DocsType = [
@@ -120,12 +121,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	LoadingClient = false;
 
-	AllHovotHeaders;
-
 	ManualUpdate = 'false';
 	Updating = 'false';
-
-	AllUpdatesArray = [];
 
 	windowWidth = innerWidth;
 
@@ -138,29 +135,27 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	ShowKnisa = false;
 	ShowExit = false;
 
-	cityHolderSet = new Set();
-
 	shouldClearCitySortButtonAppear = false;
 
 	bizoimOfMonth = '';
 	bizoimReflect = '';
 
-	destroy$ = new Subject<void>();
+	readonly destroy$ = new Subject<void>();
 
-	totalOpenTeudot: { count: TeudotStat; sum: TeudotStat } = {
+	readonly totalOpenTeudot: { count: TeudotStat; sum: TeudotStat } = {
 		count: { all: 0, orders: 0, returns: 0 },
 		sum: { all: 0, orders: 0, returns: 0 },
 	};
 
 	isOpenTeudotMenuOpen = false;
 
-	itemSize = this.windowWidth > 768 ? 228.6 : 149;
+	readonly itemSize = this.windowWidth > 768 ? 228.6 : 149;
 
-	failedTeudotArray = [];
+	readonly failedTeudotArray = [];
 
-	alternativeProductCalculations = this._ss.CustomerInformation?.CanChangePermPrice === '1';
+	readonly alternativeProductCalculations = this._ss.CustomerInformation?.CanChangePermPrice === '1';
 
-	SearchExtraTeudaTypeFromSave = this._ss.CustomerInformation?.SearchExtraTeudaTypeFromSave;
+	readonly SearchExtraTeudaTypeFromSave = this._ss.CustomerInformation?.SearchExtraTeudaTypeFromSave;
 
 	location:
 		| string
@@ -480,15 +475,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.GeneralFunction();
 		}, 101);
 
+		const citySet = new Set();
+
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			if (this.AllClientsSearch[x].CustCity) {
-				this.cityHolderSet.add(this.AllClientsSearch[x].CustCity);
+				citySet.add(this.AllClientsSearch[x].CustCity);
 			}
 		}
 
 		console.log(this.AllClientsSearch);
 
-		this.CustCitySearch = this.CustCity = [...this.cityHolderSet];
+		this.CustCitySearch = this.CustCity = [...citySet];
 
 		this.form.controls.CitySearch.valueChanges.pipe(debounceTime(100), takeUntil(this.destroy$)).subscribe(val => {
 			this.CustCity = val
@@ -1580,16 +1577,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.HovotOn = false;
 
-		this.AllClients = [];
-
 		window.scrollTo(0, 0);
 		this.virtualScroll.scrollToIndex(0);
 
 		this.SearchErrorPop = false;
 
+		let resultsArray = [];
+
 		if (!clientSearchValue) {
 			this._ss.AllClientsHoldSearch = 'חיפוש';
-			this.AllClients = this.AllClientsSearch;
+			resultsArray = this.AllClientsSearch;
 		}
 
 		if (clientSearchValue && clientSearchValueLength <= 2) {
@@ -1599,25 +1596,60 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					(this.AllClientsSearch[x].Client_Name ?? '').toLowerCase().slice(0, len) === clientSearchValue ||
 					(this.AllClientsSearch[x].ClientId ?? '').toLowerCase().slice(0, len) === clientSearchValue
 				) {
-					this.AllClients.push(this.AllClientsSearch[x]);
+					resultsArray.push(this.AllClientsSearch[x]);
 				}
 			}
 		}
 		if (clientSearchValueLength > 2) {
-			const len = clientSearchValueLength;
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				for (let z = 0; z < 50; z++) {
-					if (
-						(this.AllClientsSearch[x].Client_Name ?? '').toLowerCase().slice(z, len + z) === clientSearchValue ||
-						(this.AllClientsSearch[x].ClientId ?? '').toLowerCase().slice(z, len + z) === clientSearchValue ||
-						(this.AllClientsSearch[x].CustCity ?? '').toLowerCase().slice(z, len + z) === clientSearchValue
-					) {
-						this.AllClients.push(this.AllClientsSearch[x]);
-						break;
+			// const len = clientSearchValueLength;
+			// for (let x = 0; x < this.AllClientsSearch.length; x++) {
+			// 	for (let z = 0; z < 50; z++) {
+			// 		if (
+			// 			(this.AllClientsSearch[x].Client_Name ?? '').toLowerCase().slice(z, len + z) === clientSearchValue ||
+			// 			(this.AllClientsSearch[x].ClientId ?? '').toLowerCase().slice(z, len + z) === clientSearchValue ||
+			// 			(this.AllClientsSearch[x].CustCity ?? '').toLowerCase().slice(z, len + z) === clientSearchValue
+			// 		) {
+			// 			resultsArray.push(this.AllClientsSearch[x]);
+			// 			break;
+			// 		}
+			// 	}
+			// }
+
+			const splitValue = clientSearchValue.split(' ');
+
+			for (let i = 0; i < this.AllClientsSearch.length; i++) {
+				let counter = 0;
+
+				const { Client_Name, ClientId, CustCity } = this.AllClientsSearch[i];
+
+				const Client_NameWithoutSpaces = (Client_Name || '').replace(/\s/g, '').toLowerCase(),
+					ClientIdWithoutSpaces = (ClientId || '').replace(/\s/g, '').toLowerCase(),
+					CustCityWithoutSpaces = (CustCity || '').replace(/\s/g, '').toLowerCase(),
+					allStrings = typeof Client_NameWithoutSpaces === 'string' && typeof ClientIdWithoutSpaces === 'string' && typeof CustCityWithoutSpaces === 'string';
+
+				// V8 optimizes this if statement, maybe
+				if (allStrings) {
+					for (let j = 0; j < splitValue.length; j++) {
+						if (
+							(Client_NameWithoutSpaces && Client_NameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+							(ClientIdWithoutSpaces && ClientIdWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+							(CustCityWithoutSpaces && CustCityWithoutSpaces.indexOf(splitValue[j]) > -1)
+						) {
+							counter++;
+						}
+					}
+
+					if (counter >= splitValue.length) {
+						// rank exact matches higher in search
+
+						resultsArray.push(this.AllClientsSearch[i]);
 					}
 				}
 			}
 		}
+
+		this.AllClients = resultsArray;
+
 		if (this.AllClients.length === 0) {
 			this.SearchErrorPop = true;
 		}
@@ -2611,6 +2643,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		// TODO Find out if ok to replace this with simple .find(), or might need the last client found (.filter()[length - 1])
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			if (this.AllClientsSearch[x].ClientId === ClientId && this.AllClientsSearch[x].company === company) {
 				this._ss.OneClientInfo = this.AllClientsSearch[x];
@@ -3295,10 +3328,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.subscribe({
 						next: (res: any) => {
 							if (!res.recordset) return resolve();
-							this.AllHovotHeaders = res.recordset;
 
 							try {
-								localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(this.AllHovotHeaders)));
+								localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(res.recordset)));
 							} catch (error) {
 								console.log(error);
 							}

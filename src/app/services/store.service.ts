@@ -1472,7 +1472,7 @@ export class StoreService {
 	//TODO might be shorter to list the secondary color pages
 
 	openMenuAndAnimateButton(btn?: HTMLInputElement) {
-		btn ||= document.querySelector('label.toggle input') as HTMLInputElement;
+		btn ??= document.querySelector('label.toggle input') as HTMLInputElement;
 
 		const currentState = btn ? btn.getAttribute('data-state') : null;
 		const isClosed = (currentState ?? 'closed') === 'closed';

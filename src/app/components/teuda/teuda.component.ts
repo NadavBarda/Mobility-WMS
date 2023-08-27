@@ -2271,7 +2271,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				return;
 			}
 
-			control.setValue(this[source]);
+			const id = source[source.length - 1];
+			control.setValue(this._ss['HearaNewOrder' + id]);
 		}
 	}
 

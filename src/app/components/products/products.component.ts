@@ -2661,10 +2661,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 
 				this.stockSortDescending = true;
-
+			},
+			error: () => {
 				this.ExtraMlayClient = false;
 			},
-			error: () => {},
 		});
 	}
 
@@ -5661,7 +5661,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	showHideMenu(value: boolean): void {
-		this._ss.openMenuAndAnimateButton();
+		if (value) {
+			this._ss.openMenuAndAnimateButton();
+			return;
+		}
+
+		this._ss.closeMenu();
 	}
 
 	scrollTo(id: string, position?): void {

@@ -1,4 +1,4 @@
-import { Directive, EventEmitter, Output, OnInit, HostListener } from '@angular/core';
+import { Directive, EventEmitter, Output, OnInit, HostListener, Input } from '@angular/core';
 
 @Directive({
 	selector: '[appTap]',
@@ -6,6 +6,7 @@ import { Directive, EventEmitter, Output, OnInit, HostListener } from '@angular/
 export class TapDirective implements OnInit {
 	@Output() tap = new EventEmitter();
 	@Output() doubleTap = new EventEmitter();
+	@Input() mobileOnly: 'true' | 'false' | boolean = false;
 	lastTap = 0;
 	tapCount = 0;
 	tapTimeout = null;
@@ -28,7 +29,7 @@ export class TapDirective implements OnInit {
 	}
 
 	@HostListener('click', ['$event'])
-	handleTaps(e) {
+	handleTaps(e: Event) {
 		const tapTimestamp = Math.floor(e.timeStamp);
 		const isDoubleTap = this.lastTap + this.tapGesture.interval > tapTimestamp;
 		if (!this.tapGesture.enabled && !this.doubleTapGesture.enabled) {
