@@ -30,15 +30,10 @@
 		</header>
 
 		<!-- markup for product detail popup -->
-		<div class="popup" *ngIf="EditTrueFalse" style="z-index: 1002">
+		<div class="popup" *ngIf="isTeudaEditPopupOpen" style="z-index: 1002">
 			<div class="overlay"></div>
 			<div class="product-detail-popup popup__content">
-				<div
-					class="popup__close"
-					(click)="EditTrueFalse = false; shouldShowTeudaAlreadyChangedPopup = false; changesToTeudaMade = false; document.body.classList.remove('no-scroll')"
-					*ngIf="shouldAllowClosingPopup"
-					style="width: 30px; height: 30px; background-color: black"
-				></div>
+				<div class="popup__close" (click)="toggleTeudaPopup('close')" *ngIf="shouldAllowClosingPopup" style="width: 30px; height: 30px; background-color: black"></div>
 				<div class="product-detail__wrapper">
 					<table *ngIf="!shouldShowTeudaAlreadyChangedPopup">
 						<tr>
@@ -115,7 +110,7 @@
 					<button
 						class="product-detail__wrapper__send-changes-block__buttons product-detail__wrapper__send-changes-block__buttons__send"
 						*ngIf="shouldShowTeudaAlreadyChangedPopup"
-						(click)="shouldShowTeudaAlreadyChangedPopup = false; shouldAllowClosingPopup = true; EditTrueFalse = false; document.body.classList.remove('no-scroll')"
+						(click)="shouldShowTeudaAlreadyChangedPopup = false; shouldAllowClosingPopup = true; isTeudaEditPopupOpen = false; document.body.classList.remove('no-scroll')"
 					>
 						סגור
 					</button>
@@ -430,7 +425,7 @@
 						*ngIf="!isAutoluxb2bDashboard"
 						style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
 						class="filter-row"
-						[ngStyle]="{ 'z-index': EditTrueFalse || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup || teudaDeletePopupConfirmation ? '99' : '999' }"
+						[ngStyle]="{ 'z-index': isTeudaEditPopupOpen || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup || teudaDeletePopupConfirmation ? '99' : '999' }"
 					>
 						<!-- <table
 							*ngIf="!isAutoluxb2bDashboard"
@@ -469,10 +464,21 @@
 					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top">
 						<b>
 							<section class="sticky-headers" [ngClass]="{ 'flex with-map': windowWidth > 1000 && isRegularDashboard && isNonProduction }">
-								<div class="map-wrapper" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }" *ngIf="windowWidth > 1000 && isRegularDashboard && isNonProduction && shouldMapShow"  [ngClass]="{fullscreen: isFullscreen}">
+								<div
+									class="map-wrapper"
+									[ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }"
+									*ngIf="windowWidth > 1000 && isRegularDashboard && isNonProduction && shouldMapShow"
+									[ngClass]="{ fullscreen: isFullscreen }"
+								>
 									<app-map [coordinates]="coordinates" (isFullscreenEvent)="changeFullscreen($event)"></app-map>
 								</div>
-								<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }" cellspacing="0" #regularTable *ngIf="!isAutoluxb2bDashboard; else autoluxTableBlock">
+								<table
+									class="report-table__table"
+									[ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }"
+									cellspacing="0"
+									#regularTable
+									*ngIf="!isAutoluxb2bDashboard; else autoluxTableBlock"
+								>
 									<thead class="report-table__table-head" #thead>
 										<tr>
 											<th class="report-table__table-head-name">תעודה</th>
