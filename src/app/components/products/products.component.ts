@@ -23,6 +23,7 @@ import { environment } from 'src/environments/environment';
 import { ProductInfoDialogComponent } from './product-info-dialog.component';
 import { TextService } from 'src/app/services/text.service';
 import { ProductCommentSelect } from 'src/app/Interfaces/SQL-reports-responses';
+import { SearchOptions, SearchPreferenceChoice } from '../search-preference/search-preference.component';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type ConcentratedProductsDisplay = { product: AllProducts; concentrated: ConcentratedProducts };
@@ -197,6 +198,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	allProductsMap: CustomMap<string, AllProducts> = new CustomMap();
 
+	isSearchOptionsPopupOpen$ = new BehaviorSubject(false);
+	saveLastSearchOptionSelected:boolean;
+
 	concentratedProducts: Record<string, ConcentratedProducts[]> = {};
 	concentratedProductsFilters: { ItemColor: Record<string, string[]>; allItemColors: string[]; ItemSize: Record<string, string[]>; allItemSizes: string[] } = {
 		ItemColor: {},
@@ -251,6 +255,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	maxProductNameMobile = this.maxProductName - 21;
 	showConcentratedStock = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('1');
 	showConcentratedPrice = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('2');
+	canChangeDefaultSearchOption = !environment.production;
 
 	// StoreService Locals
 	HideStock: string = this._ss.CustomerInformation.HideStock;
@@ -345,7 +350,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this._ss.SeeArizot = false;
 		}
 
-		if (this._ss.CustomerInformation.SearchExtraProductFilter && this._ss.CustomerInformation.SearchExtraProductFilter !== '0') {
+		if (this._ss.CustomerInformation.SearchExtraProductFilter === '1') {
 			this.searchOptions.push({
 				value: 'ItemExtra1',
 				text: 'שם סינון',
@@ -376,16 +381,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.isB2BAgent = true;
 				this.isB2BLeasing = this.Admin === 'b2bL' || this.Admin === 'b2bLM';
 				this._ss.AutoMoveHovot = 1;
-
+				
 				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
 				if (this.Admin.toLowerCase().includes('b2bp')) {
 					this.isB2BAgentNoPricesAndNoParameters = true;
 					this.canSeePrices = false;
 				}
 			}
-
+			
 			if (this.Admin.toLowerCase().includes('catalog')) {
 				this.isCatalogAgent = true;
+			}
+
+			if (!this.isB2BAgent && !this.isCatalogAgent){
+				this.canChangeDefaultSearchOption = true;
 			}
 		}
 
@@ -1903,6 +1912,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	returnSearchOptionInitialSelected() {
+		const savedPreference = localStorage.getItem('searchPreference') as SearchPreferenceChoice | null;
+
+		if (savedPreference && savedPreference !== 'default') {
+			if (savedPreference === 'rememberLast') {
+				this.saveLastSearchOptionSelected = true;
+				const lastSearchPreference = localStorage.getItem('lastSearch');
+				return (lastSearchPreference || '') as SearchOptions;
+			}
+
+			if (savedPreference.includes('startFrom')) {
+				const option = savedPreference.split('-')[1] ? savedPreference.split('-')[1] : '';
+				return option as SearchOptions;
+			}
+		}
+
 		switch (this._ss.CustomerInformation?.CustChange5) {
 			case '0':
 			case undefined:
@@ -2661,10 +2685,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 
 				this.stockSortDescending = true;
-
+			},
+			error: () => {
 				this.ExtraMlayClient = false;
 			},
-			error: () => {},
 		});
 	}
 
@@ -2923,6 +2947,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.showHideSortBlock(true);
 		}
+	}
+
+	toggleSearchOptionsPopup(action: 'open' | 'close') {
+		this.isSearchOptionsPopupOpen$.next(action === 'open');
 	}
 
 	Shchichim(num: number) {
@@ -5661,7 +5689,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	showHideMenu(value: boolean): void {
-		this._ss.openMenuAndAnimateButton();
+		if (value) {
+			this._ss.openMenuAndAnimateButton();
+			return;
+		}
+
+		this._ss.closeMenu();
 	}
 
 	scrollTo(id: string, position?): void {
@@ -5978,6 +6011,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.handleBuildConcentratedProductsList();
 		this.setupConcentratedProductsFormInteractivity();
 		// this.setImageNameForConcentratedProducts();
+		this.handleRememberLastSearchOption();
 
 		if (this._ss.CustomerInformation.HasSpecials === '1') {
 			await this.handleGetSpecials();
@@ -5993,6 +6027,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this.GeneralFunction();
+	}
+
+	handleRememberLastSearchOption() {
+		if (this.saveLastSearchOptionSelected) {
+			this.form.controls.SearchOptions.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
+				localStorage.setItem('lastSearch', value);
+			});
+		} else {
+			localStorage.removeItem('lastSearch');
+		}
 	}
 
 	handleSetupOriginalStock(stockOriginal: string) {

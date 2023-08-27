@@ -130,6 +130,8 @@ import { VisitStatusTextPipe } from './Pipes/visit-status-text.pipe';
 import { AreQuantitiesDifferentPipe } from './Pipes/are-quantities-different.pipe';
 import { GetTextColorDirective } from './Directives/get-text-color.directive';
 import { DatePipe } from './Pipes/date.pipe';
+import { TapDirective } from './Directives/tap.directive';
+import { SearchPreferenceComponent } from './components/search-preference/search-preference.component';
 
 @NgModule({
 	declarations: [
@@ -246,6 +248,8 @@ import { DatePipe } from './Pipes/date.pipe';
   AreQuantitiesDifferentPipe,
   GetTextColorDirective,
   DatePipe,
+  TapDirective,
+  SearchPreferenceComponent,
 	],
 	imports: [
 		BrowserModule,

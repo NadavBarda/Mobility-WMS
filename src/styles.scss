@@ -11,7 +11,7 @@ $custom-typography: mat.define-typography-config(
 
 $custom-theme: mat.define-light-theme(
 	(
-		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,
+		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,
 	)
 );
 
@@ -167,15 +167,15 @@ a {
 	margin: 0;
 	background-color: #ffffff;
 	// TODO change transitions from right/top to transformsX/Y (better performance)
-	transition-duration:  1s;
+	transition-duration: 1s;
 	transition-timing-function: ease;
 	transition-delay: 0s;
-	transition-property:  top, right, width, height, background, margin;
+	transition-property: transform, width, height, background, margin;
 	z-index: 1;
 }
 
 .main-content_active {
-	right: 85%;
+	transform: translateX(-80%);
 	height: calc(100vh - 20vh);
 	margin: 10vh 0;
 	border-radius: 30px;
@@ -189,8 +189,7 @@ a {
 	right: 0;
 	bottom: 0;
 	z-index: 11;
-	cursor:pointer;
-
+	cursor: pointer;
 }
 
 .main-content_no-scroll {
@@ -958,7 +957,7 @@ a {
 }
 
 .filter-sort__row_active {
-	background-color:  $main-color;
+	background-color: $main-color;
 }
 
 .filter-sort__row_active .filter-sort__row-name {
@@ -1131,7 +1130,7 @@ a {
 }
 
 .toogle__input:checked ~ .toogle__circle {
-	background-color:  $main-color;
+	background-color: $main-color;
 }
 
 .toogle__input:checked ~ .toogle__circle:before {
@@ -1522,7 +1521,7 @@ a {
 }
 
 snack-bar-container.snack-bar {
-	background:  $main-color;
+	background: $main-color;
 	color: var(--secondary-color, white);
 
 	& button {
@@ -1532,10 +1531,9 @@ snack-bar-container.snack-bar {
 
 .report-dashboard {
 	& .container {
-		background:  $main-color;
+		background: $main-color;
 
 		@include custom-scrollbar;
-
 	}
 }
 
@@ -1622,7 +1620,7 @@ snack-bar-container.snack-bar {
 .mat-mini-fab.mat-primary,
 .mat-checkbox-indeterminate.mat-primary .mat-checkbox-background,
 .mat-checkbox-checked.mat-primary .mat-checkbox-background {
-	background:  $main-color !important;
+	background: $main-color !important;
 }
 
 .leaflet-touch .leaflet-control-attribution {

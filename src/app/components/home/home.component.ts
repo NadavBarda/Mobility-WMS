@@ -918,6 +918,22 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			});
 	}
 
+	async replaceSavedCustomerInformation() {
+		try {
+			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/api/customer-information`);
+			const data = await res.json();
+
+			if (res.ok && data) {
+				this._ss.CustomerInformation = data;
+				console.log('info replaced');
+				console.log(data);
+				localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
+			}
+		} catch (err) {
+			console.log(err);
+		}
+	}
+
 	showHideMenu(): void {
 		this._ss.openMenuAndAnimateButton();
 	}

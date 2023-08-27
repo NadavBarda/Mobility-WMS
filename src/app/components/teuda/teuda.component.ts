@@ -2263,6 +2263,19 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	populateRemarkWithText(source: 'HearaForOrder' | 'HearaForOrder1' | 'HearaForOrder2' | 'HearaForOrder3' | 'HearaForOrder4' | 'HearaForOrder5') {
+		const control = this.form.controls[source];
+		if (control && !control.value) {
+			if (source === 'HearaForOrder') {
+				control.setValue(this.HearaNewOrder);
+				return;
+			}
+
+			const id = source[source.length - 1];
+			control.setValue(this._ss['HearaNewOrder' + id]);
+		}
+	}
+
 	mikum = '';
 
 	mikumSelected(val: string) {

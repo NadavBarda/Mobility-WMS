@@ -791,7 +791,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	}
 
 	ProductsToEdit;
-	EditTrueFalse = false;
+	isTeudaEditPopupOpen = false;
 	teudaProductsAfterEdit;
 	TeudaNumToEdit;
 	TDataOneStringChangeStatusTeudaNum;
@@ -811,7 +811,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			(res: any) => {
 				this.ProductsToEdit = res.recordset;
 
-				this.EditTrueFalse = true;
+				this.toggleTeudaPopup('open');
 				setTimeout(() => {
 					this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
 				}, 10);
@@ -878,6 +878,20 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	teudaStatusChangeMadeBoolean = false;
 
 	shouldAllowClosingPopup = true;
+
+	toggleTeudaPopup(mode: 'open' | 'close') {
+		if (mode === 'close') {
+			this.isTeudaEditPopupOpen = false;
+			this.shouldShowTeudaAlreadyChangedPopup = false;
+			this.changesToTeudaMade = false;
+			document.body.classList.remove('no-scroll');
+			return;
+		}
+
+		if (mode === 'open') {
+			this.isTeudaEditPopupOpen = true;
+		}
+	}
 
 	//TODO Might be irrelevant, leftover from editting both onestring and teuda
 	messageToShowAfterEdit = 'תעודה זו כבר נערכה ואושרה';
@@ -1028,7 +1042,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			res => {
 				this._ss.deleteTeudaFromOnestring(this.TDataOneStringChangeStatusTeudaNum).subscribe(
 					res => {
-						this.EditTrueFalse = this.shouldShowTeudaAlreadyChangedPopup = false;
+						this.isTeudaEditPopupOpen = this.shouldShowTeudaAlreadyChangedPopup = false;
 						this.shouldAllowClosingPopup = true;
 						const teuda = this.Teudot.find(td => td.TeudaNewNum != this.TeudaNumToEdit);
 						teuda.TeudaStatus = 0;
@@ -1056,7 +1070,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	permanentlyDeleteTeuda() {
 		this._ss.permanentlyDeleteTeudaFromBothOneStringAndTeuda(this.TDataOneStringChangeStatusTeudaNum, this.TeudaNumToEdit).subscribe({
 			next: res => {
-				this.EditTrueFalse = this.shouldShowTeudaAlreadyChangedPopup = false;
+				this.isTeudaEditPopupOpen = this.shouldShowTeudaAlreadyChangedPopup = false;
 				this.shouldAllowClosingPopup = true;
 				this.Teudot = this.Teudot.filter(td => td.TeudaNewNum != this.TeudaNumToEdit);
 				this.messageToShowAfterDelete = 'תעודה נמחקה, ניתן לסגור את החלון.';

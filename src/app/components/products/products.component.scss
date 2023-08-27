@@ -1,7 +1,6 @@
 @use '../../../variables' as *;
 @use '../../../mixins' as *;
 
-
 .example-viewport {
 	height: 80%;
 	width: 100%;
@@ -95,8 +94,8 @@
 		padding: 15px 20px;
 		&-popup {
 			height: 126px;
-			overflow-x:scroll;
-			display:block;
+			overflow-x: scroll;
+			display: block;
 		}
 	}
 }
@@ -575,6 +574,7 @@
 
 			&-text {
 				margin-left: 5px;
+				margin-bottom: 0;
 				color: black;
 				font-size: 16px;
 				font-style: normal;
@@ -1815,10 +1815,10 @@
 		// styles for big item
 		&_big {
 			.order-product__item {
-				height:507px;
+				height: 507px;
 
-				&.opened{
-					height:778px;
+				&.opened {
+					height: 778px;
 				}
 				&-image,
 				&-title,
@@ -1862,7 +1862,7 @@
 							&:only-of-type {
 								text-align: center;
 								width: 100%;
-								padding:0;
+								padding: 0;
 
 								& .order-product__item-info-count-box {
 									justify-content: center;
@@ -2478,7 +2478,6 @@ input:disabled {
 		-webkit-text-stroke: 0.5px #00000047;
 	}
 }
-
 
 .product-row__small {
 	max-width: 96vw;

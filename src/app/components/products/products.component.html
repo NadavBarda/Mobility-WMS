@@ -2791,9 +2791,63 @@
 										</div>
 										<div
 											class="order-product__item-count"
+											[ngClass]="{ 'flex justify-between': hidePacks || hideSingles }"
 											*ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' && ShowProduct !== '11' && _ss.CustomerInformation.BonusDisplay !== '1'"
 										>
-											<div class="order-product__item-count-number" style="color: green">אר :{{ product.TeudaPackQuantity }} \ יח :{{ product.TeudaQuantity }}</div>
+											<div class="order-product__item-count-number" *ngIf="!hidePacks && !hideSingles; else quantityBlock" style="color: green">
+												אר :{{ product.TeudaPackQuantity }} \ יח :{{ product.TeudaQuantity }}
+											</div>
+											<ng-template #quantityBlock>
+												<ng-container *ngIf="!hidePacks">
+													<h3 class="order-product__item-count-text">{{ _text.packQuantityText }}</h3>
+													<div class="order-product__item-info-count-box" style="position: relative">
+														<button
+															class="order-product__item-info-count-button order-product__item-info-count-button_add"
+															(click)="ArizotPlus(product)"
+															style="position: relative"
+														></button>
+														<div
+															class="order-product__item-info-count-input"
+															(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
+															*ngIf="product.qt === 0 || product.qt === 2"
+															[ngClass]="{ active: product.TeudaPackQuantity }"
+															style="font-weight: 600; font-size: 18px"
+														>
+															{{ product.TeudaPackQuantity }}
+														</div>
+														<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 3" style="font-weight: 600; font-size: 18px; color: red">
+															{{ product.TeudaPackQuantity }}
+														</div>
+														<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)" style="position: relative"></button>
+													</div>
+												</ng-container>
+												<ng-container *ngIf="!hideSingles">
+													<h3 class="order-product__item-count-text text-center">יחידות</h3>
+
+													<div class="order-product__item-info-count-box" style="position: relative">
+														<button
+															class="order-product__item-info-count-button order-product__item-info-count-button_add"
+															(click)="YehidotPlus(product)"
+															style="position: relative"
+														></button>
+
+														<div
+															class="order-product__item-info-count-input"
+															(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
+															*ngIf="product.qt === 0 || product.qt === 3"
+															[ngClass]="{ active: product.TeudaQuantity }"
+															style="font-weight: 600; font-size: 18px"
+														>
+															{{ product.TeudaQuantity }}
+														</div>
+														<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 2" style="font-weight: 600; font-size: 18px; color: red">
+															{{ product.TeudaQuantity }}
+														</div>
+
+														<button class="order-product__item-info-count-button" (click)="YehidotMinus(product)" style="position: relative"></button>
+													</div>
+												</ng-container>
+											</ng-template>
 										</div>
 										<div
 											class="order-product__item-count order-product__item-count_margin bigger-font"
@@ -3026,8 +3080,65 @@
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
-									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation?.ShowProduct !== '1' && _ss.CustomerInformation.BonusDisplay !== '1'">
-										<div class="order-product__item-count-number" style="color: green">אר :{{ product.TeudaPackQuantity }} \ יח :{{ product.TeudaQuantity }}</div>
+									<div
+										class="order-product__item-count"
+										[ngClass]="{ 'flex justify-between': hidePacks || hideSingles }"
+										*ngIf="_ss.CustomerInformation?.ShowProduct !== '1' && _ss.CustomerInformation.BonusDisplay !== '1'"
+									>
+										<div class="order-product__item-count-number" *ngIf="!hidePacks && !hideSingles; else quantityBlock" style="color: green">
+											אר :{{ product.TeudaPackQuantity }} \ יח :{{ product.TeudaQuantity }}
+										</div>
+										<ng-template #quantityBlock>
+											<ng-container *ngIf="!hidePacks">
+												<h3 class="order-product__item-count-text">{{ _text.packQuantityText }}</h3>
+												<div class="order-product__item-info-count-box" style="position: relative">
+													<button
+														class="order-product__item-info-count-button order-product__item-info-count-button_add"
+														(click)="ArizotPlus(product)"
+														style="position: relative"
+													></button>
+													<div
+														class="order-product__item-info-count-input"
+														(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
+														*ngIf="product.qt === 0 || product.qt === 2"
+														[ngClass]="{ active: product.TeudaPackQuantity }"
+														style="font-weight: 600; font-size: 18px"
+													>
+														{{ product.TeudaPackQuantity }}
+													</div>
+													<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 3" style="font-weight: 600; font-size: 18px; color: red">
+														{{ product.TeudaPackQuantity }}
+													</div>
+													<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)" style="position: relative"></button>
+												</div>
+											</ng-container>
+											<ng-container *ngIf="!hideSingles">
+												<h3 class="order-product__item-count-text text-center">יחידות</h3>
+
+												<div class="order-product__item-info-count-box" style="position: relative">
+													<button
+														class="order-product__item-info-count-button order-product__item-info-count-button_add"
+														(click)="YehidotPlus(product)"
+														style="position: relative"
+													></button>
+
+													<div
+														class="order-product__item-info-count-input"
+														(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
+														*ngIf="product.qt === 0 || product.qt === 3"
+														[ngClass]="{ active: product.TeudaQuantity }"
+														style="font-weight: 600; font-size: 18px"
+													>
+														{{ product.TeudaQuantity }}
+													</div>
+													<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 2" style="font-weight: 600; font-size: 18px; color: red">
+														{{ product.TeudaQuantity }}
+													</div>
+
+													<button class="order-product__item-info-count-button" (click)="YehidotMinus(product)" style="position: relative"></button>
+												</div>
+											</ng-container>
+										</ng-template>
 									</div>
 									<div
 										class="order-product__item-count order-product__item-count_margin bigger-font"
@@ -4422,6 +4533,18 @@
 				</div>
 			</ng-container>
 
+			<ng-container *ngIf="canChangeDefaultSearchOption">
+				<div class="main-menu__border"></div>
+				<div class="main-menu__row">
+					<div class="main-menu__col" (click)="toggleSearchOptionsPopup('open')">
+						<div class="main-menu__col-icon image">
+							<img src="/assets/images/burger/icon-settings.svg" alt="icon" />
+						</div>
+						<div class="main-menu__col-title">העדפות חיפוש</div>
+					</div>
+				</div>
+			</ng-container>
+
 			<!-- <div class="main-menu__border"></div>
       <div class="main-menu__col" *ngIf="_ss.SearchStyle === 1" (click)="SearchStyleChange()">
         <div class="main-menu__col-icon image">
@@ -4554,6 +4677,10 @@
 			</div>
 		</div>
 	</div>
+</div>
+<div class="popup" *ngIf="isSearchOptionsPopupOpen$ | async">
+	<div class="overlay"></div>
+	<app-search-preference (closeEvent)="toggleSearchOptionsPopup('close')"></app-search-preference>
 </div>
 <!-- end markup for departments popup -->
 
