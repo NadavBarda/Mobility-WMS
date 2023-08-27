@@ -381,16 +381,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.isB2BAgent = true;
 				this.isB2BLeasing = this.Admin === 'b2bL' || this.Admin === 'b2bLM';
 				this._ss.AutoMoveHovot = 1;
-
+				
 				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
 				if (this.Admin.toLowerCase().includes('b2bp')) {
 					this.isB2BAgentNoPricesAndNoParameters = true;
 					this.canSeePrices = false;
 				}
 			}
-
+			
 			if (this.Admin.toLowerCase().includes('catalog')) {
 				this.isCatalogAgent = true;
+			}
+
+			if (!this.isB2BAgent && !this.isCatalogAgent){
+				this.canChangeDefaultSearchOption = true;
 			}
 		}
 
