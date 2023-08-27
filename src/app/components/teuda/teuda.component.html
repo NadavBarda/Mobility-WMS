@@ -655,6 +655,7 @@
 							<form [formGroup]="form" (keyup)="HearaForOrder(5)" *ngIf="_ss.CustomerInformation.CopyRemark === '1'">
 								<div class="order-step__block-row">
 									<div class="order-step__block-row-title">
+										<!-- TODO reuse this logic instead of if === null ... -->
 										{{_ss.HearotHeadForTeuda?.[4]?.NewHeadLine || 'הערה 5' }}
 									</div>
 									<input
