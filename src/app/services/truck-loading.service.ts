@@ -18,13 +18,15 @@ import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { TruckDistributionService } from './truck-distribution.service';
 
-export const TRUCK_LOADING_ADMIN_TYPES = ['maamis', 'nahag', 'nahagmaamis', 'loadingmanager'] as const;
+// TODO move all distribution logic to own service
+export const TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES = ['maamis', 'nahag', 'nahagmaamis', 'loadingmanager', 'podmanager'] as const;
 
 const userAdminToValue = {
 	isMaamisAgent: 'maamis',
 	isNahagAgent: 'nahag',
 	isBothMaamisAndNahag: 'nahagmaamis',
 	isTruckLoadingManager: 'loadingmanager',
+	isTruckDistributionManager: 'podmanager',
 } as const;
 
 @Injectable({
@@ -39,10 +41,10 @@ export class TruckLoadingService {
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
-	truckLoadingAdminTypes: Record<typeof TRUCK_LOADING_ADMIN_TYPES[number], boolean> = TRUCK_LOADING_ADMIN_TYPES.reduce((p, c) => {
+	truckLoadingAdminTypes: Record<typeof TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES[number], boolean> = TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES.reduce((p, c) => {
 		p[c] = false;
 		return p;
-	}, {} as Record<typeof TRUCK_LOADING_ADMIN_TYPES[number], boolean>);
+	}, {} as Record<typeof TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES[number], boolean>);
 
 	uniqueText = {
 		homeScreenAction: 'התחל העמסה',
@@ -89,6 +91,10 @@ export class TruckLoadingService {
 		return this.truckAdminState(userAdminToValue.isTruckLoadingManager);
 	}
 
+	get isTruckDistributionManager() {
+		return this.truckAdminState(userAdminToValue.isTruckDistributionManager);
+	}
+
 	get canStartLoading() {
 		return this.isBothMaamisAndNahag || this.isMaamisAgent;
 	}
@@ -103,7 +109,7 @@ export class TruckLoadingService {
 			return;
 		}
 
-		for (const admin of TRUCK_LOADING_ADMIN_TYPES) {
+		for (const admin of TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES) {
 			const isAdmin = this.isAdminLowerCase(admin);
 			this.truckLoadingAdminTypes[admin] = isAdmin;
 		}
@@ -111,12 +117,12 @@ export class TruckLoadingService {
 		this.isTruckLoadingAppActive$.next(Object.values(this.truckLoadingAdminTypes).some(admin => admin));
 	}
 
-	private isAdminLowerCase(value: typeof TRUCK_LOADING_ADMIN_TYPES[number]) {
+	private isAdminLowerCase(value: typeof TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES[number]) {
 		// 'melaketM' includes both melaket AND melaketm
 		return this.Admin.toLowerCase().includes(value);
 	}
 
-	private truckAdminState(propertyToLookup: typeof TRUCK_LOADING_ADMIN_TYPES[number]) {
+	private truckAdminState(propertyToLookup: typeof TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES[number]) {
 		const val = this.truckLoadingAdminTypes[propertyToLookup];
 		if (!this.isTruckLoadingAppActive$.value) {
 			this.isTruckLoadingAppActive$.next(val);

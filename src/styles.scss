@@ -11,7 +11,7 @@ $custom-typography: mat.define-typography-config(
 
 $custom-theme: mat.define-light-theme(
 	(
-		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,
+		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,
 	)
 );
 
@@ -240,7 +240,7 @@ a {
 	height: 19px;
 	margin-left: 5px;
 	vertical-align: middle;
-	background-image: url('./assets/images/burger/close-icon.svg');
+	background-image: url($closeIcon);
 	background-repeat: no-repeat;
 	background-size: cover;
 }
@@ -403,7 +403,7 @@ a {
 	left: 0;
 	width: 16px;
 	height: 16px;
-	background-image: url('./assets/images/radio-button.svg');
+	background-image: url($radioIcon);
 	background-repeat: no-repeat;
 	background-size: cover;
 	transition: all 0.3s;
@@ -415,7 +415,7 @@ a {
 	left: -1px;
 	width: 18px;
 	height: 18px;
-	background-image: url('./assets/images/radio-button-active.svg');
+	background-image: url($radioActiveIcon);
 }
 
 /* end of custom radio styles */
@@ -444,7 +444,7 @@ a {
 	left: 0;
 	width: 18px;
 	height: 18px;
-	background-image: url('./assets/images/popup-close.svg');
+	background-image: url($closePopupIcon);
 	background-repeat: no-repeat;
 	background-size: cover;
 	cursor: pointer;
@@ -536,13 +536,13 @@ a {
 	bottom: 12px;
 	width: 74px;
 	height: 74px;
-	background-image: url('./assets/images/back-to-top.svg');
+	background-image: url($backTopIcon);
 	background-repeat: no-repeat;
 	background-size: cover;
 	cursor: pointer;
 }
 
-/* end button back to top */
+/* end butto back to top */
 
 /* styles for table */
 .table {
@@ -1836,4 +1836,8 @@ snack-bar-container.snack-bar {
 	.graph-horizontal__legend-param .graph-horizontal__legend-param-item .graph-horizontal__legend-param-item-line-wrapper {
 		width: calc(100% - 69px);
 	}
+}
+
+.cdk-describedby-message-container{
+	direction:rtl;
 }

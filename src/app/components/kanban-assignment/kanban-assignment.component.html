@@ -1,0 +1,53 @@
+<!-- markup taken from mobility-dashbord -->
+
+<div class="main-wrapper">
+	<div class="main-content">
+		<!-- global markup for header -->
+		<header class="header">
+			<div class="content">
+				<div class="header__block row">
+					<div class="header__arrow col image" (click)="navigateBack()">
+						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
+					</div>
+					<div class="header__title col">משימות הפצה</div>
+					<div class="header__burger col image" style="text-decoration: underline">
+						<b> איפוס </b>
+					</div>
+				</div>
+			</div>
+		</header>
+
+		<!--  dashboard-tables markup  -->
+		<section class="dashboard-tables" style="margin-top: 30px">
+			<div class="content">
+				<div class="dashboard-tables__wrapper">
+					<div class="flex">
+						<form [formGroup]="form">
+							<mat-checkbox *ngFor="let agent of agents" [formControlName]="agent.name"> {{ agent.name }}</mat-checkbox>
+						</form>
+					</div>
+					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top custom-scrollbar" style="height: 85vh">
+						<div cdkDropListGroup class="flex">
+							<div class="example-container">
+								<h2>ללא</h2>
+
+								<div cdkDropList [cdkDropListData]="startingArray" class="example-list" (cdkDropListDropped)="drop($event)">
+									<div class="rtl example-box" *ngFor="let item of startingArray" (click)="toggleOpenTaskPopup()" cdkDrag>{{ item.clientName }}</div>
+								</div>
+							</div>
+
+							<ng-container *ngFor="let agent of agents">
+								<div class="example-container" *ngIf="form.controls[agent.name].value">
+									<h2>{{ agent.name }}</h2>
+									<div cdkDropList [cdkDropListData]="agent.tasks" class="example-list" (cdkDropListDropped)="drop($event)">
+										<div class="rtl example-box" *ngFor="let item of agent.tasks" (click)="toggleOpenTaskPopup()" cdkDrag>{{ item.clientName }}</div>
+									</div>
+								</div>
+							</ng-container>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+</div>

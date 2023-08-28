@@ -38,7 +38,7 @@
 						<div *ngIf="_ss.CustNum !== '10259' && _ss.CustomerInformation.HeaderDisplay !== '1'">
 							<form [formGroup]="form" (change)="SearchProducts()">
 								<select formControlName="SearchOptions" style="height: 20px; background: white">
-									<option *ngFor="let option of searchOptions" [value]="option.value" selected>{{ option.text }}</option>
+									<option *ngFor="let option of searchOptions" [value]="option.value">{{ option.text }}</option>
 								</select>
 							</form>
 						</div>
@@ -4533,7 +4533,7 @@
 				</div>
 			</ng-container>
 
-			<ng-container *ngIf="canChangeDefaultSearchOption">
+			<ng-container >
 				<div class="main-menu__border"></div>
 				<div class="main-menu__row">
 					<div class="main-menu__col" (click)="toggleSearchOptionsPopup('open')">

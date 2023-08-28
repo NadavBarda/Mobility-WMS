@@ -10,7 +10,7 @@ import { environment } from 'src/environments/environment';
 import { LikutService, LIKUT_ADMIN_TYPES } from 'src/app/services/likut.service';
 import { MatSelectChange } from '@angular/material/select';
 import { AdminTypes } from 'src/app/Interfaces/users';
-import { TruckLoadingService, TRUCK_LOADING_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
+import { TruckLoadingService, TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
 import { BehaviorSubject, fromEvent, interval, mergeMap, Observable, of, race, Subject, switchMap, takeUntil } from 'rxjs';
@@ -54,7 +54,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	Date;
 	DateUpdate = new Date();
 
-	adminTypes = [...TRUCK_LOADING_ADMIN_TYPES, ...LIKUT_ADMIN_TYPES];
+	adminTypes = [...TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES, ...LIKUT_ADMIN_TYPES];
 
 	UpdateSystem = false;
 
@@ -456,7 +456,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		location.reload();
 	}
 
-	async handleTruckLoadingNavigation(mode: 'likut' | 'truck-loading' | 'truck-distribution', route: 'clients' | 'manage-assignment' | 'password') {
+	async handleTruckLoadingNavigation(mode: 'likut' | 'truck-loading' | 'truck-distribution', route: 'clients' | 'manage-assignment' | 'password' | 'assign-users-tasks') {
 		this._router.navigate([mode, route]);
 	}
 
