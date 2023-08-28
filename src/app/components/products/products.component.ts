@@ -24,6 +24,7 @@ import { ProductInfoDialogComponent } from './product-info-dialog.component';
 import { TextService } from 'src/app/services/text.service';
 import { ProductCommentSelect } from 'src/app/Interfaces/SQL-reports-responses';
 import { SearchOptions, SearchPreferenceChoice } from '../search-preference/search-preference.component';
+import { CookieDict, CookieService } from 'ngx-cookie';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type ConcentratedProductsDisplay = { product: AllProducts; concentrated: ConcentratedProducts };
@@ -42,6 +43,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _util: UtilService, //  public _idb:IndexedDBService
 		private _alert: AlertService,
 		public _text: TextService,
+		private _cookies: CookieService,
 	) {}
 
 	form = this._fb.group({
@@ -199,7 +201,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	allProductsMap: CustomMap<string, AllProducts> = new CustomMap();
 
 	isSearchOptionsPopupOpen$ = new BehaviorSubject(false);
-	saveLastSearchOptionSelected:boolean;
+	saveLastSearchOptionSelected: boolean;
 
 	concentratedProducts: Record<string, ConcentratedProducts[]> = {};
 	concentratedProductsFilters: { ItemColor: Record<string, string[]>; allItemColors: string[]; ItemSize: Record<string, string[]>; allItemSizes: string[] } = {
@@ -230,6 +232,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	detectedCode = '';
 	intervalID;
 
+	cookiesState: CookieDict = {};
+
 	// Only Reference Once
 	rankExactSearchResult = this._ss.CustomerInformation.SearchLogic === '1';
 	prioritizeFirstLetters = this._ss.CustomerInformation.SearchLogic === '2';
@@ -255,7 +259,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	maxProductNameMobile = this.maxProductName - 21;
 	showConcentratedStock = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('1');
 	showConcentratedPrice = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('2');
-	canChangeDefaultSearchOption = !environment.production;
 
 	// StoreService Locals
 	HideStock: string = this._ss.CustomerInformation.HideStock;
@@ -381,20 +384,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.isB2BAgent = true;
 				this.isB2BLeasing = this.Admin === 'b2bL' || this.Admin === 'b2bLM';
 				this._ss.AutoMoveHovot = 1;
-				
+
 				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
 				if (this.Admin.toLowerCase().includes('b2bp')) {
 					this.isB2BAgentNoPricesAndNoParameters = true;
 					this.canSeePrices = false;
 				}
 			}
-			
+
 			if (this.Admin.toLowerCase().includes('catalog')) {
 				this.isCatalogAgent = true;
-			}
-
-			if (!this.isB2BAgent && !this.isCatalogAgent){
-				this.canChangeDefaultSearchOption = true;
 			}
 		}
 
@@ -2745,7 +2744,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		for (let x = 0; x < this.SaveSectionSearch.length; x++) {
 			this.AllProducts.push(this.SaveSectionSearch[x]);
-			this.show[x] = false;
 		}
 
 		const allProductsSet = new Set(this.AllProducts.map(product => product.IGC));
@@ -2772,31 +2770,43 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.SearchErrorPop = false;
 		this.SearchProductInAllProducts = true;
 		this.ChoosenSection = 'מוצרים במבצע';
-		this.AllProducts = [];
-		this.SaveSectionSearch = [];
+		// this.AllProducts = [];
+		// this.SaveSectionSearch = [];
 		this.FormReset();
 
 		this.LastBoughtOn = false;
 
-		for (let y = 0; y < this.AllProductsSearch.length; y++) {
-			if (this.AllProductsSearch[y].RE.length > 1) {
-				this.SaveSectionSearch.push(this.AllProductsSearch[y]);
-			}
-		}
+		const items = this.filterOutItems(this._ss.CustomerInformation.SpecialOnlyIfRemarkContains === '1');
 
-		for (let x = 0; x < this.SaveSectionSearch.length; x++) {
-			this.AllProducts.push(this.SaveSectionSearch[x]);
-			this.show[x] = false;
-		}
+		this.AllProducts = [...items];
+		this.SaveSectionSearch = [...items];
 
-		for (let x = 0; x < this.AllProducts.length; x++) {
-			this.AllProducts[x].present.showContent = false;
-		}
 		this.GeneralFunction();
 
 		setTimeout(() => {
 			this.SearchErrorPop = !this.AllProducts.length;
 		}, 200);
+	}
+
+	filterOutItems(onlyIfHasTextIn: boolean): any[] {
+		const array = [];
+		if (onlyIfHasTextIn) {
+			for (let y = 0; y < this.AllProductsSearch.length; y++) {
+				if (this.AllProductsSearch[y].RE && this.AllProductsSearch[y].RE.includes('מבצע')) {
+					this.AllProductsSearch[y].present.showContent = false;
+					array.push(this.AllProductsSearch[y]);
+				}
+			}
+			return array;
+		}
+
+		for (let y = 0; y < this.AllProductsSearch.length; y++) {
+			if (this.AllProductsSearch[y].RE?.length) {
+				this.AllProductsSearch[y].present.showContent = false;
+				array.push(this.AllProductsSearch[y]);
+			}
+		}
+		return array;
 	}
 
 	ItemExtraClicked(ItemExtra1) {
@@ -2815,7 +2825,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		for (let x = 0; x < this.AllProductsSearch.length; x++) {
 			if (this.AllProductsSearch[x].ItemExtra1 === ItemExtra1) {
 				this.AllProducts.push(this.AllProductsSearch[x]);
-				this.show[x] = false;
 			}
 		}
 
@@ -2874,7 +2883,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.SaveSectionSearch = [];
 
 			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				this.show[x] = false;
 				if (this.AllProductsSearch[x].IGC === GroupId) {
 					this.AllProducts.push(this.AllProductsSearch[x]);
 				}
@@ -2893,7 +2901,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 
 			for (let x = 0; x < this.SaveSectionSearch.length; x++) {
-				this.show[x] = false;
 				if (this.SaveSectionSearch[x].IGC === GroupId) {
 					SaveMahlakotShichim.push(this.SaveSectionSearch[x]);
 
@@ -3084,7 +3091,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// this._ss.AllClientsHoldSearch = range+' יום';
 	}
 
-	show: { [key: number]: boolean } = {};
+	// product.present.showContent  - refactor into products state. reset into empty object instead of looping through products
+	// TODO Implement this
+	show: { [key: string]: boolean } = {};
 
 	indexClose = null;
 
@@ -3093,8 +3102,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.form.controls.ChangePrice.reset();
 		this.form.controls.Bonus.reset();
 		this.form.controls.HearaForProduct.reset();
-
-		this.show[index] = false;
 	}
 
 	ShowMlay: { [key: number]: boolean } = {};
@@ -6002,7 +6009,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	async postOnInitFunctions() {
 		this.handleAdjustVirtualViewportHeight();
-
+		this.updateCookiesState();
 		this.FilterProductName();
 		this.handleSortProducts();
 		this.handleSpecialDoctype();
@@ -6027,6 +6034,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this.GeneralFunction();
+	}
+
+	updateCookiesState() {
+		try {
+			this.cookiesState = this._cookies.getAll();
+		} catch (error) {
+			console.log('cookies not supported');
+		}
 	}
 
 	handleRememberLastSearchOption() {
@@ -6879,6 +6894,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			// this.YehidotInput(event, concentrate.product as Product2, true);
 			// }
 		}
+	}
+
+	updateDB() {
+		localStorage.removeItem('lastupdate');
+		localStorage.setItem('Updating', 'true');
+		history.back();
 	}
 
 	shouldStockPopupShow = false;
