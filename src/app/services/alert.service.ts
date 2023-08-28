@@ -10,6 +10,8 @@ import { UtilService } from './util.service';
 //if localstorage is empty
 const emptyArrayCompressed = compress(JSON.stringify(new Array()));
 
+const dummyAlert: Alert = { Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 1, Msg: '', MsgType: '1000', Name: '', JSON: {} };
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -22,7 +24,6 @@ export class AlertService {
 
 	constructor(private _ss: StoreService, private dialog: MatDialog) {
 		this.Alerts = JSON.parse(decompress(localStorage.getItem('Alerts') || emptyArrayCompressed));
-		console.log(this.Alerts);
 	}
 
 	handleAlertLogic(type: typeof MsgType[keyof typeof MsgType]['msgType']) {
@@ -91,7 +92,10 @@ export class AlertService {
 		});
 	}
 
-	customAlert(alert: Alert[]) {
+	customAlert(alert: Alert[] | string) {
+		if (typeof alert === 'string') {
+			alert = [{ ...dummyAlert, Msg: alert }] as Alert[];
+		}
 		this.dialog.open(AlertDialogComponent, {
 			width: '250px',
 			data: { alerts: alert },

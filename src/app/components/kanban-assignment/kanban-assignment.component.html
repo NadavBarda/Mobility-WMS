@@ -21,30 +21,29 @@
 		<section class="dashboard-tables" style="margin-top: 30px">
 			<div class="content">
 				<div class="dashboard-tables__wrapper">
-					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top">
-						<div cdkDropListGroup>
+					<div class="flex">
+						<form [formGroup]="form">
+							<mat-checkbox *ngFor="let agent of agents" [formControlName]="agent.name"> {{ agent.name }}</mat-checkbox>
+						</form>
+					</div>
+					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top custom-scrollbar" style="height: 85vh">
+						<div cdkDropListGroup class="flex">
 							<div class="example-container">
 								<h2>ללא</h2>
 
-								<div cdkDropList [cdkDropListData]="[]" class="example-list" (cdkDropListDropped)="drop($event)">
-									<div class="example-box" *ngFor="let item of []" cdkDrag>{{ item }}</div>
-								</div>
-							</div>
-							<div class="example-container">
-								<h2>סוכן 1</h2>
-
-								<div cdkDropList [cdkDropListData]="todo" class="example-list" (cdkDropListDropped)="drop($event)">
-									<div class="example-box" *ngFor="let item of todo" cdkDrag>{{ item }}</div>
+								<div cdkDropList [cdkDropListData]="startingArray" class="example-list" (cdkDropListDropped)="drop($event)">
+									<div class="rtl example-box" *ngFor="let item of startingArray" (click)="toggleOpenTaskPopup()" cdkDrag>{{ item.clientName }}</div>
 								</div>
 							</div>
 
-							<div class="example-container">
-								<h2>סוכן 2</h2>
-
-								<div cdkDropList [cdkDropListData]="done" class="example-list" (cdkDropListDropped)="drop($event)">
-									<div class="example-box" *ngFor="let item of done" cdkDrag>{{ item }}</div>
+							<ng-container *ngFor="let agent of agents">
+								<div class="example-container" *ngIf="form.controls[agent.name].value">
+									<h2>{{ agent.name }}</h2>
+									<div cdkDropList [cdkDropListData]="agent.tasks" class="example-list" (cdkDropListDropped)="drop($event)">
+										<div class="rtl example-box" *ngFor="let item of agent.tasks" (click)="toggleOpenTaskPopup()" cdkDrag>{{ item.clientName }}</div>
+									</div>
 								</div>
-							</div>
+							</ng-container>
 						</div>
 					</div>
 				</div>

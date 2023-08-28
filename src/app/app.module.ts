@@ -133,6 +133,7 @@ import { DatePipe } from './Pipes/date.pipe';
 import { TapDirective } from './Directives/tap.directive';
 import { SearchPreferenceComponent } from './components/search-preference/search-preference.component';
 import { KanbanAssignmentComponent } from './components/kanban-assignment/kanban-assignment.component';
+import { KanbanAssignmentPopupComponent } from './components/kanban-assignment/kanban-assignment-popup/kanban-assignment-popup.component';
 
 @NgModule({
 	declarations: [
@@ -252,6 +253,7 @@ import { KanbanAssignmentComponent } from './components/kanban-assignment/kanban
   TapDirective,
   SearchPreferenceComponent,
   KanbanAssignmentComponent,
+  KanbanAssignmentPopupComponent,
 	],
 	imports: [
 		BrowserModule,
