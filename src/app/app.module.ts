@@ -132,6 +132,7 @@ import { GetTextColorDirective } from './Directives/get-text-color.directive';
 import { DatePipe } from './Pipes/date.pipe';
 import { TapDirective } from './Directives/tap.directive';
 import { SearchPreferenceComponent } from './components/search-preference/search-preference.component';
+import { KanbanAssignmentComponent } from './components/kanban-assignment/kanban-assignment.component';
 
 @NgModule({
 	declarations: [
@@ -250,6 +251,7 @@ import { SearchPreferenceComponent } from './components/search-preference/search
   DatePipe,
   TapDirective,
   SearchPreferenceComponent,
+  KanbanAssignmentComponent,
 	],
 	imports: [
 		BrowserModule,

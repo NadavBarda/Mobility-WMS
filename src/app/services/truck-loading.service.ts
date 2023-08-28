@@ -91,6 +91,10 @@ export class TruckLoadingService {
 		return this.truckAdminState(userAdminToValue.isTruckLoadingManager);
 	}
 
+	get isTruckDistributionManager() {
+		return this.truckAdminState(userAdminToValue.isTruckDistributionManager);
+	}
+
 	get canStartLoading() {
 		return this.isBothMaamisAndNahag || this.isMaamisAgent;
 	}

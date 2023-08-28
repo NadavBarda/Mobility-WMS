@@ -456,7 +456,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		location.reload();
 	}
 
-	async handleTruckLoadingNavigation(mode: 'likut' | 'truck-loading' | 'truck-distribution', route: 'clients' | 'manage-assignment' | 'password') {
+	async handleTruckLoadingNavigation(mode: 'likut' | 'truck-loading' | 'truck-distribution', route: 'clients' | 'manage-assignment' | 'password' | 'assign-users-tasks') {
 		this._router.navigate([mode, route]);
 	}
 

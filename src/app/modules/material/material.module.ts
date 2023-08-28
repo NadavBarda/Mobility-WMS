@@ -22,6 +22,7 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ClipboardModule } from '@angular/cdk/clipboard';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 
 const modules = [
 	MatProgressSpinnerModule,
@@ -46,6 +47,7 @@ const modules = [
 	MatProgressBarModule,
 	MatTooltipModule,
 	ClipboardModule,
+	DragDropModule,
 ];
 
 @NgModule({
