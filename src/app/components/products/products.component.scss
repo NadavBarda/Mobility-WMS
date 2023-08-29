@@ -19,6 +19,10 @@
 		--popup_filter_height: 204px;
 		top: var(--popup_filter_height);
 		height: calc(94vh - var(--popup_filter_height));
+
+		&.with-quantity-text{
+			--popup_filter_height: 224px;
+		}
 	}
 }
 
@@ -96,6 +100,10 @@
 			height: 126px;
 			overflow-x: scroll;
 			display: block;
+
+			&.with-quantity-text{
+				height: 140px;
+			}
 		}
 	}
 }

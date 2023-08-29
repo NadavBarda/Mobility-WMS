@@ -1934,12 +1934,7 @@
 							style="touch-action: manipulation"
 							id="Product{{ product.ProductId }}"
 						>
-							<div
-								class="order-product__item-present"
-								[ngClass]="{ active: product.TeudaBonusQuantity }"
-								*ngIf="product.present?.icon && !isB2BAgent"
-								style="font-size: larger"
-							>
+							<div class="order-product__item-present" [ngClass]="{ active: product.TeudaBonusQuantity }" *ngIf="product.present?.icon && !isB2BAgent" style="font-size: larger">
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }}</span>
 							</div>
 
@@ -2266,12 +2261,7 @@
 								style="touch-action: manipulation; min-height: 470px; flex: 1"
 								id="Product{{ product.ProductId }}"
 							>
-								<div
-									class="order-product__item-present"
-									[ngClass]="{ active: product.TeudaBonusQuantity }"
-									*ngIf="product.present?.icon && !isB2BAgent"
-									style="font-size: larger"
-								>
+								<div class="order-product__item-present" [ngClass]="{ active: product.TeudaBonusQuantity }" *ngIf="product.present?.icon && !isB2BAgent" style="font-size: larger">
 									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
 								</div>
 
@@ -3342,12 +3332,7 @@
 							style="touch-action: manipulation"
 							id="Product{{ product.ProductId }}"
 						>
-							<div
-								class="order-product__item-present"
-								[ngClass]="{ active: product.TeudaBonusQuantity }"
-								*ngIf="product.present?.icon && !isB2BAgent"
-								style="font-size: larger"
-							>
+							<div class="order-product__item-present" [ngClass]="{ active: product.TeudaBonusQuantity }" *ngIf="product.present?.icon && !isB2BAgent" style="font-size: larger">
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
 							</div>
 
@@ -3751,12 +3736,7 @@
 							style="touch-action: manipulation"
 							id="Product{{ product.ProductId }}"
 						>
-							<div
-								class="order-product__item-present"
-								[ngClass]="{ active: product.TeudaBonusQuantity }"
-								*ngIf="product.present?.icon && !isB2BAgent"
-								style="font-size: larger"
-							>
+							<div class="order-product__item-present" [ngClass]="{ active: product.TeudaBonusQuantity }" *ngIf="product.present?.icon && !isB2BAgent" style="font-size: larger">
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
 							</div>
 
@@ -4081,12 +4061,7 @@
 							[ngClass]="{ 'main-background secondary-color': isAlternativeColors, 'inline-over768_opened': product.present.showContent, 'with-remark': addComment }"
 							id="Product{{ product.ProductId }}"
 						>
-							<div
-								class="order-product__item-present"
-								[ngClass]="{ active: product.TeudaBonusQuantity }"
-								*ngIf="product.present?.icon && !isB2BAgent"
-								style="font-size: larger"
-							>
+							<div class="order-product__item-present" [ngClass]="{ active: product.TeudaBonusQuantity }" *ngIf="product.present?.icon && !isB2BAgent" style="font-size: larger">
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
 							</div>
 
@@ -5098,7 +5073,7 @@
 					</div>
 				</div>
 
-				<div class="order-filters__row row order-filters__row-popup">
+				<div class="order-filters__row row order-filters__row-popup" [ngClass]="{ 'with-quantity-text': _ss.SeeArizot || !hideSingles }">
 					<div class="flex justify-between">
 						<div class="filter-sort__box gap">
 							<form [formGroup]="concentratedProductsForm">
@@ -5139,7 +5114,7 @@
 							[ngClass]="{ 'justify-evenly': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 }"
 						>
 							<div class="order-product__item-info-count order-product__item-info-count_big" style="padding: 0; width: 100%" *ngIf="_ss.SeeArizot === true">
-								<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">{{ _text.packQuantityText }}</h3>
+								<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550" *ngIf="!hideSingles">{{ _text.packQuantityText }}</h3>
 								<div class="order-product__item-info-count-box" style="position: relative">
 									<button
 										class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -5193,7 +5168,12 @@
 				</div>
 
 				<ng-container [ngSwitch]="concentratedProductPopupView$ | async">
-					<cdk-virtual-scroll-viewport *ngSwitchCase="'inline'" [itemSize]="inlineConcentratedPopupSize" class="example-viewport example-viewport-popup">
+					<cdk-virtual-scroll-viewport
+						*ngSwitchCase="'inline'"
+						[itemSize]="inlineConcentratedPopupSize"
+						[ngClass]="{ 'with-quantity-text': _ss.SeeArizot || !hideSingles }"
+						class="example-viewport example-viewport-popup"
+					>
 						<div class="order-product order-product_inline" style="margin-inline: 10px">
 							<div
 								class="flex justify-between order-product__item-concentrated"

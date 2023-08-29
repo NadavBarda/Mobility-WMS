@@ -922,6 +922,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		{ text: 'החלפה ללא מדבקות', id: 4 },
 		{ text: 'אין להוריד סחורה ללא קבלת תשלום', id: 5 },
 		{ text: 'יש להתקשר לסוכן מהלקוח', id: 6 },
+		{ text: 'לאסוף חזרות בבקשה.', id: 7 },
 	];
 
 	CheckHeara(heara: Heara) {
@@ -1145,9 +1146,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				alert('אנא בחר הערה 2');
 			} else {
 				if (this._ss.CustNum === '10159') {
-					for (let x = 0; x < this.HearaExtra.length; x++) {
-						this.HearaNewOrder = this.HearaNewOrder + '-' + this.HearaExtra[x].HearaCommet;
-					}
+					this.HearaNewOrder += '-' + this.HearaExtra.map(heara => heara.HearaCommet).join('-');
 				}
 
 				const hasCustomRemarks = !!this._ss.HearotHeadForTeuda;
