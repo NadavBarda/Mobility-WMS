@@ -1049,9 +1049,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const likutRespose = await this.checkIfLikutNewRoutesCompleted(task);
 
 			if (likutRespose) {
-				this._alert.customAlert([
-					{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._text.store.alreadyOpenedByMsg} ${likutRespose}`, MsgType: '1000', Name: '' },
-				]);
+				this._alert.customAlert(`${this._text.store.alreadyOpenedByMsg} ${likutRespose}`);
 				return;
 			}
 
@@ -1079,9 +1077,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const truckReponse = await this.checkIfTruckTaskCompleted(task);
 
 			if (truckReponse !== false) {
-				this._alert.customAlert([
-					{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._text.store.alreadyOpenedByMsg} ${truckReponse}`, MsgType: '1000', Name: '' },
-				]);
+				this._alert.customAlert(`${this._text.store.alreadyOpenedByMsg} ${truckReponse}`);
 				return;
 			}
 
@@ -1113,9 +1109,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const truckReponse = await this.checkIfTruckTaskCompleted(task);
 
 			if (truckReponse !== false) {
-				this._alert.customAlert([
-					{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `${this._text.store.alreadyOpenedByMsg} ${truckReponse}`, MsgType: '1000', Name: '' },
-				]);
+				this._alert.customAlert(`${this._text.store.alreadyOpenedByMsg} ${truckReponse}`);
 				return;
 			}
 

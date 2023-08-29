@@ -12,7 +12,7 @@ export class LikutTextPipe implements PipeTransform {
 				case '0':
 					return 'ממתין לשיוך';
 				case '1':
-					return 'הופץ';
+					return 'בוצע';
 				case '2':
 					return 'אושר';
 

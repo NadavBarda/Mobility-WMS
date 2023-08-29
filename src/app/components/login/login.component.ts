@@ -124,7 +124,7 @@ export class LoginComponent implements OnInit {
 			input.value = '';
 			this.setPasswordSkipCookies();
 			this.refreshCookieState();
-			this._alert.customAlert([{ Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 0, JSON: {}, Msg: `ביטול סיסמה הופעל בהצלחה!`, MsgType: '1000', Name: '' }]);
+			this._alert.customAlert(`ביטול סיסמה הופעל בהצלחה!`);
 			input.focus();
 
 			this.Loading = false;

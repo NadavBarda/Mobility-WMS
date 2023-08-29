@@ -38,6 +38,7 @@ export class TextService {
 		noStatusChecked: 'לא סומנו תעודות',
 		taskUpdatedSuccess: '',
 		taskAssignmentReport: 'שיוך ליקוטים',
+		taskAssignmentReport2: 'ניהול משימות הפצה',
 		generatePassword: 'הפק סיסמה',
 		passwordPrompt: 'חלק מהפריטים לא סומנו. אנא סמן את כולם, או לחילופין, הכנס סיסמה כדי להתקדם.',
 		wrongPassword: 'סיסמה שגויה',

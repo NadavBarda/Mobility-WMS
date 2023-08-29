@@ -1608,12 +1608,7 @@
 							style="touch-action: manipulation; height: 644px"
 							[attr.id]="'Product' + product.ProductId"
 						>
-							<div
-								class="order-product__item-present"
-								[ngClass]="{ active: product.TeudaBonusQuantity }"
-								*ngIf="product.present && product.present.icon && !isB2BAgent"
-								style="font-size: larger"
-							>
+							<div class="order-product__item-present" [ngClass]="{ active: product.TeudaBonusQuantity }" *ngIf="product.present?.icon && !isB2BAgent" style="font-size: larger">
 								+<span [attr.id]="'Bonus' + product.ProductId">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }}</span>
 							</div>
 
@@ -1685,7 +1680,7 @@
 									"
 									[ngSwitch]="product.IsMainProduct === 1"
 								>
-									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.Product_Name]?.length || 0 }}</ng-container>
+									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.ProductId]?.length || 0 }}</ng-container>
 									<ng-container *ngSwitchCase="false"> {{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }} </ng-container>
 								</div>
 							</h2>
@@ -1942,7 +1937,7 @@
 							<div
 								class="order-product__item-present"
 								[ngClass]="{ active: product.TeudaBonusQuantity }"
-								*ngIf="product.present && product.present.icon && !isB2BAgent"
+								*ngIf="product.present?.icon && !isB2BAgent"
 								style="font-size: larger"
 							>
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }}</span>
@@ -2015,7 +2010,7 @@
 									"
 									[ngSwitch]="product.IsMainProduct === 1"
 								>
-									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.Product_Name]?.length || 0 }}</ng-container>
+									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.ProductId]?.length || 0 }}</ng-container>
 									<ng-container *ngSwitchCase="false"> {{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }} </ng-container>
 								</div>
 							</h2>
@@ -2274,7 +2269,7 @@
 								<div
 									class="order-product__item-present"
 									[ngClass]="{ active: product.TeudaBonusQuantity }"
-									*ngIf="product.present && product.present.icon && !isB2BAgent"
+									*ngIf="product.present?.icon && !isB2BAgent"
 									style="font-size: larger"
 								>
 									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -2342,7 +2337,7 @@
 										"
 										[ngSwitch]="product.IsMainProduct === 1"
 									>
-										<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.Product_Name]?.length || 0 }}</ng-container>
+										<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.ProductId]?.length || 0 }}</ng-container>
 										<ng-container *ngSwitchCase="false"> {{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }} </ng-container>
 									</div>
 								</h2>
@@ -2682,7 +2677,7 @@
 								<div
 									class="order-product__item-present"
 									[ngClass]="{ active: product.TeudaBonusQuantity }"
-									*ngIf="product.present && product.present.icon && !isB2BAgent && !product.inSpecial"
+									*ngIf="product.present?.icon && !isB2BAgent && !product.inSpecial"
 									style="font-size: larger"
 								>
 									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -2748,7 +2743,7 @@
 								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
 									{{ product.Product_Name.toString().slice(0, maxProductNameMobile) }}
 									<div class="order-product__item-title-packaging" *ngIf="product.IsMainProduct === 1">
-										{{ concentratedProducts[product.Product_Name]?.length || 0 }}
+										{{ concentratedProducts[product.ProductId]?.length || 0 }}
 									</div>
 								</h2>
 								<div appSetCardStyle size="small" type="info" *ngIf="ShowProduct !== '1' && !isAlternativeShowProduct && product.IsMainProduct !== 1">
@@ -2979,7 +2974,7 @@
 								<div
 									class="order-product__item-present"
 									[ngClass]="{ active: product.TeudaBonusQuantity }"
-									*ngIf="product.present && product.present.icon && !isB2BAgent && !product.inSpecial"
+									*ngIf="product.present?.icon && !isB2BAgent && !product.inSpecial"
 									style="font-size: larger"
 								>
 									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -3046,7 +3041,7 @@
 								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px; margin: 0" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
 									{{ product.Product_Name.toString().slice(0, maxProductNameMobile) }}
 									<div class="order-product__item-title-packaging" *ngIf="product.IsMainProduct === 1">
-										{{ concentratedProducts[product.Product_Name]?.length || 0 }}
+										{{ concentratedProducts[product.ProductId]?.length || 0 }}
 									</div>
 								</h2>
 								<div appSetCardStyle size="small" type="info" *ngIf="ShowProduct !== '1' && product.IsMainProduct !== 1">
@@ -3201,7 +3196,7 @@
 								<div
 									class="order-product__item-present"
 									[ngClass]="{ active: product.TeudaBonusQuantity }"
-									*ngIf="product.present && product.present.icon && !isB2BAgent && !product.inSpecial"
+									*ngIf="product.present?.icon && !isB2BAgent && !product.inSpecial"
 									style="font-size: larger"
 								>
 									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -3253,7 +3248,7 @@
 								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" (click)="picname = product.ItemPicName; MoveToProductCard(product, 0)">
 									{{ product.Product_Name }}
 									<div class="order-product__item-title-packaging" *ngIf="product.IsMainProduct === 1">
-										{{ concentratedProducts[product.Product_Name]?.length || 0 }}
+										{{ concentratedProducts[product.ProductId]?.length || 0 }}
 									</div>
 								</h2>
 								<div style="position: relative; top: 10px; width: 99%; margin: auto">
@@ -3350,7 +3345,7 @@
 							<div
 								class="order-product__item-present"
 								[ngClass]="{ active: product.TeudaBonusQuantity }"
-								*ngIf="product.present && product.present.icon && !isB2BAgent"
+								*ngIf="product.present?.icon && !isB2BAgent"
 								style="font-size: larger"
 							>
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -3416,7 +3411,7 @@
 									"
 									[ngSwitch]="product.IsMainProduct === 1"
 								>
-									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.Product_Name]?.length || 0 }}</ng-container>
+									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.ProductId]?.length || 0 }}</ng-container>
 									<ng-container *ngSwitchCase="false"> {{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }} </ng-container>
 								</div>
 							</h2>
@@ -3434,7 +3429,7 @@
 											"
 											[ngSwitch]="product.IsMainProduct === 1"
 										>
-											<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.Product_Name]?.length || 0 }}</ng-container>
+											<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.ProductId]?.length || 0 }}</ng-container>
 											<ng-container *ngSwitchCase="false">
 												{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
 											</ng-container>
@@ -3759,7 +3754,7 @@
 							<div
 								class="order-product__item-present"
 								[ngClass]="{ active: product.TeudaBonusQuantity }"
-								*ngIf="product.present && product.present.icon && !isB2BAgent"
+								*ngIf="product.present?.icon && !isB2BAgent"
 								style="font-size: larger"
 							>
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -3820,7 +3815,7 @@
 									"
 									[ngSwitch]="product.IsMainProduct === 1"
 								>
-									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.Product_Name]?.length || 0 }}</ng-container>
+									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.ProductId]?.length || 0 }}</ng-container>
 									<ng-container *ngSwitchCase="false"> {{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }} </ng-container>
 								</div>
 							</h2>
@@ -4089,7 +4084,7 @@
 							<div
 								class="order-product__item-present"
 								[ngClass]="{ active: product.TeudaBonusQuantity }"
-								*ngIf="product.present && product.present.icon && !isB2BAgent"
+								*ngIf="product.present?.icon && !isB2BAgent"
 								style="font-size: larger"
 							>
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -4145,7 +4140,7 @@
 									"
 									[ngSwitch]="product.IsMainProduct === 1"
 								>
-									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.Product_Name]?.length || 0 }}</ng-container>
+									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.ProductId]?.length || 0 }}</ng-container>
 									<ng-container *ngSwitchCase="false"> {{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }} </ng-container>
 								</div>
 							</h2>
@@ -4533,7 +4528,7 @@
 				</div>
 			</ng-container>
 
-			<ng-container >
+			<ng-container>
 				<div class="main-menu__border"></div>
 				<div class="main-menu__row">
 					<div class="main-menu__col" (click)="toggleSearchOptionsPopup('open')">
@@ -5205,7 +5200,7 @@
 								id="{{ 'product-present-' + i }}"
 								*cdkVirtualFor="let prod of concentratedProductsShown$ | async; let i = index"
 								style="touch-action: manipulation; width: 100%; height: 100px"
-								[ngClass]="{ 'main-background secondary-color': isAlternativeColors, 'inline-over768_opened': prod.product.present.showContent, 'with-remark': addComment }"
+								[ngClass]="{ 'main-background secondary-color': isAlternativeColors, 'inline-over768_opened': prod.product.present?.showContent, 'with-remark': addComment }"
 								id="Product{{ prod.product.ProductId }}"
 							>
 								<div
@@ -5393,7 +5388,7 @@
 									<div
 										class="order-product__item-present"
 										[ngClass]="{ active: prod.product.TeudaBonusQuantity }"
-										*ngIf="prod.product.present && prod.product.present.icon && !isB2BAgent && !prod.product.inSpecial"
+										*ngIf="prod.product.present?.icon && !isB2BAgent && !prod.product.inSpecial"
 										style="font-size: larger"
 									>
 										+<span id="Bonus{{ prod.product.ProductId }}"
