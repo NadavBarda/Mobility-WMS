@@ -65,6 +65,8 @@ export type TruckDistributionDisplay = {
 	storageKey: string;
 };
 
+export type DistributionTaskAssignment = { agent: string; id: string; lineNum: number; clientName: string; date: string };
+
 export type TruckDistributionFinishBody = {
 	DocNum: string;
 } & (TruckDistributionFinishBodyMainTable | TruckDistributionFinishBodySubTable);

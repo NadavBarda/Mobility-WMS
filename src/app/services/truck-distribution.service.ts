@@ -1,7 +1,10 @@
 import { HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, map } from 'rxjs';
+import { BehaviorSubject, from, map, Observable } from 'rxjs';
+import { environment } from 'src/environments/environment';
+import tasksMock from '../../assets/tasksMock.json';
 import {
+	DistributionTaskAssignment,
 	TruckDistributionAssignmentTable,
 	TruckDistributionDeliveryLinesResponse,
 	TruckDistributionDisplay,
@@ -12,7 +15,7 @@ import {
 	TruckDistributionUsers,
 } from '../Interfaces/truck-distribution';
 import { AdminTypes } from '../Interfaces/users';
-import { StoreService } from './store.service';
+import { ResponseFromExpress, StoreService } from './store.service';
 import { TextService } from './text.service';
 
 @Injectable({
@@ -43,6 +46,10 @@ export class TruckDistributionService {
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
 	worksIn: 'singles' | 'packs' | 'both' = 'singles';
+
+	allTasksForAssignment: DistributionTaskAssignment[] = [];
+	allTasksForAssignment$ = new BehaviorSubject<DistributionTaskAssignment[]>([]);
+	drivers$ = new BehaviorSubject<TruckDistributionUsers[]>([]);
 
 	extras$ = new BehaviorSubject<TruckDistributionExtrasResponse[]>([]);
 	extrasDisplay$ = this.extras$.pipe(map(extras => extras));
@@ -91,17 +98,49 @@ export class TruckDistributionService {
 		localStorage.removeItem(key);
 	}
 
-	getAllTruckDistributionUsers() {
+	populateDistributionUsers() {
+		this.getAllTruckDistributionUsers().subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					return;
+				}
+
+				this.drivers$.next(res.recordset);
+			},
+		});
+	}
+
+	private getAllTruckDistributionUsers() {
 		return this._ss.get<TruckDistributionUsers>(`${this.pathEntry}/get-truck-distribution-users`);
 	}
 
-	getTruckAssignment(mode: 'main' = 'main') {
+	private getTruckAssignment(mode: 'main' = 'main'): Observable<ResponseFromExpress<DistributionTaskAssignment | TruckDistributionAssignmentTable>> {
+		if (!environment.production) {
+			return from<Promise<ResponseFromExpress<DistributionTaskAssignment>>>(fetch('../components/kanban-assignment/tasksMock.json').then(val => val.json()));
+		}
+
 		let endpoint = '';
 
 		if (mode === 'main') {
 			endpoint = 'get-not-assigned';
 		}
 		return this._ss.get<TruckDistributionAssignmentTable>(`${this.pathEntry}/${endpoint}`);
+	}
+
+	populateDistributionAssignmentTasks() {
+		this.getTruckAssignment().subscribe({
+			next: res => {
+				if (typeof res === 'string') return;
+
+				const isTaskAssignment = (tasks: (TruckDistributionAssignmentTable | DistributionTaskAssignment)[]): tasks is TruckDistributionAssignmentTable[] =>
+					Boolean(tasks.find(task => 'Extra4' in task));
+
+				if (isTaskAssignment(res.recordset)) return;
+
+				this.allTasksForAssignment = res.recordset as DistributionTaskAssignment[];
+				this.allTasksForAssignment$.next(this.allTasksForAssignment);
+			},
+		});
 	}
 
 	finishTruckDistributionTask(body: TruckDistributionFinishBody[]) {

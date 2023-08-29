@@ -3325,7 +3325,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						if (typeof order.SpecialID === 'number') continue;
 
-						const productInAllProducts = this.AllProducts.find(ob => ob.ProductId === order.ProductId);
+						let productInAllProducts: any = null;
+
+						if (this._ss.allConcentratedProducts.length) {
+							productInAllProducts = this.AllProductsSearch.find(ob => ob.ProductId === order.ProductId);
+						} else {
+							productInAllProducts = this.AllProducts.find(ob => ob.ProductId === order.ProductId);
+						}
 
 						let price = 0;
 
@@ -3424,6 +3430,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount;
 			this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice;
 			this.AllProducts[x].Heara = '';
+		}
+
+		if (this._ss.allConcentratedProducts.length) {
+			for (const product of this.AllProductsSearch) {
+				product.TeudaTotalRow = 0;
+				product.TeudaQuantity = 0;
+				product.TeudaPackQuantity = 0;
+				product.TeudaBonusQuantity = 0;
+				product.Heara = '';
+			}
 		}
 
 		this.isDuplicateOrder = false;
@@ -4593,7 +4609,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				if (productInExistingOrder.TeudaQuantity === 0 && productInExistingOrder.TeudaPackQuantity === 0) {
 					if (this._ss.CustomerInformation.CustChange6 == '1' && productInExistingOrder.TeudaBonusQuantity > 0) {
 					} else {
-						const productInAllProducts = this.AllProducts.find(ob => ob.ProductId === ProductId);
+						let productInAllProducts: any = null;
+						if (this._ss.allConcentratedProducts.length) {
+							productInAllProducts = this.AllProductsSearch.find(ob => ob.ProductId === ProductId);
+						} else {
+							productInAllProducts = this.AllProducts.find(ob => ob.ProductId === ProductId);
+						}
 
 						if (productInAllProducts) {
 							const product = productInAllProducts;
@@ -4714,7 +4735,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
 		if (order.TeudaQuantity === 0 && order.TeudaPackQuantity === 0) {
-			const product = this.AllProducts.find(ob => ob.ProductId === ProductId);
+			let product: any = null;
+			if (this._ss.allConcentratedProducts.length) {
+				product = this.AllProductsSearch.find(ob => ob.ProductId === ProductId);
+			} else {
+				product = this.AllProducts.find(ob => ob.ProductId === ProductId);
+			}
 			if (product) {
 				product.TeudaTotalRow = 0;
 				product.TeudaQuantity = 0;
@@ -4879,7 +4905,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}, 2500);
 
 			//
-			const product = this.AllProducts.find(ob => ob.ProductId === ProductId);
+			let product: any = {};
+			if (this._ss.allConcentratedProducts.length) {
+				product = this.AllProductsSearch.find(ob => ob.ProductId === ProductId);
+			} else {
+				product = this.AllProducts.find(ob => ob.ProductId === ProductId);
+			}
 			const productInPopup = this.testpop.find(ob => ob.ProductId === ProductId);
 			if (product) {
 				product.TeudaTotalRow = 0;
@@ -4911,14 +4942,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.GeneralFunction();
 	}
 
-	ArizotInput(e: Event, product: Product2) {
+	ArizotInput(e: Event, product: Product2, useConcentrated = false) {
 		const { Stock, ProductId, ItemPack, BS, dontTouchPriceOrDiscount } = product;
 
 		const HelpPriceArizot = ItemPack * (product.NetPrice || product.Price);
 
 		let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-		const ArizotInput = this.form.controls.Arizot;
+		const ArizotInput = useConcentrated ? this.concentratedProductsForm.controls.concentratedPacks : this.form.controls.Arizot;
 		const YehidotInput = this.form.controls.Yehidot;
 
 		if (ArizotInput.value && ArizotInput.value[ArizotInput.value.length - 1] === '.') {
@@ -5001,9 +5032,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (order.TeudaQuantity === 0 && order.TeudaPackQuantity === 0 && order.TeudaBonusQuantity === 0) {
 			//
-			let data = this.AllProducts.find(ob => ob.ProductId === ProductId);
+			let data: any = null;
+			if (this._ss.allConcentratedProducts.length) {
+				data = this.AllProductsSearch.find(ob => ob.ProductId === ProductId);
+			} else {
+				data = this.AllProducts.find(ob => ob.ProductId === ProductId);
+			}
 			let data2 = this.testpop.find(ob => ob.ProductId === ProductId);
-			if (data !== undefined) {
+			if (data) {
 				data.TeudaTotalRow = 0;
 				data.TeudaQuantity = 0;
 				data.TeudaPackQuantity = 0;
@@ -5014,7 +5050,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				//   this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].NetPrice = this.AllProducts[this.AllProducts.indexOf(this.AllProducts.find(ob => ob.ProductId === ProductId))].Price
 				// }
 			}
-			if (data2 !== undefined) {
+			if (data2) {
 				data2.TeudaTotalRow = 0;
 				data2.TeudaQuantity = 0;
 				data2.TeudaPackQuantity = 0;
@@ -5194,7 +5230,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	openConcentratedProductPopup(product: AllProducts) {
-		const mainID = product.Product_Name;
+		const mainID = product.ProductId;
 
 		const productsRecord: Record<string, AllProducts> = this.AllProductsSearch.reduce((p, c: AllProducts) => {
 			p[c.ProductId] = c;
@@ -6271,10 +6307,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	handleBuildConcentratedProductsList() {
 		if (!this._ss.allConcentratedProducts.length) return;
 
-		for (let i = 0; i < this.AllProductsSearch.length; i++) {
-			const element = this.AllProductsSearch[i] as AllProducts;
-			this.allProductsMap.set(element.ProductId, element);
-		}
+		// for (let i = 0; i < this.AllProductsSearch.length; i++) {
+		// 	const element = this.AllProductsSearch[i] as AllProducts;
+		// 	this.allProductsMap.set(element.ProductId, element);
+		// }
 
 		// this.allProductsRecord = this.AllProductsSearch.reduce((p, c: AllProducts) => {
 		// 	p[c.ProductId] = c;
@@ -6889,10 +6925,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		if (quantity === 'packs') {
-			// TODO Implement packs method
-			// if (!allOrderRecord[concentrate.product.ProductId].singles){
-			// this.YehidotInput(event, concentrate.product as Product2, true);
-			// }
+			if (isNaN(+this.concentratedProductsForm.controls.concentratedPacks.value)) {
+				this.concentratedProductsForm.controls.concentratedPacks.reset();
+				return;
+			}
+
+			for (const concentrate of concentratedProducts) {
+				if (!allOrderRecord[concentrate.product.ProductId]?.singles || this.concentratedProductsForm.controls.concentratedPacks.value === '0') {
+					this.ArizotInput(event, concentrate.product as Product2, true);
+				}
+			}
+			this.concentratedProductsForm.controls.concentratedPacks.reset();
 		}
 	}
 
