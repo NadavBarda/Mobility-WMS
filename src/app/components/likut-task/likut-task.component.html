@@ -56,7 +56,23 @@
 		<section class="order-gray" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
 				<!-- <button mat-raised-button class="content-button" *ngIf="_likut.isCheckerAgent" (click)="isCheckerReturnPopupOpen$.next(true)">{{ _likut.text.returnLikutTask }}</button> -->
-				<button mat-raised-button class="content-button" *ngIf="_likut.isMelaketAgent || isTruckLoading || isTruckDistribution" (click)="handleMelaketGoBack()">{{ _text.store.goBack }}</button>
+				<!-- <button mat-raised-button class="content-button" *ngIf="_likut.isMelaketAgent || isTruckLoading || isTruckDistribution" (click)="handleMelaketGoBack()">{{ _text.store.goBack }}</button> -->
+				<div class="filter-sort__row filter-sort__row_double content-button" style="right: unset; left: 6px" *ngIf="isLocal">
+					<div class="filter-sort__row-block" (click)="handleDeveloperCheckAll()">
+						<span class="filter-sort__row-name">סמן הכל</span>
+						<div class="filter-sort__row-img image">
+							<img src="/assets/images/arrow-back.svg" style="transform: rotate(180deg)" alt="photo" />
+						</div>
+					</div>
+				</div>
+				<div class="filter-sort__row filter-sort__row_double content-button" *ngIf="_likut.isMelaketAgent || isTruckLoading || isTruckDistribution">
+					<div class="filter-sort__row-block" (click)="handleMelaketGoBack()">
+						<span class="filter-sort__row-name">{{ _text.store.goBack }}</span>
+						<div class="filter-sort__row-img image">
+							<img src="/assets/images/arrow-back.svg" style="transform: rotate(180deg)" alt="photo" />
+						</div>
+					</div>
+				</div>
 				<div class="order-gray__row row">
 					<div class="order-gray__title order-gray__title_bold">{{ _text.store.teudaName }} - <span style="color: green">ONLINE</span></div>
 					<div class="order-gray__title">{{ clientName }}</div>
@@ -182,14 +198,29 @@
 									<p>{{ _text.store.teudaNum }}: {{ line.likut.TeudaNum }}</p>
 									<ng-container *ngIf="line.product; else productInactiveBlock">
 										<p style="text-wrap: balance">{{ line.product.Product_Name.slice(0, isMobile ? 70 : 100) }}</p>
-										<p style="margin: 0">{{ line.product.ItemBarcode }}</p>
+										<div class="flex gap">
+											<span>{{ line.product.ItemBarcode }}</span>
+											<ng-container *ngIf="showLikutExtra2NearBarcode">
+												<span> - </span>
+												<span>
+													<b> {{ line.likut.LikutExtra2 }} </b>
+												</span>
+											</ng-container>
+										</div>
 									</ng-container>
 									<ng-template #productInactiveBlock>
 										<h1 class="invalid-color" style="margin: 0">לא פעיל</h1>
 										<p style="text-wrap: balance; margin: 0">{{ line.likut.ProductName.slice(0, isMobile ? 70 : 100) }}</p>
 									</ng-template>
 								</div>
-								<div class="product-line product-line-left flex gap justify-between">
+								<div class="product-line product-line-left flex gap justify-between position-relative">
+									<span *ngIf="(worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis) && !dontShowParenthesisAtAll" class="product-line-left-column-up-number-itempack"
+										>({{
+											showLikutExtra1InParenthesis
+												? line.likut.LikutExtra1
+												: ((line.likut.TeudaQuantity + line.likut.TeudaPackQuantity * line.likut.ItemPack) / line.likut.ItemPack | number : '1.0-2')
+										}})</span
+									>
 									<div class="product-line-left-column flex-column justify-align-center gap">
 										<div class="product-line-left-column-up">
 											<div class="product-line-left-column-up-title">
@@ -202,18 +233,6 @@
 													<span *ngSwitchCase="'1'">{{ line.likut.TeudaQuantity }}</span>
 													<span *ngSwitchCase="'2'">{{ line.likut.TeudaPackQuantity }}</span>
 												</ng-container>
-												<span
-													*ngIf="(worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis) && !dontShowParenthesisAtAll"
-													class="product-line-left-column-up-number-itempack"
-													[ngStyle]="{
-														left: isMobile ? null : '-54px'
-													}"
-													>({{
-														showLikutExtra1InParenthesis
-															? line.likut.LikutExtra1
-															: ((line.likut.TeudaQuantity + line.likut.TeudaPackQuantity * line.likut.ItemPack) / line.likut.ItemPack | number : '1.0-2')
-													}})</span
-												>
 											</div>
 											<div class="product-line-left-column-up-number">
 												<ng-container *ngIf="LikutType === '0'"> <span>אר': </span>{{ line.likut.TeudaPackQuantity }}</ng-container>
@@ -319,7 +338,7 @@
 									{{ _text.store.quantityOrdered['0-2'] }}
 								</div>
 
-								{{ currentlyEdittedTask.likut.TeudaPackQuantity }}
+								<h3>{{ currentlyEdittedTask.likut.TeudaPackQuantity }}</h3>
 							</div>
 
 							<div class="product-detail-popup-column">
@@ -343,6 +362,33 @@
 											[ngClass]="{ 'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId + ' - ' + currentlyEdittedTask.likut.TeudaNum] }"
 										/>
 										<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', 'pack')"></button>
+									</form>
+								</div>
+							</div>
+						</div>
+						<div style="display: flex; justify-content: space-between" *ngIf="_likut.isCheckerAgentAndCanEdit && showLikutExtra2NearBarcode">
+							<div class="product-detail-popup-column text-align-center">
+								<div class="filter-sort__row justify-align-center">
+									{{ _text.store.quantityOrdered['0-3'] }}
+								</div>
+
+								<h3>{{ currentlyEdittedTask.likut.LikutExtra2 }}</h3>
+							</div>
+
+							<div class="product-detail-popup-column">
+								<div class="filter-sort__row justify-align-center">
+									{{ _text.store.quantityCollected['0-3'] }}
+								</div>
+								<div class="flex gap justify-align-center align-center">
+									<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
+										<input
+											formControlName="price"
+											class="product-detail-popup-column-quantity"
+											inputmode="numeric"
+											(keyup)="handleIfBackspaceOnEmptyInput($event)"
+											#price
+											[placeholder]="currentlyEdittedTask.likut.LikutPrice || 0"
+										/>
 									</form>
 								</div>
 							</div>

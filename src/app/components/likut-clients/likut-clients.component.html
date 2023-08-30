@@ -77,7 +77,7 @@
 								[ngStyle]="{ '--color': ac.CC }"
 								(click)="handleClicked(ac, 'likut')"
 							>
-								<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': _likut.shouldSeeTextOver(ac.status) }">
+								<div class="shop__card-block" [ngClass]="{ 'has-status': _likut.shouldSeeTextOver(ac.status) }">
 									<div class="shop__card-title">
 										<div class="shop__card-title-text">{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}</div>
 										<!-- <div class="shop__card-title-text">{{ (ac.address ? ac.address : '') + (ac.city ? ', ' + ac.city : '') }}</div> -->
@@ -105,7 +105,7 @@
 								[ngStyle]="{ '--color': ac.CC }"
 								(click)="handleClicked(ac, 'truck-loading')"
 							>
-								<div class="shop__card-block" style="flex-direction: row-reverse" [ngClass]="{ 'has-status': ac.status === '1' }">
+								<div class="shop__card-block" [ngClass]="{ 'has-status': ac.status === '1' }">
 									<div class="shop__card-title">
 										<div class="shop__card-title-text">{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}</div>
 										<div class="shop__card-title-text">{{ ac.address }}</div>
@@ -153,13 +153,13 @@
 											<div class="shop__card-title-text">{{ ac.address }}</div>
 										</div>
 										<div class="shop__card-info">
-											<div class="shop__card-info-block" (click)="stopPropogation($event)">
-												<a href="https://waze.com/ul?q={{ ac.address }}" target="_blank" rel="noopener noreferrer"
+											<div class="shop__card-info-block justify-align-center" (click)="stopPropogation($event)">
+												<a href="https://waze.com/ul?q={{ ac.address }}" class="flex" target="_blank" rel="noopener noreferrer"
 													><img src="/assets/images/client-profile/simple-icons_waze.svg" alt="image"
 												/></a>
 											</div>
-											<div class="shop__card-info-block" (click)="stopPropogation($event)">
-												<a [href]="'tel:' + ac.phone"><img src="/assets/images/client-profile/whatsapp-icon.svg" alt="image" /></a>
+											<div class="shop__card-info-block justify-align-center" (click)="stopPropogation($event)">
+												<a class="flex" [href]="'tel:' + ac.phone"><img src="/assets/images/client-profile/whatsapp-icon.svg" alt="image" /></a>
 											</div>
 										</div>
 									</div>

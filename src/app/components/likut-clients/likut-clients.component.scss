@@ -63,7 +63,7 @@
 	border-radius: 6px;
 	border: 6px solid #ffffff;
 	box-shadow: 0 0 14px rgba(97, 97, 97, 0.18);
-
+	direction: rtl;
 	&.unmatched-quantities {
 		box-shadow: inset 0 0 13px var(--invalid-color), 0 0 14px rgba(97, 97, 97, 0.18);
 	}
@@ -270,7 +270,7 @@
 			border-left: 1px solid #e8e8e8;
 
 			& img {
-				max-height:25px;
+				max-height: 25px;
 			}
 
 			&:last-child {
@@ -311,8 +311,8 @@
 		// cdk itemsize, otherwise scroll jumps around
 		height: 60px;
 
-		&-distribution{
-			height:68px;
+		&-distribution {
+			height: 68px;
 		}
 		&-title-pad-right {
 			// Text overflows chat marker in top right corner
@@ -2275,7 +2275,7 @@ tr {
 	-webkit-text-stroke-color: black;
 }
 
-.text-overflow{
+.text-overflow {
 	max-height: 1rem;
 	white-space: nowrap;
 	overflow: hidden;

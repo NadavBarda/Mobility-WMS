@@ -2463,7 +2463,7 @@ input:disabled {
 }
 
 .header__burger {
-	width: 94px;
+	width: 36px;
 	height: 20px;
 	max-width: unset;
 	cursor: pointer;
@@ -2475,9 +2475,9 @@ input:disabled {
 	}
 }
 
-@media screen and (min-width: 768px) {
+@media screen and (768px <= width <= 1100px) {
 	.header__burger {
-		width: 50px;
+		zoom:1.2;
 	}
 }
 
@@ -2573,7 +2573,9 @@ input:disabled {
 
 					&-itempack {
 						position: absolute;
-						left: -32px;
+						left: 50%;
+						top: 25%;
+						translate: -50% 0;
 					}
 				}
 			}
@@ -2613,15 +2615,16 @@ input:disabled {
 	}
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 560px) {
 	.product-line {
 		&-left {
 			&-column {
 				&-up {
 					&-number {
 						&-itempack {
-							left: 6px;
-							bottom: -16px;
+							left: 85%;
+							bottom: 30%;
+							top: unset;
 						}
 					}
 				}
@@ -2640,9 +2643,24 @@ input:disabled {
 	// position: relative;
 	&-button {
 		position: absolute;
-		right: 1rem;
+		right: 6px;
+		font-size: 16px;
+		top: 50%;
+		translate: 0 -50%;
+		background: white;
+		padding: 15px 10px;
 
-		font-size: 20px;
+		& .filter-sort__row-block:last-child::before {
+			display: none;
+		}
+	}
+}
+
+@media (min-width: 768px) {
+	.content {
+		&-button {
+			font-size: 20px;
+		}
 	}
 }
 
@@ -2650,13 +2668,13 @@ input:disabled {
 	// margin: 0;
 	position: absolute;
 	top: calc(52px + $top-gray);
-	width:100%;
-	&-text{
-		margin:0;
+	width: 100%;
+	&-text {
+		margin: 0;
 	}
 }
 
-@media screen and (min-width:$breakpoint-mobile) {
+@media screen and (min-width: $breakpoint-mobile) {
 	.main-title {
 		top: calc(82px + $top-gray);
 	}

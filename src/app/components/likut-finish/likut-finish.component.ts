@@ -35,9 +35,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		public _truckLoading: TruckLoadingService,
 		public _truckDistribution: TruckDistributionService,
 		private _util: UtilService,
-		private _sanitizer: DomSanitizer,
-		private _change: ChangeDetectorRef,
-		private _loading: LoadingService,
 	) {}
 
 	clientName = '';
@@ -114,6 +111,27 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		this.handlePopulateInfo();
 
 		window.scrollTo(0, 0);
+
+		if (this.isTruckDistribution) {
+			try {
+				navigator.geolocation.getCurrentPosition(
+					pos => {
+						this.location = {
+							latitude: pos.coords.latitude,
+							longitude: pos.coords.longitude,
+						};
+						console.log(pos);
+					},
+					err => {
+						this.location = err.message;
+						console.log(err);
+					},
+					{ enableHighAccuracy: true, timeout: 10000 },
+				);
+			} catch (error) {
+				console.log('getting coordinates failed');
+			}
+		}
 	}
 
 	ngAfterViewInit(): void {
@@ -131,26 +149,26 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		ctx.fillStyle = '#ffffff';
 		ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-		if (this.useImage) {
-			const image = this.handleImageStoring('get');
+		// if (this.useImage) {
+		// 	const image = this.handleImageStoring('get');
 
-			if (image) {
-				this.readBase64AsFileAndSetToInput(image);
-				this.imageInput.nativeElement.classList.add('success');
-				this.imageInput.nativeElement.placeholder = '';
-				this._change.detectChanges();
-			}
-			this._loading.changeLoadingStatuses({ isLoading: false });
-		}
+		// 	if (image) {
+		// 		this.readBase64AsFileAndSetToInput(image);
+		// 		this.imageInput.nativeElement.classList.add('success');
+		// 		this.imageInput.nativeElement.placeholder = '';
+		// 		this._change.detectChanges();
+		// 	}
+		// 	this._loading.changeLoadingStatuses({ isLoading: false });
+		// }
 	}
 
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
 
-		if (this.blobUrl) {
-			URL.revokeObjectURL(this.blobUrl as string);
-		}
+		// if (this.blobUrl) {
+		// 	URL.revokeObjectURL(this.blobUrl as string);
+		// }
 	}
 
 	async handlePopulateInfo() {
@@ -273,49 +291,17 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		this.isMismatchedQuantityPopupOpen$.next(false);
 
-		this.isSendingOrder = true;
-		const { name, remarks } = this.form.value;
-
-		const isMelaket = this._likut.isMelaketAgent;
-		const isChecker = this._likut.isCheckerAgent;
-
 		if (!this.signaturePad) return;
 
-		let body: LikutFinishBodyNewRoutes[];
+		this.isSendingOrder = true;
+		let { name, remarks } = this.form.value;
 
-		const teudotArray = Object.values(this._likut.likutOpenedNewRoutesState.sub);
+		name ||= '';
+		remarks ||= '';
 
-		body = teudotArray.map(likut => ({
-			table: 'sub',
-			TeudaNum: likut.TeudaNum,
-			TeudaType: likut.TeudaType,
-			ProductId: likut.ProductId,
-			LStatus: String(Number(this.taskStatus) + 1),
-			LikutPackQty: likut.LikutPackQty || 0,
-			LikutQty: likut.LikutQty || 0,
-		}));
+		const body: LikutFinishBodyNewRoutes[] = this._likut.buildLikutFinishPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);
 
-		const QuantitiesMatch = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty);
-
-		const taskBody: LikutFinishBodyNewRoutes[] = Object.values(this._likut.likutOpenedNewRoutesState.task.teudot).map(([task]) => ({
-			table: 'main',
-			TeudaNum: task.TeudaNum,
-			TeudaType: task.TeudaType,
-			MelaketName: isMelaket ? name || this._ss.UserNameConnected : task.MelaketName,
-			CheckerName: isChecker ? name || this._ss.UserNameConnected : '',
-			LikutSignature: isMelaket ? this.signaturePad.toDataURL() : task.LikutSignature || '',
-			CheckerSignature: isChecker ? this.signaturePad.toDataURL() : '',
-			LikutCheckDate: isChecker ? new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString() : '',
-			LikutDate: isMelaket
-				? new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString()
-				: task.LikutDate || new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
-			MelaketRemark: isMelaket ? remarks : task.MelaketRemark,
-			CheckerRemark: isChecker ? remarks : '',
-			LikutStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
-			QuantitiesMatch,
-		}));
-
-		this._ss.finishAndSendLikutNewRoute(body.concat(taskBody)).subscribe({
+		this._ss.finishAndSendLikutNewRoute(body).subscribe({
 			next: res => {
 				this.isSendingOrder = false;
 				if (typeof res === 'string') {
@@ -432,8 +418,15 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			}),
 		);
 
+		let Coordinates = {};
+
+		if (typeof this.location !== 'string') {
+			Coordinates = { Coordinates: JSON.stringify(this.location) };
+		}
+
 		const taskBody: TruckDistributionFinishBody[] = Object.values(this._truckDistribution.truckDistributionOpened.task.teudot).map(task => ({
 			...extras,
+			...Coordinates,
 			table: 'main',
 			DocNum: task.DocNum,
 			DocID: task.DocID,
@@ -465,27 +458,38 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	image: File;
 
 	async setImage(event) {
-		if (this.blobUrl) {
-			URL.revokeObjectURL(this.blobUrl as string);
-		}
+		// if (this.blobUrl) {
+		// 	URL.revokeObjectURL(this.blobUrl as string);
+		// }
 		const input = event.target as HTMLInputElement;
 		input.classList.remove('error');
 		input.classList.add('uploading');
 		const file = new File(event.target.files, `${this.LoadID}.jpg`, { type: event.target.files[0].type });
+		// let bool = false;
+		// if (this.isTruckDistribution) {
+		// 	const image = await this.readImageFileAsBase64(file);
+		// 	if (image) {
+		// 		this.handleImageStoring('set', image);
+		// 		this.readBase64AsFileAndSetToInput(image);
+		// 		bool = true;
+		// 		this._loading.changeLoadingStatuses({ isLoading: false });
+		// 	}
+		// }
+		// if (this.isTruckLoading) {
 		let bool = false;
-		if (this.isTruckDistribution) {
-			const image = await this.readImageFileAsBase64(file);
-			if (image) {
-				this.handleImageStoring('set', image);
-				this.readBase64AsFileAndSetToInput(image);
-				bool = true;
-				this._loading.changeLoadingStatuses({ isLoading: false });
-			}
+		switch (this.pageMode$.value) {
+			case 'truck-distribution':
+				bool = await this._truckDistribution.handleFileUpload(file);
+
+				break;
+			case 'truck-loading':
+				bool = await this._truckLoading.handleFileUpload(file);
+				break;
+
+			default:
+				break;
 		}
-		if (this.isTruckLoading) {
-			bool = await this._truckLoading.handleFileUpload(file);
-		}
-		console.log('bool', bool);
+		// }
 		if (bool) {
 			this.image = file;
 		} else {
@@ -495,57 +499,57 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		input.classList.remove('uploading');
 	}
 
-	async readImageFileAsBase64(selectedFile: File) {
-		return new Promise<string>(resolve => {
-			try {
-				if (selectedFile) {
-					const reader = new FileReader();
-					reader.onload = () => {
-						const base64String = reader.result.toString();
+	// async readImageFileAsBase64(selectedFile: File) {
+	// 	return new Promise<string>(resolve => {
+	// 		try {
+	// 			if (selectedFile) {
+	// 				const reader = new FileReader();
+	// 				reader.onload = () => {
+	// 					const base64String = reader.result.toString();
 
-						resolve(base64String);
-					};
-					reader.readAsDataURL(selectedFile);
-				}
-			} catch (err) {
-				resolve('');
-			}
-		});
-	}
+	// 					resolve(base64String);
+	// 				};
+	// 				reader.readAsDataURL(selectedFile);
+	// 			}
+	// 		} catch (err) {
+	// 			resolve('');
+	// 		}
+	// 	});
+	// }
 
-	readBase64AsFileAndSetToInput(base64String: string) {
-		if (!base64String) return;
-		const blob = this.base64ToBlob(base64String);
-		const blobUrl = URL.createObjectURL(blob);
+	// readBase64AsFileAndSetToInput(base64String: string) {
+	// 	if (!base64String) return;
+	// 	const blob = this.base64ToBlob(base64String);
+	// 	const blobUrl = URL.createObjectURL(blob);
 
-		this.blobUrl = this._sanitizer.bypassSecurityTrustUrl(blobUrl);
-	}
+	// 	this.blobUrl = this._sanitizer.bypassSecurityTrustUrl(blobUrl);
+	// }
 
-	handleImageStoring(mode: 'delete'): string;
-	handleImageStoring(mode: 'get'): string;
-	handleImageStoring(mode: 'set', base64String: string): string;
-	handleImageStoring(mode: 'set' | 'get' | 'delete', base64String?: string): string {
-		if (mode === 'get') {
-			const image = localStorage.getItem('image');
+	// handleImageStoring(mode: 'delete'): string;
+	// handleImageStoring(mode: 'get'): string;
+	// handleImageStoring(mode: 'set', base64String: string): string;
+	// handleImageStoring(mode: 'set' | 'get' | 'delete', base64String?: string): string {
+	// 	if (mode === 'get') {
+	// 		const image = localStorage.getItem('image');
 
-			this._loading.changeLoadingStatuses({ isLoading: true });
-			return image ? decompress(image) : '';
-		}
+	// 		this._loading.changeLoadingStatuses({ isLoading: true });
+	// 		return image ? decompress(image) : '';
+	// 	}
 
-		if (mode === 'delete') {
-			localStorage.removeItem('image');
-			return '';
-		}
+	// 	if (mode === 'delete') {
+	// 		localStorage.removeItem('image');
+	// 		return '';
+	// 	}
 
-		if (mode === 'set') {
-			this._loading.changeLoadingStatuses({ isLoading: true });
-			const compressed = compress(base64String || '');
-			localStorage.setItem('image', compressed);
-			return '';
-		}
+	// 	if (mode === 'set') {
+	// 		this._loading.changeLoadingStatuses({ isLoading: true });
+	// 		const compressed = compress(base64String || '');
+	// 		localStorage.setItem('image', compressed);
+	// 		return '';
+	// 	}
 
-		return '';
-	}
+	// 	return '';
+	// }
 
 	backToLikutClients() {
 		const pathname = this.pageMode$.value;
@@ -557,22 +561,22 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		return this._util.pipeASubjectDestoryer(storeServiceMethod, this.destroy$);
 	}
 
-	base64ToBlob(base64: string, type: string = 'image/jpeg') {
-		const byteCharacters = window.atob(base64.split(',')[1]);
-		const byteArrays = [];
+	// base64ToBlob(base64: string, type: string = 'image/jpeg') {
+	// 	const byteCharacters = window.atob(base64.split(',')[1]);
+	// 	const byteArrays = [];
 
-		for (let offset = 0; offset < byteCharacters.length; offset += 512) {
-			const slice = byteCharacters.slice(offset, offset + 512);
+	// 	for (let offset = 0; offset < byteCharacters.length; offset += 512) {
+	// 		const slice = byteCharacters.slice(offset, offset + 512);
 
-			const byteNumbers = new Array(slice.length);
-			for (let i = 0; i < slice.length; i++) {
-				byteNumbers[i] = slice.charCodeAt(i);
-			}
+	// 		const byteNumbers = new Array(slice.length);
+	// 		for (let i = 0; i < slice.length; i++) {
+	// 			byteNumbers[i] = slice.charCodeAt(i);
+	// 		}
 
-			const byteArray = new Uint8Array(byteNumbers);
-			byteArrays.push(byteArray);
-		}
+	// 		const byteArray = new Uint8Array(byteNumbers);
+	// 		byteArrays.push(byteArray);
+	// 	}
 
-		return new Blob(byteArrays, { type });
-	}
+	// 	return new Blob(byteArrays, { type });
+	// }
 }

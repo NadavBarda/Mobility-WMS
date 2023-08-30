@@ -133,8 +133,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			this.CustomerInformation = this._ss.CustomerInformation = JSON.parse(decompress(ls));
 		}
 
-		this._likut.refreshAllAdminTypes();
-
 		this._ss.CompanyName = null;
 		this._ss.CompanyNum = null;
 

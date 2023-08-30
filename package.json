@@ -44,6 +44,7 @@
 		"ngx-cookie": "^6.0.1",
 		"ngx-skeleton-loader": "^6.0.0",
 		"rxjs": "~7.5.0",
+		"scrollbooster": "^3.0.2",
 		"signature_pad": "^4.1.5",
 		"tslib": "^2.3.0",
 		"xlsx": "0.18.5",

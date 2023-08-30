@@ -15,24 +15,31 @@
 					</div>
 				</div>
 			</div>
+			<div class="report-table__row">
+				<div class="flex justify-align-center" style="margin: 25px 25px 0">
+					<form [formGroup]="form" dir="rtl" style="background: white; border-radius: 10px">
+						<mat-form-field appearance="fill" color="primary">
+							<mat-label>לפי תאריך</mat-label>
+							<input readonly="true" formControlName="date" matInput [matDatepicker]="picker" [matDatepickerFilter]="dateFilterFunction" (click)="picker.open()" />
+							<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+							<mat-datepicker #picker></mat-datepicker>
+						</mat-form-field>
+					</form>
+				</div>
+			</div>
 		</header>
 
 		<!--  dashboard-tables markup  -->
-		<section class="dashboard-tables" style="margin-top: 30px">
+		<section class="dashboard-tables">
 			<div class="content">
 				<div class="dashboard-tables__wrapper">
 					<div class="flex" style="margin-inline: 25px">
 						<form [formGroup]="form" dir="rtl" class="justify-align-center gap">
-							<mat-checkbox *ngFor="let agent of agents" color="primary" [formControlName]="agent.name"> {{ agent.name }}</mat-checkbox>
-							<mat-form-field color="primary">
-								<mat-label>לפי תאריך</mat-label>
-								<input readonly="true" formControlName="date" matInput [matDatepicker]="picker" [matDatepickerFilter]="dateFilterFunction" (click)="picker.open()" />
-								<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-								<mat-datepicker #picker></mat-datepicker>
-							</mat-form-field>
+							<mat-checkbox *ngFor="let agent of agents" color="primary" (change)="recalculateScrollEdges()"  [formControlName]="agent.name"> {{ agent.name }}</mat-checkbox>
 						</form>
 					</div>
-					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top custom-scrollbar" style="height: 79vh">
+
+					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top custom-scrollbar" #scrollable dir="rtl" style="height: calc(100vh - 238px)">
 						<div cdkDropListGroup class="flex">
 							<div class="example-container">
 								<h2>לא משוייך</h2>
@@ -59,3 +66,4 @@
 		</section>
 	</div>
 </div>
+<!-- <div class="proxy"></div> -->
