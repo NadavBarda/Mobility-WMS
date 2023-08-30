@@ -59,6 +59,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	form = this._fb.group({
 		collected: [<number>null],
 		collectedPacks: [<number>null],
+		price: [<number>null],
 	});
 	allProducts: Record<string, AllProducts> = {};
 	AllOrder = [];
@@ -112,8 +113,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	worksInBothSinglesAndPackQuantity = this._ss.CustomerInformation.LikutType === '0';
 	worksInSinglesQuantity = this._ss.CustomerInformation.LikutType === '1';
 	worksInPackQuantity = this._ss.CustomerInformation.LikutType === '2';
-	showLikutExtra1InParenthesis = this._ss.CustomerInformation.LikutRemarkExtra1 === '1';
-	dontShowParenthesisAtAll = this._ss.CustomerInformation.LikutRemarkExtra1 === '2';
+	showLikutExtra1InParenthesis = this._likut.showLikutExtra1InParenthesis;
+	dontShowParenthesisAtAll = this._likut.dontShowParenthesisAtAll;
+	showLikutExtra2NearBarcode = this._likut.canSeeLikutExtra2NearBarcode;
 
 	// StoreService Locals
 	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
@@ -122,6 +124,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	@ViewChild('collected') collectedInput: ElementRef<HTMLInputElement>;
 	@ViewChild('collectedPacks') collectedPacksInput: ElementRef<HTMLInputElement>;
+	@ViewChild('price') priceInput: ElementRef<HTMLInputElement>;
 	async ngOnInit() {
 		const products = localStorage.getItem('AllProducts');
 
@@ -382,6 +385,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this.form.controls.collected.reset();
 		this.form.controls.collectedPacks.reset();
+		this.form.controls.price.reset();
 
 		this.showHideProductDetailPopup(true);
 
@@ -414,6 +418,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		// TODO What about collectedPAcks?
 		this.checkboxState[itemID + ' - ' + docID] = this.form.controls.collected.value === totalQuantity;
 
 		console.log(this.productDisplay$.value);
@@ -466,7 +471,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handleQuantityIncrementOrDecrement(action: 'increment' | 'decrement', quantity: 'single' | 'pack') {
 		// if (!('likut' in this.currentlyEdittedTask)) return;
 
-		let totalQuantity = 0,
+		let totalQuantityOrdered = 0,
 			totalQuantityCollected = 0,
 			taskObject = {},
 			taskQuantityProperty = '',
@@ -484,12 +489,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		totalQuantity = taskObject[taskQuantityProperty];
+		totalQuantityOrdered = taskObject[taskQuantityProperty];
 		totalQuantityCollected = taskObject[taskCollectedProperty];
 
-		console.log({ totalQuantity, totalQuantityCollected });
+		console.log({ totalQuantityOrdered, totalQuantityCollected });
 
-		const canIncrement = totalQuantityCollected < totalQuantity || this._likut.isMelaketAgentAndCanGoOverQuantities || this._likut.isCheckerAgentAndCanEdit;
+		const canIncrement = totalQuantityCollected < totalQuantityOrdered || this._likut.isMelaketAgentAndCanGoOverQuantities || this._likut.isCheckerAgentAndCanEdit;
 
 		if (action === 'increment') {
 			if (canIncrement) {
@@ -510,7 +515,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				const { ProductID, DocNum } = this.currentlyEdittedTask.truckTask;
 				const sub = this._truckDistribution.truckDistributionOpened.sub.find(sub => sub.ProductID === ProductID && sub.DocNum === DocNum);
 
-				sub[taskCollectedProperty] = this.currentlyEdittedTask.truckTask[taskCollectedProperty];
+				sub[taskCollectedProperty] = taskObject[taskCollectedProperty];
 			}
 		}
 	}
@@ -527,6 +532,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				}
 				if (e.target === this.collectedPacksInput.nativeElement && this.form.controls.collectedPacks.value === null) {
 					this.form.controls.collectedPacks.setValue(0);
+				}
+				if (e.target === this.priceInput.nativeElement && this.form.controls.price.value === null) {
+					this.form.controls.price.setValue(0);
 				}
 			}
 		}
@@ -600,7 +608,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 
 		if (uncheckedItem || !Object.entries(this.checkboxState).length || Object.entries(this.checkboxState).length !== array.length) {
-			if (this.isLikut) {
+			if (this.isLikut && !this.isLocal) {
 				alert(this._text.store.cantFinishAlert);
 				if (uncheckedItem) {
 					this.virtualScroll.scrollToIndex(this.likutProductDisplayNewRoutes$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0].split(' - ')[0]));
@@ -776,6 +784,20 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	handleDeveloperCheckAll() {
+		if (this._likut.isCheckerAgent) {
+			this.checkboxState = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => {
+				p[c.ProductId + ' - ' + c.TeudaNum] = true;
+
+				return p;
+			}, {});
+			return;
+		}
+		for (const product in this.checkboxState) {
+			this.checkboxState[product] = true;
+		}
+	}
+
 	async handleChangeOpenedBy(): Promise<void> {
 		if (this.isLikut) {
 			return await new Promise((resolve, reject) => {
@@ -878,14 +900,14 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				const { singles, packs } = this.getSinglesAndPacksInCurrentlyEdittedProduct();
 
 				if (+value > packs && !this._likut.isMelaketAgentAndCanGoOverQuantities && !this._likut.isCheckerAgentAndCanEdit) {
-					this.form.controls.collected.reset(packs);
+					this.form.controls.collectedPacks.reset(packs);
 				}
 
 				if (this.isProductWithLikut(this.currentlyEdittedTask)) {
 					this.currentlyEdittedTask.likut.LikutPackQty = +this.form.controls.collectedPacks.value;
 				} else {
 					if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
-						this.currentlyEdittedTask.truckTask.PODQuantity = +this.form.controls.collectedPacks.value;
+						this.currentlyEdittedTask.truckTask.PODPackQTY = +this.form.controls.collectedPacks.value;
 					}
 				}
 
@@ -893,6 +915,24 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
 
 				this.handleChangeValidityColor({ itemID, collected, collectedPacks, docID, packs, singles, totalQuantity });
+			},
+		});
+		this.form.controls.price.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
+			next: value => {
+				if (value === null || !this._likut.isCheckerAgentAndCanEdit) return;
+
+				if (+value < 0 || isNaN(+value)) {
+					this.form.controls.price.reset();
+				}
+
+				if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+					this.currentlyEdittedTask.likut.LikutPrice = +this.form.controls.price.value || 0;
+				}
+
+				// const { itemID, collected, collectedPacks, docID } = this.getCollectedInCurrentlyEdittedProduct();
+				// const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
+
+				// this.handleChangeValidityColor({ itemID, collected, collectedPacks, docID, packs, singles, totalQuantity });
 			},
 		});
 

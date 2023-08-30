@@ -13,6 +13,7 @@ type LikutFinishBodyNewRoutesSubTable = {
 	LStatus: string;
 	LikutQty: number;
 	LikutPackQty: number;
+	LikutPrice?: number;
 };
 
 type LikutFinishBodyNewRoutesMainTable = {
@@ -85,9 +86,10 @@ export type LikutSubSQL = {
 	ItemPack: number;
 	LStatus: string | null;
 	LikutQty: number | null;
-	Extra1: string | null;
-	Extra2: string | null;
+	LikutExtra1: string | null;
+	LikutExtra2: string | null;
 	LikutPackQty: number | null;
+	LikutPrice: number | null;
 };
 
 type LikutDisplayBase = { clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: string };

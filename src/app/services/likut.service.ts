@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { LikutDisplayMain, LikutStatus, LikutSubSQL } from '../Interfaces/likut';
+import SignaturePad from 'signature_pad';
+import { LikutDisplayMain, LikutFinishBodyNewRoutes, LikutStatus, LikutSubSQL } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
+import { Time } from './util.service';
 
 export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'checker', 'checkerm', 'likutmanager'] as const;
 
@@ -46,6 +48,10 @@ export class LikutService {
 
 	canSeeNoStatus = false;
 
+	canSeeLikutExtra2NearBarcode = false;
+	showLikutExtra1InParenthesis = false;
+	dontShowParenthesisAtAll = false;
+
 	isLikutAppActive$ = new BehaviorSubject(false);
 	isLikutAppActiveWithAlternateRoutes$ = new BehaviorSubject(false);
 
@@ -54,7 +60,7 @@ export class LikutService {
 		mainTasks: `משימות ליקוט`,
 		teudaName: `תעודת ליקוט`,
 		collected: `לוקט`,
-		quantityCollected: { '0': `יחידות שלוקטו`, '0-2': 'אריזות שלוקטו', '1': 'כמות שלוקטה', '2': 'כמות שלוקטה' },
+		quantityCollected: { '0': `יחידות שלוקטו`, '0-2': 'אריזות שלוקטו', '0-3': 'מחיר מעודכן', '1': 'כמות שלוקטה', '2': 'כמות שלוקטה' },
 		name: {
 			'1': 'שם מלקט',
 			'2': 'שם בודק',
@@ -155,13 +161,65 @@ export class LikutService {
 	handleLikutInit() {
 		this.refreshAllAdminTypes();
 		this.handleSetupCanSeeReportsBasedOnCustomerInformation();
+		this.populateLikutExtraParameters();
 		if (this.isLikutAppActive$.value) {
 			this.replaceTextForLikut();
 		}
 	}
 
+	populateLikutExtraParameters() {
+		if (this._ss.CustomerInformation?.LikutPrice) {
+			this.canSeeLikutExtra2NearBarcode = this._ss.CustomerInformation.LikutPrice === '1';
+		}
+		if (this._ss.CustomerInformation?.LikutRemarkExtra1) {
+			this.showLikutExtra1InParenthesis = this._ss.CustomerInformation.LikutRemarkExtra1 === '1';
+			this.dontShowParenthesisAtAll = this._ss.CustomerInformation.LikutRemarkExtra1 === '2';
+		}
+	}
+
 	private replaceTextForLikut() {
 		this._text.updateTextStore(this.uniqueText);
+	}
+
+	buildLikutFinishPayloadBody(formValues: { name: string; remarks: string }, signaturePad: SignaturePad, taskStatus: LikutStatus) {
+		const { name, remarks } = formValues;
+
+		let body: LikutFinishBodyNewRoutes[];
+
+		const teudotArray = Object.values(this.likutOpenedNewRoutesState.sub);
+
+		body = teudotArray.map(likut => ({
+			table: 'sub',
+			TeudaNum: likut.TeudaNum,
+			TeudaType: likut.TeudaType,
+			ProductId: likut.ProductId,
+			LStatus: String(Number(taskStatus) + 1),
+			LikutPackQty: likut.LikutPackQty || 0,
+			LikutQty: likut.LikutQty || 0,
+			LikutPrice: likut.LikutPrice || 0,
+		}));
+
+		const QuantitiesMatch = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty);
+
+		const taskBody: LikutFinishBodyNewRoutes[] = Object.values(this.likutOpenedNewRoutesState.task.teudot).map(([task]) => ({
+			table: 'main',
+			TeudaNum: task.TeudaNum,
+			TeudaType: task.TeudaType,
+			MelaketName: this.isMelaketAgent ? name || this._ss.UserNameConnected : task.MelaketName,
+			CheckerName: this.isCheckerAgent ? name || this._ss.UserNameConnected : '',
+			LikutSignature: this.isMelaketAgent ? signaturePad.toDataURL() : task.LikutSignature || '',
+			CheckerSignature: this.isCheckerAgent ? signaturePad.toDataURL() : '',
+			LikutCheckDate: this.isCheckerAgent ? new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString() : '',
+			LikutDate: this.isMelaketAgent
+				? new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString()
+				: task.LikutDate || new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
+			MelaketRemark: this.isMelaketAgent ? remarks : task.MelaketRemark,
+			CheckerRemark: this.isCheckerAgent ? remarks : '',
+			LikutStatus: String(Number(taskStatus) + 1) as LikutStatus,
+			QuantitiesMatch,
+		}));
+
+		return body.concat(taskBody);
 	}
 
 	resetLikutState() {

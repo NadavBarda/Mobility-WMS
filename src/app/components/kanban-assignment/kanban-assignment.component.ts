@@ -1,12 +1,12 @@
 import { CdkDragDrop, CdkDropList, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
 import { DateFilterFn } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
-import { BehaviorSubject, combineLatest, map, startWith, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, delay, map, startWith, Subject, takeUntil } from 'rxjs';
 import { DistributionTaskAssignment } from 'src/app/Interfaces/truck-distribution';
 import { AlertService } from 'src/app/services/alert.service';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
@@ -16,12 +16,18 @@ import { TruckDistributionService } from 'src/app/services/truck-distribution.se
 import { Time, UtilService } from 'src/app/services/util.service';
 import { KanbanAssignmentPopupComponent } from './kanban-assignment-popup/kanban-assignment-popup.component';
 
+// import gsap from 'gsap';
+// import ScrollTrigger from 'gsap/ScrollTrigger';
+// import Draggable from 'gsap/Draggable';
+
+import ScrollBooster from './scrollbooster';
+
 @Component({
 	selector: 'app-kanban-assignment',
 	templateUrl: './kanban-assignment.component.html',
 	styleUrls: ['./kanban-assignment.component.scss'],
 })
-export class KanbanAssignmentComponent implements OnInit, OnDestroy {
+export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewInit {
 	constructor(
 		public _ss: StoreService,
 		private router: Router,
@@ -41,25 +47,17 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy {
 	today = new Date();
 
 	allTasks: DistributionTaskAssignment[] = [
-		{ agent: 'none', id: '1', lineNum: 1, clientName: 'asdf1', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '2', lineNum: 2, clientName: 'asdf2', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '3', lineNum: 3, clientName: 'asdf3', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '4', lineNum: 4, clientName: 'asdf4', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '5', lineNum: 5, clientName: 'asdf5', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '6', lineNum: 6, clientName: 'asdf6', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '7', lineNum: 7, clientName: 'asdf7', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '7', lineNum: 7, clientName: 'asdf7', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '7', lineNum: 7, clientName: 'asdf7', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '7', lineNum: 7, clientName: 'asdf7', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '7', lineNum: 7, clientName: 'asdf7', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '7', lineNum: 7, clientName: 'asdf7', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '7', lineNum: 7, clientName: 'asdf7', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '7', lineNum: 7, clientName: 'asdf7', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '7', lineNum: 7, clientName: 'asdf7', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '7', lineNum: 7, clientName: 'asdf7', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '8', lineNum: 8, clientName: 'asdf8', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '9', lineNum: 9, clientName: 'asdf9', date: '2023-08-30T10:33:02.341Z' },
-		{ agent: 'סוכן 1', id: '10', lineNum: 1, clientName: 'asdf10', date: '2023-08-29T10:33:02.341Z' },
+		{ agent: 'none', id: '1', lineNum: 1, clientName: 'בי דראגסטור 785 מעלה אדומיםTNX - 18964', date: '2023-08-29T10:33:02.341Z' },
+		{ agent: 'none', id: '2', lineNum: 2, clientName: 'מגה בעיר פינקסPL - 3077', date: '2023-08-29T10:33:02.341Z' },
+		{ agent: 'none', id: '3', lineNum: 3, clientName: 'שופרסל שלי נוה ארלוזורובTNX - 18774', date: '2023-08-29T10:33:02.341Z' },
+		{ agent: 'none', id: '4', lineNum: 4, clientName: 'שופרסל שלי נוה ארלוזורובPL - 7841', date: '2023-08-29T10:33:02.341Z' },
+		{ agent: 'none', id: '5', lineNum: 5, clientName: 'בי דראגסטורס 641 גבעתיים ויצמןTNX - 18914', date: '2023-08-29T10:33:02.341Z' },
+		{ agent: 'none', id: '6', lineNum: 6, clientName: 'גיל יהוד סחר ושיווק בע"מ - 8855', date: '2023-08-29T10:33:02.341Z' },
+		{ agent: 'none', id: '7', lineNum: 7, clientName: 'קשת יבוא ושיווק מזון בע"מ - 18836', date: '2023-08-29T10:33:02.341Z' },
+		// { agent: 'none', id: '7', lineNum: 7, clientName: 'בי דראגסטור 785 מעלה אדומיםTNX - 18964', date: '2023-08-29T10:33:02.341Z' },
+		{ agent: 'none', id: '8', lineNum: 8, clientName: 'מגה בעיר פינקסPL - 3077', date: '2023-08-29T10:33:02.341Z' },
+		{ agent: 'none', id: '9', lineNum: 9, clientName: 'שופרסל שלי נוה ארלוזורובTNX - 18774', date: '2023-08-30T10:33:02.341Z' },
+		{ agent: 'סוכן 1', id: '10', lineNum: 1, clientName: 'בי דראגסטורס 641 גבעתיים ויצמןTNX - 18914', date: '2023-08-29T10:33:02.341Z' },
 	];
 	// allTasks: DistributionTaskAssignment[] = this._truckDistribution.allTasksForAssignment;
 
@@ -75,23 +73,12 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy {
 		{ name: 'סוכן 5', tasks: [] },
 		{ name: 'סוכן 6', tasks: [] },
 		{ name: 'סוכן 7', tasks: [] },
-		{ name: 'סוכן 7', tasks: [] },
-		{ name: 'סוכן 7', tasks: [] },
-		{ name: 'סוכן 7', tasks: [] },
-		{ name: 'סוכן 7', tasks: [] },
-		{ name: 'סוכן 7', tasks: [] },
-		{ name: 'סוכן 7', tasks: [] },
-		{ name: 'סוכן 7', tasks: [] },
-		{ name: 'סוכן 7', tasks: [] },
-		{ name: 'סוכן 7', tasks: [] },
-		{ name: 'סוכן 7', tasks: [] },
-		{ name: 'סוכן 7', tasks: [] },
 	];
 
 	form = this._fb.nonNullable.group(
 		this.agents.reduce(
 			(prev, curr) => {
-				prev[curr.name] = new FormControl<boolean>(Math.random() > 0.5);
+				prev[curr.name] = new FormControl<boolean>(true);
 				return prev;
 			},
 			{
@@ -118,8 +105,6 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy {
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
 
-		// console.log(JSON.stringify({ recordset: tasksMock }));
-
 		this.prepareData();
 
 		this._truckDistribution.populateDistributionUsers();
@@ -131,9 +116,36 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy {
 		// });
 	}
 
+	ngAfterViewInit(): void {
+		this.setupScrollDrag();
+	}
+
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
+	}
+
+	scrollBooster: typeof ScrollBooster.prototype;
+	@ViewChild('scrollable') scrollableContainer: ElementRef<HTMLDivElement>;
+
+	setupScrollDrag() {
+		this.scrollBooster = new ScrollBooster({
+			viewport: document.querySelector('.dashboard-tables'),
+			content: this.scrollableContainer.nativeElement,
+			scrollMode: 'transform',
+			direction: 'horizontal',
+			emulateScroll: true,
+			shouldScroll: (state, event) => {
+				const isDrag = event.target instanceof HTMLDivElement && (event.target as HTMLDivElement).classList.contains('cdk-drag');
+				return !isDrag;
+			},
+		});
+	}
+
+	recalculateScrollEdges() {
+		if (!this.scrollBooster) return;
+
+		this.scrollBooster.updateMetrics();
 	}
 
 	navigateBack() {
@@ -183,6 +195,10 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy {
 		const date = new Date(this.form.controls.date.value);
 		const dateCompare = (taskDate: string): boolean => Intl.DateTimeFormat('he-IL').format(new Date(taskDate)) === Intl.DateTimeFormat('he-IL').format(date);
 		// this.startingArray = this.allTasks.filter(task => task.agent === 'none' && dateCompare(task.date));
+
+		this.form.valueChanges.pipe(delay(0), takeUntil(this.destroy$)).subscribe(() => {
+			this.recalculateScrollEdges();
+		});
 	}
 
 	dateFilterFunction(date): boolean {

@@ -26,6 +26,7 @@ export type TruckDistributionMainSQL = {
 	City: string | null;
 	ImageName: string | null;
 	Phone: string | null;
+	Coordinates: string | null;
 };
 
 export type TruckDistributionSubSQL = {
@@ -94,6 +95,7 @@ type TruckDistributionFinishBodyMainTable = {
 	ImageName: string;
 	Comment: string;
 	DocID: string;
+	Coordinates?: string;
 };
 
 export type TruckDistributionAssignmentTable = {
