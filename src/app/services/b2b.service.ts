@@ -1,0 +1,42 @@
+import { Injectable } from '@angular/core';
+import { BehaviorSubject, map, Observable, shareReplay, Subscription } from 'rxjs';
+import { AdminTypes } from '../Interfaces/users';
+import { StoreService } from './store.service';
+
+@Injectable({
+	providedIn: 'root',
+})
+//TODO Finish implementing this
+export class B2bService {
+	constructor(private _ss: StoreService) {
+		this.initialInit();
+	}
+
+	Admin: AdminTypes | null = localStorage.getItem('Admin') as null | AdminTypes;
+	admin$ = new BehaviorSubject(this.Admin);
+
+	isB2BAgent$ = new BehaviorSubject(false);
+	/**
+	 * if user is b2bp or b2bm
+	 */
+	isB2BAgentNoPricesAndNoParameters$ = new BehaviorSubject(false);
+	canSeeDebtsAsB2B = new BehaviorSubject(false);
+
+	//template
+	/**
+	 * returns the opposite of isB2BAgent$
+	 */
+	isNotB2BAgent$ = this.isB2BAgent$.pipe(map(boolean => !boolean));
+
+	private initialInit() {
+		this.admin$.subscribe(newValue => {
+			this.isB2BAgent$.next(newValue && newValue.toLowerCase().includes('b2b'));
+			this.isB2BAgentNoPricesAndNoParameters$.next(newValue && (newValue.toLowerCase().includes('b2bp') || newValue.toLowerCase().includes('b2bm')));
+		});
+	}
+
+	refreshAdmin() {
+		this.admin$.next(this.Admin || (localStorage.getItem('Admin') as AdminTypes));
+		// this.canSeeDebtsAsB2B.next(this._ss.CustomerInformation)
+	}
+}

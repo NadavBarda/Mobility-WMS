@@ -1,6 +1,7 @@
 import { LIKUT_ADMIN_TYPES } from '../services/likut.service';
 
 export type LikutStatus = '0' | '1' | '2' | '3' | '4' | '6';
+export type LikutPath = 'likut';
 
 export type LikutFinishBodyNewRoutes = {
 	TeudaNum: string;

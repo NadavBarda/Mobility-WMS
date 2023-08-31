@@ -9,18 +9,26 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { LoadingService } from 'src/app/services/loading.service';
-import { LikutMainSQL, LikutDisplayMain, LikutSubSQL } from 'src/app/Interfaces/likut';
+import { LikutMainSQL, LikutDisplayMain, LikutSubSQL, LikutPath } from 'src/app/Interfaces/likut';
 import { LikutService } from 'src/app/services/likut.service';
 import { environment } from 'src/environments/environment';
 import responseSample from './likut-response-sample.json';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
-import { TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
+import { TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingPath, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
 import { TextService } from 'src/app/services/text.service';
-import { StoredDistributionTask, TruckDistributionDisplay, TruckDistributionMainSQL, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
+import {
+	StoredDistributionTask,
+	TruckDistributionTaskDisplay,
+	TruckDistributionTaskDisplayExtended,
+	TruckDistributionMainSQL,
+	TruckDistributionPath,
+	TruckDistributionSubSQL,
+} from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
+import { generateTaskIdentifier, getTaskIdentifier, TEUDA_GROUP_B } from './methods';
 
-type TruckMode = 'truck-loading' | 'truck-distribution';
-type LikutMode = 'likut';
+type TruckMode = TruckLoadingPath | TruckDistributionPath;
+type LikutMode = LikutPath;
 export type TruckOrLikutModes = LikutMode | TruckMode;
 
 type clientIDWithStatusAndAddressAndCity = string;
@@ -68,7 +76,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	allTruckDistributionTeudot: TruckDistributionMainSQL[] = [];
 	allTruckDistributionTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, TruckDistributionMainSQL>>> = new BehaviorSubject({});
-	allTruckDistributionTeudotDisplay$: BehaviorSubject<TruckDistributionDisplay[]> = new BehaviorSubject([]);
+	allTruckDistributionTeudotDisplay$: BehaviorSubject<TruckDistributionTaskDisplayExtended[]> = new BehaviorSubject([]);
 
 	dateString = Intl.DateTimeFormat('he-il', { year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' }).format(+new Date());
 
@@ -115,7 +123,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	zoomLevel = this.windowWidth > 767 && this.windowWidth < 1099 ? 1.2 : 1;
 
-	itemSize = this.windowWidth > 768 ? 80 : 70;
+	itemSize = this.windowWidth > 768 ? 80 : 72;
 
 	isLocal = !environment.production;
 
@@ -382,23 +390,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this._router.navigate(['products']);
 	}
 
-	buildAllLikutTeudotObject(buildAllClients = false) {
-		this.allTeudotNewRouteObject$.next(
-			this.allTeudotNewRoute.reduce((p, c) => {
-				if (buildAllClients) {
-					this.AllClients[c.Client_Id] = { clientName: c.Client_Name, clientId: c.Client_Id };
-				}
-				const displaySeparator = `${c.Client_Id},${c.LikutStatus},${(c.Address || '') + (c.City || '')}`;
-				p[displaySeparator] ||= {};
-				p[displaySeparator][c.TeudaNum] ||= [];
-				p[displaySeparator][c.TeudaNum].push(c);
-
-				return p;
-			}, {}),
-		);
-		console.log(this.allTeudotNewRouteObject$.value);
-	}
-
 	handleUpdateTasks() {
 		if (this.isTruckLoading) {
 			this.updateTruckLoadingTasks();
@@ -541,13 +532,13 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			this.allTruckLoadingTeudotObject$.next(
 				this.allTruckLoadingTeudot.reduce((p, c) => {
 					if (buildAllClients) {
-						this.AllClients[c.ClientID] = { clientName: c.ClientName, clientId: c.ClientID };
+						this.buildClientNameAndID(c);
 					}
 
-					const identifier = c.ClientID;
+					const identifier = getTaskIdentifier({ mode: 'truck-loading', task: c });
 
-					p[c.ClientID + ',' + c.LoadingStatus + c.Address + c.City] ||= {};
-					p[c.ClientID + ',' + c.LoadingStatus + c.Address + c.City][c.DocNum] = c;
+					p[identifier] ||= {};
+					p[identifier][c.DocNum] = c;
 
 					return p;
 				}, {}),
@@ -558,16 +549,45 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this.allTruckDistributionTeudotObject$.next(
 			this.allTruckDistributionTeudot.reduce((p, c) => {
 				if (buildAllClients) {
-					this.AllClients[c.ClientID] = { clientName: c.ClientName, clientId: c.ClientID };
+					this.buildClientNameAndID(c);
 				}
 
-				p[c.ClientID + ',' + c.PODStatus + c.Address + c.City] ||= {};
-				p[c.ClientID + ',' + c.PODStatus + c.Address + c.City][c.DocNum] = c;
+				const identifier = getTaskIdentifier({ mode: 'truck-distribution', task: c });
+
+				p[identifier] ||= {};
+				p[identifier][c.DocNum] = c;
 
 				return p;
 			}, {}),
 		);
 		return;
+	}
+
+	buildAllLikutTeudotObject(buildAllClients = false) {
+		this.allTeudotNewRouteObject$.next(
+			this.allTeudotNewRoute.reduce((p, c) => {
+				if (buildAllClients) {
+					this.buildClientNameAndID(c);
+				}
+
+				const displaySeparator = getTaskIdentifier({ mode: 'likut', task: c });
+				// TODO Adjust identifier for MainSQL table instead of Teudot table (one teudanum instead of array)
+				p[displaySeparator] ||= {};
+				p[displaySeparator][c.TeudaNum] ||= [];
+				p[displaySeparator][c.TeudaNum].push(c);
+
+				return p;
+			}, {}),
+		);
+		console.log(this.allTeudotNewRouteObject$.value);
+	}
+
+	buildClientNameAndID(task: TruckDistributionMainSQL | TruckLoadingMainSQL | LikutMainSQL) {
+		if (!('ClientID' in task)) {
+			this.AllClients[task.Client_Id] = { clientName: task.Client_Name, clientId: task.Client_Id };
+			return;
+		}
+		this.AllClients[task.ClientID] = { clientName: task.ClientName, clientId: task.ClientID };
 	}
 
 	async checkIfLikutNewRoutesCompleted(task: LikutDisplayMain) {
@@ -599,7 +619,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	async checkIfTruckTaskCompleted(task: TruckLoadingDisplay | TruckDistributionDisplay) {
+	async checkIfTruckTaskCompleted(task: TruckLoadingDisplay | TruckDistributionTaskDisplayExtended) {
 		const docnumArray = Object.keys(task.teudot);
 
 		if (this.isTruckDistribution) {
@@ -893,9 +913,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				totalRow = innerValues.reduce((p, c) => p + +c.RowsNum, 0),
 				phone = innerValues[0].Phone,
 				address = (innerValues[0].Address && innerValues[0].Address && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '',
-				storageKey = `Task-${clientid},${status},${address}`;
+				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
+				storageKey = `Task-${clientid},${status},${address}${groupB || ''}`;
 
-			const finalValues: TruckDistributionDisplay = { clientid, totalTeudot, teudot: teudotObject, totalRow, clientName, status, address, phone, taskID: '', storageKey };
+			const finalValues: TruckDistributionTaskDisplayExtended = { clientid, totalTeudot, teudot: teudotObject, totalRow, clientName, status, address, phone, taskID: '', storageKey, groupB };
 
 			return finalValues;
 		});
@@ -1016,7 +1037,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	async handleClicked(task: TruckLoadingDisplay | TruckDistributionDisplay | LikutDisplayMain, mode: TruckOrLikutModes) {
+	async handleClicked(task: TruckLoadingDisplay | TruckDistributionTaskDisplayExtended | LikutDisplayMain, mode: TruckOrLikutModes) {
 		if (mode === 'likut') {
 			if (!this._likut.isLikutAppActiveWithAlternateRoutes$.value) throw 'New Routes likut app isnt active, did you mean to do this?';
 			this.handleLikutNewRoutesClicked(task as LikutDisplayMain);
@@ -1033,7 +1054,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 		if (mode === 'truck-distribution') {
-			this.handleTruckDistributionClicked(task as TruckDistributionDisplay);
+			this.handleTruckDistributionClicked(task as TruckDistributionTaskDisplayExtended);
 			return;
 		}
 
@@ -1070,7 +1091,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	async handleTruckDistributionClicked(task: TruckDistributionDisplay) {
+	async handleTruckDistributionClicked(task: TruckDistributionTaskDisplayExtended) {
 		if (task.status === '1') return;
 
 		try {
@@ -1150,7 +1171,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 			if (savedTruckDistribution.length) {
 				this.savedOrders = savedTruckDistribution.reduce((p, c: StoredDistributionTask) => {
-					p[c.main.clientid + c.main.status + c.main.address] = c;
+					p[c.main.clientid + c.main.status + c.main.address + (c.main.groupB || '')] = c;
 					return p;
 				}, {});
 

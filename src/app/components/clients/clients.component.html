@@ -118,7 +118,7 @@
 					</div>
 				</div>
 
-				<div class="shop__cards row" *ngIf="!isB2BAgent; else b2bBlock">
+				<div class="shop__cards row" *ngIf="_b2b.isNotB2BAgent$ | async; else b2bBlock">
 					<cdk-virtual-scroll-viewport [itemSize]="itemSize" [minBufferPx]="itemSize * 5" [maxBufferPx]="itemSize * 5 * 2" class="example-viewport" [ngClass]="{ bizoim: bizoimOfMonth }">
 						<div
 							class="shop__card"
@@ -390,7 +390,7 @@
 						class="order-popup__row"
 						(click)="showHideSortPopup(false)"
 						style="margin-top: 25px"
-						*ngIf="!isB2BAgent || (!_ss.CustomerInformation.MinimumTotalOrderB2B && !isB2BAgentNoPricesAndNoParameters)"
+						*ngIf="(_b2b.isNotB2BAgent$ | async) || (!_ss.CustomerInformation.MinimumTotalOrderB2B && (_b2b.isB2BAgentNoPricesAndNoParameters$ | async) === false)"
 					>
 						<div class="order-popup__row-first" (click)="SendOpenTeudotOne()">
 							<div class="order-popup__content-title">שלח תעודות פתוחות</div>
@@ -420,7 +420,7 @@
 						class="order-popup__row"
 						(click)="showHideSortPopup(false)"
 						style="margin-top: 25px"
-						*ngIf="!isB2BAgent || (!_ss.CustomerInformation.MinimumTotalOrderB2B && !isB2BAgentNoPricesAndNoParameters)"
+						*ngIf="(_b2b.isNotB2BAgent$ | async) || (!_ss.CustomerInformation.MinimumTotalOrderB2B && (_b2b.isB2BAgentNoPricesAndNoParameters$ | async) === false)"
 					>
 						<div class="order-popup__row-first" (click)="SendOpenTeudot()">
 							<div class="order-popup__content-title">שלח תעודות פתוחות (לפי סוג תעודה)</div>
@@ -479,15 +479,15 @@
 				</div>
 			</div>
 			<div class="main-menu__row">
-				<div class="main-menu__col" (click)="Sapakim()" *ngIf="!isB2BAgent && ShowSapakim === true">
+				<div class="main-menu__col" (click)="Sapakim()" *ngIf="(_b2b.isNotB2BAgent$ | async) && ShowSapakim === true">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/burger/icon-person.svg" alt="icon" />
 					</div>
 					<div class="main-menu__col-title">ספקים</div>
 				</div>
 			</div>
-			<div class="main-menu__border" *ngIf="!isB2BAgent && Admin !== 'simple' && !isCatalogAgent"></div>
-			<div class="main-menu__row" *ngIf="!isB2BAgent && Admin !== 'simple' && !isCatalogAgent">
+			<div class="main-menu__border" *ngIf="(_b2b.isNotB2BAgent$ | async) && Admin !== 'simple' && !isCatalogAgent"></div>
+			<div class="main-menu__row" *ngIf="(_b2b.isNotB2BAgent$ | async) && Admin !== 'simple' && !isCatalogAgent">
 				<div class="main-menu__col" (click)="MoveToDohot()">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
@@ -504,21 +504,6 @@
 					<div class="main-menu__col-title">דו"ח יומי</div>
 				</div>
 			</div>
-
-			<!-- <div class="main-menu__border"></div>
-      <div class="main-menu__col" *ngIf="this._ss.SearchStyle === 1" (click)="SearchStyleChange()">
-        <div class="main-menu__col-icon image">
-          <img src="/assets/images/burger/icon-settings.svg" alt="icon">
-        </div>
-        <div class="main-menu__col-title"> הגדרת חיפוש רגיל</div>
-      </div>
-
-      <div class="main-menu__col" *ngIf="this._ss.SearchStyle === 0" (click)="SearchStyleChange()">
-        <div class="main-menu__col-icon image">
-          <img src="/assets/images/burger/icon-settings.svg" alt="icon">
-        </div>
-        <div class="main-menu__col-title"> הגדרת חיפוש חכם</div>
-      </div> -->
 
 			<div class="main-menu__border"></div>
 			<div class="main-menu__row">
@@ -554,7 +539,7 @@
 
 			<div class="main-menu__border"></div>
 			<div class="main-menu__col">
-				<div class="main-menu__col-title">{{ _ss.VersionNumber }}-{{ isB2BAgent ? 'b2b-' : isCatalogAgent ? 'catalog-' : '' }}{{ _ss.CustomerInformation?.CustName }}</div>
+				<div class="main-menu__col-title">{{ _ss.VersionNumber }}-{{ (_b2b.isB2BAgent$ | async) ? 'b2b-' : isCatalogAgent ? 'catalog-' : '' }}{{ _ss.CustomerInformation?.CustName }}</div>
 			</div>
 		</div>
 	</div>

@@ -5,9 +5,10 @@ import { environment } from 'src/environments/environment';
 import tasksMock from '../../assets/tasksMock.json';
 import {
 	DistributionTaskAssignment,
+	TruckDistributionAgentSpread,
 	TruckDistributionAssignmentTable,
 	TruckDistributionDeliveryLinesResponse,
-	TruckDistributionDisplay,
+	TruckDistributionTaskDisplayExtended,
 	TruckDistributionExtrasResponse,
 	TruckDistributionFinishBody,
 	TruckDistributionMainSQL,
@@ -22,7 +23,9 @@ import { TextService } from './text.service';
 	providedIn: 'root',
 })
 export class TruckDistributionService {
-	constructor(private _ss: StoreService, private _text: TextService) {}
+	constructor(private _ss: StoreService, private _text: TextService) {
+		this.init();
+	}
 
 	uniqueText: Partial<typeof this._text.store> = {
 		mainTasks: `משימות הפצה`,
@@ -36,7 +39,7 @@ export class TruckDistributionService {
 		quantityCollected: { '0': `יחידות בפועל`, '0-2': 'אריזות בפועל', '0-3': '', '1': 'כמות בפועל', '2': 'כמות בפועל' },
 	};
 
-	truckDistributionOpened: { sub: TruckDistributionSubSQL[]; task: TruckDistributionDisplay } = {
+	truckDistributionOpened: { sub: TruckDistributionSubSQL[]; task: TruckDistributionTaskDisplayExtended } = {
 		sub: [],
 		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '' },
 	};
@@ -56,12 +59,29 @@ export class TruckDistributionService {
 
 	private readonly pathEntry = 'mobil/truck-distribution';
 
+	reportAgentDisplay: TruckDistributionAgentSpread = 'wrap';
+
+	init() {
+		if (this._ss.CustomerInformation?.LoadingAndDistribution_Reports && this._ss.CustomerInformation?.LoadingAndDistribution_Reports !== '0') {
+			const split: string[] = this._ss.CustomerInformation?.LoadingAndDistribution_Reports.split('_');
+			if (split.includes('1')) {
+				this.reportAgentDisplay = 'wrap';
+			}
+			if (split.includes('2')) {
+				this.reportAgentDisplay = 'multiselect';
+			}
+		}
+	}
+
 	getAllTruckDistributionTasksForMain(mode: 'assignment' | 'clientsTask' | 'password', onlyAssigned?: string) {
 		let endpoint = 'get-all-main-as-driver';
 
 		if (mode === 'assignment') {
-			if (!onlyAssigned) throw 'Not Allowed';
-			endpoint = 'get-not-assigned/' + onlyAssigned;
+			if (!onlyAssigned) {
+				endpoint = 'get-all-for-assignment-kanban';
+			} else {
+				endpoint = 'get-not-assigned/' + onlyAssigned;
+			}
 		}
 
 		if (mode === 'clientsTask') {

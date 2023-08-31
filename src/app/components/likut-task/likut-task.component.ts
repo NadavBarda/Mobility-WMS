@@ -7,7 +7,7 @@ import { compress, decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, mergeMap, map, single } from 'rxjs';
 import { LikutMainSQL, LikutStatus, LikutSubSQL } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
-import { TruckDistributionDisplay, TruckDistributionMainSQL, TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
+import { TruckDistributionTaskDisplayExtended, TruckDistributionMainSQL, TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingMainSQL, TruckLoadingSubOpened, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
@@ -1142,7 +1142,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if (!key || !clientid || !address || !status) return;
 			const stored = localStorage.getItem(key);
 			if (stored) {
-				const parsed: { sub: ProductDisplay[]; main: TruckDistributionDisplay } = JSON.parse(decompress(stored));
+				const parsed: { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended } = JSON.parse(decompress(stored));
 
 				if (parsed?.sub?.length && this.pageMode$.value.includes('truck')) {
 					console.log(parsed);

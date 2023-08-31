@@ -1,5 +1,9 @@
 import { ProductDisplay } from '../components/likut-task/likut-task.component';
 
+export type TruckDistributionPath = 'truck-distribution';
+
+export type TruckDistributionAgentSpread = 'wrap' | 'multiselect';
+
 export type TruckDistributionMainSQL = {
 	DocID: string;
 	DocNum: string;
@@ -27,6 +31,8 @@ export type TruckDistributionMainSQL = {
 	ImageName: string | null;
 	Phone: string | null;
 	Coordinates: string | null;
+	TeudaType: number | null;
+	LineNum: number | null;
 };
 
 export type TruckDistributionSubSQL = {
@@ -53,17 +59,21 @@ export type TruckDistributionSubOpened = TruckDistributionSubSQL & {
 	collected: boolean;
 };
 
-export type TruckDistributionDisplay = {
+export type TruckDistributionTaskDisplay = {
 	teudot: Record<string, TruckDistributionMainSQL>;
 	clientName: string;
 	clientid: string;
-	totalRow: number;
-	totalTeudot: number;
 	status: string;
 	address: string;
-	phone: string;
 	taskID: string;
-	storageKey: string;
+	totalTeudot: number;
+	groupB?: boolean;
+};
+
+export type TruckDistributionTaskDisplayExtended = TruckDistributionTaskDisplay & {
+	totalRow: number;
+	phone: string;
+	storageKey?: string;
 };
 
 export type DistributionTaskAssignment = { agent: string; id: string; lineNum: number; clientName: string; date: string };
@@ -121,4 +131,4 @@ export type TruckDistributionExtrasResponse = {
 	MustFill: 0 | 1;
 };
 
-export type StoredDistributionTask = { sub: ProductDisplay[]; main: TruckDistributionDisplay };
+export type StoredDistributionTask = { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended };

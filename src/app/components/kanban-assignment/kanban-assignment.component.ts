@@ -7,18 +7,32 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { BehaviorSubject, combineLatest, delay, map, startWith, Subject, takeUntil } from 'rxjs';
-import { DistributionTaskAssignment } from 'src/app/Interfaces/truck-distribution';
+import { DistributionTaskAssignment, TruckDistributionAgentSpread, TruckDistributionTaskDisplay, TruckDistributionMainSQL, TruckDistributionPath } from 'src/app/Interfaces/truck-distribution';
+import { TruckLoadingPath } from 'src/app/Interfaces/truck-loading';
 import { AlertService } from 'src/app/services/alert.service';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { Time, UtilService } from 'src/app/services/util.service';
+import { getTaskIdentifier, TEUDA_GROUP_B } from '../likut-clients/methods';
 import { KanbanAssignmentPopupComponent } from './kanban-assignment-popup/kanban-assignment-popup.component';
 
-// import gsap from 'gsap';
-// import ScrollTrigger from 'gsap/ScrollTrigger';
-// import Draggable from 'gsap/Draggable';
+type TruckMode =
+	// TruckLoadingPath
+	TruckDistributionPath;
+
+type clientIDWithStatusAndAddressAndCity = string;
+type DocNum = string;
+type TeudaNum = string;
+
+type clientId = string;
+
+type TaskDisplay = TruckDistributionTaskDisplay & {
+	AssignTo: string | null;
+	PODDate: string;
+	LineNum: number;
+};
 
 import ScrollBooster from './scrollbooster';
 
@@ -46,61 +60,46 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
 	today = new Date();
 
-	allTasks: DistributionTaskAssignment[] = [
-		{ agent: 'none', id: '1', lineNum: 1, clientName: 'בי דראגסטור 785 מעלה אדומיםTNX - 18964', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '2', lineNum: 2, clientName: 'מגה בעיר פינקסPL - 3077', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '3', lineNum: 3, clientName: 'שופרסל שלי נוה ארלוזורובTNX - 18774', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '4', lineNum: 4, clientName: 'שופרסל שלי נוה ארלוזורובPL - 7841', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '5', lineNum: 5, clientName: 'בי דראגסטורס 641 גבעתיים ויצמןTNX - 18914', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '6', lineNum: 6, clientName: 'גיל יהוד סחר ושיווק בע"מ - 8855', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '7', lineNum: 7, clientName: 'קשת יבוא ושיווק מזון בע"מ - 18836', date: '2023-08-29T10:33:02.341Z' },
-		// { agent: 'none', id: '7', lineNum: 7, clientName: 'בי דראגסטור 785 מעלה אדומיםTNX - 18964', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '8', lineNum: 8, clientName: 'מגה בעיר פינקסPL - 3077', date: '2023-08-29T10:33:02.341Z' },
-		{ agent: 'none', id: '9', lineNum: 9, clientName: 'שופרסל שלי נוה ארלוזורובTNX - 18774', date: '2023-08-30T10:33:02.341Z' },
-		{ agent: 'סוכן 1', id: '10', lineNum: 1, clientName: 'בי דראגסטורס 641 גבעתיים ויצמןTNX - 18914', date: '2023-08-29T10:33:02.341Z' },
-	];
-	// allTasks: DistributionTaskAssignment[] = this._truckDistribution.allTasksForAssignment;
-
-	allTasks$ = new BehaviorSubject(this.allTasks);
+	AllClients: Record<string, { clientName: string; clientId: string }> = {};
+	allTruckDistributionTeudot: TruckDistributionMainSQL[] = [];
+	allTruckDistributionTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, TruckDistributionMainSQL>>> = new BehaviorSubject({});
+	allTruckDistributionTeudotDisplay$: BehaviorSubject<TaskDisplay[]> = new BehaviorSubject([]);
 
 	destroy$ = new Subject<void>();
 
-	agents: { name: string; tasks: DistributionTaskAssignment[] }[] = [
-		{ name: 'סוכן 1', tasks: [] },
-		{ name: 'סוכן 2', tasks: [] },
-		{ name: 'סוכן 3', tasks: [] },
-		{ name: 'סוכן 4', tasks: [] },
-		{ name: 'סוכן 5', tasks: [] },
-		{ name: 'סוכן 6', tasks: [] },
-		{ name: 'סוכן 7', tasks: [] },
-	];
+	agents: { name: string; agentID: string; tasks: TaskDisplay[] }[] = this._truckDistribution.drivers$.value.map(driver => ({ name: driver.UserName, agentID: driver.AgentID, tasks: [] }));
 
 	form = this._fb.nonNullable.group(
 		this.agents.reduce(
 			(prev, curr) => {
-				prev[curr.name] = new FormControl<boolean>(true);
+				if (curr.agentID) {
+					prev[curr.agentID] = new FormControl<boolean>(true);
+				}
 				return prev;
 			},
 			{
 				date: [new Date()],
+				agentsArray: [<string[]>[]],
 			},
 		),
 	);
 
-	notAssigned$ = combineLatest([this.allTasks$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
-		map(([tasks, selectedDate]) => tasks.filter(task => task.agent === 'none' && Intl.DateTimeFormat('he-IL').format(new Date(task.date)) === Intl.DateTimeFormat('he-IL').format(selectedDate))),
+	notAssigned$ = combineLatest([this.allTruckDistributionTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
+		map(([tasks, selectedDate]) => tasks.filter(task => task.AssignTo === null && Intl.DateTimeFormat('he-IL').format(new Date(task.PODDate)) === Intl.DateTimeFormat('he-IL').format(selectedDate))),
 	);
 
-	agents$ = combineLatest([this.allTasks$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
+	agents$ = combineLatest([this.allTruckDistributionTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
 		map(([tasks, selectedDate]) => {
 			return this.agents.map(agent => {
 				return {
 					...agent,
-					tasks: tasks.filter(task => task.agent === agent.name && Intl.DateTimeFormat('he-IL').format(new Date(task.date)) === Intl.DateTimeFormat('he-IL').format(selectedDate)),
+					tasks: tasks.filter(task => task.AssignTo === agent.agentID && Intl.DateTimeFormat('he-IL').format(new Date(task.PODDate)) === Intl.DateTimeFormat('he-IL').format(selectedDate)),
 				};
 			});
 		}),
 	);
+
+	agentsCheckboxContainerMode$ = new BehaviorSubject<TruckDistributionAgentSpread>(this._truckDistribution.reportAgentDisplay);
 
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
@@ -108,7 +107,11 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		this.prepareData();
 
 		this._truckDistribution.populateDistributionUsers();
-		this._truckDistribution.populateDistributionAssignmentTasks();
+		// this._truckDistribution.populateDistributionAssignmentTasks();
+
+		if (this.agentsCheckboxContainerMode$.value === 'multiselect') {
+			this.form.controls.agentsArray.setValue(this.agents.map(agent => agent.name));
+		}
 
 		// this._truckDistribution.allTasksForAssignment$.pipe(takeUntil(this.destroy$)).subscribe(value => {
 		// 	this.allTasks = value;
@@ -135,8 +138,9 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 			scrollMode: 'transform',
 			direction: 'horizontal',
 			emulateScroll: true,
+			padEnd: 25,
 			shouldScroll: (state, event) => {
-				const isDrag = event.target instanceof HTMLDivElement && (event.target as HTMLDivElement).classList.contains('cdk-drag');
+				const isDrag = event.target instanceof HTMLDivElement && event.target.classList.contains('cdk-drag');
 				return !isDrag;
 			},
 		});
@@ -152,12 +156,12 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		history.back();
 	}
 
-	drop(event: CdkDragDrop<DistributionTaskAssignment[]>, agentName: string) {
+	drop(event: CdkDragDrop<TaskDisplay[]>, agentID: string) {
 		if (event.previousContainer === event.container) {
 			moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
 		} else {
 			transferArrayItem(event.previousContainer.data, event.container.data, event.previousIndex, event.currentIndex);
-			this.changeTaskAgent(event.container.data[event.currentIndex].id, agentName);
+			this.changeTaskAgent(event.container.data[event.currentIndex].taskID, agentID);
 			this.reorderTasksAccordingToContainer(event.previousContainer);
 		}
 		this.reorderTasksAccordingToContainer(event.container);
@@ -167,41 +171,123 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		this._snackbar.open('משימות עודכנו', 'הבנתי', { direction: 'rtl', duration: 3000 });
 	}
 
-	changeTaskAgent(taskID: string, agentName: string) {
-		const task = this.allTasks.find(task => task.id === taskID);
-
-		if (task) {
-			task.agent = agentName;
-
-			this.allTasks$.next(this.allTasks);
-		}
+	changeTaskAgent(taskID: string, agentID: string) {
+		// const task = this.allTasks.find(task => task.id === taskID);
+		// if (task) {
+		// 	task.agent = agentName;
+		// 	this.allTasks$.next(this.allTasks);
+		// }
 	}
 
-	reorderTasksAccordingToContainer(container: CdkDropList<DistributionTaskAssignment[]>) {
+	reorderTasksAccordingToContainer(container: CdkDropList<TaskDisplay[]>) {
 		for (const i in container.data) {
 			const task = container.data[i];
-			task.lineNum = +i + 1;
+			task.LineNum = +i + 1;
 		}
 
-		this.allTasks.sort((a, b) => a.lineNum - b.lineNum);
-		this.allTasks$.next(this.allTasks);
+		// this.allTasks.sort((a, b) => a.lineNum - b.lineNum);
+		// this.allTasks$.next(this.allTasks);
 	}
 
-	toggleOpenTaskPopup(task: DistributionTaskAssignment) {
+	toggleOpenTaskPopup(task: TaskDisplay) {
 		this._dialog.open(KanbanAssignmentPopupComponent, { data: task });
 	}
 
 	prepareData() {
-		const date = new Date(this.form.controls.date.value);
-		const dateCompare = (taskDate: string): boolean => Intl.DateTimeFormat('he-IL').format(new Date(taskDate)) === Intl.DateTimeFormat('he-IL').format(date);
+		// const date = new Date(this.form.controls.date.value);
+		// const dateCompare = (taskDate: string): boolean => Intl.DateTimeFormat('he-IL').format(new Date(taskDate)) === Intl.DateTimeFormat('he-IL').format(date);
 		// this.startingArray = this.allTasks.filter(task => task.agent === 'none' && dateCompare(task.date));
 
 		this.form.valueChanges.pipe(delay(0), takeUntil(this.destroy$)).subscribe(() => {
 			this.recalculateScrollEdges();
 		});
+
+		this._truckDistribution.drivers$.pipe(takeUntil(this.destroy$)).subscribe(agents => {
+			this.agents = agents.map(driver => ({ name: driver.UserName, agentID: driver.AgentID, tasks: [] }));
+			this.form = this._fb.nonNullable.group(
+				this.agents.reduce(
+					(prev, curr) => {
+						if (curr.agentID) {
+							prev[curr.agentID] = new FormControl<boolean>(true);
+						}
+						return prev;
+					},
+					{
+						date: [new Date()],
+						agentsArray: [<string[]>[]],
+					},
+				),
+			);
+		});
+
+		this._truckDistribution
+			.getAllTruckDistributionTasksForMain('assignment')
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: res => {
+					if (typeof res === 'string') return;
+
+					this.allTruckDistributionTeudot = res.recordset;
+
+					this.buildAllTruckTeudotObject(true);
+
+					this.handleRefreshTruckDistributionSubjects('truckDistributionDisplay');
+
+					console.log(this.allTruckDistributionTeudotDisplay$.value);
+				},
+				error: err => {
+					console.error(err);
+				},
+			});
 	}
 
 	dateFilterFunction(date): boolean {
 		return true;
+	}
+
+	buildAllTruckTeudotObject(buildAllClients = false) {
+		this.allTruckDistributionTeudotObject$.next(
+			this.allTruckDistributionTeudot.reduce((p, c) => {
+				if (buildAllClients) {
+					this.buildClientNameAndID(c);
+				}
+
+				const identifier = getTaskIdentifier({ mode: 'truck-distribution', task: c });
+
+				p[identifier] ||= {};
+				p[identifier][c.DocNum] = c;
+
+				return p;
+			}, {}),
+		);
+	}
+
+	buildClientNameAndID(task: TruckDistributionMainSQL) {
+		this.AllClients[task.ClientID] = { clientName: task.ClientName, clientId: task.ClientID };
+	}
+
+	handleRefreshTruckDistributionSubjects(type: 'truckDistributionDisplay') {
+		const values = Object.entries(this.allTruckDistributionTeudotObject$.value).map(([clientidWithComma, teudotObject]) => {
+			const innerValues = Object.values(teudotObject),
+				clientid = clientidWithComma.split(',')[0],
+				clientName = innerValues[0].ClientName,
+				status = innerValues[0].PODStatus,
+				address = (innerValues[0].Address && innerValues[0].Address && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '',
+				AssignTo = innerValues[0].AssignTo,
+				PODDate = innerValues[0].PODDate,
+				totalTeudot = innerValues.length,
+				LineNum = innerValues[0].LineNum,
+				taskID = getTaskIdentifier({ mode: 'truck-distribution', task: innerValues[0] }),
+				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType);
+
+			const finalValues: TaskDisplay = { clientid, teudot: teudotObject, clientName, status, address, taskID, groupB, AssignTo, PODDate, LineNum, totalTeudot };
+
+			return finalValues;
+		});
+
+		if (type === 'truckDistributionDisplay') {
+			this.allTruckDistributionTeudotDisplay$.next(values);
+			return;
+		}
 	}
 }
