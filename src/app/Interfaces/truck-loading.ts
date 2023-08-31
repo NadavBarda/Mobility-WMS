@@ -1,3 +1,5 @@
+export type TruckLoadingPath = 'truck-loading';
+
 export interface TruckLoadingMainSQL {
 	DocID: string;
 	DocNum: string;
@@ -23,6 +25,7 @@ export interface TruckLoadingMainSQL {
 	Address: string | null;
 	City: string | null;
 	ImageName: string | null;
+	TeudaType: number | null;
 }
 
 export interface TruckLoadingSubSQL {

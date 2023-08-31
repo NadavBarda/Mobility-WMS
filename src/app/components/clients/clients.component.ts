@@ -14,6 +14,8 @@ import { SafeResourceUrl } from '@angular/platform-browser';
 import { TextService } from 'src/app/services/text.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { AllClientsLocal } from 'src/app/Interfaces/clients';
+import { B2bService } from 'src/app/services/b2b.service';
+import { environment } from 'src/environments/environment';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -43,9 +45,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		private _util: UtilService,
 		private _alert: AlertService,
 		private _text: TextService,
+		public _b2b: B2bService,
 	) {}
 
-	form = this._fb.group({
+	readonly form = this._fb.group({
 		ClientSearch: ['', Validators.required],
 		CitySearch: ['', Validators.required],
 		MaslulDate: ['', Validators.required],
@@ -53,7 +56,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	AllClients: AllClientsLocal[] = [];
 	AllClientsSearch;
 
-	DocsType = [
+	readonly DocsType = [
 		{ DocTypeName: 'הזמנה', DocType: 11, ...staticDoctypeProps, DocPs: 1, DocVS: 0 },
 		{ DocTypeName: 'חשבונית', DocType: 1, ...staticDoctypeProps, DocPs: 0, DocVS: 1 },
 		{ DocTypeName: 'חשבונית זיכוי', DocType: 3, ...staticDoctypeProps, DocPs: 0, DocVS: 1 },
@@ -67,16 +70,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	AllProducts;
 	Loading = false;
 
-	Date = new Date();
+	readonly Date = new Date();
 
 	Status;
 	SearchErrorPop = false;
 	OrderTypeList = false;
 	shopFilterPop = false;
-
-	ItemExtraOne = [];
-
-	SearchStyleHelp;
 
 	HasMultipleCompanys;
 	online;
@@ -103,9 +102,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	Admin;
 
-	isB2BAgent = false;
 	isCatalogAgent = false;
-	isB2BAgentNoPricesAndNoParameters = false;
 
 	NavigateToClientSection = null;
 
@@ -124,7 +121,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	ManualUpdate = 'false';
 	Updating = 'false';
 
-	windowWidth = innerWidth;
+	readonly windowWidth = innerWidth;
 
 	WorkOfflineShow = false;
 	WorkOnLineShow = true;
@@ -183,7 +180,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
-		console.log('ngOnInit', performance.now());
 		if (localStorage.getItem('AllClients') === null) {
 			alert('אנא עדכן נתונים');
 			this.router.navigate(['home']);
@@ -206,7 +202,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._receipts.refreshReceiptsParameters();
 
 		this.online = window.navigator.onLine;
-		this.windowWidth = window.innerWidth;
 
 		// if (this._ss.CustomerInformation?.CustNum == '19998'){
 		//   localStorage.clear()
@@ -222,8 +217,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) this.router.navigate(['login']);
 
-		console.log('before ls check', performance.now());
-
 		if (localStorage.getItem('Updating') === null) {
 			const ls = localStorage.getItem('SpecPriceSs');
 			const ls2 = localStorage.getItem('AllProductsPricess');
@@ -233,22 +226,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this._ss.AllProductsPricess = JSON.parse(decompress(ls2));
 			}
 
-			console.log('ls check 1', performance.now());
-
 			if (!this._ss.FilterMigvan || !this._ss.FilterMigvan.length) {
 				this._ss.FilterMigvan = [];
 
 				const ls3 = localStorage.getItem('_ss.FilterMigvan');
 
-				console.log('ls check 1.5', performance.now());
-
 				if (ls3 !== null) {
 					this._ss.FilterMigvan = JSON.parse(decompress(ls3));
-					console.log(this._ss.FilterMigvan);
 				}
 			}
 
-			console.log('ls check 2', performance.now());
 			this._ss.Mehironim = [];
 
 			const ls4 = localStorage.getItem('_ss.Mehironim');
@@ -256,14 +243,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			if (ls4 !== null) {
 				this._ss.Mehironim = JSON.parse(decompress(ls4));
 			}
-			console.log('ls check 3', performance.now());
 
 			const ls5 = localStorage.getItem('AllProducts');
 
 			if (ls5 !== null) {
 				this._ss.ProductCompany = JSON.parse(decompress(ls5));
 			}
-			console.log('ls check 4', performance.now());
 		}
 
 		const docTypeFromLS = localStorage.getItem('AllDocTypesSave');
@@ -272,27 +257,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.AllDocTypesSave = JSON.parse(decompress(docTypeFromLS));
 		}
 
-		console.log('ls check 5', performance.now());
 		if (localStorage.getItem('Admin') !== null) {
-			// if (this._ss?.CustomerInformation?.CustNum == '30000'){
-			//   this.Admin = true
-			// }
 			this.Admin = localStorage.getItem('Admin');
 		}
 
-		if (this.Admin) {
-			if ((this.Admin as string).toLowerCase().includes('b2b')) {
-				this.isB2BAgent = true;
-				this._ss.AutoMoveHovot = 1;
-				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
-				if ((this.Admin as string).toLowerCase().includes('b2bp')) {
-					this.isB2BAgentNoPricesAndNoParameters = true;
-					this.canSeePrices = false;
-				}
-			}
+		if (this.Admin && (this.Admin as string).toLowerCase().includes('catalog')) {
+			this.isCatalogAgent = true;
+		}
 
-			if ((this.Admin as string).toLowerCase().includes('catalog')) {
-				this.isCatalogAgent = true;
+		if (this._b2b.isB2BAgent$.value) {
+			this._ss.AutoMoveHovot = 1;
+			this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
+			if (this._b2b.isB2BAgentNoPricesAndNoParameters$.value) {
+				this.canSeePrices = false;
 			}
 		}
 
@@ -371,11 +348,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				// window.location.reload()
 			}
-		}
-
-		if (localStorage.getItem('SearchStyle') !== null) {
-			this.SearchStyleHelp = localStorage.getItem('SearchStyle');
-			this._ss.SearchStyle = JSON.parse(this.SearchStyleHelp);
 		}
 
 		// if(this._ss.OneClientInfo !== null){
@@ -537,7 +509,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.isB2BAgent) {
+		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._b2b.isB2BAgent$.value) {
 			const root: HTMLElement = document.querySelector(':root');
 
 			if (root) {
@@ -605,7 +577,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.totalOpenTeudot.sum.all = this.totalOpenTeudot.sum.orders + -this.totalOpenTeudot.sum.returns;
 
-		if ((this.isB2BAgent || this.isCatalogAgent) && this.AllClients.length === 1) {
+		if ((this._b2b.isB2BAgent$.value || this.isCatalogAgent) && this.AllClients.length === 1) {
 			this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
 			return;
 		}
@@ -787,20 +759,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	openSelectClose(index: number) {
 		this.show[index] = false;
 	}
-
-	// SearchStyleChange() {
-
-	//   this.showHideMenu(false)
-
-	//   if (this._ss.SearchStyle === 0) {
-	//     this._ss.SearchStyle = 1
-	//     localStorage.setItem("SearchStyle", "1")
-	//   } else {
-	//     this._ss.SearchStyle = 0
-	//     localStorage.setItem("SearchStyle", "0")
-	//   }
-
-	// }
 
 	Sanen() {
 		this.showSortPopupSanen = true;
@@ -1484,7 +1442,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	MoveToClientCard(ClientId) {
-		if (this.isB2BAgent) return;
+		if (this._b2b.isB2BAgent$.value) return;
 		if (this._ss.SpecPriceSs !== null) {
 			alert('מצטערים ארעה שגיאה,אנא נסה שנית');
 			window.location.reload();
@@ -3244,7 +3202,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			if (this._ss.isMovingToDohot) {
 				let route = 'dohot';
 
-				if (this.isB2BAgent) {
+				if (this._b2b.isB2BAgent$.value) {
 					route += '-b2b';
 				}
 
@@ -3625,7 +3583,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				if (this._ss.isMovingToDohot) {
 					let route = 'dohot';
 
-					if (this.isB2BAgent) {
+					if (this._b2b.isB2BAgent$.value) {
 						route += '-b2b';
 					}
 
@@ -3641,7 +3599,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				if (this._ss.isMovingToDohot) {
 					let route = 'dohot';
 
-					if (this.isB2BAgent) {
+					if (this._b2b.isB2BAgent$.value) {
 						route += '-b2b';
 					}
 

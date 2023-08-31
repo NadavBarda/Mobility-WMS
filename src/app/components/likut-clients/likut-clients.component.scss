@@ -312,7 +312,7 @@
 		height: 60px;
 
 		&-distribution {
-			height: 68px;
+			height: 72px;
 		}
 		&-title-pad-right {
 			// Text overflows chat marker in top right corner
@@ -2276,7 +2276,7 @@ tr {
 }
 
 .text-overflow {
-	max-height: 1rem;
+	max-height: 1.4em;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;

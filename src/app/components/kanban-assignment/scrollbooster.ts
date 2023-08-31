@@ -44,6 +44,18 @@ type ScrollBoosterOptions = {
 	textSelection: boolean;
 	inputsFocus: boolean;
 	emulateScroll: boolean;
+	padEnd: number;
+	preventDefaultOnEmulateScroll: false; // 'vertical', 'horizontal'
+	preventPointerMoveDefault: true;
+	lockScrollOnDragDirection: false; // 'vertical', 'horizontal', 'all'
+	pointerDownPreventDefault: true;
+	dragDirectionTolerance: 40;
+	onPointerDown: () => void;
+	onPointerUp: () => void;
+	onPointerMove: () => void;
+	onClick: () => void;
+	onUpdate: () => void;
+	onWheel: () => void;
 	// * @param {Function} options.onClick - click handler
 	// * @param {Function} options.onUpdate - state update handler
 	// * @param {Function} options.onWheel - wheel handler
@@ -89,6 +101,7 @@ export default class ScrollBooster {
 			textSelection: false,
 			inputsFocus: true,
 			emulateScroll: false,
+			padEnd: 0,
 			preventDefaultOnEmulateScroll: false, // 'vertical', 'horizontal'
 			preventPointerMoveDefault: true,
 			lockScrollOnDragDirection: false, // 'vertical', 'horizontal', 'all'
@@ -144,7 +157,7 @@ export default class ScrollBooster {
 		};
 		this.edgeX = {
 			from: 0,
-			to: this.content.width - this.viewport.width,
+			to: this.content.width - this.viewport.width + this.props.padEnd,
 		};
 		this.edgeY = {
 			from: Math.min(-this.content.height + this.viewport.height, 0),

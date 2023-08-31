@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
@@ -17,6 +17,9 @@ import { BehaviorSubject, fromEvent, interval, mergeMap, Observable, of, race, S
 import { UtilService } from 'src/app/services/util.service';
 import { TruckLoadingDeliveryLinesResponse } from 'src/app/Interfaces/truck-loading';
 import { ReceiptsService } from 'src/app/services/receipts.service';
+import { DOCUMENT } from '@angular/common';
+import { B2bService } from 'src/app/services/b2b.service';
+import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 
 @Component({
 	selector: 'app-home',
@@ -31,10 +34,12 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		protected _online: OnlineStatusService,
 		protected _likut: LikutService,
 		protected _truckLoading: TruckLoadingService,
+		protected _truckDistribution: TruckDistributionService,
 		protected _text: TextService,
 		protected _cookies: CookieService,
 		protected _util: UtilService,
 		protected _receipts: ReceiptsService,
+		public _b2b: B2bService,
 	) {
 		super();
 	}
@@ -72,8 +77,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	LoggoutPop = false;
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as null | AdminTypes;
-	isB2BAgent = false;
-	isB2BAgentNoPricesAndNoParameters = false;
 	isBIUser = false;
 
 	isCatalogUser = false;
@@ -105,22 +108,14 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	async ngOnInit() {
 		this.setupClickTracker();
+		this._b2b.refreshAdmin();
+		this._truckDistribution.init();
 		if (localStorage.getItem('Admin') !== null) {
 			this.Admin = localStorage.getItem('Admin') as AdminTypes;
 		}
 
-		if (this.Admin) {
-			const admin = this.Admin.toLowerCase();
-			if (admin.includes('b2b')) {
-				this.isB2BAgent = true;
-				if (admin.includes('b2bp')) {
-					this.isB2BAgentNoPricesAndNoParameters = true;
-				}
-			}
-
-			if (admin.includes('bi')) {
-				this.isBIUser = true;
-			}
+		if (this.Admin && this.Admin.toLowerCase().includes('bi')) {
+			this.isBIUser = true;
 		}
 
 		if (this._ss.CustomerInformation === null) {
@@ -169,7 +164,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		root.style.setProperty('--main-color', MainColor || '#f65944');
 		root.style.setProperty('--main-color-alpha', `${MainColor || '#f65944'}70`);
 
-		if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1' && this.isB2BAgent) {
+		if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1' && this._b2b.isB2BAgent$.value) {
 			if (root) {
 				root.style.setProperty('--main-color', '#4040fb');
 				root.style.setProperty('--main-color-alpha', '#4545ff70');

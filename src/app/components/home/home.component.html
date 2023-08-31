@@ -15,7 +15,7 @@
             <img src="/assets/images/arrow-back.svg" alt="התנתק">
           </div>
           <a class="nav-button__link" (click)="DisconnectAndMoveToLogin()"> התנתק </a> -->
-					<div class="call-control" (click)="_router.navigate(['help'])" *ngIf="Admin && !isB2BAgent && Admin !== 'Catalog'">
+					<div class="call-control" (click)="_router.navigate(['help'])" *ngIf="Admin && (_b2b.isNotB2BAgent$ | async) && Admin !== 'Catalog'">
 						<span class="call-control__text"> קריאת שירות </span>
 						<img width="auto" height="16px" src="/assets/images/bell.svg" alt="''" class="call-control__icon" />
 					</div>
@@ -78,7 +78,7 @@
 						*ngIf="
 							ShowOptions &&
 							Loading === false &&
-							!isB2BAgent &&
+							(_b2b.isNotB2BAgent$ | async) &&
 							!isBIUser &&
 							(_likut.isLikutAppActive$ | async) === false &&
 							(_truckLoading.isTruckLoadingAppActive$ | async) === false &&
@@ -100,18 +100,22 @@
 						*ngIf="
 							ShowOptions &&
 							Loading === false &&
-							isB2BAgent &&
+							(_b2b.isB2BAgent$ | async) &&
 							!isBIUser &&
 							(_likut.isLikutAppActive$ | async) === false &&
 							(_truckLoading.isTruckLoadingAppActive$ | async) === false &&
 							(_update.swVersionState$ | async) === 'noNewVersion'
 						"
 					>
-						<div class="menu__item" *ngIf="_ss.CustomerInformation.B2BOptions === '2' && !isB2BAgentNoPricesAndNoParameters" (click)="MoveToDohot('b2b')">
+						<div class="menu__item" *ngIf="_ss.CustomerInformation.B2BOptions === '2' && (_b2b.isB2BAgentNoPricesAndNoParameters$ | async) === false" (click)="MoveToDohot('b2b')">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">דוחות</div>
 						</div>
-						<div class="menu__item" *ngIf="_ss.CustomerInformation.B2BOptions === '3' || isB2BAgentNoPricesAndNoParameters" (click)="_router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])">
+						<div
+							class="menu__item"
+							*ngIf="_ss.CustomerInformation.B2BOptions === '3' || (_b2b.isB2BAgentNoPricesAndNoParameters$ | async)"
+							(click)="_router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])"
+						>
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">מעקב הזמנות</div>
 						</div>
@@ -349,9 +353,9 @@
 							<div class="main-menu__col-icon image">
 								<img src="/assets/images/burger/icon-person.svg" alt="icon" />
 							</div>
-							<div class="main-menu__col-title">{{ isB2BAgent ? 'הזמנה' : 'לקוחות' }}</div>
+							<div class="main-menu__col-title">{{ (_b2b.isB2BAgent$ | async) ? 'הזמנה' : 'לקוחות' }}</div>
 						</div>
-						<ng-container *ngIf="!isB2BAgent && Admin !== 'simple'">
+						<ng-container *ngIf="(_b2b.isNotB2BAgent$ | async) && Admin !== 'simple'">
 							<div class="main-menu__border"></div>
 							<div class="main-menu__col" (click)="MoveToDohot()">
 								<div class="main-menu__col-icon image">
@@ -394,7 +398,9 @@
 
 					<div class="main-menu__border"></div>
 					<div class="main-menu__col">
-						<div class="main-menu__col-title" *ngIf="_ss.CustomerInformation">{{ _ss.VersionNumber }}-{{ isB2BAgent ? Admin + '-' : '' }}{{ _ss.CustomerInformation.CustName }}</div>
+						<div class="main-menu__col-title" *ngIf="_ss.CustomerInformation">
+							{{ _ss.VersionNumber }}-{{ (_b2b.isB2BAgent$ | async) ? Admin + '-' : '' }}{{ _ss.CustomerInformation.CustName }}
+						</div>
 					</div>
 
 					<div class="main-menu__border"></div>

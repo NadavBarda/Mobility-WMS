@@ -3,6 +3,9 @@
 
 .dashboard-tables {
 	margin-top: 60px;
+	&__wrapper {
+		cursor: grab;
+	}
 }
 
 // response for tablet
@@ -688,10 +691,15 @@
 //  for teuda edit popup end
 
 .dashboard-tables {
+	--header-height: 238px;
 	direction: rtl;
 	user-select: none;
 
 	&__row {
+		height: calc(100vh - var(--header-height));
+		&.with-select{
+			--header-height:282px;
+		}
 		&_toogle {
 			display: flex;
 			padding: 15px 20px;
@@ -699,7 +707,6 @@
 
 		&_scroll {
 			// overflow-x: auto;
-			// cursor: grab;
 
 			// &:active {
 			// 	cursor: grabbing;
@@ -1670,9 +1677,9 @@ section.sticky-headers {
 	display: inline-block;
 	vertical-align: top;
 
-	&:last-of-type {
-		padding-left: 50px;
-	}
+	// &:last-of-type {
+	// 	padding-left: 50px;
+	// }
 }
 
 .example-list {
@@ -1689,10 +1696,9 @@ section.sticky-headers {
 	border-bottom: solid 1px #ccc;
 	color: rgba(0, 0, 0, 0.87);
 	display: flex;
-	flex-direction: row;
-	align-items: center;
-	justify-content: space-between;
-	box-sizing: border-box;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
 	cursor: move;
 	background: white;
 	font-size: 14px;
