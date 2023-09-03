@@ -1,12 +1,10 @@
 import { HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { EventEmitter, Injectable } from '@angular/core';
 import { BehaviorSubject, from, map, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import tasksMock from '../../assets/tasksMock.json';
 import {
-	DistributionTaskAssignment,
 	TruckDistributionAgentSpread,
-	TruckDistributionAssignmentTable,
 	TruckDistributionDeliveryLinesResponse,
 	TruckDistributionTaskDisplayExtended,
 	TruckDistributionExtrasResponse,
@@ -14,6 +12,9 @@ import {
 	TruckDistributionMainSQL,
 	TruckDistributionSubSQL,
 	TruckDistributionUsers,
+	TruckDistributionAssignmentUpdateLineNum,
+	TruckDistributionAssignmentUpdateDate,
+	TruckDistributionTaskDisplayWithAssignment,
 } from '../Interfaces/truck-distribution';
 import { AdminTypes } from '../Interfaces/users';
 import { ResponseFromExpress, StoreService } from './store.service';
@@ -49,9 +50,6 @@ export class TruckDistributionService {
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
 	worksIn: 'singles' | 'packs' | 'both' = 'singles';
-
-	allTasksForAssignment: DistributionTaskAssignment[] = [];
-	allTasksForAssignment$ = new BehaviorSubject<DistributionTaskAssignment[]>([]);
 	drivers$ = new BehaviorSubject<TruckDistributionUsers[]>([]);
 
 	extras$ = new BehaviorSubject<TruckDistributionExtrasResponse[]>([]);
@@ -60,16 +58,24 @@ export class TruckDistributionService {
 	private readonly pathEntry = 'mobil/truck-distribution';
 
 	reportAgentDisplay: TruckDistributionAgentSpread = 'wrap';
+	reportShowExtras = [];
+
+	taskAssigmentPopupDateChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newDate: string }>();
+	taskAssigmentPopupAgentChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newAgent: string }>();
 
 	init() {
 		if (this._ss.CustomerInformation?.LoadingAndDistribution_Reports && this._ss.CustomerInformation?.LoadingAndDistribution_Reports !== '0') {
-			const split: string[] = this._ss.CustomerInformation?.LoadingAndDistribution_Reports.split('_');
+			const split: string[] = this._ss.CustomerInformation.LoadingAndDistribution_Reports.split('_');
 			if (split.includes('1')) {
 				this.reportAgentDisplay = 'wrap';
 			}
 			if (split.includes('2')) {
 				this.reportAgentDisplay = 'multiselect';
 			}
+		}
+
+		if (this._ss.CustomerInformation?.LoadingAndDistribution_TaskAssignmentExtra && this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra !== '0') {
+			this.reportShowExtras = this._ss.CustomerInformation.this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra.split('_').filter(num => +num < 6);
 		}
 	}
 
@@ -134,35 +140,6 @@ export class TruckDistributionService {
 		return this._ss.get<TruckDistributionUsers>(`${this.pathEntry}/get-truck-distribution-users`);
 	}
 
-	private getTruckAssignment(mode: 'main' = 'main'): Observable<ResponseFromExpress<DistributionTaskAssignment | TruckDistributionAssignmentTable>> {
-		if (!environment.production) {
-			return from<Promise<ResponseFromExpress<DistributionTaskAssignment>>>(fetch('../components/kanban-assignment/tasksMock.json').then(val => val.json()));
-		}
-
-		let endpoint = '';
-
-		if (mode === 'main') {
-			endpoint = 'get-not-assigned';
-		}
-		return this._ss.get<TruckDistributionAssignmentTable>(`${this.pathEntry}/${endpoint}`);
-	}
-
-	populateDistributionAssignmentTasks() {
-		this.getTruckAssignment().subscribe({
-			next: res => {
-				if (typeof res === 'string') return;
-
-				const isTaskAssignment = (tasks: (TruckDistributionAssignmentTable | DistributionTaskAssignment)[]): tasks is TruckDistributionAssignmentTable[] =>
-					Boolean(tasks.find(task => 'Extra4' in task));
-
-				if (isTaskAssignment(res.recordset)) return;
-
-				this.allTasksForAssignment = res.recordset as DistributionTaskAssignment[];
-				this.allTasksForAssignment$.next(this.allTasksForAssignment);
-			},
-		});
-	}
-
 	finishTruckDistributionTask(body: TruckDistributionFinishBody[]) {
 		return this._ss.patch(`${this.pathEntry}/finish-distribution-task-as-driver`, { lines: body });
 	}
@@ -202,6 +179,20 @@ export class TruckDistributionService {
 
 	assignTaskToUser(body: { Extra4: string; AssignTo: string }) {
 		return this._ss.patch(`${this.pathEntry}/set-not-assigned`, body);
+	}
+
+	assignKanbanTaskToAgent(body: { DocNum: string[]; AssignTo: string }) {
+		return this._ss.patch(`${this.pathEntry}/set-assignment-agent-kanban`, body);
+	}
+
+	assignKanbanTaskLineNum(lines: TruckDistributionAssignmentUpdateLineNum[]) {
+		const body = { lines };
+		return this._ss.patch(`${this.pathEntry}/set-assignment-linenum-kanban`, body);
+	}
+
+	assignKanbanTaskDate(lines: TruckDistributionAssignmentUpdateDate[]) {
+		const body = { lines };
+		return this._ss.patch(`${this.pathEntry}/set-assignment-date-kanban`, body);
 	}
 
 	getDeliveryLinesList() {

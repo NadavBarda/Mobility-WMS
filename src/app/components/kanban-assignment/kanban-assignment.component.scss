@@ -3,6 +3,7 @@
 
 .dashboard-tables {
 	margin-top: 60px;
+
 	&__wrapper {
 		cursor: grab;
 	}
@@ -27,13 +28,16 @@
 		padding: 0;
 		//overflow-y: auto;
 	}
+
 	&__delete-button {
 		display: flex;
 		justify-content: center;
+
 		& svg {
 			cursor: pointer;
 			transition: all 0.2s ease-in-out;
 		}
+
 		& svg:hover {
 			transform: scale(1.1);
 		}
@@ -60,6 +64,7 @@
 			letter-spacing: 0;
 			direction: rtl;
 		}
+
 		position: absolute;
 		background-color: white;
 		z-index: 1001;
@@ -476,6 +481,7 @@
 			width: 50%;
 			padding: 0.5rem;
 			line-height: initial;
+
 			&.remarks {
 				font-size: 11px;
 			}
@@ -645,6 +651,7 @@
 			padding-bottom: 0.3rem;
 			width: 147px;
 		}
+
 		&__section {
 			display: flex;
 			flex-direction: column;
@@ -697,9 +704,11 @@
 
 	&__row {
 		height: calc(100vh - var(--header-height));
-		&.with-select{
-			--header-height:282px;
+
+		&.with-select {
+			--header-height: 282px;
 		}
+
 		&_toogle {
 			display: flex;
 			padding: 15px 20px;
@@ -951,6 +960,7 @@
 			}
 
 			&-column {
+
 				&_name,
 				&_code,
 				&_button {
@@ -990,6 +1000,7 @@
 			}
 
 			&-column {
+
 				&_diploma,
 				&_code,
 				&_name,
@@ -1074,6 +1085,7 @@
 		&-head {
 			padding-left: var(--scrollbar-width);
 		}
+
 		&-body-name {
 			& button {
 				width: 3rem;
@@ -1085,9 +1097,11 @@
 				box-shadow: 0px 0px 5px 1px;
 				transition: all 0.2s ease-in-out;
 			}
+
 			& button:hover {
 				box-shadow: 0px 0px 5px 2px;
 			}
+
 			& button:active {
 				box-shadow: 0px 0px 5px 0.5px;
 			}
@@ -1097,6 +1111,7 @@
 			}
 		}
 	}
+
 	&__button {
 		width: 100%;
 		max-width: 128px;
@@ -1130,13 +1145,14 @@
 	overflow: auto;
 	table-layout: fixed;
 }
+
 .fixed-head tr {
 	display: block;
 	width: 100%;
 }
 
-.fixed-head tbody tr {
-}
+.fixed-head tbody tr {}
+
 .fixed-head thead th {
 	position: sticky;
 	top: 0;
@@ -1430,7 +1446,7 @@ tr:nth-child(even) {
 	letter-spacing: 0;
 }
 
-.report-table-popup__label input:checked ~ .report-table-popup__label-title {
+.report-table-popup__label input:checked~.report-table-popup__label-title {
 	font-weight: 700;
 }
 
@@ -1560,12 +1576,14 @@ tr:nth-child(even) {
 		// max-width: max(97vw, 1200px);
 		&.report-table__table-alt {
 			width: 1030px;
+
 			& td,
 			& th {
 				min-width: 170px;
 			}
 		}
 	}
+
 	&.with-map table {
 		width: unset;
 		min-width: unset;
@@ -1585,6 +1603,7 @@ tr:nth-child(even) {
 		max-width: 90vw;
 	}
 }
+
 section.sticky-headers {
 	overflow: hidden;
 	position: relative;
@@ -1638,6 +1657,7 @@ section.sticky-headers {
 .margin-top {
 	margin-top: 65px;
 }
+
 @media screen and (min-width: 768px) {
 	.margin-top {
 		margin-top: 15px;
@@ -1702,6 +1722,12 @@ section.sticky-headers {
 	cursor: move;
 	background: white;
 	font-size: 14px;
+	position:relative;
+}
+
+.inaccessible {
+	opacity: 0.4;
+	cursor: pointer;
 }
 
 .cdk-drag-preview {
@@ -1735,3 +1761,7 @@ section.sticky-headers {
 // 	overflow: hidden;
 // 	height:85vh;
 // }
+
+.text-over {
+	@include text-over;
+}

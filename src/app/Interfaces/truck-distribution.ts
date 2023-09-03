@@ -76,8 +76,6 @@ export type TruckDistributionTaskDisplayExtended = TruckDistributionTaskDisplay 
 	storageKey?: string;
 };
 
-export type DistributionTaskAssignment = { agent: string; id: string; lineNum: number; clientName: string; date: string };
-
 export type TruckDistributionFinishBody = {
 	DocNum: string;
 } & (TruckDistributionFinishBodyMainTable | TruckDistributionFinishBodySubTable);
@@ -108,6 +106,12 @@ type TruckDistributionFinishBodyMainTable = {
 	Coordinates?: string;
 };
 
+type TruckDistributionAssignmentUpdateBodyBase = { DocNum: string };
+
+export type TruckDistributionAssignmentUpdateLineNum = TruckDistributionAssignmentUpdateBodyBase & { LineNum: number };
+export type TruckDistributionAssignmentUpdateDate = TruckDistributionAssignmentUpdateBodyBase & { PODDate: string };
+export type TruckDistributionAssignmentUpdateAgent = { DocNum: string[]; AssignTo: string };
+
 export type TruckDistributionAssignmentTable = {
 	Extra4: string;
 	TotalLines: number;
@@ -132,3 +136,11 @@ export type TruckDistributionExtrasResponse = {
 };
 
 export type StoredDistributionTask = { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended };
+
+export type TruckDistributionTaskDisplayWithAssignment = TruckDistributionTaskDisplay & {
+	AssignTo: string | null;
+	OpenedBy: string;
+	PODDate: string;
+	LineNum: number;
+	totalLines: number;
+};
