@@ -110,9 +110,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	// Template Variables
 	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 134 * 1.2 : 134; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	isMobile = this.windowWidth < 768;
-	worksInBothSinglesAndPackQuantity = this._ss.CustomerInformation.LikutType === '0';
-	worksInSinglesQuantity = this._ss.CustomerInformation.LikutType === '1';
-	worksInPackQuantity = this._ss.CustomerInformation.LikutType === '2';
+	worksInBothSinglesAndPackQuantity = true;
+	worksInSinglesQuantity = false;
+	worksInPackQuantity = false;
 	showLikutExtra1InParenthesis = this._likut.showLikutExtra1InParenthesis;
 	dontShowParenthesisAtAll = this._likut.dontShowParenthesisAtAll;
 	showLikutExtra2NearBarcode = this._likut.canSeeLikutExtra2NearBarcode;
@@ -156,6 +156,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this._likut.refreshAllAdminTypes();
 		this._truckLoading.refreshAllAdminTypes();
+
+		this.getQuantityTypes();
 
 		if (this.isLikut) {
 			this.populateCheckboxState('likutNewRoutes');
@@ -214,6 +216,19 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 			default:
 				break;
+		}
+	}
+
+	getQuantityTypes() {
+		if (this.isLikut) {
+			this.worksInBothSinglesAndPackQuantity = this._ss.CustomerInformation.LikutType === '0';
+			this.worksInSinglesQuantity = this._ss.CustomerInformation.LikutType === '1';
+			this.worksInPackQuantity = this._ss.CustomerInformation.LikutType === '2';
+		}
+		if (this.isTruckDistribution || this.isTruckLoading) {
+			this.worksInBothSinglesAndPackQuantity = this._ss.CustomerInformation?.LoadingAndDistribution_Quantities === '0';
+			this.worksInSinglesQuantity = this._ss.CustomerInformation?.LoadingAndDistribution_Quantities === '1';
+			this.worksInPackQuantity = this._ss.CustomerInformation?.LoadingAndDistribution_Quantities === '2';
 		}
 	}
 
@@ -872,13 +887,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				}
 
 				if (this.isProductWithLikut(this.currentlyEdittedTask)) {
-					// const { ProductId, TeudaNum } = this.currentlyEdittedTask.likut;
-					// const sub = this._likut.likutOpenedNewRoutesState.sub.find(sub => sub.ProductId === ProductId && sub.TeudaNum === TeudaNum);
 					this.currentlyEdittedTask.likut.LikutQty = +this.form.controls.collected.value;
 				} else {
 					if ('PODQuantity' in this.currentlyEdittedTask.truckTask) {
-						// const { ProductID, DocNum } = this.currentlyEdittedTask.truckTask;
-						// const sub = this._truckDistribution.truckDistributionOpened.sub.find(sub => sub.ProductID === ProductId && sub.TeudaNum === TeudaNum);
 						this.currentlyEdittedTask.truckTask.PODQuantity = +this.form.controls.collected.value;
 					}
 				}
@@ -928,11 +939,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				if (this.isProductWithLikut(this.currentlyEdittedTask)) {
 					this.currentlyEdittedTask.likut.LikutPrice = +this.form.controls.price.value || 0;
 				}
-
-				// const { itemID, collected, collectedPacks, docID } = this.getCollectedInCurrentlyEdittedProduct();
-				// const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
-
-				// this.handleChangeValidityColor({ itemID, collected, collectedPacks, docID, packs, singles, totalQuantity });
 			},
 		});
 

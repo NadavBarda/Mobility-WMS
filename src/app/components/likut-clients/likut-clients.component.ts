@@ -12,7 +12,6 @@ import { LoadingService } from 'src/app/services/loading.service';
 import { LikutMainSQL, LikutDisplayMain, LikutSubSQL, LikutPath } from 'src/app/Interfaces/likut';
 import { LikutService } from 'src/app/services/likut.service';
 import { environment } from 'src/environments/environment';
-import responseSample from './likut-response-sample.json';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingPath, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
 import { TextService } from 'src/app/services/text.service';
@@ -338,15 +337,15 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			this._alert.handleAlertLogic(MsgType.afterUpdateLocal.msgType);
 
 			if (this.isLikut) {
-				await this.updateLikut(true);
+				await this.updateLikut({ buildAllClients: true });
 			}
 
 			if (this.isTruckLoading) {
-				await this.updateTruckLoadingTasks(true);
+				await this.updateTruckLoadingTasks({ buildAllClients: true });
 			}
 
 			if (this.isTruckDistribution) {
-				await this.updateTruckDistributionTasks(true);
+				await this.updateTruckDistributionTasks({ buildAllClients: true });
 			}
 
 			const root: HTMLElement = document.querySelector(':root');
@@ -404,8 +403,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this.updateLikut();
 	}
 
-	async updateLikut(buildAllClients = false, onlyAssigned = true) {
+	async updateLikut(options: { buildAllClients?: boolean; onlyAssigned?: boolean } = {}) {
 		this._ss.closeMenu();
+
+		let buildAllClients = options.buildAllClients || false;
+		let onlyAssigned: boolean = options.onlyAssigned || true;
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 			let role: Parameters<typeof this._ss.getAllTeudotForLikutNewRoute>[0]['role'] = 'melaket';
@@ -423,8 +425,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 						this.allTeudotNewRoute = res.recordset;
 
-						console.log(res);
-
 						resolve();
 					},
 					error: () => {
@@ -441,12 +441,12 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this.refreshSubject('totalLikutNewRoute');
 	}
 
-	async updateTruckDistributionTasks(buildAllClients = false, onlyAssigned = false) {
+	async updateTruckDistributionTasks(options: { buildAllClients?: boolean; onlyAssigned?: boolean } = {}) {
 		this._ss.closeMenu();
 
-		if (this.isTruckLoading) {
-			onlyAssigned = true;
-		}
+		const buildAllClients = options.buildAllClients || false;
+		const onlyAssigned = options.onlyAssigned || true;
+
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 			this._truckDistribution
@@ -475,12 +475,17 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 		this.buildAndMarkOpenTasks();
 	}
-	async updateTruckLoadingTasks(buildAllClients = false, onlyAssigned = false) {
+	/**
+	 * update tasks.
+	 * @param {{}} options - provided options
+	 * @default { buildAllClients: false, onlyAssigned: true }
+	 */
+	async updateTruckLoadingTasks(options: { buildAllClients?: boolean; onlyAssigned?: boolean } = {}) {
 		this._ss.closeMenu();
 
-		if (this.isTruckLoading) {
-			onlyAssigned = true;
-		}
+		const buildAllClients = options.buildAllClients || false;
+		const onlyAssigned = options.onlyAssigned || true;
+
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 			if (this._truckLoading.isTruckLoadingManager) {

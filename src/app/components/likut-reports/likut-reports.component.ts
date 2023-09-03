@@ -29,6 +29,7 @@ type LikutDisplayNewRoute = {
 	areAllQuantitiesCollected: boolean;
 	TeudaCreateDate: string;
 	TeudaSupplyDate: string;
+	TuedaErpDocNum?: string;
 };
 
 type NewStatusFromNull = 'activate' | 'cancel';
@@ -488,7 +489,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 		const values = Object.values(this.allTeudotNewRoutesObject$.value).map(teudot => {
 			const innerValues = teudot[0];
-			const { Client_Id, LikutStatus, Client_Name, LikutDate, MelaketName: User_Name, TeudaNum, TotalLines, TeudaCreateDate, TeudaSupplyDate, QuantitiesMatch } = innerValues;
+			const { Client_Id, LikutStatus, Client_Name, LikutDate, MelaketName: User_Name, TeudaNum, TotalLines, TeudaCreateDate, TeudaSupplyDate, QuantitiesMatch, TuedaErpDocNum } = innerValues;
 
 			agentsSet.add(User_Name);
 			statusesSet.add(LikutStatus);
@@ -505,6 +506,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				areAllQuantitiesCollected: !!QuantitiesMatch,
 				TeudaCreateDate,
 				TeudaSupplyDate,
+				TuedaErpDocNum: TuedaErpDocNum || '',
 			};
 		});
 
@@ -849,7 +851,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		}
 
 		if (to === 'no-status') {
-			this._text.store.manageReportTableHeaders1 = ['תעודה', 'שם לקוח', 'ת. הזמנה', 'ת. אספקה', 'שורות', 'אשר'];
+			this._text.store.manageReportTableHeaders1 = ['תעודה', 'אסמכתא', 'שם לקוח', 'ת. הזמנה', 'ת. אספקה', 'שורות', 'אשר'];
 		}
 
 		if (to === 'assignment') {

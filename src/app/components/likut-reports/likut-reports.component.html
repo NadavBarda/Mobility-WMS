@@ -164,10 +164,11 @@
 											<th class="report-table__table-head-quantity">{{ _text.store.manageReportTableHeaders1[2] }}</th>
 											<th class="report-table__table-head-quantity">{{ _text.store.manageReportTableHeaders1[3] }}</th>
 											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ _text.store.manageReportTableHeaders1[4] }}</th>
-											<th class="report-table__table-head-quantity" style="width: 60px" *ngIf="isNoStatus">{{ _text.store.manageReportTableHeaders1[4] }}</th>
+											<th class="report-table__table-head-quantity" *ngIf="isNoStatus">{{ _text.store.manageReportTableHeaders1[4] }}</th>
 											<th class="report-table__table-head-quantity" style="width: 60px" *ngIf="!isNoStatus && !isAssignmentOfLikut">{{ _text.store.manageReportTableHeaders1[5] }}</th>
+											<th class="report-table__table-head-quantity" style="width: 60px" *ngIf="isNoStatus">{{ _text.store.manageReportTableHeaders1[5] }}</th>
 											<th class="report-table__table-head-quantity" *ngIf="isNoStatus">
-												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup('activate')">{{ _text.store.manageReportTableHeaders1[5] }}</button>
+												<button mat-raised-button color="primary" (click)="handleOpenStatusChangePopup('activate')">{{ _text.store.manageReportTableHeaders1[6] }}</button>
 											</th>
 											<th class="report-table__table-head-quantity" *ngIf="!isAssignmentOfLikut && !isNoStatus">{{ _text.store.manageReportTableHeaders1[6] }}</th>
 											<th class="report-table__table-head-quantity" *ngIf="isManageSpecificStatuses">
@@ -184,6 +185,7 @@
 											<td class="report-table__table-body-name-clickable" style="color: #38d88b; width: 60px" (click)="handleGetLikutDetails(t)">
 												{{ t.TeudaNum }}
 											</td>
+											<td class="report-table__table-body-name" *ngIf="isNoStatus">{{ t.TuedaErpDocNum }}</td>
 											<td class="report-table__table-body-name clickable client-name" (click)="openClientCardPopup(t)">{{ t.Client_Name }}</td>
 											<td class="report-table__table-body-quantity" *ngIf="isNoStatus">{{ t.TeudaCreateDate | date : 'dd/MM/yy' : 'GMT' }}</td>
 											<td class="report-table__table-body-quantity" *ngIf="isNoStatus">{{ t.TeudaSupplyDate | date : 'dd/MM/yy' : 'GMT' }}</td>

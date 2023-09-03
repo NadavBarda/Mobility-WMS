@@ -56,48 +56,58 @@
 						dir="rtl"
 					>
 						<div cdkDropListGroup class="flex">
-							<div class="example-container">
-								<h2>לא משוייך</h2>
-
-								<div cdkDropList [cdkDropListData]="notAssigned$ | async" class="example-list" (cdkDropListDropped)="drop($event, 'none')">
-									<div class="rtl example-box" *ngFor="let item of notAssigned$ | async" (click)="toggleOpenTaskPopup(item)" cdkDrag>
-										<span>
-											<span>{{ item.clientid }}</span> - <span>{{ item.clientName }}</span>
-										</span>
-
-										<span>{{ item.address }}</span>
-
-										<span>סה"כ תעודות: {{ item.totalTeudot }}</span>
+							<ng-container *ngIf="notAssigned$ | async as notAssigned">
+								<div class="example-container" *ngIf="notAssigned?.length">
+									<h2>לא משוייך</h2>
+									<div cdkDropList [cdkDropListData]="notAssigned$ | async" class="example-list" (cdkDropListDropped)="drop($event, null)">
+										<div class="rtl example-box" data-draggable="true" *ngFor="let item of notAssigned$ | async" (click)="toggleOpenTaskPopup(item)" cdkDrag>
+											<span data-draggable="true">
+												<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
+											</span>
+											<span data-draggable="true">{{ item.address }}</span>
+											<span data-draggable="true">
+												<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span
+												><span data-draggable="true">{{ item | taskAssignmentExtraDisplay }}</span>
+											</span>
+										</div>
 									</div>
 								</div>
-							</div>
+							</ng-container>
 
 							<ng-container *ngFor="let agent of agents$ | async">
 								<ng-container [ngSwitch]="agentsCheckboxContainerMode$ | async">
 									<ng-container *ngSwitchCase="'wrap'">
 										<div class="example-container" *ngIf="form.controls[agent.agentID].value">
-											<h2>{{ agent.name }}</h2>
-											<div cdkDropList [cdkDropListData]="agent.tasks" class="example-list" (cdkDropListDropped)="drop($event, agent.agentID)">
-												<div class="rtl example-box" *ngFor="let item of agent.tasks" (click)="toggleOpenTaskPopup(item)" cdkDrag>
-													<span>
-														<span>{{ item.clientid }}</span> - <span>{{ item.clientName }}</span>
-													</span>
-
-													<span>{{ item.address }}</span>
-
-													<span>סה"כ תעודות: {{ item.totalTeudot }}</span>
-												</div>
-											</div>
+											<ng-container [ngTemplateOutlet]="boxBlock"></ng-container>
 										</div>
 									</ng-container>
 									<ng-container *ngSwitchCase="'multiselect'">
 										<div class="example-container" *ngIf="form.controls.agentsArray.value.includes(agent.agentID)">
-											<h2>{{ agent.name }}</h2>
-											<div cdkDropList [cdkDropListData]="agent.tasks" class="example-list" (cdkDropListDropped)="drop($event, agent.agentID)">
-												<div class="rtl example-box" *ngFor="let item of agent.tasks" (click)="toggleOpenTaskPopup(item)" cdkDrag>{{ item.clientName }}</div>
-											</div>
+											<ng-container [ngTemplateOutlet]="boxBlock"></ng-container>
 										</div>
 									</ng-container>
+									<ng-template #boxBlock>
+										<h2>{{ agent.agentID }} - {{ agent.name }}</h2>
+										<div cdkDropList [cdkDropListData]="agent.tasks" class="example-list" (cdkDropListDropped)="drop($event, agent.agentID)">
+											<div
+												class="rtl example-box"
+												[ngClass]="{ inaccessible: item.OpenedBy }"
+												data-draggable="true"
+												*ngFor="let item of agent.tasks"
+												(click)="toggleOpenTaskPopup(item)"
+												cdkDrag
+												[cdkDragDisabled]="item.OpenedBy"
+											>
+												<span data-draggable="true">
+													<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
+												</span>
+
+												<span data-draggable="true">{{ item.address }}</span>
+
+												<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span>
+											</div>
+										</div>
+									</ng-template>
 								</ng-container>
 							</ng-container>
 						</div>
