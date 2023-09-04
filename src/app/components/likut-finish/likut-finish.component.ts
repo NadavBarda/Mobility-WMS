@@ -425,8 +425,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		}
 
 		const taskBody: TruckDistributionFinishBody[] = Object.values(this._truckDistribution.truckDistributionOpened.task.teudot).map(task => ({
-			...extras,
-			...Coordinates,
 			table: 'main',
 			DocNum: task.DocNum,
 			DocID: task.DocID,
@@ -436,6 +434,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			PODDate: new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
 			PODStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
 			PODID: this.LoadID,
+			...extras,
+			...Coordinates,
 		}));
 
 		this._truckDistribution.finishTruckDistributionTask(body.concat(taskBody)).subscribe({

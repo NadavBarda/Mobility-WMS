@@ -131,6 +131,10 @@ export class UtilService {
 	pipeASubjectDestoryer<T>(observable: Observable<T>, destroyer: Subject<void>) {
 		return observable.pipe(takeUntil(destroyer));
 	}
+
+	reloadPage() {
+		location.reload();
+	}
 }
 
 export type ExcelObject = { data: any[]; headers?: string[]; filename: string; extension: 'csv' | 'xlsx' };

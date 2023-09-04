@@ -51,6 +51,7 @@ import {
 	VisitsPlannedVsUnplanned,
 } from '../Interfaces/SQL-reports-responses';
 import { DeviceInfoService } from './device-info.service';
+import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -116,7 +117,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V640.9';
+	VersionNumber = 'V641';
 
 	SaveTeudotDohot = null;
 
@@ -326,14 +327,8 @@ export class StoreService {
 		return this.get<AllProducts>(`mobil/user/allproducts/${this.AgentIdConnected}`);
 	}
 
-	getAllProductsWithoutAgent(mode: 'likut' | 'truckLoading' | 'truckDistribution') {
-		let endpoint = `mobil/likut/all-products`;
-
-		if (mode === 'truckLoading') endpoint = 'mobil/truck-loading/all-products';
-
-		if (mode === 'truckDistribution') endpoint = `mobil/truck-distribution/all-products`;
-
-		return this.get<AllProductsLikut>(endpoint);
+	getAllProductsWithoutAgent(mode: TruckOrLikutModes) {
+		return this.get<AllProductsLikut>(`mobil/${mode}/all-products`);
 	}
 
 	GetAllProductsandpricesnew() {

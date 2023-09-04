@@ -252,11 +252,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				this.clearSavedOrders();
 
 				await new Promise<void>((resolve, reject) => {
-					let path: 'likut' | 'truckLoading' | 'truckDistribution' = 'likut';
-					if (this.isTruckDistribution) path = 'truckDistribution';
-					if (this.isTruckLoading) path = 'truckLoading';
 					this._ss
-						.getAllProductsWithoutAgent(path)
+						.getAllProductsWithoutAgent(this.pageMode$.value)
 						.pipe(catchError(() => throwError(() => reject())))
 						.subscribe({
 							next: res => {
@@ -478,7 +475,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	/**
 	 * update tasks.
 	 * @param {{}} options - provided options
-	 * @default { buildAllClients: false, onlyAssigned: true }
+	 * @default {buildAllClients:false,onlyAssigned:true}
 	 */
 	async updateTruckLoadingTasks(options: { buildAllClients?: boolean; onlyAssigned?: boolean } = {}) {
 		this._ss.closeMenu();

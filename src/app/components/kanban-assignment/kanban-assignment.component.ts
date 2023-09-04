@@ -23,6 +23,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { Time, UtilService } from 'src/app/services/util.service';
+import { environment } from 'src/environments/environment';
 import { getTaskIdentifier, TEUDA_GROUP_B } from '../likut-clients/methods';
 import { KanbanAssignmentPopupComponent } from './kanban-assignment-popup/kanban-assignment-popup.component';
 
@@ -50,7 +51,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		private _fb: FormBuilder,
 		public _text: TextService,
 		private _date: DateAdapter<any, 'he-IL'>,
-		private _util: UtilService,
+		public _util: UtilService,
 		public _device: DeviceInfoService,
 		private _snackbar: MatSnackBar,
 		private _alerts: AlertService,
@@ -116,9 +117,11 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		this._truckDistribution.populateDistributionUsers();
 		// this._truckDistribution.populateDistributionAssignmentTasks();
 
-		if (this.agentsCheckboxContainerMode$.value === 'multiselect') {
-			this.form.controls.agentsArray.setValue(this.agents.map(agent => agent.name));
+		if (!environment.production){
+			this.agentsCheckboxContainerMode$.next('multiselect')
 		}
+
+		this.fillAgentsArrayFormControl();
 
 		// this._truckDistribution.allTasksForAssignment$.pipe(takeUntil(this.destroy$)).subscribe(value => {
 		// 	this.allTasks = value;
@@ -328,6 +331,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 					this.form.addControl(agent.agentID, new FormControl(true));
 				}
 			}
+			this.fillAgentsArrayFormControl();
 			this.handleRefreshTruckDistributionSubjects('truckDistributionDisplay');
 		});
 
@@ -428,6 +432,12 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 			values.sort((a, b) => a.LineNum - b.LineNum);
 			this.allTruckDistributionTeudotDisplay$.next(values);
 			return;
+		}
+	}
+
+	fillAgentsArrayFormControl(){
+		if (this.agentsCheckboxContainerMode$.value === 'multiselect') {
+			this.form.controls.agentsArray.setValue(this.agents.map(agent => agent.agentID));
 		}
 	}
 }
