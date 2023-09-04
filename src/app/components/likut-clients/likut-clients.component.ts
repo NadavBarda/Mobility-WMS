@@ -342,6 +342,14 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			}
 
 			if (this.isTruckDistribution) {
+				if (this._truckLoading.cantStartDistributionIfLoadingNotDone) {
+					await this.updateTruckLoadingTasks();
+
+					if (this.allTruckLoadingTeudot.length) {
+						alert('אין אפשרות להתחיל הפצה לפני סיום כל משימות העמסה. הנך מועבר כעת.');
+						this._router.navigate(['truck-loading', 'clients'], { replaceUrl: true });
+					}
+				}
 				await this.updateTruckDistributionTasks({ buildAllClients: true });
 			}
 

@@ -708,7 +708,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.timeoutID = window.setTimeout(() => {
 						this.prices$.unsubscribe();
 						this.getAllPricesError();
-					}, 20000);
+					}, 10000);
 				}
 
 				this.prices$ = this._ss

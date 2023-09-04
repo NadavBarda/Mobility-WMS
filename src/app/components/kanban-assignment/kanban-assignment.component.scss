@@ -1768,9 +1768,7 @@ section.sticky-headers {
 
 .inaccessible {
 	opacity: 0.4;
-	&:not( .dashboard-tables__wrapper:active){
-		cursor: pointer;
-	}
+	cursor: pointer;
 }
 
 .cdk-drag-preview {

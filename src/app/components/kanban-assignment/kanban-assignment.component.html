@@ -9,7 +9,7 @@
 					<div class="header__arrow col image" (click)="navigateBack()">
 						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 					</div>
-					<div class="header__title col">ניהול משימות הפצה</div>
+					<div class="header__title col">{{ reportTitle$ | async }}</div>
 					<div class="header__burger col image" style="text-decoration: underline" (click)="_util.reloadPage()">
 						<b> איפוס </b>
 					</div>
@@ -56,11 +56,11 @@
 						dir="rtl"
 					>
 						<div cdkDropListGroup class="flex">
-							<ng-container *ngIf="notAssigned$ | async as notAssigned">
+							<ng-container *ngIf="notAssignedDistribution$ | async as notAssigned">
 								<div class="example-container" *ngIf="notAssigned?.length">
 									<h2>לא משוייך</h2>
-									<div cdkDropList [cdkDropListData]="notAssigned$ | async" class="example-list" (cdkDropListDropped)="drop($event, null)">
-										<div class="rtl example-box" data-draggable="true" *ngFor="let item of notAssigned$ | async" (click)="toggleOpenTaskPopup(item)" cdkDrag>
+									<div cdkDropList [cdkDropListData]="notAssignedDistribution$ | async" class="example-list" (cdkDropListDropped)="drop($event, null)">
+										<div class="rtl example-box" data-draggable="true" *ngFor="let item of notAssignedDistribution$ | async" (click)="toggleOpenTaskPopup(item)" cdkDrag>
 											<span data-draggable="true">
 												<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
 											</span>

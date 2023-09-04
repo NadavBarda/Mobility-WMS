@@ -51,6 +51,7 @@ export class TruckDistributionService {
 
 	worksIn: 'singles' | 'packs' | 'both' = 'singles';
 	drivers$ = new BehaviorSubject<TruckDistributionUsers[]>([]);
+	usersForAssignment$ = new BehaviorSubject<TruckDistributionUsers[]>([]);
 
 	extras$ = new BehaviorSubject<TruckDistributionExtrasResponse[]>([]);
 	extrasDisplay$ = this.extras$.pipe(map(extras => extras));
@@ -64,14 +65,8 @@ export class TruckDistributionService {
 	taskAssigmentPopupAgentChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newAgent: string }>();
 
 	init() {
-		if (this._ss.CustomerInformation?.LoadingAndDistribution_Reports && this._ss.CustomerInformation?.LoadingAndDistribution_Reports !== '0') {
-			const split: string[] = this._ss.CustomerInformation.LoadingAndDistribution_Reports.split('_');
-			if (split.includes('1')) {
-				this.reportAgentDisplay = 'wrap';
-			}
-			if (split.includes('2')) {
-				this.reportAgentDisplay = 'multiselect';
-			}
+		if (this._ss.CustomerInformation?.LoadingAndDistribution_TaskAssignmentDisplay === '1') {
+			this.reportAgentDisplay = 'multiselect';
 		}
 
 		if (this._ss.CustomerInformation?.LoadingAndDistribution_TaskAssignmentExtra && this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra !== '0') {
@@ -125,7 +120,7 @@ export class TruckDistributionService {
 	}
 
 	populateDistributionUsers() {
-		this.getAllTruckDistributionUsers().subscribe({
+		this.getAllTruckDistributionUsers('all').subscribe({
 			next: res => {
 				if (typeof res === 'string') {
 					return;
@@ -136,8 +131,28 @@ export class TruckDistributionService {
 		});
 	}
 
-	private getAllTruckDistributionUsers() {
-		return this._ss.get<TruckDistributionUsers>(`${this.pathEntry}/get-truck-distribution-users`);
+	populateDistributionUsersForAssignment() {
+		this.getAllTruckDistributionUsers('assignment').subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					return;
+				}
+
+				this.usersForAssignment$.next(res.recordset);
+			},
+		});
+	}
+
+	private getAllTruckDistributionUsers(mode: 'all' | 'assignment') {
+		let path = '';
+		if (mode === 'all') {
+			path = 'get-truck-distribution-users';
+		}
+
+		if (mode === 'assignment') {
+			path = 'get-all-users-for-assignment-kanban';
+		}
+		return this._ss.get<TruckDistributionUsers>(`${this.pathEntry}/${path}`);
 	}
 
 	finishTruckDistributionTask(body: TruckDistributionFinishBody[]) {

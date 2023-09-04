@@ -3044,13 +3044,13 @@
 										*ngIf="_ss.CustNum !== '10259' && _ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
 									>
 										<ng-container *ngIf="product.ItemBarcode">
-											<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6'">ברקוד:</div>
-											<div class="order-product__item-info-number" *ngIf="SeeBarcode !== '2'">
+											<div class="order-product__item-count-text" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6'">ברקוד:</div>
+											<div class="order-product__item-count-number" *ngIf="SeeBarcode !== '2'">
 												{{ product.ItemBarcode }}
 											</div>
 										</ng-container>
-										<div class="order-product__item-info-title" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[0] + ': ' }}</div>
-										<div class="order-product__item-info-number" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
+										<div class="order-product__item-count-text" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[0] + ': ' }}</div>
+										<div class="order-product__item-count-number" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
 									</div>
 									<div class="order-product__item-count" *ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263'">
 										<div class="order-product__item-count-text">ת אחרון:</div>

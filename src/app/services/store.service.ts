@@ -1301,7 +1301,7 @@ export class StoreService {
 			body.OpenedBy = mode === 'freeup' ? null : this.AgentIdConnected;
 		}
 
-		return this.post<LikutMainSQL>(`${endpoint}`, body);
+		return this.post<LikutMainSQL>(endpoint, body);
 	}
 
 	finishAndSendLikutNewRoute(body: LikutFinishBodyNewRoutes[]) {

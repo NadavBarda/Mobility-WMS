@@ -71,9 +71,12 @@ type TruckLoadingFinishBodyMainTable = {
 	LoadDate: string;
 	Haluka: string;
 	LoadID: string;
-	ImageName: string;
 	Comment: string;
 	DocID: string;
+	ImageName1?: string;
+	ImageName2?: string;
+	ImageName3?: string;
+	ImageName4?: string;
 };
 
 export type TruckLoadingAssignmentTable = {
@@ -92,4 +95,11 @@ export type TruckLoadingDeliveryLinesResponse = {
 	Name: string;
 	Extra1: string | null;
 	Extra2: string | null;
+};
+
+export const TRUCK_LOADING_ROUTES = ['clients', 'password', 'tasks', 'finish', 'manage-assignment', 'assign-users-tasks'] as const;
+
+export type TruckLoadingNavigation = {
+	mode: TruckLoadingPath;
+	route: typeof TRUCK_LOADING_ROUTES[number];
 };
