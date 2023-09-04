@@ -3,6 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
+import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 
 @Component({
 	selector: 'app-dohot',
@@ -33,7 +34,11 @@ export class DohotComponent extends BaseComponent implements OnInit {
 			const ls = localStorage.getItem('AllClients');
 
 			if (ls) {
-				this.client = JSON.parse(decompress(ls))[0];
+				const allClients = JSON.parse(decompress(ls)) as AllClients[];
+
+				const client = allClients.find(client => client.ClientId === this._ss.AgentIdConnected);
+
+				this.client = client || allClients[0];
 			}
 		}
 
@@ -55,8 +60,6 @@ export class DohotComponent extends BaseComponent implements OnInit {
 		if (localStorage.getItem('AgentId') === null) {
 			this._router.navigate(['clients']);
 		}
-
-		this._ss.SaveTeudotDohot = null;
 
 		window.scrollTo(0, 0);
 
@@ -91,7 +94,7 @@ export class DohotComponent extends BaseComponent implements OnInit {
 		}
 	}
 
-	handleNavigation(route: '' | 'branches' | 'dashboard' = '') {
+	handleNavigation(route: 'debts' | 'branches' | 'dashboard') {
 		if (route) {
 			if (route === 'branches') {
 				this._router.navigate(['branches-lookup']);
@@ -131,5 +134,9 @@ export class DohotComponent extends BaseComponent implements OnInit {
 
 	public MoveToAdmin() {
 		this._router.navigate(['admin']);
+	}
+
+	clearState() {
+		this._ss.SaveTeudotDohot = null;
 	}
 }

@@ -44,8 +44,8 @@ export class ReceiptsService {
 
 	emailForReceipt: null | string = null;
 
-	shouldOpenEmailPopup$ = new BehaviorSubject<boolean>(false);
-	emailOkToContinue$ = new BehaviorSubject<boolean>(false);
+	readonly shouldOpenEmailPopup$ = new BehaviorSubject<boolean>(false);
+	readonly emailOkToContinue$ = new BehaviorSubject<boolean>(false);
 
 	constructor(private _http: HttpClient, private _ss: StoreService) {
 		this.refreshReceiptsParameters();

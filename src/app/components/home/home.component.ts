@@ -15,11 +15,13 @@ import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
 import { BehaviorSubject, fromEvent, interval, mergeMap, Observable, of, race, Subject, switchMap, takeUntil } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
-import { TruckLoadingDeliveryLinesResponse } from 'src/app/Interfaces/truck-loading';
+import { TruckLoadingDeliveryLinesResponse, TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { DOCUMENT } from '@angular/common';
 import { B2bService } from 'src/app/services/b2b.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
+import { LikutNavigation } from 'src/app/Interfaces/likut';
+import { TruckDistributionNavigation } from 'src/app/Interfaces/truck-distribution';
 
 @Component({
 	selector: 'app-home',
@@ -273,12 +275,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			if (this.Date.toString().slice(0, 10) !== this.DateUpdate.toISOString().toString().slice(0, 10)) {
 				// this.ShowOptions = false;
 
-				// console.log(performance.now(), 'start');
-
-				// await this.updateCustomerInformation();
-
-				// console.log(performance.now(), 'end');
-
 				this._ss.GetGroups().subscribe(
 					res => {
 						this.GroupName = res;
@@ -290,8 +286,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 							alert('ישנה תקלה בשרת, לא ניתן להביא מחלקות');
 							return;
 						}
-
-						// if ()
 
 						localStorage.setItem('GroupName', JSON.stringify(this.GroupName));
 
@@ -449,7 +443,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		location.reload();
 	}
 
-	async handleTruckLoadingNavigation(mode: 'likut' | 'truck-loading' | 'truck-distribution', route: 'clients' | 'manage-assignment' | 'password' | 'assign-users-tasks') {
+	handleTruckOrLikutNavigation(options: LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation) {
+		const { mode, route } = options;
 		this._router.navigate([mode, route]);
 	}
 

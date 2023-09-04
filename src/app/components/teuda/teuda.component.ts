@@ -2196,9 +2196,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		input.classList.remove('error');
 		input.classList.add('uploading');
 		const file = new File(event.target.files, `${this.reclamationID}-${image}.jpg`, { type: event.target.files[0].type });
-		console.log('await');
 		const bool = await this.handleFileUpload(file);
-		console.log('bool', bool);
 		if (bool) {
 			this.images['image' + image] = file;
 		} else {

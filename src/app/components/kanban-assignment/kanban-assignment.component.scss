@@ -2,12 +2,23 @@
 @use '../../../mixins' as *;
 
 .dashboard-tables {
-	margin-top: 60px;
+	margin-top: 152px;
 
 	&__wrapper {
 		cursor: grab;
+
+		&:active {
+			cursor: grabbing;
+			&:has(.cdk-drop-list-dragging) {
+				cursor: move;
+			}
+		}
 	}
 }
+
+// .cdk-drop-list:active {
+// 	cursor: move;
+// }
 
 // response for tablet
 @media (min-width: 768px) {
@@ -698,7 +709,7 @@
 //  for teuda edit popup end
 
 .dashboard-tables {
-	--header-height: 238px;
+	--header-height: 284px;
 	direction: rtl;
 	user-select: none;
 
@@ -960,7 +971,6 @@
 			}
 
 			&-column {
-
 				&_name,
 				&_code,
 				&_button {
@@ -1000,7 +1010,6 @@
 			}
 
 			&-column {
-
 				&_diploma,
 				&_code,
 				&_name,
@@ -1028,6 +1037,17 @@
 						margin-right: 22px;
 					}
 				}
+			}
+		}
+	}
+}
+
+@media (768px <= width <= 1100px) {
+	.dashboard-tables {
+		--header-height: 360px;
+		&__row {
+			&.with-select {
+				--header-height: 400px;
 			}
 		}
 	}
@@ -1151,7 +1171,8 @@
 	width: 100%;
 }
 
-.fixed-head tbody tr {}
+.fixed-head tbody tr {
+}
 
 .fixed-head thead th {
 	position: sticky;
@@ -1174,11 +1195,26 @@
 	.fixed-head tbody {
 		height: calc(72vh - 120px);
 	}
+	.dashboard-tables {
+		&__row {
+			&.with-select {
+				--header-height: 328px;
+			}
+		}
+	}
 }
 
 @media (min-width: 1100px) {
 	.fixed-head tbody {
 		height: calc(76vh - 120px);
+	}
+
+	.dashboard-tables {
+		&__row {
+			&.with-select {
+				--header-height: 282px;
+			}
+		}
 	}
 }
 
@@ -1446,7 +1482,7 @@ tr:nth-child(even) {
 	letter-spacing: 0;
 }
 
-.report-table-popup__label input:checked~.report-table-popup__label-title {
+.report-table-popup__label input:checked ~ .report-table-popup__label-title {
 	font-weight: 700;
 }
 
@@ -1722,7 +1758,12 @@ section.sticky-headers {
 	cursor: move;
 	background: white;
 	font-size: 14px;
-	position:relative;
+	position: relative;
+	transition: box-shadow 0.2s;
+
+	&:not(.inaccessible):hover {
+		box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.678);
+	}
 }
 
 .inaccessible {
@@ -1734,6 +1775,7 @@ section.sticky-headers {
 	box-sizing: border-box;
 	border-radius: 4px;
 	box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2), 0 8px 10px 1px rgba(0, 0, 0, 0.14), 0 3px 14px 2px rgba(0, 0, 0, 0.12);
+	cursor: move;
 }
 
 .cdk-drag-placeholder {
@@ -1764,4 +1806,8 @@ section.sticky-headers {
 
 .text-over {
 	@include text-over;
+}
+
+.scrollable {
+	overflow-x: scroll;
 }

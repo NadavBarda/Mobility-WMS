@@ -141,12 +141,12 @@
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.dashboard }}</div>
 							</div>
-							<div class="menu__item no-margin" *ngIf="_likut.canSeeManageOrder" (click)="_router.navigate(['likut', 'manage'])">
+							<div class="menu__item no-margin" *ngIf="_likut.canSeeManageOrder" (click)="handleTruckOrLikutNavigation({ mode: 'likut', route: 'manage' })">
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageTaskReportTitle }}</div>
 							</div>
 
-							<div class="menu__item no-margin" *ngIf="_likut.canSeeManageCertainStatuses" (click)="_router.navigate(['likut', 'manage-part'])">
+							<div class="menu__item no-margin" *ngIf="_likut.canSeeManageCertainStatuses" (click)="handleTruckOrLikutNavigation({ mode: 'likut', route: 'manage-part' })">
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageCertainStatusReportTitle }}</div>
 							</div>
@@ -154,22 +154,22 @@
 						<div
 							class="menu__item no-margin"
 							*ngIf="(_likut.isLikutManager || _likut.isCheckerAgentAndCanEdit) && _likut.canSeeManageAndAssignLikut"
-							(click)="_router.navigate(['likut', 'manage-assignment'])"
+							(click)="handleTruckOrLikutNavigation({ mode: 'likut', route: 'manage-assignment' })"
 						>
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport }}</div>
 						</div>
 						<ng-container *ngIf="_likut.isLikutManager">
-							<div class="menu__item no-margin" *ngIf="_likut.canSeeManageNotFulfilled" (click)="_router.navigate(['likut', 'manage-not-fulfilled'])">
+							<div class="menu__item no-margin" *ngIf="_likut.canSeeManageNotFulfilled" (click)="handleTruckOrLikutNavigation({ mode: 'likut', route: 'manage-not-fulfilled' })">
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageNotFulfilled }}</div>
 							</div>
-							<div class="menu__item no-margin" *ngIf="_likut.canSeeNoStatus" (click)="_router.navigate(['likut', 'manage-no-status'])">
+							<div class="menu__item no-margin" *ngIf="_likut.canSeeNoStatus" (click)="handleTruckOrLikutNavigation({ mode: 'likut', route: 'manage-no-status' })">
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageNoStatus }}</div>
 							</div>
 						</ng-container>
-						<div class="menu__item no-margin" *ngIf="!_likut.isLikutManager" (click)="_router.navigate(['likut', 'clients'])">
+						<div class="menu__item no-margin" *ngIf="!_likut.isLikutManager" (click)="handleTruckOrLikutNavigation({ mode: 'likut', route: 'clients' })">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>
 						</div>
@@ -186,28 +186,36 @@
 						style="flex-wrap: wrap"
 					>
 						<ng-container *ngIf="_truckLoading.isTruckLoadingManager">
-							<div class="menu__item no-margin" (click)="handleTruckLoadingNavigation('truck-loading', 'manage-assignment')">
+							<div class="menu__item no-margin" (click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'manage-assignment' })">
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport }}</div>
 							</div>
-							<div class="menu__item no-margin" (click)="handleTruckLoadingNavigation('truck-loading', 'password')">
+							<div class="menu__item no-margin" (click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'password' })">
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.generatePassword }}</div>
 							</div>
+							<div
+								class="menu__item no-margin"
+								*ngIf="_truckLoading.reportsDictionary.truckLoadingAssignment"
+								(click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'assign-users-tasks' })"
+							>
+								<img src="/assets/images/reports.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport3 }}</div>
+							</div>
 						</ng-container>
-						<ng-container *ngIf="_truckLoading.isTruckDistributionManager">
-							<div class="menu__item no-margin" (click)="handleTruckLoadingNavigation('truck-distribution', 'assign-users-tasks')">
+						<ng-container *ngIf="_truckLoading.isTruckDistributionManager && _truckLoading.reportsDictionary.truckDistributionAssignment">
+							<div class="menu__item no-margin" (click)="handleTruckOrLikutNavigation({ mode: 'truck-distribution', route: 'assign-users-tasks' })">
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport2 }}</div>
 							</div>
 						</ng-container>
 
-						<div class="menu__item no-margin" *ngIf="_truckLoading.canStartLoading" (click)="handleTruckLoadingNavigation('truck-loading', 'clients')">
+						<div class="menu__item no-margin" *ngIf="_truckLoading.canStartLoading" (click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'clients' })">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>
 						</div>
 
-						<div class="menu__item no-margin" *ngIf="_truckLoading.canStartDistribution" (click)="handleTruckLoadingNavigation('truck-distribution', 'clients')">
+						<div class="menu__item no-margin" *ngIf="_truckLoading.canStartDistribution" (click)="handleTruckOrLikutNavigation({ mode: 'truck-distribution', route: 'clients' })">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction2 }}</div>
 						</div>

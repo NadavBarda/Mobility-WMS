@@ -1,7 +1,8 @@
 import { HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { environment } from 'src/environments/environment';
 import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
 import {
 	TruckLoadingAssignmentTable,
@@ -9,10 +10,10 @@ import {
 	TruckLoadingDisplay,
 	TruckLoadingFinishBody,
 	TruckLoadingMainSQL,
+	TruckLoadingPath,
 	TruckLoadingSubSQL,
 	TruckLoadingUsers,
 } from '../Interfaces/truck-loading';
-// import { LikutStatus } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
@@ -20,6 +21,7 @@ import { TruckDistributionService } from './truck-distribution.service';
 
 // TODO move all distribution logic to own service
 export const TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES = ['maamis', 'nahag', 'nahagmaamis', 'loadingmanager', 'podmanager'] as const;
+//nahag nahagmaamis
 
 const userAdminToValue = {
 	isMaamisAgent: 'maamis',
@@ -73,7 +75,13 @@ export class TruckLoadingService {
 	hasTruckLoading = false;
 	cantCheckLoadingTask = false;
 	checkAfterScanner = false;
-	canAttachPicture = false;
+	howManyPicturesCanAttach = 0;
+	cantStartDistributionIfLoadingNotDone = false;
+
+	reportsDictionary = {
+		truckLoadingAssignment: false,
+		truckDistributionAssignment: false,
+	};
 
 	private readonly truckLoadingPathEntry = 'mobil/truck-loading';
 
@@ -141,7 +149,21 @@ export class TruckLoadingService {
 		const splitParameters: string[] = this._ss.CustomerInformation.LoadingAndDistribution.split('_');
 		this.cantCheckLoadingTask = splitParameters.includes('1');
 		this.checkAfterScanner = splitParameters.includes('2');
-		this.canAttachPicture = splitParameters.includes('3');
+		this.cantStartDistributionIfLoadingNotDone = splitParameters.includes('3');
+
+		const splitReportsParameters: string[] = this._ss.CustomerInformation.LoadingAndDistribution_Reports.split('_');
+		this.reportsDictionary.truckDistributionAssignment = splitReportsParameters.includes('0');
+		this.reportsDictionary.truckLoadingAssignment = splitReportsParameters.includes('1');
+
+		this.howManyPicturesCanAttach = +this._ss.CustomerInformation?.LoadingAndDistribution_CanAttachPictures || 0;
+
+		if (environment.development) {
+			for (const report in this.reportsDictionary) {
+				this.reportsDictionary[report] = true;
+			}
+			this.cantStartDistributionIfLoadingNotDone = true;
+			this.howManyPicturesCanAttach = 3;
+		}
 	}
 
 	handleTruckLoadingInit() {

@@ -9,8 +9,8 @@
 					<div class="header__arrow col image" (click)="navigateBack()">
 						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 					</div>
-					<div class="header__title col">ניהול משימות הפצה</div>
-					<div class="header__burger col image" style="text-decoration: underline">
+					<div class="header__title col">{{ reportTitle$ | async }}</div>
+					<div class="header__burger col image" style="text-decoration: underline" (click)="_util.reloadPage()">
 						<b> איפוס </b>
 					</div>
 				</div>
@@ -20,8 +20,7 @@
 					<form [formGroup]="form" dir="rtl" style="background: white; border-radius: 10px">
 						<mat-form-field appearance="fill" color="primary">
 							<mat-label>לפי תאריך</mat-label>
-							<input readonly="true" formControlName="date" matInput [matDatepicker]="picker"
-								[matDatepickerFilter]="dateFilterFunction" (click)="picker.open()" />
+							<input readonly="true" formControlName="date" matInput [matDatepicker]="picker" [matDatepickerFilter]="dateFilterFunction" (click)="picker.open()" />
 							<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
 							<mat-datepicker #picker></mat-datepicker>
 						</mat-form-field>
@@ -34,48 +33,41 @@
 		<section class="dashboard-tables">
 			<div class="content">
 				<div class="dashboard-tables__wrapper">
-					<div class="flex flex-wrap" style="margin-inline: 25px"
-						[ngSwitch]="agentsCheckboxContainerMode$ | async">
-						<form [formGroup]="form" dir="rtl" class="justify-align-center gap flex-wrap"
-							*ngSwitchCase="'wrap'">
-							<mat-checkbox *ngFor="let agent of agents" color="primary"
-								(change)="recalculateScrollEdges()" [formControlName]="agent.agentID"> {{ agent.name
-								}}</mat-checkbox>
+					<div class="flex flex-wrap" style="margin-inline: 25px" [ngSwitch]="agentsCheckboxContainerMode$ | async">
+						<form [formGroup]="form" dir="rtl" class="justify-align-center gap flex-wrap" *ngSwitchCase="'wrap'">
+							<mat-checkbox *ngFor="let agent of agents" color="primary" (change)="recalculateScrollEdges()" [formControlName]="agent.agentID"> {{ agent.name }}</mat-checkbox>
 						</form>
 
 						<ng-container *ngSwitchCase="'multiselect'">
 							<form [formGroup]="form" dir="rtl" class="justify-align-center gap flex-wrap">
 								<mat-form-field color="primary" appearance="fill" dir="rtl">
 									<mat-select multiple formControlName="agentsArray">
-										<mat-option *ngFor="let agent of agents" [value]="agent.agentID">{{ agent.name
-											}}</mat-option>
+										<mat-option *ngFor="let agent of agents" [value]="agent.agentID">{{ agent.name }}</mat-option>
 									</mat-select>
 								</mat-form-field>
 							</form>
 						</ng-container>
 					</div>
 
-					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top custom-scrollbar"
+					<div
+						class="dashboard-tables__row dashboard-tables__row_scroll margin-top custom-scrollbar"
 						[ngClass]="{ 'with-select': (agentsCheckboxContainerMode$ | async) === 'multiselect' }"
-						#scrollable dir="rtl">
+						#scrollable
+						dir="rtl"
+					>
 						<div cdkDropListGroup class="flex">
-							<ng-container *ngIf="notAssigned$ | async as notAssigned">
+							<ng-container *ngIf="notAssignedDistribution$ | async as notAssigned">
 								<div class="example-container" *ngIf="notAssigned?.length">
 									<h2>לא משוייך</h2>
-									<div cdkDropList [cdkDropListData]="notAssigned$ | async" class="example-list"
-										(cdkDropListDropped)="drop($event, null)">
-										<div class="rtl example-box" data-draggable="true"
-											*ngFor="let item of notAssigned$ | async"
-											(click)="toggleOpenTaskPopup(item)" cdkDrag>
+									<div cdkDropList [cdkDropListData]="notAssignedDistribution$ | async" class="example-list" (cdkDropListDropped)="drop($event, null)">
+										<div class="rtl example-box" data-draggable="true" *ngFor="let item of notAssignedDistribution$ | async" (click)="toggleOpenTaskPopup(item)" cdkDrag>
 											<span data-draggable="true">
-												<span data-draggable="true">{{ item.clientid }}</span> - <span
-													data-draggable="true">{{ item.clientName }}</span>
+												<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
 											</span>
 											<span data-draggable="true">{{ item.address }}</span>
 											<span data-draggable="true">
-												<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot
-													}}</span><span data-draggable="true">{{ item |
-													taskAssignmentExtraDisplay }}</span>
+												<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span
+												><span data-draggable="true">{{ item | taskAssignmentExtraDisplay }}</span>
 											</span>
 										</div>
 									</div>
@@ -90,30 +82,30 @@
 										</div>
 									</ng-container>
 									<ng-container *ngSwitchCase="'multiselect'">
-										<div class="example-container"
-											*ngIf="form.controls.agentsArray.value.includes(agent.agentID)">
+										<div class="example-container" *ngIf="form.controls.agentsArray.value.includes(agent.agentID)">
 											<ng-container [ngTemplateOutlet]="boxBlock"></ng-container>
 										</div>
 									</ng-container>
 									<ng-template #boxBlock>
 										<h2>{{ agent.agentID }} - {{ agent.name }}</h2>
-										<div cdkDropList [cdkDropListData]="agent.tasks" class="example-list"
-											(cdkDropListDropped)="drop($event, agent.agentID)">
-											<div class="rtl example-box"
+										<div cdkDropList [cdkDropListData]="agent.tasks" class="example-list" (cdkDropListDropped)="drop($event, agent.agentID)">
+											<div
+												class="rtl example-box"
 												[ngClass]="{ inaccessible: item.OpenedBy, 'has-status': item.status === '1' }"
-												data-draggable="true" *ngFor="let item of agent.tasks"
-												(click)="toggleOpenTaskPopup(item)" cdkDrag
-												[cdkDragDisabled]="item.OpenedBy">
+												data-draggable="true"
+												*ngFor="let item of agent.tasks"
+												(click)="toggleOpenTaskPopup(item)"
+												cdkDrag
+												[cdkDragDisabled]="item.OpenedBy"
+											>
 												<span data-draggable="true">
-													<span data-draggable="true">{{ item.clientid }}</span> - <span
-														data-draggable="true">{{ item.clientName }}</span>
+													<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
 												</span>
 
 												<span data-draggable="true">{{ item.address }}</span>
 
 												<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span>
-												<span class="text-over" *ngIf="item.status === '1'">{{ item.status |
-													taskText : 'truck-distribution' }}</span>
+												<span class="text-over" *ngIf="item.status === '1'">{{ item.status | taskText : 'truck-distribution' }}</span>
 											</div>
 										</div>
 									</ng-template>

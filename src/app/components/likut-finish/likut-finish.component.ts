@@ -92,6 +92,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	isTruckDistribution = location.pathname.includes('truck-distribution');
 
 	LoadID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
+	imageArray = new Array(this._truckLoading.howManyPicturesCanAttach).fill(1).map((_, i) => i + 1);
 
 	isMismatchedQuantityPopupOpen$ = new BehaviorSubject(false);
 
@@ -361,17 +362,23 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		const haluka = this._truckLoading.deliveryLineChosen.UserID || this._truckLoading.truckDeliveryLines$.value.find(line => line.UserID === this.form.controls.deliveryLine.value).UserID;
 
+		const images: Record<Images, string> = Object.entries(this.images).reduce((p, c) => {
+			const num = c[0][c[0].length - 1];
+			p[c[0] as Images] = `${this.LoadID}-${num}.jpg`;
+			return p;
+		}, {} as Record<Images, string>);
+
 		const taskBody: TruckLoadingFinishBody[] = Object.values(this._truckLoading.truckLoadOpened.task.teudot).map(task => ({
 			table: 'main',
 			DocNum: task.DocNum,
 			DocID: task.DocID,
 			Comment: remarks,
 			Haluka: haluka,
-			ImageName: this.image ? `${this.LoadID}.jpg` : '',
 			SignatureString: this.signaturePad.toDataURL(),
 			LoadDate: new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
 			LoadingStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
 			LoadID: this.LoadID,
+			...images,
 		}));
 
 		this._truckLoading.finishTruckLoadingTask(body.concat(taskBody)).subscribe({
@@ -424,18 +431,24 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			Coordinates = { Coordinates: JSON.stringify(this.location) };
 		}
 
+		const images: Record<Images, string> = Object.entries(this.images).reduce((p, c) => {
+			const num = c[0][c[0].length - 1];
+			p[c[0] as Images] = `${this.LoadID}-${num}.jpg`;
+			return p;
+		}, {} as Record<Images, string>);
+
 		const taskBody: TruckDistributionFinishBody[] = Object.values(this._truckDistribution.truckDistributionOpened.task.teudot).map(task => ({
-			...extras,
-			...Coordinates,
 			table: 'main',
 			DocNum: task.DocNum,
 			DocID: task.DocID,
 			Comment: remarks,
-			ImageName: this.image ? `${this.LoadID}.jpg` : '',
 			SignatureString: this.signaturePad.toDataURL(),
 			PODDate: new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
 			PODStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
 			PODID: this.LoadID,
+			...extras,
+			...Coordinates,
+			...images,
 		}));
 
 		this._truckDistribution.finishTruckDistributionTask(body.concat(taskBody)).subscribe({
@@ -455,48 +468,38 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		});
 	}
 
-	image: File;
+	images: { [K in Images]?: File } = {};
 
-	async setImage(event) {
-		// if (this.blobUrl) {
-		// 	URL.revokeObjectURL(this.blobUrl as string);
-		// }
+	async setImage(event: Event, number) {
 		const input = event.target as HTMLInputElement;
 		input.classList.remove('error');
 		input.classList.add('uploading');
-		const file = new File(event.target.files, `${this.LoadID}.jpg`, { type: event.target.files[0].type });
-		// let bool = false;
-		// if (this.isTruckDistribution) {
-		// 	const image = await this.readImageFileAsBase64(file);
-		// 	if (image) {
-		// 		this.handleImageStoring('set', image);
-		// 		this.readBase64AsFileAndSetToInput(image);
-		// 		bool = true;
-		// 		this._loading.changeLoadingStatuses({ isLoading: false });
-		// 	}
-		// }
-		// if (this.isTruckLoading) {
-		let bool = false;
-		switch (this.pageMode$.value) {
-			case 'truck-distribution':
-				bool = await this._truckDistribution.handleFileUpload(file);
-
-				break;
-			case 'truck-loading':
-				bool = await this._truckLoading.handleFileUpload(file);
-				break;
-
-			default:
-				break;
+		const selectedFile = input.files[0];
+		if (!selectedFile) {
+			input.classList.add('error');
+			return;
 		}
-		// }
+		const file = new File([selectedFile], `${this.LoadID}-${number}.jpg`, { type: selectedFile.type });
+		const bool = await this.resolveFileUploadHandler(file);
 		if (bool) {
-			this.image = file;
+			this.images['ImageName' + number] = file;
 		} else {
 			input.classList.add('error');
 		}
 
 		input.classList.remove('uploading');
+	}
+
+	async resolveFileUploadHandler(file: File): Promise<boolean> {
+		switch (this.pageMode$.value) {
+			case 'truck-distribution':
+				return await this._truckDistribution.handleFileUpload(file);
+			case 'truck-loading':
+				return await this._truckLoading.handleFileUpload(file);
+
+			default:
+				return false;
+		}
 	}
 
 	// async readImageFileAsBase64(selectedFile: File) {
@@ -580,3 +583,5 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	// 	return new Blob(byteArrays, { type });
 	// }
 }
+
+type Images = 'ImageName1' | 'ImageName2' | 'ImageName3' | 'ImageName4';

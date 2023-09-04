@@ -31,9 +31,8 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	public TotalArray = 0;
 	public ArrayChecked = [];
 
-	showLogoutPopup = false;
 	today = new Date();
-	windowWidth: number;
+	windowWidth = innerWidth;
 	movingOffset = { x: 0, y: 0 };
 
 	LoadingSeeTeuda = false;
@@ -386,10 +385,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	showHideFilterPopup(val: boolean): void {
 		this.showFilterPopup = val;
-	}
-
-	showHideLogoutPopup(value: boolean): void {
-		this.showLogoutPopup = value;
 	}
 
 	initiateSearchObservable() {

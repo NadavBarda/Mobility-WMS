@@ -16,19 +16,18 @@ import {
 	TruckDistributionTaskDisplayWithAssignment,
 	TruckDistributionAssignmentUpdateAgent,
 } from 'src/app/Interfaces/truck-distribution';
-import { TruckLoadingPath } from 'src/app/Interfaces/truck-loading';
+import { TruckLoadingMainSQL, TruckLoadingPath } from 'src/app/Interfaces/truck-loading';
 import { AlertService } from 'src/app/services/alert.service';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { Time, UtilService } from 'src/app/services/util.service';
+import { environment } from 'src/environments/environment';
 import { getTaskIdentifier, TEUDA_GROUP_B } from '../likut-clients/methods';
 import { KanbanAssignmentPopupComponent } from './kanban-assignment-popup/kanban-assignment-popup.component';
 
-type TruckMode =
-	// TruckLoadingPath
-	TruckDistributionPath;
+type TruckMode = TruckLoadingPath | TruckDistributionPath;
 
 type clientIDWithStatusAndAddressAndCity = string;
 type DocNum = string;
@@ -50,7 +49,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		private _fb: FormBuilder,
 		public _text: TextService,
 		private _date: DateAdapter<any, 'he-IL'>,
-		private _util: UtilService,
+		public _util: UtilService,
 		public _device: DeviceInfoService,
 		private _snackbar: MatSnackBar,
 		private _alerts: AlertService,
@@ -63,13 +62,18 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	today = new Date();
 
 	AllClients: Record<string, { clientName: string; clientId: string }> = {};
+
 	allTruckDistributionTeudot: TruckDistributionMainSQL[] = [];
 	allTruckDistributionTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, TruckDistributionMainSQL>>> = new BehaviorSubject({});
 	allTruckDistributionTeudotDisplay$: BehaviorSubject<TruckDistributionTaskDisplayWithAssignment[]> = new BehaviorSubject([]);
 
+	allTruckLoadingTeudot: TruckLoadingMainSQL[] = [];
+	allTruckLoadingTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, TruckLoadingMainSQL>>> = new BehaviorSubject({});
+	allTruckLoadingTeudotDisplay$: BehaviorSubject<TruckDistributionTaskDisplayWithAssignment[]> = new BehaviorSubject([]);
+
 	destroy$ = new Subject<void>();
 
-	agents: { name: string; agentID: string; tasks: TruckDistributionTaskDisplayWithAssignment[] }[] = this._truckDistribution.drivers$.value.map(driver => ({
+	agents: { name: string; agentID: string; tasks: TruckDistributionTaskDisplayWithAssignment[] }[] = this._truckDistribution.usersForAssignment$.value.map(driver => ({
 		name: driver.UserName,
 		agentID: driver.AgentID,
 		tasks: [],
@@ -90,7 +94,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		),
 	);
 
-	notAssigned$ = combineLatest([this.allTruckDistributionTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
+	notAssignedDistribution$ = combineLatest([this.allTruckDistributionTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
 		map(([tasks, selectedDate]) => tasks.filter(task => task.AssignTo === null && Intl.DateTimeFormat('he-IL').format(new Date(task.PODDate)) === Intl.DateTimeFormat('he-IL').format(selectedDate))),
 	);
 
@@ -108,17 +112,33 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
 	agentsCheckboxContainerMode$ = new BehaviorSubject<TruckDistributionAgentSpread>(this._truckDistribution.reportAgentDisplay);
 
+	pageMode$ = new BehaviorSubject<TruckMode>('truck-distribution');
+	reportTitle$ = this.pageMode$.pipe(
+		map(page => {
+			switch (page) {
+				case 'truck-distribution':
+					return this._text.store.taskAssignmentReport2;
+				case 'truck-loading':
+					return this._text.store.taskAssignmentReport3;
+
+				default:
+					return '';
+			}
+		}),
+	);
+
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
 
 		this.prepareData();
 
 		this._truckDistribution.populateDistributionUsers();
+		this._truckDistribution.populateDistributionUsersForAssignment();
 		// this._truckDistribution.populateDistributionAssignmentTasks();
 
-		if (this.agentsCheckboxContainerMode$.value === 'multiselect') {
-			this.form.controls.agentsArray.setValue(this.agents.map(agent => agent.name));
-		}
+		this.fillAgentsArrayFormControl();
+
+		this.resolvePageMode();
 
 		// this._truckDistribution.allTasksForAssignment$.pipe(takeUntil(this.destroy$)).subscribe(value => {
 		// 	this.allTasks = value;
@@ -313,13 +333,13 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	}
 
 	prepareData() {
-		combineLatest([this.form.valueChanges.pipe(startWith({})), this._truckDistribution.drivers$.pipe(startWith([]))])
+		combineLatest([this.form.valueChanges.pipe(startWith({})), this._truckDistribution.usersForAssignment$.pipe(startWith([]))])
 			.pipe(delay(0), takeUntil(this.destroy$))
 			.subscribe(() => {
 				this.recalculateScrollEdges();
 			});
 
-		this._truckDistribution.drivers$.pipe(takeUntil(this.destroy$)).subscribe(agents => {
+		this._truckDistribution.usersForAssignment$.pipe(takeUntil(this.destroy$)).subscribe(agents => {
 			this.agents = agents.map(driver => ({ name: driver.UserName, agentID: driver.AgentID, tasks: [] }));
 			// const formControlsMap = {};
 			for (const agent of this.agents) {
@@ -328,6 +348,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 					this.form.addControl(agent.agentID, new FormControl(true));
 				}
 			}
+			this.fillAgentsArrayFormControl();
 			this.handleRefreshTruckDistributionSubjects('truckDistributionDisplay');
 		});
 
@@ -429,5 +450,18 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 			this.allTruckDistributionTeudotDisplay$.next(values);
 			return;
 		}
+	}
+
+	fillAgentsArrayFormControl() {
+		if (this.agentsCheckboxContainerMode$.value === 'multiselect') {
+			this.form.controls.agentsArray.setValue(this.agents.map(agent => agent.agentID));
+		}
+	}
+
+	resolvePageMode() {
+		let path: TruckMode;
+		if (location.pathname.includes('truck-loading')) path = 'truck-loading';
+		if (location.pathname.includes('truck-distribution')) path = 'truck-distribution';
+		this.pageMode$.next(path);
 	}
 }

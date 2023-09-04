@@ -100,7 +100,10 @@ type TruckDistributionFinishBodyMainTable = {
 	Extra4?: string;
 	Extra5?: string;
 	PODID: string;
-	ImageName: string;
+	ImageName1: string;
+	ImageName2: string;
+	ImageName3: string;
+	ImageName4: string;
 	Comment: string;
 	DocID: string;
 	Coordinates?: string;
@@ -143,4 +146,11 @@ export type TruckDistributionTaskDisplayWithAssignment = TruckDistributionTaskDi
 	PODDate: string;
 	LineNum: number;
 	totalLines: number;
+};
+
+export const TRUCK_DISTRIBUTION_ROUTES = ['clients', 'password', 'tasks', 'finish', 'manage-assignment', 'assign-users-tasks'] as const;
+
+export type TruckDistributionNavigation = {
+	mode: TruckDistributionPath;
+	route: typeof TRUCK_DISTRIBUTION_ROUTES[number];
 };
