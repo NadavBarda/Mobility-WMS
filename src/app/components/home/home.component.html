@@ -195,14 +195,14 @@
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.generatePassword }}</div>
 							</div>
 						</ng-container>
-						<!-- <div
+						<div
 							class="menu__item no-margin"
-							*ngIf="_truckLoading.reportsDictionary.truckLoadingAssignment"
+							*ngIf="(_truckLoading.isTruckDistributionManager || _truckLoading.isTruckLoadingManager) && _truckLoading.reportsDictionary.truckLoadingAssignment"
 							(click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'assign-users-tasks' })"
 						>
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport3 }}</div>
-						</div> -->
+						</div>
 						<ng-container *ngIf="_truckLoading.isTruckDistributionManager && _truckLoading.reportsDictionary.truckDistributionAssignment">
 							<div class="menu__item no-margin" (click)="handleTruckOrLikutNavigation({ mode: 'truck-distribution', route: 'assign-users-tasks' })">
 								<img src="/assets/images/reports.svg" alt="mobility" />

@@ -1,17 +1,20 @@
 import { HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { EventEmitter, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
 import {
 	TruckLoadingAssignmentTable,
+	TruckLoadingAssignmentUpdateDate,
+	TruckLoadingAssignmentUpdateLineNum,
 	TruckLoadingDeliveryLinesResponse,
 	TruckLoadingDisplay,
 	TruckLoadingFinishBody,
 	TruckLoadingMainSQL,
 	TruckLoadingPath,
 	TruckLoadingSubSQL,
+	TruckLoadingTaskDisplayWithAssignment,
 	TruckLoadingUsers,
 } from '../Interfaces/truck-loading';
 import { AdminTypes } from '../Interfaces/users';
@@ -21,7 +24,6 @@ import { TruckDistributionService } from './truck-distribution.service';
 
 // TODO move all distribution logic to own service
 export const TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES = ['maamis', 'nahag', 'nahagmaamis', 'loadingmanager', 'podmanager'] as const;
-//nahag nahagmaamis
 
 const userAdminToValue = {
 	isMaamisAgent: 'maamis',
@@ -83,10 +85,13 @@ export class TruckLoadingService {
 		truckDistributionAssignment: false,
 	};
 
-
+	users$ = new BehaviorSubject<TruckLoadingUsers[]>([]);
 	usersForAssignment$ = new BehaviorSubject<TruckLoadingUsers[]>([]);
 
-	private readonly truckLoadingPathEntry = 'mobil/truck-loading';
+	taskAssigmentPopupDateChange = new EventEmitter<{ task: TruckLoadingTaskDisplayWithAssignment; newDate: string }>();
+	taskAssigmentPopupAgentChange = new EventEmitter<{ task: TruckLoadingTaskDisplayWithAssignment; newAgent: string }>();
+
+	private readonly pathEntry = 'mobil/truck-loading';
 
 	get isMaamisAgent() {
 		return this.truckAdminState(userAdminToValue.isMaamisAgent);
@@ -154,12 +159,12 @@ export class TruckLoadingService {
 		this.checkAfterScanner = splitParameters.includes('2');
 		this.cantStartDistributionIfLoadingNotDone = splitParameters.includes('3');
 
-		if (!this._ss.CustomerInformation.LoadingAndDistribution_Reports) return
+		if (!this._ss.CustomerInformation.LoadingAndDistribution_Reports) return;
 		const splitReportsParameters: string[] = this._ss.CustomerInformation.LoadingAndDistribution_Reports.split('_');
 		this.reportsDictionary.truckDistributionAssignment = splitReportsParameters.includes('0');
 		this.reportsDictionary.truckLoadingAssignment = splitReportsParameters.includes('1');
 
-		if (!this._ss.CustomerInformation.LoadingAndDistribution_CanAttachPictures) return
+		if (!this._ss.CustomerInformation.LoadingAndDistribution_CanAttachPictures) return;
 		this.howManyPicturesCanAttach = +this._ss.CustomerInformation?.LoadingAndDistribution_CanAttachPictures || 0;
 
 		if (environment.development) {
@@ -225,7 +230,43 @@ export class TruckLoadingService {
 	}
 
 	getAllTruckLoadingUsers() {
-		return this._ss.get<TruckLoadingUsers>(`${this.truckLoadingPathEntry}/get-truck-loading-users`);
+		return this._ss.get<TruckLoadingUsers>(`${this.pathEntry}/get-truck-loading-users`);
+	}
+
+	updateLoadingUsers() {
+		this.getAllTruckUsers('all').subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					return;
+				}
+
+				this.users$.next(res.recordset);
+			},
+		});
+	}
+
+	updateLoadingUsersForAssignment() {
+		this.getAllTruckUsers('assignment').subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					return;
+				}
+
+				this.usersForAssignment$.next(res.recordset);
+			},
+		});
+	}
+
+	private getAllTruckUsers(mode: 'all' | 'assignment') {
+		let path = '';
+		if (mode === 'all') {
+			return this.getAllTruckLoadingUsers();
+		}
+
+		if (mode === 'assignment') {
+			path = 'get-all-users-for-assignment-kanban';
+		}
+		return this._ss.get<TruckLoadingUsers>(`${this.pathEntry}/${path}`);
 	}
 
 	getTruckAssignment(mode: 'main' = 'main') {
@@ -234,11 +275,11 @@ export class TruckLoadingService {
 		if (mode === 'main') {
 			endpoint = 'get-not-assigned';
 		}
-		return this._ss.get<TruckLoadingAssignmentTable>(`${this.truckLoadingPathEntry}/${endpoint}`);
+		return this._ss.get<TruckLoadingAssignmentTable>(`${this.pathEntry}/${endpoint}`);
 	}
 
 	finishTruckLoadingTask(body: TruckLoadingFinishBody[]) {
-		return this._ss.patch(`${this.truckLoadingPathEntry}/finish-loading-task-as-driver-or-loader`, { lines: body });
+		return this._ss.patch(`${this.pathEntry}/finish-loading-task-as-driver-or-loader`, { lines: body });
 	}
 
 	getOneMainTruckLoadingTask(options: { docnums: string[] }) {
@@ -246,7 +287,7 @@ export class TruckLoadingService {
 
 		params = params.appendAll({ DocNum: options.docnums });
 
-		return this._ss.get<TruckLoadingMainSQL>(`${this.truckLoadingPathEntry}/get-one-main-as-driver-or-loader`, params);
+		return this._ss.get<TruckLoadingMainSQL>(`${this.pathEntry}/get-one-main-as-driver-or-loader`, params);
 	}
 
 	getOneSubTruckLoadingTask(options: { docnums: string[] }) {
@@ -254,11 +295,11 @@ export class TruckLoadingService {
 
 		params = params.appendAll({ DocNum: options.docnums });
 
-		return this._ss.get<TruckLoadingSubSQL>(`${this.truckLoadingPathEntry}/get-sub-task-as-driver-or-loader`, params);
+		return this._ss.get<TruckLoadingSubSQL>(`${this.pathEntry}/get-sub-task-as-driver-or-loader`, params);
 	}
 
 	markTaskAsOpenedByAgent(body: { DocNum: string[]; OpenedBy: string | null }) {
-		let base = `${this.truckLoadingPathEntry}/mark-sub-task-as`;
+		let base = `${this.pathEntry}/mark-sub-task-as`;
 
 		switch (body.OpenedBy) {
 			case null:
@@ -274,8 +315,11 @@ export class TruckLoadingService {
 		let endpoint = 'get-all-main-as-driver-or-loader';
 
 		if (mode === 'assignment') {
-			if (!onlyAssigned) throw 'Not Allowed';
-			endpoint = 'get-not-assigned/' + onlyAssigned;
+			if (!onlyAssigned) {
+				endpoint = 'get-all-for-assignment-kanban';
+			} else {
+				endpoint = 'get-not-assigned/' + onlyAssigned;
+			}
 		}
 
 		if (mode === 'clientsTask') {
@@ -288,15 +332,33 @@ export class TruckLoadingService {
 			endpoint = 'get-all-main-as-manager-for-password';
 		}
 
-		return this._ss.get<TruckLoadingMainSQL>(`${this.truckLoadingPathEntry}/${endpoint}`);
+		return this._ss.get<TruckLoadingMainSQL>(`${this.pathEntry}/${endpoint}`);
+	}
+
+	assignKanbanTaskToUser(body: { Extra4: string; AssignTo: string }) {
+		return this._ss.patch(`${this.pathEntry}/set-not-assigned`, body);
+	}
+
+	assignKanbanTaskToAgent(body: { DocNum: string[]; AssignTo: string }) {
+		return this._ss.patch(`${this.pathEntry}/set-assignment-agent-kanban`, body);
+	}
+
+	assignKanbanTaskLineNum(lines: TruckLoadingAssignmentUpdateLineNum[]) {
+		const body = { lines };
+		return this._ss.patch(`${this.pathEntry}/set-assignment-linenum-kanban`, body);
+	}
+
+	assignKanbanTaskDate(lines: TruckLoadingAssignmentUpdateDate[]) {
+		const body = { lines };
+		return this._ss.patch(`${this.pathEntry}/set-assignment-date-kanban`, body);
 	}
 
 	assignTaskToUser(body: { Extra4: string; AssignTo: string }) {
-		return this._ss.patch(`${this.truckLoadingPathEntry}/set-not-assigned`, body);
+		return this._ss.patch(`${this.pathEntry}/set-not-assigned`, body);
 	}
 
 	getDeliveryLinesList() {
-		return this._ss.get<TruckLoadingDeliveryLinesResponse>(`${this.truckLoadingPathEntry}/get-truck-loading-delivery-lines`);
+		return this._ss.get<TruckLoadingDeliveryLinesResponse>(`${this.pathEntry}/get-truck-loading-delivery-lines`);
 	}
 
 	async handleFileUpload(file: File) {
@@ -305,7 +367,7 @@ export class TruckLoadingService {
 		fd.append(file.name, file);
 
 		try {
-			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/${this.truckLoadingPathEntry}/upload-camera-picture`, {
+			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/${this.pathEntry}/upload-camera-picture`, {
 				method: 'POST',
 				body: fd,
 			});
