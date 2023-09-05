@@ -33,7 +33,7 @@
 		<section class="dashboard-tables">
 			<div class="content">
 				<div class="dashboard-tables__wrapper">
-					<div class="flex flex-wrap" style="margin-inline: 25px" [ngSwitch]="agentsCheckboxContainerMode$ | async">
+					<!-- <div class="flex flex-wrap" style="margin-inline: 25px" [ngSwitch]="agentsCheckboxContainerMode$ | async">
 						<form [formGroup]="form" dir="rtl" class="justify-align-center gap flex-wrap" *ngSwitchCase="'wrap'">
 							<mat-checkbox *ngFor="let agent of agents" color="primary" (change)="recalculateScrollEdges()" [formControlName]="agent.agentID"> {{ agent.name }}</mat-checkbox>
 						</form>
@@ -47,7 +47,7 @@
 								</mat-form-field>
 							</form>
 						</ng-container>
-					</div>
+					</div> -->
 
 					<div
 						class="dashboard-tables__row dashboard-tables__row_scroll margin-top custom-scrollbar"
@@ -74,7 +74,7 @@
 								</div>
 							</ng-container>
 
-							<ng-container *ngFor="let agent of agents$ | async">
+							<ng-container *ngFor="let agent of agentsDistribution$ | async">
 								<ng-container [ngSwitch]="agentsCheckboxContainerMode$ | async">
 									<ng-container *ngSwitchCase="'wrap'">
 										<div class="example-container" *ngIf="form.controls[agent.agentID].value">
