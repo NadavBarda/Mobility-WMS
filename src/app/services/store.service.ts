@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams, HttpParamsOptions } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
-import { catchError, timeout } from 'rxjs/operators';
+import { catchError, filter, timeout } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { compress, decompress } from 'lz-string';
 import { Mismachim } from '../Interfaces/mismachim';
@@ -29,9 +29,9 @@ import {
 	GetAllPricesAll,
 	AllClients,
 	ConcentratedProducts,
+	CustomerInformation,
 } from '../Interfaces/SQL-morning-responses';
 import { SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
-import { CustomerInformationMobility } from '../Interfaces/customer-information-mobility';
 import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
@@ -61,7 +61,9 @@ export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 	providedIn: 'root',
 })
 export class StoreService {
-	constructor(private http: HttpClient) {}
+	constructor(private http: HttpClient) {
+		this.updateCustomerState();
+	}
 
 	UserNameConnected;
 	UserIdConnected;
@@ -117,7 +119,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V641.1';
+	VersionNumber = 'V641.2';
 
 	SaveTeudotDohot = null;
 
@@ -172,6 +174,11 @@ export class StoreService {
 
 	//CustomerInformation From Mobility
 	CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation') || '')) || null;
+
+	// TODO turn on typescript strict mode, and change type false -> null. type check ignores null if not strict.
+	// TODO Replace CustomerInformation with this subject
+	CustomerInformation$ = new BehaviorSubject<Partial<CustomerInformation> | false>(JSON.parse(decompress(localStorage.getItem('CustomerInformation') || '')) || false);
+	custServer$ = new BehaviorSubject('');
 
 	FilterMigvan = null;
 
@@ -272,11 +279,19 @@ export class StoreService {
 		return this.get('');
 	}
 
+	updateCustomerState() {
+		this.CustomerInformation$.pipe(filter(value => value !== false)).subscribe((res: Partial<CustomerInformation>) => {
+			this.custServer$.next(res.CustServer);
+			this.hasWhatsappIcon$.next(res.WhatsappB2BL !== '0');
+			this.whatsappNumber$.next(res.WhatsappB2BL || '');
+		});
+	}
+
 	////////////////////////////////
 	//check CustNum User (0) ---> (בדיקת מספר חברה בשרת מוביליטי)
 
 	GetCustInfo(CustomerNumber) {
-		return this.http.get<ResponseFromExpress<CustomerInformationMobility>>(this.environmentApiUrl + '/mobility/custinfo/' + CustomerNumber);
+		return this.http.get<ResponseFromExpress<CustomerInformation>>(this.environmentApiUrl + '/mobility/custinfo/' + CustomerNumber);
 
 		// return this.http.get("https://webclient.mobilityltd.net:3000"+'/mobility/custinfo/'+CustomerNumber)
 	}

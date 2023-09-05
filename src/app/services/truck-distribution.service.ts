@@ -19,6 +19,7 @@ import {
 import { AdminTypes } from '../Interfaces/users';
 import { ResponseFromExpress, StoreService } from './store.service';
 import { TextService } from './text.service';
+import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from './truck-loading.service';
 
 @Injectable({
 	providedIn: 'root',
@@ -57,6 +58,8 @@ export class TruckDistributionService {
 	extrasDisplay$ = this.extras$.pipe(map(extras => extras));
 
 	private readonly pathEntry = 'mobil/truck-distribution';
+
+	relevantUsers: Partial<typeof TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES>[number][] = ['nahag', 'nahagmaamis'];
 
 	reportAgentDisplay: TruckDistributionAgentSpread = 'wrap';
 	reportShowExtras = [];
@@ -119,7 +122,7 @@ export class TruckDistributionService {
 		localStorage.removeItem(key);
 	}
 
-	populateDistributionUsers() {
+	updateDistributionUsers() {
 		this.getAllTruckDistributionUsers('all').subscribe({
 			next: res => {
 				if (typeof res === 'string') {
@@ -131,7 +134,7 @@ export class TruckDistributionService {
 		});
 	}
 
-	populateDistributionUsersForAssignment() {
+	updateDistributionUsersForAssignment() {
 		this.getAllTruckDistributionUsers('assignment').subscribe({
 			next: res => {
 				if (typeof res === 'string') {

@@ -1,10 +1,14 @@
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { TruckDistributionTaskDisplayWithAssignment } from 'src/app/Interfaces/truck-distribution';
+import { TruckLoadingTaskDisplayWithAssignment } from 'src/app/Interfaces/truck-loading';
+import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
+import { TruckLoadingService } from 'src/app/services/truck-loading.service';
+import { TruckOrLikutModes } from '../../likut-clients/likut-clients.component';
 
 @Component({
 	selector: 'app-kanban-assignment-popup',
@@ -14,18 +18,21 @@ import { TruckDistributionService } from 'src/app/services/truck-distribution.se
 export class KanbanAssignmentPopupComponent implements OnInit, OnDestroy {
 	constructor(
 		private dialogRef: MatDialogRef<KanbanAssignmentPopupComponent>,
-		@Inject(MAT_DIALOG_DATA) public data: TruckDistributionTaskDisplayWithAssignment,
+		@Inject(MAT_DIALOG_DATA) public data: TruckDistributionTaskDisplayWithAssignment | TruckLoadingTaskDisplayWithAssignment,
 		private _fb: FormBuilder,
 		public _truckDistribution: TruckDistributionService,
+		public _truckLoading: TruckLoadingService,
+		public _likut: LikutService,
 		public _loading: LoadingService,
 	) {}
 
 	form = this._fb.nonNullable.group({
-		date: [this.data.PODDate],
+		date: [''],
 		agent: [this.data.AssignTo || ''],
 	});
 
 	destroy$ = new Subject<void>();
+	pageMode$ = new BehaviorSubject<TruckOrLikutModes>('truck-distribution');
 
 	ngOnInit(): void {
 		this.init();
@@ -37,21 +44,59 @@ export class KanbanAssignmentPopupComponent implements OnInit, OnDestroy {
 	}
 
 	init() {
+		this.resolvePageMode();
+
+		if (this.determineDistributionTask(this.data)) {
+			this.form.controls.date.setValue(this.data.PODDate);
+		}
+		if (this.determineLoadingTask(this.data)) {
+			this.form.controls.date.setValue(this.data.LoadDate);
+		}
+
 		if (this.data.OpenedBy || this.data.status === '1') {
 			this.form.disable();
 		}
 
 		this.form.controls.date.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
-			this._truckDistribution.taskAssigmentPopupDateChange.emit({ newDate: value, task: this.data });
+			if (this.determineDistributionTask(this.data)) {
+				this._truckDistribution.taskAssigmentPopupDateChange.emit({ newDate: value, task: this.data });
+			}
+			if (this.determineLoadingTask(this.data)) {
+				this._truckLoading.taskAssigmentPopupDateChange.emit({ newDate: value, task: this.data });
+			}
 		});
 
 		this.form.controls.agent.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
 			value ||= null;
-			this._truckDistribution.taskAssigmentPopupAgentChange.emit({ newAgent: value, task: this.data });
+			if (this.determineDistributionTask(this.data)) {
+				this._truckDistribution.taskAssigmentPopupAgentChange.emit({ newAgent: value, task: this.data });
+			}
+			if (this.determineLoadingTask(this.data)) {
+				this._truckLoading.taskAssigmentPopupAgentChange.emit({ newAgent: value, task: this.data });
+			}
 		});
 	}
 
 	onNoClick(): void {
 		this.dialogRef.close();
 	}
+
+	resolvePageMode() {
+		let path: TruckOrLikutModes;
+		if (location.pathname.includes('truck-loading')) path = 'truck-loading';
+		if (location.pathname.includes('truck-distribution')) path = 'truck-distribution';
+		this.pageMode$.next(path);
+	}
+
+	determineDistributionTask(task: TruckDistributionTaskDisplayWithAssignment | TruckLoadingTaskDisplayWithAssignment): task is TruckDistributionTaskDisplayWithAssignment {
+		return 'PODDate' in task;
+	}
+
+	determineLoadingTask(task: TruckDistributionTaskDisplayWithAssignment | TruckLoadingTaskDisplayWithAssignment): task is TruckLoadingTaskDisplayWithAssignment {
+		return 'LoadDate' in task;
+	}
+
+	// determineLikutTask(task: TruckDistributionTaskDisplayWithAssignment | TruckLoadingTaskDisplayWithAssignment): task is TruckLoadingTaskDisplayWithAssignment {
+	// 	return 'LoadDate' in task;
+	// }
 }

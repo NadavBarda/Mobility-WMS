@@ -29,6 +29,7 @@ export interface TruckLoadingMainSQL {
 	ImageName3: string | null;
 	ImageName4: string | null;
 	TeudaType: number | null;
+	LineNum: number;
 }
 
 export interface TruckLoadingSubSQL {
@@ -49,12 +50,20 @@ export interface TruckLoadingSubSQL {
 	collected?: boolean;
 }
 
-
 export type TruckLoadingSubOpened = TruckLoadingSubSQL & {
 	collected: boolean;
 };
 
-export type TruckLoadingDisplay = { teudot: Record<string, TruckLoadingMainSQL>; clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: string; address: string };
+export type TruckLoadingDisplay = {
+	teudot: Record<string, TruckLoadingMainSQL>;
+	clientName: string;
+	clientid: string;
+	totalRow: number;
+	totalTeudot: number;
+	status: string;
+	address: string;
+	groupB?: boolean;
+};
 
 export type TruckLoadingTaskDisplayWithAssignment = TruckLoadingDisplay & {
 	AssignTo: string | null;
@@ -114,3 +123,9 @@ export type TruckLoadingNavigation = {
 	mode: TruckLoadingPath;
 	route: typeof TRUCK_LOADING_ROUTES[number];
 };
+
+type TruckLoadingAssignmentUpdateBodyBase = { DocNum: string };
+
+export type TruckLoadingAssignmentUpdateLineNum = TruckLoadingAssignmentUpdateBodyBase & { LineNum: number };
+export type TruckLoadingAssignmentUpdateDate = TruckLoadingAssignmentUpdateBodyBase & { LoadDate: string };
+export type TruckLoadingAssignmentUpdateAgent = { DocNum: string[]; AssignTo: string };
