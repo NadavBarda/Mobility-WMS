@@ -83,6 +83,9 @@ export class TruckLoadingService {
 		truckDistributionAssignment: false,
 	};
 
+
+	usersForAssignment$ = new BehaviorSubject<TruckLoadingUsers[]>([]);
+
 	private readonly truckLoadingPathEntry = 'mobil/truck-loading';
 
 	get isMaamisAgent() {
@@ -151,10 +154,12 @@ export class TruckLoadingService {
 		this.checkAfterScanner = splitParameters.includes('2');
 		this.cantStartDistributionIfLoadingNotDone = splitParameters.includes('3');
 
+		if (!this._ss.CustomerInformation.LoadingAndDistribution_Reports) return
 		const splitReportsParameters: string[] = this._ss.CustomerInformation.LoadingAndDistribution_Reports.split('_');
 		this.reportsDictionary.truckDistributionAssignment = splitReportsParameters.includes('0');
 		this.reportsDictionary.truckLoadingAssignment = splitReportsParameters.includes('1');
 
+		if (!this._ss.CustomerInformation.LoadingAndDistribution_CanAttachPictures) return
 		this.howManyPicturesCanAttach = +this._ss.CustomerInformation?.LoadingAndDistribution_CanAttachPictures || 0;
 
 		if (environment.development) {

@@ -6,7 +6,7 @@ import { DateFilterFn } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
-import { BehaviorSubject, combineLatest, delay, map, startWith, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, delay, map, merge, startWith, Subject, takeUntil } from 'rxjs';
 import {
 	TruckDistributionAgentSpread,
 	TruckDistributionMainSQL,
@@ -16,12 +16,13 @@ import {
 	TruckDistributionTaskDisplayWithAssignment,
 	TruckDistributionAssignmentUpdateAgent,
 } from 'src/app/Interfaces/truck-distribution';
-import { TruckLoadingMainSQL, TruckLoadingPath } from 'src/app/Interfaces/truck-loading';
+import { TruckLoadingMainSQL, TruckLoadingPath, TruckLoadingTaskDisplayWithAssignment } from 'src/app/Interfaces/truck-loading';
 import { AlertService } from 'src/app/services/alert.service';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
+import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
 import { getTaskIdentifier, TEUDA_GROUP_B } from '../likut-clients/methods';
@@ -55,6 +56,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		private _alerts: AlertService,
 		private _dialog: MatDialog,
 		public _truckDistribution: TruckDistributionService,
+		public _truckLoading: TruckLoadingService,
 	) {}
 
 	windowWidth = innerWidth;
@@ -69,18 +71,24 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
 	allTruckLoadingTeudot: TruckLoadingMainSQL[] = [];
 	allTruckLoadingTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, TruckLoadingMainSQL>>> = new BehaviorSubject({});
-	allTruckLoadingTeudotDisplay$: BehaviorSubject<TruckDistributionTaskDisplayWithAssignment[]> = new BehaviorSubject([]);
+	allTruckLoadingTeudotDisplay$: BehaviorSubject<TruckLoadingTaskDisplayWithAssignment[]> = new BehaviorSubject([]);
 
 	destroy$ = new Subject<void>();
 
-	agents: { name: string; agentID: string; tasks: TruckDistributionTaskDisplayWithAssignment[] }[] = this._truckDistribution.usersForAssignment$.value.map(driver => ({
+	agentsDistribution: { name: string; agentID: string; tasks: TruckDistributionTaskDisplayWithAssignment[] }[] = this._truckDistribution.usersForAssignment$.value.map(driver => ({
+		name: driver.UserName,
+		agentID: driver.AgentID,
+		tasks: [],
+	}));
+
+	agentsLoading: { name: string; agentID: string; tasks: TruckLoadingTaskDisplayWithAssignment[] }[] = this._truckLoading.usersForAssignment$.value.map(driver => ({
 		name: driver.UserName,
 		agentID: driver.AgentID,
 		tasks: [],
 	}));
 
 	form = this._fb.nonNullable.group(
-		this.agents.reduce(
+		this.agentsDistribution.reduce(
 			(prev, curr) => {
 				if (curr.agentID) {
 					prev[curr.agentID] = new FormControl<boolean>(true);
@@ -98,10 +106,10 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		map(([tasks, selectedDate]) => tasks.filter(task => task.AssignTo === null && Intl.DateTimeFormat('he-IL').format(new Date(task.PODDate)) === Intl.DateTimeFormat('he-IL').format(selectedDate))),
 	);
 
-	agents$ = combineLatest([this.allTruckDistributionTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
+	agentsDistribution$ = combineLatest([this.allTruckDistributionTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
 		map(([tasks, selectedDate]) => {
 			tasks.sort((a, b) => a.LineNum - b.LineNum);
-			return this.agents.map(agent => {
+			return this.agentsDistribution.map(agent => {
 				return {
 					...agent,
 					tasks: tasks.filter(task => task.AssignTo === agent.agentID && Intl.DateTimeFormat('he-IL').format(new Date(task.PODDate)) === Intl.DateTimeFormat('he-IL').format(selectedDate)),
@@ -129,21 +137,14 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
+		this.resolvePageMode();
 
 		this.prepareData();
 
 		this._truckDistribution.populateDistributionUsers();
 		this._truckDistribution.populateDistributionUsersForAssignment();
-		// this._truckDistribution.populateDistributionAssignmentTasks();
 
 		this.fillAgentsArrayFormControl();
-
-		this.resolvePageMode();
-
-		// this._truckDistribution.allTasksForAssignment$.pipe(takeUntil(this.destroy$)).subscribe(value => {
-		// 	this.allTasks = value;
-		// 	this.allTasks$.next(value);
-		// });
 	}
 
 	ngAfterViewInit(): void {
@@ -333,24 +334,58 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	}
 
 	prepareData() {
-		combineLatest([this.form.valueChanges.pipe(startWith({})), this._truckDistribution.usersForAssignment$.pipe(startWith([]))])
+		if (this.pageMode$.value === 'truck-loading') {
+			this.form = this._fb.nonNullable.group(
+				this.agentsLoading.reduce(
+					(prev, curr) => {
+						if (curr.agentID) {
+							prev[curr.agentID] = new FormControl<boolean>(true);
+						}
+						return prev;
+					},
+					{
+						date: [new Date()],
+						agentsArray: [<string[]>[]],
+					},
+				),
+			);
+		}
+
+		const formValueChanges$ = this.form.valueChanges.pipe(startWith({})),
+			distributionUsers$ = this._truckDistribution.usersForAssignment$.pipe(startWith([])),
+			loadingUsers$ = this._truckLoading.usersForAssignment$.pipe(startWith([]));
+
+		combineLatest([formValueChanges$, distributionUsers$, loadingUsers$])
 			.pipe(delay(0), takeUntil(this.destroy$))
 			.subscribe(() => {
 				this.recalculateScrollEdges();
 			});
 
-		this._truckDistribution.usersForAssignment$.pipe(takeUntil(this.destroy$)).subscribe(agents => {
-			this.agents = agents.map(driver => ({ name: driver.UserName, agentID: driver.AgentID, tasks: [] }));
-			// const formControlsMap = {};
-			for (const agent of this.agents) {
-				if (agent.agentID && !this.form.controls[agent.agentID]) {
-					//@ts-ignore
-					this.form.addControl(agent.agentID, new FormControl(true));
+		merge(distributionUsers$, loadingUsers$)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(agents => {
+				const arr = this.resolveAgentsArr();
+				// this[agentsArr] = agents.map(driver => ({ name: driver.UserName, agentID: driver.AgentID, tasks: [] }));
+				// for (const agent of this[agentsArr]) {
+				// 	if (agent.agentID && !this.form.controls[agent.agentID]) {
+				// 		//@ts-ignore
+				// 		this.form.addControl(agent.agentID, new FormControl(true));
+				// 	}
+				// }
+				this.fillAgentsArrayFormControl();
+
+				switch (this.pageMode$.value) {
+					case 'truck-distribution':
+						this.handleRefreshTruckDistributionSubjects();
+						break;
+					case 'truck-distribution':
+						this.handleRefreshTruckDistributionSubjects();
+						break;
+
+					default:
+						break;
 				}
-			}
-			this.fillAgentsArrayFormControl();
-			this.handleRefreshTruckDistributionSubjects('truckDistributionDisplay');
-		});
+			});
 
 		this.updateAllTasks();
 
@@ -368,23 +403,25 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	}
 
 	updateAllTasks() {
-		this._truckDistribution
-			.getAllTruckDistributionTasksForMain('assignment')
-			.pipe(takeUntil(this.destroy$))
-			.subscribe({
-				next: res => {
-					if (typeof res === 'string') return;
+		if (this.pageMode$.value === 'truck-distribution') {
+			this._truckDistribution
+				.getAllTruckDistributionTasksForMain('assignment')
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') return;
 
-					this.allTruckDistributionTeudot = res.recordset;
+						this.allTruckDistributionTeudot = res.recordset;
 
-					this.buildAllTruckTeudotObject(true);
+						this.buildAllTruckTeudotObject(true);
 
-					this.handleRefreshTruckDistributionSubjects('truckDistributionDisplay');
-				},
-				error: err => {
-					console.error(err);
-				},
-			});
+						this.handleRefreshTruckDistributionSubjects();
+					},
+					error: err => {
+						console.error(err);
+					},
+				});
+		}
 	}
 
 	dateFilterFunction(date): boolean {
@@ -412,7 +449,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		this.AllClients[task.ClientID] = { clientName: task.ClientName, clientId: task.ClientID };
 	}
 
-	handleRefreshTruckDistributionSubjects(type: 'truckDistributionDisplay') {
+	handleRefreshTruckDistributionSubjects() {
 		const values = Object.entries(this.allTruckDistributionTeudotObject$.value).map(([clientidWithComma, teudotObject]) => {
 			const innerValues = Object.values(teudotObject),
 				clientid = clientidWithComma.split(',')[0],
@@ -445,17 +482,34 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 			return finalValues;
 		});
 
-		if (type === 'truckDistributionDisplay') {
-			values.sort((a, b) => a.LineNum - b.LineNum);
-			this.allTruckDistributionTeudotDisplay$.next(values);
-			return;
-		}
+		values.sort((a, b) => a.LineNum - b.LineNum);
+		this.allTruckDistributionTeudotDisplay$.next(values);
+		return;
 	}
 
 	fillAgentsArrayFormControl() {
 		if (this.agentsCheckboxContainerMode$.value === 'multiselect') {
-			this.form.controls.agentsArray.setValue(this.agents.map(agent => agent.agentID));
+			this.form.controls.agentsArray.setValue(this.resolveAgentsArr().map(agent => agent.agentID));
 		}
+	}
+
+	resolveAgentsArr(reassign?: typeof this.agentsDistribution | typeof this.agentsLoading) {
+		const page = this.pageMode$.value;
+		let arr: (typeof this.agentsDistribution[0] | typeof this.agentsLoading[0])[];
+		let property: 'agentsDistribution' | 'agentsLoading';
+
+		if (page === 'truck-distribution') {
+			property = 'agentsDistribution';
+		}
+		if (page === 'truck-loading') {
+			property = 'agentsLoading';
+		}
+		// if (reassign) {
+		// 	this[property] = reassign;
+		// }
+		arr = this[property];
+
+		return arr;
 	}
 
 	resolvePageMode() {
