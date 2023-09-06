@@ -5,7 +5,7 @@ import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/fo
 import { decompress } from 'lz-string';
 // import jspdf from 'jspdf';
 // import html2canvas from 'html2canvas';
-import { BehaviorSubject, debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
+import { BehaviorSubject, debounceTime, distinctUntilChanged, fromEvent, map, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { environment } from 'src/environments/environment';
 import { TextService } from 'src/app/services/text.service';
@@ -77,14 +77,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	minDate = new Date();
 
-	Doc: Set<string> = new Set();
-	DocArr = [];
-
-	AgentSet: Set<string> = new Set();
-	AgentArray = [];
-
-	statusSet: Set<string> = new Set();
-	statusArray = [];
+	doctypes: string[] = [];
+	agents: string[] = [];
+	statuses: string[] = [];
 
 	destroy$: Subject<void> = new Subject();
 
@@ -118,6 +113,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	shouldMapShow = false;
 
 	isFullscreen = false;
+
+	filters = [
+		{ title: 'סוכנים', formControlName: 'Agent', controlValues: [] },
+		{ title: 'סטטוס', formControlName: 'Status', controlValues: [] },
+		{ title: 'סוג תעודה', formControlName: 'DocType', controlValues: [] },
+	];
 
 	ngOnInit(): void {
 		this._ss.OneClientInfoDebt = null;
@@ -413,17 +414,13 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			async (res: any) => {
 				if (typeof res === 'string') return;
 
-				// res.recordset = res.recordset.filter(r => r.Status !== 9);
-
 				this.hasTeudaProfitColumn = res.recordset.some(teuda => teuda.TeudaProfit != undefined);
 				this.hasTeudaDeliveryCityColumn = res.recordset.some(teuda => teuda.TeudaDeliveryCity);
 				this.hasTeudaSupplyDateColumn = res.recordset.some(teuda => teuda.TeudaSupplyDate || teuda.SupplyDate);
 
-				//Respect query order in index.js
-				if (this._ss.CustomerInformation?.OrderByInDashboard == '1') {
-					this.Teudot = this.teudotOriginalResponse = res.recordset;
-				} else {
-					this.Teudot = this.teudotOriginalResponse = res.recordset.sort((a, b) => {
+				//Dont respect query order in index.js
+				if (this._ss.CustomerInformation?.OrderByInDashboard !== '1') {
+					res.recordset.sort((a, b) => {
 						if (a.TeudaDate > b.TeudaDate) {
 							return -1;
 						}
@@ -433,7 +430,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 						return 0;
 					});
 				}
-				const companiesSet = new Set();
+
+				this.Teudot = this.teudotOriginalResponse = res.recordset;
 
 				if (this.Teudot.length) {
 					const clientid = Object.keys(this.Teudot[0]).find(t => t.toLowerCase() === 'clientid' || t.toLowerCase() === 'client_id');
@@ -445,10 +443,13 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				}
 
 				const coordinatesArray: MarkerInfo[] = [];
+				const companiesSet = new Set();
+				const doctypesSet = new Set<string>();
+				const agentsSet = new Set<string>();
+				const statusesSet = new Set<string>();
 
 				for (let x = 0; x < this.Teudot.length; x++) {
 					const teuda = this.Teudot[x];
-					companiesSet.add(teuda.Company);
 
 					teuda.TeudaTypeName = TEUDA_TYPES[teuda.TeudaType];
 
@@ -462,9 +463,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 						}
 					}
 
-					this.Doc.add(teuda.TeudaTypeName);
-					this.AgentSet.add(teuda.AgentID);
-					this.statusSet.add(teuda.Status);
+					companiesSet.add(teuda.Company);
+					doctypesSet.add(teuda.TeudaTypeName);
+					agentsSet.add(teuda.AgentID);
+					statusesSet.add(teuda.Status);
 
 					if (teuda.Longitude && teuda.Latitude && teuda.Longitude !== '0' && teuda.Latitude !== '0') {
 						coordinatesArray.push({
@@ -504,9 +506,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 				console.log(this.companies);
 
-				this.DocArr = [...this.Doc];
-				this.AgentArray = [...this.AgentSet];
-				this.statusArray = [...this.statusSet];
+				this.doctypes = [...doctypesSet];
+				this.agents = [...agentsSet];
+				this.statuses = [...statusesSet];
+
+				this.updateFilterReference();
 
 				this.AllTeudotReset = this.Teudot;
 
@@ -543,6 +547,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				}
 
 				const companiesSet = new Set();
+				const doctypesSet = new Set<string>();
+				const agentsSet = new Set<string>();
+				const statusesSet = new Set<string>();
 
 				if (this.Teudot.length) {
 					const clientid = Object.keys(this.Teudot[0]).find(t => t.toLowerCase() === 'clientid' || t.toLowerCase() === 'client_id');
@@ -569,16 +576,18 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 						}
 					}
 
-					this.Doc.add(this.Teudot[x].TeudaTypeName);
-					this.AgentSet.add(this.Teudot[x].AgentID);
-					this.statusSet.add(this.Teudot[x].Status);
+					doctypesSet.add(this.Teudot[x].TeudaTypeName);
+					agentsSet.add(this.Teudot[x].AgentID);
+					statusesSet.add(this.Teudot[x].Status);
 				}
 
 				this.HasMultipleCompanys = companiesSet.size > 1;
 
-				this.DocArr = [...this.Doc];
-				this.AgentArray = [...this.AgentSet];
-				this.statusArray = [...this.statusSet];
+				this.doctypes = [...doctypesSet];
+				this.agents = [...agentsSet];
+				this.statuses = [...statusesSet];
+
+				this.updateFilterReference();
 
 				this.AllTeudotReset = this.Teudot;
 
@@ -1181,33 +1190,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this.ConfirmTruckPop = false;
 	}
 
-	// StatusChoosen() {
-	// 	this.Teudot = [];
-
-	// 	for (let x = 0; x < this.AllTeudotReset.length; x++) {
-	// 		if (this.AllTeudotReset[x].Status === JSON.parse(this.form.controls['Status'].value)) {
-	// 			this.Teudot.push(this.AllTeudotReset[x]);
-	// 		}
-	// 	}
-	// }
-
-	// ShortAgents = true;
-
-	// ShortAgentOrders() {
-	// 	if (this.ShortAgents === true) {
-	// 		this.Teudot.sort(function (a, b) {
-	// 			return b.AgentID - a.AgentID;
-	// 		});
-
-	// 		this.ShortAgents = false;
-	// 	} else {
-	// 		this.Teudot.sort(function (a, b) {
-	// 			return a.AgentID - b.AgentID;
-	// 		});
-	// 		this.ShortAgents = true;
-	// 	}
-	// }
-
 	Restart() {
 		window.location.reload();
 	}
@@ -1273,13 +1255,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		);
 	}
 
-	// PdfName;
-	// DownLoadPdf = false;
-
-	// showHideLogoutPopup(value: boolean): void {
-	// 	this.showLogoutPopup = value;
-	// }
-
 	handleCloseTeudaPopup() {
 		this.SeeTeudaLoaded = false;
 		this.LoadingSeeTeuda = false;
@@ -1288,77 +1263,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		document.body.classList.remove('no-scroll');
 		this.selectedTeudaToOpenPopupRemarks = [];
 	}
-
-	// onMoving({ y }): void {
-	// 	const newHeight = y - this.movingOffset.y;
-	// 	const firstTable = document.getElementById('first-table');
-	// 	const secondTable = document.getElementById('second-table');
-
-	// 	firstTable.style.height = (firstTable.offsetHeight + newHeight).toString() + 'px';
-	// 	secondTable.style.height = (secondTable.offsetHeight - newHeight).toString() + 'px';
-
-	// 	this.movingOffset.y = y;
-	// }
-
-	// Back() {
-	// 	if (this.Each === true || this.Last === true) {
-	// 		this.Main = true;
-	// 		this.Each = false;
-	// 		this.Last = false;
-	// 	} else {
-	// 		this.showLogoutPopup = true;
-	// 		// this.router.navigate(['dohot'])
-	// 	}
-	// }
-
-	// AdminAgentLoggout(AgentID) {
-	// 	this.Loading = true;
-	// 	this._ss.UpdateUserLogged({ AgentID: AgentID }).subscribe(
-	// 		res => {
-	// 			this.Loading = false;
-	// 		},
-	// 		err => {
-	// 			alert('שגיאת שרת');
-	// 		},
-	// 	);
-	// }
-
-	// OneAgent(AgentID) {
-	// 	this.Teudot = [];
-	// 	for (let x = 0; x < this.AllTeudotReset.length; x++) {
-	// 		if (this.AllTeudotReset[x].AgentID === AgentID) {
-	// 			this.Teudot.push(this.AllTeudotReset[x]);
-	// 		}
-	// 	}
-	// }
-
-	// AdminAgent(AgentID) {
-	// 	this.Loading = true;
-	// 	this._ss.UpdateAdminOn({ AgentID: AgentID }).subscribe(
-	// 		res => {
-	// 			this.Loading = false;
-	// 		},
-	// 		err => {
-	// 			alert('שגיאת שרת');
-	// 		},
-	// 	);
-	// }
-
-	// AdminAgentFalse(AgentID) {
-	// 	this.Loading = true;
-	// 	this._ss.UpdateAdminOff({ AgentID: AgentID }).subscribe(
-	// 		res => {
-	// 			this.Loading = false;
-	// 		},
-	// 		err => {
-	// 			alert('שגיאת שרת');
-	// 		},
-	// 	);
-	// }
-
-	// SeeAll() {
-	// 	this.Teudot = this.AllTeudotReset;
-	// }
 
 	exitdashbord() {
 		this.router.navigate(['admin']);
@@ -1414,76 +1318,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	// MonthCondition = false;
-	// ChangeMonth() {
-	// 	window.scrollTo(0, 0);
-	// 	this.MonthCondition = true;
-	// 	this.Teudot = [];
-	// 	this.TotalArray = 0;
-	// 	this.TotalArrayChecked = 0;
-	// 	this.ArrayChecked = [];
-
-	// 	setTimeout(() => {
-	// 		for (let x = 0; x < this.AllTeudotReset.length; x++) {
-	// 			if (this.AllTeudotReset[x].TeudaShowDate.toString().slice(3, 5) === this.form.controls['Month'].value) {
-	// 				this.Teudot.push(this.AllTeudotReset[x]);
-	// 			}
-	// 		}
-
-	// 		for (let x = 0; x < this.Teudot.length; x++) {
-	// 			this.TotalArray += this.Teudot[x].TeudaTotalSum;
-	// 		}
-	// 	}, 100);
-	// }
-
-	// ChangeDay() {
-	// 	window.scrollTo(0, 0);
-	// 	this.MonthCondition = true;
-	// 	this.Teudot = [];
-	// 	this.TotalArray = 0;
-	// 	this.TotalArrayChecked = 0;
-	// 	this.ArrayChecked = [];
-
-	// 	setTimeout(() => {
-	// 		for (let x = 0; x < this.AllTeudotReset.length; x++) {
-	// 			if (this.AllTeudotReset[x].TeudaShowDate.toString().slice(0, 2) === this.form.controls['Day'].value) {
-	// 				this.Teudot.push(this.AllTeudotReset[x]);
-	// 			}
-	// 		}
-
-	// 		for (let x = 0; x < this.Teudot.length; x++) {
-	// 			this.TotalArray += this.Teudot[x].TeudaTotalSum;
-	// 		}
-	// 	}, 100);
-	// }
-
-	// ChangeAgent() {
-	// 	this.Teudot = [];
-	// 	this.TotalArray = 0;
-	// 	this.TotalArrayChecked = 0;
-	// 	this.ArrayChecked = [];
-
-	// 	setTimeout(() => {
-	// 		if (this.MonthCondition === true) {
-	// 			for (let x = 0; x < this.AllTeudotReset.length; x++) {
-	// 				if (this.AllTeudotReset[x].AgentID === this.form.controls['AgentChosen'].value && this.AllTeudotReset[x].TeudaShowDate.toString().slice(3, 5) === this.form.controls['Month'].value) {
-	// 					this.Teudot.push(this.AllTeudotReset[x]);
-	// 				}
-	// 			}
-	// 		} else {
-	// 			for (let x = 0; x < this.AllTeudotReset.length; x++) {
-	// 				if (this.AllTeudotReset[x].AgentID === this.form.controls['AgentChosen'].value) {
-	// 					this.Teudot.push(this.AllTeudotReset[x]);
-	// 				}
-	// 			}
-	// 		}
-
-	// 		for (let x = 0; x < this.Teudot.length; x++) {
-	// 			this.TotalArray += this.Teudot[x].TeudaTotalSum;
-	// 		}
-	// 	}, 100);
-	// }
-
 	OrderChecked(TeudaNum, TeudaTotalSum) {
 		let data = this.ArrayChecked.find(ob => ob.TeudaNum === TeudaNum);
 
@@ -1527,5 +1361,13 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				},
 			});
 		}
+	}
+
+	updateFilterReference() {
+		this.filters = [
+			{ title: 'סוכנים', formControlName: 'Agent', controlValues: this.agents },
+			{ title: 'סטטוס', formControlName: 'Status', controlValues: this.statuses },
+			{ title: 'סוג תעודה', formControlName: 'DocType', controlValues: this.doctypes },
+		];
 	}
 }

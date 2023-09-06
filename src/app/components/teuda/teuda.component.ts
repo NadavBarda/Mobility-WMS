@@ -14,6 +14,7 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { OrderState } from 'src/app/Interfaces/all-products';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { TextService } from 'src/app/services/text.service';
+import { normalizeNumber } from 'src/app/Utility/functions';
 // import { SpecialInfoDialog } from '../products/products.component';
 
 type Heara = { text: string; id: number };
@@ -1363,7 +1364,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							y /= order.PermPrice;
 							y *= 100;
 
-							order.TeudaItemDiscount = y > 100 ? 100 : y < 0 ? 0 : y;
+							order.TeudaItemDiscount = normalizeNumber(y);
 
 							if (this.OrderStatusNumber === '2') {
 								this.OrderStatusNumberSend = '2';

@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Observable, Subject, takeUntil } from 'rxjs';
-import { Alert } from '../Interfaces/alerts';
 import { StoreService } from '../services/store.service';
 
 export type formatAsDateOptions = { isTrueISO?: boolean; onlyTime?: boolean };
@@ -80,11 +79,6 @@ export class UtilService {
 		return pin.toString().padStart(6, '0');
 	}
 
-	switchOppositeRoundBrackets(str: string) {
-		const regex = /\)([^()]+)\(/g;
-		return str.replace(regex, match => match[match.length - 1] + match.slice(1, match.length - 1) + match[0]);
-	}
-
 	translateDateForServer(date: string | Date): Date {
 		if (isNaN(+new Date(date))) {
 			throw Error('invalid date was supplied');
@@ -113,16 +107,6 @@ export class UtilService {
 	formatAsNormalNumber(input: string | number, group = true): string {
 		return Intl.NumberFormat('he-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2, useGrouping: group }).format(+input);
 	}
-
-	// alertJoinedArrayContent<T = Alert>(arr: T[], block = false, property?: keyof T) {
-	// 	console.log(arr);
-	// 	const propName = (property || 'Msg') as keyof T;
-	// 	alert(arr.map(al => al[propName]).join());
-
-	// 	if (block) {
-	// 		history.back();
-	// 	}
-	// }
 
 	returnIDBObjectForWhereClause(): { ClientId: string; Company: number; DocType: number } {
 		return { ClientId: this._ss.OneClientInfo.ClientId, Company: this._ss.OneClientInfo.company, DocType: this._ss.DocType };

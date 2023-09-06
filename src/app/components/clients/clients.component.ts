@@ -16,6 +16,7 @@ import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { AllClientsLocal } from 'src/app/Interfaces/clients';
 import { B2bService } from 'src/app/services/b2b.service';
 import { environment } from 'src/environments/environment';
+import { normalizeNumber } from 'src/app/Utility/functions';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -2337,7 +2338,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					let y = order.PermPrice - order.Price;
 					y /= order.PermPrice;
 					y *= 100;
-					order.TeudaItemDiscount = y;
+
+					order.TeudaItemDiscount = normalizeNumber(y);
 					// this.AllOrder[x].IfChangePriceOrDisc = 1
 					if (this.OrderStatusNumber === '2') {
 						this.OrderStatusNumberSend = '2';
@@ -2821,7 +2823,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					let y = this.AllOrder[x].PermPrice - this.AllOrder[x].Price;
 					y /= this.AllOrder[x].PermPrice;
 					y *= 100;
-					this.AllOrder[x].TeudaItemDiscount = y;
+
+					this.AllOrder[x].TeudaItemDiscount = normalizeNumber(y);
 					// this.AllOrder[x].IfChangePriceOrDisc = 1
 					if (this.OrderStatusNumber === '2') {
 						this.OrderStatusNumberSend = '2';
