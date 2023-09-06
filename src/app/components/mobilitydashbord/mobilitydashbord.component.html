@@ -473,7 +473,7 @@
 									<thead class="report-table__table-head" #thead>
 										<tr>
 											<th class="report-table__table-head-name">
-												<app-mobilitydashbord-table-header title="תעודה" [isDesktop]="isDesktop" controlName="poo"></app-mobilitydashbord-table-header>
+												<app-mobilitydashbord-table-header title="תעודה" [headerForm]="headerSearchForm"> </app-mobilitydashbord-table-header>
 											</th>
 											<th
 												class="report-table__table-head-quantity"
@@ -482,25 +482,46 @@
 												ערוך תעודה
 											</th>
 											<th class="report-table__table-head-code">
-												<app-mobilitydashbord-table-header title="שם לקוח" [isDesktop]="isDesktop" controlName="poo"></app-mobilitydashbord-table-header>
+												<app-mobilitydashbord-table-header title="שם לקוח" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
 											</th>
 											<th class="report-table__table-head-code" *ngIf="hasClientIdColumn">
-												<input type="text" placeholder="קוד לקוח" *ngIf="isDesktop" style="width: 100%; text-align: center" />
-												<ng-template #headerTitle2>קוד לקוח</ng-template>
+												<app-mobilitydashbord-table-header title="קוד לקוח" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
 											</th>
-											<th class="report-table__table-head-quantity">סוכן</th>
+											<th class="report-table__table-head-quantity">
+												<app-mobilitydashbord-table-header title="סוכן" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
 											<th class="report-table__table-head-quantity">סכום</th>
 											<th class="report-table__table-head-quantity" *ngIf="hasTeudaProfitColumn">רווחיות תעודה</th>
-											<th class="report-table__table-head-quantity">תאריך</th>
-											<th class="report-table__table-head-quantity">שעה</th>
-											<th class="report-table__table-head-quantity" *ngIf="hasTeudaSupplyDateColumn">ת.אספקה</th>
+											<th class="report-table__table-head-quantity">
+												<app-mobilitydashbord-table-header title="תאריך" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
+											<th class="report-table__table-head-quantity">
+												<!-- <app-mobilitydashbord-table-header title=""  [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header> -->
+												שעה
+											</th>
+											<th class="report-table__table-head-quantity" *ngIf="hasTeudaSupplyDateColumn">
+												ת.אספקה
+												<!-- <app-mobilitydashbord-table-header title="ת.אספקה" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header> -->
+											</th>
 											<th class="report-table__table-head-quantity">שורות</th>
-											<th class="report-table__table-head-quantity">סוג תעודה</th>
-											<th class="report-table__table-head-quantity">סטטוס</th>
-											<th class="report-table__table-head-quantity" *ngIf="hasTeudaDeliveryCityColumn">עיר</th>
-											<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys">חברה</th>
-											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'">משאית</th>
-											<th class="report-table__table-head-quantity ERP">ERP סטטוס</th>
+											<th class="report-table__table-head-quantity">
+												<app-mobilitydashbord-table-header title="סוג תעודה" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
+											<th class="report-table__table-head-quantity">
+												<app-mobilitydashbord-table-header title="סטטוס" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
+											<th class="report-table__table-head-quantity" *ngIf="hasTeudaDeliveryCityColumn">
+												<app-mobilitydashbord-table-header title="עיר" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
+											<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys">
+												<app-mobilitydashbord-table-header title="חברה" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
+											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'">
+												<app-mobilitydashbord-table-header title="משאית" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
+											<th class="report-table__table-head-quantity ERP">
+												<app-mobilitydashbord-table-header title="ERP סטטוס" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
 											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1' && Admin === 'true'"><button (click)="ChooseTruckPopAll = true">בחר משאית</button></th>
 											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1'"><button (click)="checkAllOrders()">סמן</button></th>
 											<th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.PrintOrder === '1'">הדפס</th>

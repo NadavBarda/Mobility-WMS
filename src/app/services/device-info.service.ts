@@ -10,4 +10,7 @@ export class DeviceInfoService {
 	isWebview$ = new BehaviorSubject(navigator.userAgent && navigator.userAgent.includes('wv'));
 	shouldShowNativeControls$ = new BehaviorSubject(this._platform.ANDROID || this._platform.IOS || innerWidth < 500);
 	shouldntShowNativeControls$ = this.shouldShowNativeControls$.pipe(map(v => !v));
+
+	windowWidth$ = new BehaviorSubject(innerWidth);
+	isDesktopResolution$ = this.windowWidth$.pipe(map(width => width > 1099));
 }

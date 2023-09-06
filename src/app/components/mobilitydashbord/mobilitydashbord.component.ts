@@ -1,11 +1,11 @@
 import { Component, OnInit, ViewChild, ElementRef, OnDestroy, AfterViewInit, ViewChildren } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, AbstractControl, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 // import jspdf from 'jspdf';
 // import html2canvas from 'html2canvas';
-import { BehaviorSubject, debounceTime, distinctUntilChanged, fromEvent, map, Observable, Subject, Subscription, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, fromEvent, map, Observable, startWith, Subject, Subscription, takeUntil } from 'rxjs';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { environment } from 'src/environments/environment';
 import { TextService } from 'src/app/services/text.service';
@@ -116,6 +116,21 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	isDesktop = this.windowWidth > 1099;
 
+	headerSearchForm = this._fb.nonNullable.group({
+		TeudaNewNum: [''],
+		Client_Name: [''],
+		clientID: [''],
+		AgentID: [''],
+		TeudaDate: [''],
+		// supplyDate: [''],
+		TeudaTypeName: [''],
+		Status: [''],
+		TeudaDeliveryCity: [''],
+		CompanyName: [''],
+		TruckNum: [''],
+		TuedaErpDocNum: [''],
+	});
+
 	filters = [
 		{ title: 'סוכנים', formControlName: 'Agent', controlValues: [] },
 		{ title: 'סטטוס', formControlName: 'Status', controlValues: [] },
@@ -197,8 +212,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			Status: [null],
 		});
 
-
-
 		// TODO - check if this is needed, window width is changed only in development
 		fromEvent(window, 'resize')
 			.pipe(takeUntil(this.destroy$))
@@ -242,122 +255,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this.getAllTeudot();
 		}
 
-		this.form.controls['Search'].valueChanges.pipe(debounceTime(100), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
-			if (this.isAutoluxb2bDashboard) {
-				if (!val) {
-					this.autoluxDisplayArray$.next(this.autoluxDisplayArray);
-					return;
-				}
-
-				const splitValue = val.split(' ');
-				const arr = [];
-
-				for (let i = 0; i < this.autoluxDisplayArray.length; i++) {
-					let counter = 0;
-
-					const { CARNUM, LEASINGORDER, CONFIRMNUM, MIKUM } = this.autoluxDisplayArray[i];
-
-					const CARNUMWithoutSpaces = (CARNUM || '').replace(/\s/g, '').toLowerCase(),
-						LEASINGORDERWithoutSpaces = (LEASINGORDER || '').replace(/\s/g, '').toLowerCase(),
-						CONFIRMNUMWithoutSpaces = (CONFIRMNUM || '').replace(/\s/g, '').toLowerCase(),
-						MIKUMWithoutSpaces = (MIKUM || '').replace(/\s/g, '').toLowerCase(),
-						allStrings = typeof CARNUMWithoutSpaces === 'string' && typeof LEASINGORDERWithoutSpaces === 'string' && typeof MIKUMWithoutSpaces === 'string';
-
-					// V8 optimizes this if statement, maybe
-					if (allStrings) {
-						for (let j = 0; j < splitValue.length; j++) {
-							if (
-								(CARNUMWithoutSpaces && CARNUMWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-								(LEASINGORDERWithoutSpaces && LEASINGORDERWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-								(CONFIRMNUMWithoutSpaces && CONFIRMNUMWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-								(MIKUMWithoutSpaces && MIKUMWithoutSpaces.indexOf(splitValue[j]) > -1)
-							) {
-								counter++;
-							}
-						}
-					}
-
-					if (counter === splitValue.length) {
-						arr.push(this.autoluxDisplayArray[i]);
-					}
-				}
-				this.autoluxDisplayArray$.next(arr);
-				return;
-			}
-
-			this.TotalArray = 0;
-			this.TotalArrayChecked = 0;
-			this.ArrayChecked = [];
-			this.Teudot = [];
-
-			this.form.controls['Status'].reset();
-			this.form.controls['DocType'].reset();
-			this.form.controls['Agent'].reset();
-			this.form.controls['FromDate'].reset();
-			this.form.controls['ToDate'].reset();
-
-			if (val) {
-				const splitValue = val.split(' ');
-
-				for (let i = 0; i < this.teudotOriginalResponse.length; i++) {
-					let counter = 0;
-
-					const { Client_Name, TeudaNum, TeudaNewNum, TuedaErpDocNum } = this.teudotOriginalResponse[i];
-					const clientid = this.teudotOriginalResponse[i][this.clientIdKey];
-
-					const Client_NameWithoutSpaces = (Client_Name || '').replace(/\s/g, '').toLowerCase(),
-						TeudaNumWithoutSpaces = (TeudaNum || '').replace(/\s/g, '').toLowerCase(),
-						TeudaNewNumWithoutSpaces = (TeudaNewNum || '').replace(/\s/g, '').toLowerCase(),
-						TuedaErpDocNumWithoutSpaces = (TuedaErpDocNum || '').replace(/\s/g, '').toLowerCase(),
-						clientidWithoutSpaces = (clientid || '').replace(/\s/g, '').toLowerCase(),
-						allStrings =
-							typeof Client_NameWithoutSpaces === 'string' &&
-							typeof TeudaNumWithoutSpaces === 'string' &&
-							typeof TeudaNewNumWithoutSpaces === 'string' &&
-							typeof clientidWithoutSpaces === 'string' &&
-							typeof TuedaErpDocNumWithoutSpaces === 'string';
-
-					// V8 optimizes this if statement, maybe
-					if (allStrings) {
-						for (let j = 0; j < splitValue.length; j++) {
-							if (
-								(Client_NameWithoutSpaces && Client_NameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-								(TeudaNumWithoutSpaces && TeudaNumWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-								(TeudaNewNumWithoutSpaces && TeudaNewNumWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-								(clientidWithoutSpaces && clientidWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-								(TuedaErpDocNumWithoutSpaces && TuedaErpDocNumWithoutSpaces.indexOf(splitValue[j]) > -1)
-							) {
-								counter++;
-							}
-						}
-					}
-
-					if (counter === splitValue.length) {
-						this.Teudot.push(this.teudotOriginalResponse[i]);
-					}
-				}
-
-				for (let x = 0; x < this.Teudot.length; x++) {
-					this.TotalArray += this.Teudot[x].TeudaTotalSum;
-				}
-
-				return;
-			}
-
-			this.Teudot = this.teudotOriginalResponse;
-
-			for (let x = 0; x < this.Teudot.length; x++) {
-				this.TotalArray += this.Teudot[x].TeudaTotalSum;
-			}
-
-			this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
-		});
-
-		this.form.controls['FromDate'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-			this.form.controls['ToDate'].reset();
-
-			this.minDate = new Date(val);
-		});
+		this.setupFormInteractivity();
 
 		setTimeout(() => {
 			const [header, filterRow] = document.querySelectorAll('header, .filter-row');
@@ -697,6 +595,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this.form.controls['Agent'].reset();
 			this.form.controls['FromDate'].reset();
 			this.form.controls['ToDate'].reset();
+
+			this.headerSearchForm.reset();
 
 			this.clearEverything();
 		}
@@ -1372,5 +1272,227 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			{ title: 'סטטוס', formControlName: 'Status', controlValues: this.statuses },
 			{ title: 'סוג תעודה', formControlName: 'DocType', controlValues: this.doctypes },
 		];
+	}
+
+	setupFormInteractivity() {
+		const searchControl = this.form.controls['Search'];
+		const mainSearch$ = searchControl.valueChanges.pipe(startWith(''));
+		const headerFormSearch$ = this.headerSearchForm.valueChanges.pipe(startWith({}));
+
+		// isHeaderSearchFormInUse$ = this.headerSearchForm.valueChanges.pipe(
+		// 	startWith({}),
+		// 	map(v => !!Object.values(v).filter(v => v).length),
+		// );
+
+		headerFormSearch$.pipe(takeUntil(this.destroy$)).subscribe(formValue => {
+			if (Object.values(formValue).filter(v => v).length) {
+				searchControl.disable();
+				return;
+			}
+
+			searchControl.enable();
+		});
+
+		// mainSearch$.pipe(takeUntil(this.destroy$)).subscribe(searchValue => {
+		// 	if (searchValue?.length) {
+		// 		this.headerSearchForm.disable();
+		// 		return;
+		// 	}
+
+		// 	this.headerSearchForm.enable();
+		// });
+
+		combineLatest([mainSearch$, headerFormSearch$])
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(([mainSearch, headerFormSearch]) => {
+				console.log(mainSearch, headerFormSearch);
+				if (this.isAutoluxb2bDashboard) {
+					this.handleAutoluxMainSearch(mainSearch);
+					return;
+				}
+				if (!this.teudotOriginalResponse) return;
+
+				this.TotalArray = 0;
+				this.TotalArrayChecked = 0;
+				this.ArrayChecked = [];
+				this.Teudot = [];
+
+				this.form.controls['Status'].reset();
+				this.form.controls['DocType'].reset();
+				this.form.controls['Agent'].reset();
+				this.form.controls['FromDate'].reset();
+				this.form.controls['ToDate'].reset();
+
+				if (Object.values(headerFormSearch).filter(v => v).length) {
+					let arr = this.teudotOriginalResponse;
+
+					for (const key in headerFormSearch) {
+						const searchValue = headerFormSearch[key];
+						if (!searchValue) continue;
+
+						arr = this.handleSearchOneColumn(searchValue, key, arr);
+					}
+
+					this.Teudot = arr;
+					for (let x = 0; x < this.Teudot.length; x++) {
+						this.TotalArray += this.Teudot[x].TeudaTotalSum;
+					}
+					return;
+				}
+
+				if (mainSearch) {
+					this.handleMainSearch(mainSearch);
+					return;
+				}
+
+				this.Teudot = this.teudotOriginalResponse;
+
+				for (let x = 0; x < this.Teudot.length; x++) {
+					this.TotalArray += this.Teudot[x].TeudaTotalSum;
+				}
+
+				this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
+			});
+
+		// this.headerSearchForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+		// 	this.form;
+		// });
+
+		this.form.controls['FromDate'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+			this.form.controls['ToDate'].reset();
+
+			this.minDate = new Date(val);
+		});
+	}
+
+	handleAutoluxMainSearch(searchValue: string) {
+		if (!searchValue) {
+			this.autoluxDisplayArray$.next(this.autoluxDisplayArray);
+			return;
+		}
+
+		const splitValue = searchValue.split(' ');
+		const arr = [];
+
+		for (let i = 0; i < this.autoluxDisplayArray.length; i++) {
+			let counter = 0;
+
+			const { CARNUM, LEASINGORDER, CONFIRMNUM, MIKUM } = this.autoluxDisplayArray[i];
+
+			const CARNUMWithoutSpaces = (CARNUM || '').replace(/\s/g, '').toLowerCase(),
+				LEASINGORDERWithoutSpaces = (LEASINGORDER || '').replace(/\s/g, '').toLowerCase(),
+				CONFIRMNUMWithoutSpaces = (CONFIRMNUM || '').replace(/\s/g, '').toLowerCase(),
+				MIKUMWithoutSpaces = (MIKUM || '').replace(/\s/g, '').toLowerCase(),
+				allStrings = typeof CARNUMWithoutSpaces === 'string' && typeof LEASINGORDERWithoutSpaces === 'string' && typeof MIKUMWithoutSpaces === 'string';
+
+			// V8 optimizes this if statement, maybe
+			if (allStrings) {
+				for (let j = 0; j < splitValue.length; j++) {
+					if (
+						(CARNUMWithoutSpaces && CARNUMWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+						(LEASINGORDERWithoutSpaces && LEASINGORDERWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+						(CONFIRMNUMWithoutSpaces && CONFIRMNUMWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+						(MIKUMWithoutSpaces && MIKUMWithoutSpaces.indexOf(splitValue[j]) > -1)
+					) {
+						counter++;
+					}
+				}
+			}
+
+			if (counter === splitValue.length) {
+				arr.push(this.autoluxDisplayArray[i]);
+			}
+		}
+		this.autoluxDisplayArray$.next(arr);
+		return;
+	}
+
+	handleMainSearch(searchValue: string) {
+		const splitValue = searchValue.split(' ');
+
+		for (let i = 0; i < this.teudotOriginalResponse.length; i++) {
+			let counter = 0;
+
+			const { Client_Name, TeudaNum, TeudaNewNum, TuedaErpDocNum } = this.teudotOriginalResponse[i];
+			const clientid = this.teudotOriginalResponse[i][this.clientIdKey];
+
+			const Client_NameWithoutSpaces = (Client_Name || '').replace(/\s/g, '').toLowerCase(),
+				TeudaNumWithoutSpaces = (TeudaNum || '').replace(/\s/g, '').toLowerCase(),
+				TeudaNewNumWithoutSpaces = (TeudaNewNum || '').replace(/\s/g, '').toLowerCase(),
+				TuedaErpDocNumWithoutSpaces = (TuedaErpDocNum || '').replace(/\s/g, '').toLowerCase(),
+				clientidWithoutSpaces = (clientid || '').replace(/\s/g, '').toLowerCase(),
+				allStrings =
+					typeof Client_NameWithoutSpaces === 'string' &&
+					typeof TeudaNumWithoutSpaces === 'string' &&
+					typeof TeudaNewNumWithoutSpaces === 'string' &&
+					typeof clientidWithoutSpaces === 'string' &&
+					typeof TuedaErpDocNumWithoutSpaces === 'string';
+
+			// V8 optimizes this if statement, maybe
+			if (allStrings) {
+				for (let j = 0; j < splitValue.length; j++) {
+					if (
+						(Client_NameWithoutSpaces && Client_NameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+						(TeudaNumWithoutSpaces && TeudaNumWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+						(TeudaNewNumWithoutSpaces && TeudaNewNumWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+						(clientidWithoutSpaces && clientidWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+						(TuedaErpDocNumWithoutSpaces && TuedaErpDocNumWithoutSpaces.indexOf(splitValue[j]) > -1)
+					) {
+						counter++;
+					}
+				}
+			}
+
+			if (counter === splitValue.length) {
+				this.Teudot.push(this.teudotOriginalResponse[i]);
+			}
+		}
+
+		for (let x = 0; x < this.Teudot.length; x++) {
+			this.TotalArray += this.Teudot[x].TeudaTotalSum;
+		}
+	}
+
+	handleSearchOneColumn(searchValue: string, columnName: string, arrayToFilter: any[]) {
+		const splitValue = searchValue.split(' ');
+		const resultArr = [];
+
+		for (let i = 0; i < arrayToFilter.length; i++) {
+			let counter = 0;
+
+			let teudaValue = arrayToFilter[i][columnName];
+
+			if (columnName === 'clientid') {
+				teudaValue = arrayToFilter[i][this.clientIdKey];
+			}
+
+			if (!teudaValue) continue;
+
+			if (columnName === 'TeudaDate') {
+				teudaValue = teudaValue.slice(0, 10);
+			}
+
+			const teudaValueWithoutSpaces = teudaValue.replace(/\s/g, '').toLowerCase(),
+				allStrings = typeof teudaValueWithoutSpaces === 'string';
+
+			// V8 optimizes this if statement, maybe
+			if (allStrings) {
+				for (let j = 0; j < splitValue.length; j++) {
+					if (teudaValueWithoutSpaces && teudaValueWithoutSpaces.indexOf(splitValue[j]) > -1) {
+						counter++;
+					}
+				}
+			}
+
+			if (counter === splitValue.length) {
+				resultArr.push(arrayToFilter[i]);
+			}
+		}
+
+		// for (let x = 0; x < this.Teudot.length; x++) {
+		// 	this.TotalArray += this.Teudot[x].TeudaTotalSum;
+		// }
+
+		return resultArr;
 	}
 }
