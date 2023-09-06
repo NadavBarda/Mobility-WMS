@@ -525,10 +525,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	dateInvalid = false;
 
 	handleDateChange(val) {
-		console.log(val);
 		if (val == 'from') {
 			this.dateInvalid = this.form.controls['FromDate'].invalid || this.form.controls['ToDate'].invalid;
-			console.log({ dateInvalid: this.dateInvalid, from: this.form.controls['FromDate'].invalid, to: this.form.controls['ToDate'].invalid });
 		} else {
 			if (!this.form.controls['FromDate'].value || new Date(this.form.controls['FromDate'].value).getTime() > new Date(this.form.controls['ToDate'].value).getTime()) {
 				const msg = !this.form.controls['FromDate'].value ? "ערך 'מתאריך' אינו תקין" : "ערך 'עד תאריך' אינו יכול להיות קטן מערך 'מתאריך'";
@@ -550,8 +548,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this.ArrayChecked = [];
 
 		const { FromDate, ToDate, DocType, Agent, Status } = this.form.value;
-
-		console.log({ FromDate, ToDate, DocType, Agent, Status });
 
 		this.Teudot = this.teudotOriginalResponse;
 
@@ -737,11 +733,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				}
 
 				console.log(res);
-				console.log('results');
 			},
 			err => {
-				console.log(err);
-				console.log('error');
+				console.error(err);
 				alert('אירעה שגיאה בהבאת תעודה, אנא נסה שנית מאוחר יותר.');
 			},
 		);
@@ -826,7 +820,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			})
 			.subscribe(
 				res => {
-					console.log(res);
 					this.ProductsToEdit[this.productIndex].TeudaQuantity = this.form.controls['TeudaQuantity'].value;
 					this.ProductsToEdit[this.productIndex].TeudaPackQuantity = this.form.controls['TeudaPackQuantity'].value;
 					this.ProductsToEdit[this.productIndex].TeudaBonusQuantity = this.form.controls['TeudaBonusQuantity'].value;
@@ -844,7 +837,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					this.shouldAllowClosingPopup = false;
 				},
 				err => {
-					console.log(err);
+					console.error(err);
 					alert('ארעה שגיאה,אנא נסה שנית');
 				},
 			);
@@ -866,9 +859,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this.supplyDate = this.ProductsToEdit[0].TeudaSupplyDate;
 		this.supplyDateOriginal = this.ProductsToEdit[0].TeudaSupplyDateOriginal;
 		const createDate = (this.teudaCreateDate = new Date(new Date(this.ProductsToEdit[0].TeudaCreateDate).setHours(0)));
-		console.log(this.teudaCreateDate);
 
-		console.log(createDate);
 
 		function dateValidator(c: AbstractControl): { [key: string]: boolean } | null {
 			const twoYearsFromToday = new Date(new Date().valueOf() + 1000 * 60 * 60 * 24 * 730);
@@ -886,7 +877,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		});
 
 		this.supplyDateForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-			console.log(val);
 			if (val.TeudaSupplyDate != this.supplyDateOriginal) this.shouldShowButtonRow = true;
 			this.dateEdittedSuccessfullyMsg = null;
 		});
@@ -894,10 +884,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	handleSupplyDateEditSubmit() {
 		const TeudaSupplyDate = new Date(this.supplyDateForm.value.TeudaSupplyDate).toISOString();
-
-		console.log(TeudaSupplyDate);
-
-		console.log(this.TDataOneStringChangeStatusTeudaNum);
 
 		const body = { TeudaSupplyDate, TeudaNum: this.TeudaNumToEdit };
 
@@ -936,7 +922,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				);
 			},
 			err => {
-				console.log(err);
+				console.error(err);
 				alert('ארעה שגיאה,אנא נסה שנית');
 			},
 		);
@@ -996,8 +982,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		const decision = confirm('פעולה זו תנטרל את הפריט. האם להמשיך?');
 		if (decision) {
 			const productToEdit = this.ProductsToEdit.find(prd => prd.ProductId == ProductId);
-			console.log(this.ProductsToEdit);
-			console.log(productToEdit);
 			this._ss
 				.postTeudaProductEdits({
 					ProductId,
@@ -1013,7 +997,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				.subscribe(
 					res => {
 						this.shouldAllowClosingPopup = false;
-						console.log(res);
 						alert('נא לאשר תעודה בסיום העריכה');
 						// this.TotalArray -= Number(Number(productToEdit.TeudaTotalRow).toFixed(2))
 						this.changesToTeudaMade = true;
@@ -1102,7 +1085,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	seeTeuda(TeudaNum, index) {
 		const teudaRemarkProperties = ['TeudaRemark1', 'TeudaRemark2', 'TeudaRemark3', 'TeudaRemark4', 'TeudaRemark5'];
 		this.selectedTeudaToOpenPopup = (this.isAutoluxb2bDashboard ? this.autoluxDisplayArray$.value : this.Teudot)[index];
-		console.log(this.selectedTeudaToOpenPopup);
 		this.LoadingSeeTeuda = true;
 		this._ss.GetTeudotFirst(TeudaNum).subscribe(
 			(res: any) => {
@@ -1121,7 +1103,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 										this.selectedTeudaToOpenPopupRemarks.push(this.TeudotEach[0][key]);
 									}
 								}
-								console.log(this.selectedTeudaToOpenPopupRemarks);
 
 								this.SeeTeudaLoaded = true;
 								this.LoadingSeeTeuda = false;
@@ -1141,7 +1122,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 								this.selectedTeudaToOpenPopupRemarks.push(this.TeudotTableEach[0][key]);
 							}
 						}
-						console.log(this.selectedTeudaToOpenPopupRemarks);
 						this.SeeTeudaLoaded = true;
 						this.LoadingSeeTeuda = false;
 						setTimeout(() => {
@@ -1305,7 +1285,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		combineLatest([mainSearch$, headerFormSearch$])
 			.pipe(takeUntil(this.destroy$))
 			.subscribe(([mainSearch, headerFormSearch]) => {
-				console.log(mainSearch, headerFormSearch);
 				if (this.isAutoluxb2bDashboard) {
 					this.handleAutoluxMainSearch(mainSearch);
 					return;
