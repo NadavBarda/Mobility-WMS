@@ -64,10 +64,19 @@ export class TruckDistributionService {
 	reportAgentDisplay: TruckDistributionAgentSpread = 'wrap';
 	reportShowExtras = [];
 
+	reportsDictionary = {
+		truckLoadingAssignment: false,
+		truckDistributionAssignment: false,
+		truckLoadingPassword: false,
+		truckLoadingExtra4AssignmentManagement: false,
+	};
+
 	taskAssigmentPopupDateChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newDate: string }>();
 	taskAssigmentPopupAgentChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newAgent: string }>();
 
 	init() {
+		if (!this._ss.CustomerInformation) return;
+
 		if (this._ss.CustomerInformation?.LoadingAndDistribution_TaskAssignmentDisplay === '1') {
 			this.reportAgentDisplay = 'multiselect';
 		}
@@ -75,6 +84,13 @@ export class TruckDistributionService {
 		if (this._ss.CustomerInformation?.LoadingAndDistribution_TaskAssignmentExtra && this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra !== '0') {
 			this.reportShowExtras = this._ss.CustomerInformation.this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra.split('_').filter(num => +num < 6);
 		}
+
+		if (!this._ss.CustomerInformation.LoadingAndDistribution_Manager_POD) return;
+		const splitReportsParameters: string[] = this._ss.CustomerInformation.LoadingAndDistribution_Manager_POD.split('_');
+		this.reportsDictionary.truckLoadingPassword = splitReportsParameters.includes('1');
+		this.reportsDictionary.truckLoadingAssignment = splitReportsParameters.includes('2');
+		this.reportsDictionary.truckDistributionAssignment = splitReportsParameters.includes('3');
+		this.reportsDictionary.truckLoadingExtra4AssignmentManagement = splitReportsParameters.includes('4');
 	}
 
 	getAllTruckDistributionTasksForMain(mode: 'assignment' | 'clientsTask' | 'password', onlyAssigned?: string) {

@@ -12,7 +12,6 @@ import {
 	TruckLoadingDisplay,
 	TruckLoadingFinishBody,
 	TruckLoadingMainSQL,
-	TruckLoadingPath,
 	TruckLoadingSubSQL,
 	TruckLoadingTaskDisplayWithAssignment,
 	TruckLoadingUsers,
@@ -83,6 +82,8 @@ export class TruckLoadingService {
 	reportsDictionary = {
 		truckLoadingAssignment: false,
 		truckDistributionAssignment: false,
+		truckLoadingPassword: false,
+		truckLoadingExtra4AssignmentManagement: false,
 	};
 
 	users$ = new BehaviorSubject<TruckLoadingUsers[]>([]);
@@ -151,29 +152,24 @@ export class TruckLoadingService {
 	}
 
 	private handleInitializeCustomerInformationParameters() {
+		if (!this._ss.CustomerInformation) return;
 		this.handleSetupQuantityTypes();
 
-		if (!this._ss.CustomerInformation?.LoadingAndDistribution) return;
+		if (!this._ss.CustomerInformation.LoadingAndDistribution) return;
 		const splitParameters: string[] = this._ss.CustomerInformation.LoadingAndDistribution.split('_');
 		this.cantCheckLoadingTask = splitParameters.includes('1');
 		this.checkAfterScanner = splitParameters.includes('2');
 		this.cantStartDistributionIfLoadingNotDone = splitParameters.includes('3');
 
-		if (!this._ss.CustomerInformation.LoadingAndDistribution_Reports) return;
-		const splitReportsParameters: string[] = this._ss.CustomerInformation.LoadingAndDistribution_Reports.split('_');
-		this.reportsDictionary.truckDistributionAssignment = splitReportsParameters.includes('0');
-		this.reportsDictionary.truckLoadingAssignment = splitReportsParameters.includes('1');
+		if (!this._ss.CustomerInformation.LoadingAndDistribution_Manager_Loading) return;
+		const splitReportsParameters: string[] = this._ss.CustomerInformation.LoadingAndDistribution_Manager_Loading.split('_');
+		this.reportsDictionary.truckLoadingPassword = splitReportsParameters.includes('1');
+		this.reportsDictionary.truckLoadingAssignment = splitReportsParameters.includes('2');
+		this.reportsDictionary.truckDistributionAssignment = splitReportsParameters.includes('3');
+		this.reportsDictionary.truckLoadingExtra4AssignmentManagement = splitReportsParameters.includes('4');
 
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_CanAttachPictures) return;
 		this.howManyPicturesCanAttach = +this._ss.CustomerInformation?.LoadingAndDistribution_CanAttachPictures || 0;
-
-		if (environment.development) {
-			for (const report in this.reportsDictionary) {
-				this.reportsDictionary[report] = true;
-			}
-			this.cantStartDistributionIfLoadingNotDone = true;
-			this.howManyPicturesCanAttach = 3;
-		}
 	}
 
 	handleTruckLoadingInit() {

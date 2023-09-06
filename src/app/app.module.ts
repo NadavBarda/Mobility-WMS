@@ -135,6 +135,8 @@ import { SearchPreferenceComponent } from './components/search-preference/search
 import { KanbanAssignmentComponent } from './components/kanban-assignment/kanban-assignment.component';
 import { KanbanAssignmentPopupComponent } from './components/kanban-assignment/kanban-assignment-popup/kanban-assignment-popup.component';
 import { TaskAssignmentExtraDisplayPipe } from './Pipes/task-assignment-extra-display.pipe';
+import { MobilitydashbordFilterBoxComponent } from './components/mobilitydashbord/mobilitydashbord-filter-box/mobilitydashbord-filter-box.component';
+import { MobilitydashbordTableHeaderComponent } from './components/mobilitydashbord/mobilitydashbord-table-header/mobilitydashbord-table-header.component';
 
 @NgModule({
 	declarations: [
@@ -256,6 +258,8 @@ import { TaskAssignmentExtraDisplayPipe } from './Pipes/task-assignment-extra-di
 		KanbanAssignmentComponent,
 		KanbanAssignmentPopupComponent,
 		TaskAssignmentExtraDisplayPipe,
+		MobilitydashbordFilterBoxComponent,
+  MobilitydashbordTableHeaderComponent,
 	],
 	imports: [
 		BrowserModule,

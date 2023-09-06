@@ -427,23 +427,14 @@
 						class="filter-row"
 						[ngStyle]="{ 'z-index': isTeudaEditPopupOpen || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup || teudaDeletePopupConfirmation ? '99' : '999' }"
 					>
-						<!-- <table
-							*ngIf="!isAutoluxb2bDashboard"
-							style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
-
-						[ngStyle]="{ 'z-index': EditTrueFalse || LoadingSeeTeuda || SeeTeudaLoaded || showLogoutPopup || teudaDeletePopupConfirmation ? '99' : '999' }"> -->
 						<tr>
-							<!-- <th style="background-color: white; width: 150px"><b>סה"כ</b></th> -->
 							<th style="background-color: white; width: 150px"><b>סומנו</b></th>
 							<th style="background-color: white; width: 150px"><b>שורות</b></th>
 							<th style="background-color: white; width: 150px"><b>סינון מתקדם</b></th>
-							<th style="background-color: white; width: 150px"><b>הורד דוח</b></th>
+							<th style="background-color: white; width: 150px" *ngIf="(_device.isWebview$ | async) === false"><b>הורד דוח</b></th>
 						</tr>
 
 						<tr>
-							<!-- <td>
-								<b>{{ TotalArray | number : '1.0-2' : 'en-US' }}</b>
-							</td> -->
 							<td>
 								<b>{{ TotalArrayChecked | number : '1.0-2' : 'en-US' }}</b>
 							</td>
@@ -455,7 +446,7 @@
 									<div class="report-table__button" (click)="showFilterPopup = true"></div>
 								</div>
 							</td>
-							<td>
+							<td *ngIf="(_device.isWebview$ | async) === false">
 								<app-excel-button [hideText]="true" tableQuerySelector=".report-table__table"></app-excel-button>
 							</td>
 						</tr>
@@ -481,28 +472,56 @@
 								>
 									<thead class="report-table__table-head" #thead>
 										<tr>
-											<th class="report-table__table-head-name">תעודה</th>
+											<th class="report-table__table-head-name">
+												<app-mobilitydashbord-table-header title="תעודה" [headerForm]="headerSearchForm"> </app-mobilitydashbord-table-header>
+											</th>
 											<th
 												class="report-table__table-head-quantity"
 												*ngIf="((_ss.CustomerInformation.EditTeuda === '1' && !isB2BPage) || (_ss.CustomerInformation.EditTeuda === '2' && isB2BPage)) && Admin === 'true'"
 											>
 												ערוך תעודה
 											</th>
-											<th class="report-table__table-head-code">שם לקוח</th>
-											<th class="report-table__table-head-code" *ngIf="hasClientIdColumn">קוד לקוח</th>
-											<th class="report-table__table-head-quantity">סוכן</th>
+											<th class="report-table__table-head-code">
+												<app-mobilitydashbord-table-header title="שם לקוח" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
+											<th class="report-table__table-head-code" *ngIf="hasClientIdColumn">
+												<app-mobilitydashbord-table-header title="קוד לקוח" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
+											<th class="report-table__table-head-quantity">
+												<app-mobilitydashbord-table-header title="סוכן" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
 											<th class="report-table__table-head-quantity">סכום</th>
 											<th class="report-table__table-head-quantity" *ngIf="hasTeudaProfitColumn">רווחיות תעודה</th>
-											<th class="report-table__table-head-quantity">תאריך</th>
-											<th class="report-table__table-head-quantity">שעה</th>
-											<th class="report-table__table-head-quantity" *ngIf="hasTeudaSupplyDateColumn">ת.אספקה</th>
+											<th class="report-table__table-head-quantity">
+												<app-mobilitydashbord-table-header title="תאריך" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
+											<th class="report-table__table-head-quantity">
+												<!-- <app-mobilitydashbord-table-header title=""  [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header> -->
+												שעה
+											</th>
+											<th class="report-table__table-head-quantity" *ngIf="hasTeudaSupplyDateColumn">
+												ת.אספקה
+												<!-- <app-mobilitydashbord-table-header title="ת.אספקה" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header> -->
+											</th>
 											<th class="report-table__table-head-quantity">שורות</th>
-											<th class="report-table__table-head-quantity">סוג תעודה</th>
-											<th class="report-table__table-head-quantity">סטטוס</th>
-											<th class="report-table__table-head-quantity" *ngIf="hasTeudaDeliveryCityColumn">עיר</th>
-											<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys">חברה</th>
-											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'">משאית</th>
-											<th class="report-table__table-head-quantity ERP">ERP סטטוס</th>
+											<th class="report-table__table-head-quantity">
+												<app-mobilitydashbord-table-header title="סוג תעודה" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
+											<th class="report-table__table-head-quantity">
+												<app-mobilitydashbord-table-header title="סטטוס" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
+											<th class="report-table__table-head-quantity" *ngIf="hasTeudaDeliveryCityColumn">
+												<app-mobilitydashbord-table-header title="עיר" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
+											<th class="report-table__table-head-quantity" *ngIf="HasMultipleCompanys">
+												<app-mobilitydashbord-table-header title="חברה" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
+											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1'">
+												<app-mobilitydashbord-table-header title="משאית" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
+											<th class="report-table__table-head-quantity ERP">
+												<app-mobilitydashbord-table-header title="ERP סטטוס" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+											</th>
 											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1' && Admin === 'true'"><button (click)="ChooseTruckPopAll = true">בחר משאית</button></th>
 											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1'"><button (click)="checkAllOrders()">סמן</button></th>
 											<th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.PrintOrder === '1'">הדפס</th>
@@ -600,12 +619,9 @@
 									</thead>
 									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(94vh - ' + tableHeight + ')' }">
 										<tr *ngFor="let t of autoluxDisplayArray$ | async; let index = index">
-											<!-- [ngStyle]="{ 'box-shadow': t.TeudaStatus === 2 || t.TeudaStatus === 4 || t.TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"> -->
 											<td class="report-table__table-body-name-clickable">{{ t.CARNUM }}</td>
 											<td class="report-table__table-body-name-clickable">{{ t.LEASINGORDER }}</td>
 											<td class="report-table__table-body-name-clickable">{{ t.CONFIRMNUM }}</td>
-											<!-- <td class="report-table__table-body-name-clickable"
-											(click)="seeTeuda(t.ORDNAME, index); document.body.classList.add('no-scroll')"> {{ t.ORDNAME }} </td> -->
 											<td class="report-table__table-body-name">{{ t.MIKUM }}</td>
 											<td class="report-table__table-body-name clickable">{{ t.CREATEDATE.split('T')[0].split('-').reverse().join('-') }}</td>
 											<td class="report-table__table-body-quantity">{{ t.ORDSTATUSDES }}</td>
@@ -613,33 +629,6 @@
 									</tbody>
 								</table>
 							</ng-template>
-							<!-- <ng-template #autoluxTableBlock>
-								<table class="report-table__table"
-								style="min-width:900px"
-								[ngStyle]="{ height: 'calc(98vh - ' + (windowWidth > 768 ? 134 : 126) + 'px)' }"
-								 cellspacing="0">
-									<thead class="report-table__table-head" style=" padding-left: 8px;">
-										<tr>
-											<th class="report-table__table-head-name" style="width: 100px">מס רכב</th>
-											<th class="report-table__table-head-code" style="width: 100px">הזמנת לקוח</th>
-											<th class="report-table__table-head-code" style="width: 100px">מס אישור</th>
-											<th class="report-table__table-head-quantity" style="width: 500px">מיקום הרכבה</th>
-											<th class="report-table__table-head-quantity" style="width: 100px">תאריך</th>
-											<th class="report-table__table-head-quantity" style="width: 100px">סטטוס</th>
-										</tr>
-									</thead>
-									<tbody class="report-table__table-body"  [ngStyle]="{ height: 'calc(94vh - ' + (windowWidth > 768 ? 134 : 126) + 'px)' }">
-										<tr *ngFor="let t of autoluxDisplayArray$ | async; let index = index">
-											<td class="report-table__table-body-name">{{ t.CARNUM }}</td>
-											<td class="report-table__table-body-name">{{ t.LEASINGORDER }}</td>
-											<td class="report-table__table-body-name">{{ t.CONFIRMNUM }}</td>
-											<td class="report-table__table-body-name" style="width: 500px">{{ t.MIKUM }}</td>
-											<td class="report-table__table-body-name">{{ t.CREATEDATE.split('T')[0].split('-').reverse().join('-') }}</td>
-											<td class="report-table__table-body-quantity">{{ t.ORDSTATUSDES }}</td>
-										</tr>
-									</tbody>
-								</table>
-							</ng-template> -->
 						</b>
 					</div>
 				</div>
@@ -699,14 +688,6 @@
 				>
 					אישור
 				</button>
-				<!-- <button
-          class="product-detail-add__popup-button"
-          style="background-color: #38D88B;margin: auto;height: 30px;width: 60px;"
-          *ngIf="ShowConformButtonTruck === false"
-
-        >
-        אישור
-        </button> -->
 
 				<button class="product-detail-add__popup-button" (click)="ChooseTruckClose()" style="background-color: red; margin: auto; float: right; height: 30px; width: 60px">חזור</button>
 			</div>
@@ -747,14 +728,6 @@
 				>
 					אישור
 				</button>
-				<!-- <button
-                   class="product-detail-add__popup-button"
-                   style="background-color: #38D88B;margin: auto;height: 30px;width: 60px;"
-                   *ngIf="ShowConformButtonTruckAll === false"
-
-                 >
-                 אישור
-                 </button> -->
 
 				<button class="product-detail-add__popup-button" (click)="ChooseTruckCloseAll()" style="background-color: red; margin: auto; float: right; height: 30px; width: 60px">חזור</button>
 			</div>
@@ -796,49 +769,13 @@
 							</label>
 						</div>
 					</div>
-					<div class="report-table-popup__box">
-						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-							<span class="report-table-popup__content-title">סוג תעודה</span>
-						</div>
-						<div style="float: right; height: 75px">
-							<form [formGroup]="form" style="width: 150px">
-								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
-									<mat-select formControlName="DocType" multiple>
-										<mat-option *ngFor="let d of DocArr" value="{{ d }}">{{ d }}</mat-option>
-									</mat-select>
-								</mat-form-field>
-							</form>
-						</div>
-					</div>
-
-					<div class="report-table-popup__box">
-						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-							<span class="report-table-popup__content-title"> סוכנים</span>
-						</div>
-						<div style="float: right; height: 75px">
-							<form [formGroup]="form" style="width: 150px">
-								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
-									<mat-select formControlName="Agent" multiple>
-										<mat-option *ngFor="let a of AgentArray" [value]="a">{{ a }}</mat-option>
-									</mat-select>
-								</mat-form-field>
-							</form>
-						</div>
-					</div>
-					<div class="report-table-popup__box">
-						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-							<span class="report-table-popup__content-title">סטטוס</span>
-						</div>
-						<div style="float: right; height: 75px">
-							<form [formGroup]="form" style="width: 150px">
-								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
-									<mat-select formControlName="Status" multiple>
-										<mat-option *ngFor="let s of statusArray" [value]="s">{{ s }}</mat-option>
-									</mat-select>
-								</mat-form-field>
-							</form>
-						</div>
-					</div>
+					<app-mobilitydashbord-filter-box
+						*ngFor="let filter of filters"
+						[form]="form"
+						[title]="filter.title"
+						[controlValues]="filter.controlValues"
+						[formControlNameFilter]="filter.formControlName"
+					></app-mobilitydashbord-filter-box>
 				</div>
 				<div class="report-table-popup__button-wrapper">
 					<button class="report-table-popup__button" [attr.disabled]="dateInvalid ? true : null" [ngClass]="{ darken: dateInvalid }" (click)="handleAdvancedSearch()">הצג תוצאות</button>
