@@ -345,7 +345,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				if (this._truckLoading.cantStartDistributionIfLoadingNotDone) {
 					await this.updateTruckLoadingTasks();
 
-					if (this.allTruckLoadingTeudot.length) {
+					if (this.allTruckLoadingTeudot.filter(task => task.LoadingStatus !== '1').length) {
 						alert('אין אפשרות להתחיל הפצה לפני סיום כל משימות העמסה. הנך מועבר כעת.');
 						this._router.navigate(['truck-loading', 'clients'], { replaceUrl: true });
 					}
@@ -493,7 +493,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
-			if (this._truckLoading.isTruckLoadingManager) {
+			if (this.isOnlyForPassword) {
 				this._truckLoading
 					.getAllTruckLoadingTasksForMain('password')
 					.pipe(takeUntil(this.destroy$))

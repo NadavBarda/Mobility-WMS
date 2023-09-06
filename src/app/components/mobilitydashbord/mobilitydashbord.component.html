@@ -472,15 +472,22 @@
 								>
 									<thead class="report-table__table-head" #thead>
 										<tr>
-											<th class="report-table__table-head-name">תעודה</th>
+											<th class="report-table__table-head-name">
+												<app-mobilitydashbord-table-header title="תעודה" [isDesktop]="isDesktop" controlName="poo"></app-mobilitydashbord-table-header>
+											</th>
 											<th
 												class="report-table__table-head-quantity"
 												*ngIf="((_ss.CustomerInformation.EditTeuda === '1' && !isB2BPage) || (_ss.CustomerInformation.EditTeuda === '2' && isB2BPage)) && Admin === 'true'"
 											>
 												ערוך תעודה
 											</th>
-											<th class="report-table__table-head-code">שם לקוח</th>
-											<th class="report-table__table-head-code" *ngIf="hasClientIdColumn">קוד לקוח</th>
+											<th class="report-table__table-head-code">
+												<app-mobilitydashbord-table-header title="שם לקוח" [isDesktop]="isDesktop" controlName="poo"></app-mobilitydashbord-table-header>
+											</th>
+											<th class="report-table__table-head-code" *ngIf="hasClientIdColumn">
+												<input type="text" placeholder="קוד לקוח" *ngIf="isDesktop" style="width: 100%; text-align: center" />
+												<ng-template #headerTitle2>קוד לקוח</ng-template>
+											</th>
 											<th class="report-table__table-head-quantity">סוכן</th>
 											<th class="report-table__table-head-quantity">סכום</th>
 											<th class="report-table__table-head-quantity" *ngIf="hasTeudaProfitColumn">רווחיות תעודה</th>

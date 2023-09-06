@@ -62,7 +62,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	showLogoutPopup = false;
 
 	today = new Date();
-	windowWidth: number;
+	windowWidth = innerWidth;
 	movingOffset = { x: 0, y: 0 };
 	document = document;
 	history = history;
@@ -113,6 +113,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	shouldMapShow = false;
 
 	isFullscreen = false;
+
+	isDesktop = this.windowWidth > 1099;
 
 	filters = [
 		{ title: 'סוכנים', formControlName: 'Agent', controlValues: [] },
@@ -195,7 +197,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			Status: [null],
 		});
 
-		this.windowWidth = window.innerWidth;
+
 
 		// TODO - check if this is needed, window width is changed only in development
 		fromEvent(window, 'resize')
@@ -532,10 +534,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	getB2BInstead() {
 		this._ss.getB2BDashboard().subscribe({
 			next: (res: any) => {
-				if (this._ss.CustomerInformation?.OrderByInDashboard == '1') {
-					this.Teudot = this.teudotOriginalResponse = res.recordset;
-				} else {
-					this.Teudot = this.teudotOriginalResponse = res.recordset.sort((a, b) => {
+				//Dont respect query order in index.js
+				if (this._ss.CustomerInformation?.OrderByInDashboard !== '1') {
+					res.recordset.sort((a, b) => {
 						if (a.TeudaDate > b.TeudaDate) {
 							return -1;
 						}
@@ -545,6 +546,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 						return 0;
 					});
 				}
+
+				this.Teudot = this.teudotOriginalResponse = res.recordset;
 
 				const companiesSet = new Set();
 				const doctypesSet = new Set<string>();
