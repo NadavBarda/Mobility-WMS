@@ -78,6 +78,7 @@ import { CantExitTruckOrLikutGuard } from './Guards/cant-exit-truck-or-likut.gua
 import { DynamicReportComponent } from './components/dynamic-report/dynamic-report.component';
 import { PlannedVsUnplannedComponent } from './components/planned-vs-unplanned/planned-vs-unplanned.component';
 import { KanbanAssignmentComponent } from './components/kanban-assignment/kanban-assignment.component';
+import { MapDistributionComponent } from './components/map-distribution/map-distribution.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -291,6 +292,10 @@ const routes: Routes = [
 			{
 				path: 'assign-users-tasks',
 				component: KanbanAssignmentComponent,
+			},
+			{
+				path: 'distribution-map',
+				component: MapDistributionComponent,
 			},
 		],
 	},

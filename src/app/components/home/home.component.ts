@@ -111,7 +111,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	async ngOnInit() {
 		this.setupClickTracker();
 		this._b2b.refreshAdmin();
-		this._truckDistribution.init();
 		if (localStorage.getItem('Admin') !== null) {
 			this.Admin = localStorage.getItem('Admin') as AdminTypes;
 		}
@@ -135,12 +134,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this._likut.handleLikutInit();
-
-		this._truckLoading.resetTruckLoadingState();
-		this._truckLoading.handleTruckLoadingInit();
-
-		this._receipts.refreshReceiptsParameters();
+		this.refreshServicesParameters();
 
 		console.log({ custInfo: this._ss.CustomerInformation });
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -694,7 +688,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 					this._ss.CustomerInformation = this._ss.CustomerInformation[0];
 					localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
 
-					this.populateHideReportBlockedPaths();
+					this.refreshServicesParameters();
 					// console.log(res.recordset[0]);
 					console.log(this._ss.CustomerInformation);
 				}
@@ -851,6 +845,17 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			this._router.navigate(['likut', 'manage-not-fulfilled']);
 			return;
 		}
+	}
+
+	refreshServicesParameters() {
+		this.populateHideReportBlockedPaths();
+		this._truckDistribution.init();
+		this._likut.handleLikutInit();
+
+		this._truckLoading.resetTruckLoadingState();
+		this._truckLoading.handleTruckLoadingInit();
+
+		this._receipts.refreshReceiptsParameters();
 	}
 
 	// downloadImage(src,filename){

@@ -119,6 +119,10 @@ export class UtilService {
 	reloadPage() {
 		location.reload();
 	}
+
+	navigateBack() {
+		history.back();
+	}
 }
 
 export type ExcelObject = { data: any[]; headers?: string[]; filename: string; extension: 'csv' | 'xlsx' };

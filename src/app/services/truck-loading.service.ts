@@ -84,6 +84,7 @@ export class TruckLoadingService {
 		truckDistributionAssignment: false,
 		truckLoadingPassword: false,
 		truckLoadingExtra4AssignmentManagement: false,
+		truckDistributionMap: false,
 	};
 
 	users$ = new BehaviorSubject<TruckLoadingUsers[]>([]);

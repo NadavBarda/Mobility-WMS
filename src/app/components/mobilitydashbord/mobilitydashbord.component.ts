@@ -9,7 +9,7 @@ import { BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, fro
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { environment } from 'src/environments/environment';
 import { TextService } from 'src/app/services/text.service';
-import { MarkerInfo } from 'src/app/services/marker.service';
+import { MarkerInfo, TeudaMarkerPopupData } from 'src/app/services/marker.service';
 import { UtilService } from 'src/app/services/util.service';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 
@@ -342,7 +342,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					}
 				}
 
-				const coordinatesArray: MarkerInfo[] = [];
+				const coordinatesArray: MarkerInfo<TeudaMarkerPopupData>[] = [];
 				const companiesSet = new Set();
 				const doctypesSet = new Set<string>();
 				const agentsSet = new Set<string>();
@@ -860,7 +860,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this.supplyDateOriginal = this.ProductsToEdit[0].TeudaSupplyDateOriginal;
 		const createDate = (this.teudaCreateDate = new Date(new Date(this.ProductsToEdit[0].TeudaCreateDate).setHours(0)));
 
-
 		function dateValidator(c: AbstractControl): { [key: string]: boolean } | null {
 			const twoYearsFromToday = new Date(new Date().valueOf() + 1000 * 60 * 60 * 24 * 730);
 			if (c.pristine) {
@@ -1233,7 +1232,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this.isFullscreen = newValue;
 	}
 
-	translateTeudaToCoordinates(teuda: any, coordinates: MarkerInfo[]) {
+	translateTeudaToCoordinates(teuda: any, coordinates: MarkerInfo<TeudaMarkerPopupData>[]) {
 		if (teuda.Longitude && teuda.Latitude && teuda.Longitude !== '0' && teuda.Latitude !== '0') {
 			coordinates.push({
 				longitude: teuda.Longitude,
@@ -1282,6 +1281,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		// 	this.headerSearchForm.enable();
 		// });
 
+		const headerForm = this.headerSearchForm;
+
 		combineLatest([mainSearch$, headerFormSearch$])
 			.pipe(takeUntil(this.destroy$))
 			.subscribe(([mainSearch, headerFormSearch]) => {
@@ -1309,7 +1310,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 						const searchValue = headerFormSearch[key];
 						if (!searchValue) continue;
 
-						arr = this.handleSearchOneColumn(searchValue, key, arr);
+						arr = this.handleSearchOneColumn(searchValue, key as keyof typeof headerForm.controls, arr);
 					}
 
 					this.Teudot = arr;
@@ -1432,7 +1433,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleSearchOneColumn(searchValue: string, columnName: string, arrayToFilter: any[]) {
+	handleSearchOneColumn(searchValue: string, columnName: keyof typeof this.headerSearchForm.controls, arrayToFilter: any[]) {
 		const splitValue = searchValue.split(' ');
 		const resultArr = [];
 
@@ -1441,17 +1442,22 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 			let teudaValue = arrayToFilter[i][columnName];
 
-			if (columnName === 'clientid') {
+			if (columnName === 'clientID') {
 				teudaValue = arrayToFilter[i][this.clientIdKey];
 			}
 
-			if (!teudaValue) continue;
+			if (teudaValue == null || teudaValue === '') {
+				if (columnName !== 'TeudaNewNum') continue;
+
+				teudaValue = teudaValue.length < 1 ? arrayToFilter[i]['TeudaNum'] : teudaValue;
+				if (teudaValue == null || teudaValue === '') continue;
+			}
 
 			if (columnName === 'TeudaDate') {
 				teudaValue = teudaValue.slice(0, 10);
 			}
 
-			const teudaValueWithoutSpaces = teudaValue.replace(/\s/g, '').toLowerCase(),
+			const teudaValueWithoutSpaces = String(teudaValue).replace(/\s/g, '').toLowerCase(),
 				allStrings = typeof teudaValueWithoutSpaces === 'string';
 
 			// V8 optimizes this if statement, maybe
