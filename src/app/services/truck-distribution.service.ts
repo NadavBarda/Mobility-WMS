@@ -69,6 +69,7 @@ export class TruckDistributionService {
 		truckDistributionAssignment: false,
 		truckLoadingPassword: false,
 		truckLoadingExtra4AssignmentManagement: false,
+		truckDistributionMap: false,
 	};
 
 	taskAssigmentPopupDateChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newDate: string }>();
@@ -91,6 +92,7 @@ export class TruckDistributionService {
 		this.reportsDictionary.truckLoadingAssignment = splitReportsParameters.includes('2');
 		this.reportsDictionary.truckDistributionAssignment = splitReportsParameters.includes('3');
 		this.reportsDictionary.truckLoadingExtra4AssignmentManagement = splitReportsParameters.includes('4');
+		this.reportsDictionary.truckDistributionMap = splitReportsParameters.includes('5');
 	}
 
 	getAllTruckDistributionTasksForMain(mode: 'assignment' | 'clientsTask' | 'password', onlyAssigned?: string) {

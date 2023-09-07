@@ -210,9 +210,21 @@
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport3 }}</div>
 							</div>
-							<div class="menu__item no-margin" (click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'password' })">
+							<div
+								class="menu__item no-margin"
+								*ngIf="_truckLoading.reportsDictionary.truckLoadingPassword"
+								(click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'password' })"
+							>
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.generatePassword }}</div>
+							</div>
+							<div
+								class="menu__item no-margin"
+								*ngIf="_truckLoading.reportsDictionary.truckDistributionMap"
+								(click)="handleTruckOrLikutNavigation({ mode: 'truck-distribution', route: 'distribution-map' })"
+							>
+								<img src="/assets/images/reports.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReportMapDistribution }}</div>
 							</div>
 						</ng-container>
 						<ng-container *ngIf="_truckLoading.isTruckDistributionManager">
@@ -243,6 +255,14 @@
 							<div class="menu__item no-margin" (click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'password' })">
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.generatePassword }}</div>
+							</div>
+							<div
+								class="menu__item no-margin"
+								*ngIf="_truckDistribution.reportsDictionary.truckDistributionMap"
+								(click)="handleTruckOrLikutNavigation({ mode: 'truck-distribution', route: 'distribution-map' })"
+							>
+								<img src="/assets/images/reports.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReportMapDistribution }}</div>
 							</div>
 						</ng-container>
 						<div class="menu__item no-margin" *ngIf="_truckLoading.canStartLoading" (click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'clients' })">

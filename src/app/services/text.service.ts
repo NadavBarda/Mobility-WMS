@@ -40,6 +40,7 @@ export class TextService {
 		taskAssignmentReport: 'שיוך ליקוטים',
 		taskAssignmentReport2: 'ניהול משימות הפצה',
 		taskAssignmentReport3: 'ניהול משימות העמסה',
+		taskAssignmentReportMapDistribution: 'מפת הפצות',
 		generatePassword: 'הפק סיסמה',
 		passwordPrompt: 'חלק מהפריטים לא סומנו. אנא סמן את כולם, או לחילופין, הכנס סיסמה כדי להתקדם.',
 		wrongPassword: 'סיסמה שגויה',

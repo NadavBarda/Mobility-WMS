@@ -1,0 +1,48 @@
+<div class="product-detail-popup popup__content">
+	<!-- <div class="popup__close" (click)="handleClosePopup()" style="width: 30px; height: 30px; background-color: black"></div> -->
+	<div class="product-detail__wrapper" *ngIf="!loadingMainQuery; else elseBlock">
+		<h3 style="text-align: center">אנא בחר תקופה להציג</h3>
+
+		<form [formGroup]="form" dir="rtl" (ngSubmit)="handleFormSubmit()" class="flex flex-column gap">
+			<mat-form-field color="primary">
+				<mat-label>תקופה</mat-label>
+				<mat-error *ngIf="form.controls.from.invalid">תאריך אינו תקין</mat-error>
+				<mat-date-range-input [rangePicker]="picker" [min]="dates.min" [max]="dates.max" (click)="picker.open()">
+					<input matStartDate readonly="true" formControlName="from" />
+					<input matEndDate readonly="true" formControlName="to" />
+				</mat-date-range-input>
+				<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+				<mat-date-range-picker #picker></mat-date-range-picker>
+			</mat-form-field>
+
+			<div class="flex justify-evenly">
+				<button mat-raised-button type="button" (click)="changeDateValue('month')">חודש</button>
+				<button mat-raised-button type="button" (click)="changeDateValue('year')">שנה</button>
+			</div>
+
+			<div class="report-table-popup__box">
+				<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border" *ngIf="!loadingAgents; else loadingAgentsBlock">
+					<form [formGroup]="form" style="width: 100%">
+						<mat-form-field color="primary" appearance="fill" dir="rtl" style="width: 100%">
+							<mat-label>סוכנים</mat-label>
+							<mat-select formControlName="Agent" multiple>
+								<mat-option *ngFor="let a of agents" [value]="a.AgentID">{{ a.AgentID + ' - ' + a.UserName }}</mat-option>
+							</mat-select>
+						</mat-form-field>
+					</form>
+				</div>
+				<ng-template #loadingAgentsBlock>
+					<ngx-skeleton-loader count="1" appearance="line"></ngx-skeleton-loader>
+				</ng-template>
+			</div>
+
+			<button mat-raised-button color="primary" [disabled]="form.controls.to.invalid || loadingAgents">בחר</button>
+		</form>
+	</div>
+	<ng-template #elseBlock>
+		<div class="product-detail__wrapper flex flex-column justify-align-center rtl">
+			<h2>טוען, אנא המתינו...</h2>
+			<mat-spinner diameter="50" color="primary"></mat-spinner>
+		</div>
+	</ng-template>
+</div>

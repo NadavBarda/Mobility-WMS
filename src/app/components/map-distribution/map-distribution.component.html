@@ -1,0 +1,33 @@
+<div class="main-wrapper">
+	<div class="main-content">
+		<!-- global markup for header -->
+		<header class="header">
+			<div class="content">
+				<div class="header__block row">
+					<div class="header__arrow col image" (click)="_util.navigateBack()">
+						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
+					</div>
+					<div class="header__title col">{{ _text.store.taskAssignmentReportMapDistribution }}</div>
+
+					<div class="header__burger col image" (click)="_util.reloadPage()" style="text-decoration: underline">
+						<b> איפוס </b>
+					</div>
+				</div>
+			</div>
+			<!-- <div class="report-table__row">
+				<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
+					<form [formGroup]="form">
+						<input class="header__search-input" type="text" placeholder="חפש" formControlName="Search" id="search-Input" style="text-align: center; direction: rtl" />
+					</form>
+					<button class="header__clear-icon" (click)="SearchClear()"></button>
+				</div>
+			</div> -->
+
+			<!-- <h2 style="text-align: center" *ngIf="LoadingBack === true">טוען אנא המתן</h2> -->
+		</header>
+
+		<div class="map-wrapper fullscreen" style="height: 100vh">
+			<app-map *ngIf="shouldMapShow$ | async" [coordinatesDistribution]="coordinates$ | async"></app-map>
+		</div>
+	</div>
+</div>

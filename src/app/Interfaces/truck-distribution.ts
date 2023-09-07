@@ -148,7 +148,7 @@ export type TruckDistributionTaskDisplayWithAssignment = TruckDistributionTaskDi
 	totalLines: number;
 };
 
-export const TRUCK_DISTRIBUTION_ROUTES = ['clients', 'password', 'tasks', 'finish', 'manage-assignment', 'assign-users-tasks'] as const;
+export const TRUCK_DISTRIBUTION_ROUTES = ['clients', 'password', 'tasks', 'finish', 'manage-assignment', 'assign-users-tasks', 'distribution-map'] as const;
 
 export type TruckDistributionNavigation = {
 	mode: TruckDistributionPath;

@@ -72,6 +72,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
+		console.clear();
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -95,49 +96,9 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			if (docTypes) {
 				this.docTypes = JSON.parse(decompress(docTypes));
 			}
-
-			console.log(this.docTypes);
 		}
 
-		let method: Methods = 'GetAllOrdersOneAgent';
-
-		if (this.isBrands) {
-			method = this.isBrandsAdmin ? 'handleGetBrandTableAdmin' : 'handleGetBrandTable';
-			this.title = 'ביצועים מותגים';
-		}
-
-		if (this.isB2BOnly) {
-			method = 'getB2BOnlyOrders';
-			this.title = 'ביצועים תעודות B2B';
-		}
-
-		if (this.isB2B) {
-			method = 'getB2BOrders';
-			this.title = 'ביצועים תעודות B2B';
-			this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
-		}
-
-		if (this.isReclamations) {
-			method = 'handleGetAllReclamationOrders';
-			this.title = 'תעודות רקלמציה';
-		}
-
-		this._ss[method]().subscribe((res: any) => {
-			if (!res.recordset) {
-				alert('ישנה תקלת תקשורת, נסה שנית מאוחר יותר');
-				return;
-			}
-
-			this.AllOrdersBitzoimPerAgentSave = this.AllOrdersBitzoimPerAgent = res.recordset;
-
-			const datesSet: Set<string> = new Set(this.AllOrdersBitzoimPerAgent.map(perAgent => perAgent.TeudaDate.slice(0, 10)));
-
-			this.datesFilter = [...datesSet];
-
-			if (!this.isReclamations && !this.isBrands) {
-				this.handleMatchDoctypes();
-			}
-		});
+		this.resolveTitleAndInitialDatabaseCall();
 
 		window.scrollTo(0, 0);
 
@@ -159,7 +120,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
-		this.document.body.classList.remove('no-scroll');
+		document.body.classList.remove('no-scroll');
 	}
 
 	public BackToDohotBizoim() {
@@ -464,7 +425,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		this.AllOrdersBitzoimPerAgentSave.sort((a, b) => new Date(a.TeudaDate).getTime() > new Date(b.TeudaDate).getTime());
+		this.AllOrdersBitzoimPerAgentSave.sort((a, b) => new Date(b.TeudaDate).getTime() - new Date(a.TeudaDate).getTime());
 
 		this.docTypes = Array.from(doctypeSet).map(type => {
 			const doc = this.docTypes.find(docType => docType.DocType === type);
@@ -478,19 +439,60 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			acc[docType.DocType] = docType.DocName;
 			return acc;
 		}, this.docTypeHash);
+	}
 
-		// this.docTypesControl.valueChanges.pipe(debounceTime(150), distinctUntilChanged(), takeUntil(this.destroy$)).subscribe(val => {
-		// 	if (val && val.length) {
-		// 		this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(order => {
-		// 			return val.find(docType => docType.DocType === order.TeudaType);
-		// 		});
-		// 	} else {
-		// 		this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
-		// 	}
+	resolveTitleAndInitialDatabaseCall() {
+		const callbackObject = {
+			next: (res: any) => {
+				if (!res.recordset) {
+					alert('ישנה תקלת תקשורת, נסה שנית מאוחר יותר');
+					return;
+				}
 
-		// 	this.form.controls['from'].reset()
-		// 	this.form.controls['to'].reset()
+				this.AllOrdersBitzoimPerAgentSave = this.AllOrdersBitzoimPerAgent = res.recordset;
 
-		// });
+				const datesSet: Set<string> = new Set(this.AllOrdersBitzoimPerAgent.map(perAgent => perAgent.TeudaDate.slice(0, 10)));
+
+				this.datesFilter = [...datesSet];
+
+				if (!this.isReclamations && !this.isBrands) {
+					this.handleMatchDoctypes();
+				}
+			},
+			error: () => {
+				alert('ישנה תקלת תקשורת, נסה שנית מאוחר יותר');
+				history.back();
+				return;
+			},
+		};
+
+		if (this.isBrands) {
+			this.title = 'ביצועים מותגים';
+
+			(this.isBrandsAdmin ? this._ss.handleGetBrandAdminTable() : this._ss.handleGetBrandTable()).pipe(takeUntil(this.destroy$)).subscribe(callbackObject);
+			return;
+		}
+
+		if (this.isB2BOnly) {
+			this.title = 'ביצועים תעודות B2B';
+			this._ss.getB2BOnlyOrders().pipe(takeUntil(this.destroy$)).subscribe(callbackObject);
+			return;
+		}
+
+		if (this.isB2B) {
+			this.title = 'ביצועים תעודות B2B';
+			this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
+			this._ss.getB2BOrders().pipe(takeUntil(this.destroy$)).subscribe(callbackObject);
+			return;
+		}
+
+		if (this.isReclamations) {
+			this.title = 'תעודות רקלמציה';
+			this._ss.handleGetAllReclamationOrders().pipe(takeUntil(this.destroy$)).subscribe(callbackObject);
+			return;
+		}
+
+		this.title = 'ביצועים תעודות';
+		this._ss.GetAllOrdersOneAgent().pipe(takeUntil(this.destroy$)).subscribe(callbackObject);
 	}
 }

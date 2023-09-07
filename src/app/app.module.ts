@@ -137,6 +137,8 @@ import { KanbanAssignmentPopupComponent } from './components/kanban-assignment/k
 import { TaskAssignmentExtraDisplayPipe } from './Pipes/task-assignment-extra-display.pipe';
 import { MobilitydashbordFilterBoxComponent } from './components/mobilitydashbord/mobilitydashbord-filter-box/mobilitydashbord-filter-box.component';
 import { MobilitydashbordTableHeaderComponent } from './components/mobilitydashbord/mobilitydashbord-table-header/mobilitydashbord-table-header.component';
+import { MapDistributionComponent } from './components/map-distribution/map-distribution.component';
+import { MapDistributionPopupComponent } from './components/map-distribution/map-distribution-popup/map-distribution-popup.component';
 
 @NgModule({
 	declarations: [
@@ -260,6 +262,8 @@ import { MobilitydashbordTableHeaderComponent } from './components/mobilitydashb
 		TaskAssignmentExtraDisplayPipe,
 		MobilitydashbordFilterBoxComponent,
   MobilitydashbordTableHeaderComponent,
+  MapDistributionComponent,
+  MapDistributionPopupComponent,
 	],
 	imports: [
 		BrowserModule,
