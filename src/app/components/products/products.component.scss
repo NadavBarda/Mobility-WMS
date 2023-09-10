@@ -182,12 +182,26 @@
 					//padding: 0 30px;
 				}
 
+				&-info{
+					&-count{
+						&-image{
+							height:300px;
+
+							&.IsMainProduct{
+								height:430px;
+							}
+						}
+					}
+				}
+
 				&-title {
 					padding: 0 15px;
 				}
 			}
 		}
 	}
+
+	// order-product__item-info-count-image image IsMainProduct
 	/* end style for big type of product */
 
 	/* style for small type of product */
@@ -1822,6 +1836,27 @@
 
 		// styles for big item
 		&_big {
+
+				.order-product {
+					&__item {
+
+
+						&-info{
+							&-count{
+								&-image{
+									height:300px;
+
+									&.IsMainProduct{
+										height:360px;
+									}
+								}
+							}
+						}
+
+
+					}
+				}
+
 			.order-product__item {
 				height: 507px;
 

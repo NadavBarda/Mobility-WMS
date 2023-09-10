@@ -1648,7 +1648,8 @@
 								*ngIf="SeeImages === 0"
 								class="order-product__item-info-count-image image"
 								(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
-								style="height: 300px; max-width: 90%; margin: auto; display: flex; justify-content: center"
+								style="max-width: 95vw; margin: auto; display: flex; justify-content: center"
+								[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
 							>
 								<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" appFallbackSrc alt="photo" crossorigin style="margin: auto" />
 							</div>
@@ -1657,14 +1658,15 @@
 								*ngIf="SeeImages === 1"
 								class="order-product__item-info-count-image image"
 								(click)="MoveToProductCard(product, 0)"
-								style="height: 300px; max-width: 245px; margin: auto; display: flex; justify-content: center"
+								[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
+								style="max-width: 245px; margin: auto; display: flex; justify-content: center"
 							>
 								<img src="/assets/images/logo.svg" class="ItemPic" appFallbackSrc crossorigin alt="photo" style="margin: auto" />
 							</div>
 
 							<div
 								*ngIf="_ss.CustomerInformation.CustNotes1 === '1' && SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'"
-								style="width: 99%; margin: auto; text-align: center"
+								style="max-width: 95vw; margin: auto; text-align: center"
 							>
 								{{ product.RE }}
 							</div>
@@ -1974,7 +1976,8 @@
 								*ngIf="SeeImages === 0"
 								class="order-product__item-info-count-image image"
 								(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
-								style="height: 300px; max-width: 245px; margin: auto; display: flex; justify-content: center"
+								style="max-width: 80vw; margin: auto; display: flex; justify-content: center"
+								[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
 							>
 								<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
 							</div>
@@ -1984,6 +1987,7 @@
 								class="order-product__item-info-count-image image"
 								(click)="MoveToProductCard(product, 0)"
 								style="height: 300px; max-width: 245px; margin: auto; display: flex; justify-content: center"
+								[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
 							>
 								<img src="/assets/images/logo.svg" class="ItemPic" appFallbackSrc crossorigin alt="photo" style="margin: auto" />
 							</div>
@@ -5107,6 +5111,9 @@
 						</div>
 					</div>
 					<div class="flex justify-evenly">
+						<div>
+							<span>כמות סה"כ: </span> <span>({{ concentratedPoductsTotalQuantity$ | async }})</span>
+						</div>
 						<div
 							class="order-product__item-block order-product__item-block_center gap"
 							style="transform: none; min-width: 13vw"

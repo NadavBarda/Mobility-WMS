@@ -119,7 +119,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V641.4';
+	VersionNumber = 'V641.5';
 
 	SaveTeudotDohot = null;
 
@@ -233,7 +233,7 @@ export class StoreService {
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as null | AdminTypes;
 
-	hasWhatsappIcon$ = new BehaviorSubject<boolean>(this.CustomerInformation?.WhatsappB2BL && this.CustomerInformation.WhatsappB2BL !== '0' && this.Admin && this.Admin.includes('b2bL'));
+	hasWhatsappIcon$ = new BehaviorSubject<boolean>(!!this.CustomerInformation?.WhatsappB2BL && this.CustomerInformation.WhatsappB2BL !== '0' && this.Admin && this.Admin.includes('b2bL'));
 	whatsappNumber$ = new BehaviorSubject<string | undefined>(this.CustomerInformation?.WhatsappB2BL);
 
 	biUserAvailableReports = [];
@@ -282,7 +282,7 @@ export class StoreService {
 	updateCustomerState() {
 		this.CustomerInformation$.pipe(filter(value => value !== false)).subscribe((res: Partial<CustomerInformation>) => {
 			this.custServer$.next(res.CustServer);
-			this.hasWhatsappIcon$.next(res.WhatsappB2BL !== '0');
+			this.hasWhatsappIcon$.next(!!res?.WhatsappB2BL && res.WhatsappB2BL !== '0' && this.Admin && this.Admin.includes('b2bL'));
 			this.whatsappNumber$.next(res.WhatsappB2BL || '');
 		});
 	}

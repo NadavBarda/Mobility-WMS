@@ -1,8 +1,6 @@
 @use '../../../variables' as *;
 @use '../../../mixins' as *;
 
-
-
 // response for tablet
 @media (min-width: 768px) {
 	.product-detail {
@@ -1507,7 +1505,10 @@ tr:nth-child(even) {
 /* end sort popup */
 
 .main-wrapper {
+	--header-desktop-height-var: #{$header-desktop-height};
+
 	background: unset;
+
 }
 
 .fixed {
@@ -1643,12 +1644,29 @@ section.sticky-headers {
 	.fullscreen{
 		transition: all .5s;
 	}
-  }
+}
 
 .fullscreen{
 	width:100%;
 	position: absolute;
-	top: 0;
+	// top: 0;
 	left: 50%;
 	transform: translateX(-50%);
+	top:var(--header-desktop-height-var);
+	height:calc(100vh - var(--header-desktop-height-var))
+}
+
+
+header{
+	height:var(--header-desktop-height-var);
+}
+
+.map-controls{
+	position: absolute;
+	top:0;
+	padding:16px;
+}
+
+.above-map{
+	z-index:401;
 }
