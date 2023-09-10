@@ -95,8 +95,11 @@ export class TruckDistributionService {
 		this.reportsDictionary.truckDistributionMap = splitReportsParameters.includes('5');
 	}
 
-	getAllTruckDistributionTasksForMain(mode: 'assignment' | 'clientsTask' | 'password', onlyAssigned?: string) {
+	getAllTruckDistributionTasksForMain(mode: 'assignment' | 'clientsTask' | 'password' | 'map', options?: { onlyAssigned?: string; date?: string }) {
 		let endpoint = 'get-all-main-as-driver';
+		let params = new HttpParams();
+		const onlyAssigned = options?.onlyAssigned || '';
+		const date = options?.date || new Date().toISOString();
 
 		if (mode === 'assignment') {
 			if (!onlyAssigned) {
@@ -116,7 +119,12 @@ export class TruckDistributionService {
 			endpoint = 'get-all-main-as-manager-for-password';
 		}
 
-		return this._ss.get<TruckDistributionMainSQL>(`${this.pathEntry}/${endpoint}`);
+		if (mode === 'map') {
+			endpoint += '-for-map';
+			params = params.set('date', date);
+		}
+
+		return this._ss.get<TruckDistributionMainSQL>(`${this.pathEntry}/${endpoint}`, params);
 	}
 
 	overrideText() {

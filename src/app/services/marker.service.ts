@@ -16,6 +16,7 @@ interface PopupData {
 export class MarkerService {
 	constructor(private _http: HttpClient) {}
 
+	pastMarkers: Marker[] = [];
 	markers: Marker[] = [];
 
 	addCoordinates<T>(map: Map, coords: MarkerInfo<T>[], forTeuda = true) {
@@ -61,7 +62,7 @@ export class MarkerService {
 			`מס' תעודה: ${data.DocNum}`,
 			`סוכן: ${data.AssignTo}`,
 			`הערה: ${data.Comment}`,
-			`חתימה: <img style="max-width:100%;" src="${data.SignatureString}" >`,
+			// `חתימה: <img style="max-width:100%;" src="${data.SignatureString}" >`,
 		];
 		return details.map(detail => divOuterLeft + detail + '</div>').join('');
 	}

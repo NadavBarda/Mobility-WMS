@@ -21,6 +21,8 @@ export interface Product2 extends Product {
 	baseDiscount?: number;
 	baseDiscountInputted?: number;
 	state: Set<Base> | Set<Stateful>;
+	TeudaPackQuantity?: number;
+	TeudaQuantity?: number;
 }
 
 type Base = 'base';

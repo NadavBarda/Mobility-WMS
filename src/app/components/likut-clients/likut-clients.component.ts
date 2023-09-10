@@ -454,8 +454,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
+			const options = { onlyAssigned: onlyAssigned ? this._ss.AgentIdConnected : null };
 			this._truckDistribution
-				.getAllTruckDistributionTasksForMain('clientsTask', onlyAssigned ? this._ss.AgentIdConnected : null)
+				.getAllTruckDistributionTasksForMain('clientsTask', options)
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {

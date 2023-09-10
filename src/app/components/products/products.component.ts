@@ -27,7 +27,7 @@ import { SearchOptions, SearchPreferenceChoice } from '../search-preference/sear
 import { CookieDict, CookieService } from 'ngx-cookie';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
-type ConcentratedProductsDisplay = { product: AllProducts; concentrated: ConcentratedProducts };
+type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
 @Component({
 	selector: 'app-products',
@@ -214,6 +214,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	concentratedProductPopupView$ = new BehaviorSubject<'inline' | 'medium'>('inline');
 	concentratedProductsUnderMain$ = new BehaviorSubject<ConcentratedProductsDisplay[]>([]);
 	concentratedProductsShown$: Observable<ConcentratedProductsDisplay[]>;
+	concentratedPoductsTotalQuantity$: Observable<number>;
 	@ViewChild('concentratedSingles') concentratedSinglesInput: ElementRef<HTMLInputElement>;
 	@ViewChild('concentratedPacks') concentratedPacksInput: ElementRef<HTMLInputElement>;
 
@@ -3362,6 +3363,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 						}
 
+						this.concentratedProductsUnderMain$.next(this.concentratedProductsUnderMain$.value);
+
 						if (!this.testpop) continue;
 
 						const productInPopup = this.testpop.find(ob => ob.ProductId === order.ProductId);
@@ -5109,7 +5112,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	CommentsProductChoose: ProductCommentSelect[];
 	NewHearotParitWithClientId;
 
-	MoveToProductCard(product: AllProducts, number) {
+	MoveToProductCard(product: Product2, number) {
 		const { ProductId } = product;
 		if (this.isB2BLeasing || !ProductId) return;
 
@@ -5229,13 +5232,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 100);
 	}
 
-	openConcentratedProductPopup(product: AllProducts) {
+	openConcentratedProductPopup(product: Product2) {
 		const mainID = product.ProductId;
 
-		const productsRecord: Record<string, AllProducts> = this.AllProductsSearch.reduce((p, c: AllProducts) => {
+		const productsRecord: Record<string, Product2> = this.AllProductsSearch.reduce((p, c: Product2) => {
 			p[c.ProductId] = c;
 			return p;
-		}, {} as Record<string, AllProducts>);
+		}, {} as Record<string, Product2>);
 
 		this.concentratedProductsUnderMain$.next(this.concentratedProducts[mainID].map(concentrated => ({ product: productsRecord[concentrated.ProductID], concentrated })));
 
@@ -5703,6 +5706,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 100);
 	}
 	picname = '';
+	specificationsFile = '';
 
 	showHideProductDetailPopup(value: boolean): void {
 		this.profitNumber = 0;
@@ -5711,7 +5715,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.showProductDetailPopup = value;
 
 		if (this._ss.CustomerInformation.ShowFileDownload === '1' && value && this.picname) {
-			this.doesImageExistInFolder(this.picname);
+			this.doesFileExistInFolder(this.picname, 'image-download');
 		}
 
 		if (!value) {
@@ -5720,6 +5724,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.GeneralFunction();
 		this.HistoryaParitVar = null;
+	}
+
+	handleCheckSpecificationFile(product: Product2) {
+		if (this._ss.CustomerInformation.ShowSpecificationsFileDownload !== '1') return;
 	}
 
 	checkFaultyProduct() {
@@ -5985,17 +5993,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		});
 
 		if (!this.showProductDetailPopup) {
-			const sub = this.dialog.afterAllClosed.subscribe(() => {
+			this.dialog.afterAllClosed.pipe(takeUntil(this.destroy$)).subscribe(() => {
 				this.testpop = null;
-				sub.unsubscribe();
 			});
 		}
 	}
 
 	doesImageExist = '';
 
-	doesImageExistInFolder(picname) {
-		this._ss.checkIfImageExistInServer(picname).subscribe({
+	doesFileExistInFolder(lookupString: string, mode: 'image-download' | 'specifications-file') {
+		if (mode === 'specifications-file') {
+			return;
+		}
+
+		this._ss.checkIfImageExistInServer(lookupString).subscribe({
 			next: (res: { file: string }) => {
 				this.doesImageExist = res.file;
 				console.log({ res });
@@ -6301,6 +6312,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				return filteredProducts;
 			}),
+		);
+
+		this.concentratedPoductsTotalQuantity$ = this.concentratedProductsUnderMain$.pipe(
+			map(value => value.reduce((p, c) => p + (+c.product.TeudaPackQuantity || 0) + (+c.product.TeudaQuantity || 0), 0)),
 		);
 	}
 

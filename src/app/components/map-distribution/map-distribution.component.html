@@ -26,8 +26,18 @@
 			<!-- <h2 style="text-align: center" *ngIf="LoadingBack === true">טוען אנא המתן</h2> -->
 		</header>
 
-		<div class="map-wrapper fullscreen" style="height: 100vh">
-			<app-map *ngIf="shouldMapShow$ | async" [coordinatesDistribution]="coordinates$ | async"></app-map>
+		<div class="map-wrapper fullscreen">
+			<div class="map-controls above-map flex gap justify-align-center row">
+				<div class="block" class="gap justify-align-center" style="background: white; padding: 16px">
+					<button mat-raised-button color="primary" (click)="openDialog()">שנה יום</button>
+					<mat-form-field color="primary" appearance="fill" dir="rtl">
+						<mat-select multiple [formControl]="agentsControl">
+							<mat-option *ngFor="let agent of _truckDistribution.usersForAssignment$ | async" [value]="agent">{{ agent.AgentID }} - {{ agent.UserName }}</mat-option>
+						</mat-select>
+					</mat-form-field>
+				</div>
+			</div>
+			<app-map *ngIf="shouldMapShow$ | async" [coordinatesDistribution]="relevantTasks$ | async" [shouldRecalculate]="recalculateMap$"></app-map>
 		</div>
 	</div>
 </div>
