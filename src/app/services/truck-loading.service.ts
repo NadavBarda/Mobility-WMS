@@ -85,6 +85,7 @@ export class TruckLoadingService {
 		truckLoadingPassword: false,
 		truckLoadingExtra4AssignmentManagement: false,
 		truckDistributionMap: false,
+		mobilityDashboard: false,
 	};
 
 	users$ = new BehaviorSubject<TruckLoadingUsers[]>([]);
@@ -168,6 +169,8 @@ export class TruckLoadingService {
 		this.reportsDictionary.truckLoadingAssignment = splitReportsParameters.includes('2');
 		this.reportsDictionary.truckDistributionAssignment = splitReportsParameters.includes('3');
 		this.reportsDictionary.truckLoadingExtra4AssignmentManagement = splitReportsParameters.includes('4');
+		this.reportsDictionary.truckDistributionMap = splitReportsParameters.includes('5');
+		this.reportsDictionary.mobilityDashboard = splitReportsParameters.includes('6');
 
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_CanAttachPictures) return;
 		this.howManyPicturesCanAttach = +this._ss.CustomerInformation?.LoadingAndDistribution_CanAttachPictures || 0;

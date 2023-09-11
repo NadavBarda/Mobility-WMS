@@ -233,6 +233,7 @@ const routes: Routes = [
 	{ path: 'mobilitydashbord-B2B', component: MobilitydashbordComponent },
 	{ path: 'mobilitydashbord-B2B-autolux', component: MobilitydashbordComponent },
 	{ path: 'mobilitydashbord-likut', component: MobilitydashbordComponent, title: `${HOST} - Dashboard` },
+	{ path: 'mobilitydashbord-truck-distribution-or-loading', component: MobilitydashbordComponent, title: `${HOST} - Dashboard` },
 	{ path: 'mismachim', component: MismachimComponent },
 	{ path: 'mismachim-each', component: MismachimeachComponent },
 	{ path: 'mismachim-receipts', component: MismachimComponent },

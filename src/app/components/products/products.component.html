@@ -552,7 +552,7 @@
 														>
 															מחיר: <span>{{ ap.ItemExtra4 | number : '1.0-2' : 'en-US' }} </span>
 														</div>
-														<div class="order-product__item-present-block-input" *ngIf="ap.NetPrice < ap.ShowPrice">
+														<div class="order-product__item-present-block-input" *ngIf="!dontShowCalculatedDiscount && ap.NetPrice < ap.ShowPrice">
 															הנחה מחושבת: {{ (ap.NetPrice / ap.ShowPrice - 1) * -100 | number : '1.0-2' }}%
 														</div>
 													</ng-container>
@@ -749,6 +749,9 @@
 											<button class="product-detail__item-button" (click)="HistoryaParit(ap.ProductId)">היסטוריה</button>
 											<button class="product-detail__item-button" *ngIf="doesImageExist">
 												<a [href]="_ss.CustomerInformation.CustServer + '/mobil/download-image/' + (doesImageExist | encodeURI)">הורד תמונה</a>
+											</button>
+											<button class="product-detail__item-button" *ngIf="doesSpecificationFileExist">
+												<a [href]="_ss.CustomerInformation.CustServer + '/mobil/download-image/' + (doesSpecificationFileExist | encodeURI)">הורד מפרט</a>
 											</button>
 											<button class="product-detail__item-button" (click)="DohotParit(ap.ProductId)">דו"ח פריט</button>
 										</div>
@@ -1037,7 +1040,7 @@
 														>
 															מחיר: <span>{{ ap.ItemExtra4 | number : '1.0-2' : 'en-US' }} </span>
 														</div>
-														<div class="order-product__item-present-block-input" *ngIf="ap.NetPrice < ap.ShowPrice">
+														<div class="order-product__item-present-block-input" *ngIf="!dontShowCalculatedDiscount && ap.NetPrice < ap.ShowPrice">
 															הנחה מחושבת: {{ (ap.NetPrice / ap.ShowPrice - 1) * -100 | number : '1.0-2' }}%
 														</div>
 													</ng-container>
@@ -1239,8 +1242,11 @@
 									<ng-container *ngIf="!isCatalogAgent">
 										<div class="product-detail__item-price-row" [ngClass]="{ 'product-detail__item-price-row_space-between': windowWidth < 1100 }" *ngIf="!isB2BAgent">
 											<button class="product-detail__item-button" (click)="HistoryaParit(ap.ProductId)">היסטוריה</button>
-											<button class="product-detail__item-button" *ngIf="doesImageExist">
+											<button class="product-detail__item-button" *ngIf="doesSpecificationFileExist">
 												<a [href]="_ss.CustomerInformation.CustServer + '/mobil/download-image/' + (doesImageExist | encodeURI)">הורד תמונה</a>
+											</button>
+											<button class="product-detail__item-button" *ngIf="doesSpecificationFileExist">
+												<a [href]="_ss.CustomerInformation.CustServer + '/mobil/download-image/' + (doesSpecificationFileExist | encodeURI)">הורד מפרט</a>
 											</button>
 											<button class="product-detail__item-button" (click)="DohotParit(ap.ProductId)">דו"ח פריט</button>
 										</div>
@@ -1647,7 +1653,7 @@
 							<div
 								*ngIf="SeeImages === 0"
 								class="order-product__item-info-count-image image"
-								(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
+								(click)="MoveToProductCard(product, 0)"
 								style="max-width: 95vw; margin: auto; display: flex; justify-content: center"
 								[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
 							>
@@ -1723,7 +1729,7 @@
 
 										<div
 											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
+											(click)="MoveToProductCard(product, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
 											[ngClass]="{ active: product.TeudaPackQuantity }"
 											style="font-weight: 700; font-size: 20px"
@@ -1780,7 +1786,7 @@
 
 										<div
 											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
+											(click)="MoveToProductCard(product, 1)"
 											*ngIf="product.qt === 0 || product.qt === 3"
 											[ngClass]="{ active: product.TeudaQuantity }"
 											style="font-weight: 700; font-size: 20px"
@@ -1975,7 +1981,7 @@
 							<div
 								*ngIf="SeeImages === 0"
 								class="order-product__item-info-count-image image"
-								(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
+								(click)="MoveToProductCard(product, 0)"
 								style="max-width: 80vw; margin: auto; display: flex; justify-content: center"
 								[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
 							>
@@ -2050,7 +2056,7 @@
 
 										<div
 											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
+											(click)="MoveToProductCard(product, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
 											[ngClass]="{ active: product.TeudaPackQuantity }"
 											style="font-weight: 700; font-size: 20px"
@@ -2107,7 +2113,7 @@
 
 										<div
 											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
+											(click)="MoveToProductCard(product, 1)"
 											*ngIf="product.qt === 0 || product.qt === 3"
 											[ngClass]="{ active: product.TeudaQuantity }"
 											style="font-weight: 700; font-size: 20px"
@@ -2303,7 +2309,7 @@
 								<div
 									*ngIf="SeeImages === 0"
 									class="order-product__item-info-count-image image"
-									(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
+									(click)="MoveToProductCard(product, 0)"
 									appSetCardStyle
 									[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
 									size="med"
@@ -2486,7 +2492,7 @@
 											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="ArizotPlus(product)"></button>
 											<div
 												class="order-product__item-info-count-input"
-												(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
+												(click)="MoveToProductCard(product, 2)"
 												*ngIf="product.qt === 0 || product.qt === 2"
 												[ngClass]="{ active: product.TeudaPackQuantity }"
 												style="font-weight: 700; font-size: 20px"
@@ -2505,7 +2511,7 @@
 											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
 											<div
 												class="order-product__item-info-count-input"
-												(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
+												(click)="MoveToProductCard(product, 1)"
 												*ngIf="product.qt === 0 || product.qt === 3"
 												[ngClass]="{ active: product.TeudaQuantity }"
 												style="font-weight: 700; font-size: 20px"
@@ -2717,7 +2723,7 @@
 								<div
 									*ngIf="SeeImages === 0"
 									class="order-product__item-info-count-image image"
-									(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
+									(click)="MoveToProductCard(product, 0)"
 									[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
 									appSetCardStyle
 									size="small"
@@ -2797,7 +2803,7 @@
 														></button>
 														<div
 															class="order-product__item-info-count-input"
-															(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
+															(click)="MoveToProductCard(product, 2)"
 															*ngIf="product.qt === 0 || product.qt === 2"
 															[ngClass]="{ active: product.TeudaPackQuantity }"
 															style="font-weight: 600; font-size: 18px"
@@ -2822,7 +2828,7 @@
 
 														<div
 															class="order-product__item-info-count-input"
-															(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
+															(click)="MoveToProductCard(product, 1)"
 															*ngIf="product.qt === 0 || product.qt === 3"
 															[ngClass]="{ active: product.TeudaQuantity }"
 															style="font-weight: 600; font-size: 18px"
@@ -2881,7 +2887,7 @@
 												<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
 												<div
 													class="order-product__item-info-count-input"
-													(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
+													(click)="MoveToProductCard(product, 1)"
 													*ngIf="product.qt === 0 || product.qt === 3"
 													[ngClass]="{ active: product.TeudaQuantity }"
 													style="font-weight: 700; font-size: 20px"
@@ -3014,7 +3020,7 @@
 								<div
 									*ngIf="SeeImages === 0"
 									class="order-product__item-info-count-image image"
-									(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
+									(click)="MoveToProductCard(product, 0)"
 									[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
 									appSetCardStyle
 									size="small"
@@ -3088,7 +3094,7 @@
 													></button>
 													<div
 														class="order-product__item-info-count-input"
-														(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
+														(click)="MoveToProductCard(product, 2)"
 														*ngIf="product.qt === 0 || product.qt === 2"
 														[ngClass]="{ active: product.TeudaPackQuantity }"
 														style="font-weight: 600; font-size: 18px"
@@ -3113,7 +3119,7 @@
 
 													<div
 														class="order-product__item-info-count-input"
-														(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
+														(click)="MoveToProductCard(product, 1)"
 														*ngIf="product.qt === 0 || product.qt === 3"
 														[ngClass]="{ active: product.TeudaQuantity }"
 														style="font-weight: 600; font-size: 18px"
@@ -3239,7 +3245,7 @@
 								>
 									{{ product.RE }}
 								</div>
-								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" (click)="picname = product.ItemPicName; MoveToProductCard(product, 0)">
+								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" (click)="MoveToProductCard(product, 0)">
 									{{ product.Product_Name }}
 									<div class="order-product__item-title-packaging" *ngIf="product.IsMainProduct === 1">
 										{{ concentratedProducts[product.ProductId]?.length || 0 }}
@@ -3383,7 +3389,7 @@
 								style="height: 50px; font-size: 17px"
 								[ngStyle]="{ margin: _ss.CustomerInformation.HasSpecials === '1' ? '28px 0 0 0' : null }"
 								*ngIf="_ss.CustomerInformation.ShowInlineProduct !== '2'; else alternativeInlineBlock"
-								(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
+								(click)="MoveToProductCard(product, 0)"
 							>
 								{{
 									!product.SpecialID
@@ -3428,7 +3434,7 @@
 										<img
 											src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
 											class="ItemPic"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
+											(click)="MoveToProductCard(product, 0)"
 											appFallbackSrc
 											alt="photo"
 											crossorigin
@@ -3516,7 +3522,7 @@
 
 										<div
 											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
+											(click)="MoveToProductCard(product, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
 											[ngClass]="{ active: product.TeudaPackQuantity }"
 											style="font-weight: 600; font-size: 18px"
@@ -3542,7 +3548,7 @@
 									></app-stock-flag>
 								</div>
 
-								<div class="order-product__item-info-count" (click)="picname = product.ItemPicName; MoveToProductCard(product, 0)" style="display: flex; justify-content: center">
+								<div class="order-product__item-info-count" (click)="MoveToProductCard(product, 0)" style="display: flex; justify-content: center">
 									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="height: 100px; margin: auto; display: flex; justify-content: center">
 										<img
 											src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
@@ -3573,7 +3579,7 @@
 
 											<div
 												class="order-product__item-info-count-input"
-												(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
+												(click)="MoveToProductCard(product, 1)"
 												*ngIf="product.qt === 0 || product.qt === 3"
 												[ngClass]="{ active: product.TeudaQuantity }"
 												style="font-weight: 600; font-size: 18px"
@@ -3786,7 +3792,7 @@
 								class="order-product__item-title"
 								style="height: 50px; font-size: 17px"
 								[ngStyle]="{ margin: _ss.CustomerInformation.HasSpecials === '1' ? '28px 0 0 0' : null }"
-								(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
+								(click)="MoveToProductCard(product, 0)"
 							>
 								{{ product.Product_Name }}
 								<div
@@ -3859,7 +3865,7 @@
 
 										<div
 											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
+											(click)="MoveToProductCard(product, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
 											[ngClass]="{ active: product.TeudaPackQuantity }"
 											style="font-weight: 600; font-size: 18px"
@@ -3897,7 +3903,7 @@
 
 											<div
 												class="order-product__item-info-count-input"
-												(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
+												(click)="MoveToProductCard(product, 1)"
 												*ngIf="product.qt === 0 || product.qt === 3"
 												[ngClass]="{ active: product.TeudaQuantity }"
 												style="font-weight: 600; font-size: 18px"
@@ -4221,7 +4227,7 @@
 
 										<div
 											class="order-product__item-info-count-input"
-											(click)="picname = product.ItemPicName; MoveToProductCard(product, 2)"
+											(click)="MoveToProductCard(product, 2)"
 											*ngIf="product.qt === 0 || product.qt === 2"
 											[ngClass]="{ active: product.TeudaPackQuantity }"
 											style="font-weight: 700; font-size: 20px"
@@ -4238,7 +4244,7 @@
 								<div
 									class="order-product__item-info-count order-product__item-info-count_image"
 									[ngStyle]="{ width: product.IsMainProduct !== 1 ? null : '33%' }"
-									(click)="picname = product.ItemPicName; MoveToProductCard(product, 0)"
+									(click)="MoveToProductCard(product, 0)"
 								>
 									<div
 										class="order-product__item-info-count-image image"
@@ -4273,7 +4279,7 @@
 
 											<div
 												class="order-product__item-info-count-input"
-												(click)="picname = product.ItemPicName; MoveToProductCard(product, 1)"
+												(click)="MoveToProductCard(product, 1)"
 												*ngIf="product.qt === 0 || product.qt === 3"
 												[ngClass]="{ active: product.TeudaQuantity }"
 												style="font-weight: 700; font-size: 20px"
@@ -5203,11 +5209,7 @@
 								<button mat-icon-button class="expand-icon" style="z-index: 1" (click)="openDialog(prod.product)" *ngIf="!isB2BAgent">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
-								<div
-									class="order-product__item-info-count order-product__item-info-count_image"
-									style="margin: 0; padding: 0; flex: 1"
-									(click)="picname = prod.product.ItemPicName; MoveToProductCard(prod.product, 0)"
-								>
+								<div class="order-product__item-info-count order-product__item-info-count_image" style="margin: 0; padding: 0; flex: 1" (click)="MoveToProductCard(prod.product, 0)">
 									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="height: 100%">
 										<img
 											src="{{ CustImageDomain }}/{{ prod.product | getImageNameFrom | encodeURI }}.jpg"
@@ -5319,7 +5321,7 @@
 													></button>
 													<div
 														class="order-product__item-info-count-input"
-														(click)="picname = prod.product.ItemPicName; MoveToProductCard(prod.product, 2)"
+														(click)="MoveToProductCard(prod.product, 2)"
 														*ngIf="prod.product.qt === 0 || prod.product.qt === 2"
 														[ngClass]="{ active: prod.product.TeudaPackQuantity }"
 														style="font-weight: 700; font-size: 20px"
@@ -5342,7 +5344,7 @@
 													></button>
 													<div
 														class="order-product__item-info-count-input"
-														(click)="picname = prod.product.ItemPicName; MoveToProductCard(prod.product, 1)"
+														(click)="MoveToProductCard(prod.product, 1)"
 														*ngIf="prod.product.qt === 0 || prod.product.qt === 3"
 														[ngClass]="{ active: prod.product.TeudaQuantity }"
 														style="font-weight: 700; font-size: 20px"
@@ -5401,7 +5403,7 @@
 										*ngIf="SeeImages === 0"
 										class="order-product__item-info-count-image image"
 										style="flex: 1"
-										(click)="picname = prod.product.ItemPicName; MoveToProductCard(prod.product, 0)"
+										(click)="MoveToProductCard(prod.product, 0)"
 										appSetCardStyle
 										size="small"
 										type="image"
@@ -5487,7 +5489,7 @@
 												></button>
 												<div
 													class="order-product__item-info-count-input"
-													(click)="picname = prod.product.ItemPicName; MoveToProductCard(prod.product, 2)"
+													(click)="MoveToProductCard(prod.product, 2)"
 													*ngIf="prod.product.qt === 0 || prod.product.qt === 2"
 													[ngClass]="{ active: prod.product.TeudaPackQuantity }"
 													style="font-weight: 700; font-size: 20px"
@@ -5510,7 +5512,7 @@
 												></button>
 												<div
 													class="order-product__item-info-count-input"
-													(click)="picname = prod.product.ItemPicName; MoveToProductCard(prod.product, 1)"
+													(click)="MoveToProductCard(prod.product, 1)"
 													*ngIf="prod.product.qt === 0 || prod.product.qt === 3"
 													[ngClass]="{ active: prod.product.TeudaQuantity }"
 													style="font-weight: 700; font-size: 20px"
