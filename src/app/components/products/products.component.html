@@ -5140,7 +5140,7 @@
 											type="text"
 											inputmode="numeric"
 											min="0"
-											placeholder="0"
+											[placeholder]="(concentratedPoductsTotalQuantityPlaceholder$ | async).packs"
 											formControlName="concentratedPacks"
 											#concentratedPacks
 											autocomplete="off"
@@ -5166,7 +5166,7 @@
 											inputmode="numeric"
 											autocomplete="off"
 											min="0"
-											placeholder="0"
+											[placeholder]="(concentratedPoductsTotalQuantityPlaceholder$ | async).singles"
 											formControlName="concentratedSingles"
 											#concentratedSingles
 											(keyup.enter)="inputQuantityAllPopupProducts($event, 'singles', products)"
