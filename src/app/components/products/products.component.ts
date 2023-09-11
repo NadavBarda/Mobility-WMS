@@ -215,6 +215,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	concentratedProductsUnderMain$ = new BehaviorSubject<ConcentratedProductsDisplay[]>([]);
 	concentratedProductsShown$: Observable<ConcentratedProductsDisplay[]>;
 	concentratedPoductsTotalQuantity$: Observable<number>;
+	concentratedPoductsTotalQuantityPlaceholder$ = new BehaviorSubject({ singles: 0, packs: 0 });
 	@ViewChild('concentratedSingles') concentratedSinglesInput: ElementRef<HTMLInputElement>;
 	@ViewChild('concentratedPacks') concentratedPacksInput: ElementRef<HTMLInputElement>;
 
@@ -260,6 +261,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	maxProductNameMobile = this.maxProductName - 21;
 	showConcentratedStock = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('1');
 	showConcentratedPrice = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('2');
+	dontShowCalculatedDiscount = this._ss.CustomerInformation.CalculatedDiscount === '1';
 
 	// StoreService Locals
 	HideStock: string = this._ss.CustomerInformation.HideStock;
@@ -3400,6 +3402,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				const existing = localStorage.getItem('AllOrder' + lsIdentifier);
 
+				this.concentratedProductsUnderMain$.next(this.concentratedProductsUnderMain$.value);
+
 				if (existing) {
 					localStorage.removeItem('AllOrder' + lsIdentifier);
 
@@ -5125,6 +5129,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		// this._alert.handleAlertLogic(MsgType.productPopupOpen);
 
+		if (this.SeeImages === 0) {
+			this.picname = product.ItemPicName;
+		}
+		if (this._ss.CustomerInformation.ShowSpecificationsFileDownload === '1' && product.ItemPicName) {
+			this.specificationsFile = 'S-' + product.ItemPicName;
+		}
+
 		this.showHideProductDetailPopup(true);
 
 		this.MinAlertChangePrice = false;
@@ -5717,9 +5728,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (this._ss.CustomerInformation.ShowFileDownload === '1' && value && this.picname) {
 			this.doesFileExistInFolder(this.picname, 'image-download');
 		}
+		if (this._ss.CustomerInformation.ShowSpecificationsFileDownload === '1' && value && this.specificationsFile) {
+			this.doesFileExistInFolder(this.specificationsFile, 'specifications-file');
+		}
 
 		if (!value) {
 			this.doesImageExist = '';
+			this.doesSpecificationFileExist = '';
 		}
 
 		this.GeneralFunction();
@@ -6000,16 +6015,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	doesImageExist = '';
+	doesSpecificationFileExist = '';
 
 	doesFileExistInFolder(lookupString: string, mode: 'image-download' | 'specifications-file') {
-		if (mode === 'specifications-file') {
-			return;
-		}
-
 		this._ss.checkIfImageExistInServer(lookupString).subscribe({
 			next: (res: { file: string }) => {
-				this.doesImageExist = res.file;
-				console.log({ res });
+				if (mode === 'image-download') {
+					this.doesImageExist = res.file;
+					return;
+				}
+				if (mode === 'specifications-file') {
+					this.doesSpecificationFileExist = res.file;
+					return;
+				}
 			},
 			error: err => {
 				console.log(err);
@@ -6317,6 +6335,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.concentratedPoductsTotalQuantity$ = this.concentratedProductsUnderMain$.pipe(
 			map(value => value.reduce((p, c) => p + (+c.product.TeudaPackQuantity || 0) + (+c.product.TeudaQuantity || 0), 0)),
 		);
+
+		this.isConcentratedProductPopupShowing$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+			this.concentratedPoductsTotalQuantityPlaceholder$.next({ packs: 0, singles: 0 });
+		});
 	}
 
 	handleBuildConcentratedProductsList() {
@@ -6914,6 +6936,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 		}
+
+		this.updateConcentratedQuantitiesPlaceholder(mode, quantity);
 	}
 
 	inputQuantityAllPopupProducts(event: Event, quantity: 'singles' | 'packs', concentratedProducts: ConcentratedProductsDisplay[]) {
@@ -6952,6 +6976,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 			this.concentratedProductsForm.controls.concentratedPacks.reset();
 		}
+	}
+
+	updateConcentratedQuantitiesPlaceholder(mode: 'increment' | 'decrement', quantity: 'singles' | 'packs') {
+		const newValue = this.concentratedPoductsTotalQuantityPlaceholder$.value;
+		if (mode === 'increment') {
+			if (quantity === 'singles') {
+				newValue.singles++;
+			} else {
+				newValue.packs++;
+			}
+		}
+		if (mode === 'decrement') {
+			if (quantity === 'singles') {
+				newValue.singles = Math.max(newValue.singles - 1, 0);
+			} else {
+				newValue.packs = Math.max(newValue.packs - 1, 0);
+			}
+		}
+		this.concentratedPoductsTotalQuantityPlaceholder$.next(newValue);
 	}
 
 	updateDB() {

@@ -90,6 +90,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	isB2BPage = location.pathname.includes('B2B');
 	isAutoluxb2bDashboard = location.pathname.includes('mobilitydashbord-B2B-autolux');
 	isLikutManager = location.pathname.includes('likut');
+	isLoadingDistributionManager = location.pathname.includes('truck-distribution-or-loading');
 	isRegularDashboard = !this.isB2BPage && !this.isLikutManager && !this.isAutoluxb2bDashboard;
 
 	isNonProduction = !environment.production;
@@ -145,6 +146,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			if (localStorage.getItem('CustomerInformation') !== null) {
 				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
 				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			} else {
+				this.router.navigate(['home'])
+				return
 			}
 		}
 
@@ -153,6 +157,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 		} else {
 			this.router.navigate(['login']);
+			return
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
@@ -166,7 +171,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this._ss.CustomerInformation.AgentSeeDashboard === '1' ||
 			(this._ss.CustomerInformation.AgentSeeDashboard === '2' && this.Admin && this.Admin.includes('dashboard')) ||
 			(['b2bL', 'b2bLM'].includes(this.Admin) && this.isAutoluxb2bDashboard) ||
-			this.isLikutManager
+			this.isLikutManager ||
+			this.isLoadingDistributionManager
 		) {
 		} else {
 			this.router.navigate(['clients']);
@@ -229,7 +235,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			error: () => {},
 		});
 
-		if (this._ss.CustomerInformation.Submanagers == '1') {
+		if (this._ss.CustomerInformation.Submanagers == '1' && !this.isLoadingDistributionManager) {
 			if (!this._ss.agentsOfSubmanager.length) {
 				this._ss.getAdminAgents().subscribe({
 					next: res => {

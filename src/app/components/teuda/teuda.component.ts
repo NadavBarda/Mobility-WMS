@@ -2285,7 +2285,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	}
 
 	handleReclamationOrder() {
-		console.log('object');
 		if (this.reclamationForm.invalid) {
 			this.reclamationForm.markAllAsTouched();
 			return;
