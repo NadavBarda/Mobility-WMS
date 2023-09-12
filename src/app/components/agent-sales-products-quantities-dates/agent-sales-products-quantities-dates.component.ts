@@ -5,9 +5,8 @@ import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil } from 'rxjs';
 import { Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated } from 'src/app/Interfaces/agent-sales-quantities';
-import { SQLError } from 'src/app/Interfaces/SQL-interfaces';
-import { Users } from 'src/app/Interfaces/users';
-import { DateServiceService } from 'src/app/services/date-service.service';
+import { translateDateForSQLServer } from 'src/app/Utility/functions';
+
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
 
@@ -17,7 +16,7 @@ import { UtilService } from 'src/app/services/util.service';
 	styleUrls: ['./agent-sales-products-quantities-dates.component.scss'],
 })
 export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _util: UtilService, public _dateService:DateServiceService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _util: UtilService) { }
 
 	dates = {
 		min: (() => {
@@ -212,8 +211,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		from = new Date(Intl.DateTimeFormat('en-il', {}).format(new Date(+from)).split('/').reverse().join('/'));
 		to = new Date(Intl.DateTimeFormat('en-il', {}).format(new Date(+to)).split('/').reverse().join('/'));
 
-		from = this._dateService.translateDateForSQLServer(from);
-		to = this._dateService.translateDateForSQLServer(to);
+		from = translateDateForSQLServer(from);
+		to = translateDateForSQLServer(to);
 
 		// if (from.getTime() === to.getTime()) {
 		to.setHours(24 - new Date().getTimezoneOffset() / 60);
@@ -385,11 +384,11 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 				this.loadingMainQuery = false;
 			},
-			error: err => {},
+			error: err => { },
 		});
 	}
 
-	getTeudotOfClient(ClientId: string) {}
+	getTeudotOfClient(ClientId: string) { }
 
 	async getAgents(): Promise<void> {
 		if (this._ss.CustomerInformation.Submanagers === '1') {

@@ -1,6 +1,7 @@
 import { LikutMainSQL, LikutPath } from 'src/app/Interfaces/likut';
 import { TruckDistributionMainSQL, TruckDistributionPath } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingMainSQL, TruckLoadingPath } from 'src/app/Interfaces/truck-loading';
+import { translateDateForWebISO } from 'src/app/Utility/functions';
 
 export const TEUDA_GROUP_A = [1, 4];
 export const TEUDA_GROUP_B = [3, 5];
@@ -10,11 +11,11 @@ export function generateTaskIdentifier(
 ): string {
 	if (input.mode === 'truck-distribution') {
 		const { task } = input;
-		return `${task.ClientID},${task.PODStatus}${task.Address || ''}${task.City || ''}${task.PODDate || ''}`;
+		return `${task.ClientID},${task.PODStatus}${task.Address || ''}${task.City || ''}${translateDateForWebISO(task.PODDate).toISOString() || ''}${task.AssignTo}`;
 	}
 	if (input.mode === 'truck-loading') {
 		const { task } = input;
-		return `${task.ClientID},${task.LoadingStatus}${task.Address || ''}${task.City || ''}${task.LoadDate || ''}`;
+		return `${task.ClientID},${task.LoadingStatus}${task.Address || ''}${task.City || ''}${translateDateForWebISO(task.LoadDate).toISOString() || ''}${task.AssignTo}`;
 	}
 	if (input.mode === 'likut') {
 		const { task } = input;

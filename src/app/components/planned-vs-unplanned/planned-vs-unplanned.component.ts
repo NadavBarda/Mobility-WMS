@@ -13,7 +13,8 @@ import { ResponseFromExpress, StoreService } from 'src/app/services/store.servic
 import { Time, UtilService } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
 import { PlannedVsUnplannedStatistics, VisitsService } from 'src/app/services/visits.service';
-import { DateServiceService } from 'src/app/services/date-service.service';
+import { translateDateForSQLServer } from 'src/app/Utility/functions';
+
 
 @Component({
 	selector: 'app-planned-vs-unplanned',
@@ -28,8 +29,7 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 		private _date: DateAdapter<any, 'he-IL'>,
 		private _util: UtilService,
 		public _loading: LoadingService,
-		public _visits: VisitsService,
-		public _dateService: DateServiceService,
+		public _visits: VisitsService
 	) { }
 
 	dates = {
@@ -391,9 +391,9 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 			const { agents: agentsValue, from: dateFromValue, to: dateToValue } = this._visits.plannedVsUnplannedForm.value;
 
 			const translatedDateFromValue: Date =
-				this._dateService.translateDateForSQLServer(dateFromValue);
+				translateDateForSQLServer(dateFromValue);
 			const translatedDateToValue: Date =
-				this._dateService.translateDateForSQLServer(dateToValue);
+				translateDateForSQLServer(dateToValue);
 
 			const record: Record<string, Record<typeof visistsPlannedVsUnplannedStatuses[number], { totalOf: number; totalSum: number }>> = {};
 			const namesRecord: Record<string, string> = {};
@@ -441,8 +441,8 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 		const { agent, status } = line;
 		const { from: dateFromValue, to: dateToValue } = this._visits.plannedVsUnplannedForm.value;
 
-		const from: Date = this._dateService.translateDateForSQLServer(dateFromValue);
-		const to: Date = this._dateService.translateDateForSQLServer(dateToValue)
+		const from: Date = translateDateForSQLServer(dateFromValue);
+		const to: Date = translateDateForSQLServer(dateToValue)
 
 		this._visits.chosenLineToView$.next({ agent, status, from, to });
 
