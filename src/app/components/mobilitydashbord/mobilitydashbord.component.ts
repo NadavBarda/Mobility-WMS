@@ -92,6 +92,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	isLikutManager = location.pathname.includes('likut');
 	isLoadingDistributionManager = location.pathname.includes('truck-distribution-or-loading');
 	isRegularDashboard = !this.isB2BPage && !this.isLikutManager && !this.isAutoluxb2bDashboard;
+	canEdit = false;
 
 	isNonProduction = !environment.production;
 
@@ -163,6 +164,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 		if (localStorage.getItem('Admin') !== null) {
 			this.Admin = localStorage.getItem('Admin');
+
+			if (this.Admin && (this.Admin.includes('manager') )){
+				this.canEdit = true;
+			}
 		}
 
 		//TODO refactor to one if statement
@@ -183,7 +188,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this._ss.CustNum = localStorage.getItem('CustNum');
 		}
 
-		if (this._ss.CustomerInformation.CustNum === '11111' || this._ss.CustNum === '11111') {
+		if (this._ss.CustomerInformation.CustNum === '11111' || this._ss.CustNum === '11111' || this._ss.CustomerInformation.DashboardSeeTrucks === '1') {
 			this.SeeTrucks = '1';
 		}
 

@@ -7,6 +7,8 @@ export type formatAsDateOptions = { isTrueISO?: boolean; onlyTime?: boolean };
 export enum Time {
 	minuteInMilliseconds = 60000, // 1000 * 60
 	hour = minuteInMilliseconds * 60,
+	day = hour * 24,
+	week = day * 7,
 }
 
 export enum Password {

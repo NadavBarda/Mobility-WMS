@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { StoreService } from 'src/app/services/store.service';
 
 @Component({
@@ -19,6 +20,8 @@ export class HelpFormComponent implements OnInit {
 	UserNameConnected = this._ss.UserNameConnected;
 
 	isBottomReached = false;
+
+	logo = MOBILITY_LOGO;
 
 	// localStorage.setItem('AgentId', this._ss.AgentIdConnected)
 

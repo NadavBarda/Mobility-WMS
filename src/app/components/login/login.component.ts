@@ -9,6 +9,7 @@ import { LikutService } from 'src/app/services/likut.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { CookieService } from 'ngx-cookie';
 import { AlertService } from 'src/app/services/alert.service';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 
 @Component({
 	selector: 'app-login',
@@ -49,6 +50,8 @@ export class LoginComponent implements OnInit {
 	isLocalhost;
 
 	cookieState: Record<string, string>;
+
+	logo=MOBILITY_LOGO;
 
 	ngOnInit(): void {
 		this.online = window.navigator.onLine;

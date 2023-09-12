@@ -1,3 +1,6 @@
+import { CalOptions, HebrewCalendar, Location } from '@hebcal/core';
+import { Time } from '../services/util.service';
+
 export function normalizeNumber(input: unknown): number {
 	let morphedInput = Number(input);
 
@@ -16,4 +19,39 @@ function morphNumberToHardLimit(input: number, mode: 'upper' | 'lower', min = 0,
 	}
 
 	return 0;
+}
+
+export function isItHebrewNewYear() {
+
+	const lastMonth = new Date();
+	lastMonth.setMonth(new Date().getMonth() - 1);
+	const nextMonth = new Date();
+	nextMonth.setMonth(new Date().getMonth() + 1)
+
+	const options: CalOptions = {
+		year: new Date().getFullYear(),
+		location: Location.lookup('Tel Aviv'),
+		il: true,
+		start: lastMonth,
+		end: nextMonth,
+
+	};
+	const events = HebrewCalendar.calendar(options);
+
+	for (const ev of events) {
+		const hd = ev.getDate();
+		const holidayDate = hd.greg();
+		const holiday = ev.render('en')
+
+		if (holiday.includes('Rosh Hashana') && !holiday.includes('Behemot')) {
+			const now = new Date().getTime();
+			const { week } = Time;
+			const holidayTime = holidayDate.getTime()
+			if (holidayTime >= now - week && now <= holidayTime + week) {
+				return true
+			}
+		}
+	}
+
+	return false
 }

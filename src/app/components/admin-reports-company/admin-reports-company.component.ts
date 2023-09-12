@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { StoreService } from 'src/app/services/store.service';
 
 @Component({
@@ -16,6 +17,8 @@ export class AdminReportsCompanyComponent implements OnInit {
 	public HasMultiplleCompanysPop;
 	public online;
 	public ShowCompanys;
+
+	logo=MOBILITY_LOGO;
 
 	hasAgentSalesProductsQuantitiesDates = false;
 

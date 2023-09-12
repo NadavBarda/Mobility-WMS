@@ -21,7 +21,7 @@
 					</div>
 				</div>
 				<div class="logo" #clickToLogoutElement>
-					<img src="/assets/images/logo.svg" alt="mobility" />
+					<img [src]="logo" alt="mobility" />
 				</div>
 				<div class="header-burger image"></div>
 			</div>
@@ -41,7 +41,7 @@
 							crossorigin="anonymous"
 							alt="mobility"
 							class="company-logo__image"
-							onerror="this.onerror=null; this.src='/assets/images/logo.svg'"
+							onerror="this.onerror=null; this.src=logo"
 						/>
 					</div>
 					<div class="content__header__date" dir="rtl">
@@ -297,7 +297,7 @@
 
 					<div
 						class="developer-buttons"
-						*ngIf="document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd') || _ss.CustomerInformation?.CustNum === '20090.3' || !isProduction"
+						*ngIf="document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd')  || !isProduction"
 					>
 						<button mat-flat-button (click)="changeAdminStatus(Admin === 'true' ? 'false' : 'true')">
 							{{ (Admin === 'true' ? 'Remove' : 'Make') + ' Admin' }}
@@ -377,7 +377,7 @@
 		<div class="main-menu__content">
 			<div class="main-menu__row main-menu__logo">
 				<div class="main-menu__logo-image image">
-					<img src="{{ _ss.CustomerInformation?.CustImageDomain }}/companylogo.jpg" crossorigin="anonymous" alt="mobility" onerror="this.onerror=null; this.src='/assets/images/logo.svg'" />
+					<img src="{{ _ss.CustomerInformation?.CustImageDomain }}/companylogo.jpg" crossorigin="anonymous" alt="mobility" onerror="this.onerror=null; this.src=logo" />
 				</div>
 				<div class="main-menu__logo-col">
 					<div class="main-menu__logo-col-title">{{ _ss.UserNameConnected }}</div>

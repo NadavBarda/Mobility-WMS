@@ -25,6 +25,7 @@ import { TextService } from 'src/app/services/text.service';
 import { ProductCommentSelect } from 'src/app/Interfaces/SQL-reports-responses';
 import { SearchOptions, SearchPreferenceChoice } from '../search-preference/search-preference.component';
 import { CookieDict, CookieService } from 'ngx-cookie';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -112,6 +113,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	AddProductTrueOrFalse;
 	SeeImages = 0;
 	SeeImagesGeneral = 0;
+
+	logo = MOBILITY_LOGO;
 
 	ShowExtraHearot = false;
 	SeeDateOrNumOfTimes = null;

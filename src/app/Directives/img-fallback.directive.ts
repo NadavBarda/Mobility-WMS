@@ -1,12 +1,13 @@
 import { Directive, ElementRef, HostListener, Renderer2 } from '@angular/core';
 import { StoreService } from '../services/store.service';
 import { decompress } from 'lz-string';
+import { MOBILITY_LOGO } from '../Utility/constants';
 
 @Directive({
 	selector: '[appFallbackSrc]',
 })
 export class FallbacksrcDirective {
-	fallbackSrc = '/assets/images/logo.svg';
+	fallbackSrc = MOBILITY_LOGO;
 
 	constructor(private _ss: StoreService, private renderer: Renderer2, private el: ElementRef<HTMLImageElement>) {
 		if (!_ss.CustomerInformation) {
@@ -24,10 +25,10 @@ export class FallbacksrcDirective {
 
 	@HostListener('error') onError() {
 		// if (window.navigator.onLine) {
-			if (!this.el.nativeElement.src.includes('logo.svg')) {
+			if (!this.el.nativeElement.src.includes(this.fallbackSrc)) {
 				// if companylogo doesn't exist or network error
 				if (this.el.nativeElement.src.includes('companylogo')) {
-					this.fallbackSrc = '/assets/images/logo.svg';
+					this.fallbackSrc = MOBILITY_LOGO;
 				}
 				this.renderer.setAttribute(this.el.nativeElement, 'src', this.fallbackSrc);
 			}

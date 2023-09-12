@@ -3,6 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { BaseComponent } from '../base-component/base.component';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 
 @Component({
 	selector: 'app-dohotmotzarim',
@@ -11,6 +12,8 @@ import { BaseComponent } from '../base-component/base.component';
 })
 export class DohotmotzarimComponent extends BaseComponent implements OnInit {
 	history = history;
+
+	logo=MOBILITY_LOGO;
 
 	constructor(public router: Router, public _fb: FormBuilder) {
 		super();

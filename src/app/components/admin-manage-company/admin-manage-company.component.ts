@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { StoreService } from 'src/app/services/store.service';
 
@@ -19,6 +20,8 @@ export class AdminManageCompanyComponent implements OnInit {
 	public ShowCompanys;
 
 	windowWidth = innerWidth;
+
+	logo=MOBILITY_LOGO
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);

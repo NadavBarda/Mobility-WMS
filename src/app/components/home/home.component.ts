@@ -14,7 +14,7 @@ import { TruckLoadingService, TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from 
 import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
 import { BehaviorSubject, fromEvent, interval, mergeMap, Observable, of, race, Subject, switchMap, takeUntil } from 'rxjs';
-import { UtilService } from 'src/app/services/util.service';
+import { Time, UtilService } from 'src/app/services/util.service';
 import { TruckLoadingDeliveryLinesResponse, TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { DOCUMENT } from '@angular/common';
@@ -22,6 +22,9 @@ import { B2bService } from 'src/app/services/b2b.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { LikutNavigation } from 'src/app/Interfaces/likut';
 import { TruckDistributionNavigation } from 'src/app/Interfaces/truck-distribution';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
+import { HebrewCalendar, HDate, Location, Event, CalOptions } from '@hebcal/core';
+
 
 @Component({
 	selector: 'app-home',
@@ -49,6 +52,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	protected form = this._fb.nonNullable.group({
 		disconnectInput: ['', Validators.required],
 	});
+
+	logo = MOBILITY_LOGO;
 
 	online = navigator.onLine;
 	DocsType;
@@ -109,6 +114,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	private destroy$ = new Subject<void>();
 
 	async ngOnInit() {
+
+		// this.hebrewDateTest();
+
 		this.setupClickTracker();
 		this._b2b.refreshAdmin();
 		if (localStorage.getItem('Admin') !== null) {
@@ -887,7 +895,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	private setupClickTracker() {
 		let clickCount = 0;
 		const CLICK_THRESHOLD = 12;
-		const TIME_INTERVAL = 200;
+		const TIME_INTERVAL = 400;
 
 		const click$ = fromEvent(this.clickToLogoutElement.nativeElement, 'click');
 
@@ -926,6 +934,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			console.log(err);
 		}
 	}
+
+	
 
 	showHideMenu(): void {
 		this._ss.openMenuAndAnimateButton();

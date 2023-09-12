@@ -17,6 +17,7 @@ import { AllClientsLocal } from 'src/app/Interfaces/clients';
 import { B2bService } from 'src/app/services/b2b.service';
 import { environment } from 'src/environments/environment';
 import { normalizeNumber } from 'src/app/Utility/functions';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -56,6 +57,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	});
 	AllClients: AllClientsLocal[] = [];
 	AllClientsSearch;
+
+	logo=MOBILITY_LOGO;
 
 	readonly DocsType = [
 		{ DocTypeName: 'הזמנה', DocType: 11, ...staticDoctypeProps, DocPs: 1, DocVS: 0 },

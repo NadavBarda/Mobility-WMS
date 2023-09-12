@@ -15,6 +15,7 @@ import { OrderState } from 'src/app/Interfaces/all-products';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { TextService } from 'src/app/services/text.service';
 import { normalizeNumber } from 'src/app/Utility/functions';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 // import { SpecialInfoDialog } from '../products/products.component';
 
 type Heara = { text: string; id: number };
@@ -152,6 +153,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	destroy$ = new Subject<void>();
 
 	Mode = navigator.onLine;
+
+	logo = MOBILITY_LOGO;
 
 	teudanumToDisplay = '';
 
