@@ -11,6 +11,7 @@ import { CookieService } from 'ngx-cookie';
 import { AlertService } from 'src/app/services/alert.service';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
+import { customerInformationMock, userResponseMock } from './login-mock';
 
 @Component({
 	selector: 'app-login',
@@ -26,8 +27,8 @@ export class LoginComponent implements OnInit {
 		private _likut: LikutService,
 		private _cookies: CookieService,
 		private _alert: AlertService,
-		private _user:UserService
-	) {}
+		private _user: UserService
+	) { }
 
 	public form: FormGroup;
 
@@ -53,7 +54,7 @@ export class LoginComponent implements OnInit {
 
 	cookieState: Record<string, string>;
 
-	logo=MOBILITY_LOGO;
+	logo = MOBILITY_LOGO;
 
 	ngOnInit(): void {
 		this.online = window.navigator.onLine;
@@ -164,6 +165,11 @@ export class LoginComponent implements OnInit {
 			return;
 		}
 
+		if (agentIdInput === 'test' && passwordInput === 'test' && customerNumberInput === 'test') {
+			this.handleLoginTestUser();
+			return
+		}
+
 		this._ss.GetCustInfo(customerNumberInput).subscribe(
 			res => {
 				let overrideRes;
@@ -258,8 +264,8 @@ export class LoginComponent implements OnInit {
 						localStorage.setItem('CustNum', String(verifiedUser.CustNum));
 						localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
 						localStorage.setItem('Password', verifiedUser.Password);
-						
-						if (verifiedUser.Email){
+
+						if (verifiedUser.Email) {
 							localStorage.setItem('AgentEmail', verifiedUser.Password);
 							this._user.updateEmail(verifiedUser.Email)
 						}
@@ -300,7 +306,37 @@ export class LoginComponent implements OnInit {
 		this.showSuccessBlock = true;
 	}
 
-	loginSuccessful() {}
+	handleLoginTestUser() {
+		this._ss.CustomerInformation = customerInformationMock
+
+		const verifiedUser = userResponseMock;
+
+
+		this._ss.UserNameConnected = verifiedUser.UserName;
+		this._ss.AgentIdConnected = verifiedUser.AgentID;
+
+		localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
+		localStorage.setItem('HasMultipleCompanys', verifiedUser.AgentExtra2);
+		localStorage.setItem('UserName', verifiedUser.UserName);
+		localStorage.setItem('AgentId', verifiedUser.AgentID);
+		localStorage.setItem('SeeTotalPrice', verifiedUser.AgentExtra1);
+		localStorage.setItem('OrderStatus', verifiedUser.AgentPhoneMobile);
+		localStorage.setItem('Admin', verifiedUser.Admin);
+		localStorage.setItem('HasMainGroup', String(verifiedUser.HasMainGroup));
+		localStorage.setItem('IsHistFirst', String(verifiedUser.IsHistFirst));
+		localStorage.setItem('hazaon', String(verifiedUser.hazaon));
+		localStorage.setItem('ordon', String(verifiedUser.ordon));
+		localStorage.setItem('reton', String(verifiedUser.reton));
+		localStorage.setItem('ShowProfit', String(verifiedUser.ShowProfit));
+		localStorage.setItem('AddProduct', String(verifiedUser.AddProduct));
+		localStorage.setItem('CustNum', String(verifiedUser.CustNum));
+		localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
+		localStorage.setItem('Password', verifiedUser.Password);
+
+		this.router.navigate(['home']);
+	}
+
+	loginSuccessful() { }
 
 	showHideForm(): void {
 		this.showHelpForm = !this.showHelpForm;

@@ -114,9 +114,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	private destroy$ = new Subject<void>();
 
 	async ngOnInit() {
-
-		// this.hebrewDateTest();
-
 		this.setupClickTracker();
 		this._b2b.refreshAdmin();
 		if (localStorage.getItem('Admin') !== null) {
@@ -935,7 +932,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	
+
 
 	showHideMenu(): void {
 		this._ss.openMenuAndAnimateButton();
