@@ -188,23 +188,6 @@
 			</div>
 		</section>
 		<!-- end second screen client indebtedness -->
-
-		<!-- markup for popup -->
-		<div class="popup" *ngIf="showPopup === true">
-			<div class="overlay"></div>
-			<div class="client-profile__popup popup__content">
-				<div class="popup__close" (click)="ClosePopUpSend()"></div>
-				<h2 class="client-profile__popup-title">שלח מסמכים מסומנים למייל הלקוח</h2>
-				<div class="client-profile__popup-block">
-					<input class="client-profile__popup-input" type="email" value="someone@mobility-ltd.com" />
-				</div>
-				<div class="client-profile__popup-block">
-					<button class="client-profile__popup-button client-profile__popup-button_send" (click)="ClosePopUpSend()">שלח</button>
-					<button class="client-profile__popup-button" (click)="ClosePopUpSend()">בטל</button>
-				</div>
-			</div>
-		</div>
-		<!-- end markup for popup -->
 	</div>
 </div>
 
@@ -247,8 +230,9 @@
 					<form (ngSubmit)="handleSubmitEmail()">
 						<mat-radio-group color="primary" [ngClass]="{ 'radio-group': windowWidth > 768 }" dir="rtl" [formControl]="emailRadios">
 							<mat-radio-button value="none" *ngIf="_receipts.shouldOpenEmailPopup$ | async">ללא שליחה</mat-radio-button>
-							<mat-radio-button value="client" [disabled]="!clientHasEmail">{{ OneClientInfo.CustEmail || OneClientInfo.CustEMail || 'לא נמצאה כתובת לקוח' }}</mat-radio-button>
-							<mat-radio-button value="user">
+							<mat-radio-button value="client" [disabled]="!clientHasEmail">כתובת לקוח - {{ OneClientInfo.CustEmail || OneClientInfo.CustEMail || 'לא נמצאה כתובת לקוח' }}</mat-radio-button>
+							<mat-radio-button value="user" *ngIf="_user.agentEmail$ | async as email">כתובת סוכן - {{ email }}</mat-radio-button>
+							<mat-radio-button value="custom">
 								<mat-form-field>
 									<mat-label>כתובת דוא"ל</mat-label>
 									<input matInput [formControl]="emailInput" (focus)="emailRadios.setValue('user')" dir="rtl" placeholder='כתובת דוא"ל' />

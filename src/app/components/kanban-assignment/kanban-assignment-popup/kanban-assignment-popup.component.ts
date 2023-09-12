@@ -9,6 +9,7 @@ import { LoadingService } from 'src/app/services/loading.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckOrLikutModes } from '../../likut-clients/likut-clients.component';
+import { DateServiceService } from 'src/app/services/date-service.service';
 
 @Component({
 	selector: 'app-kanban-assignment-popup',
@@ -24,6 +25,7 @@ export class KanbanAssignmentPopupComponent implements OnInit, OnDestroy {
 		public _truckLoading: TruckLoadingService,
 		public _likut: LikutService,
 		public _loading: LoadingService,
+		public _dateService:DateServiceService
 	) {}
 
 	form = this._fb.nonNullable.group({

@@ -99,10 +99,8 @@ export class DailyreportComponent implements OnInit {
 
 		if (this._ss.Teudot === null) {
 			this._ss.GetAllOrdersOneAgent().subscribe(async (res: any) => {
-				this._ss.AllTeudotAgent = this.Today = res.recordset;
-				// if (res.recordset) {
-				// 	this.Today.sort((a, b) => this.Intl.Collator('he-il', { numeric: true, sensitivity: 'base' }).compare(b.TuedaErpDocNum, a.TuedaErpDocNum));
-				// }
+				this._ss.AllTeudotAgent = this.Today = res.recordset.filter(res => res.Status !== 9)
+
 				this._ss.Teudot = this.Teudot = [];
 
 				const doctypes = this.doctypeNamesShrinked.map(dc => dc.DocType);
@@ -155,20 +153,6 @@ export class DailyreportComponent implements OnInit {
 				for (let x = 0; x < this.Teudot.length; x++) {
 					this.TotalDay += this.Teudot[x].TeudaTotalSum;
 				}
-
-				// this._ss.GetAllTeudotPerAgentReportDetails().subscribe(
-				//   res=>{
-
-				//     this._ss.TeudotDetails = res
-				//     this._ss.TeudotDetails = this._ss.TeudotDetails.recordset
-
-				//     this.Loading = false
-				//     setTimeout(() => {
-				//       this.GeneralFunction()
-				//     }, 100);
-
-				//       }
-				//      )
 
 				this.Loading = false;
 			});

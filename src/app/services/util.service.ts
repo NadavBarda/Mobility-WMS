@@ -7,6 +7,8 @@ export type formatAsDateOptions = { isTrueISO?: boolean; onlyTime?: boolean };
 export enum Time {
 	minuteInMilliseconds = 60000, // 1000 * 60
 	hour = minuteInMilliseconds * 60,
+	day = hour * 24,
+	week = day * 7,
 }
 
 export enum Password {
@@ -77,14 +79,6 @@ export class UtilService {
 		const pin = parseInt(hashHex.slice(0, length), 16);
 
 		return pin.toString().padStart(6, '0');
-	}
-
-	translateDateForServer(date: string | Date): Date {
-		if (isNaN(+new Date(date))) {
-			throw Error('invalid date was supplied');
-		}
-
-		return new Date(new Date(date).getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 	}
 
 	formatAsDate(

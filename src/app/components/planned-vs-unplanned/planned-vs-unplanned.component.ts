@@ -13,6 +13,7 @@ import { ResponseFromExpress, StoreService } from 'src/app/services/store.servic
 import { Time, UtilService } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
 import { PlannedVsUnplannedStatistics, VisitsService } from 'src/app/services/visits.service';
+import { DateServiceService } from 'src/app/services/date-service.service';
 
 @Component({
 	selector: 'app-planned-vs-unplanned',
@@ -28,7 +29,8 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 		private _util: UtilService,
 		public _loading: LoadingService,
 		public _visits: VisitsService,
-	) {}
+		public _dateService: DateServiceService,
+	) { }
 
 	dates = {
 		min: (() => {
@@ -221,7 +223,7 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 		this._visits.plannedVsUnplannedForm.controls.agentSearch.reset();
 	}
 
-	public ChangeCompany() {}
+	public ChangeCompany() { }
 
 	async getAgents(): Promise<void> {
 		if (this._ss.CustomerInformation.Submanagers === '1') {
@@ -283,7 +285,7 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	refreshSubjects(val: 'plannedVsUnplanned') {}
+	refreshSubjects(val: 'plannedVsUnplanned') { }
 
 	sortArr = [false, false, false, false];
 
@@ -389,9 +391,9 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 			const { agents: agentsValue, from: dateFromValue, to: dateToValue } = this._visits.plannedVsUnplannedForm.value;
 
 			const translatedDateFromValue: Date =
-				typeof dateFromValue === 'string' ? this._util.translateDateForServer(dateFromValue) : this._util.translateDateForServer(dateFromValue.toISOString().slice(0, 10));
+				this._dateService.translateDateForSQLServer(dateFromValue);
 			const translatedDateToValue: Date =
-				typeof dateToValue === 'string' ? this._util.translateDateForServer(dateToValue) : this._util.translateDateForServer(dateToValue.toISOString().slice(0, 10));
+				this._dateService.translateDateForSQLServer(dateToValue);
 
 			const record: Record<string, Record<typeof visistsPlannedVsUnplannedStatuses[number], { totalOf: number; totalSum: number }>> = {};
 			const namesRecord: Record<string, string> = {};
@@ -439,8 +441,8 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 		const { agent, status } = line;
 		const { from: dateFromValue, to: dateToValue } = this._visits.plannedVsUnplannedForm.value;
 
-		const from: Date = typeof dateFromValue === 'string' ? this._util.translateDateForServer(dateFromValue) : this._util.translateDateForServer(dateFromValue.toISOString().slice(0, 10));
-		const to: Date = typeof dateToValue === 'string' ? this._util.translateDateForServer(dateToValue) : this._util.translateDateForServer(dateToValue.toISOString().slice(0, 10));
+		const from: Date = this._dateService.translateDateForSQLServer(dateFromValue);
+		const to: Date = this._dateService.translateDateForSQLServer(dateToValue)
 
 		this._visits.chosenLineToView$.next({ agent, status, from, to });
 

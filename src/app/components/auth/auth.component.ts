@@ -3,6 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 @Component({
 	selector: 'app-auth',
 	templateUrl: './auth.component.html',
@@ -19,6 +20,8 @@ export class AuthComponent implements OnInit {
 	showHelpForm = false;
 	showSuccessBlock = false;
 	showCallBlock = false;
+
+	logo=MOBILITY_LOGO;
 
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
 

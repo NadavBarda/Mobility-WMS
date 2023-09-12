@@ -2311,3 +2311,7 @@ tr {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+
+.filter-sort__row_double .filter-sort__row-block{
+	cursor: initial;
+}

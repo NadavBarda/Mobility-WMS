@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 
 @Component({
 	selector: 'app-dohot',
@@ -28,6 +29,8 @@ export class DohotComponent extends BaseComponent implements OnInit {
 	isB2BLM = false;
 
 	client = null;
+
+	logo=MOBILITY_LOGO;
 
 	ngOnInit(): void {
 		if (this.isB2B) {

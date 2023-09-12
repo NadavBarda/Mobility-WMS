@@ -7,6 +7,7 @@ import { decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
 import { ReceiptsService } from 'src/app/services/receipts.service';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 
 @Component({
 	selector: 'app-dohotbizoim',
@@ -29,6 +30,8 @@ export class DohotbizoimComponent extends BaseComponent implements OnInit {
 	hasUndeliveredEndpoint = false;
 
 	endpointArray = ['/mobil/reports/get-agent-sales', '/mobil/reports/get-agent-orders', '/mobil/reports/hasBrands', '/mobil/user/agenthistory-undelivered/1'];
+
+	logo=MOBILITY_LOGO;
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);

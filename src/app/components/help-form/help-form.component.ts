@@ -2,7 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { StoreService } from 'src/app/services/store.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-help-form',
@@ -10,7 +12,7 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./help-form.component.scss'],
 })
 export class HelpFormComponent implements OnInit {
-	constructor(public _fb: FormBuilder, public _ss: StoreService, public router: Router) {}
+	constructor(public _fb: FormBuilder, public _ss: StoreService, public router: Router, public _user:UserService) {}
 
 	customerInfo = this._ss.CustomerInformation;
 
@@ -19,6 +21,10 @@ export class HelpFormComponent implements OnInit {
 	UserNameConnected = this._ss.UserNameConnected;
 
 	isBottomReached = false;
+
+	agentEmail = this._user.agentEmail$.value;
+
+	logo = MOBILITY_LOGO;
 
 	// localStorage.setItem('AgentId', this._ss.AgentIdConnected)
 
@@ -52,6 +58,8 @@ export class HelpFormComponent implements OnInit {
 
 		this.UserNameConnected = this.UserNameConnected ?? localStorage.getItem('UserName');
 
+		this.agentEmail ||= localStorage.getItem('AgentEmail')
+
 		if (this.agentID) {
 			this.form.controls.text.setValue(`מספר סוכן: ${this.agentID}
 
@@ -59,6 +67,9 @@ export class HelpFormComponent implements OnInit {
 		}
 		if (this.UserNameConnected) {
 			this.form.controls.name.setValue(this.UserNameConnected);
+		}
+		if (this.agentEmail) {
+			this.form.controls.email.setValue(this.agentEmail);
 		}
 
 		if (this.customerInfo) {

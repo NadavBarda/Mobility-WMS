@@ -8,6 +8,7 @@ import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
 import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 import { DebtByDateService } from 'src/app/services/debt-by-date.service';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 
 @Component({
 	selector: 'app-dohotlekohot',
@@ -24,6 +25,8 @@ export class DohotlekohotComponent extends BaseComponent implements OnInit {
 	hasAgentGvia = this._agentGvia.hasAgentGvia;
 
 	endpointArray = ['/mobil/debt/agent-gvia', '/mobil/reports/debt-by-dates'];
+
+	logo=MOBILITY_LOGO;
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);

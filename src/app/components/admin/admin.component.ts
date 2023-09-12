@@ -8,6 +8,7 @@ import { environment } from 'src/environments/environment';
 import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { VisitsService } from 'src/app/services/visits.service';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 
 @Component({
 	selector: 'app-admin',
@@ -23,6 +24,8 @@ export class AdminComponent extends BaseComponent implements OnInit {
 	public HasMultiplleCompanysPop;
 	public online;
 	public ShowCompanys;
+
+	logo = MOBILITY_LOGO
 
 	windowWidth = innerWidth;
 

@@ -10,11 +10,11 @@ export function generateTaskIdentifier(
 ): string {
 	if (input.mode === 'truck-distribution') {
 		const { task } = input;
-		return `${task.ClientID},${task.PODStatus}${task.Address || ''}${task.City || ''}`;
+		return `${task.ClientID},${task.PODStatus}${task.Address || ''}${task.City || ''}${task.PODDate || ''}`;
 	}
 	if (input.mode === 'truck-loading') {
 		const { task } = input;
-		return `${task.ClientID},${task.LoadingStatus}${task.Address || ''}${task.City || ''}`;
+		return `${task.ClientID},${task.LoadingStatus}${task.Address || ''}${task.City || ''}${task.LoadDate || ''}`;
 	}
 	if (input.mode === 'likut') {
 		const { task } = input;

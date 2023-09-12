@@ -25,6 +25,7 @@ import {
 } from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { generateTaskIdentifier, getTaskIdentifier, TEUDA_GROUP_B } from './methods';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath;
@@ -60,6 +61,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		ClientSearch: [''],
 	});
 	AllClients: Record<clientId, { clientName: string; clientId: string }> = {};
+
+	logo = MOBILITY_LOGO;
 
 	AllProducts;
 	Loading = false;

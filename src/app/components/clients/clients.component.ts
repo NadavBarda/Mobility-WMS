@@ -17,6 +17,8 @@ import { AllClientsLocal } from 'src/app/Interfaces/clients';
 import { B2bService } from 'src/app/services/b2b.service';
 import { environment } from 'src/environments/environment';
 import { normalizeNumber } from 'src/app/Utility/functions';
+import { MOBILITY_LOGO } from 'src/app/Utility/constants';
+import { UserService } from 'src/app/services/user.service';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -47,7 +49,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		private _alert: AlertService,
 		private _text: TextService,
 		public _b2b: B2bService,
-	) {}
+		private _user: UserService
+	) { }
 
 	readonly form = this._fb.group({
 		ClientSearch: ['', Validators.required],
@@ -56,6 +59,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	});
 	AllClients: AllClientsLocal[] = [];
 	AllClientsSearch;
+
+	logo = MOBILITY_LOGO;
 
 	readonly DocsType = [
 		{ DocTypeName: 'הזמנה', DocType: 11, ...staticDoctypeProps, DocPs: 1, DocVS: 0 },
@@ -158,9 +163,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	location:
 		| string
 		| {
-				latitude: number;
-				longitude: number;
-		  } = '';
+			latitude: number;
+			longitude: number;
+		} = '';
 	position: GeolocationPosition | null = null;
 	toggle = false;
 	currentPositionUrl: SafeResourceUrl | null = null;
@@ -3396,6 +3401,54 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							resolve();
 						},
 					});
+			});
+
+			await new Promise<void>(resolve => {
+
+				const agentId = localStorage.getItem('AgentId');
+				const password = localStorage.getItem('Password')
+
+				if (!agentId || !password) return resolve();
+
+				this._ss.loginService(agentId, password)
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe(
+						async res => {
+							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) {
+								return resolve();
+							}
+
+							const verifiedUser = res.recordset[0];
+
+							this._ss.UserNameConnected = verifiedUser.UserName;
+							this._ss.AgentIdConnected = verifiedUser.AgentID;
+
+							localStorage.setItem('HasMultipleCompanys', verifiedUser.AgentExtra2);
+							localStorage.setItem('UserName', verifiedUser.UserName);
+							localStorage.setItem('SeeTotalPrice', verifiedUser.AgentExtra1);
+							localStorage.setItem('OrderStatus', verifiedUser.AgentPhoneMobile);
+							localStorage.setItem('Admin', verifiedUser.Admin);
+							localStorage.setItem('HasMainGroup', String(verifiedUser.HasMainGroup));
+							localStorage.setItem('IsHistFirst', String(verifiedUser.IsHistFirst));
+							localStorage.setItem('hazaon', String(verifiedUser.hazaon));
+							localStorage.setItem('ordon', String(verifiedUser.ordon));
+							localStorage.setItem('reton', String(verifiedUser.reton));
+							localStorage.setItem('ShowProfit', String(verifiedUser.ShowProfit));
+							localStorage.setItem('AddProduct', String(verifiedUser.AddProduct));
+							localStorage.setItem('CustNum', String(verifiedUser.CustNum));
+							localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
+
+							if (verifiedUser.Email) {
+								localStorage.setItem('AgentEmail', verifiedUser.Password);
+								this._user.updateEmail(verifiedUser.Email)
+							}
+
+							this._ss.UpdateUserLoggedConnect({ AgentID: this._ss.AgentIdConnected }).subscribe(res => {
+								this.router.navigate(['home']);
+							});
+						}
+					)
+
 			});
 
 			this.Status = 'מעדכן מחירונים...';

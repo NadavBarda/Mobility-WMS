@@ -1,6 +1,6 @@
 <div class="page">
 	<div class="page-background">
-		<img src="/assets/images/logo.svg" alt="mobility" class="logo" />
+		<img [src]="logo" alt="mobility" class="logo" />
 		<form class="auth__form-help" *ngIf="main; else elseBlock" [formGroup]="form" (ngSubmit)="handleSubmit()">
 			<fieldset class="auth__form">
 				<div class="auth__form-close" (click)="router.navigate(['home'], { replaceUrl: true })"></div>
