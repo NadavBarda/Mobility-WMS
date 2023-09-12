@@ -45,7 +45,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _alert: AlertService,
 		public _text: TextService,
 		private _cookies: CookieService,
-	) {}
+	) { }
 
 	form = this._fb.group({
 		ProductSearch: ['', Validators.required],
@@ -429,7 +429,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			try {
 				this.ExtraMlayClient = true;
 				this.warehouseStock = await this.updateOriginalStock();
-			} catch (error) {}
+			} catch (error) { }
 			this.ExtraMlayClient = false;
 		}
 
@@ -6021,21 +6021,24 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	doesSpecificationFileExist = '';
 
 	doesFileExistInFolder(lookupString: string, mode: 'image-download' | 'specifications-file') {
-		this._ss.checkIfImageExistInServer(lookupString).subscribe({
-			next: (res: { file: string }) => {
-				if (mode === 'image-download') {
-					this.doesImageExist = res.file;
-					return;
-				}
-				if (mode === 'specifications-file') {
-					this.doesSpecificationFileExist = res.file;
-					return;
-				}
-			},
-			error: err => {
+		const callbackObject = {
+			next: (res) => { }, error: err => {
 				console.log(err);
-			},
-		});
+			}
+		}
+		if (mode === 'image-download') {
+			callbackObject.next = (res: { file: string }) => {
+					this.doesImageExist = res.file;
+			}
+		}
+
+		if (mode === 'specifications-file') {
+			callbackObject.next = (res) => {
+				this.doesSpecificationFileExist = res.file;
+			}
+		}
+
+		this._ss.checkIfImageExistInServer(lookupString).subscribe(callbackObject);
 	}
 
 	handleUnBlockQty() {
