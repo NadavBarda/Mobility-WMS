@@ -16,6 +16,7 @@ import { SafeResourceUrl } from '@angular/platform-browser';
 import { TextService } from 'src/app/services/text.service';
 import { normalizeNumber } from 'src/app/Utility/functions';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
+import { UserService } from 'src/app/services/user.service';
 // import { SpecialInfoDialog } from '../products/products.component';
 
 type Heara = { text: string; id: number };
@@ -26,7 +27,7 @@ type CatalogRemark = {
 	maxLength: number;
 };
 
-export type EmailRadioValues = 'none' | 'client' | 'user';
+export type EmailRadioValues = 'none' | 'client' | 'user' | 'custom';
 @Component({
 	selector: 'app-teuda',
 	templateUrl: './teuda.component.html',
@@ -41,6 +42,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		private dialog: MatDialog,
 		private _util: UtilService,
 		public _text: TextService,
+		public _user:UserService
 	) {}
 
 	AllOrder = [];
@@ -1301,8 +1303,19 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						order.Tve = this._ss.VersionNumber;
 						order.Sent = 'Regular';
 
-						if (this.form.controls.emailRadio.value !== 'none') {
-							order.CustEmail = this.form.controls.emailRadio.value === 'client' ? this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail : this.form.controls.Email.value || '';
+						switch (this.form.controls.emailRadio.value) {
+							case 'client':
+								order.CustEmail = this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail;
+								break;
+							case 'user':
+								order.CustEmail = this._user.agentEmail$.value;
+								break;
+							case 'custom':
+								order.CustEmail = this.form.controls.Email.value || ''
+								break;
+						
+							default:
+								break;
 						}
 
 						if (this._ss.CustomerInformation.SeeDeliveryOptions === 1) {

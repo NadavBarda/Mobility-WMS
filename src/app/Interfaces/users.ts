@@ -35,6 +35,7 @@ export interface LoginUser {
 	reton: number;
 	ShowProfit: number;
 	IgnorMinPrice: number;
+	Email?:string;
 }
 
 export interface Submanagers {

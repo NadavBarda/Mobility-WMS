@@ -18,6 +18,7 @@ import { TruckDistributionFinishBody } from 'src/app/Interfaces/truck-distributi
 import { compress, decompress } from 'lz-string';
 import { LoadingService } from 'src/app/services/loading.service';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
+import { DateServiceService } from 'src/app/services/date-service.service';
 
 @Component({
 	selector: 'app-likut-finish',
@@ -35,6 +36,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		public _truckLoading: TruckLoadingService,
 		public _truckDistribution: TruckDistributionService,
 		private _util: UtilService,
+		private _dateService:DateServiceService
 	) {}
 
 	clientName = '';
@@ -375,7 +377,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			Comment: remarks,
 			Haluka: haluka,
 			SignatureString: this.signaturePad.toDataURL(),
-			LoadDate: new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
+			LoadDate: this._dateService.translateDateForSQLServer().toISOString(),
 			LoadingStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
 			LoadID: this.LoadID,
 			...images,
@@ -443,7 +445,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			DocID: task.DocID,
 			Comment: remarks,
 			SignatureString: this.signaturePad.toDataURL(),
-			PODDate: new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
+			PODDate: this._dateService.translateDateForSQLServer(new Date()).toISOString(),
 			PODStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
 			PODID: this.LoadID,
 			...extras,

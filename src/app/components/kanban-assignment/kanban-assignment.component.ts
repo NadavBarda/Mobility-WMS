@@ -46,6 +46,7 @@ type TeudaNum = string;
 type clientId = string;
 
 import ScrollBooster from './scrollbooster';
+import { DateServiceService } from 'src/app/services/date-service.service';
 
 @Component({
 	selector: 'app-kanban-assignment',
@@ -66,6 +67,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		private _dialog: MatDialog,
 		public _truckDistribution: TruckDistributionService,
 		public _truckLoading: TruckLoadingService,
+		public _dateService:DateServiceService
 	) {}
 
 	windowWidth = innerWidth;
@@ -289,12 +291,12 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		switch (this.pageMode$.value) {
 			case 'truck-distribution':
 				for (const entry of Object.entries(data.task.teudot)) {
-					body.push({ DocNum: entry[0], PODDate: data.newDate });
+					body.push({ DocNum: entry[0], PODDate: this._dateService.translateDateForSQLServer(data.newDate).toISOString() });
 				}
 				break;
 			case 'truck-loading':
 				for (const entry of Object.entries(data.task.teudot)) {
-					body.push({ DocNum: entry[0], LoadDate: data.newDate });
+					body.push({ DocNum: entry[0], LoadDate: this._dateService.translateDateForSQLServer(data.newDate).toISOString() });
 				}
 				break;
 
@@ -594,7 +596,9 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				taskID = getTaskIdentifier({ mode: 'truck-distribution', task: innerValues[0] }),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType);
 
-			const { PODDate, LineNum, OpenedBy, AssignTo } = innerValues[0];
+			const { LineNum, OpenedBy, AssignTo } = innerValues[0];
+
+			const PODDate = this._dateService.translateDateForWebISO(innerValues[0].PODDate).toISOString();
 
 			const finalValues: TruckDistributionTaskDisplayWithAssignment = {
 				clientid,
@@ -628,9 +632,10 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				address = (innerValues[0].Address && innerValues[0].City && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '',
 				totalTeudot = innerValues.length,
 				totalRow = innerValues.reduce((p, c) => p + +c.RowsNum, 0),
+				LoadDate = this._dateService.translateDateForWebISO(innerValues[0].LoadDate).toISOString(),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType);
 
-			const { LoadDate, LineNum, OpenedBy, AssignTo } = innerValues[0];
+			const {  LineNum, OpenedBy, AssignTo } = innerValues[0];
 
 			const finalValues: TruckLoadingTaskDisplayWithAssignment = {
 				clientid,

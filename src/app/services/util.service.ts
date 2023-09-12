@@ -81,14 +81,6 @@ export class UtilService {
 		return pin.toString().padStart(6, '0');
 	}
 
-	translateDateForServer(date: string | Date): Date {
-		if (isNaN(+new Date(date))) {
-			throw Error('invalid date was supplied');
-		}
-
-		return new Date(new Date(date).getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
-	}
-
 	formatAsDate(
 		value: string | number | Date,
 		options: formatAsDateOptions = {

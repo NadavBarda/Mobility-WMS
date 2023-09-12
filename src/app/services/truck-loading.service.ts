@@ -118,7 +118,7 @@ export class TruckLoadingService {
 		return this.isBothMaamisAndNahag || this.isMaamisAgent;
 	}
 	get canStartDistribution() {
-		return this.isBothMaamisAndNahag || this.isMaamisAgent;
+		return this.isBothMaamisAndNahag || this.isNahagAgent;
 	}
 
 	private updateAdminType() {

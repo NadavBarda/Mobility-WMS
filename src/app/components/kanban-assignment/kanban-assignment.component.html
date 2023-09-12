@@ -110,12 +110,12 @@
 											<div cdkDropList [cdkDropListData]="agent.tasks" class="example-list" (cdkDropListDropped)="dropDistribution($event, agent.agentID)">
 												<div
 													class="rtl example-box"
-													[ngClass]="{ inaccessible: item.OpenedBy, 'has-status': item.status === '1' }"
+													[ngClass]="{ inaccessible: item.OpenedBy || item.status === '1', 'has-status': item.status === '1' }"
 													data-draggable="true"
 													*ngFor="let item of agent.tasks"
 													(click)="toggleOpenTaskPopup(item)"
 													cdkDrag
-													[cdkDragDisabled]="item.OpenedBy"
+													[cdkDragDisabled]="item.OpenedBy || item.status === '1'"
 												>
 													<span data-draggable="true">
 														<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
@@ -172,12 +172,12 @@
 											<div cdkDropList [cdkDropListData]="agent.tasks" class="example-list" (cdkDropListDropped)="dropLoading($event, agent.agentID)">
 												<div
 													class="rtl example-box"
-													[ngClass]="{ inaccessible: item.OpenedBy, 'has-status': item.status === '1' }"
+													[ngClass]="{ inaccessible: item.OpenedBy || item.status === '1', 'has-status': item.status === '1' }"
 													data-draggable="true"
 													*ngFor="let item of agent.tasks"
 													(click)="toggleOpenTaskPopup(item)"
 													cdkDrag
-													[cdkDragDisabled]="item.OpenedBy"
+													[cdkDragDisabled]="item.OpenedBy || item.status === '1'"
 												>
 													<span data-draggable="true">
 														<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>

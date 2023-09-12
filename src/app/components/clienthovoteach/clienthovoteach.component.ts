@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { Location } from '@angular/common';
 import { TextService } from 'src/app/services/text.service';
+import { EmailRadioValues } from '../teuda/teuda.component';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-clienthovoteach',
@@ -11,7 +13,7 @@ import { TextService } from 'src/app/services/text.service';
 	styleUrls: ['./clienthovoteach.component.scss'],
 })
 export class ClienthovoteachComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, public _text: TextService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, public _text: TextService, public _user: UserService) { }
 
 	public form: FormGroup;
 	public EachClientEachHov;
@@ -36,7 +38,7 @@ export class ClienthovoteachComponent implements OnInit {
 
 	windowWidth = window.innerWidth;
 
-	emailRadios = new FormControl(false);
+	emailRadios = new FormControl<EmailRadioValues>('client');
 	emailInput = new FormControl('', [Validators.required]);
 
 	public Admin;
@@ -110,7 +112,22 @@ export class ClienthovoteachComponent implements OnInit {
 
 	handleSubmitEmail() {
 		this.loadingEmailSend = true;
-		const email = this.emailRadios.value ? this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail : this.emailInput.value;
+		let email = '';
+
+		switch (this.emailRadios.value) {
+			case 'client':
+				email = this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail
+				break;
+			case 'user':
+				email = this._user.agentEmail$.value
+				break;
+			case 'custom':
+				email = this.emailInput.value
+				break;
+
+			default:
+				break;
+		}
 
 		this._ss.sendPDFThroughEmail(email, this.pdfFilepath, this.EachClientEachHov[0].DocDocNum).subscribe({
 			next: res => {

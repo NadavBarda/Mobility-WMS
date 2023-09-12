@@ -11,6 +11,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { UtilService } from 'src/app/services/util.service';
 import { ClosePopupValues } from '../new-receipt/new-receipt.component';
 import { EmailRadioValues } from '../teuda/teuda.component';
+import { UserService } from 'src/app/services/user.service';
 
 interface OCIDWithRowNum extends OneClientInfoDebt {
 	rownum?: number;
@@ -22,7 +23,7 @@ interface OCIDWithRowNum extends OneClientInfoDebt {
 	styleUrls: ['./clienthovot.component.scss'],
 })
 export class ClienthovotComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, private _snackBar: MatSnackBar, private _util: UtilService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, private _snackBar: MatSnackBar, private _util: UtilService, public _user: UserService) { }
 
 	form = this._fb.group({
 		CreateMonth: [null],
@@ -278,13 +279,6 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		);
 	}
 	//==========================================================================================================================================================>
-	ClosePopUpSend() {
-		this.showPopup = false;
-	}
-
-	SendToEmailAsk() {
-		this.showPopup = true;
-	}
 
 	AllDebt() {
 		this.OneClientInfoDebt = this._ss.OneClientInfoDebt;
@@ -347,10 +341,24 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
 		// const to = CustEMail || CustEmail;
 
-		const to =
-			this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('2') && this.emailRadios.value === 'user' && this.emailInput.valid
-				? this.emailInput.value
-				: CustEMail || CustEmail;
+		let to: string = '';
+
+		switch (this.emailRadios.value) {
+			case 'client':
+				to = CustEMail || CustEmail;
+				break;
+			case 'user':
+				to = this._user.agentEmail$.value;
+				break;
+			case 'custom':
+				if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('2') && this.emailInput.valid) {
+					to = this.emailInput.value;
+				}
+				break;
+
+			default:
+				break;
+		}
 
 		const replyTo = ' ';
 
@@ -409,6 +417,9 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 					value = this.OneClientInfo.CustEMail || this.OneClientInfo.CustEmail;
 					break;
 				case 'user':
+					value = this._user.agentEmail$.value;
+					break;
+				case 'custom':
 					value = this.emailInput.value;
 					break;
 

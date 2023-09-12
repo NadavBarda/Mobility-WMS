@@ -127,11 +127,14 @@
 						<button class="order-cart-gray__block-button order-cart-gray__block-button_gray">דוא"ל</button>
 						<form [formGroup]="form">
 							<ng-container [ngSwitch]="form.controls.emailRadio.value">
-								<ng-container *ngSwitchCase="'user'">
+								<ng-container *ngSwitchCase="'custom'">
 									<input type="text" class="order-cart-gray__block-number" formControlName="Email" readonly style="background: unset; border: unset; user-select: none" />
 								</ng-container>
 								<ng-container *ngSwitchCase="'client'">
 									<h3>{{ clientHasEmail }}</h3>
+								</ng-container>
+								<ng-container *ngSwitchCase="'user'">
+									<h3>{{ _user.agentEmail$ | async }}</h3>
 								</ng-container>
 								<ng-container *ngSwitchCase="'none'">
 									<h3>לא יישלח דוא"ל</h3>
@@ -183,7 +186,7 @@
 											<img
 												src="{{ this._ss.CustomerInformation.CustImageDomain }}/{{ product.ItemPicName | encodeURI }}.jpg"
 												class="ItemPic"
-												onerror="this.onerror=null; this.src=logo"
+												onerror="this.onerror=null; this.src=MOBILITY_LOGO"
 												alt="photo"
 											/>
 										</div>
@@ -357,7 +360,7 @@
 												<img
 													src="{{ this._ss.CustomerInformation.CustImageDomain }}/SPECIAL{{ product.SpecialID | encodeURI }}.jpg"
 													class="ItemPic"
-													onerror="this.onerror=null; this.src=logo"
+													onerror="this.onerror=null; this.src=MOBILITY_LOGO"
 													alt="photo"
 												/>
 											</div>
@@ -1008,7 +1011,8 @@
 					<form [formGroup]="form" (ngSubmit)="isEmailPickPopupOpen = false">
 						<mat-radio-group color="primary" [ngClass]="{ 'radio-group': windowWidth > 768 }" dir="rtl" formControlName="emailRadio">
 							<mat-radio-button value="client" [disabled]="!clientHasEmail">{{ clientHasEmail || 'לא נמצאה כתובת לקוח' }}</mat-radio-button>
-							<mat-radio-button value="user">
+							<mat-radio-button value="user" *ngIf="_user.agentEmail$ | async as email">אימייל סוכן - {{ email }}</mat-radio-button>
+							<mat-radio-button value="custom">
 								<mat-form-field>
 									<mat-label>כתובת דוא"ל</mat-label>
 									<input matInput inputmode="email" #input (input)="form.controls['Email'].setValue(input.value)" formControlName="Email" dir="rtl" placeholder='כתובת דוא"ל' />

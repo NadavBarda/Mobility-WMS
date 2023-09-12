@@ -10,6 +10,7 @@ import { AdminTypes } from 'src/app/Interfaces/users';
 import { CookieService } from 'ngx-cookie';
 import { AlertService } from 'src/app/services/alert.service';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-login',
@@ -25,6 +26,7 @@ export class LoginComponent implements OnInit {
 		private _likut: LikutService,
 		private _cookies: CookieService,
 		private _alert: AlertService,
+		private _user:UserService
 	) {}
 
 	public form: FormGroup;
@@ -256,6 +258,11 @@ export class LoginComponent implements OnInit {
 						localStorage.setItem('CustNum', String(verifiedUser.CustNum));
 						localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
 						localStorage.setItem('Password', verifiedUser.Password);
+						
+						if (verifiedUser.Email){
+							localStorage.setItem('AgentEmail', verifiedUser.Password);
+							this._user.updateEmail(verifiedUser.Email)
+						}
 
 						this._ss.UpdateUserLoggedConnect({ AgentID: this._ss.AgentIdConnected }).subscribe(res => {
 							this.router.navigate(['home']);

@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { MismachimService } from 'src/app/services/mismachim.service';
 import { TextService } from 'src/app/services/text.service';
+import { EmailRadioValues } from '../teuda/teuda.component';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-mismachimeach',
@@ -11,7 +13,7 @@ import { TextService } from 'src/app/services/text.service';
 	styleUrls: ['./mismachimeach.component.scss'],
 })
 export class MismachimeachComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _mismachim: MismachimService, public _text: TextService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _mismachim: MismachimService, public _text: TextService, public _user:UserService) {}
 
 	public EachClientEachOrder: any = [];
 
@@ -35,7 +37,7 @@ export class MismachimeachComponent implements OnInit {
 
 	windowWidth = window.innerWidth;
 
-	emailRadios = new FormControl(false);
+	emailRadios = new FormControl<EmailRadioValues>('custom');
 	emailInput = new FormControl('', [Validators.required]);
 
 	ngOnInit(): void {
@@ -45,7 +47,7 @@ export class MismachimeachComponent implements OnInit {
 			this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false;
 
 			if (this.clientHasEmail) {
-				this.emailRadios.setValue(true);
+				this.emailRadios.setValue('client');
 			}
 
 			this._ss.GetOneTeudaAgentNew(this._mismachim.chosenMismachParameters, this._ss.OneClientInfo.company).subscribe(res => {
@@ -77,7 +79,23 @@ export class MismachimeachComponent implements OnInit {
 
 	handleSubmitEmail() {
 		this.loadingEmailSend = true;
-		const email = this.emailRadios.value ? this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail : this.emailInput.value;
+
+		let email = '';
+
+		switch (this.emailRadios.value) {
+			case 'client':
+				email = this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail
+				break;
+			case 'user':
+				email = this._user.agentEmail$.value
+				break;
+			case 'custom':
+				email = this.emailInput.value
+				break;
+
+			default:
+				break;
+		}
 
 		this._ss.sendPDFThroughEmail(email, this.pdfFilepath, this.EachClientEachOrder[0].DocDocNum).subscribe({
 			next: res => {

@@ -22,3 +22,6 @@ export const MOBILITY_LOGO = `/assets/images/${logo}`
 if (isNewYear){
     document.getElementById('favicon').setAttribute('href', MOBILITY_LOGO_SHANATOVA)
 }
+
+//@ts-ignore
+window.MOBILITY_LOGO = MOBILITY_LOGO;
