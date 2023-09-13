@@ -2,25 +2,28 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
-  providedIn: 'root'
+	providedIn: 'root',
 })
 export class UserService {
+	agentEmail$ = new BehaviorSubject('');
+	isTestUser$ = new BehaviorSubject(false);
 
-  agentEmail$ = new BehaviorSubject('');
+	constructor() {
+		this.handleInit();
+	}
 
-  constructor() {
+	updateEmail(email: string) {
+		this.agentEmail$.next(email);
+	}
 
-    this.handleInit();
-  }
+	handleInit() {
+		const emailFromStorage = localStorage.getItem('AgentEmail');
+		if (emailFromStorage) {
+			this.updateEmail(emailFromStorage);
+		}
+	}
 
-  updateEmail(email: string) {
-    this.agentEmail$.next(email);
-  }
-
-  handleInit() {
-    const emailFromStorage = localStorage.getItem('AgentEmail')
-    if (emailFromStorage) {
-      this.updateEmail(emailFromStorage)
-    }
-  }
+	updateTestUserState(newValue: boolean) {
+		this.isTestUser$.next(newValue);
+	}
 }

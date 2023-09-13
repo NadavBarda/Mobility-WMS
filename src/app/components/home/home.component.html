@@ -36,7 +36,6 @@
 					>
 						<img
 							width="100%"
-							height="auto"
 							src="{{ _ss.CustomerInformation?.CustImageDomain }}/companylogo.jpg"
 							crossorigin="anonymous"
 							alt="mobility"
@@ -295,10 +294,8 @@
 						</div>
 					</div>
 
-					<div
-						class="developer-buttons"
-						*ngIf="document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd')  || !isProduction"
-					>
+					<!-- <div class="developer-buttons" *ngIf=" (_user.isTestUser$ | async)"> -->
+					<div class="developer-buttons" *ngIf="document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd') || !isProduction || (_user.isTestUser$ | async)">
 						<button mat-flat-button (click)="changeAdminStatus(Admin === 'true' ? 'false' : 'true')">
 							{{ (Admin === 'true' ? 'Remove' : 'Make') + ' Admin' }}
 						</button>

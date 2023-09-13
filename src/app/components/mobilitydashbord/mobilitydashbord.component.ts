@@ -92,7 +92,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	isLikutManager = location.pathname.includes('likut');
 	isLoadingDistributionManager = location.pathname.includes('truck-distribution-or-loading');
 	isRegularDashboard = !this.isB2BPage && !this.isLikutManager && !this.isAutoluxb2bDashboard;
-	canEdit = false;
+	isActualAdmin = false;
 
 	isNonProduction = !environment.production;
 
@@ -148,8 +148,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
 				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
 			} else {
-				this.router.navigate(['home'])
-				return
+				this.router.navigate(['home']);
+				return;
 			}
 		}
 
@@ -158,26 +158,24 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 		} else {
 			this.router.navigate(['login']);
-			return
+			return;
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		if (localStorage.getItem('Admin') !== null) {
 			this.Admin = localStorage.getItem('Admin');
 
-			if (this.Admin && (this.Admin.includes('manager') )){
-				this.canEdit = true;
+			if (this.Admin && (this.Admin.includes('manager') || this.Admin === 'true')) {
+				this.isActualAdmin = true;
 			}
 		}
 
 		//TODO refactor to one if statement
 		if (
-			this.Admin === 'true' ||
+			this.isActualAdmin ||
 			this._ss.CustomerInformation.AgentSeeDashboard === '1' ||
 			(this._ss.CustomerInformation.AgentSeeDashboard === '2' && this.Admin && this.Admin.includes('dashboard')) ||
-			(['b2bL', 'b2bLM'].includes(this.Admin) && this.isAutoluxb2bDashboard) ||
-			this.isLikutManager ||
-			this.isLoadingDistributionManager
+			(['b2bL', 'b2bLM'].includes(this.Admin) && this.isAutoluxb2bDashboard)
 		) {
 		} else {
 			this.router.navigate(['clients']);

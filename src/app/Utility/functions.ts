@@ -22,11 +22,10 @@ function morphNumberToHardLimit(input: number, mode: 'upper' | 'lower', min = 0,
 }
 
 export function isItHebrewNewYear() {
-
 	const lastMonth = new Date();
 	lastMonth.setMonth(new Date().getMonth() - 1);
 	const nextMonth = new Date();
-	nextMonth.setMonth(new Date().getMonth() + 1)
+	nextMonth.setMonth(new Date().getMonth() + 1);
 
 	const options: CalOptions = {
 		year: new Date().getFullYear(),
@@ -34,38 +33,36 @@ export function isItHebrewNewYear() {
 		il: true,
 		start: lastMonth,
 		end: nextMonth,
-
 	};
 	const events = HebrewCalendar.calendar(options);
 
 	for (const ev of events) {
 		const hd = ev.getDate();
 		const holidayDate = hd.greg();
-		const holiday = ev.render('en')
+		const holiday = ev.render('en');
 
 		if (holiday.includes('Rosh Hashana') && !holiday.includes('Behemot')) {
 			const now = new Date().getTime();
 			const { week } = Time;
-			const holidayTime = holidayDate.getTime()
+			const holidayTime = holidayDate.getTime();
 			if (holidayTime >= now - week && now <= holidayTime + week) {
-				return true
+				return true;
 			}
 		}
 	}
 
-	return false
+	return false;
 }
 
 export function translateDateForSQLServer(date?: Date | string) {
-	return translateDate(date || new Date(), 'toSQL')
+	return translateDate(date || new Date(), 'toSQL');
 }
 
 export function translateDateForWebISO(date?: Date | string) {
-	return translateDate(date || new Date(), 'fromSQL')
+	return translateDate(date || new Date(), 'fromSQL');
 }
 
 function translateDate(date: Date | string, mode: 'fromSQL' | 'toSQL'): Date {
-
 	if (typeof date === 'string') {
 		date = new Date(date);
 	}
@@ -78,5 +75,22 @@ function translateDate(date: Date | string, mode: 'fromSQL' | 'toSQL'): Date {
 		return new Date(new Date(date).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 	}
 
-	return new Date(date)
+	return new Date(date);
+}
+
+export function arithmeticWithFloatingNumber(options: { number: number; action: 'increment' | 'decrement'; precision?: number }) {
+	const precision = options?.precision || 3;
+	const { action, number } = options;
+
+	if (isNaN(number) || !isFinite(number)) {
+		throw new Error('Input is not a valid number.');
+	}
+
+	const amount = Math.pow(10, precision);
+
+	if (action === 'decrement'){
+		return (number * amount - amount) / amount;
+	}
+
+	return (number * amount + amount) / amount;
 }

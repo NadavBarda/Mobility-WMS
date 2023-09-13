@@ -119,7 +119,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V641.8';
+	VersionNumber = 'V641.9';
 
 	SaveTeudotDohot = null;
 
@@ -1026,7 +1026,6 @@ export class StoreService {
 	checkIfImageExistInServer(file) {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-image-download/${file}`);
 	}
-
 
 	getAgentSalesProductsQuantitiesDates(from?: Date | string, to?: Date | string, agents?: string | string[], groupAgents?: boolean) {
 		const params: Partial<getAgentSalesProductsQuantitiesDatesBody> = {};
