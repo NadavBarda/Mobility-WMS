@@ -104,26 +104,27 @@
 }
 
 .company-logo {
-  max-width: 141px;
-  max-height: 141px;
+  max-width: 240px;
+  max-height: 160px;
   min-width: 41px;
   min-height: 41px;
-  width: 27vh;
-  height: 27vh;
+  // width: 27vh;
+  // height: 27vh;
   border-radius: 28px;
   overflow: hidden;
   background: #ffffff;
   border: 1.5px solid #e8e8e8;
   box-sizing: border-box;
-  box-shadow: 2px 4px 15px rgba(97, 97, 97, 0.15);
+  box-shadow: 0 0 18px 1px rgba(0, 0, 0, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 4px;
 
   &__image {
-    width: 100%;
-    height: auto;
+    height: 140px;
+    object-fit: contain;
+    border-radius: 10px;
   }
 
   &-empahsis-image{
@@ -250,7 +251,7 @@
   }
 
   .company-logo {
-    max-width: 214px;
+    max-width: 426px;;
     max-height: 214px;
   }
 
@@ -311,10 +312,17 @@
     font-size: 16px;
   }
 
-  .company-logo {
-    width: 130px;
-    height: 130px;
+  .company-logo__image{
+    min-height: 200px;
+    // height:min(200px, 100%, 280px);
+    // height:auto;
+    max-height: 280px;
   }
+
+  // .company-logo {
+  //   width: 130px;
+  //   height: 130px;
+  // }
 
   .greeting {
     &__caption {

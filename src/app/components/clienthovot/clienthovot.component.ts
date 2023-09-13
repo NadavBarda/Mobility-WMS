@@ -23,7 +23,15 @@ interface OCIDWithRowNum extends OneClientInfoDebt {
 	styleUrls: ['./clienthovot.component.scss'],
 })
 export class ClienthovotComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, private _snackBar: MatSnackBar, private _util: UtilService, public _user: UserService) { }
+	constructor(
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		public _receipts: ReceiptsService,
+		private _snackBar: MatSnackBar,
+		private _util: UtilService,
+		public _user: UserService,
+	) {}
 
 	form = this._fb.group({
 		CreateMonth: [null],

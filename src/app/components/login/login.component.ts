@@ -333,6 +333,8 @@ export class LoginComponent implements OnInit {
 		localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
 		localStorage.setItem('Password', verifiedUser.Password);
 
+		this._user.updateTestUserState(true);
+
 		this.router.navigate(['home']);
 	}
 

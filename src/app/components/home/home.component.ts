@@ -24,7 +24,7 @@ import { LikutNavigation } from 'src/app/Interfaces/likut';
 import { TruckDistributionNavigation } from 'src/app/Interfaces/truck-distribution';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { HebrewCalendar, HDate, Location, Event, CalOptions } from '@hebcal/core';
-
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-home',
@@ -45,6 +45,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		protected _util: UtilService,
 		protected _receipts: ReceiptsService,
 		public _b2b: B2bService,
+		public _user: UserService,
 	) {
 		super();
 	}
@@ -931,8 +932,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			console.log(err);
 		}
 	}
-
-
 
 	showHideMenu(): void {
 		this._ss.openMenuAndAnimateButton();

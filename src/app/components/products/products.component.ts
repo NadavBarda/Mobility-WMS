@@ -26,9 +26,15 @@ import { ProductCommentSelect } from 'src/app/Interfaces/SQL-reports-responses';
 import { SearchOptions, SearchPreferenceChoice } from '../search-preference/search-preference.component';
 import { CookieDict, CookieService } from 'ngx-cookie';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
+import { arithmeticWithFloatingNumber } from 'src/app/Utility/functions';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
+
+export const MAXIMUM_QUANTITY = 100_000_000;
+export const MAXIMUM_PACK_QUANTITY = MAXIMUM_QUANTITY / 100;
+export const MAX_PRODUCT_PRICE = MAXIMUM_QUANTITY / 100;
+export const MAX_TOTAL_PRICE = MAXIMUM_QUANTITY;
 
 @Component({
 	selector: 'app-products',
@@ -45,7 +51,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _alert: AlertService,
 		public _text: TextService,
 		private _cookies: CookieService,
-	) { }
+	) {}
 
 	form = this._fb.group({
 		ProductSearch: ['', Validators.required],
@@ -429,7 +435,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			try {
 				this.ExtraMlayClient = true;
 				this.warehouseStock = await this.updateOriginalStock();
-			} catch (error) { }
+			} catch (error) {}
 			this.ExtraMlayClient = false;
 		}
 
@@ -3280,6 +3286,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				for (let x = 0; x < this.AllOrder.length; x++) {
 					const order = this.AllOrder[x];
 
+					order.TeudaQuantity = Math.min(order.TeudaQuantity, MAXIMUM_QUANTITY);
+					order.TeudaPackQuantity = Math.min(order.TeudaPackQuantity, MAXIMUM_PACK_QUANTITY);
+
 					if (typeof order.SpecialID === 'number') {
 						this.TotalSumOAllOrder += order.TeudaTotalRow = order.TeudaItemNetPrice * order.quantity;
 						if (!this.specialsInCart[order.SpecialID]) {
@@ -4589,7 +4598,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				yehidotInput.reset();
 				arizotInput.reset();
 			} else {
-				order.TeudaQuantity += 1;
+
+				order.TeudaQuantity = arithmeticWithFloatingNumber({ number: order.TeudaQuantity, action: 'increment' });
 				order.YehidotPrice = order.TeudaQuantity * order.Price;
 
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
@@ -4610,7 +4620,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			let productInExistingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 			if (productInExistingOrder?.TeudaQuantity > 0) {
-				productInExistingOrder.TeudaQuantity -= 1;
+				productInExistingOrder.TeudaQuantity = arithmeticWithFloatingNumber({ number: productInExistingOrder.TeudaQuantity, action: 'decrement' });
 				productInExistingOrder.TeudaQuantity = Math.max(productInExistingOrder.TeudaQuantity, 0);
 				productInExistingOrder.YehidotPrice = productInExistingOrder.TeudaQuantity * productInExistingOrder.Price;
 
@@ -4712,7 +4722,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					yehidotInput.reset();
 					arizotInput.reset();
 				} else {
-					order.TeudaPackQuantity += 1;
+					order.TeudaPackQuantity = arithmeticWithFloatingNumber({ number: order.TeudaPackQuantity, action: 'increment' });
 					order.ArizotPrice = order.TeudaPackQuantity * ItemPack * order.Price;
 
 					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
@@ -4738,7 +4748,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		order.TeudaPackQuantity -= 1;
+		order.TeudaPackQuantity = arithmeticWithFloatingNumber({ number: order.TeudaPackQuantity, action: 'decrement' });
 		order.TeudaPackQuantity = Math.max(order.TeudaPackQuantity, 0);
 		order.ArizotPrice = order.TeudaPackQuantity * ItemPack * order.Price;
 
@@ -6022,20 +6032,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	doesFileExistInFolder(lookupString: string, mode: 'image-download' | 'specifications-file') {
 		const callbackObject = {
-			next: (res) => { }, error: err => {
+			next: res => {},
+			error: err => {
 				console.log(err);
-			}
-		}
+			},
+		};
 		if (mode === 'image-download') {
 			callbackObject.next = (res: { file: string }) => {
-					this.doesImageExist = res.file;
-			}
+				this.doesImageExist = res.file;
+			};
 		}
 
 		if (mode === 'specifications-file') {
-			callbackObject.next = (res) => {
+			callbackObject.next = res => {
 				this.doesSpecificationFileExist = res.file;
-			}
+			};
 		}
 
 		this._ss.checkIfImageExistInServer(lookupString).subscribe(callbackObject);
