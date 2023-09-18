@@ -272,6 +272,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	showConcentratedPrice = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('2');
 	dontShowCalculatedDiscount = this._ss.CustomerInformation.CalculatedDiscount === '1';
 
+	isProduction = environment.production;
+	isTestEnvForPictureSnapScroll = location.href.includes('test.mobilityltd') || !this.isProduction;
+
 	// StoreService Locals
 	HideStock: string = this._ss.CustomerInformation.HideStock;
 	SeeBarcode: string = this._ss.CustomerInformation.SeeBarcode;
@@ -4598,7 +4601,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				yehidotInput.reset();
 				arizotInput.reset();
 			} else {
-
 				order.TeudaQuantity = arithmeticWithFloatingNumber({ number: order.TeudaQuantity, action: 'increment' });
 				order.YehidotPrice = order.TeudaQuantity * order.Price;
 
