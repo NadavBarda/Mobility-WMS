@@ -731,7 +731,7 @@
 										id="poo"
 										(click)="showHideProductDetailPopup(false)"
 										style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
-										*ngIf="isTestEnvForPictureSnapScroll; else multipleImagesScrollBlock"
+										*ngIf="!isTestEnvForPictureSnapScroll; else multipleImagesScrollBlock"
 									>
 										<img
 											src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
@@ -743,17 +743,14 @@
 										/>
 									</div>
 									<ng-template #multipleImagesScrollBlock>
-										<div
-											class="product-detail__item-image image"
-											style="height: 250px; width: 250px; margin: auto; display: flex; overflow: auto;scroll-snap-type: x mandatory;"
-										>
+										<div class="product-detail__item-image image" style="height: 250px; width: 250px; margin: auto; display: flex; overflow: auto; scroll-snap-type: x mandatory">
 											<img
 												src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
 												class="ItemPic"
 												appFallbackSrc
 												alt="photo"
 												crossorigin
-												style="height: 250px; width: 250px; margin: 0;scroll-snap-align: start;"
+												style="height: 250px; width: 250px; margin: 0; scroll-snap-align: start"
 											/>
 											<img
 												src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
@@ -761,7 +758,7 @@
 												appFallbackSrc
 												alt="photo"
 												crossorigin
-												style="height: 250px; width: 250px; margin: 0;scroll-snap-align: start;"
+												style="height: 250px; width: 250px; margin: 0; scroll-snap-align: start"
 											/>
 											<img
 												src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
@@ -769,7 +766,7 @@
 												appFallbackSrc
 												alt="photo"
 												crossorigin
-												style="height: 250px; width: 250px; margin: 0;scroll-snap-align: start;"
+												style="height: 250px; width: 250px; margin: 0; scroll-snap-align: start"
 											/>
 											<img
 												src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
@@ -777,11 +774,8 @@
 												appFallbackSrc
 												alt="photo"
 												crossorigin
-												style="height: 250px; width: 250px; margin: 0;scroll-snap-align: start;"
+												style="height: 250px; width: 250px; margin: 0; scroll-snap-align: start"
 											/>
-
-
-
 										</div>
 									</ng-template>
 

@@ -1646,18 +1646,14 @@ section.sticky-headers {
 	}
 }
 
+
 .fullscreen{
 	width:100%;
-	// position: absolute;
-	// left: 50%;
-	// transform: translateX(-50%);
-	// top:var(--header-desktop-height-var);
-	margin-top:var(--header-desktop-height-var);
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	top:var(--header-desktop-height-var);
 	height:calc(100vh - var(--header-desktop-height-var))
-}
-
-.map-content{
-	direction: rtl;
 }
 
 
@@ -1666,8 +1662,8 @@ header{
 }
 
 .map-controls{
-	// position: absolute;
-	// top:0;
+	position: absolute;
+	top:0;
 	padding:16px;
 }
 
