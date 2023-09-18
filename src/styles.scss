@@ -11,7 +11,7 @@ $custom-typography: mat.define-typography-config(
 
 $custom-theme: mat.define-light-theme(
 	(
-		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,
+		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,,
 	)
 );
 
@@ -1838,6 +1838,12 @@ snack-bar-container.snack-bar {
 	}
 }
 
-.cdk-describedby-message-container{
-	direction:rtl;
+.cdk-describedby-message-container {
+	direction: rtl;
+}
+
+@for $i from 0 to 12 {
+	.filter-hue-#{$i * 30} {
+		filter: hue-rotate(#{$i * 30}deg);
+	}
 }

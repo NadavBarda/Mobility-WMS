@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { icon, LatLngTuple, Map, map, Marker, tileLayer } from 'leaflet';
+import { icon, IconOptions, LatLngTuple, Map, map, Marker, tileLayer } from 'leaflet';
 import { BehaviorSubject, Subject, delay, takeUntil, combineLatest } from 'rxjs';
 import { TruckDistributionMainSQL } from 'src/app/Interfaces/truck-distribution';
 import { MarkerInfo, MarkerService, TeudaMarkerPopupData } from 'src/app/services/marker.service';
@@ -8,7 +8,7 @@ import { UtilService } from 'src/app/services/util.service';
 const iconRetinaUrl = 'assets/marker-icon-2x.png';
 const iconUrl = 'assets/marker-icon.png';
 const shadowUrl = 'assets/marker-shadow.png';
-const iconDefault = icon({
+const defaultIconOptions: IconOptions = {
 	iconRetinaUrl,
 	iconUrl,
 	shadowUrl,
@@ -17,7 +17,9 @@ const iconDefault = icon({
 	popupAnchor: [1, -34],
 	tooltipAnchor: [16, -28],
 	shadowSize: [41, 41],
-});
+	className: '',
+};
+export const iconDefault = icon(defaultIconOptions);
 Marker.prototype.options.icon = iconDefault;
 
 @Component({
@@ -57,10 +59,11 @@ export class MapComponent implements AfterViewInit, OnDestroy {
 		// });
 
 		this.shouldRecalculate.pipe(takeUntil(this.destroy$)).subscribe(() => {
-			this.handleClearAllMarkers();
+			this._marker.clearMap();
 
 			setTimeout(() => {
 				this.handleSetMarkers();
+				this.handleDrawPaths();
 				this.handleFitBounds();
 			}, 0);
 		});
@@ -78,13 +81,25 @@ export class MapComponent implements AfterViewInit, OnDestroy {
 
 	handleSetMarkers() {
 		if (!this.coordinates.length && !this.coordinatesDistribution.length) {
-			return
+			return;
 		}
 		if (this.coordinates.length) {
 			this._marker.addCoordinates(this.map, this.coordinates);
 		}
 		if (this.coordinatesDistribution.length) {
-			this._marker.addCoordinates(this.map, this.coordinatesDistribution);
+			this._marker.addCoordinatesTruckDistribution(this.map, this.coordinatesDistribution);
+		}
+	}
+
+	handleDrawPaths() {
+		if (!this.coordinates.length && !this.coordinatesDistribution.length) {
+			return;
+		}
+		// if (this.coordinates.length) {
+		// 	this._marker.drawPath(this.map, this.coordinates);
+		// }
+		if (this.coordinatesDistribution.length) {
+			this._marker.drawPathDistribution(this.map, this.coordinatesDistribution);
 		}
 	}
 
@@ -105,11 +120,8 @@ export class MapComponent implements AfterViewInit, OnDestroy {
 		this.isFullscreen.next(!this.isFullscreen.value);
 		this.isFullscreenEvent.emit(this.isFullscreen.value);
 	}
+}
 
-	handleClearAllMarkers() {
-		for (const marker of this._marker.markers) {
-			this.map.removeLayer(marker);
-		}
-		this._marker.markers = [];
-	}
+export function generateNewIcon(options: Partial<IconOptions> = {}) {
+	return icon({ ...defaultIconOptions, ...options });
 }

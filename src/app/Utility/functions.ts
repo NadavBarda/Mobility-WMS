@@ -1,6 +1,8 @@
 import { CalOptions, HebrewCalendar, Location } from '@hebcal/core';
 import { Time } from '../services/util.service';
 
+export type HebrewHolidays = 'Rosh Hashana';
+
 export function normalizeNumber(input: unknown): number {
 	let morphedInput = Number(input);
 
@@ -21,7 +23,18 @@ function morphNumberToHardLimit(input: number, mode: 'upper' | 'lower', min = 0,
 	return 0;
 }
 
-export function isItHebrewNewYear() {
+export function shouldDisplayDifferentLogo(holiday: HebrewHolidays) {
+	const currentMonth = new Date().getMonth();
+
+	switch (holiday) {
+		case 'Rosh Hashana':
+			if (currentMonth < 7 || currentMonth > 9) return false;
+			break;
+
+		default:
+			break;
+	}
+
 	const lastMonth = new Date();
 	lastMonth.setMonth(new Date().getMonth() - 1);
 	const nextMonth = new Date();
@@ -34,14 +47,25 @@ export function isItHebrewNewYear() {
 		start: lastMonth,
 		end: nextMonth,
 	};
+
+	return checkIfHoliday(options, holiday);
+}
+
+function checkIfHoliday(options: CalOptions, searchFor: HebrewHolidays) {
 	const events = HebrewCalendar.calendar(options);
+
+	let ignoreValues: string[] = [];
+
+	if (searchFor === 'Rosh Hashana') {
+		ignoreValues.push('Behemot');
+	}
 
 	for (const ev of events) {
 		const hd = ev.getDate();
 		const holidayDate = hd.greg();
 		const holiday = ev.render('en');
 
-		if (holiday.includes('Rosh Hashana') && !holiday.includes('Behemot')) {
+		if (holiday.includes(searchFor) && !ignoreValues.filter(ignore => holiday.includes(ignore)).length) {
 			const now = new Date().getTime();
 			const { week } = Time;
 			const holidayTime = holidayDate.getTime();
@@ -88,7 +112,7 @@ export function arithmeticWithFloatingNumber(options: { number: number; action: 
 
 	const amount = Math.pow(10, precision);
 
-	if (action === 'decrement'){
+	if (action === 'decrement') {
 		return (number * amount - amount) / amount;
 	}
 
