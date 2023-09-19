@@ -23,4 +23,4 @@ if (isNewYear) {
 }
 
 //@ts-ignore
-window.MOBILITY_LOGO = MOBILITY_LOGO;
+window.logo = window.MOBILITY_LOGO = MOBILITY_LOGO;

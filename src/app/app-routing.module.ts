@@ -214,6 +214,10 @@ const routes: Routes = [
 				component: LikutReportsComponent,
 			},
 			{
+				path: 'assign-users-tasks',
+				component: KanbanAssignmentComponent,
+			},
+			{
 				path: 'manage-assignment',
 				component: LikutReportsComponent,
 			},

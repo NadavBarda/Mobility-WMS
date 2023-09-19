@@ -68,6 +68,13 @@ export type LikutMainSQL = {
 	QuantitiesMatch: number | null;
 };
 
+export type LikutTaskDisplayWithAssignment = LikutDisplayMain & {
+	AssignedTo: string | null;
+	OpenedBy: string;
+	LikutDate: string;
+	LineNum: number;
+};
+
 export type LikutSubSQL = {
 	TeudaNum: string;
 	TeudaType: number;
@@ -98,7 +105,7 @@ type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL[]>; address: str
 
 export type LikutDisplayMain = LikutDisplayBase & LikutFromLikutMain;
 
-export const LIKUT_ROUTES = ['clients', 'tasks', 'finish', 'manage', 'manage-part', 'manage-assignment', 'manage-not-fulfilled', 'manage-no-status'] as const;
+export const LIKUT_ROUTES = ['clients', 'tasks', 'finish', 'manage', 'manage-part', 'manage-assignment', 'manage-not-fulfilled', 'manage-no-status', 'assign-users-tasks'] as const;
 
 export type LikutNavigation = {
 	mode: LikutPath;

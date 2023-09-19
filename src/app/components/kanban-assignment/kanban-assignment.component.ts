@@ -38,6 +38,7 @@ import { getTaskIdentifier, TEUDA_GROUP_B } from '../likut-clients/methods';
 import { KanbanAssignmentPopupComponent } from './kanban-assignment-popup/kanban-assignment-popup.component';
 import ScrollBooster from './scrollbooster';
 import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
+import { LikutMainSQL, LikutTaskDisplayWithAssignment } from 'src/app/Interfaces/likut';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 
@@ -46,7 +47,6 @@ type DocNum = string;
 type TeudaNum = string;
 
 type clientId = string;
-
 
 @Component({
 	selector: 'app-kanban-assignment',
@@ -67,7 +67,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		private _dialog: MatDialog,
 		public _truckDistribution: TruckDistributionService,
 		public _truckLoading: TruckLoadingService,
-	) { }
+	) {}
 
 	windowWidth = innerWidth;
 
@@ -79,10 +79,14 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	allTruckDistributionTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, TruckDistributionMainSQL>>> = new BehaviorSubject({});
 	allTruckDistributionTeudotDisplay$: BehaviorSubject<TruckDistributionTaskDisplayWithAssignment[]> = new BehaviorSubject([]);
 
-	// TODO Implement truck-loading
 	allTruckLoadingTeudot: TruckLoadingMainSQL[] = [];
 	allTruckLoadingTeudotDisplay$: BehaviorSubject<TruckLoadingTaskDisplayWithAssignment[]> = new BehaviorSubject([]);
 	allTruckLoadingTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, TruckLoadingMainSQL>>> = new BehaviorSubject({});
+
+	allLikutTeudot: LikutMainSQL[] = [];
+	allLikutTeudotDisplay$: BehaviorSubject<LikutTaskDisplayWithAssignment[]> = new BehaviorSubject([]);
+	allLikutTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, LikutMainSQL>>> = new BehaviorSubject({});
+
 
 	destroy$ = new Subject<void>();
 
@@ -103,10 +107,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		agentsArray: [<string[]>[]],
 	});
 
-	notAssignedDistribution$ = combineLatest([this.allTruckDistributionTeudotDisplay$,
-	this.form.controls.date.valueChanges
-		.pipe(startWith(new Date()))
-	]).pipe(
+	notAssignedDistribution$ = combineLatest([this.allTruckDistributionTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
 		map(([tasks, selectedDate]) => tasks.filter(task => task.AssignTo === null && Intl.DateTimeFormat('he-IL').format(new Date(task.PODDate)) === Intl.DateTimeFormat('he-IL').format(selectedDate))),
 	);
 
@@ -600,7 +601,6 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType);
 
 			const { LineNum, OpenedBy, AssignTo } = innerValues[0];
-
 
 			const finalValues: TruckDistributionTaskDisplayWithAssignment = {
 				clientid,

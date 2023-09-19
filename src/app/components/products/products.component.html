@@ -743,39 +743,11 @@
 										/>
 									</div>
 									<ng-template #multipleImagesScrollBlock>
-										<div class="product-detail__item-image image" style="height: 250px; width: 250px; margin: auto; display: flex; overflow: auto; scroll-snap-type: x mandatory">
-											<img
-												src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
-												class="ItemPic"
-												appFallbackSrc
-												alt="photo"
-												crossorigin
-												style="height: 250px; width: 250px; margin: 0; scroll-snap-align: start"
-											/>
-											<img
-												src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
-												class="ItemPic"
-												appFallbackSrc
-												alt="photo"
-												crossorigin
-												style="height: 250px; width: 250px; margin: 0; scroll-snap-align: start"
-											/>
-											<img
-												src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
-												class="ItemPic"
-												appFallbackSrc
-												alt="photo"
-												crossorigin
-												style="height: 250px; width: 250px; margin: 0; scroll-snap-align: start"
-											/>
-											<img
-												src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
-												class="ItemPic"
-												appFallbackSrc
-												alt="photo"
-												crossorigin
-												style="height: 250px; width: 250px; margin: 0; scroll-snap-align: start"
-											/>
+										<div class="scrollable-image-container">
+											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
+											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
+											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
+											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
 										</div>
 									</ng-template>
 

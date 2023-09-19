@@ -11,7 +11,7 @@ import { CookieService } from 'ngx-cookie';
 import { AlertService } from 'src/app/services/alert.service';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
-import { customerInformationMock, userResponseMock } from './login-mock';
+import { customerInformationMockTest, customerInformationMockIdan88, userResponseMock } from './login-mock';
 
 @Component({
 	selector: 'app-login',
@@ -27,8 +27,8 @@ export class LoginComponent implements OnInit {
 		private _likut: LikutService,
 		private _cookies: CookieService,
 		private _alert: AlertService,
-		private _user: UserService
-	) { }
+		private _user: UserService,
+	) {}
 
 	public form: FormGroup;
 
@@ -167,7 +167,7 @@ export class LoginComponent implements OnInit {
 
 		if (agentIdInput === 'test' && passwordInput === 'test' && customerNumberInput === 'test') {
 			this.handleLoginTestUser();
-			return
+			return;
 		}
 
 		this._ss.GetCustInfo(customerNumberInput).subscribe(
@@ -267,7 +267,7 @@ export class LoginComponent implements OnInit {
 
 						if (verifiedUser.Email) {
 							localStorage.setItem('AgentEmail', verifiedUser.Password);
-							this._user.updateEmail(verifiedUser.Email)
+							this._user.updateEmail(verifiedUser.Email);
 						}
 
 						this._ss.UpdateUserLoggedConnect({ AgentID: this._ss.AgentIdConnected }).subscribe(res => {
@@ -307,10 +307,9 @@ export class LoginComponent implements OnInit {
 	}
 
 	handleLoginTestUser() {
-		this._ss.CustomerInformation = customerInformationMock
+		this._ss.CustomerInformation = customerInformationMockTest;
 
 		const verifiedUser = userResponseMock;
-
 
 		this._ss.UserNameConnected = verifiedUser.UserName;
 		this._ss.AgentIdConnected = verifiedUser.AgentID;
@@ -338,7 +337,7 @@ export class LoginComponent implements OnInit {
 		this.router.navigate(['home']);
 	}
 
-	loginSuccessful() { }
+	loginSuccessful() {}
 
 	showHideForm(): void {
 		this.showHelpForm = !this.showHelpForm;

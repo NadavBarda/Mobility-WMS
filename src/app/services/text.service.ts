@@ -38,6 +38,7 @@ export class TextService {
 		noStatusChecked: 'לא סומנו תעודות',
 		taskUpdatedSuccess: '',
 		taskAssignmentReport: 'שיוך ליקוטים',
+		taskAssignmentReportLikut: 'ניהול משימות ליקוט',
 		taskAssignmentReport2: 'ניהול משימות הפצה',
 		taskAssignmentReport3: 'ניהול משימות העמסה',
 		taskAssignmentReportMapDistribution: 'מפת הפצות',

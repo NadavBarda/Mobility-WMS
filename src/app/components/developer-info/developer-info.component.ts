@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { getSupportedInputTypes, Platform, supportsPassiveEventListeners, supportsScrollBehavior } from '@angular/cdk/platform';
 
 import { GeolocationService } from '@ng-web-apis/geolocation';
@@ -10,6 +10,14 @@ import { FormControl } from '@angular/forms';
 import { liveQuery } from 'dexie';
 import { WindowWithBarcodeDetector } from 'src/app/Interfaces/window-with-barcode-generator';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
+import { StoreService } from 'src/app/services/store.service';
+import { PDFDocument } from 'pdf-lib';
+
+// PDF Modification
+// const pdfDoc = await PDFDocument.load(...)
+// const pages = pdfDoc.getPages()
+// pages[0].drawText('You can modify PDFs too!')
+// const pdfBytes = await pdfDoc.save()
 
 const lorem = `		Lorem ipsum dolor sit, amet consectetur adipisicing elit. Reiciendis dolorum eius possimus nisi assumenda atque, ullam velit. Quae vitae porro beatae et asperiores obcaecati natus fuga assumenda, distinctio, ipsam eius.
 Architecto inventore repudiandae id nostrum eum ipsa ut impedit, quis ducimus accusamus magnam, distinctio facere provident vitae nobis eos. Magni, eius in earum labore deserunt perspiciatis tenetur soluta voluptatum natus?
@@ -59,10 +67,12 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	constructor(
 		public platform: Platform,
 		private readonly geolocation$: GeolocationService,
-		private readonly domSanitizer: DomSanitizer,
+		public readonly domSanitizer: DomSanitizer,
 		private readonly changeDetectorRef: ChangeDetectorRef,
 		public _idb: IndexedDBService,
 		public _device: DeviceInfoService,
+		public _ss: StoreService,
+		private _zone: NgZone,
 	) {}
 
 	supportedInputTypes = Array.from(getSupportedInputTypes()).join(', ');
@@ -419,5 +429,67 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 			// },
 			// });
 		}, 1000);
+	}
+
+	pdfContent = '';
+	@ViewChild('pdfview') pdfview: ElementRef<HTMLObjectElement>;
+
+	pdfData: Uint8Array;
+
+	// async showData() {
+	// 	try {
+	// 		const response = await fetch('https://example.com/sample.pdf'); // Replace with your PDF URL
+	// 		this.pdfData = new Uint8Array(await response.arrayBuffer());
+	// 		this.displayPDF();
+	// 	} catch (err) {
+	// 		console.log('something went wrong');
+	// 		console.error(err);
+	// 	}
+	// }
+
+	// async displayPDF() {
+	// 	const pdfDoc = await PDFDocument.load(this.pdfData);
+	// 	const firstPage = pdfDoc.getPage(0); // Get the first page (index starts from 0)
+
+	// 	// Display the first page in the DOM
+	// 	const canvas = document.getElementById('pdfCanvas') as HTMLCanvasElement;
+	// 	const context = canvas.getContext('2d');
+	// 	// const viewport = firstPage.getViewport({ scale: 1 });
+	// 	// canvas.height = viewport.height;
+	// 	// canvas.width = viewport.width;
+
+	// 	// const renderContext = {
+	// 	// 	canvasContext: context,
+	// 	// 	viewport: viewport,
+	// 	// };
+	// 	// await firstPage.render(renderContext);
+	// }
+
+	pdfSRC = `${this._ss.CustomerInformation.CustServer}/22091070.PDF`;
+	async showData() {
+		try {
+			// PDF Creation
+
+			// const pdfDoc = await PDFDocument.create();
+			// const page = pdfDoc.addPage();
+			// page.drawText('You can create PDFs!');
+			// const pdfBytes = await pdfDoc.save();
+			// const pdfDataUri = await pdfDoc.saveAsBase64({ dataUri: true });
+			// document.getElementById('pdf').src = pdfDataUri;
+
+			// pdfBytes.
+
+			const content = await fetch(`${this._ss.CustomerInformation.CustServer}/22091070.PDF`);
+
+			const blob = await content.blob();
+
+			this.pdfContent = URL.createObjectURL(blob) + '#toolbar=0&navpanes=0&scrollbar=0&view=FitH';
+
+			this.pdfview.nativeElement.setAttribute('src', this.pdfContent);
+			// this.pdfview.nativeElement.setAttribute('data', pdfDataUri);
+		} catch (err) {
+			console.log('something went wrong');
+			console.error(err);
+		}
 	}
 }
