@@ -39,6 +39,8 @@ import { KanbanAssignmentPopupComponent } from './kanban-assignment-popup/kanban
 import ScrollBooster from './scrollbooster';
 import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
 import { LikutMainSQL, LikutTaskDisplayWithAssignment } from 'src/app/Interfaces/likut';
+import { LikutService } from 'src/app/services/likut.service';
+import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 
@@ -67,6 +69,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		private _dialog: MatDialog,
 		public _truckDistribution: TruckDistributionService,
 		public _truckLoading: TruckLoadingService,
+		public _likut: LikutService,
 	) {}
 
 	windowWidth = innerWidth;
@@ -87,7 +90,6 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	allLikutTeudotDisplay$: BehaviorSubject<LikutTaskDisplayWithAssignment[]> = new BehaviorSubject([]);
 	allLikutTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, LikutMainSQL>>> = new BehaviorSubject({});
 
-
 	destroy$ = new Subject<void>();
 
 	agentsDistribution: { name: string; agentID: string; tasks: TruckDistributionTaskDisplayWithAssignment[] }[] = this._truckDistribution.usersForAssignment$.value.map(driver => ({
@@ -99,6 +101,11 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	agentsLoading: { name: string; agentID: string; tasks: TruckLoadingTaskDisplayWithAssignment[] }[] = this._truckLoading.usersForAssignment$.value.map(driver => ({
 		name: driver.UserName,
 		agentID: driver.AgentID,
+		tasks: [],
+	}));
+	agentsLikut: { name: string; agentID: string; tasks: LikutTaskDisplayWithAssignment[] }[] = this._likut.usersForAssignment$.value.map(driver => ({
+		name: driver.melaketname,
+		agentID: driver.melaketid,
 		tasks: [],
 	}));
 
@@ -141,9 +148,27 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		}),
 	);
 
+	notAssignedLikut$ = combineLatest([this.allLikutTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
+		map(([tasks, selectedDate]) =>
+			tasks.filter(task => task.AssignedTo === null && Intl.DateTimeFormat('he-IL').format(new Date(task.LikutDate)) === Intl.DateTimeFormat('he-IL').format(selectedDate)),
+		),
+	);
+
+	agentsLikut$ = combineLatest([this.allLikutTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
+		map(([tasks, selectedDate]) => {
+			tasks.sort((a, b) => a.LineNum - b.LineNum);
+			return this.agentsLoading.map(agent => {
+				return {
+					...agent,
+					tasks: tasks.filter(task => task.AssignedTo === agent.agentID && Intl.DateTimeFormat('he-IL').format(new Date(task.LikutDate)) === Intl.DateTimeFormat('he-IL').format(selectedDate)),
+				};
+			});
+		}),
+	);
+
 	agentsCheckboxContainerMode$ = new BehaviorSubject<TruckDistributionAgentSpread>(this._truckDistribution.reportAgentDisplay);
 
-	pageMode$ = new BehaviorSubject<TruckMode>('truck-distribution');
+	pageMode$ = new BehaviorSubject<TruckOrLikutModes>('truck-distribution');
 	reportTitle$ = this.pageMode$.pipe(
 		map(page => {
 			switch (page) {
@@ -151,6 +176,8 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 					return this._text.store.taskAssignmentReport2;
 				case 'truck-loading':
 					return this._text.store.taskAssignmentReport3;
+				case 'likut':
+					return this._text.store.taskAssignmentReportLikut;
 
 				default:
 					return '';
@@ -682,9 +709,10 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	}
 
 	resolvePageMode() {
-		let path: TruckMode;
+		let path: TruckOrLikutModes;
 		if (location.pathname.includes('truck-loading')) path = 'truck-loading';
 		if (location.pathname.includes('truck-distribution')) path = 'truck-distribution';
+		if (location.pathname.includes('likut')) path = 'likut';
 		this.pageMode$.next(path);
 	}
 

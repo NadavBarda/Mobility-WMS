@@ -1,7 +1,7 @@
-import { Injectable } from '@angular/core';
+import { EventEmitter, Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import SignaturePad from 'signature_pad';
-import { LikutDisplayMain, LikutFinishBodyNewRoutes, LikutStatus, LikutSubSQL } from '../Interfaces/likut';
+import { LikutDisplayMain, LikutFinishBodyNewRoutes, LikutStatus, LikutSubSQL, LikutTaskDisplayWithAssignment, LikutUsers } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
@@ -54,6 +54,12 @@ export class LikutService {
 
 	isLikutAppActive$ = new BehaviorSubject(false);
 	isLikutAppActiveWithAlternateRoutes$ = new BehaviorSubject(false);
+
+	users$ = new BehaviorSubject<LikutUsers[]>([]);
+	usersForAssignment$ = new BehaviorSubject<LikutUsers[]>([]);
+
+	taskAssigmentPopupDateChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newDate: string }>();
+	taskAssigmentPopupAgentChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newAgent: string }>();
 
 	uniqueText = {
 		homeScreenAction: 'התחל ליקוט',

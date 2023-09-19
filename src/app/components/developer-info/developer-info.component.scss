@@ -114,8 +114,19 @@ hr {
 
 
 .pdf-wrapper{
-	height:100vh;
-	width: 97vw;
+	min-height:50vh;
+	position: relative;
+	margin: 10px;
+
+	& img{
+		user-select: none;
+	}
+
+	& canvas{
+		position: absolute;
+		bottom: 0;
+		right: 0;
+	}
 }
 
 iframe{

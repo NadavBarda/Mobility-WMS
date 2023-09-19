@@ -26,18 +26,6 @@
 	<iframe *ngIf="!!currentPositionUrl" width="425" height="350" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" [src]="currentPositionUrl"></iframe>
 
 	<hr />
-
-	<h2>Leaflet Test</h2>
-	<div class="map-wrapper">
-		<app-map></app-map>
-	</div>
-	<hr />
-
-	<h2>Signature Pad</h2>
-	<canvas style="border: 1px black solid; background-color: #fff" id="signature"></canvas>
-	<button class="primary-button" (click)="downloadSignature()">Download Signature</button>
-
-	<hr />
 	<h2>Image</h2>
 	<input type="file" name="picture" accept="image/*" capture="user" #file />
 	<button class="primary-button" (click)="getFile(file)">console log element</button>
@@ -87,11 +75,15 @@
 			  </div>
 			</div>
 		 </div> -->
-<!--
+
 	<h2>PDF Document</h2>
-	<button (click)="showData()">Show PDF Content</button>
+	<button class="primary-button" (click)="generate()">Show Screenshot Of Page</button>
+	<button class="primary-button" (click)="showData()">Show PDF Content</button>
 
 	<div class="pdf-wrapper">
-		<img [src]="pdfContent" *ngIf="pdfContent" />
-	</div> -->
+		<img [src]="pdfContent" *ngIf="pdfContent" (dragstart)="dragStart($event)" />
+
+		<canvas style="border: 1px black solid; background-color: #fff" *ngIf="pdfContent" id="signature"></canvas>
+
+	</div>
 </div>
