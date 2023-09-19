@@ -166,7 +166,11 @@ export class LoginComponent implements OnInit {
 		}
 
 		if (agentIdInput === 'test' && passwordInput === 'test' && customerNumberInput === 'test') {
-			this.handleLoginTestUser();
+			this.handleLoginTestUser('test');
+			return;
+		}
+		if (agentIdInput === '' && passwordInput === 'test' && customerNumberInput === 'test') {
+			this.handleLoginTestUser('test');
 			return;
 		}
 
@@ -306,7 +310,7 @@ export class LoginComponent implements OnInit {
 		this.showSuccessBlock = true;
 	}
 
-	handleLoginTestUser() {
+	handleLoginTestUser(mode:'test'|'idan88') {
 		this._ss.CustomerInformation = customerInformationMockTest;
 
 		const verifiedUser = userResponseMock;

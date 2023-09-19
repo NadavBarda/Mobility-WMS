@@ -87,33 +87,11 @@
 			  </div>
 			</div>
 		 </div> -->
-
+<!--
 	<h2>PDF Document</h2>
 	<button (click)="showData()">Show PDF Content</button>
-	<ngx-extended-pdf-viewer style="width:97vw;height:100vh" #pdfview [src]="pdfSRC" [height]="'auto'" [useBrowserLocale]="true" [textLayer]="false" [showHandToolButton]="false">
-	</ngx-extended-pdf-viewer>
 
-	<!-- <div class="pdf-wrapper">
-
-		<iframe
-		#pdfview
-		[src]=""
-		height="100%"
-		width="100%"
-		></iframe>
+	<div class="pdf-wrapper">
+		<img [src]="pdfContent" *ngIf="pdfContent" />
 	</div> -->
-	<!-- <object
-		#pdfview
-		[data]=""
-		type="application/pdf"
-		width="100%"
-		height="800px"
-	></object> -->
-	<!-- <object
-		#pdfview
-		[data]="domSanitizer.bypassSecurityTrustResourceUrl('https://docs.google.com/gview?embedded=true&url=' + this._ss.CustomerInformation.CustServer + '/22091070.PDF')"
-		type="application/pdf"
-		width="100%"
-		height="800px"
-	></object> -->
 </div>

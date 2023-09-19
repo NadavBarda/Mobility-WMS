@@ -4,8 +4,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { DeveloperInfoComponent } from 'src/app/components/developer-info/developer-info.component';
 import { SharedModule } from '../shared/shared.module';
 
-import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
-
 const routes: Routes = [
 	{
 		path: '',
@@ -21,6 +19,6 @@ export class DeveloperInfoRoutingModule {}
 
 @NgModule({
 	declarations: [DeveloperInfoComponent],
-	imports: [CommonModule, DeveloperInfoRoutingModule, SharedModule, NgxExtendedPdfViewerModule],
+	imports: [CommonModule, DeveloperInfoRoutingModule, SharedModule],
 })
 export class DeveloperInfoModule {}

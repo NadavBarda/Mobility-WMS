@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, Inject, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { getSupportedInputTypes, Platform, supportsPassiveEventListeners, supportsScrollBehavior } from '@angular/cdk/platform';
 
 import { GeolocationService } from '@ng-web-apis/geolocation';
@@ -12,6 +12,9 @@ import { WindowWithBarcodeDetector } from 'src/app/Interfaces/window-with-barcod
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { StoreService } from 'src/app/services/store.service';
 import { PDFDocument } from 'pdf-lib';
+
+// import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
+// import { DOCUMENT } from '@angular/common';
 
 // PDF Modification
 // const pdfDoc = await PDFDocument.load(...)
@@ -72,8 +75,11 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		public _idb: IndexedDBService,
 		public _device: DeviceInfoService,
 		public _ss: StoreService,
-		private _zone: NgZone,
-	) {}
+		private _zone: NgZone, // @Inject(DOCUMENT) private document,
+	) {
+		// const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
+		// GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
+	}
 
 	supportedInputTypes = Array.from(getSupportedInputTypes()).join(', ');
 	supportsPassiveEventListeners = supportsPassiveEventListeners();
@@ -431,7 +437,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		}, 1000);
 	}
 
-	pdfContent = '';
+	pdfContent: SafeResourceUrl = '';
 	@ViewChild('pdfview') pdfview: ElementRef<HTMLObjectElement>;
 
 	pdfData: Uint8Array;
@@ -468,28 +474,37 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	pdfSRC = `${this._ss.CustomerInformation.CustServer}/22091070.PDF`;
 	async showData() {
 		try {
-			// PDF Creation
-
-			// const pdfDoc = await PDFDocument.create();
-			// const page = pdfDoc.addPage();
-			// page.drawText('You can create PDFs!');
-			// const pdfBytes = await pdfDoc.save();
-			// const pdfDataUri = await pdfDoc.saveAsBase64({ dataUri: true });
-			// document.getElementById('pdf').src = pdfDataUri;
-
-			// pdfBytes.
-
-			const content = await fetch(`${this._ss.CustomerInformation.CustServer}/22091070.PDF`);
-
-			const blob = await content.blob();
-
-			this.pdfContent = URL.createObjectURL(blob) + '#toolbar=0&navpanes=0&scrollbar=0&view=FitH';
-
-			this.pdfview.nativeElement.setAttribute('src', this.pdfContent);
-			// this.pdfview.nativeElement.setAttribute('data', pdfDataUri);
+			// this.pdfContent = this.domSanitizer.bypassSecurityTrustResourceUrl(await this.pdfToImageDataURLAsync());
 		} catch (err) {
 			console.log('something went wrong');
 			console.error(err);
 		}
+	}
+
+	async pdfToImageDataURLAsync() {
+		/*
+		const canvas = this.document.createElement('canvas'),
+			ctx = canvas.getContext('2d') as CanvasRenderingContext2D,
+			url = this.pdfSRC;
+
+		const pdf: PDFDocumentProxy = await getDocument(url).promise;
+		const page = await pdf.getPage(1);
+
+		const viewPortParams = { scale: 2 };
+		const viewport = page.getViewport(viewPortParams);
+
+		canvas.height = viewport.height;
+		canvas.width = viewport.width;
+
+		const renderContext = {
+			canvasContext: ctx,
+			viewport: viewport,
+		};
+
+		const renderedPage = await page.render(renderContext).promise;
+		const res = canvas.toDataURL();
+		if (pdf != null) pdf.destroy();
+		return res;
+	 */
 	}
 }
