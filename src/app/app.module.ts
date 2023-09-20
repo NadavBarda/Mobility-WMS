@@ -59,7 +59,8 @@ import { ServiceWorkerModule } from '@angular/service-worker';
 import { environment } from '../environments/environment';
 // import {MatCheckboxModule} from '@angular/material/checkbox';
 import { BarcodeReaderComponent } from './components/barcode-reader/barcode-reader.component';
-// import PdfJsViewerModule from 'ng2-pdfjs-viewer'
+// import PdfJsViewerModule from 'ng2-pdfjs-viewer';
+
 import { DohotbizoimyaadimComponent } from './components/dohotbizoimyaadim/dohotbizoimyaadim.component';
 import { AdminUsersComponent } from './components/admin-users/admin-users.component';
 import { GetBorderColorDirective } from './Directives/get-border-color.directive';
@@ -261,9 +262,9 @@ import { MapDistributionPopupComponent } from './components/map-distribution/map
 		KanbanAssignmentPopupComponent,
 		TaskAssignmentExtraDisplayPipe,
 		MobilitydashbordFilterBoxComponent,
-  MobilitydashbordTableHeaderComponent,
-  MapDistributionComponent,
-  MapDistributionPopupComponent,
+		MobilitydashbordTableHeaderComponent,
+		MapDistributionComponent,
+		MapDistributionPopupComponent,
 	],
 	imports: [
 		BrowserModule,

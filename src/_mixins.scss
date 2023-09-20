@@ -14,6 +14,8 @@
 }
 
 @mixin custom-scrollbar{
+	scrollbar-gutter: stable;
+
   &::-webkit-scrollbar {
 		background: transparent;
 		width: var(--scrollbar-width, 8px);

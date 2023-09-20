@@ -36,7 +36,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		public _truckLoading: TruckLoadingService,
 		public _truckDistribution: TruckDistributionService,
 		private _util: UtilService,
-	) { }
+	) {}
 
 	clientName = '';
 
@@ -74,9 +74,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	location:
 		| string
 		| {
-			latitude: number;
-			longitude: number;
-		} = '';
+				latitude: number;
+				longitude: number;
+		  } = '';
 	position: GeolocationPosition | null = null;
 	toggle = false;
 	currentPositionUrl: SafeResourceUrl | null = null;
@@ -239,7 +239,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 							this.form.controls.extras.push(control);
 						}
 					},
-					error: () => { },
+					error: () => {},
 				});
 			} else {
 				for (const extra of this._truckDistribution.extras$.value) {

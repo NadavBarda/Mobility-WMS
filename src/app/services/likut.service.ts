@@ -1,7 +1,7 @@
-import { Injectable } from '@angular/core';
+import { EventEmitter, Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import SignaturePad from 'signature_pad';
-import { LikutDisplayMain, LikutFinishBodyNewRoutes, LikutStatus, LikutSubSQL } from '../Interfaces/likut';
+import { LikutDisplayMain, LikutFinishBodyNewRoutes, LikutStatus, LikutSubSQL, LikutTaskDisplayWithAssignment, LikutUsers } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
@@ -52,8 +52,16 @@ export class LikutService {
 	showLikutExtra1InParenthesis = false;
 	dontShowParenthesisAtAll = false;
 
+	private readonly pathEntry = 'likut';
+
 	isLikutAppActive$ = new BehaviorSubject(false);
 	isLikutAppActiveWithAlternateRoutes$ = new BehaviorSubject(false);
+
+	users$ = new BehaviorSubject<LikutUsers[]>([]);
+	usersForAssignment$ = new BehaviorSubject<LikutUsers[]>([]);
+
+	taskAssigmentPopupDateChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newDate: string }>();
+	taskAssigmentPopupAgentChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newAgent: string }>();
 
 	uniqueText = {
 		homeScreenAction: 'התחל ליקוט',
@@ -227,5 +235,41 @@ export class LikutService {
 			sub: [],
 			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
 		};
+	}
+
+	private getAllLikutUsers(mode: 'all' | 'assignment') {
+		let path = '';
+		if (mode === 'all') {
+			path = 'get-all-likut-users';
+		}
+
+		if (mode === 'assignment') {
+			path = 'get-all-users-for-assignment-kanban';
+		}
+		return this._ss.get<LikutUsers>(`${this.pathEntry}/${path}`);
+	}
+
+	updateLikutUsers() {
+		this.getAllLikutUsers('all').subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					return;
+				}
+
+				this.users$.next(res.recordset);
+			},
+		});
+	}
+
+	updateLikutUsersForAssignment() {
+		this.getAllLikutUsers('assignment').subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					return;
+				}
+
+				this.usersForAssignment$.next(res.recordset);
+			},
+		});
 	}
 }

@@ -329,6 +329,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 			if (this.isManageSpecificStatuses) {
 				this.getAllAfterCheckerChecked();
+				this.overrideTableHeaders('part');
 				return resolve();
 			}
 
@@ -526,6 +527,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 								if (
 									(teuda.Client_Name ?? '').toLowerCase().slice(0, len) === clientSearchValue ||
 									(teuda.Client_Id ?? '').toLowerCase().slice(0, len) === clientSearchValue ||
+									(teuda.TuedaErpDocNum ?? '').toLowerCase().slice(0, len) === clientSearchValue ||
 									(teuda.TeudaNum ?? '').toLowerCase().slice(0, len) === clientSearchValue
 								) {
 									return true;
@@ -539,13 +541,15 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 								const clientNameWithoutSpaces = (teuda.Client_Name || '').replace(/\s/g, '').toLowerCase(),
 									clientidWitoutSpaces = (teuda.Client_Id || '').replace(/\s/g, '').toLowerCase(),
+									tuedaErpDocNumWitoutSpaces = (teuda.TuedaErpDocNum || '').replace(/\s/g, '').toLowerCase(),
 									teudaNum = teuda.TeudaNum.toLowerCase();
 
-								if (typeof clientNameWithoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string' && typeof teudaNum === 'string') {
+								if (typeof clientNameWithoutSpaces === 'string' && typeof tuedaErpDocNumWitoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string' && typeof teudaNum === 'string') {
 									for (let j = 0; j < splitValue.length; j++) {
 										if (
 											(clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
 											(clientidWitoutSpaces && clientidWitoutSpaces.indexOf(splitValue[j]) > -1) ||
+											(tuedaErpDocNumWitoutSpaces && tuedaErpDocNumWitoutSpaces.indexOf(splitValue[j]) > -1) ||
 											(teudaNum && teudaNum.indexOf(splitValue[j]) > -1)
 										) {
 											counter++;
@@ -845,9 +849,12 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	overrideTableHeaders(to: 'default' | 'no-status' | 'assignment' = 'default') {
+	overrideTableHeaders(to: 'default' | 'no-status' | 'part' | 'assignment' = 'default') {
 		if (to === 'default') {
 			this._text.store.manageReportTableHeaders1 = ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר', 'בחר מלקט'];
+		}
+		if (to === 'part') {
+			this._text.store.manageReportTableHeaders1 = ['תעודה', 'אסמכתא', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר'];
 		}
 
 		if (to === 'no-status') {
@@ -856,9 +863,6 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 		if (to === 'assignment') {
 			this._text.store.manageReportTableHeaders1 = ['תעודה', 'שם לקוח', 'ת. אספקה', 'שורות', 'בחר מלקט'];
-			if (this.isTruckLoading) {
-				this._text.store.manageReportTableHeaders1 = ['גל', 'מספר', 'שיוך'];
-			}
 		}
 	}
 
