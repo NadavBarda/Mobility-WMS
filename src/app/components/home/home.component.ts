@@ -138,20 +138,19 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this._ss.CompanyName = null;
 		this._ss.CompanyNum = null;
 
-		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-
 		this.refreshServicesParameters();
 
-		console.log({ custInfo: this._ss.CustomerInformation });
-		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+		this._ss.cleanupReports();
 		try {
-			// @ts-ignore
-			const batteryLevel = await window.navigator.getBattery();
+			if ('getBattery' in window.navigator) {
+				const navigatoryOverrideForBattery: any = window.navigator;
+				const batteryLevel = await navigatoryOverrideForBattery.getBattery();
 
-			if (batteryLevel) {
-				this.battery = batteryLevel.level * 100;
+				if (batteryLevel) {
+					this.battery = batteryLevel.level * 100;
 
-				// alert('הסוללה שלך נמוכה, יש להחליף אותה');
+					// alert('הסוללה שלך נמוכה, יש להחליף אותה');
+				}
 			}
 		} catch (error) {
 			this.battery = 'לא ניתן לקבל נתונים';

@@ -78,12 +78,13 @@
 
 	<h2>PDF Document</h2>
 	<button class="primary-button" (click)="generate()">Show Screenshot Of Page</button>
-	<button class="primary-button" (click)="showData()">Show PDF Content</button>
+	<button class="primary-button" (click)="renderPage()">Show PDF Content</button>
 
 	<div class="pdf-wrapper">
-		<img [src]="pdfContent" *ngIf="pdfContent" (dragstart)="dragStart($event)" />
+		<!-- <img [src]="pdfContent" *ngIf="pdfContent" (dragstart)="dragStart($event)" /> -->
 
-		<canvas style="border: 1px black solid; background-color: #fff" *ngIf="pdfContent" id="signature"></canvas>
+		<canvas style="border: 1px black solid; background-color: #fff" *ngIf="shouldShow" id="signature"></canvas>
 
 	</div>
+	<button class="primary-button" *ngIf="shouldShow" (click)="downloadPDF()">Download PDF</button>
 </div>

@@ -1824,7 +1824,7 @@ snack-bar-container.snack-bar {
 @media (prefers-reduced-motion: no-preference) {
 	.main-content {
 		transition-duration: 1s;
-		transition-timing-function: ease;
+		// transition-timing-function: ease;
 		transition-delay: 0s;
 		transition-property: transform, width, height, background, margin;
 	}

@@ -49,8 +49,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		private _alert: AlertService,
 		private _text: TextService,
 		public _b2b: B2bService,
-		private _user: UserService
-	) { }
+		private _user: UserService,
+	) {}
 
 	readonly form = this._fb.group({
 		ClientSearch: ['', Validators.required],
@@ -163,9 +163,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	location:
 		| string
 		| {
-			latitude: number;
-			longitude: number;
-		} = '';
+				latitude: number;
+				longitude: number;
+		  } = '';
 	position: GeolocationPosition | null = null;
 	toggle = false;
 	currentPositionUrl: SafeResourceUrl | null = null;
@@ -1539,6 +1539,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		const clientSearchValue: string = this.form.controls['ClientSearch'].value?.toLowerCase?.();
 		const clientSearchValueLength = clientSearchValue?.length;
 
+		const prioritizeFirstLetters = this._ss.CustomerInformation.SearchLogic === '2';
+		const prioritizeResultArray = [];
+
 		this.HovotOn = false;
 
 		window.scrollTo(0, 0);
@@ -1565,20 +1568,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 		if (clientSearchValueLength > 2) {
-			// const len = clientSearchValueLength;
-			// for (let x = 0; x < this.AllClientsSearch.length; x++) {
-			// 	for (let z = 0; z < 50; z++) {
-			// 		if (
-			// 			(this.AllClientsSearch[x].Client_Name ?? '').toLowerCase().slice(z, len + z) === clientSearchValue ||
-			// 			(this.AllClientsSearch[x].ClientId ?? '').toLowerCase().slice(z, len + z) === clientSearchValue ||
-			// 			(this.AllClientsSearch[x].CustCity ?? '').toLowerCase().slice(z, len + z) === clientSearchValue
-			// 		) {
-			// 			resultsArray.push(this.AllClientsSearch[x]);
-			// 			break;
-			// 		}
-			// 	}
-			// }
-
 			const splitValue = clientSearchValue.split(' ');
 
 			for (let i = 0; i < this.AllClientsSearch.length; i++) {
@@ -1605,14 +1594,20 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 					if (counter >= splitValue.length) {
 						// rank exact matches higher in search
-
+						if (prioritizeFirstLetters && Client_Name) {
+							const index = Client_Name.indexOf(clientSearchValue);
+							if (index > -1 && index === 0) {
+								prioritizeResultArray.push(this.AllClientsSearch[i]);
+								continue;
+							}
+						}
 						resultsArray.push(this.AllClientsSearch[i]);
 					}
 				}
 			}
 		}
 
-		this.AllClients = resultsArray;
+		this.AllClients = [...prioritizeResultArray, ...resultsArray];
 
 		if (this.AllClients.length === 0) {
 			this.SearchErrorPop = true;
@@ -3404,51 +3399,46 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			});
 
 			await new Promise<void>(resolve => {
-
 				const agentId = localStorage.getItem('AgentId');
-				const password = localStorage.getItem('Password')
+				const password = localStorage.getItem('Password');
 
 				if (!agentId || !password) return resolve();
 
-				this._ss.loginService(agentId, password)
+				this._ss
+					.loginService(agentId, password)
 					.pipe(catchError(() => throwError(() => resolve())))
-					.subscribe(
-						async res => {
-							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) {
-								return resolve();
-							}
-
-							const verifiedUser = res.recordset[0];
-
-							this._ss.UserNameConnected = verifiedUser.UserName;
-							this._ss.AgentIdConnected = verifiedUser.AgentID;
-
-							localStorage.setItem('HasMultipleCompanys', verifiedUser.AgentExtra2);
-							localStorage.setItem('UserName', verifiedUser.UserName);
-							localStorage.setItem('SeeTotalPrice', verifiedUser.AgentExtra1);
-							localStorage.setItem('OrderStatus', verifiedUser.AgentPhoneMobile);
-							localStorage.setItem('Admin', verifiedUser.Admin);
-							localStorage.setItem('HasMainGroup', String(verifiedUser.HasMainGroup));
-							localStorage.setItem('IsHistFirst', String(verifiedUser.IsHistFirst));
-							localStorage.setItem('hazaon', String(verifiedUser.hazaon));
-							localStorage.setItem('ordon', String(verifiedUser.ordon));
-							localStorage.setItem('reton', String(verifiedUser.reton));
-							localStorage.setItem('ShowProfit', String(verifiedUser.ShowProfit));
-							localStorage.setItem('AddProduct', String(verifiedUser.AddProduct));
-							localStorage.setItem('CustNum', String(verifiedUser.CustNum));
-							localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
-
-							if (verifiedUser.Email) {
-								localStorage.setItem('AgentEmail', verifiedUser.Password);
-								this._user.updateEmail(verifiedUser.Email)
-							}
-
-							this._ss.UpdateUserLoggedConnect({ AgentID: this._ss.AgentIdConnected }).subscribe(res => {
-								this.router.navigate(['home']);
-							});
+					.subscribe(async res => {
+						if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) {
+							return resolve();
 						}
-					)
 
+						const verifiedUser = res.recordset[0];
+
+						this._ss.UserNameConnected = verifiedUser.UserName;
+						this._ss.AgentIdConnected = verifiedUser.AgentID;
+
+						localStorage.setItem('HasMultipleCompanys', verifiedUser.AgentExtra2);
+						localStorage.setItem('UserName', verifiedUser.UserName);
+						localStorage.setItem('SeeTotalPrice', verifiedUser.AgentExtra1);
+						localStorage.setItem('OrderStatus', verifiedUser.AgentPhoneMobile);
+						localStorage.setItem('Admin', verifiedUser.Admin);
+						localStorage.setItem('HasMainGroup', String(verifiedUser.HasMainGroup));
+						localStorage.setItem('IsHistFirst', String(verifiedUser.IsHistFirst));
+						localStorage.setItem('hazaon', String(verifiedUser.hazaon));
+						localStorage.setItem('ordon', String(verifiedUser.ordon));
+						localStorage.setItem('reton', String(verifiedUser.reton));
+						localStorage.setItem('ShowProfit', String(verifiedUser.ShowProfit));
+						localStorage.setItem('AddProduct', String(verifiedUser.AddProduct));
+						localStorage.setItem('CustNum', String(verifiedUser.CustNum));
+						localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
+
+						if (verifiedUser.Email) {
+							localStorage.setItem('AgentEmail', verifiedUser.Password);
+							this._user.updateEmail(verifiedUser.Email);
+						}
+
+						resolve();
+					});
 			});
 
 			this.Status = 'מעדכן מחירונים...';

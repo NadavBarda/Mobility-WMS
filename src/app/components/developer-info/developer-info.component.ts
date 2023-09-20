@@ -16,6 +16,8 @@ import { PDFDocument } from 'pdf-lib';
 import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
 import { DOCUMENT } from '@angular/common';
 import { lorem } from './lorem';
+import jsPDF from 'jspdf';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
 	selector: 'app-developer-info',
@@ -32,6 +34,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		public _device: DeviceInfoService,
 		public _ss: StoreService,
 		private _zone: NgZone,
+		private http: HttpClient,
 		@Inject(DOCUMENT) private document,
 	) {
 		const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
@@ -429,7 +432,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	}
 
 	setupSignatureCanvas() {
-		const canvas = document.querySelector('canvas');
+		const canvas = document.getElementById('signature') as HTMLCanvasElement;
 
 		this.signaturePad = new SignaturePad(canvas);
 
@@ -457,5 +460,79 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	generate() {
 		window.URL = window.URL || window.webkitURL;
 		window.open(window.URL.createObjectURL(this.takeScreenshot()));
+	}
+
+	async downloadPDF() {
+		const pdfBytes = await this.http.get(this.pdfSRC, { responseType: 'arraybuffer' }).toPromise();
+
+		const pdfDoc = await PDFDocument.load(pdfBytes);
+		const [page] = pdfDoc.getPages();
+
+		const imageDataUri = this.signaturePad.toDataURL();
+
+		const image = await pdfDoc.embedPng(imageDataUri);
+		const imageSize = image.scale(0.5); // Adjust the scale as needed
+
+		const { width } = page.getSize();
+		const xOffset = width - imageSize.width - 10; // Adjust the positioning as needed
+		const yOffset = 10;
+
+		page.drawImage(image, {
+			x: xOffset,
+			y: yOffset,
+			width: imageSize.width,
+			height: imageSize.height,
+			opacity: 1,
+		});
+
+		const modifiedPdfBytes = await pdfDoc.save();
+
+		const blob = new Blob([modifiedPdfBytes], { type: 'application/pdf' });
+		const formData = new FormData();
+		formData.append('pdfFile', blob, 'modified_document.pdf'); // 'pdfFile' is the field name expected by the server
+
+		this.http.post('http://localhost:1000/upload', formData).subscribe(
+			response => {
+				console.log('File uploaded successfully!', response);
+			},
+			error => {
+				console.error('Error uploading file:', error);
+			},
+		);
+	}
+	shouldShow = false;
+
+	renderPage() {
+		const loadingTask = getDocument(this.pdfSRC);
+		loadingTask.promise.then(pdf => {
+			const numPages = pdf.numPages;
+
+			// Fetch the first page
+			pdf.getPage(1).then(page => {
+				const viewport = page.getViewport({ scale: 1.5 });
+				const canvas = document.createElement('canvas');
+				const context = canvas.getContext('2d');
+				canvas.height = viewport.height;
+				canvas.width = viewport.width;
+
+				const renderContext = {
+					canvasContext: context,
+					viewport: viewport,
+				};
+
+				page.render(renderContext).promise.then(() => {
+					console.log('all done!');
+					const wrapper = document.querySelector('.pdf-wrapper');
+					if (wrapper) {
+						wrapper.appendChild(canvas);
+						this.shouldShow = !this.shouldShow;
+
+						setTimeout(() => {
+							this.setupSignatureCanvas();
+						}, 0);
+					}
+				});
+			});
+		});
 	}
 }

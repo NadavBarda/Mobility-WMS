@@ -1252,7 +1252,7 @@
 									<ng-container *ngIf="!isCatalogAgent">
 										<div class="product-detail__item-price-row" [ngClass]="{ 'product-detail__item-price-row_space-between': windowWidth < 1100 }" *ngIf="!isB2BAgent">
 											<button class="product-detail__item-button" (click)="HistoryaParit(ap.ProductId)">היסטוריה</button>
-											<button class="product-detail__item-button" *ngIf="doesSpecificationFileExist">
+											<button class="product-detail__item-button" *ngIf="doesImageExist">
 												<a [href]="_ss.CustomerInformation.CustServer + '/mobil/download-image/' + (doesImageExist | encodeURI)">הורד תמונה</a>
 											</button>
 											<button class="product-detail__item-button" *ngIf="doesSpecificationFileExist">

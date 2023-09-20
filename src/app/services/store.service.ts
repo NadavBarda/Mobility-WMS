@@ -119,7 +119,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V642.1';
+	VersionNumber = 'V642.2';
 
 	SaveTeudotDohot = null;
 
@@ -1533,6 +1533,10 @@ export class StoreService {
 		this.AutoMoveHovot = this.NoObligoCheck = this.CheckMinPrice = 0;
 
 		this.HearaNewOrder1 = this.HearaNewOrder2 = this.HearaNewOrder3 = this.HearaNewOrder4 = '';
+	}
+
+	cleanupReports() {
+		this.SaveTeudotDohot = null;
 	}
 }
 

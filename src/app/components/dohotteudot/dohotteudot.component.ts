@@ -54,7 +54,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 	numOfItemsPerPage = 50;
 	currentPage = 1;
 
-	destroy$: Subject<void> = new Subject();
+	destroy$ = new Subject<void>();
 
 	form = this._fb.group({
 		Date: ['', Validators.required],
@@ -102,87 +102,15 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		// const MONTH_IN_MS = 1000 * 60 * 60 * 24 * 31 //  2629800000
-
-		// if (this.isLocal) {
-		// 	this.Loading = false;
-
-		// 	this.AllClientsSearch = mockRes;
-		// 	console.log(mockRes);
-		// 	console.log(this._ss.CustomerInformation);
-
-		// 	// this.AllClientsSearch = this.AllClientsSearch.recordset
-		// 	this._ss.SaveTeudotDohot = this.AllClientsSearch;
-
-		// 	for (let x = 0; x < this.AllClientsSearch.length; x++) {
-		// 		this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].DocCustCode;
-
-		// 		let data = this.Doc.find(ob => ob.DocTypeName === this.AllClientsSearch[x].DocTypeName);
-
-		// 		if (data === undefined) {
-		// 			this.Doc.push({ DocTypeName: this.AllClientsSearch[x].DocTypeName });
-		// 		}
-
-		// 		this.AllClients.push(this.AllClientsSearch[x]);
-		// 	}
-
-		// 	this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length), 0);
-		// 	this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 8 : this.longestClientName * 5.7);
-		// }
-
 		if (this._ss.SaveTeudotDohot === null || !this._ss.SaveTeudotDohot.length) {
-			const method = this.isUndelivered ? this._ss.GetAllTeudotAgentNewUndelivered() : this._ss.GetAllTeudotAgentNew();
-
-			method.pipe(takeUntil(this.destroy$)).subscribe({
-				next: (res: any) => {
-					if (!res.recordset) {
-						this.Loading = false;
-						alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
-						history.back();
-						return;
-					}
-
-					this.Loading = false;
-
-					this.AllClientsSearch = res;
-					console.log(res);
-					console.log(this._ss.CustomerInformation);
-
-					this.AllClientsSearch = this.AllClientsSearch.recordset;
-					this._ss.SaveTeudotDohot = this.AllClientsSearch;
-
-					for (let x = 0; x < this.AllClientsSearch.length; x++) {
-						this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].DocCustCode;
-
-						let data = this.Doc.find(ob => ob.DocTypeName === this.AllClientsSearch[x].DocTypeName);
-
-						if (data === undefined) {
-							this.Doc.push({ DocTypeName: this.AllClientsSearch[x].DocTypeName });
-						}
-
-						this.AllClients.push(this.AllClientsSearch[x]);
-					}
-
-					this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length), 0);
-					this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 8 : this.longestClientName * 5.7);
-					this.widthForClientName ||= 100;
-				},
-				error: err => {
-					this.Loading = false;
-					alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
-					history.back();
-				},
-			});
+			this.handleGetAllTeudot();
 		} else {
 			this.Loading = false;
 			this.LoadingBack = true;
 
 			this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot;
 
-			this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length));
-			this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 7 : this.longestClientName * 5.2);
-			this.widthForClientName ||= 100;
-
+			this.setupLongestClientName();
 
 			this.LoadingBack = false;
 		}
@@ -580,5 +508,63 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 		// if 0
 		this.currentPage = this.AllClients.length && !this.currentPage ? 1 : this.currentPage;
+	}
+
+	handlePressRefresh() {
+		this.Loading = true;
+		this.handleGetAllTeudot();
+	}
+
+	handleGetAllTeudot() {
+		const callbacksObject = {
+			next: (res: any) => {
+				this.Loading = false;
+				if (!res.recordset) {
+					alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
+					history.back();
+					return;
+				}
+
+				this._ss.SaveTeudotDohot = this.AllClientsSearch = res.recordset;
+
+				const teudot = [];
+
+				for (let x = 0; x < this.AllClientsSearch.length; x++) {
+					this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].DocCustCode;
+
+					let data = this.Doc.find(ob => ob.DocTypeName === this.AllClientsSearch[x].DocTypeName);
+
+					if (data === undefined) {
+						this.Doc.push({ DocTypeName: this.AllClientsSearch[x].DocTypeName });
+					}
+
+					teudot.push(this.AllClientsSearch[x]);
+				}
+
+				this.setupLongestClientName();
+
+				this.AllClients = teudot;
+
+				this.considerClientSearch();
+			},
+			error: err => {
+				this.Loading = false;
+				alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
+				history.back();
+			},
+		};
+
+		if (this.isUndelivered) {
+			this._ss.GetAllTeudotAgentNewUndelivered().pipe(takeUntil(this.destroy$)).subscribe(callbacksObject);
+			return;
+		}
+
+		this._ss.GetAllTeudotAgentNew().pipe(takeUntil(this.destroy$)).subscribe(callbacksObject);
+	}
+
+	setupLongestClientName() {
+		this.longestClientName = Math.max(...this.AllClients.map(debt => debt.Client_Name.length));
+		this.widthForClientName = Math.round(window.innerWidth > 767 ? this.longestClientName * 7 : this.longestClientName * 5.2);
+		this.widthForClientName ||= 100;
 	}
 }

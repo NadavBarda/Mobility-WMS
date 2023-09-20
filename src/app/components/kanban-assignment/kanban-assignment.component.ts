@@ -38,7 +38,7 @@ import { getTaskIdentifier, TEUDA_GROUP_B } from '../likut-clients/methods';
 import { KanbanAssignmentPopupComponent } from './kanban-assignment-popup/kanban-assignment-popup.component';
 import ScrollBooster from './scrollbooster';
 import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
-import { LikutMainSQL, LikutTaskDisplayWithAssignment } from 'src/app/Interfaces/likut';
+import { LikutMainSQL, LikutTaskDisplayWithAssignment, LikutUsers } from 'src/app/Interfaces/likut';
 import { LikutService } from 'src/app/services/likut.service';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
 
@@ -443,18 +443,54 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				}),
 			);
 		}
+		if (this.pageMode$.value === 'likut') {
+			this.form = this._fb.nonNullable.group(
+				this.agentsLikut.reduce(
+					(prev, curr) => {
+						if (curr.agentID) {
+							prev[curr.agentID] = new FormControl<boolean>(true);
+						}
+						return prev;
+					},
+					{
+						date: [new Date()],
+						agentsArray: [<string[]>[]],
+					},
+				),
+			);
+			this.notAssignedLikut$ = combineLatest([this.allLikutTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
+				map(([tasks, selectedDate]) =>
+					tasks.filter(task => task.AssignedTo === null && Intl.DateTimeFormat('he-IL').format(new Date(task.LikutDate)) === Intl.DateTimeFormat('he-IL').format(selectedDate)),
+				),
+			);
+
+			this.agentsLikut$ = combineLatest([this.allLikutTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
+				map(([tasks, selectedDate]) => {
+					tasks.sort((a, b) => a.LineNum - b.LineNum);
+					return this.agentsLoading.map(agent => {
+						return {
+							...agent,
+							tasks: tasks.filter(
+								task => task.AssignedTo === agent.agentID && Intl.DateTimeFormat('he-IL').format(new Date(task.LikutDate)) === Intl.DateTimeFormat('he-IL').format(selectedDate),
+							),
+						};
+					});
+				}),
+			);
+		}
 
 		const formValueChanges$ = this.form.valueChanges.pipe(startWith({})),
 			distributionUsers$ = this._truckDistribution.usersForAssignment$.pipe(startWith([] as TruckDistributionUsers[])),
-			loadingUsers$ = this._truckLoading.usersForAssignment$.pipe(startWith([] as TruckLoadingUsers[]));
+			loadingUsers$ = this._truckLoading.usersForAssignment$.pipe(startWith([] as TruckLoadingUsers[])),
+			likutUsers$ = this._likut.usersForAssignment$.pipe(startWith([] as LikutUsers[]));
 
-		combineLatest([formValueChanges$, distributionUsers$, loadingUsers$])
+		combineLatest([formValueChanges$, distributionUsers$, loadingUsers$, likutUsers$])
 			.pipe(delay(0), takeUntil(this.destroy$))
 			.subscribe(() => {
 				this.recalculateScrollEdges();
 			});
 
-		merge(distributionUsers$, loadingUsers$)
+		merge(distributionUsers$, loadingUsers$, likutUsers$)
 			.pipe(takeUntil(this.destroy$))
 			.subscribe((agents: (TruckDistributionUsers | TruckLoadingUsers)[]) => {
 				if (this.pageMode$.value === 'truck-distribution') {
@@ -726,6 +762,10 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				this._truckLoading.updateLoadingUsers();
 				this._truckLoading.updateLoadingUsersForAssignment();
 				break;
+			case 'likut':
+				this._likut.updateLikutUsers();
+				this._likut.updateLikutUsersForAssignment();
+				break;
 
 			default:
 				break;
@@ -733,7 +773,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	}
 }
 
-function updateTaskCallbacks(resolve, reject) {
+function updateTaskCallbacks(resolve: (value: boolean | PromiseLike<boolean>) => void, reject: () => void) {
 	return {
 		next: res => {
 			if (typeof res === 'string') {
