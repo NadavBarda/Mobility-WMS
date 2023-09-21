@@ -101,7 +101,7 @@ export type LikutSubSQL = {
 };
 
 type LikutDisplayBase = { clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: string };
-type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL[]>; address: string; city: string; quantitiesMatch: boolean };
+type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL>; address: string; city: string; quantitiesMatch: boolean };
 
 export type LikutDisplayMain = LikutDisplayBase & LikutFromLikutMain;
 

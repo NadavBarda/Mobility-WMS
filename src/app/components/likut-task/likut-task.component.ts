@@ -572,7 +572,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (this.isLikut && 'likut' in line) {
 			line.opened = true;
-			if (!('likut' in line) || !line.product) return;
+			if (!line.product) return;
 
 			const { TeudaNum, ProductId } = line.likut;
 

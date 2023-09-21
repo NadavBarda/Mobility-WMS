@@ -387,45 +387,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		}, 1000);
 	}
 
-	pdfContent: SafeResourceUrl = '';
 	pdfSRC = `${this._ss.CustomerInformation.CustServer}/22091070.PDF`;
-
-	async showData() {
-		try {
-			this.pdfContent = this.domSanitizer.bypassSecurityTrustResourceUrl(await this.pdfToImageDataURLAsync());
-			setTimeout(() => {
-				this.setupSignatureCanvas();
-			}, 0);
-		} catch (err) {
-			console.log('something went wrong');
-			console.error(err);
-		}
-	}
-
-	async pdfToImageDataURLAsync() {
-		const canvas = this.document.createElement('canvas'),
-			ctx = canvas.getContext('2d') as CanvasRenderingContext2D,
-			url = this.pdfSRC;
-
-		const pdf: PDFDocumentProxy = await getDocument(url).promise;
-		const page = await pdf.getPage(1);
-
-		const viewPortParams = { scale: 2 };
-		const viewport = page.getViewport(viewPortParams);
-
-		canvas.height = viewport.height;
-		canvas.width = viewport.width;
-
-		const renderContext = {
-			canvasContext: ctx,
-			viewport: viewport,
-		};
-
-		const renderedPage = await page.render(renderContext).promise;
-		const res = canvas.toDataURL();
-		if (pdf != null) pdf.destroy();
-		return res;
-	}
 
 	dragStart(event: Event) {
 		event.preventDefault();
@@ -491,14 +453,14 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		const formData = new FormData();
 		formData.append('pdfFile', blob, 'modified_document.pdf'); // 'pdfFile' is the field name expected by the server
 
-		this.http.post('http://localhost:1000/upload', formData).subscribe(
-			response => {
+		this.http.post('http://localhost:1000/upload', formData).subscribe({
+			next: response => {
 				console.log('File uploaded successfully!', response);
 			},
-			error => {
+			error: error => {
 				console.error('Error uploading file:', error);
 			},
-		);
+		});
 	}
 	shouldShow = false;
 
