@@ -69,7 +69,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	hasReports = false;
 
 	allTeudotNewRoute: LikutMainSQL[] = [];
-	allTeudotNewRouteObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<TeudaNum, LikutMainSQL[]>>> = new BehaviorSubject({});
+	allTeudotNewRouteObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<TeudaNum, LikutMainSQL>>> = new BehaviorSubject({});
 	allTeudotNewRouteTeudotDisplay$: BehaviorSubject<LikutDisplayMain[]> = new BehaviorSubject([]);
 
 	allTruckLoadingTeudot: TruckLoadingMainSQL[] = [];
@@ -830,11 +830,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		const values: LikutDisplayMain[] = Object.entries(this.allTeudotNewRouteObject$.value).map(([clientidWithCommaAndAddress, teudot]) => {
 			const innerValues = Object.values(teudot),
 				clientid = clientidWithCommaAndAddress.split(',')[0],
-				clientName = innerValues[0][0].Client_Name,
-				address = innerValues[0][0].Address,
-				city = innerValues[0][0].City,
-				status = innerValues[0][0].LikutStatus,
-				quantitiesMatch = innerValues[0][0].QuantitiesMatch;
+				clientName = innerValues[0].Client_Name,
+				address = innerValues[0].Address,
+				city = innerValues[0].City,
+				status = innerValues[0].LikutStatus,
+				quantitiesMatch = innerValues[0].QuantitiesMatch;
 			let totalRow = 0,
 				totalTeudot = 0;
 

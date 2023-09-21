@@ -209,7 +209,7 @@ export class LikutService {
 
 		const QuantitiesMatch = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty);
 
-		const taskBody: LikutFinishBodyNewRoutes[] = Object.values(this.likutOpenedNewRoutesState.task.teudot).map(([task]) => ({
+		const taskBody: LikutFinishBodyNewRoutes[] = Object.values(this.likutOpenedNewRoutesState.task.teudot).map(task => ({
 			table: 'main',
 			TeudaNum: task.TeudaNum,
 			TeudaType: task.TeudaType,

@@ -1196,6 +1196,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						}
 						this._ss.AllClientsHold = this.AllClients;
 						this.LoadingClient = true;
+
+						if (this._ss.CustomerInformation.LookupDoctypeBeforeEntry === '1') {
+							this.handleGetDoctypeParametersBeforeNavigateToProducts();
+						}
 						setTimeout(() => {
 							this.handleNavigateToProductsPage();
 						}, 100);
@@ -3061,6 +3065,74 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					},
 				});
 		}, 200);
+	}
+
+	handleFillDoctypeParametersAndNavigateToProducts() {
+		if (!Array.isArray(this.AllDocTypesSave)) {
+			alert('ישנה תקלה בעת כניסה ללקוח, אנא עדכנו נתונים או נסו שנית מאוחר יותר');
+			history.back();
+			return;
+		}
+		let doctypeNum = 0;
+		const { company, ClientId } = this._ss.OneClientInfo;
+
+		if (this._ss.OneClientInfo.AO === 1) {
+			doctypeNum = 11;
+		}
+		if (this._ss.OneClientInfo.AM === 1) {
+			doctypeNum = 7;
+		}
+
+		const doc = this.AllDocTypesSave.find(doc => doc.Company === company && doc.ClientID === ClientId && doc.DocType === doctypeNum);
+
+		if (doc) {
+			this.MoveToProductsOrderType(doc.DocType, doc.DocName, doc.IsShrion, doc.NoObligoCheck, doc.CheckMinPrice, doc.MustCustRem1, doc.MustCustRem2, doc.MustCustRem3, doc.MustCustRem4);
+		}
+	}
+
+	handleGetDoctypeParametersBeforeNavigateToProducts() {
+		const { company, ClientId } = this._ss.OneClientInfo;
+
+		if (localStorage.getItem('AllDocTypesSave') !== null) {
+			this.DocTypePerClient = [];
+			this.AllDocTypesSave = decompress(localStorage.getItem('AllDocTypesSave'));
+			this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave);
+
+			this.handleFillDoctypeParametersAndNavigateToProducts();
+		} else {
+			this._ss.GetDocTypePerClientAll().subscribe(
+				res => {
+					this.DocTypePerClient = [];
+					this.AllDocTypesSave = res;
+					this.AllDocTypesSave = this.AllDocTypesSave.recordset;
+
+					for (let x = 0; x < this.AllDocTypesSave.length; x++) {
+						this.AllDocTypesSave[x].Show = 1;
+					}
+
+					localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
+
+					this.handleFillDoctypeParametersAndNavigateToProducts();
+				},
+				err => {
+					this._ss.GetDoTypePerClient(ClientId, company).subscribe(
+						res => {
+							this.DocTypePerClient = [];
+							this.DocTypePerClient = res;
+							this.DocTypePerClient = this.DocTypePerClient.recordset;
+							for (let x = 0; x < this.DocTypePerClient.length; x++) {
+								this.DocTypePerClient[x].Show = 1;
+							}
+						},
+						err => {
+							alert('ישנה תקלה בעת כניסה ללקוח, אנא עדכנו נתונים או נסו שנית מאוחר יותר');
+							history.back();
+							return;
+						},
+					);
+				},
+			);
+		}
 	}
 
 	handleSettingUpItemExtraArrays() {

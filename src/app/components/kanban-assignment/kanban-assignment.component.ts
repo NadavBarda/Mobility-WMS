@@ -492,19 +492,32 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
 		merge(distributionUsers$, loadingUsers$, likutUsers$)
 			.pipe(takeUntil(this.destroy$))
-			.subscribe((agents: (TruckDistributionUsers | TruckLoadingUsers)[]) => {
+			.subscribe((agents: (TruckDistributionUsers | TruckLoadingUsers | LikutUsers)[]) => {
 				if (this.pageMode$.value === 'truck-distribution') {
-					this.agentsDistribution = agents.map(driver => ({ name: driver.UserName, agentID: driver.AgentID, tasks: [] }));
+					this.agentsDistribution = (agents as TruckDistributionUsers[]).map(driver => ({ name: driver.UserName, agentID: driver.AgentID, tasks: [] }));
 				}
 				if (this.pageMode$.value === 'truck-loading') {
-					this.agentsLoading = agents.map(driver => ({ name: driver.UserName, agentID: driver.AgentID, tasks: [] }));
+					this.agentsLoading = (agents as TruckLoadingUsers[]).map(driver => ({ name: driver.UserName, agentID: driver.AgentID, tasks: [] }));
 				}
-				for (const agent of agents) {
-					if (agent.AgentID && !this.form.controls[agent.AgentID]) {
-						//@ts-ignore
-						this.form.addControl(agent.AgentID, new FormControl(true));
+				if (this.pageMode$.value === 'likut') {
+					const agentsLikut = agents as LikutUsers[];
+					this.agentsLikut = agentsLikut.map(driver => ({ name: driver.melaketname, agentID: driver.melaketid, tasks: [] }));
+					for (const agent of agentsLikut) {
+						if (agent.melaketid && !this.form.controls[agent.melaketid]) {
+							//@ts-ignore
+							this.form.addControl(agent.melaketid, new FormControl(true));
+						}
 					}
 				}
+				if (['truck-distribution', 'truck-loading'].includes(this.pageMode$.value)) {
+					for (const agent of agents as TruckLoadingUsers[]) {
+						if (agent.AgentID && !this.form.controls[agent.AgentID]) {
+							//@ts-ignore
+							this.form.addControl(agent.AgentID, new FormControl(true));
+						}
+					}
+				}
+
 				this.fillAgentsArrayFormControl();
 
 				switch (this.pageMode$.value) {
@@ -724,6 +737,37 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		this.allTruckLoadingTeudotDisplay$.next(values);
 		return;
 	}
+	handleRefreshLikutSubjects() {
+		//TODO add LineNum in likutmain at dolina. cant get connection
+		// const values = Object.entries(this.allLikutTeudotObject$.value).map(([clientidWithComma, teudotObject]) => {
+		// 	const innerValues = Object.values(teudotObject),
+		// 		clientid = clientidWithComma.split(',')[0],
+		// 		clientName = innerValues[0].Client_Name,
+		// 		status = innerValues[0].LikutStatus,
+		// 		address = (innerValues[0].Address && innerValues[0].City && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '',
+		// 		totalTeudot = innerValues.length,
+		// 		totalRow = innerValues.reduce((p, c) => p + +c.TotalLines, 0),
+		// 		LikutDate = translateDateForWebISO(innerValues[0].LikutDate).toISOString();
+		// 	const { LineNum, OpenedBy, AssignedTo } = innerValues[0];
+		// 	const finalValues: LikutTaskDisplayWithAssignment = {
+		// 		clientid,
+		// 		teudot: teudotObject,
+		// 		clientName,
+		// 		status,
+		// 		address,
+		// 		AssignedTo,
+		// 		LikutDate,
+		// 		LineNum,
+		// 		totalTeudot,
+		// 		OpenedBy,
+		// 		totalRow,
+		// 	};
+		// 	return finalValues;
+		// });
+		// values.sort((a, b) => a.LineNum - b.LineNum);
+		// this.allLikutTeudotDisplay$.next(values);
+		// return;
+	}
 
 	fillAgentsArrayFormControl() {
 		if (this.agentsCheckboxContainerMode$.value === 'multiselect') {
@@ -738,6 +782,8 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
 			case 'truck-loading':
 				return this.agentsLoading;
+			case 'likut':
+				return this.agentsLikut;
 
 			default:
 				return [];
