@@ -1,13 +1,23 @@
-import { Component, ElementRef, ViewChild, AfterViewInit, Input, EventEmitter, Output, Renderer2 } from '@angular/core';
+import { Component, ElementRef, ViewChild, AfterViewInit, Input, EventEmitter, Output, Renderer2, OnInit, OnDestroy } from '@angular/core';
 import { HammerModule } from '@angular/platform-browser';
 import { getDocument } from 'pdfjs-dist';
-import { PinchEnlargeDirective } from 'src/app/Directives/pinch-enlarge.directive';
+import Hammer from 'hammerjs';
+import { NgxPanZoomModule, PanZoomAPI, PanZoomConfig } from 'ngx-panzoom';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { CommonModule } from '@angular/common';
 
 @Component({
 	selector: 'app-canvas-popup',
-	template: `<div class="popup">
-		<canvas #canvas appPinchEnlarge (click)="dontPropogate($event)"></canvas>
-	</div> `,
+	template: ` <div class="popup">
+		<div class="popup__close popup__close-wrapper" (click)="closePopup()">
+			<div class="popup__close" style="inset:0"></div>
+		</div>
+		<div class="canvas-wrapper" #canvasWrapper>
+			<pan-zoom [config]="panZoomConfig">
+				<canvas #canvas></canvas>
+			</pan-zoom>
+		</div>
+	</div>`,
 	styles: [
 		`
 			.popup {
@@ -17,78 +27,61 @@ import { PinchEnlargeDirective } from 'src/app/Directives/pinch-enlarge.directiv
 				width: 100%;
 				height: 100%;
 				background-color: rgba(0, 0, 0, 0.5);
-				display: flex;
-				justify-content: center;
-				align-items: center;
 			}
 
-			canvas {
+			.canvas-wrapper {
 				border: 1px solid #000;
-				max-width: 100%;
-				max-height: 100%;
-				position: absolute;
+				width: 100%;
+				height: 100%;
+				position: relative;
+				left: 50%;
+				translate: -50%;
+			}
+
+			.popup__close-wrapper {
+				z-index: 1;
+				position: fixed;
+				background: black;
+				top: 1rem;
+				left: 1rem;
 			}
 		`,
 	],
 	standalone: true,
-	imports: [HammerModule, PinchEnlargeDirective],
+	imports: [HammerModule, NgxPanZoomModule, CommonModule],
 })
-export class CanvasPopupComponent implements AfterViewInit {
+export class CanvasPopupComponent implements AfterViewInit, OnDestroy {
 	constructor(private renderer: Renderer2) {}
 
 	@ViewChild('canvas') canvas: ElementRef<HTMLCanvasElement>;
+	@ViewChild('canvasWrapper') canvasWrapper: ElementRef<HTMLDivElement>;
 	@Input() pdfSRC: string;
 	@Output() closeEvent = new EventEmitter();
+	canvasWidth = 0;
+	canvasHeight = 0;
 
-	private pinchActive = false;
-	private initialDistance = 0;
-	private initialScale = 1;
-	private lastX = 0;
-	private lastY = 0;
+	panZoomConfig: PanZoomConfig = new PanZoomConfig({ zoomLevels: 3, neutralZoomLevel: 0.2, initialZoomLevel: 0.4 });
+	panZoomAPI: BehaviorSubject<PanZoomAPI> = this.panZoomConfig.api;
 
-	private readonly SENSITIVITY = 0.08;
+	destroy$ = new Subject<void>();
 
 	async ngAfterViewInit() {
+		this.setupListener();
 		this.renderPage();
 	}
-	// ngAfterViewInit() {
-	// 	const canvas = this.canvas.nativeElement;
-	// 	const ctx = canvas.getContext('2d');
 
-	// 	this.renderPage();
-
-	// 	const hammertime = new Hammer(canvas);
-
-	// 	let lastScale = 1;
-	// 	let lastX = 0;
-	// 	let lastY = 0;
-
-	// 	hammertime.get('pinch').set({ enable: true });
-
-	// 	hammertime.on('pinch', ev => {
-	//     console.log(ev);
-	// 		const newScale = Math.max(1, Math.min(lastScale * ev.scale, 5)); // Adjust the maximum scale factor as needed
-	// 		const deltaScale = newScale / lastScale;
-
-	// 		const centerX = ev.center.x - canvas.offsetLeft;
-	// 		const centerY = ev.center.y - canvas.offsetTop;
-
-	// 		lastX += (1 - deltaScale) * (centerX - lastX);
-	// 		lastY += (1 - deltaScale) * (centerY - lastY);
-
-	// 		ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-	// 		ctx.translate(lastX, lastY);
-	// 		ctx.scale(newScale, newScale);
-
-	// 		lastScale = newScale;
-	// 	});
-	// }
+	ngOnDestroy(): void {
+		this.destroy$.next();
+		this.destroy$.complete();
+	}
 
 	renderPage() {
 		const loadingTask = getDocument(this.pdfSRC);
+
 		loadingTask.promise.then(pdf => {
-			const numPages = pdf.numPages;
+			// const numPages = pdf.numPages;
+
+			// pdf.
 
 			// Fetch the first page
 			pdf.getPage(1).then(page => {
@@ -97,81 +90,48 @@ export class CanvasPopupComponent implements AfterViewInit {
 				const context = canvas.getContext('2d');
 				canvas.height = viewport.height;
 				canvas.width = viewport.width;
+				this.canvasHeight = canvas.height;
+				this.canvasWidth = viewport.width;
 
 				const renderContext = {
 					canvasContext: context,
 					viewport: viewport,
 				};
+				// Add text at the bottom
+				const text = 'נוספו 5 אריזות בהסכמת הלקוח';
 
-				page.render(renderContext).promise.then(() => {
+				const arimo = new FontFace('Arimo', 'https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700');
+				const padRight = 40;
+
+				arimo
+					.load()
+					.then(() => {
+					})
+					.catch(() => {});
+
+					page.render(renderContext).promise.then(() => {
+					context.font = '16px Arimo'; // Set font size and type
+					context.fillStyle = '#000'; // Set text color
+					const textWidth = context.measureText(text).width;
+					const x = canvas.width - textWidth - padRight;
+					const y = canvas.height - 10; // 10 pixels from the bottom
+					context.fillText(text, x, y);
 					setTimeout(() => {
-						// this.handleGestures();
+						this.panZoomAPI.next(this.panZoomAPI.value);
 					}, 0);
 				});
 			});
 		});
 	}
 
-	handleGestures() {
-		const canvas = this.canvas.nativeElement;
-
-		let pinchActive = false;
-		let initialDistance = 0;
-		let initialScale = 1;
-		let lastX = 0;
-		let lastY = 0;
-
-		const getConstrainedPosition = (value: number, maxValue: number, scale: number) => {
-			const halfCanvasSize = maxValue / scale / 2;
-			return Math.max(-halfCanvasSize, Math.min(halfCanvasSize, value));
-		};
-
-		let lastScale = 1;
-
-		canvas.addEventListener('touchstart', e => {
-			if (e.touches.length === 2) {
-				pinchActive = true;
-				initialDistance = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
-				initialScale = lastScale;
-				lastX = 0;
-				lastY = 0;
-			}
-		});
-		canvas.addEventListener('touchmove', e => {
-			if (this.pinchActive && e.touches.length === 2) {
-				e.preventDefault();
-
-				const currentDistance = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
-
-				const deltaScale = currentDistance / this.initialDistance;
-
-				const centerX = (e.touches[0].pageX + e.touches[1].pageX) / 2;
-				const centerY = (e.touches[0].pageY + e.touches[1].pageY) / 2;
-
-				const smoothedDeltaScale = this.SENSITIVITY * (deltaScale - 1) + 1;
-
-				this.lastX += 0.1 * (1 - smoothedDeltaScale) * (centerX - this.lastX);
-				this.lastY += 0.1 * (1 - smoothedDeltaScale) * (centerY - this.lastY);
-
-				const newScale = this.initialScale * smoothedDeltaScale;
-
-				const constrainedX = getConstrainedPosition(this.lastX, window.innerWidth, newScale);
-				const constrainedY = getConstrainedPosition(this.lastY, window.innerHeight, newScale);
-
-				this.renderer.setStyle(canvas, 'transform-origin', `${centerX}px ${centerY}px`);
-				this.renderer.setStyle(canvas, 'transform', `translate(${constrainedX}px, ${constrainedY}px) scale(${newScale})`);
-			}
-		});
-
-		canvas.addEventListener('touchend', e => {
-			if (e.touches.length < 2) {
-				pinchActive = false;
-			}
-		});
-	}
-
 	closePopup() {
 		this.closeEvent.emit();
+	}
+
+	setupListener() {
+		this.panZoomAPI.pipe(takeUntil(this.destroy$)).subscribe(changes => {
+			changes.detectContentDimensions();
+		});
 	}
 
 	dontPropogate(event: Event) {

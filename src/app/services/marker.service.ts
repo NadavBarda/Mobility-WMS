@@ -13,7 +13,6 @@ const HUE_FILTER_VALUES = new Array(MAX_COLOR_DIVESITY)
 	.fill(DEGREES)
 	.map((num, i) => num - (i * DEGREES) / MAX_COLOR_DIVESITY)
 	.sort(() => (Math.random() > 0.5 ? 1 : -1));
-console.log(HUE_FILTER_VALUES);
 
 interface PopupData {
 	// Define the properties needed for the popup template

@@ -3,7 +3,7 @@ import { getSupportedInputTypes, Platform, supportsPassiveEventListeners, suppor
 
 import { GeolocationService } from '@ng-web-apis/geolocation';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { from, Subscription, take } from 'rxjs';
+import { BehaviorSubject, from, Subject, Subscription, take, takeUntil } from 'rxjs';
 import SignaturePad from 'signature_pad';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { FormControl } from '@angular/forms';
@@ -72,6 +72,9 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 
 	count = 0;
 
+	shouldShowPDFPopup$ = new BehaviorSubject(false);
+	destroy$ = new Subject<void>();
+
 	async ngOnInit() {
 		// from(this.entries$)
 		// 	.pipe(take(1))
@@ -83,6 +86,14 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		// 			}
 		// 		},
 		// 	});
+
+		this.shouldShowPDFPopup$.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
+			if (boolean) {
+				document.body.classList.add('no-scroll');
+				return;
+			}
+			document.body.classList.remove('no-scroll');
+		});
 
 		if (!navigator || !navigator.geolocation || !navigator.geolocation.getCurrentPosition) {
 			let str = '';
@@ -235,6 +246,9 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		if (this.intervalID) {
 			clearInterval(this.intervalID);
 		}
+
+		this.destroy$.next();
+		this.destroy$.complete();
 	}
 
 	getCurrentPosition() {
@@ -462,39 +476,8 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 			},
 		});
 	}
-	shouldShow = false;
 
-	renderPage() {
-		const loadingTask = getDocument(this.pdfSRC);
-		loadingTask.promise.then(pdf => {
-			const numPages = pdf.numPages;
-
-			// Fetch the first page
-			pdf.getPage(1).then(page => {
-				const viewport = page.getViewport({ scale: 1.5 });
-				const canvas = document.createElement('canvas');
-				const context = canvas.getContext('2d');
-				canvas.height = viewport.height;
-				canvas.width = viewport.width;
-
-				const renderContext = {
-					canvasContext: context,
-					viewport: viewport,
-				};
-
-				page.render(renderContext).promise.then(() => {
-					console.log('all done!');
-					const wrapper = document.querySelector('.pdf-wrapper');
-					if (wrapper) {
-						wrapper.appendChild(canvas);
-						this.shouldShow = !this.shouldShow;
-
-						setTimeout(() => {
-							this.setupSignatureCanvas();
-						}, 0);
-					}
-				});
-			});
-		});
+	togglePDFPopup() {
+		this.shouldShowPDFPopup$.next(!this.shouldShowPDFPopup$.value);
 	}
 }

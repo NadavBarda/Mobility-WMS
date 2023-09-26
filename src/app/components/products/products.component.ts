@@ -26,7 +26,7 @@ import { ProductCommentSelect } from 'src/app/Interfaces/SQL-reports-responses';
 import { SearchOptions, SearchPreferenceChoice } from '../search-preference/search-preference.component';
 import { CookieDict, CookieService } from 'ngx-cookie';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
-import { arithmeticWithFloatingNumber } from 'src/app/Utility/functions';
+import { arithmeticWithFloatingNumber, normalizeNumber } from 'src/app/Utility/functions';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -2485,24 +2485,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.NoAmount = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0 || order.SpecialID);
 
 		if (!this.NoAmount.length) {
-			this.ShowMainTeudaIcon = true;
 			alert('חייב להזין כמות או בונוס');
 			return;
 		}
 
-		this._ss.BackToProductsFromTeuda = this.AllProducts;
-		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
-		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate;
-		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection;
-
-		this.ShowMainTeudaIcon = false;
-
 		if (this._ss.DocType === 555 && this.AllOrder.length > 1) {
-			this.ShowMainTeudaIcon = true;
 			this.InOrderProducts();
 			alert('הזמנת רקלמציה יכולה להכיל רק מוצר אחד, אנא בחר איזה מוצר להוריד');
 			return;
 		}
+
+		this.ShowMainTeudaIcon = false;
+		this._ss.BackToProductsFromTeuda = this.AllProducts;
+		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
+		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate;
+		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection;
 
 		if (this._ss.OrderInProcess !== false) {
 			this.ShowMainTeudaIcon = true;
@@ -4528,6 +4525,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
 
+		const normalizedValue = normalizeNumber(this.form.controls.Bonus.value, { max: MAXIMUM_PACK_QUANTITY });
+
 		if (!order) {
 			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
 				this.StockAlert = true;
@@ -4537,7 +4536,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.StockAlert = true;
 			} else {
 				const overwrite: AllOrderOverwrites = {
-					TeudaBonusQuantity: +this.form.controls.Bonus.value,
+					TeudaBonusQuantity: normalizedValue,
 				};
 				if (dontTouchPriceOrDiscount) {
 					overwrite.dontTouchPriceOrDiscount = true;
@@ -4546,7 +4545,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
 			}
 		} else {
-			order.TeudaBonusQuantity = +this.form.controls.Bonus.value || 0;
+			order.TeudaBonusQuantity = normalizedValue;
 		}
 
 		setTimeout(() => {

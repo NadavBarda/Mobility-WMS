@@ -47,6 +47,7 @@
 		"lz-string": "^1.4.4",
 		"ng-multiselect-dropdown": "^0.3.9",
 		"ngx-cookie": "^6.0.1",
+		"ngx-panzoom": "^14.0.0",
 		"ngx-skeleton-loader": "^6.0.0",
 		"pdf-lib": "^1.17.1",
 		"pdfjs-dist": "^2.12.313",

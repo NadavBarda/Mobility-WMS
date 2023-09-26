@@ -189,7 +189,9 @@
 						<form (ngSubmit)="handleSubmitEmail()" style="display: grid">
 							<mat-radio-group color="primary" [ngClass]="{ 'radio-group': windowWidth > 768 }" dir="rtl" [formControl]="emailRadios">
 								<mat-radio-button value="user" *ngIf="_user.agentEmail$ | async as email">כתובת סוכן - {{ email }}</mat-radio-button>
-								<mat-radio-button value="client" [disabled]="!clientHasEmail">כתובת לקוח - {{ OneClientInfo.CustEmail || OneClientInfo.CustEMail || 'לא נמצאה כתובת לקוח' }}</mat-radio-button>
+								<mat-radio-button value="client" [disabled]="!clientHasEmail || null"
+									>כתובת לקוח - {{ OneClientInfo.CustEmail || OneClientInfo.CustEMail || 'לא נמצאה כתובת לקוח' }}</mat-radio-button
+								>
 								<mat-radio-button value="custom">
 									<mat-form-field>
 										<mat-label>כתובת דוא"ל</mat-label>
