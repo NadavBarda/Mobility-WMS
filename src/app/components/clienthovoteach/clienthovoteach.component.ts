@@ -13,7 +13,7 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./clienthovoteach.component.scss'],
 })
 export class ClienthovoteachComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, public _text: TextService, public _user: UserService) { }
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, public _text: TextService, public _user: UserService) {}
 
 	public form: FormGroup;
 	public EachClientEachHov;
@@ -46,6 +46,12 @@ export class ClienthovoteachComponent implements OnInit {
 	ngOnInit(): void {
 		this.EachClientEachHov = this._ss.EachClientEachHov;
 		this.OneClientInfo = this._ss.OneClientInfo;
+		this.determineIfClientHasEmail();
+
+		if (!this.clientHasEmail){
+			this.emailRadios.setValue('custom')
+		}
+
 		window.scrollTo(0, 0);
 
 		if (localStorage.getItem('Admin') !== null) {
@@ -107,6 +113,10 @@ export class ClienthovoteachComponent implements OnInit {
 		this.isEmailPickPopupOpen = this.emailSentSuccessfully = false;
 	}
 
+	determineIfClientHasEmail() {
+		this.clientHasEmail = Boolean(this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail);
+	}
+
 	loadingEmailSend = false;
 	emailSentSuccessfully = false;
 
@@ -116,13 +126,13 @@ export class ClienthovoteachComponent implements OnInit {
 
 		switch (this.emailRadios.value) {
 			case 'client':
-				email = this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail
+				email = this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail;
 				break;
 			case 'user':
-				email = this._user.agentEmail$.value
+				email = this._user.agentEmail$.value;
 				break;
 			case 'custom':
-				email = this.emailInput.value
+				email = this.emailInput.value;
 				break;
 
 			default:

@@ -3,16 +3,27 @@ import { Time } from '../services/util.service';
 
 export type HebrewHolidays = 'Rosh Hashana';
 
-export function normalizeNumber(input: unknown): number {
+export function normalizeNumber(input: unknown, options: { max?: number; min?: number; lower?: boolean; upper?: boolean } = {}): number {
 	let morphedInput = Number(input);
 
-	morphedInput = morphNumberToHardLimit(morphedInput, 'lower');
-	morphedInput = morphNumberToHardLimit(morphedInput, 'upper');
+	const max = options.max ?? 100;
+	const min = options.min ?? 0;
+	const lower = options.lower || true;
+	const upper = options.upper || true;
+
+	if (lower) {
+		morphedInput = morphNumberToHardLimit(morphedInput, { mode: 'lower', max, min });
+	}
+
+	if (upper) {
+		morphedInput = morphNumberToHardLimit(morphedInput, { mode: 'upper', max, min });
+	}
 
 	return isNaN(morphedInput) ? 0 : morphedInput;
 }
 
-function morphNumberToHardLimit(input: number, mode: 'upper' | 'lower', min = 0, max = 100): number {
+function morphNumberToHardLimit(input: number, options: { mode: 'upper' | 'lower'; min: number; max: number }): number {
+	const { mode, min, max } = options;
 	if (mode === 'upper') {
 		return Math.min(input, max);
 	}
@@ -20,6 +31,7 @@ function morphNumberToHardLimit(input: number, mode: 'upper' | 'lower', min = 0,
 		return Math.max(input, min);
 	}
 
+	// unreachable
 	return 0;
 }
 
