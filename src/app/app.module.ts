@@ -140,6 +140,7 @@ import { MobilitydashbordFilterBoxComponent } from './components/mobilitydashbor
 import { MobilitydashbordTableHeaderComponent } from './components/mobilitydashbord/mobilitydashbord-table-header/mobilitydashbord-table-header.component';
 import { MapDistributionComponent } from './components/map-distribution/map-distribution.component';
 import { MapDistributionPopupComponent } from './components/map-distribution/map-distribution-popup/map-distribution-popup.component';
+import { CanvasPopupComponent } from './components/canvas-popup/canvas-popup.component';
 
 @NgModule({
 	declarations: [
@@ -286,6 +287,7 @@ import { MapDistributionPopupComponent } from './components/map-distribution/map
 		MatNativeDateModule,
 		SharedModule,
 		CookieModule.withOptions(),
+		CanvasPopupComponent,
 	],
 	providers: [{ provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true }],
 	bootstrap: [AppComponent],

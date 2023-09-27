@@ -696,7 +696,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 					this.mediaStream = stream;
 
-					const formats = ['code_39', 'codabar', 'ean_13'];
+					const formats = ['code_39', 'codabar', 'ean_13', 'code_128'];
 
 					// needs index because window doesnt have barcodedetector
 					const barcodeFormatsDetect = new window['BarcodeDetector']({ formats });

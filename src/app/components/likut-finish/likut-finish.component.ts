@@ -1,8 +1,8 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, Sanitizer, SecurityContext, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
-import { BehaviorSubject, Observable, Subject, Subscription } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { MatDialog } from '@angular/material/dialog';
 import { Time, UtilService } from 'src/app/services/util.service';
@@ -19,6 +19,8 @@ import { compress, decompress } from 'lz-string';
 import { LoadingService } from 'src/app/services/loading.service';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
+
+import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
 
 @Component({
 	selector: 'app-likut-finish',
@@ -103,12 +105,34 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	blobUrl: SafeUrl | null = null;
 
 	useImage = false;
+	usePDF = false;
+	pdfSRC = '';
+
+	shouldShowPDFPopup$ = new BehaviorSubject(false);
 
 	ngOnInit() {
 		this._truckLoading.refreshAllAdminTypes();
 		this._likut.refreshAllAdminTypes();
 
 		this.online = window.navigator.onLine;
+
+		if (this.isTruckDistribution) {
+			this.usePDF = true;
+
+			// this.pdfSRC = this._ss.CustomerInformation.CustServer + '/PDFs/file.pdf';
+			this.pdfSRC = this._ss.CustomerInformation.CustServer + '/PDFs/file2.pdf';
+
+			const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
+			GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
+		}
+
+		this.shouldShowPDFPopup$.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
+			if (boolean) {
+				document.body.classList.add('no-scroll');
+				return;
+			}
+			document.body.classList.remove('no-scroll');
+		});
 
 		this.handlePopulateInfo();
 
@@ -167,6 +191,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
+
+		this.shouldShowPDFPopup$.next(false);
 
 		// if (this.blobUrl) {
 		// 	URL.revokeObjectURL(this.blobUrl as string);
@@ -501,6 +527,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			default:
 				return false;
 		}
+	}
+	togglePDFPopup() {
+		this.shouldShowPDFPopup$.next(!this.shouldShowPDFPopup$.value);
 	}
 
 	// async readImageFileAsBase64(selectedFile: File) {
