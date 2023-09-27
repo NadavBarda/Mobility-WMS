@@ -1,6 +1,6 @@
 import { Component, ElementRef, ViewChild, AfterViewInit, Input, EventEmitter, Output, Renderer2, OnInit, OnDestroy } from '@angular/core';
 import { HammerModule } from '@angular/platform-browser';
-import { getDocument } from 'pdfjs-dist';
+import { getDocument, PDFPageProxy } from 'pdfjs-dist';
 import Hammer from 'hammerjs';
 import { NgxPanZoomModule, PanZoomAPI, PanZoomConfig } from 'ngx-panzoom';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
@@ -79,48 +79,51 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy {
 		const loadingTask = getDocument(this.pdfSRC);
 
 		loadingTask.promise.then(pdf => {
-			// const numPages = pdf.numPages;
+			const numPages = pdf.numPages;
+			const canvas = this.canvas.nativeElement;
+			const context = canvas.getContext('2d');
+			const padRight = 40;
+			const arimo = new FontFace('Arimo', 'https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700');
+			arimo
+				.load()
+				.then(() => {})
+				.catch(() => {});
 
-			// pdf.
-
-			// Fetch the first page
-			pdf.getPage(1).then(page => {
-				const viewport = page.getViewport({ scale: 1.5 });
-				const canvas = this.canvas.nativeElement;
-				const context = canvas.getContext('2d');
-				canvas.height = viewport.height;
-				canvas.width = viewport.width;
-				this.canvasHeight = canvas.height;
-				this.canvasWidth = viewport.width;
-
-				const renderContext = {
-					canvasContext: context,
-					viewport: viewport,
-				};
-				// Add text at the bottom
-				const text = 'נוספו 5 אריזות בהסכמת הלקוח';
-
-				const arimo = new FontFace('Arimo', 'https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700');
-				const padRight = 40;
-
-				arimo
-					.load()
-					.then(() => {
-					})
-					.catch(() => {});
-
-					page.render(renderContext).promise.then(() => {
-					context.font = '16px Arimo'; // Set font size and type
-					context.fillStyle = '#000'; // Set text color
-					const textWidth = context.measureText(text).width;
-					const x = canvas.width - textWidth - padRight;
-					const y = canvas.height - 10; // 10 pixels from the bottom
-					context.fillText(text, x, y);
+			const renderNextPage = (pageNumber: number) => {
+				if (pageNumber > numPages) {
 					setTimeout(() => {
 						this.panZoomAPI.next(this.panZoomAPI.value);
 					}, 0);
+					return;
+				}
+
+				pdf.getPage(pageNumber).then(page => {
+					const viewport = page.getViewport({ scale: 1.5 });
+					const newCanvas = document.createElement('canvas');
+					canvas.parentElement.appendChild(newCanvas);
+					newCanvas.height = viewport.height;
+					newCanvas.width = Math.max(canvas.width, viewport.width);
+
+					const renderContext = {
+						canvasContext: newCanvas.getContext('2d'),
+						viewport: viewport,
+					};
+
+					page.render(renderContext).promise.then(() => {
+						context.font = '16px Arimo';
+						context.fillStyle = '#000';
+						const text = 'נוספו 5 אריזות בהסכמת הלקוח';
+						const textWidth = context.measureText(text).width;
+						const x = canvas.width - textWidth - padRight;
+						const y = viewport.height - 10;
+						context.fillText(text, x, y);
+
+						renderNextPage(pageNumber + 1);
+					});
 				});
-			});
+			};
+
+			renderNextPage(1);
 		});
 	}
 

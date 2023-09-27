@@ -6740,16 +6740,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.video.play();
 
 					this.mediaStream = stream;
+					const formats = ['code_39', 'codabar', 'ean_13', 'code_128'];
 
 					//@ts-ignore
-					const barcodeFormatsDetect = new window.BarcodeDetector({ formats: ['code_39', 'codabar', 'ean_13'] });
+					const barcodeFormatsDetect = new window.BarcodeDetector({ formats });
 
 					if (!barcodeFormatsDetect) {
 						alert('קורא ברקוד אינו נתמך במכשיר זה');
 						return;
 					}
-					// Save all formats to formats var
-					let formats = ['code_39', 'codabar', 'ean_13'];
 
 					// Create new barcode detector with all supported formats
 					//@ts-ignore

@@ -585,10 +585,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				}
 
 				const displaySeparator = getTaskIdentifier({ mode: 'likut', task: c });
-				// TODO Adjust identifier for MainSQL table instead of Teudot table (one teudanum instead of array)
+
 				p[displaySeparator] ||= {};
-				p[displaySeparator][c.TeudaNum] ||= [];
-				p[displaySeparator][c.TeudaNum].push(c);
+				p[displaySeparator][c.TeudaNum] = c;
 
 				return p;
 			}, {}),
@@ -839,7 +838,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				totalTeudot = 0;
 
 			for (const teuda of innerValues) {
-				totalRow += +teuda[0].TotalLines;
+				totalRow += +teuda.TotalLines;
 				totalTeudot++;
 			}
 
