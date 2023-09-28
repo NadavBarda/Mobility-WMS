@@ -1125,7 +1125,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				return;
 			}
 
-			this._truckDistribution.truckDistributionOpened = { task, sub: truckSub };
+			this._truckDistribution.truckDistributionOpened = { task, sub: truckSub, finishOptions: this._truckDistribution.truckDistributionOpened.finishOptions };
 			await this.markTruckTaskAsOpenedOrFree(docnums);
 
 			this._router.navigate(['truck-distribution', 'tasks']);

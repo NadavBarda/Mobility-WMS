@@ -352,6 +352,10 @@
 	letter-spacing: 0;
 	background-color: #858585;
 	cursor: pointer;
+
+	&.no-margin{
+		margin:0;
+	}
 }
 
 .order-step__block-button:before {
@@ -1304,4 +1308,8 @@ div .valid-background {
 
 .gray-background {
 	background-color: #f3f3f3;
+}
+
+header{
+	height:80px;
 }

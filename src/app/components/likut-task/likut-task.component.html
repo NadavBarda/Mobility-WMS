@@ -171,6 +171,9 @@
 										<div class="product-line-left-column-down" *ngIf="isTruckLoading">
 											<mat-checkbox color="primary" [(ngModel)]="checkboxState[line.truckTask.Barcode]" disabled (click)="handleCheckboxPress(line)"></mat-checkbox>
 										</div>
+										<!-- <div class="product-line-left-column-down" *ngIf="isTruckDistribution">
+											<mat-checkbox color="primary" [(ngModel)]="checkboxState[line.truckTask.Barcode]" (click)="handleCheckboxPress(line)"></mat-checkbox>
+										</div> -->
 									</div>
 								</div>
 							</div>

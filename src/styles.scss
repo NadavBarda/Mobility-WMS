@@ -1869,3 +1869,11 @@ snack-bar-container.snack-bar {
 		transition-timing-function: cubic-bezier(0.26, 0.71, 0.76, 0.94);
 	}
 }
+
+.mat-icon-button{
+	font:"Material Icons" !important;
+}
+
+.force-valid-color{
+	color:var(--valid-color) !important;
+}

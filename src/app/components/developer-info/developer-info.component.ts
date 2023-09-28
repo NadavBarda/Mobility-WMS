@@ -11,12 +11,12 @@ import { liveQuery } from 'dexie';
 import { WindowWithBarcodeDetector } from 'src/app/Interfaces/window-with-barcode-generator';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { StoreService } from 'src/app/services/store.service';
-import { PDFDocument } from 'pdf-lib';
+// import { PDFDocument } from 'pdf-lib';
 
-import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
+// import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
 import { DOCUMENT } from '@angular/common';
 import { lorem } from './lorem';
-import jsPDF from 'jspdf';
+// import jsPDF from 'jspdf';
 import { HttpClient } from '@angular/common/http';
 
 @Component({
@@ -37,8 +37,8 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		private http: HttpClient,
 		@Inject(DOCUMENT) private document,
 	) {
-		const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
-		GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
+		// const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
+		// GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
 	}
 
 	supportedInputTypes = Array.from(getSupportedInputTypes()).join(', ');
@@ -438,7 +438,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		window.open(window.URL.createObjectURL(this.takeScreenshot()));
 	}
 
-	async downloadPDF() {
+	async downloadPDF() {/*
 		const pdfBytes = await this.http.get(this.pdfSRC, { responseType: 'arraybuffer' }).toPromise();
 
 		const pdfDoc = await PDFDocument.load(pdfBytes);
@@ -475,7 +475,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 				console.error('Error uploading file:', error);
 			},
 		});
-	}
+	 */}
 
 	togglePDFPopup() {
 		this.shouldShowPDFPopup$.next(!this.shouldShowPDFPopup$.value);

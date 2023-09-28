@@ -41,9 +41,10 @@ export class TruckDistributionService {
 		quantityCollected: { '0': `יחידות בפועל`, '0-2': 'אריזות בפועל', '0-3': '', '1': 'כמות בפועל', '2': 'כמות בפועל' },
 	};
 
-	truckDistributionOpened: { sub: TruckDistributionSubSQL[]; task: TruckDistributionTaskDisplayExtended } = {
+	truckDistributionOpened: { sub: TruckDistributionSubSQL[]; task: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } } = {
 		sub: [],
 		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '' },
+		finishOptions: { signature: '' },
 	};
 
 	deliveryLineChosen: TruckDistributionDeliveryLinesResponse = { Extra1: null, Extra2: null, Name: '', UserID: '' };
@@ -139,7 +140,11 @@ export class TruckDistributionService {
 			this.deleteStoredTask();
 		}
 
-		this.truckDistributionOpened = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '' } };
+		this.truckDistributionOpened = {
+			sub: [],
+			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '' },
+			finishOptions: { signature: '' },
+		};
 		this.deliveryLineChosen = { Extra1: null, Extra2: null, Name: '', UserID: '' };
 	}
 
