@@ -394,7 +394,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (this.isProductWithLikut(task)) {
 			task.opened = true;
-		} else {
+		}
+		if (this.isProductWithTruckLoading(task) && this.isTruckLoading) {
 			task.truckTask.opened = true;
 		}
 
@@ -558,7 +559,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handleCheckboxPress(line: ProductDisplay | LikutProductDisplayNewRoute) {
 		if (this.isTruckLoading && 'truckTask' in line) {
 			if (this._truckLoading.cantCheckLoadingTask) return;
-			line.truckTask.opened = true;
+			// line.truckTask.opened = true;
 			this.checkboxState[line.truckTask.Barcode] = !this.checkboxState[line.truckTask.Barcode];
 			const notOpened = this.productDisplay$.value.filter(prod => !prod.truckTask.opened);
 			const opened = this.productDisplay$.value.filter(prod => prod.truckTask.opened);
@@ -898,6 +899,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
 
 				this.handleChangeValidityColor({ itemID, collected, collectedPacks, docID, packs, singles, totalQuantity });
+
+				if (this.isTruckDistribution) {
+					this.getOrSetDisplayTask('set', this.productDisplay$.value);
+				}
 			},
 		});
 		this.form.controls.collectedPacks.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
@@ -926,6 +931,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
 
 				this.handleChangeValidityColor({ itemID, collected, collectedPacks, docID, packs, singles, totalQuantity });
+
+				if (this.isTruckDistribution) {
+					this.getOrSetDisplayTask('set', this.productDisplay$.value);
+				}
 			},
 		});
 		this.form.controls.price.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({

@@ -699,6 +699,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
 		values.sort((a, b) => a.LineNum - b.LineNum);
 		this.allTruckDistributionTeudotDisplay$.next(values);
+		console.log(this.allTruckDistributionTeudotDisplay$.value);
 		return;
 	}
 	handleRefreshTruckLoadingSubjects() {
@@ -735,6 +736,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
 		values.sort((a, b) => a.LineNum - b.LineNum);
 		this.allTruckLoadingTeudotDisplay$.next(values);
+		console.log(this.allTruckLoadingTeudotDisplay$.value);
 		return;
 	}
 	handleRefreshLikutSubjects() {
