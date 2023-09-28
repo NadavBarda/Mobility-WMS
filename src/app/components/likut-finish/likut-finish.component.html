@@ -102,10 +102,24 @@
 									<span class="order-step__block-row-delete absolute zoom-on-tablet" (click)="signaturePad.clear()"></span>
 								</div>
 
-
-
 								<div class="flex gap justify-align-center">
-									<button class="order-step__block-button" (click)="togglePDFPopup()">הצג מסמך</button>
+									<button class="order-step__block-button no-margin" (click)="togglePDFPopup()">הצג מסמך</button>
+									<div class="signature-status">
+										<!-- <span class="bold"> חתימה </span> -->
+										<ng-container *ngIf="signatureState$ | async as signatureState">
+											<button *ngIf="!signatureState.signed; else signatureOKBlock" mat-flat-button (click)="openOnSignature$.next(!signatureState.signed)">
+												חתימה -
+
+												<mat-icon color="primary">error</mat-icon>
+											</button>
+											<ng-template #signatureOKBlock>
+												<button mat-flat-button>
+													חתימה -
+													<mat-icon class="force-valid-color">done</mat-icon>
+												</button>
+											</ng-template>
+										</ng-container>
+									</div>
 								</div>
 								<div class="flex gap justify-align-center">
 									<button class="order-step__block-button" (click)="BackToProducts()">{{ _text.store.save }}</button>
@@ -162,5 +176,12 @@
 
 <div class="pdf-wrapper">
 	<!-- <canvas style="border: 1px black solid; background-color: #fff" *ngIf="shouldShow" id="signature"></canvas> -->
-	<app-canvas-popup [pdfSRC]="pdfSRC" *ngIf="shouldShowPDFPopup$ | async" (closeEvent)="togglePDFPopup()"></app-canvas-popup>
+	<app-canvas-popup
+		(signatureFinalizedEvent)="updateSignatureState({ signed: true, dataURL: $event })"
+		[openOnSignature]="openOnSignature$ | async"
+		[alreadyHaveSigned]="(signatureState$ | async).signed"
+		[pdfSRC]="pdfSRC"
+		*ngIf="shouldShowPDFPopup$ | async"
+		(closeEvent)="togglePDFPopup()"
+	></app-canvas-popup>
 </div>

@@ -14,13 +14,16 @@ import { TextService } from 'src/app/services/text.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingFinishBody } from 'src/app/Interfaces/truck-loading';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { TruckDistributionFinishBody } from 'src/app/Interfaces/truck-distribution';
+import { TruckDistributionFinishBody, TruckDistributionTaskDisplayExtended } from 'src/app/Interfaces/truck-distribution';
 import { compress, decompress } from 'lz-string';
 import { LoadingService } from 'src/app/services/loading.service';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
 import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
+import { ProductDisplay } from '../likut-task/likut-task.component';
+
+type TruckDistributionOpened = { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } };
 
 @Component({
 	selector: 'app-likut-finish',
@@ -94,6 +97,12 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	isTruckLoading = location.pathname.includes('truck-loading');
 	isTruckDistribution = location.pathname.includes('truck-distribution');
 
+	signatureState$ = new BehaviorSubject({
+		signed: false,
+		dataURL: '',
+	});
+	storedTask: TruckDistributionOpened;
+
 	LoadID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
 	imageArray = new Array(this._truckLoading.howManyPicturesCanAttach).fill(1).map((_, i) => i + 1);
 
@@ -109,6 +118,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	pdfSRC = '';
 
 	shouldShowPDFPopup$ = new BehaviorSubject(false);
+	openOnSignature$ = new BehaviorSubject(false);
 
 	ngOnInit() {
 		this._truckLoading.refreshAllAdminTypes();
@@ -126,13 +136,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
 		}
 
-		this.shouldShowPDFPopup$.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
-			if (boolean) {
-				document.body.classList.add('no-scroll');
-				return;
-			}
-			document.body.classList.remove('no-scroll');
-		});
+		this.initiateSubscriptions();
+
+		this.handleTaskStorage('get');
 
 		this.handlePopulateInfo();
 
@@ -174,18 +180,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		ctx.lineCap = 'round';
 		ctx.fillStyle = '#ffffff';
 		ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-		// if (this.useImage) {
-		// 	const image = this.handleImageStoring('get');
-
-		// 	if (image) {
-		// 		this.readBase64AsFileAndSetToInput(image);
-		// 		this.imageInput.nativeElement.classList.add('success');
-		// 		this.imageInput.nativeElement.placeholder = '';
-		// 		this._change.detectChanges();
-		// 	}
-		// 	this._loading.changeLoadingStatuses({ isLoading: false });
-		// }
 	}
 
 	ngOnDestroy(): void {
@@ -532,6 +526,25 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		this.shouldShowPDFPopup$.next(!this.shouldShowPDFPopup$.value);
 	}
 
+	initiateSubscriptions() {
+		this.pipeADestroyer(this.openOnSignature$).subscribe(bool => {
+			this.shouldShowPDFPopup$.next(bool);
+		});
+		this.pipeADestroyer(this.shouldShowPDFPopup$).subscribe(boolean => {
+			if (boolean) {
+				document.body.classList.add('no-scroll');
+				return;
+			}
+			document.body.classList.remove('no-scroll');
+		});
+
+		this.pipeADestroyer(this.signatureState$).subscribe(state => {
+			if (state.signed) {
+				this.handleTaskStorage('set', state.dataURL);
+			}
+		});
+	}
+
 	// async readImageFileAsBase64(selectedFile: File) {
 	// 	return new Promise<string>(resolve => {
 	// 		try {
@@ -558,31 +571,49 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	// 	this.blobUrl = this._sanitizer.bypassSecurityTrustUrl(blobUrl);
 	// }
 
-	// handleImageStoring(mode: 'delete'): string;
-	// handleImageStoring(mode: 'get'): string;
-	// handleImageStoring(mode: 'set', base64String: string): string;
-	// handleImageStoring(mode: 'set' | 'get' | 'delete', base64String?: string): string {
-	// 	if (mode === 'get') {
-	// 		const image = localStorage.getItem('image');
+	handleTaskStorage(mode: 'get'): void;
+	handleTaskStorage(mode: 'set', signature: string): void;
+	handleTaskStorage(mode: 'get' | 'set', signature = ''): void {
+		let key = '',
+			clientid = '',
+			address = '',
+			status = '';
+		if (this._truckDistribution.truckDistributionOpened.task) {
+			({ clientid, address, status } = this._truckDistribution.truckDistributionOpened.task);
+			key = `Task-${clientid},${status},${address}`;
+		}
+		if (mode === 'get') {
+			if (!key || !clientid || !address || !status) return;
+			const stored = localStorage.getItem(key);
+			if (stored) {
+				const parsed: TruckDistributionOpened = JSON.parse(decompress(stored));
 
-	// 		this._loading.changeLoadingStatuses({ isLoading: true });
-	// 		return image ? decompress(image) : '';
-	// 	}
+				if (parsed?.sub?.length && this.pageMode$.value.includes('truck')) {
+					console.log(parsed);
 
-	// 	if (mode === 'delete') {
-	// 		localStorage.removeItem('image');
-	// 		return '';
-	// 	}
+					if (this.isTruckDistribution) {
+						this.storedTask = parsed;
+						this.LoadID = parsed.main.taskID;
+						const signature = parsed.finishOptions?.signature;
+						if (signature) {
+							this.updateSignatureState({ dataURL: signature, signed: true });
+						}
+					}
+				}
+			}
+		}
 
-	// 	if (mode === 'set') {
-	// 		this._loading.changeLoadingStatuses({ isLoading: true });
-	// 		const compressed = compress(base64String || '');
-	// 		localStorage.setItem('image', compressed);
-	// 		return '';
-	// 	}
+		if (mode === 'set' && this.isTruckDistribution) {
+			const { main, sub } = this.storedTask;
 
-	// 	return '';
-	// }
+			const stringified = compress(JSON.stringify({ sub, main, finishOptions: { signature } }));
+			localStorage.setItem(key, stringified);
+		}
+	}
+
+	updateSignatureState(options: typeof this.signatureState$.value) {
+		this.signatureState$.next(options);
+	}
 
 	backToLikutClients() {
 		const pathname = this.pageMode$.value;

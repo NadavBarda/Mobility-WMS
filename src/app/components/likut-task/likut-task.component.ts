@@ -1157,7 +1157,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if (!key || !clientid || !address || !status) return;
 			const stored = localStorage.getItem(key);
 			if (stored) {
-				const parsed: { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended } = JSON.parse(decompress(stored));
+				const parsed: { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } } = JSON.parse(decompress(stored));
 
 				if (parsed?.sub?.length && this.pageMode$.value.includes('truck')) {
 					console.log(parsed);
@@ -1166,13 +1166,19 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					this.taskID = parsed.main.taskID;
 					if (this.isTruckDistribution) {
 						this._truckDistribution.truckDistributionOpened.sub = parsed.sub.map(task => task.truckTask as TruckDistributionSubOpened);
+						if (parsed.finishOptions?.signature) {
+							this._truckDistribution.truckDistributionOpened.finishOptions = parsed.finishOptions;
+						}
 					}
 				}
 			}
 		}
 
 		if (mode === 'set' && this.isTruckDistribution) {
-			const stringified = compress(JSON.stringify({ sub: newValue, main: this._truckDistribution.truckDistributionOpened.task }));
+			const sub = newValue;
+			const main = this._truckDistribution.truckDistributionOpened.task;
+			const finishOptions = this._truckDistribution.truckDistributionOpened.finishOptions;
+			const stringified = compress(JSON.stringify({ sub, main, finishOptions }));
 			localStorage.setItem(key, stringified);
 		}
 	}

@@ -15,9 +15,14 @@ import SignaturePad from 'signature_pad';
 		</div>
 		<div class="popup__signature-button" (click)="toggleSignaturePopupAndPrepareSignatureCanvas('open')">
 			<img src="/assets/images/icons8-signature-96.png" alt="signature" />
+			<img src="/assets/images/icons8-approval-60.png" *ngIf="signatureFinalized" alt="signature" />
 		</div>
 		<div class="popup__signature-fullscreen" *ngIf="isSignaturePopupOpen">
-			<canvas id="signature"></canvas>
+			<div class="popup__signature-fullscreen__wrapper">
+				<canvas id="signature" (mousedown)="signatureOK = true" (pointerdown)="signatureOK = true"></canvas>
+				<button class="order-step__block-button " (click)="finalizeSignature()" [ngClass]="{ 'order-step__block-button_green': signatureOK }">אשר חתימה</button>
+				<button class="order-step__block-button order-step__block-button_red" (click)="toggleSignaturePopupAndPrepareSignatureCanvas('close')">סגור</button>
+			</div>
 		</div>
 		<div class="canvas-wrapper" #canvasWrapper>
 			<pan-zoom [config]="panZoomConfig">
@@ -60,6 +65,13 @@ import SignaturePad from 'signature_pad';
 						width: 100%;
 						height: 100%;
 						background-color: rgba(0, 0, 0, 0.5);
+						display: grid;
+						place-items: center;
+
+						&__wrapper {
+							display: grid;
+							gap: 16px;
+						}
 					}
 				}
 			}
@@ -72,17 +84,73 @@ import SignaturePad from 'signature_pad';
 				left: 50%;
 				translate: -50%;
 			}
+
+			.order-step__block-button {
+				position: relative;
+				display: block;
+				width: 100%;
+				max-width: 220px;
+				min-height: 44px;
+				margin: 0 auto;
+				padding: 0 45px;
+				border: none;
+				border-radius: 40px;
+				box-shadow: 0px 0px 13px 3px black;
+				color: #ffffff;
+				font-size: 14px;
+				font-style: normal;
+				font-weight: 700;
+				line-height: 23px;
+				letter-spacing: 0;
+				background-color: #858585;
+				cursor: pointer;
+
+				&::before {
+					content: '';
+					position: absolute;
+					top: 50%;
+					left: 17px;
+					width: 20px;
+					height: 20px;
+					background-image: url('/assets/images/basket/arrow-down-icon.svg');
+					background-repeat: no-repeat;
+					background-size: cover;
+					transform: translateY(-50%);
+				}
+
+				&_green {
+					box-shadow: 1px 4px 14px rgba(56, 216, 139, 0.45);
+					background-color: #38d88b;
+
+					&::before {
+						width: 22px;
+						background-image: url('/assets/images/basket/okay-icon.svg');
+					}
+				}
+				&_red {
+					/* box-shadow: 1px 4px 14px var(--invalid-color); */
+					background-color: var(--invalid-color);
+
+					&::before {
+						width: 22px;
+						background-image: url('/assets/images/basket/trash-icon.svg');
+					}
+				}
+			}
 		`,
 	],
 	standalone: true,
 	imports: [HammerModule, NgxPanZoomModule, CommonModule],
 })
-export class CanvasPopupComponent implements AfterViewInit, OnDestroy {
+export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	constructor(private renderer: Renderer2) {}
 
 	@ViewChild('canvas') private readonly canvas: ElementRef<HTMLCanvasElement>;
 	@Input() pdfSRC: string;
+	@Input() openOnSignature: boolean;
+	@Input() alreadyHaveSigned: boolean;
 	@Output() private readonly closeEvent = new EventEmitter();
+	@Output() private readonly signatureFinalizedEvent = new EventEmitter<string>();
 
 	readonly panZoomConfig: PanZoomConfig = new PanZoomConfig({ zoomLevels: 3, neutralZoomLevel: 0.2, initialZoomLevel: 0.4 });
 	private readonly panZoomAPI: BehaviorSubject<PanZoomAPI> = this.panZoomConfig.api;
@@ -90,8 +158,20 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy {
 	private readonly destroy$ = new Subject<void>();
 
 	isSignaturePopupOpen = false;
+	signatureOK = false;
+
+	signatureFinalized = false;
 
 	signaturePad: SignaturePad | undefined;
+
+	ngOnInit(): void {
+		if (this.alreadyHaveSigned) {
+			this.signatureOK = this.signatureFinalized = true;
+		}
+		if (this.openOnSignature) {
+			this.toggleSignaturePopupAndPrepareSignatureCanvas('open');
+		}
+	}
 
 	async ngAfterViewInit() {
 		this.setupListener();
@@ -109,7 +189,6 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy {
 		loadingTask.promise.then(pdf => {
 			const numPages = pdf.numPages;
 			const canvas = this.canvas.nativeElement;
-			const context = canvas.getContext('2d');
 			const padRight = 40;
 			const arimo = new FontFace('Arimo', 'https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700');
 			arimo
@@ -170,13 +249,26 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy {
 		event.stopPropagation();
 	}
 
+	finalizeSignature() {
+		this.signatureFinalized = true;
+		this.signatureFinalizedEvent.emit(this.signaturePad.toDataURL());
+		this.toggleSignaturePopupAndPrepareSignatureCanvas('close');
+	}
+
 	toggleSignaturePopupAndPrepareSignatureCanvas(mode: 'open' | 'close') {
 		if (mode === 'close') {
-			this.isSignaturePopupOpen = false;
+			if (this.signatureFinalized) {
+				this.isSignaturePopupOpen = false;
+				return;
+			}
+			this.isSignaturePopupOpen = this.signatureOK = false;
 			return;
 		}
 
 		if (mode === 'open') {
+			if (this.signatureFinalized) {
+				return;
+			}
 			this.isSignaturePopupOpen = true;
 
 			setTimeout(() => {
