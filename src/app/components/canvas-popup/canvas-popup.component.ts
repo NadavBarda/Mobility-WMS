@@ -1,22 +1,42 @@
-import { Component, ElementRef, ViewChild, AfterViewInit, Input, EventEmitter, Output, Renderer2, OnInit, OnDestroy } from '@angular/core';
+import { Component, ElementRef, ViewChild, AfterViewInit, Input, EventEmitter, Output, Renderer2, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { HammerModule } from '@angular/platform-browser';
-import { getDocument, PDFPageProxy } from 'pdfjs-dist';
-import Hammer from 'hammerjs';
+// import { getDocument, PDFPageProxy } from 'pdfjs-dist';
+// import Hammer from 'hammerjs';
 import { NgxPanZoomModule, PanZoomAPI, PanZoomConfig } from 'ngx-panzoom';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import SignaturePad from 'signature_pad';
+import { PDFDocumentProxy, PDFSource, PdfViewerModule } from 'ng2-pdf-viewer';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+
+type ZoomScale = 'page-height' | 'page-fit' | 'page-width';
+
+interface PDFProgressData {
+	loaded: number;
+	total: number;
+}
 
 @Component({
 	selector: 'app-canvas-popup',
-	template: ` <div class="popup">
-		<div class="popup__close popup__close-wrapper" (click)="closePopup()">
+	template: `
+		<!-- <div class="popup"> -->
+		<!-- <div class="popup__close popup__close-wrapper" (click)="closePopup()">
 			<div class="popup__close" style="inset:0"></div>
-		</div>
+		</div> -->
 		<div class="popup__signature-button" (click)="toggleSignaturePopupAndPrepareSignatureCanvas('open')">
 			<img src="/assets/images/icons8-signature-96.png" alt="signature" />
 			<img src="/assets/images/icons8-approval-60.png" *ngIf="signatureFinalized" alt="signature" />
 		</div>
+		<div class="pdf-viewer-controls-line">
+			<button mat-flat-button (click)="incrementZoom(0.1)">
+				<mat-icon>zoom_in</mat-icon>
+			</button>
+			<button mat-flat-button (click)="incrementZoom(-0.1)">
+				<mat-icon>zoom_out</mat-icon>
+			</button>
+		</div>
+
 		<div class="popup__signature-fullscreen" *ngIf="isSignaturePopupOpen">
 			<div class="popup__signature-fullscreen__wrapper">
 				<canvas id="signature" (mousedown)="signatureOK = true" (pointerdown)="signatureOK = true"></canvas>
@@ -24,12 +44,37 @@ import SignaturePad from 'signature_pad';
 				<button class="order-step__block-button order-step__block-button_red" (click)="toggleSignaturePopupAndPrepareSignatureCanvas('close')">סגור</button>
 			</div>
 		</div>
-		<div class="canvas-wrapper" #canvasWrapper>
+		<!-- <pdf-viewer [src]="pdfSRC"></pdf-viewer> -->
+		<pdf-viewer
+			[src]="pdfSRC"
+			[(page)]="page"
+			[rotation]="rotation"
+			[original-size]="originalSize"
+			[show-all]="showAll"
+			[fit-to-page]="fitToPage"
+			(after-load-complete)="afterLoadComplete($event)"
+			[zoom]="zoom"
+			[zoom-scale]="zoomScale"
+			[stick-to-page]="stickToPage"
+			[render-text]="renderText"
+			[external-link-target]="'blank'"
+			[autoresize]="autoresize"
+			(error)="onError($event)"
+			(on-progress)="onProgress($event)"
+			(page-rendered)="pageRendered($event)"
+			(pages-initialized)="pageInitialized($event)"
+			(pageChange)="pageChange($event)"
+			[show-borders]="true"
+			style="margin-top:80px;height: calc(100vh - 80px);"
+		>
+		</pdf-viewer>
+		<!-- <div class="canvas-wrapper" #canvasWrapper>
 			<pan-zoom [config]="panZoomConfig">
 				<canvas #canvas></canvas>
 			</pan-zoom>
-		</div>
-	</div>`,
+		</div> -->
+		<!-- </div> -->
+	`,
 	styles: [
 		`
 			.popup {
@@ -137,10 +182,22 @@ import SignaturePad from 'signature_pad';
 					}
 				}
 			}
+
+			.pdf-viewer-controls-line {
+				display: flex;
+				justify-content: center;
+				gap: 16px;
+				width: 100%;
+				height: 40px;
+				z-index: 1;
+				position: fixed;
+				top: 90px;
+				background: none;
+			}
 		`,
 	],
 	standalone: true,
-	imports: [HammerModule, NgxPanZoomModule, CommonModule],
+	imports: [HammerModule, NgxPanZoomModule, CommonModule, PdfViewerModule, MatIconModule, MatButtonModule],
 })
 export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	constructor(private renderer: Renderer2) {}
@@ -152,8 +209,8 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	@Output() private readonly closeEvent = new EventEmitter();
 	@Output() private readonly signatureFinalizedEvent = new EventEmitter<string>();
 
-	readonly panZoomConfig: PanZoomConfig = new PanZoomConfig({ zoomLevels: 3, neutralZoomLevel: 0.2, initialZoomLevel: 0.4 });
-	private readonly panZoomAPI: BehaviorSubject<PanZoomAPI> = this.panZoomConfig.api;
+	// readonly panZoomConfig: PanZoomConfig = new PanZoomConfig({ zoomLevels: 3, neutralZoomLevel: 0.2, initialZoomLevel: 0.4 });
+	// private readonly panZoomAPI: BehaviorSubject<PanZoomAPI> = this.panZoomConfig.api;
 
 	private readonly destroy$ = new Subject<void>();
 
@@ -163,6 +220,24 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	signatureFinalized = false;
 
 	signaturePad: SignaturePad | undefined;
+
+	error: any;
+	page = 1;
+	rotation = 0;
+	zoom = 1.0;
+	zoomScale: ZoomScale = 'page-width';
+	originalSize = false;
+	pdf: any;
+	renderText = true;
+	isLoaded = false;
+	stickToPage = false;
+	showAll = true;
+	autoresize = true;
+	fitToPage = false;
+	outline!: any[];
+	isOutlineShown = false;
+	pdfQuery = '';
+	mobile = false;
 
 	ngOnInit(): void {
 		if (this.alreadyHaveSigned) {
@@ -184,6 +259,7 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	}
 
 	renderPage() {
+		/*
 		const loadingTask = getDocument(this.pdfSRC);
 
 		loadingTask.promise.then(pdf => {
@@ -233,6 +309,7 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 
 			renderNextPage(1);
 		});
+	 */
 	}
 
 	closePopup() {
@@ -240,9 +317,9 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	}
 
 	setupListener() {
-		this.panZoomAPI.pipe(takeUntil(this.destroy$)).subscribe(changes => {
-			changes.detectContentDimensions();
-		});
+		// this.panZoomAPI.pipe(takeUntil(this.destroy$)).subscribe(changes => {
+		// 	changes.detectContentDimensions();
+		// });
 	}
 
 	dontPropogate(event: Event) {
@@ -289,5 +366,152 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 				ctx.fillRect(0, 0, canvas.width, canvas.height);
 			}, 0);
 		}
+	}
+
+	incrementPage(amount: number) {
+		this.page += amount;
+	}
+
+	incrementZoom(amount: number) {
+		this.zoom += amount;
+	}
+
+	rotate(angle: number) {
+		this.rotation += angle;
+	}
+
+	/**
+	 * Get pdf information after it's loaded
+	 * @param pdf pdf document proxy
+	 */
+	afterLoadComplete(pdf: PDFDocumentProxy) {
+		this.pdf = pdf;
+
+		this.loadOutline();
+	}
+
+	/**
+	 * Get outline
+	 */
+	loadOutline() {
+		this.pdf.getOutline().then((outline: any[]) => {
+			this.outline = outline;
+		});
+	}
+
+	/**
+	 * Handle error callback
+	 *
+	 * @param error error message
+	 */
+	onError(error: any) {
+		this.error = error; // set error
+
+		if (error.name === 'PasswordException') {
+			const password = prompt('This document is password protected. Enter the password:');
+
+			if (password) {
+				this.error = null;
+				this.setPassword(password);
+			}
+		}
+	}
+
+	setPassword(password: string) {
+		let newSrc: PDFSource;
+
+		//@ts-ignore
+		if (this.pdfSRC instanceof ArrayBuffer) {
+			newSrc = { data: this.pdfSRC as any };
+			// newSrc = { data: this.pdfSrc };
+		} else if (typeof this.pdfSRC === 'string') {
+			newSrc = { url: this.pdfSRC };
+		} else {
+			//@ts-ignore
+			newSrc = { ...this.pdfSRC };
+		}
+
+		newSrc.password = password;
+		//@ts-ignore
+		this.pdfSRC = newSrc;
+	}
+
+	/**
+	 * Pdf loading progress callback
+	 * @param progressData pdf progress data
+	 */
+	onProgress(progressData: PDFProgressData) {
+		console.log(progressData);
+		// this.progressData = progressData;
+
+		this.isLoaded = progressData.loaded >= progressData.total;
+		this.error = null; // clear error
+	}
+
+	getInt(value: number): number {
+		return Math.round(value);
+	}
+
+	/**
+	 * Navigate to destination
+	 * @param destination pdf navigate to
+	 */
+	navigateTo(destination: any) {
+		// this.pdfComponent.pdfLinkService.goToDestination(destination);
+	}
+
+	/**
+	 * Scroll view
+	 */
+	scrollToPage() {
+		// this.pdfComponent.pdfViewer.scrollPageIntoView({
+		// 	pageNumber: 3,
+		// });
+	}
+
+	/**
+	 * Page rendered callback, which is called when a page is rendered (called multiple times)
+	 *
+	 * @param e custom event
+	 */
+	pageRendered(e: CustomEvent) {
+		console.log('(page-rendered)', e);
+	}
+
+	/**
+	 * Page initialized callback.
+	 *
+	 * @param {CustomEvent} e
+	 */
+	pageInitialized(e: CustomEvent) {
+		console.log('(page-initialized)', e);
+	}
+
+	/**
+	 * Page change callback, which is called when a page is changed (called multiple times)
+	 *
+	 * @param e number
+	 */
+	pageChange(e: number) {
+		console.log('(page-change)', e);
+	}
+
+	searchQueryChanged(newQuery: string) {
+		const type = newQuery !== this.pdfQuery ? '' : 'again';
+		this.pdfQuery = newQuery;
+
+		// this.pdfComponent.eventBus.dispatch('find', {
+		// 	type,
+		// 	query: this.pdfQuery,
+		// 	highlightAll: true,
+		// 	caseSensitive: false,
+		// 	phraseSearch: true,
+		// 	// findPrevious: undefined,
+		// });
+	}
+
+	@HostListener('window:resize', ['$event'])
+	onResize(event: Event) {
+		this.mobile = (event.target as Window).innerWidth <= 768;
 	}
 }

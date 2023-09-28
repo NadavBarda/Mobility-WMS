@@ -18,118 +18,128 @@
 
 		<!-- order cart gray section -->
 		<ng-container *ngIf="!orderProcess; else likutSent">
-			<section class="order-cart-gray">
-				<div class="content">
-					<div class="order-cart-gray__row row">
-						<div class="order-cart-gray__title">{{ _text.store.teudaName }} - <span style="color: green">ONLINE</span></div>
-						<div class="order-cart-gray__descrip">{{ clientName }}</div>
-					</div>
-					<div class="order-cart-gray__row row">
-						<div class="order-cart-gray__block order-cart-gray__block_double">
-							<div class="order-cart-gray__block-title">{{ _text.store.totalProducts }}</div>
-							<div class="order-cart-gray__block-number">{{ totalLinesProducts | number : '1.0-2' : 'en-US' }}</div>
-						</div>
-						<div class="order-cart-gray__block order-cart-gray__block_double">
-							<div class="order-cart-gray__block-title">{{ _text.store.totalQuantity }}</div>
-							<div class="order-cart-gray__block-number">{{ totalQuantities | number : '1.0-2' : 'en-US' }}</div>
-						</div>
-					</div>
+			<ng-container *ngIf="shouldShowPDFPopup$ | async; else nonPDFBlock">
+				<div class="pdf-wrapper">
+					<!-- <canvas style="border: 1px black solid; background-color: #fff" *ngIf="shouldShow" id="signature"></canvas> -->
+					<app-canvas-popup
+						(signatureFinalizedEvent)="updateSignatureState({ signed: true, dataURL: $event })"
+						[openOnSignature]="openOnSignature$ | async"
+						[alreadyHaveSigned]="(signatureState$ | async).signed"
+						[pdfSRC]="pdfSRC"
+						(closeEvent)="togglePDFPopup()"
+					></app-canvas-popup>
 				</div>
-			</section>
-			<!-- end order cart gray section -->
-
-			<!-- order step section -->
-			<section class="order-step">
-				<div class="content">
-					<div class="order-step__row row">
-						<div class="order-step__item"></div>
-						<div class="order-step__block">
-							<form [formGroup]="form">
-								<div class="order-step__block-row">
-									<ng-container *ngIf="isTruckLoading; else inputNameBlock">
-										<div class="order-step__block-row-title">{{ _ss.UserNameConnected }}</div>
-									</ng-container>
-									<ng-template #inputNameBlock>
-										<div class="order-step__block-row-title">{{ _text.store.name[taskStatus] }}</div>
-										<input class="order-step__block-row-input" [placeholder]="_ss.UserNameConnected" formControlName="name" type="text" />
-									</ng-template>
-								</div>
-
-								<div class="order-step__block-row" *ngIf="isTruckLoading">
-									<ng-container *ngIf="_truckLoading.isBothMaamisAndNahag; else deliveryLineSelectBlock">
-										<div class="order-step__block-row-title">{{ _truckLoading.deliveryLineChosen.Name }}</div>
-									</ng-container>
-									<ng-template #deliveryLineSelectBlock>
-										<div class="order-step__block-row-title">{{ _text.store.deliveryLine }}</div>
-										<form [formGroup]="form">
-											<mat-select dir="rtl" formControlName="deliveryLine">
-												<mat-option *ngFor="let line of _truckLoading.truckDeliveryLines$ | async as list" [value]="line.UserID">{{ line.UserID }} - {{ line.Name }}</mat-option>
-											</mat-select>
-										</form>
-									</ng-template>
-								</div>
-								<div class="order-step__block-row" *ngIf="(isTruckLoading || isTruckDistribution) && _truckLoading.howManyPicturesCanAttach">
-									<div class="order-step__block-row-title">בחר תמונות לצרף</div>
-									<input
-										*ngFor="let number of imageArray"
-										class="order-step__block-row-input"
-										[ngClass]="{ success: images['ImageName' + number] }"
-										type="file"
-										accept="image/*"
-										capture="camera"
-										(change)="setImage($event, number)"
-									/>
-								</div>
-								<ng-container *ngIf="isTruckDistribution" formArrayName="extras">
-									<div class="order-step__block-row" *ngFor="let extra of _truckDistribution.extrasDisplay$ | async; index as i">
-										<div class="order-step__block-row-title">{{ extra.HebName }}<ng-container *ngIf="extra.MustFill">*</ng-container></div>
-										<input
-											class="order-step__block-row-input"
-											[ngClass]="{ error: form.controls.extras.controls[i]?.invalid && form.controls.extras.controls[i]?.touched }"
-											[formControlName]="i"
-											type="text"
-										/>
-										<span class="invalid-color" *ngIf="form.controls.extras.controls[i]?.invalid && form.controls.extras.controls[i]?.touched">שדה חובה</span>
-									</div>
-								</ng-container>
-								<div class="order-step__block-row">
-									<div class="order-step__block-row-title">{{ _text.store.remarks }}</div>
-									<input class="order-step__block-row-input" formControlName="remarks" type="text" />
-								</div>
-								<div class="text-align-center position-relative" *ngIf="isLikut">
-									<div class="order-step__block-row-title zoom-on-tablet">{{ _text.store.signature }}</div>
-									<canvas style="border: 1px black solid; background-color: #fff" [width]="windowWidth / 2" id="signature"></canvas>
-									<span class="order-step__block-row-delete absolute zoom-on-tablet" (click)="signaturePad.clear()"></span>
-								</div>
-
-								<div class="flex gap justify-align-center">
-									<button class="order-step__block-button no-margin" (click)="togglePDFPopup()">הצג מסמך</button>
-									<div class="signature-status">
-										<!-- <span class="bold"> חתימה </span> -->
-										<ng-container *ngIf="signatureState$ | async as signatureState">
-											<button *ngIf="!signatureState.signed; else signatureOKBlock" mat-flat-button (click)="openOnSignature$.next(!signatureState.signed)">
-												חתימה -
-
-												<mat-icon color="primary">error</mat-icon>
-											</button>
-											<ng-template #signatureOKBlock>
-												<button mat-flat-button>
-													חתימה -
-													<mat-icon class="force-valid-color">done</mat-icon>
-												</button>
-											</ng-template>
+			</ng-container>
+			<ng-template #nonPDFBlock>
+				<section class="order-cart-gray">
+					<div class="content">
+						<div class="order-cart-gray__row row">
+							<div class="order-cart-gray__title">{{ _text.store.teudaName }} - <span style="color: green">ONLINE</span></div>
+							<div class="order-cart-gray__descrip">{{ clientName }}</div>
+						</div>
+						<div class="order-cart-gray__row row">
+							<div class="order-cart-gray__block order-cart-gray__block_double">
+								<div class="order-cart-gray__block-title">{{ _text.store.totalProducts }}</div>
+								<div class="order-cart-gray__block-number">{{ totalLinesProducts | number : '1.0-2' : 'en-US' }}</div>
+							</div>
+							<div class="order-cart-gray__block order-cart-gray__block_double">
+								<div class="order-cart-gray__block-title">{{ _text.store.totalQuantity }}</div>
+								<div class="order-cart-gray__block-number">{{ totalQuantities | number : '1.0-2' : 'en-US' }}</div>
+							</div>
+						</div>
+					</div>
+				</section>
+				<!-- end order cart gray section -->
+				<!-- order step section -->
+				<section class="order-step">
+					<div class="content">
+						<div class="order-step__row row">
+							<div class="order-step__item"></div>
+							<div class="order-step__block">
+								<form [formGroup]="form">
+									<div class="order-step__block-row">
+										<ng-container *ngIf="isTruckLoading; else inputNameBlock">
+											<div class="order-step__block-row-title">{{ _ss.UserNameConnected }}</div>
 										</ng-container>
+										<ng-template #inputNameBlock>
+											<div class="order-step__block-row-title">{{ _text.store.name[taskStatus] }}</div>
+											<input class="order-step__block-row-input" [placeholder]="_ss.UserNameConnected" formControlName="name" type="text" />
+										</ng-template>
 									</div>
-								</div>
-								<div class="flex gap justify-align-center">
-									<button class="order-step__block-button" (click)="BackToProducts()">{{ _text.store.save }}</button>
-									<button class="order-step__block-button order-step__block-button_green" (click)="decideWhichMethodToUseForSend()">{{ _text.store.send }}</button>
-								</div>
-							</form>
+									<div class="order-step__block-row" *ngIf="isTruckLoading">
+										<ng-container *ngIf="_truckLoading.isBothMaamisAndNahag; else deliveryLineSelectBlock">
+											<div class="order-step__block-row-title">{{ _truckLoading.deliveryLineChosen.Name }}</div>
+										</ng-container>
+										<ng-template #deliveryLineSelectBlock>
+											<div class="order-step__block-row-title">{{ _text.store.deliveryLine }}</div>
+											<form [formGroup]="form">
+												<mat-select dir="rtl" formControlName="deliveryLine">
+													<mat-option *ngFor="let line of _truckLoading.truckDeliveryLines$ | async as list" [value]="line.UserID">{{ line.UserID }} - {{ line.Name }}</mat-option>
+												</mat-select>
+											</form>
+										</ng-template>
+									</div>
+									<div class="order-step__block-row" *ngIf="(isTruckLoading || isTruckDistribution) && _truckLoading.howManyPicturesCanAttach">
+										<div class="order-step__block-row-title">בחר תמונות לצרף</div>
+										<input
+											*ngFor="let number of imageArray"
+											class="order-step__block-row-input"
+											[ngClass]="{ success: images['ImageName' + number] }"
+											type="file"
+											accept="image/*"
+											capture="camera"
+											(change)="setImage($event, number)"
+										/>
+									</div>
+									<ng-container *ngIf="isTruckDistribution" formArrayName="extras">
+										<div class="order-step__block-row" *ngFor="let extra of _truckDistribution.extrasDisplay$ | async; index as i">
+											<div class="order-step__block-row-title">{{ extra.HebName }}<ng-container *ngIf="extra.MustFill">*</ng-container></div>
+											<input
+												class="order-step__block-row-input"
+												[ngClass]="{ error: form.controls.extras.controls[i]?.invalid && form.controls.extras.controls[i]?.touched }"
+												[formControlName]="i"
+												type="text"
+											/>
+											<span class="invalid-color" *ngIf="form.controls.extras.controls[i]?.invalid && form.controls.extras.controls[i]?.touched">שדה חובה</span>
+										</div>
+									</ng-container>
+									<div class="order-step__block-row">
+										<div class="order-step__block-row-title">{{ _text.store.remarks }}</div>
+										<input class="order-step__block-row-input" formControlName="remarks" type="text" />
+									</div>
+									<div class="text-align-center position-relative" *ngIf="isLikut">
+										<div class="order-step__block-row-title zoom-on-tablet">{{ _text.store.signature }}</div>
+										<canvas style="border: 1px black solid; background-color: #fff" [width]="windowWidth / 2" id="signature"></canvas>
+										<span class="order-step__block-row-delete absolute zoom-on-tablet" (click)="signaturePad.clear()"></span>
+									</div>
+									<div class="flex gap justify-align-center">
+										<button class="order-step__block-button no-margin" (click)="togglePDFPopup()">הצג מסמך</button>
+										<div class="signature-status">
+											<!-- <span class="bold"> חתימה </span> -->
+											<ng-container *ngIf="signatureState$ | async as signatureState">
+												<button *ngIf="!signatureState.signed; else signatureOKBlock" mat-flat-button (click)="openOnSignature$.next(!signatureState.signed)">
+													חתימה -
+													<mat-icon color="primary">error</mat-icon>
+												</button>
+												<ng-template #signatureOKBlock>
+													<button mat-flat-button>
+														חתימה -
+														<mat-icon class="force-valid-color">done</mat-icon>
+													</button>
+												</ng-template>
+											</ng-container>
+										</div>
+									</div>
+									<div class="flex gap justify-align-center">
+										<button class="order-step__block-button" (click)="BackToProducts()">{{ _text.store.save }}</button>
+										<button class="order-step__block-button order-step__block-button_green" (click)="decideWhichMethodToUseForSend()">{{ _text.store.send }}</button>
+									</div>
+								</form>
+							</div>
 						</div>
 					</div>
-				</div>
-			</section>
+				</section>
+			</ng-template>
 		</ng-container>
 		<!-- end order step section -->
 
@@ -172,16 +182,4 @@
 			<button class="order-cart__popup-button" (click)="decideWhichMethodToUseForSend()" style="background-color: #38d88b">{{ _text.store.confirmContinue }}</button>
 		</div>
 	</div>
-</div>
-
-<div class="pdf-wrapper">
-	<!-- <canvas style="border: 1px black solid; background-color: #fff" *ngIf="shouldShow" id="signature"></canvas> -->
-	<app-canvas-popup
-		(signatureFinalizedEvent)="updateSignatureState({ signed: true, dataURL: $event })"
-		[openOnSignature]="openOnSignature$ | async"
-		[alreadyHaveSigned]="(signatureState$ | async).signed"
-		[pdfSRC]="pdfSRC"
-		*ngIf="shouldShowPDFPopup$ | async"
-		(closeEvent)="togglePDFPopup()"
-	></app-canvas-popup>
 </div>

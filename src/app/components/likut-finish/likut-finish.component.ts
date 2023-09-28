@@ -20,7 +20,7 @@ import { LoadingService } from 'src/app/services/loading.service';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
-import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
+// import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
 import { ProductDisplay } from '../likut-task/likut-task.component';
 
 type TruckDistributionOpened = { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } };
@@ -132,8 +132,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			// this.pdfSRC = this._ss.CustomerInformation.CustServer + '/PDFs/file.pdf';
 			this.pdfSRC = this._ss.CustomerInformation.CustServer + '/PDFs/file2.pdf';
 
-			const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
-			GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
+			// const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
+			// GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
 		}
 
 		this.initiateSubscriptions();
@@ -282,6 +282,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	}
 
 	BackToProducts() {
+		if (this.shouldShowPDFPopup$.value) {
+			this.togglePDFPopup();
+			return;
+		}
 		history.back();
 	}
 

@@ -141,6 +141,7 @@ import { MobilitydashbordTableHeaderComponent } from './components/mobilitydashb
 import { MapDistributionComponent } from './components/map-distribution/map-distribution.component';
 import { MapDistributionPopupComponent } from './components/map-distribution/map-distribution-popup/map-distribution-popup.component';
 import { CanvasPopupComponent } from './components/canvas-popup/canvas-popup.component';
+import { PdfViewerModule } from 'ng2-pdf-viewer';
 
 @NgModule({
 	declarations: [
@@ -288,6 +289,7 @@ import { CanvasPopupComponent } from './components/canvas-popup/canvas-popup.com
 		SharedModule,
 		CookieModule.withOptions(),
 		CanvasPopupComponent,
+		PdfViewerModule,
 	],
 	providers: [{ provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true }],
 	bootstrap: [AppComponent],
