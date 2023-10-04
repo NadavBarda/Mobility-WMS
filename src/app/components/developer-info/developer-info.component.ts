@@ -401,7 +401,8 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		}, 1000);
 	}
 
-	pdfSRC = `${this._ss.CustomerInformation.CustServer}/22091070.PDF`;
+	pdfSRC = `https://shaniv.mobilityltd.net:1000/PDFs/file2.pdf`;
+	downloadImageURL = 'https://shaniv.mobilityltd.net:1001/mobil/download-image/C%3A%5Cmobility%5Cserver%5Cassets%5CM3100100104501.jpg';
 
 	dragStart(event: Event) {
 		event.preventDefault();
@@ -438,7 +439,8 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		window.open(window.URL.createObjectURL(this.takeScreenshot()));
 	}
 
-	async downloadPDF() {/*
+	async downloadPDF() {
+		/*
 		const pdfBytes = await this.http.get(this.pdfSRC, { responseType: 'arraybuffer' }).toPromise();
 
 		const pdfDoc = await PDFDocument.load(pdfBytes);
@@ -475,7 +477,8 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 				console.error('Error uploading file:', error);
 			},
 		});
-	 */}
+	 */
+	}
 
 	togglePDFPopup() {
 		this.shouldShowPDFPopup$.next(!this.shouldShowPDFPopup$.value);
