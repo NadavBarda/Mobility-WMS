@@ -74,6 +74,10 @@ export class TruckDistributionService {
 		mobilityDashboard: false,
 	};
 
+	parametersDictionary = {
+		considerExtra5: false,
+	};
+
 	taskAssigmentPopupDateChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newDate: string }>();
 	taskAssigmentPopupAgentChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newAgent: string }>();
 
@@ -86,6 +90,10 @@ export class TruckDistributionService {
 
 		if (this._ss.CustomerInformation?.LoadingAndDistribution_TaskAssignmentExtra && this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra !== '0') {
 			this.reportShowExtras = this._ss.CustomerInformation.this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra.split('_').filter(num => +num < 6);
+		}
+
+		if (this._ss.CustomerInformation.LoadingAndDistribution_PODExtra5 && this._ss.CustomerInformation.LoadingAndDistribution_PODExtra5 === '1') {
+			this.parametersDictionary.considerExtra5 = true;
 		}
 
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_Manager_POD) return;
@@ -142,7 +150,7 @@ export class TruckDistributionService {
 
 		this.truckDistributionOpened = {
 			sub: [],
-			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '' },
+			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '', extra5Array: [] },
 			finishOptions: { signature: '' },
 		};
 		this.deliveryLineChosen = { Extra1: null, Extra2: null, Name: '', UserID: '' };

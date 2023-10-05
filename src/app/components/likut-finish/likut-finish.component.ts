@@ -283,7 +283,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	BackToProducts() {
 		if (this.shouldShowPDFPopup$.value) {
-			this.togglePDFPopup();
+			this.resetOpenOnSignature();
 			return;
 		}
 		history.back();
@@ -528,6 +528,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	}
 	togglePDFPopup() {
 		this.shouldShowPDFPopup$.next(!this.shouldShowPDFPopup$.value);
+	}
+
+	resetOpenOnSignature() {
+		this.openOnSignature$.next(false);
 	}
 
 	initiateSubscriptions() {

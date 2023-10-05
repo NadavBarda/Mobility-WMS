@@ -34,6 +34,9 @@
 	<h2>DB Test</h2>
 	<input [formControl]="name" type="text" placeholder="Add New Entry" />
 	<button (click)="addEntry()">Add Entry</button>
+	<hr />
+	<h2>Download Image</h2>
+	<button class="primary-button"><a [href]="downloadImageURL">Download</a></button>
 
 	<!-- <div>
 		<p>Total Entries: {{ ((entries$ | async) || '').length }}</p>

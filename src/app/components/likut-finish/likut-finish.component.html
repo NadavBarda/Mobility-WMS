@@ -26,7 +26,7 @@
 						[openOnSignature]="openOnSignature$ | async"
 						[alreadyHaveSigned]="(signatureState$ | async).signed"
 						[pdfSRC]="pdfSRC"
-						(closeEvent)="togglePDFPopup()"
+						(closeEvent)="resetOpenOnSignature()"
 					></app-canvas-popup>
 				</div>
 			</ng-container>

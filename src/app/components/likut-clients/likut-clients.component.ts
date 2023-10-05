@@ -22,6 +22,7 @@ import {
 	TruckDistributionMainSQL,
 	TruckDistributionPath,
 	TruckDistributionSubSQL,
+	TruckDistributionExtra5Array,
 } from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { generateTaskIdentifier, getTaskIdentifier, TEUDA_GROUP_B } from './methods';
@@ -926,10 +927,24 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				totalRow = innerValues.reduce((p, c) => p + +c.RowsNum, 0),
 				phone = innerValues[0].Phone,
 				address = (innerValues[0].Address && innerValues[0].Address && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '',
+				extra5Array: TruckDistributionExtra5Array[] = innerValues.filter(line => line.Extra5).map(line => ({ DocNum: line.DocNum, Extra5: line.Extra5 })),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
 				storageKey = `Task-${clientid},${status},${address}${groupB || ''}`;
 
-			const finalValues: TruckDistributionTaskDisplayExtended = { clientid, totalTeudot, teudot: teudotObject, totalRow, clientName, status, address, phone, taskID: '', storageKey, groupB };
+			const finalValues: TruckDistributionTaskDisplayExtended = {
+				clientid,
+				totalTeudot,
+				teudot: teudotObject,
+				totalRow,
+				clientName,
+				status,
+				address,
+				phone,
+				taskID: '',
+				storageKey,
+				groupB,
+				extra5Array,
+			};
 
 			return finalValues;
 		});
