@@ -43,7 +43,7 @@ export class TruckDistributionService {
 
 	truckDistributionOpened: { sub: TruckDistributionSubSQL[]; task: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } } = {
 		sub: [],
-		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '', },
+		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '' },
 		finishOptions: { signature: '' },
 	};
 
@@ -150,7 +150,7 @@ export class TruckDistributionService {
 
 		this.truckDistributionOpened = {
 			sub: [],
-			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '' },
+			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '', extra5Array: [] },
 			finishOptions: { signature: '' },
 		};
 		this.deliveryLineChosen = { Extra1: null, Extra2: null, Name: '', UserID: '' };

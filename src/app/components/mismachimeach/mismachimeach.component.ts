@@ -13,7 +13,7 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./mismachimeach.component.scss'],
 })
 export class MismachimeachComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _mismachim: MismachimService, public _text: TextService, public _user:UserService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _mismachim: MismachimService, public _text: TextService, public _user: UserService) {}
 
 	public EachClientEachOrder: any = [];
 
@@ -38,7 +38,7 @@ export class MismachimeachComponent implements OnInit {
 	windowWidth = window.innerWidth;
 
 	emailRadios = new FormControl<EmailRadioValues>('custom');
-	emailInput = new FormControl('', [Validators.required]);
+	emailInput = new FormControl('', [Validators.required, Validators.email]);
 
 	ngOnInit(): void {
 		if (this._ss.OneClientInfo === null) {
@@ -84,13 +84,13 @@ export class MismachimeachComponent implements OnInit {
 
 		switch (this.emailRadios.value) {
 			case 'client':
-				email = this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail
+				email = this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail;
 				break;
 			case 'user':
-				email = this._user.agentEmail$.value
+				email = this._user.agentEmail$.value;
 				break;
 			case 'custom':
-				email = this.emailInput.value
+				email = this.emailInput.value;
 				break;
 
 			default:

@@ -70,10 +70,15 @@ export type TruckDistributionTaskDisplay = {
 	groupB?: boolean;
 };
 
+export type TruckDistributionExtra5Array = {
+	DocNum: string;
+	Extra5: string;
+};
 export type TruckDistributionTaskDisplayExtended = TruckDistributionTaskDisplay & {
 	totalRow: number;
 	phone: string;
 	storageKey?: string;
+	extra5Array?: TruckDistributionExtra5Array[];
 };
 
 export type TruckDistributionFinishBody = {
