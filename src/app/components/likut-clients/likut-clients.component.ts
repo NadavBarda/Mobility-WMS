@@ -140,6 +140,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	savedOrders: Record<string, StoredDistributionTask> = {};
 
+	extra5State$: Subject<TruckDistributionExtra5Array[]> = new BehaviorSubject([]);
+
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {

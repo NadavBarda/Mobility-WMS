@@ -302,6 +302,12 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				this.form.markAllAsTouched();
 				return;
 			}
+
+			if (!this.signatureState$.value.signed) {
+				alert('אין אפשרות לסיים בלי חתימה');
+				return
+			}
+
 			this.sendTruckDistributionTask();
 			return;
 		}
@@ -425,7 +431,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	sendTruckDistributionTask() {
 		const { remarks } = this.form.value;
 
-		if (!this.signaturePad) return;
+		// if (!this.signaturePad) return;
 
 		this.isSendingOrder = true;
 		let body: TruckDistributionFinishBody[];
@@ -467,7 +473,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			DocNum: task.DocNum,
 			DocID: task.DocID,
 			Comment: remarks,
-			SignatureString: this.signaturePad.toDataURL(),
+			SignatureString: this.signatureState$.value.dataURL,
 			PODDate: translateDateForSQLServer().toISOString(),
 			PODStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
 			PODID: this.LoadID,

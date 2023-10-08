@@ -152,8 +152,14 @@
 												<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
 											</div>
 										</div>
-										<div class="shop__card-info" style="flex: 1; justify-content: center">
+										<div class="shop__card-info flex flex-column justify-align-center" style="flex: 1; justify-content: center">
 											<div class="shop__card-title-text">{{ ac.address }}</div>
+											<ng-container *ngIf="ac.extra5Array.length > 1; else extra5ArrayDistributionWithoutButton">
+												<button mat-stroked-button style="color:var(--valid-color)" (click)="stopPropogation($event); extra5State$.next(ac.extra5Array)">הצג אישורים</button>
+											</ng-container>
+											<ng-template #extra5ArrayDistributionWithoutButton>
+												<div class="shop__card-title-text" *ngIf="ac.extra5Array.length">{{ ac.extra5Array[0].Extra5 }}</div>
+											</ng-template>
 										</div>
 										<div class="shop__card-info">
 											<div class="shop__card-info-block justify-align-center" (click)="stopPropogation($event)">
@@ -209,6 +215,35 @@
 				</div>
 			</div>
 		</div>
+
+		<ng-container *ngIf="extra5State$ | async as extra5">
+			<div class="popup" *ngIf="extra5.length" style="z-index: 999">
+				<div class="overlay"></div>
+				<div class="product-detail-add__popup popup__content">
+					<div class="product-detail__wrapper">
+						<div class="product-detail__item">
+							<div class="popup__close" style="position: absolute; top: 0px; background-color: black" (click)="extra5State$.next([])"></div>
+							<div class="product-detail-add__popup-row">
+								<h2 class="product-detail-add__popup-title" style="margin:0">אישורים</h2>
+							</div>
+							<table style="text-align: center; width: 99%; margin: auto">
+								<tr>
+									<th>תעודה</th>
+									<th>אישור</th>
+								</tr>
+								<tr *ngFor="let extra of extra5">
+									<td>{{ extra.DocNum }}</td>
+									<td>{{ extra.Extra5 }}</td>
+								</tr>
+							</table>
+							<div class="product-detail-add__popup-row">
+								<button class="product-detail-add__popup-button" (click)="extra5State$.next([])">חזור</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</ng-container>
 
 		<!-- end markup for product popup -->
 		<!-- start if didn't heve filters result -->
