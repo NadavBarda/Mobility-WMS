@@ -151,6 +151,7 @@ export type TruckDistributionTaskDisplayWithAssignment = TruckDistributionTaskDi
 	PODDate: string;
 	LineNum: number;
 	totalLines: number;
+	Extra5?: string;
 };
 
 export const TRUCK_DISTRIBUTION_ROUTES = ['clients', 'password', 'tasks', 'finish', 'manage-assignment', 'assign-users-tasks', 'distribution-map'] as const;

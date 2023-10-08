@@ -89,7 +89,7 @@ export class TruckDistributionService {
 		}
 
 		if (this._ss.CustomerInformation?.LoadingAndDistribution_TaskAssignmentExtra && this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra !== '0') {
-			this.reportShowExtras = this._ss.CustomerInformation.this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra.split('_').filter(num => +num < 6);
+			this.reportShowExtras = this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra.split('_').filter(num => +num < 6);
 		}
 
 		if (this._ss.CustomerInformation.LoadingAndDistribution_PODExtra5 && this._ss.CustomerInformation.LoadingAndDistribution_PODExtra5 === '1') {
