@@ -676,7 +676,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				PODDate = translateDateForWebISO(innerValues[0].PODDate).toISOString(),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType);
 
-			const { LineNum, OpenedBy, AssignTo } = innerValues[0];
+			const { LineNum, OpenedBy, AssignTo, Extra5 } = innerValues[0];
 
 			const finalValues: TruckDistributionTaskDisplayWithAssignment = {
 				clientid,
@@ -692,6 +692,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				totalTeudot,
 				OpenedBy,
 				totalLines,
+				Extra5: Extra5 || '',
 			};
 
 			return finalValues;

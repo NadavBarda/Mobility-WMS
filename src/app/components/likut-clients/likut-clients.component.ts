@@ -140,6 +140,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	savedOrders: Record<string, StoredDistributionTask> = {};
 
+	extra5State$: Subject<{ client: string; array: TruckDistributionExtra5Array[] }> = new BehaviorSubject({ array: [], client: '' });
+
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
@@ -930,6 +932,12 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				extra5Array: TruckDistributionExtra5Array[] = innerValues.filter(line => line.Extra5).map(line => ({ DocNum: line.DocNum, Extra5: line.Extra5 })),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
 				storageKey = `Task-${clientid},${status},${address}${groupB || ''}`;
+
+			if (!this._truckDistribution.parametersDictionary.considerExtra5) {
+				for (const line of extra5Array) {
+					line.Extra5 = '';
+				}
+			}
 
 			const finalValues: TruckDistributionTaskDisplayExtended = {
 				clientid,
