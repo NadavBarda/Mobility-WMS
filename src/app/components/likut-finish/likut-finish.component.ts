@@ -22,6 +22,7 @@ import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
 // import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
 import { ProductDisplay } from '../likut-task/likut-task.component';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type TruckDistributionOpened = { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } };
 
@@ -41,6 +42,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		public _truckLoading: TruckLoadingService,
 		public _truckDistribution: TruckDistributionService,
 		private _util: UtilService,
+		private _indexedDB: IndexedDBService,
 	) {}
 
 	clientName = '';
@@ -130,7 +132,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			this.usePDF = true;
 
 			// this.pdfSRC = this._ss.CustomerInformation.CustServer + '/PDFs/file.pdf';
-			this.pdfSRC = this._ss.CustomerInformation.CustServer + '/PDFs/file2.pdf';
+			// this.pdfSRC = this._ss.CustomerInformation.CustServer + '/PDFs/file2.pdf';
+			this.pdfSRC = Object.values(this._truckDistribution.truckDistributionOpened.task.teudot)[0].OrgPDF;
 
 			// const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
 			// GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
@@ -289,6 +292,13 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		history.back();
 	}
 
+	handleSaveOrBackButton() {
+		if (!this.isTruckDistribution || !this.signatureState$.value.signed || this.shouldShowPDFPopup$.value) {
+			this.BackToProducts();
+			return;
+		}
+	}
+
 	decideWhichMethodToUseForSend() {
 		if (this.isSendingOrder) return;
 
@@ -305,7 +315,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 			if (!this.signatureState$.value.signed) {
 				alert('אין אפשרות לסיים בלי חתימה');
-				return
+				return;
 			}
 
 			this.sendTruckDistributionTask();
@@ -588,6 +598,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	handleTaskStorage(mode: 'get'): void;
 	handleTaskStorage(mode: 'set', signature: string): void;
 	handleTaskStorage(mode: 'get' | 'set', signature = ''): void {
+		// const tasks = this._indexedDB.getTasks();
+		// console.log(tasks);
+
 		let key = '',
 			clientid = '',
 			address = '',

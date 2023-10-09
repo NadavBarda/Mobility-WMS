@@ -934,6 +934,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				storageKey = `Task-${clientid},${status},${address}${groupB || ''}`;
 
 			if (!this._truckDistribution.parametersDictionary.considerExtra5) {
+				this.itemSize = 118;
 				for (const line of extra5Array) {
 					line.Extra5 = '';
 				}

@@ -30,21 +30,27 @@ type TTables = typeof TABLES[number];
 
 @Injectable({ providedIn: 'root' })
 export class IndexedDBService extends Dexie {
-	allProducts: Table<Data<AllProducts>, number>;
-	orders: Table<OrderData<Order[], Teuda>, number>;
+	// allProducts: Table<Data<AllProducts>, number>;
+	// orders: Table<OrderData<Order[], Teuda>, number>;
+	tasks: Table<any, number>;
 
 	constructor() {
 		super('Mobility');
 
 		// Define the database schema
 		this.version(2).stores({
-			allProducts:
-				'++idbID, IC, qt, discount, company, Stock, Product_Name, ProductId, BP, BD, BS, BM, ItemBarcode, IGC, IDGR, ItemPack, ItemPicName, MinPrice, Price, RE, BB, ItemExtra1, ItemExtra2, ItemExtra3, ItemExtra4, ItemExtra5, PKD, CPP, NetPrice',
-			orders: '++idbID, allorder,teudaInfo,ClientId,Company,DocType',
+			// allProducts:
+			// 	'++idbID, IC, qt, discount, company, Stock, Product_Name, ProductId, BP, BD, BS, BM, ItemBarcode, IGC, IDGR, ItemPack, ItemPicName, MinPrice, Price, RE, BB, ItemExtra1, ItemExtra2, ItemExtra3, ItemExtra4, ItemExtra5, PKD, CPP, NetPrice',
+			// orders: '++idbID, allorder,teudaInfo,ClientId,Company,DocType',
+			tasks: '++id,taskIdentifier,uploaded',
 		});
 
-		this.allProducts = this.table('allProducts');
-		this.orders = this.table('orders');
+		// this.allProducts = this.table('allProducts');
+		// this.orders = this.table('orders');
+	}
+
+	getTasks() {
+		return this.table('tasks');
 	}
 
 	async saveData(table: TTables, data: any, ...arg: any) {
@@ -71,13 +77,13 @@ export class IndexedDBService extends Dexie {
 		return this[table].get(id);
 	}
 
-	async getOrderById(id: number) {
-		return this.orders.get(id);
-	}
+	// async getOrderById(id: number) {
+	// 	return this.orders.get(id);
+	// }
 
-	async updateOrder(id: number, newData: any) {
-		return await this.orders.update(id, newData);
-	}
+	// async updateOrder(id: number, newData: any) {
+	// 	return await this.orders.update(id, newData);
+	// }
 
 	async getDataByValue(table: TTables, value: any) {
 		return this[table].where('data').equals(value).toArray();
@@ -95,7 +101,7 @@ export class IndexedDBService extends Dexie {
 		return this[table].where(index).equals(value).toArray();
 	}
 
-	async getOrders() {
-		return await this.orders.toArray();
-	}
+	// async getOrders() {
+	// 	return await this.orders.toArray();
+	// }
 }

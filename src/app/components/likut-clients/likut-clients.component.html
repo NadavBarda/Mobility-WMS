@@ -135,18 +135,19 @@
 								*cdkVirtualFor="let ac of allTruckDistributionTeudotDisplay$ | async; index as i"
 								[ngClass]="{
 									'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC,
-									shop__card_green: savedOrders[ac.clientid + ac.status + ac.address + (ac.groupB || '')]
+									shop__card_green: savedOrders[ac.clientid + ac.status + ac.address + (ac.groupB || '')],
+									'with-extra5 flex': ac.extra5Array.length
 								}"
 								[ngStyle]="{ '--color': ac.CC }"
 								(click)="handleClicked(ac, 'truck-distribution')"
 							>
-								<div class="grid" [ngClass]="{ 'has-status': ac.status === '1' }">
+								<div class="grid width100" [ngClass]="{ 'has-status': ac.status === '1' }">
 									<div class="bold text-overflow" style="text-align: center">
 										{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}
 									</div>
 
 									<div class="flex justify-between rtl">
-										<div class="shop__card-info">
+										<div class="shop__card-info justify-align-center">
 											<div class="shop__card-info-block">
 												<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
 												<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
@@ -156,10 +157,10 @@
 												<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
 											</div>
 										</div>
-										<div class="shop__card-info flex flex-column justify-align-center" style="flex: 1; justify-content: center">
+										<div class="shop__card-info flex flex-column justify-align-center text-balance text-align-center" style="flex: 1">
 											<div class="shop__card-title-text">{{ ac.address }}</div>
 											<ng-container *ngIf="ac.extra5Array.length > 1; else extra5ArrayDistributionWithoutButton">
-												<div class="row" style="padding-right: 23.4px">
+												<div class="row">
 													<button
 														mat-flat-button
 														style="color: var(--valid-color)"
@@ -174,7 +175,7 @@
 												<div class="shop__card-title-text" *ngIf="ac.extra5Array.length">{{ ac.extra5Array[0].Extra5 }}</div>
 											</ng-template>
 										</div>
-										<div class="shop__card-info">
+										<div class="shop__card-info justify-align-center">
 											<div class="shop__card-info-block justify-align-center" (click)="stopPropogation($event)">
 												<a href="https://waze.com/ul?q={{ ac.address }}" class="flex" target="_blank" rel="noopener noreferrer"
 													><img src="/assets/images/client-profile/simple-icons_waze.svg" alt="image"
