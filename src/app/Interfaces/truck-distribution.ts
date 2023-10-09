@@ -12,6 +12,7 @@ export type TruckDistributionMainSQL = {
 	PODStatus: null | '0' | '1';
 	AssignTo: string | null;
 	SignatureString: string | null;
+	OrgPDF: string | null;
 	PDFfile: string | null;
 	Haluka: string | null;
 	Extra1: string | null;

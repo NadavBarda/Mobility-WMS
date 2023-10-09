@@ -57,14 +57,14 @@
 			<div class="content">
 				<!-- <button mat-raised-button class="content-button" *ngIf="_likut.isCheckerAgent" (click)="isCheckerReturnPopupOpen$.next(true)">{{ _likut.text.returnLikutTask }}</button> -->
 				<!-- <button mat-raised-button class="content-button" *ngIf="_likut.isMelaketAgent || isTruckLoading || isTruckDistribution" (click)="handleMelaketGoBack()">{{ _text.store.goBack }}</button> -->
-				<div class="filter-sort__row filter-sort__row_double content-button" style="right: unset; left: 6px" *ngIf="isLocal">
+				<!-- <div class="filter-sort__row filter-sort__row_double content-button" style="right: unset; left: 6px" *ngIf="isLocal">
 					<div class="filter-sort__row-block" (click)="handleDeveloperCheckAll()">
 						<span class="filter-sort__row-name">סמן הכל</span>
 						<div class="filter-sort__row-img image">
 							<img src="/assets/images/arrow-back.svg" style="transform: rotate(180deg)" alt="photo" />
 						</div>
 					</div>
-				</div>
+				</div> -->
 				<div class="filter-sort__row filter-sort__row_double content-button" *ngIf="_likut.isMelaketAgent || isTruckLoading || isTruckDistribution">
 					<div class="filter-sort__row-block" (click)="handleMelaketGoBack()">
 						<span class="filter-sort__row-name">{{ _text.store.goBack }}</span>

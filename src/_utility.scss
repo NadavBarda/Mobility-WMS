@@ -47,8 +47,8 @@
 	&-around {
 		justify-content: space-around;
 	}
-	&-center{
-		justify-content:center;
+	&-center {
+		justify-content: center;
 	}
 }
 
@@ -68,10 +68,6 @@
 	cursor: pointer;
 }
 
-.text-align-center {
-	text-align: center;
-}
-
 .flex {
 	display: flex;
 	&-column {
@@ -86,6 +82,20 @@
 	overflow: hidden;
 }
 
-.height100{
-	height:100%;
+.height100 {
+	height: 100%;
+}
+
+.width100 {
+	width: 100%;
+}
+
+.text {
+	&-balance {
+		text-wrap: balance;
+	}
+
+	&-align-center {
+		text-align: center;
+	}
 }
