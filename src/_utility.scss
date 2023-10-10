@@ -99,3 +99,15 @@
 		text-align: center;
 	}
 }
+
+.no-before{
+	&::before{
+		display:none;
+	}
+}
+
+.pb{
+	&-6{
+		padding-bottom: 1.5rem;
+	}
+}

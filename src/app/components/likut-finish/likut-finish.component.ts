@@ -117,7 +117,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	useImage = false;
 	usePDF = false;
-	pdfSRC = '';
+	pdfSRC: string | string[] = '';
 
 	shouldShowPDFPopup$ = new BehaviorSubject(false);
 	openOnSignature$ = new BehaviorSubject(false);
@@ -130,10 +130,19 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		if (this.isTruckDistribution) {
 			this.usePDF = true;
+			let originalPDF = '';
 
-			// this.pdfSRC = this._ss.CustomerInformation.CustServer + '/PDFs/file.pdf';
-			// this.pdfSRC = this._ss.CustomerInformation.CustServer + '/PDFs/file2.pdf';
-			this.pdfSRC = Object.values(this._truckDistribution.truckDistributionOpened.task.teudot)[0].OrgPDF;
+			const teudot = Object.values(this._truckDistribution.truckDistributionOpened.task.teudot);
+
+			const PDFs = teudot.filter(teuda => teuda.OrgPDF).map(teuda => `${this._ss.CustomerInformation.CustServer}/docout/${teuda.OrgPDF}`);
+
+			if (PDFs.length) {
+				this.pdfSRC = PDFs;
+			}
+
+			if (PDFs.length === 1) {
+				this.pdfSRC = PDFs[0];
+			}
 
 			// const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
 			// GlobalWorkerOptions.workerSrc = pdfWorkerSrc;

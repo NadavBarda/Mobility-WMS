@@ -356,6 +356,11 @@
 	&.no-margin{
 		margin:0;
 	}
+	&.eye-icon::before{
+		background-image: url('/assets/images/eye-icon.svg');
+		background-position: center;
+		background-size: contain;
+	}
 }
 
 .order-step__block-button:before {
@@ -369,6 +374,7 @@
 	background-repeat: no-repeat;
 	background-size: cover;
 	transform: translateY(-50%);
+
 }
 
 .order-step__block-button_green {
@@ -1313,3 +1319,9 @@ div .valid-background {
 header{
 	height:80px;
 }
+
+// .signature-status{
+// 	width: 198px;
+// 	display: flex;
+// 	justify-content: center;
+// }

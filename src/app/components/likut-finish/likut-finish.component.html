@@ -25,7 +25,7 @@
 						(signatureFinalizedEvent)="updateSignatureState({ signed: true, dataURL: $event })"
 						[openOnSignature]="openOnSignature$ | async"
 						[alreadyHaveSigned]="(signatureState$ | async).signed"
-						[pdfSRC]="pdfSRC"
+						[pdfSRCInput]="pdfSRC"
 						(closeEvent)="resetOpenOnSignature()"
 					></app-canvas-popup>
 				</div>
@@ -112,22 +112,24 @@
 										<canvas style="border: 1px black solid; background-color: #fff" [width]="windowWidth / 2" id="signature"></canvas>
 										<span class="order-step__block-row-delete absolute zoom-on-tablet" (click)="signaturePad.clear()"></span>
 									</div>
-									<div class="flex gap justify-align-center">
-										<button class="order-step__block-button no-margin" (click)="togglePDFPopup()">הצג מסמך</button>
-										<div class="signature-status">
-											<!-- <span class="bold"> חתימה </span> -->
-											<ng-container *ngIf="signatureState$ | async as signatureState">
-												<button *ngIf="!signatureState.signed; else signatureOKBlock" mat-flat-button (click)="openOnSignature$.next(!signatureState.signed)">
-													חתימה -
-													<mat-icon color="primary">error</mat-icon>
-												</button>
-												<ng-template #signatureOKBlock>
-													<button mat-flat-button>
-														חתימה -
-														<mat-icon class="force-valid-color">done</mat-icon>
-													</button>
-												</ng-template>
-											</ng-container>
+									<div class="flex gap justify-between pb-6">
+										<button class="order-step__block-button eye-icon" *ngIf="pdfSRC && _truckDistribution.parametersDictionary.showPDF" (click)="togglePDFPopup()">הצג מסמך</button>
+										<div class="order-step__block-button no-before justify-align-center" style="display: flex">
+											<div class="signature-status justify-align-center">
+												<!-- <span class="bold"> חתימה </span> -->
+												<ng-container *ngIf="signatureState$ | async as signatureState">
+													<span class="justify-align-center gap" *ngIf="!signatureState.signed; else signatureOKBlock" (click)="openOnSignature$.next(!signatureState.signed)">
+														חתימה
+														<mat-icon color="primary">error</mat-icon>
+													</span>
+													<ng-template #signatureOKBlock>
+														<span class="justify-align-center gap">
+															חתימה
+															<mat-icon class="force-valid-color">done</mat-icon>
+														</span>
+													</ng-template>
+												</ng-container>
+											</div>
 										</div>
 									</div>
 									<div class="flex gap justify-align-center">

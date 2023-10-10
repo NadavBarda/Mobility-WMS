@@ -76,6 +76,7 @@ export class TruckDistributionService {
 
 	parametersDictionary = {
 		considerExtra5: false,
+		showPDF: false,
 	};
 
 	taskAssigmentPopupDateChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newDate: string }>();
@@ -92,8 +93,11 @@ export class TruckDistributionService {
 			this.reportShowExtras = this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra.split('_').filter(num => +num < 6);
 		}
 
-		if (this._ss.CustomerInformation.LoadingAndDistribution_PODExtra5 && this._ss.CustomerInformation.LoadingAndDistribution_PODExtra5 === '1') {
+		if (this._ss.CustomerInformation?.LoadingAndDistribution_PODExtra5 && this._ss.CustomerInformation.LoadingAndDistribution_PODExtra5 === '1') {
 			this.parametersDictionary.considerExtra5 = true;
+		}
+		if (this._ss.CustomerInformation?.LoadingAndDistribution_ShowPDF && this._ss.CustomerInformation.LoadingAndDistribution_ShowPDF === '1') {
+			this.parametersDictionary.showPDF = true;
 		}
 
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_Manager_POD) return;
